@@ -48,7 +48,7 @@
       "title": "Kur to atrast",
       "items": [
         "Kreisajā joslā <strong>Admin</strong> → <strong>Cilvēki</strong>.",
-        "<strong>Admin</strong> → <strong>Pārskats</strong>: kad uzaicinājumi gaida, to rinda atver Cilvēkus cilnē <strong>Gaidošie uzaicinājumi</strong>."
+        "<strong>Admin</strong> → <strong>Cilvēki</strong> → <strong>Pārskats</strong> sadaļā <strong>Cilvēki un organizācija</strong>: kad gaida uzaicinājumi, to rinda atver Cilvēki cilni <strong>Gaidošie uzaicinājumi</strong>."
       ],
       "after": [
         "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Owner</strong> un <strong>Admin</strong> ir pārvaldības lomas. Organizācijas īpašnieki un administratori var pārvaldīt organizāciju un mitinātos norēķinos arī tās maksājumus. Komandas pārvaldības loma attiecas uz šo komandu.",
         "<strong>Member</strong> ir parastā loma personai, kas strādā komandā. <strong>Viewer</strong>, ja pieejams, piešķir ierobežotāku piekļuvi.",
+        "Organizācijas īpašniekiem un administratoriem ir vienādas pārvaldības tiesības. Tikai īpašnieks var <handOver>nodot īpašumtiesības</handOver>. Īpašnieku parastā ceļā nevar noņemt, deaktivizēt vai piešķirt citu lomu.",
+        "<strong>Viesis</strong> ir kāds no ārpuses komandas, kas strādā tikai izvēlētos projektos. Skatiet <guests>Uzaicināt viesi</guests>.",
         "<strong>Organisation-wide</strong> komandas ietver visus organizācijas dalībniekus, arī nākamos. To īpašnieki un administratori nāk no organizācijas, tāpēc People šai komandai nav atsevišķa dalībnieku saraksta."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Izmantojiet savu komandas adresi",
+      "text": [
+        "Organizācijas īpašnieki un administratori var piesaistīt savam domēnam vienu komandu Nessie, kas pierakstās ar UnlikeOtherAI. Skatiet <ownAddress>Izmantojiet savu komandas adresi</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Pierakstīšanās problēmas",
+      "text": [
+        "Kad Nessie jūs izraksta vai nelaiž iekšā, ziņojums pasaka, kāpēc."
+      ],
+      "terms": [
+        {
+          "term": "Šī ierīce tika izrakstīta",
+          "meaning": "Kāds beidza šo sesiju, varbūt jūs no citas ierīces. Pierakstieties vēlreiz. Skatiet <sessions>Izrakstīt ierīci</sessions>."
+        },
+        {
+          "term": "Nevarējām apstiprināt jūsu piekļuvi šai komandai",
+          "meaning": "Pierakstīšanās pakalpojums nevarēja apstiprināt jūsu piekļuvi. Pierakstieties vēlreiz."
+        },
+        {
+          "term": "Jūsu piekļuve šai organizācijai ir izslēgta",
+          "meaning": "Lūdziet kādam no tās īpašniekiem vai administratoriem to ieslēgt atpakaļ vai pierakstieties ar citu kontu."
+        },
+        {
+          "term": "Vairs neesat šīs organizācijas dalībnieks",
+          "meaning": "Jūsu pierakstīšanās pakalpojums jūs vairs neuzskaita kā dalībnieku. Jautājiet organizācijas īpašniekam vai administratoram."
+        },
+        {
+          "term": "Pierakstīšanās tika atcelta vai pierakstīšanās laiks beidzies",
+          "meaning": "Sāciet pierakstīšanos no jauna."
+        },
+        {
+          "term": "Piekļuve šai komandai nav piešķirta",
+          "meaning": "Jautājiet komandas administratoram."
+        },
+        {
+          "term": "Mēs šobrīd nevaram pārbaudīt piekļuvi komandai, vai pierakstīšanās pakalpojums neatbildēja",
+          "meaning": "Pagaidiet brīdi un mēģiniet vēlreiz."
+        },
+        {
+          "term": "Šai komandai nepieciešama cita pierakstīšanās verifikācija",
+          "meaning": "Pierakstieties šai komandai vēlreiz."
+        },
+        {
+          "term": "Šajā ierīcē vairs neesat pierakstījies",
+          "meaning": "Pievienojiet kontu vēlreiz ar <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Ja ziņojums saka, ka lietotne nevar pabeigt jūsu organizācijas pierakstīšanos, atveriet savas organizācijas pierakstīšanās saiti tīmekļa pārlūkā."
+      ]
+    },
+    "approval": {
+      "title": "Uzaicinājumi, kas gaida apstiprinājumu",
+      "text": [
+        "Dažas organizācijas prasa, lai uzaicinājumu apstiprina administrators. Tad rādās <strong>Gaida organizācijas administratora apstiprinājumu.</strong> un to nevar nosūtīt atkārtoti vai atcelt no Nessie.",
+        "Apstiprinājumu sniedz jūsu pierakstīšanās pakalpojums, nevis Nessie. Lapā <strong>Pārskats</strong> redzams, cik uzaicinājumu to gaida."
+      ]
+    },
+    "handOver": {
+      "title": "Nodot īpašumtiesības",
+      "text": [
+        "To var izdarīt tikai īpašnieks un tikai aktīvai personai."
+      ],
       "steps": [
-        "Sadaļā Admin → Enterprise saglabājiet domēnu, pievienojiet norādītos DNS ierakstus un pārbaudiet DNS. Sākotnējā komandas adrese joprojām darbojas."
+        "Atveriet <strong>Admin</strong> → <strong>Cilvēki</strong> → <strong>Visi organizācijā</strong>.",
+        "Atveriet personu, kas kļūs par īpašnieku, un nospiediet <strong>Nodot īpašumtiesības</strong>.",
+        "Izlasiet jautājumu un vēlreiz nospiediet <strong>Nodot īpašumtiesības</strong>."
+      ],
+      "after": [
+        "Persona kļūst par organizācijas īpašnieku. Jūs kļūstat par <strong>Admin</strong> un paturat tādu pašu pārvaldības piekļuvi."
+      ]
+    },
+    "notConnected": {
+      "title": "Komanda, kas nav pieslēgta",
+      "text": [
+        "Ja komanda vairs nav saistīta ar jūsu pierakstīšanās pakalpojumu, tās dalībniekus nevar uzskaitīt un komandu nevar atvērt. Pierakstīšanās vēlreiz nepalīdz.",
+        "Nessie nav pogas, lai to atkal pieslēgtu. Administratoram komanda jāatjauno jūsu pierakstīšanās pakalpojumā."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Pārvaldīt automātisko piekļuvi",
+      "items": [
+        "Izslēdziet <strong>Pievienot cilvēkus automātiski</strong>, lai uzreiz pauzētu visus domēnus. Apstipriniet ar <strong>Pauzēt cilvēku pievienošanu</strong>.",
+        "Domēnam redzams <strong>Gaida DNS</strong>, <strong>Pārbaudīts — vēl nav ieslēgts</strong>, <strong>Ieslēgts</strong>, <strong>Pauzēts</strong> vai <strong>Atbrīvots</strong>. Personīgo e-pasta pakalpojumu sniedzējus izmantot nevar, un katrs apakšdomēns tiek pārbaudīts atsevišķi.",
+        "Ja DNS ieraksts vairs nedarbojas, nospiediet <strong>Izveidot jaunu ierakstu</strong>.",
+        "Nospiediet <strong>Pievienot jau esošus cilvēkus</strong>, lai pievienotu atbilstošos cilvēkus, kas pievienojās agrāk. Palaišanā redzams, cik tika pārbaudīti, atrasti, pievienoti, jau bija piekļuve vai neizdevās. <strong>Pārtraukt pievienošanu</strong> to beidz, un <strong>Palaist vēlreiz</strong> to atkārto.",
+        "Ja jūsu pierakstīšanās pakalpojums vairs nepieņem administratoru, kas iestatīja domēnu, nospiediet <strong>Atkārtoti autorizēt</strong>, pēc tam komandas nosaukumu.",
+        "<strong>Noņemt domēnu</strong> aptur noteikumu. Cilvēki paturēs piekļuvi, un domēnu varat pievienot vēlreiz.",
+        "Vienas komandas administrators var ieslēgt <strong>Pievienot šī domēna cilvēkus šai komandai</strong>."
       ]
     }
   }

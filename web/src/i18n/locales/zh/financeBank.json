@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "银行对账可以确认你的现金账簿与银行记录一致。你导入对账单，将每一行与已记录的分录匹配，然后结算该期间。你也可以连接银行，查看其余额和近期交易。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>财务</strong> › <strong>银行对账</strong>，包含<strong>未匹配行</strong>、<strong>已匹配行</strong>和<strong>对账单</strong>标签页。",
+      "在<strong>财务</strong> › <strong>账户</strong>下的某个账户中，选择<strong>银行对账</strong>。",
+      "<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>银行连接</strong>，或者在<strong>账户</strong>和<strong>银行对账</strong>页面上的<strong>银行连接</strong>按钮。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "text": [
+      "先在<financeCash>现金账簿</financeCash>中添加账户。匹配、导入和连接银行需要<strong>记账员</strong>角色；阅读者只能查看。如果你的团队有多个业务，这些页面会显示默认业务。"
+    ]
+  },
+  "connect": {
+    "title": "连接银行以查看余额",
+    "text": [
+      "连接是只读的。它不会在你的现金账簿中添加分录，也不会在对账单中添加行，因此你仍需用导入的文件进行对账。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>银行连接</strong>。",
+      "选择<strong>添加你的第一个银行连接</strong>或<strong>添加银行连接</strong>。",
+      "使用<strong>搜索国家或银行</strong>，或选择一个国家或<strong>所有银行</strong>，然后选中你的银行。",
+      "在 finAPI 中批准只读访问。返回后，表格会显示<strong>银行</strong>、<strong>已连接的账户</strong>和<strong>状态</strong>。",
+      "打开该连接，查看近期交易，即最近 30 天内最多 100 笔。选择<strong>刷新银行数据</strong>可更新这些交易。"
+    ],
+    "after": [
+      "状态包括<strong>等待银行同意</strong>、<strong>同意链接已过期</strong>、<strong>正在检查银行同意</strong>、<strong>Connected</strong>和<strong>正在断开</strong>。发起连接的人可以使用<strong>前往银行继续</strong>或<strong>检查连接</strong>来完成连接。",
+      "<strong>Disconnect</strong>会停止访问，并从你的团队中删除已保存的余额和交易。这需要一项单独的权限，记账员角色不包括此权限。",
+      "如果你的安装实例未设置银行连接，“财务”会提示该服务商不可用。"
+    ]
+  },
+  "import": {
+    "title": "导入对账单",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>银行对账</strong>，然后选择<strong>导入对账单</strong>。",
+      "选择<strong>账户</strong>，并填写<strong>对账单截止日期</strong>和<strong>银行期末余额</strong>。",
+      "添加<strong>对账单 CSV 文件</strong>，或选择<strong>改为粘贴 CSV</strong>。文件最大 512 KB、1,000 行，并以 UTF-8 格式保存。",
+      "选择<strong>检查导入</strong>。每一行会标记为<strong>新行</strong>或<strong>已保存</strong>，并列出错误。如有需要，请更正文件后再次检查。",
+      "选择<strong>导入对账单</strong>。新行会显示在<strong>未匹配行</strong>下。"
+    ],
+    "after": [
+      "列依次为 <code>reference,date,description,amount</code>，日期格式为 <code>YYYY-MM-DD</code>，金额使用小数点。收入为正数，支出为负数。",
+      "对于没有任何交易的期间，请上传只包含列标题的文件。截止日期应使用尚未为该账户提供对账单的未结期间内的日期，期末余额应为上一份对账单的期末余额；若是该账户的首份对账单，则使用账户的期初余额。",
+      "如果同一文件已经保存，请选择<strong>查看对账单</strong>。"
+    ]
+  },
+  "match": {
+    "title": "匹配对账单行",
+    "steps": [
+      "在<strong>未匹配行</strong>下，打开一行。<strong>可匹配的交易</strong>是同一账户中、带有相同正负号金额的分录。",
+      "选择该分录，然后在打开的窗口中选择<strong>匹配交易</strong>。",
+      "如果一行对应多笔分录，例如一笔转账及其手续费，请选择<strong>合并交易</strong>。选中两笔或更多未匹配的分录，且它们的总额正好等于该行。",
+      "选择<strong>匹配所选交易</strong>并确认。该行会移至<strong>已匹配行</strong>。"
+    ],
+    "after": [
+      "如果没有合适的分录，请选择<strong>打开交易</strong>，先记录该分录。要撤销匹配，请打开该行并选择<strong>移除匹配</strong>。如果对账单已关闭，则必须先将其重新打开。"
+    ]
+  },
+  "close": {
+    "title": "关闭对账单",
+    "steps": [
+      "打开<strong>对账单</strong>标签页并选中对账单。页面会显示<strong>账面余额</strong>、<strong>差额</strong>以及仍未匹配的内容。",
+      "使用<strong>审阅未匹配行</strong>处理剩余的内容。",
+      "当截止日期前的每一行和每笔交易都已匹配，且差额为零时，选择<strong>关闭对账单</strong>。状态会从<strong>Open</strong>变为<strong>Closed</strong>。"
+    ],
+    "after": [
+      "如果截止日期或期末余额有误，请选择<strong>更正对账单信息</strong>，并填写<strong>原因</strong>。<strong>下载原始 CSV</strong>会提供你导入的文件。"
+    ]
+  },
+  "reopen": {
+    "title": "重新打开已关闭的对账单",
+    "steps": [
+      "打开该账户最近一份已关闭的对账单。如果之后还有其他已关闭的对账单，请先将它们重新打开。",
+      "选择<strong>重新打开对账单</strong>，填写<strong>原因</strong>并确认。之后你就可以更改该期间内的匹配和分录。",
+      "对账单相符后，请再次关闭它。"
+    ],
+    "after": [
+      "<strong>对账单历史</strong>会保留所有更改记录。"
+    ]
+  },
+  "history": {
+    "title": "查看是谁更改了匹配",
+    "steps": [
+      "打开对账单行。",
+      "打开<strong>匹配历史</strong>。其中会显示每次更改的<strong>更改前</strong>和<strong>更改后</strong>内容、用户 ID 以及时间。",
+      "选择<strong>查看交易</strong>，打开对应的分录。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "对账单行",
+        "meaning": "银行文件中的一行记录。"
+      },
+      {
+        "term": "已匹配",
+        "meaning": "该行已关联到一笔或多笔现金账簿分录。"
+      },
+      {
+        "term": "账面余额",
+        "meaning": "你的现金账簿在对账单截止日期上显示的余额。"
+      },
+      {
+        "term": "差额",
+        "meaning": "银行期末余额与账面余额之间的差距。"
+      },
+      {
+        "term": "已关闭",
+        "meaning": "该期间已结束。在对账单重新打开之前，其匹配记录会被锁定。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "当程序或智能体请求更改匹配或对账单时，需要由本人批准：参见<financeAgents>Xero、智能体和审批</financeAgents>。"
+    ]
+  }
+}

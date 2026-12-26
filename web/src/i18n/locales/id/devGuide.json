@@ -8,7 +8,7 @@
     "items": [
       "Di Dev, buka Pekerjaan lalu pilih Alur kerja. Mulai dari templat atau kanvas kosong. Ketuk langkah untuk mengeditnya. Simpan draf lalu terbitkan versi. Edit rencana tiket di bagian dependensinya.",
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
-      "Menu Dev memiliki tiga halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu <strong>Memerlukan Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris per tiket. Sesi T3 Code Anda tercantum setelahnya di bawah <strong>T3 Sessions</strong>; tekan untuk membuka atau menutup daftar.",
+      "Menu Dev memiliki enam halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu <strong>Perlu Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris untuk setiap tiket. Sesi T3 Code Anda ada di bawah <strong>T3 Sessions</strong> setelahnya; tekan untuk membuka atau menutup daftar.",
       "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
       "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie terhubung dari luar, sebagai aplikasi</strong>, dan hanya jika pengembang memilihnya. Pengembang menyetujui koneksi di T3 Code dan bisa mencabutnya di sana.",
       "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code bersama thread lain milik pengembang.",
       "Di Dev, buka sesi T3 Code lokal Anda untuk membaca pesan terdahulu, mengirim instruksi, atau menghentikan proses. Anda tidak perlu masuk lagi. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
-      "<strong>Nessie hanya membaca thread yang dimulainya untuk tiket.</strong> Thread T3 Code lain milik pengembang tidak pernah dicantumkan atau dibaca di Nessie. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah. Di Dev, percakapan tiket hanya dapat dibaca."
+      "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code sendiri di samping thread lain milik pengembang, dengan nama proyek dan pekerjaannya, misalnya <strong>Situs web: Perbaiki formulir masuk</strong>. Satu thread mengerjakan seluruh tiket: kode, pengujian, dan peninjauan perubahannya. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah. Di Dev, percakapan tiket hanya dapat dibaca."
     ],
     "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya."
   },
@@ -89,7 +89,7 @@
       "<strong>Komputer Anda:</strong> pekerjaan Anda sendiri didahulukan. Komputer ini menerima tiket tim hanya saat Anda meminjamkannya.",
       "<strong>Dibagikan dengan Anda:</strong> komputer orang lain yang boleh Anda gunakan."
     ],
-    "columns": "Ikon hijau menandakan bahwa komputer sedang online. Setiap baris menunjukkan berapa <strong>Sesi coding</strong> yang berjalan dari jumlah yang diizinkan mesin (<strong>4 dari 6 terpakai</strong>) dan, di bawahnya, <strong>Menerima pekerjaan</strong> atau alasannya tidak; apakah <strong>Build</strong> boleh berjalan; serta <strong>Beban</strong>, yaitu CPU dan memori. Beban dibaca selama halaman terbuka; <strong>Tidak ada pembacaan</strong> berarti mesin belum melapor dalam 30 detik terakhir, sering kali karena offline. Pilih <strong>Beban langsung</strong> untuk pembacaan langsung semua mesin.",
+    "columns": "Ikon hijau berarti komputer sedang daring. Setiap baris menampilkan berapa <strong>Sesi pengodean</strong> yang berjalan dari jumlah yang diizinkan mesin (<strong>4 dari 6 digunakan</strong>) dan, di bawahnya, <strong>Menerima pekerjaan</strong> atau alasan mengapa tidak; apakah <strong>Build</strong> boleh berjalan; serta <strong>Beban</strong>, CPU, dan memorinya. Beban dibaca selama halaman terbuka; <strong>Tidak ada pembacaan</strong> berarti mesin belum melapor dalam 30 detik terakhir, sering kali karena sedang luring. Pilih <strong>Beban langsung</strong> untuk pembacaan langsung dari setiap mesin, atau <strong>Build</strong> untuk build tim.",
     "t3": "Bagian <strong>T3 Code</strong> di bawah mencantumkan koneksi T3 Code yang dipakai Dev, apakah masing-masing <strong>Terhubung</strong>, dan komputer tempat ia <strong>Berjalan di</strong>.",
     "figure": {
       "alt": "Halaman Mesin di Dev: mesin tim, komputer Anda, dan komputer yang dibagikan dengan Anda, masing-masing dengan sesi coding terpakai, build, dan beban, lalu koneksi T3 Code.",
@@ -100,6 +100,7 @@
     "intro": "Builderella membagi tugas build dan pengujian di antara mesin yang tersedia. Jika dasbor tidak muncul, pastikan Nessie Computer terhubung di mesin yang menjalankan pengontrol.",
     "dashboard": "Di Nessie Computer pribadi yang menjalankan pengontrol, masuk dengan bella login dan izinkan Builderella di aplikasi lokal. Di Dev › Builderella pilih grup dan masuk dengan token Builderella Anda. Berpindah grup akan mengakhiri sesi.",
     "adaptive": "Di Builderella, buka Machines untuk membandingkan penggunaan CPU rata-rata dan batas sementara untuk pekerjaan baru. Pilih komputer untuk melihat alasan penurunan batas dan kemajuan pemulihannya.",
+    "caching": "Overview menampilkan cakupan cache pada build terbaru, dan Jobs menandai proses dengan Warm cache, Cold cache, Cached, atau No cache beserta filter Needs optimization. Buka pekerjaan untuk melihat saran optimasi serta memori atau CPU yang dipesan berlebihan, atau periksa Queue untuk saran pemangkasan antrean yang menumpuk.",
     "title": "Dev › Machines › Builds",
     "text": "Dengan akses ke Builderella tim, bandingkan CPU dan memori yang dicadangkan dengan pemakaian nyata. Buka build untuk melihat langkah dan waktu tunggu. Durasi panjang saja bukan bukti kemacetan. Minta asisten menyelidiki. Penghentian memerlukan izin dan konfirmasi terpisah. Sumber daya dilepas setelah pembersihan. Build bersama bisa tetap berjalan setelah Anda keluar. Jika data tidak muncul, minta administrator memeriksa koneksi tim dan akses Anda ke proyek serta komputer. Di obrolan proyek, tanyakan kepada CTO tentang build proyek tersebut. Hanya Anda yang bisa melihat detail pribadi dalam jawaban. Pemicu pribadi menggunakan izin pemiliknya. Pemicu tim menggunakan izin agen dan mengecualikan komputer pribadi. Mengerjakan tiket tidak memberi akses ke build.",
     "revision": "Buka tiket di Dev › Work untuk melihat build yang tertaut. Detail build menampilkan revisi kode sumber dan hasil pemeriksaan independen jika tersedia. Setelah revisi baru di-push, hasil sebelumnya tetap terkait dengan revisi yang diuji."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev di aplikasi ponsel",
-    "intro": "Di aplikasi ponsel, buka <strong>Lainnya</strong> dan pilih <strong>Dev</strong>. Dev terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu tiket yang memerlukan Anda dan tiket yang sedang dikerjakan). Tarik ke bawah di layar mana pun untuk memuatnya ulang.",
+    "intro": "Di aplikasi ponsel, buka <strong>Lainnya</strong> dan pilih <strong>Dev</strong>. Halaman ini terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu tiket yang perlu Anda tangani dan tiket yang sedang dikerjakan), dan Anda dapat menarik ke bawah pada layar mana pun untuk membacanya lagi.",
     "items": [
       "<strong>Pekerjaan</strong>: beralih antara <strong>Sedang dikerjakan</strong> dan <strong>Selesai</strong>, lalu buka sebuah tiket.",
       "Sebuah tiket: baca tahapnya, sesi coding-nya, dan <strong>Yang terjadi</strong>, lalu pilih platform atau mesin di <strong>Tempat berjalan</strong>. Saat sebuah sesi menunggu Anda, tekan <strong>Jawab di T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Buka <strong>Dev → DeepTest</strong> untuk membaca contoh laporan dan mencoba pemeriksaan identitas serta perjanjian dengan data contoh.",
-    "access": "Setelah itu, buka <strong>Akses</strong> untuk melihat contoh perjanjian dan status pemeriksaan identitas yang disimulasikan. Daftar orang muncul saat ada proyek keamanan di tab ini."
+    "preview": "Buka <strong>Dev → DeepTest</strong> untuk meminta kode di sebuah repositori diperiksa dari kelemahan keamanan. Sebelum tinjauan pertama, Anda memverifikasi identitas Anda dan organisasi Anda menyetujui perjanjian DeepTest.",
+    "access": "<deepTest>Jalankan tinjauan keamanan pada sebuah repositori</deepTest> menjelaskan setiap langkah, cara membaca temuan, dan siapa yang dapat melihatnya."
+  },
+  "dashboard": {
+    "title": "Pantau beban komputer dan kuota akun",
+    "steps": [
+      "Buka <strong>Dev → Mesin</strong> dan pilih <strong>Beban langsung</strong> untuk setiap mesin, atau buka satu mesin dan pilih <strong>Monitor</strong>.",
+      "Pilih tata letak: <strong>Pengukur</strong>, <strong>Batang</strong> atau <strong>Riwayat</strong>. Pilihan Anda diingat di perangkat.",
+      "Baca <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memori</strong>, <strong>Disk</strong> dan <strong>VRAM</strong>, dengan riwayat 60 detik terakhir. <strong>Proses teratas</strong> mencantumkan apa yang memakai mesin, dengan tabel lengkap di halaman mesin itu sendiri.",
+      "Baca <strong>Kuota akun</strong> untuk batas langganan aplikasi pengodean yang masuk di komputer Anda, termasuk Claude Code, Codex, Kimi, situs web Grok, Grok Build, Cursor, Antigravity dan OpenCode Go. Jatah mingguan ditampilkan lebih dulu, dengan waktu reset-nya."
+    ],
+    "terms": [
+      {
+        "term": "Langsung",
+        "meaning": "Pembacaan sedang masuk."
+      },
+      {
+        "term": "Menghubungkan…",
+        "meaning": "Nessie sedang membuka pembacaan."
+      },
+      {
+        "term": "Tidak merespons",
+        "meaning": "Komputer tidak menjawab."
+      },
+      {
+        "term": "Menunggu pembacaan sistem",
+        "meaning": "Komputer terhubung tetapi belum mengirim pembacaan."
+      },
+      {
+        "term": "Pembacaan terakhir",
+        "meaning": "Angkanya sudah lama. Angka itu berasal dari laporan terakhir yang diterima."
+      },
+      {
+        "term": "Pembacaan tidak bisa dimuat",
+        "meaning": "Nessie tidak dapat mengambil pembacaan."
+      }
+    ],
+    "after": [
+      "Hanya orang yang menghubungkan komputer yang dapat melihat kuota akunnya. Akun yang masuk di beberapa komputer ditampilkan sekali dan tidak dijumlahkan. Pembacaan hanya dikumpulkan selama ada yang melihatnya. Untuk batas situs web Grok, buka aplikasi SysMon di komputer itu dan masuk ke Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Baca apa yang sedang dilakukan sebuah build",
+    "text": [
+      "Setiap build menampilkan <strong>Berlalu</strong>, <strong>Dicadangkan</strong>, <strong>Langkah</strong> dan <strong>Aktivitas terakhir</strong>, dengan salah satu kata berikut. <strong>Tanya asisten Anda</strong> membuka percakapan dengan Asisten Pribadi Anda tentang build itu dan membiarkannya tetap berjalan."
+    ],
+    "terms": [
+      {
+        "term": "Menunggu",
+        "meaning": "Build belum dimulai."
+      },
+      {
+        "term": "Tidak bisa mulai",
+        "meaning": "Setiap hambatan yang dilaporkan untuknya bersifat permanen, sehingga menunggu tidak akan membantu."
+      },
+      {
+        "term": "Berjalan",
+        "meaning": "Build sedang bekerja."
+      },
+      {
+        "term": "Sunyi",
+        "meaning": "Build sedang berjalan dan belum mencetak apa pun untuk beberapa waktu."
+      },
+      {
+        "term": "Tampak macet",
+        "meaning": "Builderella tidak melaporkan keluaran, dan selama sedikitnya satu menit prosesor serta memori hampir tidak berubah."
+      },
+      {
+        "term": "Pemakaian tidak diketahui",
+        "meaning": "Tidak ada pembacaan berapa banyak yang dipakai build."
+      },
+      {
+        "term": "Melebihi jatahnya",
+        "meaning": "Build memakai lebih banyak daripada yang dicadangkannya. Batas bersifat anjuran, sehingga build dapat melakukan ini."
+      },
+      {
+        "term": "Tidak ada laporan",
+        "meaning": "Mesin yang menjalankannya berhenti melapor. Build mungkin masih berjalan."
+      },
+      {
+        "term": "Sedang dihentikan",
+        "meaning": "Nessie menunggu Builderella mengonfirmasi pembersihan dan melepaskan apa yang dipegang build."
+      },
+      {
+        "term": "Dihentikan",
+        "meaning": "Build telah dihentikan."
+      },
+      {
+        "term": "Selesai",
+        "meaning": "Build telah selesai."
+      },
+      {
+        "term": "Memeriksa pembersihan",
+        "meaning": "Build telah selesai dan pembersihannya sedang diperiksa."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Hentikan build atau tinggalkan build bersama",
+    "text": [
+      "Tombol hanya muncul saat Anda memegang kendali atas build."
+    ],
+    "steps": [
+      "Buka build.",
+      "Pilih <strong>Hentikan build</strong> untuk build yang sedang berjalan, <strong>Hapus dari antrean</strong> untuk build yang sedang menunggu, atau <strong>Tinggalkan build bersama</strong> untuk build yang juga ditunggu orang lain.",
+      "Baca konfirmasinya. Untuk build yang sudah dimulai, centang <strong>Saya mengerti bahwa pekerjaan mungkin masih berlangsung.</strong>",
+      "Konfirmasi, atau pilih <strong>Biarkan tetap berjalan</strong> jika Anda berubah pikiran."
+    ],
+    "after": [
+      "Sumber daya tetap dicadangkan sampai pembersihan dikonfirmasi. Meninggalkan build bersama dapat membuatnya tetap berjalan: orang lain masih dapat memakainya, dan Builderella hanya menghentikannya jika Anda yang terakhir. Jika Nessie mengatakan penghentian belum dikonfirmasi, periksa Builderella sebelum mencoba lagi."
+    ]
+  },
+  "failingCi": {
+    "title": "Pantau pemeriksaan yang gagal di repositori Anda",
+    "text": [
+      "<strong>CI gagal</strong> mencantumkan pull request dengan pemeriksaan yang gagal di repositori yang Anda pilih. Halaman ini membacanya melalui koneksi GitHub tim, bukan melalui komputer Anda."
+    ],
+    "steps": [
+      "Buka <strong>Dev → CI gagal</strong>. Jika GitHub belum terhubung, pilih <strong>Kelola koneksi GitHub</strong>.",
+      "Pilih <strong>Pilih repositori</strong>, cari setiap repositori dengan <strong>Cari repositori GitHub</strong>, pilih, lalu pilih <strong>Selesai</strong>. Hanya repositori yang dipilih yang diperiksa.",
+      "Atur <strong>Pull request per repositori</strong> (mulai dari 3, antara 1 dan 20).",
+      "Pilih <strong>Urutkan menurut</strong>: <strong>Yang baru diperbarui dulu</strong>, <strong>Pembaruan terlama dulu</strong> atau <strong>Nama repositori</strong>.",
+      "Pilih <strong>Muat ulang</strong> untuk membaca pemeriksaan lagi."
+    ],
+    "after": [
+      "Pilihan repositori, batas, dan urutan disimpan di perangkat yang Anda pakai. Jika sebagian hasil tidak dapat dibaca, halaman menyatakan bahwa daftar mungkin tidak lengkap dan tidak melaporkannya sebagai lulus."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Setujui T3 untuk berjalan di komputer, dan impor riwayat T3",
+    "text": [
+      "Langkah-langkah ini untuk komputer Windows, dari tab <strong>Sesi</strong> milik komputer. Permintaannya datang dari Nessie Computer di mesin itu, jadi tidak ada yang tercantum sebelum mesin itu menawarkannya."
+    ],
+    "steps": [
+      "Buka komputer, pilih <strong>Sesi</strong>, lalu pilih <strong>Izin eksekusi T3</strong>.",
+      "Di bawah <strong>Izinkan T3 berjalan di komputer ini</strong>, pilih <strong>Tinjau permintaan</strong> pada permintaan yang tersedia.",
+      "Konfirmasi permintaan di dialog Nessie Computer yang dilindungi di komputer, lalu muat ulang halaman.",
+      "Masukkan kode masuk dan pilih <strong>Setujui untuk tim ini</strong>. Izin berlaku hingga 24 jam. <strong>Cabut izin</strong> mengakhirinya dan tidak membatalkan pekerjaan yang sudah dijalankan.",
+      "Untuk membawa sesi T3 sebelumnya, pemilik komputer memilih <strong>Impor riwayat T3</strong>, lalu <strong>Minta izin</strong> untuk sumber yang ditawarkan komputer, lalu <strong>Tinjau izin</strong> dan menyetujui dengan kode masuk. Setelah itu, kirim permintaan <strong>Impor riwayat T3 yang disimpan</strong> dan konfirmasi di Nessie Computer."
+    ],
+    "after": [
+      "Jika halaman mengatakan tidak ada permintaan yang tersedia saat ini, buka Nessie Computer di komputer dan periksa bahwa layanan yang dilindungi terhubung. Jika halaman mengatakan komputer belum menawarkan sumber riwayat T3 yang disimpan, tidak ada riwayat untuk diimpor. Mencabut izin impor tidak menghapus riwayat yang sudah disalin."
+    ]
   }
 }

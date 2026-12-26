@@ -69,7 +69,7 @@
       "<strong>Ad</strong>, <strong>Ne için</strong> ve <strong>Önce şurada yazıldı</strong> alanlarını doldurun, ardından <strong>Şablon oluştur</strong>’a basın.",
       "Her kanal için metni yazın. Bir kısa mesaj en fazla 1.600 karakter olabilir; bir e-postanın bir konusu ve bir iletisi vardır.",
       "Diğerlerini eklemek için <strong>Bir dil ekle</strong>’ye basın ya da ilk dilde <strong>Çevir…</strong>’ü kullanın.",
-      "WhatsApp için metnin menüsünü açın ve <strong>Onay için gönder</strong>’i seçin. Meta, bir konuşma açabilmeden önce her WhatsApp metnini denetler."
+      "WhatsApp metninin menüsünde <strong>Onaya gönder</strong> seçeneği vardır. <channels>Müşteri kanalları</channels> altında bağlanmış bir WhatsApp numarasıyla çalışmaz."
     ],
     "after": [
       "Bir şablon, <strong>Şablon ekle</strong> ile gelen kutusundaki bir yanıta da konabilir."
@@ -159,7 +159,7 @@
     "items": [
       "Bir grup en fazla 500 kişiye ulaşır ve kimse 24 saat içinde birden fazla grup almaz.",
       "Pazarlama kısa mesajlarına bir çıkış satırı, pazarlama e-postalarına ise bir abonelikten çıkma bağlantısı, sizin için eklenir.",
-      "WhatsApp grupları kurabilir ve şablonlarının onaylanmasını sağlayabilirsiniz, ancak WhatsApp grupları henüz teslim edilmiyor. Şimdilik kısa mesaj ya da e-posta kullanın.",
+      "WhatsApp toplu gönderimleri henüz iletilmiyor ve <channels>Müşteri kanalları</channels> altında bağlanmış bir WhatsApp numarası şablon onayı alamaz. Şimdilik metin ya da e-posta kullanın.",
       "Outbox, kısa mesaj ve e-posta kanallarında çalışır. Kişisel Asistan Outbox iletileri hazırlamaz; bunu kanaldaki bir ajan yapar."
     ]
   }

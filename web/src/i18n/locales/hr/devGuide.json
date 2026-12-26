@@ -8,7 +8,7 @@
     "items": [
       "U odjeljku Dev otvorite Rad i odaberite Tijekovi rada. Počnite od predloška ili praznog platna. Dodirnite korak za uređivanje. Spremite skicu i objavite verziju. Plan tiketa uredite u njegovim ovisnostima.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
-      "Izbornik odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Trebaju vas</strong> i <strong>Zadaci u tijeku</strong> s jednim retkom po zadatku. Vaše sesije T3 Code nalaze se nakon njih pod <strong>T3 Sessions</strong>; pritisnite za otvaranje ili zatvaranje popisa.",
+      "Dev izbornik ima šest stranica: <strong>Rad</strong>, <strong>Strojevi</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, zatim <strong>Čeka vas</strong> i <strong>Tiketi u tijeku</strong> s jednim retkom po tiketu. Vaše sesije T3 Code nalaze se pod <strong>T3 Sessions</strong> iza njih; pritisnite ga da otvorite ili zatvorite popis.",
       "Na telefonu se Dev otvara na svom izborniku. Ondje odaberite <strong>Rad</strong> ili zadatak.",
       "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> grafikonom prikazuje opterećenje procesora i grafičke kartice u posljednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie se s njim povezuje izvana, kao aplikacija</strong>, i samo kada programer to odluči. Programer odobrava vezu u T3 Codeu i ondje je može opozvati.",
       "<strong>Nit koju Nessie pokrene za zadatak obična je nit u T3 Codeu.</strong> Pojavljuje se u aplikacijama samog T3 Codea uz ostale programerove niti.",
       "U odjeljku Dev otvorite lokalnu sesiju T3 Code da biste pročitali ranije poruke, poslali upute ili zaustavili izvršavanje. Ne morate se ponovno prijaviti. Pomaknite se prema gore u sesiji T3 Code kako bi se starije poruke automatski učitale.",
-      "<strong>Nessie čita samo niti koje je pokrenuo za zadatke.</strong> Ostale programerove niti u T3 Codeu nikada se ne navode niti čitaju u Nessieju. U zadatku vidite radnu granu i model iz posljednjeg pokretanja. Nakon prekida veze nastavite istu sesiju. Nakon svakog slanja izmjena potreban je novi pregled. Vlasnik računala zasebno odobrava svaki zahtjev za postavljanje. Razgovori o zadacima u odjeljku Dev dostupni su samo za čitanje."
+      "<strong>Nit koju Nessie pokrene za zadatak obična je nit u T3 Codeu.</strong> Vidi se u aplikacijama T3 Codea uz ostale programerove niti i nosi naziv projekta i posla, na primjer <strong>Web-stranica: Popravi obrazac za prijavu</strong>. Jedna nit obavlja cijeli zadatak: kod, testove i pregled izmjene. U zadatku vidite radnu granu i model iz posljednjeg pokretanja. Nakon prekida veze nastavite istu sesiju. Nakon svakog slanja izmjena potreban je novi pregled. Vlasnik računala zasebno odobrava svaki zahtjev za postavljanje. Razgovori o zadacima u odjeljku Dev dostupni su samo za čitanje."
     ],
     "native": "Dev prikazuje sesije T3 Code. Programske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: otvorite ih iz njihova zadatka ili iz razgovora koji ih je pokrenuo."
   },
@@ -89,7 +89,7 @@
       "<strong>Vaša računala:</strong> vaš je rad na prvom mjestu. Timske zadatke preuzimaju samo kada ih posudite.",
       "<strong>Podijeljeno s vama:</strong> tuđa računala koja smijete koristiti."
     ],
-    "columns": "Zelena ikona znači da je računalo na mreži. Svaki redak prikazuje koliko <strong>Programskih sesija</strong> radi od koliko ih stroj dopušta (<strong>4 od 6 zauzeto</strong>) i ispod toga <strong>Prima posao</strong> ili zašto ne; smiju li se pokretati <strong>Buildovi</strong>; te njegovo <strong>Opterećenje</strong>, procesor i memoriju. Opterećenje se očitava dok je stranica otvorena; <strong>Nema očitanja</strong> znači da se stroj nije javio u posljednjih 30 sekundi, često zato što je izvan mreže. Odaberite <strong>Opterećenje uživo</strong> za očitanja uživo sa svih strojeva.",
+    "columns": "Zelena ikona znači da je računalo na mreži. Svaki redak pokazuje koliko <strong>Sesija kodiranja</strong> radi od koliko ih stroj dopušta (<strong>4 od 6 u upotrebi</strong>) i ispod toga <strong>Preuzima posao</strong> ili zašto ne; smiju li se pokretati <strong>Buildovi</strong>; te njegovo <strong>Opterećenje</strong>, CPU i memoriju. Opterećenje se očitava dok je stranica otvorena; <strong>Nema očitanja</strong> znači da stroj nije javio stanje u zadnjih 30 sekundi, često zato što je isključen. Odaberite <strong>Opterećenje uživo</strong> za očitanja uživo svakog stroja ili <strong>Buildovi</strong> za buildove tima.",
     "t3": "Odjeljak <strong>T3 Code</strong> na dnu navodi veze s T3 Codeom koje Dev koristi, je li svaka <strong>Povezana</strong> i računalo na kojem <strong>Radi</strong>.",
     "figure": {
       "alt": "Stranica Strojevi u odjeljku Dev: timski strojevi, vaša računala i računala podijeljena s vama, svako sa zauzetim programskim sesijama, buildovima i opterećenjem, a zatim veze s T3 Codeom.",
@@ -100,6 +100,7 @@
     "intro": "Builderella raspoređuje izgradnju i testiranje na slobodna računala. Ako se nadzorna ploča ne prikaže, provjerite je li Nessie Computer povezan na računalu s kontrolerom.",
     "dashboard": "Na privatnom računalu Nessie Computer s kontrolerom prijavite se naredbom bella login i dopustite Builderellu u lokalnim aplikacijama. U odjeljku Dev › Builderella odaberite grupu i prijavite se svojim tokenom za Builderellu. Promjenom grupe odjavljujete se.",
     "adaptive": "U aplikaciji Builderella otvorite Machines i usporedite prosječno korištenje procesora i privremena ograničenja za nove zadatke. Odaberite računalo da biste vidjeli zašto je ograničenje smanjeno i kako napreduje oporavak.",
+    "caching": "Overview prikazuje pokrivenost predmemorijom u nedavnim gradnjama, a Jobs označava pokretanja oznakama Warm cache, Cold cache, Cached ili No cache uz filtar Needs optimization. Otvorite zadatak kako biste pregledali savjete za optimizaciju i prekomjerno rezerviranu memoriju ili CPU, ili provjerite Queue za prijedloge čišćenja nagomilanog reda.",
     "title": "Dev › Machines › Builds",
     "text": "Uz pristup timskom servisu Builderella usporedite rezervirani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite pomoćnika da provjeri. Za prekid trebate ovlast i zasebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može se nastaviti bez vas. Ako nema očitanja, zamolite administratora da provjeri vezu tima i vaš pristup projektu i računalu. U razgovoru o projektu pitajte tehničkog direktora o izgradnjama projekta. Samo vi vidite privatne podatke u odgovoru. Privatni okidači koriste ovlasti vlasnika. Timski okidači koriste ovlasti agenta i izostavljaju privatna računala. Rad na zadatku ne daje pristup međuverzijama.",
     "revision": "Otvorite zadatak u Dev › Work da vidite povezane buildove. Pojedinosti prikazuju reviziju izvornog koda i rezultat neovisne provjere ako je dostupan. Nakon slanja nove revizije raniji rezultat ostaje povezan s testiranom revizijom."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev u aplikacijama za telefon",
-    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svojem izborniku (<strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji trebaju vas i zadaci u tijeku), a povlačenjem prema dolje na bilo kojem zaslonu ponovno ga učitavate.",
+    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svom izborniku (<strong>Rad</strong>, <strong>Strojevi</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, zatim tiketi koji čekaju vas i tiketi u tijeku), a na bilo kojem zaslonu možete povući prema dolje da ga ponovno pročitate.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U tijeku</strong> i <strong>Dovršeno</strong> te otvorite zadatak.",
       "Zadatak: pročitajte njegovu fazu, njegove programske sesije i <strong>Što se dogodilo</strong>, a pod <strong>Gdje se izvršava</strong> odaberite platformu ili stroj. Kad sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Otvorite <strong>Dev → DeepTest</strong> kako biste pročitali primjer izvješća i isprobali provjeru identiteta i sporazum na oglednim podacima.",
-    "access": "Zatim otvorite <strong>Pristup</strong> kako biste vidjeli primjer sporazuma i simulirani status provjere identiteta. Popis osoba prikazuje se kada se na ovoj kartici nalazi sigurnosni projekt."
+    "preview": "Otvorite <strong>Dev → DeepTest</strong> da se kod u repozitoriju pregleda zbog sigurnosnih slabosti. Prije prvog pregleda potvrđujete svoj identitet, a vaša organizacija potpisuje DeepTest sporazum.",
+    "access": "<deepTest>Pokrenite sigurnosni pregled repozitorija</deepTest> objašnjava svaki korak, kako čitati nalaze i tko ih može vidjeti."
+  },
+  "dashboard": {
+    "title": "Pratite opterećenje računala i kvote računa",
+    "steps": [
+      "Otvorite <strong>Dev → Strojevi</strong> i odaberite <strong>Opterećenje uživo</strong> za svaki stroj ili otvorite jedan stroj i odaberite <strong>Nadzor</strong>.",
+      "Odaberite prikaz: <strong>Mjerači</strong>, <strong>Stupci</strong> ili <strong>Povijest</strong>. Vaš izbor pamti se na uređaju.",
+      "Pročitajte <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memorija</strong>, <strong>Disk</strong> i <strong>VRAM</strong>, s poviješću zadnjih 60 sekundi. <strong>Najvažniji procesi</strong> navodi što troši stroj, a potpuna tablica nalazi se na stranici samog stroja.",
+      "Pročitajte <strong>Kvote računa</strong> za ograničenja pretplate aplikacija za kodiranje prijavljenih na vašim računalima, uključujući Claude Code, Codex, Kimi, Grok web-mjesto, Grok Build, Cursor, Antigravity i OpenCode Go. Tjedna kvota prikazuje se prva, uz vrijeme kad se resetira."
+    ],
+    "terms": [
+      {
+        "term": "Uživo",
+        "meaning": "Očitanja stižu."
+      },
+      {
+        "term": "Povezivanje…",
+        "meaning": "Nessie otvara očitanja."
+      },
+      {
+        "term": "Ne odgovara",
+        "meaning": "Računalo ne odgovara."
+      },
+      {
+        "term": "Čeka se očitanje sustava",
+        "meaning": "Računalo je povezano, ali još nije poslalo očitanja."
+      },
+      {
+        "term": "Posljednje očitanje",
+        "meaning": "Brojke su stare. Potječu iz posljednjeg primljenog izvješća."
+      },
+      {
+        "term": "Očitanja nisu učitana",
+        "meaning": "Nessie nije mogao dohvatiti očitanja."
+      }
+    ],
+    "after": [
+      "Kvote računa vidi samo osoba koja je povezala računalo. Račun prijavljen na više računala prikazuje se jednom i ne zbraja se. Očitanja se prikupljaju samo dok ih netko gleda. Za ograničenja Grok web-mjesta otvorite aplikaciju SysMon na tom računalu i prijavite se u Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Pročitajte što build radi",
+    "text": [
+      "Svaki build prikazuje <strong>Proteklo</strong>, <strong>Rezervirano</strong>, <strong>Koraci</strong> i <strong>Posljednja aktivnost</strong>, s jednom od ovih riječi. <strong>Pitajte svog asistenta</strong> otvara razgovor s vašim osobnim asistentom o buildu i ostavlja ga da radi."
+    ],
+    "terms": [
+      {
+        "term": "Čeka",
+        "meaning": "Build nije započeo."
+      },
+      {
+        "term": "Ne može započeti",
+        "meaning": "Svaka prijavljena prepreka za njega je trajna, pa čekanje neće pomoći."
+      },
+      {
+        "term": "Pokreće se",
+        "meaning": "Build radi."
+      },
+      {
+        "term": "Tiho",
+        "meaning": "Build radi, a dulje vrijeme ništa nije ispisao."
+      },
+      {
+        "term": "Čini se zastalo",
+        "meaning": "Builderella ne javlja nikakav ispis, a procesor i memorija se u barem jednoj minuti gotovo nisu promijenili."
+      },
+      {
+        "term": "Potrošnja nepoznata",
+        "meaning": "Nema očitanja koliko build troši."
+      },
+      {
+        "term": "Iznad svog udjela",
+        "meaning": "Build troši više nego što je rezervirao. Ograničenja su savjetodavna, pa buildovi to mogu činiti."
+      },
+      {
+        "term": "Nema izvješća",
+        "meaning": "Stroj koji ga izvodi prestao je javljati stanje. Build i dalje može raditi."
+      },
+      {
+        "term": "Zaustavlja se",
+        "meaning": "Nessie čeka da Builderella potvrdi čišćenje i oslobađanje onoga što je build držao."
+      },
+      {
+        "term": "Zaustavljeno",
+        "meaning": "Build je zaustavljen."
+      },
+      {
+        "term": "Završeno",
+        "meaning": "Build je završio."
+      },
+      {
+        "term": "Provjera čišćenja",
+        "meaning": "Build je završio i provjerava se njegovo čišćenje."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Zaustavite build ili napustite zajednički",
+    "text": [
+      "Gumbi se pojavljuju samo kad vi kontrolirate build."
+    ],
+    "steps": [
+      "Otvorite build.",
+      "Odaberite <strong>Zaustavi build</strong> za pokrenuti build, <strong>Ukloni iz reda</strong> za onaj koji čeka ili <strong>Napusti zajednički build</strong> za onaj na kojem čekaju i drugi.",
+      "Pročitajte potvrdu. Za build koji je već počeo označite <strong>Razumijem da rad možda još traje.</strong>",
+      "Potvrdite ili odaberite <strong>Nastavi s radom</strong> ako si predomislite."
+    ],
+    "after": [
+      "Resursi ostaju rezervirani dok se čišćenje ne potvrdi. Napuštanje zajedničkog builda može ga ostaviti da radi dalje: drugi ga i dalje mogu koristiti, a Builderella ga zaustavlja samo ako ste bili zadnji. Ako Nessie kaže da zaustavljanje nije potvrđeno, provjerite Builderellu prije novog pokušaja."
+    ]
+  },
+  "failingCi": {
+    "title": "Pratite neuspjele provjere u svojim repozitorijima",
+    "text": [
+      "<strong>CI koji ne prolazi</strong> navodi pull requeste s neuspjelim provjerama u repozitorijima koje odaberete. Čita ih kroz GitHub vezu tima, a ne kroz vaša računala."
+    ],
+    "steps": [
+      "Otvorite <strong>Dev → CI koji ne prolazi</strong>. Ako GitHub nije povezan, odaberite <strong>Upravljaj GitHub vezom</strong>.",
+      "Odaberite <strong>Odaberi repozitorije</strong>, pronađite svaki pomoću <strong>Pretraži GitHub repozitorije</strong>, označite ga i odaberite <strong>Gotovo</strong>. Provjeravaju se samo odabrani repozitoriji.",
+      "Postavite <strong>Pull requesti po repozitoriju</strong> (za početak 3, od 1 do 20).",
+      "Odaberite <strong>Razvrsti po</strong>: <strong>Prvo nedavno ažurirani</strong>, <strong>Prvo najstarije ažurirani</strong> ili <strong>Naziv repozitorija</strong>.",
+      "Odaberite <strong>Osvježi</strong> da ponovno pročitate provjere."
+    ],
+    "after": [
+      "Izbor repozitorija, ograničenje i redoslijed razvrstavanja spremaju se na uređaju koji koristite. Ako neki rezultati nisu mogli biti pročitani, stranica kaže da popis možda nije potpun i ne prikazuje ih kao uspješne."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Odobrite T3 da radi na računalu i uvezite T3 povijest",
+    "text": [
+      "Ovi koraci vrijede za Windows računala, s kartice <strong>Sesije</strong> računala. Zahtjeve šalje Nessie Computer na tom stroju, pa se ništa ne prikazuje dok on ne ponudi zahtjev."
+    ],
+    "steps": [
+      "Otvorite računalo, odaberite <strong>Sesije</strong> i odaberite <strong>Dopuštenje za izvršavanje T3</strong>.",
+      "Pod <strong>Dopusti T3 da radi na ovom računalu</strong> odaberite <strong>Pregledaj zahtjev</strong> uz dostupan zahtjev.",
+      "Potvrdite zahtjev u zaštićenom dijalogu Nessie Computera na računalu, pa osvježite stranicu.",
+      "Unesite kôd za prijavu i odaberite <strong>Odobri za ovaj tim</strong>. Dopuštenje traje do 24 sata. <strong>Opozovi dopuštenje</strong> ga završava i ne poništava rad koji je već izvršen.",
+      "Da biste prenijeli ranije sesije T3, vlasnik računala odabire <strong>Uvezi T3 povijest</strong>, zatim <strong>Zatraži dopuštenje</strong> za izvor koji računalo nudi, pa <strong>Pregledaj dopuštenje</strong> i odobrava kodom za prijavu. Nakon toga pošaljite zahtjev <strong>Uvezi sačuvanu T3 povijest</strong> i potvrdite ga u Nessie Computeru."
+    ],
+    "after": [
+      "Ako stranica kaže da trenutačni zahtjev nije dostupan, otvorite Nessie Computer na računalu i provjerite je li njegova zaštićena usluga povezana. Ako kaže da računalo nije ponudilo sačuvani izvor T3, nema povijesti za uvoz. Opoziv dopuštenja za uvoz ne briše povijest koja je već kopirana."
+    ]
   }
 }

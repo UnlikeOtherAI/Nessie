@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Apa yang akan Anda lakukan",
+    "text": [
+      "Anda akan membuat agen memposting ringkasan singkat di kanal #kitchen sebuah kafe setiap pagi hari kerja. Di akhir, Anda memiliki jadwal yang sudah diuji sekali, dan Anda tahu di mana jalannya dicantumkan."
+    ],
+    "items": [
+      "Agen yang sudah berada di sebuah kanal. Tutorial ini memakai Penulis menu di #kitchen dari <firstAgent>Buat agen pertama Anda</firstAgent>.",
+      "Menjadi pemilik atau admin organisasi. Anda memerlukannya untuk menjalankan jadwal secara manual dari halaman agen. Lihat <roles>tingkat akses</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Minta jadwalnya",
+    "steps": [
+      "Buka kanal #kitchen dan kirim pesan biasa, misalnya: “Basil kita hampir habis. Siapa yang bisa memesan lagi?” Ringkasan sekarang punya sesuatu untuk dilaporkan.",
+      "Ketik @, pilih Penulis menu dari daftar dan tambahkan: “Setiap hari kerja pukul 8:00, posting di sini ringkasan singkat tentang apa yang ditulis di kanal ini sejak hari kerja terakhir, dan cantumkan pertanyaan yang belum dijawab siapa pun. Beri nama jadwalnya Ringkasan dapur.” Tekan <strong>Kirim pesan</strong>.",
+      "Baca balasannya. Penulis menu mengatakan jadwal sudah disimpan dan kapan jalan berikutnya. Jika ia bertanya sesuatu, seperti zona waktu Anda, jawab."
+    ],
+    "after": [
+      "Karena Anda yang memintanya, jadwal itu bersifat pribadi bagi Anda: ia berjalan dengan akses Anda, dan hanya Anda yang melihatnya serta dapat mengubahnya."
+    ]
+  },
+  "review": {
+    "title": "2. Periksa apa yang disimpan",
+    "steps": [
+      "Buka <strong>Admin</strong>, lalu <strong>Agen</strong>, pilih <strong>Bersama</strong> dan pilih Penulis menu. Halamannya terbuka.",
+      "Pilih <strong>Pemicu</strong>. Sebuah pemicu bernama Ringkasan dapur tercantum.",
+      "Tekan namanya. Halaman pemicu menunjukkan kapan ia berjalan dan <strong>Jalan berikutnya</strong>-nya, yang seharusnya pukul 8:00 pada hari kerja berikutnya."
+    ]
+  },
+  "test": {
+    "title": "3. Jalankan sekali",
+    "steps": [
+      "Di halaman pemicu, tekan <strong>Jalankan sekarang</strong>. Baris di bawah <strong>Pengiriman terbaru</strong> menampilkan percobaannya, dan <strong>Terkirim</strong> berarti Penulis menu mulai bekerja.",
+      "Kembali ke #kitchen dan tunggu postingannya. Seharusnya ia menyebut pertanyaan tentang basil sebagai belum terjawab."
+    ],
+    "after": [
+      "Setiap jalan berikutnya ditambahkan ke <strong>Pengiriman terbaru</strong> di halaman yang sama."
+    ]
+  },
+  "check": {
+    "title": "Periksa bahwa ini berhasil",
+    "text": [
+      "Jadwalnya berfungsi ketika <strong>Pengiriman terbaru</strong> menampilkan jalan uji Anda dan ringkasannya ada di #kitchen. Jika tidak, periksa hal-hal ini."
+    ],
+    "items": [
+      "Pengirimannya bertuliskan <strong>Gagal</strong> atau <strong>Dilewati</strong>. Baca alasan di sebelahnya. Lihat <history>mengapa sebuah pemicu berjalan atau tidak berjalan</history>.",
+      "Tidak ada pemicu Ringkasan dapur. Penulis menu tidak menyimpan jadwalnya. Kirim permintaan lagi dengan hari, waktu, dan apa yang harus diposting. Lihat <conversation>jadwal dari percakapan</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<manage>Jeda, ubah atau hapus pemicunya</manage>. Jeda sekarang jika Anda membuatnya hanya untuk mencoba ini.",
+      "<types>Lihat apa lagi yang dapat membangunkan agen</types>.",
+      "<approvals>Buat agen bertanya sebelum bertindak</approvals>."
+    ]
+  }
+}

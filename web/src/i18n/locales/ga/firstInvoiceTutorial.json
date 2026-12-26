@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Socróidh tú gnó pluimbéireachta, Kettle Lane Plumbing. Cuirfidh tú sonraisc chuig Marigold Café ar £120 as tap a athsholáthar, seolfaidh tú an PDF ar ríomhphost agus taifeadfaidh tú an íocaíocht. Ag deireadh an tsraithe beidh sonraisc eisithe agat a bhfuil an t-airgead leithdháilte air.",
+      "Is trádálaí aonair sa Ríocht Aontaithe atá sa sampla seo, nach bhfuil cláraithe don CBL, agus cliant sa Ríocht Aontaithe. Mura bhfuil do ghnó cláraithe don CBL nó más thar lear atá do chliant, léigh <countryRules>cad a chlúdaíonn rialacha na tíre</countryRules> sula dtosaíonn tú. Tá polasaí pointe cánach ag teastáil le haghaidh cáin chaighdeánach CBL sa Ríocht Aontaithe, polasaí nach féidir le hAirgeadas a thaifeadadh fós. Seiceálann Airgeadas an méid a iontrálann tú; ní thugann sé comhairle cánach. Freagair mar sin leis an méid atá fíor do do ghnó."
+    ],
+    "items": [
+      "Foireann a bhfuil Airgeadas aici, gan aonán gnó fós. Tá Airgeadas á thriail ag líon teoranta foirne.",
+      "Cead ó riarthóir ardáin, a tugtar i Rialacha rochtana, chun aonáin ghnó, eisitheoirí, dréachtsonraisc, sonraisc agus íocaíochtaí faighte a bhainistiú. Níl an cead sin ag úinéir ná riarthóir foirne de ghnáth. Féach <access>cé a fhéadfaidh na leabhair a úsáid</access>.",
+      "<businesses>Taifead gnó</businesses> do Marigold Café agus <contacts>taifead duine</contacts> don teagmhálaí agat ansin, le seoladh ríomhphoist, i <strong>Clients</strong>.",
+      "<mailboxes>Bosca poist a roinntear leis an bhfoireann</mailboxes> i <strong>Mail</strong>.",
+      "Cliant a d’aontaigh sonraisc a fháil ar ríomhphost. Fiafraíonn Airgeadas é sin, agus ní eiseoidh sé an sonraisc seo murach sin.",
+      "Am an sonraisc a sheoladh ar an lá a dhátaíonn tú é. Cuireann Airgeadas an lá sin i gcrích in UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Socraigh do ghnó",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong>. Léigh <terms>Téarmaí an Airgeadais</terms> go bun an leathanaigh, cuir tic ar na ceithre ráiteas agus roghnaigh <strong>Glac leis & lean ar aghaidh</strong>. Mura nglacann tú leo roimhe seo, osclaítear Airgeadas láithreach.",
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Aonáin ghnó</strong> agus roghnaigh <strong>Cuir aonán gnó leis</strong>. Iontráil <strong>Kettle Lane Plumbing</strong> mar <strong>Ainm an aonáin</strong>, roghnaigh <strong>An Ríocht Aontaithe</strong> faoi <strong>Tír</strong> agus <strong>Trádálaí aonair</strong> faoi <strong>Cineál an aonáin</strong>, ansin roghnaigh <strong>Sábháil aonán</strong>. Tá an gnó le feiceáil sa liosta.",
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Eisitheoir agus uimhriú</strong> agus roghnaigh <strong>Líon ó aonán gnó</strong>. Faoi <strong>Sonraí gnó</strong>, cuir isteach <strong>Líne 1 den seoladh</strong>, <strong>Baile nó cathair</strong>, <strong>Cód poist</strong> agus <strong>Sonraí teagmhála an eisitheora</strong>. Faoi <strong>Cáin agus rialacha</strong>, seiceáil go ndeir <strong>Clárú CBL</strong> <strong>Gan clárú CBL</strong>. Iontráil an dáta a bhí fíor ó thosach in <strong>Stádas CBL bailí ó</strong> agus roghnaigh <strong>Gan dáta deiridh</strong>. Faoi <strong>Cuma & lógó</strong>, iontráil do chuntas faoi <strong>Sonraí bainc agus íocaíochta</strong>, ansin <strong>14</strong> in <strong>Lá dlite réamhshocraithe</strong> agus <strong>Dlite laistigh de 14 lá</strong> in <strong>Téarmaí íocaíochta réamhshocraithe</strong>. Roghnaigh <strong>Sábháil sonraí an eisitheora</strong>. Taispeánann Nessie <strong>Taifeadta ag Airgeadas.</strong>",
+      "Ar chluaisín an <strong>Uimhriú</strong>, roghnaigh <strong>Sonraisc</strong> mar <strong>Cineál doiciméid</strong>, iontráil <strong>INV-</strong> in <strong>Réimír uimhreach</strong> agus <strong>1</strong> in <strong>An chéad uimhir</strong>, ansin roghnaigh <strong>Cruthaigh sraith uimhreacha</strong>. Tá an tsraith le feiceáil sa liosta."
+    ]
+  },
+  "draft": {
+    "title": "2. Dréachtaigh an sonraisc",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Sonraisc</strong> agus roghnaigh <strong>Sonraisc nua</strong>. Ar chluaisín <strong>Páirtithe</strong>, roghnaigh <strong>Roghnaigh cé a ghearrfar</strong>, pioc Marigold Café agus roghnaigh <strong>Cóipeáil an t-ainm reatha go dtí an dréacht seo</strong>. Líon isteach a <strong>Líne 1 den seoladh</strong>, <strong>Baile nó cathair</strong>, <strong>Cód poist</strong> agus <strong>Cód tíre</strong> (<strong>GB</strong>). Ansin roghnaigh <strong>Roghnaigh teagmhálaí seachadta</strong>, pioc do theagmhálaí agus roghnaigh an cnaipe <strong>Use</strong> a thaispeánann a seoladh ríomhphoist.",
+      "Ar chluaisín <strong>Doiciméad</strong>, seiceáil go bhfuil an airgeadra <strong>GBP</strong>, go bhfuil an dáta eisiúna beartaithe inniu, go bhfuil an dáta dlite 14 lá ina dhiaidh sin agus go bhfuil na téarmaí íocaíochta líonta isteach. Ar chluaisín <strong>Lines</strong>, roghnaigh <strong>Cuir líne leis</strong> agus iontráil <strong>Tap cistine a athsholáthar</strong>, méid <strong>1</strong>, praghas aonaid <strong>120.00</strong> agus lascaine <strong>0</strong>. Roghnaigh <strong>Gan ríomh cánach</strong>."
+    ],
+    "after": [
+      "Níl cnaipe Sábháil ann. Sábhálann an dréacht é féin nuair a bheidh na réimsí riachtanacha bailí, agus ansin deir an teachtaireacht os a chionn <strong>Sábháilte in Airgeadas.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Eisigh agus seol é",
+    "text": [
+      "Tá seiceálacha ar leith ag eisiúint. Coinnítear an uimhir in áirithe ar dtús, agus measann Airgeadas gur eisíodh an sonraisc nuair a bhíonn taifead aige go seoladh tú é ar a dháta eisiúna."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Athbhreithnigh sonraisc sábháilte</strong>. Roghnaigh do <strong>Sraith uimhreacha</strong> agus freagair na ceisteanna, fágtha folamh na roghnacha: an dá thír <strong>An Ríocht Aontaithe (GB)</strong>, cineál faighteora <strong>Gnólacht</strong>, cineál soláthair <strong>Seirbhísí</strong>, stádas soláthair <strong>Críochnaithe</strong>, láimhseáil lascaine <strong>Aon cheann</strong>, íocaíocht roimh ré <strong>Níl</strong> agus inniu mar an <strong>Dáta soláthair</strong>. Roghnaigh <strong>Ar aghaidh</strong>: láimhseáil cánach <strong>Baile, gan clárú CBL</strong>, stádas aitheantóra cánach <strong>Gan leithdháileadh</strong> (níl ceann ag an gcaifé sa sampla seo), bonn an dáta dlite <strong>Dáta comhaontaithe</strong>, comhaontú doiciméid leictreonaigh <strong>Tá</strong> agus inniu mar an <strong>Dáta infhaighteachta pleanáilte don chliant</strong>. Roghnaigh <strong>Ar aghaidh</strong>, iontráil an <strong>Dáta deiridh na tréimhse cuntasaíochta</strong> don tréimhse reatha agus <strong>Níl</strong> do sealbhú dlíthiúil, ansin roghnaigh <strong>Seiceáil na fíricí seo</strong>.",
+      "Roghnaigh <strong>Ullmhaigh doiciméad uimhrithe</strong>, ansin <strong>Oscail ullmhúchán uimhrithe</strong>. Roghnaigh <strong>Íoslódáil PDF seasta</strong> agus seiceáil é. Deir an leathanach go bhfuil an uimhir curtha in áirithe agus go bhfuil an eisiúint ar feitheamh.",
+      "Roghnaigh <strong>Seol an PDF</strong>, pioc bosca poist na foirne, roghnaigh <strong>Athbhreithnigh ríomhphost</strong> agus ansin <strong>Seol ríomhphost</strong>. Deir Nessie gur ghlac an freastalaí poist leis an ríomhphost agus gur shábháil Airgeadas an tarchur. Mura dtairgeann sé <strong>Taifead an tarchur</strong> ina ionad, roghnaigh é.",
+      "Roghnaigh <strong>Críochnaigh an eisiúint</strong>, ansin <strong>Deimhnigh an eisiúint</strong>. Roghnaigh <strong>Oscail an doiciméad eisithe</strong>. Tá an sonraisc le feiceáil faoi <strong>Eisithe go léir</strong> anois."
+    ]
+  },
+  "payment": {
+    "title": "4. Taifead an íocaíocht",
+    "text": [
+      "Déan é seo nuair a shroicheann an £120 do bhanc. Ní bhogann an taifeadadh airgead ar bith."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Íocaíochtaí faighte</strong> agus roghnaigh <strong>Taifead airgead faighte</strong>. Roghnaigh Marigold Café le <strong>Roghnaigh féichiúnaí</strong>, iontráil <strong>Marigold Café</strong> faoi <strong>Cé a d’íoc i ndáirire</strong>, ansin <strong>120.00</strong>, <strong>GBP</strong> agus an dáta a tháinig an t-airgead. Roghnaigh <strong>Roghnaigh fianaise</strong>, clóscríobh an tagairt ó do ráiteas bainc, roghnaigh <strong>Úsáid an tagairt seo</strong>, ansin <strong>Athbhreithnigh taifead</strong> agus <strong>Deimhnigh taifead</strong>.",
+      "Roghnaigh <strong>Oscail íocaíocht</strong>, ansin <strong>Leithdháil ar shonraisc</strong>. Roghnaigh do shonraisc, iontráil <strong>120.00</strong> agus an dáta, fág an chuid conspóideach folamh, ansin roghnaigh <strong>Athbhreithnigh taifead</strong> agus <strong>Deimhnigh taifead</strong>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Ní thaispeánann an íocaíocht ach nialas faoi <strong>Ar fáil le leithdháileadh nó le haisíoc</strong>, agus tá do shonraisc liostaithe faoi <strong>Airgeadas</strong> › <strong>Sonraisc</strong> › <strong>Eisithe go léir</strong>."
+    ],
+    "items": [
+      "Mura ndiúltaítear na fíricí nó mura bhfuil eisiúint ar fáil, seiceáil go bhfuil dáta na heisiúna, dáta an tsoláthair agus dáta na hinfhaighteachta pleanáilte inniu, go bhfuil an dá sheoladh iomlán agus go bhfuil dátaí stádas an CBL líonta isteach. Ansin seiceáil do <access>cuid ceadanna</access>. Tuilleadh faoi <issue>ullmhú agus eisiúint</issue>.",
+      "Mura bhfuil <strong>Seol an PDF</strong> ann nó má tá sé bactha, íoslódáil an PDF seasta ar dtús. Seiceáil go raibh teagmhálaí seachadta le seoladh ríomhphoist sa dréacht agus go bhfuil bosca poist roinnte ag an bhfoireann, agus seol ar lá na heisiúna. Féach <email>an PDF a sheoladh ar ríomhphost</email>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<credits>Creidmheas nó cealaigh sonraisc</credits> má bhí rud éigin mícheart air.",
+      "<overdue>Féach cad atá dlite agus thar am</overdue>.",
+      "<booksTutorial>Coinnigh leabhar airgid agus seiceáil i gcoinne an bhainc</booksTutorial>."
+    ]
+  }
+}

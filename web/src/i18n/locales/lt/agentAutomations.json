@@ -6,12 +6,11 @@
       "<strong>Paklauskite pokalbyje.</strong> Pasakykite agentui, ką daryti ir kada — „kiekvieną pirmadienį 8:00 apibendrink praėjusios savaitės užduotis“ — ir jis pats įrašys tvarkaraštį.",
       "Agento puslapis → <strong>Paleidikliai</strong>: kas pažadina šį agentą. Organizacijos savininkas ar administratorius mato jo komandos paleidiklius ir savo privačius; visi kiti mato paleidiklius, kuriuos nustatė savo pokalbiuose su agentu. Vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį. Organizacijos savininkas ar administratorius taip pat turi <strong>Pridėti paleidiklį pačiam</strong>, kuris atveria formą bet kokiam paleidikliui.",
       "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong> — paleidikliai, prie kurių turite prieigą, su filtrais pagal agentą, projektą, tipą ir būseną.",
-      "Telefone arba planšetiniame kompiuteryje atverkite darbo eigas ir bakstelėkite „Importuoti“. Pasirinkite failą su plėtiniu .workflow.json, patikrinkite jo pavadinimą ir dar kartą bakstelėkite „Importuoti“. Darbo eiga atveriama kaip juodraštis.",
-      "Telefone arba planšetiniame kompiuteryje atverkite darbo eigą rengyklėje. Norėdami perkelti žingsnį, jį vilkite. Norėdami sujungti du žingsnius, palieskite pirmojo išvestį ir sąraše pasirinkite kitą žingsnį.",
+      "<workflows>Darbo eigos</workflows> ir <batchJobs>paketinės užduotys</batchJobs> turi savo skirtukus šalia paleidiklių skiltyje <strong>Automatizavimas</strong>.",
       "Pokalbis su jūsų <strong>Asmeniniu asistentu</strong>, išskyrus pagrindinį → <strong>Paleidikliai</strong>: jūsų nustatyti paleidikliai, kurie ten rašo. Juos mato tik jūs.",
       "Kai esate tik jūs ir agentas, atidarykite bet kurį pokalbį, išskyrus agento pagrindinį pokalbį, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte ten rašančius paleidiklius. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Čia taip pat rašo</strong>.",
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Automatizavimas</strong>, kad pamatytumėte, kas nustatyta šiam kanalui.",
-      "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
+      "Dokumentų aplankas ir pašto el. pašto nustatymai siūlo paleidiklius, kurie čia tinka: dokumento pokytis ir gautas el. laiškas. Projektų lenta darbui su <tickets>užduotimis</tickets> siūlo <strong>Nustatyti su Projektų vadovu</strong>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Tvarkaraštis</strong> — vieną kartą nustatytu laiku arba kartojamai, pavyzdžiui <strong>Darbo dienomis 9:00</strong>, pasirinktoje laiko juostoje.",
       "<strong>Intervalas</strong> — kas tam tikras minučių skaičius, nuo pasirinkto pirmo paleidimo, neprivaloma iki laiko <strong>Sustabdyti po</strong>.",
       "<strong>Įvykis</strong> — kai Nessie įvyksta kas nors, pavyzdžiui pasikeičia užduoties būsena, baigiama darbo eiga, komandos Facebook puslapyje ar Instagram paskyroje atsiranda naujas komentaras ar gavėjai atidaro naujienlaiškį.",
-      "<strong>Webhook</strong> — kai kita paslauga iškviečia Nessie naudodama šio paleidiklio raktą. Pasirinkite nepatikimą įvestį, kad duomenys būtų rūšiuojami nepaleidžiant agento. Įtartina įvestis paliekama peržiūrėti. Išsaugojus kategoriją ir nuorodą „DeepCRM“, gali prasidėti jūsų nustatyti automatiniai veiksmai.",
+      "<strong>Webhook</strong>: kai kita paslauga kreipiasi į Nessie naudodama šio paleidiklio savo raktą. Duomenims iš žmonių ar paslaugų, kurių nepatikite, žr. <untrusted>Rūšiuokite nepatikimus įvesties duomenis</untrusted>.",
       "<strong>Užduoties pokytis</strong> — kai asmuo priskiria užduotį agentui arba perkelia ją į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją. Jos kortelė <strong>Darbas pradėtas</strong> ir naujienos keliauja į projekto pokalbį: savininko, jei agentas privatus, arba asmens, kuris pradėjo darbą, jei agentas bendrinamas.",
       "<strong>Dokumento pokytis</strong> — po to, kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Agentas peržiūri pakeitimą gijoje.",
       "<strong>Gautas el. laiškas</strong> — kai į pašto dėžutę ateina laiškas: <strong>Peržiūrėti laišką</strong>, <strong>Parengti atsakymą</strong> arba <strong>Atsakyti automatiškai</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Gaukite agento naujienas el. paštu",
     "steps": [
-      "Bendro agento puslapyje atidarykite <strong>Prieiga</strong> ir įjunkite <strong>Siųsti man, ką jis siunčia</strong>. Jungiklis galimas agentams, kuriems leidžiama siųsti laiškus prenumeratoriams.",
+      "Bendro agento puslapyje atidarykite <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ir įjunkite <strong>Siųsti man tai, ką jis siunčia</strong>. Jungiklis prieinamas agentams, kuriems leidžiama siųsti el. laiškus prenumeratoriams.",
       "Kai agentas siunčia naujieną prenumeratoriams, ji gaunama iš paties agento el. pašto adreso. Jei naujienoje naudojama medžiaga, kurios negali perskaityti visi prenumeratoriai, agentas prieš siųsdamas paprašo pokalbyje ją peržiūrėti.",
-      "Grįžkite į <strong>Prieiga</strong> ir išjunkite jungiklį, kad naujienos jums nebūtų siunčiamos. Kiekvienas komandos narys tvarko savo prenumeratą."
+      "Grįžkite į <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ir išjunkite jungiklį, kad nebegautumėte atnaujinimų. Kiekvienas komandos narys tvarko savo prenumeratą pats."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Jūsų Asmeninio asistento paleidikliai priklauso tik jums. Jie skelbia jūsų pokalbyje su juo, nebent paprašote suplanuoti darbą ar žinutę kanalui, kurio narys esate.",
       "Paleidiklio puslapyje laukelyje <strong>Paskirties vieta</strong> pateikiama nuoroda į pokalbį, į kurį jis rašo, nebent tai agento pagrindinis pokalbis arba pokalbis, kurio negalite atidaryti. Jei tas pokalbis pateikiamas skiltyje <strong>Vykstantys</strong>, jo meniu naudokite <strong>Perkelti naujienas į naują pokalbį</strong>; norėdami perkelti vieną rutiną ar vienkartinį priminimą, pasakykite agentui. Žr. <conversations>darbas su agentu</conversations>.",
       "Be jūsų Asmeninio asistento, įmontuoti agentai nepriima paleidiklių iš formos. Vis tiek galite pokalbyje paprašyti įmontuoto agento suplanuoti darbą: pavyzdžiui, paprašykite Skydelių kūrėjo pagal tvarkaraštį atnaujinti skydelį. Webhook, įvykiui ar kitos rūšies paleidikliui naudokite savo Asmeninį asistentą ar vieną iš savo agentų.",
-      "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje. Paleiskite darbo eigą rengyklėje, kad atnaujintumėte pasirinktos komandos veiksmų rezultatų pavyzdžius. Paketinę užduotį atverkite komandoje, kurioje ją sukūrėte. Darbo eigų kataloge skaičiuojami diegimai, kuriuos galite matyti pasirinktoje komandoje.",
+      "Atidarykite paketinę užduotį komandoje, kurioje ją sukūrėte. Darbo eigų sąraše skaičiuojami tik tie įdiegimai, kuriuos matote pasirinktoje komandoje.",
       "Pasiekusi užblokuotą žingsnį, darbo eiga laukia. Administratorius gali atverti vykdymo informaciją ir žingsnį atblokuoti arba praleisti. Atšaukus vykdymą, laukiantys žingsniai nebepaleidžiami.",
       "Jei įvykis paleidžia darbo eigą su agento veiksmu, kurį turi pradėti žmogus, vykdymas nepavyksta. Atverkite vykdymo informaciją ir peržiūrėkite priežastį. Naują vykdymą pradėkite rankiniu būdu su savo teisėmis.",
       "Apie pokalbius, patvirtinimus ir paleidimo sustabdymą žr. <conversations>darbas su agentu</conversations>."
     ]
   },
-  "repository": "Pirmiausia pasirinkite projekto kanalą. Jei baigiasi sąrankos laikas, palaukite 90 sekundžių ir prieš taisydami siuntėją ar keisdami slaptąjį raktą paprašykite technologijų vadovo iš naujo prisijungti. Skiltyje „Paleidikliai“ pasirinkite GitHub arba Forgejo ir paleiskite vietines programas savo Nessie Computer. Kai CTO atsakys, patys atsakykite į pradinę žinutę ir nurodykite saugyklą, sujungimo užklausą ir užduotį. Forgejo programos prieigos raktą įrašykite vietoje naudodami fj auth add-token. Naudokite „Nessie Computer“ su saugyklų programa ir teisėmis valdyti „webhook“ pranešimus. Po pasirašyto testo atidarykite paleidiklį ir atnaujinkite jo veikimą. Testas nepradeda darbo. Paprašykite CTO pataisyti ryšį arba pakeisti slaptąjį raktą. Įjungus paleidiklį, Nessie tikrina saugyklą ir siunčia peržiūrų bei patikrų naujienas į pradinį T3 Code seansą. Reguliarios patikros aptinka praleistus atnaujinimus. Rezultatus rasite paleidiklio istorijoje. Paleidiklis gauna visų saugyklos pakeitimų sujungimo užklausų įvykius. Pasirinkta užklausa naudojama tik patikrai. Ištrynę paleidiklį, saugykloje atskirai pašalinkite nurodytą „webhook“.",
   "sentry": {
     "title": "Paverskite Sentry problemas klaidų užduotimis",
     "steps": [
@@ -164,7 +162,7 @@
       "Pasirinkite <strong>Nessie projektą</strong>, <strong>Lentą</strong> ir klaidos <strong>Užduoties tipą</strong>. Skiltyje <strong>Nukreipti Sentry projektus į epus</strong> įveskite kiekvieno Sentry projekto trumpinį ir pasirinkite jo epą.",
       "Kad sumažintumėte srautą, palikite <strong>Naujas ir grįžusias problemas</strong>. <strong>Kiekvieną klaidos įvykį</strong> reikia Sentry Business ar Enterprise plano ir klaidų webhook prenumeratos.",
       "Sentry sukurkite vidinę integraciją. Įklijuokite jos kliento paslaptį į lauką <strong>Sentry kliento paslaptis</strong> ir paspauskite <strong>Sukurti paleidiklį</strong>. Gautą <strong>Webhook URL</strong> nukopijuokite į Sentry ir prenumeruokite problemų webhook.",
-      "Nessie <strong>Programėlėse</strong> prijunkite projekto bendrai naudojamą tik skaitymo Sentry integracijos žetoną ir suteikite agentui peržiūrėtus skaitymo įrankius. Agento skirtuke <strong>Prieiga</strong> įjunkite <strong>Skaityti užduotį</strong> ir <strong>Atnaujinti užduotį</strong>. Naudokite paskirties projekto kanalą ir nurodykite agentui išlaikyti esamą aprašymą, kai pridedama išvadų."
+      "Nessie <strong>Apps</strong> skiltyje prijunkite projekto bendrą, tik skaitymui skirtą Sentry integracijos raktą ir suteikite agentui peržiūrėtus skaitymo įrankius. Agento <strong>Išplėstinė</strong> → <strong>Prieiga</strong> skiltyje įjunkite <strong>Skaityti užduotį</strong> ir <strong>Atnaujinti užduotį</strong>. Naudokite paskirties projekto kanalą ir nurodykite agentui išsaugoti esamą aprašymą, kai pridedami rezultatai."
     ],
     "limits": "Kiekviena Sentry problema gauna vieną užduotį ir pradinę analizę. Pasikartojantys įvykiai atnaujina jos įrašą be naujo modelio paleidimo; grįžusi problema per parą leidžia vieną tęsinį. Žmonių pakeitimai užduotyje išlieka. Daugybė skirtingų problemų vis tiek gali sukelti daug analizių, todėl prireikus naudokite savo agento ir komandos išlaidų ribojimo nustatymus.",
     "recovery": "Jei užduotis neatsiranda, paleidiklio pristatymų istorijoje patikrinkite, kas nutiko. Atkūrus prieigą ar pataisius paskirtį, išsaugotas pristatymas gali būti bandomas iš naujo. Bandykite iš Sentry; Paleisti dabar nepasiekiama. Norėdami pakeisti paslaptį, įklijuokite naują ir paspauskite Išsaugoti kliento paslaptį. Išsaugota paslaptis niekada neberodoma."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Pristabdymas po klaidų",
     "text": "Suplanuotas paleidiklis pristabdomas po trijų nesėkmių iš eilės. Peržiūrėkite klaidą paleidiklių skiltyje ir tęskite ją pašalinę."
+  },
+  "events": {
+    "title": "Pasirinkite įvykį",
+    "text": [
+      "Įvykio paleidiklis pažadina agentą, kai kas nors įvyksta. Savo ar bendro agento formoje pasirinkite jį skiltyje <strong>Kas vyksta</strong>. Jūsų Personal Assistant ir <workflows>darbo eigos</workflows> turi trumpesnes formas."
+    ],
+    "terms": [
+      {
+        "term": "Gautas el. laiškas",
+        "meaning": "Į pašto dėžutę atkeliauja laiškas. Rodoma, kai turite pašto dėžutę, kuria galite naudotis."
+      },
+      {
+        "term": "Kas nors pakomentuoja įrašą",
+        "meaning": "Kiekvienas naujas viešas komentaras vienam Facebook puslapiui ar Instagram paskyrai atsiranda to įrašo gijoje. Paskyrą prijunkite skiltyje <strong>Klientai</strong> → <strong>Kanalai</strong>, pasirinkite ją skiltyje <strong>Kanalą</strong> ir pasirinkite <strong>Siūlyti atsakymus patvirtinimui</strong> arba <strong>Atsakyti automatiškai</strong>."
+      },
+      {
+        "term": "Gavėjai atidaro, spusteli arba atsisako naujienlaiškio",
+        "meaning": "Tai, ką gavėjai padarė nuo tos akimirkos, kai agentas buvo paskutinį kartą informuotas, su gija kiekvienai kampanijai. Naujienlaiškius, kuriuos jis seka, pasirenkate skiltyje <strong>Klientai</strong> → <strong>Naujienlaiškis</strong>."
+      },
+      {
+        "term": "Nauja GitHub problema",
+        "meaning": "Pasirinkite <strong>Projektas</strong> ir <strong>GitHub šaltinis</strong> bei parašykite <strong>Instrukcijas</strong>. Saugykla turi būti prijungta lentos nustatymų skiltyje <strong>Prijungti šaltiniai</strong> su <strong>Skaitymas ir rašymas</strong>, o agentas jau turi būti viešame to projekto kanale. Esamos problemos praleidžiamos. Etiketės, komentarai ir uždarymas rašomi atgal į GitHub, o prioritetas lieka Nessie."
+      },
+      {
+        "term": "Techninis vertinimas Support komandai",
+        "meaning": "Agentas vertina problemas, kurias Support susieja su užduotimi, o Support atsako klientui. Pasirinkite <strong>Kanalą</strong>, <strong>Projektą</strong> ir <strong>Lentą</strong>."
+      },
+      {
+        "term": "Kitas įvykis (išplėstinis)",
+        "meaning": "Parašykite <strong>Instrukcijas</strong>, tada atidarykite <strong>Išplėstinė</strong> ir įrašykite <strong>Įvykių pavadinimus</strong>, po vieną eilutėje. <strong>Įvykių filtro JSON</strong> nebūtinas."
+      }
+    ],
+    "after": [
+      "Šie įvykiai visada taikomi visai komandai ir neturi mygtuko <strong>Paleisti dabar</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Pažadinti agentą, kai dokumentas pasikeičia",
+    "steps": [
+      "<documents>Dokumentuose</documents> atidarykite aplanko, dokumento ar failo meniu ir pasirinkite <strong>Pasakyti agentui, kai tai pasikeičia…</strong>. Taip pat galite atidaryti agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong> → <strong>Dokumento pokytis</strong>.",
+      "Pasirinkite viešą projekto kanalą ir <strong>Tarpą</strong>. Susiaurinkite pasirinkimą su <strong>Aplankas</strong>, <strong>Puslapiai</strong> (iki 50) arba <strong>Žymos</strong>.",
+      "Skiltyje <strong>Pažadinti agentą per</strong> pasirinkite <strong>Dokumentai</strong>, <strong>Failai</strong> arba abu.",
+      "Skiltyje <strong>Pažadinti jį</strong> pasirinkite <strong>Kiekvienas išsaugojimas</strong> arba <strong>Paskelbimas</strong>. Įjunkite <strong>Pažadinti ir kito agento išsaugojimais</strong>, jei norite ir jų.",
+      "Nustatykite <strong>Tylos langas (sekundėmis)</strong>. Jei nekeičiate, jis lygus 180; galima pasirinkti nuo 10 iki 3600. Visi išsaugojimai per tą langą pažadina agentą vieną kartą.",
+      "Parašykite <strong>Instrukcijas</strong> ir sukurkite paleidiklį."
+    ],
+    "items": [
+      "Meniu punktas rodomas tarpe, kurį gali skaityti visi kanalo nariai, ir žmonėms, galintiems kurti paleidiklius.",
+      "Skaičiuokliai agento niekada nepažadina, kaip ir paties agento išsaugojimai.",
+      "Agentas peržiūri kiekvieną dokumentą atskiroje gijoje. Dokumente matyti, kad jis buvo išsiųstas peržiūrai, o vėliau, kad peržiūrėtas.",
+      "Jei agentas praranda prieigą arba tarpas tampa siauresnis nei kanalas, paleidiklis sustoja. Ištaisykite prieigą ir pasirinkite <strong>Tęsti</strong>. Jis neturi <strong>Paleisti dabar</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Pradėkite darbą nuo užduoties",
+    "steps": [
+      "Lentoje pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong> → <strong>Bendra</strong> → <strong>Nustatyti su Projektų vadovu</strong>. Jei formą norite užpildyti patys, atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong> → <strong>Užduoties pokytis</strong>.",
+      "Pasirinkite <strong>Lentą</strong> ir, jei norite, <strong>Užduočių tipus</strong>.",
+      "Įjunkite <strong>Pradėti, kai užduotis priskiriama šiam agentui</strong>, pažymėkite stulpelius skiltyje <strong>Pradėti darbą, kai užduotis patenka į</strong> arba abu.",
+      "Skiltyje <strong>Darbas baigiasi, kai užduotis patenka į</strong> pasirinkite stulpelius, kurie baigia darbą.",
+      "Parašykite <strong>Darbo eigos instrukcijas</strong> ir sukurkite paleidiklį."
+    ],
+    "items": [
+      "Darbą perkeliant užduotį pradėti gali tik asmuo, galintis redaguoti lentą. Agento, API rakto ar prijungtos lentos perkėlimas to nepadaro.",
+      "<strong>Priskirti užduotį agentui, kai darbas prasideda</strong> pasiima užduotį, kurios niekas nepasiėmė.",
+      "Norėdami pradėti tik rankiniu būdu, pasirinkite <strong>Tik kai patvirtinu Paleisti dabar</strong>. Tada atidarykite užduotį, prie taisyklės spustelėkite <strong>Paleisti dabar</strong> ir patvirtinkite su <strong>Pradėti šią užduotį</strong>.",
+      "Privačiam agentui pasirinkite <strong>Darbo projektas</strong>. Darbas prasideda tik tada, kai asmuo priskiria agentą užduočiai.",
+      "Stulpelis, kurį naudoja taisyklė, rodo ženklelį <strong>Agento darbo eiga</strong>. Žr. <boards>darbo eigos nustatymą su Projektų vadovu</boards>.",
+      "Agentui darbui su užduotimi reikia užduočių įrankių, o jie išjungti, kol jų nesuteikta. Atidarykite <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ir patikrinkite, ar įjungti <strong>Skaityti užduotį</strong>, <strong>Komentuoti užduotį</strong> ir <strong>Perkelti užduotį</strong>.",
+      "Agentas taip pat gali įrašyti dokumentus projekte ir pažymėti užduoties patikras bei kontrolinio sąrašo žingsnius. Jo įrašytą dokumentą iškart rasite pagal jame esančius žodžius. Paieška pagal prasmę jį randa po to, kai kitą kartą jį įrašo žmogus."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Suteikite darbui su užduotimi kompiuterį",
+    "text": [
+      "Darbas su užduotimi, kuriam reikia kodo ar terminalo, vykdomas <computers>Nessie Computer</computers>. Agentas turi būti pridėtas prie privataus kompiuterio."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Kompiuteriai</strong> ir atidarykite kompiuterį.",
+      "Kompiuterio skirtuke <strong>Agentai</strong> pridėkite agentą."
+    ],
+    "after": [
+      "Pašalinus agentą, jis nebesiunčia naujų komandų ir uždaro savo užduočių sesijas tame kompiuteryje. Jei kompiuteris neprisijungęs, sesijos užsidaro, kai jis vėl prisijungia. Nėra valandų ar išlaidų ribos, kuri sustabdytų darbą."
+    ]
+  },
+  "workflowStart": {
+    "title": "Pradėkite darbo eigą paleidikliu",
+    "steps": [
+      "Atidarykite <workflows>darbo eigą</workflows>, tada jos įdiegimą.",
+      "Skiltyje <strong>Paleidikliai</strong> pasirinkite <strong>Pridėti paleidiklį</strong>. Taip pat galite sukurti naują paleidiklį kitur ir nustatyti <strong>Paskirties tipas</strong> į <strong>Darbo eiga</strong>.",
+      "Pasirinkite <strong>Tvarkaraštis</strong>, <strong>Intervalas</strong>, <strong>Webhook</strong>, <strong>Įvykis</strong> arba <strong>Rankinis</strong> ir jį užpildykite."
+    ],
+    "after": [
+      "Darbo eigos paleidiklis taikomas visai komandai. Automatiškai paleistas vykdymas negali vykdyti agento žingsnio, kuriam reikia asmens. Tokią darbo eigą paleiskite patys."
+    ]
+  },
+  "untrusted": {
+    "title": "Rūšiuokite nepatikimą įvestį",
+    "text": [
+      "Tai naudokite webhook'ui, kuris gauna tekstą iš nepažįstamų žmonių, pavyzdžiui, iš viešos formos. Jev patikrina ir surūšiuoja kiekvieną pristatymą, nepaleisdamas agento, neatidarinėdamas nuorodų ir neskaitydamas jūsų failų."
+    ],
+    "steps": [
+      "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong> ir pasirinkite <strong>Webhook</strong>.",
+      "Skiltyje <strong>Webhook šaltinis</strong> pasirinkite <strong>Nepatikima įvestis</strong>.",
+      "Įveskite nuo 2 iki 8 kategorijų, atskirtų kableliais.",
+      "Jei norite įrašyti aiškią įvestį, pažymėkite <strong>Sukurti DeepCRM įrašą aiškiai įvesčiai</strong> ir užpildykite <strong>Objekto identifikatorius (slug)</strong>, <strong>Pavadinimo lauko identifikatorius (slug)</strong> ir <strong>Kategorijos lauko identifikatorius (slug)</strong>. Tada jūsų CRM automatizavimai gali veikti.",
+      "Sukurkite paleidiklį ir jo adresą nusiųskite siuntėjui. Paleidiklio pristatymų istorijoje skaitykite, kas atkeliavo."
+    ],
+    "terms": [
+      {
+        "term": "Surūšiuota",
+        "meaning": "Įvestis buvo aiški ir turi kategoriją."
+      },
+      {
+        "term": "Galimas manipuliavimas ir Reikia peržiūros",
+        "meaning": "Įrašas lieka pristatymų istorijoje, kad galėtumėte jį peržiūrėti."
+      },
+      {
+        "term": "Peržiūrėti pradinę įvestį · saugoma 7 dienas",
+        "meaning": "Atidaro tai, kas buvo išsiųsta. Vėliau pradinės įvesties nebelieka."
+      }
+    ],
+    "after": [
+      "Paleidiklis visada privatus ir niekada nepaleidžia vykdymo. Kategorijos ir CRM laukai, įrašyti sukūrus paleidiklį, nebekeičiami.",
+      "Priimamas JSON iki 16 KiB ir 30 naujų pristatymų per minutę. Vienodi pristatymai skaičiuojami vieną kartą."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Siųskite GitHub ar Forgejo peržiūras atgal į kodo sesiją",
+    "text": [
+      "Šis paleidiklis siunčia pull request peržiūrų ir CI atnaujinimus atgal į T3 Code sesiją, kuri jį tvarko."
+    ],
+    "steps": [
+      "Patikrinkite, ar esate Nessie Computer savininkas, turite prieigą prie projekto ir esate organizacijos savininkas arba administratorius. Agentui reikia Projekto operatoriaus leidimo ir prieigos prie kompiuterio, be to, jis turi būti kanale.",
+      "Tame kompiuteryje prisijunkite prie GitHub ar Forgejo iš komandinės eilutės naudodami paskyrą, kuri gali tvarkyti saugyklos webhook'us. Forgejo atveju įrašykite programos prieigos raktą.",
+      "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>, pasirinkite <strong>Webhook</strong>, tada skiltyje <strong>Webhook šaltinis</strong> pasirinkite <strong>GitHub / Forgejo</strong>.",
+      "Pasirinkite projekto kanalą ir paleiskite <strong>Vietines programas</strong> savo Nessie Computer.",
+      "Kai CTO atsako, patys atsakykite į paleidimo žinutę, nurodydami saugyklą, pull request ir užduotį.",
+      "Palaukite, kol bus patikrintas pasirašytas testas, tada atidarykite paleidiklį ir pasirinkite <strong>Tęsti</strong>. Testas neatlieka jokio darbo."
+    ],
+    "items": [
+      "Jei sąranka baigiasi laiko limitu, palaukite 90 sekundžių ir paprašykite CTO prisijungti iš naujo, prieš taisydami siuntėją ar keisdami jo paslaptį.",
+      "Paleidiklis gauna įvykius iš kiekvieno saugyklos pull request. Jūsų nurodytas naudojamas ryšiui patikrinti.",
+      "Nessie taip pat reguliariai tikrina saugyklą, kad atgautų praleistus atnaujinimus.",
+      "Paleidiklio pristatymų istorijoje matyti, kas atkeliavo ir ar kompiuteris galėjo tai patikrinti.",
+      "Ištrynę paleidiklį, patys pašalinkite iš saugyklos webhook'ą, kurį jis nurodo."
+    ]
+  },
+  "takeOver": {
+    "title": "Iš naujo autorizuokite arba perimkite paleidiklį",
+    "steps": [
+      "Atidarykite paleidiklį, pažymėtą <strong>Reikia autorizuoti iš naujo</strong>, ir perskaitykite, kodėl jis sustojo.",
+      "Ištaisykite priežastį, tada pasirinkite <strong>Iš naujo autorizuoti</strong>.",
+      "Jei bendrą visos komandos paleidiklį autorizavo kas nors kitas, Nessie tai nurodo. Pasirinkite <strong>Perimti ir iš naujo autorizuoti</strong>, kad jis būtų paleistas iš naujo su agento prieiga. Sentry webhook'o atveju perimant naudojama jūsų prieiga prie paskirties projekto."
+    ],
+    "after": [
+      "Tai gali padaryti tik organizacijos savininkas arba administratorius komandoje, kurioje paleidiklis buvo nustatytas."
+    ]
   }
 }

@@ -2,7 +2,7 @@
   "what": {
     "heading": "Vad API:et är",
     "oneApi": "Nessie HTTP API returnerar JSON. Använd rutterna och begärandeformaten som beskrivs här för integrationer som loggar in som en person.",
-    "versioning": "HTTP-rutterna som beskrivs här använder <code>/api</code> utan något versionssegment. Fjärranslutna MCP-klienter använder <code>POST /mcp</code> och dess upptäcktsdokument."
+    "versioning": "De flesta rutter ligger under <code>/api/v1/</code> följt av ett avsnittsnamn, till exempel <code>tasks</code> eller <code>knowledge</code>. Inloggning, hälsokontroller och mottagare för externa tjänster ligger under <code>/api</code> utan versionssegment. Fjärr-MCP-klienter använder <code>POST /mcp</code> och dess upptäcktsdokument."
   },
   "baseUrl": {
     "heading": "Bas-URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentisering",
     "intro": "Varje förfrågan utanför en liten uppsättning medvetet offentliga rutter bär en åtkomsttoken i den vanliga headern:",
-    "token": "API:t utfärdar en kortlivad sessionstoken efter inloggning. Använd token som din bearer-uppgift och förnya sessionen vid behov. <strong>Åtkomstnycklar</strong> i Nessie lagrar hemligheter för verktyg och integrationer. För HTTP API-åtkomst använder du inloggningsflödet nedan.",
+    "token": "API:et utfärdar en kortlivad sessionstoken efter inloggning. Använd den tokenen som din bärarautentisering och förnya sessionen vid behov. Det finns ingen personlig API-nyckel: ett program som agerar som du loggar in som du. Skärmen <strong>Åtkomstnycklar</strong> i Nessie innehåller autentiseringsuppgifter som agenter och verktyg använder för att nå andra tjänster. Den skapar inga nycklar för det här API:et. Att skicka händelser in via en webhook använder egna nycklar, som beskrivs under <hooks>Skicka händelser till Nessie</hooks>.",
     "getting": {
       "heading": "Så får du en token",
       "session": "<code>POST /api/auth/session</code> skapar en session. Den svarar med åtkomsttoken och anroparens identitet, och sätter förnyelsetoken som en separat HTTP-only-cookie.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Autentiseringsuppgifter som inte är sessionstoken",
-      "body": "Två andra bärarautentiseringsuppgifter finns, och ingen av dem är en nyckel för allmänt bruk. En röstenhetsuppgift godtas bara på rösstjänstens rutter; en åtkomstuppgift för agent godtas bara på MCP-slutpunkten. Att visa någon av dem någon annanstans nekas med en <code>403</code> som namnger uppgiften, och försöks inte igen som en svagare session — se <mcp>MCP och anslutna verktyg</mcp> för hur agentens uppgift utfärdas."
+      "body": "Autentiseringsuppgifter för röstenheter och åtkomstuppgifter för agenter är också bärarautentiseringar, och ingen av dem är en nyckel för allmänt bruk. En röstenhets autentiseringsuppgift godkänns bara på rösthanteringsrutterna. En agents åtkomstuppgift godkänns bara på MCP-slutpunkten. Om någon av dem används någon annanstans nekas den med <code>403</code> som anger autentiseringsuppgiften, och den försöks inte igen som en svagare session. Se <mcp>MCP och anslutna verktyg</mcp> för hur agentens autentiseringsuppgift utfärdas. Webhooks har egna nycklar, som bara fungerar på <hooks>deras mottagningsadresser</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Familj",
       "prefix": "Prefix",
-      "covers": "Vad den täcker"
+      "covers": "Vad den täcker",
+      "who": "Vem som får anropa den"
     },
     "rows": {
       "agents": {
         "covers": "Agentdefinitioner, deras kanalkopplingar, konversationer, att-göra-listor och status.",
-        "family": "Agenter"
+        "family": "Agenter",
+        "who": "Medlemmar, för agenter de kan se. Ändringar beror på dina rättigheter över agenten."
       },
       "approvals": {
         "covers": "Kön av åtgärder som en agent inte får utföra på egen hand, och det enda anropet som avgör dem.",
-        "family": "Godkännanden"
+        "family": "Godkännanden",
+        "who": "Medlemmar som får besluta om begäran."
       },
       "audit": {
-        "covers": "Organisationens hash-kedjade granskningslogg, med en verifieringsendpunkt. Ägare och administratörer.",
-        "family": "Granskning"
+        "covers": "Organisationens hashkedjade granskningsspår, med en verifieringsslutpunkt.",
+        "family": "Granskning",
+        "who": "Ägare och administratörer för organisationen."
       },
       "auth": {
         "covers": "Inloggning, förnyelse, utloggning, den aktuella identiteten, en persons egna sessioner.",
-        "family": "Autentisering"
+        "family": "Autentisering",
+        "who": "Inloggningsrutterna är öppna. Resten agerar på din egen inloggning."
       },
       "calls": {
         "covers": "Samtal i kanal, och röstassistentens session, transkribering och enhetstokens.",
-        "family": "Samtal och röst"
+        "family": "Samtal och röst",
+        "who": "Medlemmar, för kanaler de är med i."
       },
       "channels": {
         "covers": "Konversationsmodellen: kanaler innehåller trådar, trådar innehåller meddelanden, svar nästlas under en rot.",
-        "family": "Kanaler och trådar"
+        "family": "Kanaler och trådar",
+        "who": "Medlemmar, för kanalerna de kan se."
       },
       "connectedTools": {
         "covers": "MCP-servrar som den här instansen anropar. Se <mcp>MCP och anslutna verktyg</mcp>.",
-        "family": "Anslutna verktyg"
+        "family": "Anslutna verktyg",
+        "who": "Medlemmar, inom vad de får hantera."
       },
       "cost": {
-        "covers": "Redovisning av tokens och kostnader, budgetar och körtider; separat, krediter och påfyllningar. Ägare och administratörer.",
-        "family": "Kostnad och användning"
+        "covers": "Redovisning av token och kostnad, budgetar och körtider; separat planer, poäng och påfyllningar.",
+        "family": "Kostnad och användning",
+        "who": "Huvudboken: bara plattformsoperatörer. Fakturering: inloggade personer, inom vad faktureringstjänsten tillåter dem."
       },
       "executors": {
         "covers": "Datorerna agenter arbetar på, deras miljöer och kanalen Nessie Computer ansluter genom.",
-        "family": "Datorer"
+        "family": "Datorer",
+        "who": "Personer en dator delas med. Nessie Computer ansluter med sin egen autentiseringsuppgift."
       },
       "health": {
-        "covers": "Liveness och readiness, båda offentliga. <code>/api/health/ready</code> kontrollerar även databasen.",
-        "family": "Hälsa"
+        "covers": "Om tjänsten lever och är redo. <code>/api/health/ready</code> kontrollerar också databasen.",
+        "family": "Hälsa",
+        "who": "Alla."
       },
       "knowledge": {
         "covers": "Utrymmen med versionerade sidor och filer, med kommentarer, bakåtlänkar och sökning.",
-        "family": "Kunskap"
+        "family": "Kunskap",
+        "who": "Medlemmar, för det som delats med dem."
       },
       "mail": {
         "covers": "Anslutna postlådor, agenters postlådor och utkast en agent skrev för att en person ska godkänna.",
-        "family": "E-post"
+        "family": "E-post",
+        "who": "Brevlådans ägare och personer den delas med."
       },
       "organisation": {
-        "covers": "Administration av hyresgäst, team och medlemskap, inklusive inbjudningar.",
-        "family": "Organisation och team"
+        "covers": "Administration av organisation, team och medlemskap, inklusive inbjudningar.",
+        "family": "Organisation och team",
+        "who": "Medlemmar kan läsa delar av den. Ägare och administratörer hanterar den."
       },
       "projects": {
-        "covers": "Arbetsuppföljning: tavlor och kolumner under ett projekt, uppgifter på dem, iterationer över dem.",
-        "family": "Projekt och tavlor"
+        "covers": "Arbetsuppföljning: tavlor och kolumner under ett projekt, och uppgifterna på dem.",
+        "family": "Projekt och tavlor",
+        "who": "Medlemmar, för projekt de kan öppna."
       },
       "runs": {
         "covers": "Pågående agentkörningar: avbryt, fortsätt, starta om, koppla till en dator.",
-        "family": "Körningar"
+        "family": "Körningar",
+        "who": "Medlemmar som kan se körningen. Att stoppa eller ändra en kräver rättigheter över den."
       },
       "search": {
         "covers": "En sökning i det valda teamet som bara returnerar det du får läsa och talar om vad den sökte i.",
-        "family": "Sök"
+        "family": "Sök",
+        "who": "Medlemmar."
       },
       "secrets": {
         "covers": "Lagring av autentiseringsuppgifter som bara kan skrivas, med uttryckliga beviljanden, och skiktade konfigurationsvärden.",
-        "family": "Hemligheter och inställningar"
+        "family": "Hemligheter och inställningar",
+        "who": "Medlemmar för egna poster. Delade kräver rättigheter över teamet eller agenten."
       },
       "triggers": {
         "covers": "Scheman och webhooks som startar agentarbete, med deras avfyrningshistorik.",
-        "family": "Utlösare"
+        "family": "Utlösare",
+        "who": "Medlemmar, för utlösare de kan se. Ändringar kräver rättigheter över utlösaren."
       },
       "uploads": {
         "covers": "Ladda upp en fil först, länka sedan det returnerade id:t till ett meddelande.",
-        "family": "Uppladdningar"
+        "family": "Uppladdningar",
+        "who": "Medlemmar."
+      },
+      "agentLibrary": {
+        "covers": "Agent Store, agentmallar och färdigheter som agenter kan använda.",
+        "family": "Agentbibliotek",
+        "who": "Medlemmar. Vissa ändringar kräver administratörer eller plattformsoperatörer."
+      },
+      "workPlanning": {
+        "covers": "Kopplade externa tavlor, mål, batchuppgiftsset och delade tavlor.",
+        "family": "Arbetsplanering",
+        "who": "Medlemmar, för projekt de kan öppna."
+      },
+      "workflows": {
+        "covers": "Arbetsflödesdefinitioner, installationer och körningar.",
+        "family": "Arbetsflöden",
+        "who": "Medlemmar. Vissa ändringar kräver rättigheter för arbetsflödesadministration."
+      },
+      "events": {
+        "covers": "Publicera en namngiven händelse. Se <hooks>Skicka händelser till Nessie</hooks>.",
+        "family": "Händelser",
+        "who": "Ägare och administratörer för organisationen."
+      },
+      "policy": {
+        "covers": "Policyregler och kontroller av vad som är tillåtet.",
+        "family": "Åtkomstregler",
+        "who": "Regler: plattformsoperatörer. Kontroll av din egen åtkomst: medlemmar."
+      },
+      "receivers": {
+        "covers": "Adresser som tar emot leveranser från andra system. Se <hooks>Skicka händelser till Nessie</hooks>.",
+        "family": "Inkommande webhooks",
+        "who": "Alla som har webhookens nyckel, signatur eller hemliga adress."
+      },
+      "people": {
+        "covers": "Profiler, statusar, tillsyn och skyddsåtgärder.",
+        "family": "Personer",
+        "who": "Medlemmar. Vissa delar är begränsade till personen, dess handledare eller en granskare."
+      },
+      "clientWork": {
+        "covers": "Kundkonversationer, kontakter, kunder, importer och Outbox.",
+        "family": "Kunder",
+        "who": "Medlemmar med Clients, för vad deras åtkomstregler tillåter."
+      },
+      "clientChannels": {
+        "covers": "Anslutna kundkanaler, webbplatschatt, webbplatsagenter och leverantörsinställning.",
+        "family": "Kundkanaler",
+        "who": "Medlemmar med rättigheter över kanalen. Vissa inställningar kräver ägare eller administratörer."
+      },
+      "crm": {
+        "covers": "CRM-poster, profiler, förslag och HubSpot-synkronisering.",
+        "family": "CRM-synk",
+        "who": "Medlemmar med åtkomst till posterna."
+      },
+      "calendars": {
+        "covers": "Nessie-kalendrar och anslutna Google-konton.",
+        "family": "Kalendrar och Google",
+        "who": "Personen som anslöt kontot, och personer en kalender delas med."
+      },
+      "phone": {
+        "covers": "Nummer, inställning av sms och röst.",
+        "family": "Telefon och sms",
+        "who": "Medlemmar med rättigheter över numret. Köp och inställning är begränsade ytterligare."
+      },
+      "finance": {
+        "covers": "Kassa, fakturering, leverantörsfakturor, huvudbok, lön och skatt.",
+        "family": "Ekonomi",
+        "who": "Personer som fått åtkomst till Finance. Varje åtgärd kontrolleras mot deras behörigheter."
+      },
+      "tables": {
+        "covers": "Scheman, rader, sparade vyer och importer för teamdatabaser, där de är aktiverade.",
+        "family": "Teamtabeller",
+        "who": "Medlemmar, för tabeller de kan läsa eller ändra."
+      },
+      "models": {
+        "covers": "Leverantörer, modeller, routning, nivåer, personliga modellprenumerationer och lokala modeller.",
+        "family": "AI-modeller",
+        "who": "Leverantörer, modeller och routning: ägare och administratörer för organisationen. Prenumerationer: varje person för sin egen."
+      },
+      "apps": {
+        "covers": "App Store, appanslutningar, produkter och verktyg.",
+        "family": "Appar och verktyg",
+        "who": "Medlemmar för sina egna anslutningar. Delade verktyg och godkännanden kräver ägare eller administratörer."
+      },
+      "dashboards": {
+        "covers": "Instrumentppaneler, widgetar och deras datakällor.",
+        "family": "Instrumentpaneler",
+        "who": "Medlemmar, för instrumentpaneler som delats med dem."
+      },
+      "devSessions": {
+        "covers": "Kodningssessioner och webbläsarsessioner som körs på en dator.",
+        "family": "Kodning och webbläsare",
+        "who": "Datorns ägare och personer den delas med."
+      },
+      "platform": {
+        "covers": "Åtgärder för hela driftsättningen, meddelanden och inställning av push.",
+        "family": "Plattformsdrift",
+        "who": "Plattformsoperatörer."
+      },
+      "publicForms": {
+        "covers": "Webbplatsagentens skript, registrering till nyhetsbrev, kontaktformulär och webbplatschatt.",
+        "family": "Publik webbplats",
+        "who": "Besökare på webbplatsen, inom varje rutts egna kontroller."
       }
     },
-    "rights": "Rättigheter tillämpas per rutt, inte per familj. I stora drag: granskningsloggen, kostnadsliggaren, policyregler och kontrollplanet för inferens är ytor för ägare och administratörer i organisationen, medan konversationer, projekt, kunskap och godkännanden är öppna för alla medlemmar och begränsas av vad den medlemmen faktiskt kan se."
+    "rights": "Rättigheter tillämpas per rutt, inte per familj, så den sista kolumnen är en sammanfattning. Det valda teamet är dataavgränsningen: en inloggad begäran fungerar inom ett team, och att vara ägare för organisationen öppnar inte ett annat teams innehåll. En plattformsoperatör är en person som driver driftsättningen, vilket inte är samma sak som en ägare för organisationen."
   },
   "examples": {
     "heading": "Exempel steg för steg",
@@ -208,6 +328,32 @@
       "created": "Ett nytt meddelande är <code>201</code>:",
       "replay": "En upprepning med samma idempotensnyckel svarar <code>200</code> med det ursprungliga meddelandet och en tom <code>pendingAgentInvites</code>, eftersom första försöket redan gjorde den aviseringen och utskicket som arrayen beskriver.",
       "refusals": "Två avvisningar på den här rutten är värda att hantera uttryckligen. Innehåll som överskrider chattens längdgräns är <code>413 MESSAGE_TOO_LARGE</code>, och rätt svar är att ladda upp texten som en fil i stället. Innehåll som strukturellt ser ut som en autentiseringsuppgift ger <code>422 SECRET_INTERCEPTED</code> — servern vägrar innan meddelandet lagras, skickas vidare eller loggas, och autentiseringsuppgiften hör hemma i <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Skicka händelser till Nessie",
+    "intro": "Det finns tre sätt för ett annat system att tala om för Nessie att något hänt. Välj efter vad som ska hända sedan: lägga ett meddelande i en kanal, starta en agent eller väcka en namngiven händelse som vilken matchande utlösare som helst kan reagera på.",
+    "channel": {
+      "heading": "Publicera i en kanal",
+      "body": "En kanalwebhook är en hemlig adress som lägger det du skickar som ett meddelande i en kanal. Den väcker ingen agent. Adressen är autentiseringsuppgiften, så håll den privat. Skapa den i kanalens uppgifter och läs <channelDocs>Kanalwebhooks</channelDocs> för stegen.",
+      "format": "Skicka <code>POST</code> med en brödtext i JSON eller vanlig text på upp till 64 KiB. I JSON läses meddelandet från <code>text</code>, <code>content</code>, <code>message</code> eller <code>markdown</code>, med en valfri <code>title</code>. Ett meddelande kan vara upp till 8 000 tecken.",
+      "responses": "En leverans svarar <code>200</code> med <code>duplicate</code>, <code>messageId</code> och <code>ok</code>. Om ett <code>Idempotency-Key</code>-, <code>X-Nessie-Delivery-Id</code>- eller <code>X-GitHub-Delivery</code>-värde upprepas svarar den med <code>duplicate: true</code> och publicerar inget nytt. En okänd adress ger <code>404</code>, en arkiverad eller borttagen kanal <code>410</code>, ett tomt meddelande <code>400</code>, en annan innehållstyp <code>415</code> och för många förfrågningar <code>429</code> (60 per minut för varje webhook, 600 per minut för varje sändningsadress)."
+    },
+    "trigger": {
+      "heading": "Starta en agent via dess utlösare",
+      "body": "En webhook-utlösare på en agent startar den agenten när en leverans kommer. Ställ in den så som beskrivs i <automations>Agentautomatiseringar</automations>. Det finns två mottagningsadresser, och en utlösare använder en av dem.",
+      "key": "En utlösare utan signeringshemlighet använder den delade adressen och sin egen nyckel. Öppna utlösaren och välj under <strong>Webhook-slutpunkt</strong> <strong>Skapa en hemlighet</strong>. Nyckeln visas en gång. Skicka den som bärartoken, eller i <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "En utlösare med en signeringshemlighet har en egen adress och godkänner ingen nyckel där eller på den delade adressen. Skicka <code>X-Nessie-Signature</code> med den hexadecimala HMAC-SHA256 av brödtextens exakta byte, med signeringshemligheten. Ett prefix <code>sha256=</code> är tillåtet. Du kan ange en signeringshemlighet på 16 till 2 048 tecken som <code>webhookSigningSecret</code> när du skapar utlösaren via API:et. Sentry- och förrådsutlösare verifierar i stället leverantörens egen signatur.",
+      "address": "Använd adresserna som visas här, som börjar med <code>/api/triggers</code>, på din API-värd. De ligger inte under <code>/api/v1</code>.",
+      "accepted": "Brödtexten måste vara JSON. En leverans köas och besvaras med <code>202</code> innan agenten startar:",
+      "dedupe": "För att en omsändning inte ska starta två gånger skickar du samma värde i <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> eller <code>X-Request-Id</code>. En upprepning svarar <code>existing: true</code>. Utan något av dessa startar varje förfrågan.",
+      "refusals": "Avvisningar: <code>401</code> för en saknad nyckel eller en felaktig signatur, <code>403</code> för en nyckel som inte matchar någon utlösare, <code>404</code> för en signerad adress utan sådan utlösare, <code>409</code> när utlösaren inte är tillgänglig eller agenten inte finns i någon kanal, <code>415</code> för en brödtext som inte är JSON, och <code>429</code> med <code>Retry-After</code> när det kommer för många förfrågningar.",
+      "untrusted": "En utlösare som är inställd att ta emot indata från personer eller system du inte litar på godkänner bara en JSON-brödtext på upp till 16 KiB, och svarar <code>429</code> när dess mottagning är full."
+    },
+    "events": {
+      "heading": "Publicera en namngiven händelse",
+      "body": "<code>POST /api/v1/workflows/events</code> väcker en händelse som systemhändelseutlösare reagerar på. Den kräver en sessionstoken, och bara en ägare eller administratör för organisationen kan anropa den. Skicka <code>eventType</code>, och valfritt <code>payload</code> och en <code>dedupeKey</code>.",
+      "responses": "Svaret är <code>202</code> med <code>accepted</code>, <code>eventType</code>, <code>existing</code> och <code>source</code>. Om en <code>dedupeKey</code> upprepas för samma händelse svarar den <code>existing: true</code>. Namn som Nessie väcker själv avvisas med <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

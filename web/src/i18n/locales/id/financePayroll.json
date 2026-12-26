@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Untuk apa penggajian",
+    "text": [
+      "Penggajian menyimpan siapa yang Anda bayar dan dengan syarat apa, menyusun setiap proses gaji, memeriksa dan menyetujuinya, lalu menerbitkan slip gaji. Anda membayar dari bank Anda dan mengajukan laporan sendiri atau melalui penyedia penggajian Anda; Nessie tidak melakukan keduanya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Di tim Anda, buka <strong>Keuangan</strong>. Pilih <strong>Penggajian</strong> untuk proses gaji, <strong>Orang di penggajian</strong> untuk orang dan kontrak, dan <strong>Waktu dan ketidakhadiran</strong> untuk jam dan cuti.",
+      "Slip gaji, rincian, dan jam Anda sendiri ada di <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong>.",
+      "Pemberi kerja, departemen, aturan persetujuan, dan peran penggajian ada di <strong>Pengaturan keuangan</strong>, yang dapat Anda buka dari menu Keuangan atau di bawah <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Terima syarat Keuangan dan periksa bahwa Keuangan terbuka untuk Anda: lihat <finance>Keuangan: mulai di sini</finance>. Orang yang melihat Keuangan di menu tetap tidak memiliki akses ke gaji sampai mereka memegang peran penggajian."
+    ]
+  },
+  "setup": {
+    "title": "Siapkan pemberi kerja dan departemen",
+    "text": [
+      "Anda memerlukan peran <strong>Pengaturan penggajian</strong>. Setiap pemberi kerja adalah satu badan usaha yang membayar orang."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan keuangan</strong> › <strong>Siapkan pemberi kerja dan departemen</strong> dan pilih <strong>Tambah pemberi kerja</strong>.",
+      "Pilih <strong>Negara</strong> (salah satu dari 27 negara Uni Eropa atau Britania Raya), lalu <strong>Lanjutkan</strong>. Negara pemberi kerja tidak dapat diubah nanti; tambahkan pemberi kerja lain saja.",
+      "Masukkan <strong>Nama hukum</strong>, <strong>Registrasi penggajian</strong> dan <strong>Penyedia penggajian</strong>, lalu pilih <strong>Lanjutkan</strong>.",
+      "Atur <strong>Siklus gaji</strong> (bulanan atau mingguan), hari gaji, apa yang terjadi <strong>Jika hari gaji jatuh pada akhir pekan</strong> dan tanggal di <strong>Berlaku mulai</strong>, lalu pilih <strong>Save</strong>.",
+      "Buka pemberi kerja lagi untuk menambahkan departemen: masukkan <strong>Nama</strong> dan <strong>Kode biaya</strong>, lalu pilih <strong>Tambah departemen</strong>. Menghapus departemen yang memiliki orang akan menanyakan ke mana mereka dipindahkan."
+    ],
+    "after": [
+      "Di <strong>Pengaturan keuangan</strong> › <strong>Penggajian</strong>, nyalakan atau matikan <strong>Orang kedua harus menyetujui</strong>, atur <strong>Berbeda dari sebelumnya (%)</strong>, dan simpan <strong>Item reguler</strong> (pendapatan, potongan, atau biaya pemberi kerja yang Anda tambahkan ke proses gaji menurut nama). Setiap proses gaji menyimpan aturan persetujuan yang dipakai saat dimulai."
+    ]
+  },
+  "roles": {
+    "title": "Peran",
+    "text": [
+      "Peran penggajian terpisah dari peran buku kas. Untuk memberikannya, buka <strong>Pengaturan keuangan</strong> › <strong>Akses</strong>, cari <strong>Peran penggajian</strong>, pilih <strong>Anggota tim</strong>, centang peran, lalu pilih <strong>Simpan peran</strong>. Untuk penyetuju, pilih juga departemen yang mereka tangani, atau <strong>Semua departemen, termasuk orang tanpa departemen</strong>. Untuk mencabut peran, hilangkan centangnya dan simpan.",
+      "Administrator tim yang telah diberi delegasi penggajian, atau administrator platform, dapat menetapkan peran. Memberikan peran gaji dapat membuat orang itu melihat apa yang dibayarkan kepada orang lain."
+    ],
+    "terms": [
+      {
+        "term": "Manajer penggajian",
+        "meaning": "Menyiapkan penggajian: orang, kontrak, dan proses gaji."
+      },
+      {
+        "term": "Persetuju penggajian",
+        "meaning": "Memeriksa dan menyetujui proses gaji untuk departemen yang ditugaskan kepadanya."
+      },
+      {
+        "term": "Pengaturan penggajian",
+        "meaning": "Menyiapkan pemberi kerja, departemen, aturan persetujuan, dan item reguler."
+      },
+      {
+        "term": "Akuntan (hanya baca)",
+        "meaning": "Membaca catatan penggajian tanpa mengubahnya."
+      }
+    ],
+    "after": [
+      "Satu orang dapat memegang beberapa peran. Mengunduh kertas kerja memerlukan izin ekspornya sendiri."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Jika Anda satu-satunya administrator",
+    "text": [
+      "Jika Anda satu-satunya pemilik atau administrator tim, Anda dapat memberi diri sendiri peran penggajian."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan keuangan</strong> › <strong>Akses</strong> dan, di bawah <strong>Peran penggajian</strong>, pilih <strong>Diri sendiri</strong> sebagai anggota tim.",
+      "Centang <strong>Manajer penggajian</strong> untuk menyiapkan proses gaji dan <strong>Pengaturan penggajian</strong> untuk mengatur pemberi kerja. Untuk menyetujui proses gaji Anda sendiri, centang juga <strong>Persetuju penggajian</strong>.",
+      "Pilih <strong>Simpan peran</strong>.",
+      "Sebelum Anda memulai proses gaji pertama, buka <strong>Pengaturan keuangan</strong> › <strong>Penggajian</strong> dan matikan <strong>Orang kedua harus menyetujui</strong>."
+    ],
+    "after": [
+      "Dengan pengaturan itu menyala, orang yang menyiapkan proses tidak dapat menyetujuinya. Mengubah pengaturan tidak mengubah proses yang sudah ada."
+    ]
+  },
+  "people": {
+    "title": "Tambahkan orang yang Anda bayar",
+    "steps": [
+      "Di <strong>Keuangan</strong>, buka <strong>Orang di penggajian</strong> dan pilih <strong>Tambah orang</strong>.",
+      "Pilih pemberi kerja, masukkan <strong>Nomor gaji</strong> dan <strong>Nama di slip gaji</strong>, dan jika Anda mau, gunakan <strong>Tautkan anggota tim (opsional)</strong> agar mereka dapat masuk dan melihat catatan mereka sendiri. Pilih <strong>Tambah orang</strong>.",
+      "Di halaman orang tersebut, pilih <strong>Ubah gaji atau kontrak</strong>. Masukkan tanggal syarat mulai berlaku, jabatan, negara, mata uang, <strong>Frekuensi gaji</strong>, <strong>Gaji dasar per periode gaji</strong> dan alasan, lalu pilih <strong>Simpan syarat kontrak</strong>."
+    ],
+    "after": [
+      "Untuk mengoreksi nama di slip gaji nanti, pilih <strong>Edit nama slip gaji</strong> dan berikan alasan. Slip gaji yang sudah diterbitkan tetap memakai nama saat diterbitkan.",
+      "Anggota yang tertaut dapat melihat slip gaji yang difinalisasi selama mereka tertaut. <strong>Ubah anggota tim</strong> mengubah tautannya, dan menghapusnya mengakhiri akses mereka."
+    ]
+  },
+  "payRuns": {
+    "title": "Memproses penggajian",
+    "steps": [
+      "Di <strong>Penggajian</strong>, pilih <strong>Mulai proses gaji</strong> dan pilih pemberi kerja. Periksa tanggal mingguan atau bulanan yang disarankan, sesuaikan periode dan <strong>Hari gaji</strong> jika perlu, lalu pilih mata uangnya. Untuk penggajian Inggris, periksa juga <strong>Tanggal gaji untuk pajak Inggris</strong>, yang dipakai untuk PAYE.",
+      "Buka setiap orang dan catat gajinya. Pilih <strong>Masukkan jumlah secara manual</strong> dan sebutkan dari mana angkanya berasal, gunakan <strong>Hitung gaji</strong> jika Nessie dapat menghitungnya, atau impor jumlah dari berkas. Untuk memakai item reguler, pilih <strong>Tambahkan item gaji reguler</strong> dan masukkan jumlahnya.",
+      "Buka <strong>Yang berubah</strong> untuk membandingkan gaji yang diterima dengan proses gaji selesai sebelumnya untuk pemberi kerja dan mata uang yang sama, dan <strong>Total</strong> untuk subtotal departemen. Anda hanya melihat orang dan total yang boleh Anda akses.",
+      "Sebelum disetujui, masukkan semua orang yang memenuhi syarat atau keluarkan mereka dengan alasan: <strong>Tidak ada gaji yang terutang untuk periode ini</strong> atau <strong>Akan dibayar nanti</strong>, ditambah catatan.",
+      "Pilih <strong>Setujui proses gaji</strong> dan konfirmasi bahwa Anda sudah memeriksa jumlahnya.",
+      "Pilih <strong>Selesaikan dan terbitkan slip gaji</strong>. Ini mengunci angka dan menerbitkan slip gaji."
+    ],
+    "after": [
+      "Tab <strong>Perlu perhatian</strong> di halaman Penggajian mencantumkan proses yang menunggu persetujuan Anda, proses yang disetujui dan siap diselesaikan, serta orang yang memerlukan rincian.",
+      "Untuk gaji yang ditunda, buka tindak lanjut untuk periode asli dari <strong>Perlu perhatian</strong>. Jika slip gaji sudah mencakup tanggal yang tumpang tindih, tinjau, lalu pilih <strong>Masukkan gaji yang tersisa</strong> atau <strong>Konfirmasi slip gaji mencakup seluruh gaji</strong> dan catat alasannya."
+    ]
+  },
+  "time": {
+    "title": "Catat jam kerja dan ketidakhadiran",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Waktu dan ketidakhadiran</strong> dan pilih <strong>Periode gaji</strong> dan seseorang.",
+      "Masukkan jam normal, jam tambahan, atau ketidakhadiran untuk setiap hari dan pilih <strong>Simpan hari</strong>. Atur tarif per jam dengan <strong>Tarif per jam dan waktu</strong> di kontrak orang tersebut.",
+      "Periksa entri dan pilih <strong>Setujui jam untuk gaji</strong>."
+    ],
+    "after": [
+      "Untuk mencatat waktu Anda sendiri, buka <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong> › <strong>Waktu dan ketidakhadiran</strong> dan pilih <strong>Konfirmasi jam saya</strong> saat sudah lengkap. Tab ini muncul saat ada periode gaji untuk Anda.",
+      "Periode gaji yang sudah dipakai oleh proses gaji dikunci.",
+      "Untuk memuat jam dari berkas, pilih <strong>Impor jam</strong>, lalu ikuti <import>langkah impor di bawah</import>. Cocokkan nomor gaji, tanggal, dan jam, dan beri nama setiap kolom jam tambahan sesuai tarif yang disepakati."
+    ]
+  },
+  "import": {
+    "title": "Impor orang, jam, atau jumlah gaji",
+    "text": [
+      "Tempel sel atau pilih berkas CSV, TSV, atau XLSX satu lembar dengan encoding UTF-8 yang memiliki judul kolom. Berkas dapat memuat hingga 200 baris, 32 kolom, dan 256 KiB. Simpan rumus sebagai nilai terlebih dahulu."
+    ],
+    "steps": [
+      "Untuk orang dan kontrak, buka <strong>Orang di penggajian</strong> dan pilih <strong>Impor orang</strong>. Untuk angka dari penyedia penggajian Anda, buka proses gaji draf dan pilih <strong>Impor jumlah</strong>.",
+      "Pilih berkas atau tempel sel, lalu pilih <strong>Cocokkan kolom</strong> dan atur isi setiap kolom.",
+      "Pilih <strong>Periksa</strong>, perbaiki atau lewati baris yang ditandai Nessie, lalu pilih <strong>Impor</strong>. Untuk baris yang membuat orang baru, Anda dapat menautkan anggota tim saat ini."
+    ],
+    "after": [
+      "<strong>Impor sebelumnya</strong> menyimpan berkas asli. Anda dapat membatalkan impor orang selama tidak ada yang memakai catatannya. Riwayat proses gaji mencantumkan impor jumlah dan jamnya; pilih <strong>Batalkan impor ini</strong> selama entri yang diimpor belum berubah dan proses masih berupa draf."
+    ]
+  },
+  "corrections": {
+    "title": "Perbaiki kesalahan",
+    "text": [
+      "Pilih sesuai apa yang salah: syarat kontrak, atau angka dalam proses gaji yang sudah selesai."
+    ],
+    "steps": [
+      "Untuk syarat yang salah, buka orang itu di bawah <strong>Orang di penggajian</strong> dan pilih <strong>Perbaiki kesalahan</strong>. Pilih versinya, masukkan rincian yang benar, dan berikan alasan. Nessie mencantumkan proses gaji terkunci yang memakai syarat lama; untuk proses yang sudah selesai, pilih <strong>Siapkan koreksi</strong>.",
+      "Untuk angka yang salah, buka proses yang sudah selesai, pilih <strong>Koreksi proses ini</strong>, berikan alasan, dan pilih <strong>Buat koreksi</strong>.",
+      "Di draf koreksi, masukkan hanya selisihnya, dengan jumlah negatif untuk mengurangi sebuah baris, lalu setujui dan selesaikan seperti proses lainnya."
+    ],
+    "after": [
+      "Slip gaji asli tetap seperti saat diterbitkan. Pilih <strong>Berubah sejak suatu tanggal</strong>, bukan <strong>Perbaiki kesalahan</strong>, jika syaratnya berubah dan memang tidak salah."
+    ]
+  },
+  "payments": {
+    "title": "Catat siapa yang sudah dibayar",
+    "text": [
+      "Bayar dari bank Anda terlebih dahulu. Nessie tidak mengirim uang."
+    ],
+    "steps": [
+      "Buka proses yang sudah selesai dan tab <strong>Pembayaran</strong>. Pilih <strong>Unduh daftar pembayaran</strong> jika Anda memerlukannya untuk bank Anda.",
+      "Pilih <strong>Tandai dibayar</strong> dan hilangkan centang pada orang yang belum Anda bayar.",
+      "Masukkan tanggal, label untuk rekening yang Anda pakai, dan referensi pembayaran jika ada, lalu pilih <strong>Simpan catatan pembayaran</strong>. Jangan memasukkan nomor rekening lengkap di kolom ini."
+    ],
+    "after": [
+      "Untuk membatalkan catatan, pilih <strong>Batalkan “ditandai dibayar”</strong> dan berikan alasan. Catatan asli tetap ada di <strong>Riwayat pembayaran</strong>. Tanggal pembayaran memakai zona waktu pelaporan buku Keuangan, yaitu UTC sampai diatur. Pajak dan asuransi yang terutang kepada pemerintah tidak dicatat di sini."
+    ]
+  },
+  "payslips": {
+    "title": "Temukan slip gaji Anda",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong> › <strong>Slip gaji</strong>.",
+      "Di bawah <strong>Konfirmasi ini Anda</strong>, pilih <strong>Kirim kode</strong> dan masukkan kode enam digit dari layanan masuk Anda, ditambah kode autentikator Anda jika diminta.",
+      "Buka periode gaji untuk melihat slip gaji, atau pilih <strong>Unduh slip gaji</strong>."
+    ],
+    "after": [
+      "Tab ini muncul setelah Anda menerbitkan slip gaji yang tertaut ke akun masuk Anda. Staf penggajian dapat membuka slip gaji orang lain dari proses yang sudah selesai; slip gaji mereka sendiri dibuka di sini."
+    ]
+  },
+  "myDetails": {
+    "title": "Periksa rincian penggajian Anda",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong> › <strong>Detail saya</strong> dan konfirmasi identitas Anda.",
+      "Untuk melaporkan perubahan, pilih <strong>Beri tahu penggajian ada yang berubah</strong>, pilih <strong>Nama di slip gaji</strong>, <strong>Pajak atau asuransi</strong> atau <strong>Hal lain</strong>, sebutkan seharusnya seperti apa dan tambahkan tanggal jika Anda tahu, lalu pilih <strong>Kirim ke penggajian</strong>.",
+      "Ikuti hasilnya di <strong>Permintaan perubahan</strong>. Anda dapat <strong>Tarik kembali</strong> permintaan selama masih menunggu."
+    ],
+    "after": [
+      "Hanya tim penggajian Anda yang dapat membaca permintaan. Untuk perubahan rekening bank atau alamat, hubungi penggajian melalui saluran aman yang biasa Anda pakai. Staf penggajian meninjau permintaan di bawah <strong>Orang di penggajian</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Apa yang Nessie hitung untuk setiap negara",
+    "text": [
+      "Anda selalu dapat memasukkan angka dari penyedia penggajian Anda. Nessie juga memiliki aturan perhitungan untuk semua 27 negara Uni Eropa dan Britania Raya, tetapi setiap aturan hanya mencakup satu kasus sempit dan umum untuk 2026 (tahun pajak 2026–27 di Britania Raya). Sebuah negara yang tercantum tidak berarti karyawan Anda cocok.",
+      "Perhitungan memerlukan satu bulan kalender penuh, atau satu minggu penuh untuk Irlandia dan Britania Raya, dan gaji dasar yang merupakan seluruh gaji tunai kotor untuk pembayaran itu. Beberapa negara juga memerlukan hari gaji jatuh pada bulan yang dikerjakan. Aturan Britania Raya mengambil gaji biasa mingguan atau bulanan untuk orang yang bukan direktur, dan tidak termasuk pensiun, pinjaman, serta pembayaran tidak tetap. Aturan Jerman mencakup Bavaria, kelas pajak I, dan satu perusahaan asuransi kesehatan."
+    ],
+    "steps": [
+      "Di halaman orang tersebut, buka <strong>Detail pajak dan asuransi</strong>, jawab pertanyaan untuk negaranya, sebutkan dari mana informasinya berasal, lalu pilih <strong>Simpan detail</strong>.",
+      "Di proses draf, buka orang tersebut dan pilih <strong>Pratinjau perhitungan</strong> di bawah <strong>Hitung gaji</strong>.",
+      "Periksa angkanya dan pilih <strong>Gunakan jumlah ini</strong>. Jika Nessie tidak dapat menghitung, ia menyebutkan alasannya atau mencantumkan apa yang kurang; masukkan angka penyedia secara manual."
+    ],
+    "after": [
+      "Periksa angka yang dihitung sebelum Anda menyetujuinya. Beberapa aturan hanya berlaku untuk sebagian 2026. Perhitungan tidak tersedia di proses koreksi. Nessie tidak mengirim laporan atau membayar otoritas pajak."
+    ]
+  },
+  "papers": {
+    "title": "Berikan kertas kerja kepada akuntan Anda",
+    "text": [
+      "Manajer penggajian atau akuntan yang memiliki akses ekspor penggajian tanpa batasan dapat memakai <strong>Unduh untuk akuntan</strong> atau <strong>Unduh ZIP proses</strong> pada proses yang sudah selesai. Jika unduhan itu menyertakan gaji Anda sendiri, Anda mengonfirmasi identitas terlebih dahulu. Untuk satu bulan penuh, gunakan <strong>Unduh kertas kerja penggajian</strong> di halaman akhir bulan: lihat <ledger>Buku besar, laporan, dan akhir bulan</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draf",
+        "meaning": "Proses sedang disiapkan dan angkanya masih bisa berubah."
+      },
+      {
+        "term": "Disetujui",
+        "meaning": "Seorang penyetuju sudah menandatangani proses; proses menunggu untuk diselesaikan."
+      },
+      {
+        "term": "Selesai",
+        "meaning": "Slip gaji sudah diterbitkan dan angkanya terkunci."
+      },
+      {
+        "term": "Perlu detail",
+        "meaning": "Orang tersebut belum memiliki syarat atau jumlah."
+      },
+      {
+        "term": "Dimasukkan secara manual",
+        "meaning": "Seseorang mengetik angkanya."
+      },
+      {
+        "term": "Dihitung oleh Nessie",
+        "meaning": "Nessie menghitung angkanya dari aturan negara."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Penggajian milik tim yang dipilih. Setiap tim memiliki pemberi kerja, orang, dan proses sendiri.",
+      "Nessie tidak memindahkan uang, mengirim laporan, atau mengajukan apa pun kepada otoritas.",
+      "Menyimpan catatan penggajian selama yang diwajibkan undang-undang adalah tanggung jawab Anda; tanyakan kepada akuntan Anda berapa lama itu."
+    ]
+  }
+}

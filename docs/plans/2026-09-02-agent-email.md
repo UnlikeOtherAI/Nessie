@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-02 (reframed twice, then hardened by two independent
 reviews the same day — §6; supersedes
-[2026-04-07-email-integration.md](2026-04-07-email-integration.md))
+2026-04-07-email-integration.md)
 **Status:** P1 built and merged (Model B — hosted mailbox); P3 built (Model A —
 SMTP/IMAP connected mailboxes, §2.2 and §2.3); P2 planned.
 
@@ -226,7 +226,7 @@ Deltas from the design above, each with its reason:
   `capabilities.jmap` is false, so it falls back to IMAP/SMTP), and HTTPS
   Exchange Autodiscover for on-premises servers (only the Exchange Online SRV
   fingerprint is read). Operator guide:
-  [../connected-mailboxes.md](../connected-mailboxes.md).
+  ../connected-mailboxes.md.
 
 ## 3. Model B — the hosted mailbox (Nessie is the mailbox)
 
@@ -667,7 +667,7 @@ Gmail-as-agent-owned-transport (app-password SMTP/IMAP covers it).
 
 ## 5. Superseded
 
-[2026-04-07-email-integration.md](2026-04-07-email-integration.md) sketched
+2026-04-07-email-integration.md sketched
 the SES model before the comms stack, trigger/delivery model, approval
 machinery, `FileService`, and secret store existed; its address scheme,
 BYO-SES AssumeRole path, `agents.email` column, and bespoke `integrations`

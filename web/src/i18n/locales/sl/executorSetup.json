@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Ukazna vrstica iz izvorne kode",
     "heading": "macOS",
-    "body": "Zahteva Apple silicon in macOS 15 ali novejši. Odprite DMG, povlecite Nessie Computer v Applications in ga odprite. Ko ste pozvani, v sistemskih nastavitvah dovolite pomožno storitev v ozadju."
+    "body": "Potrebujete Mac z čipom Apple silicon in macOS 15 ali novejšim. Odprite DMG, povlecite Nessie Computer v Applications in ga odprite. Ko vas program vpraša, dovolite njegovo pomožno storitev v ozadju v Nastavitvah sistema. Program ne podpira Mac-ov z Intel procesorjem. Na Intel Macu z macOS 12 ali novejšim lahko ukazno vrstico zgradite iz izvorne kode prek spodnje povezave; delo, ki potrebuje peskovniški navidezni stroj, mora teči na drugem računalniku."
   },
   "windows": {
     "heading": "Nessie Computer za Windows",
@@ -27,7 +27,7 @@
       "Vnesite kodo in izberite <strong>Nadaljuj</strong>. Preverite ime računalnika in izbrano ekipo, nato izberite <strong>Poveži</strong>. Koda deluje enkrat in poteče po desetih minutah. Če poteče, v Nessie Computer izberite <strong>Pridobi novo kodo</strong>.",
       "Nessie Computer pustite odprt in računalnik buden, medtem ko Nessie preizkuša povezavo. Ko vidite <strong>Računalnik povezan</strong>, preglejte prikazane mape in programe."
     ],
-    "desktop": "Če namestitveni zavihek v Nessie Desktop v Windowsu ali Linuxu ponuja <strong>Poveži ta računalnik</strong>, ga izberite, da povežete računalnik, ki ga uporabljate."
+    "desktop": "V Nessie Desktop v sistemu Windows izberite <strong>Poveži ta računalnik</strong>, če zavihek za namestitev to ponudi, da povežete stroj, ki ga uporabljate."
   },
   "startupHeading": "Zagon, stanje in posodobitve",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Težava",
         "meaning": "Odprite Nessie Computer v prizadetem računalniku in preberite sporočilo za to ekipo. Če sprememba lokalnih nastavitev ni uspela, ob pozivu uporabite <strong>Poskusi znova</strong>."
+      },
+      {
+        "term": "Zaključevanje",
+        "meaning": "Dokončuje delo, ki ga ima, in ne sprejema nič novega."
+      },
+      {
+        "term": "Ni dokončano",
+        "meaning": "Nessie Computer na njem se od dodajanja ni oglasil. Pustite aplikacijo odprto tam; ta stran se posodablja sama."
       }
     ],
     "after": [
       "Če dodate ekipo, ki je že povezana, Nessie Computer odpre njeno obstoječo povezavo in ohrani njena dovoljenja. Če povezovanje prekličete brez povezave, lahko pogovorno okno zaprete. Preklic se konča, ko se povezava vrne."
     ]
   },
-  "startup": "V Macu in Windowsu uporabite <strong>Nastavitve</strong> › <strong>Odpri Nessie Computer ob prijavi</strong>, če želite, da se zažene ob prijavi. <strong>Znova zaženi ekipo, če se ustavi</strong> znova zažene prekinjeno povezavo. Ekipa, ki jo začasno ustavite, ostane ustavljena, dokler je ne nadaljujete."
+  "startup": "V Macu in Windowsu uporabite <strong>Nastavitve</strong> › <strong>Odpri Nessie Computer ob prijavi</strong>, če želite, da se zažene ob prijavi. <strong>Znova zaženi ekipo, če se ustavi</strong> znova zažene prekinjeno povezavo. Ekipa, ki jo začasno ustavite, ostane ustavljena, dokler je ne nadaljujete.",
+  "share": {
+    "title": "Delite računalnik med povezovanjem",
+    "text": [
+      "Po <strong>Računalnik povezan</strong> izberite <strong>Nadaljuj</strong>. Naslednji korak vpraša, ali naj računalnik delite z ekipo. Zaenkrat ga lahko uporabljate samo vi."
+    ],
+    "steps": [
+      "Če želite, da ga celotna ekipa uporablja, vklopite <strong>Vsi v</strong> in za njim ime svoje ekipe.",
+      "Ali pod <strong>Ali navedite osebe</strong> dodajte osebe, ki ga smejo uporabljati. Vsaka dobi <strong>Lahko uporablja</strong>.",
+      "Izberite <strong>Shrani in izberi agente</strong>. Nessie shrani deljenje in odpre zavihek <strong>Agenti</strong> računalnika, kjer izberete, kateri agenti ga smejo uporabljati.",
+      "Če ga želite obdržati zase, izberite <strong>Zaenkrat samo jaz</strong>. Odpre se stran računalnika."
+    ],
+    "after": [
+      "To lahko pozneje spremenite na zavihku <strong>Osebe</strong> računalnika. Če deljenja ni mogoče shraniti, korak to pove in lahko poskusite znova ali ga delite pozneje s strani računalnika."
+    ]
+  }
 }

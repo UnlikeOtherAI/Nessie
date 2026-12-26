@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM i kanały kontaktu z klientami"
         },
+        "teamFinance": {
+          "label": "Finanse zespołu"
+        },
         "softwareFactory": {
           "label": "Fabryka oprogramowania"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Wspólne dokumenty"
-        },
-        "teamFinance": {
-          "label": "Finanse zespołu"
         },
         "employees": {
           "label": "Cyfrowi pracownicy"
@@ -151,6 +151,7 @@
       "title": "Rozwiązania",
       "sales": "Dział sprzedaży",
       "crm": "CRM i kanały kontaktu z klientami",
+      "teamFinance": "Finanse zespołu",
       "softwareFactory": "Fabryka oprogramowania",
       "projectManagement": "Zarządzanie projektami",
       "localAi": "Własne modele AI",
@@ -160,7 +161,6 @@
       "agents": "Agenci AI",
       "support": "Obsługa klienta",
       "sharedDocuments": "Wspólne dokumenty",
-      "teamFinance": "Finanse zespołu",
       "employees": "Cyfrowi pracownicy",
       "industries": "Branże"
     },

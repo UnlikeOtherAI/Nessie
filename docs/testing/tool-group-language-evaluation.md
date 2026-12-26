@@ -56,7 +56,7 @@ not grant any of those rights in FullSend.
 
 ## Decision after comparison
 
-Use the plan's [measured-improvement gate](../plans/2026-10-28-agent-reliability-and-skills/overview.md#keep-changes-only-after-measured-improvement)
+Use the plan's measured-improvement gate
 before retaining or promoting a candidate change. Declare the intended gain
 and protected outcomes before running a matched current-versus-candidate
 comparison. Inspect repeated and held-out results by exact model, group and

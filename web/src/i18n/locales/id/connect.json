@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Masuk dengan akun Nessie yang biasa Anda gunakan, pilih tim, lalu periksa izin yang Anda berikan kepada ChatGPT. Di tim itu, Anda dapat memintanya mencari proyek, memperbarui tiket, menampilkan daftar dokumen dan membacanya, membuat atau mengedit draf dokumen, mengedit lembar kerja, mencari data pelanggan, membaca kotak masuk pelanggan, atau menyiapkan draf buletin. Anda juga dapat menyiapkan pesan tindak lanjut di kotak keluar atau mencari kanal maupun nomor telepon yang sudah digunakan tim.",
     "dev": "Jika Anda memberi ChatGPT akses baca ke Dev, Anda dapat memeriksa status sesi pemrograman atau bertanya, “Mesin mana yang sedang mengerjakan tiket mana?” Untuk memulai atau mengubah sesi, buka Nessie.",
-    "limits": "Aplikasi ChatGPT tidak dapat mengirim pesan penjangkauan, membeli nomor telepon, melakukan pembayaran, atau menjalankan sesi pemrograman maupun agen. Untuk menghubungkannya sendiri, tambahkan server kustom baru di ChatGPT.",
+    "limits": "Langkah di bawah menggunakan alamat aplikasi Nessie untuk ChatGPT, yang berakhir dengan <code>/mcp/chatgpt</code> dan menawarkan kumpulan alat yang lebih pendek: alat itu tidak dapat mengirim penjangkauan, membeli nomor telepon, melakukan pembayaran, atau menjalankan sesi pengodean maupun agen. Alamat umum di bawah <address>Alamatnya</address> berbeda, untuk konektor kustom, dengan setiap bagian alat. Untuk menghubungkan aplikasi ChatGPT sendiri, tambahkan server kustom baru di ChatGPT.",
     "steps": [
       "Buka <plugins>Plugin ChatGPT</plugins>, pilih tombol plus, lalu <strong>Tambahkan server MCP kustom</strong>.",
       "Beri nama <strong>Nessie</strong>, dan di bawah <strong>Koneksi</strong> masukkan <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Apa yang Anda putuskan saat menghubungkan",
     "intro": "Di browser, pilih tim Anda berdasarkan nama organisasi serta gambar atau inisial tim. Di <strong>Hubungkan program</strong>, periksa akun, tim, dan alamat kembali. Lanjutkan hanya jika Anda baru saja memulai koneksi di aplikasi tersebut.",
     "items": [
-      "<strong>Apa yang boleh dilakukannya.</strong> Semua izin yang diminta sudah dipilih. Hapus centang untuk memilih satu per satu, atau pilih semua lalu hapus izin yang tidak ingin Anda berikan. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap dokumen.",
+      "<strong>Apa yang boleh dilakukannya.</strong> Jika aplikasi tidak meminta izin persetujuan, <strong>Semua izin yang diminta</strong> akan dicentang. Hapus centangnya untuk memilih izin satu per satu, mulai dari daftar kosong. Jika aplikasi juga meminta izin persetujuan, kotak itu tidak ditampilkan: setiap izin dicantumkan, dengan izin persetujuan tidak dicentang dan yang lain dicentang. <strong>Centang semua</strong> dan <strong>Hapus semua</strong> mengubah setiap izin kecuali izin persetujuan. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap permintaan.",
       "<strong>Tim mana.</strong> Untuk koneksi yang menawarkan pilihan, mulai dengan tim saat ini atau pilih <strong>Semua tim saya</strong>. Ini mencakup tim yang Anda ikuti nanti. Aplikasi bekerja dalam satu tim pada satu waktu dan aturan setiap tim berlaku."
     ],
     "lifetime": "Koneksi berlaku sampai Anda mencabutnya, atau sampai aplikasi tidak menggunakannya selama 90 hari. Setiap kali aplikasi menggunakannya, hitungan 90 hari dimulai lagi."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Yang dapat dilakukannya",
     "items": [
-      "<strong>Tiket:</strong> mencari proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, menautkan dokumen yang dapat Anda baca, serta mengelola label, jenis tiket, dan daftar periksa.",
+      "<strong>Proyek dan tiket:</strong> temukan proyek dan papan, buat, ubah dan pindahkan tiket, beri komentar, lampirkan berkas, tautkan dokumen yang dapat Anda baca, serta kelola label, jenis tiket, dan daftar periksa.",
       "<strong>Dokumen:</strong> membaca ruang pengetahuan Anda, membuat draf dan mengedit dokumen serta spreadsheet, dan meminta Anda menerbitkan salah satunya.",
-      "<strong>Klien:</strong> membaca percakapan pelanggan dan kontak yang diizinkan, mengelola percakapan dan daftar, serta menyiapkan newsletter atau penjangkauan. Balasan pelanggan dan pengiriman penjangkauan memerlukan <strong>Pesan pelanggan</strong>. Pengiriman newsletter tetap dilakukan oleh seseorang.",
-      "<strong>Agen:</strong> baca agen yang dapat Anda lihat dan cara setiap agen diatur. Dengan <strong>Buat dan ubah agen</strong>, Anda juga dapat membuat agen dan mengubah agen yang boleh Anda edit."
+      "<strong>Tabel:</strong> baca dan ubah tabel tim Anda serta impor atau ekspor berkas CSV atau Excel, di tempat basis data tim diaktifkan.",
+      "<strong>Email:</strong> cari dan baca kotak surat yang Anda centang, dan atur, buat draf, atau kirim hanya jika Anda juga mengizinkannya.",
+      "<strong>Kanal:</strong> baca dan cari pesan belum dibaca, utas, dan pesan langsung Anda, tandai sebagai sudah dibaca, serta posting pesan atas nama Anda.",
+      "<strong>Kalender:</strong> lihat kapan orang tersedia sejauh yang mereka bagikan, ubah jam kerja dan cuti Anda sendiri, serta jadwalkan rapat dan acara kalender Nessie.",
+      "<strong>Klien:</strong> baca dan kelola percakapan, kontak, daftar, dan kanal yang diizinkan. Dengan <strong>Kirim pesan ke pelanggan</strong>, aplikasi dapat mengirim balasan, penjangkauan, dan newsletter, termasuk draf Kotak Keluar yang sudah disiapkan. Namun email dari kotak surat pribadi, atau yang memuat dokumen belum dibagikan, harus Anda kirim sendiri.",
+      "<strong>Keuangan:</strong> baca catatan dan laporan yang diizinkan izin Keuangan Anda, serta siapkan catatan dan draf faktur. Orang tetap harus mengimpor laporan rekening koran dan menyetujui tindakan keuangan.",
+      "<strong>Persetujuan:</strong> lihat permintaan yang menunggu Anda dan, jika Anda mengizinkan, setujui atau tolak atas nama Anda.",
+      "<strong>Agen:</strong> baca agen yang dapat Anda lihat dan bagaimana masing-masing diatur, dan dengan <strong>Buat dan ubah agen</strong> juga buat agen serta ubah yang boleh Anda edit.",
+      "<strong>Sesi pengodean:</strong> baca percakapan pengodean di komputer yang terhubung dan, jika Anda mengizinkan, mulai serta kendalikan pekerjaan pengodean.",
+      "<strong>Situs web:</strong> gunakan halaman situs web tim Anda yang terdaftar di browser yang dihosting."
     ],
     "phoneVerification": "Untuk memverifikasi nomor telepon Anda, buka tautan dari aplikasi dan masukkan kode SMS di Nessie.",
-    "start": "Mulailah percakapan dengan sesuatu seperti “daftar proyek Nessie saya”."
+    "start": "Mulailah percakapan dengan sesuatu seperti “daftar proyek Nessie saya”.",
+    "sections": "Apa yang dapat dijangkau aplikasi juga bergantung pada akses Anda sendiri dan bagian Nessie yang Anda miliki di tim. <sections>Domain dan bagian alat</sections> mencantumkan setiap bagian dan izin yang dibutuhkannya."
   },
   "tools": {
     "heading": "Cara aplikasi menemukan alat",

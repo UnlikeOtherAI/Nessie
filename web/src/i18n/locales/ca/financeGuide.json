@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Finances és on un equip guarda els seus llibres: comptes, justificants, extractes bancaris, factures de proveïdors, factures i nòmines. Cada equip té els seus propis registres, i no es comparteix res entre equips.",
+      "Finances registra diners. Registrar una transacció o un pagament no mou cap diner al teu banc."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "text": [
+      "Selecciona el teu equip i després obre <strong>Finances</strong> al menú principal. Només veus les entrades del menú a les quals tens accés."
+    ],
+    "items": [
+      "<strong>Finances</strong> (la visió general) i <strong>La meva nòmina i despeses</strong>.",
+      "<strong>Diners que entren i surten</strong>: <strong>Justificants</strong>, <strong>Transaccions</strong>, <strong>Comptes</strong>, <strong>Proveïdors i factures</strong> i <strong>Conciliació bancària</strong>.",
+      "<strong>Vendes</strong>: <strong>Factures</strong>, <strong>Notes de crèdit</strong>, <strong>Pagaments rebuts</strong> i <strong>Clients</strong>.",
+      "<strong>Persones i nòmina</strong> i <strong>Reserva</strong>: nòmina, final de mes, compliment, informes i el llibre major general.",
+      "<strong>Configuració de finances</strong>: també a <strong>Admin</strong> › <strong>Configuració de finances</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Accepta les condicions de Finances",
+    "text": [
+      "Cada persona accepta les condicions una vegada abans d’usar Finances, incloses <strong>La meva nòmina i despeses</strong>, <strong>Configuració de finances</strong> i les eines de Finances que un agent usa per a tu."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong>. S’obre la finestra <strong>Condicions i avís legal de l’agent Finances i CFO</strong>.",
+      "Llegeix les condicions i desplaça’t fins a baix. Les quatre declaracions que hi ha sota es fan disponibles.",
+      "Marca les quatre declaracions. <strong>Accepta i continua</strong> queda disponible.",
+      "Tria <strong>Accepta i continua</strong>. Finances s’obre. Si tries <strong>Refusa i surt</strong>, tornes a Canals."
+    ],
+    "after": [
+      "Les quatre declaracions diuen que Nessie és una eina de programari i d’IA i no és una firma autoritzada, un assessor fiscal, un auditor ni una empresa de comptabilitat; que tu i la teva empresa reviseu les xifres i sou responsables de presentar i pagar; que la IA, els càlculs i les dades de tercers poden ser erronis, així que una persona competent les ha de revisar; i que acceptes la limitació de responsabilitat de la clàusula 1.",
+      "Els textos en anglès i en txec són els que tenen validesa. Quan es publica una versió nova de les condicions, se’t demana que les tornis a acceptar."
+    ]
+  },
+  "access": {
+    "title": "Tria qui pot usar els llibres",
+    "text": [
+      "Ser propietari o administrador de l’equip no obre per si sol els registres de Finances. L’accés al llibre de caixa i a la nòmina es dona per separat."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Accés</strong>.",
+      "Tria una persona a <strong>Membre de l’equip</strong>.",
+      "Sota <strong>Rol al llibre de caixa</strong>, tria <strong>Lector del llibre de caixa</strong> o <strong>Comptable</strong>. Tria <strong>Cap rol assignat</strong> per treure el rol.",
+      "Tria <strong>Desa el rol</strong>."
+    ],
+    "after": [
+      "Un <strong>Lector del llibre de caixa</strong> pot veure el llibre de caixa. Un <strong>Comptable</strong> també pot registrar transaccions, editar justificants i conciliar apunts bancaris. Anul·lar un justificant i desconnectar un banc necessiten un permís separat que el rol de Comptable no inclou; un administrador de la plataforma l’afegeix a Regles d’accés.",
+      "El formulari de rols només el veu un propietari o administrador de l’equip a qui un administrador de la plataforma hagi permès transmetre aquests permisos. No pots assignar-te a tu mateix un rol del llibre de caixa, i els convidats no apareixen a la llista.",
+      "Els <strong>Rols de nòmina</strong> són a la mateixa pantalla: <strong>gestor de nòmines</strong>, <strong>aprovador de nòmines</strong>, <strong>Configuració de la nòmina</strong> i <strong>Comptable (només lectura)</strong>. L’únic propietari o administrador actiu de l’equip pot triar <strong>Tu mateix</strong> per als rols de gestor, aprovador i configuració. Vegeu <financePayroll>Nòmina</financePayroll>.",
+      "Un administrador de la plataforma gestiona els permisos de factures, notes de crèdit, esborranys, emissors i liquidacions a Regles d’accés. Registrar un pagament i aplicar-lo a una factura necessiten permisos de liquidacions."
+    ]
+  },
+  "overview": {
+    "title": "Llegeix la visió general de Finances",
+    "text": [
+      "<strong>Finances</strong> › <strong>Finances</strong> mostra què està pendent i què tens. Té botons per <strong>Afegeix un justificant</strong> i, si pots crear factures, <strong>Nova factura</strong>."
+    ],
+    "items": [
+      "<strong>Per fer</strong> llista els <strong>Justificants pendents d’entrada</strong> i les <strong>Línies bancàries sense conciliar</strong>, cadascun amb un recompte. Quan no hi ha res pendent, indica que els teus justificants i línies bancàries estan al dia.",
+      "<strong>Saldos de caixa</strong> mostra els saldos fins a la data impresa sobre ells, amb un botó <strong>Informes</strong>.",
+      "Si pots veure factures, la visió general també resumeix els saldos de factures i els <strong>Venciments contractuals</strong>. Vegeu <financeInvoicing>Facturació</financeInvoicing>."
+    ],
+    "after": [
+      "Un equip nou veu primer uns passos: <strong>Afegeix el compte des del qual pagues</strong>, <strong>Registra el teu primer justificant o importa un extracte bancari</strong> i <strong>Configura la facturació quan estiguis preparat per facturar a un client</strong>.",
+      "Sense accés als llibres encara pots entregar justificants i veure la teva nòmina a <strong>La meva nòmina i despeses</strong>. Finances també es prova amb un nombre limitat d’equips, i quan no està obert al teu, la visió general ho diu."
+    ]
+  },
+  "entities": {
+    "title": "Configura les entitats empresarials",
+    "text": [
+      "Una entitat empresarial és una empresa, un autònom, una societat o un conjunt de llibres personal. Afegeix-ne una per a cada empresa de la qual el teu equip porta registres."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Entitats empresarials</strong>.",
+      "Tria <strong>Afegeix una entitat empresarial</strong>. S’obre el formulari.",
+      "Escriu el <strong>Nom de l’entitat</strong>, el <strong>País</strong> (un país de la UE o el Regne Unit), el <strong>Tipus d’entitat</strong> i la <strong>Divisa</strong>. La divisa s’omple a partir del país.",
+      "Afegeix les dades de registre i fiscals que apliquin. Marca <strong>Defineix com a entitat predeterminada</strong> si aquesta és l’empresa principal.",
+      "Tria <strong>Desa l’entitat</strong>. L’empresa apareix a la llista."
+    ],
+    "after": [
+      "A la llista pots obrir <strong>Configuració de factures</strong>, obrir el calendari de compliment de l’empresa, triar <strong>Defineix com a predeterminada</strong> o <strong>Arxiva</strong>. No hi ha manera d’editar una empresa desada en aquesta pantalla. La primera empresa que afegeixes assumeix els registres guardats abans.",
+      "<strong>Comptes</strong>, <strong>Transaccions</strong>, <strong>Justificants</strong>, proveïdors i la conciliació bancària mostren els llibres de l’empresa predeterminada. Triar una altra empresa a la visió general canvia la configuració de factures i les vistes de factures i compliment, però no el llibre de caixa. <strong>Defineix com a predeterminada</strong> canvia quin llibre de caixa veu tot l’equip."
+    ]
+  },
+  "phone": {
+    "title": "Fes servir Finances al telèfon",
+    "text": [
+      "Al telèfon, obre Finances des de la barra de pestanyes o des de Clients."
+    ],
+    "items": [
+      "Obre <strong>Filtres</strong> al costat del títol d’una llista per cercar o reduir els resultats. El número de la icona indica quants filtres estan actius.",
+      "Quan afegeixes un justificant en un iPhone o un telèfon Android, <strong>Fes una foto del justificant</strong> usa la càmera.",
+      "Les teves empreses són a <strong>Entitats empresarials</strong> a la visió general."
+    ]
+  },
+  "assistant": {
+    "title": "Obtén ajuda en una pàgina de Finances",
+    "text": [
+      "Cada pàgina de Finances té un panell <strong>Ajuda</strong> que n’explica la pàgina. El pots mostrar o amagar. Quan el xat de l’assistent està activat, pot explicar els passos i ajudar-te a trobar una pàgina. No pot llegir els noms, els imports ni els fitxers que es mostren a la pantalla."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Llibre de caixa",
+        "meaning": "Els comptes del teu equip i els diners que hi entren i en surten."
+      },
+      {
+        "term": "Entitat empresarial",
+        "meaning": "Una empresa els llibres de la qual porta el teu equip."
+      },
+      {
+        "term": "Empresa predeterminada",
+        "meaning": "L’empresa el llibre de caixa de la qual veu l’equip."
+      },
+      {
+        "term": "Conciliar",
+        "meaning": "Comprova que l’extracte del banc i els teus registres coincideixen."
+      },
+      {
+        "term": "Comptabilitzat",
+        "meaning": "Registrat al llibre. Un registre comptabilitzat es corregeix amb un apunt contrari, no s’esborra."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Les guies de Finances",
+    "items": [
+      "<financeCash>Llibre de caixa</financeCash>: comptes, transaccions i justificants.",
+      "<financeBank>Banc i conciliació</financeBank>: connexions bancàries i extractes.",
+      "<financeSuppliers>Proveïdors i factures</financeSuppliers>: el que deus.",
+      "<financeInvoicing>Facturació</financeInvoicing>: factures, notes de crèdit i pagaments rebuts.",
+      "<financeLedger>Llibre major general i informes</financeLedger>: diaris, extractes i final de mes.",
+      "<financePayroll>Nòmina</financePayroll>: persones, execucions de nòmina i fulls de salari.",
+      "<financeCompliance>Compliment</financeCompliance>: terminis i registres.",
+      "<financeAgents>Xero, agents i aprovacions</financeAgents>: revisar què demanen fer els agents i els programes connectats."
+    ]
+  }
+}

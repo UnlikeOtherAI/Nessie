@@ -73,8 +73,7 @@ Purpose profiles describe intended work; they are separate from the simple
 model picker's presentation levels. Neither a label nor a declared adapter
 capability establishes measured quality. Recommendations need matched outcomes,
 latency and settled cost for the intended workload, with unknowns retained.
-The [28 October evidence and replay criteria](../plans/2026-10-28-agent-reliability-and-skills/model-profile-evidence.md)
-record the fixed three-route baseline, local inventory gaps and the evidence
+The 28 October evidence and replay criteria record the fixed three-route baseline, local inventory gaps and the evidence
 needed before quality-level claims. Exploratory notes stay outside live
 profiles because saving publishes a revision.
 

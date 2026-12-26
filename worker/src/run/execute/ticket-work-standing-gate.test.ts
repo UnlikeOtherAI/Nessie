@@ -100,7 +100,7 @@ test('the gate leaves a run that holds no machine, and a standing run\'s own too
   const nothingRead = context(false)
   assert.equal(ticketWorkStandingRefusal({ args: {}, context: nothingRead, toolName: 'http_fetch' }), null)
   const standing = context(true)
-  for (const toolName of ['ticket_comment_add', 'check_back_in', 'ticket_read', 'tool_catalog']) {
+  for (const toolName of ['ticket_comment_add', 'check_back_in', 'ticket_read', 'tool_catalog', 'context_view']) {
     assert.equal(ticketWorkStandingRefusal({ args: { ticketId: TASK }, context: standing, toolName }), null, toolName)
   }
   assert.equal(ticketWorkStandingRefusal({
@@ -114,12 +114,15 @@ test('the gate leaves a run that holds no machine, and a standing run\'s own too
 test('after host output a ticket write names only its own ticket, and the reminder and a move stay open', () => {
   const run = context(true)
   run.consumedSources.addHostOutputScope({ scopeId: CHANNEL, scopeType: 'channel' })
-  for (const toolName of ['ticket_comment_add', 'ticket_move', 'ticket_transition']) {
+  const hostContext = { actorContext: actor(), consumedSources: run.consumedSources }
+  for (const toolName of ['ticket_comment_add', 'ticket_move', 'ticket_transition',
+    'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update']) {
     assert.equal(ticketWorkStandingRefusal({ args: { ticketId: OTHER_TASK }, context: run, toolName }),
       TICKET_WORK_OWN_TICKET_REFUSAL, toolName)
     assert.equal(ticketWorkStandingRefusal({ args: { ticketId: TASK.toUpperCase() }, context: run, toolName }), null)
+    assert.equal(ticketWorkHostOutputRefusal(toolName, hostContext), null, toolName)
   }
-  const hostContext = { actorContext: actor(), consumedSources: run.consumedSources }
+  assert.equal(ticketWorkHostOutputRefusal('ticket_update', hostContext), TICKET_WORK_HOST_OUTPUT_REFUSAL)
   assert.equal(ticketWorkHostOutputRefusal('check_back_in', hostContext), null, 'its own reminder')
   assert.equal(ticketWorkHostOutputRefusal('ticket_move', hostContext), null)
   assert.equal(ticketWorkHostOutputRefusal('send_message', hostContext), TICKET_WORK_HOST_OUTPUT_REFUSAL)

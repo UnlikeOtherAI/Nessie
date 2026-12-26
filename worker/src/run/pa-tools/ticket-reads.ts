@@ -13,6 +13,7 @@ import { linkedDocumentLines } from './ticket-document-link.js'
 import { ticketEpicLines, ticketTypeLine } from './ticket-hierarchy-lines.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
 import { resolveTicketMember } from './ticket-member.js'
+import { ticketPullRequestLines } from './ticket-pull-requests.js'
 
 // `projectId` is optional wherever a shared agent can be lent the tool: absent
 // means this channel's project (`ticketProjectIdFor`).
@@ -98,6 +99,7 @@ export const runTicketReadTool = async (
       ticketTypeLine(ticket),
       ...(await ticketEpicLines(context, member, ticket)),
       ...(await ticketDependencyLines(context, member, ticket)),
+      ...(await ticketPullRequestLines(context, member, ticketId)),
       link
         ? `Origin: mirrored from ${link.provider} (${link.externalKey}), `
           + `${link.writeMode === 'read_write' ? 'changes here reach it' : 'read-only here'}`

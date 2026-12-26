@@ -9,9 +9,9 @@
     "title": "Dove trovarli",
     "items": [
       "<strong>Progetti</strong> nella navigazione principale elenca i progetti del tuo team. Espandine uno per raggiungere la sua <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong> e <strong>Impostazioni</strong>.",
-      "<strong>Browse all projects</strong>, sotto la lista, mostra i progetti nel tuo team attuale, inclusi i progetti pubblici a cui non hai aderito.",
+      "<strong>Esplora tutti i progetti</strong>, sotto l’elenco, apre la pagina <strong>Tutti i progetti</strong>. Mostra i progetti pubblici del tuo team attuale, anche quelli a cui non hai aderito, e i progetti a cui partecipi. I progetti protetti a cui non partecipi non compaiono, a meno che tu non sia proprietario o amministratore dell’organizzazione.",
       "<strong>Nuovo progetto</strong>, sotto l’elenco, e <strong>Crea nuovo</strong> → <strong>Progetto</strong> avviano entrambi un progetto nuovo.",
-      "Su un telefono, usare il progetto espanduto in <strong>Projects</strong> per scegliere la sua sezione."
+      "Su un telefono, usa il progetto espanso in <strong>Progetti</strong> per scegliere la sua sezione; vedi <phone>Bacheche e progetti su un telefono</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>In attesa che una persona risponda</strong>: un agente ha fatto una domanda o ha bisogno di un’approvazione.",
       "<strong>In attesa di un altro ticket</strong>: un ticket da cui dipende non è finito.",
       "<strong>Unito, ma ancora In corso</strong>: il codice è unito, ma il ticket non è stato chiuso.",
+      "<strong>Il modello di IA dell’agente non è disponibile</strong> o <strong>L’ultima esecuzione dell’agente non è riuscita</strong>: l’agente ha provato a lavorare al ticket, ma non ha potuto. Riprova entro un’ora.",
       "<strong>L’agente non ha ancora iniziato</strong> o <strong>L’agente ha smesso di lavorarci</strong>: il ticket appartiene a un agente, ma non c’è nessun lavoro in corso.",
       "<strong>Niente lo sta facendo avanzare</strong>: un agente lavora al ticket, ma da almeno un’ora non è successo nulla e non c’è nulla in programma.",
       "<strong>Nessuna attività</strong>: nessuno ha toccato il ticket da tre giorni."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Progetti condivisi con un altro team",
     "text": [
-      "Quando una bacheca di un progetto è condivisa con un altro team, la piccola immagine di quel team appare accanto al nome del progetto negli elenchi e in cima al progetto. Una bacheca ricevuta mostra l’immagine del team da cui proviene."
+      "Quando una bacheca di un progetto è condivisa con un altro team, la piccola immagine di quel team compare accanto al nome del progetto nelle liste e in cima al progetto. Una bacheca che hai ricevuto mostra l’immagine del team da cui arriva. La condivisione è qualcosa che una persona fa di proposito; vedi <share>Condividi una bacheca con un altro team</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Nome, descrizione e immagine",
     "text": [
-      "In <strong>Impostazioni</strong> → <strong>Generale</strong>, cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l'<strong>Immagine del progetto</strong> del progetto. Scegli un emoji o carica un'immagine. Le modifiche vengono salvate mentre le fai."
+      "Cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l’<strong>Immagine del progetto</strong> sotto <strong>Impostazioni</strong> → <strong>Generale</strong>. Il menu sulla riga del progetto in <strong>Progetti</strong> apre la stessa pagina con <strong>Impostazioni del progetto</strong>. Le modifiche si salvano man mano che le fai."
+    ],
+    "steps": [
+      "Apri le <strong>Impostazioni</strong> → <strong>Generale</strong> del progetto.",
+      "Per rinominarlo, scrivi il nuovo <strong>Nome</strong>.",
+      "Per un’immagine con emoji, scegli <strong>Scegli emoji</strong>, oppure <strong>Cambia emoji</strong> se ne ha già una, e selezionane una.",
+      "Per una foto, scegli <strong>Carica foto</strong>, oppure <strong>Sostituisci foto</strong>. Trascina l’immagine per posizionarla, ingrandiscila con il cursore e scegli <strong>Usa foto</strong>."
+    ],
+    "after": [
+      "Un progetto ha un’emoji oppure una foto, non entrambe: scegliere l’una sostituisce l’altra. Le foto possono essere file PNG o JPG, e le immagini quadrate funzionano meglio."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Verifica dal vivo",
-    "text": "Nelle impostazioni del progetto, scegli il sito HTTPS distribuito e, se serve, una bacheca di test del team. Il ticket resta aperto finché tutti i controlli non riescono."
+    "text": [
+      "La verifica dal vivo tiene un ticket fuori da Fatto finché un controllo sul sito distribuito non viene superato, così una modifica unita conta come completata solo quando funziona dove la usano le persone."
+    ],
+    "steps": [
+      "Apri <strong>Impostazioni</strong> del progetto → <strong>Verifica dal vivo</strong>.",
+      "Sotto <strong>Sito distribuito</strong>, inserisci l’indirizzo HTTPS dell’API distribuita. Deve poter indicare quale revisione sta eseguendo.",
+      "Se i controlli creeranno ticket, scegli un <strong>Progetto di test (facoltativo)</strong> e una <strong>Bacheca di test</strong>.",
+      "Compila il <strong>Repository Forgejo</strong> solo se vuoi registrare a mano le unioni in Forgejo.",
+      "Scegli <strong>Salva</strong>."
+    ],
+    "after": [
+      "Per salvare queste impostazioni devi essere proprietario o amministratore del team, che può anche modificare il progetto. Una volta salvato il primo sito, il progetto richiede la verifica dal vivo. <strong>Rimuovi destinazione</strong> elimina il sito, e i ticket che richiedono un controllo aspettano finché non ne imposti un altro."
+    ]
   },
   "qualityReadiness": {
     "title": "Tracciabilità software incompleta e segnali di ingegneria",
     "text": [
       "Nei progetti software, la <strong>Panoramica</strong> mostra quattro schede operative calme quando qualcosa richiede attenzione — <strong>Richiede la tua azione</strong>, <strong>Polso ingegneristico live</strong>, <strong>Pressione clienti e produzione</strong> ed <strong>Errori ripetuti degli agenti</strong> (con azioni in un clic <strong>Segna rispettata</strong> e <strong>Ritira</strong>) — oltre ai controlli di tracciabilità mancanti per tracciamento bug, segnalazione crash (come Sentry), monitoraggio server, analitica prodotto o feedback clienti, destinazione di verifica live e <code>development.md</code>. Ogni riga porta direttamente alla configurazione.",
       "Scegli <strong>Non necessario</strong> per gli elementi non applicabili o nascondi i controlli per i progetti non software. Ripristina gli elementi o attiva i controlli per un nuovo progetto in <strong>Impostazioni</strong> → <strong>Generali</strong>. Consulta <cto>CTO e ingegneria</cto> per la guida completa a playbook, retrospettive e MCP."
+    ]
+  },
+  "star": {
+    "title": "Metti un progetto tra i preferiti",
+    "text": [
+      "I preferiti tengono in cima a <strong>Progetti</strong> i progetti che usi di più. I preferiti sono tuoi; non cambiano ciò che vedono gli altri."
+    ],
+    "steps": [
+      "In <strong>Progetti</strong>, scegli la stella sulla riga del progetto. Nelle app per telefono e tablet, apri il menu sulla riga e aggiungilo lì a <strong>Preferiti</strong>.",
+      "Il progetto passa in <strong>Preferiti</strong>, sopra gli altri progetti.",
+      "Per rimuovere la stella, apri il menu sulla riga del progetto in <strong>Preferiti</strong> e scegli di rimuoverlo da <strong>Preferiti</strong>."
+    ],
+    "after": [
+      "Un progetto archiviato non ha una stella."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Invita un ospite a un progetto",
+    "text": [
+      "Un ospite è una persona esterna al team che lavora solo nei progetti che scegli. I proprietari e gli amministratori del team possono invitarne uno dal progetto; <guests>Invita un ospite a progetti scelti</guests> spiega cosa può vedere un ospite."
+    ],
+    "steps": [
+      "Apri le <strong>Impostazioni</strong> → <strong>Persone</strong> del progetto e scegli <strong>Invita un ospite</strong>.",
+      "Inserisci il suo indirizzo email, controlla che i progetti giusti siano spuntati e scegli <strong>Invia invito</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Condividi un computer con un progetto",
+    "text": [
+      "Un computer collegato con Nessie Computer può essere condiviso con un progetto, così i suoi membri possono usarlo per il lavoro di quel progetto. <computers>Nessie Computer</computers> spiega come collegarne uno."
+    ],
+    "steps": [
+      "Apri le <strong>Impostazioni</strong> → <strong>Computer</strong> del progetto e scegli <strong>Condividi un computer</strong>.",
+      "Scegli uno dei computer che hai collegato. Si apre nella scheda <strong>Persone</strong>. Per un computer che qualcun altro ti ha condiviso come amministratore, scegli <strong>Tutti i computer</strong> e aprilo da lì.",
+      "Sotto <strong>Progetti</strong>, scegli il progetto in <strong>Scegli un progetto</strong> e poi <strong>Aggiungi progetto</strong>."
+    ],
+    "after": [
+      "Condividere un computer con un progetto permette anche agli amministratori del team di gestirlo. Per interrompere, scegli <strong>Rimuovi</strong> accanto al progetto nella stessa scheda."
+    ]
+  },
+  "liveEvals": {
+    "title": "Aggiungi un controllo dal vivo a un ticket",
+    "steps": [
+      "Apri il ticket e trova <strong>Verifiche</strong>.",
+      "Scrivi il controllo in <strong>Nuova verifica</strong>.",
+      "Scegli un <strong>Metodo di verifica</strong>.",
+      "Scegli <strong>Aggiungi verifica</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Checklist",
+        "meaning": "Una normale Verifica che una persona o un agente spunta. Non è un controllo dal vivo."
+      },
+      {
+        "term": "Risposta HTTPS",
+        "meaning": "Nessie richiede il <strong>Percorso della richiesta</strong> sul sito distribuito e cerca il <strong>Testo atteso nella risposta</strong> in una risposta riuscita."
+      },
+      {
+        "term": "Crea e archivia un ticket di prova",
+        "meaning": "Nessie crea un ticket di prova sulla bacheca di test tramite il sito distribuito, lo legge e lo archivia. Funziona solo quando il sito distribuito è lo stesso Nessie in cui stai lavorando."
+      },
+      {
+        "term": "Flusso osservato",
+        "meaning": "Qualcuno diverso dall’autore della modifica lo prova e registra cosa è successo. Sotto <strong>Possibile blocco</strong> puoi indicare che potrebbe <strong>Richiede il clic di una persona</strong>, <strong>Richiede un dispositivo</strong> o <strong>Richiede un account o una chiave esterna</strong>."
+      }
+    ],
+    "after": [
+      "Chiunque possa modificare il progetto può aggiungere un controllo dal vivo. Modificarlo o rimuoverlo spetta a proprietari e amministratori del team. Un ticket già in Fatto va prima riaperto. Un controllo dal vivo rende il ticket soggetto a verifica anche prima che il progetto abbia un sito distribuito."
+    ]
+  },
+  "liveResults": {
+    "title": "Esegui il controllo e leggi il risultato",
+    "text": [
+      "La casella <strong>Verifica dal vivo</strong> sul ticket mostra lo stato, il sito distribuito, i commit uniti e distribuiti e il risultato di ciascun controllo."
+    ],
+    "steps": [
+      "Aspetta che il sito distribuito serva la modifica unita, poi scegli <strong>Verifica di nuovo</strong>. Chiunque possa modificare il ticket può farlo.",
+      "Per un flusso osservato, scegli l’esito, scrivi il <strong>Risultato osservato</strong> e scegli <strong>Registra il risultato</strong>. Proprietari e amministratori del team, e l’agente tester assegnato, possono registrarlo.",
+      "Se un passaggio è bloccato, eseguilo tu, scegli <strong>Verifica di nuovo</strong> e registra il nuovo esito."
+    ],
+    "terms": [
+      {
+        "term": "Configura la verifica",
+        "meaning": "Il progetto non ha ancora un sito distribuito. Il ticket resta fuori da Fatto."
+      },
+      {
+        "term": "In attesa della distribuzione",
+        "meaning": "Il sito non serve ancora la modifica unita."
+      },
+      {
+        "term": "In attesa della verifica dal vivo",
+        "meaning": "La revisione distribuita è confermata. Le Verifiche dal vivo devono ancora essere superate."
+      },
+      {
+        "term": "Controllo dal vivo non riuscito",
+        "meaning": "Il ticket torna In corso. Leggi l’errore prima di preparare una correzione."
+      },
+      {
+        "term": "Bloccato dal vivo",
+        "meaning": "Qualcuno deve completare un passaggio. Il ticket resta fuori da Fatto."
+      },
+      {
+        "term": "Verificato dal vivo",
+        "meaning": "I controlli sono stati superati e il ticket può passare a Fatto."
+      }
+    ],
+    "after": [
+      "Anche i proprietari e gli amministratori del team vedono <strong>Registro di unione e tester</strong> sul ticket. Lì scelgono l’<strong>Agente autore</strong> e un <strong>Agente di test indipendente</strong>, poi <strong>Assegna tester</strong>. Un agente che ha scritto la modifica non può testarla.",
+      "Per un ticket il cui lavoro non è stato consegnato tramite un repository collegato, e in un progetto con un Repository Forgejo impostato, possono anche inserire la <strong>Richiesta di modifica unita in Forgejo</strong> e il <strong>Commit unito</strong> completo, poi scegliere <strong>Registra unione</strong>. Il ticket mostra chi l’ha registrata e dice <strong>Unione non confermata dal server</strong>."
     ]
   }
 }

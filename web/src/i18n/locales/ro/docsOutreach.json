@@ -69,7 +69,7 @@
       "Completați <strong>Nume</strong>, <strong>Pentru ce este</strong> și <strong>Scris mai întâi în</strong>, apoi apăsați <strong>Creați șablonul</strong>.",
       "Scrieți formularea pentru fiecare canal. Un text poate avea până la 1.600 de caractere; un e-mail are un subiect și un mesaj.",
       "Apăsați <strong>Adăugați o limbă</strong>, sau folosiți <strong>Traduceți…</strong> pentru prima limbă, ca să le adăugați pe celelalte.",
-      "Pentru WhatsApp, deschideți meniul formulării și alegeți <strong>Trimite spre aprobare</strong>. Meta verifică fiecare formulare WhatsApp înainte să poată deschide o conversație."
+      "O formulare WhatsApp are <strong>Trimite spre aprobare</strong> în meniul ei. Nu funcționează cu un număr WhatsApp conectat sub <channels>Canale Clienți</channels>."
     ],
     "after": [
       "Un șablon poate fi pus și într-un răspuns din Căsuța de intrare cu <strong>Inserează șablonul</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Un lot ajunge la cel mult 500 de persoane, iar nimeni nu primește mai mult de un lot în 24 de ore.",
       "Mesajele text de marketing primesc o linie de dezabonare, iar e-mailurile de marketing un link de dezabonare, adăugate pentru dumneavoastră.",
-      "Puteți configura loturi WhatsApp și puteți obține aprobarea șabloanelor lor, dar loturile WhatsApp nu sunt livrate încă. Folosiți deocamdată text sau e-mail.",
+      "Trimiterile în lot pe WhatsApp nu sunt livrate încă, iar un număr WhatsApp conectat sub <channels>Canale Clienți</channels> nu poate obține aprobarea șabloanelor. Folosiți deocamdată text sau e-mail.",
       "Cutia de ieșire funcționează pentru canalele de text și de e-mail. Asistentul personal nu pregătește mesaje în Cutia de ieșire; le pregătește un agent de pe canal."
     ]
   }

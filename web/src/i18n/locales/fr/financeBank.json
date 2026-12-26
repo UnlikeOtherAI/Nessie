@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Le rapprochement montre que votre livre de caisse et la banque concordent. Vous importez un relevé, rapprochez chaque ligne d’une écriture enregistrée et clôturez la période. Vous pouvez aussi connecter une banque pour voir ses soldes et ses opérations récentes."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Finances</strong> › <strong>Rapprochement bancaire</strong>, avec les onglets <strong>Lignes non rapprochées</strong>, <strong>Lignes rapprochées</strong> et <strong>Relevés</strong>.",
+      "Depuis un compte sous <strong>Finances</strong> › <strong>Comptes</strong>, choisissez <strong>Rapprochement bancaire</strong>.",
+      "<strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Connexions bancaires</strong>, ou le bouton <strong>Connexions bancaires</strong> sur <strong>Comptes</strong> et <strong>Rapprochement bancaire</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Ajoutez le compte dans le <financeCash>livre de caisse</financeCash>. Le rapprochement, l’import et la connexion d’une banque exigent le rôle <strong>Comptable</strong> ; un lecteur ne peut que consulter. Si votre équipe a plus d’une entreprise, ces pages affichent l’entreprise par défaut."
+    ]
+  },
+  "connect": {
+    "title": "Connecter une banque pour voir ses soldes",
+    "text": [
+      "Une connexion est en lecture seule. Elle n’ajoute ni écritures à votre livre de caisse ni lignes à un relevé ; vous rapprochez donc toujours avec un fichier importé."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Connexions bancaires</strong>.",
+      "Choisissez <strong>Ajouter votre première connexion bancaire</strong> ou <strong>Ajouter une connexion bancaire</strong>.",
+      "Utilisez <strong>Rechercher un pays ou une banque</strong>, ou choisissez un pays ou <strong>Toutes les banques</strong>, puis sélectionnez votre banque.",
+      "Approuvez l’accès en lecture seule dans finAPI. Au retour, le tableau affiche la <strong>Banque</strong>, les <strong>Comptes connectés</strong> et le <strong>Statut</strong>.",
+      "Ouvrez la connexion pour voir les opérations récentes, jusqu’à 100 des 30 derniers jours. Choisissez <strong>Actualiser les données bancaires</strong> pour les mettre à jour."
+    ],
+    "after": [
+      "Les statuts sont <strong>En attente du consentement auprès de la banque</strong>, <strong>Lien de consentement expiré</strong>, <strong>Vérification du consentement</strong>, <strong>Connecté</strong> et <strong>Déconnexion en cours</strong>. La personne qui a lancé une connexion peut utiliser <strong>Continuer auprès de la banque</strong> ou <strong>Vérifier la connexion</strong> pour la terminer.",
+      "<strong>Déconnecter</strong> arrête l’accès et retire de votre équipe les soldes et opérations enregistrés. Cela exige une autorisation distincte que le rôle Comptable ne comprend pas.",
+      "Lorsque les connexions bancaires ne sont pas configurées sur votre installation, Finances indique que le fournisseur est indisponible."
+    ]
+  },
+  "import": {
+    "title": "Importer un relevé",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> et choisissez <strong>Importer un relevé</strong>.",
+      "Choisissez le <strong>Compte</strong> et saisissez la <strong>Date de fin du relevé</strong> et le <strong>Solde de clôture bancaire</strong>.",
+      "Ajoutez le <strong>Fichier CSV du relevé</strong>, ou choisissez <strong>Coller du texte CSV</strong>. Le fichier peut aller jusqu’à 512 Ko et 1 000 lignes, enregistré en UTF-8.",
+      "Choisissez <strong>Vérifier l’import</strong>. Chaque ligne est marquée <strong>Nouvelle ligne</strong> ou <strong>Déjà enregistrée</strong>, et les erreurs sont listées. Corrigez le fichier et vérifiez-le à nouveau si besoin.",
+      "Choisissez <strong>Importer un relevé</strong>. Les nouvelles lignes apparaissent sous <strong>Lignes non rapprochées</strong>."
+    ],
+    "after": [
+      "Les colonnes sont <code>reference,date,description,amount</code>, avec des dates au format <code>YYYY-MM-DD</code> et un point décimal dans les montants. L’argent entrant est positif et l’argent sortant est négatif.",
+      "Pour une période sans activité, importez un fichier qui ne contient que les en-têtes de colonnes. Utilisez comme date de fin une date de la période ouverte sans relevé pour ce compte, et le solde de clôture du relevé précédent, ou le solde d’ouverture du compte pour son premier relevé.",
+      "Si le même fichier est déjà enregistré, choisissez <strong>Voir le relevé</strong>."
+    ]
+  },
+  "match": {
+    "title": "Rapprocher les lignes du relevé",
+    "steps": [
+      "Sous <strong>Lignes non rapprochées</strong>, ouvrez une ligne. Les <strong>Écritures correspondantes</strong> sont les écritures du même compte avec le même montant signé.",
+      "Sélectionnez l’écriture et choisissez <strong>Rapprocher l’opération</strong> dans la fenêtre qui s’ouvre.",
+      "Si une ligne couvre plusieurs écritures, comme un virement et ses frais, choisissez <strong>Regrouper des mouvements</strong>. Sélectionnez deux écritures non rapprochées ou plus dont la somme correspond exactement à la ligne.",
+      "Choisissez <strong>Rapprocher les mouvements sélectionnés</strong> et confirmez. La ligne passe dans <strong>Lignes rapprochées</strong>."
+    ],
+    "after": [
+      "Si rien ne correspond, choisissez <strong>Ouvrir les écritures</strong> et enregistrez d’abord l’écriture. Pour annuler un rapprochement, ouvrez la ligne et choisissez <strong>Annuler le rapprochement</strong>. Dans un relevé clôturé, il faut d’abord le rouvrir."
+    ]
+  },
+  "close": {
+    "title": "Clôturer un relevé",
+    "steps": [
+      "Ouvrez l’onglet <strong>Relevés</strong> et sélectionnez le relevé. Il affiche le <strong>Solde comptable</strong>, la <strong>Différence</strong> et ce qui reste non rapproché.",
+      "Utilisez <strong>Vérifier les lignes non rapprochées</strong> pour traiter ce qui reste.",
+      "Lorsque chaque ligne et chaque écriture jusqu’à la date de fin sont rapprochées et que la différence est nulle, choisissez <strong>Clôturer le relevé</strong>. Son statut passe de <strong>Ouvert</strong> à <strong>Fermé</strong>."
+    ],
+    "after": [
+      "Si la date de fin ou le solde de clôture est faux, choisissez <strong>Corriger les informations du relevé</strong> et indiquez un <strong>Motif</strong>. <strong>Télécharger le CSV original</strong> vous donne le fichier importé."
+    ]
+  },
+  "reopen": {
+    "title": "Rouvrir un relevé clôturé",
+    "steps": [
+      "Ouvrez le dernier relevé clôturé du compte. Rouvrez d’abord les suivants, s’il y en a.",
+      "Choisissez <strong>Rouvrir le relevé</strong>, saisissez un <strong>Motif</strong> et confirmez. Vous pouvez maintenant modifier les rapprochements et les écritures de cette période.",
+      "Clôturez de nouveau le relevé lorsqu’il est juste."
+    ],
+    "after": [
+      "<strong>Historique du relevé</strong> conserve ce qui a changé."
+    ]
+  },
+  "history": {
+    "title": "Voir qui a modifié un rapprochement",
+    "steps": [
+      "Ouvrez la ligne du relevé.",
+      "Ouvrez <strong>Historique des rapprochements</strong>. Il affiche <strong>Avant</strong> et <strong>Après</strong> pour chaque modification, l’identifiant de l’utilisateur et l’heure.",
+      "Choisissez <strong>Afficher l’écriture</strong> pour ouvrir une écriture."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Ligne de relevé",
+        "meaning": "Une ligne du fichier de la banque."
+      },
+      {
+        "term": "Rapproché",
+        "meaning": "La ligne est liée à une ou plusieurs écritures du livre de caisse."
+      },
+      {
+        "term": "Solde comptable",
+        "meaning": "Le solde que votre livre de caisse affiche à la date de fin du relevé."
+      },
+      {
+        "term": "Différence",
+        "meaning": "L’écart entre le solde de clôture bancaire et le solde comptable."
+      },
+      {
+        "term": "Fermé",
+        "meaning": "La période est terminée. Ses rapprochements sont verrouillés tant que le relevé n’est pas rouvert."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Lorsqu’un programme ou un agent demande à modifier un rapprochement ou un relevé, une personne l’approuve : voir <financeAgents>Xero, agents et approbations</financeAgents>."
+    ]
+  }
+}

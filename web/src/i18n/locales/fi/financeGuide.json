@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Talous on paikka, jossa tiimi pitää kirjanpitonsa: tilit, kuitit, pankkitiliotteet, toimittajalaskut, laskut ja palkanlaskenta. Jokaisella tiimillä on omat tietueensa, eikä mitään jaeta tiimien välillä.",
+      "Talous kirjaa rahaa. Tapahtuman tai maksun kirjaaminen ei siirrä rahaa pankissasi."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "text": [
+      "Valitse tiimisi ja avaa päävalikosta <strong>Talous</strong>. Näet vain ne valikon kohdat, joihin sinulla on pääsy."
+    ],
+    "items": [
+      "<strong>Talous</strong> (yleiskatsaus) ja <strong>Oma palkka ja kulut</strong>.",
+      "<strong>Rahaa sisään ja ulos</strong>: <strong>Kuitit</strong>, <strong>Tapahtumat</strong>, <strong>Tilit</strong>, <strong>Toimittajat ja laskut</strong> ja <strong>Pankkitäsmäytys</strong>.",
+      "<strong>Myynti</strong>: <strong>Laskut</strong>, <strong>Hyvityslaskut</strong>, <strong>Saadut maksut</strong> ja <strong>Clients</strong>.",
+      "<strong>Ihmiset ja palkka</strong> ja <strong>Varaus</strong>: palkanlaskenta, kuukauden lopetus, vaatimustenmukaisuus, raportit ja pääkirja.",
+      "<strong>Talousasetukset</strong>: löydät sen myös kohdasta <strong>Ylläpito</strong> › <strong>Talousasetukset</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Hyväksy Talouden ehdot",
+    "text": [
+      "Jokainen henkilö hyväksyy ehdot kerran ennen Talouden käyttöä, mukaan lukien <strong>Oma palkka ja kulut</strong>, <strong>Talousasetukset</strong> ja Talouden työkalut, joita agentti käyttää puolestasi."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong>. Ikkuna <strong>Talous- ja CFO-agentin ehdot ja oikeudellinen vastuuvapauslauseke</strong> avautuu.",
+      "Lue ehdot ja vieritä alareunaan. Niiden alla olevat neljä vakuutusta tulevat käyttöön.",
+      "Rastita kaikki neljä vakuutusta. <strong>Hyväksy ja jatka</strong> tulee käyttöön.",
+      "Valitse <strong>Hyväksy ja jatka</strong>. Talous avautuu. Jos valitset <strong>Hylkää ja poistu</strong>, palaat Kanaviin."
+    ],
+    "after": [
+      "Neljä vakuutusta sanovat, että Nessie on ohjelmisto ja tekoälytyökalu eikä valtuutettu yritys, veroneuvoja, tilintarkastaja tai tilitoimisto; että sinä ja yrityksesi tarkistatte luvut ja vastaatte ilmoittamisesta ja maksamisesta; että tekoäly, laskelmat ja kolmansien osapuolten tiedot voivat olla virheellisiä, joten pätevän henkilön on tarkistettava ne; ja että hyväksyt vastuunrajoituksen kohdassa 1.",
+      "Englanninkieliset ja tšekinkieliset tekstit ovat virallisia. Kun ehtojen uusi versio julkaistaan, sinua pyydetään hyväksymään se uudelleen."
+    ]
+  },
+  "access": {
+    "title": "Valitse, kuka voi käyttää kirjanpitoa",
+    "text": [
+      "Tiimin omistajuus tai ylläpitäjyys ei yksinään avaa Talouden tietueita. Kassakirjan ja palkanlaskennan käyttöoikeudet annetaan erikseen."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Käyttöoikeudet</strong>.",
+      "Valitse henkilö kohdasta <strong>Tiimin jäsen</strong>.",
+      "Valitse kohdassa <strong>Kassakirjan rooli</strong> <strong>Kassakirjan lukija</strong> tai <strong>Kirjanpitäjä</strong>. Poista rooli valitsemalla <strong>Ei määrättyä roolia</strong>.",
+      "Valitse <strong>Tallenna rooli</strong>."
+    ],
+    "after": [
+      "<strong>Kassakirjan lukija</strong> voi katsella kassakirjaa. <strong>Kirjanpitäjä</strong> voi lisäksi kirjata tapahtumia, muokata kuitteja ja täsmäyttää pankkikirjauksia. Kuitin mitätöinti ja pankkiyhteyden katkaisu vaativat erillisen oikeuden, jota Kirjanpitäjä-rooli ei sisällä; alustan ylläpitäjä lisää sen kohdassa Käyttöoikeussäännöt.",
+      "Roolilomakkeen näkevät vain tiimin omistaja tai ylläpitäjä, jonka alustan ylläpitäjä on valtuuttanut antamaan nämä oikeudet eteenpäin. Et voi antaa kassakirjan roolia itsellesi, eikä vieraita listata.",
+      "<strong>Palkanlaskennan roolit</strong> ovat samalla näytöllä: <strong>Palkanlaskennan johtaja</strong>, <strong>Palkanlaskennan hyväksyjä</strong>, <strong>Palkanlaskennan asetukset</strong> ja <strong>Tilitoimisto (vain luku)</strong>. Tiimin ainoa aktiivinen omistaja tai ylläpitäjä voi valita johtajalle, hyväksyjälle ja asetusten rooleille vaihtoehdon <strong>Itse</strong>. Katso <financePayroll>Palkanlaskenta</financePayroll>.",
+      "Alustan ylläpitäjä hallinnoi laskujen, hyvityslaskujen, luonnosten, laskuttajien ja selvitysten oikeuksia kohdassa Käyttöoikeussäännöt. Maksun kirjaaminen ja sen kohdistaminen laskuun vaatii oikeuksia selvityksiin."
+    ]
+  },
+  "overview": {
+    "title": "Lue Talouden yleiskatsaus",
+    "text": [
+      "<strong>Talous</strong> › <strong>Talous</strong> näyttää, mikä odottaa ja mitä sinulla on. Siinä on painikkeet <strong>Lisää kuitti</strong> ja, jos voit luoda laskuja, <strong>Uusi lasku</strong>."
+    ],
+    "items": [
+      "<strong>Tehtävät</strong> luettelee kohdat <strong>Kuitit odottavat kirjausta</strong> ja <strong>Kohdistamattomat pankkirivit</strong>, kummankin määrän kanssa. Kun mitään ei odota, se kertoo, että kuittisi ja pankkirivisi ovat ajan tasalla.",
+      "<strong>Kassasaldot</strong> näyttää saldot sen päivän mukaan, joka on tulostettu niiden yläpuolelle, ja painikkeen <strong>Raportit</strong>.",
+      "Jos näet laskut, yleiskatsaus tiivistää myös laskujen saldot ja <strong>Sopimuksen mukaiset eräpäivät</strong>. Katso <financeInvoicing>Laskutus</financeInvoicing>."
+    ],
+    "after": [
+      "Uusi tiimi näkee sen sijaan ensiaskeleet: <strong>Lisää tili, jolta maksat</strong>, <strong>Kirjaa ensimmäinen kuitti tai tuo pankkitiliote</strong> ja <strong>Ota laskutus käyttöön, kun olet valmis laskuttamaan asiakasta</strong>.",
+      "Ilman pääsyä kirjanpitoon voit silti toimittaa kuitteja ja nähdä oman palkkasi kohdassa <strong>Oma palkka ja kulut</strong>. Talous on myös kokeilussa rajatulla määrällä tiimejä, ja jos se ei ole avoin tiimillesi, yleiskatsaus kertoo siitä."
+    ]
+  },
+  "entities": {
+    "title": "Perusta liiketoimintayksiköt",
+    "text": [
+      "Liiketoimintayksikkö on yritys, toiminimi, avoin yhtiö tai henkilökohtainen kirjanpito. Lisää yksikkö jokaiselle yritykselle, jonka kirjanpitoa tiimisi pitää."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Liiketoimintayksiköt</strong>.",
+      "Valitse <strong>Lisää liiketoimintayksikkö</strong>. Lomake avautuu.",
+      "Kirjoita <strong>Yksikön nimi</strong>, <strong>Maa</strong> (EU-maa tai Yhdistynyt kuningaskunta), <strong>Yksikön tyyppi</strong> ja <strong>Valuutta</strong>. Valuutta täyttyy maan perusteella.",
+      "Lisää sovellettavat rekisteröinti- ja verotiedot. Rastita <strong>Aseta oletusyksiköksi</strong>, jos tämä on pääyritys.",
+      "Valitse <strong>Tallenna yksikkö</strong>. Yritys ilmestyy luetteloon."
+    ],
+    "after": [
+      "Luettelossa voit avata <strong>Laskutuksen asetukset</strong>, avata yrityksen vaatimustenmukaisuuskalenterin tai valita <strong>Aseta oletukseksi</strong> tai <strong>Arkistoi</strong>. Tallennettua yritystä ei voi muokata tällä näytöllä. Ensimmäinen lisäämäsi yritys ottaa haltuunsa sitä ennen säilytetyt tietueet.",
+      "<strong>Tilit</strong>, <strong>Tapahtumat</strong>, <strong>Kuitit</strong>, toimittajat ja pankkitäsmäytys näyttävät oletusyrityksen kirjanpidon. Toisen yrityksen valitseminen yleiskatsauksessa muuttaa laskutuksen asetuksia sekä lasku- ja vaatimustenmukaisuusnäkymiä, ei kassakirjaa. <strong>Aseta oletukseksi</strong> muuttaa sitä, minkä kassakirjan koko tiimi näkee."
+    ]
+  },
+  "phone": {
+    "title": "Käytä Taloutta puhelimella",
+    "text": [
+      "Avaa Talous puhelimessa välilehtipalkista tai kohdasta Clients."
+    ],
+    "items": [
+      "Avaa luettelon otsikon vieressä <strong>Suodattimet</strong> hakeaksesi tai kaventaaksesi tuloksia. Kuvakkeen numero näyttää, montako suodatinta on käytössä.",
+      "Kun lisäät kuitin iPhonella tai Android-puhelimella, <strong>Ota kuitista kuva</strong> käyttää kameraa.",
+      "Yrityksesi ovat yleiskatsauksessa kohdassa <strong>Liiketoimintayksiköt</strong>."
+    ]
+  },
+  "assistant": {
+    "title": "Hae apua Talouden sivulla",
+    "text": [
+      "Jokaisella Talouden sivulla on <strong>Ohje</strong>-paneeli, joka selittää sivun. Voit näyttää tai piilottaa sen. Kun avustajan keskustelu on päällä, se voi selittää vaiheet ja auttaa löytämään sivun. Se ei voi lukea ruudulla näkyviä nimiä, summia tai tiedostoja."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Kassakirja",
+        "meaning": "Tiimisi tilit ja niihin sisään ja niistä ulos kirjatut rahat."
+      },
+      {
+        "term": "Liiketoimintayksikkö",
+        "meaning": "Yksi yritys, jonka kirjanpitoa tiimisi pitää."
+      },
+      {
+        "term": "Oletusyritys",
+        "meaning": "Yritys, jonka kassakirjan tiimi näkee."
+      },
+      {
+        "term": "Täsmäyttää",
+        "meaning": "Tarkistaa, että pankin tiliote ja omat tietueesi täsmäävät."
+      },
+      {
+        "term": "Kirjattu",
+        "meaning": "Kirjattu kirjanpitoon. Kirjattua tietuetta korjataan vastakkaisella kirjauksella, ei poistamalla sitä."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Talouden oppaat",
+    "items": [
+      "<financeCash>Kassakirja</financeCash>: tilit, tapahtumat ja kuitit.",
+      "<financeBank>Pankki ja täsmäytys</financeBank>: pankkiyhteydet ja tiliotteet.",
+      "<financeSuppliers>Toimittajat ja laskut</financeSuppliers>: mitä olet velkaa.",
+      "<financeInvoicing>Laskutus</financeInvoicing>: laskut, hyvityslaskut ja saadut maksut.",
+      "<financeLedger>Pääkirja ja raportit</financeLedger>: päiväkirjat, selvitykset ja kuukauden lopetus.",
+      "<financePayroll>Palkanlaskenta</financePayroll>: henkilöt, palkkajaksot ja palkkalaskelmat.",
+      "<financeCompliance>Vaatimustenmukaisuus</financeCompliance>: määräajat ja rekisterit.",
+      "<financeAgents>Xero, agentit ja hyväksynnät</financeAgents>: agenttien ja yhdistettyjen ohjelmien pyyntöjen tarkistaminen."
+    ]
+  }
+}

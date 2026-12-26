@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Mire valók a munkafolyamatok",
+    "text": [
+      "A munkafolyamat rögzített lépések sorozata, amelyet a Nessie abban a sorrendben futtat, ahogy megrajzolta: lekér egy oldalt, megnézi, változott-e, megkérdezi egy ügynököt, hogy nézze meg, és üzenetet küld. Akkor használja, ha ugyanazt a munkát mindig ugyanúgy kell elvégezni.",
+      "Ha egy ügynöknek időzítőre vagy egy esemény után kell egy feladatot elvégeznie, elég egy <automations>eseményindító</automations>."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "items": [
+      "Az <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Munkafolyamatok</strong> felsorolja a munkafolyamatokat. Az <strong>Új munkafolyamat</strong> megnyitja a tervezőt.",
+      "A listában nyisson meg egy munkafolyamatot, hogy lássa a lépéseit és a telepítéseit, majd nyisson meg egy telepítést, hogy lássa az indítóit és a futásait.",
+      "A lista tetején a <strong>Mi hibázott?</strong> megmutatja a sikertelen futásokat minden olyan telepítésből, amelyet láthat.",
+      "Szoftverkiadáshoz van egy második tervező a <strong>Dev</strong> → <strong>Munka</strong> → <strong>Munkafolyamatok</strong> alatt, a <strong>Közzététel</strong> funkcióval és a jegyfüggőségekkel. Lásd: <factory>Szoftvergyár</factory>. Ez az oldal az Automatizálásban lévő munkafolyamatokról szól.",
+      "A telefonos és táblagépes alkalmazásokban ugyanez a Munkafolyamatok fül van, az <strong>Új munkafolyamat</strong>, az <strong>Importálás</strong> és a tervező gombokkal."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Egy szervezeti tulajdonos vagy rendszergazda hozza létre, módosítja, telepíti és törli a munkafolyamatokat, és ad hozzájuk indítókat. A többi tag megnyithatja a hozzáférhető, sikertelen futásokat.",
+      "Egy ügynöklépéshez kell egy ügynök és egy csatorna, amelyben dolgozhat. Lásd: <agents>Ügynökök</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Munkafolyamat megrajzolása",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Munkafolyamatok</strong> részt, és válassza az <strong>Új munkafolyamat</strong> lehetőséget.",
+      "Adjon neki nevet a tetején lévő mezőben.",
+      "Az első lépést a vászon bal oldali csempéiről adja hozzá, vagy kattintson jobb gombbal a vászonra. Érintőképernyőn nyomja meg és tartsa lenyomva. A munkafolyamat általában egy indító lépéssel kezdődik.",
+      "A következő lépést az előző lépés kimenetén lévő <strong>+</strong> jellel adja hozzá. Az új lépés utána kerül, és össze van kötve vele.",
+      "Egy lépés kijelölésével megnyitja a <strong>Lépés beállításai</strong> részt. Adjon neki <strong>Nevet</strong>, és töltse ki a típusához tartozó mezőket.",
+      "Válassza a <strong>Munkafolyamat létrehozása</strong> lehetőséget. Ettől kezdve a munkafolyamat a változtatásaival együtt magától mentődik."
+    ],
+    "items": [
+      "<strong>Kapcsolatok:</strong> húzzon egy lépés kimenetétől a következő lépésig. Minden lépésnek egy láncolat része kell legyen. Egy lépésből egy kapcsolat indul ki, kivéve az osztályozót, amelynek minden kimenetelhez van egy. Az ágak nem egyesülhetnek újra, és a lánc nem hurkolhat.",
+      "<strong>Mozgás a vásznon:</strong> a <strong>Kijelölés (V)</strong> lépéseket mozgat, a <strong>Mozgatás (H)</strong> pedig a vásznat húzza. A <strong>Minden lépés megjelenítése</strong> az egész munkafolyamatot a képernyőre igazítja.",
+      "<strong>Lépés eltávolítása:</strong> jelölje ki, és válassza a <strong>Lépés eltávolítása</strong> lehetőséget, vagy nyomja meg a Delete billentyűt. A Nessie előbb megkérdez, mert nincs visszavonás.",
+      "<strong>A telefonos alkalmazásokban:</strong> húzással mozgatja a lépést. Két lépés összekapcsolásához koppintson az első kimenetére, és a listából válassza ki a következőt."
+    ],
+    "after": [
+      "Ha valaki más menti ugyanazt a munkafolyamatot, miközben Ön szerkeszti, a fejléc ezt írja: <strong>Valaki más mentette ezt a munkafolyamatot — a vászna megmarad</strong>. A <strong>Sajátom megtartása</strong> gombbal menti az Önét, vagy az <strong>Az övéké betöltése</strong> gombbal betölti az övékét.",
+      "Személyi asszisztensét is megkérheti, hogy készítsen munkafolyamat-vázlatot, majd nyissa meg itt."
+    ]
+  },
+  "kinds": {
+    "title": "A lépéstípusok",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Megjelöli, hol indul a munkafolyamat: esemény, időköz, kézi, ütemezett vagy webhook. Magától nem indít el semmit. Adja hozzá a valódi ütemezést, webhookot vagy eseményt a <triggers>telepítéshez</triggers>."
+      },
+      {
+        "term": "Ügynöklépés",
+        "meaning": "Egy ügynök elvégez egy munkadarabot. Válassza ki az ügynököt és a <strong>Csatornát</strong>, írja meg az <strong>Utasítást</strong>, és ha szeretné, adjon egy <strong>Tárgy (nem kötelező)</strong> mezőt, a munka rövid nevét. A tárgy nem indít új szálat: az ügynök a csatornában válaszol."
+      },
+      {
+        "term": "Webes keresés és webes lekérés",
+        "meaning": "Keresés a weben egy <strong>Keresési lekérdezéssel</strong>, vagy egy oldal beolvasása egy <strong>URL</strong>-en. Ehhez nincs szükség ügynökre."
+      },
+      {
+        "term": "Állapot lekérése, Állapot mentése és Változás észlelése",
+        "meaning": "Egy értéket futások között tart meg egy <strong>Állapotkulcs</strong> alatt. Az Állapot lekérése olvassa, az Állapot mentése tárolja, a Változás észlelése pedig összehasonlítja az <strong>Összehasonlítandó érték</strong>et azzal, amit legutóbb mentettek."
+      },
+      {
+        "term": "Üzenet küldése",
+        "meaning": "Rögzített üzenetet küld anélkül, hogy ügynököt futtatna. Saját mezői még nincsenek: adja hozzá a <code>body</code> és a <code>channelId</code> értéket a <strong>Speciális JSON</strong> alatt. A csatorna azonosítója a címének utolsó része."
+      },
+      {
+        "term": "Átalakítás",
+        "meaning": "Egy korábbi lépés kimenetét alakítja át egy JMESPath-kifejezéssel. Először futtasson tesztet, és a panel megmutatja minden korábbi kimenetet, így mezőket választhat belőle."
+      },
+      {
+        "term": "Osztályozó",
+        "meaning": "Egy modellnek feltesz egy kérdést, és a futást a válasz szerinti útvonalra küldi. Lásd: <classify>Kérdés feltevése és elágazás</classify>."
+      }
+    ],
+    "after": [
+      "Egy eredmény egyik lépésből a következőbe való átadásához használja a <strong>Korábbi lépés kimenetének használata</strong> lehetőséget, vagy illesszen be egy mezőbe egy jelölőt, például <code>steps.STEP.output.result</code>, dupla kapcsos zárójelben. A Nessie a futtatáskor tölti ki.",
+      "Az importált munkafolyamatok tartalmazhatnak <strong>Környezet indítása</strong> lépést is."
+    ]
+  },
+  "classify": {
+    "title": "Kérdés feltevése és elágazás",
+    "steps": [
+      "Adjon hozzá egy <strong>Osztályozó</strong> lépést, és válassza ki a válasz típusát: <strong>Egy lehetőség kiválasztása</strong>, <strong>Igen vagy nem</strong> vagy <strong>Pontszám</strong>.",
+      "Írja meg a <strong>Kérdést</strong>. Hagyja üresen a <strong>Mit olvas (nem kötelező)</strong> mezőt, hogy a futás bemenetét és minden korábbi lépés kimenetét megkapja.",
+      "Az <strong>Egy lehetőség kiválasztása</strong> esetén adjon meg kettő és tizenhat közötti kimenetelt, és írja le, mikor kell választani mindegyiket. A <strong>Minimális megbízhatóság (%)</strong> beállításával a kétes válaszok a <strong>Nem biztos</strong> kimenetelbe kerülnek. 0-nál mindig a legjobb tipp érvényesül.",
+      "<strong>Igen vagy nem</strong> esetén állítsa be az <strong>Igen ettől (%)</strong> értéket, és ha segít, írja le, mit tekint igennek és nemnek.",
+      "A <strong>Pontszám</strong> esetén írja le a <strong>Skálát</strong> két és tíz szint között, a legalacsonyabbal kezdve, majd ossza fel a 0–100 tartományt legfeljebb nyolc <strong>Tartományra</strong>.",
+      "Minden kimenetelnél válassza a <strong>Folytatás a saját útvonalán</strong> vagy az <strong>Itt megáll</strong> lehetőséget. Legalább egynek folytatódnia kell.",
+      "Minden kimenetel után adjon hozzá lépéseket a saját <strong>+</strong> jelével."
+    ],
+    "after": [
+      "Csak a kiválasztott útvonal lépései futnak. A többit <strong>Kihagyva</strong> jelöli, és a futás folytatódik."
+    ]
+  },
+  "test": {
+    "title": "Munkafolyamat tesztelése",
+    "steps": [
+      "A tervezőben válassza a <strong>Tesztfuttatás</strong> lehetőséget. A Nessie elmenti a munkafolyamatot, telepíti, ha még nincs telepítve, és elindít egy futást.",
+      "Kövesse a lépéseket a vásznon. Egy lépés kijelölésével megnézheti az <strong>Utolsó tesztfuttatás</strong> eredményét, a hibát és a kimenetet."
+    ],
+    "after": [
+      "A tesztfuttatás valódi futás. Üzenetek mennek ki, az ügynökök dolgoznak, és a mentett értékek megváltoznak. Ha ez számít, egy teszt csatornára irányítsa."
+    ]
+  },
+  "install": {
+    "title": "Telepítés és futtatás",
+    "text": [
+      "A mentett munkafolyamat magától nem csinál semmit. A telepítés az a példány, amely futhat, és amelyhez az indítók kapcsolódnak."
+    ],
+    "steps": [
+      "Nyissa meg a munkafolyamatot a listában. Addig <strong>Piszkozat</strong> állapotot mutat, amíg nincs telepítése.",
+      "Válassza a <strong>Telepítés</strong> lehetőséget.",
+      "A telepítésnél válassza a <strong>Futtatás indítása</strong> lehetőséget.",
+      "A <strong>Futások</strong> alatt nyisson meg egy futást, hogy lássa a <strong>Futtatás bemenetét</strong>, a <strong>Futtatás kimenetét</strong> és azt, hogy mit csinált az egyes lépés."
+    ],
+    "after": [
+      "Egy telepítés lehet <strong>Aktív</strong>, <strong>Szüneteltetve</strong> vagy <strong>Letiltva</strong>. Ha nem aktív, a futásai és indítói nem indulnak el."
+    ]
+  },
+  "triggers": {
+    "title": "Automatikus indítás",
+    "steps": [
+      "Nyissa meg a telepítést, és a <strong>Triggerek</strong> alatt válassza a <strong>Trigger hozzáadása</strong> lehetőséget.",
+      "Válasszon ütemezést, időközt, webhookot, eseményt vagy kézi indítót, és töltse ki.",
+      "Válassza a <strong>Trigger létrehozása</strong> lehetőséget. Ezután megjelenik a telepítésnél; nyissa meg az előzményei megtekintéséhez."
+    ],
+    "after": [
+      "Az egyes típusok beállításai itt találhatók: <automations>Indítók és automatizálások</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Sikertelen vagy elakadt futás javítása",
+    "steps": [
+      "Válassza a <strong>Mi hibázott?</strong> lehetőséget a munkafolyamat-listában, vagy nyissa meg a futást a telepítéséből.",
+      "Olvassa el a hibát a futáson és a sikertelen lépésen. Az <strong>Bemenet</strong> és a <strong>Kimenet</strong> megmutatja, mit kapott és mit adott vissza a lépés.",
+      "Javítsa ki az okot, majd válassza az <strong>Újrapróbálkozás</strong> lehetőséget. A Nessie új futást indít, és megmutatja, melyik futás újrapróbálása."
+    ],
+    "items": [
+      "A <strong>Mégse</strong> leállít egy függőben lévő vagy futó futást. Az el nem indult lépések nem indulnak el.",
+      "A <strong>Zárolás</strong> megtart egy még függőben lévő lépést. A futás ott vár, ahol eléri.",
+      "A <strong>Zárolás feloldása</strong> lehetővé teszi, hogy egy zárolt lépés lefusson.",
+      "A <strong>Kihagyás</strong> átugrik egy függőben lévő vagy zárolt lépést."
+    ],
+    "after": [
+      "Ezek a vezérlők a szervezeti tulajdonosoknak és rendszergazdáknak szólnak. Az a futás, amely ezzel hibázik: <strong>Ez a munkafolyamat szolgáltatásként fut. Egy személynek kell elindítania a munkafolyamatot, hogy lefusson ez az ügynöklépés.</strong>, automatikusan indult: válassza a <strong>Futtatás indítása</strong> lehetőséget, hogy a saját jogosultságaival fusson."
+    ]
+  },
+  "transfer": {
+    "title": "Exportálás, importálás és törlés",
+    "steps": [
+      "Ha másolatot szeretne őrizni vagy átvinni egy munkafolyamatot, nyissa meg, és válassza az <strong>Exportálás</strong> lehetőséget. Egy <code>.workflow.json</code> fájlt kap.",
+      "Egy fájl behozásához válassza az <strong>Importálás</strong> lehetőséget a munkafolyamat-listában a keresőmező mellett, és válassza ki a fájlt. Piszkozatként érkezik.",
+      "Piszkozat eltávolításához nyissa meg, és válassza a <strong>Törlés</strong> lehetőséget. A telepített munkafolyamat nem törölhető."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Piszkozat",
+        "meaning": "Mentve, még nincs telepítése."
+      },
+      {
+        "term": "Aktív",
+        "meaning": "Telepítve és futtatásra kész. A lista azt is megmondhatja, hány telepítés aktív."
+      },
+      {
+        "term": "Futás állapota",
+        "meaning": "<strong>Függőben</strong>, <strong>Fut</strong>, <strong>Befejezve</strong>, <strong>Sikertelen</strong> vagy <strong>Visszavonva</strong>."
+      },
+      {
+        "term": "Lépés állapota",
+        "meaning": "Ugyanaz, a Visszavonva nélkül, plusz az <strong>Elakadt</strong>, amely valakire vár, és a <strong>Kihagyva</strong>, amely nem futott le."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A munkafolyamatok a kiválasztott csapatához tartoznak.",
+      "Egy személy által indított futás ügynöklépései annak a személynek a jogosultságait használják.",
+      "Sok rekordból álló lista egyesével történő feldolgozásához használja a <taskSets>kötegelt feladatokat</taskSets>."
+    ]
+  }
+}

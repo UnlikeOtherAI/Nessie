@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Kam paredzētas darbplūsmas",
+    "text": [
+      "Darbplūsma ir fiksēta soļu virkne, ko Nessie izpilda tādā secībā, kādā to uzzīmējat: iegūt lapu, pārbaudīt, vai tā mainījusies, lūgt aģentam to apskatīt, publicēt ziņu. Izmantojiet to, kad tas pats darbs jāveic vienmēr vienādi.",
+      "Lai aģents veiktu darbu pēc taimera vai pēc notikuma, pietiek ar <automations>aktivizētāju</automations>."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Darbplūsmas</strong> uzskaita darbplūsmas. <strong>Jauna darbplūsma</strong> atver veidotāju.",
+      "Atveriet darbplūsmu sarakstā, lai redzētu tās soļus un instalācijas, tad atveriet instalāciju, lai redzētu tās aktivizētājus un palaišanas.",
+      "<strong>Kas neizdevās?</strong> saraksta augšā parāda neizdevušās palaišanas no katras instalācijas, ko varat redzēt.",
+      "Programmatūras piegādei ir otrs veidotājs zem <strong>Dev</strong> → <strong>Work</strong> → <strong>Darbplūsmas</strong>, ar <strong>Publicēt</strong> un biļešu atkarībām. Skatiet <factory>Programmatūras rūpnīca</factory>. Šī lapa attiecas uz darbplūsmām sadaļā Automatizācija.",
+      "Tālruņa un planšetdatora lietotnēs ir tā pati cilne Darbplūsmas ar <strong>Jauna darbplūsma</strong>, <strong>Importēt</strong> un veidotāju."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Organizācijas īpašnieks vai administrators veido, maina, instalē un dzēš darbplūsmas un pievieno tām aktivizētājus. Citi dalībnieki var atvērt neizdevušās palaišanas, kurām viņiem ir piekļuve.",
+      "Aģenta solim vajag aģentu un kanālu, kurā tas strādā. Skatiet <agents>Aģenti</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Uzzīmēt darbplūsmu",
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Darbplūsmas</strong> un izvēlieties <strong>Jauna darbplūsma</strong>.",
+      "Augšā esošajā laukā piešķiriet tai nosaukumu.",
+      "Pirmo soli pievienojiet no kārtiņām audekla kreisajā pusē vai ar peles labo pogu noklikšķiniet uz audekla. Skārienekrānā turiet pirkstu. Darbplūsma parasti sākas ar aktivizētāja soli.",
+      "Nākamo soli pievienojiet ar <strong>+</strong> pie iepriekšējā soļa izejas. Jaunais solis tiek novietots aiz tā un savienots.",
+      "Atlasiet soli, lai atvērtu <strong>Soļa iestatījumus</strong>. Piešķiriet tam <strong>Nosaukumu</strong> un aizpildiet tā veida laukus.",
+      "Izvēlieties <strong>Izveidot darbplūsmu</strong>. No šī brīža darbplūsma saglabājas pati, kamēr to maināt."
+    ],
+    "items": [
+      "<strong>Savienojumi:</strong> velciet no soļa izejas uz nākamo soli. Katram solim jābūt daļai no vienas ķēdes. Solim ir viens izejas savienojums, izņemot klasifikatoru, kuram ir viens katram rezultātam. Zari nevar atkal savienoties, un ķēde nevar atgriezties ciklā.",
+      "<strong>Pārvietošanās:</strong> <strong>Atlasīt (V)</strong> velk soļus, un <strong>Pārvietoties (H)</strong> velk audeklu. <strong>Rādīt visus soļus</strong> ietilpina visu darbplūsmu ekrānā.",
+      "<strong>Soļa noņemšana:</strong> atlasiet to un izvēlieties <strong>Noņemt soli</strong> vai nospiediet Delete. Nessie vispirms jautā, jo atsaukt nevar.",
+      "<strong>Tālruņa lietotnēs:</strong> lai pārvietotu soli, velciet to. Lai savienotu divus soļus, pieskarieties pirmā soļa izejai un izvēlieties nākamo sarakstā."
+    ],
+    "after": [
+      "Ja kāds cits saglabā to pašu darbplūsmu, kamēr jūs to rediģējat, galvenē ir rakstīts <strong>Kāds cits saglabāja šo darbplūsmu — jūsu audekls ir saglabāts</strong>. Izvēlieties <strong>Paturēt manējo</strong>, lai saglabātu savu, vai <strong>Ņemt viņu versiju</strong>, lai ielādētu viņu versiju.",
+      "Varat arī lūgt savam personiskajam asistentam sagatavot darbplūsmu un pēc tam to atvērt šeit."
+    ]
+  },
+  "kinds": {
+    "title": "Soļu veidi",
+    "terms": [
+      {
+        "term": "Trigger (trigeris)",
+        "meaning": "Atzīmē, kur darbplūsma sākas: notikums, intervāls, manuāli, ieplānots vai webhook. Pats par sevi nekas nesākas. Pievienojiet reālo grafiku, webhook vai notikumu <triggers>instalācijai</triggers>."
+      },
+      {
+        "term": "Aģenta solis",
+        "meaning": "Aģents veic kādu darba daļu. Izvēlieties aģentu un <strong>Kanālu</strong>, uzrakstiet <strong>Norādījumu</strong> un, ja vēlaties, <strong>Tēmu (pēc izvēles)</strong>, īsu darba nosaukumu. Tēma neuzsāk jaunu pavedienu: aģents atbild kanālā."
+      },
+      {
+        "term": "Tīmekļa meklēšana un tīmekļa iegūšana",
+        "meaning": "Meklē tīmeklī ar <strong>Meklēšanas vaicājumu</strong> vai lasa vienu lapu pēc <strong>URL</strong>. Aģents šeit nepiedalās."
+      },
+      {
+        "term": "Stāvokļa iegūšana, Stāvokļa ierakstīšana un Izmaiņu noteikšana",
+        "meaning": "Notur vērtību starp palaišanām zem <strong>Stāvokļa atslēgas</strong>. Stāvokļa iegūšana to nolasa, Stāvokļa ierakstīšana to saglabā, bet Izmaiņu noteikšana salīdzina <strong>Salīdzināmo vērtību</strong> ar to, kas tika saglabāts pēdējo reizi."
+      },
+      {
+        "term": "Ziņas sūtīšana",
+        "meaning": "Publicē fiksētu ziņu bez aģenta palaišanas. Tai pašai nav savu lauku: pievienojiet <code>body</code> un <code>channelId</code> sadaļā <strong>Papildu JSON</strong>. Kanāla identifikators ir tā adreses pēdējā daļa."
+      },
+      {
+        "term": "Pārveidošana",
+        "meaning": "Pārveido iepriekšējā soļa izvadi ar JMESPath izteiksmi. Vispirms palaidiet testu, un panelis parāda katru iepriekšējo izvadi, lai no tās varētu izvēlēties laukus."
+      },
+      {
+        "term": "Klasifikators",
+        "meaning": "Uzdod modelim vienu jautājumu un novirza palaišanu pa ceļu atkarībā no atbildes. Skatiet <classify>Uzdot jautājumu un sazarot</classify>."
+      }
+    ],
+    "after": [
+      "Lai nodotu rezultātu no viena soļa uz nākamo, izmantojiet <strong>Izmantot iepriekšējā soļa izvadi</strong> vai ielīmējiet marķieri, piemēram, <code>steps.STEP.output.result</code>, divās figūriekavās laukā. Nessie to aizpilda, kad palaišana tiek izpildīta.",
+      "Importētās darbplūsmās var būt arī solis <strong>Palaist vidi</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Uzdot jautājumu un sazarot",
+    "steps": [
+      "Pievienojiet soli <strong>Klasifikators</strong> un izvēlieties atbildes veidu: <strong>Izvēlēties vienu variantu</strong>, <strong>Jā vai nē</strong> vai <strong>Vērtējums</strong>.",
+      "Uzrakstiet <strong>Jautājumu</strong>. Atstājiet <strong>Ko tas lasa (pēc izvēles)</strong> tukšu, lai tam dotu palaišanas ievadi un katra iepriekšējā soļa izvadi.",
+      "Ar <strong>Izvēlēties vienu variantu</strong> nosauciet no diviem līdz 16 rezultātiem un pateiciet, kad izvēlēties katru. Iestatiet <strong>Minimālo ticamību (%)</strong>, lai šaubīgas atbildes nosūtītu uz <strong>Nav pārliecības</strong>. Ja ir 0, vienmēr tiek ņemts labākais minējums.",
+      "Ar <strong>Jā vai nē</strong> iestatiet <strong>Jā no (%)</strong> un, ja tas palīdz, aprakstiet, kas skaitās jā un kas nē.",
+      "Ar <strong>Vērtējumu</strong> aprakstiet <strong>Skalu</strong> ar diviem līdz desmit līmeņiem, zemākais pirmais, un tad sadaliet 0 līdz 100 līdz astoņiem <strong>Diapazoniem</strong>.",
+      "Katram rezultātam izvēlieties <strong>Turpināt pa savu ceļu</strong> vai <strong>Apturēt šeit</strong>. Vismaz vienam jāturpinās.",
+      "Pēc katra rezultāta pievienojiet soļus ar tā paša <strong>+</strong>."
+    ],
+    "after": [
+      "Tiek palaisti tikai izvēlētā ceļa soļi. Pārējie tiek atzīmēti kā <strong>Izlaists</strong>, un palaišana turpinās."
+    ]
+  },
+  "test": {
+    "title": "Pārbaudīt darbplūsmu",
+    "steps": [
+      "Veidotājā izvēlieties <strong>Testa palaišana</strong>. Nessie saglabā darbplūsmu, instalē to, ja tā vēl nav instalēta, un sāk palaišanu.",
+      "Skatiet soļus audeklā. Atlasiet soli, lai redzētu tā <strong>Pēdējo testa palaišanu</strong> ar rezultātu, kļūdu un izvadi."
+    ],
+    "after": [
+      "Testa palaišana ir īsta palaišana. Ziņas tiek nosūtītas, aģenti strādā un saglabātās vērtības mainās. Ja tas ir svarīgi, norādiet testa kanālu."
+    ]
+  },
+  "install": {
+    "title": "Instalēt un palaist",
+    "text": [
+      "Saglabāta darbplūsma pati par sevi nedara neko. Instalācija ir kopija, kas var darboties un kurai pievienoti aktivizētāji."
+    ],
+    "steps": [
+      "Atveriet darbplūsmu sarakstā. Tā rāda <strong>Melnraksts</strong>, kamēr tai nav instalācijas.",
+      "Izvēlieties <strong>Install</strong> (Instalēt).",
+      "Instalācijā izvēlieties <strong>Sākt palaišanu</strong>.",
+      "Atveriet palaišanu sadaļā <strong>Izpildes</strong>, lai redzētu <strong>Palaišanas ievadi</strong>, <strong>Palaišanas izvadi</strong> un to, ko katrs solis darīja."
+    ],
+    "after": [
+      "Instalācija var būt <strong>Aktīva</strong>, <strong>Pauzēta</strong> vai <strong>Atspējota</strong>. Ja tā nav aktīva, tās palaišanas un aktivizētāji nesākas."
+    ]
+  },
+  "triggers": {
+    "title": "Sākt automātiski",
+    "steps": [
+      "Atveriet instalāciju un zem <strong>Trigeri</strong> izvēlieties <strong>Pievienot trigeri</strong>.",
+      "Izvēlieties grafiku, intervālu, webhook, notikumu vai manuālu trigeri un aizpildiet to.",
+      "Izvēlieties <strong>Izveidot trigeri</strong>. Tas tagad parādās instalācijā; atveriet to, lai redzētu tā vēsturi."
+    ],
+    "after": [
+      "Katra veida iestatījumi ir sadaļā <automations>Trigeri un automatizācija</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Labot neizdevušos vai bloķētu palaišanu",
+    "steps": [
+      "Darbplūsmu sarakstā izvēlieties <strong>Kas neizdevās?</strong> vai atveriet palaišanu no tās instalācijas.",
+      "Izlasiet kļūdu palaišanā un solī, kas neizdevās. <strong>Ievade</strong> un <strong>Izvade</strong> parāda, ko solis saņēma un ko atgrieza.",
+      "Novērsiet cēloni un pēc tam izvēlieties <strong>Mēģināt vēlreiz</strong>. Nessie sāk jaunu palaišanu un parāda, kuras palaišanas mēģinājums tas ir."
+    ],
+    "items": [
+      "<strong>Atcelt</strong> aptur gaidošu vai darbojošos palaišanu. Soļi, kas nav sākušies, nesākas.",
+      "<strong>Bloķēt</strong> aztur soli, kas vēl gaida. Palaišana tajā vietā gaida.",
+      "<strong>Atbloķēt</strong> ļauj bloķētam solim izpildīties.",
+      "<strong>Izlaist</strong> pāriet pāri gaidošam vai bloķētam solim."
+    ],
+    "after": [
+      "Šīs vadīklas paredzētas organizācijas īpašniekiem un administratoriem. Palaišana, kas neizdodas ar <strong>Šī darbplūsma darbojas kā pakalpojums. Lai palaistu šo aģenta soli, darbplūsmu jāsāk cilvēkam.</strong>, tika sākta automātiski: izvēlieties <strong>Sākt palaišanu</strong>, lai to palaistu ar savām atļaujām."
+    ]
+  },
+  "transfer": {
+    "title": "Eksportēt, importēt un dzēst",
+    "steps": [
+      "Lai paturētu kopiju vai pārvietotu darbplūsmu, atveriet to un izvēlieties <strong>Eksportēt</strong>. Jūs saņemsiet failu <code>.workflow.json</code>.",
+      "Lai ievietotu vienu, darbplūsmu sarakstā blakus meklēšanas laukam izvēlieties <strong>Importēt</strong> un atlasiet failu. Tā nonāk kā melnraksts.",
+      "Lai noņemtu melnrakstu, atveriet to un izvēlieties <strong>Dzēst</strong>. Darbplūsmu, kas ir instalēta, nevar dzēst."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Melnraksts",
+        "meaning": "Saglabāta, bet vēl bez instalācijas."
+      },
+      {
+        "term": "Aktīva",
+        "meaning": "Instalēta un gatava darbam. Sarakstā var būt norādīts arī, cik instalāciju ir aktīvas."
+      },
+      {
+        "term": "Palaišanas statuss",
+        "meaning": "<strong>Gaida</strong>, <strong>Darbojas</strong>, <strong>Pabeigts</strong>, <strong>Neizdevās</strong> vai <strong>Atcelts</strong>."
+      },
+      {
+        "term": "Soļa statuss",
+        "meaning": "Tas pats, bez Atcelts, kā arī <strong>Bloķēts</strong>, kas gaida kādu, un <strong>Izlaists</strong>, kas netika palaists."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Darbplūsmas pieder komandai, kuru esat izvēlējies.",
+      "Aģenta soļi palaišanā, ko sāka cilvēks, izmanto šī cilvēka atļaujas.",
+      "Darbam ar garu ierakstu sarakstu, pa vienam, izmantojiet <taskSets>paketes darbus</taskSets>."
+    ]
+  }
+}

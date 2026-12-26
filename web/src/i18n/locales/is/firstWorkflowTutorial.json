@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú byggir tveggja skrefa vinnuflæði fyrir kaffihús: Nessie les opna vefsíðu birgis, og umboðsmaður birtir síðan stutta samantekt af henni í rás. Þú prófar það, keyrir það einu sinni og lest keyrsluna."
+    ],
+    "items": [
+      "Þú þarft að vera eigandi eða stjórnandi stofnunar, því aðeins þau búa til og keyra vinnuflæði. Sjá <roles>Aðgangsstig</roles>.",
+      "Sameiginlegan umboðsmann, ekki einkaumboðsmann, sem hefur verið bætt við rás. Sjá <firstAgent>Búðu til fyrsta umboðsmanninn þinn</firstAgent> og <sharing>Hver getur notað hann og hver getur breytt honum</sharing>.",
+      "Rás fyrir samantektina. Sjá <firstChannel>Stofnaðu rás og talaðu við teymið þitt</firstChannel>.",
+      "Vefslóð opinberrar vefsíðu til að fylgjast með, svo sem fréttasíðu birgis."
+    ]
+  },
+  "draw": {
+    "title": "1. Teiknaðu vinnuflæðið",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Workflows</strong> og veldu <strong>Nýtt vinnuflæði</strong>. Hönnuðurinn opnast með auðum striga.",
+      "Í nafnreitinn efst skrifarðu <strong>Fréttir frá birgja</strong>.",
+      "Vinstra megin á striganum velurðu <strong>Tools</strong>, síðan <strong>Web Fetch</strong>. Veldu nýja skrefið og skrifaðu í <strong>Stillingar skrefs</strong> vefslóð síðunnar, byrjandi á https://, í <strong>URL</strong>.",
+      "Ýttu á <strong>+</strong> á úttaki Web Fetch skrefsins, síðan <strong>Umboðsmenn</strong> og umboðsmanninn þinn. Umboðsskrefið birtist á eftir, þegar tengt.",
+      "Veldu umboðsskrefið. Veldu rásina þína undir <strong>Rás</strong>. Í <strong>Fyrirmæli</strong> skrifarðu <em>Dragðu saman þessa síðu í þremur stuttum línum fyrir kaffihúsateymið:</em> og afritar síðan táknið sem birtist undir <strong>Nota úttak fyrra skrefs</strong> fyrir Web Fetch aftan við það.",
+      "Veldu <strong>Búa til vinnuflæði</strong>. Hnappurinn hverfur og vinnuflæðið vistast sjálfkrafa upp frá þessu."
+    ],
+    "after": [
+      "Táknið er það sem afhendir texta síðunnar til umboðsmannsins. Sjá <draw>Teiknaðu vinnuflæði</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Prófaðu það",
+    "text": [
+      "Prófunarkeyrsla er raunveruleg keyrsla: umboðsmaðurinn þinn vinnur og birtir í rásinni."
+    ],
+    "steps": [
+      "Veldu <strong>Prófunarkeyrsla</strong>. Nessie vistar vinnuflæðið, setur það upp og ræsir keyrslu.",
+      "Þegar keyrslunni lýkur velurðu hvert skref og skoðar undir <strong>Síðasta prófunarkeyrsla</strong>. Bæði sýna <strong>Completed</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Keyrðu það og lestu keyrsluna",
+    "text": [
+      "Prófunarkeyrslan setti vinnuflæðið þegar upp, svo ekkert þarf að setja upp handvirkt. Uppsetning er afritið sem keyrir."
+    ],
+    "steps": [
+      "Farðu aftur í <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Workflows</strong>, opnaðu <strong>Fréttir frá birgja</strong> og síðan uppsetninguna þess. Veldu <strong>Ræsa keyrslu</strong>.",
+      "Undir <strong>Keyrslur</strong> opnarðu nýjustu keyrsluna. Þú sérð <strong>Úttak keyrslu</strong> og hvað hvert skref gerði."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Keyrslan er <strong>Completed</strong>, og þrjár línur umboðsmannsins um síðuna birtast í rásinni þinni. Ef keyrslan mistókst:"
+    ],
+    "items": [
+      "Ef umboðsskrefið segir <strong>Markmið umboðsskrefsins er ekki tiltækt fyrir þessa keyrslu vinnuflæðisins.</strong>, þá er umboðsmaðurinn ekki í þeirri rás. Bættu honum við úr <strong>Details</strong> → <strong>Umboðsmenn</strong> í rásinni, og keyrðu síðan aftur.",
+      "Ef Web Fetch skrefið mistókst, athugaðu að vefslóðin í <strong>URL</strong> opnast án innskráningar. Villan er á skrefinu; sjá <failed>Lagaðu keyrslu sem mistókst eða var lokað</failed>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<triggers>Ræstu það sjálfkrafa</triggers>: bættu við áætlun svo það keyri á hverjum morgni.",
+      "<install>Settu upp og keyrðu það</install>: settu uppsetningu í bið eða slökktu á henni.",
+      "<batch>Hópverk</batch> til að vinna í gegnum lista einn lið í einu.",
+      "<scheduled>Láttu umboðsmann gera eitthvað samkvæmt áætlun</scheduled>."
+    ]
+  }
+}

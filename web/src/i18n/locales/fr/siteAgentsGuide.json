@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "À quoi servent les agents de site",
+    "text": [
+      "Un agent de site est un assistant de discussion que vous ajoutez à un site web ou à un produit web. Il aide la personne sur la page où elle se trouve : il peut l’expliquer, remplir des champs et utiliser ses commandes pendant qu’elle regarde.",
+      "Chaque site a son propre agent et sa propre configuration, et vous ajoutez une ligne de script au site."
+    ]
+  },
+  "where": {
+    "title": "Où les trouver",
+    "text": [
+      "Passez à l’équipe qui possédera l’agent de site, ouvrez <strong>Admin</strong> et choisissez <strong>Agents de site</strong>. C’est aussi un onglet à côté de vos agents. La liste affiche le <strong>Nom du produit</strong>, l’<strong>Adresse du site</strong> et le <strong>Statut</strong> de chacun."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Vous devez être propriétaire ou administrateur de l’organisation. Chaque agent de site appartient à l’équipe que vous avez sélectionnée.",
+      "Vous avez besoin d’un site servi en HTTPS dont vous pouvez modifier les pages et la politique de sécurité du contenu.",
+      "Les personnes qui utilisent le chat ont besoin d’un compte Nessie et d’une équipe, sauf si votre produit garantit ses propres visiteurs. Cela est décrit plus bas."
+    ]
+  },
+  "add": {
+    "title": "Ajouter un agent de site",
+    "steps": [
+      "Dans <strong>Agents de site</strong>, choisissez <strong>Ajouter un agent de site</strong>.",
+      "Saisissez le <strong>Nom du produit</strong>, de 2 à 80 caractères. Le chat des visiteurs connaît l’agent sous ce nom.",
+      "Saisissez l’<strong>Adresse du site</strong> : l’origine exacte de votre site, comme décrit sous Adresses acceptées.",
+      "Activez <strong>Disponible dans Nessie</strong> si votre équipe doit aussi discuter avec cet agent dans Nessie et lui donner des outils ou des planifications. <strong>Ouvrir l’agent</strong> vous amène ensuite à ses paramètres.",
+      "Ajoutez des <strong>Notes de configuration</strong> si vous voulez garder des notes sur le site pour les administrateurs. Le chat de votre site ne les lit pas.",
+      "Choisissez <strong>Enregistrer la configuration</strong>. Pour la modifier plus tard, ouvrez l’agent, modifiez la <strong>Configuration du produit</strong> et choisissez <strong>Enregistrer les modifications</strong>."
+    ],
+    "after": [
+      "Enregistrer ne lance ni essai ni abonnement."
+    ]
+  },
+  "install": {
+    "title": "Mettre le script sur votre site",
+    "steps": [
+      "Ouvrez l’agent de site et trouvez <strong>Installer sur votre site</strong>.",
+      "Copiez le <strong>Script d’installation</strong>. Il ressemble à la ligne ci-dessous, avec votre propre identifiant d’installation à la place de l’espace réservé.",
+      "Ajoutez-le aux pages où les gens doivent pouvoir demander de l’aide, puis chargez l’une de ces pages."
+    ],
+    "after": [
+      "Par défaut, le script affiche son propre bouton qui ouvre le chat. Pour placer le chat dans un élément de votre choix, ajoutez <code>data-mount</code> avec l’identifiant de cet élément et <code>data-launcher=\"false\"</code>. Le script peut être chargé sur autant de pages que vous voulez ; un nouveau chargement complet de la page démarre un nouveau chat."
+    ]
+  },
+  "address": {
+    "title": "Adresses acceptées",
+    "items": [
+      "Utilisez l’origine exacte : <code>https://</code>, le nom d’hôte et, seulement s’il ne s’agit pas du port habituel, le port.",
+      "Omettez les chemins, les chaînes de requête et les caractères génériques. Une barre oblique finale est acceptée.",
+      "Chaque sous-domaine est une adresse distincte. Un script enregistré pour l’un ne fonctionne pas sur un autre.",
+      "L’adresse doit utiliser HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Autoriser dans votre politique de sécurité du contenu",
+    "text": [
+      "Si votre site envoie une politique de sécurité du contenu, elle doit autoriser le script, sa connexion à l’API et le cadre du chat. Sur Nessie Cloud, cela signifie ces entrées :"
+    ],
+    "after": [
+      "Le bouton du chat utilise aussi des styles en ligne ; une politique qui les interdit doit donc les autoriser pour que le bouton s’affiche correctement. Si vous hébergez Nessie vous-même, utilisez vos propres adresses d’API et d’application web."
+    ]
+  },
+  "signIn": {
+    "title": "Comment un visiteur se connecte",
+    "steps": [
+      "Le visiteur ouvre le chat et voit <strong>Connectez-vous pour utiliser le chat.</strong> Il choisit <strong>Se connecter</strong>.",
+      "Dans la fenêtre <strong>Connecter le chat Nessie</strong>, il se connecte avec UnlikeOtherAI, choisit une <strong>Équipe</strong> et choisit <strong>Continuer</strong>.",
+      "Il revient sur le site et peut poser sa question."
+    ],
+    "after": [
+      "Votre site ne reçoit jamais ses identifiants de connexion ni son profil. Un site dont la propre connexion fonctionne avec celle de Nessie peut transmettre l’équipe que la personne a déjà choisie, afin qu’elle saute ces étapes. Vos développeurs doivent créer cette connexion."
+    ]
+  },
+  "visitors": {
+    "title": "Laisser entrer les visiteurs de votre propre produit",
+    "text": [
+      "Les visiteurs sans compte Nessie peuvent obtenir de l’aide sur la page lorsque votre produit les a déjà vérifiés. Cela demande du travail à vos développeurs : le serveur du produit doit signer des jetons de courte durée avec une clé privée correspondant à la clé publique que vous enregistrez ici."
+    ],
+    "steps": [
+      "Connectez-vous à Nessie avec UnlikeOtherAI en tant qu’administrateur et ouvrez l’agent de site.",
+      "Sous <strong>Visiteurs authentifiés du produit</strong>, saisissez la <strong>Référence opaque du locataire du produit</strong> : de 16 à 128 lettres, chiffres, tirets ou tirets bas qui représentent le client dans votre produit.",
+      "Collez la <strong>Clé publique de signature (JWK)</strong>, une clé RSA publique.",
+      "Choisissez <strong>Autoriser les visiteurs du produit</strong>."
+    ],
+    "after": [
+      "Les crédits d’IA de votre équipe paient pour ces visiteurs. Ils reçoivent de l’aide sur la page, et leurs conversations sont enregistrées par Nessie. Renouvelez l’autorisation lorsque Nessie indique qu’elle doit être renouvelée. <strong>Désactiver les visiteurs du produit</strong> y met fin."
+    ]
+  },
+  "abilities": {
+    "title": "Ce que l’agent peut faire sur une page",
+    "items": [
+      "Lire ce qui est visible sur la page actuelle et suivre les liens visibles du même site.",
+      "Remplir les champs et utiliser les boutons et autres commandes, une étape à la fois.",
+      "Utiliser les actions que vos développeurs ont enregistrées pour la page.",
+      "Montrer à la personne une image de la vue actuelle. L’assistant lui-même ne peut pas voir l’image."
+    ],
+    "after": [
+      "Il fonctionne avec l’accès propre du visiteur à votre site. Il laisse de côté les champs cachés, privés, les mots de passe et les cartes de paiement. Il ne peut pas lire les pages où la personne ne se trouve pas, ni appeler directement votre serveur. Une action sur la page ne prouve pas que votre produit l’a enregistrée ; demandez donc aux personnes de vérifier les modifications importantes."
+    ]
+  },
+  "teaching": {
+    "title": "Lui apprendre une procédure",
+    "text": [
+      "Un propriétaire ou administrateur de l’organisation, de l’équipe qui possède l’agent de site, peut lui apprendre à effectuer une tâche sur le site. Les conversations des autres personnes utilisent alors ce qui a été enregistré."
+    ],
+    "steps": [
+      "Ouvrez le chat sur votre site, connecté avec l’équipe propriétaire. Vous voyez <strong>Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.</strong>",
+      "Expliquez la tâche et demandez à l’assistant de retenir comment la faire.",
+      "Lisez les étapes qu’il propose, puis choisissez <strong>Enregistrer la procédure</strong>."
+    ],
+    "after": [
+      "Nessie vérifie d’abord le texte pour exclure les informations privées. Si elle ne peut pas le rendre sûr, elle affiche <strong>Cette procédure n’a pas pu être enregistrée. Retirez les informations privées et réessayez.</strong> Une procédure enregistrée décrit des commandes et des étapes, pas des clients ni des fiches. Lorsque les actions de la page changent, apprenez-lui la procédure de nouveau."
+    ]
+  },
+  "pays": {
+    "title": "Qui paie l’utilisation de l’IA",
+    "items": [
+      "Pour un utilisateur Nessie connecté, l’équipe qu’il a choisie paie, selon ses propres règles de modèle et de crédits.",
+      "Pour les visiteurs propres à votre produit, l’équipe qui les a autorisés paie.",
+      "Vérifier une procédure avant de l’enregistrer utilise aussi des requêtes d’IA payantes, même lorsqu’elle est refusée.",
+      "Si les crédits sont épuisés, le chat affiche un message de facturation. Une personne qui gère la facturation peut ajouter des crédits, et les autres membres peuvent en demander."
+    ],
+    "after": [
+      "Une session peut faire 60 requêtes et vérifications de procédures en dix minutes sur un agent de site. Une requête peut aller jusqu’à 24 étapes."
+    ]
+  },
+  "remove": {
+    "title": "Supprimer un agent de site",
+    "steps": [
+      "Ouvrez l’agent de site et choisissez <strong>Supprimer la configuration</strong>.",
+      "Confirmez avec <strong>Supprimer la configuration</strong>."
+    ],
+    "after": [
+      "Cela supprime l’agent de site et sa configuration, et le script d’installation cesse de se connecter. Retirez aussi le script de votre site."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Agent de site",
+        "meaning": "Un agent et sa configuration pour un seul site."
+      },
+      {
+        "term": "Script d’installation",
+        "meaning": "La ligne de code qui met le chat sur votre site. L’identifiant qu’elle contient désigne la configuration et n’accorde aucun accès à lui seul."
+      },
+      {
+        "term": "Origine",
+        "meaning": "Le début d’une adresse web : le protocole, le nom d’hôte et le port, sans chemin."
+      },
+      {
+        "term": "Procédure",
+        "meaning": "Étapes générales enregistrées pour effectuer une tâche sur votre site."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Pour les personnes connectées à Nessie, le chat dure le temps de la session du navigateur, et Nessie ne conserve pas de transcription.",
+      "Le chat de votre site n’utilise pas les documents, la mémoire, les outils ni les instructions privées de l’agent, même lorsque l’agent est disponible dans Nessie.",
+      "Un agent de site distinct pour chaque produit garde leur configuration et leur accès séparés."
+    ]
+  }
+}

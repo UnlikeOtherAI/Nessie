@@ -166,9 +166,7 @@ struct ProjectsMenuPage: View {
   private func projectRow(_ project: ChatValue, archived: Bool = false) -> some View {
     let emoji = project["avatarEmoji"].text
     let title = emoji.isEmpty ? project["name"].text : emoji + " " + project["name"].text
-    let members = project["memberCount"].count
-    let subtitle = archived ? projectsText("shell.projects.archived")
-      : (members > 0 ? projectsDetails(project["description"].text, String(members)) : project["description"].text)
+    let subtitle = archived ? projectsText("shell.projects.archived") : project["description"].text
     let waiting = attention[project.id] ?? 0
     let mark: NessieRowAccessory = waiting > 0 ? .badge(waiting)
       : project["visibility"].text == "protected" ? .pill(projectsText("directory.protected")) : .chevron

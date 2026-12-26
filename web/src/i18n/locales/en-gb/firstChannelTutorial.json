@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will start a channel for a piece of work at Juniper Studio, an invented design studio, bring two colleagues into it, hold a short conversation there and ring them. At the end the channel has your message with a reply in a thread, you have sent a direct message, and you have started a call."
+    ],
+    "items": [
+      "A team with two colleagues, here Sam and Priya, who have accepted their invitations. See <firstTeam>Set up your team and invite people</firstTeam>.",
+      "A team whose calls use Jitsi, which needs no account. An organisation owner or admin chooses it under <strong>Calls</strong> on the team’s page. See <callService>Choose the call service</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Create the channel",
+    "steps": [
+      "Open <strong>Channels</strong> in the left rail. Beside <strong>Shared channels</strong>, press the plus, <strong>Create channel</strong>. The <strong>Create a channel</strong> window opens.",
+      "In <strong>Name</strong>, type <strong>client-website</strong>, leave <strong>Visibility</strong> on <strong>Public</strong> and press <strong>Create channel</strong>. The channel opens and you are its first member."
+    ]
+  },
+  "people": {
+    "title": "2. Add your colleagues",
+    "steps": [
+      "In the channel header, press <strong>Members (1)</strong>. <strong>Details</strong> opens on <strong>People</strong>.",
+      "Press <strong>Add people</strong>, then press <strong>Add</strong> beside Sam and beside Priya."
+    ],
+    "after": [
+      "Close <strong>Details</strong>. The header now counts three members, and the channel appears in Sam’s and Priya’s list under <strong>Shared channels</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Write a message and reply in a thread",
+    "steps": [
+      "In the message box, type <strong>@</strong> and choose Sam, then type <strong>can you send the new photos for the home page?</strong> and press Enter. Your message appears in the channel, and the mention draws Sam’s attention to it.",
+      "Point at your message and press <strong>Reply in thread</strong>. The <strong>Thread</strong> panel opens beside the channel.",
+      "Type <strong>I need them by Friday.</strong> in the panel and press Enter. A bar under your first message says there is one reply."
+    ],
+    "after": [
+      "A thread keeps the follow-up with the question, so the channel stays readable."
+    ]
+  },
+  "direct": {
+    "title": "4. Send a direct message",
+    "steps": [
+      "Beside <strong>Direct messages</strong>, press the plus, <strong>Start new chat</strong>. The <strong>New message</strong> page opens.",
+      "In <strong>To</strong>, search for Priya and choose them. Type <strong>Could you look at the colours before Sam sends the photos?</strong> and press Enter. The conversation appears under <strong>Direct messages</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Start a call",
+    "steps": [
+      "Open <strong>client-website</strong> again and press <strong>Start a call</strong> in the header. The <strong>Call started</strong> window opens, and Sam and Priya are rung.",
+      "Press <strong>Join call</strong> to open the meeting."
+    ],
+    "after": [
+      "Each colleague sees an <strong>Incoming call</strong> window on any Nessie screen they have open, and presses <strong>Accept</strong> to join or <strong>Decline</strong>. The <strong>Call started</strong> window shows each answer under <strong>Responses</strong>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "<strong>client-website</strong> lists three members and shows your message with its thread, and your message to Priya is under <strong>Direct messages</strong>."
+    ],
+    "items": [
+      "Sam or Priya is not offered when you add people: they have not accepted their invitation yet. See <pending>See who is in your team</pending>.",
+      "<strong>Start a call</strong> says <strong>Add another person to start a call</strong>: add someone to the channel first.",
+      "The call does not start and asks you to connect an account: your team uses Google Meet or Microsoft Teams. Choose Jitsi, or <callAccount>connect the account</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<firstAgent>Create your first agent and give it a job</firstAgent>.",
+      "<settings>Change a channel’s settings</settings>, such as its topic, who can see it and who is in it.",
+      "<respond>How agents respond</respond> explains what happens once an agent is in the channel.",
+      "<calls>Calls</calls> covers missed calls and the other call services."
+    ]
+  }
+}

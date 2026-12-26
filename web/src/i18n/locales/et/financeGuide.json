@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Finance on koht, kus meeskond hoiab oma raamatuid: kontod, kviitungid, pangaväljavõtted, tarnijaarved, arved ja palgaarvestus. Igal meeskonnal on oma kirjed ja midagi ei jagata meeskondade vahel.",
+      "Finance kannab raha kirja. Tehingu või makse kandmine ei liiguta ühtegi raha sinu pangas."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "text": [
+      "Vali oma meeskond ja ava põhinavigatsioonis <strong>Finance</strong>. Näed ainult menüüpunkte, millele sul on ligipääs."
+    ],
+    "items": [
+      "<strong>Finance</strong> (ülevaade) ja <strong>Minu palk ja kulud</strong>.",
+      "<strong>Raha sisse ja välja</strong>: <strong>Kviitungid</strong>, <strong>Tehingud</strong>, <strong>Kontod</strong>, <strong>Tarnijad ja arved</strong> ja <strong>Pangavõrdlus</strong>.",
+      "<strong>Müük</strong>: <strong>Arved</strong>, <strong>Kreeditarved</strong>, <strong>Laekunud maksed</strong> ja <strong>Kliendid</strong>.",
+      "<strong>Inimesed ja palk</strong> ning <strong>Broneerimine</strong>: palgaarvestus, kuu lõpp, vastavus, aruanded ja pearaamat.",
+      "<strong>Rahandusseaded</strong>: leiad need ka <strong>Admin</strong> › <strong>Rahandusseaded</strong> alt."
+    ]
+  },
+  "terms": {
+    "title": "Nõustu Finance'i tingimustega",
+    "text": [
+      "Iga inimene nõustub tingimustega üks kord enne Finance'i kasutamist, sealhulgas <strong>Minu palk ja kulud</strong>, <strong>Rahandusseaded</strong> ja Finance'i tööriistad, mida agent sinu jaoks kasutab."
+    ],
+    "steps": [
+      "Ava <strong>Finance</strong>. Avaneb aken <strong>Finance'i ja CFO agendi tingimused ning juriidiline vastutusest loobumine</strong>.",
+      "Loe tingimused läbi ja keri lõppu. Nende all olevad neli kinnitust muutuvad saadavaks.",
+      "Märgi kõik neli kinnitust. <strong>Nõustu ja jätka</strong> muutub saadavaks.",
+      "Vali <strong>Nõustu ja jätka</strong>. Finance avaneb. Kui valid <strong>Keeldu ja lahku</strong>, lähed tagasi kanalitesse."
+    ],
+    "after": [
+      "Neli kinnitust ütlevad, et Nessie on tarkvara ja tehisintellekti tööriist ega ole volitatud firma, maksunõustaja, audiitor ega raamatupidamisfirma; et sina ja su ettevõte kontrollite arve ning vastutate deklareerimise ja maksmise eest; et tehisintellekt, arvutused ja kolmandate osapoolte andmed võivad olla valed, seega peab need üle vaatama pädev inimene; ja et nõustud vastutuse piirangutega punkti 1 järgi.",
+      "Autoriteetsed on inglise ja tšehhi keelne tekst. Kui tingimustest ilmub uus versioon, palutakse sul see uuesti heaks kiita."
+    ]
+  },
+  "access": {
+    "title": "Vali, kes saab raamatuid kasutada",
+    "text": [
+      "Meeskonna omanik või administraator olemine ei ava iseenesest Finance'i kirjeid. Kassaraamatu ligipääs ja palgaarvestuse ligipääs antakse eraldi."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Juurdepääs</strong>.",
+      "Vali inimene jaotises <strong>Meeskonnaliige</strong>.",
+      "Jaotises <strong>Kassaraamatu roll</strong> vali <strong>Kassaraamatu lugeja</strong> või <strong>Raamatupidaja</strong>. Rolli eemaldamiseks vali <strong>Rolli pole määratud</strong>.",
+      "Vali <strong>Salvesta roll</strong>."
+    ],
+    "after": [
+      "<strong>Kassaraamatu lugeja</strong> saab kassaraamatut vaadata. <strong>Raamatupidaja</strong> saab lisaks kanda tehinguid, muuta kviitungeid ja sobitada panga kandeid. Kviitungi tühistamiseks ja panga ühenduse katkestamiseks on vaja eraldi luba, mida roll Raamatupidaja ei hõlma; selle lisab platvormi administraator ligipääsureeglites.",
+      "Rolli vormi näeb ainult meeskonna omanik või administraator, kellele platvormi administraator on lubanud neid õigusi edasi anda. Kassaraamatu rolli ei saa endale määrata ja külalisi loendis ei näidata.",
+      "<strong>Palgaarvestuse rollid</strong> on samal ekraanil: <strong>Palgaarvestuse haldur</strong>, <strong>Palgaarvestuse kinnitaja</strong>, <strong>Palgaarvestuse seadistus</strong> ja <strong>Raamatupidaja (ainult lugemiseks)</strong>. Meeskonna ainus aktiivne omanik või administraator saab haldur-, kinnitaja- ja seadistusrolli jaoks valida <strong>Sina ise</strong>. Vaata <financePayroll>Palgaarvestus</financePayroll>.",
+      "Arvete, kreeditarvete, mustandite, väljastajate ja arvelduste õigusi haldab platvormi administraator ligipääsureeglites. Makse kandmiseks ja selle arvele rakendamiseks on vaja arvelduste õigusi."
+    ]
+  },
+  "overview": {
+    "title": "Loe Finance'i ülevaadet",
+    "text": [
+      "<strong>Finance</strong> › <strong>Finance</strong> näitab, mis ootab ja mis on sinu valduses. Seal on nupud <strong>Lisa kviitung</strong> ja, kui saad arveid luua, <strong>Uus arve</strong>."
+    ],
+    "items": [
+      "<strong>Teha</strong> loetleb <strong>Sisestamist ootavad kviitungid</strong> ja <strong>Sobitamata panga read</strong>, igaüks koos arvuga. Kui midagi ei oota, teatab see, et su kviitungid ja pangareaded on ajakohased.",
+      "<strong>Kassasaldod</strong> näitavad saldosid kuupäevani, mis on trükitud nende kohal, koos nupuga <strong>Aruanded</strong>.",
+      "Kui näed arveid, võtab ülevaade kokku ka arvete saldod ja <strong>Lepingulised maksetähtajad</strong>. Vaata <financeInvoicing>Arvete väljastamine</financeInvoicing>."
+    ],
+    "after": [
+      "Uus meeskond näeb selle asemel esimesi samme: <strong>Lisa konto, millelt maksad</strong>, <strong>Kanna esimene kviitung või impordi pangaväljavõte</strong> ja <strong>Seadista arvete väljastamine, kui oled valmis kliendile arve esitama</strong>.",
+      "Ilma raamatute ligipääsuta saad ikka esitada kviitungeid ja näha oma palka jaotises <strong>Minu palk ja kulud</strong>. Finance'i katsetatakse ka piiratud arvu meeskondadega ning kui see sinu meeskonnale pole avatud, ütleb ülevaade seda."
+    ]
+  },
+  "entities": {
+    "title": "Seadista oma äriüksused",
+    "text": [
+      "Äriüksus on ettevõte, füüsilisest isikust ettevõtja, osaühing või isiklik raamatupidamine. Lisa üks iga ettevõtte kohta, mille raamatuid su meeskond peab."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Äriüksused</strong>.",
+      "Vali <strong>Lisa äriüksus</strong>. Vorm avaneb.",
+      "Sisesta <strong>Üksuse nimi</strong>, <strong>Riik</strong> (EL-i riik või Ühendkuningriik), <strong>Üksuse tüüp</strong> ja <strong>Valuuta</strong>. Valuuta täidetakse riigi järgi.",
+      "Lisa kehtivad registri- ja maksuandmed. Märgi <strong>Määra vaikimisi üksus</strong>, kui see on peamine ettevõte.",
+      "Vali <strong>Salvesta üksus</strong>. Ettevõte ilmub loendisse."
+    ],
+    "after": [
+      "Loendis saad avada <strong>Arvete seaded</strong>, avada ettevõtte vastavuskalendri, valida <strong>Määra vaikimisi</strong> või <strong>Arhiveeri</strong>. Salvestatud ettevõtet sellel ekraanil muuta ei saa. Esimene lisatud ettevõte võtab üle enne seda peetud kirjed.",
+      "<strong>Kontod</strong>, <strong>Tehingud</strong>, <strong>Kviitungid</strong>, tarnijad ja pangavõrdlus näitavad vaikimisi ettevõtte raamatuid. Teise ettevõtte valimine ülevaates muudab arvete seadeid ning arvete ja vastavuse vaateid, mitte kassaraamatut. <strong>Määra vaikimisi</strong> muudab, millist kassaraamatut kogu meeskond näeb."
+    ]
+  },
+  "phone": {
+    "title": "Kasuta Financeit telefonis",
+    "text": [
+      "Telefonis ava Finance vahekaardiribalt või Clientsist."
+    ],
+    "items": [
+      "Otsimiseks või tulemuste kitsendamiseks ava nimekirja pealkirja kõrval <strong>Filtrid</strong>. Ikoonil olev number näitab, mitu filtrit on aktiivsed.",
+      "Kui lisad kviitungi iPhone'is või Androidi telefonis, kasutab <strong>Tee kviitungist foto</strong> kaamerat.",
+      "Sinu ettevõtted on ülevaatel jaotises <strong>Äriüksused</strong>."
+    ]
+  },
+  "assistant": {
+    "title": "Saa abi Finance'i lehel",
+    "text": [
+      "Igal Finance'i lehel on paneel <strong>Abi</strong>, mis selgitab lehte. Saad selle näidata või peita. Kus agendi vestlus on sisse lülitatud, võib see selgitada samme ja aidata lehte leida. See ei näe sinu ekraanil olevaid nimesid, summasid ega faile."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Kassaraamat",
+        "meaning": "Su meeskonna kontod ja nendesse ning neist välja kantud raha."
+      },
+      {
+        "term": "Äriüksus",
+        "meaning": "Üks ettevõte, mille raamatuid su meeskond peab."
+      },
+      {
+        "term": "Vaikimisi ettevõte",
+        "meaning": "Ettevõte, mille kassaraamatut meeskond näeb."
+      },
+      {
+        "term": "Vastavusse viima",
+        "meaning": "Kontrolli, et panga väljavõte ja sinu kirjed klapivad."
+      },
+      {
+        "term": "Kantud",
+        "meaning": "Kantud raamatutesse. Kantud kirjet parandatakse vastupidise kandega, mitte ei kustutata."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Finance'i juhendid",
+    "items": [
+      "<financeCash>Kassaraamat</financeCash>: kontod, tehingud ja kviitungid.",
+      "<financeBank>Pank ja vastavusse viimine</financeBank>: pangaühendused ja väljavõtted.",
+      "<financeSuppliers>Tarnijad ja arved</financeSuppliers>: mida sa võlgned.",
+      "<financeInvoicing>Arved</financeInvoicing>: arved, kreeditarved ja laekunud maksed.",
+      "<financeLedger>Pearaamat ja aruanded</financeLedger>: päevikud, väljavõtted ja kuu lõpp.",
+      "<financePayroll>Palgaarvestus</financePayroll>: inimesed, palgajooksud ja palgalehed.",
+      "<financeCompliance>Vastavus</financeCompliance>: tähtajad ja registrid.",
+      "<financeAgents>Xero, agendid ja kinnitused</financeAgents>: agentide ja ühendatud programmide taotluste ülevaatamine."
+    ]
+  }
+}

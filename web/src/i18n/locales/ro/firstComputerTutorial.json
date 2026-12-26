@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți conecta propriul Mac sau PC cu Windows la echipa dumneavoastră Nessie, veți lăsa un agent să-l folosească și îi veți cere să scrie acolo un fișier. Agentul îl scrie într-o copie separată, deci fișierele dumneavoastră rămân neschimbate până le aprobați."
+    ],
+    "items": [
+      "Un Mac cu cip Apple (M1 sau mai nou) cu macOS 15 sau mai nou, ori un PC cu Windows 10 sau 11 pe 64 de biți. Ghidul de instalare are detaliile pentru <mac>Mac</mac> și <windows>Windows</windows>.",
+      "Un cont Nessie în echipa pentru care va lucra computerul, deschis în browserul web cu echipa selectată. Nu aveți nevoie de un rol special ca să conectați propriul computer.",
+      "Un agent privat al dumneavoastră. Acest tutorial îl numește <strong>Ajutorul cafenelei</strong>. Ca să creați unul, vedeți <agent>Creați primul agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Instalați și conectați Nessie Computer",
+    "steps": [
+      "Pe computerul pe care îl conectați, deschideți <strong>Admin</strong> → <strong>Computere</strong> și apăsați <strong>Descărcați pentru Mac</strong> sau <strong>Descărcați pentru Windows</strong>. Programul de instalare se descarcă.",
+      "Instalați-l. Pe Mac, deschideți fișierul, trageți <strong>Nessie Computer</strong> în Aplicații, deschideți-l și permiteți ajutorul său de fundal în Setările sistemului dacă macOS întreabă. Pe Windows, rulați programul de instalare, verificați că editorul este UnlikeOtherAI s.r.o., apoi deschideți <strong>Nessie Computer</strong> din Start. Aplicația afișează un cod de opt cifre.",
+      "În Nessie Computer, apăsați <strong>Deschideți Nessie ca să terminați</strong>. Nessie se deschide în browser cu fereastra <strong>Adăugați un computer</strong>, care arată computerul căruia îi aparține codul.",
+      "Verificați numele computerului și echipa, apoi apăsați <strong>Conectați</strong>. Nessie testează conexiunea și apoi arată <strong>Computer conectat</strong>, cu dosarul pe care îl pot folosi agenții: un dosar numit Nessie în dosarul dvs. personal.",
+      "Apăsați <strong>Continuă</strong>, nu îl partajați cu nimeni și apăsați <strong>Salvați și alegeți agenții</strong>. Pagina computerului se deschide pe fila <strong>Agenți</strong>."
+    ],
+    "after": [
+      "Codul funcționează o singură dată și rămâne valabil zece minute. Dacă a expirat, cereți unul nou în Nessie Computer. <connect>Pașii de conectare</connect> acoperă celelalte cazuri."
+    ]
+  },
+  "allow": {
+    "title": "2. Lăsați un agent să-l folosească",
+    "steps": [
+      "Porniți comutatorul de lângă <strong>Ajutorul cafenelei</strong>. Se salvează imediat, iar agentul poate folosi acum acest computer în limitele permise de Nessie Computer acolo.",
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Ale mele</strong>, selectați <strong>Ajutorul cafenelei</strong> și apăsați <strong>Deschide conversația</strong>. Se deschide conversația dumneavoastră privată cu agentul."
+    ]
+  },
+  "ask": {
+    "title": "3. Cereți agentului să facă ceva",
+    "text": [
+      "Porniți lucrul pe un computer din conversație. Alegeți ce are voie agentul să facă acolo pentru această singură cerere."
+    ],
+    "steps": [
+      "Apăsați butonul <strong>Rulați pe un computer</strong> din caseta de mesaj. Se deschide o fereastră cu același nume, cu <strong>Ajutorul cafenelei</strong> sub <strong>Agent</strong>.",
+      "Sub <strong>Ce poate face</strong>, alegeți <strong>Scrieți și verificați o ciornă</strong>. Computerul dumneavoastră apare sub <strong>Computer</strong> ca <strong>Computer privat</strong>; selectați-l dacă nu este deja selectat.",
+      "La <strong>Instrucțiune</strong>, scrieți: „Scrie un fișier numit specials.txt cu specialitățile de azi: prăjitură cu morcov £3 și supă de roșii £4.50. Apoi enumeră ce ai schimbat.”",
+      "Apăsați <strong>Porniți rularea pe computer</strong>. Instrucțiunea dumneavoastră apare în conversație, iar agentul lucrează și răspunde că a creat <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Vedeți ce a făcut",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Computere</strong>, selectați computerul și alegeți <strong>Activitate</strong>. Sub <strong>Așteaptă aprobarea dvs.</strong> vedeți <strong>Modificări într-un singur fișier</strong>.",
+      "Deschideți dosarul Nessie din dosarul dvs. personal. Nu conține <code>specials.txt</code>, pentru că agentul a scris într-o copie și nu ați aprobat-o."
+    ],
+    "after": [
+      "Lăsați modificarea unde este deocamdată. Aprobarea ei cere să confirmați cine sunteți; <activity>secțiunea de activitate a computerului</activity> acoperă verificarea modificărilor."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "A funcționat dacă răspunsul agentului numește <code>specials.txt</code> și fila <strong>Activitate</strong> a computerului listează <strong>Modificări într-un singur fișier</strong>."
+    ],
+    "items": [
+      "<strong>Niciun computer pregătit</strong>, urmat de un motiv, în fereastra <strong>Rulați pe un computer</strong>. Dacă spune că niciun computer nu este partajat cu acest agent aici, activați comutatorul agentului din fila <strong>Agenți</strong> a computerului. Dacă spune că sunt offline computerele pe care le-ar putea folosi, treziți computerul și deschideți Nessie Computer: vedeți <offline>Readuceți un computer online</offline>.",
+      "Agentul a răspuns, dar nimic nu așteaptă aprobare. Întrebați din nou cu <strong>Scrieți și verificați o ciornă</strong> și păstrați „enumeră ce ai schimbat” în instrucțiune, ca agentul să verifice copia sa."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<whoCanUse>Decideți cine mai poate folosi computerul</whoCanUse>.",
+      "<operations>Vedeți ce mai poate face un agent cu un computer</operations>.",
+      "<codingTicket>Lăsați un agent să scrie cod pentru un tichet</codingTicket>.",
+      "<ownModel>Rulați un agent pe un model de pe propriul computer</ownModel>."
+    ]
+  }
+}

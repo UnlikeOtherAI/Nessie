@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú skrifar beiðni um litla breytingu á vefsíðu kaffihúss, lætur fulltrúa hefja kóðunarlotu fyrir hana á tölvunni þinni og yfirfer pull request sem kemur til baka. Þú byrjar lotuna sjálf/ur úr rás verkefnisins, svo þú sérð hvern hluta áður en þú leyfir fulltrúa að vinna beiðnir án eftirlits."
+    ],
+    "items": [
+      "Þína eigin tölvu, tengda við teymið, með geymslu vefsíðu kaffihússins á henni. Sjá <computer>Tengdu Nessie-tölvu og leyfðu fulltrúa að nota hana</computer>.",
+      "<t3>T3 Code</t3> í gangi á þeirri tölvu, skráð inn í Claude Code eða Codex, með geymslunni bætt við sem verkefni. Tölvan þarf einnig að geta ýtt grein og opnað pull request á GitHub eða Forgejo.",
+      "Verkefni með töflu, sem þú ert meðlimur í og getur breytt. Sjá <project>Skipuleggðu vinnu á töflu</project>.",
+      "Fulltrúi sem er deilt með teyminu, bætt við <channels>rás</channels> verkefnisins og leyfður á tölvunni þinni á flipanum <computers>Umboðsmenn</computers>. Þessi kennsla kallar hann <strong>CTO</strong>. Sjá <agent>Búðu til fyrsta fulltrúann þinn</agent>.",
+      "Staðfestur vefkrókur (webhook) fyrir geymslu í verkefninu. Nessie ræsir ekki T3 Code-lotu án hans. Uppsetningin krefst eiganda eða stjórnanda stofnunarinnar og tengdrar pull request við beiðni: fylgdu <repository>Sendu umsagnir frá GitHub eða Forgejo aftur í kóðunarlotu</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Skrifaðu beiðnina",
+    "steps": [
+      "Opnaðu töflu verkefnisins og ýttu á <strong>Nýtt verkefni</strong>. Glugginn fyrir nýja beiðni opnast.",
+      "Í <strong>Titil</strong> skaltu slá inn <strong>Bæta við opnunartímum á sunnudögum</strong>.",
+      "Í <strong>Lýsing</strong> skaltu skrifa: „Sýndu 10:00 til 16:00 á sunnudögum á síðunni með opnunartímum. Hafðu opnunartíma virkra daga óbreytta.“",
+      "Ýttu á <strong>Búa til verkefni</strong>. Beiðnin birtist á töflunni með númeri úr skammstöfun verkefnisins þíns og teljara, til dæmis <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Byrjaðu vinnuna",
+    "steps": [
+      "Opnaðu rás verkefnisins og ýttu á hnappinn <strong>Keyra á tölvu</strong> í skilaboðareitnum. Gluggi með sama heiti opnast.",
+      "Undir <strong>Fulltrúi</strong> skaltu velja <strong>CTO</strong>. Undir <strong>Hvað það má gera</strong> skaltu velja <strong>Staðbundin forrit á þessari tölvu</strong> og undir <strong>Tölva</strong> velja <strong>Einkatölva</strong>.",
+      "Undir <strong>Fyrirmæli</strong> skaltu skrifa: „Lestu beiðni CAF-1. Ræstu T3 Code-lotu í geymslu vefsíðu kaffihússins til að gera breytinguna, keyrðu prófin og opnaðu pull request sem nefnir CAF-1. Segðu mér vefslóð pull request-sins.“ Notaðu þitt eigið númer beiðninnar.",
+      "Ýttu á <strong>Ræsa keyrslu á tölvu</strong>. Fyrirmælin þín birtast í rásinni og fulltrúinn svarar þegar hann hefur ræst lotuna."
+    ]
+  },
+  "follow": {
+    "title": "3. Fylgstu með kóðunarlotunni",
+    "steps": [
+      "Opnaðu <strong>Dev</strong> í hliðarstikunni og ýttu á <strong>T3 Sessions</strong> í valmyndinni. Nýja lotan er á listanum, nefnd eftir verkefninu og vinnunni.",
+      "Opnaðu lotuna. Þú sérð fyrirmælin sem hún fékk, það sem kóðunarfulltrúinn skrifaði og hvert verkfæri sem hann keyrði. Bíddu þar til hún tilkynnir pull request-ið."
+    ],
+    "after": [
+      "Ef lotan biður um samþykki eða leyndarmál skaltu opna hana í T3 Code og svara þar. Til að gefa henni fleiri fyrirmæli skaltu skrifa í skilaboðareitinn og ýta á <strong>Senda</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Yfirfara pull request",
+    "steps": [
+      "Opnaðu pull request á vefslóðinni sem fulltrúinn eða lotan gaf þér, á GitHub eða Forgejo. Lestu breyttu skrárnar og niðurstöður prófana hans.",
+      "Ef eitthvað þarf að breytast skaltu senda lotunni skilaboð sem segja hvað, og bíða síðan eftir að hún ýti aftur. Þegar þú ert sátt/ur skaltu samþykkja og sameina pull request-ið.",
+      "Opnaðu beiðnina á töflunni, límdu vefslóð pull request-sins í athugasemdareitinn og ýttu á <strong>Birta</strong>. Dragðu síðan beiðnina yfir á <strong>Lokið</strong>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virkaði",
+    "text": [
+      "Það virkaði ef sameinaða pull request-ið sýnir opnunartíma sunnudagsins og nefnir beiðnina þína, og beiðnin er í <strong>Lokið</strong>."
+    ],
+    "items": [
+      "Fulltrúinn segir að staðfesta þurfi og virkja vefkrók geymslunnar. Vefkrókinn af listanum efst vantar eða er í bið: fylgdu <repository>skrefum fyrir vefkrókinn</repository> og veldu <strong>Resume</strong> á kveikjunni.",
+      "Fulltrúinn segir að T3 Code keyri ekki eða finni ekki afrit af geymslunni. Opnaðu T3 Code á tölvunni, gakktu úr skugga um að geymslan sé eitt af verkefnum þess, og ýttu aftur á <strong>Keyra á tölvu</strong>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<devTickets>Fylgstu með vinnu við beiðnir í Dev</devTickets>.",
+      "<unattended>Leyfðu fulltrúa að vinna beiðnir á meðan þú ert fjarverandi</unattended>.",
+      "<factory>Settu upp vinnuflæði með óháðri yfirferð</factory>."
+    ]
+  }
+}

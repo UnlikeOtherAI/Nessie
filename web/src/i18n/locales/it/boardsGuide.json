@@ -9,7 +9,7 @@
     "title": "Dove trovarle",
     "items": [
       "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Bacheche</strong>. Ogni bacheca è elencata sotto; quella predefinita del progetto si apre per prima.",
-      "Su un telefono, apri il progetto: le bacheche sono una striscia in cima alla bacheca.",
+      "Su un telefono, apri il progetto: le bacheche compaiono in una striscia in alto nella bacheca. Vedi <phone>Bacheche e progetti su un telefono</phone>.",
       "<strong>Crea nuovo</strong> → <strong>Ticket</strong> aggiunge un ticket a qualsiasi progetto e bacheca da qualunque punto dell’app.",
       "Cercare un ticket per titolo lo apre sulla sua bacheca."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Impostazioni bacheca",
     "text": [
-      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong> e <strong>Fonti collegate</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca su cui si apre il progetto.",
-      "Nelle impostazioni della bacheca apri Condivisione e scegli la squadra e il permesso. Si può visualizzare, visualizzare e commentare, creare ticket e modificare quelli assegnati alla propria persona oppure modificare tutti i ticket modificabili. Con il permesso sui propri ticket, ogni nuovo ticket viene assegnato a chi lo crea. Dopo una riassegnazione o la rimozione dell’assegnazione si può ancora leggere e commentare. Modifica o revoca l’accesso nella riga della squadra. La bacheca condivisa compare nell’elenco dei progetti."
+      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong>, <strong>Fonti collegate</strong> e <strong>Condivisione</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca che il progetto apre per prima.",
+      "Un ospite non vede la scheda <strong>Condivisione</strong>. Vedi <share>Condividi una bacheca con un altro team</share> per sapere cosa fa quella scheda."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Le verifiche non spostano mai un ticket: puoi spostarlo in Fatto anche con verifiche non spuntate. Un link a un documento lo apre in Documenti, dove si può scaricare un file; un link non dà a nessuno l’accesso a un documento che prima non poteva aprire.",
-      "Un flusso di lavoro è più rigoroso. Non può spostare un ticket in Fatto finché una verifica non è spuntata, a meno che il flusso di lavoro non lo consenta con un motivo, che viene pubblicato sul ticket. Le verifiche che controllano il sito online trattengono il ticket fuori da Fatto per tutti finché non superano."
+      "Un flusso di lavoro è più rigido. Non può spostare un ticket in Fatto finché una Eval è non spuntata, a meno che nel flusso non sia stato permesso con una motivazione, che viene pubblicata sul ticket. Le Eval che verificano il sito in produzione tengono il ticket fuori da Fatto per tutti finché non passano. <live>La verifica dal vivo</live> spiega come configurarle."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "La scheda Generale delle impostazioni bacheca con il nome della bacheca, l’icona, una nota che indica che è la bacheca predefinita, la sezione Project Manager con un pulsante Imposta con Project Manager, e Elimina bacheca.",
       "caption": "Impostazioni bacheca → Generale, dove si trova il Project Manager."
     }
+  },
+  "shareBoard": {
+    "title": "Condividi una bacheca con un altro team",
+    "text": [
+      "I team sono separati: un altro team non vede nulla dei tuoi a meno che qualcuno non lo condivida. Condividi una bacheca alla volta, di proposito, con un altro team a cui appartieni. Quel team riceve solo questa bacheca, non il progetto né le sue altre bacheche."
+    ],
+    "steps": [
+      "Apri la bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong> → <strong>Condivisione</strong>. Se puoi vedere la bacheca ma non cambiarne le impostazioni, scegli <strong>Configura</strong> → <strong>Condivisione</strong>.",
+      "Scegli <strong>Condividi con il primo team</strong>, oppure <strong>Condividi bacheca</strong> se la bacheca è già condivisa.",
+      "Sotto <strong>Team</strong>, scegli un team. L’elenco contiene gli altri team a cui appartieni, inclusi i team di altre organizzazioni.",
+      "Sotto <strong>Accesso</strong>, scegli cosa può fare quel team.",
+      "Scegli <strong>Condividi bacheca</strong>. Il team compare sotto <strong>Team con accesso</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Può visualizzare",
+        "meaning": "Legge la bacheca, i suoi ticket e i loro commenti."
+      },
+      {
+        "term": "Può visualizzare e commentare",
+        "meaning": "Aggiunge anche commenti ai ticket."
+      },
+      {
+        "term": "Può creare e modificare i propri ticket",
+        "meaning": "Crea anche ticket, assegnati a chi li crea, e modifica titolo, descrizione, colonna e priorità dei ticket assegnati a lui. Sugli altri ticket, incluso uno riassegnato o non assegnato, può visualizzare e commentare."
+      },
+      {
+        "term": "Può modificare",
+        "meaning": "Crea anche ticket e modifica titolo, descrizione, colonna e priorità di ogni ticket che si può modificare da una bacheca condivisa."
+      }
+    ],
+    "after": [
+      "Per cambiare o terminare l’accesso, scegli <strong>Modifica accesso</strong> accanto al team, scegli un altro livello o <strong>Nessun accesso</strong>, e scegli <strong>Salva</strong>.",
+      "Solo il team proprietario della bacheca può cambiare la condivisione, e tu devi esserne un membro effettivo, non un ospite. Chiunque possa aprire il progetto può dare <strong>Può visualizzare</strong>. Gli altri tre livelli richiedono il permesso di modificare le bacheche del progetto."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Apri una bacheca condivisa con il tuo team",
+    "steps": [
+      "Passa al team con cui è stata condivisa la bacheca, poi scegli <strong>Progetti</strong> → <strong>Esplora tutti i progetti</strong>.",
+      "Sotto <strong>Bacheche condivise con questo team</strong>, scegli la bacheca. La sezione compare solo quando qualcosa è stato condiviso.",
+      "Controlla l’etichetta accanto al nome della bacheca, che indica il tuo livello di accesso. La piccola immagine mostra il team da cui arriva la bacheca.",
+      "Scegli un ticket per leggerlo. Con l’accesso giusto puoi commentarlo, modificarlo o scegliere <strong>Nuova attività</strong>."
+    ],
+    "after": [
+      "Una bacheca condivisa viene mostrata come elenco, inclusi i ticket archiviati. Un ticket mostra titolo, descrizione, colonna, priorità e commenti. Assegnatari, etichette, tipi, allegati e documenti collegati non vengono mostrati.",
+      "Alcuni ticket si possono solo leggere: quelli archiviati, che non accettano neppure commenti, i ticket collegati a GitHub, Jira, Linear o Trello, e i ticket che hanno avuto un’approvazione o un passaggio di flusso di lavoro. Un ticket che richiede una <live>verifica dal vivo</live> non può essere spostato in Fatto finché il controllo non passa.",
+      "Il progetto in sé resta chiuso al tuo team. Gli ospiti del tuo team non ricevono bacheche condivise."
+    ]
+  },
+  "clientTicket": {
+    "title": "Un ticket da una conversazione di Clienti",
+    "text": [
+      "Un ticket creato da una conversazione con un cliente dice <strong>Creato da una conversazione in Clienti</strong>. <strong>Apri conversazione</strong> accanto ad esso ti porta lì, se puoi leggere quella conversazione."
+    ],
+    "after": [
+      "Per crearne uno, vedi <clients>Trasforma una conversazione in ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Bacheche e progetti su un telefono",
+    "text": [
+      "Le app per iPhone e Android hanno schermate proprie per progetti e bacheche."
+    ],
+    "items": [
+      "Scegliere un progetto in <strong>Progetti</strong> apre la sua bacheca su un telefono, e la sua <strong>Panoramica</strong> su un tablet. Le schede in alto passano tra le sezioni del progetto, incluse <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong> e <strong>Impostazioni</strong>.",
+      "Quando un progetto ha più di una bacheca, i loro nomi stanno sopra i ticket. Nelle viste a scheda e a riga, scegli <strong>Tutte</strong> o il nome di una colonna sotto di essi per restringere l’elenco a quella colonna.",
+      "Il pulsante più aggiunge un ticket. In cima alla bacheca puoi filtrarla, aprire <strong>Impostazioni bacheca…</strong>, e aprire un menu per sincronizzare le fonti collegate, archiviare i ticket completati, vedere i membri del progetto e <strong>Nuova bacheca…</strong>. Le voci che compaiono dipendono dalla bacheca e dal tuo accesso.",
+      "Un ticket si apre come foglio. Dopo aver modificato titolo o descrizione, scegli <strong>Salva</strong>.",
+      "Le impostazioni della bacheca hanno le stesse schede che sul web. Le impostazioni del progetto offrono <strong>Generale</strong>, <strong>Persone</strong>, <strong>Bacheche</strong>, <strong>Campi</strong>, <strong>Computer</strong> e <strong>Verifica dal vivo</strong>.",
+      "Le bacheche condivise con il tuo team sono elencate sotto <strong>Bacheche condivise con questo team</strong> nella schermata <strong>Tutti i progetti</strong>."
+    ]
   }
 }

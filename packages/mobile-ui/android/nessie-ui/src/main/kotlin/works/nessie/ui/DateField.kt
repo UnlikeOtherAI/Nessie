@@ -90,7 +90,7 @@ fun NessieDateField(
     var draft by remember { mutableStateOf<Date?>(null) }
     val shownValue = formatValue(value, mode, locale)
     Row(
-        modifier.fillMaxWidth().heightIn(min = NessieSize.rowMinHeight),
+        modifier.nessieMargin(NessieMargin.Row).fillMaxWidth().heightIn(min = NessieSize.rowMinHeight),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {

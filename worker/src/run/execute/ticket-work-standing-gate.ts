@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  BUILTIN_TOOL_DEFINITIONS, privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, TOOL_CATALOG_NAME,
+  BUILTIN_TOOL_DEFINITIONS, CONTEXT_VIEW_TOOL_ID, privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority,
+  TOOL_CATALOG_NAME,
 } from '@nessie/runtime'
 import { PRIVATE_TICKET_HISTORY_TOOL_IDS, TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './run-tool-restrictions.js'
 import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
@@ -21,7 +22,7 @@ import type { RunContext } from './types.js'
  * that reaches past Nessie or hands the conversation to another model: the
  * web and HTTP tools, the browser, every MCP connector tool, and the delegate
  * and sub-agent tools. What the machine answered then leaves only through the
- * ticket's own comments and its work thread (`ticketWorkHostOutputRefusal`).
+ * ticket's own comments, checklists and evals and its work thread (`ticketWorkHostOutputRefusal`).
  *
  * A record that has held a session is stamped with host output at setup, so
  * the output rules hold from its first tool call, before any tool has read the
@@ -33,13 +34,23 @@ export type TicketWorkScope = { standing: boolean; taskId: string; privateAuthor
 export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its owner\'s machine, so it cannot reach '
   + 'the web, a connector or another agent: work from the ticket, the machine and the coding session.'
 
-export const TICKET_WORK_OWN_TICKET_REFUSAL = 'This run has read the machine\'s output, so it may comment on, move '
-  + 'or transition only its own ticket.'
+export const TICKET_WORK_OWN_TICKET_REFUSAL = 'This run has read the machine\'s output, so it may comment on, move, '
+  + 'transition or tick only its own ticket.'
 
 /** The writes that name a ticket, admitted after host output only for the run's own. */
-const OWN_TICKET_TOOL_IDS: ReadonlySet<string> = new Set(['ticket_comment_add', 'ticket_move', 'ticket_transition'])
+const OWN_TICKET_TOOL_IDS: ReadonlySet<string> = new Set([
+  'ticket_comment_add', 'ticket_move', 'ticket_transition',
+  'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update',
+])
 
-const BUILTIN_IDS: ReadonlySet<string> = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+/**
+ * Every builtin, plus the two tools the run loop adds itself: the catalog and
+ * `context_view`, which reads and writes only this run's own plan, work log
+ * and saved results.
+ */
+const NESSIE_TOOL_IDS: ReadonlySet<string> = new Set([
+  ...BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id), TOOL_CATALOG_NAME, CONTEXT_VIEW_TOOL_ID,
+])
 
 /**
  * A `ticket.work` run's facts, read and bound at the start of setup, before
@@ -110,8 +121,7 @@ export const ticketWorkStandingRefusal = (input: {
   }
   if (!scope.standing) return null
   if (TICKET_WORK_STANDING_WITHHELD_TOOL_IDS.has(toolName)) return TICKET_WORK_STANDING_REFUSAL
-  const known = BUILTIN_IDS.has(toolName) || toolName === TOOL_CATALOG_NAME
-    || (input.executorToolNames?.has(toolName) ?? false)
+  const known = NESSIE_TOOL_IDS.has(toolName) || (input.executorToolNames?.has(toolName) ?? false)
   return known ? null : TICKET_WORK_STANDING_REFUSAL
 }
 

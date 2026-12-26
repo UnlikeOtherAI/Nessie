@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Hoia tarnijad ja nende arved ühes kohas, vaata, mis on tasumisel, ja registreeri, mis on makstud. Nessie registreerib maksed; raha ta ei saada."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "text": [
+      "Ava <strong>Rahandus</strong> › <strong>Tarnijad ja arved</strong>. Lehe pealkiri on <strong>Tarnijad</strong> ning sellel on vahekaardid <strong>Tarnijad</strong> ja <strong>Arved</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Tarnijate lisamiseks ja arvete registreerimiseks on vaja rolli <strong>Raamatupidaja</strong>. Makse registreerimiseks vajad konto, mis on arve valuutas: vaata <financeCash>kassaraamatut</financeCash>. Kui sinu meeskonnal on mitu ettevõtet, näed vaikimisi ettevõtet."
+    ]
+  },
+  "suppliers": {
+    "title": "Lisa tarnija",
+    "steps": [
+      "Vahekaardil <strong>Tarnijad</strong> vali <strong>Lisa tarnija</strong>.",
+      "Sisesta <strong>Nimi</strong> ja soovi korral <strong>Viide</strong>. Ühesuguse nimega tarnijate eristamiseks kasuta erinevat viidet.",
+      "Vali <strong>Lisa tarnija</strong>. Kui see juba on, vali <strong>Ava olemasolev tarnija</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registreeri arve",
+    "steps": [
+      "Ava tarnija.",
+      "Jaotises <strong>Salvesta arve</strong> sisesta selle tarnija jaoks kordumatu <strong>Viide</strong>, <strong>Arve kuupäev</strong>, <strong>Tähtaeg</strong>, <strong>Valuuta</strong> ja <strong>Summa</strong>.",
+      "Originaali hoidmiseks koos arvega vali <strong>Allikas-kviitung</strong>: selline, mida pole veel registreeritud, mille summa ja valuuta on samad ning mis nimetab seda tarnijat või ei nimeta kedagi.",
+      "Vali <strong>Salvesta arve</strong>. Arve ilmub tasumata summaga. Originaali allalaadimiseks ava allikas-kviitung."
+    ]
+  },
+  "payments": {
+    "title": "Registreeri makse või tarnija kreedit",
+    "steps": [
+      "Ava arve ja vali <strong>Registreeri juba tehtud makse</strong>.",
+      "Jaotises <strong>Makse allikas</strong> vali <strong>Registreeri uus deebet</strong> ja sisesta viide, kuupäev, konto ja summa. See lisab väljamineva raha sinu kassaraamatusse. Või kui makse on juba olemas, vali <strong>Seo registreeritud deebet</strong> ja seejärel <strong>Otsi deebet</strong>.",
+      "Salvesta. Tasumata summa väheneb. Võid maksta osade kaupa.",
+      "Kui tarnija andis sulle krediidi, vali <strong>Registreeri tarnija kreedit</strong> ja sisesta viide, kuupäev ja summa kuni tasumata summani."
+    ],
+    "after": [
+      "Siin registreeritud makse parandamiseks eemalda kassakandelt kõik pangavasted, vali jaotises <strong>Arve tegevus</strong> <strong>Storneeri makse kanne</strong>, sisesta <strong>Stornopõhjus</strong> ja kuupäev avatud perioodis. Konto ei tohi olla arhiveeritud. <strong>Storneeri tarnija kreedit</strong> parandab kreeditit.",
+      "<strong>Eemalda makselink</strong> eemaldab arvelt seotud deebeti. Arve saldo tuleb tagasi ja kassakanne jääb alles. <strong>Ava kassakanne</strong> viib selle juurde."
+    ]
+  },
+  "void": {
+    "title": "Tühista arve",
+    "steps": [
+      "Kõigepealt storneeri või eemalda kõik arve maksed ja storneeri kõik kreeditid.",
+      "Vali <strong>Tühista arve</strong>, sisesta <strong>Tühistamise põhjus</strong> ja <strong>Kuupäev</strong> ning kinnita."
+    ],
+    "after": [
+      "Arve, selle allikas-kviitung ja ajalugu jäävad arhiivi."
+    ]
+  },
+  "unpaid": {
+    "title": "Vaata, mis on tasumisel",
+    "steps": [
+      "Ava vahekaart <strong>Arved</strong>. <strong>Tasumata arved</strong> on loetletud tähtaja järjekorras.",
+      "Filtreeri <strong>Tähtaja</strong> järgi väljadega <strong>Alates</strong> ja <strong>Kuni</strong>. <strong>Tasumata</strong> näitab selle perioodi summad iga valuuta kohta.",
+      "Arve avamiseks vali see."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Tasumata",
+        "meaning": "See, mida arvel veel maksta on."
+      },
+      {
+        "term": "Tarnija kreedit",
+        "meaning": "Summa, mille tarnija arvestab maha sinu võlast."
+      },
+      {
+        "term": "Registreeritud deebet",
+        "meaning": "Väljamineva raha kanne, mis on juba sinu kassaraamatus."
+      },
+      {
+        "term": "Allikas-kviitung",
+        "meaning": "Arve jaoks arhiveeritud originaaldokument."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Kui programm või agent soovib tarnijat või arvet muuta, kinnitab selle inimene: vaata <financeAgents>Xero, agendid ja kinnitused</financeAgents>."
+    ]
+  }
+}

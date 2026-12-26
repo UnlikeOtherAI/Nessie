@@ -173,5 +173,30 @@
     "after": [
       "Hanya orang yang memiliki izin untuk menghapus dasbor yang dapat melihat tindakan ini. Penghapusan menghapus dasbor, percakapan bersamanya, dan pembaruan terjadwal secara permanen."
     ]
+  },
+  "dataSources": {
+    "title": "Dari mana data dasbor berasal",
+    "text": [
+      "Sebuah widget membaca dari sebuah sumber. Ada tiga jenis data yang dapat dipakai dasbor."
+    ],
+    "items": [
+      "Tiket milik proyek itu sendiri. Minta Dashboard Designer; tidak perlu koneksi atau token.",
+      "Layanan terhubung, dibaca melalui HTTPS. Data dapat disegarkan sesuai jadwal.",
+      "Berkas yang Anda lampirkan dalam percakapan. Ini impor statis: menampilkan berkas seperti saat diunggah dan tidak menyegarkan diri."
+    ],
+    "after": [
+      "Jika Anda menambahkan widget sendiri dan tidak ada yang dapat dipilih, panel menyatakan <strong>Belum ada sumber data yang terhubung</strong>. Minta Dashboard Designer untuk membuat sumber, atau pilih <strong>Buka Apps & koneksi</strong> untuk <connections>menghubungkan aplikasi</connections> lebih dulu.",
+      "Saat sebuah dasbor dibuka di samping percakapan, <strong>Catatan sumber</strong> di bawahnya mencantumkan setiap sumber yang boleh Anda lihat dan menandainya sebagai <strong>Sumber HTTPS</strong> atau <strong>impor statis</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Ganti nama dasbor",
+    "steps": [
+      "Buka dasbor dan pilih namanya di bagian atas.",
+      "Ketik nama baru dan tekan Enter. Escape mempertahankan nama lama. Di aplikasi ponsel dan tablet, pilih <strong>Ganti nama dasbor</strong> di menu kanan atas."
+    ],
+    "after": [
+      "Mengganti nama hanya untuk orang yang membuat dasbor dan untuk pemilik serta admin organisasi. Dasbor dari proyek yang diarsipkan tidak dapat diganti namanya."
+    ]
   }
 }

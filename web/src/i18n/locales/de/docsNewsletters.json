@@ -21,7 +21,7 @@
       "Ein Team-Postfach zum Senden, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Antworten gehen dorthin zurück.",
       "Eine Kontaktliste im ausgewählten Team. Siehe <lists>Kontakte und das CRM</lists>. Prüfen Sie vor dem Planen einer Kampagne, ob Sie die Empfänger lesen und vom Postfach aus senden dürfen.",
       "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail.",
-      "Du kannst die Absenderadressen auch direkt in den Newsletter-Einstellungen verwalten.",
+      "Absenderadressen verwalten Sie außerdem unter <strong>Newsletter</strong> › <strong>Einstellungen</strong>, im Bereich <strong>Versand</strong>.",
       "Wenn kein Absender verfügbar ist, verbinden Sie direkt im Entwurf oder im Anmeldeformular ein Postfach."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Gehen Sie zu <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampagnen</strong> und drücken Sie <strong>Neue Kampagne</strong>.",
       "Geben Sie ihr unter <strong>Name</strong> einen Namen für Ihr Team, wählen Sie unter <strong>Senden an</strong>, an wen sie geht, und wählen Sie unter <strong>Beginnen mit</strong> ein Design, ein Layout, eine Ihrer Vorlagen oder eine frühere Kampagne. Drücken Sie <strong>Kampagne erstellen</strong>.",
-      "Die Kampagnenseite listet unter <strong>Vor dem Senden prüfen</strong> auf, was noch fehlt. Wählen Sie die Adresse <strong>Von</strong> und schreiben Sie den <strong>Betreff</strong> und den <strong>Vorschautext</strong>.",
+      "Die Kampagnenseite listet unter <strong>Vor dem Senden prüfen</strong> auf, was noch fehlt. Wählen Sie die Adresse unter <strong>Von</strong>, tragen Sie daneben den Absendernamen <strong>Name</strong> ein und schreiben Sie den <strong>Betreff</strong> und den <strong>Vorschautext</strong>. <strong>Senden…</strong> bleibt nicht verfügbar, bis der Name eingetragen ist.",
       "Drücken Sie <strong>E-Mail schreiben</strong>. Der Editor öffnet sich.",
       "Fügen Sie Blöcke aus der Liste links hinzu und legen Sie Schriften und Farben unter <strong>E-Mail-Stil</strong> fest. Es wird während des Arbeitens gespeichert. Drücken Sie <strong>Fertig</strong>, um zurückzukehren.",
       "Drücken Sie <strong>Testversand an mein Postfach</strong> und lesen Sie die E-Mail so, wie ein Empfänger sie liest.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Nachrichten über ein Kontaktformular annehmen",
-    "steps": [
-      "Gehen Sie zu <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> und drücken Sie <strong>Neues Kontaktformular</strong>.",
-      "Wählen Sie die Liste, der die Menschen beitreten, und die <strong>Sprache</strong>, dann drücken Sie <strong>Formular erstellen</strong>.",
-      "Legen Sie auf dem Tab <strong>Formular</strong> die <strong>Felder</strong> fest – E-Mail, Name, Telefon, Nachricht, Auswahlen, Kontrollkästchen – und wählen Sie unter <strong>Dieses Postfach benachrichtigen</strong>, wer für jede Nachricht eine E-Mail erhält.",
-      "Kopieren Sie den Code unter <strong>Auf Ihre Website übernehmen</strong> oder teilen Sie den Link."
-    ],
-    "after": [
-      "Jede Nachricht wird auf dem Tab <strong>Nachrichten</strong> aufbewahrt, und die Person wird einem Datensatz in Ihrem CRM zugeordnet oder als neuer angelegt. Das Kontrollkästchen für Marketing ist nie Pflicht. Wer es ankreuzt, erhält eine Bestätigungs-E-Mail, und Kampagnen erreichen ihn erst, nachdem er bestätigt hat."
+    "text": [
+      "Ein Kontaktformular steht auf Ihrer Website oder funktioniert als Link. Jede Nachricht wird gespeichert, ihr Absender wird in Ihr CRM und in die Liste des Formulars aufgenommen, und ein Team-Postfach kann benachrichtigt werden. Die Formulare finden Sie unter <strong>Clients</strong> › <strong>Kontakte</strong> › <strong>Kontaktformulare</strong>. <contactForms>Kontaktformulare</contactForms> erklärt, wie Sie eines erstellen, auf Ihre Website setzen und seine Nachrichten lesen."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Jede Person im Team kann an die Listen des Teams schreiben und sie versenden, von einem Postfach aus, von dem sie senden darf.",
       "Ihre eigenen Bilder stammen aus einem Ordner unter Dokumente, den Sie unter <strong>Einstellungen</strong> › <strong>Bilder</strong> wählen. Die Archivbilder von Nessie brauchen keinen Ordner.",
       "Schaltflächen, Links, die Fußzeile und Text auf einem farbigen Band oder einer Karte erhalten eine Farbe, die sich vom Hintergrund gut lesen lässt, solange Sie nicht selbst eine Farbe wählen.",
-      "Um Bots von Ihren Formularen fernzuhalten, fügen Sie unter <strong>Einstellungen</strong> › <strong>Spamschutz</strong> Cloudflare Turnstile oder hCaptcha hinzu."
+      "Um Ihren Formularen eine Bot-Prüfung Ihres eigenen Anbieters hinzuzufügen, siehe <strong>Spamschutz</strong> unter <strong>Einstellungen</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Newsletter-Einstellungen einrichten",
+    "text": [
+      "Öffnen Sie <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Einstellungen</strong>. Die Einstellungen gelten für das ausgewählte Team. Benachrichtigungen über neue Abonnenten legen Sie selbst fest."
+    ],
+    "items": [
+      "<strong>Versand</strong>: Unter <strong>Absenderadressen</strong> sehen Sie die Team-Postfächer, von denen Sie senden können, oder verbinden ein neues. Tragen Sie Ihre <strong>Postanschrift</strong> ein. Sie wird, wie das Gesetz verlangt, in der Fußzeile jeder E-Mail gedruckt.",
+      "<strong>Bilder</strong>: Drücken Sie <strong>Ordner auswählen</strong>, wählen Sie einen Ordner in Dokumenten und drücken Sie <strong>Diesen Ordner verwenden</strong>. Uploads aus dem Editor landen ebenfalls dort.",
+      "<strong>Spamschutz</strong>: Formulare haben bereits einen eingebauten Schutz. Um Cloudflare Turnstile oder hCaptcha hinzuzufügen, wählen Sie einen <strong>Anbieter der Sicherheitsabfrage</strong>, tragen den <strong>Websiteschlüssel</strong> und den <strong>Geheimen Schlüssel</strong> aus Ihrem eigenen Konto ein und drücken <strong>Schutz speichern</strong>. Der geheime Schlüssel wird danach nie wieder angezeigt. Bei Turnstile tragen Sie jede Website, auf der das Formular steht, in die Hostnamen des Widgets ein. Schalten Sie dann bei jedem Anmeldeformular, das danach fragen soll, unter <strong>Schutz</strong> die <strong>Sicherheitsabfrage</strong> ein."
+    ],
+    "after": [
+      "Der Abmeldelink in einer E-Mail öffnet eine Seite, auf der die Leserin oder der Leser <strong>Diese Liste</strong> oder alle Newsletter Ihres Teams wählen, einen Grund angeben und <strong>Abmelden</strong> drücken kann. Die Abmeldung wirkt sofort. Die Seite bietet danach <strong>Wieder anmelden</strong> an, falls es ein Fehler war."
     ]
   }
 }

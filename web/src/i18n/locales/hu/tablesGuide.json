@@ -63,6 +63,22 @@
         "<strong>Valaki más előbb módosította a sort.</strong> A cella a legutóbbi értéket mutatja, és egy üzenet megnevezi, ki módosította. A <strong>Saját használata</strong> visszaállítja az Ön értékét."
       ]
     },
+    "column": {
+      "title": "Oszlop beállítása",
+      "steps": [
+        "A fejléc végén nyomja meg a <strong>+</strong> gombot egy oszlop hozzáadásához. Egy oszlop módosításához nyissa meg a menüjét, és válassza az <strong>Oszlop szerkesztése</strong> lehetőséget. Az <strong>Oszlop szúrása balra</strong> és az <strong>Oszlop szúrása jobbra</strong> mellé ad egyet.",
+        "Írja be a <strong>Nevet</strong>, és válassza ki a <strong>Típust</strong>.",
+        "Szám vagy egész szám esetén megadhat <strong>Mértékegységet</strong>, például £ vagy kg, számnál pedig a <strong>Tizedesjegyek</strong> számát, 0 és 10 között. Választásos típusnál a <strong>Választási lehetőségek</strong> mezőben sorolja fel az elemeket a <strong>Választás hozzáadása</strong> gombbal, a nyilakkal pedig sorrendbe rendezi őket.",
+        "A <strong>Mit tartalmaz</strong> részben írja le, mi kerül az oszlopba.",
+        "Kapcsolja be a <strong>Nem maradhat üres</strong> vagy a <strong>Nincs duplikáció</strong> opciót, ha szüksége van rájuk.",
+        "Nyomja meg az <strong>Oszlop hozzáadása</strong> vagy a <strong>Mentés</strong> gombot."
+      ],
+      "after": [
+        "Ha a meglévő sorok akadályoznak, a Nessie megmondja, hányan vannak, és felajánlja az <strong>Ezen sorok megjelenítése</strong> lehetőséget. Ha egy típusváltás kiüresítené az értékeket, ezt a gombon is jelzi, mielőtt megnyomja. Egy választási lehetőség, amelyet még használnak a sorok, nem törölhető, amíg meg nem változtatja ezeket a sorokat.",
+        "Az <strong>Ügynököknek</strong> rész oszlop szerkesztésekor mutatja azt a kulcsot, amellyel az ügynökök hivatkoznak rá.",
+        "Az oszlop menüjének <strong>Elrejtés</strong> lehetősége kiveszi a rácsból anélkül, hogy törölné; a <strong>Oszlopok</strong> gomb visszahozza."
+      ]
+    },
     "filter": {
       "title": "Szűrés, rendezés és összegzés",
       "text": [
@@ -74,7 +90,9 @@
         "Az <strong>Oszlopok</strong> megjeleníti és elrejti az oszlopokat.",
         "Az <strong>Összegzés</strong> a sorokat egy-három oszlop szerint csoportosítja, és minden csoporthoz megmutatja a <strong>Sorok száma</strong> értéket, valamint, ha kéri, az összegeket, átlagokat, a legkisebb vagy legnagyobb értéket, vagy azt, hány különböző érték van egy oszlopban. Kattintson egy csoportra a sorai megtekintéséhez.",
         "A <strong>Keresés ebben a táblában</strong> azokat a sorokat találja meg, amelyekben valamely szöveges oszlop tartalmazza, amit beír.",
-        "A rács alatti sor minden oszlophoz megjelenítheti az összeget: <strong>Összesítő hozzáadása</strong>, majd válassza a Kitöltött, Üres, Különböző értékek, Összeg, Átlag, Legkisebb vagy Legnagyobb lehetőséget. A szűrő és a keresés által megjelenített sorokat számolja."
+        "A rács alatti sor minden oszlophoz megjelenítheti az összeget: <strong>Összesítő hozzáadása</strong>, majd válassza a Kitöltött, Üres, Különböző értékek, Összeg, Átlag, Legkisebb vagy Legnagyobb lehetőséget. A szűrő és a keresés által megjelenített sorokat számolja.",
+        "<strong>Dátumok szűrőben.</strong> Egy dátumoszlop lehet még <strong>ezen a héten</strong>, <strong>ebben a hónapban</strong>, <strong>az elmúlt hónapban</strong> vagy <strong>az elmúlt… napban</strong> is.",
+        "<strong>Dátumok összesítésben.</strong> Ha dátumoszlop szerint csoportosít, válassza a <strong>naponként</strong>, <strong>hetenként</strong>, <strong>havonként</strong> vagy <strong>évenként</strong> lehetőséget. Alapértelmezésben havonként indul."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Ha a mondat nem az volt, amire gondolt, nyomja meg a <strong>Módosítás</strong> gombot, és kattintással igazítsa a feltételeket. A <strong>Kézi összeállítás</strong> ugyanazt a szerkesztőt nyitja meg, kérdés nélkül. A kérdés csak olvassa a táblát, így soha nem módosít sort.",
         "A Nessie a csapata AI-modelljét használja arra, hogy a kérdést lekérdezéssé alakítsa. A modellnek ezen tábla és a többi táblája oszlopait küldi el, soha nem a sorokat."
+      ]
+    },
+    "askCode": {
+      "title": "Kérdés szerkesztése kódként",
+      "text": [
+        "A kódszerkesztő teljes egészében leírja a kérdést. Olyan feltételeket is ki tud fejezni, amelyeket a szerkesztő nem tud megrajzolni, például csoportot egy csoporton belül."
+      ],
+      "steps": [
+        "A <strong>Kérdés feltevése</strong> részben nyomja meg a panel tetején lévő ⋯ gombot, és válassza a <strong>Szerkesztés kódként (haladó)</strong> lehetőséget.",
+        "Módosítsa a <strong>Kódként</strong> alatti szöveget. Az oszlopokat azok a kulcsok nevezik meg, amelyeket az ügynökök használnak; ezeket az oszlop szerkesztésekor a <strong>Ügynököknek</strong> rész mutatja.",
+        "Nyomja meg az <strong>Alkalmaz</strong> gombot. Ha valami hibás, a szerkesztő alatti mondatok megmondják, mi és hol, és semmi nem változik.",
+        "Nyomja meg a <strong>Futtatás</strong> gombot."
+      ],
+      "after": [
+        "Ha a szerkesztő meg tudja jeleníteni a kérdést, azzal nyílik meg. Ha nem, a kérdés kódként marad, a <strong>Futtatás</strong> pedig úgy használja, ahogy meg van írva. A <strong>Kód bezárása</strong> bezárja a szerkesztőt, a <strong>Kézzel építés</strong> pedig a szerkesztőt nyitja meg helyette."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Aki láthatja a táblát, az sorait és oszlopait is módosíthatja. Az előzmények és a visszavonás a biztonsági háló.",
         "Annak módosításához, hogy ki láthatja a táblát, nyissa meg a tábla <strong>Továbbiak</strong> menüjét, válassza a <strong>Tábla beállításai</strong> lehetőséget, és módosítsa a <strong>Ki láthatja és módosíthatja</strong> beállítást. Egy projekt tábláját az egész csapatnak csak az a személy nyithatja meg, aki az adott projektet módosíthatja, és ezt csak személy teheti meg, soha nem ügynök.",
         "Az a tábla, amelyet valaki nem láthat, nem jelenik meg a listájában. A csapatok soha nem látják egymás tábláit."
+      ]
+    },
+    "manage": {
+      "title": "Adattábla keresése, átnevezése, hivatkozása vagy törlése",
+      "steps": [
+        "A <strong>Dokumentumok</strong> részben nyissa meg az <strong>Adattáblák</strong> részt, írja be a <strong>Adattábla keresése név szerint</strong> mezőbe a nevet, majd nyissa meg a táblát.",
+        "Az átnevezéshez nyomja meg a nevét a tetején, írja be az újat, és nyomja meg az Enter billentyűt. A név a <strong>Továbbiak</strong> → <strong>Tábla beállításai</strong> menüpontban is módosítható.",
+        "Ha valakit a táblához szeretne irányítani, válassza a <strong>Továbbiak</strong> → <strong>Hivatkozás másolása</strong> lehetőséget. A megnyitáshoz továbbra is szüksége van a tábla eléréséhez.",
+        "A törléshez válassza a <strong>Továbbiak</strong> → <strong>Tábla törlése</strong> lehetőséget, és erősítse meg."
+      ],
+      "after": [
+        "A törölt táblát 30 napig vissza lehet állítani a <strong>Nemrég törölt</strong> részből."
       ]
     },
     "agents": {

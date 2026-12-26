@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Glavna knjiga hrani knjige vaše ekipe: kontni načrt, dnevnike, ki so knjiženi vanj, in obdobja, ki ste jih zaključili. Poročila prikazujejo vaš denar in vaš računovodski položaj, ob koncu meseca pa lahko prenesete paket zapisov za računovodjo.",
+      "Gotovinski vnosi, računi in računi dobaviteljev se v računovodskih izkazih prikažejo šele, ko jih knjižite v glavno knjigo."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Nastavitev glavne knjige</strong>, kjer nastavite knjige in konte.",
+      "<strong>Finance</strong> › <strong>Glavna knjiga</strong>, s <strong>Kontni načrt</strong>, <strong>Dnevniki in dejavnost</strong>, <strong>Pregled virov</strong> in <strong>Zaključek obdobja</strong>.",
+      "<strong>Finance</strong> › <strong>Poročila</strong>, s <strong>Gotovinska poročila</strong> in <strong>Računovodski izkazi</strong>. Pregled Finance ima tudi gumb <strong>Poročila</strong>.",
+      "<strong>Finance</strong> › <strong>Konec meseca</strong>.",
+      "<strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Poročanje</strong>, za valuto poročanja in menjalne tečaje."
+    ],
+    "after": [
+      "Aplikacije Nessie za iPhone, iPad in Android imajo svoje zaslone za glavno knjigo, izpiske in konec meseca."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Sprejmite pogoje za Finance in preverite svoj dostop na <finance>Finance: začnite tukaj</finance>. Kaj lahko vidite in naredite v glavni knjigi, je odvisno od vašega dostopa do Finance v izbrani ekipi.",
+      "Najprej zabeležite denar: glejte <financeCash>gotovinsko knjigo</financeCash>, <financeInvoicing>izdajanje računov</financeInvoicing> in <financeSuppliers>dobavitelje in račune dobaviteljev</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Nastavite knjige",
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Nastavitev glavne knjige</strong>.",
+      "Izberite <strong>Valuta knjig</strong> in <strong>Datum prvega obračunskega dne</strong>, nato izberite <strong>Nastavi knjige</strong>. Oboje pozneje ne morete spremeniti.",
+      "Dodajte svoje konte, nato knjižite začetna stanja, datirana z datumom prvega obračunskega dne."
+    ]
+  },
+  "accounts": {
+    "title": "Sestavite kontni načrt",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Glavna knjiga</strong> › <strong>Kontni načrt</strong> in izberite <strong>Dodaj konto</strong>.",
+      "Vnesite <strong>Šifro konta</strong> in <strong>Ime konta</strong>, izberite <strong>Vrsta konta</strong>: <strong>Sredstvo</strong>, <strong>Obveznost</strong>, <strong>Kapital</strong>, <strong>Prihodek</strong> ali <strong>Odhodek</strong>.",
+      "Izberite vrstico konta, da vidite dnevnike, ki ga uporabljajo."
+    ]
+  },
+  "journals": {
+    "title": "Knjižite in razveljavite dnevnike",
+    "steps": [
+      "Odprite <strong>Glavna knjiga</strong> › <strong>Dnevniki in dejavnost</strong> in izberite <strong>Nov dnevnik</strong>. Potrebujete vsaj dva konta.",
+      "Izberite <strong>Vrsta dnevnika</strong>: <strong>Začetna stanja</strong>, <strong>Ročni dnevnik</strong>, <strong>Obračun</strong> ali <strong>Prilagoditev</strong>. Začetna stanja morajo biti datirana z datumom prvega obračunskega dne.",
+      "Vnesite <strong>Datum knjiženja</strong> in opis, nato izpolnite vsako postavko s kontom, debetom ali kreditom in zneskom. Za več postavk uporabite <strong>Dodaj postavko</strong>. Vsota debeta in kredita se mora ujemati.",
+      "Izberite <strong>Knjiži dnevnik</strong>."
+    ],
+    "after": [
+      "Za popravek knjiženega dnevnika ga odprite in izberite <strong>Razveljavi dnevnik</strong>. Vnesite datum v odprtem obdobju in razlog. Razveljavitev knjiži vsako postavko na nasprotni strani, prvotni dnevnik pa ostane v zgodovini."
+    ]
+  },
+  "sources": {
+    "title": "Shranjene zapise knjižite v glavno knjigo",
+    "text": [
+      "Pregled virov našteje shranjene zapise Finance: <strong>Gotovinska transakcija</strong>, <strong>Izdan račun ali dobropis</strong>, <strong>Plačilo stranke</strong>, <strong>Vračilo stranki</strong>, <strong>Račun dobavitelja</strong> in <strong>Popravek računa dobavitelja</strong>. Spremenite <strong>Vrsta zapisa</strong> v filtrih, da vidite vsako vrsto."
+    ],
+    "steps": [
+      "Odprite <strong>Glavna knjiga</strong> › <strong>Pregled virov</strong>.",
+      "Pri zapisu, označenem s <strong>Pripravljeno za pregled</strong>, izberite <strong>Preglej za knjiženje</strong>.",
+      "Preverite opis, za vsako postavko izberite konto in stran ter poskrbite, da se debet in kredit ujemata z zneskom zapisa.",
+      "Izberite <strong>Knjiži dnevnik</strong>."
+    ],
+    "after": [
+      "Zapis v drugi valuti prikaže <strong>Potreben natančen tečaj</strong>, dokler za njegov datum v <strong>Finančne nastavitve</strong> › <strong>Poročanje</strong> ne shranite tečaja.",
+      "Pri gotovinski transakciji, plačilu stranke ali vračilu lahko Nessie ponudi ujemajoče zapise. Če oba opisujeta isti denar, izberite ujemanje pod <strong>Isto plačilo ali vračilo</strong>, da se knjiži samo enkrat. Če zapis želite knjižiti ločeno, izberite <strong>Knjiži ta zapis samostojno</strong> in navedite razlog.",
+      "Če je datum zapisa v zaključenem obdobju, navedite datum knjiženja v odprtem obdobju in <strong>Razlog za prilagoditev</strong>. Dnevnik ohrani prvotni datum in razlog.",
+      "Spremembe glavne knjige, ki jih predlaga agent ali povezani program, čakajo pod <strong>Odobritve glavne knjige</strong>. Glejte <financeAgents>Xero, agenta CFO in odobritve za Finance</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Zaključite računovodsko obdobje",
+    "text": [
+      "Zaključek trajno zakleni izbrani datum in vse prejšnje datume. Najprej preglejte poročila in neknjižene zapise."
+    ],
+    "steps": [
+      "Odprite <strong>Glavna knjiga</strong> › <strong>Zaključek obdobja</strong>.",
+      "Vnesite <strong>Zaključi do (vključno)</strong>. Nessie pokaže, koliko izvornih zapisov do tega datuma še ni knjiženih.",
+      "Izberite <strong>Pregled virov</strong>, da jih preverite. Če nekateri ostanejo neknjiženi, vseeno pa zaključujete, označite <strong>Potrjujem, da sem pregledal nezaknjižene izvorne zapise za ta zaključek.</strong>",
+      "Vnesite razlog in izberite <strong>Zaključi obdobje</strong>."
+    ],
+    "after": [
+      "Zapis, ki ga najdete pozneje, knjižite z datumom v odprtem obdobju, kot prilagoditev."
+    ]
+  },
+  "cashReports": {
+    "title": "Preglejte stanja denarja in denarni tok",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Poročila</strong> › <strong>Gotovinska poročila</strong>.",
+      "V filtrih nastavite <strong>Od</strong> in <strong>Do</strong>, če želite preračunane skupne vsote, izberite valuto poročanja in izberite <strong>Uveljavi obdobje</strong>.",
+      "Preverite stanja do končnega datuma, vključno z arhiviranimi konti.",
+      "Izberite valuto pod <strong>Denarni tok</strong>, da filtrirate <strong>Izvorne vnose</strong>, nato odprite vnos, da vidite njegov zapis."
+    ],
+    "after": [
+      "<strong>Denarni tok</strong> prikazuje prejemke, plačila in neto gibanje v vsaki prvotni valuti. Prenosi so v izvornih vnosih in niso vključeni v skupne vsote denarnega toka. Popravki se štejejo na datum popravka.",
+      "Preračunane skupne vsote uporabljajo tečaj, shranjen za datum knjiženja vsakega vnosa, in povedo, koliko vnosov je bilo izpuščenih. Gumb <strong>Nastavitve</strong> ob tem sporočilu odpre <strong>Finančne nastavitve</strong> › <strong>Poročanje</strong>, kjer lahko dodate manjkajoče tečaje."
+    ]
+  },
+  "statements": {
+    "title": "Preberite računovodske izkaze",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Poročila</strong> › <strong>Računovodski izkazi</strong> in v filtrih nastavite obdobje.",
+      "Izberite <strong>Bruto bilanco</strong>, <strong>Izkaz poslovnega izida</strong> ali <strong>Bilanco stanja</strong>.",
+      "Odprite vrstico konta, da vidite njegova knjiženja, nato odprite knjiženje, da vidite njegov dnevnik. Za vrnitev izberite <strong>Nazaj na izkaze</strong>.",
+      "Izberite <strong>Ohrani to različico v povezavi</strong>, da zamrznete datume in položaj dnevnika, tako da kasnejša knjiženja ne spremenijo številk na tej povezavi.",
+      "Različico na zaslonu prenesite kot <strong>CSV</strong> ali <strong>JSON</strong>."
+    ],
+    "after": [
+      "Izkazi vključujejo samo knjižene dnevnike do prikazanega položaja dnevnika. <strong>Preglej izvorne zapise</strong> vas popelje do zapisov za iste datume."
+    ]
+  },
+  "monthEnd": {
+    "title": "Zaključite mesec in računovodji pošljite zapise",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Konec meseca</strong> in izberite <strong>Mesec</strong>. Na začetku je izbran prejšnji mesec.",
+      "Odpravite opozorila: <strong>Potrdila, ki čakajo na vnos</strong>, <strong>Nepovezane bančne postavke</strong> in <strong>Nezaknjiženi viri do konca meseca</strong>. Izberite vrstico, da odprete, kar je ostalo.",
+      "Izberite <strong>Zaključek obdobja</strong>, če želite mesec zakleniti v glavni knjigi.",
+      "Če želite vključiti potrdilo o oddaji ali drug dokaz, ga priložite nalogi v tej ekipi, izberite <strong>Poveži dokazilo o oddaji iz naloge</strong> in izberite datoteko.",
+      "Če se pod <strong>Paket za</strong> pojavi izbira države, izberite državo ali <strong>Notranji pregled</strong>. Paketi za države zajemajo mesece v letu 2026.",
+      "Če boste morda izvozili plače, označite <strong>Vključi dokončan obračun plač</strong>, da bodo v istem ZIP-u.",
+      "Izberite <strong>Prenesi mesečni ZIP</strong>."
+    ],
+    "after": [
+      "Pred deljenjem odprite <code>manifest.json</code> v ZIP-u. Našteje, kaj je bilo vključeno, in znane vrzeli, na primer manjkajoče vrednosti ali izvirne datoteke. Velik paket pride kot oštevilčene datoteke s kazalom: hranite jih v eni mapi in datoteko .001 odprite v 7-Zip.",
+      "Paket vsebuje delovne listine iz zapisov te ekipe. Računovodja vloži morebitne obvezne obrazce ločeno, Nessie pa ne vloži ničesar. Pooblaščeno osebje za plače lahko delovne listine plač prenese tudi samo. Glejte <financePayroll>Obračun plač</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Zamrznite izvoz denarja za računovodjo",
+    "steps": [
+      "V <strong>Finance</strong> › <strong>Poročila</strong> › <strong>Gotovinska poročila</strong> uveljavite obdobje.",
+      "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>.",
+      "Izberite <strong>CSV</strong> ali <strong>JSON</strong> poleg shranjenega časa. Če iste podatke prenesete pozneje, uveljavite isto obdobje in uporabite shranjeni izvoz."
+    ],
+    "after": [
+      "Zamrznjen izvoz ohrani začetna in končna stanja, denarne vnose, tečaje, podrobnosti bančnih izpiskov in povezave do izvirnikov. Terjatve in računi dobaviteljev do končnega datuma so vključeni, kadar jih lahko berete, datoteka pa navede vsak del, ki ga je izpustila. Za prenos izvoza, ki vsebuje terjatve, potrebujete dostop do njih.",
+      "Ekipa, ki ima zabeležene terjatve, lahko zamrzne izvoz pred dodajanjem denarnega konta, če smete pregledovati in ustvarjati denarne zapise ter brati terjatve."
+    ]
+  },
+  "reporting": {
+    "title": "Nastavitev nastavitev poročanja in tečajev",
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Poročanje</strong>.",
+      "Izberite <strong>Valuta poročanja</strong>, <strong>Časovni pas poročanja</strong> ter mesec in dan, ko se začne vaše poslovno leto, nato izberite <strong>Shrani nastavitve poročanja</strong>.",
+      "Če želite shraniti preračunski tečaj, izberite <strong>Dodaj menjalni tečaj</strong>. Vnesite obe valuti, datum tečaja, tečaj in njegov vir, nato izberite <strong>Shrani menjalni tečaj</strong>.",
+      "Če želite zamenjati shranjeni tečaj, ga odprite in izberite <strong>Popravi tečaj</strong>. Prejšnje različice ostanejo v zgodovini.",
+      "Z <strong>Predogled pretvorbe</strong> preverite par valut, datum in znesek."
+    ],
+    "after": [
+      "Nessie pretvori samo, kadar se shranjeni tečaj ujema s smerjo in natančnim datumom. Prvotni znesek in valuta ostaneta, kot sta bila zabeležena. Poslovno leto se ne more začeti 29. februarja."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "V knjigah",
+        "meaning": "Zapis ima dnevnik v glavni knjigi."
+      },
+      {
+        "term": "Pripravljeno za pregled",
+        "meaning": "Zapis je shranjen in čaka, da ga knjižite."
+      },
+      {
+        "term": "Potreben natančen tečaj",
+        "meaning": "Noben shranjen menjalni tečaj se ne ujema z valuto in datumom zapisa."
+      },
+      {
+        "term": "Pred datumom začetka",
+        "meaning": "Zapis je datiran pred vašim prvim obračunskim dnem."
+      },
+      {
+        "term": "V zaključenem obdobju",
+        "meaning": "Datum zapisa je zaklenjen, zato se knjiži kot prilagoditev."
+      },
+      {
+        "term": "Knjiženo po tem poročilu",
+        "meaning": "Dnevnik je bil knjižen po različici poročila, ki jo berete."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Knjige pripadajo izbrani ekipi. Nič se ne deli z drugo ekipo.",
+      "Gotovinska poročila nastanejo iz gotovinskih vnosov, računovodski izkazi pa iz knjiženih dnevnikov, zato se njune številke lahko razlikujejo.",
+      "Gotovinska poročila niso izkaz zakonsko določenega dobička ali davka, ki ga je treba plačati."
+    ]
+  }
+}

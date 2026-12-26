@@ -15,24 +15,29 @@
         "iOS-en és Androidon előbb válaszd ki a csapatot, majd nyisd meg az <strong>Admin</strong> menüt. Ha nem látod, keresd a <strong>Továbbiak</strong> alatt. A csapatban kapott jogosultságaid határozzák meg, mely beállításokat módosíthatod."
       ],
       "items": [
-        "<strong>Profil</strong> — hogyan jelenik meg.",
-        "<strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> — az e-mail- és naptárfiókjai, és hogy mit lát a csapata a naptárából.",
-        "<strong>Megjelenés</strong> — színek, navigáció, szövegméret és egyéb megjelenítési beállítások.",
-        "<strong>Értesítések</strong> — mely értesítések érkezzenek meg, és mikor.",
-        "<strong>Biztonság</strong> → <strong>Hozzáférési kulcsok</strong> — integrációkhoz mentett kulcsok és bejelentkezési adatok."
+        "<strong>Profil</strong>: a fényképe, állapota, megjelenése, telefonszáma és értesítési beállításai.",
+        "<strong>Értesítések</strong>: mely értesítések érkezzenek meg, és mikor.",
+        "<strong>Megjelenés</strong>: témák, navigáció, szövegméret és ügynökportrék.",
+        "<strong>Állapot</strong>: mit csinál, amely a neve mellett látszik, és az ütemezései.",
+        "<strong>Google</strong>: a Google-fiókjai, és hogy a Nessie mihez férhet hozzájuk.",
+        "<strong>Csatlakoztatott fiókok</strong>: az e-mail, a csevegés, a projekteszköz, a böngésző, az AI- és az alkalmazásfiókjai.",
+        "<strong>Az Ön számítógépei</strong>: az Ön által csatlakoztatott számítógépek. Lásd: <computers>Nessie Computer</computers>.",
+        "<strong>Biztonság</strong>: a hozzáférési kulcsai, munkamenetei és az Ön nevében bejelentkezett programok."
+      ],
+      "after": [
+        "Egy csapat vendége nem látja a <strong>Google</strong>, a <strong>Csatlakoztatott fiókok</strong> és az <strong>Az Ön számítógépei</strong> részt."
       ]
     },
     "appearance": {
       "title": "A Nessie megjelenésének módosítása",
       "items": [
-        "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Megjelenés</strong> → <strong>Színek</strong> menüt, és válassz <strong>Témát</strong> a fiókodhoz.",
-        "A(z) <strong>Classic</strong> téma a telefon megjelenési beállítását követi: sötét módban antracitszürke, világos módban fehér a háttér.",
+        "Nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Megjelenés</strong> → <strong>Színek</strong> részt, hogy kiválassza a fiókjához a <strong>Témát</strong>. Lásd: <themes>Téma kiválasztása</themes>.",
         "A <strong>Stílusok</strong> alatt válaszd ki a <strong>Szövegméret</strong> vagy a <strong>Navigációs stílus</strong> értékét. A <strong>Klasszikus</strong> az ügynök beszélgetéseit a csevegés mellett listázza. A <strong>Fa</strong> az ügynök alatt sorolja őket a bal oldali menüben, és a dokumentumokat faként nyitja meg.",
         "Ahol az alkalmazás támogatja, a <strong>Stílusok</strong> alatt módosítsd az <strong>Alkalmazásikont</strong>.",
         "A Nessie nyelvének módosításához nyisd meg a fiókmenüt, és válaszd a <strong>Nyelv</strong> lehetőséget."
       ],
       "after": [
-        "Az <strong>Ügynökportrék</strong> a csapat portrébeállításait mutatja. A szervezet tulajdonosai és adminisztrátorai módosíthatják őket a csapat számára."
+        "Az <strong>Ügynökportrék</strong> határozza meg, hogyan jelennek meg csapata ügynökei. Lásd: <portraits>ügynökportrék</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Értesítések</strong> menüt. Ugyanezek a vezérlők a <strong>Profil</strong> alatt is megtalálhatók. A módosítások azonnal mentésre kerülnek."
       ],
       "items": [
-        "A <strong>Push</strong> alatt a <strong>Push engedélyezve</strong> lehetőséggel szabályozd a kézbesítést. Az <strong>Értesítsen erről</strong> alatt válaszd ki a kívánt típusokat, például a <strong>Csatornaüzenetek</strong> vagy az <strong>Említések</strong> lehetőséget. Kapcsold ki az <strong>Üzenetszöveg megjelenítése</strong> beállítást, hogy az üzenetszöveg ne kerüljön a pushértesítésekbe. A közvetlen üzenetek értesítéseiben a beszélgetés neve csak akkor jelenik meg, ha eltér a feladó nevétől.",
+        "A <strong>Push</strong> alatt a <strong>Push engedélyezve</strong> opcióval szabályozhatja a kézbesítést, a <strong>Értesítés kérése erről</strong> alatt pedig típusokat választhat. Lásd: <kinds>mit küld minden típus</kinds>.",
+        "Kapcsolja ki az <strong>Üzenetszöveg megjelenítése</strong> opciót, hogy az üzenetek szövege ne kerüljön a push-értesítésekbe. A közvetlen üzenetek értesítései csak akkor mutatják a beszélgetés nevét, ha az eltér a feladó nevétől.",
         "Ha az üzenetek szövege megjelenik, a 20 szónál hosszabb válaszok értesítéseiben az ügynök egysoros összefoglalója jelenhet meg. A rövidebb válaszoknál az üzenet szövege látható.",
         "Kapcsold be a <strong>Csendes időszak</strong> lehetőséget, majd válaszd ki a <strong>Kezdés</strong>, <strong>Befejezés</strong> és <strong>Időzóna</strong> értékét az ütemezett kézbesítés elnémításához.",
         "Nessie-eszközeid közötti szünethez használd a <strong>Fókuszmód</strong> → <strong>Zavaró tényezők szüneteltetése</strong> lehetőséget. Ez kikapcsolásig szünetelteti a pushértesítéseket, az alkalmazásjelvényeket és az olvasatlanság kiemelését.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Microsoft-naptár csatlakoztatása",
       "text": [
-        "A naptára lehet Google- vagy Microsoft-naptár. Google-naptárat a <strong>Naptár és Meet</strong> alatt csatlakoztathat. Microsoft esetén:"
+        "A naptár lehet Google vagy Microsoft. A Google-naptár a <googleGuide>Az Ön beállításai → Google</googleGuide> részen csatlakozik. Microsoft esetén:"
       ],
       "steps": [
         "Az <strong>E-mail</strong> alatt koppintson a <strong>Postafiók csatlakoztatása</strong> gombra, válassza a <strong>Microsoft</strong> lehetőséget, és jelentkezzen be. A fiók e-mailhez csatlakozik.",
@@ -150,6 +156,9 @@
       "title": "Hozzáférési kulcsok",
       "text": [
         "A <strong>Biztonság</strong> → <strong>Hozzáférési kulcsok</strong> felsorolja az integrációkhoz mentett kulcsokat és bejelentkezési adatokat: a sajátjait, valamint a szervezetét, a csapatét, amelyben dolgozik, és a projektjeiét. Az értékek a széfben maradnak."
+      ],
+      "after": [
+        "Kulcs hozzáadásához, visszavonásához vagy korlátozásához lásd: <security>Biztonság és bejelentkezés</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "A színe, az, hogy hogyan szólítják az ügynökök, és hogy mit lát a csapata a naptárából, egy szervezeten belül érvényes. Másik szervezetben újra választ.",
         "Egy Google- vagy Microsoft-fiók ahhoz a csapathoz tartozik, amelyben csatlakoztatta."
+      ]
+    },
+    "photo": {
+      "title": "Profilkép módosítása",
+      "steps": [
+        "Nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Profil</strong> részt.",
+        "A <strong>Profilkép</strong> alatt nyomja meg a <strong>Fénykép feltöltése</strong> vagy a <strong>Fénykép cseréje</strong> gombot, és válasszon legfeljebb 5 MB-os PNG, JPG vagy WebP fájlt.",
+        "Húzza a képet a mozgatáshoz, a csúszkával nagyítson. Nyomja meg a <strong>Fénykép mentése</strong> gombot."
+      ],
+      "after": [
+        "A fényképe eltávolításához nyomja meg az <strong>Eltávolítás</strong> gombot.",
+        "Ha az UnlikeOtherAI-val jelentkezik be, az ő tárolja a fényképét, így az itt végzett módosítás minden helyen érvényes, ahol ezt a fiókot használja."
+      ]
+    },
+    "telephone": {
+      "title": "Telefonszám hozzáadása",
+      "text": [
+        "A <strong>Telefonszám</strong> a <strong>Profil</strong> alatt található, ha az UnlikeOtherAI-val jelentkezik be. A vendégeknek nincs."
+      ],
+      "steps": [
+        "Írja be a számát az országhívó számmal együtt, például +44, majd nyomja meg a <strong>Szám mentése</strong> gombot.",
+        "Ha csapatának van szöveges üzenetekre alkalmas száma ugyanabban az országban, a Nessie kódot küld Önnek SMS-ben. Ha nem érkezik meg, nyomja meg a <strong>Telefonszám ellenőrzése</strong> gombot.",
+        "Írja be a <strong>Hatjegyű kódot</strong>, és nyomja meg a <strong>Kód megerősítése</strong> gombot. A szám ezután <strong>Ellenőrzött</strong> állapotban látszik."
+      ],
+      "after": [
+        "A <strong>Láthatja a kollégák</strong> dönti el, hogy a csapat lássa-e a számot. Ellenőrzött szám módosításakor a régi marad aktív, amíg az újat nem ellenőrzi."
+      ]
+    },
+    "status": {
+      "title": "Állítsa be az állapotát",
+      "text": [
+        "Az állapot megmutatja, mit csinál. A képe a neve mellett jelenik meg, és egy szervezet csapatai között is az Öné marad."
+      ],
+      "steps": [
+        "Nyissa meg a fiókmenüt, és válassza az <strong>Állapot beállítása</strong> lehetőséget, vagy ha már van állapota, az <strong>Állapotok szerkesztése</strong> lehetőséget. Megnyithatja az <strong>Az Ön beállításai</strong> → <strong>Állapot</strong> részt is.",
+        "Gyakori állapothoz nyomja meg a <strong>Gyors hozzáadás</strong> melletti <strong>Értekezleten</strong>, <strong>Beteg</strong> vagy <strong>Szabadság</strong> gombot. Az létrejön és be van kapcsolva.",
+        "Saját állapothoz nyomja meg az <strong>Új állapot</strong> gombot, válasszon <strong>Ikont</strong>, írja be a <strong>Címkét</strong>, majd nyomja meg az <strong>Állapot hozzáadása</strong> gombot.",
+        "Az állapot oldalán válassza az <strong>Automatikus törlés</strong> lehetőséget: <strong>Soha</strong>, vagy egy időpont 15 perctől 24 óráig. Egy új állapot alapértelmezés szerint 1 óra múlva törlődik.",
+        "Az állapot megjelenítéséhez kapcsolja be az <strong>Aktív</strong> opciót."
+      ],
+      "after": [
+        "Egyszerre csak egy állapot lehet bekapcsolva. Az állapotai a fiókmenüben is megjelennek: válasszon egyet a megjelenítéséhez, vagy használja a <strong>Állapot törlése</strong> lehetőséget az eltávolításhoz."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Állapot bekapcsolása ütemezés szerint",
+      "steps": [
+        "Nyissa meg az állapotot, és nyomja meg az <strong>Ütemezés hozzáadása</strong> gombot.",
+        "Válasszon <strong>Típust</strong>. A <strong>Heti</strong> esetén válassza ki a napokat, a <strong>Kezdési időt</strong>, a <strong>Befejezési időt</strong> és az <strong>Időzónát</strong>. A <strong>Dátumtartomány</strong> esetén adja meg, mikor <strong>Kezdődik</strong> és mikor <strong>Végződik</strong>.",
+        "Nyomja meg az <strong>Ütemezés hozzáadása</strong> gombot."
+      ],
+      "after": [
+        "Az állapot az ütemezett időpontban magától bekapcsol. Ha kézzel kikapcsolja, az nem állítja le a futó ütemezést."
+      ]
+    },
+    "availability": {
+      "title": "Mutassa meg, hogy elérhető-e",
+      "text": [
+        "A fiókmenü mutatja az elérhetőségét: <strong>Aktív</strong>, <strong>Távol</strong> vagy <strong>Offline</strong>. Ez alatt három beállítás közül választhat."
+      ],
+      "terms": [
+        {
+          "term": "Automatikus",
+          "meaning": "A Nessie dönt. Öt perc tevékenység nélkül, vagy ha a Nessie a háttérben van, távolinak látszik."
+        },
+        {
+          "term": "Aktív",
+          "meaning": "Aktívnak látszik, amíg a Nessie kapcsolódik, függetlenül attól, használja-e."
+        },
+        {
+          "term": "Távol",
+          "meaning": "Távolinak látszik, amíg mást nem választ."
+        }
+      ],
+      "after": [
+        "Ha a Nessie zárva van, vagy elvesztette a kapcsolatot, bármit választott is, offline-nak látszik."
+      ]
+    },
+    "themes": {
+      "title": "Témaválasztás",
+      "text": [
+        "Az <strong>Megjelenés</strong> → <strong>Színek</strong> alatt válasszon témát. A <strong>Csapat alapértelmezésének használata</strong> követi azt, amit a csapata vagy a szervezete beállított; az Ön által választott téma felülírja ezt az alapértelmezést."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Sötétkék navigáció fehér munkafelület előtt."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Meleg homokszínű felületek terrakotta vezérlőkkel."
+        },
+        {
+          "term": "Klasszikus",
+          "meaning": "Szilvaszínű navigáció majdnem fehér oldal előtt. Telefonon ehelyett a telefon megjelenését követi: sötét módban szénszürke, világos módban fehér háttér."
+        },
+        {
+          "term": "Éjfél",
+          "meaning": "Semleges palaszín felületek egyértelmű kék kiemelő színnel."
+        },
+        {
+          "term": "Nappali fény",
+          "meaning": "Világos felületek, sötét szöveg és kék kiemelő színek."
+        },
+        {
+          "term": "Fekete és fehér",
+          "meaning": "Fehér felületek fekete és szürke vezérlőkkel."
+        },
+        {
+          "term": "Erdő, Óceán, Naplemente, Rózsa, Grafit",
+          "meaning": "Sötét témák zöldben, türkizben, narancsban, szilvában és szürkében."
+        },
+        {
+          "term": "Nagy kontraszt",
+          "meaning": "A szöveg, a vezérlők és a felületek maximális elkülönítése."
+        },
+        {
+          "term": "Rendszer",
+          "meaning": "Követi az eszköz világos vagy sötét beállítását."
+        }
+      ],
+      "after": [
+        "Ha a szervezetének saját színei vannak, vagy valaki feltöltött témát, azok ugyanebben a listában jelennek meg. A szervezeti színeket a <teams>Csapatok és a szervezet</teams> részen állítják be."
+      ]
+    },
+    "customTheme": {
+      "title": "Saját téma feltöltése",
+      "text": [
+        "A csapat-adminok témákat adhatnak a csapatuknak. A szervezeti adminok egy csapatnak vagy az egész szervezetnek adhatnak témát."
+      ],
+      "steps": [
+        "A <strong>Színek</strong> alatt nyomja meg az <strong>Egyéni téma feltöltése</strong> gombot.",
+        "Ha kiindulópontra van szüksége, nyomja meg a <strong>Példa letöltése</strong> gombot, és szerkessze a benne lévő fájlt.",
+        "Válassza ki a <strong>ZIP-fájlt</strong>. Legfeljebb 128 KiB lehet. A Nessie megmutatja a téma nevét és színeit, vagy megmondja, mi a baj a fájllal.",
+        "Az <strong>Elérhető ennek</strong> alatt válassza az <strong>Ez a csapat</strong> vagy a <strong>Szervezet</strong> lehetőséget. Kapcsolja be az <strong>Alapértelmezetté tétel</strong> opciót, ha azoknak, akik nem választottak témát, ezt kell kapniuk.",
+        "Nyomja meg a <strong>Feltöltés</strong> gombot."
+      ],
+      "after": [
+        "Az alapértelmezés később a <strong>Alapértelmezett téma</strong> alatt módosítható. Ha mindkét szintet kezeli, az <strong>Alapértelmezett ehhez</strong> mező választja ki, melyiket állítja, és a csapat alapértelmezése felülírja a szervezetét.",
+        "Egy feltöltött téma eltávolításához nyomja meg a sorában lévő törlés gombot, és erősítse meg. Aki használja, a csapata alapértelmezését kapja."
+      ]
+    },
+    "portraits": {
+      "title": "Az ügynökportrék megjelenésének kiválasztása",
+      "text": [
+        "Az <strong>Megjelenés</strong> → <strong>Ügynökportrék</strong> alatt a szervezet tulajdonosai és adminjai választják ki a csapat <strong>Portréstílusát</strong>. Mindenki más láthatja, melyik stílus van használatban."
+      ],
+      "items": [
+        "A stílusok: <strong>Barátságos szakemberek</strong>, <strong>Fotórealisztikus szakemberek</strong>, <strong>Erdei vezetők</strong>, <strong>Retro segítők</strong>, <strong>Bűvös asztal</strong>, <strong>Kis Nessie-k</strong> és <strong>Teljesen egyedi</strong>.",
+        "A <strong>Teljesen egyedi</strong> stílushoz legfeljebb 200 karakterben írja le a stílusát.",
+        "A tulajdonosok és adminok egy stílust is látnak, amely az <strong>Az egész szervezetnek</strong> szól. Egy csapat saját választása elsőbbséget élvez, hacsak nincs bekapcsolva az <strong>Ugyanaz a stílus minden csapatnak</strong> opció.",
+        "A stílus módosítása felajánlja a meglévő portrék újrarajzolását. A kész portréra való váltás ingyenes, minden új rajz a csapatát terheli, a feltöltött képek pedig megmaradnak."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Miről kaphat értesítést",
+      "text": [
+        "Minden típus bekapcsolva indul."
+      ],
+      "terms": [
+        {
+          "term": "Csatornaüzenetek",
+          "meaning": "Új bejegyzések azokban a csatornákban, amelyeknek tagja."
+        },
+        {
+          "term": "Említések",
+          "meaning": "Olyan üzenetek, amelyek @-említik Önt."
+        },
+        {
+          "term": "Költségkeret-riasztások",
+          "meaning": "Egy költségkeret eléri a figyelmeztetési szintjét. Ezt a kapcsolót csak a szervezet tulajdonosai és adminjai látják."
+        },
+        {
+          "term": "Ütemezett feladatok hibái",
+          "meaning": "Egy ütemezett feladat leállt, és figyelmet igényel."
+        },
+        {
+          "term": "Kiosztott munka",
+          "meaning": "Egy másik személy által Önnek kiosztott projektmunka."
+        },
+        {
+          "term": "Közzétett tudásanyag",
+          "meaning": "Olyan tudásoldalak, amelyeket újonnan tettek közzé, és amelyekhez Ön hozzáfér."
+        },
+        {
+          "term": "Figyelmet igénylő ügyfelek",
+          "meaning": "Egy Ügyfelek-csatornát újra kell csatlakoztatni, egy ügynöknek segítségre van szüksége egy ügyfél ügyében, vagy az automatikus válaszok szünetelnek."
+        },
+        {
+          "term": "Kódolási munkamenetek",
+          "meaning": "Az Ön saját számítógépén futó kódolási munkamenet az Ön válaszára vár, befejezi a körét, meghiúsul vagy bezárul."
+        }
+      ],
+      "after": [
+        "A Nessie csak akkor hagy ki egy értesítést, ha az alkalmazás előtérben van, és már pontosan azt a beszélgetést vagy oldalt mutatja. Máshol a Nessie-ben banner jelenik meg, a regisztrált eszközei pedig a rendszerértesítést kapják.",
+        "A némított beszélgetés nem küld push-értesítést, akkor sem, ha megemlítik Önt. A riasztás továbbra is megjelenik a harangikonnál. Az adminok által kötelezőnek jelölt közlemények a némított beszélgetésből is eljutnak Önhöz; lásd: <channels>Csatornák és közvetlen üzenetek</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Riasztások az Ön által felügyelt személyekről",
+      "text": [
+        "A csapat-adminok az <strong>Értesítések</strong> részen is látják a <strong>Felügyelt tagok</strong> beállítást. Válassza ki, melyik riasztásról értesítsék: <strong>Szorongás</strong>, <strong>Az Ön útmutatása</strong> vagy <strong>Szabály megkerülése</strong>. A <strong>Biztonság</strong> riasztások mindig be vannak kapcsolva.",
+        "Lásd: <supervision>mit jelent az egyes riasztás</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Csatlakoztatott fiókjai",
+      "text": [
+        "A <strong>Csatlakoztatott fiókok</strong> felsorolja azokat a bejelentkezéseket, amelyek más szolgáltatásoknál vannak, egy fület minden célra. A Google-nak saját oldala van, a <strong>Google</strong>; lásd: <googleGuide>Google Workspace csatlakoztatása</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-mail",
+          "meaning": "Az Ön e-mail- és naptárfiókjai a Google-on kívül, és az, hogy a csapata mit lát a naptárából."
+        },
+        {
+          "term": "Csevegés",
+          "meaning": "Az Ön Slack-kapcsolata."
+        },
+        {
+          "term": "Projekteszközök",
+          "meaning": "Azok a fiókok, amelyekkel a projektjei jegy- és kódeszközei bejelentkeznek."
+        },
+        {
+          "term": "Böngészők",
+          "meaning": "Az ügynökei által használt <browsers>felhőalapú böngésző</browsers>, és azok a webhelyek, amelyekbe bejelentkezte őket."
+        },
+        {
+          "term": "AI-következtetési szolgáltató",
+          "meaning": "Egy AI-csomag, amelyet már fizet, vagy egy <localModels>modell a saját számítógépén</localModels>, amelyen az Ön tulajdonában lévő ügynökök futhatnak."
+        },
+        {
+          "term": "Alkalmazások",
+          "meaning": "Az Ön számára csatlakoztatott alkalmazások, amelyeket bármely Önnel beszélgető ügynök használhat Ön helyett."
+        }
+      ],
+      "after": [
+        "Egy fiók megnyitásával láthatja a <strong>Hozzáféréssel rendelkező ügynököket</strong>, a <strong>Hozzáférés ellenőrzése</strong> lehetőséget és a <strong>Használva itt</strong> részt, amely megmutatja, mi áll le, ha a fiók megszűnik. A Slack-, Microsoft- és Google-fiókoknál még az <strong>Újraszinkronizálás</strong>, a <strong>Leválasztás</strong> és az <strong>Importált adatok törlése</strong> is elérhető. Ami importálva lett, az addig marad meg, amíg Ön nem törli."
+      ]
+    },
+    "accountStatus": {
+      "title": "Mit jelent egy fiók állapota",
+      "terms": [
+        {
+          "term": "Csatlakoztatva",
+          "meaning": "Működik."
+        },
+        {
+          "term": "Figyelmet igényel",
+          "meaning": "Valami leállt, például egy lejárt bejelentkezés vagy egy elfogyott keret. A mellette lévő mondat megmondja, mit kell tenni."
+        },
+        {
+          "term": "Nincs befejezve",
+          "meaning": "Elkezdte egy alkalmazás csatlakoztatását, de nem fejezte be a bejelentkezést."
+        },
+        {
+          "term": "Kikapcsolva",
+          "meaning": "Leválasztva vagy kikapcsolva. Semmi sem használja, amíg újra be nem kapcsolják vagy csatlakoztatják."
+        },
+        {
+          "term": "Hiba",
+          "meaning": "Meghiúsult. Kövesse a mellette lévő mondatot, általában újraszinkronizálással vagy újracsatlakoztatással."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Segítsen a Nessie fejlesztésében",
+      "text": [
+        "A <strong>Profil</strong> alján, ahol a Nessie termékszámlálókat gyűjt, a <strong>Segítsen a Nessie fejlesztésében</strong> résznek egy kapcsolója van: <strong>Termékszámlálók megosztása</strong>. Alapértelmezés szerint be van kapcsolva, és a használt böngészőre vagy alkalmazásra vonatkozik."
+      ],
+      "items": [
+        "Számolt: megnyitott területek, aktív idő, sikeres vagy sikertelen üzenetküldések, feladat- és dokumentumlétrehozások, platform és hozzávetőleges ország.",
+        "Nem tartalmazza: neveket, fiók- vagy eszközazonosítókat, üzenetek szövegét, dokumentumcímeket, oldalcímeket vagy pontos helyzetet.",
+        "A kikapcsolás törli a még el nem küldött számlálókat. Az már összesített napi összesítőket egy személyre nézve nem lehet eltávolítani."
       ]
     }
   }

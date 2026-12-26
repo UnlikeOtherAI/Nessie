@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater onderzoekt een vraag op het openbare web en schrijft een rapport met de bronnen. Gebruik het wanneer een vraag meer leeswerk vraagt dan een snel antwoord in een gesprek. Je spreekt af wat het moet uitzoeken voordat het onderzoek begint, en het rapport wordt opgeslagen in Documenten.",
+  "sections": {
+    "find": {
+      "title": "Waar je het vindt",
+      "items": [
+        "Druk in een gesprek of een antwoorddraad naast het berichtveld op de knop <strong>Onderzoek met DeepWater</strong>. Wat je hebt getypt, wordt de vraag, en het resultaat komt terug in dat gesprek.",
+        "Open <strong>Docs</strong> en kies <strong>Onderzoek</strong> om elk onderzoek te zien dat je mag zien, het nieuwste eerst. <strong>Nieuw onderzoek</strong> daar stuurt het resultaat naar je gesprek met je <assistant>persoonlijke assistent</assistant>. Het item <strong>Onderzoek</strong> verschijnt zolang DeepWater voor je team aan staat.",
+        "Open in de telefoonapps het menu van dingen die je aan een bericht kunt toevoegen en kies <strong>Onderzoek met DeepWater</strong>, of open <strong>Docs</strong> en kies <strong>Onderzoek</strong>."
+      ],
+      "after": [
+        "Gasten van een team hebben de knop Onderzoek niet."
+      ]
+    },
+    "before": {
+      "title": "Voordat je begint",
+      "text": [
+        "DeepWater staat uit tot een eigenaar of beheerder van het team het voor het team aanzet. Staat het uit of moet het worden bijgewerkt, dan opent de knop Onderzoek nog steeds en zegt dat."
+      ],
+      "steps": [
+        "Open <strong>Apps</strong> en kies <strong>DeepWater-onderzoek</strong>.",
+        "Druk op <strong>DeepWater aanzetten</strong>. Heeft het team al een oudere versie, druk dan op <strong>DeepWater bijwerken</strong>."
+      ],
+      "after": [
+        "Zegt de pagina dat DeepWater niet op deze Nessie-server is ingesteld, dan moet de persoon die de server beheert dat eerst afronden. Zegt Nessie dat je aanmelding niet is gekoppeld, druk dan op <strong>Opnieuw aanmelden</strong> en gebruik het account van je organisatie.",
+        "<strong>DeepWater uitzetten</strong> stopt dat iemand in het team een onderzoek start, en haalt de onderzoekshulpmiddelen van agents weg. Afgeronde rapporten blijven in Documenten staan. Zolang een onderzoek nog openstaat, kan DeepWater niet worden uitgezet of bijgewerkt: laat het afronden of annuleer het."
+      ]
+    },
+    "brief": {
+      "title": "De briefing afspreken",
+      "steps": [
+        "Druk op de knop Onderzoek, of op <strong>Nieuw onderzoek</strong>.",
+        "Schrijf onder <strong>Wat wil je onderzoeken?</strong> je vraag. Onder <strong>Achtergrond</strong> kun je toevoegen voor wie het rapport is, wat je al weet en wat je wilt weglaten.",
+        "Druk op <strong>Plannen met DeepWater</strong>. De onderzoeksplanner antwoordt met vragen en een eerste plan.",
+        "Antwoord in het antwoordvak en druk op <strong>Verzenden</strong>, of druk op Ctrl+Enter (⌘+Enter op een Mac). <strong>Een andere aanpak voorstellen</strong> vraagt de planner om een ander plan.",
+        "Controleer de pijlers en de instellingen, en start dan het onderzoek."
+      ],
+      "after": [
+        "Er wordt niets onderzocht tot je start. Een briefing die je niet hebt gestart, is alleen voor jou zichtbaar. Een vraag bevat 3 tot 20.000 tekens en de achtergrond tot 50.000. Lijkt je tekst een wachtwoord of sleutel te bevatten, dan vraagt Nessie je die te verwijderen."
+      ]
+    },
+    "pillars": {
+      "title": "De pijlers bewerken",
+      "text": [
+        "De pijlers zijn de delen van de vraag die het onderzoek behandelt. Elk wordt een hoofdstuk van het rapport."
+      ],
+      "items": [
+        "Klik op een pijler om hem te herschrijven.",
+        "Gebruik de pijltjes om een pijler omhoog of omlaag te verplaatsen, en het kruisje om hem te verwijderen.",
+        "Druk op <strong>Pijler toevoegen</strong> om er zelf een te schrijven. Een briefing heeft maximaal 60 pijlers van elk minder dan 500 tekens.",
+        "Je wijzigingen worden met je volgende antwoord verstuurd, of wanneer je start. Tot die tijd staan ze gemarkeerd als <strong>Nog niet verzonden</strong>, en <strong>Ongedaan maken</strong> haalt ze weg."
+      ],
+      "after": [
+        "<strong>Onderzoeksplannen vergelijken</strong> zet het <strong>Werkplan</strong> naast een <strong>Onderzoek met één onderdeel</strong> en een <strong>Ander datumbereik</strong>. Kies er één om hem te bewerken."
+      ]
+    },
+    "settings": {
+      "title": "Kies de diepgang, lengte en taal",
+      "text": [
+        "De planner stelt elke instelling voor. Een instelling die je wijzigt, wordt gemarkeerd als <strong>Jouw keuze</strong>; <strong>Laat DeepWater kiezen</strong> geeft haar weer terug. De planner kan je keuze nog steeds wijzigen en legt uit waarom."
+      ],
+      "terms": [
+        {
+          "term": "Hoe grondig",
+          "meaning": "Hoeveel onderzoek er wordt gedaan: <strong>Licht</strong> (een snelle oriëntatie), <strong>Standaard</strong> (evenwichtige dekking voor de meeste vragen), <strong>Grondig</strong> (breder lezen en meer controleren) of <strong>Zwaar</strong> (het breedste onderzoek)."
+        },
+        {
+          "term": "Detail van het rapport",
+          "meaning": "Hoeveel elk hoofdstuk zegt: <strong>Beknopt</strong>, <strong>Standaard</strong>, <strong>Uitgebreid</strong>, <strong>Volledig</strong> of <strong>Proefschrift</strong>. Proefschrift voegt langere uitwerking en een beoordeling van het bewijs toe, dus het kan langer duren. Het heeft geen vaste lengte."
+        },
+        {
+          "term": "Taal van het rapport",
+          "meaning": "De taal waarin het rapport wordt geschreven."
+        },
+        {
+          "term": "Brontalen",
+          "meaning": "Onder <strong>Geavanceerde instellingen</strong>. Engelse bronnen worden altijd doorzocht; voeg andere talen toe om die ook te doorzoeken. Dit wijzigt de taal van het rapport niet."
+        },
+        {
+          "term": "Bronnen zoeken",
+          "meaning": "Onder <strong>Geavanceerde instellingen</strong>. <strong>Standaard</strong>, of <strong>Premium</strong>, dat bij elke zoekopdracht meer resultaten leest."
+        },
+        {
+          "term": "Bronnen van",
+          "meaning": "Onder <strong>Geavanceerde instellingen</strong>. Hoe recent de bronnen moeten zijn: <strong>Altijd</strong>, of de afgelopen dag, week, maand of jaar."
+        },
+        {
+          "term": "Schrijfstijl",
+          "meaning": "Onder <strong>Geavanceerde instellingen</strong>. <strong>Standaard</strong>, <strong>Wetenschappelijk</strong>, <strong>Literair</strong>, <strong>Nieuwsweekblad</strong>, <strong>Platte tekst</strong>, <strong>Verhalend</strong>, <strong>Verklarend</strong> of <strong>Executive</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Het onderzoek starten",
+      "steps": [
+        "Kies onder <strong>Rapportformaat</strong> <strong>Volledig rapport</strong> of <strong>Alleen samenvatting</strong>. Alleen samenvatting schrijft het eindrapport niet.",
+        "Laat <strong>Publiceren op research.deepwater.live</strong> uit, tenzij iedereen met de link het afgeronde rapport moet kunnen lezen.",
+        "Druk op <strong>Volledig rapport starten</strong> of <strong>Samenvatting starten</strong>."
+      ],
+      "after": [
+        "Starten blijft niet beschikbaar zolang de planner antwoordt of de briefing geen pijler heeft; de regel onder de knop zegt waarom. Nessie toont geen prijs voor onderzoek. Heeft je organisatie onvoldoende credits, dan zegt een bericht dat."
+      ]
+    },
+    "follow": {
+      "title": "De voortgang volgen",
+      "text": [
+        "Een onderzoekskaart verschijnt in het gesprek en wordt bijgewerkt terwijl het werk doorgaat, zodat je de pagina kunt verlaten. Ze toont de fasen, de tot nu toe gevonden bronnen en hoe lang het onderzoek al loopt. Druk op <strong>Briefing bekijken</strong> om te zien wat is afgesproken.",
+        "Is een samenvatting klaar voordat het volledige rapport er is, druk dan op <strong>Samenvatting openen</strong> terwijl de rest doorloopt. Als het onderzoek klaar is, antwoordt Nessie onder de kaart en krijg je een melding."
+      ]
+    },
+    "read": {
+      "title": "Het rapport lezen en de bronnen controleren",
+      "steps": [
+        "Druk op <strong>Het volledige rapport openen in Documenten</strong>. Bij een onderzoek met alleen een samenvatting open je de samenvatting.",
+        "Op een computer beweeg je de muis over een alinea om de bronnen ernaast in het rapport te zien, en klik je om ze daar te houden. Op een telefoon of een smal venster tik je op een alinea of een verwijzingsnummer.",
+        "Open het adres van een bron om te controleren wat die zegt. <strong>Bronnen</strong>, met een aantal, boven het rapport somt ze allemaal op."
+      ],
+      "after": [
+        "Een rapport dat is gestart in het kanaal van een project, wordt opgeslagen in de <documents>Docs</documents> van dat project. Eentje die is gestart in een direct bericht, met je persoonlijke assistent, of vanuit <strong>Docs</strong> → <strong>Onderzoek</strong>, wordt opgeslagen in <strong>Mijn documenten</strong>."
+      ]
+    },
+    "download": {
+      "title": "Het rapport downloaden of kopiëren",
+      "text": [
+        "De onderzoekskaart, de rij eronder onder <strong>Onderzoek</strong> en het antwoord dat het resultaat aankondigt, bieden dezelfde knoppen aan."
+      ],
+      "items": [
+        "<strong>Rapport downloaden (.md)</strong>, of <strong>Samenvatting downloaden (.md)</strong>, slaat de tekst op zoals DeepWater hem schreef.",
+        "<strong>Bronnen downloaden (.csv)</strong> slaat de lijst met bronnen op als spreadsheetbestand.",
+        "<strong>Markdown kopiëren</strong> kopieert het rapport. Staat je browser dat niet toe, dan wordt de tekst geselecteerd getoond zodat je hem kunt kopiëren.",
+        "<strong>Openen op research.deepwater.live</strong> verschijnt als je het rapport hebt gepubliceerd."
+      ]
+    },
+    "retry": {
+      "title": "Wanneer een resultaat niet is opgeslagen of een onderzoek niet is afgerond",
+      "items": [
+        "Is het rapport af maar kon het niet worden opgeslagen in Documenten, dan zegt de kaart waarom. Druk op <strong>Import opnieuw proberen</strong>. Dat slaat het bestaande resultaat op en herhaalt het onderzoek niet. Alleen de persoon die het onderzoek heeft gevraagd, kan dit doen.",
+        "Als de toestemming voor het onderzoek niet meer geldig is, druk je op <strong>Nieuw onderzoek</strong> en stem je een nieuwe briefing af.",
+        "Als een onderzoek <strong>Niet afgerond</strong> zegt, druk je op <strong>Opnieuw beginnen</strong> om een nieuwe briefing met dezelfde vraag te openen."
+      ]
+    },
+    "cancel": {
+      "title": "Een onderzoek annuleren",
+      "steps": [
+        "Open het onderzoek met <strong>Briefing bekijken</strong> of <strong>De briefing verder invullen</strong>.",
+        "Druk op <strong>Briefing verwijderen</strong> voordat het is begonnen, of op <strong>Onderzoek annuleren</strong> zodra het loopt.",
+        "Bevestig met <strong>Verwijderen</strong> of <strong>Onderzoek stoppen</strong>."
+      ],
+      "after": [
+        "Stoppen duurt even, en de kaart zegt <strong>Geannuleerd</strong> zodra het gebeurd is. Een gestopt onderzoek kun je niet hervatten. Een teameigenaar of beheerder kan een open onderzoek ook annuleren vanaf de DeepWater-pagina onder <strong>Apps</strong>, als het daar een wijziging blokkeert."
+      ]
+    },
+    "words": {
+      "title": "Wat de woorden betekenen",
+      "terms": [
+        {
+          "term": "Briefing afstemmen",
+          "meaning": "Jij, of een agent, en de planner zijn nog bezig vast te leggen wat er wordt onderzocht."
+        },
+        {
+          "term": "Starten en Onderzoeken",
+          "meaning": "Het onderzoek is gestart en loopt. Terwijl het loopt, kan het label de huidige fase noemen, zoals <strong>Zoeken</strong>."
+        },
+        {
+          "term": "Instellen, Zoeken, Onderzoeken, Samenvatting samenstellen, Eindrapport samenstellen",
+          "meaning": "De fasen van een lopend onderzoek. Elke fase is wachtend, bezig, voltooid, mislukt, gestopt of overgeslagen."
+        },
+        {
+          "term": "Afgerond",
+          "meaning": "Het resultaat is klaar."
+        },
+        {
+          "term": "Niet afgerond",
+          "meaning": "Het onderzoek eindigde zonder dat het is afgerond."
+        },
+        {
+          "term": "Geannuleerd",
+          "meaning": "Iemand heeft het gestopt."
+        }
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Een agent die DeepWater heeft gekregen, kan voor jou een briefing afstemmen en onderzoek starten. Het onderzoek blijft privé voor de mensen die het gesprek kunnen zien en kan niet worden gepubliceerd. Je kunt de briefing lezen en het onderzoek annuleren.",
+        "Zodra een onderzoek is gestart, kunnen andere mensen in het gesprek het alleen volgen als ze mogen zien waarop het is gebaseerd. Wie dat niet mag, ziet dat het is ingehouden.",
+        "Elk team heeft zijn eigen onderzoeken. Als je van team wisselt, zie je die van dat team.",
+        "Een rapport wordt geschreven op basis van wat DeepWater heeft gevonden. Controleer de bronnen voordat je ernaar handelt."
+      ]
+    }
+  }
+}

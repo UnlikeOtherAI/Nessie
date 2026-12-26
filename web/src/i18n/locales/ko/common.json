@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM과 고객 채널"
         },
+        "teamFinance": {
+          "label": "팀 재무"
+        },
         "softwareFactory": {
           "label": "소프트웨어 팩토리"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "업종",
           "summary": "방탈출, 음식점, 건축가, 건설사, 양조장 등."
-        },
-        "teamFinance": {
-          "label": "팀 재무"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "솔루션",
       "sales": "영업 부서",
       "crm": "CRM과 고객 채널",
+      "teamFinance": "팀 재무",
       "softwareFactory": "소프트웨어 팩토리",
       "projectManagement": "프로젝트 관리",
       "localAi": "나만의 AI 모델",
@@ -161,8 +162,7 @@
       "support": "고객 지원",
       "sharedDocuments": "공유 문서",
       "employees": "디지털 직원",
-      "industries": "업종",
-      "teamFinance": "팀 재무"
+      "industries": "업종"
     },
     "documentation": {
       "title": "문서"

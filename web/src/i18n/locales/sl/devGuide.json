@@ -8,7 +8,7 @@
     "items": [
       "V razdelku Dev odprite Delo in izberite Poteki dela. Začnite s predlogo ali praznim platnom. Tapnite korak, da ga uredite. Shranite osnutek in objavite različico. Načrt zahtevka uredite med njegovimi odvisnostmi.",
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
-      "Meni razdelka Dev ima tri strani, <strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato <strong>Potrebujejo vas</strong> in <strong>Naloge v teku</strong> z eno vrstico na nalogo. Vaše seje T3 Code so za njimi pod <strong>T3 Sessions</strong>; pritisnite za odprtje ali zaprtje seznama.",
+      "Dev-jev meni ima šest strani, <strong>Delo</strong>, <strong>Naprave</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato <strong>Potrebuje vas</strong> in <strong>Naloge v teku</strong> z eno vrstico za vsako nalogo. Vaše seje T3 Code so pod <strong>T3 Sessions</strong> za njimi; pritisnite jo, da seznam odprete ali zaprete.",
       "Na telefonu se Dev odpre v svojem meniju. Tam izberite <strong>Delo</strong> ali nalogo.",
       "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie se nanj poveže od zunaj, kot aplikacija</strong>, in samo, ko se razvijalec tako odloči. Razvijalec povezavo odobri v T3 Code in jo lahko tam prekliče.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Pojavi se v aplikacijah samega T3 Code ob drugih razvijalčevih nitih.",
       "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
-      "<strong>Nessie bere samo niti, ki jih je zagnal za naloge.</strong> Drugih razvijalčevih niti v T3 Code v Nessie nikoli ne navede in jih ne bere. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej. V razdelku Dev lahko pogovore o zahtevkih samo berete."
+      "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Vidna je v aplikacijah T3 Code ob drugih razvijalčevih nitih in se imenuje po projektu in delu, na primer <strong>Spletno mesto: Popravi obrazec za prijavo</strong>. Ena nit opravi celotno nalogo: kodo, teste in pregled spremembe. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej. V razdelku Dev lahko pogovore o zahtevkih samo berete."
     ],
     "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel."
   },
@@ -89,7 +89,7 @@
       "<strong>Vaši računalniki:</strong> vaše lastno delo ima prednost. Naloge ekipe sprejmejo samo, ko jih posodite.",
       "<strong>V skupni rabi z vami:</strong> računalniki drugih oseb, ki jih smete uporabljati."
     ],
-    "columns": "Zelena ikona pomeni, da je računalnik povezan. Vsaka vrstica pokaže, koliko <strong>Programerskih sej</strong> teče od toliko, kolikor jih naprava dovoli (<strong>4 od 6 v uporabi</strong>), in pod tem <strong>Sprejema delo</strong> ali zakaj ne; ali smejo teči <strong>Gradnje</strong>; ter njeno <strong>Obremenitev</strong>, procesor in pomnilnik. Obremenitev se odčitava, dokler je stran odprta; <strong>Ni odčitka</strong> pomeni, da naprava ni poročala v zadnjih 30 sekundah, pogosto zato, ker je brez povezave. Za odčitke vseh naprav v živo izberite <strong>Obremenitev v živo</strong>.",
+    "columns": "Zelena ikona pomeni, da je računalnik na spletu. Vsaka vrstica pokaže, koliko <strong>Programerskih sej</strong> teče od tistih, ki jih naprava dovoljuje (<strong>4 od 6 v uporabi</strong>), pod tem pa <strong>Sprejema delo</strong> ali zakaj ne; ali smejo teči <strong>Gradnje</strong>; ter njeno <strong>Obremenitev</strong>, CPU in pomnilnik. Obremenitev se bere, dokler je stran odprta; <strong>Ni branja</strong> pomeni, da naprava v zadnjih 30 sekundah ni poročala, pogosto zato, ker je brez povezave. Izberite <strong>Obremenitev v živo</strong> za sprotne vrednosti vseh naprav ali <strong>Gradnje</strong> za gradnje ekipe.",
     "t3": "Razdelek <strong>T3 Code</strong> na dnu našteje povezave T3 Code, ki jih uporablja Dev, ali je vsaka <strong>Povezana</strong>, in računalnik, na katerem <strong>Teče</strong>.",
     "figure": {
       "alt": "Stran Naprave v razdelku Dev: naprave ekipe, vaši računalniki in računalniki v skupni rabi z vami, vsak z zasedenimi programerskimi sejami, gradnjami in obremenitvijo, nato povezave T3 Code.",
@@ -100,6 +100,7 @@
     "intro": "Builderella razporedi gradnje in preizkuse med proste računalnike. Če nadzorna plošča ni prikazana, preverite povezavo Nessie Computer na računalniku, na katerem deluje krmilnik.",
     "dashboard": "V zasebnem računalniku Nessie Computer s krmilnikom se prijavite z ukazom bella login in dovolite Builderello med lokalnimi aplikacijami. V Dev › Builderella izberite skupino in se prijavite s svojim žetonom za Builderello. Ob zamenjavi skupine se odjavite.",
     "adaptive": "V aplikaciji Builderella odprite Machines ter primerjajte povprečno porabo procesorja in začasne omejitve za nova opravila. Izberite računalnik, da vidite, zakaj se je omejitev znižala in kako poteka njena obnova.",
+    "caching": "Overview prikazuje pokritost predpomnilnika pri nedavnih gradnjah, Jobs pa zagone označi z oznakami Warm cache, Cold cache, Cached ali No cache skupaj s filtrom Needs optimization. Odprite opravilo za namige za optimizacijo ter prekomerno rezerviran pomnilnik ali CPE, ali preverite Queue za predloge za redčenje nakopičene čakalne vrste.",
     "title": "Dev › Machines › Builds",
     "text": "Z dostopom do storitve Builderella v ekipi primerjajte rezervirano procesorsko moč in pomnilnik z dejansko porabo. Odprite gradnjo in preverite korake in čakanje. Dolgo trajanje ne dokazuje zastoja. Prosite pomočnika za pregled. Ustavitev zahteva dovoljenje in ločeno potrditev. Viri se sprostijo po čiščenju. Skupna gradnja se lahko nadaljuje brez vas. Če meritve manjkajo, prosite skrbnika, naj preveri povezavo ekipe in vaš dostop do projekta ter računalnika. V klepetu projekta vprašajte tehničnega direktorja o gradnjah projekta. Zasebne podatke v odgovoru vidite samo vi. Zasebni sprožilci uporabljajo dovoljenja lastnika. Sprožilci ekipe uporabljajo dovoljenja agenta in izpustijo zasebne računalnike. Delo na zahtevku ne omogoča dostopa do gradenj.",
     "revision": "Odprite opravilo v Dev › Work, da vidite povezane gradnje. Podrobnosti gradnje prikazujejo revizijo izvorne kode in rezultat neodvisnega preverjanja, če je na voljo. Ko pošljete novo revizijo, prejšnji rezultat ostane povezan s preizkušeno revizijo."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev v aplikacijah za telefon",
-    "intro": "V aplikacijah za telefon odprite <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato naloge, ki vas potrebujejo, in naloge v teku), na kateri koli strani pa lahko povlečete navzdol in jo znova preberete.",
+    "intro": "V aplikacijah za telefon odprite <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato naloge, ki potrebujejo vas, in naloge v teku), na kateremkoli zaslonu pa lahko povlečete navzdol, da ga znova preberete.",
     "items": [
       "<strong>Delo</strong>: preklapljajte med <strong>V teku</strong> in <strong>Končano</strong> ter odprite nalogo.",
       "Naloga: preberite njeno stopnjo, njene programerske seje in <strong>Kaj se je zgodilo</strong>, pod <strong>Kje se izvaja</strong> pa izberite platformo ali napravo. Ko seja čaka na vas, pritisnite <strong>Odgovori v T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Odprite <strong>Dev → DeepTest</strong>, preberite vzorčno poročilo ter z vzorčnimi podatki preizkusite preverjanje identitete in sporazum.",
-    "access": "Nato odprite <strong>Dostop</strong> in si oglejte vzorčni sporazum ter simulirano stanje preverjanja identitete. Seznam oseb se prikaže, ko je na tem zavihku varnostni projekt."
+    "preview": "Odprite <strong>Dev → DeepTest</strong>, če želite, da se koda v repozitoriju pregleda glede varnostnih slabosti. Pred prvim pregledom preverite svojo identiteto, vaša organizacija pa podpiše dogovor DeepTest.",
+    "access": "<deepTest>Izvedite varnostni pregled repozitorija</deepTest> pojasni vsak korak, kako brati ugotovitve in kdo jih lahko vidi."
+  },
+  "dashboard": {
+    "title": "Spremljajte obremenitev računalnika in kvote računov",
+    "steps": [
+      "Odprite <strong>Dev → Naprave</strong> in izberite <strong>Obremenitev v živo</strong> za vse naprave ali odprite eno napravo in izberite <strong>Nadzor</strong>.",
+      "Izberite postavitev: <strong>Merilniki</strong>, <strong>Stolpci</strong> ali <strong>Zgodovina</strong>. Vaša izbira se shrani v napravi.",
+      "Preberite <strong>CPU</strong>, <strong>GPU</strong>, <strong>Pomnilnik</strong>, <strong>Disk</strong> in <strong>VRAM</strong> z zgodovino zadnjih 60 sekund. <strong>Najbolj zahtevni procesi</strong> našteje, kaj obremenjuje napravo, celotna tabela pa je na strani same naprave.",
+      "Preberite <strong>Kvote računov</strong> za naročniške omejitve programerskih aplikacij, prijavljenih na vaših računalnikih, med njimi Claude Code, Codex, Kimi, spletno stran Grok, Grok Build, Cursor, Antigravity in OpenCode Go. Najprej je prikazana tedenska kvota in čas, ko se ponastavi."
+    ],
+    "terms": [
+      {
+        "term": "V živo",
+        "meaning": "Vrednosti prihajajo."
+      },
+      {
+        "term": "Povezujem …",
+        "meaning": "Nessie odpira vrednosti."
+      },
+      {
+        "term": "Ne odgovarja",
+        "meaning": "Računalnik ne odgovarja."
+      },
+      {
+        "term": "Čakanje na sistemske vrednosti",
+        "meaning": "Računalnik je povezan, vendar še ni poslal vrednosti."
+      },
+      {
+        "term": "Zadnja vrednost",
+        "meaning": "Številke so stare. Prihajajo iz zadnjega prejetega poročila."
+      },
+      {
+        "term": "Vrednosti ni bilo mogoče naložiti",
+        "meaning": "Nessie vrednosti ni mogel pridobiti."
+      }
+    ],
+    "after": [
+      "Kvote računov lahko vidi samo oseba, ki je povezala računalnik. Račun, prijavljen na več računalnikih, je prikazan enkrat in se ne sešteva. Vrednosti se zbirajo samo, dokler jih kdo gleda. Za omejitve spletne strani Grok odprite na tem računalniku aplikacijo SysMon in se prijavite v Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Preberite, kaj gradnja počne",
+    "text": [
+      "Vsaka gradnja pokaže <strong>Preteklo</strong>, <strong>Rezervirano</strong>, <strong>Koraki</strong> in <strong>Zadnja aktivnost</strong>, z eno od teh besed. <strong>Vprašajte svojega asistenta</strong> odpre pogovor z vašim osebnim asistentom o gradnji in ga pusti teči."
+    ],
+    "terms": [
+      {
+        "term": "Čaka",
+        "meaning": "Gradnja se še ni začela."
+      },
+      {
+        "term": "Ne more se začeti",
+        "meaning": "Vsaka ovira, ki je zanjo prijavljena, je trajna, zato čakanje ne bo pomagalo."
+      },
+      {
+        "term": "Teče",
+        "meaning": "Gradnja dela."
+      },
+      {
+        "term": "Tiho",
+        "meaning": "Gradnja teče in že nekaj časa ni nič izpisala."
+      },
+      {
+        "term": "Kaže, da stoji",
+        "meaning": "Builderella ne prijavi izpisa, procesor in pomnilnik pa se vsaj minuto skoraj nista spremenila."
+      },
+      {
+        "term": "Poraba neznana",
+        "meaning": "Ni podatka, koliko gradnja porablja."
+      },
+      {
+        "term": "Nad svojim deležem",
+        "meaning": "Gradnja porablja več, kot je rezervirala. Omejitve so svetovalne, zato gradnje to lahko počnejo."
+      },
+      {
+        "term": "Ni poročila",
+        "meaning": "Naprava, na kateri teče, je prenehala poročati. Gradnja lahko še vedno teče."
+      },
+      {
+        "term": "Ustavljanje",
+        "meaning": "Nessie čaka, da Builderella potrdi čiščenje in sprosti, kar je gradnja držala."
+      },
+      {
+        "term": "Ustavljeno",
+        "meaning": "Gradnja je bila ustavljena."
+      },
+      {
+        "term": "Končano",
+        "meaning": "Gradnja se je končala."
+      },
+      {
+        "term": "Preverjanje čiščenja",
+        "meaning": "Gradnja se je končala in preverja se njeno čiščenje."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Ustavite gradnjo ali zapustite skupno",
+    "text": [
+      "Gumbi se prikažejo samo, kadar imate nadzor nad gradnjo."
+    ],
+    "steps": [
+      "Odprite gradnjo.",
+      "Za tečočo gradnjo izberite <strong>Ustavi gradnjo</strong>, za tisto, ki čaka, <strong>Odstrani iz vrste</strong>, za skupno gradnjo, na katero čakajo tudi drugi, pa <strong>Zapusti skupno gradnjo</strong>.",
+      "Preberite potrditev. Za gradnjo, ki se je začela, označite <strong>Razumem, da je delo lahko še vedno v teku.</strong>",
+      "Potrdite ali izberite <strong>Pusti teči</strong>, če si premislite."
+    ],
+    "after": [
+      "Viri ostanejo rezervirani, dokler čiščenje ni potrjeno. Zapustitev skupne gradnje ji lahko pusti teči: drugi jo še vedno lahko uporabljajo, Builderella pa jo ustavi samo, če ste bili zadnji. Če Nessie pravi, da ustavitev ni potrjena, preverite Builderella, preden poskusite znova."
+    ]
+  },
+  "failingCi": {
+    "title": "Spremljajte neuspešna preverjanja v svojih repozitorijih",
+    "text": [
+      "<strong>Neuspešni CI</strong> našteje zahteve za spremembe z neuspešnimi preverjanji v repozitorijih, ki jih izberete. Bere jih prek GitHub povezave ekipe, ne prek vaših računalnikov."
+    ],
+    "steps": [
+      "Odprite <strong>Dev → Neuspešni CI</strong>. Če GitHub ni povezan, izberite <strong>Upravljaj povezavo z GitHubom</strong>.",
+      "Izberite <strong>Izberi repozitorije</strong>, vsakega poiščite z <strong>Iskanje repozitorijev GitHub</strong>, ga izberite in izberite <strong>Opravljeno</strong>. Preverjajo se samo izbrani repozitoriji.",
+      "Nastavite <strong>Zahteve za spremembe na repozitorij</strong> (za začetek 3, od 1 do 20).",
+      "Izberite <strong>Razvrsti po</strong>: <strong>Najprej nedavno posodobljene</strong>, <strong>Najprej najstarejše posodobitve</strong> ali <strong>Ime repozitorija</strong>.",
+      "Izberite <strong>Osveži</strong>, da preverjanja znova preberete."
+    ],
+    "after": [
+      "Izbira repozitorijev, omejitev in vrstni red razvrščanja se shranijo v napravi, ki jo uporabljate. Če nekaterih rezultatov ni bilo mogoče prebrati, stran pove, da je seznam morda nepopoln, in jih ne prikaže kot uspešne."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Odobrite T3, da teče na računalniku, in uvozite zgodovino T3",
+    "text": [
+      "Ti koraki veljajo za računalnike z Windows, z zavihka <strong>Seje</strong> računalnika. Zahteve prihajajo od Nessie Computer na tistem stroju, zato ni ničesar na seznamu, dokler ta ne ponudi zahteve."
+    ],
+    "steps": [
+      "Odprite računalnik, izberite <strong>Seje</strong> in izberite <strong>Dovoljenje za izvajanje T3</strong>.",
+      "Pod <strong>Dovoli T3, da teče na tem računalniku</strong> izberite <strong>Preglej zahtevo</strong> pri razpoložljivi zahtevi.",
+      "Potrdite zahtevo v zaščitenem pogovornem oknu Nessie Computer na računalniku in nato osvežite stran.",
+      "Vnesite kodo za prijavo in izberite <strong>Odobri za to ekipo</strong>. Dovoljenje velja do 24 ur. <strong>Prekliči dovoljenje</strong> ga konča, vendar ne razveljavi dela, ki je že bilo opravljeno.",
+      "Če želite prenesti prejšnje seje T3, lastnik računalnika izbere <strong>Uvozi zgodovino T3</strong>, nato <strong>Zahtevaj dovoljenje</strong> za vir, ki ga računalnik ponudi, nato <strong>Preglej dovoljenje</strong> in odobri s kodo za prijavo. Nato pošljite zahtevo <strong>Uvozi shranjeno zgodovino T3</strong> in jo potrdite v Nessie Computer."
+    ],
+    "after": [
+      "Če stran pravi, da trenutna zahteva ni na voljo, na računalniku odprite Nessie Computer in preverite, ali je njegova zaščitena storitev povezana. Če pravi, da računalnik ni ponudil shranjenega vira T3, zgodovine za uvoz ni. Preklic dovoljenja za uvoz ne izbriše zgodovine, ki je že bila kopirana."
+    ]
   }
 }

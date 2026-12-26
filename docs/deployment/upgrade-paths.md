@@ -134,5 +134,3 @@ is bound to the organisation it was issued for, and the refresh family re-homes
 at that login. Plan the deploy accordingly if you host more than one UOA
 organisation.
 
-Background, migration rules, and verification:
-[plans/2026-08-15-uoa-org-tenancy.md](../plans/2026-08-15-uoa-org-tenancy.md).

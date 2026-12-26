@@ -43,20 +43,76 @@
       "useWhen": "Koristite kada želite da agent"
     },
     "rows": [
-      ["<strong>Uvođenje CTO-a</strong><br/><code>cto-onboarding</code>", "Postavljanje", "Istraži repozitorije, ploče i dokumente projekta, postavi samo pitanja koja nedostaju te napiše ili ažurira timske i projektne <code>development.md</code> priručnike."],
-      ["<strong>Ispitajte me</strong><br/><code>grill-me</code>", "Planiranje", "Ispituje vas o potpuno novom projektu putem kartica s pitanjima, a zatim u njegovim dokumentima zapisuje sažetak projekta, dnevnik odluka i arhitekturu."],
-      ["<strong>Propitivanje uz dokumente</strong><br/><code>grill-with-docs</code>", "Planiranje", "Temeljito vas ispita kako bi razriješio nejasnoće u dizajnu prije kodiranja, oslanjajući se na postojeće dokumente i bazu koda."],
-      ["<strong>U specifikaciju</strong><br/><code>to-spec</code>", "Planiranje", "Pretvori usklađenu raspravu u sažetu, provjerljivu specifikaciju proizvoda s jasnim granicama i primjerima."],
-      ["<strong>U zadatke</strong><br/><code>to-tickets</code>", "Planiranje", "Podijeli odobrenu specifikaciju u male, neovisno provjerljive vertikalne zadatke na ploči projekta."],
-      ["<strong>Dizajn baze koda</strong><br/><code>codebase-design</code>", "Arhitektura", "Osmisli čiste granice modula i ponovno upotrijebi postojeće zaslone i pomoćne funkcije prije pisanja novog koda."],
-      ["<strong>Implementacija</strong><br/><code>implement</code>", "Izrada", "Izgradi dogovoreni zadatak od početka do kraja uz razvoj vođen testovima, stvarnu provjeru i čist zahtjev za spajanje na Nessie Computeru ili T3 Codeu."],
-      ["<strong>Dijagnosticiranje grešaka</strong><br/><code>diagnosing-bugs</code>", "Otklanjanje grešaka", "Reproducira rušenje ili regresiju prvo testom koji ne prolazi, izolira temeljni uzrok i trajno ga ukloni."],
-      ["<strong>Pregled koda</strong><br/><code>code-review</code>", "Pregled", "Provede kvalitetan kritički pregled prije spajanja pomoću konfiguriranih recenzenata, različitih obitelji modela i spremljenih pravila."],
-      ["<strong>Inženjerska retrospektiva</strong><br/><code>retro</code>", "Učenje", "Pregleda tragove nedavnih izvođenja, povratne informacije na PR-ovima i spremljena pravila kako bi uklonio zapreke, potvrdio naučene lekcije i umirovio zastarjela pravila."],
-      ["<strong>Poveži Sentry</strong><br/><code>connect-sentry</code>", "Vidljivost", "Provede vas kroz povezivanje Sentry webhookova za rušenja i pregleda problema samo za čitanje izravno s projektom."],
-      ["<strong>Poveži Clients s proizvodom</strong><br/><code>connect-clients-to-product</code>", "Povratne informacije", "Poveže razgovore s korisnicima iz Nessie Clientsa s vašim inženjerskim popisom zadataka uz očuvanje granica privatnosti korisnika."],
-      ["<strong>Poveži signale</strong><br/><code>connect-signals</code>", "Vidljivost", "Poveže praćenje grešaka, izvješća o rušenju, nadzor poslužitelja, analitiku proizvoda i provjeru uživo kako bi uklonio nedostatke praćenja u Pregledu."],
-      ["<strong>Čuvar obećanja</strong><br/><code>promise-keeper</code>", "Kvaliteta", "Definira mjerljiva obećanja pouzdanosti, brzine ili troška s objektivnim provjerama i postavi ponavljajuće kontrole za njihovo održavanje."]
+      [
+        "<strong>Uvođenje CTO-a</strong><br/><code>cto-onboarding</code>",
+        "Postavljanje",
+        "Istraži repozitorije, ploče i dokumente projekta, postavi samo pitanja koja nedostaju te napiše ili ažurira timske i projektne <code>development.md</code> priručnike."
+      ],
+      [
+        "<strong>Ispitajte me</strong><br/><code>grill-me</code>",
+        "Planiranje",
+        "Ispituje vas o potpuno novom projektu putem kartica s pitanjima, a zatim u njegovim dokumentima zapisuje sažetak projekta, dnevnik odluka i arhitekturu."
+      ],
+      [
+        "<strong>Propitivanje uz dokumente</strong><br/><code>grill-with-docs</code>",
+        "Planiranje",
+        "Temeljito vas ispita kako bi razriješio nejasnoće u dizajnu prije kodiranja, oslanjajući se na postojeće dokumente i bazu koda."
+      ],
+      [
+        "<strong>U specifikaciju</strong><br/><code>to-spec</code>",
+        "Planiranje",
+        "Pretvori usklađenu raspravu u sažetu, provjerljivu specifikaciju proizvoda s jasnim granicama i primjerima."
+      ],
+      [
+        "<strong>U zadatke</strong><br/><code>to-tickets</code>",
+        "Planiranje",
+        "Podijeli odobrenu specifikaciju u male, neovisno provjerljive vertikalne zadatke na ploči projekta."
+      ],
+      [
+        "<strong>Dizajn baze koda</strong><br/><code>codebase-design</code>",
+        "Arhitektura",
+        "Osmisli čiste granice modula i ponovno upotrijebi postojeće zaslone i pomoćne funkcije prije pisanja novog koda."
+      ],
+      [
+        "<strong>Implementacija</strong><br/><code>implement</code>",
+        "Izrada",
+        "Izgradi dogovoreni zadatak od početka do kraja uz razvoj vođen testovima, stvarnu provjeru i čist zahtjev za spajanje na Nessie Computeru ili T3 Codeu."
+      ],
+      [
+        "<strong>Dijagnosticiranje grešaka</strong><br/><code>diagnosing-bugs</code>",
+        "Otklanjanje grešaka",
+        "Reproducira rušenje ili regresiju prvo testom koji ne prolazi, izolira temeljni uzrok i trajno ga ukloni."
+      ],
+      [
+        "<strong>Pregled koda</strong><br/><code>code-review</code>",
+        "Pregled",
+        "Provede kvalitetan kritički pregled prije spajanja pomoću konfiguriranih recenzenata, različitih obitelji modela i spremljenih pravila."
+      ],
+      [
+        "<strong>Inženjerska retrospektiva</strong><br/><code>retro</code>",
+        "Učenje",
+        "Pregleda tragove nedavnih izvođenja, povratne informacije na PR-ovima i spremljena pravila kako bi uklonio zapreke, potvrdio naučene lekcije i umirovio zastarjela pravila."
+      ],
+      [
+        "<strong>Poveži Sentry</strong><br/><code>connect-sentry</code>",
+        "Vidljivost",
+        "Provede vas kroz povezivanje Sentry webhookova za rušenja i pregleda problema samo za čitanje izravno s projektom."
+      ],
+      [
+        "<strong>Poveži Clients s proizvodom</strong><br/><code>connect-clients-to-product</code>",
+        "Povratne informacije",
+        "Poveže razgovore s korisnicima iz Nessie Clientsa s vašim inženjerskim popisom zadataka uz očuvanje granica privatnosti korisnika."
+      ],
+      [
+        "<strong>Poveži signale</strong><br/><code>connect-signals</code>",
+        "Vidljivost",
+        "Poveže praćenje grešaka, izvješća o rušenju, nadzor poslužitelja, analitiku proizvoda i provjeru uživo kako bi uklonio nedostatke praćenja u Pregledu."
+      ],
+      [
+        "<strong>Čuvar obećanja</strong><br/><code>promise-keeper</code>",
+        "Kvaliteta",
+        "Definira mjerljiva obećanja pouzdanosti, brzine ili troška s objektivnim provjerama i postavi ponavljajuće kontrole za njihovo održavanje."
+      ]
     ]
   },
   "playbooks": {
@@ -91,7 +147,7 @@
       "Otvorite <dev>Dev → Postavke modela</dev> kako biste odlučili koji modeli i razine truda obrađuju planiranje, implementaciju, brze popravke i neovisne preglede na vašim povezanim računalima.",
       "Kombiniranjem jedne obitelji modela za pisanje koda i druge za kritički pregled otkrivaju se slijepe točke koje jedan model propusti. Ažurirajte postavke kad god se na vašim računalima pojave novi modeli — ili ih prilagodite izravno putem MCP-a.",
       "CTO agent prema zadanim postavkama traži jednog neovisnog recenzenta za malu izmjenu koju je lako poništiti. Traži dva, iz različitih obitelji modela, kada izmjena zahvaća prijavu, dopuštenja, naplatu, tajne ili pohranjene podatke, ili kada rizik nije jasan. Vaša vlastita pravila pregleda uvijek imaju prednost.",
-      "Pregled se zaustavlja nakon tri kruga, osim ako vaš projekt ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umjesto da započne novi krug."
+      "Pregled se ponavlja dok ne preostane nijedan ozbiljan problem i dok ne prođu sve dogovorene provjere, osim ako vaš projekt ne postavi ograničenje. Ako se isti problem stalno vraća, agent pokušava drukčiji pristup. Vama se obraća samo kad je odluka vaša."
     ]
   },
   "learning": {
@@ -141,12 +197,46 @@
       "access": "Učinak i opseg"
     },
     "rows": [
-      ["<strong>Vještine agenta</strong><br/>Pregledajte katalog i postavite Dostupno, Uvijek ili Isključeno po vještini", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Čitanje / Pisanje<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Inženjerski priručnici</strong><br/>Čitajte, pišite nacrte i zatražite objavu timskog ili projektnog <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Čitanje / Pisanje<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev postavke modela</strong><br/>Čitajte pronađene modele i ažurirajte zadane modele za kodiranje i preglede", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Čitanje / Pisanje<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Zdravlje i provjere Pregleda projekta</strong><br/>Čitajte sve 4 kartice operativnih signala i nedostatke sljedivosti, odbacite/vratite provjere i riješite pravila u regresiji", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Čitanje / Pisanje<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Zapamćena inženjerska pravila</strong><br/>Izlistajte, zabilježite, provjerite (održano ili ponovljeno) i umirovite projektna ili timska pravila", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Čitanje / Pisanje / Brisanje<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Dijagnostika retrospektive na temelju tragova</strong><br/>Pregledajte nedavna žarišta pogrešaka alata, ponovljene petlje pokušaja i učinak pravila prije/poslije", "<code>nessie_retro_run_traces</code>", "Čitanje<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Vještine agenta</strong><br/>Pregledajte katalog i postavite Dostupno, Uvijek ili Isključeno po vještini",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Čitanje / Pisanje<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Inženjerski priručnici</strong><br/>Čitajte, pišite nacrte i zatražite objavu timskog ili projektnog <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Čitanje / Pisanje<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev postavke modela</strong><br/>Čitajte pronađene modele i ažurirajte zadane modele za kodiranje i preglede",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Čitanje / Pisanje<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Zdravlje i provjere Pregleda projekta</strong><br/>Čitajte sve 4 kartice operativnih signala i nedostatke sljedivosti, odbacite/vratite provjere i riješite pravila u regresiji",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Čitanje / Pisanje<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Zapamćena inženjerska pravila</strong><br/>Izlistajte, zabilježite, provjerite (održano ili ponovljeno) i umirovite projektna ili timska pravila",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Čitanje / Pisanje / Brisanje<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Dijagnostika retrospektive na temelju tragova</strong><br/>Pregledajte nedavna žarišta pogrešaka alata, ponovljene petlje pokušaja i učinak pravila prije/poslije",
+        "<code>nessie_retro_run_traces</code>",
+        "Čitanje<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sesije kodiranja</strong><br/>Čitaju T3 sesije, pokreću i organiziraju niti i traže uvoz ranije T3 povijesti. Odobravanje, upisivanje i potvrda na računalu ostaju kod vas",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Čitanje / Pisanje<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Buildovi</strong><br/>Popisuju buildove tima i čitaju jedan. Samo netko tko ima kontrolu može zaustaviti build, na njegovoj stranici u Nessieju",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Čitanje<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Primjer: pregledajte i prilagodite projekt iz Claude Codea ili Codexa",
     "recipeSteps": [

@@ -27,7 +27,7 @@
       "items": [
         "<strong>Pregunta, y encontrará el documento.</strong> Un agente busca en los documentos que tiene permiso para leer y responde a partir de ellos.",
         "<strong>Mírale escribir.</strong> Cuando un agente escribe un informe, ves cómo llega el texto a medida que lo escribe. Deténlo en cualquier momento y no se guarda nada.",
-        "<strong>Un asistente junto a cada documento.</strong> Pulsa <strong>Asistente</strong> en cualquier documento abierto y pide un cambio; el agente edita la página que estás mirando.",
+        "<strong>Un asistente junto a cada documento.</strong> Pulsa <strong>Asistente de página</strong> en cualquier documento abierto y pide un cambio; el agente edita la página que estás viendo.",
         "<strong>Spreadsheets en directo.</strong> Un agente rellena u ordena un spreadsheet mientras tú ves cómo cambian las celdas, y todos ven quién está en ella."
       ]
     },
@@ -61,7 +61,7 @@
         "Arrastra unos cuantos archivos dentro: una lista de precios, un contrato, las notas del mes pasado.",
         "En una conversación, pide a tu Personal Assistant que los lea y escriba un resumen de una página en la misma carpeta. Mírale escribir.",
         "Abre el resumen, pulsa <strong>Editar</strong> y cambia una línea. Después abre <strong>Historial de versiones</strong> para ver ambas versiones.",
-        "Haz clic derecho en el resumen, elige <strong>Compartir…</strong> y compártelo con un compañero."
+        "Haz clic derecho en el resumen, elige <strong>Compartir</strong> y compártelo con un compañero."
       ],
       "after": [
         "Cada paso está explicado en las guías: <documents>Documentos</documents>, <spreadsheets>Spreadsheets</spreadsheets> y <folderSync>Sincronizar documentos con tu ordenador</folderSync>."

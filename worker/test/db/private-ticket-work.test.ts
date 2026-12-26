@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun,
   cancelTicketWorkReminder, moveProjectTaskToColumn } from '@nessie/team-admin'
+import { ticketWorkCardMessageId } from '@nessie/team-admin/ticket-work-conversation'
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority,
   canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool, runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
@@ -58,8 +59,10 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.equal(run.principalUserId, null)
   // The owner who assigned it hears from the agent in its home, as its own
   // message, under the work project's and the private agent's basis.
-  const ack = await prisma.message.findUniqueOrThrow({ where: { id: work.id },
+  const ack = await prisma.message.findFirstOrThrow({
+    where: { metadata: { path: ['ticketWorkStarted', 'workId'], equals: work.id } },
     include: { thread: true, basisScopes: { select: { scopeType: true, scopeId: true } } } })
+  assert.equal(ack.id, ticketWorkCardMessageId(work.id, ack.threadId))
   assert.equal(ack.thread.channelId, channel.id)
   assert.notEqual(ack.threadId, work.threadId)
   assert.deepEqual([ack.role, ack.agentId], ['assistant', s.agentId])

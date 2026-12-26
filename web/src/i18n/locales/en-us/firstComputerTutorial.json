@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will connect your own Mac or Windows PC to your Nessie team, let one agent use it, and ask the agent to write a file there. The agent writes it in a separate copy, so your own files stay as they are until you approve them."
+    ],
+    "items": [
+      "A Mac with an Apple chip (M1 or newer) running macOS 15 or later, or a 64-bit Windows 10 or 11 PC. The installation guide has the details for <mac>Mac</mac> and <windows>Windows</windows>.",
+      "A Nessie account in the team the computer will work for, open in your web browser with that team selected. You need no special role to connect your own computer.",
+      "A private agent of your own. This tutorial calls it <strong>Café helper</strong>. To make one, see <agent>Create your first agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Install and connect Nessie Computer",
+    "steps": [
+      "On the computer you are connecting, open <strong>Admin</strong> → <strong>Computers</strong> and press <strong>Download for Mac</strong> or <strong>Download for Windows</strong>. The installer downloads.",
+      "Install it. On a Mac, open the file, drag <strong>Nessie Computer</strong> to Applications, open it and allow its background helper in System Settings if macOS asks. On Windows, run the installer, check that the publisher is UnlikeOtherAI s.r.o., and then open <strong>Nessie Computer</strong> from Start. The app shows an eight-digit code.",
+      "In Nessie Computer, press <strong>Open Nessie to finish</strong>. Nessie opens in your browser with the <strong>Add a computer</strong> window showing the computer the code belongs to.",
+      "Check the computer’s name and the team, then press <strong>Connect</strong>. Nessie tests the connection and then shows <strong>Computer connected</strong>, with the folder agents may use: a folder named Nessie in your home folder.",
+      "Press <strong>Continue</strong>, share it with nobody, and press <strong>Save and choose agents</strong>. The computer’s page opens on its <strong>Agents</strong> tab."
+    ],
+    "after": [
+      "The code works once and lasts ten minutes. If it has expired, get a new one in Nessie Computer. The <connect>connection steps</connect> cover the other cases."
+    ]
+  },
+  "allow": {
+    "title": "2. Let one agent use it",
+    "steps": [
+      "Turn on the switch beside <strong>Café helper</strong>. It saves at once, and the agent may now use this computer within what Nessie Computer allows there.",
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mine</strong>, select <strong>Café helper</strong> and press <strong>Open conversation</strong>. Your private conversation with the agent opens."
+    ]
+  },
+  "ask": {
+    "title": "3. Ask the agent to do something",
+    "text": [
+      "You start work on a computer from the conversation. You choose what the agent may do there for this one request."
+    ],
+    "steps": [
+      "Press the <strong>Run on a computer</strong> button in the message box. A window with the same name opens, with <strong>Café helper</strong> under <strong>Agent</strong>.",
+      "Under <strong>What it may do</strong>, choose <strong>Write and review a draft copy</strong>. Your computer appears under <strong>Computer</strong> as <strong>Private computer</strong>; select it if it is not selected already.",
+      "In <strong>Instruction</strong>, type: “Write a file called specials.txt with today’s specials: carrot cake £3 and tomato soup £4.50. Then list what you changed.”",
+      "Press <strong>Start computer run</strong>. Your instruction appears in the conversation, and the agent works and answers that it created <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. See what it did",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Computers</strong>, select your computer and choose <strong>Activity</strong>. Under <strong>Waiting for your approval</strong> you see <strong>Edits to one file</strong>.",
+      "Open the Nessie folder in your home folder. It does not contain <code>specials.txt</code>, because the agent wrote into a copy and you have not approved it."
+    ],
+    "after": [
+      "Leave the edit where it is for now. Approving it asks you to confirm who you are; the <activity>computer activity section</activity> covers reviewing edits."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "It worked if the agent’s answer names <code>specials.txt</code> and the computer’s <strong>Activity</strong> tab lists <strong>Edits to one file</strong>."
+    ],
+    "items": [
+      "<strong>No computer ready</strong>, followed by a reason, in the <strong>Run on a computer</strong> window. If it says no computer is shared with this agent here, turn on the agent’s switch on the computer’s <strong>Agents</strong> tab. If it says the computers it could use are offline, wake the computer and open Nessie Computer: see <offline>Get a computer back online</offline>.",
+      "The agent answered but nothing is waiting for approval. Ask again with <strong>Write and review a draft copy</strong> and keep “list what you changed” in the instruction, so the agent reviews its copy."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<whoCanUse>Decide who else may use the computer</whoCanUse>.",
+      "<operations>See what else an agent can do with a computer</operations>.",
+      "<codingTicket>Have an agent write code for a ticket</codingTicket>.",
+      "<ownModel>Run an agent on a model on your own computer</ownModel>."
+    ]
+  }
+}

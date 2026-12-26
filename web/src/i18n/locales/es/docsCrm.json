@@ -150,5 +150,89 @@
     "text": [
       "Si un cuadro de creación indica que la solicitud está esperando un resultado, usa <strong>Reintentar</strong> en ese cuadro. Nessie comprueba la misma solicitud y mantiene sus detalles bloqueados hasta conocer el resultado. Espera al resultado original antes de iniciar un registro nuevo."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importar contactos desde un spreadsheet",
+    "text": [
+      "Úsalo para una lista que ya tienes en un spreadsheet. Necesita que las fichas de clientes estén configuradas para el equipo seleccionado."
+    ],
+    "steps": [
+      "Abre <strong>Añadir contactos</strong>, elige <strong>Importar</strong> y después <strong>Archivo</strong>. Sube un archivo CSV, XLSX, XLS u ODS con una fila de cabecera, o elige <strong>Usar un spreadsheet guardado en Documentos</strong>, búscalo y selecciónalo. Un spreadsheet guardado se lee como estaba cuando se guardó; los cambios posteriores no se incluyen.",
+      "Si Nessie no puede saber qué contienen las columnas, te pide que <strong>Indica qué contiene cada columna.</strong> Elige un campo, <strong>Omitir</strong> o <strong>Un dato nuevo…</strong> para cada columna. Una columna debe contener el nombre. Usa <strong>Cambiar hoja o fila de cabecera</strong> si leyó la equivocada.",
+      "Revisa las personas encontradas. Desmarca a quien no quieras, busca con <strong>Buscar entre estas personas</strong> y abre <strong>Mostrarlas</strong> para ver las filas que no se pueden añadir, como una dirección de correo incorrecta o un número de teléfono sin su prefijo de país. <strong>Cambiar</strong> junto a las columnas vuelve a la asignación.",
+      "Elige una lista en <strong>Añadir a la lista</strong> si quieres y pulsa <strong>Añadir … contactos</strong>. Las personas que ya están en tus contactos no se añaden dos veces, pero sí se unen a la lista.",
+      "Cuando termine, <strong>Ver cuáles</strong> enumera lo que pasó con cada fila. <strong>Abrir persona</strong> muestra la ficha, <strong>Reenviar esta fila</strong> vuelve a intentar una dudosa, y <strong>Descargar problemas en CSV</strong> guarda las filas que tuvieron problemas."
+    ],
+    "after": [
+      "Una importación admite un archivo de hasta 8 MB, 10.000 filas, 100 columnas y 20 hojas de cálculo.",
+      "Cerrar el cuadro mientras se añade pausa la importación. Abre <strong>Añadir contactos</strong> de nuevo para <strong>Reanudar importación</strong> o <strong>Dejar fuera el resto</strong>. Las filas preparadas se borran cuando termina o se cancela la importación, o pasadas 24 horas.",
+      "Una fila dudosa podría tener ya una ficha. Comprueba tu CRM antes de importarla de nuevo.",
+      "Si el CRM tiene que aprobar primero un dato nuevo, no se escribe nada hasta que lo apruebes allí y vuelvas a intentarlo.",
+      "Las importaciones también se pueden enviar mediante la <api>API</api>, que funciona como tú, con tus permisos y los mismos pasos y límites. Una <connect>aplicación de IA conectada</connect> también puede ejecutar una."
+    ]
+  },
+  "peopleList": {
+    "title": "Encontrar personas en la lista",
+    "text": [
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Personas</strong> muestra el <strong>Nombre</strong>, los <strong>Canales</strong>, la <strong>Etapa del ciclo de vida</strong>, el <strong>Correo</strong> y el <strong>Teléfono</strong> de cada persona, y cuántas conversaciones están <strong>Abiertas</strong>."
+    ],
+    "items": [
+      "<strong>Buscar personas</strong> busca en nombres, direcciones de correo y números de teléfono. Se oculta mientras filtras por etapa.",
+      "Si tienes más de un equipo, elige un equipo o <strong>Todos los equipos</strong>. En un solo equipo, <strong>Todas las etapas del ciclo de vida</strong> reduce la lista a una etapa.",
+      "Los contactos que todavía no están en tu CRM aparecen primero, y después los que están <strong>En tu CRM</strong>. <strong>Mostrar todo</strong> abre el resto.",
+      "Cuando la lista muestra una sola cuenta, una etiqueta <strong>Alcanzado a través de</strong> la nombra.",
+      "Cada fila tiene <strong>Añadir a la lista</strong>. La página tiene <strong>Añadir contactos</strong> y <strong>Eliminados</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Añadir campos personalizados",
+    "text": [
+      "Los campos personalizados guardan lo que la ficha estándar no recoge, como un número de socio o una fecha de contrato. Abre <strong>Campos</strong> en la parte superior de <strong>Personas</strong>, <strong>Empresas</strong> o <strong>Ubicaciones</strong>. Solo los propietarios y administradores del equipo pueden añadirlos o cambiarlos."
+    ],
+    "steps": [
+      "Pulsa <strong>Añadir campo</strong>, ponle un <strong>Nombre</strong> y elige un <strong>Tipo</strong>, por ejemplo <strong>Texto</strong>, <strong>Número</strong>, <strong>Fecha</strong>, <strong>Sí / no</strong>, <strong>Elección de una lista</strong> o <strong>Enlace a un registro</strong>.",
+      "Para una lista de opciones, añádelas con <strong>Añadir opción</strong>. Activa <strong>Puede contener más de un valor</strong> si una ficha puede necesitar varios.",
+      "Añade un <strong>Texto de ayuda</strong> para explicar el campo a quien lo rellene, y después pulsa <strong>Guardar</strong>."
+    ],
+    "after": [
+      "El tipo de un campo no se puede cambiar después de crearlo, y las opciones existentes no se pueden eliminar. <strong>Archivar</strong> oculta un campo; sus valores se conservan en el historial del CRM. Algunos campos los gestiona el CRM y son solo de lectura."
+    ]
+  },
+  "crmStages": {
+    "title": "Cambiar las etapas del ciclo de vida en las fichas",
+    "text": [
+      "Las etapas de la ficha de una persona son las de tu propio CRM. Son distintas de las etapas de venta que usan la Bandeja de entrada y la Bandeja de salida, descritas en <clients>la guía de Clientes</clients>."
+    ],
+    "steps": [
+      "Abre la opción <strong>Etapa del ciclo de vida</strong> de una ficha y elige <strong>Editar estas etapas del ciclo de vida</strong>, si se te ofrece.",
+      "Cambia el nombre de una etapa, elige su icono y color, elimínala, o pulsa <strong>Añadir etapa</strong>. Puede haber hasta 30.",
+      "Tus cambios se guardan a medida que los haces. Las etapas eliminadas se mantienen en los registros históricos."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Fusionar un contacto que todavía no está en el CRM",
+    "text": [
+      "Cuando alguien escribió desde una dirección o un número nuevo, puedes unir ese contacto al que ya tienes, antes de crear una ficha o sin crearla."
+    ],
+    "steps": [
+      "Abre <strong>Aún no están en tu CRM</strong> y pulsa <strong>Vincular</strong> para abrir el contacto. También puedes <strong>Vincular a una persona</strong> o <strong>Crear una persona</strong> desde ahí.",
+      "En <strong>Correos y números</strong>, pulsa <strong>Fusionar con…</strong> y busca por nombre, dirección o número el contacto que es la misma persona.",
+      "Elige <strong>Conservar este contacto</strong> o <strong>Conservar esta ficha</strong>. Marca <strong>Fusionar también las fichas en DeepCRM</strong> si ambas tienen una ficha que quieras unir, y pulsa <strong>Fusionar</strong>."
+    ],
+    "after": [
+      "<strong>Deshacer fusión</strong> deshace una fusión. El historial del contacto muestra lo que se fusionó. Solo un gestor de cada canal por el que llegaron los contactos puede fusionarlos.",
+      "Para separar una dirección o un número, abre su menú y elige <strong>Mover a un contacto nuevo</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Explorar otros tipos de registro",
+    "text": [
+      "Tu CRM puede guardar otros tipos de registro además de personas, empresas y ubicaciones. Qué tipos existen depende del CRM de tu equipo."
+    ],
+    "steps": [
+      "Abre un registro, ve a <strong>Detalles</strong> y pulsa <strong>Abrir lista de registros</strong>. Los administradores también pueden abrir <strong>Campos</strong>, después <strong>Datos personalizados</strong> y <strong>Tipos de registro</strong>, y elegir un tipo.",
+      "Usa <strong>Buscar registros</strong> para encontrar uno, o <strong>Crear registro</strong> para añadir uno.",
+      "En <strong>Mostrar registros</strong>, cambia entre registros <strong>Activa</strong> y <strong>Eliminados</strong>."
+    ]
   }
 }

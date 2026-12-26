@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Pearaamat hoiab sinu meeskonna raamatupidamist: kontoplaani, sinna kantud päevikud ja suletud perioodid. Aruanded näitavad sinu kassat ja raamatupidamislikku seisu ning kuu lõpus saad alla laadida raamatupidajale mõeldud kandepaketi.",
+      "Kassakanded, arved ja tarnijaarved jõuavad raamatupidamisaruanneteni alles pärast seda, kui oled need pearaamatusse kandnud."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Pearaamatu seadistus</strong>, raamatute ja kontode seadistamiseks.",
+      "<strong>Rahandus</strong> › <strong>Pearaamat</strong>, kus on <strong>Kontoplaan</strong>, <strong>Päevikud ja tegevus</strong>, <strong>Allikate ülevaatus</strong> ja <strong>Perioodi lõpetamine</strong>.",
+      "<strong>Rahandus</strong> › <strong>Aruanded</strong>, kus on <strong>Kassa aruanded</strong> ja <strong>Raamatupidamisaruanded</strong>. Rahanduse ülevaates on ka nupp <strong>Aruanded</strong>.",
+      "<strong>Rahandus</strong> › <strong>Kuu lõpp</strong>.",
+      "<strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Aruandlus</strong>, aruandlusvaluuta ja vahetuskursside jaoks."
+    ],
+    "after": [
+      "Nessie rakendustel iPhone'i, iPadi ja Androidi jaoks on oma pearaamatu, väljavõtte ja kuu lõpu ekraanid."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Nõustu Rahanduse tingimustega ja kontrolli oma ligipääsu lehel <finance>Rahandus: alusta siit</finance>. Pearaamatus nähtav ja tehtav sõltub sinu rahanduse ligipääsust valitud meeskonnas.",
+      "Registreeri kõigepealt raha: vaata <financeCash>kassaraamatut</financeCash>, <financeInvoicing>arveldust</financeInvoicing> ja <financeSuppliers>tarnijaid ning arveid</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Seadista raamatud",
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Pearaamatu seadistus</strong>.",
+      "Vali <strong>Raamatu valuuta</strong> ja <strong>Esimene raamatupidamiskuupäev</strong> ning vali <strong>Seadista raamatud</strong>. Neid kumbagi ei saa hiljem muuta.",
+      "Lisa oma kontod ja kanna avasaldod, mis on dateeritud esimese raamatupidamiskuupäevaga."
+    ]
+  },
+  "accounts": {
+    "title": "Koosta kontoplaan",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Pearaamat</strong> › <strong>Kontoplaan</strong> ja vali <strong>Lisa konto</strong>.",
+      "Sisesta <strong>Konto kood</strong> ja <strong>Konto nimi</strong> ning vali <strong>Konto tüüp</strong>: <strong>Vara</strong>, <strong>Kohustus</strong>, <strong>Omakapital</strong>, <strong>Tulu</strong> või <strong>Kulu</strong>.",
+      "Konto rea valimisel näed päevikuid, mis seda kontot kasutavad."
+    ]
+  },
+  "journals": {
+    "title": "Kanna päevikud ja tühista need",
+    "steps": [
+      "Ava <strong>Pearaamat</strong> › <strong>Päevikud ja tegevus</strong> ja vali <strong>Uus päevik</strong>. Vaja on vähemalt kahte kontot.",
+      "Vali <strong>Päeviku tüüp</strong>: <strong>Avasaldod</strong>, <strong>Käsitsi päevik</strong>, <strong>Eraldis</strong> või <strong>Korrigeerimine</strong>. Avasaldod peavad olema dateeritud esimese raamatupidamiskuupäevaga.",
+      "Sisesta <strong>Raamatupidamiskuupäev</strong> ja kirjeldus ning täida iga rida: konto, deebet või kreedit ja summa. Rohkemate ridade jaoks kasuta <strong>Lisa rida</strong>. Deebeti ja kreedi summad peavad klappima.",
+      "Vali <strong>Kanna päevik</strong>."
+    ],
+    "after": [
+      "Kantud päeviku parandamiseks ava see ja vali <strong>Tühista päevik</strong>. Anna kuupäev avatud perioodis ja põhjus. Tühistamine kannab iga rea vastasküljele ning algne päevik jääb ajalukku."
+    ]
+  },
+  "sources": {
+    "title": "Kanna salvestatud kanded pearaamatusse",
+    "text": [
+      "Allikate ülevaates on loetletud sinu salvestatud rahanduskanded: <strong>Kassatehing</strong>, <strong>Väljastatud arve või kreeditarve</strong>, <strong>Kliendi makse</strong>, <strong>Kliendi tagasimakse</strong>, <strong>Tarnijaarve</strong> ja <strong>Tarnijaarve korrigeerimine</strong>. Iga liigi nägemiseks muuda filtrites <strong>Kande tüüp</strong>."
+    ],
+    "steps": [
+      "Ava <strong>Pearaamat</strong> › <strong>Allikate ülevaatus</strong>.",
+      "Kande puhul, mis on märgitud <strong>Ootab ülevaatust</strong>, vali <strong>Vaata üle enne kandmist</strong>.",
+      "Kontrolli kirjeldust, vali iga rea jaoks konto ja pool ning veendu, et deebet ja kreedit vastavad kande summale.",
+      "Vali <strong>Kanna päevik</strong>."
+    ],
+    "after": [
+      "Muus valuutas kanne näitab <strong>Vajab täpset kurssi</strong>, kuni salvestad selle kuupäeva kursi menüüs <strong>Rahandusseaded</strong> › <strong>Aruandlus</strong>.",
+      "Kassatehingu, kliendimakse või tagasimakse puhul võib Nessie pakkuda sobivaid kandeid. Kui kaks kannet kirjeldavad sama raha, vali jaotises <strong>Sama makse või tagasimakse</strong> vastav sobitus, et see kantaks ainult üks kord. Kande kandmiseks eraldi vali <strong>Kanna see kanne eraldi</strong> ja märgi põhjus.",
+      "Kui kande kuupäev on suletud perioodis, anna avatud perioodi raamatupidamiskuupäev ja <strong>Korrigeerimise põhjus</strong>. Päevik säilitab algse kuupäeva ja põhjuse.",
+      "Agendi või ühendatud programmi tehtud pearaamatu muudatused ootavad jaotises <strong>Pearaamatu kinnitused</strong>. Vaata <financeAgents>Xerot, CFO agenti ja rahanduse kinnitusi</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Sulge raamatupidamisperiood",
+    "text": [
+      "Sulgemine lukustab valitud kuupäeva ja kõik varasemad kuupäevad jäädavalt. Vaata enne üle aruanded ja kandmata kanded."
+    ],
+    "steps": [
+      "Ava <strong>Pearaamat</strong> › <strong>Perioodi lõpetamine</strong>.",
+      "Sisesta <strong>Sulge kuni (kaasa arvatud)</strong>. Nessie näitab, mitu allikakannet on sel kuupäevani veel kandmata.",
+      "Vali <strong>Allikate ülevaatus</strong>, et neid kontrollida. Kui mõni jääb kandmata ja sulged siiski, märgi ära <strong>Olen selle sulgemise jaoks üle vaadanud kandmata allikakanded.</strong>",
+      "Sisesta põhjus ja vali <strong>Sulge periood</strong>."
+    ],
+    "after": [
+      "Hiljem leitud kande kanna korrigeerimisena avatud perioodi kuupäevaga."
+    ]
+  },
+  "cashReports": {
+    "title": "Vaata kassasaldosid ja rahavoogu",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Aruanded</strong> › <strong>Kassa aruanded</strong>.",
+      "Filtrites määra <strong>Alates</strong> ja <strong>Kuni</strong>, vali aruandlusvaluuta, kui soovid teisendatud summasid, ja vali <strong>Rakenda periood</strong>.",
+      "Kontrolli saldosid lõppkuupäevani, sealhulgas arhiveeritud kontodel.",
+      "Vali jaotises <strong>Rahavoog</strong> valuuta, et filtreerida <strong>Allikakandeid</strong>, ja ava kanne, et näha selle kirjet."
+    ],
+    "after": [
+      "<strong>Rahavoog</strong> näitab laekumisi, väljamakseid ja netoliikumist iga algse valuuta kohta. Ülekanded on allikakannete hulgas, aga rahavoo summades neid ei ole. Parandused loetakse korrigeerimise kuupäeval.",
+      "Teisendatud summad kasutavad iga kande raamatupidamiskuupäeva kurssi ning ütlevad, mitu kannet jäeti välja. Selle teate kõrval olev nupp <strong>Eelistused</strong> avab menüü <strong>Rahandusseaded</strong> › <strong>Aruandlus</strong>, kus saad puuduvad kursid lisada."
+    ]
+  },
+  "statements": {
+    "title": "Loe raamatupidamisaruandeid",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Aruanded</strong> › <strong>Raamatupidamisaruanded</strong> ja määra filtrites periood.",
+      "Vali <strong>Proovibilanss</strong>, <strong>Kasum ja kahjum</strong> või <strong>Bilanss</strong>.",
+      "Konto rea avamisel näed selle kandeid ja kande avamisel näed selle päevikut. Tagasi aruannete juurde pääsed nupust <strong>Tagasi aruannete juurde</strong>.",
+      "Vali <strong>Hoia see versioon lingis</strong>, et kuupäevad ja päeviku asukoht oleksid fikseeritud ning hilisemad kanded ei muudaks selle lingi arve.",
+      "Laadi ekraanil olev versioon alla kujul <strong>CSV</strong> või <strong>JSON</strong>."
+    ],
+    "after": [
+      "Aruanded sisaldavad ainult kantud päevikuid kuni näidatud päeviku asukohani. <strong>Vaata allikakandeid üle</strong> viib sind samade kuupäevade kannete juurde."
+    ]
+  },
+  "monthEnd": {
+    "title": "Sulge kuu ja saada raamatupidajale kanded",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Kuu lõpp</strong> ja vali <strong>Kuu</strong>. Alguses on valitud eelmine kuu.",
+      "Tee kontrollid: <strong>Sisestamist ootavad kviitungid</strong>, <strong>Sobitamata panga read</strong> ja <strong>Kandmata allikad kuu lõpuni</strong>. Alles jäänud kirje avamiseks vali rida.",
+      "Kui soovid kuu pearaamatus lukustada, vali <strong>Perioodi lõpetamine</strong>.",
+      "Esitamise kinnituse või muu tõendi lisamiseks seosta see selle meeskonna piletiga, vali <strong>Seosta esitamise tõend piletist</strong> ja vali fail.",
+      "Kui jaotises <strong>Pakend riigi jaoks</strong> ilmub riigi valik, vali riik või <strong>Sisemine ülevaatus</strong>. Riigipakendid katavad 2026. aasta kuid.",
+      "Kui võid eksportida palgaandmeid, märgi <strong>Kaasa lõplik palgaarvestus</strong>, et need oleksid samas ZIP-failis.",
+      "Vali <strong>Laadi kuu ZIP alla</strong>."
+    ],
+    "after": [
+      "Ava ZIP-failis <code>manifest.json</code> enne, kui seda jagad. See loetleb, mis on lisatud, ja teadaolevad puudujäägid, näiteks puuduvad väärtused või algfailid. Suur pakend tuleb nummerdatud failidena koos indeksiga: hoia need samas kaustas ja ava .001-fail 7-Zipiga.",
+      "Pakend sisaldab selle meeskonna kannetest koostatud töödokumente. Nõutavad deklaratsioonid esitab sinu raamatupidaja eraldi, Nessie ei esita midagi. Volitatud palgapersonal saab palga töödokumendid alla laadida ka ise: vaata <financePayroll>Palgaarvestust</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Külmuta kassaeksport raamatupidajale",
+    "steps": [
+      "Menüüs <strong>Rahandus</strong> › <strong>Aruanded</strong> › <strong>Kassa aruanded</strong> rakenda periood.",
+      "Jaotises <strong>Raamatupidaja eksport</strong> vali <strong>Külmuta eksport</strong>.",
+      "Salvestatud aja kõrval vali <strong>CSV</strong> või <strong>JSON</strong>. Sama andmete allalaadimiseks hiljem rakenda sama periood ja kasuta salvestatud eksporti."
+    ],
+    "after": [
+      "Külmutatud eksport säilitab algsaldod ja lõppsaldod, kassakanded, kursid, panga väljavõtte andmed ning lingid algdokumentidele. Lõppkuupäevani ulatuvad nõuded ja tarnijaarved on lisatud, kui sul on neile ligipääs, ning fail loetleb kõik jaotised, mille ta jättis välja. Nõudeid sisaldava ekspordi allalaadimiseks pead neile ligi pääsema.",
+      "Meeskond, kes on sisestanud nõudeid, saab eksportida külmutada enne kassakonto lisamist, kui sul on lubatud vaadata ja luua kassakandeid ning lugeda nõudeid."
+    ]
+  },
+  "reporting": {
+    "title": "Määrake aruandluse eelistused ja vahetuskursid",
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Aruandlus</strong>.",
+      "Vali <strong>Aruandlusvaluuta</strong>, <strong>Aruandluse ajavöönd</strong> ning kuu ja päev, millal sinu majandusaasta algab, ja vali <strong>Salvesta aruandluse eelistused</strong>.",
+      "Konversioonikursi salvestamiseks vali <strong>Lisa vahetuskurss</strong>. Sisesta kaks valuutat, kursi kuupäev, kurss ja selle allikas ning vali <strong>Salvesta vahetuskurss</strong>.",
+      "Salvestatud kursi asendamiseks ava see ja vali <strong>Paranda kurss</strong>. Varasemad versioonid jäävad ajalukku.",
+      "Valuutapaari, kuupäeva ja summa kontrollimiseks kasuta <strong>Eelvaata teisendust</strong>."
+    ],
+    "after": [
+      "Nessie teisendab ainult siis, kui salvestatud kurss vastab suunale ja täpsele kuupäevale. Algne summa ja valuuta jäävad nii, nagu need salvestati. Majandusaasta ei saa alata 29. veebruaril."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Raamatutes",
+        "meaning": "Kandel on pearaamatus päevik."
+      },
+      {
+        "term": "Ootab ülevaatust",
+        "meaning": "Kanne on salvestatud ja ootab, et sa selle pearaamatusse kannaksid."
+      },
+      {
+        "term": "Vajab täpset kurssi",
+        "meaning": "Ükski salvestatud vahetuskurss ei vasta kande valuutale ja kuupäevale."
+      },
+      {
+        "term": "Enne avamise kuupäeva",
+        "meaning": "Kanne on dateeritud enne sinu esimest raamatupidamiskuupäeva."
+      },
+      {
+        "term": "Suletud perioodis",
+        "meaning": "Kande kuupäev on lukustatud, seega kantakse see korrigeerimisena."
+      },
+      {
+        "term": "Kantud pärast seda aruannet",
+        "meaning": "Päevik kanti pärast aruande versiooni, mida loed."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Raamatud kuuluvad valitud meeskonnale. Mitte midagi ei jagata teise meeskonnaga.",
+      "Kassa aruanded koostatakse kassakannetest ja raamatupidamisaruanded kantud päevikutest, seega võivad nende summad erineda.",
+      "Kassa aruanded ei ole seadusjärgse kasumi ega makstava maksu aruanne."
+    ]
+  }
+}

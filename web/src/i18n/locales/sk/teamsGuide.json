@@ -1,0 +1,207 @@
+{
+  "intro": "Vaša organizácia drží vaše tímy a každý tím drží vlastnú prácu. Vlastníci a správcovia organizácie používajú túto stránku na vytváranie tímov, dávanie im názvov a adries, nastavenie vzhľadu organizácie a archiváciu tímu, ktorý už nie je potrebný.",
+  "how": {
+    "title": "Ako spolu súvisia organizácia, tímy a projekty",
+    "text": [
+      "Vaša organizácia má jeden alebo viac tímov. Každý tím má vlastné projekty, konverzácie, agentov, dokumenty a prepojenia. Projekt žije v jednom tíme.",
+      "Tímy sú oddelené. To, čo jeden tím vytvorí, sa v inom nezobrazí, ani vlastníkovi či správcovi organizácie. Ak chcete pracovať v inom tíme, prepnite sa na neho. Organizácia zdieľa svojich ľudí, svojich vlastníkov a správcov, svoje nastavenia a svoju fakturáciu."
+    ],
+    "items": [
+      "<strong>Vlastník</strong> alebo <strong>Admin</strong> organizácie spravuje organizáciu a jej tímy. Obaja majú rovnaké oprávnenia na správu. Vlastníctvo môže preniesť iba vlastník.",
+      "Vlastník alebo správca jedného tímu spravuje ľudí v tom tíme: jeho členov, hostí a dohliadané členy. Pozrite si <people>Ľudia a prihlasovanie</people>.",
+      "<strong>Správca fakturácie</strong> vidí spoločný kreditový zostatok organizácie a môže platiť. Pozrite si <billing>Fakturácia</billing>."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "Otvorte <strong>Admin</strong> → <strong>Ľudia</strong>, potom <strong>Prehľad</strong>, <strong>Tímy</strong> alebo <strong>Organizácia</strong> pod <strong>Ľudia a organizácia</strong>.",
+      "Ak chcete vytvoriť tím, otvorte názov alebo obrázok aktuálneho tímu, aby ste otvorili <strong>Tímy</strong>, a potom vyberte <strong>Pridať tím alebo rodinu</strong>."
+    ],
+    "after": [
+      "<strong>Prehľad</strong> a <strong>Organizácia</strong> sú pre vlastníkov a správcov organizácie. Ostatní ľudia vidia zoznam tímov, ale nemôžu ho meniť."
+    ]
+  },
+  "overview": {
+    "title": "Skontrolujte, čo čaká na rozhodnutie",
+    "text": [
+      "<strong>Prehľad</strong> vypisuje iba to, čo čaká na rozhodnutie. Kliknutím na riadok otvoríte stránku, na ktorej to rozhodnete."
+    ],
+    "items": [
+      "Pozvánky, ktoré nikto neprijal, vrátane tých, ktoré čakajú na schválenie u vášho poskytovateľa prihlasovania.",
+      "Plány, ktoré prestali bežať.",
+      "Lístky čakajúce na počítač, ktorý je offline.",
+      "Firemné alebo tímové účty, ktoré vyžadujú pozornosť.",
+      "Automatické pravidlá prístupu tímu, ktoré treba znova autorizovať.",
+      "DeepCRM už neudržiava aktuálne nástroje agentov tímu.",
+      "Agenti, ktorí stále používajú model, ktorý bol vypnutý.",
+      "Kredity, ktoré došli, alebo automatické dobitie, ktoré vyžaduje pozornosť."
+    ],
+    "after": [
+      "Keď nič nečaká, stránka hovorí <strong>Nič nevyžaduje rozhodnutie</strong>. Ak niečo nemôže skontrolovať, povie to, aby sa prázdny zoznam nepokladal za úplne v poriadku."
+    ]
+  },
+  "create": {
+    "title": "Vytvorte tím",
+    "text": [
+      "Vlastníci a správcovia organizácie môžu pridať tím do organizácie, v ktorej sú. Na to treba Nessie, ktorá prihlasuje ľudí cez UnlikeOtherAI."
+    ],
+    "steps": [
+      "Otvorte názov alebo obrázok aktuálneho tímu a vyberte <strong>Pridať tím alebo rodinu</strong>.",
+      "Vyberte kartu <strong>V</strong> názve vašej organizácie.",
+      "Zadajte <strong>Názov</strong>. Skontrolujte <strong>Adresu</strong> alebo napíšte vlastnú.",
+      "Stlačte <strong>Vytvoriť tím</strong>."
+    ],
+    "after": [
+      "Nessie otvorí nový tím. Ak chcete namiesto toho vytvoriť samostatnú organizáciu, pozrite si <install>Začíname s Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Premenujte tím a zmeňte jeho adresu",
+    "text": [
+      "V Admine otvorte <strong>Tímy</strong> a stlačte tím. Karta <strong>Všeobecné</strong> obsahuje jeho názov, adresu, obrázok a poskytovateľa hovorov."
+    ],
+    "steps": [
+      "Prepnite sa na tím, ktorý chcete zmeniť. S UnlikeOtherAI sa tím dá premenovať iba zvnútra.",
+      "Napíšte nový <strong>Názov tímu</strong> a stlačte Enter alebo prejdite do iného poľa. Názov sa uloží.",
+      "Ak chcete zmeniť adresu, napíšte novú <strong>Adresu tímu</strong>. Prečítajte si riadok, ktorý ukazuje starú a novú adresu, a potom stlačte <strong>Zmeniť adresu</strong>."
+    ],
+    "items": [
+      "Stará adresa prestane fungovať hneď, ako ju zmeníte.",
+      "Adresa má 2 až 63 znakov: písmená, číslice a pomlčky. Začína a končí písmenom alebo číslicou, nemá dve pomlčky za sebou a nie sú v nej iba čísla. Niektoré slová sú vyhradené.",
+      "Názov patrí vášmu tímu v UnlikeOtherAI, takže keď ho tu premenujete, premenuje sa aj v ostatných produktoch UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Nastavte obrázok tímu",
+    "steps": [
+      "Prepnite sa na tím, otvorte ho z <strong>Tímy</strong> v Admine a na karte <strong>Všeobecné</strong> nájdite <strong>Avatar tímu</strong>.",
+      "Stlačte <strong>Nahrať obrázok</strong> a vyberte obrázok PNG, JPEG alebo WebP do 1 MB. Najlepšie fungujú štvorcové obrázky.",
+      "Ak sa chcete vrátiť k vygenerovanému obrázku, stlačte <strong>Odstrániť</strong>."
+    ],
+    "after": [
+      "Meniť ho môžu iba vlastníci a správcovia organizácie. Obrázok drží UnlikeOtherAI, takže sa zobrazí aj pre tento tím v ostatných produktoch UnlikeOtherAI. Je oddelený od loga organizácie."
+    ]
+  },
+  "calls": {
+    "title": "Vyberte, kde sa otvárajú hovory tímu",
+    "text": [
+      "V časti <strong>Hovory</strong> na karte <strong>Všeobecné</strong> tímu vyberte <strong>Google Meet</strong>, <strong>Jitsi</strong> alebo <strong>Microsoft Teams</strong>. Poskytovateľa, ktorý nie je nastavený pre vašu Nessie, nemožno vybrať. Pozrite si <calls>Hovory</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Skontrolujte, čo tím prepisuje",
+    "text": [
+      "Karta <strong>Prepísania</strong> zobrazuje nastavenia platné pre jeden tím, odkiaľ pochádza každé z nich a či je zamknuté. Kliknutím na riadok otvoríte stránku, na ktorej sa dané nastavenie mení."
+    ],
+    "steps": [
+      "Prepnite sa na tím. Karta iného tímu vás najprv požiada, aby ste sa naň prepli.",
+      "Otvorte tím z <strong>Tímy</strong> a vyberte <strong>Prepísania</strong>."
+    ],
+    "items": [
+      "<strong>Modely</strong>: <strong>Kde bežia modely</strong> a <strong>Lokálne počítače</strong>.",
+      "<strong>Agenti</strong>: <strong>Štýl portrétu agenta</strong> a <strong>Časové pásmo</strong>.",
+      "<strong>Prepojenia</strong>: <strong>Pripojené schránky</strong>, <strong>Prístup k prehliadaču</strong> a <strong>Domovská stránka</strong>.",
+      "<strong>Dokumenty</strong>: <strong>Zdieľanie dokumentov</strong>.",
+      "<strong>Tajomstvá</strong>: <strong>Dostupné kľúče</strong>."
+    ],
+    "after": [
+      "Sivý riadok hovorí, kto môže otvoriť dané nastavenie."
+    ]
+  },
+  "profile": {
+    "title": "Nastavte názov, logo a časové pásmo organizácie",
+    "steps": [
+      "Otvorte <strong>Organizácia</strong> v Admine. Ste na karte <strong>Profil</strong>.",
+      "Zmeňte <strong>Názov organizácie</strong>, potom stlačte Enter alebo prejdite do iného poľa.",
+      "V časti <strong>Logo</strong> stlačte <strong>Nahrať logo</strong> alebo <strong>Nahradiť logo</strong>, nastavte obrázok a stlačte <strong>Uložiť logo</strong>. Najlepšie funguje štvorcový PNG alebo JPG.",
+      "V časti <strong>Časové pásmo</strong> vyberte predvolené pre organizáciu a, ak chcete, aj pre tím, v ktorom ste."
+    ],
+    "after": [
+      "Logo sa zobrazuje v bočnom paneli a na prihlasovacej obrazovke. S UnlikeOtherAI, keď tu premenujete organizáciu, premenuje sa všade, kde sa tento účet používa.",
+      "Predvolené časové pásmo platí pre ľudí, ktorí si svoje nenastavili, a pre prácu agentov, ktorú nikto nespustil, napríklad plán. Nemení osobné časové pásmo nikoho."
+    ]
+  },
+  "theme": {
+    "title": "Dajte svojej organizácii vlastné farby",
+    "text": [
+      "Téma organizácie sa ponúka všetkým v organizácii a je predvolená pre každého, kto si tému nevybral. Ľudia si môžu stále vybrať ľubovoľnú inú tému v <yourSettings>Vaše nastavenia</yourSettings>."
+    ],
+    "steps": [
+      "Otvorte <strong>Organizácia</strong> v Admine a vyberte kartu <strong>Vzhľad</strong>.",
+      "V časti <strong>Vzhľad</strong> vyberte <strong>Svetlý</strong> alebo <strong>Tmavý</strong>.",
+      "Vyberte farbu <strong>Akcent</strong>, potom <strong>Pozadie</strong>. Vypnite <strong>Odvodiť z akcentu</strong>, ak chcete farbu <strong>Bočného panela</strong> vybrať sami.",
+      "Vedľa polí si prečítajte <strong>Kontroly</strong>."
+    ],
+    "after": [
+      "Aplikácia zobrazuje vaše farby, kým ste na tejto stránke, a keď odídete, vráti sa vaša vlastná téma. Ak chcete ponechať tému organizácie, vyberte ju v časti Vzhľad v <yourSettings>Vaše nastavenia</yourSettings>.",
+      "Zmeny sa ukladajú, ako ich robíte. Kombinácia, ktorá neprejde blokujúcou kontrolou, napríklad akcent, ktorý sa na pozadí nevyníka, sa neuloží, kým ju neopravíte. <strong>Kontroly</strong> upozorňujú aj na veci, ktoré sú povolené, ale ťažko čitateľné.",
+      "Ak sa chcete vrátiť k štandardným témam, stlačte <strong>Odstrániť tému</strong>. Každý, kto si tému nevybral, sa vráti na Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Vlastná adresa tímu",
+    "text": [
+      "Doménu, ktorú vlastníte, môžete nasmerovať na jeden tím. Keď ju otvoríte, ľudia sa dostanú na obvyklú adresu tímu, ktorá naďalej funguje."
+    ],
+    "steps": [
+      "Prepnite sa na tím. Otvorte <strong>Admin</strong> → <strong>Podnik</strong> alebo <strong>Organizácia</strong> → <strong>Profil</strong> → <strong>Vlastná doména pre tento tím</strong>.",
+      "Zadajte doménu bez protokolu, portu alebo cesty a stlačte <strong>Uložiť doménu</strong>.",
+      "U svojho poskytovateľa domény pridajte záznamy CNAME a TXT, ktoré Nessie zobrazí. Použite režim iba DNS. Pri koreňovej doméne použite zrovnaný CNAME alebo ALIAS.",
+      "Stlačte <strong>Otestovať DNS</strong>. Keď sú oba záznamy správne, stránka hovorí <strong>Oba záznamy DNS sú správne.</strong> a zobrazí pripojenú adresu."
+    ],
+    "after": [
+      "Zmeny DNS sa môžu dlho šíriť ku každému resolveru. Ak test zlyhá, stránka povie, ktorý záznam treba opraviť. Ak chcete prestať používať svoju doménu, stlačte <strong>Odpojiť doménu</strong>.",
+      "Tieto stránku vidia iba vlastníci a správcovia organizácie v Nessie s prihlasovaním cez UnlikeOtherAI. Ak hovorí, že vlastné domény nie sú nastavené, vaša Nessie ich neponúka."
+    ]
+  },
+  "delete": {
+    "title": "Odstrániť tím",
+    "text": [
+      "Odstránenie tímu ho archivuje a zastaví jeho fakturáciu. Všetci stratia prístup, vrátane pripojených počítačov a programov prihlásených ako ľudia. Tím sa archivuje aj v UnlikeOtherAI a vo všetkých produktoch k nemu pripojených.",
+      "Nič sa nevymaže. Tím sa označí na trvalé odstránenie a toto odstránenie je pozastavené."
+    ],
+    "steps": [
+      "Prepnite sa na tím, ktorý chcete odstrániť.",
+      "Otvorte <strong>Admin</strong> → <strong>Rozšírené</strong> a vyberte <strong>Nebezpečná zóna</strong>.",
+      "Stlačte <strong>Odstrániť tím</strong>, potom <strong>Áno, pokračovať</strong>.",
+      "Prečítajte si druhú otázku a stlačte <strong>Áno, odstrániť tím</strong>. Ak chcete zastaviť pri ktorejkoľvek otázke, stlačte <strong>Ponechať tím</strong>."
+    ],
+    "after": [
+      "Toto môže urobiť iba vlastník alebo správca organizácie prihlásený cez UnlikeOtherAI. Správcovia samotného tímu môžu otvoriť <strong>Nebezpečná zóna</strong>, ale tím odstrániť nemôžu."
+    ]
+  },
+  "archived": {
+    "title": "Po archivovaní tímu",
+    "text": [
+      "Nessie zobrazuje <strong>Archivuje sa</strong> a za ním názov tímu, kým zastavuje fakturáciu. Môže to trvať niekoľko minút. Potom potvrdí, že tím je archivovaný, že všetci boli odhlásení a že fakturácia sa zastavila. Stlačte <strong>Pokračovať na prihlásenie</strong>.",
+      "Ak vidíte <strong>Archivácia nepotvrdená</strong>, fakturácia a prístup môžu byť stále aktívne. Skontrolujte pripojenie a stlačte <strong>Skúsiť znova</strong>. <strong>Odísť bez potvrdenia</strong> vás zavedie na prihlásenie bez tohto potvrdenia.",
+      "Ostatné tímy a predplatné pre celú organizáciu nie sú ovplyvnené. Už uskutočnené platby, zostatky a právne záznamy sa uchovávajú."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Organizácia",
+        "meaning": "Vaša firma alebo skupina. Drží tímy, ľudí a fakturáciu."
+      },
+      {
+        "term": "Tím",
+        "meaning": "Samostatný priestor pre prácu s vlastnými projektmi, konverzáciami a agentmi."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Kus práce v jednom tíme."
+      },
+      {
+        "term": "Pre celú organizáciu",
+        "meaning": "Tím, do ktorého patrí každý v organizácii, vrátane ľudí, ktorí sa pridajú neskôr."
+      },
+      {
+        "term": "Nastavuje organizácia, Zamknuté organizáciou",
+        "meaning": "Na karte <strong>Prepísania</strong>: odkiaľ hodnota pochádza a či ju tím môže zmeniť."
+      }
+    ]
+  }
+}

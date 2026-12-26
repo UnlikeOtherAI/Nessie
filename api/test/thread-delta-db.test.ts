@@ -266,6 +266,14 @@ dbTest('scrolled thread message delta returns edits, user/agent reactions, repli
   })
   assert.ok(linkDelta.data.some((m) => m.id === scrolledAttach.id), 'linking attachment by UPDATE must bump updated_at')
   assert.ok(linkAnchor)
+  // In-place changes count too: an attachment renamed, a reaction edited.
+  await prisma.$executeRaw`UPDATE "messages" SET "updated_at" = NOW() - INTERVAL '5 minutes' WHERE "thread_id" = ${thread.id}::uuid`
+  await prisma.attachment.update({ where: { id: orphanAttachment.id }, data: { filename: 'renamed.txt' } })
+  await prisma.messageReaction.updateMany({ where: { messageId: latestMsg.id, agentId: agent.id }, data: { emoji: '👀' } })
+  const touched = await prisma.message.findMany({
+    where: { threadId: thread.id, updatedAt: { gt: new Date(Date.now() - 60_000) } }, select: { id: true },
+  })
+  assert.deepEqual(touched.map((m) => m.id).sort(), [scrolledAttach.id, latestMsg.id].sort())
 
   // 13. Regression H4: restricted message with basisScopes is always re-evaluated on delta even without updated_at bump
   const secretChannel = await prisma.channel.create({

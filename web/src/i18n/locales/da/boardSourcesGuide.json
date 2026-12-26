@@ -127,5 +127,29 @@
     "after": [
       "Disse flytninger kræver <strong>Læs og skriv</strong>. Når nogen lukker et issue i GitHub, vises det i <strong>Lukket</strong>, uanset hvordan det blev lukket, eller om det stadig har statusetiketten."
     ]
+  },
+  "providers": {
+    "title": "Hvad hver udbyder kræver",
+    "text": [
+      "Hvilke knapper du ser under <strong>Konto</strong>, afhænger af, hvordan din Nessie er sat op. Jira og Trello vises kun, når login til dem er sat op."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Log ind, eller indsæt et personligt adgangstoken med de rettigheder, der er angivet under <before>Før du begynder</before>. Under <strong>Hvad der skal hentes ind</strong> vælger du et repository eller et projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Log ind på Jira. Under <strong>Hvad der skal hentes ind</strong> vælger du et projekt; listen viser sitet og projektnøglen ved siden af hvert navn."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Log ind på Trello. Under <strong>Hvad der skal hentes ind</strong> vælger du en af dine åbne tavler."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Indsæt en <strong>Personlig API-nøgle</strong>, eller log ind, hvor det tilbydes. Opret nøglen i Linear under Indstillinger → Sikkerhed og adgang. Giv den Læs for at kopiere et team over på en tavle, eller Læs og Skriv, hvis det at flytte et kort her skal flytte issuet. Under <strong>Hvad der skal hentes ind</strong> vælger du et team."
+      }
+    ]
   }
 }

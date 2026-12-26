@@ -368,7 +368,7 @@ struct DevDoorway: View {
         Button(devText("common.setupDoorway.action", ["place": [
           devText("shell.navigation.admin"), devText("shell.adminNav.adminNavigation.groups.computers")
         ].joined(separator: " › ")])) { navigate("/admin/computers") }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.prominent)
         if let guide = URL(string: "https://nessie.works/docs/executors") {
           Link(devText("doorway.guide"), destination: guide)
         }

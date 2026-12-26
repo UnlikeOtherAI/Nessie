@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Skonfigurujesz zespół wymyślonego studia projektowego, Juniper Studio. Na końcu zespół będzie miał własną nazwę i zdjęcie, zaproszeni zostaną dwaj współpracownicy, jeden z nich jako administrator, a twój profil będzie pokazywał twoje zdjęcie i imię, którym zwracają się do ciebie agenci."
+    ],
+    "items": [
+      "Konto Nessie Cloud, które jest właścicielem organizacji, na przykład to, za pomocą którego właśnie się zarejestrowałeś. Zobacz <signUp>Pierwsze kroki z Nessie Cloud</signUp>.",
+      "Adresy e-mail dwóch współpracowników.",
+      "Kwadratowe zdjęcie dla zespołu i twoje zdjęcie w formacie PNG lub JPEG. Zdjęcie zespołu musi mieć 1 MB lub mniej."
+    ]
+  },
+  "name": {
+    "title": "1. Nazwij zespół",
+    "text": [
+      "Nazwa i zdjęcie mówią współpracownikom, do którego zespołu dołączyli. Zmieniać je mogą tylko właściciele i administratorzy organizacji."
+    ],
+    "steps": [
+      "W lewym pasku wybierz <strong>Administracja</strong>, a potem <strong>Osoby</strong>. W sekcji <strong>Osoby i organizacja</strong> wybierz <strong>Zespoły</strong> i naciśnij swój zespół. Otworzy się karta <strong>Ogólne</strong>.",
+      "W polu <strong>Nazwa zespołu</strong> wpisz <strong>Juniper Studio</strong> i naciśnij Enter. Strona pokaże <strong>Zapisano</strong>.",
+      "W sekcji <strong>Awatar zespołu</strong> naciśnij <strong>Prześlij obraz</strong> i wybierz zdjęcie zespołu. Nowe zdjęcie pojawi się obok przycisku."
+    ],
+    "after": [
+      "Przełącznik zespołów pokazuje teraz Juniper Studio i jego zdjęcie."
+    ]
+  },
+  "invite": {
+    "title": "2. Zaproś dwóch współpracowników",
+    "text": [
+      "Zanim kogokolwiek zaprosisz, ustaw, co nowi członkowie mogą otwierać. Członkowie zawsze mogą korzystać z Dokumentów i Kanałów."
+    ],
+    "steps": [
+      "Wybierz <strong>Administracja</strong>, a potem <strong>Osoby</strong>. Na karcie <strong>Członkowie</strong> otwórz <strong>Domyślne ustawienia sekcji zespołu</strong> i ustaw <strong>Dev</strong> na <strong>Odmów</strong>, bo nikt w studiu nie pisze oprogramowania. Pozostałe sekcje zostaw bez zmian.",
+      "Naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś e-mailem</strong>. W polu <strong>E-mail</strong> wpisz <strong>sam@example.com</strong>, używając prawdziwego adresu współpracownika, potem w polu <strong>Imię (opcjonalnie)</strong> wpisz <strong>Sam</strong> i naciśnij <strong>Wyślij zaproszenie</strong>. Pojawi się komunikat <strong>Zaproszenie wysłane</strong>.",
+      "Drugiego współpracownika zaproś tak samo, podając jego adres i imię <strong>Priya</strong>.",
+      "Otwórz kartę <strong>Oczekujące zaproszenia</strong>. Oba zaproszenia są na liście, dopóki współpracownicy nie przyjmą ich przez e-mail."
+    ]
+  },
+  "admin": {
+    "title": "3. Ustaw jednego współpracownika jako administratora",
+    "text": [
+      "Osoby, które zapraszasz, dołączają jako członkowie. Sam będzie ci pomagał prowadzić zespół, więc zostanie administratorem. Zrób to, gdy Sam przyjmie zaproszenie."
+    ],
+    "steps": [
+      "Na karcie <strong>Członkowie</strong> naciśnij Sam.",
+      "W sekcji <strong>Rola</strong> wybierz <strong>Administracja</strong>. Zmiana zapisuje się od razu po wyborze."
+    ],
+    "after": [
+      "Wiersz Sam na karcie <strong>Członkowie</strong> pokazuje teraz <strong>Administracja</strong>. Priya pozostaje <strong>Członek</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Ustaw swój profil",
+    "steps": [
+      "Otwórz menu konta i wybierz <strong>Twoje ustawienia</strong>, a potem <strong>Profil</strong>, jeśli nie jest już otwarty.",
+      "Pod zdjęciem naciśnij <strong>Zamień zdjęcie</strong> (jeśli go nie ma, przycisk nazywa się <strong>Prześlij zdjęcie</strong>), wybierz plik, ustaw go i naciśnij <strong>Zapisz zdjęcie</strong>. Pojawi się twoje nowe zdjęcie.",
+      "W sekcji <strong>Jak wyglądasz</strong> wpisz w polu <strong>Imię lub forma zwracania się</strong> to, jak agenci mają się do ciebie zwracać, na przykład <strong>Alex</strong>, i naciśnij <strong>Zapisz</strong>. Strona pokaże <strong>Zapisano.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Przełącznik zespołów pokazuje <strong>Juniper Studio</strong> z twoim zdjęciem. <strong>Administracja</strong> → <strong>Osoby</strong> wymienia ciebie, a po przyjęciu zaproszeń także Sama i Priyę."
+    ],
+    "items": [
+      "Zaproszenie nie zostało wysłane, bo Nessie prosi o płatność albo pisze, że wszystkie miejsca są zajęte: zobacz <seats>Miejsca i zaproszenia</seats>.",
+      "Zaproszenie pokazuje <strong>Czeka na zatwierdzenie przez administratora organizacji.</strong> Najpierw musi je zatwierdzić twój dostawca logowania. Zobacz <approval>Zaproszenia czekające na zatwierdzenie</approval>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<firstChannel>Załóż kanał, rozmawiaj, odpowiadaj w wątku i dzwoń</firstChannel>.",
+      "<roles>Wybierz odpowiedni poziom dostępu</roles> opisuje każdą rolę i ustawienie sekcji.",
+      "<teams>Zespoły i twoja organizacja</teams> opisuje nazwę organizacji, logo, kolory i kolejne zespoły.",
+      "<yourSettings>Twoje ustawienia</yourSettings> opisuje powiadomienia, wygląd i połączone konta."
+    ]
+  }
+}

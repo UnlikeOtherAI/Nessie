@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Csevegőbuborékot helyez el a weboldalán, hagyja, hogy egy ügynök a saját jegyzetei alapján válaszoljon a látogatónak, majd átveszi a beszélgetést, és maga válaszol. Lesz egy működő csatornája, amelynek üzenetei a Clients beérkezőjébe érkeznek. A példa egy Juniper Café nevű kávézó."
+    ],
+    "items": [
+      "Egy weboldal, amelyet szerkeszthet, vagy valaki, aki be tud illeszteni egy kódsort.",
+      "Egy tér a Dokumentumokban, amelynek a <strong>Láthatóságát</strong> a <strong>Szervezet</strong> értékre állította, és amelyben van egy közzétett oldal a nyitvatartásával. Lásd: <space>Tér létrehozása</space> és <publish>Írás és közzététel</publish>.",
+      "A csapat bármely tagja elvégezheti a többi lépést."
+    ]
+  },
+  "create": {
+    "title": "1. Hozza létre a csevegést",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> menüpontot, és a <strong>Beérkezett</strong> mellett nyomja meg a <strong>+</strong> gombot. Megnyílik a <strong>Csatorna hozzáadása</strong> párbeszédablak.",
+      "A <strong>Weboldal-chat</strong> lehetőségnél nyomja meg a <strong>Weboldal-chat hozzáadása</strong> gombot. Egy rövid űrlap jelenik meg a csatornák listája helyett.",
+      "Nevezze el <strong>Juniper Café weboldal</strong>nak a csevegést, a <strong>Melyik weboldalhoz tartozik?</strong> mezőben adja meg a weboldala címét, majd nyomja meg a <strong>Létrehozás</strong> gombot. A címet úgy írja be, ahogy a látogatók látják, a https:// nélkül, mert a www.juniper.example és a juniper.example két különböző webhelynek számít. A csevegés tervezési oldala megnyílik, előnézettel."
+    ]
+  },
+  "agent": {
+    "title": "2. Hagyja, hogy egy ügynök válaszoljon",
+    "text": [
+      "A Nessie-ben van beépített Support ügynök. Csak az Ön által megadott mappákból válaszol, és ha a válasz nincs ott, átadja a csevegést a csapatának."
+    ],
+    "steps": [
+      "A <strong>Ki válaszol</strong> alatt nyomja meg a <strong>Support automatikus válaszának engedélyezése</strong> gombot. A Support az <strong>Ügynökök</strong> alatt jelenik meg, szerepköre: <strong>Automatikusan válaszol</strong>.",
+      "A <strong>Válaszok ezekből a mappákból</strong> alatt válassza ki a terét a <strong>Mappa hozzáadása</strong> alatt. Neve a lista fölött jelenik meg."
+    ]
+  },
+  "install": {
+    "title": "3. Helyezze el a weboldalán",
+    "steps": [
+      "A <strong>Helyezze el a weboldalán</strong> alatt nyomja meg a <strong>Kód másolása</strong> gombot, illessze be a sort a weboldalába a záró body-címke elé, majd tegye közzé a weboldalt. Ezt Ön helyett megteheti az is, aki a weboldalt kezeli.",
+      "Nyissa meg a weboldalát, kattintson a csevegőbuborékra, és küldje el ezt: <strong>Nyitva vannak vasárnap?</strong>. A Support válasza megjelenik a csevegésben, a tervezési oldal állapota pedig azt jelzi, hogy a csevegés él a weboldalán."
+    ]
+  },
+  "answer": {
+    "title": "4. Válaszoljon maga",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> › <strong>Beérkezett</strong> › <strong>Hozzárendelés nélküli</strong> menüpontot, és nyissa meg a beszélgetést. A beszélgetés tetején egy sor jelzi, hogy az automatikus válaszok be vannak kapcsolva.",
+      "Nyomja meg az <strong>Átvétel</strong> gombot. Az ügynök nem válaszol többet ebben a beszélgetésben.",
+      "A <strong>Válasz</strong> alatt írja be: <strong>Igen, vasárnap kilenctől kettőig nyitva vagyunk.</strong>, és nyomja meg a <strong>Küldés</strong> gombot. A látogató látja az üzenetét a csevegésben, a weboldalán."
+    ],
+    "after": [
+      "A beszélgetés Supportnak való visszaadásához nyomja meg az <strong>Automatikus válaszok folytatása</strong> gombot."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "A látogató kérdése, az ügynök válasza és az Ön válasza mind egy beszélgetésben van a <strong>Beérkezett</strong> alatt. Ha valami hiányzik:"
+    ],
+    "items": [
+      "<strong>Nincs buborék a weboldalán.</strong> A <strong>Biztonságban tartása</strong> alatti címnek pontosan egyeznie kell a webhellyel. Ha egy oldalt elutasítanak, a tervezési oldal megnevezi, és ad egy gombot a hozzáadásához. A <website>csevegés elhelyezése a weboldalán</website> további részleteket tartalmaz.",
+      "<strong>Nincs válasz a Supporttól.</strong> A tervezési oldal állapota jelzi, ha nincs kiválasztott mappa, vagy ha egy ügynök nem válaszol. Ellenőrizze, hogy a terében lévő oldal közzé van-e téve, hogy a Nessie kereshessen benne."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<services>Ki válaszolhat, és mit tehetnek az ügynökök</services>",
+      "<inbox>Hozzárendelés, lezárás és beszélgetések írása</inbox>",
+      "<crm>Vezessen nyilvántartást azokról, akik írnak</crm>",
+      "<outreach>Küldjön egy üzenetet kontaktlistának</outreach>"
+    ]
+  }
+}

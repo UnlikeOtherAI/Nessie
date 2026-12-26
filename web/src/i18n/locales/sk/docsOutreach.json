@@ -69,7 +69,7 @@
       "Vyplňte <strong>Názov</strong>, <strong>Na čo slúži</strong> a <strong>Najprv napísané v</strong>, potom stlačte <strong>Vytvoriť šablónu</strong>.",
       "Napíšte znenie pre každý kanál. Text môže mať až 1 600 znakov; e-mail má predmet a správu.",
       "Stlačte <strong>Pridať jazyk</strong>, alebo na prvom jazyku použite <strong>Preložiť…</strong>, aby ste pridali ostatné.",
-      "Pri WhatsApp otvorte ponuku znenia a vyberte <strong>Odoslať na schválenie</strong>. Meta skontroluje každé znenie WhatsApp, skôr než môže otvoriť konverzáciu."
+      "Šablóna pre WhatsApp má vo svojej ponuke <strong>Odoslať na schválenie</strong>. Nefunguje s číslom WhatsApp pripojeným v <channels>zákaznických kanáloch</channels>."
     ],
     "after": [
       "Šablónu možno tiež vložiť do odpovede v Schránke pomocou <strong>Vložiť šablónu</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Dávka dosiahne najviac 500 ľudí a nikto nedostane viac než jednu dávku za 24 hodín.",
       "Marketingové správy dostanú riadok na odhlásenie a marketingové e-maily odkaz na odhlásenie, pridané za vás.",
-      "Dávky WhatsApp môžete nastaviť a dať schváliť ich šablóny, ale dávky WhatsApp zatiaľ nie sú doručované. Zatiaľ použite text alebo e-mail.",
+      "Hromadné správy WhatsApp ešte nie sú doručované a číslo WhatsApp pripojené v <channels>zákaznických kanáloch</channels> nemôže mať schválené šablóny. Zatiaľ použite text alebo e-mail.",
       "Odchádzajúce fungujú pre textové a e-mailové kanály. Osobný asistent nepripravuje správy do Odchádzajúcich; robí to agent na kanáli."
     ]
   }

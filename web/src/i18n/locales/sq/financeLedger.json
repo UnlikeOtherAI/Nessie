@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Libri i përgjithshëm mban librat e ekipit tuaj: planin e llogarive, ditarët e postuar në të dhe periudhat që keni mbyllur. Raportet tregojnë arkën tuaj dhe pozicionin tuaj kontabël, dhe në fund të muajit mund të shkarkoni një paketë regjistrimesh për kontabilistin tuaj.",
+      "Regjistrimet e arkës, faturat dhe faturat e furnitorëve arrijnë në pasqyrat kontabël vetëm pasi t’i postoni në libër."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Konfigurimi i librit</strong>, për të konfiguruar librat dhe llogaritë.",
+      "<strong>Financat</strong> › <strong>Libri i përgjithshëm</strong>, me <strong>Plani i llogarive</strong>, <strong>Ditarët dhe aktiviteti</strong>, <strong>Shqyrtimi i burimit</strong> dhe <strong>Mbyllja e periudhës</strong>.",
+      "<strong>Financat</strong> › <strong>Raportet</strong>, me <strong>Raportet e arkës</strong> dhe <strong>Pasqyrat kontabël</strong>. Përmbledhja e Financave ka edhe një buton <strong>Raportet</strong>.",
+      "<strong>Financat</strong> › <strong>Fundi i muajit</strong>.",
+      "<strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Raportimi</strong>, për monedhën e raportimit dhe kurset e këmbimit."
+    ],
+    "after": [
+      "Aplikacionet e Nessie për iPhone, iPad dhe Android kanë librin, pasqyrat dhe ekranet e fundit të muajit të tyre."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Pranoni kushtet e Financave dhe kontrolloni qasjen tuaj te <finance>Financat: fillimi</finance>. Çfarë mund të shihni dhe të bëni në libër varet nga qasja juaj në Financat e ekipit të zgjedhur.",
+      "Regjistroni paratë së pari: shihni <financeCash>librin e arkës</financeCash>, <financeInvoicing>faturimin</financeInvoicing> dhe <financeSuppliers>furnitorët dhe faturat</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Konfiguro librat",
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Konfigurimi i librit</strong>.",
+      "Zgjidhni <strong>Monedhën e librave</strong> dhe <strong>Datën e parë kontabël</strong>, pastaj zgjidhni <strong>Konfiguro librat</strong>. Pas kësaj nuk mund t’i ndryshoni asnjërën prej tyre.",
+      "Shtoni llogaritë tuaja, pastaj postoni bilancet fillestare të datuara me datën e parë kontabël."
+    ]
+  },
+  "accounts": {
+    "title": "Ndërtoni planin e llogarive",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Libri i përgjithshëm</strong> › <strong>Plani i llogarive</strong> dhe zgjidhni <strong>Shto llogari</strong>.",
+      "Shkruani <strong>Kodin e llogarisë</strong> dhe <strong>Emrin e llogarisë</strong>, dhe zgjidhni <strong>Llojin e llogarisë</strong>: <strong>Aktiv</strong>, <strong>Detyrim</strong>, <strong>Kapital</strong>, <strong>Të ardhurat</strong> ose <strong>Shpenzimi</strong>.",
+      "Zgjidhni rreshtin e një llogarie për të parë ditarët që e përdorin."
+    ]
+  },
+  "journals": {
+    "title": "Posto dhe anulo ditarë",
+    "steps": [
+      "Hapni <strong>Libri i përgjithshëm</strong> › <strong>Ditarët dhe aktiviteti</strong> dhe zgjidhni <strong>Ditar i ri</strong>. Ju duhen të paktën dy llogari.",
+      "Zgjidhni <strong>Llojin e ditarit</strong>: <strong>Bilancet fillestare</strong>, <strong>Ditar manual</strong>, <strong>Akruale</strong> ose <strong>Rregullim</strong>. Bilancet fillestare duhet të jenë të datuara me datën e parë kontabël.",
+      "Shkruani <strong>Datën kontabël</strong> dhe një përshkrim, pastaj plotësoni çdo rresht me një llogari, debit ose kredi dhe një shumë. Përdorni <strong>Shto rresht</strong> për më shumë. Totalet e debitit dhe të kreditit duhet të përputhen.",
+      "Zgjidhni <strong>Posto ditarin</strong>."
+    ],
+    "after": [
+      "Për të korrigjuar një ditar të postuar, hapeni dhe zgjidhni <strong>Anulo ditarin</strong>. Jepni një datë në një periudhë të hapur dhe arsyen. Anulimi poston çdo rresht në anën e kundërt, dhe ditari origjinal mbetet në histori."
+    ]
+  },
+  "sources": {
+    "title": "Posto në libër regjistrimet e ruajtura",
+    "text": [
+      "Shqyrtimi i burimit liston regjistrimet e Financave që keni ruajtur: <strong>Transaksion arke</strong>, <strong>Faturë ose shënim kredie i lëshuar</strong>, <strong>Pagesë nga klienti</strong>, <strong>Kthim parash klientit</strong>, <strong>Faturë furnitori</strong> dhe <strong>Rregullim i faturës së furnitorit</strong>. Ndryshoni <strong>Llojin e regjistrimit</strong> te filtrat për të parë çdo lloj."
+    ],
+    "steps": [
+      "Hapni <strong>Libri i përgjithshëm</strong> › <strong>Shqyrtimi i burimit</strong>.",
+      "Te një regjistrim i shënuar <strong>Gati për shqyrtim</strong>, zgjidhni <strong>Shqyrto për postim</strong>.",
+      "Kontrolloni përshkrimin, zgjidhni një llogari dhe anën për çdo rresht, dhe bëni që debitët dhe kreditët të përputhen me shumën e regjistrimit.",
+      "Zgjidhni <strong>Posto ditarin</strong>."
+    ],
+    "after": [
+      "Një regjistrim në monedhë tjetër shfaq <strong>Kërkon kurs të saktë</strong> derisa të ruani një kurs për datën e tij te <strong>Cilësimet e financave</strong> › <strong>Raportimi</strong>.",
+      "Për një transaksion arke, pagesë nga klienti ose kthim parash, Nessie mund të sugjerojë regjistrime që përputhen. Nëse dy regjistrime përshkruajnë të njëjtat para, zgjidhni përputhjen te <strong>E njëjta pagesë ose kthim</strong> që të postohet vetëm një herë. Për të postuar regjistrimin veç e veç, zgjidhni <strong>Posto këtë regjistrim veçmas</strong> dhe jepni një arsye.",
+      "Nëse data e regjistrimit është në një periudhë të mbyllur, jepni një datë kontabël në një periudhë të hapur dhe <strong>Arsyen e rregullimit</strong>. Ditari e ruan datën dhe arsyen origjinale.",
+      "Ndryshimet në librin e propozuara nga një agjent ose program i lidhur presin te <strong>Miratimet e librit</strong>. Shihni <financeAgents>Xero, agjentin CFO dhe miratimet e financave</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Mbyll një periudhë kontabël",
+    "text": [
+      "Mbyllja kyç përgjithmonë datën që zgjidhni dhe çdo datë më të hershme. Shqyrtoni më parë raportet dhe regjistrimet e pa postuara."
+    ],
+    "steps": [
+      "Hapni <strong>Libri i përgjithshëm</strong> › <strong>Mbyllja e periudhës</strong>.",
+      "Shkruani <strong>Mbyll deri më (përfshirë)</strong>. Nessie tregon sa regjistrime burimore janë ende të pa postuara deri në atë datë.",
+      "Zgjidhni <strong>Shqyrtimi i burimit</strong> për t’i kontrolluar. Nëse disa mbeten të pa postuara dhe po e mbyllni gjithsesi, vendosni shenjën te <strong>Unë i kam shqyrtuar regjistrimet burimore të pa postuara për këtë mbyllje.</strong>",
+      "Shkruani arsyen dhe zgjidhni <strong>Mbyll periudhën</strong>."
+    ],
+    "after": [
+      "Posto një regjistrim që gjen më vonë me një datë në një periudhë të hapur, si rregullim."
+    ]
+  },
+  "cashReports": {
+    "title": "Shqyrto bilancet e arkës dhe rrjedhën e parasë",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Raportet</strong> › <strong>Raportet e arkës</strong>.",
+      "Te filtrat, vendosni <strong>Nga</strong> dhe <strong>Deri më</strong>, zgjidhni një monedhë raportimi nëse dëshironi totale të konvertuara, dhe zgjidhni <strong>Zbato periudhën</strong>.",
+      "Kontrolloni bilancet deri në datën e mbarimit, përfshirë llogaritë e arkivuara.",
+      "Zgjidhni një monedhë te <strong>Rrjedha e parasë</strong> për të filtruar <strong>Regjistrimet burimore</strong>, pastaj hapni një regjistrim për të parë regjistrimin e tij."
+    ],
+    "after": [
+      "<strong>Rrjedha e parasë</strong> tregon hyrjet, daljet dhe lëvizjen neto në çdo monedhë origjinale. Transferimet shfaqen te regjistrimet burimore dhe nuk futen në totalet e rrjedhës së parasë. Korrigjimet llogariten në datën e korrigjimit.",
+      "Totalet e konvertuara përdorin kursin e ruajtur për datën e kontabilizimit të çdo regjistrimi dhe thonë sa regjistrime janë lënë jashtë. Butoni <strong>Preferencat</strong> pranë atij mesazhi hap <strong>Cilësimet e financave</strong> › <strong>Raportimi</strong>, ku mund t’i shtoni kurset që mungojnë."
+    ]
+  },
+  "statements": {
+    "title": "Lexo pasqyrat kontabël",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Raportet</strong> › <strong>Pasqyrat kontabël</strong> dhe vendosni periudhën te filtrat.",
+      "Zgjidhni <strong>Bilanci i verifikimit</strong>, <strong>Fitimi dhe humbja</strong> ose <strong>Bilanci</strong>.",
+      "Hapni një rresht llogarie për të parë postimet e saj, pastaj hapni një postim për të parë ditarin e tij. Zgjidhni <strong>Kthehu te pasqyrat</strong> për t’u kthyer.",
+      "Zgjidhni <strong>Mbaje këtë version në lidhje</strong> për të fiksuar datat dhe pozicionin e ditarit, që postimet e mëvonshme të mos ndryshojnë shifrat në atë lidhje.",
+      "Shkarkoni versionin në ekran si <strong>CSV</strong> ose <strong>JSON</strong>."
+    ],
+    "after": [
+      "Pasqyrat përfshijnë vetëm ditarët e postuar, deri te pozicioni i ditarit që shfaqet. <strong>Shqyrto regjistrimet burimore</strong> të çon te regjistrimet për të njëjtat data."
+    ]
+  },
+  "monthEnd": {
+    "title": "Mbyll muajin dhe dërgo kontabilistit regjistrimet",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Fundi i muajit</strong> dhe zgjidhni <strong>Muajin</strong>. Muaji i kaluar është i zgjedhur në fillim.",
+      "Kryeni kontrollet: <strong>Dëftesat në pritje të regjistrimit</strong>, <strong>Rreshtat bankare të pa lidhur</strong> dhe <strong>Burime të pa postuara deri në fund të muajit</strong>. Zgjidhni një rresht për të hapur ç’ka mbetur.",
+      "Zgjidhni <strong>Mbyllja e periudhës</strong> nëse dëshironi ta kyçni muajin në libër.",
+      "Për të përfshirë një konfirmim dorëzimi ose provë tjetër, bashkëngjitni atë te një biletë në këtë ekip, zgjidhni <strong>Lidh dëshminë e dorëzimit nga një biletë</strong> dhe zgjidhni skedarin.",
+      "Nëse shfaqet një zgjedhje vendi te <strong>Paketa për</strong>, zgjidhni një vend ose <strong>Shqyrtim i brendshëm</strong>. Paketat sipas vendeve mbulojnë muajt e vitit 2026.",
+      "Nëse mund të eksportoni pagat, vendosni shenjën te <strong>Përfshi pagat e finalizuara</strong> për t’i futur në të njëjtin ZIP.",
+      "Zgjidhni <strong>Shkarko ZIP-in mujor</strong>."
+    ],
+    "after": [
+      "Hapni <code>manifest.json</code> në ZIP përpara se ta ndani. Ai liston çfarë është përfshirë dhe mungesat e njohura, si vlerat që mungojnë ose skedarët origjinalë. Një paketë e madhe vjen si skedarë të numëruar me një indeks: mbajini në një dosje të vetme dhe hapni skedarin .001 me 7-Zip.",
+      "Paketa përmban dokumentet e punës nga regjistrimet e këtij ekipi. Kontabilisti juaj i dorëzon veç çdo deklaratë të detyruar, dhe Nessie nuk dorëzon asgjë. Stafi i autorizuar i pagave mund të shkarkojë edhe dokumentet e punës së pagave vetë: shihni <financePayroll>Pagat</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Ngrij një eksport arke për kontabilistin",
+    "steps": [
+      "Te <strong>Financat</strong> › <strong>Raportet</strong> › <strong>Raportet e arkës</strong>, zbatoni periudhën.",
+      "Te <strong>Eksporti për kontabilistin</strong>, zgjidhni <strong>Ngrij eksportin</strong>.",
+      "Zgjidhni <strong>CSV</strong> ose <strong>JSON</strong> pranë kohës së ruajtur. Për të shkarkuar të njëjtat të dhëna më vonë, zbatoni të njëjtën periudhë dhe përdorni eksportin e ruajtur."
+    ],
+    "after": [
+      "Një eksport i ngrirë mban bilancet e hapjes dhe të mbylljes, regjistrimet e arkës, kurset, detajet e pasqyrës bankare dhe lidhjet me origjinalet. Arkëtueshmet dhe faturat e furnitorëve deri në datën e mbarimit përfshihen kur mund t’i lexoni, dhe skedari liston çdo seksion që ka lënë jashtë. Për të shkarkuar një eksport që mban arkëtueshme, ju duhet qasje për to.",
+      "Një ekip që ka regjistruar arkëtueshme mund të ngrijë një eksport para se të shtojë një llogari arke, nëse mund të shihni dhe krijoni regjistrime arke dhe të lexoni arkëtueshmet."
+    ]
+  },
+  "reporting": {
+    "title": "Caktoni preferencat e raportimit dhe kurset e këmbimit",
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Raportimi</strong>.",
+      "Zgjidhni <strong>Monedhën e raportimit</strong>, <strong>Zonën kohore të raportimit</strong> dhe muajin dhe ditën kur fillon viti juaj financiar, pastaj zgjidhni <strong>Ruaj preferencat e raportimit</strong>.",
+      "Për të ruajtur një kurs këmbimi, zgjidhni <strong>Shto kursin e këmbimit</strong>. Shkruani dy monedhat, datën e kursit, kursin dhe burimin e tij, pastaj zgjidhni <strong>Ruaj kursin e këmbimit</strong>.",
+      "Për të zëvendësuar një kurs të ruajtur, hapeni dhe zgjidhni <strong>Korrigjo kursin</strong>. Versionet e mëparshme mbeten në histori.",
+      "Përdorni <strong>Shiko paraprakisht konvertimin</strong> për të kontrolluar një çift monedhash, datën dhe shumën."
+    ],
+    "after": [
+      "Nessie konverton vetëm kur një kurs i ruajtur përputhet me drejtimin dhe datën e saktë. Shuma dhe monedha origjinale mbeten ashtu si janë regjistruar. Një vit financiar nuk mund të fillojë më 29 shkurt."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Në librat",
+        "meaning": "Regjistrimi ka një ditar në libër."
+      },
+      {
+        "term": "Gati për shqyrtim",
+        "meaning": "Regjistrimi është ruajtur dhe pret që ju ta postoni."
+      },
+      {
+        "term": "Kërkon kurs të saktë",
+        "meaning": "Asnjë kurs i ruajtur këmbimi nuk përputhet me monedhën dhe datën e regjistrimit."
+      },
+      {
+        "term": "Para datës së hapjes",
+        "meaning": "Regjistrimi është i datuar para datës suaj të parë kontabël."
+      },
+      {
+        "term": "Në periudhë të mbyllur",
+        "meaning": "Data e regjistrimit është e kyçur, prandaj postohet si rregullim."
+      },
+      {
+        "term": "Postuar pas këtij raporti",
+        "meaning": "Ditari u postua pas versionit të raportit që po lexoni."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Librat i takojnë ekipit të zgjedhur. Asgjë nuk ndahet me një ekip tjetër.",
+      "Raportet e arkës ndërtohen nga regjistrimet e arkës, ndërsa pasqyrat kontabël nga ditarët e postuar, prandaj shifrat e tyre mund të ndryshojnë.",
+      "Raportet e arkës nuk janë pasqyrë e fitimit ligjor ose e taksës së detyruar."
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Uzgadnianie pokazuje, że twoja księga kasowa i bank się zgadzają. Importujesz wyciąg, dopasowujesz każdą pozycję do zapisanej operacji i zamykasz okres. Możesz też połączyć bank, żeby zobaczyć jego salda i ostatnie transakcje."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong>, z zakładkami <strong>Niedopasowane pozycje</strong>, <strong>Dopasowane pozycje</strong> i <strong>Wyciągi</strong>.",
+      "Z konta w sekcji <strong>Finanse</strong> › <strong>Konta</strong> wybierz <strong>Uzgadnianie bankowe</strong>.",
+      "<strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Połączenia bankowe</strong> albo przycisk <strong>Połączenia bankowe</strong> na stronach <strong>Konta</strong> i <strong>Uzgadnianie bankowe</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Dodaj konto w <financeCash>księdze kasowej</financeCash>. Dopasowywanie, importowanie i łączenie banku wymagają roli <strong>Księgowy</strong>; czytelnik może tylko patrzeć. Jeśli twój zespół ma więcej niż jedną firmę, te strony pokazują domyślną firmę."
+    ]
+  },
+  "connect": {
+    "title": "Połącz bank, aby zobaczyć salda",
+    "text": [
+      "Połączenie jest tylko do odczytu. Nie dodaje wpisów do twojej księgi kasowej ani pozycji do wyciągu, więc i tak uzgadniasz z zaimportowanym plikiem."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Połączenia bankowe</strong>.",
+      "Wybierz <strong>Dodaj pierwsze połączenie bankowe</strong> albo <strong>Dodaj połączenie bankowe</strong>.",
+      "Użyj pola <strong>Szukaj krajów lub banków</strong> albo wybierz kraj albo <strong>Wszystkie banki</strong> i wskaż swój bank.",
+      "Zatwierdź dostęp tylko do odczytu w finAPI. Po powrocie tabela pokazuje <strong>Bank</strong>, <strong>Połączone konta</strong> i <strong>Status</strong>.",
+      "Otwórz połączenie, aby zobaczyć ostatnie transakcje, do 100 z ostatnich 30 dni. Wybierz <strong>Odśwież dane banku</strong>, aby je zaktualizować."
+    ],
+    "after": [
+      "Statusy to <strong>Oczekuje na zgodę banku</strong>, <strong>Link do zgody wygasł</strong>, <strong>Sprawdzanie zgody banku</strong>, <strong>Connected</strong> i <strong>Rozłączanie</strong>. Osoba, która rozpoczęła połączenie, może użyć <strong>Przejdź do banku</strong> albo <strong>Sprawdź połączenie</strong>, aby je dokończyć.",
+      "<strong>Rozłącz</strong> zatrzymuje dostęp i usuwa zapisane salda oraz transakcje z twojego zespołu. Wymaga osobnego uprawnienia, którego rola Księgowy nie obejmuje.",
+      "Tam, gdzie połączenia bankowe nie są skonfigurowane w twojej instalacji, Finanse informują, że dostawca jest niedostępny."
+    ]
+  },
+  "import": {
+    "title": "Importuj wyciąg",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> i wybierz <strong>Importuj wyciąg</strong>.",
+      "Wybierz <strong>Konto</strong> i wpisz <strong>Data końca wyciągu</strong> oraz <strong>Saldo końcowe banku</strong>.",
+      "Dodaj <strong>Plik CSV wyciągu</strong> albo wybierz <strong>Wklej CSV zamiast tego</strong>. Plik może mieć do 512 KB i 1,000 wierszy, zapisany jako UTF-8.",
+      "Wybierz <strong>Sprawdź import</strong>. Każdy wiersz jest oznaczony jako <strong>Nowa pozycja</strong> albo <strong>Już zapisane</strong>, a błędy są wypisane. W razie potrzeby popraw plik i sprawdź go ponownie.",
+      "Wybierz <strong>Importuj wyciąg</strong>. Nowe pozycje pojawią się w <strong>Niedopasowane pozycje</strong>."
+    ],
+    "after": [
+      "Kolumny to <code>reference,date,description,amount</code>, daty w formacie <code>YYYY-MM-DD</code>, a w kwotach kropka dziesiętna. Wpływy są dodatnie, a wydatki ujemne.",
+      "W okresie bez ruchu prześlij plik z samymi nagłówkami kolumn. Użyj daty końca w otwartym okresie, w którym dla tego konta nie ma jeszcze wyciągu, oraz salda końcowego poprzedniego wyciągu, a przy pierwszym wyciągu salda otwarcia konta.",
+      "Jeśli ten sam plik jest już zapisany, wybierz <strong>Zobacz wyciąg</strong>."
+    ]
+  },
+  "match": {
+    "title": "Dopasuj pozycje wyciągu",
+    "steps": [
+      "W sekcji <strong>Niedopasowane pozycje</strong> otwórz pozycję. <strong>Kwalifikujące się transakcje</strong> to zapisy na tym samym koncie o tej samej kwocie ze znakiem.",
+      "Zaznacz zapis i wybierz <strong>Dopasuj transakcję</strong> w oknie, które się otworzy.",
+      "Jeśli jedna pozycja obejmuje kilka zapisów, na przykład przelew i jego opłatę, wybierz <strong>Połącz transakcje</strong>. Zaznacz dwa lub więcej niedopasowanych zapisów, których suma dokładnie równa się pozycji.",
+      "Wybierz <strong>Dopasuj wybrane transakcje</strong> i potwierdź. Pozycja przejdzie do <strong>Dopasowane pozycje</strong>."
+    ],
+    "after": [
+      "Jeśli nic nie pasuje, wybierz <strong>Otwórz Transakcje</strong> i najpierw zapisz operację. Aby cofnąć dopasowanie, otwórz pozycję i wybierz <strong>Usuń dopasowanie</strong>. W zamkniętym wyciągu musisz go najpierw otworzyć ponownie."
+    ]
+  },
+  "close": {
+    "title": "Zamknij wyciąg",
+    "steps": [
+      "Otwórz zakładkę <strong>Wyciągi</strong> i zaznacz wyciąg. Pokazuje <strong>Saldo księgowe</strong>, <strong>Różnicę</strong> i to, co wciąż jest niedopasowane.",
+      "Użyj <strong>Sprawdź niedopasowane pozycje</strong>, aby załatwić to, co zostało.",
+      "Gdy każda pozycja i każda transakcja do daty końca jest dopasowana, a różnica wynosi zero, wybierz <strong>Zamknij wyciąg</strong>. Status zmieni się z <strong>Open</strong> na <strong>Closed</strong>."
+    ],
+    "after": [
+      "Jeśli data końca lub saldo końcowe są błędne, wybierz <strong>Popraw dane wyciągu</strong> i podaj <strong>Powód</strong>. <strong>Pobierz oryginalny CSV</strong> daje plik, który zaimportowałeś."
+    ]
+  },
+  "reopen": {
+    "title": "Otwórz ponownie zamknięty wyciąg",
+    "steps": [
+      "Otwórz ostatni zamknięty wyciąg dla konta. Najpierw otwórz ponownie późniejsze.",
+      "Wybierz <strong>Otwórz wyciąg ponownie</strong>, wpisz <strong>Powód</strong> i potwierdź. Możesz teraz zmieniać dopasowania i zapisy w tym okresie.",
+      "Gdy się zgadza, zamknij wyciąg ponownie."
+    ],
+    "after": [
+      "<strong>Historia wyciągu</strong> pokazuje, co się zmieniło."
+    ]
+  },
+  "history": {
+    "title": "Zobacz, kto zmienił dopasowanie",
+    "steps": [
+      "Otwórz pozycję wyciągu.",
+      "Otwórz <strong>Historia dopasowania</strong>. Pokazuje <strong>Przed</strong> i <strong>Po</strong> przy każdej zmianie, identyfikator użytkownika i czas.",
+      "Wybierz <strong>Zobacz transakcję</strong>, aby otworzyć zapis."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Pozycja wyciągu",
+        "meaning": "Jeden wiersz z pliku banku."
+      },
+      {
+        "term": "Dopasowane",
+        "meaning": "Pozycja jest powiązana z jednym lub kilkoma zapisami w księdze kasowej."
+      },
+      {
+        "term": "Saldo księgowe",
+        "meaning": "Saldo, jakie twoja księga kasowa pokazuje na dacie końca wyciągu."
+      },
+      {
+        "term": "Różnica",
+        "meaning": "Różnica między saldem końcowym banku a saldem księgowym."
+      },
+      {
+        "term": "Closed",
+        "meaning": "Okres jest zakończony. Jego dopasowania są zablokowane, dopóki wyciąg nie zostanie otwarty ponownie."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Gdy program lub agent prosi o zmianę dopasowania albo wyciągu, zatwierdza ją osoba: zobacz <financeAgents>Xero, agenci i zatwierdzenia</financeAgents>."
+    ]
+  }
+}

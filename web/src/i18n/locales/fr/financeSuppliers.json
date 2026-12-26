@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Gardez vos fournisseurs et leurs factures au même endroit, voyez ce qui est dû et enregistrez ce qui a été payé. Nessie enregistre les paiements ; il n’envoie pas d’argent."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "text": [
+      "Ouvrez <strong>Finances</strong> › <strong>Fournisseurs et factures</strong>. La page s’intitule <strong>Fournisseurs</strong> et comporte les onglets <strong>Fournisseurs</strong> et <strong>Factures</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Ajouter des fournisseurs et enregistrer des factures nécessite le rôle <strong>Comptable</strong>. Pour enregistrer un paiement, il vous faut un compte dans la devise de la facture : voir le <financeCash>livre de trésorerie</financeCash>. Si votre équipe compte plusieurs entreprises, vous voyez l’entreprise par défaut."
+    ]
+  },
+  "suppliers": {
+    "title": "Ajouter un fournisseur",
+    "steps": [
+      "Sous <strong>Fournisseurs</strong>, choisissez <strong>Ajouter un fournisseur</strong>.",
+      "Saisissez un <strong>Nom</strong> et, si vous le souhaitez, une <strong>Référence</strong>. Utilisez une référence distincte pour distinguer les fournisseurs qui portent le même nom.",
+      "Choisissez <strong>Ajouter un fournisseur</strong>. S’il existe déjà, choisissez <strong>Ouvrir le fournisseur existant</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Enregistrer une facture",
+    "steps": [
+      "Ouvrez le fournisseur.",
+      "Sous <strong>Enregistrer la facture</strong>, saisissez une <strong>Référence</strong> unique pour ce fournisseur, la <strong>Date de facturation</strong>, la <strong>Date d’échéance</strong>, la <strong>Devise</strong> et le <strong>Montant</strong>.",
+      "Pour conserver l’original avec elle, choisissez une <strong>Pièce justificative d’origine</strong> : une pièce qui n’est pas encore enregistrée, de même montant et même devise, et qui désigne ce fournisseur ou aucun.",
+      "Choisissez <strong>Enregistrer la facture</strong>. La facture apparaît avec son reste à payer. Ouvrez la pièce justificative d’origine pour télécharger l’original."
+    ]
+  },
+  "payments": {
+    "title": "Enregistrer un paiement ou un avoir fournisseur",
+    "steps": [
+      "Ouvrez la facture et choisissez <strong>Enregistrer un paiement déjà effectué</strong>.",
+      "Sous <strong>Source du paiement</strong>, choisissez <strong>Enregistrer un nouveau débit</strong> et saisissez une référence, une date, un compte et un montant. Cela ajoute une sortie d’argent à votre livre de trésorerie. Ou choisissez <strong>Associer un débit enregistré</strong>, puis <strong>Rechercher un débit</strong>, si le paiement existe déjà.",
+      "Enregistrez-le. Le reste à payer diminue. Vous pouvez payer en plusieurs fois.",
+      "Si le fournisseur vous a accordé un avoir, choisissez <strong>Enregistrer un avoir fournisseur</strong> et saisissez une référence, une date et un montant ne dépassant pas le reste à payer."
+    ],
+    "after": [
+      "Pour corriger un paiement enregistré ici, retirez d’abord tout rapprochement bancaire de son mouvement de trésorerie, puis choisissez <strong>Contrepasser le paiement enregistré</strong> dans <strong>Historique de la facture</strong> et indiquez un <strong>Motif de la contrepassation</strong> ainsi qu’une date dans une période ouverte. Le compte ne doit pas être archivé. <strong>Annuler l’avoir fournisseur</strong> corrige un avoir.",
+      "<strong>Dissocier le paiement</strong> retire un débit associé de la facture. Le solde de la facture revient et le mouvement de trésorerie reste en place. <strong>Ouvrir le mouvement de trésorerie</strong> vous y mène."
+    ]
+  },
+  "void": {
+    "title": "Annuler une facture",
+    "steps": [
+      "Commencez par contrepasser ou dissocier chaque paiement et annuler chaque avoir de la facture.",
+      "Choisissez <strong>Annuler la facture fournisseur</strong>, saisissez le <strong>Motif de l’annulation</strong> et la <strong>Date</strong>, puis confirmez."
+    ],
+    "after": [
+      "La facture, sa pièce justificative d’origine et son historique restent enregistrés."
+    ]
+  },
+  "unpaid": {
+    "title": "Voir ce qui est dû",
+    "steps": [
+      "Ouvrez l’onglet <strong>Factures</strong>. Les <strong>Factures impayées</strong> sont listées par date d’échéance.",
+      "Filtrez par <strong>Date d’échéance</strong> avec <strong>De</strong> et <strong>Au</strong>. <strong>Reste à payer</strong> affiche le total pour chaque devise sur cette période.",
+      "Sélectionnez une facture pour l’ouvrir."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Reste à payer",
+        "meaning": "Ce qu’il reste à payer sur une facture."
+      },
+      {
+        "term": "Avoir fournisseur",
+        "meaning": "Un montant que le fournisseur déduit de ce que vous devez."
+      },
+      {
+        "term": "Débit enregistré",
+        "meaning": "Une sortie d’argent déjà inscrite dans votre livre de trésorerie."
+      },
+      {
+        "term": "Pièce justificative d’origine",
+        "meaning": "Le document original classé pour la facture."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Lorsqu’un programme ou un agent demande à modifier un fournisseur ou une facture, une personne l’approuve : voir <financeAgents>Xero, les agents et les approbations</financeAgents>."
+    ]
+  }
+}

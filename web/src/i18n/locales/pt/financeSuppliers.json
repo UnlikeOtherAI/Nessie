@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Mantenha os seus fornecedores e as respetivas faturas num só lugar, veja o que está por pagar e registe o que já foi pago. O Nessie regista pagamentos; não envia dinheiro."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "text": [
+      "Abra <strong>Finanças</strong> › <strong>Fornecedores e faturas</strong>. A página tem o título <strong>Fornecedores</strong> e os separadores <strong>Fornecedores</strong> e <strong>Faturas de fornecedores</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Adicionar fornecedores e registar faturas precisa da função <strong>Contabilista</strong>. Para registar um pagamento, precisa de uma conta na moeda da fatura: veja o <financeCash>livro de caixa</financeCash>. Se a sua equipa tiver mais do que uma empresa, vê a empresa predefinida."
+    ]
+  },
+  "suppliers": {
+    "title": "Adicionar um fornecedor",
+    "steps": [
+      "Em <strong>Fornecedores</strong>, escolha <strong>Adicionar fornecedor</strong>.",
+      "Introduza um <strong>Nome</strong> e, se quiser, uma <strong>Referência</strong>. Use uma referência distinta para distinguir fornecedores com o mesmo nome.",
+      "Escolha <strong>Adicionar fornecedor</strong>. Se já existir, escolha <strong>Abrir fornecedor existente</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registar uma fatura de fornecedor",
+    "steps": [
+      "Abra o fornecedor.",
+      "Em <strong>Guardar fatura</strong>, introduza uma <strong>Referência</strong> única para esse fornecedor, a <strong>Data da fatura</strong>, a <strong>Data de vencimento</strong>, a <strong>Moeda</strong> e o <strong>Montante</strong>.",
+      "Para guardar o original junto dela, escolha um <strong>Recibo de origem</strong>: um que ainda não esteja registado, com o mesmo montante e moeda, e que indique esse fornecedor ou nenhum.",
+      "Escolha <strong>Guardar fatura</strong>. A fatura aparece com o montante em dívida. Abra o recibo de origem para transferir o original."
+    ]
+  },
+  "payments": {
+    "title": "Registar um pagamento ou um crédito do fornecedor",
+    "steps": [
+      "Abra a fatura e escolha <strong>Registar pagamento já feito</strong>.",
+      "Em <strong>Origem do pagamento</strong>, escolha <strong>Registar novo débito</strong> e introduza uma referência, a data, a conta e o montante. Isto acrescenta a saída de dinheiro ao seu livro de caixa. Ou escolha <strong>Associar um débito registado</strong> e, depois, <strong>Procurar um débito</strong>, se o pagamento já estiver lá.",
+      "Guarde. O montante em dívida desce. Pode pagar em partes.",
+      "Se o fornecedor lhe deu um crédito, escolha <strong>Registar crédito do fornecedor</strong> e introduza uma referência, a data e um montante até ao valor em dívida."
+    ],
+    "after": [
+      "Para corrigir um pagamento que registou aqui, remova primeiro qualquer correspondência bancária do seu movimento de caixa e, depois, escolha <strong>Estornar registo de pagamento</strong> em <strong>Atividade da fatura</strong> e indique o <strong>Motivo da anulação</strong> e uma data num período aberto. A conta não pode estar arquivada. <strong>Anular crédito do fornecedor</strong> corrige um crédito.",
+      "<strong>Desassociar ligação de pagamento</strong> remove um débito associado da fatura. O saldo da fatura volta e o movimento de caixa mantém-se. <strong>Abrir movimento de caixa</strong> leva-o até ele."
+    ]
+  },
+  "void": {
+    "title": "Anular uma fatura",
+    "steps": [
+      "Primeiro, estorne ou desassocie todos os pagamentos e anule todos os créditos da fatura.",
+      "Escolha <strong>Anular fatura</strong>, introduza o <strong>Motivo da anulação</strong> e a <strong>Data</strong>, e confirme."
+    ],
+    "after": [
+      "A fatura, o seu recibo de origem e o seu histórico ficam registados."
+    ]
+  },
+  "unpaid": {
+    "title": "Ver o que está por pagar",
+    "steps": [
+      "Abra o separador <strong>Faturas de fornecedores</strong>. As <strong>Faturas por pagar</strong> são listadas por ordem de data de vencimento.",
+      "Filtre pela <strong>Data de vencimento</strong> com <strong>De</strong> e <strong>Até</strong>. <strong>Em dívida</strong> mostra o total de cada moeda nesse período.",
+      "Selecione uma fatura para a abrir."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Em dívida",
+        "meaning": "O que falta pagar de uma fatura."
+      },
+      {
+        "term": "Crédito do fornecedor",
+        "meaning": "Um montante que o fornecedor desconta àquilo que lhe deve."
+      },
+      {
+        "term": "Débito registado",
+        "meaning": "Saída de dinheiro que já está no seu livro de caixa."
+      },
+      {
+        "term": "Recibo de origem",
+        "meaning": "O documento original arquivado da fatura."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Quando um programa ou agente pede para alterar um fornecedor ou uma fatura, uma pessoa aprova: veja <financeAgents>Xero, agentes e aprovações</financeAgents>."
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # Tool sync — DeepCRM's `tools/list`, projected
 
 Requirement 1 (full coverage, no hand-copies) and requirement 3 (defaults that
-cannot drift). Decisions D1, D2, D3, D5, D12 of the [overview](overview.md).
+cannot drift). Decisions D1, D2, D3, D5, D12 of the overview.
 
 ## What DeepCRM puts on the wire
 
@@ -9,7 +9,7 @@ DeepCRM registers 75 tools today (`api/src/mcp/tools/*.ts` through
 `defineTool`, listed in the fixed order schema → records → links → lists →
 activity → pipeline → io → search → quality → compliance). Each `Tool` in
 `tools/list` gains a `_meta` block (MCP 2025-06-18 `Tool._meta`, which SDK
-≥ 1.30's `registerTool` accepts; [deepcrm-changes.md](deepcrm-changes.md) →
+≥ 1.30's `registerTool` accepts; deepcrm-changes.md →
 "Tool `_meta`"):
 
 ```json

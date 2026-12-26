@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Huvudboken innehåller ditt teams räkenskaper: kontoplanen, journalerna som bokförts på den och de perioder du har stängt. Rapporterna visar din kassa och din ekonomiska ställning, och vid månadsslut kan du ladda ner ett paket med underlag till din redovisningskonsult.",
+      "Kassaposter, fakturor och leverantörsfakturor kommer med i bokföringsrapporterna först när du har bokfört dem i huvudboken."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Huvudboksinställningar</strong>, för att sätta upp böckerna och konton.",
+      "<strong>Ekonomi</strong> › <strong>Huvudbok</strong>, med <strong>Kontoplan</strong>, <strong>Journaler och aktivitet</strong>, <strong>Källgranskning</strong> och <strong>Periodavslut</strong>.",
+      "<strong>Ekonomi</strong> › <strong>Rapporter</strong>, med <strong>Kassarapporter</strong> och <strong>Bokföringsrapporter</strong>. Översikten för Ekonomi har också en knapp för <strong>Rapporter</strong>.",
+      "<strong>Ekonomi</strong> › <strong>Månadsslut</strong>.",
+      "<strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Rapportering</strong>, för rapporteringsvaluta och växelkurser."
+    ],
+    "after": [
+      "Nessie-apparna för iPhone, iPad och Android har egna skärmar för huvudbok, rapporter och månadsslut."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Godkänn villkoren för Ekonomi och kontrollera din åtkomst på <finance>Ekonomi: börja här</finance>. Vad du kan se och göra i huvudboken beror på din Ekonomiåtkomst i det valda teamet.",
+      "Registrera pengarna först: se <financeCash>kassabok</financeCash>, <financeInvoicing>fakturering</financeInvoicing> och <financeSuppliers>leverantörer och räkningar</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Sätt upp böckerna",
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Huvudboksinställningar</strong>.",
+      "Välj <strong>Bokföringsvaluta</strong> och <strong>Första räkenskapsdatum</strong> och välj sedan <strong>Sätt upp böckerna</strong>. Du kan inte ändra något av dem efteråt.",
+      "Lägg till dina konton och bokför ingående balanser daterade på första räkenskapsdatumet."
+    ]
+  },
+  "accounts": {
+    "title": "Bygg upp kontoplanen",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Huvudbok</strong> › <strong>Kontoplan</strong> och välj <strong>Lägg till konto</strong>.",
+      "Ange <strong>Kontonummer</strong> och <strong>Kontonamn</strong> och välj <strong>Kontotyp</strong>: <strong>Tillgång</strong>, <strong>Skuld</strong>, <strong>Eget kapital</strong>, <strong>Intäkt</strong> eller <strong>Kostnad</strong>.",
+      "Välj ett kontos rad för att se journalerna som använder det."
+    ]
+  },
+  "journals": {
+    "title": "Bokför och makulera journaler",
+    "steps": [
+      "Öppna <strong>Huvudbok</strong> › <strong>Journaler och aktivitet</strong> och välj <strong>Ny journal</strong>. Du behöver minst två konton.",
+      "Välj <strong>Journaltyp</strong>: <strong>Ingående balanser</strong>, <strong>Manuell journal</strong>, <strong>Periodisering</strong> eller <strong>Justering</strong>. Ingående balanser måste vara daterade på första räkenskapsdatumet.",
+      "Ange <strong>Bokföringsdatum</strong> och en beskrivning och fyll sedan i varje rad med ett konto, debet eller kredit och ett belopp. Använd <strong>Lägg till rad</strong> för fler. Summan av debet och kredit måste stämma.",
+      "Välj <strong>Bokför journal</strong>."
+    ],
+    "after": [
+      "För att rätta en bokförd journal öppnar du den och väljer <strong>Makulera journal</strong>. Ange ett datum i en öppen period och skälet. Makuleringen bokför varje rad på motsatt sida och originalet finns kvar i historiken."
+    ]
+  },
+  "sources": {
+    "title": "Bokför sparade poster i huvudboken",
+    "text": [
+      "Källgranskning listar de Ekonomi-poster du har sparat: <strong>Kontantransaktion</strong>, <strong>Utfärdad faktura eller kreditfaktura</strong>, <strong>Kundbetalning</strong>, <strong>Kundåterbetalning</strong>, <strong>Leverantörsfaktura</strong> och <strong>Justering av leverantörsfaktura</strong>. Ändra <strong>Posttyp</strong> i filtren för att se varje typ."
+    ],
+    "steps": [
+      "Öppna <strong>Huvudbok</strong> › <strong>Källgranskning</strong>.",
+      "På en post som är markerad <strong>Redo för granskning</strong> väljer du <strong>Granska för bokföring</strong>.",
+      "Kontrollera beskrivningen, välj ett konto och en sida för varje rad och se till att debet och kredit stämmer med postens belopp.",
+      "Välj <strong>Bokför journal</strong>."
+    ],
+    "after": [
+      "En post i en annan valuta visar <strong>Behöver en exakt kurs</strong> tills du sparar en kurs för dess datum under <strong>Ekonomiinställningar</strong> › <strong>Rapportering</strong>.",
+      "För en kassatransaktion, kundbetalning eller återbetalning kan Nessie föreslå matchande poster. Om två beskriver samma pengar väljer du matchningen under <strong>Samma betalning eller återbetalning</strong> så att den bokförs en gång. För att bokföra posten separat väljer du <strong>Bokför den här posten separat</strong> och anger ett skäl.",
+      "Om postens datum ligger i en stängd period anger du ett bokföringsdatum i en öppen period och <strong>Skäl för justeringen</strong>. Journalen behåller det ursprungliga datumet och skälet.",
+      "Ändringar i huvudboken som föreslås av en agent eller ett anslutet program väntar under <strong>Godkännanden i huvudboken</strong>. Se <financeAgents>Xero, CFO-agenten och ekonomiska godkännanden</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Stäng en bokföringsperiod",
+    "text": [
+      "Stängningen låser datumet du väljer och alla tidigare datum, permanent. Granska rapporterna och de obokförda posterna först."
+    ],
+    "steps": [
+      "Öppna <strong>Huvudbok</strong> › <strong>Periodavslut</strong>.",
+      "Ange <strong>Stäng t.o.m. (inklusive)</strong>. Nessie visar hur många källposter som fortfarande är obokförda fram till det datumet.",
+      "Välj <strong>Källgranskning</strong> för att kontrollera dem. Om vissa är kvar obokförda och du stänger ändå markerar du <strong>Jag har granskat de obokförda källposterna för den här stängningen.</strong>",
+      "Ange skälet och välj <strong>Stäng period</strong>."
+    ],
+    "after": [
+      "Bokför en post du hittar senare med ett datum i en öppen period, som en justering."
+    ]
+  },
+  "cashReports": {
+    "title": "Granska kassasaldon och kassaflöde",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Rapporter</strong> › <strong>Kassarapporter</strong>.",
+      "I filtren anger du <strong>Från</strong> och <strong>T.o.m.</strong>, väljer en rapporteringsvaluta om du vill ha omräknade summor och väljer <strong>Tillämpa period</strong>.",
+      "Kontrollera saldona t.o.m. slutdatumet, även för arkiverade konton.",
+      "Välj en valuta under <strong>Kassaflöde</strong> för att filtrera <strong>Källposter</strong> och öppna sedan en post för att se dess underlag."
+    ],
+    "after": [
+      "<strong>Kassaflöde</strong> visar inbetalningar, utbetalningar och nettorörelse i varje ursprunglig valuta. Överföringar syns bland källposterna men ingår inte i kassaflödessummorna. Rättelser räknas på rättelsens datum.",
+      "Omräknade summor använder kursen som sparats för varje posts bokföringsdatum och anger hur många poster som lämnats utanför. Knappen <strong>Inställningar</strong> bredvid meddelandet öppnar <strong>Ekonomiinställningar</strong> › <strong>Rapportering</strong>, där du kan lägga till de saknade kurserna."
+    ]
+  },
+  "statements": {
+    "title": "Läs bokföringsrapporterna",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Rapporter</strong> › <strong>Bokföringsrapporter</strong> och ange perioden i filtren.",
+      "Välj <strong>Saldobalans</strong>, <strong>Resultaträkning</strong> eller <strong>Balansräkning</strong>.",
+      "Öppna en kontorad för att se dess bokningar och öppna sedan en bokning för att se journalen. Välj <strong>Tillbaka till rapporterna</strong> för att gå tillbaka.",
+      "Välj <strong>Behåll den här versionen i länken</strong> för att låsa datumen och journalens läge, så att senare bokningar inte ändrar siffrorna på den länken.",
+      "Ladda ner versionen på skärmen som <strong>CSV</strong> eller <strong>JSON</strong>."
+    ],
+    "after": [
+      "Rapporterna omfattar bara bokförda journaler, upp till det journalläge som visas. <strong>Granska källposter</strong> tar dig till posterna för samma datum."
+    ]
+  },
+  "monthEnd": {
+    "title": "Stäng månaden och skicka underlagen till din redovisningskonsult",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Månadsslut</strong> och välj <strong>Månad</strong>. Förra månaden är vald från början.",
+      "Avsluta kontrollerna: <strong>Kvitton som väntar på registrering</strong>, <strong>Omatchade banklinjer</strong> och <strong>Obokförda källposter t.o.m. månadsslutet</strong>. Välj en rad för att öppna det som återstår.",
+      "Välj <strong>Periodavslut</strong> om du vill låsa månaden i huvudboken.",
+      "För att ta med ett inlämningskvitto eller annat bevis bifogar du det till ett ärende i det här teamet, väljer <strong>Länka underlag för inlämning från ett ärende</strong> och väljer filen.",
+      "Om ett landsval visas under <strong>Paket för</strong> väljer du ett land eller <strong>Intern granskning</strong>. Landspaketen omfattar månader under 2026.",
+      "Om du kan exportera lön markerar du <strong>Inkludera slutlig lön</strong> för att ta med den i samma ZIP-fil.",
+      "Välj <strong>Ladda ner månadens ZIP-fil</strong>."
+    ],
+    "after": [
+      "Öppna <code>manifest.json</code> i ZIP-filen innan du delar den. Den listar vad som ingår och de kända luckorna, till exempel saknade värden eller originalfiler. Ett stort paket kommer som numrerade filer med ett index: behåll dem i samma mapp och öppna .001-filen i 7-Zip.",
+      "Paketet innehåller arbetsunderlag från teamets poster. Din redovisningskonsult lämnar eventuella obligatoriska deklarationer separat, och Nessie lämnar inget in. Behöriga löneadministratörer kan också ladda ner lönens arbetsunderlag själva: se <financePayroll>Lön</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Frys en kassaexport till din redovisningskonsult",
+    "steps": [
+      "Under <strong>Ekonomi</strong> › <strong>Rapporter</strong> › <strong>Kassarapporter</strong> tillämpar du perioden.",
+      "Under <strong>Export till redovisningskonsult</strong> väljer du <strong>Frys export</strong>.",
+      "Välj <strong>CSV</strong> eller <strong>JSON</strong> bredvid den sparade tiden. För att ladda ner samma data senare tillämpar du samma period och använder den sparade exporten."
+    ],
+    "after": [
+      "En fryst export behåller ingående och utgående saldon, kassaposter, kurser, uppgifter från kontoutdraget och länkar till originalen. Kundfordringar och leverantörsfakturor t.o.m. slutdatumet ingår när du har åtkomst till dem, och filen anger vilka avsnitt som lämnats utanför. För att ladda ner en export som innehåller kundfordringar behöver du åtkomst till dem.",
+      "Ett team som har registrerat kundfordringar kan frysa en export innan du lägger till ett kassakonto, om du får se och skapa kassaposter och läsa kundfordringarna."
+    ]
+  },
+  "reporting": {
+    "title": "Ange rapporteringsinställningar och valutakurser",
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Rapportering</strong>.",
+      "Välj <strong>Rapporteringsvaluta</strong>, <strong>Rapporteringens tidszon</strong> och den månad och dag ditt räkenskapsår börjar, och välj sedan <strong>Spara rapporteringsinställningar</strong>.",
+      "För att spara en omräkningskurs väljer du <strong>Lägg till valutakurs</strong>. Ange de två valutorna, kursdatumet, kursen och dess källa och välj sedan <strong>Spara valutakurs</strong>.",
+      "För att ersätta en sparad kurs öppnar du den och väljer <strong>Rätta kurs</strong>. Tidigare versioner finns kvar i historiken.",
+      "Använd <strong>Förhandsgranska omräkning</strong> för att kontrollera ett valutapar, datum och belopp."
+    ],
+    "after": [
+      "Nessie räknar bara om när en sparad kurs stämmer med riktningen och det exakta datumet. Det ursprungliga beloppet och valutan finns kvar som registrerade. Ett räkenskapsår kan inte börja den 29 februari."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "I böckerna",
+        "meaning": "Posten har en journal i huvudboken."
+      },
+      {
+        "term": "Redo för granskning",
+        "meaning": "Posten är sparad och väntar på att du ska bokföra den."
+      },
+      {
+        "term": "Behöver en exakt kurs",
+        "meaning": "Ingen sparad valutakurs stämmer med postens valuta och datum."
+      },
+      {
+        "term": "Före öppningsdatum",
+        "meaning": "Posten är daterad före ditt första räkenskapsdatum."
+      },
+      {
+        "term": "I en stängd period",
+        "meaning": "Postens datum är låst, så den bokförs som en justering."
+      },
+      {
+        "term": "Bokförd efter den här rapporten",
+        "meaning": "Journalen bokfördes efter den version av rapporten du läser."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Böckerna tillhör det valda teamet. Inget delas med något annat team.",
+      "Kassarapporter byggs av kassaposter och bokföringsrapporter av bokförda journaler, så siffrorna kan skilja sig åt.",
+      "Kassarapporter är inte en redovisning av lagstadgad vinst eller av skatt som ska betalas."
+    ]
+  }
+}

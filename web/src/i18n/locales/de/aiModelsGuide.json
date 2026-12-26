@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Agenten schreiben ihre Antworten mit KI-Modellen. Ein Modell wählen Sie nie beim Namen aus den Modellen Ihrer Organisation: Sie wählen eine Stufe, und die Stufe bestimmt das Modell und wie stark es nachdenkt. Diese Seite erklärt, worauf jede Stufe läuft, wo Anfragen verarbeitet werden, wer welche Stufe wählen darf und was Sie sonst noch nutzen können."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Admin</strong> → <strong>KI-Modelle</strong>. Jeder kann sie öffnen. Organisationsinhaber und Administratoren ändern dort die Einstellungen, die Inhaber und Administratoren eines Teams ändern den Teil des Teams, und alle anderen sehen, was gilt, und wen sie fragen müssen.",
+      "Die Seite hat zwei Reiter: <strong>Modelle</strong> für Stufen und Orte und <strong>Sprache und Audio</strong> für das Diktieren auf dem Gerät, das Sie gerade nutzen.",
+      "Um eine Stufe für einen Agenten zu wählen, öffnen Sie den Agenten und gehen Sie zu <strong>Modell</strong>. Siehe <agentModel>Sein Modell wählen</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modellstufen",
+    "text": [
+      "Unter <strong>Stufen, aus denen die Leute wählen</strong> steht jede Zeile für eine Stufe. Sie sagt, wofür die Stufe da ist, wie viele Antworten oder längere Aufgaben eine Anzahl Credits darauf kauft, und das Modell, auf dem sie für das Team läuft, in dem Sie arbeiten."
+    ],
+    "terms": [
+      {
+        "term": "Niedrig",
+        "meaning": "Schnelle Routinearbeit zu den niedrigsten Kosten."
+      },
+      {
+        "term": "Mittel",
+        "meaning": "Ein gutes Verhältnis von Kosten und Qualität für die meiste Arbeit."
+      },
+      {
+        "term": "Hoch",
+        "meaning": "Stärkeres logisches Denken für schwierigere Fragen, zu höheren Kosten."
+      },
+      {
+        "term": "Extra hoch",
+        "meaning": "Komplexe Arbeit, die über viele Schritte sorgfältiges Nachdenken braucht."
+      },
+      {
+        "term": "Max",
+        "meaning": "Die schwierigsten Probleme. Langsamer und teurer."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Das leistungsfähigste Modell auf seiner höchsten Stufe. Das langsamste und teuerste."
+      }
+    ],
+    "after": [
+      "Die Personen, die Nessie betreiben, wählen das Modell hinter jeder Stufe und wie stark es nachdenkt. Ändern sie es, nutzen die Agenten das neue Modell ab ihrem nächsten Lauf.",
+      "Ein Agent kann so eingestellt werden, dass er mehr oder weniger nachdenkt, als seine Stufe vorgibt. Siehe <thinking>Denken</thinking>.",
+      "Eine Stufe mit der Anzeige <strong>Hier nicht angeboten.</strong> lässt sich nicht wählen: Für sie ist dort, wo die Modelle Ihres Teams laufen, kein Modell eingerichtet, oder ein Administrator hat sie abgeschaltet."
+    ]
+  },
+  "prices": {
+    "title": "Was eine Stufe kostet",
+    "text": [
+      "Arbeit mit den Modellen Ihrer Organisation wird mit Credits bezahlt. Eine höhere Stufe kostet bei gleicher Arbeit mehr.",
+      "Vergleichen Sie die Stufen anhand der Schätzung in jeder Zeile: wie viele Antworten oder längere Aufgaben eine bestimmte Anzahl Credits kauft. Sie wird aus den aktuellen Modellpreisen berechnet, ist also eine Orientierung und kein Angebot. Eine Stufe ohne veröffentlichten Preis zeigt keine Schätzung.",
+      "Die Seite listet die Preise nicht für jedes Modell auf. Um Credits zu kaufen, den Stand zu prüfen oder zu sehen, was berechnet wurde, öffnen Sie <strong>Admin</strong> → <strong>Guthaben und Abrechnung</strong>; siehe <billing>Guthaben und Abrechnung</billing>."
+    ],
+    "after": [
+      "Ein Lauf in einer bestimmten Region erhöht den Preis, wie der nächste Abschnitt erklärt. Ein eigener KI-Tarif oder ein Modell auf Ihrem eigenen Computer verbraucht keine Credits Ihrer Organisation."
+    ]
+  },
+  "residency": {
+    "title": "Wo Modelle laufen",
+    "text": [
+      "Organisationsinhaber und Administratoren legen fest, wo Anfragen an KI-Modelle verarbeitet werden. Das ändert nicht, wo Nessie Ihre Dokumente oder Unterhaltungen speichert."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>KI-Modelle</strong>.",
+      "Wählen Sie unter <strong>Wo Modelle laufen</strong> <strong>Überall</strong>, <strong>Nur Vereinigte Staaten</strong> oder <strong>Nur Europäische Union</strong>. Jede Karte zeigt ihren Preis und die Modelle, die dort laufen.",
+      "Lesen Sie den Dialog, der aufzählt, was sich ändert, und bestätigen Sie dann mit der Schaltfläche, die den Ort nennt."
+    ],
+    "items": [
+      "<strong>Überall</strong>: Jeder Anbieter verarbeitet eine Anfrage in einer seiner Regionen, die er selbst wählt, zum <strong>Standardpreis</strong>. Das gilt, bis jemand etwas anderes wählt. China ist nicht enthalten: Nessie bietet keine Modelle chinesischer Anbieter an.",
+      "<strong>Nur Vereinigte Staaten</strong> oder <strong>Nur Europäische Union</strong>: Jede Anfrage wird dort verarbeitet. Ein Team, das in einer Region läuft, kostet 10 % mehr als bei Überall. Die Modellanbieter berechnen das, und es geht an sie, nicht an Nessie.",
+      "<strong>Nicht verfügbar</strong>: Für diesen Ort sind auf Ihrem Nessie keine Modelle eingerichtet, daher lässt er sich nicht wählen. Fragen Sie die Personen, die Nessie betreiben."
+    ],
+    "after": [
+      "Jeder Agent wechselt bei seinem nächsten Lauf. Läufe, die schon begonnen haben, enden dort, wo sie angefangen haben. Eine Stufe kann an einem Ort auf einem anderen Modell laufen als an einem anderen, weil ein Modell nur dort angeboten wird, wo sein Anbieter es verarbeiten kann."
+    ]
+  },
+  "require": {
+    "title": "Für jedes Team vorschreiben",
+    "text": [
+      "Der Ort der Organisation ist nur ein Standard, bis Sie ihn vorschreiben."
+    ],
+    "steps": [
+      "Schalten Sie <strong>Diese Einstellungen für jedes Team vorschreiben</strong> ein. Der Dialog sagt, wie viele Teams umziehen.",
+      "Bestätigen Sie. Jedes Team läuft nun am Ort der Organisation mit den Stufeneinstellungen der Organisation, und kein Team kann sie ändern."
+    ],
+    "after": [
+      "Bei ausgeschaltetem Schalter kann ein Team woanders laufen und die Stufen strenger machen. Um für ein Team zu wählen, wechseln Sie zu diesem Team und wählen unter <strong>Wo Modelle laufen für</strong> und dem Namen des Teams <strong>Der Organisation folgen</strong> oder einen der drei Orte. Organisationsinhaber und Administratoren sowie die Inhaber und Administratoren des Teams können das tun. Schalten Sie den Schalter wieder aus, erhält jedes Team zurück, was es vorher gewählt hatte."
+    ]
+  },
+  "access": {
+    "title": "Wer eine Stufe wählen kann",
+    "text": [
+      "Jede Stufe ist für <strong>Alle</strong>, für <strong>Nur Admins</strong> oder für <strong>Niemand</strong> offen. Das legt fest, wer die Stufe für einen Agenten wählen kann, nicht, wer mit dem Agenten sprechen kann."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>KI-Modelle</strong> und gehen Sie zu <strong>Stufen, aus denen Personen wählen können</strong>.",
+      "Wählen Sie am Ende der Zeile einer Stufe, wer sie nutzen kann. Die Spalte <strong>Organisation</strong> gilt für jedes Team. Die Spalte mit dem Namen Ihres Teams gilt nur für dieses Team.",
+      "Nutzen Sie Agenten bereits eine Stufe, die Sie auf <strong>Niemand</strong> gesetzt haben, lesen Sie den Dialog, der sagt, wie viele und auf welcher Stufe sie dann laufen, und bestätigen Sie dann."
+    ],
+    "after": [
+      "Ein Team kann eine Stufe strenger machen als die Organisation, aber nie lockerer. Mindestens eine Stufe muss verfügbar bleiben. Admins sind hier die Inhaber und Administratoren der Organisation sowie die des Teams.",
+      "Ein Agent auf einer Stufe, die <strong>Nur Admins</strong> wird, behält sie. Ein Agent auf einer Stufe, die <strong>Niemand</strong> wird, läuft auf der nächsthöheren noch angebotenen Stufe darunter oder der niedrigsten darüber und kehrt zu seiner gespeicherten Stufe zurück, sobald sie wieder angeboten wird."
+    ]
+  },
+  "ownComputers": {
+    "title": "KI auf den eigenen Computern der Leute",
+    "text": [
+      "Personen können Agenten auf einem Modell laufen lassen, das auf ihrem eigenen Computer läuft, oder auf Codex oder Claude Code, die dort installiert sind. Organisationsinhaber und Administratoren entscheiden, ob das erlaubt ist, unter <strong>Admin</strong> → <strong>KI-Modelle</strong> bei <strong>KI auf eigenen Computern</strong>.",
+      "Die Erlaubnis wählt niemandem einen Computer oder ein Modell. Siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>, wie Sie sie einschalten, für jedes Team vorschreiben und einen Computer verbinden."
+    ]
+  },
+  "personalPlan": {
+    "title": "Den eigenen KI-Tarif nutzen",
+    "steps": [
+      "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> → <strong>Anbieter von KI-Inferenzen</strong>.",
+      "Drücken Sie unter <strong>Persönliche Modellabos</strong> bei Ihrem Anbieter auf die Schaltfläche <strong>Verknüpfen</strong>, fügen Sie den Schlüssel bei <strong>Aboschlüssel</strong> ein und drücken Sie <strong>Abo verknüpfen</strong>.",
+      "Öffnen Sie den Agenten, gehen Sie zu <strong>Modell</strong> und lassen Sie ihn unter <strong>Weitere Optionen</strong> auf Ihrem eigenen Modell laufen."
+    ],
+    "after": [
+      "Ihre Verbindung bleibt privat. Andere dürfen einen Agenten nutzen, dem Sie ihn zugewiesen haben, oder das Modell dieses Agenten ersetzen, aber sie können Ihre Verbindung weder verwalten noch wiederverwenden. Trennen Sie ein Abo, stoppen Agenten, die darauf laufen sollen, bis Sie es wieder verbinden oder ein anderes Modell wählen.",
+      "Ein ChatGPT-Tarif wird stattdessen über den Nessie Computer verbunden; siehe <chatgpt>Einen ChatGPT-Tarif verbinden</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Mit einem Modell auf Ihrem Gerät diktieren",
+    "text": [
+      "Auf dem Reiter <strong>Sprache und Audio</strong> wandelt <strong>Lokales Diktieren auf Englisch</strong> Sprache auf Ihrem eigenen Gerät in Text um, ohne Nutzungsgebühren. Diese Einstellungen gehören zu diesem Gerät und ändern die Modelle Ihres Teams nicht."
+    ],
+    "steps": [
+      "Öffnen Sie die Nessie-App auf dem Gerät, dann <strong>Admin</strong> → <strong>KI-Modelle</strong> → <strong>Sprache und Audio</strong>.",
+      "Drücken Sie <strong>Kostenloses Modell herunterladen</strong>. Der Download hat 663 MB und braucht mindestens 2 GB freien Speicher.",
+      "Wenn die Seite meldet, dass das englische Diktieren bereit ist, drücken Sie in einer Unterhaltung auf das Mikrofon, sprechen Sie und prüfen Sie den Text, bevor Sie ihn senden."
+    ],
+    "after": [
+      "Lokales Diktieren braucht ein 64-Bit-Gerät mit mindestens 8 GB Speicher. Ein Browser kann das Modell nicht herunterladen. Mehr zu den Desktop- und Telefon-Apps steht unter <dictation>Lokales Diktieren auf Englisch</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Stufe",
+        "meaning": "Was Sie für einen Agenten statt eines Modells wählen. Es gibt bis zu sechs, von Niedrig bis Ultra."
+      },
+      {
+        "term": "Läuft auf",
+        "meaning": "Das Modell, das in Ihrem Team für eine Stufe antwortet."
+      },
+      {
+        "term": "Der Organisation folgen",
+        "meaning": "Das Team nutzt den Ort der Organisation und ändert sich, wenn sie sich ändert."
+      },
+      {
+        "term": "Von der Organisation vorgeschrieben",
+        "meaning": "Ein Organisationsinhaber oder Administrator hat den Ort für jedes Team festgelegt."
+      },
+      {
+        "term": "Das eigene Modell einer Person",
+        "meaning": "Ein Modell auf dem Computer einer Person oder ein KI-Tarif, den sie bezahlt. Die Organisation wählt es weder aus noch bezahlt sie es."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Wo Modelle laufen betrifft die Modelle, die Ihre Organisation bezahlt. Es hält kein Modell auf dem eigenen Computer einer Person an.",
+      "Um die Einstellungen eines anderen Teams zu ändern, wechseln Sie zuerst zu diesem Team."
+    ]
+  }
+}

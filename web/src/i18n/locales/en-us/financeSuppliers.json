@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Keep your suppliers and their bills in one place, see what is due, and record what has been paid. Nessie records payments; it does not send money."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "text": [
+      "Open <strong>Finance</strong> › <strong>Suppliers and bills</strong>. The page is headed <strong>Suppliers</strong> and has the tabs <strong>Suppliers</strong> and <strong>Bills</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "Adding suppliers and recording bills needs the <strong>Bookkeeper</strong> role. To record a payment you need an account in the bill’s currency: see the <financeCash>cash book</financeCash>. If your team has more than one business, you see the default business."
+    ]
+  },
+  "suppliers": {
+    "title": "Add a supplier",
+    "steps": [
+      "On <strong>Suppliers</strong>, choose <strong>Add supplier</strong>.",
+      "Enter a <strong>Name</strong> and, if you like, a <strong>Reference</strong>. Use a distinct reference to tell suppliers with the same name apart.",
+      "Choose <strong>Add supplier</strong>. If it already exists, choose <strong>Open existing supplier</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Record a bill",
+    "steps": [
+      "Open the supplier.",
+      "Under <strong>Save bill</strong>, enter a <strong>Reference</strong> that is unique for that supplier, the <strong>Bill date</strong>, <strong>Due date</strong>, <strong>Currency</strong>, and <strong>Amount</strong>.",
+      "To keep the original with it, choose a <strong>Source receipt</strong>: one that is not yet recorded, with the same amount and currency, and naming that supplier or none.",
+      "Choose <strong>Save bill</strong>. The bill appears with its outstanding amount. Open the source receipt to download the original."
+    ]
+  },
+  "payments": {
+    "title": "Record a payment or a supplier credit",
+    "steps": [
+      "Open the bill and choose <strong>Record payment already made</strong>.",
+      "Under <strong>Payment source</strong>, choose <strong>Record a new debit</strong> and enter a reference, date, account, and amount. This adds money out to your cash book. Or choose <strong>Link a recorded debit</strong>, then <strong>Find a debit</strong>, if the payment is already there.",
+      "Save it. The outstanding amount goes down. You can pay in parts.",
+      "If the supplier gave you credit, choose <strong>Record supplier credit</strong> and enter a reference, date, and amount up to what is outstanding."
+    ],
+    "after": [
+      "To correct a payment you recorded here, remove any bank match from its cash entry, then choose <strong>Reverse payment record</strong> in <strong>Bill activity</strong> and give a <strong>Reason for reversal</strong> and a date in an open period. The account must not be archived. <strong>Reverse supplier credit</strong> corrects a credit.",
+      "<strong>Detach payment link</strong> removes a linked debit from the bill. The bill balance comes back and the cash entry stays. <strong>Open cash entry</strong> takes you to it."
+    ]
+  },
+  "void": {
+    "title": "Cancel a bill",
+    "steps": [
+      "First reverse or detach every payment and reverse every credit on the bill.",
+      "Choose <strong>Void bill</strong>, enter the <strong>Reason for voiding</strong> and <strong>Date</strong>, and confirm."
+    ],
+    "after": [
+      "The bill, its source receipt, and its history stay on record."
+    ]
+  },
+  "unpaid": {
+    "title": "See what is due",
+    "steps": [
+      "Open the <strong>Bills</strong> tab. <strong>Unpaid bills</strong> are listed in due date order.",
+      "Filter by <strong>Due date</strong> with <strong>From</strong> and <strong>Through</strong>. <strong>Outstanding</strong> shows the total for each currency in that period.",
+      "Select a bill to open it."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Outstanding",
+        "meaning": "What is left to pay on a bill."
+      },
+      {
+        "term": "Supplier credit",
+        "meaning": "An amount the supplier takes off what you owe."
+      },
+      {
+        "term": "Recorded debit",
+        "meaning": "Money out that is already in your cash book."
+      },
+      {
+        "term": "Source receipt",
+        "meaning": "The filed original document for the bill."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "When a program or agent asks to change a supplier or bill, a person approves it: see <financeAgents>Xero, agents and approvals</financeAgents>."
+    ]
+  }
+}

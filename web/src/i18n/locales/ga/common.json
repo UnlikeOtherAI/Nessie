@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM agus cainéil custaiméirí"
         },
+        "teamFinance": {
+          "label": "Airgeadas na foirne"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
-        },
-        "teamFinance": {
-          "label": "Airgeadas na foirne"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Réitigh",
       "sales": "Roinn díolacháin",
       "crm": "CRM agus cainéil custaiméirí",
+      "teamFinance": "Airgeadas na foirne",
       "softwareFactory": "Software Factory",
       "projectManagement": "Bainistíocht tionscadail",
       "localAi": "Do mhúnlaí IS féin",
@@ -161,8 +162,7 @@
       "support": "Tacaíocht custaiméirí",
       "sharedDocuments": "Cáipéisí roinnte",
       "employees": "Fostaithe digiteacha",
-      "industries": "Tionscail",
-      "teamFinance": "Airgeadas na foirne"
+      "industries": "Tionscail"
     },
     "documentation": {
       "title": "Doiciméadú"

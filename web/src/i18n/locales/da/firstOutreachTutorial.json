@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Send én mail til en kort liste af kontakter, kontrollér, hvem der får den, før den sendes, og se, hvad der blev sendt. Eksemplet er Juniper Café, der fortæller tre faste kunder, at caféen er lukket mandag."
+    ],
+    "items": [
+      "En mailkanal i dit valgte team, der kan sende. For at oprette en skal du <share>dele en mailadresse med dit team</share> eller <email>tilslutte en</email>.",
+      "For at oprette og sende en batch skal du kunne administrere kanalen eller være organisationsejer eller -administrator.",
+      "Kundeposter sat op til dit team, hvilket sker automatisk. Se <crm>Kontakter og CRM</crm>, hvis en side siger noget andet.",
+      "Tre mailadresser, som du kan åbne, så du kan se beskeden komme frem."
+    ]
+  },
+  "contacts": {
+    "title": "1. Tilføj kontakterne til en liste",
+    "steps": [
+      "Åbn <strong>Clients</strong>, tryk på <strong>+</strong> ved siden af <strong>Kontakter</strong>, og vælg <strong>Tilføj kontakter</strong>. Under <strong>Hvordan</strong> vælger du <strong>Indsæt tekst</strong>.",
+      "I <strong>Tekst med personer i</strong> skriver du tre linjer, hver med et navn og en af dine adresser: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> og <strong>Tom Reed</strong>. Tryk på <strong>Find kontakter</strong>. Nessie viser de personer, den læste, med et flueben ved hver.",
+      "Under <strong>Tilføj til liste</strong> vælger du <strong>Ny liste…</strong> og indtaster <strong>Café-faste</strong> under <strong>Listenavn</strong>. Tryk på <strong>Tilføj 3 til Café-faste</strong> og derefter på <strong>Færdig</strong>."
+    ],
+    "after": [
+      "Listen vises under <strong>Kontakter</strong>. Tilføjelse af personer sender ikke besked til nogen."
+    ]
+  },
+  "write": {
+    "title": "2. Skriv beskeden",
+    "text": [
+      "En lukning er noget, folk skal vide, så denne batch bruger formålet <strong>Service</strong>. Brug <strong>Marketing</strong> til tilbud og nyheder; den når kun de personer, hvis samtykke til markedsføring er bekræftet."
+    ],
+    "steps": [
+      "Åbn <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> og tryk på <strong>Ny batch</strong>.",
+      "Indtast <strong>Mandagslukning</strong> under <strong>Navn</strong>, vælg din mailkanal under <strong>Send fra</strong>, vælg <strong>Café-faste</strong> under <strong>Til</strong>, og sæt <strong>Formål</strong> til <strong>Service</strong>.",
+      "Lad <strong>Skabelon</strong> stå på <strong>Skriv min egen besked</strong>. Indtast <strong>Lukket mandag</strong> som <strong>Emne</strong>, og skriv i beskeden <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Tryk på <strong>Opret kladde</strong>. Batch-siden åbner og gemmer dine ændringer, mens du laver dem."
+    ]
+  },
+  "send": {
+    "title": "3. Gennemgå og send den",
+    "steps": [
+      "Tryk på <strong>Gennemgå…</strong>. Nessie læser listen og viser, hvem der får beskeden, hvem der ikke gør, og hvorfor, en prøve med et rigtigt fornavn i, og de anslåede omkostninger.",
+      "Læs prøven, og tryk derefter på <strong>Send til 3 personer</strong>. En sendt besked kan ikke tages tilbage."
+    ],
+    "after": [
+      "Beskeder sendes nogle få i minuttet, og du kan forlade siden."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Batch-siden tæller, hvad der blev sendt, og <strong>Modtagere</strong> viser hver person med det, der skete. Når alle tre siger <strong>Sendt</strong>, skal du kigge i dine tre indbakker. Sendt betyder, at beskeden blev givet til din mailudbyder; mail bekræfter ikke levering."
+    ],
+    "items": [
+      "<strong>Din kanal står ikke under Send fra.</strong> Den kan ikke sende endnu, eller du kan ikke svare på den. <channel>Tilslut en mailadresse</channel> forklarer, hvordan en teamadresse begynder at sende.",
+      "<strong>Nogen siger Ikke sendt.</strong> Årsagen står ved siden af navnet, fx intet nummer eller ingen adresse, eller at de fik en anden batch inden for de sidste 24 timer. <follow>Følg en batch, mens den sendes</follow>, har mere."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<templates>Gem formuleringer i skabeloner</templates>",
+      "<outbox>Gennemgå de beskeder, en agent har forberedt, én ad gangen</outbox>",
+      "<inbox>Svar på svarene i Clients-indbakken</inbox>",
+      "<newsletter>Send dit første nyhedsbrev</newsletter>"
+    ]
+  }
+}

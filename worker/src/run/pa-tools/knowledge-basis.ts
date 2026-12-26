@@ -121,8 +121,8 @@ export const versionDisclosureFromConsumedSources = (
 export const recordKnowledgeVersionRead = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
   version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
-    & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'body' | 'sourceContentHash'
-      | 'bodyIntegrityHash' | 'projectBodyDisclosureId'>>,
+    & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'draftRevision' | 'body'
+      | 'sourceContentHash' | 'bodyIntegrityHash' | 'projectBodyDisclosureId'>>,
   knowledgeSpaceId?: string,
   knowledgePageShare?: { id: string; teamId: string },
 ): void => {
@@ -132,6 +132,7 @@ export const recordKnowledgeVersionRead = (
     kind: 'knowledge_version', id: version.id, version: String(version.versionNumber),
     ...(knowledgePageShare ? { knowledgePageShare } : {}),
     ...(knowledgeSpaceId ? { knowledgeSpaceId } : {}),
+    ...(version.draftRevision === undefined ? {} : { draftRevision: version.draftRevision }),
     ...(version.projectBodyDisclosureId ? { disclosureGrantId: version.projectBodyDisclosureId } : {}),
     hash: version.sourceContentHash ?? version.bodyIntegrityHash ?? hashJsonValue(version.body ?? null),
   })

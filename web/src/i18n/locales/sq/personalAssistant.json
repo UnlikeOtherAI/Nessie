@@ -1,0 +1,87 @@
+{
+  "intro": "Çdo person ka një asistent personal. Ai është një agjent që punon vetëm për ty, me lejet e tua, kështu që mund t'i kërkosh të gjejë, shkruajë, planifikojë ose ndjekë gjëra pa pasur nevojë të konfigurosh më parë një agjent.",
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Asistentin personal</strong> në menunë e majtë hap bisedën tënde me të.",
+      "Butoni i telefonatës në atë bisedë nis një telefonatë zanore me të.",
+      "<strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Të mijat</strong> hap faqen e tij. Nessie e mban, kështu që konfigurimi i tij nuk mund të ndryshohet aty. Mund të zgjedhësh modelin që përdor në bisedat e tua."
+    ]
+  },
+  "holds": {
+    "title": "Çfarë mund të bëjë",
+    "items": [
+      "Ka gjithmonë çdo vegël të integruar, përfshi veglat e shtuara më vonë, kështu që nuk ka çfarë të ndezësh. Lexon dhe shkruan dokumente, punon me bileta dhe projekte, kërkon njerëz dhe krijon kanale.",
+      "Mund të planifikojë punë për më vonë, të krijojë një lidhje takimi dhe të nisë një telefonatë.",
+      "Punon me lejet e tua. Mund të lexojë çfarë mund të lexosh ti, dhe asgjë më shumë.",
+      "Nuk harton dhe nuk fshin agjentë. Nëse kërkon një të tillë, të kalon te Projektuesi i Agjentëve, me një lidhje <strong>Vazhdo atje</strong>.",
+      "Për të përdorur një nga kompjuterët e tu, shtoje në skedën <strong>Agjentët</strong> të atij kompjuteri."
+    ],
+    "after": [
+      "Veprimet që kërkojnë një person, si dërgimi i një email-i, presin ende që ti t'i miratosh në një kartelë. Shiko <conversations>punën me një agjent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Biseda jote private",
+    "items": [
+      "Vetëm ti mund ta lexosh. Aty asistenti mund të përdorë çdo gjë që ti mund ta lexosh, dhe ajo që shkruan mbetet jotja deri sa ta ndash.",
+      "Gjërat që përsëriten, si një orar i përsëritur, marrin bisedën e tyre veçmas nën <strong>Në vazhdim</strong>.",
+      "Nëse ti je personi që duhet të miratojë diçka por nuk e sheh atë bisedë, kartela shfaqet edhe këtu.",
+      "Për të ndryshuar portretin e tij, kërkoja atij. Vetëm ti e sheh portretin e tij."
+    ]
+  },
+  "later": {
+    "title": "Orare, aktivizues dhe vëzhgime",
+    "items": [
+      "Kërkoji të bëjë diçka më vonë ose përsëri. Pyet çfarë ke planifikuar, ose kërkoji të ndryshojë ose ndalojë një orar. Shiko <schedules>orar nga një bisedë</schedules>.",
+      "Aktivizuesit e tij janë gjithmonë privatë. Hap një bisedë me të, ndryshe nga ajo kryesore, dhe zgjidh <strong>Aktivizuesit</strong> për të parë çfarë postohet aty.",
+      "Kërkoji të të njoftojë kur mbërrin diçka, si një email ose një përgjigje në Slack që po pret. Ai vëzhgon, dhe flet vetëm kur mbërrin një mesazh që përputhet. Shiko <watches>të njoftohesh kur mbërrin diçka</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Shto asistentin tënd në një kanal",
+    "steps": [
+      "Hap një kanal ku je anëtar dhe zgjidh <strong>Detajet</strong> → <strong>Agjentët</strong>.",
+      "Shtyp <strong>Shto asistentin tim</strong>. Njerëzit në kanal mund t'i japin tani një detyrë.",
+      "Për ta hequr, shtyp <strong>Hiq nga kanali</strong> pranë tij."
+    ],
+    "after": [
+      "Të tjerët mund ta pyesin për bisedën e përbashkët. Dokumentet e tua private mbeten private, dhe aty mund të bëjë më pak se në bisedën tënde me të. Nëse i duhet një autorizim i ri, hiqe dhe shtoje përsëri."
+    ]
+  },
+  "accounts": {
+    "title": "Llogaritë e lidhura dhe hyrjet",
+    "text": [
+      "Hap menunë e llogarisë tënde → <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong> për të lidhur postën, kalendarin, Slack dhe planet e IA-së. Një postë që lidh është e disponueshme për asistentin tënd, përveç nëse e fik këtë te <strong>Agjentët me qasje</strong>."
+    ],
+    "items": [
+      "<strong>Hyrjet e ruajtura në shfletues.</strong> Faqet në të cilat hyn në shfletuesin tënd <strong>Personal</strong> mbeten të hyra për asistentin tënd dhe për agjentët e tu në bisedat private. Shiko <signIns>hyrjet dhe fjalëkalimet</signIns>.",
+      "<strong>Hyrje e sigurt.</strong> Kur një faqe kërkon një fjalëkalim ose kod, ajo poston një kartelë. Ajo që shkruan shkon te faqja; asistenti nuk e sheh kurrë dhe nuk ruhet në bisedë.",
+      "Pyete cilat llogari shfletuesi dhe plane të IA-së i ke lidhur. Ai mund të të thotë cilat ekzistojnë, kurrë çelësat e tyre."
+    ]
+  },
+  "people": {
+    "title": "Gjej dikë",
+    "text": [
+      "Kërkoji asistentit tënd të gjejë dikë në listën aktuale të anëtarëve të ekipit, për shembull kush është një emër përpara se t'i shkruash atij. Ai shikon vetëm ekipin në të cilin punon."
+    ]
+  },
+  "supervised": {
+    "title": "Nëse je anëtar i mbikëqyrur",
+    "items": [
+      "Asistenti yt është gjithmonë i disponueshëm për ty, dhe administratorët e ekipit nuk mund t'i lexojnë bisedat e tua me të.",
+      "Ai ndjek udhëzimet dhe orarin që vendosin administratorët e tu.",
+      "Nuk mund të përdorë email, telefonata, rrjete sociale, Klientët, buletinet, një shfletues ose aplikacione të lidhura, dhe nuk mund të hartojë agjentë. Mund ende të lexojë kalendarin tënd dhe javën e ekipit."
+    ],
+    "after": [
+      "Shiko <supervision>anëtarët e mbikëqyrur</supervision>. Një administrator ekipi mund t'i kërkojë edhe asistentit të tij personal të shtojë një udhëzim për një anëtar."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një asistent i përket ty në ekipin me të cilin punon. Një ekip tjetër ka bisedën e vet me të.",
+      "Për të bërë një agjent që e përdorin njerëz të tjerë, shiko <agents>agjentët</agents>."
+    ]
+  }
+}

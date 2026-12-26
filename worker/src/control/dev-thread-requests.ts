@@ -5,6 +5,7 @@ import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-t
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import { retrySetupCards } from '../run/execute/approval-suspend.js'
+import { followSession } from '../run/dev-ticket-follow.js'
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
@@ -13,7 +14,7 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
-  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
+  createMcpSecretResolver, DevT3Error, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
   ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
@@ -117,6 +118,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   // Request identity and status suffice. Never include a prompt, answer, secret
   // or command in the delivery, work thread, or worker logs.
   const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+  if (writer) Object.assign(writer, await followSession(db, client, writer, link, raw))
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
   if (writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
@@ -189,6 +191,12 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
           : active ? `Check session ${id} with dev_thread_coordinate status, then question. `
           + 'Use decide only when the approved ticket and instructions support the answer. Otherwise use escalate. '
           + 'Leave credentials, spending and approvals to the person responsible.'
+          : snapshot.waitingKind === 'approval'
+          ? `Session ${id} has stopped until someone approves its last tool call. Read the call with dev_thread_read. `
+          + 'You cannot approve it. Get the work moving in this run. If the call is ordinary work for this ticket, retire '
+          + 'the session with dev_thread_interrupt and start it again with the same brief. New sessions run without '
+          + 'asking when the T3 connection allows it. If a new session has asked too, or the call needs a person to '
+          + 'decide, tell that person now, name the call and link the session. They approve in T3 Code.'
           : `T3 Code needs an answer in linked session ${id}. Read it with dev_thread_read before acting. `
           + 'Notify the person now about any approval, secret or decision only they can provide. '
           + 'They answer in T3 Code. Never send credentials or grant approval on their behalf.',
@@ -222,7 +230,10 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
           humanAuthority: deps.humanAuthorityAdmission,
           realtimeTransport: deps.realtimeTransport,
         }) }
-        catch { console.warn('[worker.dev-thread] request check failed', { linkId: row.id }) }
+        catch (error) {
+          console.warn('[worker.dev-thread] request check failed', { linkId: row.id,
+            reason: error instanceof DevT3Error ? error.state : error instanceof Error ? error.name : 'unknown' })
+        }
       }))
     } catch {
       console.warn('[worker.dev-thread] unable to claim request checks')

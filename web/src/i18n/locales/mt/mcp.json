@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Tagħti għodda lil aġent",
-      "projection": "Il-konnessjoni ta’ server ma tagħti l-għodod tiegħu lil ħadd. Meta tiġi installata istanza, Nessie jittestjaha u jipproġetta kull għodda li tirreklama fir-reġistru tal-għodod, dak li l-admin juri f’<code>/admin/advanced/tools</code> — għodod integrati, għodod tal-MCP, għodod tal-bundle u għodod tal-kompjuter f’lista waħda, kull wahda bis-sors u l-istatus tagħha.",
+      "projection": "Li tgħaqqad server ma jagħtix l-għodod tiegħu lil ħadd. Meta tiġi installata istanza, Nessie tiċċekkjaha u tqiegħed kull għodda li tirreklama fir-reġistru tal-għodod. Is-sidien u l-amministraturi jarawha taħt <strong>Amministrazzjoni</strong>, <strong>Avvanzat</strong>, <strong>Reġistru tal-għodod</strong>: l-għodod tal-bini, l-għodod MCP, l-għodod tal-bundles u l-għodod tal-computer f’lista waħda, kull wieħed bis-sors u l-istatus tiegħu.",
       "status": "Għodda pproġettata jkollha wieħed minn tliet stati: <code>active</code>, <code>pending_review</code> jew <code>disabled</code>. Għodod minn installazzjoni ta’ scope kondiviż jaslu bħala <code>pending_review</code> u jridu jiġu approvati f’dik il-paġna qabel ma aġent jarahom; għodod minn installazzjoni tiegħek stess fl-iscope <code>user</code> huma attivi minnufih, għax l-unika persuna esposta int. Ir-reviżjoni hija perjodika, mhux ċerimonja waħda: jekk tittestja sussegwenti tiskopri li d-deskrizzjoni jew l-iskema ta’ għodda ndarbet, terġa’ tmur għal <code>pending_review</code> u ma tibqax tiġi offruta sakemm xi ħadd ma jħares lejn il-bidla.",
       "whoMayCall": "Liema aġenti jistgħu mbagħad isejħu għodda attiva jiġi ddeċiż b’wieħed minn żewġ modi:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Mod ieħor, l-għodda tkun mixgħula b’default għall-aġenti li jilħqu l-iscope tagħha, u aġenti individwali jitfew fil-pannell tad-dettalji tal-għodda."
       ],
       "grants": "Grant jisemmi eżattament prinċipal wieħed — rwol jew aġent, qatt it-tnejn — u deny jegħleb allow. Għal konnessjoni fl-iscope <code>user</code> il-mistoqsija ma tqumx: kull aġent li tkellem magħhu dik il-persuna jista’ jużaha, u switch-off espliċitu huwa l-uniku ħaġa li tiżammha.",
-      "wrongPlace": "Ħaġa waħda li faċli tfittxha f’postu ħażin: <code>/settings/accounts</code> fl-admin huwa <em>kontijiet konnessi</em> — Slack, mailboxes, abbonamenti għal mudelli u l-links tal-OAuth għal Linear, Jira, GitHub u Trello li jappoġġjaw bordijiet esterni. Connectors tal-MCP jinsabu f’<code>/admin/apps</code>, u l-għodod li jipproduċu jinsabu f’<code>/admin/advanced/tools</code>."
+      "wrongPlace": "Il-konnettturi spiss jinstabu fil-post ħażin. <strong>Kontijiet konnessi</strong> fis-settings tiegħek fihom Slack, mailboxes, abbonamenti tal-mudelli u d-dħul għal Linear, Jira, GitHub u Trello li jappoġġjaw bords esterni. Il-konnettturi MCP jinsabu taħt <strong>Apps</strong>, u l-għodod li jipproduċu jinsabu f’<strong>Reġistru tal-għodod</strong>."
     },
     "approvals": {
       "heading": "Bibien ta’ approvazzjoni fuq sejħiet tal-għodda",
@@ -79,9 +79,8 @@
       "intro": "Hemm żewġ bibien distinti, u huma kkonfigurati b’mod differenti.",
       "items": [
         "<strong>Bibien strutturali</strong> huma proprjetà ta’ ċerti għodod integrati u mhumiex konfigurabbli. Ibgħat email mill-kaxxa tal-posta ta’ aġent jew minn waħda konnessa, jibgħat abbozz ta’ Gmail, jiskonnettja account tal-posta, joħloq, jibdel jew ikanċella avveniment tal-kalendarju, u azzjoni tal-browser li tikteb fuq websajt li l-browser ma jkunx dieħel fiha huma kollha mibnija b’dan il-mod. Jingħataw perjodu ta’ 24 siegħa biex jiġu wieġba minflok it-30 minuta ordinarji.",
-        "<strong>Bibien ta’ politika</strong> ġejjin minn regoli ta’ politika fuq il-par <code>tool</code>/<code>invoke</code>. Regola li tippermetti sejħa tista’ tgħorr <code>requiresApproval</code>, u mingħajr approvazzjoni verifikata l-evalwazzjoni tirritorna <code>APPROVAL_REQUIRED</code> minflok ma taħdem. Ir-regoli jiġu evalwati l-ewwel bil-kontra u mrattbin skont l-iscope."
-      ],
-      "gap": "Liema skrin tal-admin jikteb regola ta’ politika <code>requiresApproval</code> għal għodda — il-mudell tad-dejta u l-infurzar huma t-tnejn f’posthom, imma ma stajniex nikkonfermaw l-iskrin li jikteb dik ir-regola."
+        "<strong>Bibien ta’ politika</strong> ġejjin mir-regoli tal-politika fuq il-pari <code>tool</code>/<code>invoke</code>. Regola li tippermetti invokazzjoni tista’ tinkludi <code>requiresApproval</code>, u mingħajr approvazzjoni verifikata l-evalwazzjoni tirritorna <code>APPROVAL_REQUIRED</code> minflok ma taħdem. Ir-regoli jiġu evalwati l-ewwel li jiċdu, u jitpoġġew skont il-kamp. Ebda skrin f’Nessie ma jikteb din is-settings: operatur tal-pjattaforma iżid regola bħal din permezz tal-API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali.",
       "audience": "Meta tqabbad app, agħżel min jista’ juża l-kont. B’għażla personalizzata tista’ żżid nies, proġetti jew il-proġetti kollha. Tista’ tibdel l-aċċess aktar tard mit-tab tal-kontijiet tal-app.",
       "accounts": "Kwalunkwe app tista’ żżomm kemm għandek bżonn kontijiet konnessi, anke fl-istess udjenza. Daħħal tikketta fakultattiva tal-kont meta tqabbad — bħal Test jew Live — jew editjaha aktar tard permezz ta’ Editja l-udjenza. Għal Odoo, Google Analytics, Stripe u Fermentea, kull kont għandu wkoll swiċċ <strong>Basic tools</strong> u <strong>Full toolset</strong> taħt <strong>Accounts</strong>: Basic jagħti lill-aġenti l-għodod ta’ kuljum, u Full iżid kull operazzjoni li s-servizz jiddokumenta.",
-      "required": "Kull membru jqabbad kont personali ma’ kull app obbligatorja. L-amministraturi tat-tim jistgħu jagħmlu app obbligatorja għat-tim. L-amministraturi tal-organizzazzjoni jistgħu jagħmluha obbligatorja wkoll għall-organizzazzjoni jew għal proġett. Wara li tidħol jew iġġedded il-paġna, agħżel Qabbad ħdejn kull app obbligatorja. In-numri ta’ prijorità iżgħar jidhru l-ewwel."
+      "required": "Kull membru jgħaqqad kont personali għal kull app meħtieġa. L-amministraturi tat-tim jistgħu jeħtieġu app għat-tim. L-amministraturi tal-organizzazzjoni jistgħu wkoll jeħtieġuha għall-organizzazzjoni jew għal proġett. Meta tidħol jew wara tiġdid, agħżel Konnettji wieħed kull app meħtieġa. Numri ta’ prijorità iżgħar jidhru l-ewwel. Ara <connections>Konnessjonijiet</connections> għal dak li kull persuna tgħaqqad u fejn."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets u Slides",
       "purpose": "Qabbad il-kont Google tiegħek biex l-aġenti li titkellem magħhom ikunu jistgħu jaħdmu bil-Gmail, Google Calendar, Meet, kuntatti, Drive, Docs, Sheets u Slides tiegħek. Int tagħżel kull permess, u l-aġenti jużaw il-kont tiegħek biss fil-konversazzjonijiet tiegħek.",
       "where": "Fis-settings tiegħek, agħżel <strong>Google</strong>. F’<strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets u Google Slides iwasslu hemm ukoll: agħżel <strong>Connect</strong>, imbagħad <strong>Manage Google services</strong>.",
-      "before": "Uża l-kont Google tiegħek stess. F’organizzazzjoni Google Workspace, l-amministratur jiddeċiedi liema permessi jistgħu jingħataw.",
-      "steps": [
-        "Taħt <strong>Permissions</strong>, ixgħel dak li l-aġenti jistgħu jagħmlu, pereżempju <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> jew <strong>Add and change rows in your Google Sheets</strong>.",
-        "Agħżel <strong>Grant selected permissions</strong>, jew <strong>Grant all permissions</strong> għal-lista kollha.",
-        "Approva l-permessi fuq l-iskrin tal-kunsens ta’ Google. Terġa’ lura f’Nessie, fejn jidher il-kont tiegħek.",
-        "Biex iżżid permess aktar tard, iftaħ il-kont u agħżel <strong>Grant</strong> ħdejh. Biex twaqqaf wieħed mingħajr ma tiskonnettja, agħżel <strong>Block</strong>."
-      ],
-      "goodToKnow": "L-aġenti jaħdmu f’ismek u jaraw biss dak li jista’ jiftaħ il-kont Google tiegħek. Qabel ma aġent joħloq Google Doc, iżid test miegħu jew ibiddel Google Sheet, Nessie juruk it-test eżatt jew kull ċellula u jistenna l-approvazzjoni tiegħek. L-aġenti ma jbiddlux, ma jċaqilqux, ma jaqsmux u ma jħassrux fajls f’Drive. Jekk aġent ikollu bżonn permess li ma tajtx, ipoġġi buttuna għas-settings ta’ Google tiegħek fil-konversazzjoni tiegħek mal-Assistent Personali. Permess immarkat <strong>Not available yet</strong> għadu mhux mixgħul fl-installazzjoni tiegħek ta’ Nessie; min imexxiha jista’ jattivah."
+      "more": "Int tagħti kull permess waħdek, u Nessie titlob il-permess qabel ma aġent jikteb f’Google Doc jew Sheet. L-aġenti ma jbiddlux, ma jmorrux, ma jaqsmux u ma jitħassrux fajls f’Drive. Għall-passi, għall-permessi u x’tagħmel meta wieħed ikun nieqes, aqra <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Żewġ modi biex tikkonnettja",
-      "browser": "App li tista’ tiftaħ browser — ChatGPT, Claude, Claude Code, Codex — tuża l-profil tal-awtorizzazzjoni tal-MCP: OAuth 2.1 bil-PKCE (S256), reġistrazzjoni dinamika tal-client f’<code>POST /mcp/oauth/register</code>, refresh tokens u resource indicators. L-app tibgħat lill-persuna f’<code>/settings/security</code>, huma jagħżlu x’jista’ jagħmel u liema mit-timijiet tagħhom jilħaq, u l-browser jerġa’ jmur lura lejn l-app b’kodiċi. It-token tal-aċċess tiegħu jdum siegħa, u kull token tar-rifriexk jaħdem darba biss; il-konnessjoni tibqa’ sakemm tiġi revokata jew sakemm tmur 90 ġurnata mingħajr użu.",
+      "browser": "App li tista’ tiftaħ browser (ChatGPT, Claude, Claude Code, Codex) tuża l-profil tal-awtorizzazzjoni MCP: OAuth 2.1 b’PKCE (S256), reġistrazzjoni dinamika tal-klijent fuq <code>POST /mcp/oauth/register</code>, tokens tat-tiġdid u indikaturi tar-riżorsi. L-app tibgħat lill-persuna għas-settings tagħha <strong>Sigurtà</strong>, hija tagħżel x’tista’ tagħmel u liema mit-timijiet tagħha tilħaq, u l-browser jerġa’ jmur lura għall-app b’kodiċi. It-token tal-aċċess jdum siegħa, u kull token tat-tiġdid jaħdem darba biss; il-konnessjoni tibqa’ sakemm tiġi revokata jew tibqa’ bla użu għal 90 jum.",
       "device": "Aġent tal-linja tal-kmandi ma jikkontrolla l-ebda browser u ma jista’ jospita l-ebda URL ta’ callback, għalhekk jagħmel pairing bil-grant tal-awtorizzazzjoni tal-apparat (RFC 8628) minflok.",
       "steps": [
         "L-aġent isejjaħ <code>POST /mcp/auth/device</code> b’<code>clientName</code> u l-<code>scopes</code> li jixtieq. Jirritorna <code>device_code</code>, <code>user_code</code> qasir, <code>verification_uri</code> u <code>verification_uri_complete</code> bil-kodiċi diġà fil-query, flimkien mal-<code>interval</code> tal-poll u <code>expires_in</code>. Jiġi stampat l-URI.",
-        "Persuna tiftaħ dak l-URI waqt li tkun mdaħħla, f’<code>/settings/security</code>. Jaraw liema aġent qed jitlob, f’liema kont jaħdem, sa meta, u eżattament x’jista’ jagħmel — u jagħżlu <strong>Ippermetti</strong> jew <strong>Tippermettix</strong>.",
+        "Persuna tiftaħ dak l-URI waqt li tkun idħlet, fis-settings tagħha <strong>Sigurtà</strong>. Jaraw liema aġent qed jitlob, f’isem liema kont jaħdem, sa meta, u eżattament x’jista’ jagħmel, u huma jagħżlu <strong>Ħalli</strong> jew <strong>La ħalli</strong>.",
         "L-aġent jagħmel poll ta’ <code>POST /mcp/auth/token</code> bil-<code>deviceCode</code>, u josserva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> u <code>access_denied</code>. Meta jirnexxi, jirċievi <code>{ access_token, token_type, scope, expires_at }</code>. Aġent li beda b’<code>\"refresh\": true</code> jirċievi wkoll <code>refresh_token</code> u <code>expires_in</code>, jirrifrexka fl-istess route, u jżomm il-konnessjoni tiegħu sakemm jintuża."
       ],
-      "humanStep": "Il-permessi kollha mitluba jkunu magħżula fil-bidu. Neħħi l-marka biex tagħżilhom wieħed wieħed, jew agħżilhom kollha u neħħi dawk li ma tridx tagħti. Meta tagħżel il-permessi wieħed wieħed, għall-bidu ma jkun magħżul l-ebda permess. F’kull każ hemm pass uman, għax il-kredenzjal tiggerixxi d-drittijiet ta’ persuna, għalhekk persuna trid tagħżel li tagħtiha. Xejn hawn ma joħloq aċċess minn xejn. Il-konnessjoni tista’ wkoll titfi għal organizzazzjoni kollha f’<code>/admin/security?tab=programs</code>, u dik it-tweġiba tiġi ċċekkjata meta xi ħadd jippermetti konnessjoni, mhux meta aġent jibdiha."
+      "humanStep": "Jekk l-app ma titlobx permessi ta’ approvazzjoni, <strong>Il-permessi kollha mitluba</strong> tkun immarkata. Neħħi l-immarkar biex tagħżel il-permessi wieħed wieħed, mill-lista vojta. Jekk l-app titlob ukoll permessi ta’ approvazzjoni, dik il-kaxxa ma tidhirx: kull permess jidher fil-lista, dawk ta’ approvazzjoni bla immarkar u l-oħrajn immarkati. <strong>Immarka kollox</strong> u <strong>Neħħi kollox</strong> jibdlu kull permess ħlief dawk ta’ approvazzjoni. F’kull każ hemm pass għal persuna, għax il-kredenzjal iwiret id-drittijiet ta’ persuna, u persuna trid tagħżel li tħallihom. Hawn ma jinħoloqx aċċess mill-ebda ħaġa. Il-konnessjoni tista’ wkoll titfi għal organizzazzjoni kollha taħt <strong>Amministrazzjoni › Sigurtà › Nessie MCP</strong>, u dik it-tweġiba tiġi kkontrollata meta xi ħadd jagħti permess għal konnessjoni, mhux meta aġent jibda waħda."
     },
     "discovery": {
       "heading": "Skoperta",
@@ -406,7 +398,9 @@
         "mailWrite": "Organizzazzjoni tal-posta f’dawk il-kaxex, abbozzi u azzjonijiet fuq email",
         "mailSend": "Bgħit minn dawk il-kaxex mingħajr mistoqsija kull darba. Kull email tista’ titħassar għal 15-il sekonda",
         "channelsRead": "Is-sommarju tal-mhux moqrija, ħjut, kanali u messaġġi diretti",
-        "channelsWrite": "Immarkar ta’ konversazzjonijiet bħala moqrija u pubblikazzjoni f’ismek"
+        "channelsWrite": "Immarkar ta’ konversazzjonijiet bħala moqrija u pubblikazzjoni f’ismek",
+        "approvalsRead": "Talbiet li qed jistennew deċiżjoni tiegħek fit-tim",
+        "approvalsWrite": "Tapprova jew tiċħad dawk it-talbiet f’isimek"
       },
       "missingScope": "Sejħa mingħajr l-iskop li teħtieġ tirritorna bħala riżultat tal-għodda li jisemmi l-iskop li għandu jintalab, mhux bħala żball tat-transport, sabiex il-mudell ikun jista’ jirrapporta xi ħaġa utli minflok ma jerġa’ jipprova kontra ħajt.",
       "trackers": "M’hemm l-ebda familja separata ta’ għodod għal trackers esterni. Bord huwa bord kemm jekk it-taskijiet tiegħu jibdew f’Nessie kif jekk jiġu rrifletti minn Linear, Jira, GitHub jew Trello, għalhekk sett wieħed ta’ għodod jkopri t-tnejn, u kull task jgħid minn fejn ġie. Dak li jvarja huwa l-kitba: bord rifless minn sors read-only jiċħad kitba bil-kliem, u jgħid lill-aġent li s-sistema l-oħra tiggerixxi l-biljett u li l-irtirar ma jgħinx."
@@ -436,6 +430,186 @@
         "Ir-rapporti tan-newsletter huma read-only. Solvi l-udjenza ġdida qabel il-konsegna.",
         "Approva l-pubblikazzjoni ta' dokumenti f'Nessie. Azzjonijiet tal-Finanzi bħar-reġistrazzjoni ta' flus, l-iffirmar ta' statements, u l-ħruġ jew it-tbgħat ta' invoices għadhom jeħtieġu persuna."
       ]
+    },
+    "sections": {
+      "heading": "Oqsma u sezzjonijiet tal-għodod",
+      "intro": "Nessie tqassam l-għodod MCP tagħha f’oqsma, u kull qasam f’sezzjonijiet, sabiex app ittella’ biss dak li teħtieġ. L-app telenka s-sezzjonijiet, taqra waħda, u mbagħad tħaddem għodda minnha. Il-ħidma b’għodda teħtieġ il-permess hawn taħt, il-parti rilevanti ta’ Nessie f’dak it-tim fejn hija msemmija, u l-aċċess tiegħek stess għar-rekord.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> telenka l-oqsma, is-sezzjonijiet, il-gwidi għal xogħlijiet itwal u l-permessi li għadhom ma ngħatawx. Tista’ wkoll tfittex.",
+        "<code>nessie_tool_section_get</code> jaqra l-gwida ta’ sezzjoni waħda u l-ismijiet tal-għodod tagħha, jew il-formati tad-dħul ta’ għodod imsemmija.",
+        "<code>nessie_skill_get</code> jaqra gwida ta’ sezzjoni jew gwida għal xogħol itwal, bil-formati tal-għodod li tsemmi.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> u <code>nessie_tool_run_delete</code> jaħdmu għodda, skont jekk taqra, tbiddel jew titħassar.",
+        "<code>nessie_team_list</code> telenka t-timijiet konnessi, u <code>nessie_team_target</code> jagħti l-indirizz ta’ wieħed minnhom."
+      ],
+      "columns": {
+        "section": "Sezzjoni",
+        "covers": "X’jkopri",
+        "read": "Biex taqra",
+        "change": "Biex tbiddel",
+        "needs": "Parti tat-tim meħtieġa"
+      },
+      "none": "Xejn",
+      "areas": {
+        "projects": "Proġetti",
+        "clients": "Klijenti",
+        "admin": "Amministrazzjoni",
+        "computers": "Kompjuters",
+        "finance": "Finanzi"
+      },
+      "rows": {
+        "projects": {
+          "title": "Proġetti u tickets",
+          "covers": "Proġetti, bords, tickets, checklists, evals, labels, tipi, dipendenzi, lest tal-kwalità u korrezzjonijiet tal-inġinerija."
+        },
+        "documents": {
+          "title": "Dokumenti",
+          "covers": "Spazji tal-għarfien, dokumenti, fajls, wireframes, kondiviżjoni b’link pubbliku u talbiet għall-pubblikazzjoni."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Sheets, ranges, formulas, tfittxija fiċ-ċelloli, ringieli, kolonni u formattar."
+        },
+        "tables": {
+          "title": "Tabelli",
+          "covers": "Tabelli tat-tim: ringieli, kolonni, views salvati, u importazzjoni u esportazzjoni ta’ CSV jew Excel. Tidher biss fejn huma attivati d-databases tat-tim."
+        },
+        "mail": {
+          "title": "Posta",
+          "covers": "Mailboxes konnessi: tfittxija, qari, organizzazzjoni, abbozzi, bagħtu b’undo, u poġġi l-posta f’Nessie."
+        },
+        "channelsInbox": {
+          "title": "Inbox tal-Channels",
+          "covers": "Ma tinqarax, kmamar, messaġġi diretti, threads u tfittxija; immarka bħala maqrija u wieġeb."
+        },
+        "calendar": {
+          "title": "Kalendarju",
+          "covers": "Min huwa okkupat, barra jew liberu, is-sigħat tiegħek u l-leave, laqgħat u kalendarji ta’ Nessie."
+        },
+        "clientsInbox": {
+          "title": "Clients: Inbox",
+          "covers": "Konversazzjonijiet tal-klijenti fuq email, SMS, Facebook, Instagram u chat: wieġeb, ittraduċi u issettja l-istadji tal-bejgħ."
+        },
+        "clientsOutbox": {
+          "title": "Clients: Outbox",
+          "covers": "Irrevedi, editja, ippjana u ibgħat emails u SMS ippreparati. Email b’dokument li għadu ma ġiex ikkondiviż, jew minn mailbox privata, tintbagħat minn persuna."
+        },
+        "clientsSignatures": {
+          "title": "Clients: Firem tal-email",
+          "covers": "Il-firma tal-kumpanija, l-oqsma tagħha, il-valuri tal-membri u d-default tal-mailboxes."
+        },
+        "clientsContacts": {
+          "title": "Clients: Contacts",
+          "covers": "Klijenti, listi ta’ kuntatti, links ta’ identità u mergers ta’ duplikati."
+        },
+        "clientsCrm": {
+          "title": "Clients: CRM",
+          "covers": "Rekords tal-CRM, oqsma, relazzjonijiet, jurnali, profili, deċiżjonijiet u suġġerimenti."
+        },
+        "clientsImports": {
+          "title": "Clients: Imports",
+          "covers": "Sorsi ta’ importazzjoni, u staging, mapping u tmexxija ta’ importazzjonijiet ta’ kuntatti."
+        },
+        "clientsFollowups": {
+          "title": "Clients: Segwitu",
+          "covers": "Kompiti ta’ segwitu fuq il-klijenti."
+        },
+        "clientsOutreach": {
+          "title": "Clients: Outreach",
+          "covers": "Gruppi ta’ outreach u mudelli ta’ messaġġi li jintużaw aktar minn darba, inklużi l-ibgħat u l-ikkanċellar."
+        },
+        "clientsNewsletters": {
+          "title": "Clients: Newsletters",
+          "covers": "Tfassil, tibgħit u ppjanar ta’ newsletters, u l-udjenzi, l-assets u s-settings tagħhom."
+        },
+        "clientsForms": {
+          "title": "Clients: Forms",
+          "covers": "Formoli ta’ registrazzjoni għal newsletters, formoli ta’ kuntatt tal-websajt, reġistrazzjonijiet u sottomissjonijiet."
+        },
+        "clientsChannels": {
+          "title": "Clients: Channels",
+          "covers": "Kontijiet tal-email tal-klijenti, Facebook u Instagram, chats tal-websajt, aċċess, aġenti u servizzi."
+        },
+        "clientsPhone": {
+          "title": "Clients: Phone",
+          "covers": "Applikazzjoni u xiri ta’ numri, min iwieġeb għalihom, u tqegħid u trasferiment ta’ sejħiet."
+        },
+        "financeCash": {
+          "title": "Finance: Flus u riċevuti",
+          "covers": "Movimenti ta’ flus, riċevuti, statements tal-bank u kategoriji."
+        },
+        "financeBilling": {
+          "title": "Finance: Billing u fatturar",
+          "covers": "Klijenti tal-finanzi, fatturi, krediti, PDFs, saldi u tilwim. Xi dettalji jeħtieġu wkoll permess ta’ qari tal-bord, tal-Clients jew tal-posta."
+        },
+        "financePayables": {
+          "title": "Finance: Fatturi tal-fornituri",
+          "covers": "Fatturi tal-fornituri u bidliet proposti għalihom."
+        },
+        "financeLedger": {
+          "title": "Finance: Ledger ġenerali u kotba",
+          "covers": "Avvenimenti tal-ledger u statements, u journals u closes proposti."
+        },
+        "financeReports": {
+          "title": "Finance: Rapporti u FX",
+          "covers": "Rapporti tal-flus, esportazzjonijiet, skedi tal-kredituri, settings tar-rapportar u rati tal-kambju."
+        },
+        "approvals": {
+          "title": "Approvazzjonijiet",
+          "covers": "Talbiet li qed jistennew deċiżjoni, inklużi l-pubblikazzjoni ta’ dokumenti u abbozzi ta’ istruzzjonijiet għall-aġenti. Abbozzi tal-aġenti jeħtieġu wkoll <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Aġenti",
+          "covers": "Aġenti u s-settings tagħhom, aċċess, computers, skills, memorja, kmamar, triggers, sub-aġenti u templates."
+        },
+        "builds": {
+          "title": "Dev: Builds",
+          "covers": "Kapaċità tal-worker tal-build, dewmien fil-queue u progress tal-build."
+        },
+        "codingSessions": {
+          "title": "Coding sessions",
+          "covers": "Sessjonijiet tal-kodifikazzjoni fuq computers konnessi, it-tnedija u l-organizzazzjoni tagħhom, preferenzi tal-mudell u traċċi retro."
+        },
+        "website": {
+          "title": "Websajt",
+          "covers": "Browser ospitat fuq il-websajt reġistrat tat-tim tiegħek."
+        },
+        "team": {
+          "title": "Tim",
+          "covers": "Tibdil tal-avatar tat-tim. Ma jeħtieġ l-ebda scope, biss l-immarkar <strong>Ibdel l-avatar tat-tim</strong> fuq skrin tal-approvazzjoni."
+        }
+      },
+      "filing": "Xi bidliet imorru f’qasam ieħor u jeħtieġu dak il-permess ukoll: poġġi l-posta f’bord, spazju tad-dokumenti jew Finance, u tagħmel ticket minn konversazzjoni ma’ klijent.",
+      "teamAddress": "Programm li għandu jaħdem f’tim wieħed biss jista’ juża l-indirizz ta’ dak it-tim: <code>/mcp/teams/</code> segwit mill-ID tat-tim, fuq l-istess host. <code>nessie_team_target</code> jirritornah, u ID ta’ tim ieħor jiġi miċħud hemm. It-tim irid ikun wieħed li l-konnessjoni ngħatat.",
+      "chatgpt": "<code>/mcp/chatgpt</code> jservi katalogu iqsar għall-app ChatGPT ta’ Nessie. Dawn l-indirizzi kollha jaċċettaw <code>POST</code> biss."
     }
+  },
+  "agentRequest": {
+    "title": "Konnetti app li aġent jitlob",
+    "text": [
+      "Meta aġent li qed titkellem miegħu jkollu bżonn app, jista’ jqiegħed kartuna <strong>Konnetti app</strong> fil-konversazzjoni."
+    ],
+    "steps": [
+      "Ara liema aġent qed jitlob u x’jgħid il-kartuna li se juża. Imbagħad agħżel il-buttuna <strong>Konnettji</strong> u l-isem tal-app.",
+      "Lesti d-dħul tal-fornitur. Jekk il-browser imblokka t-tieqa, agħżel <strong>Iftaħ id-dħul ↗</strong>. Jekk l-app titlob ċavetta, daħħalha u agħżel <strong>Ħażen u ivverifika ċ-ċavetta</strong>.",
+      "Jekk il-kartuna tgħid <strong>Agħżel x’tikkonnetti</strong>, agħżel liema organizzazzjoni l-aġent għandu jaħdem fiha."
+    ],
+    "after": [
+      "Il-konnessjoni hija għall-użu tiegħek stess, u persuna li talbet biss tista’ tuża l-kartuna. Talba tiskadi wara 30 minuta. Itlob lill-aġent għal kartuna ġdida. Kartuna li tgħid <strong>Ma setgħetx tikkonnettja</strong> toffri <strong>Erġa’ pprova</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Żid app li mhijiex fil-store",
+    "text": [
+      "Jekk fornitur jagħtik l-indirizz ta’ server MCP remot, tista’ tiżdu int stess."
+    ],
+    "steps": [
+      "Iftaħ <strong>Apps</strong> u agħżel <strong>Żid app personalizzata</strong>.",
+      "Ħa l-indirizz sigur u poġġih f’<strong>Indirizz tal-app</strong>, agħtih <strong>Isem</strong> jekk tixtieq, u agħżel <strong>Żid app</strong>.",
+      "Nessie tiċċekkja kif l-app tikkonnetja u turikk id-dettalji tad-dħul qabel ma toħloq kont.",
+      "Agħżel <strong>Connect for you</strong>, jew <strong>Connect għal proġett jew kanal</strong> biex tistabbilixxih għal udjenza kondiviża, u lesti d-dħul."
+    ],
+    "after": [
+      "Żid biss indirizzi minn fornitur li tafdah: l-aġenti li tagħti lill-app jistgħu jibagħtulha informazzjoni. Fuq konnessjoni kondiviża, kapaċitajiet ġodda ma jistgħux jintużaw sakemm sid tal-organizzazzjoni jew amministratur ma jirrevedihom b’<strong>Irrevedi kapaċitajiet ġodda</strong> fit-tab <strong>Immaniġġja</strong> tal-app."
+    ]
   }
 }

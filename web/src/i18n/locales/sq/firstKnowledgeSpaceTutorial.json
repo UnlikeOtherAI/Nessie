@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të krijoni një dosje të përbashkët për dokumentet e sallës së shërbimit të një kafeje, do të vendosni në të një faqe të shkruar dhe një skedar të ngarkuar, do të lejoni një koleg dhe një agjent të hyjnë, dhe do të bëni që agjenti t’i përgjigjet një pyetjeje nga ato."
+    ],
+    "items": [
+      "Një koleg që është tashmë në ekipin tuaj. Shihni <firstTeam>Konfiguroni ekipin tuaj dhe ftoni njerëz</firstTeam>.",
+      "Një agjent i juaj me të cilin mund të flisni, me një model të zgjedhur. Shihni <firstAgent>Krijoni agjentin tuaj të parë</firstAgent>.",
+      "Një skedar i shkurtër teksti në kompjuterin tuaj me emrin <strong>price-list.txt</strong> me dy rreshta: <em>Flat white 3.20</em> dhe <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Krijoni hapësirën",
+    "text": [
+      "Një hapësirë është një dosje e përbashkët me qasjen e vet. Ju e krijoni që këto dokumente t’i përkasin një grupi dhe jo vetëm juve."
+    ],
+    "steps": [
+      "Zgjidhni <strong>Dokumentet</strong> te shiriti i majtë. Dokumentet hapen për ekipin ku jeni.",
+      "Zgjidhni <strong>Të re</strong> → <strong>Hapësirë…</strong>. Hapet dialogu <strong>Krijoni një hapësirë</strong>.",
+      "Shkruani <strong>Salla e shërbimit</strong> te <strong>Emër</strong>, lëreni <strong>Dukshmërinë</strong> te <strong>Privat</strong>, shenjoni agjentin tuaj te <strong>Agjentët</strong> dhe zgjidhni <strong>Krijo hapësirën</strong>. <strong>Salla e shërbimit</strong> shfaqet te <strong>Hapësirat</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Shtoni dokumentet",
+    "steps": [
+      "Hapni <strong>Salla e shërbimit</strong> dhe zgjidhni <strong>Të re</strong> → <strong>Dokument</strong>. Hapet një redaktues.",
+      "Shkruani <strong>Orari i hapjes</strong> si titull dhe, te teksti, <em>Hapemi nga 8 deri në 17 çdo ditë. Të enjtën dhe të premten qëndrojmë të hapur deri në 21.</em> Më pas zgjidhni <strong>Publiko</strong>. Faqja shfaqet në dosje; një draft nuk do të gjendej nga kërkimi.",
+      "Kthehuni te dosja, zgjidhni <strong>Të re</strong> → <strong>Ngarko…</strong> dhe përzgjidhni <strong>price-list.txt</strong>. Progresi shfaqet në fund të dosjes, më pas skedari shfaqet pranë faqes suaj."
+    ]
+  },
+  "share": {
+    "title": "3. Lejoni kolegun tuaj të hyjë",
+    "steps": [
+      "Me <strong>Salla e shërbimit</strong> të hapur, zgjidhni <strong>Ndarja & cilësimet</strong>, butonin me rrëshqitës në shiritin e veglave. Hapet dialogu <strong>Cilësimet e hapësirës</strong>. Agjenti juaj është tashmë i shënuar te <strong>Agjentët me qasje</strong>.",
+      "Shenjoni kolegun tuaj te <strong>Njerëzit me qasje</strong>, më pas zgjidhni <strong>Mbyll</strong>. Ndryshimi ruhet ndërsa e bëni, dhe kolegu juaj tani e gjen <strong>Salla e shërbimit</strong> te <strong>Dokumentet</strong> e tij."
+    ],
+    "after": [
+      "Një hapësirë <strong>Privat</strong> është e hapur për ju dhe për personat dhe agjentët që shtoni. Shihni <spaceSettings>Ndryshoni kush është në një hapësirë</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Pyesni agjentin tuaj",
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Agjentët</strong>, zgjidhni agjentin tuaj dhe më pas <strong>Hap bisedën</strong>.",
+      "Dërgoni: <em>Duke përdorur dokumentet e Salla e shërbimit, në sa është e mbyllim të premten dhe sa kushton një flat white me qumësht lope?</em> Agjenti kërkon në hapësirë dhe përgjigjet."
+    ],
+    "after": [
+      "Përgjigjja duhet të jetë <strong>21:00</strong> dhe <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Agjenti jep të dy shifrat nga dy dokumentet tuaja. Nëse thotë se nuk mund t’i gjejë:"
+    ],
+    "items": [
+      "Hapni <strong>Salla e shërbimit</strong> → <strong>Ndarja & cilësimet</strong> dhe kontrolloni që agjenti juaj është i shënuar te <strong>Agjentët me qasje</strong>.",
+      "Nëse faqja është shënuar <strong>Draft</strong>, hapeni dhe zgjidhni <strong>Publiko</strong>. Një skedar që sapo e keni ngarkuar mund të duhet pak kohë para se të jetë i kërkueshëm, prandaj pyesni përsëri. Shihni <files>Ngarkoni skedarë dhe hapini ata</files>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<write>Shkruani dhe publikoni një dokument</write>: draftet, etiketat dhe lidhjet mes faqeve.",
+      "<visibility>Kush mund të shohë çfarë</visibility> dhe <ask>Kërkoni nga një agjent të lexojë ose të shkruajë</ask>.",
+      "<channel>Nisni një kanal dhe bisedoni me ekipin tuaj</channel>.",
+      "<scheduled>Bëni që një agjent të punojë sipas një orari</scheduled>."
+    ]
+  }
+}

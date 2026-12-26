@@ -9,9 +9,9 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Proyek</strong> di navigasi utama mencantumkan proyek di tim Anda. Perluas salah satunya untuk menjangkau <strong>Ikhtisar</strong>, <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, dan <strong>Pengaturan</strong>-nya.",
-      "<strong>Jelajahi semua proyek</strong> di bawah daftar menampilkan proyek dalam tim saat ini, termasuk proyek publik yang belum Anda ikuti.",
+      "<strong>Jelajahi semua proyek</strong>, di bawah daftar, membuka halaman <strong>Semua proyek</strong>. Halaman ini menampilkan proyek publik dari tim Anda saat ini, termasuk yang belum Anda ikuti, dan proyek yang Anda ikuti. Proyek terlindungi yang tidak Anda ikuti tidak ditampilkan, kecuali Anda pemilik atau admin organisasi.",
       "<strong>Proyek baru</strong>, di bawah daftar, dan <strong>Buat baru</strong> → <strong>Proyek</strong> sama-sama memulai proyek baru.",
-      "Di ponsel, gunakan proyek yang diperluas di <strong>Proyek</strong> untuk memilih bagiannya."
+      "Di ponsel, gunakan proyek yang diperluas di <strong>Proyek</strong> untuk memilih bagiannya; lihat <phone>Papan dan proyek di ponsel</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Menunggu orang menjawab</strong>: agen mengajukan pertanyaan atau membutuhkan persetujuan.",
       "<strong>Menunggu tiket lain</strong>: tiket yang menjadi sandarannya belum selesai.",
       "<strong>Sudah digabung, tetapi masih Sedang dikerjakan</strong>: kodenya sudah digabung, tetapi tiketnya belum ditutup.",
+      "<strong>Model AI agen tidak tersedia</strong> atau <strong>Proses terakhir agen gagal</strong>: agen mencoba mengerjakan tiket, tetapi tidak bisa. Agen akan mencoba lagi dalam satu jam.",
       "<strong>Agen belum mulai</strong> atau <strong>Agen berhenti mengerjakannya</strong>: tiket dimiliki agen, tetapi tidak ada pekerjaan yang berjalan.",
       "<strong>Tidak ada yang menggerakkannya</strong>: agen sedang mengerjakan tiket, tetapi tidak ada yang terjadi setidaknya selama satu jam dan tidak ada rencana.",
       "<strong>Tidak ada aktivitas</strong>: tidak seorang pun menyentuh tiket selama tiga hari."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Proyek yang dibagikan dengan tim lain",
     "text": [
-      "Saat sebuah papan di proyek dibagikan dengan tim lain, gambar kecil tim itu muncul di samping nama proyek dalam daftar dan di bagian atas proyek. Papan yang Anda terima menampilkan gambar tim asalnya."
+      "Ketika sebuah papan dalam proyek dibagikan dengan tim lain, gambar kecil tim itu muncul di sebelah nama proyek dalam daftar dan di bagian atas proyek. Papan yang Anda terima menampilkan gambar tim asalnya. Berbagi adalah tindakan yang dilakukan seseorang dengan sengaja; lihat <share>Bagikan papan dengan tim lain</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Nama, deskripsi, dan gambar",
     "text": [
-      "Di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>, ubah <strong>Nama</strong>, <strong>Deskripsi</strong>, atau <strong>Gambar proyek</strong>. Pilih emoji atau unggah gambar. Perubahan disimpan saat Anda membuatnya."
+      "Ubah <strong>Nama</strong>, <strong>Deskripsi</strong> atau <strong>Gambar proyek</strong> di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>. Menu di baris proyek pada <strong>Proyek</strong> membuka halaman yang sama dengan <strong>Pengaturan proyek</strong>. Perubahan disimpan saat Anda membuatnya."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Umum</strong> proyek.",
+      "Untuk mengganti namanya, ketik <strong>Nama</strong> yang baru.",
+      "Untuk gambar emoji, pilih <strong>Pilih emoji</strong>, atau <strong>Ganti emoji</strong> jika sudah ada, lalu pilih salah satu.",
+      "Untuk foto, pilih <strong>Unggah foto</strong>, atau <strong>Ganti foto</strong>. Seret gambar untuk memposisikannya, perbesar dengan penggeser dan pilih <strong>Gunakan foto</strong>."
+    ],
+    "after": [
+      "Sebuah proyek memiliki emoji atau foto, tidak keduanya: memilih salah satu menggantikan yang lain. Foto dapat berupa berkas PNG atau JPG, dan gambar persegi paling baik."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Verifikasi di situs yang diterapkan",
-    "text": "Di Pengaturan Proyek, pilih situs HTTPS yang diterapkan dan, jika perlu, papan uji di tim. Tiket tetap terbuka hingga pemeriksaan berhasil."
+    "text": [
+      "Live verification menahan tiket agar tidak masuk ke Selesai sampai pemeriksaan terhadap situs yang di-deploy lolos, sehingga perubahan yang digabungkan baru dihitung selesai setelah berfungsi di tempat orang memakainya."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Live verification</strong> pada proyek.",
+      "Di bawah <strong>Deployed site</strong>, masukkan alamat HTTPS dari API yang di-deploy. Alamat itu harus melaporkan revisi yang sedang dijalankannya.",
+      "Jika pemeriksaan akan membuat tiket, pilih <strong>Proyek uji (opsional)</strong> dan <strong>Papan uji</strong>.",
+      "Isi <strong>Repositori Forgejo</strong> hanya jika Anda ingin mencatat penggabungan Forgejo secara manual.",
+      "Pilih <strong>Save</strong>."
+    ],
+    "after": [
+      "Untuk menyimpan pengaturan ini Anda harus menjadi pemilik atau admin tim yang juga dapat mengubah proyek. Setelah situs pertama disimpan, proyek mewajibkan live verification. <strong>Kosongkan target</strong> menghapus situs, dan tiket yang memerlukan pemeriksaan menunggu sampai Anda mengatur yang baru."
+    ]
   },
   "qualityReadiness": {
     "title": "Celah pelacakan kualitas perangkat lunak dan sinyal rekayasa",
     "text": [
       "Pada proyek perangkat lunak, <strong>Ringkasan</strong> menampilkan empat kartu operasional yang tenang saat sesuatu memerlukan perhatian — <strong>Memerlukan tindakan Anda</strong>, <strong>Denyut rekayasa langsung</strong>, <strong>Tekanan pelanggan dan produksi</strong>, dan <strong>Kesalahan agen berulang</strong> (dengan tindakan sekali klik <strong>Tandai dipatuhi</strong> dan <strong>Pensiunkan</strong>) — ditambah pemeriksaan pelacakan yang hilang untuk pelacakan bug, laporan crash (seperti Sentry), pemantauan server, analitik produk atau umpan balik pelanggan, target verifikasi langsung, dan <code>development.md</code>. Setiap baris langsung membuka halaman pengaturan.",
       "Pilih <strong>Tidak diperlukan</strong> pada item yang tidak berlaku, atau sembunyikan pemeriksaan untuk proyek non-perangkat lunak. Pulihkan item atau aktifkan pemeriksaan untuk proyek baru di <strong>Pengaturan</strong> → <strong>Umum</strong>. Lihat <cto>CTO & rekayasa</cto> untuk panduan buku panduan, retrospektif, dan MCP selengkapnya."
+    ]
+  },
+  "star": {
+    "title": "Beri bintang pada proyek",
+    "text": [
+      "Bintang membuat proyek yang paling sering Anda pakai tetap berada di atas <strong>Proyek</strong>. Bintang adalah milik Anda sendiri; bintang tidak mengubah apa yang dilihat orang lain."
+    ],
+    "steps": [
+      "Di <strong>Proyek</strong>, pilih bintang di baris proyek. Di aplikasi ponsel dan tablet, buka menu pada baris itu dan tambahkan ke <strong>Berbintang</strong> di sana.",
+      "Proyek itu pindah ke <strong>Berbintang</strong>, di atas proyek lainnya.",
+      "Untuk menghapus bintang, buka menu di baris proyek pada <strong>Berbintang</strong> dan pilih untuk menghapusnya dari <strong>Berbintang</strong>."
+    ],
+    "after": [
+      "Proyek yang diarsipkan tidak memiliki bintang."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Undang tamu ke proyek",
+    "text": [
+      "Tamu adalah seseorang dari luar tim yang hanya bekerja di proyek yang Anda pilih. Pemilik dan admin tim dapat mengundang tamu dari proyek; <guests>Undang tamu ke proyek pilihan</guests> menjelaskan apa yang dapat dilihat tamu."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Orang</strong> pada proyek dan pilih <strong>Undang tamu</strong>.",
+      "Masukkan alamat emailnya, pastikan proyek yang benar sudah dicentang, lalu pilih <strong>Kirim undangan</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Bagikan komputer dengan proyek",
+    "text": [
+      "Komputer yang terhubung dengan Nessie Computer dapat dibagikan dengan sebuah proyek, sehingga anggotanya dapat memakainya untuk pekerjaan proyek itu. <computers>Nessie Computer</computers> menjelaskan cara menghubungkannya."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Komputer</strong> pada proyek dan pilih <strong>Bagikan sebuah komputer</strong>.",
+      "Pilih salah satu komputer yang Anda hubungkan. Komputer itu terbuka di tab <strong>Orang</strong>-nya. Untuk komputer yang dibagikan seseorang kepada Anda sebagai administrator, pilih <strong>Semua komputer</strong> dan buka dari sana.",
+      "Di bawah <strong>Proyek</strong>, pilih proyek di <strong>Pilih proyek</strong> lalu <strong>Tambahkan proyek</strong>."
+    ],
+    "after": [
+      "Membagikan komputer dengan sebuah proyek juga memungkinkan admin tim mengelolanya. Untuk berhenti, pilih <strong>Hapus</strong> di sebelah proyek pada tab yang sama."
+    ]
+  },
+  "liveEvals": {
+    "title": "Tambahkan pemeriksaan langsung ke tiket",
+    "steps": [
+      "Buka tiket dan cari <strong>Pemeriksaan</strong>.",
+      "Tulis pemeriksaannya di <strong>Pemeriksaan baru</strong>.",
+      "Pilih <strong>Metode pemeriksaan</strong>.",
+      "Pilih <strong>Tambahkan pemeriksaan</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Daftar periksa",
+        "meaning": "Pemeriksaan biasa yang dicentang oleh orang atau agen. Ini bukan pemeriksaan langsung."
+      },
+      {
+        "term": "Respons HTTPS",
+        "meaning": "Nessie meminta <strong>Jalur permintaan</strong> di situs yang di-deploy dan mencari <strong>Teks respons yang diharapkan</strong> dalam balasan yang berhasil."
+      },
+      {
+        "term": "Buat dan arsipkan tiket kotak pasir",
+        "meaning": "Nessie membuat tiket coretan di papan uji melalui situs yang di-deploy, membacanya, lalu mengarsipkannya. Ini hanya berfungsi jika situs yang di-deploy adalah Nessie yang sama dengan tempat Anda bekerja."
+      },
+      {
+        "term": "Alur yang diamati",
+        "meaning": "Orang selain penulis perubahan mencobanya dan mencatat apa yang terjadi. Di bawah <strong>Kemungkinan langkah yang terhambat</strong> Anda dapat menyatakan bahwa langkah itu mungkin <strong>Perlu orang untuk mengklik</strong>, <strong>Perlu perangkat</strong> atau <strong>Perlu akun atau kunci eksternal</strong>."
+      }
+    ],
+    "after": [
+      "Siapa pun yang dapat mengubah proyek dapat menambahkan pemeriksaan langsung. Mengubah atau menghapusnya adalah tugas pemilik dan admin tim. Tiket yang sudah di Selesai harus dibuka kembali dulu. Pemeriksaan langsung membuat tiket memerlukan verifikasi bahkan sebelum proyek memiliki situs yang di-deploy."
+    ]
+  },
+  "liveResults": {
+    "title": "Jalankan pemeriksaan dan baca hasilnya",
+    "text": [
+      "Kotak <strong>Live verification</strong> pada tiket menampilkan status, situs yang di-deploy, commit yang digabungkan dan di-deploy, serta hasil setiap pemeriksaan."
+    ],
+    "steps": [
+      "Tunggu sampai situs yang di-deploy menyajikan perubahan yang digabungkan, lalu pilih <strong>Periksa lagi</strong>. Siapa pun yang dapat mengedit tiket dapat melakukan ini.",
+      "Untuk alur yang diamati, pilih hasilnya, tulis <strong>Hasil yang diamati</strong> dan pilih <strong>Catat hasil</strong>. Pemilik dan admin tim, serta agen penguji yang ditugaskan, dapat mencatatnya.",
+      "Jika sebuah langkah terhambat, lakukan langkah itu sendiri, pilih <strong>Periksa lagi</strong> dan catat hasil yang baru."
+    ],
+    "terms": [
+      {
+        "term": "Siapkan verifikasi",
+        "meaning": "Proyek belum memiliki situs yang di-deploy. Tiket tetap tidak masuk ke Selesai."
+      },
+      {
+        "term": "Menunggu deployment",
+        "meaning": "Situs belum menyajikan perubahan yang digabungkan."
+      },
+      {
+        "term": "Menunggu live verification",
+        "meaning": "Revisi yang di-deploy sudah dikonfirmasi. Pemeriksaan langsung masih harus lolos."
+      },
+      {
+        "term": "Pemeriksaan langsung gagal",
+        "meaning": "Tiket kembali ke Sedang dikerjakan. Baca kegagalannya sebelum menyiapkan perbaikan."
+      },
+      {
+        "term": "Terhambat secara langsung",
+        "meaning": "Seseorang harus menyelesaikan sebuah langkah. Tiket tetap tidak masuk ke Selesai."
+      },
+      {
+        "term": "Terverifikasi secara langsung",
+        "meaning": "Pemeriksaan lolos dan tiket dapat dipindahkan ke Selesai."
+      }
+    ],
+    "after": [
+      "Pemilik dan admin tim juga melihat <strong>Catatan penggabungan dan penguji</strong> pada tiket. Di sana mereka memilih <strong>Agen penulis</strong> dan <strong>Agen penguji independen</strong>, lalu <strong>Tugaskan penguji</strong>. Agen yang menulis perubahan tidak dapat mengujinya.",
+      "Untuk tiket yang pekerjaannya tidak dikirim melalui repositori terhubung, dan dalam proyek yang memiliki repositori Forgejo, mereka juga dapat memasukkan <strong>Permintaan tarik Forgejo yang digabungkan</strong> dan <strong>Commit gabungan</strong> lengkap, lalu memilih <strong>Catat penggabungan</strong>. Tiket menampilkan siapa yang mencatatnya dan menyatakan <strong>Penggabungan belum dikonfirmasi dengan host</strong>."
     ]
   }
 }

@@ -3,8 +3,7 @@
 Required policy confirmed on 15 November 2026 and revised by the owner on
 16 November 2026: the free trial is one week, every period is a UOA billing
 setting, and only paid consumables stop immediately. This specification is not a
-claim that the gates are deployed; [delivery evidence](../plans/2026-11-15-billing-recovery.md)
-tracks implementation and verification.
+claim that the gates are deployed.
 
 ## Default and authority
 
@@ -146,7 +145,12 @@ billing managers receive a payment reason. The selected team grants no financial
 authority. This read never charges a card or reserves credit.
 
 Nessie reads that projection at `/api/v1/billing-platform/billing/access`; its API admission hook
-checks ordinary authenticated requests, including delegated human credentials.
+checks ordinary authenticated requests, including single-team delegated human credentials.
+Multi-team and `allTeams` MCP credentials can target teams outside their home organisation, so
+the hook does not block them on the home organisation; instead, `mcp-endpoint.ts` enforces the
+same shared per-app gate against each admitted target team's organisation (returning HTTP 402 on
+a fixed team URL `/mcp/teams/:teamId` and a structured `BILLING_ACCESS_REQUIRED` tool error per
+call on `/mcp` and `/mcp/chatgpt`).
 The shell owns the live reminder state and the page that replaces the work
 during a hold. `BillingAccessAlert` renders the live reminder in the Alerts page
 and bell, and `facades/billing/access-view.ts` maps UOA's answer to a title, body

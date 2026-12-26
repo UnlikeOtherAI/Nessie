@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Išsiųsite vieną el. laišką trumpam kontaktų sąrašui, prieš siunčiant patikrinsite, kas jį gaus, ir pamatysite, kas išsiųsta. Pavyzdys – kavinė „Juniper Café“, pranešanti trims nuolatiniams klientams, kad pirmadienį ji uždaryta."
+    ],
+    "items": [
+      "El. pašto kanalas jūsų pasirinktoje komandoje, galintis siųsti. Jį sukurti galite <share>bendrindami el. pašto adresą su komanda</share> arba <email>prijungdami vieną</email>.",
+      "Kad sukurtumėte ir išsiųstumėte paketą, turite valdyti tą kanalą arba būti organizacijos savininkas ar administratorius.",
+      "Jūsų komandai nustatyti klientų įrašai, tai daroma automatiškai. Jei puslapyje rašoma kitaip, žr. <crm>Kontaktai ir CRM</crm>.",
+      "Trys el. pašto adresai, kuriuos galite atidaryti, kad matytumėte, kaip žinutė atkeliauja."
+    ]
+  },
+  "contacts": {
+    "title": "1. Pridėkite kontaktus į sąrašą",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong>, šalia <strong>Kontaktai</strong> paspauskite <strong>+</strong> ir pasirinkite <strong>Pridėkite kontaktų</strong>. Skiltyje <strong>Kaip</strong> pasirinkite <strong>Įklijuoti tekstą</strong>.",
+      "Lauke <strong>Tekstas su asmenimis</strong> įveskite tris eilutes, kiekvienoje – vardą ir vieną iš jūsų adresų: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> ir <strong>Tom Reed</strong>. Paspauskite <strong>Rasti kontaktus</strong>. Nessie parodo asmenis, kuriuos perskaitė, ir prie kiekvieno pažymi varnelę.",
+      "Skiltyje <strong>Pridėti į sąrašą</strong> pasirinkite <strong>Naujas sąrašas…</strong> ir lauke <strong>Sąrašo pavadinimas</strong> įveskite <strong>Kavinės nuolatiniai</strong>. Paspauskite <strong>Pridėti 3 į „Kavinės nuolatiniai“</strong>, tada <strong>Atlikta</strong>."
+    ],
+    "after": [
+      "Sąrašas atsiranda skiltyje <strong>Kontaktai</strong>. Pridėjus žmones, niekam žinutė neišsiunčiama."
+    ]
+  },
+  "write": {
+    "title": "2. Parašykite žinutę",
+    "text": [
+      "Uždarymas – tai informacija, kurią žmonės turi žinoti, todėl šis paketas naudoja <strong>Paslauga</strong> tikslą. <strong>Rinkodara</strong> naudokite pasiūlymams ir naujienoms; ji pasiekia tik žmones, kurių sutikimas gauti rinkodaros pranešimus patvirtintas."
+    ],
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Siuntimas</strong> › <strong>Paketai</strong> ir paspauskite <strong>Naujas paketas</strong>.",
+      "Lauke <strong>Pavadinimą</strong> įveskite <strong>Pirmadienio uždarymas</strong>, skiltyje <strong>Siųsti iš</strong> pasirinkite savo el. pašto kanalą, skiltyje <strong>Kam</strong> pasirinkite <strong>Kavinės nuolatiniai</strong> ir nustatykite <strong>Tikslas</strong> į <strong>Paslauga</strong>.",
+      "Palikite <strong>Šablonas</strong> su <strong>Parašyti savo žinutę</strong>. Kaip <strong>Tema</strong> įveskite <strong>Closed on Monday</strong>, o žinutėje įrašykite <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Paspauskite <strong>Sukurti juodraštį</strong>. Atsidaro paketo puslapis, kuris išsaugo jūsų pakeitimus, kai juos darote."
+    ]
+  },
+  "send": {
+    "title": "3. Peržiūrėkite ir išsiųskite",
+    "steps": [
+      "Paspauskite <strong>Peržiūrėti…</strong>. Nessie perskaito sąrašą, tada parodo, kam žinutė bus išsiųsta, kam ne ir kodėl, pavyzdį su tikru vardu ir apskaičiuotą kainą.",
+      "Perskaitykite pavyzdį, tada paspauskite <strong>Siųsti 3 asmenims</strong>. Išsiųstos žinutės atšaukti nebegalima."
+    ],
+    "after": [
+      "Žinutės išsiunčiamos po kelias per minutę, ir galite palikti puslapį."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Paketo puslapyje matyti, kiek išsiųsta, o <strong>Gavėjai</strong> rodo kiekvieną asmenį ir tai, kas jam nutiko. Kai visi trys nurodyti kaip <strong>Išsiųsta</strong>, pažiūrėkite į savo tris gautuosius. Išsiųsta reiškia, kad žinutė perduota jūsų el. pašto paslaugos teikėjui; el. paštas nepatvirtina, ar laiškas pristatytas."
+    ],
+    "items": [
+      "<strong>Jūsų kanalo nėra skiltyje Siųsti iš.</strong> Jis dar negali siųsti arba jūs negalite į jį atsakyti. <channel>Prijunkite el. pašto adresą</channel> paaiškina, kaip komandos adresas pradeda siųsti.",
+      "<strong>Kažkas rodo Nesiųsta.</strong> Priežastis yra šalia jo vardo, pavyzdžiui, nėra numerio ar adreso arba jis gavo kitą paketą per paskutines 24 valandas. Daugiau – <follow>Sekite paketą, kol jis siunčiamas</follow>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<templates>Laikykite formuluotes šablonuose</templates>",
+      "<outbox>Tikrinkite žinutes, kurias paruošė agentas, po vieną</outbox>",
+      "<inbox>Atsakykite į atsakymus Klientų gautuosiuose</inbox>",
+      "<newsletter>Išsiųskite pirmą naujienlaiškį</newsletter>"
+    ]
+  }
+}

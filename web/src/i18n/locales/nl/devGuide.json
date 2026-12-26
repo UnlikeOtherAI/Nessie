@@ -8,7 +8,7 @@
     "items": [
       "Open in Dev de pagina Werk en kies Werkstromen. Begin met een sjabloon of een leeg canvas. Tik op een stap om die te bewerken. Sla het concept op en publiceer een versie. Bewerk het ticketplan bij de afhankelijkheden van het ticket.",
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
-      "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daarna volgt <strong>T3 Sessions</strong>, je T3 Code-sessies; tik erop om de lijst te openen of te sluiten.",
+      "Het menu van Dev heeft zes pagina’s, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> en <strong>Modelvoorkeuren</strong>, daarna <strong>Heeft jou nodig</strong> en <strong>Tickets in uitvoering</strong> met één rij per ticket. Je T3 Code-sessies staan daarna onder <strong>T3 Sessions</strong>; druk erop om de lijst te openen of te sluiten.",
       "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",
       "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren). <strong>Monitor</strong> toont in een grafiek het gebruik van de processor en de grafische kaart in de afgelopen 60 seconden; raak in de telefoon- en tabletapps de grafiek aan om een moment af te lezen."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie maakt er van buitenaf verbinding mee, als app</strong>, en alleen als de ontwikkelaar dat kiest. De ontwikkelaar keurt de verbinding goed in T3 Code en kan die daar intrekken.",
       "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij verschijnt in de eigen apps van T3 Code naast de andere threads van de ontwikkelaar.",
       "Open in Dev je lokale T3 Code-sessie om eerdere berichten te lezen, instructies te sturen of een uitvoering te stoppen. Je hoeft niet opnieuw in te loggen. Scrol omhoog in een T3 Code-sessie om oudere berichten automatisch te laden.",
-      "<strong>Nessie leest alleen de threads die het voor tickets heeft gestart.</strong> Andere T3 Code-threads van een ontwikkelaar worden in Nessie nooit getoond of gelezen. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
+      "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij staat in de apps van T3 Code naast de andere threads van de ontwikkelaar en is genoemd naar het project en het werk, bijvoorbeeld <strong>Website: Inlogformulier repareren</strong>. Eén thread doet het hele ticket: de code, de tests en de beoordeling van de wijziging. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
     ],
     "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen."
   },
@@ -89,7 +89,7 @@
       "<strong>Your computers (Jouw computers):</strong> je eigen werk gaat voor. Ze nemen alleen teamtickets aan als je ze uitleent.",
       "<strong>Shared with you (Met jou gedeeld):</strong> computers van anderen die je mag gebruiken."
     ],
-    "columns": "Een groen pictogram geeft aan dat de computer online is. Elke rij toont hoeveel <strong>Coding sessions</strong> draaien van het aantal dat de machine toestaat (<strong>4 of 6 in use</strong>, dus 4 van 6 in gebruik) met daaronder <strong>Taking work</strong> (Neemt werk aan) of waarom niet; of er <strong>Builds</strong> mogen draaien; en de <strong>Load</strong> (Belasting), CPU en geheugen. De belasting wordt gelezen zolang de pagina open is; <strong>No reading</strong> (Geen meting) betekent dat de machine de afgelopen 30 seconden niets heeft gemeld, vaak omdat ze offline is. Kies <strong>Live load</strong> (Live belasting) voor de actuele metingen van alle machines.",
+    "columns": "Een groen pictogram betekent dat de computer online is. Elke rij toont hoeveel <strong>Coding-sessies</strong> er draaien van het aantal dat de machine toestaat (<strong>4 van 6 in gebruik</strong>) en daaronder <strong>Neemt werk aan</strong> of waarom niet; of <strong>Builds</strong> mogen draaien; en de <strong>Load</strong>, cpu en geheugen. Load wordt gelezen zolang de pagina open is; <strong>Geen meting</strong> betekent dat de machine de laatste 30 seconden niets heeft gemeld, vaak omdat hij offline is. Kies <strong>Live load</strong> voor de live metingen van elke machine, of <strong>Builds</strong> voor de builds van het team.",
     "t3": "Het onderdeel <strong>T3 Code</strong> onderaan toont de T3 Code-verbindingen die Dev gebruikt, of elk <strong>Connected</strong> (Verbonden) is en op welke computer ze draait (<strong>Runs on</strong>, Draait op).",
     "figure": {
       "alt": "De pagina Machines van Dev: teammachines, jouw computers en met jou gedeelde computers, elk met bezette codesessies, builds en belasting, daarna de T3 Code-verbindingen.",
@@ -100,6 +100,7 @@
     "intro": "Builderella verdeelt builds en tests over beschikbare computers. Zie je geen dashboard? Controleer dan of Nessie Computer verbonden is op de computer waarop de controller draait.",
     "dashboard": "Meld je op je privécomputer met Nessie Computer en de controller aan met bella login en sta Builderella toe bij lokale apps. Kies in Dev › Builderella een groep en meld je aan met je eigen Builderella-token. Als je van groep wisselt, word je afgemeld.",
     "adaptive": "Open Machines in Builderella om het gemiddelde CPU-gebruik en tijdelijke limieten voor nieuwe taken te vergelijken. Kies een computer om te zien waarom de limiet is verlaagd en hoe ver het herstel is gevorderd.",
+    "caching": "Overview toont de cachedekking van recente builds en Jobs voorziet runs van de labels Warm cache, Cold cache, Cached of No cache naast het filter Needs optimization. Open een job voor optimalisatietips en overmatig gereserveerd geheugen of CPU, of bekijk Queue voor suggesties om een opgelopen wachtrij op te schonen.",
     "title": "Dev › Machines › Builds",
     "text": "Met toegang tot Builderella van je team vergelijk je gereserveerde CPU en geheugen met werkelijk gebruik. Open een build voor stappen en wachttijd. Een lange duur bewijst geen vastloper. Vraag je assistent om onderzoek. Stoppen vereist toestemming en aparte bevestiging. Na het opruimen komen middelen vrij. Een gedeelde build kan zonder jou doorgaan. Ontbreken er metingen? Vraag een beheerder de teamverbinding en je toegang tot het project en de computer te controleren. Vraag de CTO in de projectchat naar de builds van dat project. Alleen jij ziet de privégegevens in het antwoord. Privétriggers gebruiken de rechten van hun eigenaar. Teamtriggers gebruiken de rechten van de agent en sluiten privécomputers uit. Werken aan een ticket geeft geen toegang tot builds.",
     "revision": "Open een ticket in Dev › Work om de gekoppelde builds te zien. De builddetails tonen de broncoderevisie en, indien beschikbaar, de uitkomst van een onafhankelijke controle. Na een nieuwe push blijft de eerdere uitkomst gekoppeld aan de geteste revisie."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev in de telefoonapps",
-    "intro": "Open in de telefoonapps <strong>More</strong> en kies <strong>Dev</strong>. Het opent met het menu (<strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong>, daarna tickets die op jou wachten en tickets in uitvoering). Op elk scherm kun je omlaag trekken om het opnieuw te lezen.",
+    "intro": "Open in de telefoonapps <strong>Meer</strong> en kies <strong>Dev</strong>. Het opent op zijn menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> en <strong>Modelvoorkeuren</strong>, daarna tickets die jou nodig hebben en tickets in uitvoering). Je kunt op elk scherm naar beneden trekken om het opnieuw te laden.",
     "items": [
       "<strong>Work</strong>: wissel tussen <strong>In progress</strong> en <strong>Done</strong> en open een ticket.",
       "Een ticket: lees de fase, de codesessies en <strong>What happened</strong>, en kies het platform of de machine onder <strong>Where it runs</strong>. Wacht een sessie op jou, druk dan op <strong>Answer in T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Open <strong>Dev → DeepTest</strong> om een voorbeeldrapport te lezen en de identiteitscontrole en overeenkomst te proberen met voorbeeldgegevens.",
-    "access": "Open daarna <strong>Toegang</strong> om de voorbeeldovereenkomst en de gesimuleerde status van je identiteitscontrole te bekijken. De lijst met personen verschijnt zodra er een beveiligingsproject op dit tabblad staat."
+    "preview": "Open <strong>Dev → DeepTest</strong> om de code in een repository te laten controleren op beveiligingszwakheden. Voor je eerste controle verifieer je je identiteit, en je organisatie ondertekent de DeepTest-overeenkomst.",
+    "access": "<deepTest>Een beveiligingscontrole van een repository uitvoeren</deepTest> legt elke stap uit, hoe je de bevindingen leest en wie ze kan zien."
+  },
+  "dashboard": {
+    "title": "De belasting van een computer en accountquota bekijken",
+    "steps": [
+      "Open <strong>Dev → Machines</strong> en kies <strong>Live load</strong> voor elke machine, of open één machine en kies <strong>Monitor</strong>.",
+      "Kies een indeling: <strong>Meters</strong>, <strong>Balken</strong> of <strong>Geschiedenis</strong>. Je keuze wordt op het apparaat onthouden.",
+      "Lees <strong>CPU</strong>, <strong>GPU</strong>, <strong>Geheugen</strong>, <strong>Schijf</strong> en <strong>VRAM</strong>, met de geschiedenis van de laatste 60 seconden. <strong>Belangrijkste processen</strong> toont wat de machine belast, met de volledige tabel op de eigen pagina van de machine.",
+      "Lees <strong>Accountquota’s</strong> voor de abonnementslimieten van de codeerapps die op je computers zijn ingelogd, waaronder Claude Code, Codex, Kimi, de Grok-website, Grok Build, Cursor, Antigravity en OpenCode Go. De wekelijkse limiet staat eerst, met het moment waarop ze opnieuw ingaat."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Er komen metingen binnen."
+      },
+      {
+        "term": "Verbinden…",
+        "meaning": "Nessie haalt de metingen op."
+      },
+      {
+        "term": "Reageert niet",
+        "meaning": "De computer antwoordt niet."
+      },
+      {
+        "term": "Wachten op systeemmetingen",
+        "meaning": "De computer is verbonden, maar heeft nog geen metingen verstuurd."
+      },
+      {
+        "term": "Laatste meting",
+        "meaning": "De getallen zijn oud. Ze komen van het laatste rapport dat is ontvangen."
+      },
+      {
+        "term": "Metingen konden niet worden geladen",
+        "meaning": "Nessie kon de metingen niet ophalen."
+      }
+    ],
+    "after": [
+      "Alleen de persoon die een computer heeft verbonden, ziet de accountquota ervan. Een account dat op meerdere computers is ingelogd, wordt één keer getoond en niet opgeteld. Metingen worden alleen verzameld zolang iemand ze bekijkt. Voor de limieten van de Grok-website open je de SysMon-app op die computer en log je in op Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Lezen wat een build doet",
+    "text": [
+      "Elke build toont <strong>Verstreken</strong>, <strong>Gereserveerd</strong>, <strong>Stappen</strong> en <strong>Laatste activiteit</strong>, met een van deze woorden. <strong>Vraag je assistent</strong> opent een gesprek met je Persoonlijke Assistent over de build en laat hem doorlopen."
+    ],
+    "terms": [
+      {
+        "term": "Wachten",
+        "meaning": "De build is nog niet gestart."
+      },
+      {
+        "term": "Kan niet starten",
+        "meaning": "Elk gemeld obstakel ervoor is blijvend, dus wachten helpt niet."
+      },
+      {
+        "term": "Bezig",
+        "meaning": "De build werkt."
+      },
+      {
+        "term": "Stil",
+        "meaning": "De build draait en heeft al een tijdje niets geprint."
+      },
+      {
+        "term": "Lijkt vastgelopen",
+        "meaning": "Builderella meldt geen uitvoer, en de processor en het geheugen zijn al minstens een minuut nauwelijks veranderd."
+      },
+      {
+        "term": "Verbruik onbekend",
+        "meaning": "Er is geen meting van hoeveel de build gebruikt."
+      },
+      {
+        "term": "Boven zijn aandeel",
+        "meaning": "De build gebruikt meer dan hij heeft gereserveerd. Limieten zijn adviserend, dus builds kunnen dit doen."
+      },
+      {
+        "term": "Geen melding",
+        "meaning": "De machine die hem draait, heeft gestopt met melden. De build kan nog wel draaien."
+      },
+      {
+        "term": "Stoppen",
+        "meaning": "Nessie wacht tot Builderella bevestigt dat het opruimen klaar is en dat wat de build vasthield is vrijgegeven."
+      },
+      {
+        "term": "Gestopt",
+        "meaning": "De build is gestopt."
+      },
+      {
+        "term": "Afgerond",
+        "meaning": "De build is afgelopen."
+      },
+      {
+        "term": "Opruiming controleren",
+        "meaning": "De build is afgelopen en de opruiming wordt gecontroleerd."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Een build stoppen of een gedeelde build verlaten",
+    "text": [
+      "De knoppen verschijnen alleen wanneer jij de build beheert."
+    ],
+    "steps": [
+      "Open de build.",
+      "Kies <strong>Build stoppen</strong> voor een draaiende build, <strong>Uit wachtrij verwijderen</strong> voor een build die wacht, of <strong>Gedeelde build verlaten</strong> voor een build waarop anderen ook wachten.",
+      "Lees de bevestiging. Bij een build die is gestart, vink je <strong>Ik begrijp dat er nog werk kan lopen.</strong> aan.",
+      "Bevestig, of kies <strong>Blijven draaien</strong> als je het je bedenkt."
+    ],
+    "after": [
+      "Middelen blijven gereserveerd totdat het opruimen is bevestigd. Een gedeelde build verlaten kan betekenen dat hij blijft draaien: andere mensen kunnen hem nog steeds gebruiken, en Builderella stopt hem alleen als jij de laatste was. Zegt Nessie dat het stoppen niet bevestigd is, controleer dan Builderella voordat je het opnieuw probeert."
+    ]
+  },
+  "failingCi": {
+    "title": "Mislukte controles op je repositories volgen",
+    "text": [
+      "<strong>Failing CI</strong> toont de pull requests met mislukte controles in de repositories die je kiest. Het leest ze via de GitHub-koppeling van het team, niet via je computers."
+    ],
+    "steps": [
+      "Open <strong>Dev → Failing CI</strong>. Is GitHub niet verbonden, kies dan <strong>GitHub-koppeling beheren</strong>.",
+      "Kies <strong>Repositories kiezen</strong>, zoek elke repository met <strong>GitHub-repositories zoeken</strong>, selecteer hem en kies <strong>Klaar</strong>. Alleen geselecteerde repositories worden gecontroleerd.",
+      "Stel <strong>Pull requests per repository</strong> in (eerst 3, van 1 tot 20).",
+      "Kies <strong>Sorteren op</strong>: <strong>Laatst bijgewerkt eerst</strong>, <strong>Oudste updates eerst</strong> of <strong>Naam van de repository</strong>.",
+      "Kies <strong>Vernieuwen</strong> om de controles opnieuw te lezen."
+    ],
+    "after": [
+      "De keuze van repositories, de limiet en de sorteervolgorde worden bewaard op het apparaat dat je gebruikt. Kunnen sommige resultaten niet worden gelezen, dan zegt de pagina dat de lijst mogelijk onvolledig is, en meldt hij ze niet als geslaagd."
+    ]
+  },
+  "t3Permissions": {
+    "title": "T3 toestemming geven om op een computer te draaien, en T3-geschiedenis importeren",
+    "text": [
+      "Deze stappen gelden voor Windows-computers, vanaf het tabblad <strong>Sessions</strong> van een computer. De verzoeken komen van Nessie Computer op die machine, dus er staat niets in de lijst totdat die er een aanbiedt."
+    ],
+    "steps": [
+      "Open de computer, kies <strong>Sessions</strong> en kies <strong>Toestemming voor T3-uitvoering</strong>.",
+      "Kies onder <strong>T3 toestaan op deze computer te draaien</strong> bij een beschikbaar verzoek <strong>Verzoek bekijken</strong>.",
+      "Bevestig het verzoek in het beveiligde dialoogvenster van Nessie Computer op de computer, en vernieuw daarna de pagina.",
+      "Voer de inlogcode in en kies <strong>Goedkeuren voor dit team</strong>. De toestemming geldt tot 24 uur. <strong>Toestemming intrekken</strong> beëindigt haar en maakt werk dat al is uitgevoerd niet ongedaan.",
+      "Om eerdere T3-sessies over te brengen, kiest de eigenaar van de computer <strong>T3-geschiedenis importeren</strong>, daarna <strong>Toestemming aanvragen</strong> voor een bron die de computer aanbiedt, daarna <strong>Toestemming bekijken</strong> en keurt hij goed met de inlogcode. Stuur daarna het verzoek <strong>Bewaarde T3-geschiedenis importeren</strong> en bevestig het in Nessie Computer."
+    ],
+    "after": [
+      "Zegt de pagina dat er geen actueel verzoek beschikbaar is, open dan Nessie Computer op de computer en controleer of de beveiligde service ervan is verbonden. Zegt hij dat de computer geen bewaarde T3-bron heeft aangeboden, dan is er geen geschiedenis om te importeren. Het intrekken van een importtoestemming wist geschiedenis die al is gekopieerd niet."
+    ]
   }
 }

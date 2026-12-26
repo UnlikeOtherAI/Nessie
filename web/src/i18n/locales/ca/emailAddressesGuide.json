@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Configura les adreces de correu des de les quals escriu la teva empresa, com una adreça de vendes o de suport, tria quins agents les poden fer servir i afegeix una signatura d’empresa al correu que surt."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> › <strong>Adreces de correu</strong> mostra els teus comptes connectats i, per als propietaris i administradors de l’organització, les adreces compartides de l’equip seleccionat. Prem una adreça per obrir-ne la pàgina.",
+      "La pestanya <strong>Signatures de correu</strong> d’aquesta mateixa pàgina conté les signatures. Hi apareix per als propietaris i administradors de l’organització i per a les persones que gestionen les signatures de l’equip.",
+      "Les teves dades de signatura i la teva elecció són a <strong>La teva configuració</strong> › <strong>Perfil</strong>.",
+      "Per respondre als clients des d’una adreça, afegeix-la a Clients. Vegeu <channels>Canals de clients</channels>. Per llegir el teu propi correu, vegeu <inbox>Safata d’entrada del correu</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Connecta la teva adreça",
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Adreces de correu</strong> i prem <strong>Connecta el correu personal</strong>.",
+      "Escriu la teva adreça de correu i prem <strong>Continua</strong>. Nessie busca la configuració del servidor i demana el que necessita per iniciar la sessió."
+    ],
+    "after": [
+      "Una adreça personal és privada tret que la comparteixis amb el teu equip."
+    ]
+  },
+  "team": {
+    "title": "Afegeix una adreça d’equip",
+    "text": [
+      "Cal ser propietari o administrador de l’organització, amb l’equip seleccionat."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Adreces de correu</strong> i prem <strong>Afegeix una adreça</strong>.",
+      "Escriu l’adreça, prem <strong>Continua</strong> i inicia la sessió quan et ho demanin.",
+      "Sota <strong>Quins agents la poden fer servir?</strong>, activa els agents que hi poden treballar i després prem <strong>Continua</strong>. Cada correu que un agent envia des d’aquesta adreça espera la teva aprovació.",
+      "Sota <strong>Respondre els clients des d’aquesta adreça?</strong>, prem <strong>Afegeix a Clients</strong> per posar-la a la safata compartida de l’equip, o <strong>Ara no</strong>."
+    ],
+    "after": [
+      "Quan l’adreça ja està connectada, tancar el diàleg la deixa connectada. Pots respondre les dues preguntes més tard, a la pàgina de l’adreça i a Clients.",
+      "Respondre des de la safata de Clients comença desactivat. Activa’l amb <strong>Activa l’enviament</strong> a la pàgina del canal."
+    ]
+  },
+  "share": {
+    "title": "Comparteix una adreça amb el teu equip",
+    "text": [
+      "Perquè una adreça que has connectat tu sigui de l’equip, obre’n la pàgina, prem <strong>Comparteix amb</strong> i el nom de l’equip. Compartir funciona en una sola direcció. <share>Comparteix un canal amb el teu equip</share> explica què rep l’equip i què es manté privat."
+    ]
+  },
+  "page": {
+    "title": "Gestiona una adreça",
+    "text": [
+      "La pàgina d’una adreça mostra el seu estat i, segons el compte, aquestes parts:"
+    ],
+    "items": [
+      "<strong>Accions del correu entrant</strong>: quins agents llegeixen el correu nou, sota <strong>Lectors de la safata d’entrada</strong>.",
+      "La configuració de signatura d’aquesta adreça.",
+      "Els agents que hi tenen accés.",
+      "On s’usa l’adreça.",
+      "Els controls per editar o desconnectar un bústia, per a les persones que hi tenen permís."
+    ]
+  },
+  "signature": {
+    "title": "Escriu la signatura de l’empresa",
+    "text": [
+      "L’organització té una signatura predeterminada de l’empresa. La escriuen els propietaris i administradors de l’organització. Un canvi arriba a totes les adreces que la usen, a partir del següent correu enviat."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Adreces de correu</strong> › <strong>Signatures de correu</strong>.",
+      "Sota <strong>Comença amb un disseny</strong>, tria <strong>Simple</strong>, <strong>Logotip a l’esquerra</strong>, <strong>Amb una franja</strong> o <strong>Compacte</strong>. <strong>Canvia el disseny</strong> te’ls torna a oferir.",
+      "Escriu la fórmula de comiat. Fes servir <strong>Insereix camp</strong> per a les dades que canvien d’una persona a una altra.",
+      "Afegeix un logotip, una franja, enllaços, un color d’accent, una línia divisòria o text petit. Una imatge pot pesar fins a 500 KB.",
+      "Revisa la vista prèvia, activa o desactiva <strong>Fes servir a totes les adreces de correu</strong> i prem <strong>Desa la signatura</strong>."
+    ],
+    "after": [
+      "Sota l’interruptor, Nessie indica en quantes adreces hi és la signatura."
+    ]
+  },
+  "fields": {
+    "title": "Decideix quins detalls ha d’omplir cada persona",
+    "text": [
+      "Sota <strong>Camps de la signatura</strong> de la mateixa pestanya, afegeix un camp, per exemple un número de mòbil, amb <strong>Afegeix un camp</strong>. <strong>Càrrec</strong> i <strong>Telèfon</strong> hi són per començar. Posa al camp el nom de la pregunta que contestaran les persones.",
+      "Nessie omple <code>{EMAIL}</code> amb l’adreça des de la qual s’envia el correu. Cada persona escriu els altres camps a <strong>La teva configuració</strong> › <strong>Perfil</strong>. Una línia amb tots els camps buits no es mostra.",
+      "De moment, <code>{FULL_NAME}</code> queda buit quan una persona signa el seu propi correu en una organització que inicia la sessió amb inici de sessió únic; per això afegeix un camp propi pel nom."
+    ],
+    "after": [
+      "En eliminar un camp també s’esborren les respostes de tothom. Això no es pot desfer."
+    ]
+  },
+  "library": {
+    "title": "Guarda més d’una signatura",
+    "text": [
+      "La llista <strong>Signatures de correu</strong> a la part superior de la pestanya conté la <strong>Predeterminada de l’empresa</strong>, les <strong>Signatures de l’organització</strong> i les <strong>Signatures de l’equip</strong>. Tria <strong>Afegeix una signatura</strong> sota el grup que vulguis, posa-li un nom i desa-la. En eliminar-ne una, les persones que l’usaven tornen a la predeterminada de l’empresa."
+    ]
+  },
+  "mine": {
+    "title": "Tria la teva pròpia signatura",
+    "steps": [
+      "Obre <strong>La teva configuració</strong> › <strong>Perfil</strong> i busca l’apartat de signatura.",
+      "Sota <strong>La meva signatura per a aquest equip</strong>, tria una signatura. Apareix quan hi ha signatures a part de la predeterminada de l’empresa.",
+      "Omple <strong>Les teves dades</strong> i prem <strong>Desa les dades</strong>."
+    ],
+    "after": [
+      "Quan escrius un correu, el control <strong>Signatura de l’empresa</strong> decideix si aquell correu porta la signatura."
+    ]
+  },
+  "address": {
+    "title": "Defineix la signatura d’una adreça",
+    "text": [
+      "A la pàgina de l’adreça, activa o desactiva <strong>Usa la signatura de l’empresa</strong>. <strong>Segueix la configuració de l’empresa</strong> torna a l’elecció de l’empresa.",
+      "Sota <strong>Quan un agent respon per si mateix</strong>, tria <strong>Signa com una persona</strong> i escull <strong>De qui són les dades de contacte</strong>, o bé <strong>Signa com l’agent</strong> i escriu la <strong>Línia sota el nom de l’agent</strong>."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Només els propietaris i administradors de l’organització poden afegir adreces d’equip.",
+      "Una adreça d’equip pertany a l’equip que tenies seleccionat quan l’has afegida. No apareix en altres equips.",
+      "Un canvi posterior en una signatura no altera els correus ja enviats."
+    ]
+  }
+}

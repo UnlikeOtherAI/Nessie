@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "La ce servesc agenții de site",
+    "text": [
+      "Un agent de site este un asistent de chat pe care îl adăugați unui site web sau unui produs web. Îl ajută pe cel care folosește pagina: poate să o explice, să completeze câmpuri și să folosească comenzile în timp ce persoana urmărește.",
+      "Fiecare site are propriul agent și propria configurare, iar dvs. adăugați o linie de script pe site."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "text": [
+      "Comutați pe echipa care va deține agentul de site, deschideți <strong>Admin</strong> și alegeți <strong>Agenți de site</strong>. Este și o filă lângă agenții dvs. Lista arată fiecare <strong>Numele produsului</strong>, <strong>Adresa site-ului</strong> și <strong>Stare</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Trebuie să fiți proprietar sau administrator al organizației. Fiecare agent de site aparține echipei pe care ați selectat-o.",
+      "Aveți nevoie de un site servit prin HTTPS ale cărui pagini și politică de securitate a conținutului le puteți modifica.",
+      "Persoanele care folosesc chatul au nevoie de un cont Nessie și de o echipă, dacă produsul dvs. nu își verifică singur propriii vizitatori. Acest lucru este descris mai jos."
+    ]
+  },
+  "add": {
+    "title": "Adăugați un agent de site",
+    "steps": [
+      "În <strong>Agenți de site</strong>, alegeți <strong>Adaugă agent de site</strong>.",
+      "Introduceți <strong>Numele produsului</strong>, între 2 și 80 de caractere. Chatul vizitatorilor cunoaște agentul după acest nume.",
+      "Introduceți <strong>Adresa site-ului</strong>: originea exactă a site-ului dvs., așa cum este descris la Ce adrese funcționează.",
+      "Activați <strong>Disponibil în Nessie</strong> dacă echipa dvs. ar trebui să discute și cu acest agent în Nessie și să îi dea unelte sau programări. <strong>Deschide agentul</strong> vă duce apoi la setările lui.",
+      "Adăugați <strong>Note de configurare</strong> dacă vreți să păstrați notițe despre site pentru administratori. Chatul de pe site nu le citește.",
+      "Alegeți <strong>Salvează configurarea</strong>. Ca să o schimbați mai târziu, deschideți agentul, editați <strong>Configurarea produsului</strong> și alegeți <strong>Salvează modificările</strong>."
+    ],
+    "after": [
+      "Salvarea nu pornește nicio perioadă de probă și nici un abonament."
+    ]
+  },
+  "install": {
+    "title": "Puneți scriptul pe site",
+    "steps": [
+      "Deschideți agentul de site și găsiți <strong>Instalează pe site</strong>.",
+      "Copiați <strong>Scriptul de instalare</strong>. Arată ca linia de mai jos, cu identificatorul dvs. de instalare în locul substituentului.",
+      "Adăugați-l pe paginile unde oamenii ar trebui să poată cere ajutor, apoi încărcați una dintre acele pagini."
+    ],
+    "after": [
+      "Implicit, scriptul afișează propriul buton care deschide chatul. Ca să plasați chatul în interiorul unui element propriu, adăugați <code>data-mount</code> cu id-ul acelui element și <code>data-launcher=\"false\"</code>. Scriptul poate fi încărcat pe oricâte pagini; o reîncărcare completă a paginii pornește un chat nou."
+    ]
+  },
+  "address": {
+    "title": "Ce adrese funcționează",
+    "items": [
+      "Folosiți originea exactă: <code>https://</code>, numele gazdei și, doar dacă nu este cel obișnuit, portul.",
+      "Nu includeți căi, șiruri de interogare sau wildcard-uri. Un slash final este acceptat.",
+      "Fiecare subdomeniu este o adresă separată. Un script înregistrat pentru unul nu funcționează pe altul.",
+      "Adresa trebuie să folosească HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Permiteți-l în politica de securitate a conținutului",
+    "text": [
+      "Dacă site-ul trimite o politică de securitate a conținutului, aceasta trebuie să permită scriptul, conexiunea lui la API și cadrul chatului. În Nessie Cloud, înseamnă aceste intrări:"
+    ],
+    "after": [
+      "Butonul de chat folosește și stiluri inline, deci o politică ce le interzice trebuie să le permită ca butonul să apară corect. Când găzduiți Nessie singur, folosiți adresele propriului API și ale aplicației web."
+    ]
+  },
+  "signIn": {
+    "title": "Cum se conectează un vizitator",
+    "steps": [
+      "Vizitatorul deschide chatul și vede <strong>Conectați-vă ca să folosiți chatul.</strong> Alege <strong>Conectați-vă</strong>.",
+      "În fereastra <strong>Conectează chatul Nessie</strong>, se conectează cu UnlikeOtherAI, alege o <strong>Echipă</strong> și alege <strong>Continuă</strong>.",
+      "Se întoarce pe site și își poate pune întrebarea."
+    ],
+    "after": [
+      "Site-ul dvs. nu primește niciodată datele sau profilul lor de conectare. Un site a cărui conectare proprie funcționează cu cea a Nessie poate transmite echipa pe care persoana a ales-o deja, astfel încât să sară peste acești pași. Dezvoltatorii dvs. trebuie să construiască această legătură."
+    ]
+  },
+  "visitors": {
+    "title": "Lăsați vizitatorii propriului produs să intre",
+    "text": [
+      "Vizitatorii fără cont Nessie pot primi ajutor pe pagină când produsul dvs. i-a verificat deja. Aceasta cere muncă din partea dezvoltatorilor: serverul produsului trebuie să semneze tokenuri de scurtă durată cu o cheie privată care corespunde cheii publice pe care o înregistrați aici."
+    ],
+    "steps": [
+      "Conectați-vă la Nessie cu UnlikeOtherAI ca administrator și deschideți agentul de site.",
+      "Sub <strong>Vizitatori autentificați ai produsului</strong>, introduceți <strong>Referința opacă a clientului produsului</strong>: 16 până la 128 de litere, cifre, cratime sau liniuțe de subliniere care reprezintă clientul din produsul dvs.",
+      "Lipiți <strong>Cheia publică de semnare (JWK)</strong>, o cheie RSA publică.",
+      "Alegeți <strong>Autorizează vizitatorii produsului</strong>."
+    ],
+    "after": [
+      "Creditele AI ale echipei dvs. plătesc pentru acești vizitatori. Ei primesc ajutor cu pagina, iar conversațiile lor sunt salvate de Nessie. Reînnoiți autorizarea când Nessie spune că este nevoie de reînnoire. <strong>Dezactivează vizitatorii produsului</strong> o încheie."
+    ]
+  },
+  "abilities": {
+    "title": "Ce poate face agentul pe o pagină",
+    "items": [
+      "Citește ce este vizibil pe pagina curentă și urmează linkurile vizibile de pe același site.",
+      "Completează câmpuri și folosește butoane și alte comenzi, pas cu pas.",
+      "Folosește acțiunile pe care dezvoltatorii dvs. le-au înregistrat pentru pagină.",
+      "Îi arată persoanei o imagine a vederii curente. Asistentul însuși nu poate vedea imaginea."
+    ],
+    "after": [
+      "Lucrează cu propriul acces al vizitatorului la site-ul dvs. Lasă deoparte câmpurile ascunse, private, de parolă și de plată cu cardul. Nu poate citi pagini pe care persoana nu se află și nu poate apela direct serverul dvs. Faptul că face ceva pe pagină nu dovedește că produsul dvs. l-a salvat, deci cereți oamenilor să verifice modificările importante."
+    ]
+  },
+  "teaching": {
+    "title": "Învățați-l o procedură",
+    "text": [
+      "Un proprietar sau administrator al organizației echipei care deține agentul de site îl poate învăța cum să facă o sarcină pe site. Conversațiile altor persoane folosesc apoi ce a fost salvat."
+    ],
+    "steps": [
+      "Deschideți chatul de pe site, conectat cu echipa proprietară. Vedeți <strong>Învățarea este activată. Procedurile sunt verificate pentru informații private înainte de salvare.</strong>",
+      "Explicați sarcina și cereți asistentului să rețină cum se face.",
+      "Citiți pașii propuși, apoi alegeți <strong>Salvează procedura</strong>."
+    ],
+    "after": [
+      "Nessie verifică mai întâi textul pentru informații private. Dacă nu poate să îl facă sigur, spune <strong>Procedura nu a putut fi salvată. Eliminați detaliile private și încercați din nou.</strong> O procedură salvată descrie comenzi și pași, nu clienți sau înregistrări. Când acțiunile paginii se schimbă, învățați-l din nou."
+    ]
+  },
+  "pays": {
+    "title": "Cine plătește pentru utilizarea AI",
+    "items": [
+      "Pentru un utilizator Nessie conectat, plătește echipa pe care a ales-o, după propriile reguli de model și credite.",
+      "Pentru vizitatorii propriului produs, plătește echipa care i-a autorizat.",
+      "Verificarea unei proceduri înainte de salvare folosește și cereri AI plătite, chiar dacă este refuzată.",
+      "Dacă se termină creditele, chatul afișează un mesaj de facturare. Cineva care gestionează facturarea poate adăuga credite, iar ceilalți membri pot să le ceară."
+    ],
+    "after": [
+      "O sesiune poate face 60 de cereri și verificări de proceduri în zece minute pentru un agent de site. O cerere poate lua până la 24 de pași."
+    ]
+  },
+  "remove": {
+    "title": "Ștergeți un agent de site",
+    "steps": [
+      "Deschideți agentul de site și alegeți <strong>Ștergeți configurarea</strong>.",
+      "Confirmați cu <strong>Ștergeți configurarea</strong>."
+    ],
+    "after": [
+      "Aceasta șterge agentul de site și configurarea lui, iar scriptul de instalare încetează să se conecteze. Scoateți și scriptul de pe site."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Agent de site",
+        "meaning": "Un agent și configurarea lui pentru un singur site."
+      },
+      {
+        "term": "Script de instalare",
+        "meaning": "Linia de cod care pune chatul pe site. Identificatorul din ea identifică configurarea și nu acordă singur acces."
+      },
+      {
+        "term": "Origine",
+        "meaning": "Începutul unei adrese web: protocolul, numele gazdei și portul, fără nicio cale."
+      },
+      {
+        "term": "Procedură",
+        "meaning": "Pași generali salvați pentru a face o sarcină pe site."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Pentru persoanele conectate la Nessie, chatul durează cât sesiunea browserului, iar Nessie nu păstrează o transcriere.",
+      "Chatul de pe site nu folosește documentele, memoriile, uneltele sau instrucțiunile private ale agentului, chiar dacă agentul este disponibil în Nessie.",
+      "Un agent de site separat pentru fiecare produs ține configurarea și accesul separate."
+    ]
+  }
+}

@@ -14,6 +14,8 @@ import { localModelsMedia } from './local-models-media'
 const tags = linkTags({
   agents: '/docs/agents#model-on-your-computer',
   setup: '/docs/executor-setup',
+  dictation: '/docs/local-models#local-english-dictation',
+  desktop: '/docs/desktop-app',
 })
 
 export const LocalModelsGuidePage = () => {
@@ -36,6 +38,9 @@ export const LocalModelsGuidePage = () => {
       <GuideSection copy={copy.choose} id="choose-it-for-an-agent" tags={tags} />
       <GuideSection copy={copy.check} id="check-that-it-works" tags={tags} />
       <GuideSection copy={copy.share} id="share-with-your-team" tags={tags} />
+      <GuideSection copy={copy.pause} id="pause-local-models" tags={tags}>
+        <pre><code>nessie-computer local-inference confirm-stopped --confirm-ollama-stopped</code></pre>
+      </GuideSection>
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.dictation} id="local-english-dictation" tags={tags} />
       <GuideSection copy={copy.desktopDictation} id="desktop-dictation" tags={tags}>
@@ -50,7 +55,10 @@ Content-Type: application/json
         <p>{copy.dictationAppearance}</p>
       </GuideSection>
       <GuideSection copy={copy.dictationLibrary} id="dictation-notes-dictionary-models" tags={tags} />
-      <GuideSection copy={copy.phoneKeyboard} id="phone-computer-keyboard" tags={tags} />
+      <GuideSection copy={copy.phoneKeyboard} id="phone-keyboard" tags={tags} />
+      <GuideSection copy={copy.computerKeyboard} id="phone-computer-keyboard" tags={tags} />
+      <GuideSection copy={copy.computerKeyboardAndroid} id="computer-keyboard-android" level={3} tags={tags} />
+      <GuideSection copy={copy.computerKeyboardIphone} id="computer-keyboard-iphone" level={3} tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
     </>
   )

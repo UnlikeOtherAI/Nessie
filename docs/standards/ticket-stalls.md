@@ -17,6 +17,8 @@ The first one that applies wins.
 | Reason | The fact | Counted after |
 | --- | --- | --- |
 | `waiting_person` | A question, an approval, a form or a coding session waits for a person | at once |
+| `model_unavailable` | The agent's last run was refused a model, a credential or credit, and none has started since | at once |
+| `failing` | The agent's last run failed for any other reason, and none has started since | at once |
 | (moving) | A run or a coding session is at work, or the agent said when it will look again | |
 | `waiting_machine` | The agent's work waits for a computer | at once |
 | `blocked` | Nothing runs, and a ticket it depends on is open | at once |
@@ -32,6 +34,14 @@ An agent that looks at its own ticket is not movement. The automatic hourly chec
 the run it starts are not activity: only what the agent then does is, such as a
 comment, a move or a coding session. Without this rule every ticket of a live agent
 would look busy for ever, because it is woken every hour.
+
+An agent that cannot run is said at once, even while its coding session works or a
+check is planned: nobody reads what the session reports, and the check may fail the
+same way. On 26 December 2026 the installation's OpenAI account ran out of credit,
+every ticket run failed, and nothing said so. The time shown is the first failure
+since a run last ended well. The class of a failure is on the run's `run.failed`
+event (`payload.reason`); `RUN_FAILURES_WITHOUT_A_MODEL` lists the ones a person has
+to repair. A run that is on its way is the retry, so it clears the row until it ends.
 
 A ticket a person took over only counts after three days, because people work
 without leaving a trace. An epic moves when its tickets move. A coding session

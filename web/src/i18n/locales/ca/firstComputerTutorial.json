@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Connectaràs el teu Mac o PC amb Windows a l’equip de Nessie, deixaràs que un agent l’usi i li demanaràs que escrigui un fitxer allà. L’agent l’escriu en una còpia a part, així que els teus fitxers es mantenen tal com estan fins que els aprovis."
+    ],
+    "items": [
+      "Un Mac amb xip Apple (M1 o més nou) amb macOS 15 o posterior, o un PC de 64 bits amb Windows 10 o 11. La guia d’instal·lació té els detalls per a <mac>Mac</mac> i <windows>Windows</windows>.",
+      "Un compte de Nessie a l’equip per al qual treballarà l’ordinador, obert al navegador amb aquest equip seleccionat. No necessites cap rol especial per connectar el teu propi ordinador.",
+      "Un agent privat propi. Aquest tutorial l’anomena <strong>Ajudant del café</strong>. Per crear-ne un, consulta <agent>Crea el teu primer agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Instal·la i connecta Nessie Computer",
+    "steps": [
+      "A l’ordinador que connectes, obre <strong>Admin</strong> → <strong>Ordinadors</strong> i prem <strong>Descarrega per a Mac</strong> o <strong>Descarrega per a Windows</strong>. El programa d’instal·lació es descarrega.",
+      "Instal·la’l. En un Mac, obre el fitxer, arrossega <strong>Nessie Computer</strong> a Aplicacions, obre’l i permet el seu assistent en segon pla a Configuració del sistema si macOS ho demana. En Windows, executa el programa d’instal·lació, comprova que l’editor és UnlikeOtherAI s.r.o., i després obre <strong>Nessie Computer</strong> des de l’inici. L’aplicació mostra un codi de vuit dígits.",
+      "A Nessie Computer, prem <strong>Obre Nessie per acabar</strong>. Nessie s’obre al navegador amb la finestra <strong>Afegeix un ordinador</strong>, que mostra l’ordinador al qual pertany el codi.",
+      "Comprova el nom de l’ordinador i l’equip, i després prem <strong>Connecta</strong>. Nessie prova la connexió i després mostra <strong>Ordinador connectat</strong>, amb la carpeta que els agents poden usar: una carpeta anomenada Nessie a la teva carpeta d’inici.",
+      "Prem <strong>Continua</strong>, no la comparteixis amb ningú, i prem <strong>Desa i tria agents</strong>. La pàgina de l’ordinador s’obre a la seva pestanya <strong>Agents</strong>."
+    ],
+    "after": [
+      "El codi funciona una sola vegada i dura deu minuts. Si ha caducat, en demanes un de nou a Nessie Computer. Els <connect>passos de connexió</connect> cobreixen els altres casos."
+    ]
+  },
+  "allow": {
+    "title": "2. Deixa que un agent l’usi",
+    "steps": [
+      "Activa el commutador al costat de <strong>Ajudant del café</strong>. Es desa a l’instant, i ara l’agent pot usar aquest ordinador dins del que Nessie Computer permet allà.",
+      "Obre <strong>Admin</strong> → <strong>Agents</strong> → <strong>Les meves</strong>, selecciona <strong>Ajudant del café</strong> i prem <strong>Obre la conversa</strong>. S’obre la teva conversa privada amb l’agent."
+    ]
+  },
+  "ask": {
+    "title": "3. Demana a l’agent que faci alguna cosa",
+    "text": [
+      "Comences una feina en un ordinador des de la conversa. Tries què pot fer l’agent allà per a aquesta única petició."
+    ],
+    "steps": [
+      "Prem el botó <strong>Executa en un ordinador</strong> a la caixa de missatges. S’obre una finestra amb el mateix nom, amb <strong>Ajudant del café</strong> sota <strong>Agent</strong>.",
+      "Sota <strong>Què pot fer</strong>, tria <strong>Escriu i revisa una còpia esborrany</strong>. El teu ordinador apareix sota <strong>Ordinador</strong> com a <strong>Ordinador privat</strong>; selecciona’l si encara no ho està.",
+      "A <strong>Instrucció</strong>, escriu: «Escriu un fitxer anomenat specials.txt amb les ofertes d’avui: pastís de pastanaga a £3 i sopa de tomàquet a £4.50. Després enumera què has canviat.»",
+      "Prem <strong>Inicia una execució a l’ordinador</strong>. La teva instrucció apareix a la conversa, i l’agent treballa i respon que ha creat <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Mira què ha fet",
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Ordinadors</strong>, selecciona el teu ordinador i tria <strong>Activitat</strong>. Sota <strong>Esperant la teva aprovació</strong> veus <strong>Canvis en un fitxer</strong>.",
+      "Obre la carpeta Nessie a la teva carpeta d’inici. No conté <code>specials.txt</code>, perquè l’agent ha escrit en una còpia i tu no l’has aprovat."
+    ],
+    "after": [
+      "Deixa el canvi tal com està de moment. Aprovar-lo demana que confirmis qui ets; la <activity>secció d’activitat de l’ordinador</activity> explica com revisar els canvis."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "Ha funcionat si la resposta de l’agent menciona <code>specials.txt</code> i la pestanya <strong>Activitat</strong> de l’ordinador mostra <strong>Canvis en un fitxer</strong>."
+    ],
+    "items": [
+      "<strong>No hi ha cap ordinador preparat</strong>, seguit d’un motiu, a la finestra <strong>Executa en un ordinador</strong>. Si diu que cap ordinador és compartit amb aquest agent aquí, activa el commutador de l’agent a la pestanya <strong>Agents</strong> de l’ordinador. Si diu que els ordinadors que podria usar són fora de línia, desperta l’ordinador i obre Nessie Computer: consulta <offline>Torna a posar un ordinador en línia</offline>.",
+      "L’agent ha respost però no hi ha res pendent d’aprovació. Torna a demanar-ho amb <strong>Escriu i revisa una còpia esborrany</strong> i mantén «enumera què has canviat» a la instrucció, perquè l’agent revisi la seva còpia."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<whoCanUse>Decideix qui més pot usar l’ordinador</whoCanUse>.",
+      "<operations>Mira què més pot fer un agent amb un ordinador</operations>.",
+      "<codingTicket>Fes que un agent escrigui codi per a un tiquet</codingTicket>.",
+      "<ownModel>Executa un agent amb un model al teu propi ordinador</ownModel>."
+    ]
+  }
+}

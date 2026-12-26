@@ -30,7 +30,7 @@
     "items": [
       "<strong>Administracija</strong> › <strong>AI modeli</strong> › <strong>AI na vlastitim računalima</strong>: smiju li ljudi uopće koristiti AI na vlastitim računalima. Samo vlasnici i administratori organizacije.",
       "Na Macu i Windowsu otvorite Nessie Computer, odaberite tim na vrhu, zatim otvorite karticu <strong>AI</strong>. Pronađite Claude Code i Codex pod <strong>Na ovom računalu</strong>, a poslužitelje pod <strong>Poslužitelji modela</strong>.",
-      "Kartica <strong>Postavke</strong> agenta › <strong>Model</strong>, pod <strong>Vaša računala</strong>: ondje ga birate.",
+      "Kartica agenta <strong>O agentu</strong> › <strong>Model</strong>, pod <strong>Vaša računala</strong>: ovdje ga birate.",
       "<strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Pružatelj AI zaključivanja</strong>: lokalni modeli svakog računala, s <strong>Pauziraj lokalne modele</strong> i <strong>Odspoji lokalne modele</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Na računalu se jednom prijavite u Codex ili Claude Code: pokrenite <code>codex</code> ili <code>claude</code> u terminalu.",
       "Otvorite Nessie Computer, odaberite tim i otvorite <strong>AI</strong>. Pod <strong>Na ovom računalu</strong> program prikazuje račun u koji je prijavljen, a njegov prekidač je uključen.",
-      "U Nessieju otvorite karticu <strong>Postavke</strong> agenta › <strong>Model</strong>. Pod <strong>Vaša računala</strong> odaberite <strong>Codex uključen</strong> ili <strong>Claude Code uključen</strong> i ime računala.",
-      "Pročitajte napomenu ispod polja — vaši upiti i odgovori idu OpenAI-ju ili Anthropicu prema vašem planu — i spremite."
+      "U Nessieju otvorite karticu agenta <strong>O agentu</strong> › <strong>Model</strong>. Pod <strong>Vaša računala</strong> odaberite <strong>Codex uključen</strong> ili <strong>Claude Code uključen</strong> i ime računala.",
+      "Pročitajte napomenu ispod polja: vaši upiti i odgovori idu kod OpenAI-ja ili Anthropica prema vašem planu. Izbor se sprema sam."
     ],
     "after": [
       "Više pojedinosti, uključujući što učiniti kad ste odjavljeni: <agents>Pokrenite ga na Codexu ili Claude Codeu</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Odaberite ga za agenta",
     "steps": [
-      "Otvorite karticu <strong>Postavke</strong> agenta i idite na <strong>Model</strong>.",
+      "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
       "Otvorite polje modela. Pod <strong>Vaša računala</strong> odaberite model; model s poslužitelja koji ste dodali nosi ime poslužitelja, primjerice „Studio GPU · qwen3:8b”. Upisivanje u polje pretražuje po jednom od tih imena.",
-      "Spremite. Stranica agenta tada kaže gdje radi."
+      "Izbor se sprema sam."
     ],
     "after": [
-      "Na računalu nema odobrenja: odabir i spremanje su odobrenje, a to može učiniti samo vlasnik računala."
+      "Na računalu nema odobrenja: izbor modela je odobrenje, a to može učiniti samo vlasnik računala."
     ]
   },
   "check": {
     "title": "Provjerite radi li",
     "steps": [
       "Postavite agentu kratko pitanje u njegovom razgovoru.",
-      "Provjerite odgovara li i navodi li zaglavlje razgovora ili njegova stranica računalo na kojem radi.",
+      "Provjerite odgovara li. Pogledajte točku pored imena agenta u razgovoru: piše <strong>Lokalni model na mreži</strong>.",
       "Ako ne odgovara, pročitajte poruku ispod polja modela, <strong>AI koji radi na ovom računalu</strong> računala u <strong>Administracija</strong> › <strong>Računala</strong> i <strong>Pružatelj AI zaključivanja</strong> u vašim postavkama. Riječi su objašnjene u nastavku."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Timski agent koji radi na vašem računalu odgovara vašim suradnicima samo dok to računalo dijelite sa svim članovima tima: <strong>Svi u</strong> vašem timu, u izborniku <strong>Pristup</strong> računala na popisu Računala ili na kartici <strong>Osobe</strong>. Vaši suradnici tada vide „Pokreće se na” računalo, dijeljeno s vašim timom. Isključite dijeljenje i njihova sljedeća poruka čeka vas.",
       "Svi dijele kapacitet računala. Poslužitelj modela odgovara na jedan zahtjev u isto vrijeme, osim ako njegov vlasnik to ne poveća. Claude Code ili Codex na računalu odgovara na četiri istovremeno, a ChatGPT plan na dva. Zahtjevi iznad toga čekaju red; nitko nema prednost."
+    ]
+  },
+  "pause": {
+    "title": "Pauzirajte, nastavite ili prekinite vezu",
+    "text": [
+      "Koristite ovo kad želite modele računala za svoj rad ili kad agenti trebaju prestati koristiti te modele."
+    ],
+    "steps": [
+      "Otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Pružatelj AI zaključivanja</strong> i pronađite računalo pod <strong>Lokalni Ollama</strong>. Tamo su navedeni i modeli iz vaših drugih poslužitelja modela.",
+      "Pritisnite <strong>Pauziraj lokalne modele</strong>. Nessie prestaje slati zahtjeve svakom lokalnom modelu na tom računalu dok ih ne nastavite.",
+      "Pritisnite <strong>Nastavi lokalne modele</strong> kad je računalo spremno ponovno primati zahtjeve."
+    ],
+    "items": [
+      "<strong>Prekini vezu s lokalnim modelima</strong> traži potvrdu. Agenti tada prestaju koristiti lokalne modele tog računala, a računalo ostaje povezano s Nessieju sa svojim drugim dopuštenjima. Redak tada piše <strong>Opozvano — ponovno ga povežite prije nego što ga agent može koristiti.</strong>",
+      "Pod <strong>Napredno</strong>, <strong>Zahtjeva istovremeno</strong> određuje koliko zahtjeva računalo odgovara istovremeno, od 1 do 16. Svi njegovi lokalni modeli dijele taj broj.",
+      "Iste kontrole nalaze se na stranici samog računala: <strong>Administracija</strong> › <strong>Računala</strong>, otvorite računalo, zatim <strong>Uključi ili isključi</strong> pod <strong>AI koji radi na ovom računalu</strong>. Claude Code i Codex tamo imaju svoje gumbe za pauzu i prekid veze.",
+      "U aplikacijama za telefon i tablet nalazite ih pod <strong>Administracija</strong> › <strong>AI modeli</strong>.",
+      "Planovi ChatGPT-a imaju vlastite gumbe <strong>Pauziraj ChatGPT</strong> i <strong>Prekini vezu ChatGPT-a s Nessieom</strong>.",
+      "Ako je <strong>Nastavi lokalne modele</strong> zasivljeno i redak piše <strong>Na ovom računalu potvrdite da je prethodni zahtjev Ollame prestao prije nego što nastavite lokalne modele.</strong>, Nessie nije mogao utvrditi je li raniji zahtjev završio. Provjerite je li prestao, primjerice zatvaranjem i ponovnim otvaranjem Ollame, zatim pokrenite ovu naredbu na tom računalu i nastavite."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Odaberite <strong>Dodaj ChatGPT plan</strong>. Dajte vezi naziv koji prepoznajete, na primjer „ChatGPT OR Main“ ili „Poslovni račun“.",
       "Odaberite <strong>Prijavi se s ChatGPTom</strong> i slijedite potvrdu koju prikaže vaša instalirana verzija.",
       "Vaš preglednik otvara prijavu za OpenAI. Odaberite račun s planom koji želite koristiti i dovršite prijavu.",
-      "Vratite se u Nessie Computer. Kada plan prikaže <strong>Prijavljen</strong>, u Nessieju otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>AI planovi</strong>.",
+      "Vratite se na Nessie Computer. Kad plan prikaže <strong>Prijavljeno</strong>, otvorite u Nessieju <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Pružatelj AI zaključivanja</strong>.",
       "Pronađite svoju imenovanu ChatGPT vezu i odaberite njen <strong>Model</strong>. Popis dolazi s računa prijavljenog na vašem računalu; primjerice, Sol, Terra ili Luna pojavljuju se samo ako ih taj račun nudi."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Lokalno diktiranje na engleskom",
     "text": [
       "U izvornoj aplikaciji Nessie otvorite <strong>Admin</strong> › <strong>AI modeli</strong> › <strong>Glas i zvuk</strong>. Ako je na vašem uređaju dostupan <strong>Lokalni engleski diktat</strong>, preuzmite njegov model i pri prvom snimanju dopustite pristup mikrofonu. Upotrijebite mikrofon u razgovoru za diktiranje i pregledajte tekst prije slanja.",
+      "Model je preuzimanje od 663 MB i samo na engleskom jeziku. Treba najmanje 2 GB slobodnog prostora i uređaj od 64 bita s najmanje 8 GB memorije. Na uređaju koji to ne ispunjava aplikacija to kaže i ne nudi preuzimanje.",
       "Na Mac i Windows izdanjima s opcijom <strong>Nessie Dictation</strong> u izborniku avatara odaberite je da biste otvorili prozor diktiranja. Na Macu možete potražiti i <strong>Nessie</strong> › <strong>Alati</strong> za <strong>Diktiranje</strong>. Izvorna aplikacija služi za postavljanje lokalnog diktiranja iz preglednika.",
       "Prepoznavanje se izvodi na vašem uređaju. Preuzimanje se nastavlja dok je aplikacija otvorena i nastavlja kada je ponovno otvorite. Aplikacija provjerava datoteke prije nego što model učini dostupnim.",
       "Kad je lokalno diktiranje isključeno, model tima šalje snimku govornoj usluzi vašeg tima. Pregledajte tekst prije slanja.",
-      "Na telefonu ili tabletu možete na istoj stranici ukloniti preuzeti model da biste oslobodili prostor i poslije ga ponovno preuzeti."
+      "Na telefonu ili tabletu <strong>Glas i zvuk</strong> ima <strong>Otvori diktiranje i povijest</strong>. Otvara se zaslon <strong>Diktiranje</strong>, na kojem preuzimate model i uključujete ili isključujete diktiranje pomoću <strong>Omogući diktiranje</strong>.",
+      "Na Macu i Windowsu odaberite <strong>Isključi lokalno diktiranje</strong> pod <strong>Glas i zvuk</strong> da prestanete koristiti model, a <strong>Uključi lokalno diktiranje</strong> da se vratite. Da izbrišete preuzeti model, u prozoru diktiranja otvorite <strong>Postavke</strong> › <strong>Modeli</strong> i pritisnite <strong>Ukloni</strong> pored njega."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Ako vaša instalirana aplikacija Nessie nudi <strong>Postavljanje tipkovnice</strong> u Diktiranju, preuzmite model i najprije dopustite pristup mikrofonu u Nessieju. Otvorite <strong>Postavljanje tipkovnice</strong> da biste omogućili tipkovnicu.",
       "Na Androidu omogućite <strong>Nessie Dictation</strong> u postavkama tipkovnice telefona i odaberite ga u tekstnom polju. Dodirnite <strong>Diktiraj</strong>, govorite, zatim dodirnite <strong>Zaustavi i umetni</strong>. Ako vidite <strong>Dopusti mikrofon</strong> ili <strong>Postavi diktiranje</strong>, otvorite to da biste dovršili postavljanje u Nessieju.",
       "Na iPhoneu dodajte <strong>Nessie Dictation</strong> u <strong>Postavke</strong> › <strong>Općenito</strong> › <strong>Tipkovnica</strong> › <strong>Tipkovnice</strong> i uključite <strong>Potpuni pristup</strong> za diktiranje. Odaberite ga tipkom globusa u običnom tekstnom polju. Odaberite <strong>Diktiraj u Nessieju</strong>, snimajte u Nessieju, zatim se vratite i unutar dvije minute dodirnite transkript da biste ga umetnuli."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Koristite telefon kao tipkovnicu za računalo",
+    "text": [
+      "Govorite ili pišite na telefonu i riječi se pojavljuju u onoj aplikaciji koja je aktivna na računalu. Android telefon se povezuje putem Bluetootha kao tipkovnica. iPhone ili iPad šalje tekst preko vaše lokalne mreže u Nessiejev prozor za diktiranje na Macu ili Windows računalu.",
+      "Otvorite zaslon za diktiranje u aplikaciji Nessie: <strong>Administracija</strong> › <strong>AI modeli</strong> › <strong>Glas i zvuk</strong> › <strong>Otvori diktiranje i povijest</strong>. Zatim pritisnite <strong>Računalna tipkovnica</strong>.",
+      "Za diktiranje prvo <dictation>preuzmite engleski model</dictation> na telefon. Bez njega možete pisati."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: povežite se putem Bluetootha",
+    "text": [
+      "Trebate Android 9 ili noviji i računalo s Bluetoothom. Na računalu ne instalirate ništa."
+    ],
+    "steps": [
+      "Uključite Bluetooth na telefonu i na računalu.",
+      "Na zaslonu <strong>Računalna tipkovnica</strong> pritisnite <strong>Pokreni tipkovnicu</strong> i dopustite dopuštenja koja Android traži.",
+      "Za računalo s kojim se niste uparili pritisnite <strong>Učini vidljivim na 2 minute</strong>, dodajte telefon u Bluetooth postavkama računala i potvrdite upite za uparivanje.",
+      "Vratite se u Nessie i odaberite svoje računalo s popisa.",
+      "Na računalu odaberite raspored tipkovnice US i isključite Caps Lock i metode unosa. Zatim uključite <strong>Odabrao sam standardni raspored tipkovnice US, isključio Caps Lock i onemogućio metode unosa na ovom računalu.</strong>",
+      "Kliknite polje za tekst na računalu.",
+      "Držite veliki gumb za govor ili ga dodirnite da počnete, pa ga ponovno dodirnite da završite. Provjerite i uredite tekst u okviru, zatim pritisnite <strong>Upiši na računalo</strong>."
+    ],
+    "items": [
+      "Mogu se upisati samo znakovi koji se ispisuju u rasporedu US. Ako tekst sadrži naglaske, emoji, prijelome redaka ili tabulatore, ništa se ne šalje.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> i gumbi sa strelicama pritisnu te tipke na računalu.",
+      "Dok pišete, držite zaslon otvorenim. Nessie ne vidi polje na računalu, pa ga provjerite prije nego što ponovno nešto pošaljete."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone i iPad: pišite preko svoje mreže",
+    "text": [
+      "Trebate Mac ili Windows računalo s Nessiejevim prozorom za diktiranje, na istoj Wi-Fi mreži kao telefon. Pogledajte <desktop>Nessie desktop aplikacija</desktop>."
+    ],
+    "steps": [
+      "Na računalu otvorite prozor za diktiranje i idite na <strong>Postavke</strong> › <strong>Telefon</strong>. Uključite <strong>Telefon kao tipkovnica</strong> i pritisnite <strong>Prikaži kod za uparivanje</strong>.",
+      "Na zaslonu telefona <strong>Računalna tipkovnica</strong> pritisnite <strong>Skeniraj kod za uparivanje</strong> i usmjerite kameru na kod.",
+      "Ako ga ne možete skenirati, pritisnite <strong>Unesi kod ručno</strong> i odaberite računalo. Provjerite pokazuju li oba zaslona isti otisak, upišite 6-znamenkasti kod i pritisnite <strong>Upari</strong>.",
+      "Kliknite polje za tekst na računalu.",
+      "Držite veliki gumb za govor ili ga dodirnite da počnete, pa ga ponovno dodirnite da završite. Tekst se upisuje na računalo čim se prepozna. Možete i pisati u okvir i pritisnuti <strong>Upiši na računalo</strong>."
+    ],
+    "items": [
+      "Svaki kod za uparivanje radi jednom, dvije minute. Dopustite pristup lokalnoj mreži na telefonu kad to zatraži.",
+      "Na Macu dopustite aplikaciju pod <strong>Postavke sustava</strong> › <strong>Privatnost i sigurnost</strong> › <strong>Pristupačnost</strong>, inače ne može upisivati.",
+      "Tekst ide aplikaciji koja je aktivna na računalu, nikad u sam Nessie. Prolazi kroz međuspremnik računala, koji ga zadržava i nakon toga.",
+      "Vaš govor se pretvara u tekst na telefonu, a tekst ide izravno na računalo preko vaše mreže.",
+      "Da prekinete uparivanje, na telefonu pritisnite <strong>Zaboravi računalo</strong>, ili na računalu pod <strong>Upareni telefoni</strong> pritisnite <strong>Ukloni</strong> pored telefona."
     ]
   },
   "dictationAppearance": "Na Windowsu i Macu odaberite temu u Vaše postavke → Izgled → Boje. Prozor za diktiranje i traka za snimanje ažuriraju se dok su otvoreni. Diktiranje otvoreno iz aplikacije Nessie na iOS-u ili Androidu također koristi istu temu.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "U odjeljku <strong>Povijest</strong> pronađite i kopirajte transkript. Da biste promijenili koliko se dugo čuva, otvorite <strong>Postavke</strong>. Na podržanim Appleovim izdanjima zaslon povijesti pokazuje sinkronizira li se tekst putem iClouda. Sinkroniziraju se i brisanja. Zvuk ostaje na uređaju.",
-      "Na Macu i u sustavu Windows kompatibilne lokalne aplikacije mogu koristiti uslugu diktiranja. U odjeljku <strong>Glas i zvuk</strong> › <strong>Druge aplikacije</strong> isključite pristup ili izradite novi ključ."
+      "Na Macu i Windowsu kompatibilne lokalne aplikacije mogu koristiti uslugu diktiranja. Otvorite <strong>Glas i zvuk</strong> i pronađite <strong>Druge aplikacije na ovom računalu</strong>. Isključite <strong>Dijeli s drugim aplikacijama</strong> da prestanete dijeliti, ili odaberite <strong>Napravi novi ključ</strong> da odsiječete aplikacije koje koriste trenutni. <strong>Prikaži pristupni ključ</strong> otkriva ključ."
     ],
     "text": [
       "Kada na Macu ili u sustavu Windows vidite <strong>Omogući u bilo kojoj aplikaciji</strong>, možete postaviti diktiranje u aplikaciji na mjestu pokazivača."

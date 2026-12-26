@@ -123,7 +123,7 @@ struct ClientsCalendarDetails: View {
   @Environment(\.dismiss) private var dismiss
   var body: some View {
     NavigationStack {
-      List {
+      ThemedList {
         if let range = ClientsCalendarClock.range(event) {
           Text(ClientsCalendarClock.times(range))
         }

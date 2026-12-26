@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "你将完成的事",
+    "text": [
+      "你将为一家咖啡馆的前厅文档设置一个共享文件夹，在其中放入一页文字和一个上传的文件，让一位同事和一个智能体加入，并让智能体根据这些内容回答一个问题。"
+    ],
+    "items": [
+      "一位已经在你团队中的同事。参见<firstTeam>设置团队并邀请成员</firstTeam>。",
+      "一个你自己的智能体，可与之对话，并已选择模型。参见<firstAgent>创建你的第一个智能体</firstAgent>。",
+      "你电脑上一个名为<strong>price-list.txt</strong>的简短文本文件，共两行：<em>Flat white 3.20</em> 和 <em>Oat milk 0.40 extra</em>。"
+    ]
+  },
+  "space": {
+    "title": "1. 创建空间",
+    "text": [
+      "空间是拥有独立访问权限的共享文件夹。你创建它，使这些文档属于一个群体，而不只属于你一个人。"
+    ],
+    "steps": [
+      "在左侧导航栏中选择<strong>文档</strong>。“文档”会为你所在的团队打开。",
+      "选择<strong>新建</strong> → <strong>空间…</strong>。随即打开<strong>创建空间</strong>对话框。",
+      "在<strong>名称</strong>中输入<strong>前厅</strong>，将<strong>可见性</strong>保持为<strong>私有</strong>，在<strong>智能体</strong>下勾选你的智能体，然后选择<strong>创建空间</strong>。<strong>前厅</strong>会出现在<strong>空间</strong>下。"
+    ]
+  },
+  "documents": {
+    "title": "2. 添加文档",
+    "steps": [
+      "打开<strong>前厅</strong>，选择<strong>新建</strong> → <strong>文档</strong>。随即打开编辑器。",
+      "在标题中输入<strong>营业时间</strong>，并在正文中输入<em>我们每天 8 点至 17 点营业。周四和周五我们营业至 21 点。</em>然后选择<strong>发布</strong>。该页面会列在文件夹中；草稿不会被搜索到。",
+      "回到文件夹，选择<strong>新建</strong> → <strong>上传…</strong>，然后选择<strong>price-list.txt</strong>。进度会显示在文件夹底部，之后该文件会列在你的页面旁边。"
+    ]
+  },
+  "share": {
+    "title": "3. 让你的同事加入",
+    "steps": [
+      "打开<strong>前厅</strong>，选择工具栏中的<strong>共享与设置</strong>（滑块图标）。随即打开<strong>空间设置</strong>对话框。你的智能体已在<strong>Agents with access</strong>下被勾选。",
+      "在<strong>有访问权限的人员</strong>下勾选你的同事，然后选择<strong>关闭</strong>。更改会在你操作时立即保存，你的同事现在可以在自己的<strong>文档</strong>中找到<strong>前厅</strong>。"
+    ],
+    "after": [
+      "<strong>私有</strong>空间对你、以及你添加的人员和智能体开放。参见<spaceSettings>更改空间中的成员</spaceSettings>。"
+    ]
+  },
+  "ask": {
+    "title": "4. 询问你的智能体",
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>智能体</strong>，选择你的智能体，然后选择<strong>打开对话</strong>。",
+      "发送：<em>根据前厅的文档，我们周五几点关门，一杯加燕麦奶的 flat white 多少钱？</em>智能体会搜索该空间并作出回复。"
+    ],
+    "after": [
+      "答案应为<strong>21:00</strong>和<strong>3.60</strong>。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "智能体会根据你的两份文档给出两个数字。如果它说找不到这些内容："
+    ],
+    "items": [
+      "打开<strong>前厅</strong> → <strong>共享与设置</strong>，检查你的智能体是否已在<strong>Agents with access</strong>下被勾选。",
+      "如果页面标有<strong>草稿</strong>，请打开它并选择<strong>发布</strong>。刚上传的文件在可被搜索前可能需要一点时间，因此请稍后再问一次。参见<files>上传文件并打开</files>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<write>编写并发布文档</write>：草稿、标签以及页面之间的链接。",
+      "<visibility>谁能看到什么</visibility>，以及<ask>让智能体读取或编写内容</ask>。",
+      "<channel>创建频道，与你的团队交流</channel>。",
+      "<scheduled>让智能体按计划完成某项工作</scheduled>。"
+    ]
+  }
+}

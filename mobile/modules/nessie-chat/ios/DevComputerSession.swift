@@ -26,7 +26,7 @@ struct DevComputerSession: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       DevRead(api: api, path: base + "/view?conversation=1&source=" + (source ?? ""),
               loadingKey: "detail.loading", errorKey: "chat.error", revision: revision,
               every: { _ in .seconds(5) }, request: resolve, content: { data in

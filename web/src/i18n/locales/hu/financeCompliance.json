@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Mire valók a megfelelőségi és nyilvántartási részek",
+    "text": [
+      "A <strong>Megfelelőség és nyilvántartások</strong> egy listában tartja nyilván a vállalkozásai bejelentési határidőit, emlékezteti a csapatot a lejárat előtt, és rögzíti a hivatalos üzleti nyilvántartásokban történt változásokat. Bejelentést nem készít és nem küld."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Pénzügyek</strong> menüben válassza a <strong>Megfelelőség és nyilvántartások</strong> lehetőséget.",
+      "A <strong>Pénzügyi beállítások</strong> › <strong>Vállalkozások</strong> alatti vállalkozáslistából, valamint a Pénzügyek áttekintésén lévő vállalkozásválasztóból egy vállalkozásra szűkítve is megnyithatja."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Először adja hozzá a vállalkozásait az országukkal, cégjegyzékszámukkal és ÁFA-regisztrációjukkal: lásd <finance>Pénzügyek: kezdje itt</finance>. A pénztárkönyv-hozzáféréssel rendelkezők bárki olvashatják ezt az oldalt. Hozzáadáshoz, generáláshoz vagy bármi módosításához a <strong>Könyvelő</strong> szerepkör vagy azzal egyenértékű jogosultság kell."
+    ]
+  },
+  "deadlines": {
+    "title": "Egy vállalkozás határidőinek generálása",
+    "steps": [
+      "A <strong>Határidők</strong> fülön, a <strong>Szűrés vállalkozás szerint</strong> mezőben válasszon egy vállalkozást.",
+      "Válassza ki az <strong>Adóév</strong>et (2025, 2026 vagy 2027).",
+      "Válassza a <strong>2026-os naptár generálása</strong> lehetőséget, a 2026 helyett a saját évével."
+    ],
+    "after": [
+      "A Nessie a vállalkozás országából, típusából, ÁFA-regisztrációjából és pénzügyi évéből hozza létre a határidőket, és elkezdi figyelni a fő nemzeti nyilvántartását. Ellenőrizze a dátumokat a könyvelőjével: a Nessie szabálylistájából származnak, az Ön esete eltérhet, például egy halasztás miatt.",
+      "Ugyanazt az évet újra generálva megmaradnak az Ön által módosított dátumok."
+    ]
+  },
+  "add": {
+    "title": "Saját határidő hozzáadása",
+    "steps": [
+      "Válassza az <strong>Emlékeztető / határidő hozzáadása</strong> lehetőséget.",
+      "Adja meg a <strong>Vállalkozást</strong>, a <strong>Címet</strong>, a <strong>Hatóságot</strong> és a <strong>Lejárati dátumot</strong>. Válassza ki a <strong>Kategóriát</strong>, az <strong>Exportformátumot</strong> és a <strong>Gyakoriságot</strong>, és ha szeretné, adjon hozzá megjegyzéseket.",
+      "A <strong>Emlékeztető napok a lejárat előtt (vesszővel elválasztva)</strong> mezőben hagyja a 30, 14, 7, 3, 1 értéket, vagy adjon meg legfeljebb 12 számot 0 és 365 között.",
+      "Válassza a <strong>Határidő mentése</strong> lehetőséget."
+    ]
+  },
+  "adjust": {
+    "title": "Dátum módosítása vagy bejelentés késznek jelölése",
+    "steps": [
+      "Dátum áthelyezéséhez vagy az emlékeztetők módosításához válassza a <strong>Dátum és emlékeztetők módosítása</strong> lehetőséget, adja meg az új <strong>Lejárati dátumot</strong> és a <strong>Módosítás indoklását</strong>, majd válassza a <strong>Módosítások mentése</strong> lehetőséget.",
+      "Amikor a bejelentést benyújtották, válassza a <strong>Benyújtottnak jelölés</strong> lehetőséget."
+    ],
+    "after": [
+      "A módosított határidő az új és a törvényes dátumát is megmutatja. A <strong>Benyújtottnak jelölés</strong> csak a Nessie-ben rögzíti, leállítja az emlékeztetőit, és ezen az oldalon nem vonható vissza. Ha magát a bejelentést bizonyítékként meg akarja őrizni, a hónapzárási oldalon egy jegyhez kapcsolja: lásd <ledger>Főkönyv, jelentések és hónapzárás</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Emlékeztetők",
+    "text": [
+      "Az emlékeztető napokon a Nessie riasztást küld a Pénzügyeket használható csapattagoknak. A riasztásra kattintva megnyílnak az adott vállalkozás határidői."
+    ]
+  },
+  "registers": {
+    "title": "Nemzeti nyilvántartás figyelése",
+    "steps": [
+      "Nyissa meg a <strong>Nemzeti nyilvántartások</strong> részt, és válassza a <strong>Nyilvántartás figyelése</strong> lehetőséget.",
+      "Válassza ki a <strong>Vállalkozást</strong>, és adja meg a <strong>Külső cégazonosítót</strong>, vagyis a számát abban a nyilvántartásban.",
+      "Válasszon egy <strong>Figyelési módot</strong>, majd a <strong>Figyelő mentése</strong> lehetőséget."
+    ],
+    "after": [
+      "A Nessie maga ellenőrzi a cseh ARES nyilvántartást, a brit Companies House-t, a francia Annuaire des Entreprises-t és a finn PRH-t (<strong>Automatikus API</strong>), nagyjából hatóránként; a <strong>Ellenőrzés most</strong> azonnal ellenőriz. Más országokban használja a <strong>Portál megnyitása</strong> lehetőséget, keresse ki a vállalkozást, majd válassza a <strong>Nyilvántartási ellenőrzés rögzítése</strong> lehetőséget a jogi név, az állapot, az ÁFA-állapot és a következő határidők megadásához. Ha egy automatikus ellenőrzés nem sikerül, ugyanígy kézzel rögzítse."
+    ]
+  },
+  "changes": {
+    "title": "Nyilvántartási változások átnézése",
+    "text": [
+      "Ha egy ellenőrzés eltér az előzőtől, a változás a <strong>Legutóbbi nyilvántartási változások</strong> alatt jelenik meg, <strong>Felülvizsgálatot igényel</strong> jelöléssel, a régi és az új értékekkel. Egy vállalkozás első ellenőrzése minden talált értéket listáz.",
+      "A Nessie azonnal alkalmazza a változást: frissíti a vállalkozás jogi nevét és ÁFA-adatait, valamint a beszámoló és a megerősítő nyilatkozat esedékes dátumait. A <strong>Nyugtázás</strong> csak azt rögzíti, hogy látta, ezért ellenőrizze a vállalkozást és a határidőit, és javítson ki mindent, ami hibás."
+    ]
+  },
+  "catalogue": {
+    "title": "Nézze meg, mit kér minden ország",
+    "text": [
+      "A <strong>28 országos exportok</strong> fül a 27 uniós országhoz és az Egyesült Királysághoz felsorolja az adóhatóságot, a bejelentéseket a formátumukkal, gyakoriságukkal és a határidő szabályával, valamint a hivatalos nyilvántartásokat, minden portálhoz hivatkozással. Az <strong>Ország</strong> mezőben válasszon egyet, hogy csak azt lássa. A nevek és a szabályok angol nyelvűek.",
+      "A lista csak hivatkozás. Nem hoz létre és nem tölt le bejelentési fájlokat. Ezt a könyvelője vagy a bejelentő szoftvere végzi."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Lejárt határidők",
+        "meaning": "Nyitott határidők, amelyek dátuma elmúlt."
+      },
+      {
+        "term": "30 napon belül esedékes",
+        "meaning": "A következő hónapban esedékes nyitott határidők."
+      },
+      {
+        "term": "Át nem nézett változások",
+        "meaning": "Olyan nyilvántartási változások, amelyeket senki nem nyugtázott."
+      },
+      {
+        "term": "Aktív figyelők",
+        "meaning": "Figyelt nyilvántartások."
+      },
+      {
+        "term": "Benyújtva",
+        "meaning": "Valaki megjelölte a bejelentést benyújtottnak."
+      },
+      {
+        "term": "Nyilvántartásból szinkronizálva",
+        "meaning": "A dátum egy nyilvántartási ellenőrzésből származik."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A határidők és a nyilvántartások a kiválasztott csapathoz és vállalkozásonként egyhez tartoznak.",
+      "A Nessie nem nyújt be bejelentéseket, és az emlékeztető nem garantálja, hogy a határidőlista teljes."
+    ]
+  }
+}

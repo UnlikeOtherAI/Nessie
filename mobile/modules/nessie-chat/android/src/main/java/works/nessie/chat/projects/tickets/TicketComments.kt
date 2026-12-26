@@ -75,7 +75,8 @@ internal fun TicketCommentsSection(store: TicketStore) {
         if ("comments" in store.failures && store.comments.isEmpty()) {
             TicketFailure(session.ticket("comments.loadError")) { scope.launch { store.readComments() } }
         }
-        if (store.comments.isEmpty() && "comments" !in store.failures) {
+        if (store.comments.isEmpty() && store.commentsUnread) NessieSpinner()
+        else if (store.comments.isEmpty() && "comments" !in store.failures) {
             NessieListRow(session.proj("comments.empty"), leading = NessieRowLeading.Icon(NessieIconName.Message))
         }
         store.comments.forEach { comment ->
@@ -195,7 +196,7 @@ private fun TicketCommentFile(store: TicketStore, file: JSONObject, opened: (JSO
 /** The small menu a row's actions sit behind, in one or more groups. */
 @Composable
 internal fun TicketRowMenu(label: String, sections: List<List<NessieMenuItem>>) {
-    NessieMenu(sections, label = label) { NessieIconButton(NessieIconName.Ellipsis, label, onClick = {}) }
+    NessieMoreButton(sections, label = label)
 }
 
 /** Changing a comment: its words, with Cancel and Save. */

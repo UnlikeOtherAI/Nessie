@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți configura echipa unui studio de design inventat, Juniper Studio. La final, echipa dvs. are propriul nume și propria imagine, doi colegi au fost invitați, unul dintre ei este administrator, iar profilul dvs. arată fotografia dvs. și numele pe care agenții vă spun."
+    ],
+    "items": [
+      "Un cont Nessie Cloud care deține organizația, cum este cel cu care tocmai v-ați înscris. Vezi <signUp>Începeți cu Nessie Cloud</signUp>.",
+      "Adresele de e-mail ale doi colegi.",
+      "O imagine pătrată pentru echipă și o fotografie a dvs., ca fișiere PNG sau JPEG. Imaginea echipei trebuie să aibă 1 MB sau mai puțin."
+    ]
+  },
+  "name": {
+    "title": "1. Denumiți echipa",
+    "text": [
+      "Numele și imaginea dvs. le spun colegilor la ce echipă s-au alăturat. Doar proprietarii și administratorii organizației le pot schimba."
+    ],
+    "steps": [
+      "În bara din stânga alegeți <strong>Admin</strong>, apoi <strong>Persoane</strong>. La <strong>Persoane și organizație</strong>, alegeți <strong>Teams</strong> și apăsați echipa dvs. Se deschide fila <strong>General</strong>.",
+      "La <strong>Numele echipei</strong>, scrieți <strong>Juniper Studio</strong> și apăsați Enter. Pagina spune <strong>Salvat</strong>.",
+      "La <strong>Avatarul echipei</strong>, apăsați <strong>Încărcați imaginea</strong> și alegeți imaginea echipei. Noua imagine apare lângă buton."
+    ],
+    "after": [
+      "Comutatorul de echipe arată acum Juniper Studio și imaginea ei."
+    ]
+  },
+  "invite": {
+    "title": "2. Invitați doi colegi",
+    "text": [
+      "Stabiliți ce pot deschide noii membri înainte să invitați pe cineva. Membrii pot folosi mereu Documente și Canale."
+    ],
+    "steps": [
+      "Alegeți <strong>Admin</strong>, apoi <strong>Persoane</strong>. Pe fila <strong>Membri</strong>, deschideți <strong>Valorile implicite ale secțiunilor echipei</strong> și setați <strong>Dev</strong> pe <strong>Refuză</strong>, pentru că nimeni din studio nu scrie software. Lăsați celelalte secțiuni cum sunt.",
+      "Apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită prin e-mail</strong>. Introduceți <strong>sam@example.com</strong> la <strong>E-mail</strong>, folosind adresa reală a colegului dvs., apoi scrieți <strong>Sam</strong> la <strong>Nume (opțional)</strong> și apăsați <strong>Trimiteți invitația</strong>. Un mesaj spune <strong>Invitația a fost trimisă</strong>.",
+      "Invitați al doilea coleg în același fel, cu adresa lui și numele <strong>Priya</strong>.",
+      "Deschideți fila <strong>Invitații în așteptare</strong>. Ambele invitații sunt listate până când colegii le acceptă prin e-mail."
+    ]
+  },
+  "admin": {
+    "title": "3. Faceți un coleg administrator",
+    "text": [
+      "Persoanele pe care le invitați se alătură ca membri. Sam vă va ajuta să conduceți echipa, deci Sam devine administrator. Faceți acest lucru după ce Sam a acceptat invitația."
+    ],
+    "steps": [
+      "Pe fila <strong>Membri</strong>, apăsați pe Sam.",
+      "La <strong>Role</strong>, alegeți <strong>Admin</strong>. Modificarea se salvează când o alegeți."
+    ],
+    "after": [
+      "Rândul lui Sam din <strong>Membri</strong> arată acum <strong>Admin</strong>. Priya rămâne <strong>Membru</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Configurați profilul",
+    "steps": [
+      "Deschideți meniul contului dvs. și alegeți <strong>Setările dvs.</strong>, apoi <strong>Profil</strong> dacă nu este deja deschis.",
+      "Sub fotografia dvs., apăsați <strong>Înlocuiți fotografia</strong> (scrie <strong>Încărcați fotografia</strong> dacă nu există una), alegeți fișierul, poziționați-l și apăsați <strong>Salvați fotografia</strong>. Noua fotografie apare.",
+      "Sub <strong>Cum apăreți</strong>, scrieți cum vă spun agenții la <strong>Nume sau formă de adresare</strong>, de exemplu <strong>Alex</strong>, și apăsați <strong>Salvează</strong>. Pagina spune <strong>Salvat.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Comutatorul de echipe arată <strong>Juniper Studio</strong> cu fotografia dvs. <strong>Admin</strong> → <strong>Persoane</strong> vă listează pe dvs. și îi listează pe Sam și Priya după ce au acceptat."
+    ],
+    "items": [
+      "O invitație nu a fost trimisă, pentru că Nessie cere plată sau spune că toate locurile sunt ocupate: vezi <seats>Locuri și invitații</seats>.",
+      "O invitație arată <strong>În așteptarea aprobării unui administrator al organizației.</strong>: furnizorul dvs. de autentificare trebuie să o aprobe mai întâi. Vezi <approval>Invitații în așteptarea aprobării</approval>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<firstChannel>Porniți un canal, vorbiți, răspundeți într-un fir și sunați</firstChannel>.",
+      "<roles>Alegeți nivelul de acces potrivit</roles> explică fiecare rol și setare de secțiune.",
+      "<teams>Echipele și organizația dvs.</teams> acoperă numele organizației, logoul, culorile și mai multe echipe.",
+      "<yourSettings>Setările dvs.</yourSettings> acoperă notificările, aspectul și conturile conectate."
+    ]
+  }
+}

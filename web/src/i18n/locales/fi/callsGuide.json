@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Aloita videopuhelu keskustelusta, ja Nessie soittaa keskustelussa oleville ihmisille. Itse puhelu käy tiimisi käyttämässä kokouspalvelussa: Google Meet, Jitsi tai Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "text": [
+      "Avaa kanava tai yksityisviesti ja paina yläpalkista <strong>Aloita puhelu</strong>. Kun puhelu on käynnissä, sama painike on <strong>Liity puheluun</strong>. Voit myös pyytää henkilökohtaista avustajaasi aloittamaan puhelun."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Sinun täytyy olla keskustelun jäsen, ja mukana pitää olla vähintään yksi muu henkilö. Muistiinpanossa itsellesi ei ole puhelupainiketta.",
+      "Keskustelussa agentin kanssa painike on <strong>Soita avustajallesi</strong>, joka on äänipuhelu agentin kanssa. Katso <voice>äänipuhelut</voice>.",
+      "Tiimisi tarvitsee puhelupalvelun, ja jotkin palvelut vaativat, että tilisi on yhdistetty. Katso alla olevat osiot."
+    ]
+  },
+  "start": {
+    "title": "Aloita puhelu",
+    "steps": [
+      "Avaa keskustelu ja paina <strong>Aloita puhelu</strong>.",
+      "Ikkuna <strong>Puhelu alkoi</strong> näyttää käytössä olevan palvelun ja <strong>Odotetaan vastauksia</strong>, kun muita soitetaan.",
+      "Avaa kokous painamalla <strong>Liity puheluun</strong>. <strong>Kopioi linkki</strong> kopioi sen osoitteen."
+    ],
+    "items": [
+      "<strong>Vastaukset</strong> näyttää jokaisen henkilön tilan: <strong>Odotetaan vastausta</strong>, <strong>Hyväksytty</strong>, <strong>Hylätty</strong>, <strong>Vastaamatta</strong> tai <strong>Peruttu</strong>.",
+      "<strong>Peru puhelu</strong> lopettaa soimisen ennen kuin kukaan on liittynyt. <strong>Lopeta puhelu</strong> lopettaa käynnissä olevan puhelun.",
+      "Kanavalla on kerrallaan yksi puhelu. Jos sellainen on jo käynnissä, <strong>Puhelu on jo käynnissä</strong> tarjoaa <strong>Liity olemassa olevaan puheluun</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Vastaa puheluun tai hylkää se",
+    "text": [
+      "Kaikkia muita keskustelussa soitetaan. Ikkuna <strong>Saapuva puhelu</strong> ilmestyy jokaiselle Nessie-näytölle, joka heillä on auki, soittoäänen kera, ja heidän puhelimensa tai selaimensa voi näyttää hälytyksen."
+    ],
+    "steps": [
+      "Lue, kuka aloitti puhelun ja missä kanavassa.",
+      "Avaa kokous painamalla <strong>Hyväksy</strong>, tai ilmoita, ettet liity, painamalla <strong>Hylkää</strong>."
+    ],
+    "after": [
+      "Soittoääni on hiljaa Keskittymis-tilassa ja hiljaisina tunteina. Jos puhelu on jo auki, ikkuna kertoo sen, ja voit silti liittyä linkistä."
+    ]
+  },
+  "missed": {
+    "title": "Löydä vastaamaton puhelu",
+    "text": [
+      "Puhelua soitetaan 45 sekuntia, ellei asennuksesi ole asetettu toisin. Jos kukaan ei hyväksy sinä aikana, puhelu merkitään vastaamattomaksi: kanavaan ilmestyy viesti <strong>Vastaamaton puhelu</strong>, ja ne, jotka eivät vastanneet, saavat ilmoituksen. Linkki pysyy saatavilla, kun kokous on yhä käynnissä."
+    ]
+  },
+  "provider": {
+    "title": "Valitse puhelupalvelu",
+    "text": [
+      "Organisaation omistaja tai ylläpitäjä valitsee palvelun kullekin tiimille. Uusi tiimi aloittaa Google Meetillä, joten ennen kuin joku muuttaa sitä, puhelun aloittajalla täytyy olla yhdistetty Google-tili."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> ja sitten <strong>Teamsit</strong> ja valitse tiimi.",
+      "Kohdassa <strong>Yleiset</strong> etsi <strong>Puhelut</strong>.",
+      "Valitse palvelu. Tiimin uudet puhelut käyttävät sitä."
+    ],
+    "after": [
+      "Jitsi ei vaadi tiliä. Google Meet ja Microsoft Teams ovat tarjolla vain, jos Nessien asennus on määritetty niille."
+    ]
+  },
+  "connect": {
+    "title": "Yhdistä Google tai Microsoft",
+    "text": [
+      "Kun tiimisi käyttää Google Meetiä tai Microsoft Teamsia, puhelun aloittavan henkilön täytyy yhdistää oma tilinsä, koska kokous luodaan siihen tiliin. Kutsutut tarvitsevat vain linkin."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Jos Nessie kysyy, paina <strong>Yhdistä Google</strong> ja salli Google Meet -linkkien luominen. Katso <accounts>yhdistetyt tilit</accounts>.",
+      "<strong>Microsoft Teams.</strong> Paina <strong>Yhdistä Microsoft</strong>. Teams-kokoukset vaativat työ- tai koulutilin. Jokainen kokous varataan yhdeksi tunniksi, ja siihen voi liittyä sen jälkeen.",
+      "Jos olet yhdistänyt useamman kuin yhden Microsoft-tilin, katkaise yhteys siihen, jota et halua käytettävän."
+    ]
+  },
+  "meetings": {
+    "title": "Lue kokouskortti",
+    "text": [
+      "Agentin keskusteluun lähettämä kokous näkyy korttina, jossa on merkintä <strong>Verkossa</strong> tai <strong>Paikan päällä</strong>. Kortti laskee vastaukset: <strong>Hyväksytty</strong>, <strong>Hylätty</strong>, <strong>Ehkä</strong> ja <strong>Ei vastattu</strong>. Jos haluat sopia kokouksen itse, käytä <calendar>tiimin kalenteria</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Puhelu",
+        "meaning": "Keskustelusta aloitettu live-videokokous."
+      },
+      {
+        "term": "Puhelupalvelu",
+        "meaning": "Google Meet, Jitsi tai Microsoft Teams, jossa kokous pidetään."
+      },
+      {
+        "term": "Soiminen",
+        "meaning": "Lyhyt aika, jonka aikana muilta kysytään, hyväksyvätkö he vai hylkäävätkö."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Nessie luo linkin ja hoitaa soimisen. Kokous avautuu puhelupalvelussa, joten Nessie ei kuljeta eikä tallenna sen ääntä tai kuvaa. Mahdollinen tallennus on tuon palvelun ominaisuus.",
+      "Nessie pitää kirjaa siitä, ketä puheluun kutsuttiin ja miten he vastasivat.",
+      "Jos haluat puhua agentin kanssa äänellä, katso <voice>äänipuhelut</voice>."
+    ]
+  }
+}

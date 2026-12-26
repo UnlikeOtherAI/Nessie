@@ -129,7 +129,7 @@ struct RecordsForm: View {
   }
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         if schema == .null && error.isEmpty { ProgressView() }
         if !error.isEmpty { Text(error).foregroundStyle(.red) }
         if held != nil && result == .null { Text(recordsText("create.recovery")) }

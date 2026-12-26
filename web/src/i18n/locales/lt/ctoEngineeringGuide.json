@@ -43,20 +43,76 @@
       "useWhen": "Naudokite, kai norite, kad agentas"
     },
     "rows": [
-      ["<strong>CTO įvedimas</strong><br/><code>cto-onboarding</code>", "Sąranka", "Ištirtų projekto saugyklas, lentas ir dokumentus, užduotų tik trūkstamus klausimus ir parengtų arba atnaujintų komandos bei projekto <code>development.md</code> vadovus."],
-      ["<strong>Apklauskite mane</strong><br/><code>grill-me</code>", "Planavimas", "Apklausinėja jus apie visą naują projektą klausimų kortelėse, o paskui surašo projekto aprašą, sprendimų žurnalą ir architektūrą jo Docs."],
-      ["<strong>Klausimai pagal dokumentus</strong><br/><code>grill-with-docs</code>", "Planavimas", "Išsamiai apklaustų jus, kad prieš koduojant pašalintų dizaino neaiškumus, remiantis esamais dokumentais ir kodo baze."],
-      ["<strong>Į specifikaciją</strong><br/><code>to-spec</code>", "Planavimas", "Suderintą diskusiją paverstų glausta, testuojama produkto specifikacija su aiškiomis ribomis ir pavyzdžiais."],
-      ["<strong>Į užduotis</strong><br/><code>to-tickets</code>", "Planavimas", "Patvirtintą specifikaciją suskaidytų į mažas, savarankiškai patikrinamas vertikaliojo pjūvio užduotis projekto lentoje."],
-      ["<strong>Kodo bazės projektavimas</strong><br/><code>codebase-design</code>", "Architektūra", "Suprojektuotų aiškias modulių ribas ir prieš rašant naują kodą panaudotų esamus ekranus bei pagalbines funkcijas."],
-      ["<strong>Įgyvendinimas</strong><br/><code>implement</code>", "Kūrimas", "Įgyvendintų suderintą užduotį nuo pradžios iki galo taikant testais grįstą kūrimą, realią patikrą ir tvarkingą pull request Nessie Computer arba T3 Code."],
-      ["<strong>Klaidų diagnozė</strong><br/><code>diagnosing-bugs</code>", "Derinimas", "Pirmiausia atkurtų strigtį ar regresiją nepraeinančiu testu, nustatytų pagrindinę priežastį ir ją galutinai ištaisytų."],
-      ["<strong>Kodo peržiūra</strong><br/><code>code-review</code>", "Peržiūra", "Prieš suliejimą atliktų aukšto tikslumo kritinę peržiūrą naudojant sukonfigūruotus peržiūrėtojus, skirtingų šeimų modelius ir išsaugotas taisykles."],
-      ["<strong>Inžinerijos retrospektyva</strong><br/><code>retro</code>", "Mokymasis", "Peržiūrėtų naujausių vykdymų pėdsakus, PR atsiliepimus ir išsaugotas taisykles, kad pašalintų kliūtis, patvirtintų ankstesnes pamokas ir panaikintų pasenusias taisykles."],
-      ["<strong>Prijungti Sentry</strong><br/><code>connect-sentry</code>", "Stebėsena", "Padėtų tiesiogiai prijungti Sentry strigčių webhook ir tik skaitymo klaidų paiešką prie projekto."],
-      ["<strong>Sujungti Klientus su produktu</strong><br/><code>connect-clients-to-product</code>", "Atsiliepimai", "Susietų klientų pokalbius iš Nessie Clients su inžinerijos darbų sąrašu, išlaikant klientų privatumo ribas."],
-      ["<strong>Prijungti signalus</strong><br/><code>connect-signals</code>", "Stebėsena", "Sujungtų klaidų sekimą, strigčių ataskaitas, serverių stebėseną, produkto analitiką ir tiesioginį tikrinimą, kad pašalintų Apžvalgos atsekamumo spragas."],
-      ["<strong>Pažadų saugotojas</strong><br/><code>promise-keeper</code>", "Kokybė", "Apibrėžtų išmatuojamus patikimumo, greičio ar sąnaudų pažadus su objektyviomis patikromis ir nustatytų periodinius patikrinimus jiems palaikyti."]
+      [
+        "<strong>CTO įvedimas</strong><br/><code>cto-onboarding</code>",
+        "Sąranka",
+        "Ištirtų projekto saugyklas, lentas ir dokumentus, užduotų tik trūkstamus klausimus ir parengtų arba atnaujintų komandos bei projekto <code>development.md</code> vadovus."
+      ],
+      [
+        "<strong>Apklauskite mane</strong><br/><code>grill-me</code>",
+        "Planavimas",
+        "Apklausinėja jus apie visą naują projektą klausimų kortelėse, o paskui surašo projekto aprašą, sprendimų žurnalą ir architektūrą jo Docs."
+      ],
+      [
+        "<strong>Klausimai pagal dokumentus</strong><br/><code>grill-with-docs</code>",
+        "Planavimas",
+        "Išsamiai apklaustų jus, kad prieš koduojant pašalintų dizaino neaiškumus, remiantis esamais dokumentais ir kodo baze."
+      ],
+      [
+        "<strong>Į specifikaciją</strong><br/><code>to-spec</code>",
+        "Planavimas",
+        "Suderintą diskusiją paverstų glausta, testuojama produkto specifikacija su aiškiomis ribomis ir pavyzdžiais."
+      ],
+      [
+        "<strong>Į užduotis</strong><br/><code>to-tickets</code>",
+        "Planavimas",
+        "Patvirtintą specifikaciją suskaidytų į mažas, savarankiškai patikrinamas vertikaliojo pjūvio užduotis projekto lentoje."
+      ],
+      [
+        "<strong>Kodo bazės projektavimas</strong><br/><code>codebase-design</code>",
+        "Architektūra",
+        "Suprojektuotų aiškias modulių ribas ir prieš rašant naują kodą panaudotų esamus ekranus bei pagalbines funkcijas."
+      ],
+      [
+        "<strong>Įgyvendinimas</strong><br/><code>implement</code>",
+        "Kūrimas",
+        "Įgyvendintų suderintą užduotį nuo pradžios iki galo taikant testais grįstą kūrimą, realią patikrą ir tvarkingą pull request Nessie Computer arba T3 Code."
+      ],
+      [
+        "<strong>Klaidų diagnozė</strong><br/><code>diagnosing-bugs</code>",
+        "Derinimas",
+        "Pirmiausia atkurtų strigtį ar regresiją nepraeinančiu testu, nustatytų pagrindinę priežastį ir ją galutinai ištaisytų."
+      ],
+      [
+        "<strong>Kodo peržiūra</strong><br/><code>code-review</code>",
+        "Peržiūra",
+        "Prieš suliejimą atliktų aukšto tikslumo kritinę peržiūrą naudojant sukonfigūruotus peržiūrėtojus, skirtingų šeimų modelius ir išsaugotas taisykles."
+      ],
+      [
+        "<strong>Inžinerijos retrospektyva</strong><br/><code>retro</code>",
+        "Mokymasis",
+        "Peržiūrėtų naujausių vykdymų pėdsakus, PR atsiliepimus ir išsaugotas taisykles, kad pašalintų kliūtis, patvirtintų ankstesnes pamokas ir panaikintų pasenusias taisykles."
+      ],
+      [
+        "<strong>Prijungti Sentry</strong><br/><code>connect-sentry</code>",
+        "Stebėsena",
+        "Padėtų tiesiogiai prijungti Sentry strigčių webhook ir tik skaitymo klaidų paiešką prie projekto."
+      ],
+      [
+        "<strong>Sujungti Klientus su produktu</strong><br/><code>connect-clients-to-product</code>",
+        "Atsiliepimai",
+        "Susietų klientų pokalbius iš Nessie Clients su inžinerijos darbų sąrašu, išlaikant klientų privatumo ribas."
+      ],
+      [
+        "<strong>Prijungti signalus</strong><br/><code>connect-signals</code>",
+        "Stebėsena",
+        "Sujungtų klaidų sekimą, strigčių ataskaitas, serverių stebėseną, produkto analitiką ir tiesioginį tikrinimą, kad pašalintų Apžvalgos atsekamumo spragas."
+      ],
+      [
+        "<strong>Pažadų saugotojas</strong><br/><code>promise-keeper</code>",
+        "Kokybė",
+        "Apibrėžtų išmatuojamus patikimumo, greičio ar sąnaudų pažadus su objektyviomis patikromis ir nustatytų periodinius patikrinimus jiems palaikyti."
+      ]
     ]
   },
   "playbooks": {
@@ -91,7 +147,7 @@
       "Atverkite <dev>Dev → Modelių nuostatos</dev>, kad pasirinktumėte, kurie modeliai ir pastangų lygiai atlieka planavimą, įgyvendinimą, greitus pataisymus ir nepriklausomas peržiūras jūsų prijungtuose kompiuteriuose.",
       "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP.",
       "Pagal numatytuosius nustatymus CTO agentas mažam, lengvai atšaukiamam pakeitimui prašo vieno nepriklausomo peržiūrėtojo. Dviejų, iš skirtingų modelių šeimų, jis prašo, kai pakeitimas liečia prisijungimą, leidimus, atsiskaitymą, slaptus duomenis ar saugomus duomenis arba kai rizika neaiški. Jūsų pačių peržiūros taisyklės visada svarbesnės.",
-      "Peržiūra sustoja po trijų ratų, nebent jūsų projektas nustato kitą ribą. Jei lieka rimta problema, agentas pateikia ją jums su rekomendacija, o ne pradeda naują ratą."
+      "Peržiūra kartojama, kol nelieka nė vienos rimtos problemos ir pavyksta visi sutarti patikrinimai, nebent jūsų projektas nustato ribą. Jei ta pati problema vis grįžta, agentas išbando kitą būdą. Į jus jis kreipiasi tik tada, kai sprendimas priklauso jums."
     ]
   },
   "learning": {
@@ -141,12 +197,46 @@
       "access": "Poveikis ir apimtis"
     },
     "rows": [
-      ["<strong>Agento įgūdžiai</strong><br/>Naršykite katalogą ir kiekvienam įgūdžiui nustatykite Pasiekiamas, Visada arba Neįtrauktas", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Skaitymas / Rašymas<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Inžinerijos vadovai</strong><br/>Skaitykite, rengkite juodraščius ir prašykite paskelbti komandos arba projekto <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Skaitymas / Rašymas<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev modelių nuostatos</strong><br/>Peržiūrėkite rastus modelius ir atnaujinkite numatytuosius kodavimo bei peržiūros modelius", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Skaitymas / Rašymas<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Projekto apžvalgos būsena ir patikros</strong><br/>Skaitykite visas 4 veiklos signalų korteles, atsekamumo spragas, slėpkite/atkurkite patikras, spręskite atsinaujinusias taisykles", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Skaitymas / Rašymas<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Įsimintos inžinerijos taisyklės</strong><br/>Peržiūrėkite, įrašykite, patikrinkite (laikomasi arba atsinaujino) ir atšaukite projekto arba komandos taisykles", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Skaitymas / Rašymas / Trynimas<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Pėdsakais grįsta retrospektyvos diagnostika</strong><br/>Tikrinkite naujausius įrankių klaidų židinius, pasikartojančius pakartotinio bandymo ciklus ir taisyklių poveikį prieš/po", "<code>nessie_retro_run_traces</code>", "Skaitymas<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Agento įgūdžiai</strong><br/>Naršykite katalogą ir kiekvienam įgūdžiui nustatykite Pasiekiamas, Visada arba Neįtrauktas",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Skaitymas / Rašymas<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Inžinerijos vadovai</strong><br/>Skaitykite, rengkite juodraščius ir prašykite paskelbti komandos arba projekto <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Skaitymas / Rašymas<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev modelių nuostatos</strong><br/>Peržiūrėkite rastus modelius ir atnaujinkite numatytuosius kodavimo bei peržiūros modelius",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Skaitymas / Rašymas<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Projekto apžvalgos būsena ir patikros</strong><br/>Skaitykite visas 4 veiklos signalų korteles, atsekamumo spragas, slėpkite/atkurkite patikras, spręskite atsinaujinusias taisykles",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Skaitymas / Rašymas<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Įsimintos inžinerijos taisyklės</strong><br/>Peržiūrėkite, įrašykite, patikrinkite (laikomasi arba atsinaujino) ir atšaukite projekto arba komandos taisykles",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Skaitymas / Rašymas / Trynimas<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Pėdsakais grįsta retrospektyvos diagnostika</strong><br/>Tikrinkite naujausius įrankių klaidų židinius, pasikartojančius pakartotinio bandymo ciklus ir taisyklių poveikį prieš/po",
+        "<code>nessie_retro_run_traces</code>",
+        "Skaitymas<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kodavimo sesijos</strong><br/>Skaityti T3 sesijas, paleisti ir tvarkyti gijas bei prašyti importuoti ankstesnę T3 istoriją. Patvirtinimas, registravimas kompiuteryje ir patvirtinimas lieka jums",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Skaitymas / Rašymas<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Komponavimai</strong><br/>Išvardyti komandos komponavimus ir perskaityti vieną iš jų. Tik kas nors, turintis valdymą, gali sustabdyti komponavimą jo puslapyje Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Skaitymas<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Pavyzdys: patikrinkite ir suderinkite projektą iš Claude Code arba Codex",
     "recipeSteps": [

@@ -48,7 +48,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "智能体：<strong>管理后台</strong> › <strong>智能体</strong> › <strong>共享</strong>，然后是其<strong>权限</strong>和<strong>设置</strong>选项卡。",
+      "该智能体位于 <strong>管理后台</strong> › <strong>智能体</strong> › <strong>共享</strong>,然后是其 <strong>About</strong> 标签页,以及 <strong>高级</strong> → <strong>访问权限</strong>。",
       "来源：<strong>文档</strong>，即保存你名单的文件夹，然后是<strong>共享与设置</strong>。",
       "渠道：<strong>管理后台</strong> › <strong>客户</strong>，然后是该渠道的页面。",
       "结果：<strong>客户</strong> › <strong>发件箱</strong> › <strong>待审阅</strong>，以及<strong>客户</strong> › <strong>联系人</strong>和<strong>企业</strong>中的记录。"
@@ -95,7 +95,7 @@
     "steps": [
       "打开<strong>文档</strong>，进入保存名单和你的报价文档的文件夹。",
       "打开<strong>共享与设置</strong>。在<strong>有权访问的智能体</strong>下，选择该智能体，并等待<strong>正在保存…</strong>消失。",
-      "在智能体的<strong>权限</strong>选项卡中，检查<strong>知识库</strong>和<strong>Spreadsheets</strong>工具是否已开启。若未开启，智能体将无法打开分配给它的文件夹。"
+      "在智能体的 <strong>高级</strong> → <strong>访问权限</strong> 下,确认 <strong>知识库</strong> 和 <strong>Spreadsheets</strong> 工具已开启。没有它们,智能体就无法打开分配给它的文件夹。"
     ],
     "after": [
       "只共享工作所需的那一个文件夹，而不是整个空间。智能体只能看到你与它共享的内容。"
@@ -104,7 +104,7 @@
   "research": {
     "title": "允许它进行调研",
     "text": [
-      "在智能体的<strong>权限</strong>选项卡中，搜索工具中的 <strong>web</strong>，并开启<strong>网页搜索</strong>和<strong>网页抓取</strong>。这足以读取公司网站、目录和公开的商业登记册。"
+      "在智能体的 <strong>高级</strong> → <strong>访问权限</strong> 下,在工具中搜索 <strong>web</strong>,并开启 <strong>Web Search</strong> 和 <strong>Web Fetch</strong>。这足以读取公司网站、目录和公开的商业注册信息。"
     ],
     "after": [
       "若某个网站需要登录，或简单的抓取无法显示其内容，则需要浏览器。这是所有者或管理员单独授予的权限：参阅<browsers>带浏览器的智能体</browsers>。"
@@ -113,7 +113,7 @@
   "crm": {
     "title": "允许它保存所发现的内容",
     "steps": [
-      "在智能体的<strong>权限</strong>选项卡中，找到 <strong>DeepCRM</strong> 部分。",
+      "在智能体的 <strong>高级</strong> → <strong>访问权限</strong> 下,找到 <strong>DeepCRM</strong> 部分。",
       "开启用于读取记录，以及用于创建和更新记录与备注的分组。保持删除功能关闭。",
       "标有<strong>在所有者或管理员授予之前保持关闭</strong>的工具，需要其中一人将其开启。"
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "值得了解的事项",
     "items": [
-      "准备消息不会发送任何内容。团队中的每个人都可以阅读发件箱，但只有能够在该渠道上作答的人员，才能发送其消息。",
+      "准备消息不会发送任何内容。团队中的每个人都可以阅读发件箱，但只有能够在该渠道上作答的人员，才能发送其消息。即使任务是私密的，审批卡片也会说明整个团队都能阅读草稿。",
       "除非其模型运行在你自己的电脑上，否则智能体的调研使用其模型，并消耗你团队的积分：参阅<localModels>你自己电脑上的 AI 模型</localModels>。",
       "发件箱消息每次只针对一个人。若要将同一消息发送给整个列表，请使用外展批次：参阅<outreach>外展与发件箱</outreach>。",
       "智能体会读取其渠道发件箱的每个列表，包括已发送的消息、是否送达，以及客户是否回复。如需每周查看客户记录，请使用私人计划。计划所有者必须有权访问这些记录，并批准任务和智能体发布结果的位置。",

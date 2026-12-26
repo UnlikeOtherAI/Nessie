@@ -8,7 +8,7 @@
     "items": [
       "Dev bölümünde İş’i açıp İş akışları’nı seçin. Bir şablonla veya boş tuvalle başlayın. Düzenlemek için bir adıma dokunun. Taslağı kaydedip bir sürüm yayımlayın. Biletin planını bağımlılıklar bölümünde düzenleyin.",
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
-      "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Ardından T3 Code oturumlarınız <strong>T3 Sessions</strong> altında listelenir; listeyi açmak veya kapatmak için buna basın.",
+      "Dev menüsünde altı sayfa vardır: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ve <strong>Model preferences</strong>. Bunların ardından <strong>Sizi bekliyor</strong> ve her görev için birer satır içeren <strong>Üzerinde çalışılan görevler</strong> gelir. T3 Code oturumlarınız bunların altında <strong>T3 Sessions</strong> başlığı altındadır; listeyi açmak ya da kapatmak için buna basın.",
       "Telefonda Dev, menüsüyle açılır. Oradan <strong>Work</strong>’ü ya da bir görevi seçin.",
       "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur. <strong>Monitor</strong>, son 60 saniyedeki işlemci ve grafik kullanımını bir grafikte gösterir; telefon ve tablet uygulamalarında belirli bir anı okumak için grafiğe dokunun."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie ona dışarıdan, bir uygulama olarak bağlanır</strong> ve yalnızca geliştirici istediğinde. Geliştirici bağlantıyı T3 Code’da onaylar ve oradan iptal edebilir.",
       "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür.",
       "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez. T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
-      "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar. Dev bölümünde talep konuşmaları salt okunurdur."
+      "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür ve adını projeden ve işten alır, örneğin <strong>Web sitesi: Oturum açma formunu düzelt</strong>. Görevin tamamını tek bir thread yapar: kodu, testleri ve değişikliğin incelenmesini. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar. Dev bölümünde talep konuşmaları salt okunurdur."
     ],
     "native": "Dev, T3 Code oturumlarını listeler. Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: bunları görevlerinden veya oturumu başlatan konuşmadan açın."
   },
@@ -89,7 +89,7 @@
       "<strong>Your computers</strong> (Bilgisayarlarınız): önce kendi işiniz gelir. Ekip görevlerini yalnızca ödünç verdiğinizde alırlar.",
       "<strong>Shared with you</strong> (Sizinle paylaşılanlar): kullanabileceğiniz başkalarının bilgisayarları."
     ],
-    "columns": "Yeşil simge, bilgisayarın çevrimiçi olduğunu gösterir. Her satır, makinenin izin verdiğinden kaç <strong>Coding sessions</strong> çalıştığını (<strong>4 of 6 in use</strong>, yani 6’dan 4’ü kullanımda) ve altında <strong>Taking work</strong> (İş alıyor) ya da neden almadığını; <strong>Builds</strong>’in (Derlemeler) çalışıp çalışamayacağını; ve <strong>Load</strong>’u (Yük), CPU ve belleği gösterir. Yük, sayfa açıkken okunur; <strong>No reading</strong> (Okuma yok), makinenin son 30 saniyede bildirimde bulunmadığı anlamına gelir; çoğu zaman çevrimdışı olduğu içindir. Tüm makinelerin canlı okumaları için <strong>Live load</strong>’u (Canlı yük) seçin.",
+    "columns": "Yeşil simge, bilgisayarın çevrimiçi olduğunu gösterir. Her satır, bilgisayarın izin verdiği sayıdan kaç tanesinin <strong>Coding sessions</strong> çalıştırdığını gösterir (<strong>6 içinden 4'ü kullanımda</strong>) ve bunun altında <strong>Taking work</strong> ya da neden iş almadığını yazar. Ayrıca <strong>Builds</strong> çalışabilir mi ve <strong>Load</strong>, CPU ve bellek bilgisi görünür. Yük, sayfa açıkken okunur; <strong>No reading</strong>, bilgisayarın son 30 saniyede rapor vermediği anlamına gelir; genellikle çevrimdışı olduğu içindir. Her bilgisayarın canlı okumaları için <strong>Live load</strong>'u, takımın derlemeleri için <strong>Builds</strong>'i seçin.",
     "t3": "En alttaki <strong>T3 Code</strong> bölümü, Dev’in kullandığı T3 Code bağlantılarını, her birinin <strong>Connected</strong> (Bağlı) olup olmadığını ve <strong>Runs on</strong> (Çalıştığı yer) bilgisayarını listeler.",
     "figure": {
       "alt": "Dev’in Machines sayfası: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılanlar; her birinde kullanımdaki kodlama oturumları, derlemeler ve yük, ardından T3 Code bağlantıları.",
@@ -100,6 +100,7 @@
     "intro": "Builderella derleme ve testleri müsait makineler arasında dağıtır. Pano görünmüyorsa denetleyicinin çalıştığı makinede Nessie Computer bağlantısını kontrol edin.",
     "dashboard": "Denetleyiciyi çalıştıran özel Nessie Computer üzerinde bella login ile oturum açın ve yerel uygulamalarda Builderella’ya izin verin. Dev › Builderella bölümünde bir grup seçin ve kendi Builderella belirtecinizle oturum açın. Grup değiştirdiğinizde oturumunuz kapanır.",
     "adaptive": "Builderella’da Machines bölümünü açarak ortalama CPU kullanımını ve yeni işler için geçici sınırları karşılaştırın. Sınırın neden düşürüldüğünü ve eski düzeyine ne kadar yaklaştığını görmek için bir bilgisayar seçin.",
+    "caching": "Overview son derlemelerdeki önbellek kapsamını gösterir ve Jobs sayfası, Needs optimization filtresiyle birlikte çalıştırmaları Warm cache, Cold cache, Cached veya No cache etiketleriyle işaretler. Optimizasyon ipuçlarını ve gereğinden fazla ayrılmış bellek veya CPU kullanımını incelemek için bir işi açın ya da biriken kuyruğu sadeleştirme önerileri için Queue sayfasına bakın.",
     "title": "Dev › Machines › Builds",
     "text": "Ekibin Builderella bağlantısına erişiminiz varsa ayrılan CPU ve belleği gerçek kullanımla karşılaştırın. Adımları ve bekleme süresini görmek için derlemeyi açın. Uzun sürmesi takıldığını kanıtlamaz. Asistandan incelemesini isteyin. Durdurmak için yetki ve ayrı onay gerekir. Kaynaklar temizlikten sonra serbest kalır. Ortak derleme siz ayrıldıktan sonra sürebilir. Ölçümler eksikse yöneticiden ekip bağlantısını ve projeye ve bilgisayara erişiminizi kontrol etmesini isteyin. Proje sohbetinde CTO’ya bu projenin derlemelerini sorun. Yanıttaki özel bilgileri yalnızca siz görürsünüz. Özel tetikleyiciler sahibinin izinlerini kullanır. Ekip tetikleyicileri ajanın izinlerini kullanır ve özel bilgisayarları kapsam dışı bırakır. Bir talep üzerinde çalışmak derlemelere erişim sağlamaz.",
     "revision": "Bağlı derlemeleri görmek için Dev › Work bölümünde bir iş kaydını açın. Derleme ayrıntılarında kaynak kod revizyonu ve varsa bağımsız kontrolün sonucu yer alır. Yeni bir revizyon gönderildiğinde önceki sonuç, test edilen revizyona bağlı kalır."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Telefon uygulamalarında Dev",
-    "intro": "Telefon uygulamalarında <strong>More</strong> sayfasını açıp <strong>Dev</strong> öğesini seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
+    "intro": "Telefon uygulamalarında <strong>Daha fazla</strong>'yı açın ve <strong>Dev</strong>'i seçin. Dev, kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ve <strong>Model preferences</strong>, ardından size ihtiyaç duyan görevler ile üzerinde çalışılan görevler). Bunu yeniden okumak için herhangi bir ekranda aşağı çekebilirsiniz.",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> (Devam eden) ile <strong>Done</strong> (Tamamlanan) arasında geçiş yapın ve bir görev açın.",
       "Bir görev: aşamasını, kodlama oturumlarını ve <strong>What happened</strong> (Ne oldu) bölümünü okuyun; platformu ya da makineyi <strong>Where it runs</strong> (Nerede çalışır) altından seçin. Bir oturum sizi beklerken <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basın.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Örnek raporu okumak, kimlik doğrulama ve sözleşme adımlarını örnek verilerle denemek için <strong>Dev → DeepTest</strong> bölümünü açın.",
-    "access": "Ardından örnek sözleşmeyi ve simüle edilen kimlik doğrulama durumunuzu görmek için <strong>Erişim</strong> sekmesini açın. Bu sekmede bir güvenlik projesi varsa kişi listesi görünür."
+    "preview": "Bir deponun kodunun güvenlik zayıflıkları için incelenmesini istemek üzere <strong>Dev → DeepTest</strong> bölümünü açın. İlk incelemenizden önce kimliğinizi doğrulayın ve kuruluşunuz DeepTest sözleşmesini imzalar.",
+    "access": "<deepTest>Bir deponun güvenlik incelemesini yapma</deepTest> her adımı, bulguların nasıl okunacağını ve bunları kimlerin görebileceğini açıklar."
+  },
+  "dashboard": {
+    "title": "Bir bilgisayarın yükünü ve hesap kotalarını izleyin",
+    "steps": [
+      "<strong>Dev → Machines</strong> bölümünü açın ve her bilgisayar için <strong>Live load</strong>'u seçin ya da bir bilgisayarı açıp <strong>Monitor</strong>'u seçin.",
+      "Bir düzen seçin: <strong>Göstergeler</strong>, <strong>Çubuklar</strong> ya da <strong>Geçmiş</strong>. Seçiminiz cihazda hatırlanır.",
+      "Son 60 saniyenin geçmişiyle birlikte <strong>CPU</strong>, <strong>GPU</strong>, <strong>Bellek</strong>, <strong>Disk</strong> ve <strong>VRAM</strong> değerlerini okuyun. <strong>Top processes</strong>, makineyi kullanan işlemleri listeler; tam tablo makinenin kendi sayfasındadır.",
+      "Bilgisayarlarınızda oturum açık olan kodlama uygulamalarının abonelik sınırları için <strong>Hesap kotaları</strong> bölümünü okuyun; buna Claude Code, Codex, Kimi, Grok web sitesi, Grok Build, Cursor, Antigravity ve OpenCode Go dahildir. Haftalık hak önce gösterilir ve yanında sıfırlanma zamanı yazar."
+    ],
+    "terms": [
+      {
+        "term": "Canlı",
+        "meaning": "Okumalar geliyor."
+      },
+      {
+        "term": "Bağlanıyor…",
+        "meaning": "Nessie okumaları açıyor."
+      },
+      {
+        "term": "Yanıt vermiyor",
+        "meaning": "Bilgisayar yanıt vermiyor."
+      },
+      {
+        "term": "Sistem okumaları bekleniyor",
+        "meaning": "Bilgisayar bağlı, ancak henüz okuma göndermedi."
+      },
+      {
+        "term": "Son okuma",
+        "meaning": "Sayılar eski. Alınan son rapordan geliyorlar."
+      },
+      {
+        "term": "Okumalar yüklenemedi",
+        "meaning": "Nessie okumaları getiremedi."
+      }
+    ],
+    "after": [
+      "Yalnızca bir bilgisayarı bağlayan kişi o bilgisayarın hesap kotalarını görebilir. Birkaç bilgisayarda oturum açılmış bir hesap bir kez gösterilir ve toplanmaz. Okumalar yalnızca biri onları görüntülerken toplanır. Grok web sitesi sınırları için o bilgisayardaki SysMon uygulamasını açın ve Grok'ta oturum açın."
+    ]
+  },
+  "buildStates": {
+    "title": "Bir derlemenin ne yaptığını okuyun",
+    "text": [
+      "Her derleme <strong>Geçen süre</strong>, <strong>Ayrılan</strong>, <strong>Adımlar</strong> ve <strong>Son etkinlik</strong> bilgilerini, bu sözcüklerden biriyle birlikte gösterir. <strong>Asistanınıza sorun</strong>, derleme hakkında Kişisel Asistanınızla bir sohbet açar ve derleme çalışmaya devam eder."
+    ],
+    "terms": [
+      {
+        "term": "Bekliyor",
+        "meaning": "Derleme başlamadı."
+      },
+      {
+        "term": "Başlayamıyor",
+        "meaning": "Bildirilen her engel kalıcı; bu yüzden beklemek işe yaramaz."
+      },
+      {
+        "term": "Çalışıyor",
+        "meaning": "Derleme çalışıyor."
+      },
+      {
+        "term": "Sessiz",
+        "meaning": "Derleme çalışıyor ama bir süredir hiçbir çıktı vermiyor."
+      },
+      {
+        "term": "Takılmış gibi",
+        "meaning": "Builderella çıktı bildirmiyor ve en az bir dakikadır işlemci ile bellek neredeyse hiç değişmedi."
+      },
+      {
+        "term": "Kullanım bilinmiyor",
+        "meaning": "Derlemenin ne kadar kullandığına dair bir okuma yok."
+      },
+      {
+        "term": "Payını aşıyor",
+        "meaning": "Derleme, ayırdığından fazlasını kullanıyor. Sınırlar tavsiye niteliğinde olduğu için derlemeler bunu yapabilir."
+      },
+      {
+        "term": "Rapor yok",
+        "meaning": "Derlemeyi çalıştıran makine rapor vermeyi bıraktı. Derleme hâlâ çalışıyor olabilir."
+      },
+      {
+        "term": "Durduruluyor",
+        "meaning": "Nessie, Builderella'nın temizliği onaylayıp derlemenin tuttuğu kaynakları serbest bırakmasını bekliyor."
+      },
+      {
+        "term": "Durduruldu",
+        "meaning": "Derleme durduruldu."
+      },
+      {
+        "term": "Tamamlandı",
+        "meaning": "Derleme sona erdi."
+      },
+      {
+        "term": "Temizlik kontrol ediliyor",
+        "meaning": "Derleme sona erdi ve temizliği kontrol ediliyor."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Bir derlemeyi durdurun ya da paylaşılan birinden ayrılın",
+    "text": [
+      "Bu düğmeler yalnızca derlemenin kontrolü sizdeyse görünür."
+    ],
+    "steps": [
+      "Derlemeyi açın.",
+      "Çalışan bir derleme için <strong>Derlemeyi durdur</strong>, sırada bekleyen bir derleme için <strong>Kuyruktan kaldır</strong> ya da başkalarının da beklediği bir derleme için <strong>Paylaşılan derlemeden ayrıl</strong> seçeneğini seçin.",
+      "Onay mesajını okuyun. Başlamış bir derleme için <strong>Çalışmanın hâlâ sürüyor olabileceğini anlıyorum.</strong> onay kutusunu işaretleyin.",
+      "Onaylayın ya da fikrinizi değiştirmek için <strong>Çalışmaya devam et</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Kaynaklar, temizlik onaylanana kadar ayrılmış kalır. Paylaşılan bir derlemeden ayrılmak, derlemenin çalışmaya devam etmesine yol açabilir: başkaları hâlâ kullanabilir ve Builderella yalnızca sonuncu sizseniz durdurur. Nessie durdurmanın onaylanmadığını söylerse, yeniden denemeden önce Builderella'yı kontrol edin."
+    ]
+  },
+  "failingCi": {
+    "title": "Depolarınızdaki başarısız kontrolleri izleyin",
+    "text": [
+      "<strong>Failing CI</strong>, seçtiğiniz depolarda başarısız kontrolleri olan çekme isteklerini listeler. Bunları takımın GitHub bağlantısı üzerinden okur, bilgisayarlarınız üzerinden değil."
+    ],
+    "steps": [
+      "<strong>Dev → Failing CI</strong> bölümünü açın. GitHub bağlı değilse, <strong>GitHub bağlantısını yönet</strong> seçeneğini seçin.",
+      "<strong>Depo seç</strong> seçeneğini seçin, her birini <strong>GitHub depolarında ara</strong> ile bulun, seçin ve <strong>Tamamlandı</strong> seçeneğini seçin. Yalnızca seçilen depolar kontrol edilir.",
+      "<strong>Depo başına çekme isteği</strong> değerini ayarlayın (başlangıç için 3; 1 ile 20 arası).",
+      "<strong>Sırala</strong> seçeneğini seçin: <strong>Önce en son güncellenen</strong>, <strong>Önce en eski güncellenen</strong> ya da <strong>Depo adı</strong>.",
+      "Kontrolleri yeniden okumak için <strong>Yenile</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Depo seçimi, sınır ve sıralama, kullandığınız cihazda kaydedilir. Bazı sonuçlar okunamadıysa, sayfa listenin eksik olabileceğini söyler ve bunları geçen olarak göstermez."
+    ]
+  },
+  "t3Permissions": {
+    "title": "T3'ün bir bilgisayarda çalışmasını onaylayın ve T3 geçmişini aktarın",
+    "text": [
+      "Bu adımlar Windows bilgisayarlar içindir ve bilgisayarın <strong>Sessions</strong> sekmesinden yapılır. İstekler o makinedeki Nessie Computer'dan gelir; bu yüzden o bir istek sunmadıkça hiçbir şey listelenmez."
+    ],
+    "steps": [
+      "Bilgisayarı açın, <strong>Sessions</strong> sekmesini seçin ve <strong>T3 çalıştırma izni</strong> seçeneğini seçin.",
+      "<strong>Bu bilgisayarda T3'ün çalışmasına izin ver</strong> altında, uygun bir istekte <strong>İsteği gözden geçir</strong> seçeneğini seçin.",
+      "Bilgisayardaki korumalı Nessie Computer iletişim kutusunda isteği onaylayın, ardından sayfayı yenileyin.",
+      "Oturum açma kodunu girin ve <strong>Bu takım için onayla</strong> seçeneğini seçin. İzin 24 saate kadar sürer. <strong>İzni iptal et</strong> bu izni sonlandırır, ancak zaten çalıştırılmış işleri geri almaz.",
+      "Daha önceki T3 oturumlarını aktarmak için bilgisayarın sahibi <strong>T3 geçmişini içe aktar</strong> seçeneğini seçer, ardından bilgisayarın sunduğu bir kaynak için <strong>İzin iste</strong>, sonra <strong>İzni gözden geçir</strong> seçeneğini seçer ve oturum açma koduyla onaylar. Bundan sonra <strong>Saklanan T3 geçmişini içe aktar</strong> isteğini gönderin ve Nessie Computer'da onaylayın."
+    ],
+    "after": [
+      "Sayfa geçerli bir istek olmadığını söylerse, bilgisayarda Nessie Computer'ı açın ve korumalı hizmetinin bağlı olduğunu kontrol edin. Bilgisayar saklanan bir T3 kaynağı sunmadığını söylerse, içe aktarılacak geçmiş yoktur. İçe aktarma izni iptal etmek, zaten kopyalanmış geçmişi silmez."
+    ]
   }
 }

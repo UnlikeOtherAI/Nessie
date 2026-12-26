@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Koppel je Google-account, dan kunnen de agents met wie je praat namens jou werken met Gmail, Google Agenda, Meet, Contacten, Drive, Docs, Sheets en Slides: een e-mail zoeken en een concept-antwoord maken, nagaan wanneer je vrij bent, een bestand in Drive lezen of rijen aan een spreadsheet toevoegen. Je kiest elke machtiging zelf. Een e-mail versturen en een document of spreadsheet wijzigen wachten op je goedkeuring."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Jouw instellingen</strong> → <strong>Google</strong>: koppel een account, kies wat agents mogen doen en open elk account.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Agenda</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> of <strong>Google Slides</strong> → <strong>Koppelen</strong>, dan <strong>Google-diensten beheren</strong>. Dat opent dezelfde pagina.",
+      "In een gesprek: als een agent een account of een machtiging nodig heeft die je nog niet hebt gegeven, brengt een kaart met de kop <strong>Google-account nodig</strong> of <strong>Machtiging nodig</strong> je daarheen, met <strong>Google koppelen</strong> of <strong>Google-diensten beheren</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Google-aanmelding moet op je Nessie zijn ingesteld. Staat op de pagina dat Google niet beschikbaar is, vraag dan wie het beheert.",
+      "Gebruik je eigen Google-account. In een Google Workspace-organisatie kan je beheerder beperken welke machtigingen je kunt verlenen.",
+      "Een machtiging met <strong>Nog niet beschikbaar</strong> is nog niet ingeschakeld op je Nessie. Wie het beheert moet die inschakelen voordat iemand hem kan verlenen. Drive, Docs, Sheets en Slides staan standaard niet aan.",
+      "Je Persoonlijke assistent kan Google gebruiken zodra je een machtiging hebt verleend. Elke andere agent heeft ook zijn Google-tools nodig, ingeschakeld onder <strong>Toegang</strong> op zijn pagina."
+    ]
+  },
+  "connect": {
+    "title": "Je account koppelen",
+    "steps": [
+      "Open <strong>Jouw instellingen</strong> → <strong>Google</strong>. Staat er al een account en wil je een ander, kies dan <strong>Google koppelen</strong>.",
+      "Elke machtiging staat vanaf het begin aan. Zet de machtigingen uit die je niet wilt.",
+      "Kies <strong>Geselecteerde machtigingen verlenen</strong>, of <strong>Alle machtigingen verlenen</strong> voor alle beschikbare.",
+      "Accepteer op het toestemmingsscherm van Google. Je keert terug naar Nessie en je account staat in de lijst."
+    ],
+    "after": [
+      "Om de toegang later te wijzigen, open je het account. Kies onder <strong>Machtigingen</strong> <strong>Verlenen</strong> om Google om een machtiging te vragen, of <strong>Blokkeren</strong> om er één in Nessie uit te zetten zonder de verbinding te verbreken."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Kies welke agents je Gmail mogen gebruiken",
+    "text": [
+      "Gmail heeft een eigen lijst van agents, bovenop je machtigingen. Je Persoonlijke assistent is toegestaan zodra je koppelt."
+    ],
+    "steps": [
+      "Open <strong>Jouw instellingen</strong> → <strong>Google</strong> en open daarna je account.",
+      "Zet onder <strong>Agents met toegang</strong> elke agent aan die deze mailbox mag gebruiken. De agent heeft ook zijn Gmail-tools nodig, die aan moeten staan."
+    ],
+    "after": [
+      "Agenda, Meet, Contacten, Drive, Docs, Sheets en Slides hebben geen lijst: een agent met zijn Google-tools aan kan ze in je gesprekken gebruiken."
+    ]
+  },
+  "products": {
+    "title": "Wat agents in elk product kunnen doen",
+    "items": [
+      "<strong>Gmail</strong>: je e-mail doorzoeken, berichten, threads en bijlagen lezen, een bijlage in Nessie opslaan, concepten schrijven en herzien, ze verzenden zodra je hebt goedgekeurd, en een thread labelen, archiveren, als gelezen markeren of naar de prullenbak verplaatsen.",
+      "<strong>Google Agenda</strong>: je agenda's tonen, afspraken lezen, zien wanneer je bezet bent, afspraken aanmaken, wijzigen en annuleren, en op uitnodigingen reageren.",
+      "<strong>Google Meet</strong>: een Meet-link maken, voor een gesprek of voor een afspraak in de agenda. Zie <calls>Gesprekken</calls>.",
+      "<strong>Contacten</strong>: een naam die je noemt opzoeken, in je contacten en in de adreslijst van je organisatie, om het e-mailadres te vinden.",
+      "<strong>Google Drive</strong>: je bestanden doorzoeken, hun details bekijken, hun tekst lezen en een kopie van een bestand in Nessie opslaan. Niets in Drive wordt gewijzigd, verplaatst, gedeeld of verwijderd.",
+      "<strong>Google Docs</strong>: een document lezen, een nieuw document maken en er tekst aan toevoegen.",
+      "<strong>Google Sheets</strong>: cellen en tabbladen lezen, rijen toevoegen en de waarden in een bereik vervangen.",
+      "<strong>Google Slides</strong>: de tekst en sprekersnotities van een presentatie lezen."
+    ],
+    "after": [
+      "Met de machtiging <strong>Je e-mail lezen</strong> kun je je Gmail ook zelf in Nessie lezen: selecteer <strong>E-mail openen</strong> op de pagina van het account."
+    ]
+  },
+  "approvals": {
+    "title": "Wat op je goedkeuring wacht",
+    "items": [
+      "Een e-mail versturen wacht altijd op jou. Geen instelling zet dit uit.",
+      "Een document aanmaken, er tekst aan toevoegen, rijen toevoegen en cellen vervangen wachten elk op jou. De kaart toont de exacte tekst of cellen, en goedkeuren schrijft precies dat.",
+      "Een agenda-afspraak met gasten aanmaken, de gastenlijst van een afspraak wijzigen en een afspraak annuleren wachten op jou.",
+      "Een afspraak zonder gasten, een wijziging van een afspraak die de gastenlijst niet raakt, en je antwoord op een uitnodiging wachten niet. Google kan de gasten wel over de wijziging informeren.",
+      "E-mail opstellen en ordenen, een Meet-link maken en een bestand in Nessie opslaan wachten niet."
+    ],
+    "after": [
+      "Wil je dat een agent zonder te vragen agenda-wijzigingen voor je doet, open dan je account en gebruik <strong>Agenda-assistentie</strong> → <strong>Laat een agent agenda-acties afhandelen…</strong>. Kies <strong>Handelen wanneer ik vraag, zonder bevestiging</strong>, of <strong>Beslissen binnen een notitie die ik schrijf</strong> en beschrijf wat hij mag beslissen. Dit geldt voor verzoeken die jij doet, nooit voor planningen of automatiseringen, en nooit voor het versturen van e-mail."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Toegekend",
+        "meaning": "Google staat het toe, en agents kunnen het gebruiken."
+      },
+      {
+        "term": "Hier geblokkeerd",
+        "meaning": "Google staat het toe, maar je hebt het in Nessie uitgezet. Google kan niet één machtiging terugnemen, dus verbreek de verbinding van het account om hem bij Google te verwijderen."
+      },
+      {
+        "term": "Geweigerd bij Google",
+        "meaning": "Nessie heeft erom gevraagd en je hebt het niet toegestaan op het scherm van Google. Kies <strong>Opnieuw vragen</strong>."
+      },
+      {
+        "term": "Nog niet beschikbaar",
+        "meaning": "Wie je Nessie beheert heeft het niet ingeschakeld, dus het kan niet worden verleend."
+      },
+      {
+        "term": "Opnieuw autoriseren nodig",
+        "meaning": "Google accepteert de opgeslagen aanmelding niet meer. Meld je opnieuw aan."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Toegang herstellen of Google-accounts wijzigen",
+    "items": [
+      "Staat bij je account <strong>Opnieuw autoriseren nodig</strong>, open het dan en kies onder <strong>Status en gegevens</strong> <strong>Opnieuw aanmelden bij Google</strong>.",
+      "Een machtiging met <strong>Hier geblokkeerd</strong> blijft geblokkeerd na een nieuwe Google-aanmelding. Kies <strong>Deblokkeren</strong> om agents hem weer te laten gebruiken.",
+      "Om een ander account toe te voegen, open je <strong>Jouw instellingen</strong> → <strong>Google</strong> en kies <strong>Google koppelen</strong>. Heb je er meer dan één, vertel de agent dan welk adres hij moet gebruiken als hij daarom vraagt.",
+      "Om te stoppen dat Nessie een account gebruikt, open je het en kies onder <strong>Status en gegevens</strong> <strong>Verbinding verbreken</strong>. <strong>Geïmporteerde gegevens verwijderen (Delete imported data)</strong> is een aparte actie die wat er is geïmporteerd verwijdert."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Agents zien alleen wat je Google-account kan openen. Ze gebruiken het wanneer je ze erom vraagt, of volgens een schema dat je zelf instelt, en wat ze lezen wordt alleen aan jou getoond.",
+      "De verbinding hoort bij jou in het team waarin je hem hebt gemaakt. In een ander team koppel je opnieuw.",
+      "Een agent leest bestanden tot 20 MB als tekst. Een groter bestand, of een afbeelding, geeft alleen de details. Een kopie die in Nessie is opgeslagen kan tot 25 MB zijn, en dat geldt ook voor een opgeslagen e-mailbijlage.",
+      "Eén wijziging in een spreadsheet is beperkt tot 500 rijen, 2.000 cellen en 20.000 tekens. Eén toevoeging aan een document is beperkt tot 20.000 tekens.",
+      "Agents die aan een ticket werken kunnen je Drive, Docs, Sheets of Slides niet gebruiken."
+    ]
+  }
+}

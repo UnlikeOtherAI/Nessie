@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Il-ktieb tal-flus iżomm il-kontijiet tat-tim tiegħek, il-flus irreġistrati li jidħlu u joħorġu minnhom, u r-riċevuti wara kull spiża. Jagħtik bilanċ li tista’ tiċċekkja mal-bank tiegħek."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "text": [
+      "Iftaħ <strong>Finanzi</strong>, imbagħad taħt <strong>Flus li jidħlu u joħorġu</strong>:"
+    ],
+    "items": [
+      "<strong>Kontijiet</strong> għall-kontijiet u l-bilanċi.",
+      "<strong>Tranżazzjonijiet</strong> għal flus li jidħlu, joħorġu u bejn il-kontijiet. Il-buttuni tiegħu <strong>Mudelli tat-tranżazzjonijiet</strong> u <strong>Dħul ippjanat</strong> jiftħu dawk il-listi.",
+      "<strong>Riċevuti</strong> għar-riċevuti.",
+      "<strong>Il-pagi u l-ispejjeż tiegħi</strong> biex tressaq riċevuta tiegħek stess."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Aċċetta t-termini tal-Finanzi u żomm rwol tal-ktieb tal-flus: ara <finance>Finanzi</finance>. Qarrej jista’ jħares; kontabbli jista’ jirreġistra u jeditja.",
+      "Jekk it-tim tiegħek għandu aktar minn negozju wieħed, il-ktieb tal-flus juri n-negozju default."
+    ]
+  },
+  "accounts": {
+    "title": "Żid u immaniġġja kontijiet",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Kontijiet</strong> u agħżel <strong>Żid kont</strong>.",
+      "Daħħal <strong>Isem</strong>, <strong>Munita</strong>, <strong>Data</strong> u <strong>Bilanċ tal-bidu</strong>. Il-munita ma tistax tinbidel aktar tard.",
+      "Agħżel <strong>Żid kont</strong>. Il-kont jidher bil-bilanċ tiegħu.",
+      "Iftaħ kont biex tara l-<strong>Status</strong>, il-<strong>Bilanċ tal-bidu</strong>, il-<strong>Bilanċ</strong> u t-tranżazzjonijiet tiegħu. Biex tara l-bilanċ ta’ jum eqdem, issettja <strong>Sa</strong> fil-filtri u applikah. Jidher bħala <strong>Bilanċ sa d-data magħżula</strong>.",
+      "Agħżel <strong>Immaniġġja l-kont</strong> biex <strong>Ibdel l-isem tal-kont</strong>, <strong>Arkivja l-kont</strong> jew <strong>Erġa’ attiva l-kont</strong>. Ittemm l-iskedi li ġejjin tal-kont qabel ma tarkivjah."
+    ],
+    "after": [
+      "Kont arkivjat iżomm l-istorja u l-bilanċ tiegħu. Erġa’ attivah biex terġa’ tirreġistra fuqu."
+    ]
+  },
+  "record": {
+    "title": "Irreġistra flus li jidħlu, joħorġu jew bejn kontijiet",
+    "text": [
+      "Tranżazzjoni tirreġistra flus li diġà ċaqilqu."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong> u agħżel <strong>Irreġistra tranżazzjoni</strong>. Tista’ wkoll tibda minn kont.",
+      "Agħżel il-<strong>Kont</strong> u daħħal <strong>Data</strong>, <strong>Deskrizzjoni</strong> u <strong>Ammont</strong>. Uża ammont pożittiv għal flus li jidħlu u ammont negattiv għal flus li joħorġu.",
+      "Jekk trid, agħżel <strong>Fornitur</strong> jew <strong>Riċevuta tal-ispiża</strong>.",
+      "Agħżel <strong>Irreġistra tranżazzjoni</strong>. Il-Finanzi jikkonferma li ġiet issejvjata fil-ktieb tal-flus tat-tim."
+    ],
+    "after": [
+      "Għal flus li ċaqilqu bejn il-kontijiet tiegħek stess, agħżel <strong>Irrekord trasferiment</strong>. Agħżel <strong>Kont</strong> u <strong>Kont ta’ destinazzjoni</strong>, imbagħad daħħal <strong>Data</strong>, <strong>Deskrizzjoni</strong> u <strong>Ammont</strong>. Jekk il-munitiet ikunu differenti, daħħal ukoll <strong>Ammont irċevut</strong>. <strong>Ħlas tat-trasferiment</strong> fakultattiv jiġi rreġistrat separatament bħala spiża. It-trasferiment jirreġistra biss iċ-ċaqlieq; agħmlu fil-bank tiegħek."
+    ]
+  },
+  "reverse": {
+    "title": "Ikkoreġi tranżazzjoni",
+    "steps": [
+      "Iftaħ id-dħul minn <strong>Tranżazzjonijiet</strong> jew mill-kont tiegħu.",
+      "Agħżel <strong>Irrevoka t-tranżazzjoni</strong> jew <strong>Irrevoka t-trasferiment</strong>.",
+      "Daħħal <strong>Data</strong> u <strong>Raġuni għall-irrevokazzjoni</strong> u ikkonferma. Il-Finanzi jżid dħul oppost u jżomm l-oriġinali."
+    ],
+    "after": [
+      "Irrevokazzjoni ta’ trasferiment tibilanċja ż-żewġ kontijiet u kull ħlas irreġistrat.",
+      "Neħħi l-abbinament ta’ dikjarazzjoni tal-bank l-ewwel, u għal trasferiment iċċekkja ż-żewġ kontijiet. F’perjodu magħluq, erġa’ tiftaħ id-dikjarazzjoni l-ewwel. Jekk id-dħul ġej minn riċevuta, iftaħ ir-riċevuta u ivvojdaha minflok."
+    ]
+  },
+  "categories": {
+    "title": "Ikkategorizza u ittikketta t-tranżazzjonijiet",
+    "text": [
+      "Il-kategoriji jgħidu għalxiex kienu l-flus. It-tags iżidu t-tikketti tiegħek stess."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Kategoriji u tags</strong>. Agħżel <strong>Żid kategorija</strong> u daħħal <strong>Isem</strong> u <strong>Tip</strong> (<strong>Spiża</strong>, <strong>Dħul</strong> jew <strong>Ħlas tat-trasferiment</strong>), jew agħżel <strong>Żid tag</strong>.",
+      "Iftaħ tranżazzjoni u, taħt <strong>Kategoriji u tags</strong>, agħżel <strong>Editja l-kategoriji u t-tags</strong>.",
+      "Agħżel kategorija u żid kwalunkwe tags. Biex taqsam l-ammont bejn il-kategoriji, agħżel <strong>Żid qsim</strong>. Il-partijiet għandhom l-istess sinjal u jiżdiedu sal-ammont tat-tranżazzjoni fil-munita tagħha.",
+      "Agħżel <strong>Issejvja l-klassifikazzjoni</strong>. <strong>L-istorja tal-klassifikazzjoni</strong> turi l-valuri ta’ qabel, u min biddilhom meta l-isem tiegħu jkun disponibbli."
+    ],
+    "after": [
+      "It-trasferimenti bejn il-kontijiet tiegħek jistgħu jkollhom tags iżda ma jistgħux jiġu kategorizzati.",
+      "Fis-settings tista’ <strong>Ibdel l-isem</strong>, <strong>Arkivja</strong> jew <strong>Erġa’ tgħabba</strong> kategorija jew tag. Dawk arkivjati jibqgħu fuq tranżazzjonijiet tal-passat iżda ma jistgħux jerġgħu jiġu assenjati. Agħżel isem biex tara t-tranżazzjonijiet li jaqblu."
+    ]
+  },
+  "templates": {
+    "title": "Erġa’ tuża tranżazzjoni b’mudell",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong>, agħżel <strong>Mudelli tat-tranżazzjonijiet</strong>, imbagħad <strong>Mudell ġdid</strong>.",
+      "Agħżel il-<strong>Tip ta’ tranżazzjoni</strong>: <strong>Dħul</strong>, <strong>Spiża</strong> jew <strong>Trasferiment</strong>. Daħħal <strong>Isem</strong>, il-<strong>Kont</strong> u l-valuri default li trid terġa’ tuża. Trasferiment għandu wkoll <strong>Kont ta’ destinazzjoni</strong>.",
+      "Issejvjah. Il-mudell jidher fil-lista.",
+      "Iftaħ dak il-mudell u agħżel <strong>Uża l-mudell</strong>. Dħul ġdid jinfetaħ b’dawk il-valuri. Iċċekkja d-data u l-ammonti, imbagħad irreġistrah."
+    ],
+    "after": [
+      "Iftaħ mudell u agħżel <strong>Editja l-mudell</strong> biex tibdlu, jew <strong>Arkivja l-mudell</strong> biex titneħħa mil-lista. Tranżazzjonijiet diġà rreġistrati jibqgħu."
+    ]
+  },
+  "schedules": {
+    "title": "Ippjana dħul li jirrepeti ruħu",
+    "text": [
+      "Skeda ttikkettjak meta dħul ikun dovut. Xejn ma jiġi rreġistrat sakemm ma tikkonfermahx."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong>, agħżel <strong>Dħul ippjanat</strong>, imbagħad <strong>Skeda ġdida</strong>.",
+      "Agħżel it-<strong>Tip ta’ tranżazzjoni ppjanata</strong> (<strong>Dħul</strong> jew <strong>Trasferiment</strong>), il-<strong>Kont</strong>, <strong>Deskrizzjoni</strong> u <strong>Ammont</strong>. Għal dħul, ammont negattiv huwa flus li joħorġu.",
+      "Issettja l-ewwel <strong>Data</strong>, il-<strong>Frekwenza</strong> (<strong>Ġranet</strong>, <strong>Ġimgħat</strong>, <strong>Xhur</strong> jew <strong>Snin</strong>) u <strong>Irrepeti kull</strong>.",
+      "Taħt <strong>Jintemm</strong>, agħżel <strong>Ebda data ta’ tmiem</strong>, <strong>F’data ta’ tmiem</strong> jew <strong>Wara numru ta’ okkorrenzi</strong>.",
+      "Iċċekkja <strong>Okkorrenzi li jmiss</strong> u issejvja.",
+      "Meta dħul ikun dovut, iftaħ l-iskeda u agħżel <strong>Irrekord dħul</strong>, imbagħad ikkonferma d-deskrizzjoni u l-ammont. Jew agħżel <strong>Aqbeż id-dħul</strong>."
+    ],
+    "after": [
+      "Għal skedi kull xahar u kull sena, <strong>Meta l-jum ma jkunx hemm</strong> joffri <strong>Uża l-aħħar jum tax-xahar</strong> jew <strong>Aqbeż dak ix-xahar</strong>. Iż-<strong>Żona tal-ħin</strong> tibda bħala UTC; daħħal dik tiegħek, bħal Europe/London.",
+      "Tista’ tagħżel <strong>Editja l-iskeda</strong> biex tbiddel id-dati li ġejjin, <strong>Waqqaf l-iskeda</strong>, <strong>Kompli l-iskeda</strong> jew <strong>Ikkanċella l-iskeda</strong>. Meta tkompli, agħżel <strong>Żomm id-dati mitlufa għar-reviżjoni</strong> jew <strong>Aqbeż id-dati ta’ qabel</strong>. <strong>L-istorja tal-okkorrenzi</strong> turi x’ġara għal kull data."
+    ]
+  },
+  "receipts": {
+    "title": "Ressaq riċevuta u irreġistra l-ispiża",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong> u agħżel <strong>Żid riċevuta</strong>.",
+      "Eħmeż il-<strong>Fajl oriġinali</strong> b’<strong>Agħżel fajl</strong>: XML, PDF, JPEG jew PNG, sa 10 MiB. Fuq it-telefon tista’ tuża <strong>Ħu ritratt tar-riċevuta</strong>. Iċċekkja li d-data u t-total jinqraw sew.",
+      "Jekk trid, agħżel <strong>Aqra d-dettalji tar-riċevuta</strong> biex timla l-kummerċjant, id-data, il-munita, it-total u l-VAT stampat. Juża l-mudell tat-tim tiegħek, jista’ jġib spejjeż u ma jaħdimx għal XML. Iċċekkja kull valur.",
+      "Daħħal l-<strong>Deskrizzjoni</strong>, <strong>Data</strong>, <strong>Munita</strong> u <strong>Ammont</strong> li juri r-riċevuta, flimkien ma’ kwalunkwe <strong>Fornitur issejvjat</strong> u dettalji oħra, imbagħad issejvja. Jekk il-fajl diġà jkun imressaq, agħżel <strong>Iftaħ ir-riċevuta miżmuma</strong>.",
+      "Iftaħ ir-riċevuta ssejvjata u agħżel <strong>Irrekord spiża</strong>. Agħżel <strong>Kont</strong> fil-munita tar-riċevuta u d-<strong>Data tal-ħlas</strong>. L-ispiża tiġi rreġistrata u r-riċevuta titmexxa għal <strong>Irreġistrat</strong>."
+    ],
+    "after": [
+      "It-tabs <strong>Qed jistennew dħul</strong>, <strong>Irreġistrat</strong>, <strong>Imħassra</strong> u <strong>Id-dħul kollu</strong> jiffiltraw il-lista. Agħżel il-fajl oriġinali biex tarah jew tniżżlu. <strong>Editja r-riċevuta</strong> tbiddel riċevuta li għadha ma ġietx irreġistrata.",
+      "Biex tneħħi riċevuta, neħħi kwalunkwe abbinament tal-bank, iftaħha u agħżel <strong>Ivvojda r-riċevuta</strong>. Daħħal <strong>Raġuni</strong>, u <strong>Data tal-korrezzjoni</strong> jekk kienet irreġistrata spiża. L-oriġinali jibqa’ f’<strong>L-istorja tar-riċevuta</strong>. L-ivvojdar jeħtieġ il-permess tiegħu stess.",
+      "Riċevuta marbuta ma’ fattura ta’ fornitur tiġi mmaniġġjata mill-fattura. Ara <financeSuppliers>Fornituri u fatturi</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Ittemmi riċevuta f’linji",
+    "steps": [
+      "Iftaħ riċevuta li għadha ma ġietx irreġistrata u mur għal <strong>Linji tal-oġġetti</strong>.",
+      "Agħżel <strong>Żid linja tar-riċevuta</strong> jew <strong>Editja l-linji</strong>.",
+      "Għal kull linja, daħħal il-kwantità u l-prezz għall-unità, agħżel jekk il-<strong>Prezz fuq ir-riċevuta</strong> huwiex <strong>Qabel il-VAT</strong> jew <strong>Inkluż il-VAT</strong>, u issettja t-<strong>Trattament tat-taxxa</strong> u r-<strong>Rata tat-taxxa (%)</strong>.",
+      "Issejvja. Il-linji jridu jiżdiedu sal-ammont tar-riċevuta qabel ma tkun tista’ tirreġistra jew tqabbad l-ispiża."
+    ]
+  },
+  "suggest": {
+    "title": "Agħżel il-kategorija tal-ispiża",
+    "steps": [
+      "Fuq ir-riċevuta, mur għal <strong>Kategorija tal-ispiża</strong>.",
+      "Agħżel <strong>Issuġġerixxi kategorija</strong> biex tistaqsi lill-mudell tat-tim tiegħek, imbagħad aċċetta s-suġġeriment wara li tiċċekkjah mal-oriġinali. Jew agħżel <strong>Agħżel kategorija</strong> u mbagħad <strong>Issejvja l-kategorija</strong>."
+    ],
+    "after": [
+      "Il-kategorija tiġi applikata għall-ispiża meta tirreġistrha jew tqabbadha. Żid il-kategoriji l-ewwel f’<strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Kategoriji u tags</strong>. Jekk il-fajl ma jistax jinqara jew ma jkun hemm ebda mudell disponibbli, agħżel il-kategorija int stess."
+    ]
+  },
+  "matching": {
+    "title": "Qabbad riċevuta ma’ spiża li diġà irreġistrajt",
+    "steps": [
+      "Iftaħ riċevuta li ma ġietx irreġistrata u agħżel <strong>Sib spiża eżistenti</strong>. Jew iftaħ spiża ħarġa f’<strong>Tranżazzjonijiet</strong> u agħżel <strong>Sib riċevuta</strong>.",
+      "Agħżel ir-record li jaqbel u agħżel <strong>Orbot ir-riċevuta</strong>. L-ammont u l-munita jridu jaqblu, u jekk it-tnejn isemmu fornitur, dan irid ikun l-istess wieħed."
+    ],
+    "after": [
+      "Il-linji tar-riċevuta jridu jiżdiedu, u l-perjodu tal-ktieb tal-flus irid ikun miftuħ. Il-konnessjoni ma tibdel ebda bilanċ jew abbinament mal-bank, u l-oriġinali jibqa’ fuq ir-riċevuta.",
+      "Biex tneħħiha, iftaħ ir-riċevuta, agħżel <strong>Iskonnettja r-riċevuta</strong> u agħti <strong>Raġuni</strong>. Għal perjodu magħluq, erġa’ tiftaħ l-ewwel id-dikjarazzjoni taħt <strong>Konċiljazzjoni bankarja</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Ressaq riċevuta tiegħek stess",
+    "text": [
+      "Kull min għandu aċċess għal <strong>Il-pagi u l-ispejjeż tiegħi</strong> jista’ jibgħat riċevuta lill-kontabbli."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong> u, fuq <strong>Riċevuti</strong>, agħżel <strong>Żid riċevuta</strong>.",
+      "Eħmeż il-fajl u imla d-dettalji. Taħt <strong>Min ħallas?</strong> agħżel <strong>Jien ħallast</strong> jew <strong>Il-kumpanija (karta jew kont)</strong>.",
+      "Agħżel <strong>Ibgħat lill-kontabbli</strong>. Ir-riċevuta turi <strong>Intbagħtet lill-kontabbli</strong>, imbagħad <strong>Aċċettata</strong> jew <strong>Ġiet mibgħuta lura lilek</strong>.",
+      "Jekk tintbagħat lura, ikkoreġiha u agħżel <strong>Ibgħat lill-kontabbli</strong> mill-ġdid. <strong>Sottomissjonijiet preċedenti</strong> juri d-dettalji ta’ qabel u r-raġuni. Il-fajl oriġinali jibqa’ mehmuż."
+    ],
+    "after": [
+      "Jekk il-Finanzi ma jistgħux jikkonfermaw li r-riċevuta tiegħek ġiet issejvjata, agħżel <strong>Iċċekkja</strong> qabel ma tibgħatha mill-ġdid.",
+      "Kontabbli jiftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong> › <strong>Riċevuti biex jiġu iċċekkjati</strong>, imbagħad jagħżel <strong>Aċċetta r-riċevuta</strong> jew <strong>Ibgħatha lura għall-korrezzjoni</strong> u jgħid <strong>X’jeħtieġ jiġi kkoreġut?</strong>. Riċevuta aċċettata tidher f’<strong>Riċevuti</strong>; <strong>Iftaħ ir-riċevuta</strong> tiftħaha.",
+      "Għal slips tal-pagi, ara <financePayroll>Pagi</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Iċċekkja jekk salvataġġ mhux ikkonfermat għaddiex",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Tmiem tax-xahar</strong> u agħżel <strong>Fittex operazzjoni tal-Finanzi</strong>.",
+      "Daħħal iċ-<strong>Ċavetta tal-operazzjoni</strong>, jew agħżel waħda miċ-ċavetti elenkati ta’ salvataġġi mhux ikkonfermati.",
+      "Agħżel <strong>Fittex rekords</strong>. Il-Finanzi juri meta ġiet irreġistrata, b’<strong>Iftaħ ir-record</strong>, jew jgħid li l-operazzjoni mhix disponibbli."
+    ],
+    "after": [
+      "Il-buttuna tidher biss jekk ikollok il-permess tat-tim tiegħek għall-irkupru tal-operazzjonijiet. Tkun teħtieġ ukoll permess biex tara r-record."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Abbinat",
+        "meaning": "Id-dħul marbut ma’ linja fuq dikjarazzjoni tal-bank."
+      },
+      {
+        "term": "Mhux abbinat",
+        "meaning": "Id-dħul għadu mhux marbut ma’ linja ta’ dikjarazzjoni tal-bank."
+      },
+      {
+        "term": "Qed jistennew dħul",
+        "meaning": "Riċevuta mressqa li m’għandha ebda spiża irreġistrata jew imqabbda."
+      },
+      {
+        "term": "Imħassra",
+        "meaning": "Riċevuta li tkanċellat. Tibqa’ fir-reġistru."
+      },
+      {
+        "term": "Dovuta",
+        "meaning": "Dħul ippjanat li qed jistenna li tirreġistrah jew taqbżu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Amministratur jista’ jagħti aċċess separat biex iżid u jeditja riċevuti, jirreġistra spejjeż u jivvojda riċevuti.",
+      "Meta programm jew aġent jitlob li jbiddel il-ktieb tal-flus, persuna tapprovah: ara <financeAgents>Xero, aġenti u approvazzjonijiet</financeAgents>.",
+      "Biex tiċċekkja l-kotba mal-bank tiegħek, ara <financeBank>Bank u konċiljazzjoni</financeBank>."
+    ]
+  }
+}

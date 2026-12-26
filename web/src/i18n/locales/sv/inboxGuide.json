@@ -8,17 +8,23 @@
   "where": {
     "title": "Var du hittar den",
     "items": [
-      "Öppna <strong>Kanaler</strong>. <strong>Inkorg</strong> är menyns första avsnitt, ovanför <strong>Stjärnmärkta</strong>, <strong>Projekt</strong>, <strong>Kanaler</strong> och <strong>Direktmeddelanden</strong>.",
+      "Öppna <strong>Kanaler</strong>. <strong>Inkorg</strong> är det första avsnittet i menyn, över <strong>Stjärnmärkt</strong>, <strong>Projekt</strong>, <strong>Delade kanaler</strong> och <strong>Direktmeddelanden</strong>.",
       "<strong>Trådar</strong> och olästa meddelanden finns nu i <strong>Inkorg</strong>, inte på egna rader högst upp i menyn. Gamla länkar till post, trådar och olästa öppnas där.",
-      "Välj <strong>Öppna e-post</strong> under <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> eller <strong>Administration</strong> → <strong>E-postadresser</strong>."
+      "Välj <strong>Öppna e-post</strong> under <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> eller <strong>Administration</strong> → <strong>E-postadresser</strong>.",
+      "När en brevlåda är ansluten finns samma post också under <clients>Clients</clients> › <strong>Brevlådor</strong> › <strong>Alla</strong>."
     ]
   },
   "connect": {
     "title": "Anslut ett e-postkonto",
+    "text": [
+      "Du kan börja från <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> → <strong>E-post</strong> → <strong>Anslut brevlåda</strong>, eller från <strong>Clients</strong> › <strong>Brevlådor</strong> med <strong>Anslut en brevlåda</strong>. Så länge ingen brevlåda är ansluten visas också <strong>Anslut e-post</strong> under <strong>Inkorg</strong> i <strong>Kanaler</strong>."
+    ],
     "steps": [
-      "Tryck på <strong>+</strong> vid <strong>Inkorg</strong> och välj <strong>Anslut brevlåda</strong>.",
-      "Välj Gmail, Microsoft 365 eller en annan adress. För Gmail och Microsoft 365 loggar du in hos leverantören. Andra adresser använder sina IMAP- och SMTP-servrar och ett lösenord.",
-      "Brevlådan visas under <strong>Inkorg</strong>. I menyn <strong>⋯</strong> finns <strong>Brevlådeinställningar</strong> och <strong>Synkronisera nu</strong>."
+      "Om du får frågan <strong>Var finns din e-post?</strong>, välj <strong>Gmail</strong>, <strong>iCloud Mail</strong> eller <strong>Annan e-postadress</strong>. Annars anger du din e-postadress och trycker på <strong>Fortsätt</strong>. Nessie slår upp inställningarna.",
+      "För Google eller Microsoft loggar du in säkert hos leverantören. För andra adresser anger du ditt lösenord. Vissa leverantörer, bland annat iCloud, kräver ett app-specifikt lösenord, som du skapar i ditt konto hos den leverantören.",
+      "Ge anslutningen ett namn om du vill, och tryck sedan på <strong>Anslut</strong>.",
+      "Om inställningarna inte kan hittas anger du <strong>Postserver</strong>, eller väljer <strong>Ange alla inställningar</strong> och fyller i din <strong>E-post</strong>, <strong>Användarnamn</strong>, <strong>Lösenord</strong> och den inkommande och utgående <strong>Postservern</strong>, <strong>Port</strong> och <strong>Säkerhet</strong>. Låt portar och säkerhet stå på <strong>Automatisk</strong> för att de vanliga inställningarna ska prövas. Endast krypterade anslutningar stöds.",
+      "Brevlådan visas under <strong>Inkorg</strong>. För att välja vilka agenter som får använda den, öppna kontots sida från <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> och gå till <strong>Agenter med åtkomst</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "En agent läser en brevlåda först när den fått åtkomst till den.",
       "Det en agent läser från en <strong>Bara du</strong>-brevlåda visas inte för kollegor.",
       "Att slänga post kan ångras från <strong>Papperskorg</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Redigera, testa eller koppla från en brevlåda",
+    "items": [
+      "Öppna brevlådans kontosida från <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong>. Dessa reglage gäller postservrar du angav med ett lösenord.",
+      "<strong>Redigera</strong> ändrar namnet, lösenordet eller servrarna, och kontrollerar den nya inloggningen innan den sparas. Lämna lösenordet tomt för att behålla det.",
+      "<strong>Testa</strong> kontrollerar anslutningen och säger <strong>Brevlådeanslutningen fungerar.</strong> eller varför den inte fungerar.",
+      "<strong>Koppla från</strong> tar bort dina agenters åtkomst direkt. Inget i själva brevlådan ändras.",
+      "Personen som anslöt en personlig brevlåda sköter den. För en delad brevlåda gör en ägare eller administratör det."
+    ]
+  },
+  "problems": {
+    "title": "När en brevlåda behöver uppmärksamhet",
+    "text": [
+      "En varningsmarkering med texten <strong>Behöver uppmärksamhet</strong> visas på brevlådan i menyn. Under <strong>Brevlådor</strong> kan brevlådan visa <strong>Utloggad</strong> med <strong>Anslut igen</strong>, eller <strong>Kontrollera brevlådans inställningar</strong> när åtkomst till e-post är avstängd eller läsning inte är tillåten."
+    ],
+    "items": [
+      "<strong>Logga in igen för att återuppta synkroniseringen.</strong>: anslut brevlådan igen.",
+      "<strong>Brevlådesynkronisering är avstängd.</strong> eller <strong>Den här brevlådan tillåter inte läsning.</strong>: kontrollera brevlådans inställningar.",
+      "En hastighetsgräns eller en timeout hos leverantören: vänta en stund och ladda om.",
+      "Om det säger att mappvyn har ändrats, ladda om. Om leverantören inte stöder ett sökfilter, ta bort det.",
+      "Ett avvisat lösenord eller en nekad säker anslutning visas när du ansluter eller testar. Kontrollera lösenordet, eller använd ett app-specifikt lösenord.",
+      "Om din organisation inte tillåter den här appen att komma åt e-post, fråga din e-postadministratör."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-utkast som kräver Gmail",
+    "items": [
+      "Ett Gmail-utkast med bilagor, eller med innehåll som Nessie inte säkert kan redigera, måste skickas från Gmail. Använd <strong>Öppna Gmail för att skicka det här utkastet</strong>.",
+      "Om en tidigare version kan vara ett Gmail-utkast redan, försök igen med den ursprungliga texten för att återställa den, eller välj <strong>Skapa ett nytt Gmail-utkast</strong> innan du skickar dina ändringar.",
+      "Om en utkastuppdatering eller ett utskick inte kan bekräftas, titta i dina Gmail-utkast eller i Skickat. Nessie skickar det inte igen. Börja sedan ett nytt e-postmeddelande."
     ]
   }
 }

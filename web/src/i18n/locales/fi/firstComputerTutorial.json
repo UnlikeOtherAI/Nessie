@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Yhdistät oman Mac- tai Windows-tietokoneesi Nessie-tiimiisi, annat yhden agentin käyttää sitä ja pyydät agenttia kirjoittamaan sinne tiedoston. Agentti kirjoittaa tiedoston erilliseen kopioon, joten omat tiedostosi pysyvät ennallaan, kunnes hyväksyt muutokset."
+    ],
+    "items": [
+      "Mac, jossa on Apple-siru (M1 tai uudempi) ja macOS 15 tai uudempi, tai 64-bittinen Windows 10 tai 11 -tietokone. Asennusohje kertoo tarkemmin kohdista <mac>Mac</mac> ja <windows>Windows</windows>.",
+      "Nessie-tili siinä tiimissä, jonka hyväksi tietokone työskentelee, avoinna selaimessasi ja tiimi valittuna. Oman tietokoneesi yhdistämiseen et tarvitse erityistä roolia.",
+      "Oma yksityinen agentti. Tässä opetusohjelmassa se on nimeltään <strong>Kahvilan apuri</strong>. Voit luoda sellaisen, katso <agent>Luo ensimmäinen agenttisi</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Asenna ja yhdistä Nessie Computer",
+    "steps": [
+      "Avaa yhdistettävällä tietokoneella <strong>Ylläpito</strong> → <strong>Tietokoneet</strong> ja valitse <strong>Lataa Macille</strong> tai <strong>Lataa Windowsille</strong>. Asennusohjelma latautuu.",
+      "Asenna se. Macissa avaa tiedosto, vedä <strong>Nessie Computer</strong> Sovellukset-kansioon, avaa se ja salli sen taustaohjelma järjestelmäasetuksissa, jos macOS kysyy. Windowsissa suorita asennusohjelma, tarkista, että julkaisijana on UnlikeOtherAI s.r.o., ja avaa sitten <strong>Nessie Computer</strong> Käynnistä-valikosta. Sovellus näyttää kahdeksannumeroisen koodin.",
+      "Valitse Nessie Computerissa <strong>Avaa Nessie lopettaaksesi</strong>. Nessie avautuu selaimessa ikkunalla <strong>Lisää tietokone</strong>, joka näyttää koodin kuuluvan tietokoneen.",
+      "Tarkista tietokoneen nimi ja tiimi ja valitse sitten <strong>Yhdistä</strong>. Nessie testaa yhteyden ja näyttää sitten <strong>Tietokone yhdistetty</strong> -ilmoituksen kansion kanssa, jota agentit saavat käyttää: kansio nimeltä Nessie kotikansiossasi.",
+      "Valitse <strong>Jatka</strong>, älä jaa sitä kenellekään ja valitse <strong>Tallenna ja valitse agentit</strong>. Tietokoneen sivu avautuu <strong>Agentit</strong>-välilehdelle."
+    ],
+    "after": [
+      "Koodi toimii kerran ja on voimassa kymmenen minuuttia. Jos se on vanhentunut, hanki uusi Nessie Computerista. <connect>Yhdistämisvaiheet</connect> kattavat muut tapaukset."
+    ]
+  },
+  "allow": {
+    "title": "2. Anna yhden agentin käyttää sitä",
+    "steps": [
+      "Kytke <strong>Kahvilan apuri</strong>-kohdan vieressä oleva kytkin päälle. Se tallentuu heti, ja agentti saa nyt käyttää tätä tietokonetta sen rajoissa, jotka Nessie Computer sallii.",
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Minun</strong>, valitse <strong>Kahvilan apuri</strong> ja valitse <strong>Avaa keskustelu</strong>. Oma yksityinen keskustelusi agentin kanssa avautuu."
+    ]
+  },
+  "ask": {
+    "title": "3. Pyydä agenttia tekemään jotain",
+    "text": [
+      "Aloitat työn tietokoneella keskustelusta. Valitset, mitä agentti saa tehdä siellä tätä yhtä pyyntöä varten."
+    ],
+    "steps": [
+      "Valitse viestikentän <strong>Suorita tietokoneella</strong> -painike. Samanniminen ikkuna avautuu, ja kohdassa <strong>Agentti</strong> lukee <strong>Kahvilan apuri</strong>.",
+      "Valitse kohdasta <strong>Mitä se saa tehdä</strong> <strong>Kirjoita ja tarkista luonnos</strong>. Tietokoneesi näkyy kohdassa <strong>Tietokone</strong> nimellä <strong>Yksityinen tietokone</strong>. Valitse se, jos se ei ole jo valittuna.",
+      "Kirjoita kohtaan <strong>Ohje</strong>: ”Kirjoita tiedosto nimeltä specials.txt tämän päivän erikoistarjouksista: porkkanakakku £3 ja tomaattikeitto £4.50. Luettele sen jälkeen, mitä muutit.”",
+      "Valitse <strong>Aloita tietokoneajo</strong>. Ohjeesi näkyy keskustelussa, ja agentti työskentelee ja vastaa, että se loi tiedoston <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Katso, mitä se teki",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Tietokoneet</strong>, valitse tietokoneesi ja valitse <strong>Toiminta</strong>. Kohdassa <strong>Odottaa hyväksyntääsi</strong> näet <strong>Muokkaukset yhteen tiedostoon</strong>.",
+      "Avaa Nessie-kansio kotikansiossasi. Se ei sisällä tiedostoa <code>specials.txt</code>, koska agentti kirjoitti kopioon eikä sinä ole hyväksynyt sitä."
+    ],
+    "after": [
+      "Jätä muokkaus toistaiseksi paikalleen. Sen hyväksyminen vaatii, että vahvistat henkilöllisyytesi. <activity>Tietokoneen toiminta -osio</activity> kattaa muokkausten tarkistamisen."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Se toimi, jos agentin vastauksessa mainitaan <code>specials.txt</code> ja tietokoneen välilehti <strong>Toiminta</strong> listaa <strong>Muokkaukset yhteen tiedostoon</strong>."
+    ],
+    "items": [
+      "<strong>Ei valmista tietokonetta</strong> ja sen perässä syy, ikkunassa <strong>Suorita tietokoneella</strong>. Jos siinä lukee, ettei tätä agenttia varten ole jaettu tietokonetta, kytke agentin kytkin päälle tietokoneen välilehdellä <strong>Agentit</strong>. Jos siinä lukee, että käytettävissä olevat tietokoneet ovat offline-tilassa, herätä tietokone ja avaa Nessie Computer: katso <offline>Saata tietokone takaisin verkkoon</offline>.",
+      "Agentti vastasi, mutta mikään ei odota hyväksyntää. Pyydä uudelleen valinnalla <strong>Kirjoita ja tarkista luonnos</strong> ja säilytä ohjeessa ”luettele, mitä muutit”, jotta agentti tarkistaa kopionsa."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<whoCanUse>Päätä, kuka muu saa käyttää tietokonetta</whoCanUse>.",
+      "<operations>Katso, mitä muuta agentti voi tehdä tietokoneella</operations>.",
+      "<codingTicket>Anna agentin kirjoittaa koodia tikettiin</codingTicket>.",
+      "<ownModel>Aja agentti omalla tietokoneellasi olevalla mallilla</ownModel>."
+    ]
+  }
+}

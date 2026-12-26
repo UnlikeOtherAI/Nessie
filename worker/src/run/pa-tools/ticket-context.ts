@@ -14,6 +14,7 @@ import { z } from 'zod'
 import type { BasisScope } from '../execute/disclosure-basis.js'
 import { assertWriteReleasable } from '../execute/requester-authority.js'
 import { isTicketWorkRun, TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../execute/ticket-work-setup.js'
+import { projectWideLaunchChannelIds } from '../executor-host-output.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import type { TicketMember } from './ticket-member.js'
 import { resolveRunTeamId } from './access.js'
@@ -195,53 +196,6 @@ export const recordProjectRead = (
   }
 }
 
-/**
- * The host-output launch channels among `scopes` that every reader of this
- * project can already read: a live, ordinary, public channel of this very
- * project.
- *
- * Only a host-output stamp is a candidate (`addHostOutputScope`): launching
- * local apps in a public project channel is consent to show the program's
- * output to that room, whose audience contains the board's. Every other
- * channel scope is left to `resolveWriteRelease`, which takes an ordinary
- * public room of the team as every member's to read.
- *
- * Structural, like the rest of the disclosure machinery: a public standard
- * channel is readable by every active organisation member
- * (`buildAccessibleChannelWhere`), and every project reader is one. A
- * protected channel is read by its members alone, a private one is a DM or a
- * system room, and a channel of another project says nothing about this one
- * — none is implied here. Nor is a channel that carries private-conversation
- * lineage: releasing it needs the person asking, whatever the channel has
- * become since.
- */
-const projectWideLaunchChannelIds = async (
-  context: BuiltinToolRuntimeContext,
-  input: { organizationId: string; projectId: string },
-  scopes: readonly { scopeId: string; scopeType: string }[],
-): Promise<Set<string>> => {
-  const lineage = new Set(
-    (context.consumedSources?.privateConversationSources() ?? []).map(({ sourceChannelId }) => sourceChannelId),
-  )
-  const candidates = [...new Set(scopes.flatMap((scope) => (
-    scope.scopeType === 'channel' && !lineage.has(scope.scopeId) ? [scope.scopeId] : []
-  )))]
-  if (candidates.length === 0) return new Set()
-  const channels = await context.prisma.channel.findMany({
-    where: {
-      deletedAt: null,
-      id: { in: candidates },
-      organizationId: input.organizationId,
-      projectId: input.projectId,
-      systemChannelType: null,
-      type: 'standard',
-      visibility: 'public',
-    },
-    select: { id: true },
-  })
-  return new Set(channels.map(({ id }) => id))
-}
-
 /** How a refused project write names what it writes and who reads it (`assertWriteReleasable`). */
 const PROJECT_WRITE = {
   surface: 'what is written in this project',
@@ -272,10 +226,11 @@ export const assertProjectWriteDestination = async (
   input: {
     agentId?: string
     /**
-     * What is written: a comment on one ticket. A `ticket.work` run that has
-     * read its machine's output writes only a comment on its own ticket.
+     * What is written: a comment on one ticket, or its checklist and evals. A
+     * `ticket.work` run that has read its machine's output writes only these,
+     * and only on its own ticket.
      */
-    destination?: { kind: 'ticket_comment'; taskId: string }
+    destination?: { kind: 'ticket_comment' | 'ticket_progress'; taskId: string }
     organizationId: string
     projectId: string
     taskUserIds?: Array<string | null>
@@ -286,7 +241,7 @@ export const assertProjectWriteDestination = async (
     const work = workId
       ? await context.prisma.agentTicketWork.findUnique({ where: { id: workId }, select: { taskId: true } })
       : null
-    if (!work || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== work.taskId) {
+    if (!work || input.destination?.taskId !== work.taskId) {
       throw new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL)
     }
   }
@@ -324,7 +279,7 @@ export const assertProjectWriteDestination = async (
   }
   // Older fixtures carry no sink; every real run does, and absent reads as nothing consumed.
   const sources = context.consumedSources
-  const launchChannels = await projectWideLaunchChannelIds(context, input, sources?.hostOutputScopes() ?? [])
+  const launchChannels = await projectWideLaunchChannelIds(context.prisma, input, sources)
   const beyondProject: BasisScope[] = []
   for (const scope of sources?.list() ?? []) {
     const implied = (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))

@@ -298,8 +298,14 @@ export const CHECK_BACK_IN_MINUTES = { min: 5, max: 1440 } as const
  */
 export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
 
-/** How long a reminder's note may be: a line, never a plan. */
-export const AGENT_REMINDER_NOTE_MAX_CHARS = 280
+/** How long an agent is told a reminder's note may be: a few lines, never a plan. */
+export const AGENT_REMINDER_NOTE_MAX_CHARS = 600
+
+/**
+ * What is accepted. A model fills the limit it is told and cannot count to it, so
+ * a refusal at exactly that limit costs one ticket run in five a second attempt.
+ */
+export const AGENT_REMINDER_NOTE_ACCEPTED_CHARS = 900
 
 /**
  * How many of an agent's reminders may wait at once in one conversation

@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Čemu služi obračun zarada",
+    "text": [
+      "Obračun zarada čuva ko se plaća i pod kojim uslovima, priprema svaki obračun, proverava ga i odobrava, i izdaje listiće. Isplaćujete iz svoje banke, a poreske prijave podnosite sami ili preko svog pružaoca usluga za obračun zarada. Nessie ne radi ni jedno ni drugo."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "U svom timu otvorite <strong>Finansije</strong>. Izaberite <strong>Obračun zarada</strong> za obračune, <strong>Zaposleni na platnom spisku</strong> za osobe i ugovore, i <strong>Vreme i odsustva</strong> za sate i odsustva.",
+      "Vaši sopstveni listići, podaci i sati su u <strong>Finansije</strong> › <strong>Moja zarada i troškovi</strong>.",
+      "Poslodavci, odeljenja, pravila odobravanja i uloge za obračun zarada su u <strong>Podešavanja finansija</strong>, koja otvarate iz menija Finansija ili pod <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "text": [
+      "Prihvatite uslove za Finansije i proverite da su Finansije otvorene za vas: pogledajte <finance>Finansije: počnite ovde</finance>. Osoba koja u meniju vidi Finansije i dalje nema pristup platama dok ne dobije ulogu za obračun zarada."
+    ]
+  },
+  "setup": {
+    "title": "Podešavanje poslodavaca i odeljenja",
+    "text": [
+      "Potrebna vam je uloga <strong>Podešavanje obračuna zarada</strong>. Svaki poslodavac je jedno preduzeće koje isplaćuje ljude."
+    ],
+    "steps": [
+      "Otvorite <strong>Podešavanja finansija</strong> › <strong>Podešavanje poslodavaca i odeljenja</strong> i izaberite <strong>Dodaj poslodavca</strong>.",
+      "Izaberite <strong>Država</strong> (jednu od 27 zemalja EU ili Ujedinjeno Kraljevstvo), pa <strong>Nastavi</strong>. Država poslodavca kasnije ne može da se menja; umesto toga dodajte drugog poslodavca.",
+      "Unesite <strong>Pravni naziv</strong>, <strong>Registracija za obračun zarada</strong> i <strong>Pružalac usluga za obračun zarada</strong>, pa izaberite <strong>Nastavi</strong>.",
+      "Podesite <strong>Ciklus isplate</strong> (mesečni ili nedeljni), dan isplate, šta se dešava kad <strong>Kad dan isplate padne na vikend</strong> i datum u <strong>Važi od</strong>, pa izaberite <strong>Sačuvaj</strong>.",
+      "Ponovo otvorite poslodavca da dodate odeljenja: unesite <strong>Naziv</strong> i <strong>Šifru troška</strong> i izaberite <strong>Dodaj odeljenje</strong>. Kad uklonite odeljenje u kojem ima ljudi, Nessie pita gde da ih premestite."
+    ],
+    "after": [
+      "Pod <strong>Podešavanja finansija</strong> › <strong>Obračun zarada</strong>, uključite ili isključite <strong>Drugo lice mora da odobri</strong>, podesite <strong>Različito od prošlog puta (%)</strong> i sačuvajte <strong>Redovne stavke</strong> (zarade, odbitke ili troškove poslodavca koje dodajete obračunima po nazivu). Svaki obračun zadržava pravilo odobravanja sa kojim je počeo."
+    ]
+  },
+  "roles": {
+    "title": "Uloge",
+    "text": [
+      "Uloge za obračun zarada odvojene su od uloga u knjizi gotovine. Da dodelite ulogu, otvorite <strong>Podešavanja finansija</strong> › <strong>Pristup</strong>, pronađite <strong>Uloge za obračun zarada</strong>, izaberite <strong>Član tima</strong>, označite uloge i izaberite <strong>Sačuvaj ulogu</strong>. Za odobravaoca izaberite i odeljenja za koja je zadužen, ili <strong>Sva odeljenja, uključujući osobe bez odeljenja</strong>. Da uklonite ulogu, odznačite je i sačuvajte.",
+      "Administrator tima kome je dodeljeno ovlašćenje za obračun zarada, ili administrator platforme, može da dodeljuje uloge. Dodela uloge za zarade može omogućiti toj osobi da vidi koliko se drugi plaćaju."
+    ],
+    "terms": [
+      {
+        "term": "Menadžer za obračun zarada",
+        "meaning": "Priprema obračun zarada: osobe, ugovore i obračune."
+      },
+      {
+        "term": "Odobravač obračuna zarada",
+        "meaning": "Pregleda i odobrava obračune zarada za odeljenja koja su mu dodeljena."
+      },
+      {
+        "term": "Podešavanje obračuna zarada",
+        "meaning": "Postavlja poslodavce, odeljenja, pravila odobravanja i redovne stavke."
+      },
+      {
+        "term": "Računovođa (samo čitanje)",
+        "meaning": "Čita evidencije obračuna zarada bez menjanja."
+      }
+    ],
+    "after": [
+      "Jedna osoba može imati više uloga. Za preuzimanje radnih papira potrebna je posebna dozvola za izvoz."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Ako ste jedini administrator",
+    "text": [
+      "Ako ste jedini vlasnik ili administrator tima, možete sebi dodeliti uloge za obračun zarada."
+    ],
+    "steps": [
+      "Otvorite <strong>Podešavanja finansija</strong> › <strong>Pristup</strong> i pod <strong>Uloge za obračun zarada</strong> izaberite <strong>Sebe</strong> kao člana tima.",
+      "Označite <strong>Menadžer za obračun zarada</strong> da pripremate obračune, i <strong>Podešavanje obračuna zarada</strong> da podesite poslodavce. Da odobravate sopstvene obračune, označite i <strong>Odobravač obračuna zarada</strong>.",
+      "Izaberite <strong>Sačuvaj ulogu</strong>.",
+      "Pre prvog obračuna otvorite <strong>Podešavanja finansija</strong> › <strong>Obračun zarada</strong> i isključite <strong>Drugo lice mora da odobri</strong>."
+    ],
+    "after": [
+      "Dok je ta postavka uključena, osoba koja je pripremila obračun ne može da ga odobri. Promena postavke ne menja obračune koji već postoje."
+    ]
+  },
+  "people": {
+    "title": "Dodajte osobe koje plaćate",
+    "steps": [
+      "U <strong>Finansije</strong> otvorite <strong>Zaposleni na platnom spisku</strong> i izaberite <strong>Dodaj osobu</strong>.",
+      "Izaberite poslodavca, unesite <strong>Broj za platni spisak</strong> i <strong>Ime na obračunskim listićima</strong>, i ako želite iskoristite <strong>Poveži člana tima (opciono)</strong> da bi mogli da se prijave i vide sopstvene evidencije. Izaberite <strong>Dodaj osobu</strong>.",
+      "Na stranici osobe izaberite <strong>Promeni platu ili ugovor</strong>. Unesite datum od kog uslovi važe, radno mesto, državu, valutu, <strong>Učestalost isplate</strong>, <strong>Osnovna zarada po periodu isplate</strong> i razlog, pa izaberite <strong>Sačuvaj uslove ugovora</strong>."
+    ],
+    "after": [
+      "Da kasnije ispravite ime na listiću, izaberite <strong>Izmeni ime na listiću</strong> i navedite razlog. Listići koji su već izdati zadržavaju ime sa kojim su izdati.",
+      "Povezani član tima vidi listiće koji su finalizovani dok je povezan. <strong>Promeni člana tima</strong> menja vezu, a uklanjanje veze ukida njegov pristup."
+    ]
+  },
+  "payRuns": {
+    "title": "Обрачун зарада",
+    "steps": [
+      "U <strong>Obračun zarada</strong> izaberite <strong>Pokreni obračun zarada</strong> i izaberite poslodavca. Proverite predložene nedeljne ili mesečne datume, po potrebi prilagodite period i <strong>Dan isplate</strong>, i izaberite valutu. Za britanski obračun proverite i <strong>Datum isplate za britanski porez</strong>, koji se koristi za PAYE.",
+      "Otvorite svaku osobu i unesite njenu zaradu. Izaberite <strong>Unesi iznose ručno</strong> i navedite odakle su brojke, koristite <strong>Izračunaj zaradu</strong> tamo gde Nessie može da izračuna, ili uvezite iznose iz fajla. Da koristite redovnu stavku, izaberite <strong>Dodaj redovnu stavku zarade</strong> i unesite njen iznos.",
+      "Otvorite <strong>Šta se promenilo</strong> da uporedite primljenu zaradu sa prethodnim završenim obračunom za istog poslodavca i valutu, i <strong>Zbirovi</strong> za zbirove po odeljenjima. Vidite samo osobe i zbirove kojima imate pristup.",
+      "Pre odobravanja uključite sve koji imaju pravo ili ih izostavite uz razlog: <strong>Zarada nije dospela za ovaj period</strong> ili <strong>Biće isplaćeno kasnije</strong>, plus beleška.",
+      "Izaberite <strong>Odobri obračun zarada</strong> i potvrdite da ste proverili iznose.",
+      "Izaberite <strong>Završi i izdaj listiće</strong>. Time se brojke zaključavaju i izdaju listići."
+    ],
+    "after": [
+      "Kartica <strong>Potrebna pažnja</strong> na stranici Obračun zarada navodi obračune koji čekaju vaše odobrenje, odobrene obračune spremne za završetak i osobe kojima trebaju podaci.",
+      "Za odloženu zaradu otvorite praćenje za prvobitni period iz <strong>Potrebna pažnja</strong>. Ako listić već pokriva preklapajuće datume, pregledajte ga, pa izaberite <strong>Unesi preostalu zaradu</strong> ili <strong>Potvrdi da listići pokrivaju celu zaradu</strong> i evidentirajte razlog."
+    ]
+  },
+  "time": {
+    "title": "Evidentiranje radnog vremena i odsustva",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Vreme i odsustva</strong> i izaberite <strong>Period isplate</strong> i osobu.",
+      "Unesite redovne sate, dodatne sate ili odsustvo za svaki dan i izaberite <strong>Sačuvaj dan</strong>. Satnice podesite pomoću <strong>Satnice i vreme</strong> u ugovoru osobe.",
+      "Proverite unose i izaberite <strong>Odobri sate za isplatu</strong>."
+    ],
+    "after": [
+      "Da evidentirate sopstveno vreme, otvorite <strong>Finansije</strong> › <strong>Moja zarada i troškovi</strong> › <strong>Vreme i odsustva</strong> i izaberite <strong>Potvrdi moje sate</strong> kad budu potpuni. Kartica se pojavljuje kad za vas postoji period isplate.",
+      "Period isplate koji je koristio obračun zarada je zaključan.",
+      "Da učitate sate iz fajla, izaberite <strong>Uvezi sate</strong>, pa sledite <import>korake uvoza ispod</import>. Uskladite broj za platni spisak, datum i sate, i nazovite svaku kolonu dodatnih sati prema dogovorenoj satnici."
+    ]
+  },
+  "import": {
+    "title": "Uvezite osobe, sate ili iznose zarada",
+    "text": [
+      "Nalepite ćelije ili izaberite CSV ili TSV fajl sa UTF-8 kodiranjem, ili XLSX fajl sa jednim listom i zaglavljima kolona. Fajl može imati najviše 200 redova, 32 kolone i 256 KiB. Prvo sačuvajte formule kao vrednosti."
+    ],
+    "steps": [
+      "Za osobe i ugovore otvorite <strong>Zaposleni na platnom spisku</strong> i izaberite <strong>Uvezi osobe</strong>. Za brojke iz svog pružaoca usluga za obračun zarada otvorite nacrt obračuna i izaberite <strong>Uvezi iznose</strong>.",
+      "Izaberite fajl ili nalepite ćelije, pa izaberite <strong>Uskladi kolone</strong> i podesite šta svaka kolona sadrži.",
+      "Izaberite <strong>Proveri</strong>, ispravite ili preskočite redove koje Nessie označi, i izaberite <strong>Uvezi</strong>. Za red koji pravi novu osobu možete povezati člana trenutnog tima."
+    ],
+    "after": [
+      "<strong>Ranije uvezeno</strong> čuva originalne fajlove. Uvoz osoba možete poništiti dok ništa ne koristi njegove evidencije. Istorija obračuna navodi njegove uvoze iznosa i sati; izaberite <strong>Poništi ovaj uvoz</strong> dok su uvezeni unosi nepromenjeni i obračun je još nacrt."
+    ]
+  },
+  "corrections": {
+    "title": "Ispravite grešku",
+    "text": [
+      "Izaberite prema tome šta je pogrešno: uslovi ugovora ili brojke u završenom obračunu."
+    ],
+    "steps": [
+      "Za pogrešne uslove otvorite osobu pod <strong>Zaposleni na platnom spisku</strong> i izaberite <strong>Ispravi grešku</strong>. Izaberite verziju, unesite tačne podatke i navedite razlog. Nessie navodi zaključane obračune koji su koristili stare uslove; za završen obračun izaberite <strong>Pripremi ispravku</strong>.",
+      "Za pogrešne brojke otvorite završen obračun, izaberite <strong>Ispravi ovaj obračun</strong>, navedite razlog i izaberite <strong>Napravi ispravku</strong>.",
+      "U nacrtu ispravke unesite samo razliku, sa negativnim iznosom da smanjite stavku, pa je odobrite i završite kao svaki obračun."
+    ],
+    "after": [
+      "Originalni listići ostaju kakvi su izdati. Izaberite <strong>Promenilo se od datuma</strong> umesto <strong>Ispravi grešku</strong> kad su se uslovi promenili i nisu bili pogrešni."
+    ]
+  },
+  "payments": {
+    "title": "Evidentirajte ko je plaćen",
+    "text": [
+      "Prvo plaćajte iz svoje banke. Nessie ne šalje novac."
+    ],
+    "steps": [
+      "Otvorite završen obračun i karticu <strong>Plaćanja</strong>. Izaberite <strong>Preuzmi spisak plaćanja</strong> ako vam treba za banku.",
+      "Izaberite <strong>Označi kao plaćeno</strong> i odznačite osobe koje još niste platili.",
+      "Unesite datum, oznaku računa koji ste koristili i referencu plaćanja ako je imate, pa izaberite <strong>Sačuvaj zapis o plaćanju</strong>. Nemojte u ta polja upisivati pune brojeve računa."
+    ],
+    "after": [
+      "Da poništite zapis, izaberite <strong>Poništi „označeno kao plaćeno“</strong> i navedite razlog. Originalni zapis ostaje u <strong>Istorija plaćanja</strong>. Datum plaćanja koristi vremensku zonu izveštavanja knjige Finansija, koja je UTC dok se ne podesi. Porez i osiguranje koje dugujete državnim organima ovde se ne evidentiraju."
+    ]
+  },
+  "payslips": {
+    "title": "Pregled obračunskih listića",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Moja zarada i troškovi</strong> › <strong>Listići</strong>.",
+      "Pod <strong>Potvrdite da ste to vi</strong> izaberite <strong>Pošalji kod</strong> i unesite šestocifreni kod iz svoje usluge za prijavu, plus kod iz aplikacije za autentifikaciju ako se traži.",
+      "Otvorite period isplate da vidite listić, ili izaberite <strong>Preuzmi listić</strong>."
+    ],
+    "after": [
+      "Kartica se pojavljuje kad su vam izdati listići povezani sa vašom prijavom. Osoblje za obračun zarada može otvoriti tuđe listiće iz završenog obračuna; svoje otvara ovde."
+    ]
+  },
+  "myDetails": {
+    "title": "Proverite svoje podatke za obračun plate",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Moja zarada i troškovi</strong> › <strong>Moji podaci</strong> i potvrdite svoj identitet.",
+      "Da prijavite promenu, izaberite <strong>Javite obračunu da se nešto promenilo</strong>, izaberite <strong>Ime na obračunskim listićima</strong>, <strong>Porez ili osiguranje</strong> ili <strong>Nešto drugo</strong>, navedite šta treba da bude i dodajte datum ako ga znate, pa izaberite <strong>Pošalji obračunu</strong>.",
+      "Pratite ishod pod <strong>Zahtevi za promenu</strong>. Zahtev možete <strong>Povući</strong> dok čeka."
+    ],
+    "after": [
+      "Samo vaš tim za obračun zarada može da čita zahtev. Za promene banke ili adrese javite se obračunu preko uobičajenog bezbednog kanala. Osoblje za obračun pregleda zahteve pod <strong>Zaposleni na platnom spisku</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Šta Nessie izračunava za svaku državu",
+    "text": [
+      "Uvek možete uneti brojke svog pružaoca usluga za obračun zarada. Nessie takođe ima pravila za izračunavanje za svih 27 zemalja EU i Ujedinjeno Kraljevstvo, ali svako pokriva jedan uzak, čest slučaj za 2026. (u Ujedinjenom Kraljevstvu poreska godina 2026–27). To što je država na spisku ne znači da vaš zaposleni odgovara.",
+      "Izračunavanje traži pun kalendarski mesec, ili punu nedelju za Irsku i Ujedinjeno Kraljevstvo, i osnovnu zaradu koja je cela bruto isplata u gotovini za tu isplatu. Nekoliko zemalja takođe traži da dan isplate padne u mesec koji se radi. Pravila za Ujedinjeno Kraljevstvo uzimaju redovnu zaradu po nedelji ili mesecu za osobe koje nisu direktori, i izostavljaju penzije, zajmove i neredovna plaćanja. Nemačka pravila pokrivaju Bavarsku, poresku klasu I i jednog zdravstvenog osiguravaoca."
+    ],
+    "steps": [
+      "Na stranici osobe otvorite <strong>Podaci o porezu i osiguranju</strong>, odgovorite na pitanja za njenu državu, navedite odakle su podaci i izaberite <strong>Sačuvaj podatke</strong>.",
+      "U nacrtu obračuna otvorite osobu i izaberite <strong>Pregledaj obračun</strong> pod <strong>Izračunaj zaradu</strong>.",
+      "Proverite brojke i izaberite <strong>Koristi ove iznose</strong>. Ako Nessie ne može da izračuna, kaže zašto ili navodi šta nedostaje; unesite brojke pružaoca ručno."
+    ],
+    "after": [
+      "Proverite izračunate brojke pre odobravanja. Neka pravila važe samo za deo 2026. godine. Izračunavanje nije ponuđeno u ispravnom obračunu. Nessie ne šalje prijave niti plaća poreske organe."
+    ]
+  },
+  "papers": {
+    "title": "Dajte računovođi radne papire",
+    "text": [
+      "Menadžer za obračun zarada ili računovođa sa neograničenim pristupom izvozu obračuna zarada može na završenom obračunu koristiti <strong>Preuzmi za računovođu</strong> ili <strong>Preuzmi ZIP obračuna</strong>. Ako preuzimanje uključuje vašu sopstvenu zaradu, prvo potvrdite identitet. Za ceo mesec koristite <strong>Preuzmi radne papire za obračun zarada</strong> na stranici za kraj meseca: pogledajte <ledger>Glavna knjiga, izveštaji i kraj meseca</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Obračun se priprema i njegove brojke se mogu menjati."
+      },
+      {
+        "term": "Odobreno",
+        "meaning": "Odobravalac je potpisao obračun; čeka da se završi."
+      },
+      {
+        "term": "Završeno",
+        "meaning": "Listići su izdati i brojke su zaključane."
+      },
+      {
+        "term": "Potrebni podaci",
+        "meaning": "Osobi nedostaju uslovi ili iznosi."
+      },
+      {
+        "term": "Uneto ručno",
+        "meaning": "Osoba je ukucala brojke."
+      },
+      {
+        "term": "Izračunao Nessie",
+        "meaning": "Nessie je izračunao brojke prema pravilima za državu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Obračun zarada pripada izabranom timu. Svaki tim ima sopstvene poslodavce, osobe i obračune.",
+      "Nessie ne pomera novac, ne šalje prijave i ništa ne podnosi nadležnom organu.",
+      "Čuvanje evidencija o obračunu zarada onoliko dugo koliko zakon traži je vaša obaveza; pitajte računovođu koliko dugo je to."
+    ]
+  }
+}

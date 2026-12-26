@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Uyumluluk ve kayıtlar ne işe yarar",
+    "text": [
+      "<strong>Uyumluluk ve kayıtlar</strong>, işletmelerinizin bildirim son tarihlerini tek bir listede tutar, son tarihlerden önce ekibi hatırlatır ve resmi işletme kayıtlarındaki değişiklikleri kaydeder. Hiçbir beyanı hazırlamaz ya da göndermez."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Finans</strong> içinde, Finans menüsünden <strong>Uyumluluk ve kayıtlar</strong>’ı seçin.",
+      "<strong>Finans ayarları</strong> › <strong>İşletme birimleri</strong> altındaki işletme listesinden ve Finans genel bakışındaki işletme seçiciden, bunu tek bir işletme için açabilirsiniz."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Önce işletmelerinizi ülkesi, sicil numarası ve KDV kaydıyla ekleyin: bkz. <finance>Finans: buradan başlayın</finance>. Kasa defteri erişimi olan herkes bu sayfayı okuyabilir. Herhangi bir şey eklemek, oluşturmak ya da değiştirmek için <strong>Muhasebeci</strong> rolü ya da eşdeğer bir izin gerekir."
+    ]
+  },
+  "deadlines": {
+    "title": "Bir işletme için son tarihleri oluşturun",
+    "steps": [
+      "<strong>Son tarihler</strong> sekmesinde, <strong>İşletme birimine göre filtrele</strong> altından bir işletme seçin.",
+      "<strong>Vergi yılı</strong>nı seçin (2025, 2026 ya da 2027).",
+      "<strong>2026 takvimini oluştur</strong>’u seçin; 2026 yerine kendi yılınızı kullanın."
+    ],
+    "after": [
+      "Nessie, son tarihleri işletmenin ülkesine, türüne, KDV kaydına ve mali yılına göre oluşturur ve ana ulusal kaydını izlemeye başlar. Tarihleri muhasebecinizle kontrol edin: bunlar Nessie’nin kural listesinden gelir ve sizin durumunuz farklı olabilir; örneğin bir erteleme varsa.",
+      "Aynı yılı yeniden oluşturmak, düzenlediğiniz tarihleri korur."
+    ]
+  },
+  "add": {
+    "title": "Kendi son tarihinizi ekleyin",
+    "steps": [
+      "<strong>Hatırlatma / son tarih ekle</strong>’yi seçin.",
+      "<strong>İşletme birimi</strong>, <strong>Başlık</strong>, <strong>Yetkili kurum</strong> ve <strong>Vade tarihi</strong>’ni girin. <strong>Kategori</strong>, <strong>Dışa aktarma biçimi</strong> ve <strong>Periyot</strong>’u seçin; isterseniz notlar ekleyin.",
+      "<strong>Hatırlatma günleri (virgülle ayrılmış)</strong> alanında 30, 14, 7, 3, 1 değerlerini bırakın ya da 0 ile 365 arasında en fazla 12 sayı girin.",
+      "<strong>Son tarihi kaydet</strong>’i seçin."
+    ]
+  },
+  "adjust": {
+    "title": "Bir tarihi değiştirin ya da bir bildirimi tamamlandı olarak işaretleyin",
+    "steps": [
+      "Bir tarihi taşımak ya da hatırlatmalarını değiştirmek için <strong>Tarihi ve hatırlatmaları düzenle</strong>’yi seçin, yeni <strong>Vade tarihi</strong>ni ve bir <strong>Düzenleme gerekçesi</strong>ni girin, sonra <strong>Değişiklikleri kaydet</strong>’i seçin.",
+      "Bildirim yapıldığında <strong>Gönderildi olarak işaretle</strong>’yi seçin."
+    ],
+    "after": [
+      "Düzenlenmiş bir son tarih hem yeni tarihini hem de yasal tarihini gösterir. <strong>Gönderildi olarak işaretle</strong> yalnızca bunu Nessie’de kaydeder, hatırlatmalarını durdurur ve bu sayfadan geri alınamaz. Bildirimin kendisini kanıt olarak tutmak için, ay sonu sayfasındaki bir bilet üzerinden bağlayın: bkz. <ledger>Genel defter, raporlar ve ay sonu</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Hatırlatmalar",
+    "text": [
+      "Hatırlatma günlerinde Nessie, Finans’ı kullanabilen ekip üyelerine bir uyarı gönderir. Uyarıyı seçerek o işletmenin son tarihlerini açın."
+    ]
+  },
+  "registers": {
+    "title": "Bir ulusal kaydı izleyin",
+    "steps": [
+      "<strong>Ulusal kayıtlar</strong>’ı açın ve <strong>Kaydı izle</strong>’yi seçin.",
+      "<strong>İşletme birimi</strong>’ni seçin ve o kayıttaki numarası olan <strong>Harici şirket kimliği</strong>’ni girin.",
+      "Bir <strong>İzleme modu</strong> seçin, sonra <strong>İzlemeyi kaydet</strong>’i seçin."
+    ],
+    "after": [
+      "Nessie, Çek ARES kaydını, Birleşik Krallık Companies House’u, Fransa’nın Annuaire des Entreprises’ını ve Finlandiya’nın PRH’sini kendisi denetleyebilir (<strong>Otomatik API</strong>); yaklaşık altı saatte bir. <strong>Şimdi denetle</strong> hemen denetler. Diğer ülkeler için <strong>Portalı aç</strong>’ı kullanın, işletmeyi arayın ve yasal adı, durumu, KDV durumunu ve bir sonraki vade tarihlerini girmek için <strong>Kayıt denetimini kaydet</strong>’i seçin. Otomatik denetim başarısız olursa aynı şekilde elle kaydedin."
+    ]
+  },
+  "changes": {
+    "title": "Kayıt değişikliklerini inceleyin",
+    "text": [
+      "Bir denetim önceki denetimden farklı çıktığında, eski ve yeni değerlerle birlikte <strong>Son kayıt değişiklikleri</strong> altında <strong>İncelemeyi bekliyor</strong> olarak görünür. Bir işletmenin ilk denetimi bulunan her değeri listeler.",
+      "Nessie değişikliği hemen uygular: işletmenin yasal adını, KDV bilgilerini ve hesap ya da onay beyanı vade tarihlerini günceller. <strong>Okudum</strong> yalnızca değişikliği gördüğünüzü kaydeder; bu yüzden işletmeyi ve son tarihlerini kontrol edin ve yanlış olan her şeyi düzeltin."
+    ]
+  },
+  "catalogue": {
+    "title": "Her ülkenin ne istediğine bakın",
+    "text": [
+      "<strong>28 ülke dışa aktarımları</strong> sekmesi, 27 AB ülkesi ve Birleşik Krallık için vergi dairesini, bildirimleri biçimi, sıklığı ve vade kuralıyla birlikte, ayrıca resmi kayıtları her portalın bağlantısıyla listeler. Yalnızca bir ülkeyi görmek için <strong>Ülke</strong> altından bir ülke seçin. Adlar ve kurallar İngilizcedir.",
+      "Liste bir başvuru kaynağıdır. Bildirim dosyalarını oluşturmaz ya da indirmez. Bunu muhasebeciniz ya da bildirim yazılımınız yapar."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Vadesi geçmiş son tarihler",
+        "meaning": "Tarihi geçmiş açık son tarihler."
+      },
+      {
+        "term": "30 gün içinde vadesi gelen",
+        "meaning": "Önümüzdeki bir ay içinde gelecek açık son tarihler."
+      },
+      {
+        "term": "İncelenmemiş değişiklikler",
+        "meaning": "Kimsenin okudum demediği kayıt değişiklikleri."
+      },
+      {
+        "term": "Etkin izlemeler",
+        "meaning": "İzlenen kayıtlar."
+      },
+      {
+        "term": "Gönderildi",
+        "meaning": "Biri bildirimin yapıldığını işaretledi."
+      },
+      {
+        "term": "Kayıttan eşitlendi",
+        "meaning": "Tarih bir kayıt denetiminden geldi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Son tarihler ve kayıtlar seçili ekibe ve her seferinde bir işletmeye aittir.",
+      "Nessie beyanları göndermez; bir hatırlatma, son tarih listesinin eksiksiz olduğunun garantisi değildir."
+    ]
+  }
+}

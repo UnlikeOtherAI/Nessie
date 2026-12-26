@@ -19,15 +19,17 @@ internal fun DisputeSection(owner: InvoiceDisputes, current: () -> Boolean) {
             NessieValueRow(session.dispute("recordedAmount"), financeAmount(history.total, session.copy.locale))
             if (changed) NessieNotice(session.dispute("changed"))
             val selected = editing
+            val target = history.rows.firstOrNull { it.dispute.id == selected && it.resolution == null }?.dispute
+            val form = @Composable {
+                DisputeForm(owner, history, target, { current() && valid() && allowed }) { refresh, stale ->
+                    editing = null
+                    changed = stale
+                    if (refresh) actions.refresh()
+                }
+            }
             if (allowed && selected != null) {
-                val target = history.rows.firstOrNull { it.dispute.id == selected && it.resolution == null }?.dispute
-                if (selected.isEmpty() || target != null) {
-                    DisputeForm(owner, history, target, { current() && valid() && allowed }) { refresh, stale ->
-                        editing = null
-                        changed = stale
-                        if (refresh) actions.refresh()
-                    }
-                } else {
+                if (selected.isEmpty()) form()
+                else if (target == null) {
                     NessieNotice(session.dispute("changed"))
                     NessieButton(session.dispute("close"), { editing = null })
                 }
@@ -51,6 +53,8 @@ internal fun DisputeSection(owner: InvoiceDisputes, current: () -> Boolean) {
                 if (allowed && editing == null && resolution == null) NessieButton(session.dispute("resolve"), {
                     if (current() && valid()) { changed = false; editing = item.id }
                 })
+                // Its form stands where Resolve was pressed.
+                if (allowed && item.id == target?.id) form()
             }
         }
     }

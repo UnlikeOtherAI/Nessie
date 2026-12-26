@@ -8,7 +8,7 @@
     "items": [
       "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
-      "Dev izvēlnē ir trīs lapas: <strong>Work</strong>, <strong>Machines</strong> (Mašīnas) un <strong>Failing CI</strong> (Neveiksmīgs CI), tad <strong>Needs you</strong> (Gaida jūs) un <strong>Tickets in progress</strong> (Uzdevumi darbā) ar vienu rindu katram uzdevumam. Pēc tām ir jūsu T3 Code sesijas zem <strong>T3 Sessions</strong>; nospiediet, lai atvērtu vai aizvērtu sarakstu.",
+      "Dev izvēlnē ir sešas lapas: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> un <strong>Model preferences</strong>, tad <strong>Nepieciešama jūsu rīcība</strong> un <strong>Tickets in progress</strong> ar vienu rindu katram ticket. Jūsu T3 Code sesijas atrodas zem tām, sadaļā <strong>T3 Sessions</strong>. Nospiediet to, lai atvērtu vai aizvērtu sarakstu.",
       "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
       "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu). <strong>Monitor</strong> grafikā rāda procesora un grafikas kartes noslodzi pēdējās 60 sekundēs; tālruņa un planšetdatora lietotnēs pieskarieties grafikam, lai nolasītu konkrētu brīdi."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie savienojas ar to no ārpuses, kā lietotne</strong>, un tikai tad, kad izstrādātājs to izvēlas. Izstrādātājs apstiprina savienojumu T3 Code un tur var to atsaukt.",
       "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams paša T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem.",
       "Sadaļā Dev atveriet vietējo T3 Code sesiju, lai lasītu agrākos ziņojumus, sūtītu norādījumus vai apturētu izpildi. Atkārtoti pierakstīties nav nepieciešams. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
-      "<strong>Nessie lasa tikai tos pavedienus, ko pats sācis uzdevumiem.</strong> Citi izstrādātāja T3 Code pavedieni Nessie netiek ne uzskaitīti, ne lasīti. Pieteikumā redzams darba zars un pēdējā izpildē izmantotais modelis. Ja savienojums pārtrūkst, turpiniet to pašu sesiju. Pēc katras izmaiņu nosūtīšanas ir nepieciešama jauna pārskatīšana. Datora īpašnieks katru iestatīšanas pieprasījumu apstiprina atsevišķi. Sadaļā Dev pieteikumu sarakstes var tikai lasīt."
+      "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem, un tā nosaukumā ir projekts un darbs, piemēram, <strong>Vietne: Salabot pierakstīšanās veidlapu</strong>. Visu uzdevumu paveic viens pavediens: kodu, testus un izmaiņu pārskatīšanu. Pieteikumā redzams darba zars un pēdējā izpildē izmantotais modelis. Ja savienojums pārtrūkst, turpiniet to pašu sesiju. Pēc katras izmaiņu nosūtīšanas ir nepieciešama jauna pārskatīšana. Datora īpašnieks katru iestatīšanas pieprasījumu apstiprina atsevišķi. Sadaļā Dev pieteikumu sarakstes var tikai lasīt."
     ],
     "native": "Dev uzskaita T3 Code sesijas. Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: atveriet tās no uzdevuma vai no sarunas, kas tās sāka."
   },
@@ -89,7 +89,7 @@
       "<strong>Jūsu datori:</strong> vispirms jūsu pašu darbs. Komandas uzdevumus tie uzņem tikai tad, kad tos aizdodat.",
       "<strong>Kopīgoti ar jums:</strong> citu cilvēku datori, ko drīkstat izmantot."
     ],
-    "columns": "Zaļa ikona norāda, ka dators ir tiešsaistē. Katra rinda rāda, cik <strong>Coding sessions</strong> darbojas no mašīnai atļautajām (<strong>4 of 6 in use</strong> (tiek izmantotas 4 no 6)), un zem tā <strong>Taking work</strong> (Pieņem darbu) vai kāpēc ne; vai drīkst darboties <strong>Builds</strong> (Būvējumi); un tās <strong>Load</strong> (Noslodze), procesoru un atmiņu. Noslodzi nolasa, kamēr lapa ir atvērta; <strong>No reading</strong> (Nav rādījuma) nozīmē, ka mašīna nav ziņojusi pēdējās 30 sekundēs, bieži tāpēc, ka tā ir bezsaistē. Izvēlieties <strong>Live load</strong> (Noslodze tiešraidē), lai redzētu visu mašīnu rādījumus tiešraidē.",
+    "columns": "Zaļa ikona nozīmē, ka dators ir tiešsaistē. Katrā rindā redzams, cik <strong>Coding sessions</strong> darbojas no tiem, cik mašīna atļauj (<strong>4 of 6 in use</strong>), un zem tā <strong>Taking work</strong> vai iemesls, kāpēc nē; vai <strong>Builds</strong> drīkst darboties; un tā <strong>Load</strong>, CPU un atmiņa. Load tiek nolasīts, kamēr lapa ir atvērta; <strong>No reading</strong> nozīmē, ka mašīna pēdējo 30 sekunžu laikā nav ziņojusi, bieži tāpēc, ka tā ir bezsaistē. Izvēlieties <strong>Live load</strong>, lai redzētu katras mašīnas tiešos rādījumus, vai <strong>Builds</strong> komandas build.",
     "t3": "Apakšā sadaļa <strong>T3 Code</strong> uzskaita Dev izmantotos T3 Code savienojumus, vai katrs ir <strong>Connected</strong> (Savienots), un datoru, uz kura tas <strong>Runs on</strong> (Darbojas uz).",
     "figure": {
       "alt": "Dev lapa Machines: komandas mašīnas, jūsu datori un ar jums kopīgotie datori, katram izmantotās kodēšanas sesijas, būvējumi un noslodze, tad T3 Code savienojumi.",
@@ -100,6 +100,7 @@
     "intro": "Builderella sadala būvēšanas un testēšanas uzdevumus starp brīvajiem datoriem. Ja informācijas panelis nav redzams, pārbaudiet Nessie Computer savienojumu datorā, kurā darbojas kontrolleris.",
     "dashboard": "Privātajā Nessie Computer, kur darbojas kontrolleris, piesakieties ar bella login un atļaujiet Builderella vietējās lietotnēs. Sadaļā Dev › Builderella izvēlieties grupu un piesakieties ar savu Builderella pilnvaru. Mainot grupu, jūs izrakstīs.",
     "adaptive": "Lietotnē Builderella atveriet Machines, lai salīdzinātu vidējo procesora noslodzi un pagaidu ierobežojumus jauniem darbiem. Atlasiet datoru, lai redzētu, kāpēc limits samazināts un kā norit tā atjaunošana.",
+    "caching": "Overview rāda kešatmiņas pārklājumu nesenajos būvējumos, un Jobs atzīmē izpildes ar Warm cache, Cold cache, Cached vai No cache kopā ar filtru Needs optimization. Atveriet uzdevumu, lai skatītu optimizācijas ieteikumus un pārmērīgi rezervētu atmiņu vai CPU, vai pārbaudiet Queue, lai redzētu rindas uzkrājumu samazināšanas ieteikumus.",
     "title": "Dev › Machines › Builds",
     "text": "Ar piekļuvi komandas Builderella salīdziniet rezervēto procesoru un atmiņu ar faktisko lietojumu. Atveriet būvējumu un pārbaudiet soļus un gaidīšanu. Ilgums vien neliecina par iestrēgšanu. Lūdziet palīgam to izpētīt. Apturēšanai vajag tiesības un atsevišķu apstiprinājumu. Resursi atbrīvojas pēc tīrīšanas. Kopīgs darbs var turpināties bez jums. Ja nav mērījumu, lūdziet administratoram pārbaudīt komandas savienojumu un jūsu piekļuvi projektam un datoram. Projekta tērzēšanā jautājiet tehniskajam direktoram par projekta būvējumiem. Atbildes privātos datus redzat tikai jūs. Privātie aktivizētāji izmanto īpašnieka atļaujas. Komandas aktivizētāji izmanto aģenta atļaujas un neiekļauj privātos datorus. Darbs ar pieteikumu nedod piekļuvi būvējumiem.",
     "revision": "Atveriet uzdevumu sadaļā Dev › Work, lai redzētu saistītos būvējumus. Būvējuma detaļās tiek parādīta pirmkoda revīzija un neatkarīgās pārbaudes rezultāts, ja tas pieejams. Pēc jaunas revīzijas augšupielādes iepriekšējais rezultāts paliek piesaistīts pārbaudītajai revīzijai."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev tālruņa lietotnēs",
-    "intro": "Tālruņa lietotnēs atveriet <strong>More</strong> un izvēlieties <strong>Dev</strong>. Tas atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong> un <strong>Failing CI</strong>, tad uzdevumi, kam vajadzīgi jūs, un uzdevumi darbā), un jebkurā ekrānā varat vilkt uz leju, lai to izlasītu vēlreiz.",
+    "intro": "Tālruņa lietotnēs atveriet <strong>Vairāk</strong> un izvēlieties <strong>Dev</strong>. Tā atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> un <strong>Model preferences</strong>, tad ticket, kuriem nepieciešama jūsu rīcība, un ticket darbā), un jebkurā ekrānā varat velkt uz leju, lai to atsvaidzinātu.",
     "items": [
       "<strong>Work</strong>: pārslēdzieties starp <strong>In progress</strong> un <strong>Done</strong> un atveriet uzdevumu.",
       "Uzdevums: izlasiet tā posmu, tā kodēšanas sesijas un <strong>What happened</strong>, un sadaļā <strong>Where it runs</strong> izvēlieties platformu vai mašīnu. Kad sesija gaida jūs, nospiediet <strong>Answer in T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Atveriet <strong>Dev → DeepTest</strong>, lai izlasītu pārskata piemēru un ar parauga datiem izmēģinātu identitātes pārbaudi un vienošanās procesu.",
-    "access": "Pēc tam atveriet <strong>Piekļuve</strong>, lai skatītu vienošanās paraugu un simulēto identitātes pārbaudes statusu. Personu saraksts tiek parādīts, ja šajā cilnē ir drošības projekts."
+    "preview": "Atveriet <strong>Dev → DeepTest</strong>, lai repozitorija kodu pārbaudītu, vai tajā nav drošības vājību. Pirms pirmās pārbaudes jūs apstiprināt savu identitāti, un jūsu organizācija paraksta DeepTest līgumu.",
+    "access": "<deepTest>Repozitorija drošības pārbaude</deepTest> izskaidro katru soli, kā lasīt atradumus un kas tos var redzēt."
+  },
+  "dashboard": {
+    "title": "Datora slodzes un konta kvotu skatīšana",
+    "steps": [
+      "Atveriet <strong>Dev → Machines</strong> un izvēlieties <strong>Live load</strong> visām mašīnām vai atveriet vienu mašīnu un izvēlieties <strong>Monitor</strong>.",
+      "Izvēlieties izkārtojumu: <strong>Gauges</strong>, <strong>Bars</strong> vai <strong>History</strong>. Jūsu izvēle tiek atcerēta ierīcē.",
+      "Skatiet <strong>CPU</strong>, <strong>GPU</strong>, <strong>Atmiņa</strong>, <strong>Disk</strong> un <strong>VRAM</strong> ar pēdējo 60 sekunžu vēsturi. <strong>Top processes</strong> uzskaita, kas izmanto mašīnu; pilna tabula ir mašīnas pašas lapā.",
+      "Skatiet <strong>Account quotas</strong> abonementu ierobežojumus kodēšanas lietotnēm, kas pierakstītas jūsu datoros, tostarp Claude Code, Codex, Kimi, Grok vietnei, Grok Build, Cursor, Antigravity un OpenCode Go. Vispirms rādīts nedēļas limits un laiks, kad tas tiks atiestatīts."
+    ],
+    "terms": [
+      {
+        "term": "Tiešraide",
+        "meaning": "Rādījumi tiek saņemti."
+      },
+      {
+        "term": "Savienojas…",
+        "meaning": "Nessie atver rādījumus."
+      },
+      {
+        "term": "Neatbild",
+        "meaning": "Dators neatbild."
+      },
+      {
+        "term": "Gaida sistēmas rādījumus",
+        "meaning": "Dators ir savienots, bet vēl nav nosūtījis rādījumus."
+      },
+      {
+        "term": "Pēdējais rādījums",
+        "meaning": "Skaitļi ir veci. Tie ir no pēdējā saņemtā ziņojuma."
+      },
+      {
+        "term": "Rādījumus nevarēja ielādēt",
+        "meaning": "Nessie nevarēja iegūt rādījumus."
+      }
+    ],
+    "after": [
+      "Datora konta kvotas var redzēt tikai persona, kas to savienojusi. Konts, kas pierakstīts vairākos datoros, tiek parādīts vienreiz un netiek saskaitīts kopā. Rādījumi tiek vākti tikai tad, kad kāds tos skata. Grok vietnes limitiem atveriet SysMon lietotni šajā datorā un pierakstieties Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Build darbības lasīšana",
+    "text": [
+      "Katrs build rāda <strong>Elapsed</strong>, <strong>Reserved</strong>, <strong>Steps</strong> un <strong>Last activity</strong>, kā arī vienu no šiem vārdiem. <strong>Ask your assistant</strong> atver sarunu ar jūsu Personal Assistant par build un ļauj tai turpināties."
+    ],
+    "terms": [
+      {
+        "term": "Gaida",
+        "meaning": "Build vēl nav sācies."
+      },
+      {
+        "term": "Nevar sākt",
+        "meaning": "Visi tam ziņotie šķēršļi ir pastāvīgi, tāpēc gaidīšana nepalīdzēs."
+      },
+      {
+        "term": "Darbojas",
+        "meaning": "Build strādā."
+      },
+      {
+        "term": "Klusums",
+        "meaning": "Build darbojas un kādu laiku neko nav izdrukājis."
+      },
+      {
+        "term": "Šķiet iestrēdzis",
+        "meaning": "Builderella neziņo nekādu izvadi, un vismaz minūti procesors un atmiņa gandrīz nemainās."
+      },
+      {
+        "term": "Lietojums nav zināms",
+        "meaning": "Nav rādījuma par to, cik daudz build izmanto."
+      },
+      {
+        "term": "Pārsniedz savu daļu",
+        "meaning": "Build izmanto vairāk nekā rezervēja. Ierobežojumi ir ieteikuma rakstura, tāpēc build tā var darīt."
+      },
+      {
+        "term": "Nav ziņojuma",
+        "meaning": "Mašīna, kurā tas darbojas, pārtrauca ziņot. Build var joprojām darboties."
+      },
+      {
+        "term": "Aptur",
+        "meaning": "Nessie gaida, kad Builderella apstiprinās tīrīšanu un atbrīvos to, ko build turēja."
+      },
+      {
+        "term": "Apturēts",
+        "meaning": "Build tika apturēts."
+      },
+      {
+        "term": "Pabeigta",
+        "meaning": "Build ir beidzies."
+      },
+      {
+        "term": "Pārbauda tīrīšanu",
+        "meaning": "Build ir beidzies, un tiek pārbaudīta tā tīrīšana."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Build apturēšana vai kopīga build atstāšana",
+    "text": [
+      "Pogas parādās tikai tad, kad jums ir build kontrole."
+    ],
+    "steps": [
+      "Atveriet build.",
+      "Build, kas darbojas, izvēlieties <strong>Apturēt build</strong>; build, kas gaida, <strong>Noņemt no rindas</strong>; bet build, uz kuru gaida arī citi, <strong>Atstāt kopīgo build</strong>.",
+      "Izlasiet apstiprinājumu. Build, kas jau sācies, atzīmējiet <strong>Saprotu, ka darbs var vēl turpināties.</strong>",
+      "Apstipriniet vai izvēlieties <strong>Turpināt darbu</strong>, ja pārdomājat."
+    ],
+    "after": [
+      "Resursi paliek rezervēti, līdz tīrīšana ir apstiprināta. Atstājot kopīgu build, tas var turpināt darboties: citi cilvēki to joprojām var izmantot, un Builderella to aptur tikai tad, ja jūs bijāt pēdējais. Ja Nessie saka, ka apturēšana nav apstiprināta, pirms vēlreiz mēģināt, pārbaudiet Builderella."
+    ]
+  },
+  "failingCi": {
+    "title": "Neizdevušos pārbaužu sekošana jūsu repozitorijos",
+    "text": [
+      "<strong>Failing CI</strong> uzskaita pull request ar neizdevušām pārbaudēm repozitorijos, kurus izvēlaties. Tas tos lasa caur komandas GitHub savienojumu, nevis caur jūsu datoriem."
+    ],
+    "steps": [
+      "Atveriet <strong>Dev → Failing CI</strong>. Ja GitHub nav savienots, izvēlieties <strong>Pārvaldīt GitHub savienojumu</strong>.",
+      "Izvēlieties <strong>Izvēlēties repozitorijus</strong>, katru atrodiet ar <strong>Meklēt GitHub repozitorijus</strong>, atzīmējiet to un izvēlieties <strong>Gatavs</strong>. Tiek pārbaudīti tikai izvēlētie repozitoriji.",
+      "Iestatiet <strong>Pull requests per repository</strong> (sākumā 3, no 1 līdz 20).",
+      "Izvēlieties <strong>Sort by</strong>: <strong>Vispirms nesen atjauninātie</strong>, <strong>Vispirms vecākie atjauninājumi</strong> vai <strong>Repozitorija nosaukums</strong>.",
+      "Izvēlieties <strong>Atsvaidzināt</strong>, lai pārbaudes nolasītu vēlreiz."
+    ],
+    "after": [
+      "Izvēlētie repozitoriji, ierobežojums un kārtošanas secība tiek saglabāti ierīcē, ko izmantojat. Ja daļu rezultātu nevarēja nolasīt, lapa norāda, ka saraksts var būt nepilnīgs, un nenorāda tos kā izturētus."
+    ]
+  },
+  "t3Permissions": {
+    "title": "T3 atļaujas darboties datorā un T3 vēstures importēšana",
+    "text": [
+      "Šie soļi ir paredzēti Windows datoriem, no datora cilnes <strong>Sessions</strong>. Pieprasījumus nosūta Nessie Computer šajā mašīnā, tāpēc nekas nav uzskaitīts, kamēr tas nepiedāvā pieprasījumu."
+    ],
+    "steps": [
+      "Atveriet datoru, izvēlieties <strong>Sessions</strong> un izvēlieties <strong>T3 execution permission</strong>.",
+      "Sadaļā <strong>Atļaut T3 darboties šajā datorā</strong> pie pieejamā pieprasījuma izvēlieties <strong>Pārskatīt pieprasījumu</strong>.",
+      "Apstipriniet pieprasījumu aizsargātajā Nessie Computer dialogā datorā un pēc tam atsvaidziniet lapu.",
+      "Ievadiet pierakstīšanās kodu un izvēlieties <strong>Apstiprināt šai komandai</strong>. Atļauja ir spēkā līdz 24 stundām. <strong>Revoke permission</strong> to beidz, bet neatsauc jau izpildīto darbu.",
+      "Lai pārnestu iepriekšējās T3 sesijas, datora īpašnieks izvēlas <strong>Importēt T3 vēsturi</strong>, tad <strong>Pieprasīt atļauju</strong> avotam, ko dators piedāvā, tad <strong>Pārskatīt atļauju</strong> un apstiprina ar pierakstīšanās kodu. Pēc tam nosūtiet pieprasījumu <strong>Importēt saglabāto T3 vēsturi</strong> un apstipriniet to Nessie Computer."
+    ],
+    "after": [
+      "Ja lapa saka, ka pašreizējs pieprasījums nav pieejams, atveriet Nessie Computer datorā un pārbaudiet, vai tā aizsargātais pakalpojums ir savienots. Ja tā saka, ka dators nav piedāvājis saglabātu T3 avotu, vēstures importēšanai nav nekā. Importēšanas atļaujas atsaukšana neizdzēš jau nokopēto vēsturi."
+    ]
   }
 }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai deixar o agente de um café escrever um email a um cliente, que só sai depois da sua confirmação. Vai aprovar um, recusar outro e encontrar as duas decisões. O Nessie pergunta antes de cada email que um agente escreve a partir do seu próprio endereço. Basta ativar essa capacidade; não há uma definição de aprovação separada para escolher."
+    ],
+    "items": [
+      "Ter um agente que criou. Este tutorial usa o Menu writer, de <firstAgent>Criar o seu primeiro agente</firstAgent>.",
+      "O email tem de estar configurado no seu Nessie. Se não estiver, as <email>definições de email</email> do agente dizem <strong>O email ainda não está disponível aqui.</strong>",
+      "Ser proprietário ou administrador da organização para ler o registo de auditoria no último passo. Veja <roles>níveis de acesso</roles>.",
+      "Ter um endereço de email seu, para fazer de cliente."
+    ]
+  },
+  "allow": {
+    "title": "1. Deixar o agente escrever emails",
+    "steps": [
+      "Abra <strong>Admin</strong>, depois <strong>Agentes</strong>, escolha <strong>Partilhados</strong> e selecione o Menu writer. Escolha <strong>Avançado</strong>, depois <strong>Acesso</strong>, e vá a <strong>Email</strong>. Vê o endereço de email do agente.",
+      "Ative <strong>Receber email</strong>. As pessoas da sua equipa já podem escrever ao agente, e o interruptor seguinte fica disponível.",
+      "Ative <strong>Pode escrever emails para enviar</strong>. Por baixo, lê <strong>Carrega em Enviar em cada um.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Pedir um email e aprová-lo",
+    "steps": [
+      "No topo da página do agente, carregue em <strong>Abrir conversa</strong>. Envie isto, pondo o seu próprio endereço onde está [your address]: «Envia um email para [your address] com o assunto A sua encomenda de catering. Diz que vamos entregar 20 almoços na sexta-feira às 12:00 e assina em nome do café.»",
+      "Aguarde o cartão com o título <strong>Email a enviar</strong>. Leia para quem vai, o assunto e a mensagem. Ainda não foi enviado nada.",
+      "Carregue em <strong>Enviar email</strong>. O cartão fecha, o Menu writer continua e o email vai para o seu endereço."
+    ],
+    "after": [
+      "Um cartão sem resposta expira ao fim de 30 minutos, e nada é enviado."
+    ]
+  },
+  "decline": {
+    "title": "3. Recusar um",
+    "steps": [
+      "Na mesma conversa, envie: «Envia outra vez um email para o mesmo endereço a dizer que a entrega passa a ser gratuita.» Aparece um novo cartão <strong>Email a enviar</strong>.",
+      "Carregue em <strong>Cancelar</strong>. O cartão fecha e o email não é enviado. Para obter outra mensagem, diga ao Menu writer o que deve mudar."
+    ]
+  },
+  "history": {
+    "title": "4. Encontrar as suas decisões",
+    "text": [
+      "O cartão não fica na conversa depois de responder. O registo de auditoria guarda o histórico."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong>, depois <strong>Segurança</strong>, depois <strong>Registo de auditoria</strong>. Isto exige ser proprietário ou administrador da organização.",
+      "Encontre as entradas <strong>Aprovação aprovada</strong> e <strong>Aprovação rejeitada</strong>. Pode restringir a lista com <strong>O quê</strong>. Carregue numa entrada para ver quem decidiu e quando."
+    ]
+  },
+  "check": {
+    "title": "Verifique se funcionou",
+    "text": [
+      "Terminou quando o primeiro email está na sua caixa de entrada, o segundo nunca chega e o registo de auditoria mostra as duas decisões. Se não aparecer nenhum cartão, verifique estes pontos."
+    ],
+    "items": [
+      "O agente diz que não consegue enviar email. Verifique se <strong>Receber email</strong> e <strong>Pode escrever emails para enviar</strong> estão ambos ativos. Veja <email>o seu endereço de email</email>.",
+      "Não criou o agente. O cartão é para o proprietário do agente responder. Veja <ownership>quem pode alterar um agente</ownership>."
+    ]
+  },
+  "next": {
+    "title": "O que fazer a seguir",
+    "items": [
+      "<cards>Responder ao que um agente pede</cards>, incluindo outros tipos de cartão.",
+      "<audit>Pesquisar no registo de auditoria</audit>.",
+      "<customer>Responder a clientes a partir de uma só caixa de entrada</customer>."
+    ]
+  }
+}

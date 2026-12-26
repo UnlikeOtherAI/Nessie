@@ -48,7 +48,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Agentti: <strong>Ylläpito</strong> › <strong>Agentit</strong> › <strong>Jaetut</strong>, sitten sen <strong>Käyttöoikeudet</strong>- ja <strong>Asetukset</strong>-välilehdet.",
+      "Agentti: <strong>Ylläpito</strong> › <strong>Agentit</strong> › <strong>Jaetut</strong>, sitten sen välilehti <strong>Tietoja</strong> ja <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>.",
       "Lähde: <strong>Docs</strong>, kansio, jossa listasi on, sitten <strong>Jakaminen ja asetukset</strong>.",
       "Kanava: <strong>Ylläpito</strong> › <strong>Clients</strong>, sitten kanavan sivu.",
       "Tulos: <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>, ja tietueet kohdissa <strong>Clients</strong> › <strong>Kontaktit</strong> ja <strong>Yritykset</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Avaa <strong>Docs</strong> ja kansio, jossa lista ja tarjousdokumenttisi ovat.",
       "Avaa <strong>Jakaminen ja asetukset</strong>. Kohdassa <strong>Käyttöoikeuden omaavat agentit</strong> valitse agentti ja odota, kunnes <strong>Tallennetaan…</strong> katoaa.",
-      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä tarkista, että <strong>Tietopankki</strong>- ja <strong>Spreadsheets</strong>-työkalut ovat päällä. Ilman niitä agentti ei pysty avaamaan kansiota, joka sille annettiin."
+      "Agentin kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> tarkista, että työkalut <strong>Tietopankki</strong> ja <strong>Spreadsheets</strong> ovat päällä. Ilman niitä agentti ei voi avata kansiota, joka sille annettiin."
     ],
     "after": [
       "Jaa vain yksi kansio, jonka työ tarvitsee, älä koko tilaa. Agentti näkee vain sen, minkä jaat sille."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Anna sen tutkia",
     "text": [
-      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä hae työkaluista sanalla <strong>web</strong> ja kytke päälle <strong>Web Search</strong> ja <strong>Web Fetch</strong>. Se riittää, jotta yritysten verkkosivut, hakemistot ja julkiset yritysrekisterit voi lukea."
+      "Agentin kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> etsi työkaluista sana <strong>web</strong> ja kytke päälle <strong>Web Search</strong> ja <strong>Web Fetch</strong>. Se riittää, jotta yritysten verkkosivuja, hakemistoja ja julkisia yritysrekistereitä voi lukea."
     ],
     "after": [
       "Verkkosivu, joka vaatii kirjautumisen tai ei näytä sisältöään yksinkertaisella haulla, tarvitsee selaimen. Se on erillinen oikeus omistajalta tai ylläpitäjältä: katso <browsers>Selaimia käyttävät agentit</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Anna sen säilyttää löydöksensä",
     "steps": [
-      "Agentin <strong>Käyttöoikeudet</strong>-välilehdeltä etsi <strong>DeepCRM</strong>-osio.",
+      "Agentin kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> etsi osio <strong>DeepCRM</strong>.",
       "Kytke päälle ryhmät tietueiden lukemiseen sekä tietueiden ja muistiinpanojen luomiseen ja päivittämiseen. Jätä poistaminen pois.",
       "Työkalu, joka on merkitty <strong>Pois päältä, kunnes omistaja tai ylläpitäjä myöntää sen</strong>, tarvitsee jomman kumman heistä kytkemään sen päälle."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Valmistelu ei lähetä mitään. Kaikki tiimissä voivat lukea Lähtevät, mutta vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit.",
+      "Valmistelu ei lähetä mitään. Kaikki tiimissä voivat lukea Lähtevät, mutta vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit. Vaikka tehtävä olisi yksityinen, hyväksymiskortissa kerrotaan, että koko tiimi voi lukea luonnokset.",
       "Agentin tutkimus toimii sen mallilla ja käyttää tiimisi krediittejä, ellei sen malli toimi tietokoneella, joka on sinun: katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
       "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>.",
       "Agentti lukee kanaviensa Lähtevät jokaisessa listassa, myös mitä lähetettiin, saapuiko se perille ja kirjoittiko asiakas takaisin. Käytä asiakastietojen viikoittaiseen tarkasteluun yksityistä aikataulua. Omistajalla on oltava pääsy tietoihin, ja hänen on hyväksyttävä tehtävä ja paikka, johon agentti julkaisee tulokset.",

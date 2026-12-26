@@ -31,10 +31,8 @@ struct DocsTicketLinkPicker: View {
         isLoading: busy
       ) { Task { await copy(refused) } }
       .disabled(busy)
-      .nessiePageMargin()
     } else {
       NessieSearchField(text: $query, placeholder: docsText("ticket.selectDocument"))
-        .nessiePageMargin()
       if needle.isEmpty {
         DocsTicketBrowser(api: api, disabled: busy) { page in Task { await link(page) } }
       } else {

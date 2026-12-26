@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie richten einen gemeinsamen Ordner für die Unterlagen des Gastraums eines Cafés ein, legen eine geschriebene Seite und eine hochgeladene Datei hinein, lassen eine Kollegin oder einen Kollegen und einen Agenten hinein und lassen den Agenten eine Frage daraus beantworten."
+    ],
+    "items": [
+      "Eine Kollegin oder ein Kollege, der schon in Ihrem Team ist. Siehe <firstTeam>Team einrichten und Personen einladen</firstTeam>.",
+      "Ein eigener Agent, mit dem Sie sprechen können, mit einem gewählten Modell. Siehe <firstAgent>Ihren ersten Agenten erstellen</firstAgent>.",
+      "Eine kurze Textdatei auf Ihrem Computer namens <strong>price-list.txt</strong> mit zwei Zeilen: <em>Flat White 3.20</em> und <em>Hafermilch 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Bereich erstellen",
+    "text": [
+      "Ein Bereich ist ein gemeinsamer Ordner mit eigenem Zugriff. Sie legen einen an, damit diese Dokumente zu einer Gruppe gehören und nicht nur Ihnen allein."
+    ],
+    "steps": [
+      "Wählen Sie in der linken Leiste <strong>Docs</strong>. Dokumente öffnet sich für das Team, in dem Sie sind.",
+      "Wählen Sie <strong>Neu</strong> → <strong>Bereich…</strong>. Der Dialog <strong>Bereich erstellen</strong> öffnet sich.",
+      "Tippen Sie bei <strong>Namen</strong> <strong>Gastraum</strong> ein, lassen Sie <strong>Sichtbarkeit</strong> auf <strong>Privat</strong>, setzen Sie unter <strong>Agenten</strong> einen Haken bei Ihrem Agenten und wählen Sie <strong>Bereich erstellen</strong>. <strong>Gastraum</strong> erscheint unter <strong>Bereiche</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Dokumente hinzufügen",
+    "steps": [
+      "Öffnen Sie <strong>Gastraum</strong> und wählen Sie <strong>Neu</strong> → <strong>Dokument</strong>. Ein Editor öffnet sich.",
+      "Tippen Sie als Titel <strong>Öffnungszeiten</strong> ein und im Text <em>Wir öffnen täglich von 8 bis 17 Uhr. Donnerstags und freitags haben wir bis 21 Uhr geöffnet.</em> Wählen Sie dann <strong>Veröffentlichen</strong>. Die Seite wird im Ordner aufgeführt; ein Entwurf würde von der Suche nicht gefunden.",
+      "Wählen Sie im Ordner wieder <strong>Neu</strong> → <strong>Hochladen…</strong> und wählen Sie <strong>price-list.txt</strong>. Der Fortschritt zeigt sich unten im Ordner, dann steht die Datei neben Ihrer Seite."
+    ]
+  },
+  "share": {
+    "title": "3. Kollegin oder Kollegen hineinlassen",
+    "steps": [
+      "Wählen Sie bei geöffnetem <strong>Gastraum</strong> <strong>Teilen & Einstellungen</strong>, die Schaltfläche mit den Reglern in der Werkzeugleiste. Der Dialog <strong>Bereichseinstellungen</strong> öffnet sich. Ihr Agent ist unter <strong>Agenten mit Zugriff</strong> schon angehakt.",
+      "Setzen Sie unter <strong>Personen mit Zugriff</strong> einen Haken bei Ihrer Kollegin oder Ihrem Kollegen und wählen Sie dann <strong>Schließen</strong>. Die Änderung wird gespeichert, sobald Sie sie vornehmen, und Ihre Kollegin oder Ihr Kollege findet <strong>Gastraum</strong> nun in der eigenen <strong>Docs</strong>."
+    ],
+    "after": [
+      "Ein <strong>privater</strong> Bereich ist für Sie und die Personen und Agenten offen, die Sie hinzufügen. Siehe <spaceSettings>Ändern, wer in einem Bereich ist</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Ihren Agenten fragen",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong>, wählen Sie Ihren Agenten und dann <strong>Unterhaltung öffnen</strong>.",
+      "Senden Sie: <em>Bitte nutzen Sie die Dokumente von Gastraum: Wann schließen wir freitags, und was kostet ein Flat White mit Hafermilch?</em> Der Agent durchsucht den Bereich und antwortet."
+    ],
+    "after": [
+      "Die Antwort sollte <strong>21:00</strong> und <strong>3.60</strong> lauten."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Der Agent nennt beide Zahlen aus Ihren zwei Dokumenten. Wenn er sagt, dass er sie nicht finden kann:"
+    ],
+    "items": [
+      "Öffnen Sie <strong>Gastraum</strong> → <strong>Teilen & Einstellungen</strong> und prüfen Sie, dass Ihr Agent unter <strong>Agenten mit Zugriff</strong> angehakt ist.",
+      "Wenn die Seite als <strong>Entwurf</strong> markiert ist, öffnen Sie sie und wählen Sie <strong>Veröffentlichen</strong>. Eine Datei, die Sie gerade erst hochgeladen haben, braucht einen Moment, bevor sie durchsuchbar ist; fragen Sie dann noch einmal. Siehe <files>Dateien hochladen und öffnen</files>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<write>Ein Dokument schreiben und veröffentlichen</write>: Entwürfe, Labels und Links zwischen Seiten.",
+      "<visibility>Wer was sehen kann</visibility> und <ask>Einen Agenten bitten, zu lesen oder zu schreiben</ask>.",
+      "<channel>Einen Kanal starten und mit Ihrem Team sprechen</channel>.",
+      "<scheduled>Einen Agenten etwas nach Zeitplan erledigen lassen</scheduled>."
+    ]
+  }
+}

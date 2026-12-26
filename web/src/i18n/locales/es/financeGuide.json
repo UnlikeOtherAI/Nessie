@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Finanzas es donde un equipo lleva sus libros: cuentas, recibos, extractos bancarios, facturas de proveedor, facturas emitidas y nóminas. Cada equipo tiene sus propios registros, y no se comparte nada entre equipos.",
+      "Finanzas registra dinero. Registrar un movimiento o un pago no mueve ningún dinero en tu banco."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "text": [
+      "Selecciona tu equipo y después abre <strong>Finanzas</strong> en la navegación principal. Solo ves las entradas del menú a las que tienes acceso."
+    ],
+    "items": [
+      "<strong>Finanzas</strong> (el resumen) y <strong>Mi nómina y mis gastos</strong>.",
+      "<strong>Ingresos y gastos</strong>: <strong>Recibos</strong>, <strong>Transacciones</strong>, <strong>Cuentas</strong>, <strong>Proveedores y facturas pendientes</strong> y <strong>Conciliación bancaria</strong>.",
+      "<strong>Ventas</strong>: <strong>Facturas</strong>, <strong>Notas de abono</strong>, <strong>Pagos recibidos</strong> y <strong>Clientes</strong>.",
+      "<strong>Personal y nóminas</strong> y <strong>Contabilidad</strong>: nóminas, cierre mensual, cumplimiento, informes y libro mayor general.",
+      "<strong>Ajustes de finanzas</strong>: también en <strong>Admin</strong> › <strong>Ajustes de finanzas</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Acepta las condiciones de Finanzas",
+    "text": [
+      "Cada persona acepta las condiciones una vez antes de usar Finanzas, incluidas <strong>Mi nómina y mis gastos</strong>, <strong>Ajustes de finanzas</strong> y las herramientas de Finanzas que un agente usa por ti."
+    ],
+    "steps": [
+      "Abre <strong>Finanzas</strong>. Se abre la ventana <strong>Condiciones y aviso legal de Finanzas y del agente CFO</strong>.",
+      "Lee las condiciones y baja hasta el final. Se activan las cuatro declaraciones que hay debajo.",
+      "Marca las cuatro declaraciones. <strong>Aceptar y continuar</strong> se activa.",
+      "Elige <strong>Aceptar y continuar</strong>. Se abre Finanzas. Si eliges <strong>Rechazar y salir</strong>, vuelves a Canales."
+    ],
+    "after": [
+      "Las cuatro declaraciones dicen que Nessie es una herramienta de software e IA y no es una firma autorizada, un asesor fiscal, un auditor ni una firma de contabilidad; que tú y tu empresa comprobáis las cifras y sois responsables de presentar y pagar; que la IA, los cálculos y los datos de terceros pueden ser erróneos, así que una persona competente debe revisarlos; y que aceptas la limitación de responsabilidad de la cláusula 1.",
+      "Los textos en inglés y en checo son los que tienen validez. Cuando se publica una versión nueva de las condiciones, se te pide que las aceptes de nuevo."
+    ]
+  },
+  "access": {
+    "title": "Elige quién puede usar los libros",
+    "text": [
+      "Ser propietario o administrador del equipo no abre por sí mismo los registros de Finanzas. El acceso al libro de caja y a la nómina se conceden por separado."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Acceso</strong>.",
+      "Elige una persona en <strong>Miembro del equipo</strong>.",
+      "En <strong>Rol en el libro de caja</strong>, elige <strong>Lector del libro de caja</strong> o <strong>Contable</strong>. Elige <strong>Sin rol asignado</strong> para quitar el rol.",
+      "Elige <strong>Guardar rol</strong>."
+    ],
+    "after": [
+      "Un <strong>Lector del libro de caja</strong> puede ver el libro de caja. Un <strong>Contable</strong> también puede registrar movimientos, editar recibos y conciliar asientos bancarios. Anular un recibo y desconectar un banco necesitan un permiso aparte que el rol Contable no incluye; un administrador de la plataforma lo añade en Reglas de acceso.",
+      "El formulario de roles solo se muestra al propietario o administrador del equipo a quien un administrador de la plataforma haya permitido transmitir estos permisos. No puedes asignarte un rol del libro de caja a ti mismo, y los invitados no aparecen en la lista.",
+      "Los <strong>Roles de nóminas</strong> están en la misma pantalla: <strong>Responsable de nóminas</strong>, <strong>Aprobación de nóminas</strong>, <strong>Configuración de nóminas</strong> y <strong>Contabilidad (solo lectura)</strong>. El único propietario o administrador activo de un equipo puede elegir <strong>Tú</strong> para los roles de responsable, aprobación y configuración. Consulta <financePayroll>Nóminas</financePayroll>.",
+      "Un administrador de la plataforma gestiona en Reglas de acceso los permisos de facturas, notas de abono, borradores, emisores y liquidaciones. Registrar un pago y aplicarlo a una factura necesitan permisos de liquidaciones."
+    ]
+  },
+  "overview": {
+    "title": "Lee el resumen de Finanzas",
+    "text": [
+      "<strong>Finanzas</strong> › <strong>Finanzas</strong> muestra lo que está pendiente y lo que tienes. Tiene botones para <strong>Añadir recibo</strong> y, si puedes crear facturas, <strong>Nueva factura</strong>."
+    ],
+    "items": [
+      "<strong>Por hacer</strong> enumera los <strong>Recibos pendientes de registrar</strong> y los <strong>Movimientos bancarios sin conciliar</strong>, cada uno con un número. Cuando no hay nada pendiente, indica que tus recibos y movimientos bancarios están al día.",
+      "<strong>Saldos de tesorería</strong> muestra los saldos hasta la fecha impresa encima, con un botón <strong>Informes</strong>.",
+      "Si puedes ver las facturas, el resumen también recoge los saldos de facturas y los <strong>Vencimientos contractuales</strong>. Consulta <financeInvoicing>Facturación</financeInvoicing>."
+    ],
+    "after": [
+      "Un equipo nuevo ve primero estos pasos: <strong>Añade la cuenta desde la que pagas</strong>, <strong>Registra tu primer recibo o importa un extracto bancario</strong> y <strong>Configura la facturación cuando vayas a facturar a un cliente</strong>.",
+      "Sin acceso a los libros, puedes seguir entregando recibos y ver tu propia nómina en <strong>Mi nómina y mis gastos</strong>. Finanzas también se está probando con un número limitado de equipos, y cuando no está abierto al tuyo, el resumen lo indica."
+    ]
+  },
+  "entities": {
+    "title": "Configura tus entidades empresariales",
+    "text": [
+      "Una entidad empresarial es una empresa, un autónomo, una sociedad o un conjunto de libros personales. Añade una por cada negocio del que tu equipo lleva registros."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Entidades</strong>.",
+      "Elige <strong>Añadir entidad comercial</strong>. Se abre el formulario.",
+      "Introduce el <strong>Nombre de la entidad</strong>, el <strong>País</strong> (un país de la UE o el Reino Unido), el <strong>Tipo de entidad</strong> y la <strong>Moneda</strong>. La moneda se rellena a partir del país.",
+      "Añade los datos de registro y fiscales que correspondan. Marca <strong>Establecer como entidad predeterminada</strong> si es el negocio principal.",
+      "Elige <strong>Guardar entidad</strong>. El negocio aparece en la lista."
+    ],
+    "after": [
+      "En la lista puedes abrir la <strong>Configuración de facturas</strong>, abrir el calendario de cumplimiento del negocio, o elegir <strong>Hacer predeterminada</strong> o <strong>Archivar</strong>. No hay forma de editar un negocio guardado en esta pantalla. El primer negocio que añades asume los registros que había antes.",
+      "<strong>Cuentas</strong>, <strong>Transacciones</strong>, <strong>Recibos</strong>, proveedores y conciliación bancaria muestran los libros del negocio predeterminado. Elegir otro negocio en el resumen cambia la configuración de facturas y las vistas de facturas y cumplimiento, no el libro de caja. <strong>Hacer predeterminada</strong> cambia qué libro de caja ve todo el equipo."
+    ]
+  },
+  "phone": {
+    "title": "Usa Finanzas en tu teléfono",
+    "text": [
+      "En tu teléfono, abre Finanzas desde la barra de pestañas o desde Clientes."
+    ],
+    "items": [
+      "Abre <strong>Filtros</strong> junto al título de una lista para buscar o reducir los resultados. El número del icono indica cuántos filtros están activos.",
+      "Cuando añades un recibo en un iPhone o un teléfono Android, <strong>Fotografiar el recibo</strong> usa la cámara.",
+      "Tus negocios están en <strong>Entidades</strong> en el resumen."
+    ]
+  },
+  "assistant": {
+    "title": "Pide ayuda en una página de Finanzas",
+    "text": [
+      "Cada página de Finanzas tiene un panel de <strong>Ayuda</strong> que explica la página. Puedes mostrarlo u ocultarlo. Cuando el chat del asistente está activado, puede explicarte los pasos y ayudarte a encontrar una página. No puede leer los nombres, importes ni archivos que se muestran en tu pantalla."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Libro de caja",
+        "meaning": "Las cuentas de tu equipo y el dinero que entra y sale de ellas."
+      },
+      {
+        "term": "Entidad empresarial",
+        "meaning": "Un negocio cuyos libros lleva tu equipo."
+      },
+      {
+        "term": "Negocio predeterminado",
+        "meaning": "El negocio cuyo libro de caja ve el equipo."
+      },
+      {
+        "term": "Conciliar",
+        "meaning": "Comprobar que el extracto del banco y tus registros coinciden."
+      },
+      {
+        "term": "Contabilizado",
+        "meaning": "Registrado en los libros. Un registro contabilizado se corrige con un asiento contrario, no se borra."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Las guías de Finanzas",
+    "items": [
+      "<financeCash>Libro de caja</financeCash>: cuentas, transacciones y recibos.",
+      "<financeBank>Banco y conciliación</financeBank>: conexiones bancarias y extractos.",
+      "<financeSuppliers>Proveedores y facturas pendientes</financeSuppliers>: lo que debes.",
+      "<financeInvoicing>Facturación</financeInvoicing>: facturas, notas de abono y pagos recibidos.",
+      "<financeLedger>Libro mayor general e informes</financeLedger>: diarios, extractos y cierre mensual.",
+      "<financePayroll>Nóminas</financePayroll>: personas, ejecuciones de nómina y recibos de nómina.",
+      "<financeCompliance>Cumplimiento</financeCompliance>: plazos y registros.",
+      "<financeAgents>Xero, agentes y aprobaciones</financeAgents>: revisar lo que los agentes y los programas conectados piden hacer."
+    ]
+  }
+}

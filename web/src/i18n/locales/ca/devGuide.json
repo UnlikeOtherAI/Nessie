@@ -8,7 +8,7 @@
     "items": [
       "A Dev, obriu Treball i trieu Fluxos de treball. Comenceu amb una plantilla o un llenç buit. Toqueu un pas per editar-lo. Deseu l’esborrany i publiqueu una versió. Editeu el pla del tiquet a les dependències.",
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
-      "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les teves sessions de T3 Code, sota <strong>T3 Sessions</strong>; prem-hi per obrir o tancar la llista.",
+      "El menú de Dev té sis pàgines, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després <strong>Et necessita</strong> i <strong>Tickets en curs</strong>, amb una fila per ticket. Les teves sessions de T3 Code són sota <strong>T3 Sessions</strong>; prem-la per obrir o tancar la llista.",
       "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",
       "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt. <strong>Monitor</strong> mostra en un gràfic l’ús del processador i de la gràfica durant els últims 60 segons; a les aplicacions per a telèfon i tauleta, toca el gràfic per llegir un moment concret."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie s’hi connecta des de fora, com a aplicació</strong>, i només quan el desenvolupador ho decideix. El desenvolupador aprova la connexió a T3 Code i la pot revocar allà.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador.",
       "A Dev, obre la sessió local de T3 Code per llegir missatges anteriors, enviar instruccions o aturar una execució. No cal tornar a iniciar la sessió. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
-      "<strong>Nessie només llegeix els fils que ha iniciat per a tiquets.</strong> Els altres fils de T3 Code d’un desenvolupador no es llisten ni es llegeixen mai a Nessie. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
+      "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador, amb el nom del projecte i de la feina, per exemple <strong>Lloc web: Corregeix el formulari d’inici de sessió</strong>. Un sol fil fa tot el tiquet: el codi, les proves i la revisió del canvi. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
     ],
     "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada."
   },
@@ -89,7 +89,7 @@
       "<strong>Your computers (Els teus ordinadors):</strong> la teva feina va primer. Només accepten tiquets de l’equip quan els prestes.",
       "<strong>Shared with you (Compartits amb tu):</strong> ordinadors d’altres persones que pots fer servir."
     ],
-    "columns": "Una icona verda indica que l’ordinador està connectat. Cada fila mostra quantes <strong>Coding sessions</strong> s’executen de les que permet la màquina (<strong>4 of 6 in use</strong>, és a dir, 4 de 6 en ús) i, a sota, <strong>Taking work</strong> (Accepta feina) o per què no; si s’hi poden executar <strong>Builds</strong> (Compilacions); i la seva <strong>Load</strong> (Càrrega), CPU i memòria. La càrrega es llegeix mentre la pàgina és oberta; <strong>No reading</strong> (Sense lectura) vol dir que la màquina no ha informat en els últims 30 segons, sovint perquè està fora de línia. Tria <strong>Live load</strong> (Càrrega en directe) per veure les lectures en viu de totes les màquines.",
+    "columns": "Una icona verda vol dir que l’ordinador és en línia. Cada fila mostra quantes <strong>Sessions de codi</strong> s’executen de les que permet la màquina (<strong>4 of 6 in use</strong>) i, a sota, <strong>Taking work</strong> o per què no; si poden executar-se <strong>Builds</strong>; i la seva <strong>Càrrega</strong>, CPU i memòria. La càrrega es llegeix mentre la pàgina és oberta; <strong>No reading</strong> vol dir que la màquina no ha informat els últims 30 segons, sovint perquè és fora de línia. Tria <strong>Live load</strong> per veure les lectures en directe de totes les màquines, o <strong>Builds</strong> per als builds de l’equip.",
     "t3": "La secció <strong>T3 Code</strong> de baix llista les connexions de T3 Code que fa servir Dev, si cadascuna està <strong>Connected</strong> (Connectada) i l’ordinador on s’executa (<strong>Runs on</strong>, S’executa a).",
     "figure": {
       "alt": "La pàgina Machines de Dev: màquines de l’equip, els teus ordinadors i ordinadors compartits amb tu, cadascun amb les sessions de programació en ús, les compilacions i la càrrega, i després les connexions de T3 Code.",
@@ -100,6 +100,7 @@
     "intro": "Builderella distribueix les compilacions i les proves entre els ordinadors disponibles. Si no apareix el tauler, comprova que Nessie Computer estigui connectat a l’ordinador del controlador.",
     "dashboard": "Al teu Nessie Computer privat que executa el controlador, inicia la sessió amb bella login i permet Builderella a les aplicacions locals. A Dev › Builderella tria un grup i inicia la sessió amb el teu testimoni de Builderella. Canviar de grup tanca la sessió.",
     "adaptive": "A Builderella, obriu Machines per comparar l’ús mitjà de la CPU i els límits temporals de les tasques noves. Seleccioneu una màquina per veure per què se n’ha reduït el límit i com avança la recuperació.",
+    "caching": "Overview mostra la cobertura de la memòria cau en les compilacions recents, i Jobs etiqueta les execucions amb Warm cache, Cold cache, Cached o No cache juntament amb el filtre Needs optimization. Obre una tasca per revisar els consells d’optimització i la memòria o CPU sobreassignada, o consulta Queue per veure suggeriments de neteja de la cua.",
     "title": "Dev › Machines › Builds",
     "text": "Amb accés a Builderella de l’equip, compareu la CPU i la memòria reservades amb l’ús real. Obriu una compilació per revisar els passos i l’espera. La durada no prova cap bloqueig. Demaneu a l’assistent que ho investigui. Aturar-la requereix permís i confirmació separada. Els recursos s’alliberen després de la neteja. Una compilació compartida pot continuar sense vosaltres. Si falten lectures, demana a un administrador que comprovi la connexió de l’equip i el teu accés al projecte i a l’ordinador. Al xat del projecte, pregunta al director tècnic per les compilacions del projecte. Només tu veus les dades privades de la resposta. Els activadors privats fan servir els permisos del propietari. Els de l’equip fan servir els permisos de l’agent i exclouen els ordinadors privats. Treballar en un tiquet no dona accés a les compilacions.",
     "revision": "Obriu un tiquet a Dev › Work per veure les compilacions vinculades. Els detalls mostren la revisió del codi font i el resultat de la comprovació independent quan està disponible. Si pugeu una revisió nova, el resultat anterior continua vinculat a la revisió comprovada."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev a les aplicacions per a telèfon",
-    "intro": "A les aplicacions per a telèfon, obriu <strong>More</strong> i trieu <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, després els tiquets que t’esperen i els tiquets en curs), i pots baixar el dit des de dalt a qualsevol pantalla per tornar-la a llegir.",
+    "intro": "A les aplicacions del telèfon, obre <strong>Més</strong> i tria <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després els tickets que et necessiten i els tickets en curs), i pots estirar cap avall a qualsevol pantalla per tornar-lo a llegir.",
     "items": [
       "<strong>Work</strong>: canvia entre <strong>In progress</strong> i <strong>Done</strong> i obre un tiquet.",
       "Un tiquet: llegeix-ne l’etapa, les sessions de programació i <strong>What happened</strong>, i tria la plataforma o la màquina a <strong>Where it runs</strong>. Quan una sessió t’espera, prem <strong>Answer in T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Obre <strong>Dev → DeepTest</strong> per llegir un informe d’exemple i provar la verificació de la identitat i l’acord amb dades de mostra.",
-    "access": "Després, obre <strong>Accés</strong> per veure l’acord d’exemple i l’estat simulat de la teva identitat. La llista de persones apareix quan hi ha un projecte de seguretat en aquesta pestanya."
+    "preview": "Obre <strong>Dev → DeepTest</strong> per fer revisar el codi d’un repositori per detectar punts febles de seguretat. Abans de la primera revisió verifiques la teva identitat i la teva organització signa l’acord de DeepTest.",
+    "access": "<deepTest>Fes una revisió de seguretat d’un repositori</deepTest> explica cada pas, com llegir els resultats i qui els pot veure."
+  },
+  "dashboard": {
+    "title": "Mira la càrrega d’un ordinador i les quotes dels comptes",
+    "steps": [
+      "Obre <strong>Dev → Machines</strong> i tria <strong>Live load</strong> per a totes les màquines, o obre una màquina i tria <strong>Monitor</strong>.",
+      "Tria una disposició: <strong>Indicadors</strong>, <strong>Barres</strong> o <strong>Historial</strong>. La teva elecció es recorda al dispositiu.",
+      "Llegeix <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memòria</strong>, <strong>Disc</strong> i <strong>VRAM</strong>, amb l’historial dels últims 60 segons. <strong>Processos principals</strong> llista el que fa servir la màquina, amb la taula completa a la pàgina de la mateixa màquina.",
+      "Llegeix <strong>Quotes de comptes</strong> per als límits de subscripció de les aplicacions de codi que tenen sessió iniciada als teus ordinadors, incloent Claude Code, Codex, Kimi, el lloc web de Grok, Grok Build, Cursor, Antigravity i OpenCode Go. La quota setmanal es mostra primer, amb el temps en què es reinicia."
+    ],
+    "terms": [
+      {
+        "term": "En directe",
+        "meaning": "Les lectures estan arribant."
+      },
+      {
+        "term": "Connectant…",
+        "meaning": "Nessie està obrint les lectures."
+      },
+      {
+        "term": "No respon",
+        "meaning": "L’ordinador no respon."
+      },
+      {
+        "term": "Esperant les lectures del sistema",
+        "meaning": "L’ordinador està connectat però encara no ha enviat lectures."
+      },
+      {
+        "term": "Última lectura",
+        "meaning": "Les xifres són antigues. Són de l’últim informe rebut."
+      },
+      {
+        "term": "No s’han pogut carregar les lectures",
+        "meaning": "Nessie no ha pogut obtenir les lectures."
+      }
+    ],
+    "after": [
+      "Només la persona que ha connectat un ordinador pot veure les seves quotes de comptes. Un compte amb sessió iniciada a diversos ordinadors es mostra una vegada i no se suma. Les lectures es recullen només mentre algú les està mirant. Per als límits del lloc web de Grok, obre l’aplicació SysMon en aquest ordinador i inicia sessió a Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Llegeix què està fent un build",
+    "text": [
+      "Cada build mostra <strong>Transcorregut</strong>, <strong>Reservat</strong>, <strong>Passos</strong> i <strong>Última activitat</strong>, amb una d’aquestes paraules. <strong>Pregunta al teu assistent</strong> obre una conversa amb el teu Personal Assistant sobre el build i la deixa en marxa."
+    ],
+    "terms": [
+      {
+        "term": "Esperant",
+        "meaning": "El build no ha començat."
+      },
+      {
+        "term": "No es pot començar",
+        "meaning": "Cada obstacle informat és permanent, així que esperar no servirà de res."
+      },
+      {
+        "term": "En execució",
+        "meaning": "El build està treballant."
+      },
+      {
+        "term": "Silenci",
+        "meaning": "El build s’executa i fa temps que no ha imprès res."
+      },
+      {
+        "term": "Sembla bloquejat",
+        "meaning": "Builderella no informa de cap sortida, i durant almenys un minut el processador i la memòria gairebé no han canviat."
+      },
+      {
+        "term": "Ús desconegut",
+        "meaning": "No hi ha cap lectura de quant està fent servir el build."
+      },
+      {
+        "term": "Per sobre de la seva part",
+        "meaning": "El build fa servir més del que ha reservat. Els límits són orientatius, així que els builds ho poden fer."
+      },
+      {
+        "term": "Sense informe",
+        "meaning": "La màquina que l’executa ha deixat d’informar. El build podria seguir en marxa."
+      },
+      {
+        "term": "Aturant",
+        "meaning": "Nessie espera que Builderella confirmi la neteja i l’alliberament del que tenia reservat el build."
+      },
+      {
+        "term": "Aturat",
+        "meaning": "El build s’ha aturat."
+      },
+      {
+        "term": "Acabada",
+        "meaning": "El build ha acabat."
+      },
+      {
+        "term": "Comprovant la neteja",
+        "meaning": "El build ha acabat i se’n comprova la neteja."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Atura un build o deixa un de compartit",
+    "text": [
+      "Els botons només apareixen quan tens el control del build."
+    ],
+    "steps": [
+      "Obre el build.",
+      "Tria <strong>Atura el build</strong> per a un build en marxa, <strong>Elimina de la cua</strong> per a un que espera, o <strong>Deixa el build compartit</strong> per a un que també esperen altres.",
+      "Llegeix la confirmació. Per a un build que ja ha començat, marca <strong>Entenc que el treball pot encara estar en curs.</strong>",
+      "Confirma, o tria <strong>Segueix executant</strong> si t’ho repenses."
+    ],
+    "after": [
+      "Els recursos es mantenen reservats fins que es confirma la neteja. Deixar un build compartit pot permetre que continuï en marxa: altres persones encara el poden fer servir, i Builderella l’atura només si ets l’últim. Si Nessie diu que l’aturada no està confirmada, comprova Builderella abans de tornar-ho a intentar."
+    ]
+  },
+  "failingCi": {
+    "title": "Segueix les comprovacions que fallen als teus repositoris",
+    "text": [
+      "<strong>Failing CI</strong> llista les pull requests amb comprovacions que fallen als repositoris que tries. Les llegeix a través de la connexió de GitHub de l’equip, no a través dels teus ordinadors."
+    ],
+    "steps": [
+      "Obre <strong>Dev → Failing CI</strong>. Si GitHub no està connectat, tria <strong>Gestiona la connexió a GitHub</strong>.",
+      "Tria <strong>Tria repositoris</strong>, troba cadascun amb <strong>Cerca repositoris de GitHub</strong>, selecciona’l i tria <strong>Fet</strong>. Només es comproven els repositoris seleccionats.",
+      "Ajusta <strong>Pull requests per repositori</strong> (3 per començar, de l’1 al 20).",
+      "Tria <strong>Ordena per</strong>: <strong>Primer els actualitzats recentment</strong>, <strong>Primer les actualitzacions més antigues</strong> o <strong>Nom del repositori</strong>.",
+      "Tria <strong>Actualitza</strong> per tornar a llegir les comprovacions."
+    ],
+    "after": [
+      "L’elecció de repositoris, el límit i l’ordre es desen al dispositiu que fas servir. Si no s’han pogut llegir alguns resultats, la pàgina diu que la llista pot estar incompleta i no els marca com a correctes."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Aprova T3 per executar-se en un ordinador i importa l’historial de T3",
+    "text": [
+      "Aquests passos són per a ordinadors amb Windows, des de la pestanya <strong>Sessions</strong> d’un ordinador. Les sol·licituds arriben de Nessie Computer en aquella màquina, així que no es mostra res fins que n’ofereixi una."
+    ],
+    "steps": [
+      "Obre l’ordinador, tria <strong>Sessions</strong> i tria <strong>Permís d’execució de T3</strong>.",
+      "Sota <strong>Permet que T3 s’executi en aquest ordinador</strong>, tria <strong>Revisa la sol·licitud</strong> en una sol·licitud disponible.",
+      "Confirma la sol·licitud al diàleg protegit de Nessie Computer a l’ordinador, i després actualitza la pàgina.",
+      "Introdueix el codi d’inici de sessió i tria <strong>Aprova per a aquest equip</strong>. El permís dura fins a 24 hores. <strong>Revoca el permís</strong> l’acaba i no desfà el treball ja executat.",
+      "Per portar sessions de T3 anteriors, el propietari de l’ordinador tria <strong>Importa l’historial de T3</strong>, després <strong>Sol·licita el permís</strong> per a una font que ofereixi l’ordinador, després <strong>Revisa el permís</strong> i aprova amb el codi d’inici de sessió. Després, envia la sol·licitud <strong>Importa l’historial de T3 conservat</strong> i confirma-la a Nessie Computer."
+    ],
+    "after": [
+      "Si la pàgina diu que no hi ha cap sol·licitud actual disponible, obre Nessie Computer a l’ordinador i comprova que el seu servei protegit està connectat. Si diu que l’ordinador no ha ofert cap font de T3 conservada, no hi ha historial per importar. Revocar un permís d’importació no esborra l’historial ja copiat."
+    ]
   }
 }

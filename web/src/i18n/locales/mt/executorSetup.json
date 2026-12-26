@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Linja tal-kmand mill-kodiċi tas-sors",
     "heading": "macOS",
-    "body": "Jeħtieġ Apple silicon u macOS 15 jew aktar ġdid. Iftaħ id-DMG, ġib Nessie Computer f’Applications u iftħu. Meta tintalab, ippermetti s-servizz ta’ għajnuna fl-isfond fis-settings tas-sistema."
+    "body": "Jeħtieġ Apple silicon u macOS 15 jew aktar tard. Iftaħ id-DMG, iġbed Nessie Computer fl-Applications, imbagħad iftaħha. Ħalli l-helper ta’ sfond tagħha fis-System Settings meta jitolbok. L-app ma tappoġġjax Mac bl-Intel. Fuq Mac bl-Intel bil-macOS 12 jew aktar tard, tista’ tibni l-command line mis-sors bil-link hawn taħt; xogħol li jeħtieġ sandbox virtual machine irid isir fuq kompjuter ieħor."
   },
   "windows": {
     "heading": "Nessie Computer għal Windows",
@@ -27,7 +27,7 @@
       "Daħħal il-kodiċi u agħżel <strong>Kompli</strong>. Iċċekkja l-isem tal-kompjuter u t-tim magħżul, imbagħad agħżel <strong>Qabbad</strong>. Il-kodiċi jaħdem darba u jiskadi wara għaxar minuti. Jekk jiskadi, agħżel <strong>Ikseb kodiċi ġdid</strong> f’Nessie Computer.",
       "Żomm Nessie Computer miftuħ u l-magna mixgħula waqt li Nessie tittestja l-konnessjoni. Meta tara <strong>Kompjuter konness</strong>, irrevedi l-folders u l-programmi murija."
     ],
-    "desktop": "F’Nessie Desktop fuq Windows jew Linux, jekk it-tab tal-installazzjoni toffri <strong>Qabbad dan il-kompjuter</strong>, agħżelha biex tikkonnettja l-magna li qed tuża."
+    "desktop": "F’Nessie Desktop fuq Windows, jekk it-tab tal-installazzjoni joffri <strong>Qabbad dan il-kompjuter</strong>, agħżlu biex tqabbad il-magna li qed tuża."
   },
   "startupHeading": "Tnedija, status u aġġornamenti",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problema",
         "meaning": "Iftaħ Nessie Computer fuq il-magna affettwata u aqra l-messaġġ għal dak it-tim. Jekk bidla fis-settings lokali falliet, uża <strong>Erġa’ pprova</strong> meta tintalab."
+      },
+      {
+        "term": "Qed jispiċċa",
+        "meaning": "Qed jispiċċa x-xogħol li għandu u ma jieħu xejn ġdid."
+      },
+      {
+        "term": "Mhux spiċċat",
+        "meaning": "Nessie Computer fuqu ma kellux kuntatt mindu ġie miżjud. Żomm l-app miftuħa hemm; din il-paġna taġġorna waħedha."
       }
     ],
     "after": [
       "Jekk iżżid tim li diġà huwa konness, Nessie Computer tiftaħ il-konnessjoni eżistenti tiegħu u żżomm il-permessi tiegħu. Jekk tikkanċella t-tqabbil waqt li tkun offline, tista’ tagħlaq id-djalogu. Il-kanċellazzjoni tispiċċa meta terġa’ lura l-konnessjoni."
     ]
   },
-  "startup": "Fuq Mac u Windows, uża <strong>Settings</strong> › <strong>Iftaħ Nessie Computer meta nidħol</strong> jekk trid tibda meta tidħol. <strong>Ibda tim mill-ġdid jekk jieqaf</strong> terġa’ tibda konnessjoni interrotta. Tim li tqiegħed f’pawża jibqa’ pawżat sakemm tkomplih."
+  "startup": "Fuq Mac u Windows, uża <strong>Settings</strong> › <strong>Iftaħ Nessie Computer meta nidħol</strong> jekk trid tibda meta tidħol. <strong>Ibda tim mill-ġdid jekk jieqaf</strong> terġa’ tibda konnessjoni interrotta. Tim li tqiegħed f’pawża jibqa’ pawżat sakemm tkomplih.",
+  "share": {
+    "title": "Aqsam kompjuter waqt li tqabbdu",
+    "text": [
+      "Wara <strong>Kompjuter konness</strong>, agħżel <strong>Kompli</strong>. Il-pass li jmiss jistaqsi jekk taqsamx il-kompjuter mat-tim. Sal issa, int biss tista’ tużah."
+    ],
+    "steps": [
+      "Biex it-tim kollu jużah, ixgħel <strong>Kulħadd fih</strong> segwit mill-isem tat-tim tiegħek.",
+      "Jew, taħt <strong>Jew semmi persuni</strong>, żid in-nies li għandhom jużawh. Kull wieħed minnhom jieħu <strong>Jista’ juża</strong>.",
+      "Agħżel <strong>Issejvja u agħżel l-aġenti</strong>. Nessie tissejvja l-qsim u tiftaħ it-tab <strong>Aġenti</strong> tal-kompjuter, fejn tagħżel liema aġenti jistgħu jużawh.",
+      "Biex iżżomm lilek innifsek biss, agħżel <strong>Jien biss għalissa</strong>. Il-paġna tal-kompjuter tinfetaħ."
+    ],
+    "after": [
+      "Tista’ tbiddel dan aktar tard fuq it-tab <strong>Persuni</strong> tal-kompjuter. Jekk il-qsim ma jistax jissejvja, il-pass jgħid hekk u tista’ tipprova mill-ġdid, jew taqsmu aktar tard mill-paġna tal-kompjuter."
+    ]
+  }
 }

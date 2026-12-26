@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Ne için",
     "text": [
-      "Kanal, müşterilerinizin yazdığı bir adrestir: web sitenizdeki bir sohbet balonu, Facebook Sayfanız ya da Instagram hesabınız, bir e-posta adresi, bir cep numarası ya da bir WhatsApp Business numarası. Kendiniz ya da ekibiniz için bir kez bağlayın; mesajları Clients gelen kutusuna düşer ve orada siz, ekibiniz ve kanala yerleştirdiğiniz ajanlar yanıtlar."
+      "Kanal, müşterilerinizin yazdığı bir adrestir: web sitenizdeki bir sohbet balonu, Facebook Sayfanız ya da Instagram hesabınız, bir e-posta adresi, bir cep telefonu numarası, bir WhatsApp Business numarası ya da bunun için kurulmuş bir sunucuda Apple Messages for Business. Bir kez bağlayın; mesajları Clients gelen kutusuna düşer ve bunları siz, ekibiniz ve kanala koyduğunuz ajanlar yanıtlar."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kanallar</strong> her kanalı listeler; üstte <strong>Kanal ekle</strong> bulunur.",
       "Clients menüsünde her kanalın kendi satırı <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altındadır ve kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir. <strong>Gelen kutusu</strong>’nun yanındaki + simgesi de <strong>Kanal ekle</strong>’yi açar.",
-      "Cep numaraları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında, paylaşılan e-posta adresleri ise <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altındadır. Ayarlarını yönetmek için e-posta adresleri listesinden kendi adresini aç. Ekip e-posta adreslerini ve telefon numaralarını yalnızca kuruluş sahipleri ve yöneticileri yönetebilir."
+      "Cep telefonu numaraları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında, paylaşılan e-posta adresleri ise <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altındadır. Ayarlarını yönetmek için E-posta adresleri altında kendi adresinizi açın. Takımın e-posta adreslerini ve telefon numaralarını yalnızca kuruluş sahipleri ve yöneticileri yönetebilir. Bkz. <phoneNumbers>Telefon numaraları</phoneNumbers> ve <emailAddresses>E-posta adresleri ve imzalar</emailAddresses>."
     ]
   },
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Ekipteki herkes bir web sitesi sohbeti, bir e-posta adresi, bir cep numarası ya da bir WhatsApp numarası ekleyebilir. Facebook ve Instagram için kuruluş sahibi veya yöneticisi gerekir.",
+      "Takımdaki herkes bir web sitesi sohbeti, bir e-posta adresi ya da bir WhatsApp numarası ekleyebilir. Facebook, Instagram ve Apple Messages for Business için bir kuruluş sahibi ya da yöneticisi gerekir.",
       "Facebook ve Instagram için: Mesajlaşma görevi ile yönettiğiniz bir Facebook Sayfası ve Instagram için o Sayfaya bağlı bir profesyonel hesap.",
       "E-posta için: giriş yapabildiğiniz bir adres. Kuruluş sahipleri ve yöneticileri, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanan bir ekip posta kutusu da ekleyebilir.",
-      "Cep numarası için: bir kuruluş sahibi veya yöneticisinin <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altına, sizin ya da ekibiniz için eklediği bir numara.",
-      "WhatsApp için: Meta ile oturum açarken doğrulayabileceğiniz bir WhatsApp Business numarası."
+      "Cep telefonu numarası için: önce bir kuruluş sahibi ya da yönetici bunu <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altına ekler. Kendi kişisel numaranızı ekleyebilirsiniz. Takım numarasını, takımı ya da o numaranın kanalını yöneten biri ekleyebilir.",
+      "WhatsApp için: Meta ile oturum açarken doğrulayabileceğiniz bir WhatsApp Business numarası.",
+      "Apple Messages for Business için: Nessie sunucunuzu çalıştıran kişinin takımınız için kurduğu, Apple onaylı bir marka."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Telefon numarası ekleme",
     "text": [
-      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altında bir numara ekler. Numarayı hangi ülkede istediğinizi ve başvuruyu yapan tüzel kişiyi seçin.",
-      "Ülkeyi adıyla arayın. Her sonuçta bayrağı, sunulan numara türlerini ve arama veya SMS desteğini gösteren etiketli simgeleri görürsünüz. Başlangıçta, en az bir numara türü için işletmenizin mevcut adresini kabul eden ülkeler gösterilir. Yerel adres isteyen veya kuralları henüz doğrulanmamış ülkeleri de görmek için listenin üstündeki <strong>Tüm ülkeleri göster</strong> seçeneğini açın.",
-      "Arama ve SMS birlikte sunuluyorsa bu seçenek önceden seçilidir. Sunulan seçeneklere göre yalnızca aramaları veya yalnızca SMS’i de seçebilirsiniz. Ardından sunulan türler arasından mobil, yerel, ulusal veya ücretsiz aranabilen bir numara türü seçin.",
-      "Ülkenin bu numara türü için hangi iş adresini ve belgeleri istediğini kontrol edin. İşletmenin fiziksel adresini girin. Adres belgesi isteniyorsa ayrı bir dosya olarak ekleyin. Seçtiğiniz ülke kabul ediyorsa aynı tüzel kişiye ait mevcut tescil belgesini yeniden kullanabilirsiniz.",
-      "Onaydan önce <strong>Numara önizlemesi</strong> en fazla üç örnek gösterir. Önizleme numara ayırmaz. Gerekiyorsa onay aldıktan sonra satın alma sırasında ölçütlerinize uyan tüm kullanılabilir numaralar arasından seçim yapın ve işlemi doğrulamadan önce aylık ücreti kontrol edin.",
-      "Başlangıçta aramalar kapalıdır. Aramalar için kimin yanıtlayacağını ayrıca seçin ve arama ücretlerinin tahsil edilmesine izin verin. Numara SMS alabiliyorsa ekibi seçin ve <strong>Gelen kısa mesajlar nereye gitmeli?</strong> altında <strong>Clients gelen kutusu</strong> veya bir ajan seçin."
+      "Bir kuruluş sahibi ya da yönetici numaraları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altına ekler. <phoneNumbers>Telefon numaraları</phoneNumbers> başvuruyu, kimlik doğrulamasını, aramaları kimin yanıtladığını ve aramaların maliyetini açıklar. Bir numaranın mesajlarını Clients içinde okumak ve yanıtlamak için, onu bir kanal olarak ekleyin:"
     ],
     "steps": [
       "<strong>Kanal ekle</strong> penceresinde <strong>SMS</strong> altındaki <strong>Bağla</strong>’ya basın.",
@@ -183,7 +179,7 @@
     "after": [
       "Ajan bunları bu kanala her müşteri iletisi geldiğinde, müşterinin yazdığından ayrı olarak alır. Başka hiçbir yerde ona ulaşmazlar.",
       "En fazla 4.000 karakter olabilirler. Kaldırmak için kutuyu boşaltın.",
-      "Ajanın <strong>Erişim</strong> sekmesindeki <strong>Clients kanalları</strong> bölümü, bulunduğu her kanalı ve orada talimatının olup olmadığını listeler."
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümü, <strong>Clients kanalları</strong> altında, üyesi olduğu her kanalı ve orada talimatı olup olmadığını listeler."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "Burada bağladığınız bir WhatsApp numarası konuşmalar içindir. <strong>Onaya gönder</strong> altındaki Outreach şablonları için sunulmaz.",
+      "Burada bağladığınız bir WhatsApp numarası sohbetler içindir. Toplu iletişim metinlerini onaya gönderemez ya da WhatsApp toplu gönderimleri yapamaz.",
       "WhatsApp’ta müşterinin son mesajından sonra 24 saat boyunca yanıt verilebilir. Facebook ve Instagram’da kanal sayfasındaki <strong>Yanıtlar</strong> bölümüne bakın. Burada ekibinizdekilerin yedi güne kadar ne zamana dek yanıt verebileceği gösterilir.",
       "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
       "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Eğer setup olur interrupted, open number ve select <strong>Finish setup</strong>. Eğer bir existing kanal says <strong>Needs reconnecting</strong>, select <strong>Reconnect</strong> ve choose same number içinde Meta içiçinde keep kanal’s history.",
       "<strong>SMS.</strong> <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında numarayı açın ve <strong>Ayrıntılar</strong> bölümünü kontrol edin. Mesajlaşma kurulumu yarıda kaldıysa, sunulduğunda <strong>Kuruluma devam et</strong>’i kullanın. Sağlayıcı sonucu onaylamadıysa yeniden denemeden önce <strong>Durumu kontrol et</strong>’i kullanın. Bir ekip SMS’i ön ödemeli kredi yetersizliğinden gönderilemezse yeniden denemeden önce numaranın atandığı ekibe kredi ekleyin.",
       "<strong>Web sitesi sohbeti.</strong> Sohbetin tasarım sayfasını açın ve <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kontrol edin. Açıksa ve ziyaretçiler sohbeti yine göremiyorsa, sitede bu sohbetin kodunun bulunduğunu doğrulamak için <strong>Kodu kopyala</strong>’yı kullanın. Yayınlanan sayfayı açıp bir deneme mesajı gönderin. Mesajın <strong>Clients</strong> › <strong>Gelen kutusu</strong>’nda bu sohbetin hesabı altında göründüğünü kontrol edin."
+    ]
+  },
+  "apple": {
+    "title": "Apple Messages for Business'ı bağlayın",
+    "text": [
+      "Apple'ın Mesajlar uygulamasında markanıza yazan müşterileri yanıtlayın. Bunun kartı, kuruluş sahipleri ve yöneticileri için yalnızca Nessie sunucunuz markanız için kurulmuşsa <strong>Kanal ekle</strong> altında görünür."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kanallar</strong> bölümünü açın ve <strong>Kanal ekle</strong> düğmesine basın.",
+      "<strong>Apple Messages for Business</strong> altında <strong>Bağlan</strong> düğmesine basın."
+    ],
+    "after": [
+      "Müşterinin önce yazması gerekir: web sitenizden, uygulamanızdan ya da Apple Haritalar'daki ilanınızdan. Yanıtlar metindir. Müşteri sohbeti kapatırsa, o yeniden yazana kadar yanıt veremezsiniz. Müşterilere bundan söylemeden önce gerçek bir Apple cihazından bir deneme mesajı gönderin."
+    ]
+  },
+  "manage": {
+    "title": "Kanalları yeniden sıralayın, yeniden adlandırın ve bağlantısını kesin",
+    "items": [
+      "<strong>Yeniden sırala.</strong> Clients menüsündeki <strong>Gelen Kutusu</strong> › <strong>Hesaplar</strong> altında, bağlı bir posta kutusunu yeni bir yere sürükleyin. Klavyeyle, almak için Boşluk tuşuna basın, ok tuşlarıyla taşıyın ve bırakmak için Boşluk tuşuna basın; iptal etmek için Esc tuşuna basın. Bu yalnızca birden fazlanız olduğunda görünür.",
+      "<strong>Yeniden adlandır.</strong> Bir e-posta kanalını açın ve <strong>Düzenle</strong> düğmesine basın. Ad, ekibinizin Clients içinde gördüğü addır. Adres değişmez.",
+      "<strong>Bağlantıyı kes.</strong> Kanalı açın, <strong>Kanalın bağlantısını kes</strong> düğmesine basın ve onaylayın. Nessie bu kanal için mesaj almayı ve göndermeyi durdurur. Gelen Kutusu'ndaki sohbetler kalır. Düğme, kanalın bağlantısını kesebilecek kişilere gösterilir.",
+      "Bir web sitesi sohbetini göstermeyi durdurmak için, tasarım sayfasında <strong>Web sitenizde yayınlayın</strong> seçeneğini kapatın."
     ]
   }
 }

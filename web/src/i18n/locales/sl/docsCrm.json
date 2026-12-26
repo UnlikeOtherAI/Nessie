@@ -150,5 +150,89 @@
     "text": [
       "Če pogovorno okno za ustvarjanje pravi, da zahteva čaka na rezultat, v njem uporabite <strong>Poskusi znova</strong>. Nessie preveri isto zahtevo in ohrani njene podrobnosti zaklenjene, dokler ne pozna rezultata. Pred ustvarjanjem novega zapisa počakajte na izvirni rezultat."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Uvoz stikov iz preglednice",
+    "text": [
+      "To uporabite za seznam, ki ga že hranite v preglednici. Za izbrano ekipo morajo biti nastavljeni zapisi strank."
+    ],
+    "steps": [
+      "Odprite <strong>Dodajte stike</strong>, izberite <strong>Uvozi</strong>, nato <strong>Datoteka</strong>. Naložite datoteko CSV, XLSX, XLS ali ODS z vrstico z glavo ali izberite <strong>Uporabi preglednico, shranjeno v Dokumentih</strong>, jo poiščite in izberite. Shranjena preglednica se prebere tako, kot je bila shranjena; poznejših sprememb ne vključuje.",
+      "Če Nessie ne ve, kaj je v stolpcih, vas prosi, naj <strong>Povejte, kaj je v posameznem stolpcu.</strong> Za vsak stolpec izberite polje, <strong>Izpusti</strong> ali <strong>Nov podatek…</strong> Eden stolpec mora vsebovati ime. Če je prebral napačen delovni list, uporabite <strong>Spremeni delovni list ali glavo</strong>.",
+      "Preglejte najdene osebe. Odstranite kljukico pri tistih, ki jih ne želite, poiščite z <strong>Išči med temi osebami</strong> in odprite <strong>Pokaži jih</strong>, da vidite vrstice, ki jih ni mogoče dodati, na primer slab e-poštni naslov ali telefonsko številko brez klicne kode države. <strong>Spremeni</strong> ob stolpcih se vrne na preslikavo.",
+      "Če želite, izberite seznam pod <strong>Dodaj na seznam</strong> in nato pritisnite <strong>Dodaj … stikov</strong>. Osebe, ki so že v vaših stikih, se ne dodajo dvakrat, se pa pridružijo seznamu.",
+      "Ko se konča, <strong>Poglej, kateri</strong> naštejejo, kaj se je zgodilo z vsako vrstico. <strong>Odpri osebo</strong> pokaže zapis, <strong>Ponovi to vrstico</strong> poskusi negotovo vrstico znova, <strong>Prenesi CSV s težavami</strong> pa shrani vrstice, ki so imele težave."
+    ],
+    "after": [
+      "En uvoz sprejme datoteko do 8 MB, 10.000 vrstic, 100 stolpcev in 20 delovnih listov.",
+      "Če med dodajanjem zaprete pogovorno okno, se uvoz ustavi. Znova odprite <strong>Dodajte stike</strong>, da izberete <strong>Nadaljuj uvoz</strong> ali <strong>Izpusti preostale</strong>. Vrstice, ki ste jih pripravili, se izbrišejo, ko se uvoz konča ali prekliče, ali po 24 urah.",
+      "Negotova vrstica morda že ima zapis. Preden jo znova uvozite, preverite svoj CRM.",
+      "Če mora CRM najprej odobriti nov podatek, se nič ne zapiše, dokler ga tam ne odobrite in poskusite znova.",
+      "Uvoze je mogoče poslati tudi prek <api>API</api>, ki deluje kot vi, z vašimi dovoljenji in enakimi koraki ter omejitvami. Eno tako lahko zažene tudi <connect>povezana aplikacija umetne inteligence</connect>."
+    ]
+  },
+  "peopleList": {
+    "title": "Iskanje oseb na seznamu",
+    "text": [
+      "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Osebe</strong> prikaže vsakega človeka z <strong>Ime</strong>, <strong>Kanali</strong>, <strong>Stopnja življenjskega cikla</strong>, <strong>E-pošta</strong>, <strong>Telefon</strong> in koliko pogovorov je <strong>Odprtih</strong>."
+    ],
+    "items": [
+      "<strong>Išči osebe</strong> gleda imena, e-poštne naslove in telefonske številke. Skrito je, medtem ko filtrirate po fazi.",
+      "Če imate več ekip, izberite ekipo ali <strong>Vse ekipe</strong>. Znotraj ene ekipe <strong>Vse faze življenjskega cikla</strong> zoži seznam na eno fazo.",
+      "Stiki, ki še niso v vašem CRM-ju, so najprej našteti, nato tisti <strong>V vašem CRM-ju</strong>. <strong>Pokaži vse</strong> odpre preostale.",
+      "Kadar seznam prikazuje samo en račun, ga oznaka <strong>Doseženo prek</strong> poimenuje.",
+      "Vsaka vrstica ima <strong>Dodaj na seznam</strong>. Stran ima <strong>Dodajte stike</strong> in <strong>Izbrisane</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Dodajanje polj po meri",
+    "text": [
+      "Polja po meri hranijo tisto, česar standardni zapis nima, na primer številko članstva ali datum pogodbe. Odprite <strong>Polja</strong> na vrhu <strong>Osebe</strong>, <strong>Podjetja</strong> ali <strong>Lokacije</strong>. Dodajati ali spreminjati jih lahko samo lastniki in skrbniki ekipe."
+    ],
+    "steps": [
+      "Pritisnite <strong>Dodaj polje</strong>, vnesite <strong>Ime</strong> in izberite <strong>Vrsto</strong>, na primer <strong>Besedilo</strong>, <strong>Število</strong>, <strong>Datum</strong>, <strong>Da / ne</strong>, <strong>Izbira s seznama</strong> ali <strong>Povezava na zapis</strong>.",
+      "Za seznam izbir jih dodajte z <strong>Dodaj izbiro</strong>. Vklopite <strong>Lahko hrani več vrednosti</strong>, če lahko en zapis potrebuje več vrednosti.",
+      "Dodajte <strong>Besedilo pomoči</strong>, ki pojasni polje tistemu, ki ga izpolnjuje, nato pritisnite <strong>Shrani</strong>."
+    ],
+    "after": [
+      "Vrsta polja se po ustvarjanju ne more spremeniti, obstoječih izbir pa ni mogoče odstraniti. <strong>Arhiviraj</strong> polje skrije; njegove vrednosti ostanejo v zgodovini CRM-ja. Nekatera polja upravlja CRM in so samo za branje."
+    ]
+  },
+  "crmStages": {
+    "title": "Spreminjanje faz življenjskega cikla na zapisih",
+    "text": [
+      "Faze na zapisu osebe so last vašega CRM-ja. Ločene so od prodajnih faz, ki jih uporabljata Prejeto in Odhodni nabiralnik, opisanih v <clients>vodniku za Clients</clients>."
+    ],
+    "steps": [
+      "Odprite izbiro <strong>Stopnja življenjskega cikla</strong> na zapisu in izberite <strong>Uredi te faze življenjskega cikla</strong>, če vam je ponujena.",
+      "Preimenujte fazo, izberite njeno ikono in barvo, jo odstranite ali pritisnite <strong>Dodaj fazo</strong>. Lahko jih je največ 30.",
+      "Vaše spremembe se shranijo sproti. Odstranjene faze ostanejo na zgodovinskih zapisih."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Združite stik, ki še ni v CRM-ju",
+    "text": [
+      "Ko nekdo piše z novega naslova ali številke, lahko ta stik združite s tistim, ki ga že imate, preden ustvarite zapis ali brez njega."
+    ],
+    "steps": [
+      "Odprite <strong>Še ni v vašem CRM-ju</strong> in pritisnite <strong>Poveži</strong>, da odprete stik. Tam lahko tudi <strong>Poveži z osebo</strong> ali <strong>Ustvari osebo</strong>.",
+      "Pod <strong>E-pošta in številke</strong> pritisnite <strong>Združi v…</strong> in poiščite po imenu, naslovu ali številki stik, ki je ista oseba.",
+      "Izberite <strong>Ohrani ta stik</strong> ali <strong>Ohrani ta zapis</strong>. Označite <strong>Združi tudi zapise v DeepCRM</strong>, če imata oba zapis, ki ga želite združiti, nato pritisnite <strong>Združi</strong>."
+    ],
+    "after": [
+      "<strong>Razdruži</strong> razveljavi združitev. Zgodovina stika pokaže, kaj je bilo združeno. Združiti jih lahko samo upravitelj vsakega kanala, prek katerega so stiki prišli.",
+      "Če želite odcepiti en naslov ali številko, odprite njen meni in izberite <strong>Premakni v nov stik</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Brskanje po drugih vrstah zapisov",
+    "text": [
+      "Vaš CRM poleg oseb, podjetij in lokacij morda hrani druge vrste zapisov. Katere vrste obstajajo, je odvisno od CRM-ja vaše ekipe."
+    ],
+    "steps": [
+      "Odprite zapis, pojdite na <strong>Podrobnosti</strong> in pritisnite <strong>Odpri imenik zapisov</strong>. Skrbniki lahko odprejo tudi <strong>Polja</strong>, nato <strong>Polja po meri</strong> in <strong>Vrste zapisov</strong>, ter izberejo vrsto.",
+      "Za iskanje enega uporabite <strong>Išči zapise</strong>, za dodajanje pa <strong>Ustvari zapis</strong>.",
+      "Pod <strong>Prikaži zapise</strong> preklapljajte med zapisi <strong>Aktivno</strong> in <strong>Izbrisane</strong>."
+    ]
   }
 }

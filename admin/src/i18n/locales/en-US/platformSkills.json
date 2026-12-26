@@ -94,8 +94,8 @@
   },
   "checkHelp": {
     "blocked": "Open the documents, revise the instructions and check again.",
-    "uncertain": "A complete check could not pass. Review the instructions and check again.",
-    "unavailable": "The check could not finish. Try Check content again.",
+    "uncertain": "A complete check could not pass. Review the instructions and check again. If they are right as they stand, approve this version in Skill details, then publish it.",
+    "unavailable": "The check could not finish. Try Check content again. If it stays unavailable, read the instructions, approve this version in Skill details, then publish it.",
     "oversized": "Split this into smaller independent skills or shorten its instructions, then check again."
   },
   "unsupportedSkills": "Skills are not yet supported by this external agent connection. Configure its instructions in the connected app.",
@@ -107,7 +107,7 @@
     "public_unverified": "Public, unverified"
   },
   "endorseSkill": "Approve this version for Nessie",
-  "endorsementHelp": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version.",
+  "endorsementHelp": "Approval applies to the current instructions and details. An approved version can be published when its check is uncertain or unavailable, but never when the check finds a problem. Any edit removes the approval until you approve the new version.",
   "licenseNotices": "License and notices",
   "distribution": "Distributed version",
   "canUse": "{{name}} can use this",

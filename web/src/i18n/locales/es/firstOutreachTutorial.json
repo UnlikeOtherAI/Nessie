@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Lo que vas a hacer",
+    "text": [
+      "Envías un correo a una lista corta de contactos, compruebas quién lo recibirá antes de enviarlo y ves qué se envió. El ejemplo es una cafetería, Juniper Café, que avisa a tres clientes habituales de que el lunes está cerrada."
+    ],
+    "items": [
+      "Un canal de correo en el equipo seleccionado que pueda enviar. Para crearlo, <share>comparte una dirección de correo con tu equipo</share> o <email>conecta una</email>.",
+      "Para crear y enviar un envío de correos necesitas gestionar ese canal, o ser propietario o administrador de la organización.",
+      "Registros de clientes configurados para tu equipo, lo que ocurre automáticamente. Consulta <crm>Contactos y el CRM</crm> si una página dice otra cosa.",
+      "Tres direcciones de correo a las que puedas acceder, para ver cómo llega el mensaje."
+    ]
+  },
+  "contacts": {
+    "title": "1. Añade los contactos a una lista",
+    "steps": [
+      "Abre <strong>Clientes</strong>, pulsa <strong>+</strong> junto a <strong>Contactos</strong> y elige <strong>Añadir contactos</strong>. En <strong>Cómo</strong>, elige <strong>Pegar texto</strong>.",
+      "En <strong>Texto con personas</strong>, escribe tres líneas, cada una con un nombre y una de tus direcciones: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> y <strong>Tom Reed</strong>. Pulsa <strong>Buscar contactos</strong>. Nessie muestra las personas que ha leído, con una marca junto a cada una.",
+      "En <strong>Añadir a la lista</strong>, elige <strong>Lista nueva…</strong> y escribe <strong>Clientes habituales del café</strong> en <strong>Nombre de la lista</strong>. Pulsa <strong>Añadir 3 a Clientes habituales del café</strong> y después <strong>Hecho</strong>."
+    ],
+    "after": [
+      "La lista aparece en <strong>Contactos</strong>. Añadir personas no envía ningún mensaje."
+    ]
+  },
+  "write": {
+    "title": "2. Escribe el mensaje",
+    "text": [
+      "Un cierre es algo que la gente necesita saber, así que este envío usa la finalidad <strong>Servicio</strong>. Usa <strong>Marketing</strong> para ofertas y novedades; solo llega a personas cuyo consentimiento de marketing está confirmado."
+    ],
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Outreach</strong> › <strong>Envíos</strong> y pulsa <strong>Nuevo envío</strong>.",
+      "Escribe <strong>Cierre del lunes</strong> en <strong>Nombre</strong>, elige tu canal de correo en <strong>Enviar desde</strong>, elige <strong>Clientes habituales del café</strong> en <strong>Para</strong> y pon <strong>Propósito</strong> en <strong>Servicio</strong>.",
+      "Deja <strong>Plantilla</strong> en <strong>Escribir mi propio mensaje</strong>. Escribe <strong>Cerrado el lunes</strong> como <strong>Asunto</strong> y, en el mensaje, escribe <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Pulsa <strong>Crear borrador</strong>. Se abre la página del envío y guarda tus cambios mientras los haces."
+    ]
+  },
+  "send": {
+    "title": "3. Revisa y envíalo",
+    "steps": [
+      "Pulsa <strong>Revisar…</strong>. Nessie lee la lista y después muestra quién recibe el mensaje, quién no y por qué, una muestra con un nombre real y el coste estimado.",
+      "Lee la muestra y pulsa <strong>Enviar a 3 personas</strong>. Un mensaje enviado no se puede retirar."
+    ],
+    "after": [
+      "Los mensajes salen a razón de unos pocos por minuto, y puedes salir de la página."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que ha funcionado",
+    "text": [
+      "La página del envío cuenta lo que se envió, y <strong>Destinatarios</strong> muestra a cada persona con lo que pasó. Cuando las tres digan <strong>Enviados</strong>, mira en tus tres bandejas de entrada. Enviado significa que el mensaje se entregó a tu proveedor de correo; el correo no confirma la entrega."
+    ],
+    "items": [
+      "<strong>Tu canal no aparece en Enviar desde.</strong> No puede enviar todavía, o no puedes responder en él. <channel>Conectar una dirección de correo</channel> explica cómo empieza a enviar una dirección de equipo.",
+      "<strong>Alguien aparece como No enviado.</strong> El motivo aparece junto a su nombre, por ejemplo que no tiene número o dirección, o que recibió otro envío en las últimas 24 horas. <follow>Sigue un envío mientras se envía</follow> tiene más información."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<templates>Guarda textos en plantillas</templates>",
+      "<outbox>Revisa los mensajes que preparó un agente, uno a uno</outbox>",
+      "<inbox>Responde a las respuestas en la bandeja de Clientes</inbox>",
+      "<newsletter>Envía tu primer boletín</newsletter>"
+    ]
+  }
+}

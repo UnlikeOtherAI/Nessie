@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "여러분이 할 일",
+    "text": [
+      "여러분의 Mac 또는 Windows PC를 Nessie 팀에 연결하고, 에이전트 하나가 그 컴퓨터를 쓰게 한 다음, 에이전트에게 그곳에 파일을 하나 쓰라고 요청합니다. 에이전트는 별도의 사본에 파일을 쓰므로, 여러분이 승인하기 전까지 여러분의 파일은 그대로 남습니다."
+    ],
+    "items": [
+      "macOS 15 이상이 실행되는 Apple 칩(M1 이상)의 Mac, 또는 64비트 Windows 10 또는 11 PC. 설치 안내에 <mac>Mac</mac>과 <windows>Windows</windows>의 자세한 내용이 있습니다.",
+      "컴퓨터가 일할 팀의 Nessie 계정이 있어야 하며, 웹 브라우저에서 그 팀을 선택한 채로 열어야 합니다. 내 컴퓨터를 연결하는 데는 특별한 역할이 필요 없습니다.",
+      "내 개인 에이전트 하나. 이 튜토리얼은 그 에이전트를 <strong>카페 도우미</strong>라고 부릅니다. 만들려면 <agent>첫 에이전트 만들기</agent>를 참고하세요."
+    ]
+  },
+  "connect": {
+    "title": "1. Nessie Computer 설치하고 연결하기",
+    "steps": [
+      "연결할 컴퓨터에서 <strong>관리</strong> → <strong>컴퓨터</strong>를 열고 <strong>Mac용 다운로드</strong> 또는 <strong>Windows용 다운로드</strong>를 누르세요. 설치 파일이 내려받아집니다.",
+      "설치하세요. Mac이라면 파일을 열고 <strong>Nessie Computer</strong>를 응용 프로그램 폴더로 끌어 놓고, 열고, macOS가 물으면 시스템 설정에서 백그라운드 도우미를 허용하세요. Windows라면 설치 파일을 실행하고, 게시자가 UnlikeOtherAI s.r.o.인지 확인한 다음, 시작 메뉴에서 <strong>Nessie Computer</strong>를 여세요. 앱에 여덟 자리 코드가 표시됩니다.",
+      "Nessie Computer에서 <strong>완료를 위해 Nessie 열기</strong>를 누르세요. Nessie가 브라우저에서 열리고, 코드가 속한 컴퓨터가 표시된 <strong>컴퓨터 추가</strong> 창이 나타납니다.",
+      "컴퓨터 이름과 팀을 확인한 다음 <strong>연결</strong>을 누르세요. Nessie가 연결을 시험하고 <strong>컴퓨터 연결됨</strong>을 표시하며, 에이전트가 쓸 수 있는 폴더를 보여 줍니다. 홈 폴더의 Nessie라는 이름의 폴더입니다.",
+      "<strong>계속</strong>을 누르고, 아무와도 공유하지 말고, <strong>저장하고 에이전트 선택</strong>을 누르세요. 컴퓨터 페이지가 <strong>에이전트</strong> 탭으로 열립니다."
+    ],
+    "after": [
+      "코드는 한 번만 쓸 수 있고 10분 동안 유효합니다. 만료되었다면 Nessie Computer에서 새 코드를 받으세요. 다른 경우는 <connect>연결 단계</connect>에서 다룹니다."
+    ]
+  },
+  "allow": {
+    "title": "2. 에이전트 하나가 쓰게 하기",
+    "steps": [
+      "<strong>카페 도우미</strong> 옆의 스위치를 켜세요. 즉시 저장되며, 에이전트는 이제 Nessie Computer가 그곳에서 허용하는 범위 안에서 이 컴퓨터를 쓸 수 있습니다.",
+      "<strong>관리</strong> → <strong>에이전트</strong> → <strong>내 것</strong>을 열고, <strong>카페 도우미</strong>를 고른 다음 <strong>대화 열기</strong>를 누르세요. 에이전트와 나눈 개인 대화가 열립니다."
+    ]
+  },
+  "ask": {
+    "title": "3. 에이전트에게 무언가 시키기",
+    "text": [
+      "컴퓨터에서 하는 작업은 대화에서 시작합니다. 이번 요청에 대해 에이전트가 그곳에서 무엇을 할 수 있을지 직접 고릅니다."
+    ],
+    "steps": [
+      "메시지 입력창의 <strong>컴퓨터에서 실행</strong> 버튼을 누르세요. 같은 이름의 창이 열리고, <strong>에이전트</strong> 아래에 <strong>카페 도우미</strong>가 있습니다.",
+      "<strong>할 수 있는 일</strong> 아래에서 <strong>초안 작성 및 검토</strong>를 고르세요. 여러분의 컴퓨터는 <strong>컴퓨터</strong> 아래에 <strong>개인 컴퓨터</strong>로 나타납니다. 선택되어 있지 않다면 고르세요.",
+      "<strong>지시</strong>에 다음을 입력하세요: “오늘의 특선을 담은 specials.txt 파일을 만드세요: 당근 케이크 £3, 토마토 수프 £4.50. 그다음 바꾼 내용을 나열하세요.”",
+      "<strong>컴퓨터 실행 시작</strong>을 누르세요. 지시가 대화에 나타나고, 에이전트가 작업한 뒤 <code>specials.txt</code>를 만들었다고 답합니다."
+    ]
+  },
+  "see": {
+    "title": "4. 에이전트가 무엇을 했는지 보기",
+    "steps": [
+      "<strong>관리</strong> → <strong>컴퓨터</strong>를 열고, 여러분의 컴퓨터를 고른 다음 <strong>활동</strong>을 고르세요. <strong>승인 대기 중</strong> 아래에서 <strong>파일 하나 편집</strong>이 보입니다.",
+      "홈 폴더의 Nessie 폴더를 여세요. 그 안에는 <code>specials.txt</code>가 없습니다. 에이전트가 사본에 썼고 여러분이 아직 승인하지 않았기 때문입니다."
+    ],
+    "after": [
+      "지금은 편집을 그대로 두세요. 승인하려면 본인인지 확인해야 합니다. 편집 검토는 <activity>컴퓨터 활동 섹션</activity>에서 다룹니다."
+    ]
+  },
+  "check": {
+    "title": "제대로 되었는지 확인",
+    "text": [
+      "에이전트의 답변에 <code>specials.txt</code>가 언급되고, 컴퓨터의 <strong>활동</strong> 탭에 <strong>파일 하나 편집</strong>이 나열되면 된 것입니다."
+    ],
+    "items": [
+      "<strong>컴퓨터에서 실행</strong> 창에 이유와 함께 <strong>준비된 컴퓨터 없음</strong>이 나오면, 이 에이전트와 공유된 컴퓨터가 없다는 뜻이라면 컴퓨터의 <strong>에이전트</strong> 탭에서 에이전트의 스위치를 켜세요. 사용할 수 있는 컴퓨터가 오프라인이라고 나오면 컴퓨터를 깨우고 Nessie Computer를 여세요. <offline>컴퓨터를 다시 온라인으로 만들기</offline>를 참고하세요.",
+      "에이전트가 답했지만 승인을 기다리는 것이 없습니다. <strong>초안 작성 및 검토</strong>를 선택해 다시 요청하고, 지시에 “바꾼 내용을 나열하세요”를 그대로 두어 에이전트가 자기 사본을 검토하게 하세요."
+    ]
+  },
+  "next": {
+    "title": "다음 단계",
+    "items": [
+      "<whoCanUse>컴퓨터를 쓸 수 있는 다른 사람 정하기</whoCanUse>",
+      "<operations>에이전트가 컴퓨터로 할 수 있는 다른 일 보기</operations>",
+      "<codingTicket>에이전트가 티켓을 위해 코드 쓰게 하기</codingTicket>",
+      "<ownModel>내 컴퓨터에서 내 모델로 에이전트 실행하기</ownModel>"
+    ]
+  }
+}

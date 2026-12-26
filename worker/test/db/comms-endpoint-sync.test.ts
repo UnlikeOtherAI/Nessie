@@ -209,3 +209,21 @@ databaseTest('shared folder pagination keeps its exact allocation and never repl
     assert.equal(calls, 1, 'an expired allocation stops rather than restarting from the folder head')
   })
 })
+
+databaseTest('a send-only private account does not get repeated queue retries for a missing read grant', async () => {
+  await withEndpoint(async ({ prisma, endpointId, userId }) => {
+    await prisma.commsEndpoint.update({ where: { id: endpointId }, data: {
+      externalAccountId: 'outbox-private:' + randomUUID(), personalOwnerUserId: userId, status: 'active',
+      monitorUserId: null, mailboxConnectionId: null, audience: 'personal', grantRequired: true,
+    } })
+    let calls = 0
+    await syncEnrolledCommsEndpoint({
+      prisma, encryptionSecret: 'unused', realtimeTransport: { publishWs: async () => assert.fail() },
+      syncPrivateOutbox: async () => {
+        calls++
+        throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+      },
+    }, { endpointId })
+    assert.equal(calls, 1)
+  })
+})

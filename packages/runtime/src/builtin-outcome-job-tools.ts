@@ -60,7 +60,8 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'stops the job. Do not create agents or grant resources before approval. An accepted setup is reused for '
       + 'ordinary assignments without another team approval. For specialist drafts that everyone in the team can review, '
       + 'name each requested action (clients_message_prepare or clients_message_revise) in allowedActions and use '
-      + 'destination {kind: "external", ref: "clients_outbox"}. Explain team visibility before approval. This never sends.',
+      + 'destination {kind: "external", ref: "clients_outbox", audience: "team"}. '
+      + 'Explain team visibility before approval. This never sends.',
     safe: false,
     parameters: { type: 'object', properties: {
       jobId,
@@ -70,7 +71,9 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         audience: { type: 'object', properties: { kind: { type: 'string', enum: ['private', 'project'] },
           projectId: { type: 'string', format: 'uuid' } }, required: ['kind'] },
         destination: { type: 'object', properties: { kind: { type: 'string',
-          enum: ['thread', 'project', 'external'] }, ref: { type: 'string' } }, required: ['kind', 'ref'] },
+          enum: ['thread', 'project', 'external'] }, ref: { type: 'string' },
+          audience: { type: 'string', enum: ['team'], description: 'Required only for the shared Clients Outbox.' },
+        }, required: ['kind', 'ref'] },
       }, required: ['resourceRefs', 'allowedActions', 'audience'] },
       budget: { type: 'object', properties: {
         currency: { type: 'string', enum: ['USD'] },
@@ -116,7 +119,8 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
     parameters: { type: 'object', properties: { jobId, revisionId: {
       type: 'string', format: 'uuid',
-    } }, required: ['jobId', 'revisionId'] },
+    }, outboxAudience: { type: 'string', enum: ['team'], description: 'Set by the presenting card only.' } },
+    required: ['jobId', 'revisionId'] },
   },
   {
     id: 'outcome_job_artifact', category: 'agents', label: 'Record Job Deliverable',

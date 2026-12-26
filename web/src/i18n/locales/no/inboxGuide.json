@@ -8,17 +8,23 @@
   "where": {
     "title": "Hvor du finner den",
     "items": [
-      "Åpne <strong>Kanaler</strong>. <strong>Innboks</strong> er første del av menyen, over <strong>Stjernemerket</strong>, <strong>Prosjekter</strong>, <strong>Kanaler</strong> og <strong>Direktemeldinger</strong>.",
+      "Åpne <strong>Kanaler</strong>. <strong>Innboks</strong> er første del av menyen, over <strong>Stjernemerket</strong>, <strong>Prosjekter</strong>, <strong>Delte kanaler</strong> og <strong>Direktemeldinger</strong>.",
       "<strong>Tråder</strong> og uleste meldinger ligger nå i <strong>Innboks</strong>, ikke i egne rader øverst i menyen. Gamle lenker til e-post, tråder og uleste åpnes der.",
-      "Velg <strong>Åpne e-post</strong> under <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong> eller <strong>Administrasjon</strong> → <strong>E-postadresser</strong>."
+      "Velg <strong>Åpne e-post</strong> under <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong> eller <strong>Administrasjon</strong> → <strong>E-postadresser</strong>.",
+      "Når en postboks er koblet til, ligger den samme posten også under <clients>Clients</clients> › <strong>Postbokser</strong> › <strong>Alle</strong>."
     ]
   },
   "connect": {
     "title": "Koble til en e-postkonto",
+    "text": [
+      "Du kan starte fra <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong> → <strong>E-post</strong> → <strong>Koble til postboks</strong>, eller fra <strong>Clients</strong> › <strong>Postbokser</strong> med <strong>Koble til en postboks</strong>. Mens ingen postboks er koblet til, vises <strong>Koble til e-post</strong> også under <strong>Innboks</strong> i <strong>Kanaler</strong>."
+    ],
     "steps": [
-      "Trykk <strong>+</strong> ved <strong>Innboks</strong>, og velg <strong>Koble til postboks</strong>.",
-      "Velg Gmail, Microsoft 365 eller en annen adresse. For Gmail og Microsoft 365 logger du på hos leverandøren. Andre adresser bruker sine IMAP- og SMTP-servere og et passord.",
-      "Postboksen vises under <strong>Innboks</strong>. I menyen <strong>⋯</strong> finner du <strong>Postboksinnstillinger</strong> og <strong>Synkroniser nå</strong>."
+      "Hvis du får spørsmålet <strong>Hvor er e-posten din?</strong>, velg <strong>Gmail</strong>, <strong>iCloud Mail</strong> eller <strong>Annen e-postadresse</strong>. Ellers skriver du inn e-postadressen din og trykker på <strong>Fortsett</strong>. Nessie slår opp innstillingene.",
+      "For Google eller Microsoft logger du inn sikkert hos leverandøren. For andre adresser skriver du inn passordet ditt. Noen leverandører, blant annet iCloud, trenger et app-spesifikt passord, som du lager i kontoen din hos den leverandøren.",
+      "Gi forbindelsen et navn hvis du vil, og trykk deretter på <strong>Koble til</strong>.",
+      "Hvis innstillingene ikke blir funnet, skriv inn <strong>Postserver</strong>, eller velg <strong>Skriv inn alle innstillinger</strong> og fyll ut <strong>E-post</strong>, <strong>Brukernavn</strong>, <strong>Passord</strong> og innkommende og utgående <strong>Postserver</strong>, <strong>Port</strong> og <strong>Sikkerhet</strong>. La porter og sikkerhet stå på <strong>Automatisk</strong> for at de vanlige innstillingene skal prøves. Bare krypterte forbindelser støttes.",
+      "Postboksen vises under <strong>Innboks</strong>. For å velge hvilke agenter som kan bruke den, åpner du kontosiden sin fra <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong> og går til <strong>Agenter med tilgang</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "En agent leser en postboks først etter at den har fått tilgang til den.",
       "Det en agent leser fra en <strong>Bare deg</strong>-postboks, vises ikke for kolleger.",
       "Sletting kan angres fra <strong>Papirkurv</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Rediger, test eller koble fra en postboks",
+    "items": [
+      "Åpne postboksens kontoside fra <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong>. Disse kontrollene gjelder postservere du har skrevet inn med passord.",
+      "<strong>Rediger</strong> endrer navnet, passordet eller serverne, og sjekker den nye innloggingen før den lagres. La passordet stå tomt for å beholde det.",
+      "<strong>Test</strong> sjekker forbindelsen og sier <strong>Postboksforbindelsen fungerer.</strong> eller hvorfor ikke.",
+      "<strong>Koble fra</strong> fjerner agentenes tilgang med en gang. Ingenting i selve postboksen berøres.",
+      "Personen som koblet til en personlig postboks, administrerer den. For en delt postboks gjør en eier eller administrator det."
+    ]
+  },
+  "problems": {
+    "title": "Når en postboks trenger oppmerksomhet",
+    "text": [
+      "Et varselmerke med teksten <strong>Trenger oppmerksomhet</strong> vises på postboksen i menyen. Under <strong>Postbokser</strong> kan postboksen vise <strong>Ikke innlogget</strong> med <strong>Koble til på nytt</strong>, eller <strong>Sjekk postboksinnstillingene</strong> når tilgang til e-post er slått av eller lesing ikke er tillatt."
+    ],
+    "items": [
+      "<strong>Logg inn igjen for å fortsette synkroniseringen.</strong>: koble postboksen til på nytt.",
+      "<strong>Synkronisering av postboksen er slått av.</strong> eller <strong>Denne postboksen tillater ikke lesing.</strong>: sjekk postboksinnstillingene.",
+      "En hastighetsgrense eller en tidsavbrudd hos leverandøren: vent litt og oppdater.",
+      "Hvis det står at mappevisningen har endret seg, oppdater. Hvis leverandøren ikke støtter et søkefilter, fjern det.",
+      "Et avvist passord eller en avslått sikker forbindelse vises mens du kobler til eller tester. Sjekk passordet, eller bruk et app-spesifikt passord.",
+      "Hvis organisasjonen din ikke tillater at denne appen får tilgang til e-post, spør e-postadministratoren din."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-utkast som trenger Gmail",
+    "items": [
+      "Et Gmail-utkast med vedlegg, eller med innhold Nessie ikke trygt kan redigere, må sendes fra Gmail. Bruk <strong>Åpne Gmail for å sende dette utkastet</strong>.",
+      "Hvis en tidligere versjon kan være et Gmail-utkast allerede, prøv den opprinnelige teksten på nytt for å gjenopprette den, eller velg <strong>Lag et nytt Gmail-utkast</strong> før du sender endringene dine.",
+      "Hvis en oppdatering av utkastet eller en sending ikke kan bekreftes, se i Gmail-utkastene dine eller Sendt-post. Nessie sender den ikke igjen. Start deretter en ny e-post."
     ]
   }
 }

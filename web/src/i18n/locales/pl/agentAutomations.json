@@ -6,12 +6,11 @@
       "<strong>Zapytaj w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a sam zapisze harmonogram.",
       "Strona agenta → <strong>Wyzwalacze</strong>: co budzi tego agenta. Właściciel organizacji lub administrator widzi jego wyzwalacze zespołowe i własne wyzwalacze prywatne; każdy inny widzi wyzwalacze, które ustawił we własnych rozmowach z agentem. Jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram. Właściciel organizacji lub administrator ma też <strong>Dodaj wyzwalacz samodzielnie</strong>, co otwiera formularz dla dowolnego rodzaju wyzwalacza.",
       "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong> — wyzwalacze, do których masz dostęp, z filtrami według agenta, projektu, typu i statusu.",
-      "Na telefonie lub tablecie otwórz przepływy pracy i stuknij Importuj. Wybierz plik z rozszerzeniem .workflow.json, sprawdź jego nazwę i ponownie stuknij Importuj. Przepływ pracy otworzy się jako wersja robocza.",
-      "Na telefonie lub tablecie otwórz przepływ pracy w edytorze. Przeciągnij krok, aby go przenieść. Aby połączyć dwa kroki, dotknij wyjścia pierwszego i wybierz następny z listy.",
+      "<workflows>Przepływy pracy</workflows> i <batchJobs>zadania wsadowe</batchJobs> mają własne karty obok wyzwalaczy w <strong>Automatyzacje</strong>.",
       "Rozmowa z twoim <strong>Osobistym asystentem</strong> inna niż jego główna rozmowa → <strong>Wyzwalacze</strong>: ustawione przez ciebie wyzwalacze, które tam piszą. Widzisz je tylko ty.",
       "Gdy jesteście tylko ty i agent, otwórz dowolną rozmowę inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć wyzwalacze, które tam piszą. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>.",
       "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Automatyzacje</strong>, aby zobaczyć, co jest skonfigurowane dla tego kanału.",
-      "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
+      "Folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmiana dokumentu i odebranie e-maila. Tablica projektu oferuje <strong>Ustaw z Menedżerem projektu</strong> dla <tickets>pracy nad zgłoszeniami</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Harmonogram</strong> — jednorazowo, o ustalonej godzinie, albo cyklicznie, na przykład <strong>Dni robocze 9:00</strong>, w wybranej przez ciebie strefie czasowej.",
       "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>.",
       "<strong>Zdarzenie</strong> — gdy w Nessie coś się wydarzy, na przykład zmieni się stan zadania, zakończy się przepływ pracy, pojawi się nowy komentarz na stronie Facebook lub koncie Instagram zespołu albo odbiorcy otworzą newsletter.",
-      "<strong>Webhook</strong> — gdy inna usługa wywoła Nessie kluczem tego wyzwalacza. Wybierz niezaufane dane wejściowe, aby sortować bez uruchamiania agenta. Podejrzane dane czekają na sprawdzenie. Zapisanie kategorii i identyfikatora w DeepCRM może uruchomić Twoje automatyzacje.",
+      "<strong>Webhook</strong>: gdy inna usługa wywołuje Nessie kluczem własnym tego wyzwalacza. Dane od osób lub usług, którym nie ufasz, opisuje <untrusted>Sortowanie niezaufanych danych</untrusted>.",
       "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy. Jego karta <strong>Rozpoczęta praca</strong> i wiadomości trafiają do rozmowy projektu: właściciela w przypadku prywatnego agenta albo osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta.",
       "<strong>Zmiana dokumentu</strong> — po zapisaniu przez osobę dokumentu projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
       "<strong>Otrzymanie e-maila</strong> — gdy wiadomość przychodzi do skrzynki: <strong>Sprawdź e-mail</strong>, <strong>Przygotuj odpowiedź</strong> lub <strong>Odpowiedz automatycznie</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Otrzymuj aktualizacje agenta e-mailem",
     "steps": [
-      "Na stronie udostępnionego agenta otwórz <strong>Dostęp</strong> i włącz opcję <strong>Wysyłaj mi e-mailem to, co wysyła</strong>. Przełącznik jest dostępny dla agentów, którzy mogą wysyłać wiadomości do subskrybentów.",
+      "Na stronie wspólnego agenta otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> i włącz <strong>Wysyłaj mi e-mailem to, co wysyła</strong>. Przełącznik jest dostępny dla agentów, którym wolno wysyłać e-maile subskrybentom.",
       "Gdy agent wyśle aktualizację do subskrybentów, wiadomość będzie pochodzić z jego własnego adresu e-mail. Jeśli aktualizacja zawiera materiały, których nie wszyscy subskrybenci mogą odczytać, agent poprosi o sprawdzenie w rozmowie przed wysłaniem.",
-      "Wróć do sekcji <strong>Dostęp</strong> i wyłącz przełącznik, aby zatrzymać swoje aktualizacje. Każdy członek zespołu zarządza własną subskrypcją."
+      "Wróć do <strong>Zaawansowane</strong> → <strong>Dostęp</strong> i wyłącz przełącznik, aby przestać dostawać aktualizacje. Każdy członek zespołu zarządza własną subskrypcją."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie. Publikują w twojej rozmowie z nim, chyba że poprosisz go o zaplanowanie pracy lub wiadomości na kanale, do którego należysz.",
       "Strona wyzwalacza podaje w polu <strong>Cel</strong> rozmowę, do której pisze, chyba że jest to główna rozmowa agenta albo rozmowa, której nie możesz otworzyć. Jeśli ta rozmowa jest w sekcji <strong>Bieżące</strong>, użyj w jej menu <strong>Przenieś aktualizacje do nowej rozmowy</strong>; aby przenieść jedną rutynę albo jednorazowe przypomnienie, powiedz to agentowi. Zobacz <conversations>praca z agentem</conversations>.",
       "Poza twoim Osobistym asystentem wbudowanym agentom nie dodasz wyzwalaczy przez formularz. Nadal możesz w rozmowie poprosić wbudowanego agenta o zaplanowanie pracy: na przykład poproś Dashboard Designer o aktualizowanie dashboardu według harmonogramu. Do webhooka, zdarzenia lub innego rodzaju wyzwalacza użyj swojego Osobistego asystenta albo jednego z własnych agentów.",
-      "Przepływy pracy i zadania wsadowe znajdują się obok wyzwalaczy w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Uruchom przepływ pracy w edytorze, aby odświeżyć przykładowe wyniki kroków dla wybranego zespołu. Otwórz zadanie wsadowe w zespole, w którym zostało utworzone. Katalog przepływów pracy zlicza instalacje, które możesz zobaczyć w wybranym zespole.",
+      "Otwórz zadanie wsadowe w zespole, w którym je utworzyłeś. Lista przepływów pracy liczy tylko instalacje, które widzisz w wybranym zespole.",
       "Gdy przepływ pracy dotrze do zablokowanego kroku, czeka. Administrator może otworzyć szczegóły uruchomienia i odblokować lub pominąć ten krok. Po anulowaniu uruchomienia oczekujące kroki już się nie rozpoczną.",
       "Jeśli zdarzenie uruchomi przepływ pracy z krokiem agenta, który musi uruchomić człowiek, wykonanie zakończy się niepowodzeniem. Otwórz szczegóły wykonania, aby poznać przyczynę. Uruchom nowy przebieg ręcznie z własnymi uprawnieniami.",
       "Informacje o rozmowach, zatwierdzeniach i zatrzymywaniu uruchomienia znajdziesz w części <conversations>praca z agentem</conversations>."
     ]
   },
-  "repository": "Najpierw wybierz kanał projektu. Jeśli upłynie limit czasu konfiguracji, odczekaj 90 sekund i poproś CTO o ponowne połączenie przed naprawą lub zmianą tajnego klucza. W sekcji Wyzwalacze wybierz GitHub lub Forgejo i uruchom aplikacje lokalne na swoim Nessie Computer. Gdy CTO odpowie, odpowiedz osobiście na wiadomość początkową, podając repozytorium, pull request i zgłoszenie. W przypadku Forgejo zapisz lokalnie token aplikacji poleceniem fj auth add-token. Użyj Nessie Computer z aplikacją do repozytoriów i uprawnieniami do zarządzania webhookami. Po podpisanym teście otwórz wyzwalacz i wznów jego działanie. Test nie rozpoczyna pracy. Poproś CTO o naprawę połączenia lub wymianę tajnego klucza. Po włączeniu Nessie sprawdza repozytorium i wysyła aktualizacje dotyczące recenzji oraz kontroli do pierwotnej sesji T3 Code. Regularne sprawdzanie odzyskuje pominięte aktualizacje. Wyniki znajdziesz w historii wyzwalacza. Wyzwalacz odbiera zdarzenia wszystkich pull requestów w repozytorium. Wybrany PR służy tylko do weryfikacji. Po usunięciu wyzwalacza usuń osobno wskazany webhook w repozytorium.",
   "sentry": {
     "title": "Zamieniaj problemy z Sentry w zgłoszenia błędów",
     "steps": [
@@ -164,7 +162,7 @@
       "Wybierz <strong>Projekt Nessie</strong>, <strong>Tablicę</strong> i <strong>Typ zgłoszenia</strong> Błąd. W polu <strong>Kieruj projekty Sentry do epików</strong> wpisz identyfikator każdego projektu Sentry i wybierz jego epik.",
       "Ustaw <strong>Nowe i ponownie otwarte problemy</strong>, aby ograniczyć ruch. <strong>Każde zdarzenie błędu</strong> wymaga planu Sentry Business lub Enterprise oraz subskrypcji webhooka błędów.",
       "W Sentry utwórz integrację wewnętrzną. Wklej jej sekret klienta w pole <strong>Sekret klienta Sentry</strong>, a potem naciśnij <strong>Utwórz wyzwalacz</strong>. Skopiuj powstały <strong>Adres URL webhooka</strong> do Sentry i zasubskrybuj webhooki problemów.",
-      "W <strong>Aplikacjach</strong> w Nessie połącz współdzielony w projekcie token integracji Sentry tylko do odczytu i przydziel agentowi sprawdzone narzędzia do odczytu. Na karcie <strong>Dostęp</strong> agenta włącz <strong>Odczyt zgłoszenia</strong> i <strong>Aktualizacja zgłoszenia</strong>. Użyj kanału projektu docelowego i poleć agentowi, by przy dopisywaniu ustaleń zachował dotychczasowy opis."
+      "W <strong>Apps</strong> w Nessie połącz token integracji Sentry tylko do odczytu, udostępniony w projekcie, i przydziel agentowi sprawdzone narzędzia do odczytu. W <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta włącz <strong>Read Ticket</strong> i <strong>Update Ticket</strong>. Użyj kanału projektu docelowego i napisz agentowi, aby zachował istniejący opis, dopisując wyniki."
     ],
     "limits": "Każdy problem Sentry dostaje jedno zgłoszenie i wstępną analizę. Powtarzające się zdarzenia aktualizują jego potwierdzenie bez kolejnego uruchomienia modelu; ponowne otwarcie problemu pozwala na jedną kolejną analizę dziennie (czas UTC). Zmiany ludzi w zgłoszeniu pozostają na miejscu. Wiele różnych problemów nadal może spowodować wiele analiz, dlatego w razie potrzeby użyj limitów wydatków agenta i zespołu.",
     "recovery": "Jeśli zgłoszenie się nie pojawia, sprawdź historię dostarczeń na wyzwalaczu. Przywróć dostęp lub napraw miejsce docelowe, a zapisane dostarczenie może zostać ponowione. Testuj z poziomu Sentry; opcja Uruchom teraz jest niedostępna. Aby zmienić sekret, wklej nowy i naciśnij Zapisz sekret klienta. Zapisany sekret nie jest już nigdy pokazywany."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Wstrzymanie po błędach",
     "text": "Zaplanowany wyzwalacz zostaje wstrzymany po trzech niepowodzeniach z rzędu. Sprawdź błąd w sekcji Wyzwalacze i wznów działanie po jego usunięciu."
+  },
+  "events": {
+    "title": "Wybierz zdarzenie",
+    "text": [
+      "Wyzwalacz zdarzenia budzi agenta, gdy coś się wydarzy. W formularzu dla swojego lub wspólnego agenta wybierz go pod <strong>Co się dzieje</strong>. Twój Asystent osobisty i <workflows>przepływy pracy</workflows> mają krótsze formularze."
+    ],
+    "terms": [
+      {
+        "term": "E-mail odebrany",
+        "meaning": "Poczta przychodzi do skrzynki. Pojawia się, gdy masz skrzynkę, z której możesz korzystać."
+      },
+      {
+        "term": "Ktoś komentuje post",
+        "meaning": "Każdy nowy publiczny komentarz pod jedną stroną na Facebooku lub kontem na Instagramie, w wątku tego posta. Połącz konto w <strong>Clients</strong> → <strong>Kanały</strong>, wybierz je pod <strong>Kanał</strong>, a potem wybierz <strong>Sugeruj odpowiedzi do zatwierdzenia</strong> albo <strong>Odpowiedz automatycznie</strong>."
+      },
+      {
+        "term": "Odbiorcy otwierają, klikają lub rezygnują z subskrypcji newslettera",
+        "meaning": "Co odbiorcy zrobili od ostatniego razu, gdy agent został poinformowany, z wątkiem dla każdej kampanii. Newslettery, które śledzi, wybierasz w <strong>Clients</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "Nowy issue w GitHub",
+        "meaning": "Wybierz <strong>Projekt</strong> i <strong>Źródło GitHub</strong> i wpisz <strong>Instrukcje</strong>. Repozytorium musi być połączone w ustawieniach tablicy, pod <strong>Połączone źródła</strong>, z <strong>Odczyt i zapis</strong>, a agent musi już być w publicznym kanale tego projektu. Istniejące issues są pomijane. Etykiety, komentarze i zamykanie są zapisywane z powrotem w GitHub; priorytet zostaje w Nessie."
+      },
+      {
+        "term": "Wstępna analiza techniczna dla Supportu",
+        "meaning": "Agent ocenia problemy, które Support łączy ze zgłoszeniem, a Support odpowiada klientowi. Wybierz <strong>Kanał</strong>, <strong>Projekt</strong> i <strong>Tablicę</strong>."
+      },
+      {
+        "term": "Inne zdarzenie (zaawansowane)",
+        "meaning": "Napisz <strong>Instrukcje</strong>, potem otwórz <strong>Zaawansowane</strong> i wypisz <strong>Nazwy zdarzeń</strong>, po jednej w wierszu. <strong>Filtr zdarzeń JSON</strong> jest opcjonalny."
+      }
+    ],
+    "after": [
+      "Te zdarzenia zawsze dotyczą całego zespołu i nie mają <strong>Uruchom teraz</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Obudź agenta, gdy dokument się zmieni",
+    "steps": [
+      "W <documents>Dokumentach</documents> otwórz menu folderu, dokumentu lub pliku i wybierz <strong>Powiadom agenta, gdy to się zmieni…</strong>. Możesz też otworzyć stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong> → <strong>Zmiana dokumentu</strong>.",
+      "Wybierz publiczny kanał projektu i <strong>Przestrzeń</strong>. Zawęź wybór przez <strong>Folder</strong>, <strong>Strony</strong> (do 50) lub <strong>Etykiety</strong>.",
+      "Pod <strong>Uruchom agenta przy</strong> wybierz <strong>Dokumenty</strong>, <strong>Pliki</strong> albo oba.",
+      "Pod <strong>Uruchom go przy</strong> wybierz <strong>Każdym zapisie</strong> lub <strong>Publikacji</strong>. Włącz <strong>Uruchamiaj też przy zapisach innego agenta</strong>, jeśli chcesz także je.",
+      "Ustaw <strong>Okno wyciszenia (sekundy)</strong>. Domyślnie to 180, możesz zmienić od 10 do 3600. Wszystkie zapisy w jego obrębie budzą agenta raz.",
+      "Napisz <strong>Instrukcje</strong> i utwórz wyzwalacz."
+    ],
+    "items": [
+      "Pozycja menu pojawia się w odstępie, który wszyscy w kanale mogą czytać, dla osób, które mogą tworzyć wyzwalacze.",
+      "Spreadsheety nigdy go nie budzą, podobnie jak zapisy samego agenta.",
+      "Agent sprawdza każdy dokument w swoim własnym wątku. Dokument pokazuje, że został wysłany do przeglądu, a potem, że został sprawdzony.",
+      "Jeśli agent straci dostęp albo odstęp zawęzi się bardziej niż kanał, wyzwalacz przestaje działać. Napraw dostęp i wybierz <strong>Wznów</strong>. Nie ma <strong>Uruchom teraz</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Zacznij pracę ze zgłoszenia",
+    "steps": [
+      "Na tablicy wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong> → <strong>Ogólne</strong> → <strong>Ustaw z Menedżerem projektu</strong>. Aby wypełnić formularz samodzielnie, otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong> → <strong>Zmiana zgłoszenia</strong>.",
+      "Wybierz <strong>Tablicę</strong> i, jeśli chcesz, <strong>Typy zgłoszeń</strong>.",
+      "Włącz <strong>Rozpocznij pracę, gdy zgłoszenie zostanie przypisane do tego agenta</strong>, zaznacz kolumny pod <strong>Rozpocznij pracę, gdy zgłoszenie trafi do</strong>, albo zrób oba.",
+      "Pod <strong>Praca kończy się, gdy zgłoszenie trafi do</strong> wybierz kolumny, które kończą pracę.",
+      "Napisz <strong>Instrukcje przepływu pracy</strong> i utwórz wyzwalacz."
+    ],
+    "items": [
+      "Tylko osoba, która może edytować tablicę, zaczyna pracę przez przeniesienie zgłoszenia. Przeniesienie przez agenta, token API ani połączoną tablicę nie wystarcza.",
+      "<strong>Przypisz zgłoszenie do agenta, gdy praca się zaczyna</strong> przejmuje zgłoszenie, którego nikt nie ma.",
+      "Aby zacząć tylko ręcznie, wybierz <strong>Tylko gdy potwierdzę Uruchom teraz</strong>. Potem otwórz zgłoszenie, wybierz <strong>Uruchom teraz</strong> obok reguły i potwierdź przyciskiem <strong>Rozpocznij to zgłoszenie</strong>.",
+      "Dla prywatnego agenta wybierasz <strong>Projekt pracy</strong>, a praca zaczyna się dopiero, gdy osoba przypisze agenta do zgłoszenia.",
+      "Kolumna używana przez regułę pokazuje odznakę <strong>Przepływ pracy agenta</strong>. Zobacz <boards>konfigurowanie przepływu pracy z Menedżerem projektu</boards>.",
+      "Agent potrzebuje narzędzi do zgłoszeń, aby nad nim pracować. Są wyłączone, dopóki ich nie przyznasz. Otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta i sprawdź, czy <strong>Read Ticket</strong>, <strong>Komentowanie zgłoszenia</strong> i <strong>Przeniesienie zgłoszenia</strong> są włączone.",
+      "Agent może też zapisywać dokumenty w projekcie oraz zaznaczać sprawdzenia i kroki listy kontrolnej zgłoszenia. Zapisany przez niego dokument od razu znajdziesz po słowach, które zawiera. Wyszukiwanie według znaczenia znajdzie go, gdy następnym razem zapisze go człowiek."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Daj pracy nad zgłoszeniami komputer",
+    "text": [
+      "Praca nad zgłoszeniem, które wymaga kodu lub terminala, działa na <computers>Nessie Computer</computers>. Agent musi zostać dodany do prywatnego komputera."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Komputery</strong> i otwórz komputer.",
+      "Na jego karcie <strong>Agenci</strong> dodaj agenta."
+    ],
+    "after": [
+      "Usunięcie agenta zatrzymuje kolejne polecenia i zamyka jego sesje zgłoszeń na tym komputerze. Jeśli komputer jest offline, sesje zamkną się po ponownym połączeniu. Nie ma limitu godzin ani wydatków, który zatrzymuje pracę."
+    ]
+  },
+  "workflowStart": {
+    "title": "Uruchom przepływ pracy z wyzwalacza",
+    "steps": [
+      "Otwórz <workflows>przepływ pracy</workflows>, a potem jego instalację.",
+      "Pod <strong>Wyzwalacze</strong> wybierz <strong>Dodaj wyzwalacz</strong>. Możesz też utworzyć nowy wyzwalacz w innym miejscu i ustawić <strong>Rodzaj celu</strong> na <strong>Przepływ pracy</strong>.",
+      "Wybierz <strong>Harmonogram</strong>, <strong>Interwał</strong>, <strong>Webhook</strong>, <strong>Zdarzenie</strong> lub <strong>Ręczny</strong> i wypełnij go."
+    ],
+    "after": [
+      "Wyzwalacz przepływu pracy dotyczy całego zespołu. Automatycznie uruchomiony przepływ nie może wykonać kroku agenta, który wymaga osoby: uruchom ten przepływ sam."
+    ]
+  },
+  "untrusted": {
+    "title": "Sortuj niezaufane dane",
+    "text": [
+      "Użyj tego dla webhooka, który odbiera tekst od obcych, na przykład publicznego formularza. Jev sprawdza i sortuje każde dostarczenie, bez uruchamiania agenta, otwierania linków i czytania twoich plików."
+    ],
+    "steps": [
+      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong> i wybierz <strong>Webhook</strong>.",
+      "Pod <strong>Źródło webhooka</strong> wybierz <strong>Niezaufane dane wejściowe</strong>.",
+      "Wpisz od 2 do 8 kategorii, oddzielonych przecinkami.",
+      "Aby zachować zapis jasnych danych, zaznacz <strong>Utwórz rekord DeepCRM dla jasnych danych</strong> i wypełnij <strong>Slug obiektu</strong>, <strong>Slug pola tytułu</strong> i <strong>Slug pola kategorii</strong>. Twoje automatyzacje CRM mogą wtedy działać.",
+      "Utwórz wyzwalacz i przekaż jego adres nadawcy. Przeczytaj, co przyszło, w historii dostarczeń wyzwalacza."
+    ],
+    "terms": [
+      {
+        "term": "Posortowane",
+        "meaning": "Dane były jasne i mają kategorię."
+      },
+      {
+        "term": "Możliwa manipulacja i Wymaga przeglądu",
+        "meaning": "Zostaje w historii dostarczeń, abyś mógł to obejrzeć."
+      },
+      {
+        "term": "Zobacz oryginalne dane · przechowywane 7 dni",
+        "meaning": "Otwiera to, co zostało wysłane. Potem oryginał nie jest już dostępny."
+      }
+    ],
+    "after": [
+      "Wyzwalacz jest zawsze prywatny i nigdy nie uruchamia przebiegu. Kategorie i pola CRM są ustalone po utworzeniu wyzwalacza.",
+      "Przyjmuje JSON do 16 KiB i 30 nowych dostarczeń na minutę. Identyczne dostarczenia liczone są raz."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Odsyłaj recenzje GitHub lub Forgejo do sesji kodowania",
+    "text": [
+      "Ten wyzwalacz odsyła recenzje i aktualizacje CI pull requesta do sesji T3 Code, która nad nim pracuje."
+    ],
+    "steps": [
+      "Sprawdź, czy jesteś właścicielem Nessie Computer, masz dostęp do projektu i jesteś właścicielem lub administratorem organizacji. Agent potrzebuje uprawnienia „Project operator” oraz dostępu do komputera i musi być w kanale.",
+      "Na tym komputerze zaloguj się do GitHub lub Forgejo z wiersza poleceń, używając konta, które może zarządzać webhookami repozytorium. W przypadku Forgejo zapisz token aplikacji.",
+      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>, wybierz <strong>Webhook</strong>, a potem <strong>GitHub / Forgejo</strong> pod <strong>Źródło webhooka</strong>.",
+      "Wybierz kanał projektu i uruchom <strong>Local apps</strong> na swoim Nessie Computer.",
+      "Gdy CTO odpowie, odpowiedz sam na wiadomość uruchomienia, podając repozytorium, pull request i zgłoszenie.",
+      "Poczekaj, aż podpisany test zostanie zweryfikowany, potem otwórz wyzwalacz i wybierz <strong>Wznów</strong>. Test nie uruchamia żadnej pracy."
+    ],
+    "items": [
+      "Jeśli konfiguracja przekroczy czas, poczekaj 90 sekund i poproś CTO o ponowne połączenie, zanim naprawisz nadawcę lub zmienisz jego sekret.",
+      "Wyzwalacz odbiera zdarzenia dla każdego pull requesta w repozytorium. Do sprawdzenia połączenia używany jest ten, który wskazałeś.",
+      "Nessie także regularnie sprawdza repozytorium, aby odzyskać aktualizacje, których nie zauważył.",
+      "Historia dostarczeń wyzwalacza pokazuje, co przyszło i czy komputer mógł to zweryfikować.",
+      "Po usunięciu wyzwalacza sam usuń z repozytorium webhook, który on wskazuje."
+    ]
+  },
+  "takeOver": {
+    "title": "Ponownie autoryzuj lub przejmij wyzwalacz",
+    "steps": [
+      "Otwórz wyzwalacz oznaczony <strong>Wymaga ponownej autoryzacji</strong> i przeczytaj, dlaczego się zatrzymał.",
+      "Usuń przyczynę, a potem wybierz <strong>Ponownie autoryzuj</strong>.",
+      "Jeśli wspólny wyzwalacz dla całego zespołu autoryzował ktoś inny, Nessie to pokaże. Wybierz <strong>Przejmij i ponownie autoryzuj</strong>, aby uruchomić go z dostępem agenta. Dla webhooka Sentry przejęcie używa twojego dostępu do docelowego projektu."
+    ],
+    "after": [
+      "Może to zrobić tylko właściciel lub administrator organizacji, w zespole, w którym ustawiono wyzwalacz."
+    ]
   }
 }

@@ -67,6 +67,11 @@ runDatabaseTest('direct page receipt is specific to the grant, reader, version a
     { organizationId, teamId, userId, organizationRole: 'member' }))
   await recheck()
   await atCommit()
+  const edited = await documents.updatePage(page.id, { organizationId, authorId, authorType: 'user',
+    body: '<p>Page comparison sample, second pass</p>', expectedRevision: page.revision })
+  assert.equal(edited?.latestVersion?.draftRevision, 1)
+  await recheck()
+  await atCommit()
   assert.equal(blocksExactSpaceEgress({ context, isExternal: true, toolName: 'web_fetch' }), true)
   assert.equal(viewerSatisfiesBasis([direct], { kind: 'user', userId, scopes: [] },
     new Set(['knowledge_page_share:' + share.id])), false)

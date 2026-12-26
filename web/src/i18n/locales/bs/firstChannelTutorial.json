@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Pokrenućete kanal za jedan posao u Juniper Studiju, izmišljenom dizajnerskom studiju, uključićete dvije kolegice ili kolege, razgovarati kratko u njemu i pozvati ih. Na kraju kanal ima vašu poruku s odgovorom u niti, poslali ste direktnu poruku i pokrenuli poziv."
+    ],
+    "items": [
+      "Tim s dvije kolegice ili kolege, ovdje Sam i Priya, koje su prihvatile pozivnice. Pogledajte <firstTeam>Postavite tim i pozovite ljude</firstTeam>.",
+      "Tim čiji pozivi koriste Jitsi, koji ne traži nalog. Vlasnik ili administrator organizacije ga bira pod <strong>Pozivi</strong> na stranici tima. Pogledajte <callService>Izaberite servis za pozive</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Kreirajte kanal",
+    "steps": [
+      "Otvorite <strong>Kanali</strong> u lijevoj traci. Pored <strong>Dijeljeni kanali</strong>, pritisnite plus, <strong>Kreiraj kanal</strong>. Otvara se prozor <strong>Kreiraj kanal</strong>.",
+      "U polju <strong>Naziv</strong> upišite <strong>klijent-web-stranica</strong>, ostavite <strong>Vidljivost</strong> na <strong>Javno</strong> i pritisnite <strong>Kreiraj kanal</strong>. Kanal se otvara i vi ste njegov prvi član."
+    ]
+  },
+  "people": {
+    "title": "2. Dodajte kolege",
+    "steps": [
+      "U zaglavlju kanala pritisnite <strong>Članovi (1)</strong>. <strong>Detalji</strong> se otvaraju na <strong>Ljudi</strong>.",
+      "Pritisnite <strong>Dodaj osobe</strong>, zatim pritisnite <strong>Dodaj</strong> pored Sama i pored Priye."
+    ],
+    "after": [
+      "Zatvorite <strong>Detalji</strong>. Zaglavlje sada broji tri člana, a kanal se pojavljuje na Samovom i Priyinom spisku pod <strong>Dijeljeni kanali</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Napišite poruku i odgovorite u niti",
+    "steps": [
+      "U polju za poruku upišite <strong>@</strong> i izaberite Sama, zatim upišite <strong>možeš li poslati nove fotografije za početnu stranicu?</strong> i pritisnite Enter. Vaša poruka se pojavljuje u kanalu, a spominjanje skreće Samovu pažnju na nju.",
+      "Pokažite na svoju poruku i pritisnite <strong>Odgovori u niti</strong>. Panel <strong>Nit</strong> se otvara pored kanala.",
+      "Upišite <strong>Trebaju mi do petka.</strong> u panelu i pritisnite Enter. Traka ispod vaše prve poruke kaže da postoji jedan odgovor."
+    ],
+    "after": [
+      "Nit čuva nastavak s pitanjem, pa kanal ostaje pregledan."
+    ]
+  },
+  "direct": {
+    "title": "4. Pošaljite direktnu poruku",
+    "steps": [
+      "Pored <strong>Direktne poruke</strong>, pritisnite plus, <strong>Pokreni novi razgovor</strong>. Otvara se stranica <strong>Nova poruka</strong>.",
+      "U polju <strong>Za</strong> potražite Priyu i izaberite je. Upišite <strong>Možeš li pogledati boje prije nego što Sam pošalje fotografije?</strong> i pritisnite Enter. Razgovor se pojavljuje pod <strong>Direktne poruke</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Pokrenite poziv",
+    "steps": [
+      "Ponovo otvorite <strong>klijent-web-stranica</strong> i pritisnite <strong>Pokreni poziv</strong> u zaglavlju. Otvara se prozor <strong>Poziv pokrenut</strong>, a Sam i Priya se zovu.",
+      "Pritisnite <strong>Pridruži se pozivu</strong> da otvorite sastanak."
+    ],
+    "after": [
+      "Svaka kolegica ili kolega vidi prozor <strong>Dolazni poziv</strong> na bilo kom ekranu Nessie-ja koji ima otvoren, i pritišće <strong>Prihvati</strong> da se pridruži ili <strong>Odbij</strong>. Prozor <strong>Poziv pokrenut</strong> prikazuje svaki odgovor pod <strong>Odgovori</strong>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je radilo",
+    "text": [
+      "<strong>klijent-web-stranica</strong> navodi tri člana i prikazuje vašu poruku s njenom niti, a vaša poruka Priyi je pod <strong>Direktne poruke</strong>."
+    ],
+    "items": [
+      "Sam ili Priya se ne nude kada dodajete ljude: još nisu prihvatili pozivnicu. Pogledajte <pending>Pogledajte ko je u vašem timu</pending>.",
+      "<strong>Pokreni poziv</strong> kaže <strong>Dodajte još jednu osobu da pokrenete poziv</strong>: prvo dodajte nekoga u kanal.",
+      "Poziv se ne pokreće i traži da povežete nalog: vaš tim koristi Google Meet ili Microsoft Teams. Izaberite Jitsi, ili <callAccount>povežite nalog</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Šta slijedi",
+    "items": [
+      "<firstAgent>Kreirajte prvog agenta i dajte mu posao</firstAgent>.",
+      "<settings>Promijenite postavke kanala</settings>, kao što su tema, ko ga vidi i ko je u njemu.",
+      "<respond>Kako agenti odgovaraju</respond> objašnjava šta se dešava kada je agent u kanalu.",
+      "<calls>Pozivi</calls> obuhvataju propuštene pozive i ostale servise za pozive."
+    ]
+  }
+}

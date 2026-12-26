@@ -48,7 +48,7 @@
       "title": "Fejn tinsab",
       "items": [
         "<strong>Amministrazzjoni</strong> fil-barra tax-xellug → <strong>Persuni</strong>.",
-        "<strong>Amministrazzjoni</strong> → <strong>Ħarsa ġenerali</strong>: meta jkun hemm stediniet li qed jistennew, ir-ringiela tagħhom tiftaħ Persuni fuq <strong>Stedinet pendenti</strong>."
+        "<strong>Amministrazzjoni</strong> → <strong>People</strong> → <strong>Ħarsa ġenerali</strong> taħt <strong>Persuni u organizzazzjoni</strong>: meta jkunu qed jistennew stedinet, ir-ringiela tagħhom tiftaħ People fuq <strong>Stedinet pendenti</strong>."
       ],
       "after": [
         "Il-paġna dejjem turi t-tim li qiegħed taħdem fih. Biex tara n-nies ta’ tim ieħor, aqleb għal dak it-tim bl-għażla tat-timijiet u erġa’ fetaħ Persuni."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Sid</strong> u <strong>Amministratur</strong> huma rwoli ta’ mmaniġġjar. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jamministraw l-organizzazzjoni u, għall-kontijiet ospitati, jimmaniġġjaw il-ħlasijiet tagħha. Rwol ta’ mmaniġġjar tat-tim japplika għal dak it-tim.",
         "<strong>Membru</strong> huwa r-rwol ordinarju għal min jaħdem fit-tim. <strong>Telespettatur</strong>, fejn offrut, jagħti aċċess aktar limitat.",
+        "Sidien u amministraturi tal-organizzazzjoni għandhom l-istess permessi ta’ tmexxija. Is-sid biss jista’ <handOver>jittrasferixxi s-sjieda</handOver>. Is-sid ma jistax jitneħħa, jiġi diżattivat jew jingħata rwol ieħor bil-mod ordinarju.",
+        "<strong>Gwest</strong> huwa xi ħadd minn barra t-tim li jaħdem f’proġetti magħżula biss. Ara <guests>Stieden mistieden</guests>.",
         "Timijiet <strong>Mal-organizzazzjoni kollha</strong> jinkludu lil kulħadd fl-organizzazzjoni, inklużi membri futuri. Is-sidien u l-amministraturi tagħhom jiġu mill-organizzazzjoni, għalhekk Nies m’għandhiex lista ta’ sħubija separata għal dak it-tim."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Uża indirizz għat-tim tiegħek",
+      "text": [
+        "Sidien u amministraturi tal-organizzazzjoni jistgħu jorbtu dominju li jippossjedu ma’ tim wieħed, fuq Nessie li tidħol lin-nies permezz ta’ UnlikeOtherAI. Ara <ownAddress>Uża l-indirizz tat-tim tiegħek stess</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemi fid-dħul",
+      "text": [
+        "Meta Nessie tiskonnettjak jew ma tħallikx tidħol, il-messaġġ jgħid għaliex."
+      ],
+      "terms": [
+        {
+          "term": "Dan l-apparat ġie skonnettjat",
+          "meaning": "Xi ħadd temm din is-sessjoni, forsi int minn apparat ieħor. Idħol mill-ġdid. Ara <sessions>Skonnettja apparat</sessions>."
+        },
+        {
+          "term": "Ma setgħetx tikkonferma l-aċċess tiegħek għal dan it-tim",
+          "meaning": "Is-servizz tad-dħul ma setgħax jikkonferma l-aċċess tiegħek. Idħol mill-ġdid."
+        },
+        {
+          "term": "L-aċċess tiegħek għal din l-organizzazzjoni ġie mitfi",
+          "meaning": "Staqsi lil wieħed mis-sidien jew mill-amministraturi tagħha biex jerġa’ jixgħelu, jew idħol b’kont ieħor."
+        },
+        {
+          "term": "M’intix membru ta’ din l-organizzazzjoni iktar",
+          "meaning": "Is-servizz tad-dħul tiegħek ma jelenkakx lilek bħala membru aktar. Staqsi lil sid jew amministratur tal-organizzazzjoni."
+        },
+        {
+          "term": "Id-dħul ġie kkanċellat, jew Id-dħul skada",
+          "meaning": "Ibda d-dħul mill-ġdid."
+        },
+        {
+          "term": "L-aċċess għal dan it-tim ma ngħatax",
+          "meaning": "Staqsi lill-amministratur tat-tim."
+        },
+        {
+          "term": "Issa ma nistgħux niċċekkjaw l-aċċess għat-tim, jew is-servizz tad-dħul ma wieġibx",
+          "meaning": "Stenna ftit u erġa’ pprova."
+        },
+        {
+          "term": "Dan it-tim jeħtieġ verifika oħra tad-dħul",
+          "meaning": "Idħol mill-ġdid għal dak it-tim."
+        },
+        {
+          "term": "Mhux iktar idħol fuq dan l-apparat",
+          "meaning": "Żid il-kont mill-ġdid b’<strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Jekk il-messaġġ jgħid li l-app ma tistax tlesti d-dħul tal-organizzazzjoni tiegħek, iftaħ il-link tad-dħul tal-organizzazzjoni tiegħek f’browser tal-web."
+      ]
+    },
+    "approval": {
+      "title": "Stedinet li qed jistennew approvazzjoni",
+      "text": [
+        "Xi organizzazzjonijiet jeħtieġu li amministratur japprova stedina. Imbagħad tidher <strong>Qed tistenna approvazzjoni minn admin tal-organizzazzjoni.</strong> u ma tistax tintbagħat mill-ġdid jew titwaqqaf minn Nessie.",
+        "L-approvazzjoni tingħata fil-fornitur tad-dħul tiegħek, mhux f’Nessie. Il-paġna <strong>Ħarsa ġenerali</strong> turi kemm stedina qed tistenna din l-approvazzjoni."
+      ]
+    },
+    "handOver": {
+      "title": "Ittrasferixxi s-sjieda",
+      "text": [
+        "Dan jista’ jagħmlu s-sid biss, u biss lil persuna attiva."
+      ],
       "steps": [
-        "F’Admin → Enterprise, issejvja d-dominju, żid ir-rekords tad-DNS murija u ttestja d-DNS. L-indirizz oriġinali tat-tim jibqa’ jaħdem."
+        "Iftaħ <strong>Amministrazzjoni</strong> → <strong>People</strong> → <strong>Kulħadd fl-organizzazzjoni</strong>.",
+        "Iftaħ il-persuna li se ssir is-sid u agħfas <strong>Ittrasferixxi s-sjieda</strong>.",
+        "Aqra l-mistoqsija u agħfas <strong>Ittrasferixxi s-sjieda</strong> mill-ġdid."
+      ],
+      "after": [
+        "Il-persuna ssir sid l-organizzazzjoni. Int issir <strong>Amministrazzjoni</strong> u żżomm l-istess aċċess ta’ tmexxija."
+      ]
+    },
+    "notConnected": {
+      "title": "Tim li mhuwiex konness",
+      "text": [
+        "Jekk tim ma jkunx iktar marbut mal-fornitur tad-dħul tiegħek, il-membri tiegħu ma jistgħux jiġu elenkati u ma jistax jinfetaħ. Id-dħul mill-ġdid ma jgħin.",
+        "M’hemm ebda buttuna f’Nessie biex terġa’ tgħaqqdu. Amministratur irid jerġa’ joħloq it-tim fil-fornitur tad-dħul tiegħek."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Immaniġġja l-aċċess awtomatiku",
+      "items": [
+        "Itfi <strong>Żid lil persuni awtomatikament</strong> biex tpawża d-dominji kollha f’daqqa. Ikkonferma b’<strong>Ipawża ż-żieda ta’ persuni</strong>.",
+        "Dominju juri <strong>Qed tistenna d-DNS</strong>, <strong>Ivverifikat — għadu mhux mixgħul</strong>, <strong>Mixgħul</strong>, <strong>Ipawżat</strong> jew <strong>Ħieles</strong>. Il-fornituri tal-email personali ma jistgħux jintużaw, u kull subdominju jiġi vverifikat separatament.",
+        "Jekk rekord tad-DNS ma jaħdimx iktar, agħfas <strong>Ħarreġ rekord ġdid</strong>.",
+        "Agħfas <strong>Żid lil min diġà hawn</strong> biex iżżid persuni li jaqblu ma’ dak li ġew qabel. Ir-run juri kemm ġew iċċekkjati, imqabbla, miżjuda, diġà kellhom aċċess jew falliet. <strong>Ieqaf iżid</strong> itemmu, u <strong>Erġa’ mexxi</strong> jerġa’ jagħmlu.",
+        "Jekk il-fornitur tad-dħul tiegħek ma jaċċettax aktar l-amministratur li waqqaf dominju, agħfas <strong>Erġa’ awtorizza</strong> segwit mill-isem tat-tim.",
+        "<strong>Neħħi d-dominju</strong> iwaqqaf ir-regola. In-nies iżommu l-aċċess tagħhom, u tista’ terġa’ żżid id-dominju.",
+        "Amministratur ta’ tim wieħed jista’ jixgħel <strong>Żid persuni minn dan id-dominju f’dan it-tim</strong>."
       ]
     }
   }

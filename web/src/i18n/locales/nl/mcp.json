@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Een agent een tool geven",
-      "projection": "Een server koppelen geeft zijn tools aan niemand. Wanneer een instantie is geïnstalleerd, test Nessie hem en projecteert elke tool die hij aankondigt in het toolregister — wat de admin toont op <code>/admin/advanced/tools</code>: ingebouwde tools, MCP-tools, bundeltools en computertools in één lijst, elk met zijn bron en status.",
+      "projection": "Een server koppelen geeft zijn tools aan niemand. Wanneer een exemplaar is geïnstalleerd, controleert Nessie het en neemt Nessie elke tool die het aankondigt op in het toolregister. Eigenaren en beheerders zien dit onder <strong>Admin</strong>, <strong>Geavanceerd</strong>, <strong>Toolregister</strong>: ingebouwde tools, MCP-tools, bundeltools en computertools in één lijst, elk met zijn bron en status.",
       "status": "Een geprojecteerde tool heeft een van drie statussen: <code>active</code>, <code>pending_review</code> of <code>disabled</code>. Tools van een installatie met gedeeld bereik komen binnen als <code>pending_review</code> en moeten op die pagina worden goedgekeurd voordat een agent ze ziet; tools van je eigen installatie met <code>user</code>-bereik zijn meteen actief, omdat jij de enige bent die wordt blootgesteld. Beoordeling is terugkerend, geen eenmalige ceremonie: vindt een latere test dat de beschrijving of het schema van een tool is veranderd, dan gaat hij terug naar <code>pending_review</code> en wordt hij niet meer aangeboden totdat iemand de wijziging bekijkt.",
       "whoMayCall": "Welke agents een actieve tool dan mogen aanroepen, wordt op een van twee manieren bepaald:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Anders staat de tool standaard aan voor de agents binnen het bereik van zijn bereik, en worden afzonderlijke agents uitgeschakeld in het detailpaneel van de tool."
       ],
       "grants": "Een toekenning noemt precies één principaal — een rol of een agent, nooit beide — en een weigering wint van een toestemming. Voor een verbinding met <code>user</code>-bereik doet de vraag zich niet voor: elke agent waarmee die persoon praat, kan hem gebruiken, en een expliciete uitschakeling is het enige dat hem achterhoudt.",
-      "wrongPlace": "Iets dat makkelijk op de verkeerde plek wordt gezocht: <code>/settings/accounts</code> in de admin zijn <em>gekoppelde accounts</em> — Slack, postbussen, modelabonnementen en de OAuth-koppelingen naar Linear, Jira, GitHub en Trello die externe borden ondersteunen. MCP-connectors staan op <code>/admin/apps</code>, en de tools die ze maken staan op <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Connectors zoek je makkelijk op de verkeerde plek. <strong>Gekoppelde accounts</strong> in je instellingen bevat Slack, mailboxen, modelabonnementen en de inloggegevens voor Linear, Jira, GitHub en Trello, die externe borden ondersteunen. MCP-connectors staan onder <strong>Apps</strong>, en de tools die ze maken staan in <strong>Toolregister</strong>."
     },
     "approvals": {
       "heading": "Goedkeuringspoorten bij toolaanroepen",
@@ -79,9 +79,8 @@
       "intro": "Er zijn twee aparte poorten, en ze worden anders ingesteld.",
       "items": [
         "<strong>Structurele poorten</strong> horen bij bepaalde ingebouwde tools en zijn niet configureerbaar. Mail versturen vanuit de eigen postbus van een agent of vanuit een gekoppelde, een Gmail-concept verzenden, een mailaccount ontkoppelen, een agendagebeurtenis aanmaken, wijzigen of annuleren, en een browseractie die naar een site zou schrijven waarop de browser niet is aangemeld, worden allemaal zo afgeschermd. Ze krijgen een venster van 24 uur om beantwoord te worden in plaats van de gebruikelijke 30 minuten.",
-        "<strong>Beleidspoorten</strong> komen van beleidsregels op het paar <code>tool</code>/<code>invoke</code>. Een regel die een aanroep toestaat, kan <code>requiresApproval</code> bevatten, en zonder geverifieerde goedkeuring geeft de evaluatie <code>APPROVAL_REQUIRED</code> terug in plaats van te draaien. Regels worden eerst-weigeren geëvalueerd en gesorteerd op bereik."
-      ],
-      "gap": "Welk admin-scherm een beleidsregel met <code>requiresApproval</code> voor een tool opstelt, is niet bevestigd: het datamodel en de handhaving staan er beide, maar we konden het scherm dat zo’n regel schrijft niet vaststellen."
+        "<strong>Beleidspoorten</strong> komen uit beleidsregels op het paar <code>tool</code>/<code>invoke</code>. Een regel die een aanroep toestaat, kan <code>requiresApproval</code> bevatten. Zonder geverifieerde goedkeuring geeft de evaluatie <code>APPROVAL_REQUIRED</code> terug in plaats van uit te voeren. Regels worden eerst op weigering beoordeeld en geordend op bereik. Geen scherm in Nessie schrijft deze instelling: een platformbeheerder voegt zo'n regel toe via de API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd.",
       "audience": "Kies bij het verbinden van een app wie het account mag gebruiken. Met een aangepaste selectie kun je personen, projecten of alle projecten toevoegen. Je kunt de toegang later wijzigen op het tabblad Accounts van de app.",
       "accounts": "Elke app kan zoveel verbonden accounts bevatten als je nodig hebt, zelfs binnen dezelfde doelgroep. Voer bij het verbinden een optioneel accountlabel in — zoals Sandbox of Live — of bewerk het later via Doelgroep bewerken. Voor Odoo, Google Analytics, Stripe en Fermentea heeft elk account onder <strong>Accounts</strong> ook een schakelaar voor <strong>Basic tools</strong> en <strong>Full toolset</strong>: Basic geeft agenten de dagelijkse hulpmiddelen en Full voegt elke bewerking toe die de dienst documenteert.",
-      "required": "Elk lid verbindt een eigen account met elke verplichte app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen dit ook doen voor de organisatie of een project. Kies na het aanmelden of vernieuwen van de pagina Verbinden naast elke verplichte app. Lagere prioriteitsnummers komen eerst."
+      "required": "Elk lid koppelt een persoonlijk account voor elke vereiste app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen die ook verplicht stellen voor de organisatie of een project. Kies bij het inloggen of na een vernieuwing Koppelen naast elke vereiste app. Lagere prioriteitsnummers verschijnen eerst. Zie <connections>Koppelingen</connections> voor wat elke persoon koppelt en waar."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets en Slides",
       "purpose": "Koppel je Google-account zodat de agents met wie je praat kunnen werken met je Gmail, Google Calendar, Meet, contacten, Drive, Docs, Sheets en Slides. Je kiest elke toestemming zelf, en agents gebruiken je account alleen in je eigen gesprekken.",
       "where": "Kies in je instellingen <strong>Google</strong>. In <strong>Apps</strong> leiden Gmail, Google Drive, Google Docs, Google Sheets en Google Slides er ook naartoe: kies <strong>Connect</strong> en daarna <strong>Manage Google services</strong>.",
-      "before": "Gebruik je eigen Google-account. In een Google Workspace-organisatie bepaalt je beheerder welke toestemmingen mensen mogen geven.",
-      "steps": [
-        "Zet onder <strong>Permissions</strong> aan wat agents mogen doen, bijvoorbeeld <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> of <strong>Add and change rows in your Google Sheets</strong>.",
-        "Kies <strong>Grant selected permissions</strong>, of <strong>Grant all permissions</strong> voor de hele lijst.",
-        "Keur de toestemmingen goed op het toestemmingsscherm van Google. Je komt terug in Nessie, waar je account in de lijst staat.",
-        "Wil je later een toestemming toevoegen, open dan het account en kies <strong>Grant</strong> ernaast. Wil je er een stoppen zonder de koppeling te verbreken, kies dan <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agents werken als jou en zien alleen wat je Google-account kan openen. Voordat een agent een Google-document maakt, er tekst aan toevoegt of een Google-spreadsheet wijzigt, laat Nessie je de exacte tekst of elke cel zien en wacht op je goedkeuring. Agents wijzigen, verplaatsen, delen of verwijderen geen bestanden in Drive. Heeft een agent een toestemming nodig die je niet hebt gegeven, dan zet hij een knop naar je Google-instellingen in je gesprek met je persoonlijke assistent. Een toestemming gemarkeerd als <strong>Not available yet</strong> staat nog niet aan in je Nessie-installatie; wie die beheert, kan haar inschakelen."
+      "more": "Je geeft zelf elke machtiging, en Nessie vraagt om toestemming voordat een agent naar een Google Doc of Sheet schrijft. Agents wijzigen, verplaatsen, delen of verwijderen geen bestanden in Drive. Voor de stappen, de machtigingen en wat je doet als er een ontbreekt, lees <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Twee manieren om te verbinden",
-      "browser": "Een app die een browser kan openen — ChatGPT, Claude, Claude Code, Codex — gebruikt het MCP-autorisatieprofiel: OAuth 2.1 met PKCE (S256), dynamische clientregistratie op <code>POST /mcp/oauth/register</code>, verlengtokens en resource-indicators. De app stuurt de persoon naar <code>/settings/security</code>, die kiest wat het mag doen en tot welke van hun teams het reikt, en de browser keert met een code terug naar de app. Het toegangstoken is een uur geldig en wordt vernieuwd, en elk verlengtoken werkt één keer; de verbinding duurt tot ze wordt ingetrokken of 90 dagen niet gebruikt is.",
+      "browser": "Een app die een browser kan openen (ChatGPT, Claude, Claude Code, Codex) gebruikt het MCP-autorisatieprofiel: OAuth 2.1 met PKCE (S256), dynamische clientregistratie op <code>POST /mcp/oauth/register</code>, vernieuwingstokens en resource-indicatoren. De app stuurt de persoon naar zijn of haar instellingen voor <strong>Beveiliging</strong>, waar die kiest wat de app mag doen en tot welke teams de app toegang krijgt. De browser keert dan met een code terug naar de app. Het toegangstoken geldt een uur, en elk vernieuwingstoken werkt één keer. De koppeling blijft bestaan tot ze wordt ingetrokken of 90 dagen niet is gebruikt.",
       "device": "Een opdrachtregelagent beheert geen browser en kan geen callback-URL hosten, dus koppelt hij met de device-autorisatiegrant (RFC 8628) in plaats daarvan.",
       "steps": [
         "De agent roept <code>POST /mcp/auth/device</code> aan met een <code>clientName</code> en de <code>scopes</code> die hij wil. Hij krijgt een <code>device_code</code>, een korte <code>user_code</code>, een <code>verification_uri</code> en een <code>verification_uri_complete</code> met de code al in de query, plus het poll-<code>interval</code> en een <code>expires_in</code>. Hij toont de URI.",
-        "Een persoon opent die URI terwijl hij is aangemeld, op <code>/settings/security</code>. Die ziet welke agent vraagt, namens welk account hij zou werken, tot wanneer, en precies wat hij zou kunnen doen — en kiest <strong>Toestaan</strong> of <strong>Niet toestaan</strong>.",
+        "De persoon opent die URI terwijl hij of zij is ingelogd, in de eigen instellingen voor <strong>Beveiliging</strong>. Die ziet welke agent vraagt, op wiens account die zou werken, tot wanneer, en precies wat die zou kunnen doen. Daarna kiest die <strong>Toestaan</strong> of <strong>Niet toestaan</strong>.",
         "De agent pollt <code>POST /mcp/auth/token</code> met de <code>deviceCode</code>, en respecteert <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> en <code>access_denied</code>. Bij succes ontvangt hij <code>{ access_token, token_type, scope, expires_at }</code>. Een agent die is gestart met <code>\"refresh\": true</code> ontvangt ook <code>refresh_token</code> en <code>expires_in</code>, vernieuwt op dezelfde route en behoudt zijn verbinding zolang die wordt gebruikt."
       ],
-      "humanStep": "Alle gevraagde rechten zijn geselecteerd. Haal het vinkje weg om ze afzonderlijk te kiezen, of selecteer alles en vink uit wat je niet wilt toestaan. Bij afzonderlijk kiezen is eerst geen enkel recht aangevinkt. In beide gevallen is er een menselijke stap, omdat het credential de rechten van een persoon erft, dus een persoon moet kiezen om ze uit te lenen. Hier wordt niets uit het niets gecreëerd. Koppelen kan ook voor een hele organisatie worden uitgeschakeld op <code>/admin/security?tab=programs</code>, en dat antwoord wordt gecontroleerd wanneer iemand een verbinding toestaat, niet wanneer een agent er een start."
+      "humanStep": "Als de app geen goedkeuringsmachtigingen vraagt, staat het vinkje bij <strong>Alle gevraagde machtigingen</strong> aan. Haal het vinkje weg om machtigingen één voor één te kiezen, beginnend met een lege lijst. Vraagt de app ook goedkeuringsmachtigingen, dan wordt dat vinkje niet getoond. Elke machtiging staat dan in de lijst, de goedkeuringsmachtigingen niet aangevinkt en de andere wel aangevinkt. <strong>Alles aanvinken</strong> en <strong>Alles wissen</strong> wijzigen elke machtiging behalve de goedkeuringsmachtigingen. In beide gevallen is er een menselijke stap, omdat de inloggegevens de rechten van een persoon erven. Een persoon moet dus kiezen om ze uit te lenen. Hier ontstaat niets uit het niets. Koppelen kan ook voor een hele organisatie worden uitgeschakeld onder <strong>Admin › Beveiliging › Nessie MCP</strong>. Dat antwoord wordt gecontroleerd wanneer iemand een koppeling toestaat, niet wanneer een agent er een start."
     },
     "discovery": {
       "heading": "Ontdekking",
@@ -406,7 +398,9 @@
         "mailWrite": "Mail in die mailboxen ordenen, concepten maken en handelingen op een e-mail uitvoeren",
         "mailSend": "Vanuit die mailboxen verzenden zonder telkens te vragen. Elke e-mail is 15 seconden terug te halen",
         "channelsRead": "Je overzicht van ongelezen berichten, threads, kanalen en directe berichten",
-        "channelsWrite": "Gesprekken als gelezen markeren en berichten namens jou plaatsen"
+        "channelsWrite": "Gesprekken als gelezen markeren en berichten namens jou plaatsen",
+        "approvalsRead": "Verzoeken die in het team op jouw beslissing wachten",
+        "approvalsWrite": "Die verzoeken namens jou goedkeuren of afwijzen"
       },
       "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
       "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."
@@ -436,6 +430,186 @@
         "Nieuwsbriefrapporten zijn alleen-lezen. Bepaal de nieuwe doelgroep vast voor aflevering.",
         "Documentpublicatie in Nessie goedkeuren. Finance-acties zoals het vastleggen van geld, het goedkeuren van statements en het uitgeven of verzenden van facturen vereisen nog steeds een persoon."
       ]
+    },
+    "sections": {
+      "heading": "Tooldomeinen en onderdelen",
+      "intro": "Nessie groepeert zijn MCP-tools in domeinen, en elk domein in onderdelen, zodat een app alleen laadt wat het nodig heeft. De app somt de onderdelen op, leest er één en voert daarna een tool uit. Een tool uitvoeren vereist de machtiging hieronder, het bijbehorende deel van Nessie in dat team waar er een wordt genoemd, en je eigen toegang tot het record.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> somt domeinen, onderdelen, gidsen voor langere taken en de machtigingen op die nog niet zijn verleend. Het kan ook zoeken.",
+        "<code>nessie_tool_section_get</code> leest de gids van één onderdeel en de toolnamen, of de invoerformaten van genoemde tools.",
+        "<code>nessie_skill_get</code> leest een gids van een onderdeel of een gids voor een langere taak, met de formaten van de tools die erin worden genoemd.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> en <code>nessie_tool_run_delete</code> voeren een tool uit, afhankelijk van of die leest, wijzigt of verwijdert.",
+        "<code>nessie_team_list</code> somt de gekoppelde teams op, en <code>nessie_team_target</code> geeft het adres van een van die teams."
+      ],
+      "columns": {
+        "section": "Onderdeel",
+        "covers": "Waar het over gaat",
+        "read": "Om te lezen",
+        "change": "Om te wijzigen",
+        "needs": "Nodig teamdeel"
+      },
+      "none": "Geen",
+      "areas": {
+        "projects": "Projecten",
+        "clients": "Klanten",
+        "admin": "Beheer",
+        "computers": "Computers",
+        "finance": "Financiën"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projecten en tickets",
+          "covers": "Projecten, borden, tickets, checklists, evaluaties, labels, typen, afhankelijkheden, kwaliteitsgereedheid en technische correcties."
+        },
+        "documents": {
+          "title": "Documenten",
+          "covers": "Kennisruimten, documenten, bestanden, wireframes, openbaar delen via link en verzoeken om publicatie."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Spreadsheets, bereiken, formules, celzoeken, rijen, kolommen en opmaak."
+        },
+        "tables": {
+          "title": "Tabellen",
+          "covers": "Tabellen van het team: rijen, kolommen, opgeslagen weergaven, en CSV- of Excel-import en -export. Alleen aanwezig waar teamdatabases zijn ingeschakeld."
+        },
+        "mail": {
+          "title": "E-mail",
+          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan."
+        },
+        "channelsInbox": {
+          "title": "Postvak kanalen",
+          "covers": "Ongelezen berichten, ruimten, directe berichten, threads en zoeken. Markeren als gelezen en antwoorden."
+        },
+        "calendar": {
+          "title": "Agenda",
+          "covers": "Wie bezet, afwezig of vrij is, je werktijden en verlof, vergaderingen en Nessie-agenda's."
+        },
+        "clientsInbox": {
+          "title": "Klanten: Postvak",
+          "covers": "Klantgesprekken via e-mail, sms, Facebook, Instagram en chat: antwoorden, vertalen en verkoopfases instellen."
+        },
+        "clientsOutbox": {
+          "title": "Klanten: Uitgaand",
+          "covers": "Voorbereide e-mails en sms'jes bekijken, bewerken, plannen en versturen. Een e-mail met een document dat nog niet is gedeeld, of die van een privémailbox komt, wordt door een persoon verstuurd."
+        },
+        "clientsSignatures": {
+          "title": "Klanten: E-mailhandtekeningen",
+          "covers": "De handtekening van het bedrijf, de velden, de waarden van de leden en de standaardinstellingen van de mailboxen."
+        },
+        "clientsContacts": {
+          "title": "Klanten: Contacten",
+          "covers": "Klanten, contactlijsten, identiteitskoppelingen en samenvoegingen van dubbele records."
+        },
+        "clientsCrm": {
+          "title": "Klanten: CRM",
+          "covers": "CRM-records, velden, relaties, logboeken, profielen, beslissingen en suggesties."
+        },
+        "clientsImports": {
+          "title": "Klanten: Importeren",
+          "covers": "Importbronnen, en het klaarzetten, koppelen en uitvoeren van contactimports."
+        },
+        "clientsFollowups": {
+          "title": "Klanten: Opvolging",
+          "covers": "Opvolgtaken voor klanten."
+        },
+        "clientsOutreach": {
+          "title": "Klanten: Uitgaande berichten",
+          "covers": "Batches uitgaande berichten en herbruikbare berichtsjablonen, inclusief verzenden en annuleren."
+        },
+        "clientsNewsletters": {
+          "title": "Klanten: Nieuwsbrieven",
+          "covers": "Nieuwsbrieven ontwerpen, verzenden en plannen, en hun doelgroepen, bestanden en instellingen."
+        },
+        "clientsForms": {
+          "title": "Klanten: Formulieren",
+          "covers": "Aanmeldformulieren voor nieuwsbrieven, contactformulieren op de website, aanmeldingen en inzendingen."
+        },
+        "clientsChannels": {
+          "title": "Klanten: Kanalen",
+          "covers": "E-mailaccounts van klanten, Facebook en Instagram, chats op de website, toegang, agents en diensten."
+        },
+        "clientsPhone": {
+          "title": "Klanten: Telefoon",
+          "covers": "Nummers aanvragen en kopen, wie ze beantwoordt, en gesprekken plaatsen en doorverbinden."
+        },
+        "financeCash": {
+          "title": "Financiën: Kas en ontvangstbewijzen",
+          "covers": "Kasbewegingen, ontvangstbewijzen, bankafschriften en categorieën."
+        },
+        "financeBilling": {
+          "title": "Financiën: Facturatie",
+          "covers": "Financiële klanten, facturen, creditnota's, pdf's, afrekeningen en geschillen. Sommige gegevens vragen ook leesrecht voor het bord, Klanten of mail."
+        },
+        "financePayables": {
+          "title": "Financiën: Leveranciersfacturen",
+          "covers": "Leveranciersfacturen en voorgestelde wijzigingen daarin."
+        },
+        "financeLedger": {
+          "title": "Financiën: Grootboek en boeken",
+          "covers": "Grootboekgebeurtenissen en overzichten, en voorgestelde journaalposten en afsluitingen."
+        },
+        "financeReports": {
+          "title": "Financiën: Rapporten en valuta",
+          "covers": "Kasrapporten, exports, schema's voor vorderingen, rapportage-instellingen en wisselkoersen."
+        },
+        "approvals": {
+          "title": "Goedkeuringen",
+          "covers": "Verzoeken die op een beslissing wachten, inclusief publicatie van documenten en concepten van agentinstructies. Concepten van agents vragen ook om <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agents",
+          "covers": "Agents en hun instellingen, toegang, computers, vaardigheden, geheugen, ruimten, triggers, subagents en sjablonen."
+        },
+        "builds": {
+          "title": "Dev: Builds",
+          "covers": "Capaciteit van de buildworkers, wachttijden in de wachtrij en de voortgang van builds."
+        },
+        "codingSessions": {
+          "title": "Codeersessies",
+          "covers": "Codeersessies op verbonden computers, ze starten en ordenen, modelvoorkeuren en retrospectieve sporen."
+        },
+        "website": {
+          "title": "Website",
+          "covers": "Een gehoste browser op de geregistreerde website van je team."
+        },
+        "team": {
+          "title": "Team",
+          "covers": "De avatar van het team vervangen. Daarvoor is geen bereik nodig, alleen het vinkje <strong>De teamavatar vervangen</strong> op het goedkeuringsscherm."
+        }
+      },
+      "filing": "Sommige wijzigingen reiken tot in een ander gebied en vragen die machtiging ook: mail in een bord, een documentruimte of Financiën opslaan, en een ticket maken van een klantgesprek.",
+      "teamAddress": "Een programma dat alleen in één team moet werken, kan het eigen adres van dat team gebruiken: <code>/mcp/teams/</code> gevolgd door het id van het team, op dezelfde host. <code>nessie_team_target</code> geeft dit adres terug, en een id van een ander team wordt daar geweigerd. Het team moet een team zijn waarvoor de koppeling is gegeven.",
+      "chatgpt": "<code>/mcp/chatgpt</code> levert een kortere catalogus voor de Nessie ChatGPT-app. Al deze adressen accepteren alleen <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Een app koppelen die een agent vraagt",
+    "text": [
+      "Wanneer een agent met wie je praat een app nodig heeft, kan die een kaartje <strong>Een app koppelen</strong> in het gesprek zetten."
+    ],
+    "steps": [
+      "Controleer welke agent vraagt en wat het kaartje zegt dat die gaat gebruiken. Kies daarna de knop <strong>Koppelen</strong> en de naam van de app.",
+      "Rond de aanmelding bij de aanbieder af. Als de browser het venster heeft geblokkeerd, kies <strong>Inloggen openen ↗</strong>. Als de app een sleutel nodig heeft, vul die in en kies <strong>Sleutel opslaan en controleren</strong>.",
+      "Als op het kaartje <strong>Kies wat je koppelt</strong> staat, kies dan voor welke organisatie de agent moet werken."
+    ],
+    "after": [
+      "De koppeling is voor je eigen gebruik, en alleen de persoon die erom vroeg kan het kaartje gebruiken. Een verzoek verloopt na 30 minuten. Vraag de agent opnieuw om een nieuw kaartje. Een kaartje met <strong>Verbinden mislukt</strong> biedt <strong>Opnieuw proberen</strong> aan."
+    ]
+  },
+  "customApp": {
+    "title": "Een app toevoegen die niet in de winkel staat",
+    "text": [
+      "Als een aanbieder je het adres van een externe MCP-server geeft, kun je die zelf toevoegen."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> en kies <strong>Een eigen app toevoegen</strong>.",
+      "Plak het beveiligde adres in <strong>App-adres</strong>, geef de app een <strong>Naam</strong> als je wilt, en kies <strong>App toevoegen</strong>.",
+      "Nessie controleert hoe de app verbindt en toont je de inloggegevens voordat er een account wordt aangemaakt.",
+      "Kies <strong>Koppelen voor jou</strong>, of <strong>Koppelen voor een project of kanaal</strong> om de app in te stellen voor een gedeeld publiek, en rond de aanmelding af."
+    ],
+    "after": [
+      "Voeg alleen adressen toe van een aanbieder die je vertrouwt: agents aan wie je de app geeft, kunnen er informatie naartoe sturen. Bij een gedeelde koppeling kunnen nieuwe mogelijkheden niet worden gebruikt totdat een eigenaar of beheerder van de organisatie ze controleert met <strong>Nieuwe mogelijkheden controleren</strong> op het tabblad <strong>Beheren</strong> van de app."
+    ]
   }
 }

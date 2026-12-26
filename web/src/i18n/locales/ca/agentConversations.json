@@ -12,7 +12,7 @@
       "Al menú del missatge, copia’n l’enllaç per obrir-lo a l’equip i la conversa corresponents, o marca’l com a no llegit per a tu.",
       "Obre la <strong>Safata d’entrada</strong> a dalt de <strong>Canals</strong> per veure els no llegits per projecte, <strong>Directes</strong> i <strong>Compartits</strong>. Toca un missatge per obrir-lo a la conversa. Només compten els canals dels quals formes part. Cada cop que entres en un canal, el comptador comença de zero.",
       "A <strong>Canals</strong>, cada secció plegada mostra el nombre total d’elements pendents de llegir que conté.",
-      "A les aplicacions per a telèfon, obriu <strong>Canals</strong> i toqueu el botó flotant <strong>+</strong> sobre les pestanyes inferiors. Trieu <strong>Missatge</strong>, <strong>Projecte</strong>, <strong>Canal</strong> o <strong>Agent</strong>. L’opció <strong>Tiquet</strong> apareix si teniu un projecte on podeu crear-ne.",
+      "A les aplicacions del telèfon, obre <strong>Canals</strong> i toca el botó flotant <strong>+</strong> sobre les pestanyes inferiors. Tria <strong>Missatge</strong> o <strong>Canal</strong>. <strong>Projecte</strong>, <strong>Agent</strong> i <strong>Tiquet</strong> apareixen si els pots crear.",
       "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
       "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent. Demana al teu assistent que busqui algú a la llista actual de membres de l’equip.",
       "Cada agent amb què parles té les seves converses sota el seu nom al menú. <strong>Conversa nova</strong> n'inicia una altra.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Segueix una feina que té diversos passos",
     "items": [
-      "Per a una feina que l’agent ha de continuar entre execucions, tria <strong>Estableix un objectiu</strong> al quadre de missatge. Descriu què comptaria com a acabat i envia el missatge. La targeta de l’objectiu mostra el seu estat i ofereix <strong>Posa en pausa</strong>, <strong>Reprèn</strong> o <strong>Atura</strong> quan estan disponibles. Envia un seguiment a la mateixa conversa si canvien els requisits.",
+      "Un objectiu és una feina que vols que l’agent continuï perseguint durant diverses execucions fins que s’acabi.",
       "Quan l’agent publica una targeta de tasques, llegeix el nombre de passos completats i amplia els passos restants per veure què falta. La targeta s’actualitza mentre l’agent avança en la tasca."
+    ],
+    "steps": [
+      "En una conversa amb un agent, escriu què vols i què compta com a acabat.",
+      "Prem <strong>Defineix l’objectiu</strong> a la caixa del missatge en lloc d’Envia. Això envia el missatge com a objectiu.",
+      "Mira la targeta de l’objectiu. Mostra l’estat, qualsevol bloqueig i què ha de ser cert perquè l’objectiu compti com a acabat.",
+      "Prem <strong>Pausa</strong> per aturar-lo, <strong>Reprèn</strong> per continuar o <strong>Atura</strong> per acabar-lo. La targeta només ofereix el que és aplicable.",
+      "Per canviar l’objectiu, demana-ho a la mateixa conversa."
+    ],
+    "ticket": "Per a una feina d’un tiquet, obre el tiquet i prem <strong>Executa com a objectiu</strong> a la feina de l’agent. Necessites permís per editar el tauler del tiquet.",
+    "states": [
+      "<strong>Activa</strong>: l’agent hi treballa.",
+      "<strong>Esperant</strong>: espera alguna cosa, com una resposta o una aprovació.",
+      "<strong>En pausa</strong>: algú l’ha aturat. Prem <strong>Reprèn</strong>.",
+      "<strong>Bloquejat</strong>: no pot continuar. La targeta diu per què.",
+      "<strong>Completat</strong> o <strong>Cancel·lat</strong>: ha acabat."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Abans d'una acció que necessita una persona, l'agent s'atura i publica una targeta a la conversa en què treballa. La targeta diu què vol fer i per què.",
     "steps": [
       "Llegeix la targeta. Fes servir <strong>Mostra els detalls</strong> quan s’ofereixi per inspeccionar què vol fer l’agent. Si demana publicar un comentari d’un tiquet amb captures, comprova el comentari i les imatges abans d’aprovar-ho.",
-      "Prem <strong>Aprova</strong>, o <strong>Envia</strong> per a un correu, perquè continuï. L'agent segueix on s'havia aturat.",
+      "Prem <strong>Aprova</strong> per deixar-ho continuar. Per a un correu el botó és <strong>Envia</strong>, o <strong>Envia el correu</strong> quan l’agent l’ha escrit des de la seva pròpia adreça. L’agent continua on s’havia aturat.",
       "Prem <strong>Cancel·la</strong> per rebutjar l’acció proposada. Si vols un canvi diferent, explica’l a la conversa perquè l’agent pugui preparar una proposta nova."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Algunes targetes ofereixen més d'una resposta. La proposta de l'Agent Dissenyador, per exemple, té <strong>Accepta</strong>, <strong>Edita</strong> i <strong>Refusa</strong>.",
       "Si ets la persona que ha d'aprovar però no pot veure aquella conversa, la targeta també arriba a la conversa del teu Assistent personal.",
       "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització.",
-      "No hi ha cap llista separada d'aprovacions. Sempre són a la conversa d'on venen.",
+      "A Nessie no hi ha una llista separada d’aprovacions. Són a la conversa d’on venen. La targeta d’un correu de l’adreça pròpia de l’agent es tanca quan hi respons, i el registre d’auditoria guarda la decisió. Un programa que hagis connectat pot llistar i decidir les que t’esperen, si ho has permès; consulta <connect>Connecta una app</connect>.",
       "Responeu una targeta d’aprovació o de permís amb els controls de la mateixa targeta. Si una targeta us demana iniciar la sessió amb un proveïdor, feu-ho des de la targeta.",
       "Pots obrir la pàgina o la llista de tasques des de la targeta de publicació fins i tot després de decidir."
     ],
@@ -276,7 +291,7 @@
     "title": "Quan alguna cosa va malament",
     "items": [
       "Si una execució falla, l'agent n'explica el motiu a la conversa, amb paraules: un model ocupat, una credencial que cal actualitzar, una conversa massa llarga per al seu model.",
-      "La pàgina de l'agent les enumera sota <strong>Activitat</strong> → <strong>Execucions que han fallat</strong>.",
+      "La pàgina de l’agent les enumera sota <strong>Activitat</strong> → <strong>Tasques que han fallat</strong>.",
       "La majoria de fallades indiquen qui les pot arreglar. Torna a preguntar quan estiguin resoltes."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Trucades de veu amb un agent",
     "intro": "Inicia una conversa de veu en directe amb un agent des de la capçalera de la conversa. L’àudio circula directament entre el teu dispositiu i Fish Audio, OpenAI o Google, mentre que la transcripció s’envia a la conversa.",
     "steps": [
-      "Obre una conversa amb l’agent a qui vols trucar i prem el botó de trucada a la capçalera. A les aplicacions per a telèfon, permeteu l’accés al micròfon quan se us demani.",
-      "Quant a → Model → Més opcions → Veu — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Fes servir Torna al xat durant la trucada per veure aprovacions, targetes o respostes sense tallar l’àudio."
+      "Obre la conversa amb l’agent i prem el botó de trucada a la capçalera. A les aplicacions del telèfon, permet l’accés al micròfon quan et ho demanin.",
+      "Parla. El que dius tu i el que diu l’agent apareix a la conversa com a text mentre parles.",
+      "Prem <strong>Torna al xat</strong> per veure aprovacions, targetes o respostes sense acabar la trucada. Prem <strong>Finalitza la trucada</strong> per penjar."
     ],
     "notes": [
       "L’àudio en brut del micròfon i de l’altaveu s’envia directament a Fish Audio, OpenAI o Google i Nessie no el desa ni el retransmet mai com a àudio.",
@@ -333,6 +348,13 @@
       "Si la connexió cau abans de confirmar l’últim lot, Nessie conserva el text rebut i marca el registre i el fitxer descarregable com a parcials.",
       "Una trucada dura mentre hi hagi crèdits per pagar-la. Si s’acaben durant la trucada, sentireu tres xiulets curts aproximadament un minut abans del final, l’agent s’acomiadarà i el registre de la trucada indicarà que s’han acabat els crèdits.",
       "Les aplicacions per a iPhone, iPad i Android truquen amb la mateixa veu que el web: Fish Audio, OpenAI o Google, segons com estigui configurat l’agent."
+    ],
+    "voice": "Per triar la veu, obre la pàgina de l’agent, <strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu</strong>. La llista s’agrupa com <strong>Fish Audio (Live 3)</strong>, <strong>Veu d’OpenAI (gpt-live-1.1)</strong> i <strong>Veu de Google (gemini-4-live)</strong>; <strong>Per defecte del desplegament</strong> deixa la tria al teu Nessie. Les trucades a un número de telèfon fan servir una configuració separada, <agentPhone>Veu del telèfon</agentPhone>."
+  },
+  "respond": {
+    "title": "Quan responen els agents",
+    "text": [
+      "Cada canal decideix quan els seus agents responen sense que els mencionin, sota <strong>Detalls</strong> → <strong>Com responen els agents</strong>. Consulta <channels>Canals i missatges directes</channels> per saber com configurar-ho."
     ]
   }
 }

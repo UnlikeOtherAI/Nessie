@@ -1,0 +1,207 @@
+{
+  "intro": "Ihre Organisation umfasst Ihre Teams, und jedes Team enthält seine eigene Arbeit. Eigentümer und Administratoren der Organisation verwenden diese Seite, um Teams anzulegen, ihnen Namen und Adressen zu geben, das Erscheinungsbild der Organisation festzulegen und ein nicht mehr benötigtes Team zu archivieren.",
+  "how": {
+    "title": "Wie Organisation, Teams und Projekte zusammenpassen",
+    "text": [
+      "Ihre Organisation hat ein oder mehrere Teams. Jedes Team hat eigene Projekte, Unterhaltungen, Agenten, Dokumente und Verbindungen. Ein Projekt gehört zu genau einem Team.",
+      "Teams sind getrennt. Was ein Team anlegt, wird in keinem anderen angezeigt, auch nicht für einen Eigentümer oder Administrator der Organisation. Um in einem anderen Team zu arbeiten, wechseln Sie dorthin. Die Organisation teilt ihre Personen, ihre Eigentümer und Administratoren, ihre Einstellungen und ihre Abrechnung."
+    ],
+    "items": [
+      "Ein <strong>Eigentümer</strong> oder <strong>Admin</strong> der Organisation verwaltet die Organisation und ihre Teams. Beide haben dieselben Verwaltungsrechte. Nur der Eigentümer kann die Eigentümerschaft übergeben.",
+      "Ein Eigentümer oder Administrator eines Teams verwaltet die Personen dieses Teams: seine Mitglieder, Gäste und beaufsichtigten Mitglieder. Siehe <people>Personen und Anmeldung</people>.",
+      "Eine <strong>Abrechnungsverwaltung</strong> sieht das gemeinsame Guthaben der Organisation und kann Zahlungen leisten. Siehe <billing>Abrechnung</billing>."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Personen</strong> und dann unter <strong>Personen und Organisation</strong> <strong>Übersicht</strong>, <strong>Teams</strong> oder <strong>Organisation</strong>.",
+      "Um ein Team anzulegen, öffnen Sie den Namen oder das Bild des aktuellen Teams, um <strong>Teams</strong> zu öffnen, und wählen Sie dann <strong>Team oder Familie hinzufügen</strong>."
+    ],
+    "after": [
+      "<strong>Übersicht</strong> und <strong>Organisation</strong> sind für Eigentümer und Administratoren der Organisation gedacht. Andere Personen können die Liste der Teams sehen, aber nichts daran ändern."
+    ]
+  },
+  "overview": {
+    "title": "Prüfen, was eine Entscheidung braucht",
+    "text": [
+      "<strong>Übersicht</strong> listet nur auf, was auf eine Entscheidung wartet. Wählen Sie eine Zeile, um die Seite zu öffnen, auf der Sie entscheiden."
+    ],
+    "items": [
+      "Einladungen, die niemand angenommen hat, einschließlich solcher, die bei Ihrem Anmeldeanbieter auf Genehmigung warten.",
+      "Zeitpläne, die nicht mehr laufen.",
+      "Tickets, die auf einen Computer warten, der offline ist.",
+      "Firmen- oder Teamkonten, die Aufmerksamkeit brauchen.",
+      "Automatische Teamzugriffsregeln, die neu autorisiert werden müssen.",
+      "DeepCRM aktualisiert die Werkzeuge der Agenten eines Teams nicht mehr.",
+      "Agenten, die noch ein Modell verwenden, das abgeschaltet wurde.",
+      "Guthaben, das aufgebraucht ist, oder eine automatische Aufladung, die Aufmerksamkeit braucht."
+    ],
+    "after": [
+      "Wenn nichts wartet, zeigt die Seite <strong>Keine offenen Entscheidungen</strong>. Kann sie etwas nicht prüfen, sagt sie es Ihnen, damit eine leere Liste nicht mit „alles in Ordnung“ verwechselt wird."
+    ]
+  },
+  "create": {
+    "title": "Ein Team anlegen",
+    "text": [
+      "Eigentümer und Administratoren der Organisation können der Organisation, in der sie sind, ein Team hinzufügen. Dazu braucht es ein Nessie, das Personen mit UnlikeOtherAI anmeldet."
+    ],
+    "steps": [
+      "Öffnen Sie den Namen oder das Bild des aktuellen Teams und wählen Sie dann <strong>Team oder Familie hinzufügen</strong>.",
+      "Wählen Sie den Reiter <strong>In</strong> mit dem Namen Ihrer Organisation.",
+      "Geben Sie einen <strong>Namen</strong> ein. Prüfen Sie die <strong>Adresse</strong> oder tippen Sie Ihre eigene ein.",
+      "Wählen Sie <strong>Team erstellen</strong>."
+    ],
+    "after": [
+      "Nessie öffnet das neue Team. Um stattdessen eine eigene Organisation anzulegen, siehe <install>Erste Schritte mit Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Ein Team umbenennen und seine Adresse ändern",
+    "text": [
+      "Öffnen Sie <strong>Teams</strong> in Admin und wählen Sie das Team. Der Reiter <strong>Allgemein</strong> enthält Name, Adresse, Bild und Anrufanbieter des Teams."
+    ],
+    "steps": [
+      "Wechseln Sie in das Team, das Sie ändern möchten. Mit UnlikeOtherAI kann ein Team nur von innen umbenannt werden.",
+      "Geben Sie den neuen <strong>Teamnamen</strong> ein und drücken Sie dann die Eingabetaste oder wechseln Sie in ein anderes Feld. Der Name wird gespeichert.",
+      "Um die Adresse zu ändern, geben Sie eine neue <strong>Teamadresse</strong> ein. Lesen Sie die Zeile mit der alten und der neuen Adresse und wählen Sie dann <strong>Adresse ändern</strong>."
+    ],
+    "items": [
+      "Die alte Adresse funktioniert nicht mehr, sobald Sie sie ändern.",
+      "Eine Adresse hat 2 bis 63 Zeichen: Buchstaben, Ziffern und Bindestriche. Sie beginnt und endet mit einem Buchstaben oder einer Ziffer, enthält nicht zwei Bindestriche hintereinander und besteht nicht nur aus Ziffern. Einige Wörter sind reserviert.",
+      "Der Name gehört zu Ihrem UnlikeOtherAI-Team. Wenn Sie ihn hier umbenennen, wird er also auch in anderen UnlikeOtherAI-Produkten umbenannt."
+    ]
+  },
+  "picture": {
+    "title": "Ein Teambild festlegen",
+    "steps": [
+      "Wechseln Sie in das Team, öffnen Sie es über <strong>Teams</strong> in Admin und suchen Sie auf dem Reiter <strong>Allgemein</strong> den <strong>Team-Avatar</strong>.",
+      "Wählen Sie <strong>Bild hochladen</strong> und ein PNG-, JPEG- oder WebP-Bild mit bis zu 1 MB. Quadratische Bilder eignen sich am besten.",
+      "Um zu einem generierten Bild zurückzukehren, wählen Sie <strong>Entfernen</strong>."
+    ],
+    "after": [
+      "Nur Eigentümer und Administratoren der Organisation können es ändern. UnlikeOtherAI speichert das Bild, daher erscheint es auch für dieses Team in anderen UnlikeOtherAI-Produkten. Es ist getrennt vom Logo der Organisation."
+    ]
+  },
+  "calls": {
+    "title": "Festlegen, wo die Anrufe eines Teams geöffnet werden",
+    "text": [
+      "Wählen Sie unter <strong>Anrufe</strong> auf dem Reiter <strong>Allgemein</strong> des Teams <strong>Google Meet</strong>, <strong>Jitsi</strong> oder <strong>Microsoft Teams</strong>. Ein Anbieter, der für Ihr Nessie nicht eingerichtet ist, kann nicht gewählt werden. Siehe <calls>Anrufe</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Prüfen, was ein Team überschreibt",
+    "text": [
+      "Der Reiter <strong>Abweichungen</strong> zeigt die Einstellungen, die für ein Team gelten, woher jede stammt und ob sie gesperrt ist. Wählen Sie eine Zeile, um die Seite zu öffnen, auf der diese Einstellung geändert wird."
+    ],
+    "steps": [
+      "Wechseln Sie in das Team. Der Reiter eines anderen Teams fordert Sie auf, zuerst dorthin zu wechseln.",
+      "Öffnen Sie das Team über <strong>Teams</strong> und wählen Sie <strong>Abweichungen</strong>."
+    ],
+    "items": [
+      "<strong>Modelle</strong>: <strong>Wo Modelle laufen</strong> und <strong>Lokale Computer</strong>.",
+      "<strong>Agenten</strong>: <strong>Stil der Agentenporträts</strong> und <strong>Zeitzone</strong>.",
+      "<strong>Verbindungen</strong>: <strong>Verbundene Postfächer</strong>, <strong>Browserzugriff</strong> und <strong>Startseite</strong>.",
+      "<strong>Dokumente</strong>: <strong>Dokumentfreigabe</strong>.",
+      "<strong>Geheimnisse</strong>: <strong>Verfügbare Schlüssel</strong>."
+    ],
+    "after": [
+      "Eine ausgegraute Zeile sagt, wer diese Einstellung öffnen kann."
+    ]
+  },
+  "profile": {
+    "title": "Den Namen, das Logo und die Zeitzone der Organisation festlegen",
+    "steps": [
+      "Öffnen Sie <strong>Organisation</strong> in Admin. Sie befinden sich auf dem Reiter <strong>Profil</strong>.",
+      "Ändern Sie den <strong>Organisationsnamen</strong> und drücken Sie dann die Eingabetaste oder wechseln Sie in ein anderes Feld.",
+      "Wählen Sie unter <strong>Logo</strong> die Option <strong>Logo hochladen</strong> oder <strong>Logo ersetzen</strong>, positionieren Sie das Bild und wählen Sie <strong>Logo speichern</strong>. Ein quadratisches PNG oder JPG eignet sich am besten.",
+      "Wählen Sie unter <strong>Zeitzone</strong> einen Standard für die Organisation und, falls Sie möchten, einen für das Team, in dem Sie sich befinden."
+    ],
+    "after": [
+      "Das Logo wird in der Seitenleiste und auf dem Anmeldebildschirm angezeigt. Mit UnlikeOtherAI wird die Organisation, wenn Sie sie hier umbenennen, überall umbenannt, wo dieses Konto verwendet wird.",
+      "Die Standardzeitzone gilt für Personen, die keine eigene festgelegt haben, und für Agentenarbeit, die niemand gestartet hat, etwa einen Zeitplan. Sie ändert nicht die eigene Zeitzone einer Person."
+    ]
+  },
+  "theme": {
+    "title": "Ihrer Organisation eigene Farben geben",
+    "text": [
+      "Ein Organisationsdesign wird allen in der Organisation angeboten und ist der Standard für jede Person, die kein Design gewählt hat. Personen können unter <yourSettings>Ihre Einstellungen</yourSettings> trotzdem jedes andere Design wählen."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Organisation</strong> in Admin und wählen Sie den Reiter <strong>Erscheinungsbild</strong>.",
+      "Wählen Sie unter <strong>Erscheinungsbild</strong> <strong>Hell</strong> oder <strong>Dunkel</strong>.",
+      "Wählen Sie die Farbe <strong>Akzent</strong> und dann den <strong>Hintergrund</strong>. Schalten Sie <strong>Aus Akzent ableiten</strong> aus, wenn Sie die Farbe der <strong>Seitenleiste</strong> selbst wählen möchten.",
+      "Lesen Sie die <strong>Prüfungen</strong> neben den Feldern."
+    ],
+    "after": [
+      "Die App zeigt Ihre Farben, solange Sie auf dieser Seite sind, und Ihr eigenes Design kehrt zurück, wenn Sie gehen. Um das Organisationsdesign zu behalten, wählen Sie es unter Erscheinungsbild in <yourSettings>Ihre Einstellungen</yourSettings>.",
+      "Änderungen werden gespeichert, sobald Sie sie machen. Eine Kombination, die eine blockierende Prüfung nicht besteht, etwa ein Akzent, der sich vom Hintergrund nicht abhebt, wird erst gespeichert, wenn Sie sie korrigieren. <strong>Prüfungen</strong> warnt außerdem vor Dingen, die erlaubt, aber schwer lesbar sind.",
+      "Um zu den Standarddesigns zurückzukehren, wählen Sie <strong>Design entfernen</strong>. Alle, die kein Design gewählt haben, kehren zu Sandstone zurück."
+    ]
+  },
+  "ownAddress": {
+    "title": "Eigene Teamadresse verwenden",
+    "text": [
+      "Sie können eine Domain, die Ihnen gehört, auf ein Team zeigen lassen. Wer sie öffnet, wird zur üblichen Adresse des Teams geleitet, die weiterhin funktioniert."
+    ],
+    "steps": [
+      "Wechseln Sie in das Team. Öffnen Sie <strong>Admin</strong> → <strong>Enterprise</strong> oder <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Eigene Domain für dieses Team</strong>.",
+      "Geben Sie die Domain ohne Protokoll, Port oder Pfad ein und wählen Sie <strong>Domain speichern</strong>.",
+      "Fügen Sie beim Anbieter Ihrer Domain die CNAME- und TXT-Einträge hinzu, die Nessie anzeigt. Verwenden Sie den Modus nur DNS. Für eine Root-Domain verwenden Sie einen abgeflachten CNAME oder ALIAS.",
+      "Wählen Sie <strong>DNS testen</strong>. Sind beide Einträge richtig, zeigt die Seite <strong>Beide DNS-Einträge sind korrekt.</strong> und die verbundene Adresse."
+    ],
+    "after": [
+      "DNS-Änderungen können eine Weile brauchen, bis sie jeden Resolver erreichen. Schlägt ein Test fehl, sagt die Seite, welcher Eintrag zu korrigieren ist. Um Ihre Domain nicht mehr zu verwenden, wählen Sie <strong>Domain trennen</strong>.",
+      "Nur Eigentümer und Administratoren der Organisation auf einem Nessie mit UnlikeOtherAI-Anmeldung sehen diese Seite. Steht dort, dass eigene Domains nicht eingerichtet sind, bietet Ihr Nessie sie nicht an."
+    ]
+  },
+  "delete": {
+    "title": "Ein Team löschen",
+    "text": [
+      "Wenn Sie ein Team löschen, wird es archiviert und seine Abrechnung endet. Alle verlieren den Zugriff, einschließlich verbundener Computer und Programme, die als Personen angemeldet sind. Außerdem wird das Team in UnlikeOtherAI und in jedem damit verbundenen Produkt archiviert.",
+      "Nichts wird gelöscht. Das Team wird zur endgültigen Löschung markiert, und diese Löschung ist vorerst angehalten."
+    ],
+    "steps": [
+      "Wechseln Sie in das Team, das Sie löschen möchten.",
+      "Öffnen Sie <strong>Admin</strong> → <strong>Erweitert</strong> und wählen Sie <strong>Gefahrenbereich</strong>.",
+      "Wählen Sie <strong>Team löschen</strong> und dann <strong>Ja, weiter</strong>.",
+      "Lesen Sie die zweite Frage und wählen Sie <strong>Ja, Team löschen</strong>. Um bei einer der beiden Fragen abzubrechen, wählen Sie <strong>Team behalten</strong>."
+    ],
+    "after": [
+      "Das kann nur ein Eigentümer oder Administrator der Organisation, der mit UnlikeOtherAI angemeldet ist. Die Administratoren des Teams können <strong>Gefahrenbereich</strong> öffnen, aber das Team nicht löschen."
+    ]
+  },
+  "archived": {
+    "title": "Nachdem ein Team archiviert wurde",
+    "text": [
+      "Nessie zeigt <strong>Wird archiviert</strong>, gefolgt vom Namen des Teams, während die Abrechnung endet. Das kann einige Minuten dauern. Danach bestätigt es, dass das Team archiviert ist, dass alle abgemeldet wurden und dass die Abrechnung beendet ist. Wählen Sie <strong>Weiter zur Anmeldung</strong>.",
+      "Sehen Sie <strong>Archivierung nicht bestätigt</strong>, können Abrechnung und Zugriff noch aktiv sein. Prüfen Sie Ihre Verbindung und wählen Sie <strong>Erneut versuchen</strong>. Mit <strong>Ohne Bestätigung verlassen</strong> gelangen Sie ohne diese Bestätigung zur Anmeldung.",
+      "Andere Teams und organisationsweite Abonnements sind nicht betroffen. Bereits geleistete Zahlungen, Guthaben und rechtliche Unterlagen bleiben erhalten."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Organisation",
+        "meaning": "Ihre Firma oder Gruppe. Sie umfasst die Teams, die Personen und die Abrechnung."
+      },
+      {
+        "term": "Team",
+        "meaning": "Ein eigener Bereich für Arbeit, mit eigenen Projekten, Unterhaltungen und Agenten."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Ein Stück Arbeit innerhalb eines Teams."
+      },
+      {
+        "term": "Organisationsweit",
+        "meaning": "Ein Team, in dem alle Personen der Organisation sind, auch solche, die später beitreten."
+      },
+      {
+        "term": "Von der Organisation festgelegt, von der Organisation gesperrt",
+        "meaning": "Unter <strong>Abweichungen</strong>: woher ein Wert stammt und ob das Team ihn ändern kann."
+      }
+    ]
+  }
+}

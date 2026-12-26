@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți rula un model mic pe propriul Mac sau PC Windows, cu Ollama, îl veți alege pentru un agent privat și veți verifica dacă răspunsul a fost scris de calculatorul dumneavoastră. Nessie tot trimite cererea, deci ce trebuie să citească agentul pentru ea ajunge la calculatorul dumneavoastră."
+    ],
+    "items": [
+      "Un calculator deja conectat la echipa dumneavoastră cu Nessie Computer, pornit. Vedeți <firstComputer>Conectați un Nessie Computer</firstComputer>.",
+      "Suficient spațiu liber pe disc și memorie pentru model. Exemplul, <code>qwen3:8b</code>, este un fișier de descărcat de aproximativ 5 GB.",
+      "Un agent privat al dumneavoastră. Acest tutorial îl numește <strong>Ajutorul cafenelei</strong>. Ca să creați unul, vedeți <firstAgent>Creați primul agent</firstAgent>.",
+      "AI pe calculatoarele oamenilor este permis în organizația dumneavoastră. Un proprietar sau un administrator al organizației îl pornește o dată: vedeți <allow>Permiteți AI pe calculatoarele oamenilor</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Porniți modelul",
+    "steps": [
+      "Pe calculatorul conectat, instalați Ollama de pe <ollama>pagina de descărcare Ollama</ollama> și deschideți-o. Ollama rulează apoi în fundal.",
+      "Deschideți Terminal pe Mac sau PowerShell pe Windows, scrieți <code>ollama pull qwen3:8b</code> și apăsați Enter. Modelul se descarcă, iar comanda anunță succesul când a terminat."
+    ]
+  },
+  "offer": {
+    "title": "2. Verificați că Nessie Computer îl vede",
+    "steps": [
+      "Deschideți Nessie Computer, alegeți echipa dumneavoastră sus și deschideți fila <strong>AI</strong>.",
+      "La <strong>Model servers</strong>, căutați <strong>Ollama</strong>. Arată <strong>Online</strong>, adresa de pe acest calculator și <code>qwen3:8b</code>. Nu trebuie să-l adăugați: Nessie Computer găsește Ollama pe portul obișnuit."
+    ],
+    "after": [
+      "Dacă modelul lipsește, apăsați <strong>Check connections</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Alegeți-l pentru un agent",
+    "steps": [
+      "În Nessie, deschideți <strong>Admin</strong> → <strong>Agenți</strong> → <strong>Ale mele</strong> și selectați <strong>Ajutorul cafenelei</strong>. Pagina agentului se deschide la fila <strong>Despre</strong>.",
+      "La <strong>Model</strong>, deschideți câmpul modelului și scrieți <code>qwen3</code>. Modelul apare sub <strong>Computerele dvs.</strong>.",
+      "Selectați-l. Alegerea se salvează imediat și se schimbă doar acest agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Vorbiți cu agentul",
+    "steps": [
+      "Apăsați <strong>Deschide conversația</strong> pe pagina agentului. Un punct verde lângă numele agentului din sus spune <strong>Model local online</strong> când treceți cursorul peste el.",
+      "Scrieți „Scrie o linie scurtă pentru tabla de azi, prăjitura cu morcovi, 3 £ felia.” și trimiteți-o. Agentul răspunde. Primul răspuns poate dura mai mult, cât se încarcă modelul."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Imediat după răspuns, scrieți <code>ollama ps</code> în aceeași fereastră de terminal. Lista arată <code>qwen3:8b</code> ca încărcat, pentru că calculatorul dumneavoastră tocmai l-a rulat. Un agent setat pe un model de pe calculatorul dumneavoastră nu trece niciodată pe un model din cloud, deci răspunsul a venit de acolo."
+    ],
+    "items": [
+      "Modelul nu apare sub <strong>Computerele dvs.</strong>. Verificați că acel calculator este pornit cu Nessie Computer și Ollama deschis, și că AI pe calculatoarele oamenilor este permis. Apoi apăsați <strong>Check connections</strong> pe fila <strong>AI</strong> și reîncărcați pagina agentului.",
+      "Nu sosește niciun răspuns, iar punctul de lângă numele agentului devine roșu, cu <strong>Local model offline</strong> când treceți cursorul peste el. Deschideți Ollama și Nessie Computer pe acel calculator și vedeți <words>Ce înseamnă cuvintele</words>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<share>Lăsați echipa să folosească modelul</share>.",
+      "<server>Conectați un alt server de modele</server>.",
+      "<models>Comparați modelele și urmăriți costul</models>."
+    ]
+  }
+}

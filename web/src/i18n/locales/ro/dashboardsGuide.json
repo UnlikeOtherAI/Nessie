@@ -173,5 +173,30 @@
     "after": [
       "Numai persoanele cu permisiunea de a șterge tabloul de bord văd această acțiune. Ștergerea acestuia elimină definitiv tabloul de bord, conversația sa partajată și actualizările programate."
     ]
+  },
+  "dataSources": {
+    "title": "De unde vin datele panoului",
+    "text": [
+      "Un widget citește dintr-o sursă. Un panou poate folosi trei tipuri de date."
+    ],
+    "items": [
+      "Tichetele proprii ale proiectului. Întrebați Dashboard Designer; nu este nevoie de nicio conexiune sau de vreun token.",
+      "Un serviciu conectat, citit prin HTTPS. Poate fi reîmprospătat după un program.",
+      "Un fișier atașat în conversație. Este un import static: arată fișierul așa cum era și nu se reîmprospătează."
+    ],
+    "after": [
+      "Dacă adăugați singur un widget și nu există nimic de ales, panoul spune <strong>Nu există încă surse de date conectate</strong>. Cereți lui Dashboard Designer să creeze o sursă sau alegeți <strong>Deschideți Apps și conexiuni</strong> ca să <connections>conectați o aplicație</connections> mai întâi.",
+      "Când un panou este deschis lângă o conversație, <strong>Note despre surse</strong> de sub el listează fiecare sursă pe care o puteți vedea și o marchează <strong>Sursă HTTPS</strong> sau <strong>Import static</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Redenumiți un panou",
+    "steps": [
+      "Deschideți panoul și alegeți numele lui din partea de sus.",
+      "Scrieți noul nume și apăsați Enter. Escape păstrează numele vechi. În aplicațiile pentru telefon și tabletă, alegeți <strong>Redenumiți panoul</strong> din meniul din dreapta sus."
+    ],
+    "after": [
+      "Redenumirea este pentru persoana care a creat panoul și pentru proprietarii și administratorii organizației. Panourile unui proiect arhivat nu pot fi redenumite."
+    ]
   }
 }

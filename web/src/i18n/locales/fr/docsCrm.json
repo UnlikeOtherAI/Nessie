@@ -150,5 +150,89 @@
     "text": [
       "Si une boîte de dialogue de création indique que la demande attend un résultat, utilisez <strong>Réessayer</strong> dans cette boîte de dialogue. Nessie vérifie la même demande et maintient ses détails verrouillés jusqu’à ce qu’elle connaisse le résultat. Attendez le résultat original avant de démarrer un nouvel enregistrement."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importer des contacts depuis un spreadsheet",
+    "text": [
+      "À utiliser pour une liste que vous tenez déjà dans un spreadsheet. Il faut que les fiches clients soient configurées pour l’équipe sélectionnée."
+    ],
+    "steps": [
+      "Ouvrez <strong>Ajouter des contacts</strong>, choisissez <strong>Importer</strong> puis <strong>Fichier</strong>. Téléversez un fichier CSV, XLSX, XLS ou ODS avec une ligne d’en-tête, ou choisissez <strong>Utiliser un spreadsheet enregistré dans Documents</strong>, trouvez-le et sélectionnez-le. Un spreadsheet enregistré est lu tel qu’il était au moment de l’enregistrement ; les modifications ultérieures ne sont pas prises en compte.",
+      "Si Nessie ne peut pas dire ce que contiennent les colonnes, il vous demande de <strong>Indiquez ce que contient chaque colonne.</strong> Pour chaque colonne, choisissez un champ, <strong>Ignorer</strong> ou <strong>Une nouvelle information…</strong>. Une colonne doit contenir le nom. Utilisez <strong>Changer de feuille ou de ligne d’en-tête</strong> s’il a lu la mauvaise.",
+      "Vérifiez les personnes trouvées. Décochez celles que vous ne voulez pas, cherchez avec <strong>Rechercher parmi ces personnes</strong>, et ouvrez <strong>Les afficher</strong> pour voir les lignes qui ne peuvent pas être ajoutées, comme une adresse e-mail erronée ou un numéro de téléphone sans indicatif pays. <strong>Modifier</strong>, à côté des colonnes, revient à l’association des colonnes.",
+      "Si vous le souhaitez, choisissez une liste sous <strong>Ajouter à la liste</strong>, puis appuyez sur <strong>Ajouter … contacts</strong>. Les personnes déjà présentes dans vos contacts ne sont pas ajoutées une deuxième fois, mais rejoignent quand même la liste.",
+      "Une fois l’import terminé, <strong>Voir lesquels</strong> liste ce qui est arrivé à chaque ligne. <strong>Ouvrir la personne</strong> affiche la fiche, <strong>Renvoyer cette ligne</strong> réessaie une ligne incertaine, et <strong>Télécharger les problèmes en CSV</strong> enregistre les lignes qui ont posé problème."
+    ],
+    "after": [
+      "Un import accepte un fichier d’au plus 8 Mo, 10 000 lignes, 100 colonnes et 20 feuilles de calcul.",
+      "Fermer la fenêtre pendant l’ajout met l’import en pause. Ouvrez à nouveau <strong>Ajouter des contacts</strong> pour <strong>Reprendre l’import</strong> ou <strong>Laisser le reste de côté</strong>. Les lignes préparées sont effacées à la fin ou à l’annulation de l’import, ou au bout de 24 heures.",
+      "Une ligne incertaine peut déjà avoir une fiche. Vérifiez votre CRM avant de réimporter.",
+      "Si le CRM doit d’abord approuver une nouvelle information, rien n’est écrit tant que vous ne l’avez pas approuvée là-bas et relancé l’opération.",
+      "Les imports peuvent aussi être envoyés par l’<api>API</api>, qui agit en votre nom, avec vos autorisations et les mêmes étapes et limites. Une <connect>application d’IA connectée</connect> peut aussi en lancer un."
+    ]
+  },
+  "peopleList": {
+    "title": "Trouver des personnes dans la liste",
+    "text": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Personnes</strong> affiche le <strong>Nom</strong>, les <strong>Canaux</strong>, l’<strong>Étape du cycle de vie</strong>, l’<strong>E-mail</strong> et le <strong>Téléphone</strong> de chaque personne, ainsi que le nombre de conversations <strong>Ouvert</strong>."
+    ],
+    "items": [
+      "<strong>Rechercher des personnes</strong> porte sur les noms, les adresses e-mail et les numéros de téléphone. Elle est masquée pendant que vous filtrez par étape.",
+      "Avec plusieurs équipes, choisissez une équipe ou <strong>Toutes les équipes</strong>. Dans une équipe, <strong>Toutes les étapes du cycle de vie</strong> réduit la liste à une étape.",
+      "Les contacts qui ne figurent pas encore dans votre CRM sont listés en premier, puis ceux <strong>Dans votre CRM</strong>. <strong>Tout afficher</strong> ouvre le reste.",
+      "Lorsque la liste ne montre qu’un seul compte, une pastille <strong>Atteint par</strong> le nomme.",
+      "Chaque ligne a <strong>Ajouter à la liste</strong>. La page comporte <strong>Ajouter des contacts</strong> et <strong>Supprimées</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Ajouter des champs personnalisés",
+    "text": [
+      "Les champs personnalisés contiennent ce que la fiche standard ne prévoit pas, comme un numéro d’adhérent ou une date de contrat. Ouvrez <strong>Champs</strong> en haut de <strong>Personnes</strong>, <strong>Entreprises</strong> ou <strong>Lieux</strong>. Seuls les propriétaires et administrateurs de l’équipe peuvent les ajouter ou les modifier."
+    ],
+    "steps": [
+      "Appuyez sur <strong>Ajouter un champ</strong>, donnez-lui un <strong>Nom</strong> et choisissez un <strong>Type</strong>, par exemple <strong>Texte</strong>, <strong>Nombre</strong>, <strong>Date</strong>, <strong>Oui / non</strong>, <strong>Choix dans une liste</strong> ou <strong>Lien vers un enregistrement</strong>.",
+      "Pour une liste de choix, ajoutez-les avec <strong>Ajouter un choix</strong>. Activez <strong>Peut contenir plusieurs valeurs</strong> si une fiche peut en avoir besoin de plusieurs.",
+      "Ajoutez un <strong>Texte d’aide</strong> pour expliquer le champ à la personne qui le remplit, puis appuyez sur <strong>Enregistrer</strong>."
+    ],
+    "after": [
+      "Le type d’un champ ne peut plus changer après sa création, et les choix existants ne peuvent pas être supprimés. <strong>Archiver</strong> masque un champ ; ses valeurs restent dans l’historique du CRM. Certains champs sont gérés par le CRM et sont en lecture seule."
+    ]
+  },
+  "crmStages": {
+    "title": "Modifier les étapes du cycle de vie sur les fiches",
+    "text": [
+      "Les étapes d’une fiche de personne appartiennent à votre CRM. Elles sont distinctes des étapes de vente utilisées par la Boîte de réception et la Boîte d'envoi, décrites dans <clients>le guide Clients</clients>."
+    ],
+    "steps": [
+      "Ouvrez le choix <strong>Étape du cycle de vie</strong> sur une fiche et choisissez <strong>Modifier ces étapes du cycle de vie</strong>, si cette option vous est proposée.",
+      "Renommez une étape, choisissez son icône et sa couleur, supprimez-la, ou appuyez sur <strong>Ajouter une étape</strong>. Il peut y en avoir jusqu’à 30.",
+      "Vos modifications sont enregistrées au fur et à mesure. Les étapes supprimées restent sur les fiches historiques."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Fusionner un contact qui n’est pas encore dans le CRM",
+    "text": [
+      "Lorsque quelqu’un a écrit depuis une nouvelle adresse ou un nouveau numéro, vous pouvez rattacher ce contact à celui que vous avez déjà, avant de créer une fiche ou sans en créer une."
+    ],
+    "steps": [
+      "Ouvrez <strong>Pas encore dans votre CRM</strong> et appuyez sur <strong>Lien</strong> pour ouvrir le contact. Vous pouvez aussi <strong>Associer à une personne</strong> ou <strong>Créer une personne</strong> depuis cet écran.",
+      "Sous <strong>E-mails et numéros</strong>, appuyez sur <strong>Fusionner dans…</strong> et cherchez par nom, adresse ou numéro le contact qui correspond à la même personne.",
+      "Choisissez <strong>Conserver ce contact</strong> ou <strong>Conserver cette fiche</strong>. Cochez <strong>Fusionner aussi les fiches dans DeepCRM</strong> si les deux ont une fiche à réunir, puis appuyez sur <strong>Fusionner</strong>."
+    ],
+    "after": [
+      "<strong>Annuler la fusion</strong> défait une fusion. L’historique du contact indique ce qui a été fusionné. Seul un responsable de chacun des canaux par lesquels les contacts sont passés peut les fusionner.",
+      "Pour détacher une adresse ou un numéro, ouvrez son menu et choisissez <strong>Déplacer vers un nouveau contact</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Parcourir d’autres types de fiches",
+    "text": [
+      "Votre CRM peut conserver d’autres types de fiches que les personnes, les entreprises et les lieux. Les types disponibles dépendent du CRM de votre équipe."
+    ],
+    "steps": [
+      "Ouvrez une fiche, allez dans <strong>Détails</strong> et appuyez sur <strong>Ouvrir la liste des fiches</strong>. Les administrateurs peuvent aussi ouvrir <strong>Champs</strong>, puis <strong>Données personnalisées</strong> et <strong>Types de fiches</strong>, et choisir un type.",
+      "Utilisez <strong>Rechercher des fiches</strong> pour en trouver une, ou <strong>Créer une fiche</strong> pour en ajouter une.",
+      "Sous <strong>Afficher les fiches</strong>, passez de <strong>Active</strong> à <strong>Supprimées</strong>, et inversement."
+    ]
   }
 }

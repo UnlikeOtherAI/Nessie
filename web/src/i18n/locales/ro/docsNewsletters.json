@@ -21,7 +21,7 @@
       "O cutie poștală a echipei de pe care să trimiteți, conectată sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>. Răspunsurile se întorc acolo.",
       "O listă de contacte din echipa selectată. Consultați <lists>Contacts și CRM</lists>. Verificați dacă puteți citi destinatarii și trimiteți din căsuța poștală înainte de a programa o campanie.",
       "Adresa dvs. poștală sub <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Se trimite</strong>. Apare în subsolul fiecărui e-mail.",
-      "Poți gestiona adresele expeditorilor și direct din setările buletinului informativ.",
+      "Puteți gestiona și adresele de expeditor în <strong>Buletin informativ</strong> › <strong>Setări</strong>, sub <strong>Se trimite</strong>.",
       "Dacă nu există un expeditor disponibil, conectează o căsuță de e-mail din ciornă sau din formularul de înscriere."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Mergeți la <strong>Clienți</strong> › <strong>Buletin informativ</strong> › <strong>Campanii</strong> și apăsați <strong>Campanie nouă</strong>.",
       "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți cui să <strong>Trimite către</strong>, iar sub <strong>Pornește de la</strong> alegeți un design, un aspect, unul dintre șabloanele dvs. sau o campanie anterioară. Apăsați <strong>Creați campania</strong>.",
-      "Pagina campaniei listează ce mai lipsește sub <strong>Verificați înainte de trimitere</strong>. Alegeți adresa <strong>De la</strong> și scrieți <strong>Subiect</strong> și <strong>Text de previzualizare</strong>.",
+      "Pagina campaniei listează ce mai este necesar sub <strong>Verificați înainte de trimitere</strong>. Alegeți adresa <strong>De la</strong>, completați alături <strong>Numele</strong> expeditorului și scrieți <strong>Subiectul</strong> și <strong>Textul de previzualizare</strong>. <strong>Trimite…</strong> rămâne indisponibil până când numele este completat.",
       "Apăsați <strong>Scrieți e-mailul</strong>. Se deschide editorul.",
       "Adăugați blocuri din lista din stânga și setați fonturile și culorile sub <strong>Stilul e-mailului</strong>. Se salvează pe parcurs. Apăsați <strong>Gata</strong> ca să reveniți.",
       "Apăsați <strong>Trimite un test în căsuța mea de intrare</strong> și citiți-l așa cum îl va citi un destinatar.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Primiți mesaje cu un formular de contact",
-    "steps": [
-      "Mergeți la <strong>Contacte</strong> › <strong>Formulare de contact</strong> și apăsați <strong>Formular de contact nou</strong>.",
-      "Alegeți lista la care se alătură oamenii și <strong>Limbă</strong>, apoi apăsați <strong>Creați formular</strong>.",
-      "Pe fila <strong>Formular</strong>, setați <strong>Câmpuri</strong> — e-mail, nume, telefon, mesaj, alegeri, casete de bifare — și, sub <strong>Spune acestei căsuțe</strong>, alegeți cine primește un e-mail pentru fiecare mesaj.",
-      "Copiați codul din <strong>Adăugați pe site-ul dvs.</strong> sau trimiteți linkul."
-    ],
-    "after": [
-      "Fiecare mesaj se păstrează pe fila <strong>Mesaje</strong>, iar persoana este potrivită cu o fișă din CRM-ul dvs. sau adăugată ca fișă nouă. Caseta de bifare pentru marketing nu este niciodată obligatorie. Cine o bifează primește un e-mail de confirmare, iar campaniile ajung la el doar după ce confirmă."
+    "text": [
+      "Un formular de contact se așază pe site-ul dvs. sau funcționează ca un link. Fiecare mesaj se păstrează, expeditorul său este adăugat în CRM-ul dvs. și în lista formularului, iar o căsuță de e-mail a echipei poate fi anunțată. Găsiți formularele sub <strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Formulare de contact</strong>. <contactForms>Formularele de contact</contactForms> explică cum creați unul, cum îl adăugați pe site și cum citiți mesajele lui."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Oricine din echipă poate scrie și trimite către listele echipei, de pe o cutie poștală de pe care are voie să trimită.",
       "Imaginile dvs. vin dintr-un singur dosar din Documente, pe care îl alegeți sub <strong>Setări</strong> › <strong>Imagini</strong>. Imaginile de stoc Nessie nu au nevoie de dosar.",
       "Butoanele, linkurile, subsolul și textul de pe o bandă sau un card colorat primesc o culoare care se poate citi pe fundalul de sub ele, dacă nu alegeți singuri o culoare.",
-      "Ca să opriți roboții de pe formularele dvs., adăugați Cloudflare Turnstile sau hCaptcha sub <strong>Setări</strong> › <strong>Protecție împotriva spamului</strong>."
+      "Ca să adăugați în formularele dvs. o verificare anti-bot de la propriul furnizor, vedeți <strong>Protecție împotriva spamului</strong> din <strong>Setări</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Configurați setările buletinului informativ",
+    "text": [
+      "Deschideți <strong>Clienți</strong> › <strong>Buletin informativ</strong> › <strong>Setări</strong>. Setările se aplică echipei selectate. Alertele pentru abonații noi sunt la alegerea dvs."
+    ],
+    "items": [
+      "<strong>Trimitere</strong>: sub <strong>Adrese de la care se trimite</strong>, vedeți căsuțele de e-mail ale echipei de la care puteți trimite sau conectați una. Introduceți <strong>Adresa poștală</strong>. Ea este tipărită în subsolul fiecărui e-mail, așa cum cere legea.",
+      "<strong>Imagini</strong>: apăsați <strong>Alege un dosar</strong>, alegeți un dosar din Documente și apăsați <strong>Folosește acest dosar</strong>. Încărcările din editor ajung și ele acolo.",
+      "<strong>Protecție împotriva spamului</strong>: formularele au deja protecție integrată. Ca să adăugați Cloudflare Turnstile sau hCaptcha, alegeți un <strong>Furnizor de verificare</strong>, introduceți <strong>Cheia site-ului</strong> și <strong>Cheia secretă</strong> din propriul cont și apăsați <strong>Salvează protecția</strong>. Cheia secretă nu mai este afișată niciodată. Pentru Turnstile, adăugați fiecare site pe care apare formularul la numele de gazdă ale widget-ului. Apoi activați <strong>Verificare gestionată</strong> sub <strong>Protecție</strong> pe fiecare formular de înscriere care trebuie să o ceară."
+    ],
+    "after": [
+      "Linkul de dezabonare dintr-un e-mail deschide o pagină unde cititorul alege <strong>Această listă de corespondență</strong> sau orice buletin informativ al echipei dvs., poate spune de ce și apasă <strong>Dezabonează-te</strong>. Efectul este imediat. Pagina oferă apoi <strong>Abonează-te din nou</strong>, în cazul în care a fost o greșeală."
     ]
   }
 }

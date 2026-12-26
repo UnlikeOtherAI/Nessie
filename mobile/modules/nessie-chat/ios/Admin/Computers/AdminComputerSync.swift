@@ -110,11 +110,12 @@ struct AdminComputerSync: View {
     }
     let health = sync["health"]["reason"].text
     if !health.isEmpty && health != "held_deletes" {
-      NessieNotice(adminText("computerPage.sync.health.\(health)", name), tone: .danger)
+      NessieNotice(adminText("computerPage.sync.health.\(health)", name), tone: .danger).nessiePageMargin()
     }
     if state == "requested" && owner {
       NessieNotice(
         adminText("computerPage.sync.allow.disclosure", ["folder": folder, "name": data.name]), tone: .warning)
+      .nessiePageMargin()
     }
     if state != "not_requested" && state != "requested" { facts }
     let skipped = sync["report"]["counts"]["notSynced"].count
@@ -181,6 +182,7 @@ struct AdminComputerSync: View {
         ? adminText("computerPage.sync.held.reason.mass_delete_\(adminComputerForm(count))", values)
         : adminText("computerPage.sync.held.reason.\(reason)", values),
       title: adminText("computerPage.sync.held.title"), tone: .warning)
+    .nessiePageMargin()
     let sample = held["sample"].items.map(\.text)
     if !sample.isEmpty { NessieCodeBlock(sample.joined(separator: "\n")).nessiePageMargin() }
     AdminComputerButton(title: adminText("computerPage.sync.held.restore")) {

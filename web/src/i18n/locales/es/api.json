@@ -2,7 +2,7 @@
   "what": {
     "heading": "Qué es la API",
     "oneApi": "La API HTTP de Nessie devuelve JSON. Usa las rutas y los formatos de solicitud descritos aquí para integraciones que inicien sesión como una persona.",
-    "versioning": "Las rutas HTTP descritas aquí usan <code>/api</code> sin segmento de versión. Los clientes MCP remotos usan <code>POST /mcp</code> y sus documentos de descubrimiento."
+    "versioning": "La mayoría de las rutas están bajo <code>/api/v1/</code>, seguido del nombre de una sección como <code>tasks</code> o <code>knowledge</code>. El inicio de sesión, las comprobaciones de estado y los receptores de servicios externos están bajo <code>/api</code>, sin segmento de versión. Los clientes MCP remotos usan <code>POST /mcp</code> y sus documentos de descubrimiento."
   },
   "baseUrl": {
     "heading": "URL base",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autenticación",
     "intro": "Toda solicitud fuera de un pequeño conjunto de rutas deliberadamente públicas lleva un token de acceso en la cabecera estándar:",
-    "token": "La API emite un token de sesión de corta duración después de iniciar sesión. Usa ese token como credencial de portador y renueva la sesión cuando sea necesario. Las <strong>Claves de acceso</strong> de Nessie almacenan secretos para herramientas e integraciones. Para acceder a la API HTTP, usa el flujo de inicio de sesión siguiente.",
+    "token": "La API emite un token de sesión de corta duración tras el inicio de sesión. Usa ese token como credencial de portador y renueva tu sesión cuando haga falta. No hay una clave de API personal: un programa que actúa como tú inicia sesión como tú. La pantalla <strong>Claves de acceso</strong> de Nessie guarda las credenciales que los agentes y las herramientas usan para llegar a otros servicios. No crea claves para esta API. Enviar eventos a través de un webhook usa sus propias claves, descritas en <hooks>Enviar eventos a Nessie</hooks>.",
     "getting": {
       "heading": "Obtener un token",
       "session": "<code>POST /api/auth/session</code> crea una sesión. Responde con el token de acceso y la identidad del llamante, y establece el token de renovación como una cookie HTTP-only independiente.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Credenciales que no son tokens de sesión",
-      "body": "Existen otras dos credenciales de portador, y ninguna es una clave de uso general. Una credencial de dispositivo de voz solo se acepta en las rutas de llamadas de voz; una credencial de acceso de agente solo se acepta en el endpoint MCP. Presentarlas en cualquier otro lugar se rechaza con un <code>403</code> que nombra la credencial, sin reintentar como una sesión más débil; consulta <mcp>MCP y herramientas conectadas</mcp> para ver cómo se emite la credencial del agente."
+      "body": "Las credenciales de dispositivos de voz y las credenciales de acceso de agente también son credenciales de portador, y ninguna es una clave de uso general. Una credencial de dispositivo de voz solo se acepta en las rutas de llamadas de voz; una credencial de acceso de agente solo se acepta en el endpoint MCP. Presentar cualquiera de ellas en otro lugar se rechaza con un <code>403</code> que nombra la credencial, y no se reintenta como una sesión más débil. Consulta <mcp>MCP y herramientas conectadas</mcp> para saber cómo se emite la credencial del agente. Los webhooks tienen sus propias claves, que solo funcionan en <hooks>sus direcciones de recepción</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Familia",
       "prefix": "Prefijo",
-      "covers": "Qué cubre"
+      "covers": "Qué cubre",
+      "who": "Quién puede llamarla"
     },
     "rows": {
       "agents": {
         "covers": "Definiciones de agentes, sus vinculaciones a canales, conversaciones, tareas pendientes y estado.",
-        "family": "Agentes"
+        "family": "Agentes",
+        "who": "Miembros, para los agentes que pueden ver. Los cambios dependen de tus derechos sobre el agente."
       },
       "approvals": {
         "covers": "La cola de acciones que un agente no puede realizar por su cuenta, y la única llamada que las resuelve.",
-        "family": "Aprobaciones"
+        "family": "Aprobaciones",
+        "who": "Miembros autorizados a decidir la solicitud."
       },
       "audit": {
-        "covers": "El registro de auditoría de la organización encadenado por hash, con un endpoint de verificación. Propietarios y administradores.",
-        "family": "Auditoría"
+        "covers": "El registro de auditoría de la organización, encadenado con hashes, con un endpoint de verificación.",
+        "family": "Auditoría",
+        "who": "Propietarios y administradores de la organización."
       },
       "auth": {
         "covers": "Inicio de sesión, renovación, cierre de sesión, la identidad actual y las sesiones propias de una persona.",
-        "family": "Autenticación"
+        "family": "Autenticación",
+        "who": "Las rutas de inicio de sesión están abiertas. El resto actúa con tu propio inicio de sesión."
       },
       "calls": {
         "covers": "Llamadas dentro de un canal, y la sesión, transcripción y tokens de dispositivo del asistente de voz.",
-        "family": "Llamadas y voz"
+        "family": "Llamadas y voz",
+        "who": "Miembros, para los canales en los que están."
       },
       "channels": {
         "covers": "El modelo de conversación: los canales contienen hilos, los hilos contienen mensajes, y las respuestas se anidan bajo una raíz.",
-        "family": "Canales e hilos"
+        "family": "Canales e hilos",
+        "who": "Miembros, para los canales que pueden ver."
       },
       "connectedTools": {
         "covers": "Servidores MCP a los que esta instancia llama. Consulta <mcp>MCP y herramientas conectadas</mcp>.",
-        "family": "Herramientas conectadas"
+        "family": "Herramientas conectadas",
+        "who": "Miembros, dentro de lo que pueden gestionar."
       },
       "cost": {
-        "covers": "Contabilidad de tokens y costes, presupuestos y tiempos de ejecución; por separado, créditos y recargas. Propietarios y administradores.",
-        "family": "Coste y uso"
+        "covers": "Contabilidad de tokens y costes, presupuestos y tiempos de ejecución; por separado, planes, créditos y recargas.",
+        "family": "Coste y uso",
+        "who": "El libro mayor: solo los operadores de la plataforma. Facturación: personas con sesión iniciada, dentro de lo que permita el servicio de facturación."
       },
       "executors": {
         "covers": "Los ordenadores en los que trabajan los agentes, sus entornos y el canal por el que se conecta Nessie Computer.",
-        "family": "Ordenadores"
+        "family": "Ordenadores",
+        "who": "Personas con las que se comparte un ordenador. Nessie Computer se conecta con su propia credencial."
       },
       "health": {
-        "covers": "Vitalidad y disponibilidad, ambas públicas. <code>/api/health/ready</code> comprueba además la base de datos.",
-        "family": "Estado"
+        "covers": "Disponibilidad y preparación. <code>/api/health/ready</code> comprueba también la base de datos.",
+        "family": "Estado",
+        "who": "Cualquiera."
       },
       "knowledge": {
         "covers": "Espacios de páginas y archivos versionados, con comentarios, referencias cruzadas y búsqueda.",
-        "family": "Conocimiento"
+        "family": "Conocimiento",
+        "who": "Miembros, para lo que se comparte con ellos."
       },
       "mail": {
         "covers": "Buzones conectados, buzones de agentes y borradores que un agente escribió para que una persona los apruebe.",
-        "family": "Correo"
+        "family": "Correo",
+        "who": "El propietario del buzón y las personas con las que se comparte."
       },
       "organisation": {
-        "covers": "Administración de la organización, los equipos y las pertenencias, incluidas las invitaciones.",
-        "family": "Organización y equipos"
+        "covers": "Administración de la organización, los equipos y los miembros, incluidas las invitaciones.",
+        "family": "Organización y equipos",
+        "who": "Los miembros pueden leer algunas partes. Los propietarios y administradores la gestionan."
       },
       "projects": {
-        "covers": "Seguimiento del trabajo: tableros y columnas dentro de un proyecto, tareas en ellos e iteraciones sobre ellos.",
-        "family": "Proyectos y tableros"
+        "covers": "Seguimiento del trabajo: tableros y columnas de un proyecto, y las tareas que contienen.",
+        "family": "Proyectos y tableros",
+        "who": "Miembros, para los proyectos que pueden abrir."
       },
       "runs": {
         "covers": "Ejecuciones de agentes en curso: cancelar, continuar, reiniciar, vincular a un ordenador.",
-        "family": "Ejecuciones"
+        "family": "Ejecuciones",
+        "who": "Miembros que pueden ver la ejecución. Detenerla o cambiarla requiere derechos sobre ella."
       },
       "search": {
         "covers": "Una sola búsqueda en el equipo seleccionado, que solo devuelve lo que puede leer e indica qué ha buscado.",
-        "family": "Búsqueda"
+        "family": "Búsqueda",
+        "who": "Miembros."
       },
       "secrets": {
         "covers": "Almacenamiento de credenciales de solo escritura con concesiones explícitas, y valores de configuración por capas.",
-        "family": "Secretos y ajustes"
+        "family": "Secretos y ajustes",
+        "who": "Miembros, para sus propias entradas. Las compartidas requieren derechos sobre ese equipo o agente."
       },
       "triggers": {
         "covers": "Programaciones y webhooks que inician trabajo de agentes, con su historial de disparos.",
-        "family": "Disparadores"
+        "family": "Disparadores",
+        "who": "Miembros, para los activadores que pueden ver. Los cambios requieren derechos sobre el activador."
       },
       "uploads": {
         "covers": "Sube primero un archivo y luego vincula el id devuelto a un mensaje.",
-        "family": "Subidas"
+        "family": "Subidas",
+        "who": "Miembros."
+      },
+      "agentLibrary": {
+        "covers": "La tienda de agentes, las plantillas de agentes y las habilidades que pueden usar los agentes.",
+        "family": "Biblioteca de agentes",
+        "who": "Miembros. Algunos cambios requieren administradores u operadores de la plataforma."
+      },
+      "workPlanning": {
+        "covers": "Tableros externos conectados, objetivos, conjuntos de tareas por lotes y tableros compartidos.",
+        "family": "Planificación del trabajo",
+        "who": "Miembros, para los proyectos que pueden abrir."
+      },
+      "workflows": {
+        "covers": "Definiciones de flujos de trabajo, instalaciones y ejecuciones.",
+        "family": "Flujos de trabajo",
+        "who": "Miembros. Algunos cambios requieren derechos de administración de flujos de trabajo."
+      },
+      "events": {
+        "covers": "Publicar un evento con nombre. Consulta <hooks>Enviar eventos a Nessie</hooks>.",
+        "family": "Eventos",
+        "who": "Propietarios y administradores de la organización."
+      },
+      "policy": {
+        "covers": "Reglas de la política y comprobaciones de lo que está permitido.",
+        "family": "Reglas de acceso",
+        "who": "Reglas: operadores de la plataforma. Comprobar tu propio acceso: miembros."
+      },
+      "receivers": {
+        "covers": "Direcciones que reciben envíos de otros sistemas. Consulta <hooks>Enviar eventos a Nessie</hooks>.",
+        "family": "Webhooks entrantes",
+        "who": "Cualquiera que tenga la clave, la firma o la dirección secreta del webhook."
+      },
+      "people": {
+        "covers": "Perfiles, estados, supervisión y protección de menores.",
+        "family": "Personas",
+        "who": "Miembros. Algunas partes se limitan a la propia persona, a su supervisor o a un revisor."
+      },
+      "clientWork": {
+        "covers": "Conversaciones con clientes, contactos, clientes, importaciones y la bandeja de salida.",
+        "family": "Clientes",
+        "who": "Miembros con Clientes, para lo que permitan sus reglas de acceso."
+      },
+      "clientChannels": {
+        "covers": "Canales de cliente conectados, chat web, agentes web y configuración de proveedores.",
+        "family": "Canales de clientes",
+        "who": "Miembros con derechos sobre el canal. Algunas configuraciones requieren propietarios o administradores."
+      },
+      "crm": {
+        "covers": "Registros del CRM, perfiles, sugerencias y sincronización con HubSpot.",
+        "family": "Sincronización del CRM",
+        "who": "Miembros con acceso a los registros."
+      },
+      "calendars": {
+        "covers": "Calendarios de Nessie y cuentas de Google conectadas.",
+        "family": "Calendarios y Google",
+        "who": "La persona que conectó la cuenta y las personas con las que se comparte un calendario."
+      },
+      "phone": {
+        "covers": "Números, configuración de mensajes de texto y voz.",
+        "family": "Teléfono y mensajes",
+        "who": "Miembros con derechos sobre el número. La compra y la configuración están más limitadas."
+      },
+      "finance": {
+        "covers": "Caja, facturación, facturas de proveedores, libro mayor, nóminas e impuestos.",
+        "family": "Finanzas",
+        "who": "Personas con acceso a Finanzas. Cada acción se comprueba con sus permisos."
+      },
+      "tables": {
+        "covers": "Esquemas, filas, vistas guardadas e importaciones de las bases de datos del equipo, cuando están activadas.",
+        "family": "Tablas del equipo",
+        "who": "Miembros, para las tablas que pueden leer o cambiar."
+      },
+      "models": {
+        "covers": "Proveedores, modelos, enrutamiento, niveles, suscripciones personales de modelos y modelos locales.",
+        "family": "Modelos de IA",
+        "who": "Proveedores, modelos y enrutamiento: propietarios y administradores de la organización. Suscripciones: cada persona para la suya."
+      },
+      "apps": {
+        "covers": "La tienda de aplicaciones, las conexiones de aplicaciones, los productos y las herramientas.",
+        "family": "Aplicaciones y herramientas",
+        "who": "Miembros para sus propias conexiones. Las herramientas compartidas y las aprobaciones requieren propietarios o administradores."
+      },
+      "dashboards": {
+        "covers": "Paneles, widgets y sus fuentes de datos.",
+        "family": "Paneles",
+        "who": "Miembros, para los paneles que se comparten con ellos."
+      },
+      "devSessions": {
+        "covers": "Sesiones de código y de navegador que se ejecutan en un ordenador.",
+        "family": "Código y navegadores",
+        "who": "El propietario del ordenador y las personas con las que se comparte."
+      },
+      "platform": {
+        "covers": "Operaciones de todo el despliegue, anuncios y configuración de notificaciones push.",
+        "family": "Funcionamiento de la plataforma",
+        "who": "Operadores de la plataforma."
+      },
+      "publicForms": {
+        "covers": "Script del agente web, suscripción al boletín, formularios de contacto y chat de la web.",
+        "family": "Web pública",
+        "who": "Visitantes de la web, según las comprobaciones propias de cada ruta."
       }
     },
-    "rights": "Los derechos se aplican por ruta, no por familia. En líneas generales: el registro de auditoría, el libro de costes, las reglas de políticas y el plano de control de inferencia son superficies para propietarios y administradores de la organización, mientras que las conversaciones, los proyectos, el conocimiento y las aprobaciones están abiertos a cualquier miembro y se acotan a lo que ese miembro puede ver realmente."
+    "rights": "Los derechos se aplican por ruta, no por familia, así que la última columna es un resumen. El equipo seleccionado es el límite de los datos: una solicitud con sesión iniciada funciona dentro de un solo equipo, y ser propietario de la organización no abre el contenido de otro equipo. Un operador de la plataforma es una persona que gestiona el despliegue, que no es lo mismo que un propietario de la organización."
   },
   "examples": {
     "heading": "Ejemplos prácticos",
@@ -208,6 +328,32 @@
       "created": "Un mensaje nuevo responde <code>201</code>:",
       "replay": "Una repetición con la misma clave de idempotencia responde <code>200</code> con el mensaje original y un <code>pendingAgentInvites</code> vacío, porque el primer intento ya hizo los avisos y el envío que describe ese array.",
       "refusals": "Dos rechazos de esta ruta merecen tratarse explícitamente. El contenido que supera el límite de longitud del chat responde <code>413 MESSAGE_TOO_LARGE</code>, y la respuesta adecuada es subir el texto como archivo. El contenido que estructuralmente parece una credencial responde <code>422 SECRET_INTERCEPTED</code>: el servidor lo rechaza antes de guardar, enviar o registrar el mensaje, y la credencial pertenece a <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Enviar eventos a Nessie",
+    "intro": "Hay tres formas de que otro sistema le diga a Nessie que algo ha ocurrido. Elige según lo que deba pasar después: publicar un mensaje en un canal, iniciar un agente o lanzar un evento con nombre al que pueda reaccionar cualquier activador que coincida.",
+    "channel": {
+      "heading": "Publicar en un canal",
+      "body": "Un webhook de canal es una dirección secreta que publica lo que envías como mensaje en un solo canal. No despierta a ningún agente. La dirección es la credencial, así que mantenla privada. Créala en los detalles del canal y lee <channelDocs>Webhooks de canal</channelDocs> para los pasos.",
+      "format": "Envía <code>POST</code> con un cuerpo JSON o de texto plano de hasta 64 KiB. En JSON, el mensaje se lee de <code>text</code>, <code>content</code>, <code>message</code> o <code>markdown</code>, con un <code>title</code> opcional; un mensaje puede tener hasta 8.000 caracteres.",
+      "responses": "Un envío responde <code>200</code> con <code>duplicate</code>, <code>messageId</code> y <code>ok</code>. Si se repite un valor de <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> o <code>X-GitHub-Delivery</code>, responde con <code>duplicate: true</code> y no publica nada nuevo. Una dirección desconocida responde <code>404</code>, un canal archivado o eliminado <code>410</code>, un mensaje vacío <code>400</code>, otro tipo de contenido <code>415</code> y demasiadas solicitudes <code>429</code> (60 por minuto para cada webhook, 600 por minuto para cada dirección de envío)."
+    },
+    "trigger": {
+      "heading": "Iniciar un agente mediante su activador",
+      "body": "Un activador de webhook en un agente inicia ese agente cuando llega un envío. Configúralo como se describe en <automations>Automatizaciones de agentes</automations>. Hay dos direcciones de recepción, y un activador usa una de ellas.",
+      "key": "Un activador sin secreto de firma usa la dirección compartida y su propia clave. Abre el activador y, en <strong>Endpoint del webhook</strong>, elige <strong>Crear un secreto</strong>. La clave se muestra una sola vez. Envíala como token de portador o en <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Un activador con secreto de firma tiene su propia dirección y no acepta ninguna clave ni allí ni en la dirección compartida. Envía <code>X-Nessie-Signature</code> con el HMAC-SHA256 en hexadecimal de los bytes exactos del cuerpo, usando el secreto de firma. Se admite el prefijo <code>sha256=</code>. Puedes dar un secreto de firma de 16 a 2.048 caracteres como <code>webhookSigningSecret</code> al crear el activador por la API. Los activadores de Sentry y de repositorios verifican en su lugar la firma propia de su proveedor.",
+      "address": "Usa las direcciones que se muestran aquí, que empiezan por <code>/api/triggers</code>, en el host de tu API. No están bajo <code>/api/v1</code>.",
+      "accepted": "El cuerpo debe ser JSON. Un envío se pone en cola y responde <code>202</code> antes de que empiece el agente:",
+      "dedupe": "Para evitar que un reintento se ejecute dos veces, envía el mismo valor en <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> o <code>X-Request-Id</code>. Una repetición responde <code>existing: true</code>. Sin ninguno de estos, cada solicitud se ejecuta.",
+      "refusals": "Rechazos: <code>401</code> por una clave que falta o una firma incorrecta, <code>403</code> por una clave que no coincide con ningún activador, <code>404</code> por una dirección firmada sin activador, <code>409</code> cuando el activador no está disponible o el agente no está en ningún canal, <code>415</code> por un cuerpo que no es JSON, y <code>429</code> con <code>Retry-After</code> cuando hay demasiadas solicitudes.",
+      "untrusted": "Un activador configurado para recibir datos de personas o sistemas que no son de confianza solo acepta un cuerpo JSON de hasta 16 KiB, y responde <code>429</code> cuando su entrada está llena."
+    },
+    "events": {
+      "heading": "Publicar un evento con nombre",
+      "body": "<code>POST /api/v1/workflows/events</code> lanza un evento al que reaccionan los activadores de eventos del sistema. Requiere un token de sesión, y solo un propietario o administrador de la organización puede llamarlo. Envía <code>eventType</code> y, opcionalmente, <code>payload</code> y un <code>dedupeKey</code>.",
+      "responses": "La respuesta es <code>202</code> con <code>accepted</code>, <code>eventType</code>, <code>existing</code> y <code>source</code>. Repetir un <code>dedupeKey</code> para el mismo evento responde <code>existing: true</code>. Los nombres que Nessie lanza por sí mismo se rechazan con <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

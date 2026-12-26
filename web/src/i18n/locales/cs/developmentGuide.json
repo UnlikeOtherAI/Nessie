@@ -75,7 +75,7 @@
       "Popište úkol pod <strong>Co má Codex udělat?</strong> a stiskněte <strong>Spustit</strong>.",
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
-    "assistant": "V části <strong>Nastavení → Model</strong> Osobního asistenta vyberte jeho model. Pokud model běží na místním hostiteli, ověřte, že je hostitel online. Dialog spuštění používá Codex na vybraném počítači. Pokud spuštění vyžaduje schválení nebo Nessie nedokáže určit, zda Codex začal, zvolte <strong>Otevřít konverzaci</strong> a před novým spuštěním zkontrolujte odpověď asistenta.",
+    "assistant": "Model Osobního asistenta nastavte v <strong>O agentovi → Model</strong>. Pokud model běží na místním hostiteli, zkontrolujte, zda je hostitel online. Pokud relace programování potřebuje schválení nebo Nessie nedokáže zjistit, zda začala, vyberte <strong>Otevřít konverzaci</strong> a před dalším spuštěním zkontrolujte odpověď asistenta.",
     "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku. Pokud počítač složku nemůže otevřít, opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Záložka Lidé počítače v Nessie: přepínač pro všechny v týmu, vlastník a člověk s oprávněním Může používat, a projekt.",
       "caption": "Lidé určují, kdo smí počítač používat; Agenti určují, které agenty."
     }
+  },
+  "unattended": {
+    "title": "Nechte agenty zpracovávat tikety, když jste pryč",
+    "text": [
+      "Zapnutí agenta pro počítač je oprávněním zpracovávat tam tikety. Není třeba udělovat žádné samostatné oprávnění ani nic obnovovat."
+    ],
+    "steps": [
+      "Otevřete počítač v <strong>Správa</strong> › <strong>Počítače</strong> a zvolte <strong>Agenti</strong>.",
+      "Zapněte agenta, který zpracovává vaše tikety.",
+      "Nastavte pracovní postup tiketů na nástěnce projektu tlačítkem <strong>Nastavit s projektovým manažerem</strong>.",
+      "Chcete-li, aby agent na tomto počítači přestal pracovat, vypněte ho. Už tam neposílá žádné příkazy a uzavírá své relace tiketů na počítači."
+    ],
+    "after": [
+      "Práce na tiketech běží pod účtem počítače, s jeho přihlášeními do Gitu a programovacích nástrojů. Otázky k technice a schválení stále chodí k vám, pokud vlastník počítače nedovolil agentovi tiketů odpovídat na vlastní otázky. Vypnutím agenta ho zastavíte: nic neukončí práci na tiketech po určitém počtu hodin ani po určité částce výdajů.",
+      "Seznam <strong>Trvalý přístup</strong> na kartě <strong>Aktivita</strong> počítače obsahuje jen dřívější záznamy. Nic tam nemusíte nastavovat."
+    ]
   }
 }

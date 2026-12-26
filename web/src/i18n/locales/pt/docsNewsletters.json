@@ -21,7 +21,7 @@
       "Uma caixa de correio da equipa para enviar, ligada em <strong>Admin</strong> › <strong>Endereços de email</strong>. As respostas voltam para ela.",
       "Uma lista de contatos na equipe selecionada. Consulte <lists>Contatos e o CRM</lists>. Confira se você pode ler os destinatários e enviar pela caixa de correio antes de agendar uma campanha.",
       "A sua morada postal em <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>Envio</strong>. Aparece no rodapé de cada email.",
-      "Também pode gerir os endereços de envio diretamente nas definições da newsletter.",
+      "Também pode gerir os endereços de envio em <strong>Newsletter</strong> › <strong>Definições</strong>, em <strong>A enviar</strong>.",
       "Se não houver remetentes disponíveis, ligue uma caixa de correio a partir do rascunho ou do formulário de inscrição."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Vá a <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Campanhas</strong> e carregue em <strong>Nova campanha</strong>.",
       "Dê-lhe um <strong>Nome</strong> para a sua equipa, escolha a quem <strong>Enviar para</strong>, e em <strong>Começar a partir de</strong> escolha um desenho, um layout, um dos seus modelos ou uma campanha anterior. Carregue em <strong>Criar campanha</strong>.",
-      "A página da campanha lista o que ainda falta em <strong>Verificar antes de enviar</strong>. Escolha o endereço <strong>De</strong> e escreva o <strong>Assunto</strong> e o <strong>Texto de pré-visualização</strong>.",
+      "A página da campanha lista o que ainda falta em <strong>Verificar antes de enviar</strong>. Escolha o endereço <strong>De</strong>, preencha o <strong>Nome</strong> do remetente ao lado, e escreva o <strong>Assunto</strong> e o <strong>Texto de pré-visualização</strong>. <strong>Enviar…</strong> fica indisponível até o nome ser preenchido.",
       "Carregue em <strong>Escrever o email</strong>. Abre-se o editor.",
       "Acrescente blocos da lista à esquerda e defina tipos de letra e cores em <strong>Estilo do email</strong>. Guarda à medida que trabalha. Carregue em <strong>Concluído</strong> para voltar.",
       "Carregue em <strong>Enviar um teste para a minha caixa de entrada</strong> e leia-o como o destinatário o lerá.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Receba mensagens com um formulário de contacto",
-    "steps": [
-      "Vá a <strong>Contactos</strong> › <strong>Formulários de contacto</strong> e carregue em <strong>Novo formulário de contacto</strong>.",
-      "Escolha a lista em que as pessoas se inscrevem e o <strong>Idioma</strong>, depois carregue em <strong>Criar formulário</strong>.",
-      "No separador <strong>Formulário</strong>, defina os <strong>Campos</strong> — email, nome, telefone, mensagem, opções, caixas de seleção — e, em <strong>Informar esta caixa de correio</strong>, escolha quem recebe um email por cada mensagem.",
-      "Copie o código de <strong>Acrescentar ao seu site</strong>, ou partilhe a ligação."
-    ],
-    "after": [
-      "Cada mensagem fica guardada no separador <strong>Mensagens</strong>, e a pessoa é associada a um registo no seu CRM ou acrescentada como um novo. A caixa de marketing nunca é obrigatória. Quem a marca recebe um email de confirmação, e as campanhas só lhe chegam depois de confirmar."
+    "text": [
+      "Um formulário de contacto vai no seu site ou funciona como uma ligação. Cada mensagem fica guardada, o seu remetente é adicionado ao seu CRM e à lista do formulário, e uma caixa de correio da equipa pode ser avisada. Encontre os formulários em <strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formulários de contacto</strong>. <contactForms>Formulários de contacto</contactForms> explica como criar um, adicioná-lo ao seu site e ler as respetivas mensagens."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Qualquer pessoa da equipa pode escrever e enviar para as listas da equipa, a partir de uma caixa de correio de onde possa enviar.",
       "As suas imagens próprias vêm de uma pasta nos Documentos, que escolhe em <strong>Definições</strong> › <strong>Imagens</strong>. As imagens de stock do Nessie não precisam de pasta.",
       "Botões, ligações, o rodapé e o texto sobre uma faixa ou cartão coloridos recebem uma cor legível contra o que está por trás, a menos que defina uma cor manualmente.",
-      "Para travar robôs nos seus formulários, acrescente o Cloudflare Turnstile ou o hCaptcha em <strong>Definições</strong> › <strong>Proteção contra spam</strong>."
+      "Para adicionar aos seus formulários uma verificação de bot do seu próprio fornecedor, veja <strong>Proteção contra spam</strong> em <strong>Definições</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Configurar as definições da newsletter",
+    "text": [
+      "Abra <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Definições</strong>. As definições aplicam-se à equipa selecionada. Os alertas de novos subscritores são uma escolha sua."
+    ],
+    "items": [
+      "<strong>A enviar</strong>: em <strong>Endereços de envio</strong>, veja as caixas de correio da equipa a partir das quais pode enviar, ou ligue uma. Introduza a sua <strong>Morada postal</strong>. Aparece no rodapé de cada email, como a lei exige.",
+      "<strong>Imagens</strong>: prima <strong>Escolher uma pasta</strong>, escolha uma pasta em Documentos e prima <strong>Usar esta pasta</strong>. Os carregamentos feitos no criador também vão para lá.",
+      "<strong>Proteção contra spam</strong>: os formulários já têm proteção incorporada. Para adicionar o Cloudflare Turnstile ou o hCaptcha, escolha um <strong>Fornecedor de desafio</strong>, introduza a <strong>Chave do site</strong> e a <strong>Chave secreta</strong> da sua própria conta e prima <strong>Guardar proteção</strong>. A chave secreta nunca volta a ser mostrada. No caso do Turnstile, adicione todos os sites onde o formulário está aos nomes de anfitrião do widget. Depois, ative o <strong>Desafio gerido</strong> em <strong>Proteção</strong> em cada formulário de inscrição que deva pedi-lo."
+    ],
+    "after": [
+      "A ligação para cancelar a subscrição num email abre uma página onde o leitor escolhe <strong>Esta lista de envio</strong> ou todas as newsletters da sua equipa, pode dizer porquê, e prime <strong>Cancelar subscrição</strong>. Tem efeito imediato. A página oferece depois <strong>Subscrever de novo</strong>, caso tenha sido um engano."
     ]
   }
 }

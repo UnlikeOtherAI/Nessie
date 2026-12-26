@@ -1,0 +1,202 @@
+{
+  "intro": "Gunakan halaman ini untuk melihat bagaimana orang dan program masuk ke Nessie Anda, menyimpan kunci rahasia, mengakhiri sesi yang tidak Anda kenali, dan memeriksa apa yang sudah dilakukan dalam sebuah tim.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Buka <strong>Admin</strong> → <strong>Keamanan</strong>.",
+      "Untuk kunci, program dan sesi Anda sendiri, buka menu akun → <strong>Pengaturan Anda</strong> → <strong>Keamanan</strong>."
+    ],
+    "after": [
+      "Semua orang melihat <strong>Kunci akses</strong>, <strong>Nessie MCP</strong> dan <strong>Sesi aktif</strong>. <strong>Single sign-on</strong>, <strong>Log audit</strong> dan <strong>Pembagian dokumen</strong> diperuntukkan bagi orang yang mengelola organisasi."
+    ]
+  },
+  "signIn": {
+    "title": "Cara kerja login",
+    "text": [
+      "Ketika Nessie Anda memasukkan orang melalui UnlikeOtherAI, layanan itu mengelola kata sandi dan verifikasi dua langkah Anda, dan Anda mengubahnya di sana. Instalasi tanpa itu menyimpan akunnya sendiri, dengan kata sandi yang dipegang Nessie.",
+      "Nessie mungkin meminta kode dari aplikasi autentikator Anda saat Anda menampilkan kunci yang tersimpan. Lihat <showKey>Tampilkan atau salin kunci</showKey>. Jika Anda tidak bisa masuk, lihat <problems>Masalah saat masuk</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Periksa single sign-on",
+    "text": [
+      "Pemilik dan admin dapat melihat apakah organisasi Anda memasukkan orang melalui penyedia identitasnya sendiri. Koneksinya diatur dan diubah di UnlikeOtherAI, bukan di Nessie."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Keamanan</strong> → <strong>Single sign-on</strong>.",
+      "Baca status setiap koneksi di bawah <strong>Penyedia identitas</strong>, dan aturannya di bawah <strong>Login yang diwajibkan</strong>.",
+      "Untuk mengubah salah satunya, pemilik UnlikeOtherAI organisasi menekan <strong>Kelola di UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Login yang diwajibkan adalah salah satu dari tiga aturan: orang tetap dapat memakai metode lain yang diizinkan, orang dengan domain email organisasi yang terverifikasi harus memakai single sign-on, atau semua orang di organisasi harus memakainya. Instalasi yang tidak memakai UnlikeOtherAI tidak memiliki single sign-on organisasi."
+    ]
+  },
+  "sessions": {
+    "title": "Keluarkan perangkat",
+    "steps": [
+      "Buka <strong>Keamanan</strong> dan pilih <strong>Sesi aktif</strong>. Daftar ini memuat perangkat yang masuk ke akun Anda dan kapan masing-masing terakhir aktif.",
+      "Temukan perangkat yang tidak Anda gunakan atau kenali, dan tekan <strong>Keluar</strong>.",
+      "Konfirmasi <strong>Keluarkan perangkat ini?</strong> Perangkat itu langsung keluar."
+    ],
+    "after": [
+      "Perangkat yang sedang Anda gunakan diberi tanda <strong>Perangkat ini</strong>. Untuk keluar dari perangkat ini, gunakan <strong>Keluar</strong> di menu akun."
+    ]
+  },
+  "password": {
+    "title": "Ubah kata sandi Anda",
+    "text": [
+      "Ini berlaku untuk instalasi yang menyimpan akunnya sendiri. Jika akun Anda masuk melalui penyedia identitas, ubah kata sandi di penyedia itu."
+    ],
+    "steps": [
+      "Buka <strong>Keamanan</strong> → <strong>Sesi aktif</strong> dan temukan <strong>Kata sandi</strong>.",
+      "Masukkan <strong>Kata sandi saat ini</strong>, lalu <strong>Kata sandi baru</strong> minimal 8 karakter, dan ulangi di bawah <strong>Konfirmasi kata sandi baru</strong>.",
+      "Tekan <strong>Ubah kata sandi</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Tambahkan kunci",
+    "text": [
+      "Kunci akses adalah rahasia yang tersimpan, seperti token untuk sebuah layanan, yang dapat dipakai agen tanpa Anda tempelkan ke dalam percakapan."
+    ],
+    "steps": [
+      "Buka <strong>Keamanan</strong> → <strong>Kunci akses</strong> dan tekan <strong>Tambahkan kunci</strong>.",
+      "Masukkan <strong>Kunci rahasia</strong>, yaitu nama rahasianya: huruf kapital, angka, dan garis bawah, diawali dengan huruf. Lalu masukkan <strong>Nilai</strong>-nya.",
+      "Jika membantu, tambahkan <strong>Nama pengguna</strong>, <strong>Alamat web</strong> dan <strong>Catatan</strong>.",
+      "Di bawah <strong>Tersedia untuk</strong>, pilih <strong>Hanya saya</strong>, <strong>Sebuah proyek</strong>, <strong>Tim ini</strong> atau <strong>Seluruh organisasi</strong>.",
+      "Tekan <strong>Simpan rahasia</strong>."
+    ],
+    "after": [
+      "Hanya pemilik atau admin organisasi yang dapat menyimpan kunci untuk sebuah proyek, tim, atau organisasi. Kunci milik orang lain disimpan sebagai kunci mereka sendiri.",
+      "Untuk menampilkan, menyalin atau menyunting kunci, lihat <showKey>Tampilkan atau salin kunci</showKey> dan <editKey>Sunting kunci</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Ketahui kunci mana yang dipakai",
+    "text": [
+      "Kunci rahasia yang sama dapat disimpan di lebih dari satu tingkat. Urutannya adalah organisasi, tim, proyek, lalu milik Anda sendiri. Yang paling spesifik menang.",
+      "Untuk mencegah itu, pemilik atau admin menyalakan <strong>Cegah penimpaan</strong> saat menyimpan kunci bersama. Kunci yang lebih luas kemudian menang, dan kunci baru dengan nama yang sama tidak dapat ditambahkan di bawahnya."
+    ],
+    "items": [
+      "<strong>Asalnya dari mana</strong> menampilkan <strong>Efektif</strong> untuk kunci yang sedang dipakai, dan <strong>Terkunci</strong> untuk kunci yang mencegah penimpaan.",
+      "Kunci yang redup bukan kunci yang sedang dipakai. Kolomnya menyatakan apa yang menimpa atau mengunci kunci itu."
+    ]
+  },
+  "revoke": {
+    "title": "Cabut kunci",
+    "steps": [
+      "Temukan kunci di bawah <strong>Kunci akses</strong> dan tekan <strong>Cabut</strong>.",
+      "Konfirmasi <strong>Cabut kunci ini?</strong> dengan <strong>Cabut rahasia</strong>. Kunci berhenti berfungsi di semua tempat ia dipakai."
+    ],
+    "after": [
+      "Anda dapat mencabut kunci Anda sendiri. Pemilik dan admin organisasi dapat mencabut kunci bersama. Nyalakan <strong>Tampilkan yang dicabut</strong> untuk melihat kunci yang dicabut dan yang kedaluwarsa."
+    ]
+  },
+  "programs": {
+    "title": "Kelola program yang masuk sebagai Anda",
+    "text": [
+      "Sebuah program seperti ChatGPT, Claude, atau agen pemrograman dapat masuk sebagai Anda melalui Nessie MCP. Program itu bekerja dengan akses Anda. Lihat <connect>Hubungkan agen Anda ke Nessie</connect>."
+    ],
+    "steps": [
+      "Buka <strong>Keamanan</strong> → <strong>Nessie MCP</strong>.",
+      "Buka <strong>Program yang masuk sebagai Anda</strong>: setiap program, apakah <strong>Aktif</strong>, <strong>Kedaluwarsa</strong> atau <strong>Dicabut</strong>, dan kapan masa berlakunya berakhir.",
+      "Tekan sebuah program untuk melihat apa yang bisa dilakukannya, tim dan kotak surat mana yang bisa dijangkaunya, dan kapan terakhir digunakan.",
+      "Untuk mengakhiri aksesnya, tekan <strong>Cabut</strong>."
+    ],
+    "after": [
+      "Akses berlaku sampai tanggal yang ditampilkan, atau sampai dicabut, atau sampai 90 hari tidak digunakan.",
+      "Untuk memasangkan agen baris perintah, tekan <strong>Pasangkan agen</strong>, masukkan <strong>Kode pemasangan</strong> yang ditampilkan alat itu, baca apa yang akan bisa dilakukannya, lalu tekan <strong>Izinkan</strong>. Izinkan hanya jika Anda baru saja menjalankan alat itu sendiri."
+    ]
+  },
+  "codingSessions": {
+    "title": "Biarkan program memulai sesi pengodean",
+    "text": [
+      "Ini tersedia untuk program aktif milik Anda sendiri yang memiliki izin <strong>Kendalikan pekerjaan pengodean</strong>."
+    ],
+    "steps": [
+      "Buka program dari <strong>Program yang masuk sebagai Anda</strong>.",
+      "Di bawah <strong>Mulai sesi pengodean</strong>, pilih <strong>lingkungan T3</strong> dan <strong>agen Nessie</strong>.",
+      "Tekan <strong>Izinkan memulai</strong>. Untuk mencabutnya nanti, tekan <strong>Cabut</strong> di bagian itu."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Kendalikan program yang dipasangkan untuk organisasi",
+    "text": [
+      "Admin organisasi melihat <strong>Agen organisasi yang dipasangkan</strong> pada tab <strong>Nessie MCP</strong> di Admin. Setiap entri menunjukkan siapa yang <strong>Bekerja sebagai</strong> dan dapat dicabut.",
+      "Mematikan <strong>Izinkan pemasangan agen</strong> menghentikan persetujuan program baru. Program yang sudah dipasangkan juga tidak dapat bertindak di tim organisasi selama pengaturan ini mati."
+    ]
+  },
+  "audit": {
+    "title": "Cari di log audit",
+    "text": [
+      "Pemilik dan admin dapat melihat siapa melakukan apa. Log menampilkan tim tempat Anda bekerja, beserta entri tentang organisasi secara keseluruhan. Untuk melihat tim lain, beralih ke tim itu."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Keamanan</strong> → <strong>Log audit</strong>.",
+      "Persempit dengan <strong>Siapa</strong>, <strong>Apa</strong>, <strong>Di mana</strong>, <strong>Dari</strong> dan <strong>Kepada</strong>, lalu pilih <strong>Semua</strong>, <strong>Berhasil</strong>, <strong>Ditolak</strong> atau <strong>Gagal</strong>.",
+      "Tekan sebuah entri untuk membukanya. <strong>Hapus filter</strong> menampilkan semuanya lagi."
+    ],
+    "after": [
+      "<strong>Siapa</strong> mencantumkan hingga 100 orang dan program yang paling aktif."
+    ]
+  },
+  "entry": {
+    "title": "Membaca entri audit",
+    "items": [
+      "<strong>Yang terjadi</strong>: kapan, siapa, apa, hasilnya dan alasannya, serta catatan, tim, proyek atau percakapan yang terlibat.",
+      "<strong>Rincian</strong>: hal lain yang dicatat bersama tindakan itu.",
+      "<strong>Catatan</strong>: kode tindakan, pelaku, permintaan, alamat IP, browser atau aplikasi, dan nomor entri.",
+      "<strong>Terkait</strong>: entri lain dari orang yang sama, atau untuk tindakan yang sama."
+    ]
+  },
+  "verify": {
+    "title": "Periksa dan ekspor log audit",
+    "steps": [
+      "Tekan <strong>Verifikasi integritas</strong>. Sistem memeriksa setiap entri organisasi terhadap entri sebelumnya.",
+      "Baca hasilnya. Hasil itu menyatakan bahwa semua entri terverifikasi, berapa banyak entri lama yang lebih dulu dari verifikasi dan tidak bisa diperiksa, atau di mana jejak tidak cocok. Tekan <strong>Buka entri itu</strong> untuk melihatnya.",
+      "Untuk membuat salinan, atur filter Anda dan tekan <strong>Ekspor</strong>. Anda mendapat berkas CSV berisi setiap entri yang cocok, atau semuanya jika tidak ada filter."
+    ],
+    "after": [
+      "Jejak yang tidak cocok berarti sebuah entri diubah, dihapus, ditambahkan atau dipindahkan. Setiap ekspor juga dicatat dalam log."
+    ]
+  },
+  "sharing": {
+    "title": "Kendalikan pembagian dokumen lewat tautan",
+    "text": [
+      "Tautan memungkinkan seseorang membuka dokumen tanpa masuk. Ini diizinkan kecuali Anda mematikannya. Untuk membagikan dokumen, lihat <shareDocument>Bagikan dokumen lewat tautan</shareDocument>."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Keamanan</strong> → <strong>Pembagian dokumen</strong>.",
+      "Untuk organisasi, atur <strong>Izinkan pembagian lewat tautan</strong>. Tim mengikutinya kecuali mereka memilih lain. Nyalakan <strong>Sama untuk setiap tim</strong> agar tim tidak bisa memilih.",
+      "Untuk tim yang Anda gunakan, atur <strong>Izinkan pembagian lewat tautan di</strong> tim itu.",
+      "Periksa daftar apa saja yang dibagikan lewat tautan. Tekan <strong>Hentikan pembagian</strong> untuk mengakhiri sebuah tautan bagi semua orang."
+    ],
+    "after": [
+      "Selama pembagian dimatikan, tautan yang sudah ada tidak bisa dibuka."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Sesi",
+        "meaning": "Satu perangkat atau browser yang sudah masuk."
+      },
+      {
+        "term": "Kunci akses",
+        "meaning": "Rahasia tersimpan yang bisa digunakan Nessie dan agennya."
+      },
+      {
+        "term": "Kunci rahasia",
+        "meaning": "Nama sebuah kunci akses, dipakai untuk menentukan kunci mana yang dipilih."
+      },
+      {
+        "term": "Program yang dipasangkan",
+        "meaning": "Program yang Anda izinkan bekerja di Nessie sebagai Anda."
+      },
+      {
+        "term": "Ditolak",
+        "meaning": "Di log audit: sesuatu dicoba dan tidak diizinkan."
+      }
+    ]
+  }
+}

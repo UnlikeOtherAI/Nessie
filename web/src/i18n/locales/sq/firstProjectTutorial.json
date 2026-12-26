@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të planifikoni menynë e pranverës së një kafeje në një tabelë: një projekt, një tabelë, tre bileta, dhe një nga ato bileta e kryer nga një agjent."
+    ],
+    "items": [
+      "Duhet të jeni pronar ose administrator i organizatës (shihni <roles>Nivelet e qasjes</roles>), sepse vetëm ata mund t’i japin një agjenti mjetet e biletave dhe rregullin që e nis atë.",
+      "Keni nevojë për një agjent privat që e zotëroni, me një model të zgjedhur. Shihni <firstAgent>Krijoni agjentin tuaj të parë</firstAgent> dhe, për ndryshimin mes privatit dhe të ndarës, <sharing>Kush mund ta përdorë dhe kush mund ta ndryshojë</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Krijoni projektin dhe tabelën e tij",
+    "steps": [
+      "Te <strong>Projektet</strong>, zgjidhni <strong>Projekt i ri</strong>. Hapet dialogu <strong>Krijoni një projekt</strong>.",
+      "Shkruani <strong>Menyja e pranverës</strong> te <strong>Emër</strong> dhe zgjidhni <strong>Krijo projektin</strong>. Projekti hapet me një tabelë të vetme mbi të, <strong>Tabela kryesore</strong>.",
+      "Te lista <strong>Projektet</strong>, nën <strong>Menyja e pranverës</strong>, zgjidhni <strong>Tabelë e re</strong>, butonin plus pranë <strong>Tabelat</strong>. Hapet dialogu <strong>Tabelë e re</strong>.",
+      "Shkruani <strong>Lansimi i menysë</strong> te <strong>Emër</strong>, lëreni <strong>Fillo me kolonat e parazgjedhura</strong> dhe zgjidhni <strong>Krijo tabelën</strong>. Tabela e re hapet me kolonat <strong>Për bërë</strong>, <strong>Në punë</strong>, <strong>Shqyrtim</strong> dhe <strong>Kryer</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Shtoni tre bileta dhe zhvendosni një",
+    "steps": [
+      "Te <strong>Lansimi i menysë</strong>, zgjidhni <strong>Detyrë e re</strong>, shkruani <strong>Sugjero tre pjata pranverore</strong> te <strong>Titull</strong> dhe zgjidhni <strong>Krijo detyrën</strong>. Bileta shfaqet te <strong>Për bërë</strong>.",
+      "Shtoni dy të tjera në të njëjtën mënyrë, me titujt <strong>Vlerëso pjatat e reja</strong> dhe <strong>Printo kartat e menysë</strong>. <strong>Për bërë</strong> tani mban tre kartela.",
+      "Tërhiqni kartelën <strong>Vlerëso pjatat e reja</strong> te <strong>Në punë</strong>. Ajo mbetet atje, dhe statusi i saj tani është ai i asaj kolone."
+    ],
+    "after": [
+      "Shihni <columns>Kolonat</columns> për atë që përfaqëson çdo kolonë."
+    ]
+  },
+  "agent": {
+    "title": "3. Konfiguroni agjentin të punojë me bileta",
+    "text": [
+      "Një agjent nuk fillon të punojë me një biletë derisa të ketë mjetet për ta përdorur dhe një rregull që i thotë të fillojë."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Të mijat</strong>, zgjidhni agjentin tuaj, më pas <strong>Të avancuara</strong> → <strong>Qasja</strong>. Te <strong>Mjetet dhe aplikacionet</strong>, te <strong>Projekte & bileta</strong>, ndizni <strong>Read Ticket</strong>, <strong>Komento në biletë</strong> dhe <strong>Zhvendos biletën</strong>. Çdo çelës ruhet sapo e shtypni.",
+      "Zgjidhni skedën <strong>Aktivizuesit</strong>, më pas <strong>Shto vetë një aktivizues</strong>. Te <strong>Emri i aktivizuesit</strong> shkruani <strong>Biletat e menysë së pranverës</strong>, dhe zgjidhni llojin e aktivizuesit <strong>Ndryshim biletë</strong>. Formulari tregon cilësimet e biletës.",
+      "Zgjidhni <strong>Menyja e pranverës</strong> te <strong>Projekti i punës</strong> dhe <strong>Lansimi i menysë</strong> te <strong>Tabela</strong>. Te <strong>Udhëzimet e rrjedhës së punës</strong>, shkruani: <em>Lexoni biletën. Shtoni një koment me tre ide pjatash pranverore, një rresht secila. Më pas zhvendoseni biletën te Shqyrtim.</em> Zgjidhni <strong>Krijo aktivizuesin</strong>. Aktivizuesi shfaqet te skeda <strong>Aktivizuesit</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Jepni biletën agjentit",
+    "steps": [
+      "Kthehuni te <strong>Projektet</strong> → <strong>Menyja e pranverës</strong> → <strong>Lansimi i menysë</strong> dhe hapni <strong>Sugjero tre pjata pranverore</strong>. Te <strong>Personin e caktuar</strong>, zgjidhni agjentin tuaj. Zgjedhja ruhet menjëherë dhe e nis punën.",
+      "Te e njëjta biletë, zgjidhni <strong>Hap fijen e punës</strong>. Shihni agjentin duke punuar, dhe ai e postëron progresin e vet atje."
+    ],
+    "after": [
+      "Një kartelë <strong>Puna filloi</strong> shfaqet gjithashtu te biseda juaj me agjentin, nën <strong>Në vazhdim</strong>. Shihni <started>Kur një agjent fillon te bileta juaj</started>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Bileta ka një koment të ri me tre ide pjatash, dhe kartela e saj është te <strong>Shqyrtim</strong>. Nëse jo:"
+    ],
+    "items": [
+      "Biletë thotë <strong>Për këtë caktim nuk u konfigurua asnjë aktivizues.</strong> Rregulli mungon, ose emëron një tabelë tjetër. Kontrolloni <strong>Projektin e punës</strong> dhe <strong>Tabelën</strong> te aktivizuesi, pastaj zgjidhni përsëri agjentin te <strong>Personin e caktuar</strong>. Shihni <trigger>Nisni punën nga një biletë</trigger>.",
+      "Agjenti punoi por nuk shtoi koment ose nuk e zhvendosi kartelën. Kontrolloni tre çelësat e mjeteve në hapin 3; shihni <access>Zgjidhni çfarë mund të përdorë</access>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<trigger>Nisni punën nga një biletë</trigger>: nisni punën kur një biletë hyn në një kolonë, dhe zgjidhni çfarë e përfundon.",
+      "<projectCreate>Krijoni një projekt</projectCreate>: dukshmëria, anëtarët dhe cilësimet.",
+      "<knowledge>Vendosni dokumentet tuaja aty ku ekipi dhe agjentët mund t’i përdorin</knowledge>.",
+      "<coding>Bëni që një agjent të shkruajë kod për një biletë</coding>."
+    ]
+  }
+}

@@ -10,17 +10,22 @@
     "access": "Az UOA-nak HTTPS-en, nyilvános címről kell elérnie az API aláírt konfigurációját és nyilvános kulcsait. Ha az API-nak csak privát címe van, teszteld külön a szolgáltatásokat, és mondd el, mi akadályozza a bejelentkezést."
   },
   "needs": {
-    "heading": "Futtasd a Nessie-t a saját gépeden",
-    "intro": "Ha egy számítógépet meglévő csapathoz szeretnél csatlakoztatni, <computers>telepítsd a Nessie Computert</computers>. A teljes platform futtatásához kövesd az alábbi lépéseket.",
-    "open": "Ha a szolgáltatások készen állnak, nyisd meg a <app>Nessie</app>-t ezen a gépen. Az API-tól kapott privát beállítási linkkel hozd létre az első tulajdonosi fiókot. Ezt a helyi telepítést ne tedd elérhetővé a nyilvános internetről.",
+    "heading": "Nessie telepítése a saját számítógépére",
+    "intro": "Ez az egész platformot egy gépen futtatja, az ezen a gépen való használatra. Ha ehelyett egy számítógépet egy már meglévő csapathoz szeretne csatlakoztatni, <computers>telepítse a Nessie Computert</computers>. Szüksége lesz:",
+    "open": "Nyissa meg a <app>Nessie</app>-t ezen a gépen. Az első fiók létrehozásához nyissa meg a privát naplóba írt, egyszer használható beállítási hivatkozást. Tartsa ezt a telepítést távol a nyilvános internettől. A napló helye:",
     "production": "Telepítés szerverre",
     "items": [
       "<strong>PostgreSQL <code>pgvector</code>-rel.</strong> Kötelező, és nem helyettesíthető: a migrációk lefuttatják a <code>CREATE EXTENSION vector</code> parancsot, és <code>vector(1024)</code> oszlopokat hoznak létre. Éles környezetben a <code>pgvector/pgvector:pg17</code> fut.",
-      "<strong>Node 22 és pnpm.</strong> Az <code>infrastructure/docker/</code> minden Dockerfile-ja a <code>node:22-slim</code> alapra épít, a tároló pedig a gyökérben lévő <code>package.json</code>-ban rögzíti a csomagkezelő verzióját (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 vagy 24, és pnpm.</strong> Az <code>infrastructure/docker/</code> mappában lévő minden Dockerfile a <code>node:22-slim</code> képre épül, a tárház pedig a gyökér <code>package.json</code> fájlban rögzíti a csomagkezelőjét (<code>pnpm@10.22.0</code>).",
       "<strong>OpenAI-kompatibilis modellvégpont és hozzá tartozó kulcs.</strong> Az ügynökök és a beágyazások is ezen keresztül működnek. Lásd alább a „Következtetés beállítása” részt.",
       "<strong>S3-kompatibilis objektumtároló</strong> minden olyan telepítéshez, amely nem helyi fejlesztői környezet. <code>local</code> módon kívül a helyi lemezre történő feltöltés tiltott; ez indítási hibát okoz, nem csökkentett működést. Lásd: „Egy gép vagy felügyelt felhő”."
     ],
-    "tooling": "Az alább ismertetett konténeres telepítéshez Dockerre és fordított proxyra van szükség; az internetről elérhető telepítéshez domainnév és TLS is kell."
+    "tooling": "Az alább ismertetett konténeres telepítéshez Dockerre és fordított proxyra van szükség; az internetről elérhető telepítéshez domainnév és TLS is kell.",
+    "ports": "Az 5454-es és 5455-ös portnak szabadnak kell lennie, vagy állítsa be a <code>NESSIE_API_PORT</code> és a <code>NESSIE_ADMIN_PORT</code> változót két másik szabad portra, és a script által kiírt címet használja. Normál felhasználóként futtassa, nem rendszergazdaként, és mindig ugyanazzal a felhasználóval. Használjon friss másolatot, és olyan terminált, amely nem tartalmaz más telepítésből származó hitelesítő adatokat. Nem kell GitHub-fiók vagy Remember-fiók.",
+    "run": "Klónozza a tárházat, és futtassa a telepítő scriptet. Ez telepíti a rögzített csomagokat, felépíti a Nessie-t, elindítja a PostgreSQL-t Dockerben, előkészíti az adatbázist, és elindítja az alkalmazást. Hagyja nyitva a terminált:",
+    "ready": "Várja meg azt az üzenetet, hogy a Nessie kész. Ezután ellenőrizze egy második terminálból. Egy működő telepítés így válaszol: <code>\"ready\":true</code>. Ez a Nessie-t és az adatbázisát ellenőrzi, nem az Ön által csatlakoztatott modellt vagy más szolgáltatást:",
+    "owner": "Hozza létre a tulajdonosi fiókot a saját e-mail-címével és egy olyan jelszóval, amelyet máshol nem használ. Soha ne ossza meg a hivatkozást vagy a naplót. Ha a hivatkozás lejárt, állítsa le az alkalmazást, majd indítsa újra, hogy újat kapjon.",
+    "failed": "Ha a script azelőtt áll le, hogy a Nessie kész lenne, olvassa el ugyanezt a naplót."
   },
   "components": {
     "heading": "Az összetevők és együttműködésük",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Következtetés beállítása",
     "chat": "A csevegés OpenAI-kompatibilis. A végpontot a <code>NESSIE_MODEL_BASE_URL</code>, a bearer tokent a <code>NESSIE_MODEL_API_KEY</code> adja meg, az adapter nevét pedig a <code>NESSIE_MODEL_PROVIDER</code>. A Nessie az <code>openai</code>, <code>kimi</code> és <code>deepseek</code> adaptereket tartalmazza; más szolgáltatóhoz az általános OpenAI-kompatibilis csatlakozót használja. A <code>NESSIE_MODEL_NAME</code> állítja be a telepítés alapértelmezett modelljét, amelyet az egyes ügynökök saját modellválasztása felülírhat.",
-    "embeddings": "<strong>A beágyazások útválasztása külön történik</strong>, mert előfordulhat, hogy a csevegési szolgáltató egyáltalán nem támogatja őket — például a DeepSeeknek nincs beágyazási végpontja. Minden be nem állított <code>NESSIE_EMBEDDING_*</code> mező örökli a csevegési szolgáltatót, így ha egyiket sem adja meg, a beágyazások a csevegési végponton keresztül készülnek. Ha a csevegési szolgáltató nem tud beágyazást készíteni, állítsa be a <code>NESSIE_EMBEDDING_PROVIDER</code> és <code>NESSIE_EMBEDDING_MODEL</code> értéket, valamint szolgáltatás szerint útválasztó proxy esetén a szolgáltatás útvonalszegmensét is. A hibás beállítás nem hangos, hanem csendes hibát okoz: az emlékezet felidézése és a tudásbázis keresése lexikai keresésre romlik, és közben a <code>kb_search: query embedding failed</code> üzenetet naplózza."
+    "embeddings": "<strong>A beágyazások útválasztása külön történik</strong>, mert előfordulhat, hogy a csevegési szolgáltató egyáltalán nem támogatja őket — például a DeepSeeknek nincs beágyazási végpontja. Minden be nem állított <code>NESSIE_EMBEDDING_*</code> mező örökli a csevegési szolgáltatót, így ha egyiket sem adja meg, a beágyazások a csevegési végponton keresztül készülnek. Ha a csevegési szolgáltató nem tud beágyazást készíteni, állítsa be a <code>NESSIE_EMBEDDING_PROVIDER</code> és <code>NESSIE_EMBEDDING_MODEL</code> értéket, valamint szolgáltatás szerint útválasztó proxy esetén a szolgáltatás útvonalszegmensét is. A hibás beállítás nem hangos, hanem csendes hibát okoz: az emlékezet felidézése és a tudásbázis keresése lexikai keresésre romlik, és közben a <code>kb_search: query embedding failed</code> üzenetet naplózza.",
+    "local": "Egygépes telepítésnél az Ollama fut ugyanazon a gépen, hacsak ezeket be nem állítja. Lásd: <local>Modell adása az ügynököknek</local>."
   },
   "signIn": {
     "mobileLaunch": "Ha újra be kell jelentkezned, az alkalmazás megnyitja a bejelentkezési képernyőt. A felső csapatválasztóval az egész alkalmazásban csapatot válthat. Ha egy eszközön módosítod a témát vagy a fókusz módot, a változás a többi eszközön is megjelenik, ahol be vagy jelentkezve.",
@@ -150,6 +156,52 @@
     "title": "A meghívott csapat megkeresése",
     "text": [
       "Ha bejelentkezés után nem látod a csapatot, ellenőrizd, hogy a meghívott fiókot használtad-e, és nyisd meg újra az eredeti meghívót. Ha továbbra sem tudsz belépni, kérd meg a meghívót küldő személyt, hogy ellenőrizze a címet és a csapathoz való hozzáférésedet."
+    ]
+  },
+  "choose": {
+    "title": "Válassza ki, hogyan futtassa a Nessie-t",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Mi futtatjuk, Ön a böngészőjéből jelentkezik be. Kezdje a <cloud>Kezdés a Nessie Cloud használatával</cloud> részszel."
+      },
+      {
+        "term": "Saját egyetlen számítógép",
+        "meaning": "Az egész platform egy Linux- vagy macOS-gépen, az ezen a gépen való használatra. Lásd: <local>Nessie telepítése a saját számítógépére</local>."
+      },
+      {
+        "term": "Szerver a csapatának",
+        "meaning": "Saját infrastruktúráján futtatja egyszeri bejelentkezéssel, domainnel és objektumtárolóval. Lásd: <server>Telepítés szerverre</server>."
+      },
+      {
+        "term": "Csak számítógép csatlakoztatása",
+        "meaning": "A csapatának már van Nessie-je, és azt szeretné, hogy az ügynökei az Ön gépén dolgozzanak. <computers>Telepítse a Nessie Computert</computers>."
+      }
+    ],
+    "after": [
+      "Ha Ön maga futtatja a Nessie-t, a <licence>Nessie Source License</licence> határozza meg a feltételeket: minden funkciót megkap, bármennyi személlyel és ügynökkel, a saját tárhelyét és a csatlakoztatott szolgáltatásokat Ön fizeti, és egyes szervezeteknek fizetős licencre van szükségük."
+    ]
+  },
+  "localModel": {
+    "title": "Modell adása az ügynököknek",
+    "text": [
+      "A Nessie modell nélkül is elindul, és modell nélkül is létrehozhatja a tulajdonosi fiókot, de az ügynököknek válaszoláshoz kell egy modell. Alapértelmezés szerint a helyi telepítés az ugyanazon a gépen lévő <ollama>Ollamát</ollama> használja, ezen a címen:"
+    ],
+    "steps": [
+      "Telepítse és indítsa el az Ollamát.",
+      "Egy másik terminálban töltse le a csevegési modellt és a beágyazási modellt. A telepítő script nem tölti le őket."
+    ],
+    "after": [
+      "Másik szolgáltató használatához állítsa be a <code>NESSIE_MODEL_PROVIDER</code>, a <code>NESSIE_MODEL_BASE_URL</code>, a <code>NESSIE_MODEL_NAME</code> és a <code>NESSIE_MODEL_API_KEY</code> változót, mielőtt elindítja a Nessie-t. A beágyazási modellnek 1024 számot kell visszaadnia. Lásd: <inference>A következtetés beállítása</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Leállítás, újraindítás és mentés",
+    "text": [
+      "A Nessie leállításához nyomja meg a Ctrl+C-t az első terminálban. Az újraindításhoz a másolat mappájából futtassa ezt:"
+    ],
+    "after": [
+      "Frissítés előtt két dolgot mentsen együtt: az adatbázist, amely a saját Docker-kötetében van, és a teljes <code>~/.nessie/self-host</code> mappát, amely a feltöltött fájlait és a védett adatokat feloldó kulcsokat tartalmazza. A mentéseket tartsa privátan. Ha törli a kötetet vagy elveszíti a kulcsokat, lehet, hogy az adatok nem állíthatók helyre."
     ]
   }
 }

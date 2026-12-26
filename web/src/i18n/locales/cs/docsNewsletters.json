@@ -21,7 +21,7 @@
       "Týmovou schránku, ze které se odesílá, připojenou v <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovědi se do ní vracejí.",
       "Seznam kontaktů ve vybraném týmu. Viz <lists>Kontakty a CRM</lists>. Před naplánováním kampaně ověřte, že můžete číst příjemce a odesílat ze schránky.",
       "Svou poštovní adresu v <strong>Newsletter</strong> › <strong>Nastavení</strong> › <strong>Odesílání</strong>. Vytiskne se v zápatí každého e-mailu.",
-      "Adresy pro odesílání můžete spravovat i přímo v nastavení newsletteru.",
+      "Adresy odesílatele můžete spravovat také v <strong>Newsletter</strong> › <strong>Nastavení</strong>, v části <strong>Odesílání</strong>.",
       "Pokud není k dispozici žádný odesílatel, připojte schránku přímo z konceptu nebo přihlašovacího formuláře."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Přejděte na <strong>Klienti</strong> › <strong>Newsletter</strong> › <strong>Kampaně</strong> a stiskněte <strong>Nová kampaň</strong>.",
       "Dejte jí <strong>Název</strong> pro váš tým, v části <strong>Komu poslat</strong> zvolte příjemce a v části <strong>Začít z</strong> vyberte návrh, rozvržení, jednu ze svých šablon nebo minulou kampaň. Stiskněte <strong>Vytvořit kampaň</strong>.",
-      "Stránka kampaně vypisuje, co ještě chybí, v části <strong>Zkontrolovat před odesláním</strong>. Zvolte adresu <strong>Od</strong> a napište <strong>Předmět</strong> a <strong>Text náhledu</strong>.",
+      "Stránka kampaně vypisuje, co ještě chybí, v části <strong>Kontrola před odesláním</strong>. Zvolte adresu <strong>Od</strong>, vedle ní vyplňte <strong>Jméno</strong> odesílatele a napište <strong>Předmět</strong> a <strong>Text náhledu</strong>. <strong>Odeslat…</strong> zůstane nedostupné, dokud nebude název vyplněn.",
       "Stiskněte <strong>Napsat e-mail</strong>. Otevře se editor.",
       "Přidávejte bloky ze seznamu vlevo a nastavte písma a barvy v části <strong>Styl e-mailu</strong>. Ukládá se průběžně. Stiskněte <strong>Hotovo</strong>, abyste se vrátili zpět.",
       "Stiskněte <strong>Poslat test do mé schránky</strong> a přečtěte si ho tak, jak ho uvidí příjemce.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Přijímejte zprávy kontaktním formulářem",
-    "steps": [
-      "Přejděte na <strong>Kontakty</strong> › <strong>Kontaktní formuláře</strong> a stiskněte <strong>Nový kontaktní formulář</strong>.",
-      "Zvolte seznam, do kterého se lidé připojují, a <strong>Jazyk</strong>, pak stiskněte <strong>Vytvořit formulář</strong>.",
-      "Na záložce <strong>Formulář</strong> nastavte <strong>Pole</strong> — e-mail, jméno, telefon, zprávu, volby, zaškrtávací políčka — a v části <strong>Upozornit tuto schránku</strong> zvolte, kdo dostane e-mail pro každou zprávu.",
-      "Zkopírujte kód z <strong>Přidat na váš web</strong>, nebo sdílejte odkaz."
-    ],
-    "after": [
-      "Každá zpráva se uchovává na záložce <strong>Zprávy</strong> a osoba se přiřadí k záznamu ve vašem CRM, nebo se přidá jako nový. Zaškrtávací políčko marketingu není nikdy povinné. Kdo ho zaškrtne, dostane potvrzovací e-mail a kampaně se k němu dostanou až poté, co potvrdí."
+    "text": [
+      "Kontaktní formulář se umístí na váš web nebo funguje jako odkaz. Každá zpráva se uchová, její odesílatel se přidá do vašeho CRM a do seznamu formuláře a lze upozornit poštovní schránku týmu. Formuláře najdete v <strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Kontaktní formuláře</strong>. <contactForms>Kontaktní formuláře</contactForms> vysvětlují, jak ho vytvořit, přidat na web a číst jeho zprávy."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Kdokoli v týmu může psát a odesílat na seznamy týmu z kterékoli schránky, ze které smí odesílat.",
       "Vlastní obrázky pocházejí z jedné složky v Dokumentech, kterou zvolíte v <strong>Nastavení</strong> › <strong>Obrázky</strong>. Volné obrázky Nessie žádnou složku nepotřebují.",
       "Tlačítka, odkazy, zápatí a text na barevném pruhu nebo kartě dostanou barvu, která je proti pozadí čitelná, pokud barvu nezvolíte sami.",
-      "Abyste zabránili botům ve formulářích, přidejte v <strong>Nastavení</strong> › <strong>Ochrana proti spamu</strong> Cloudflare Turnstile nebo hCaptcha."
+      "Chcete-li do formulářů přidat kontrolu proti botům od vlastního poskytovatele, viz <strong>Ochrana proti spamu</strong> v části <strong>Nastavení</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Nastavení newsletterů",
+    "text": [
+      "Otevřete <strong>Klienti</strong> › <strong>Newsletter</strong> › <strong>Nastavení</strong>. Nastavení platí pro vybraný tým. Upozornění na nové odběratele si zvolíte sami."
+    ],
+    "items": [
+      "<strong>Odesílání</strong>: v části <strong>Adresy pro odesílání</strong> vidíte poštovní schránky týmu, ze kterých můžete odesílat, nebo jednu připojíte. Zadejte svou <strong>Poštovní adresu</strong>. Tiskne se v zápatí každého e-mailu, jak to vyžaduje zákon.",
+      "<strong>Obrázky</strong>: stiskněte <strong>Vybrat složku</strong>, vyberte složku v Dokumentech a stiskněte <strong>Použít tuto složku</strong>. Soubory nahrané v tvůrci se ukládají také sem.",
+      "<strong>Ochrana proti spamu</strong>: formuláře už mají vestavěnou ochranu. Chcete-li přidat Cloudflare Turnstile nebo hCaptcha, zvolte <strong>Poskytovatel testu</strong>, zadejte <strong>Klíč webu</strong> a <strong>Tajný klíč</strong> z vlastního účtu a stiskněte <strong>Uložit ochranu</strong>. Tajný klíč se už nikdy nezobrazí. U Turnstile přidejte do názvů hostitelů widgetu každý web, na kterém formulář je. Poté zapněte <strong>Test proti robotům</strong> v části <strong>Ochrana</strong> u každého přihlašovacího formuláře, který ho má vyžadovat."
+    ],
+    "after": [
+      "Odkaz k odhlášení v e-mailu otevře stránku, kde čtenář zvolí <strong>Tento seznam</strong>, nebo všechny newslettery vašeho týmu, může uvést důvod a stiskne <strong>Odhlásit se</strong>. Platí to hned. Stránka pak nabízí <strong>Znovu se přihlásit</strong> pro případ, že šlo o omyl."
     ]
   }
 }

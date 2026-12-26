@@ -1,0 +1,179 @@
+{
+  "title": "Koristite Nessie Desktop na Mac-u ili Windows računaru",
+  "summary": "Instalirajte aplikaciju Nessie za računar, pogledajte šta dodaje u odnosu na pregledač i kako je ažurirati, rasporediti ili ukloniti.",
+  "navLabel": "Aplikacija za računar",
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Nessie Desktop je Nessie u sopstvenom prozoru na vašem računaru. Prijavite se u isti tim i vidite iste razgovore, agente, dokumente i table kao u pregledaču.",
+      "Dodaje nekoliko stvari koje obična kartica pregledača ne može da radi, a može i da omogući vašim agentima da rade na računaru na kojem je instalirana."
+    ]
+  },
+  "adds": {
+    "title": "Šta dodaje u odnosu na pregledač",
+    "items": [
+      "<nessie>Nessie Computer dolazi uz nju</nessie>, pa ne morate ništa drugo da preuzimate da biste povezali ovaj računar.",
+      "<strong>Otvori pregledač na ovom uređaju</strong> u meniju vašeg naloga otvara <browser>pregledač na vašem računaru koji agenti mogu da koriste</browser>.",
+      "<dictation>Nessie Dictation</dictation> pretvara govor na engleskom u tekst na vašem računaru.",
+      "Dokumenti se <documents>otvaraju u sopstvenim prozorima</documents>.",
+      "Na Mac-u ima sopstvene <menus>komande u traci menija</menus> i <alerts>obaveštenja</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Pre nego što počnete",
+    "text": [
+      "Aplikaciju preuzmite sa <download>stranice za preuzimanje</download>. Namenjena je za:"
+    ],
+    "items": [
+      "Mac-ove sa Apple silikonom, na macOS-u 15 ili novijem.",
+      "64-bitne Windows računare."
+    ],
+    "after": [
+      "Za Intel Mac-ove ili Linux ne postoji aplikacija za računar. Tamo Nessie radi u pregledaču."
+    ]
+  },
+  "mac": {
+    "title": "Instalacija na Mac-u",
+    "steps": [
+      "Na <download>stranici za preuzimanje</download> preuzmite Nessie za Mac.",
+      "Otvorite preuzetu datoteku i prevucite Nessie u fasciklu Applications.",
+      "Otvorite Nessie iz fascikle Applications i prijavite se. Prijava se otvara u vašem uobičajenom pregledaču i vraća vas u aplikaciju."
+    ],
+    "after": [
+      "Ako ste zatvorili pregledač ili ste se predomislili, u aplikaciji izaberite <strong>Otkaži prijavu</strong> i počnite ponovo."
+    ]
+  },
+  "windows": {
+    "title": "Instalacija na Windows-u",
+    "steps": [
+      "Na <download>stranici za preuzimanje</download> preuzmite Nessie za Windows.",
+      "Pokrenite preuzetu datoteku. Instalira Nessie za vaš sopstveni Windows nalog i ne traži administratora.",
+      "Otvorite Nessie i prijavite se. Prijava se otvara u vašem uobičajenom pregledaču i vraća vas u aplikaciju."
+    ]
+  },
+  "menus": {
+    "title": "Komande u traci menija na Mac-u",
+    "text": [
+      "Meniji na vrhu ekrana sadrže ove komande:"
+    ],
+    "items": [
+      "<strong>Tools</strong>, u meniju <strong>Nessie</strong>: <strong>Dictation</strong> i <strong>Otvori pregledač</strong>.",
+      "<strong>Window</strong>: <strong>Otvori pregledač</strong>.",
+      "<strong>Mail</strong>: <strong>New Email</strong>, <strong>Reply</strong>, <strong>Reply All</strong>, <strong>Forward</strong>, <strong>Archive</strong>, <strong>Mark Unread</strong> i <strong>Flag</strong>, uz svaku je prikazana tastaturska prečica. Rade dok je glavni prozor Nessie-ja ispred ostalih."
+    ],
+    "after": [
+      "Nessie Desktop nema sopstvenu ikonu pored sata u Windows-u niti među ikonama s desne strane trake menija na Mac-u. Ikona sa znakom plus tamo pripada aplikaciji <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Povežite ovaj računar za svoje agente",
+    "text": [
+      "Agenti nemaju sopstveni računar. Nessie Desktop sadrži sve što je potrebno da mogu da koriste vaš. Vi odlučujete koji timovi i ljudi ga mogu koristiti. Koraci se razlikuju za Mac i Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Na Mac-u",
+    "steps": [
+      "U aplikaciji Nessie Desktop otvorite <strong>Računari</strong> i izaberite <strong>Dodaj računar</strong>.",
+      "Izaberite <strong>Da, instalirano je</strong>, pa <strong>Dodajete ovaj uređaj? Otvori Nessie Computer</strong>.",
+      "U aplikaciji Nessie Computer izaberite <strong>Dodaj još jedan tim</strong>. Prikazuje se kod od osam cifara.",
+      "Pritisnite <strong>Kopiraj</strong>, nalepite kod u Nessie i pratite korake do <strong>Poveži</strong>."
+    ],
+    "after": [
+      "Nessie Computer je mesto gde birate fascikle, programe i sajtove koje agenti smeju da koriste. Pogledajte <setup>povezivanje tima</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Na Windows-u",
+    "steps": [
+      "U aplikaciji Nessie Desktop otvorite <strong>Računari</strong> i izaberite <strong>Dodaj računar</strong>.",
+      "Izaberite <strong>Poveži ovo računar</strong>.",
+      "Izaberite fasciklu koju agenti smeju da čitaju.",
+      "Kad Nessie kaže <strong>Računalo povezano</strong>, izaberite <strong>Nastavi</strong> i odlučite ko još može da ga koristi."
+    ],
+    "after": [
+      "Računar povezan na ovaj način radi samo dok je Nessie Desktop pokrenut. Posle zatvaranja i ponovnog otvaranja aplikacije otvorite računar u <strong>Računari</strong>, izaberite <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>, pa <strong>Pokreni računar</strong>.",
+      "Za računar koji treba da ostane dostupan, ili da dozvolite programe i još fascikli, instalirajte <setup>Nessie Computer</setup> i povežite njega."
+    ]
+  },
+  "browser": {
+    "title": "Otvorite pregledač koji agenti mogu da koriste",
+    "steps": [
+      "Kliknite na svoju sliku da otvorite meni naloga.",
+      "Izaberite <strong>Otvori pregledač na ovom uređaju</strong>."
+    ],
+    "after": [
+      "<browser>Pregledači</browser> objašnjavaju kako da izaberete pregledač za agenta i šta on tamo može da radi."
+    ]
+  },
+  "dictation": {
+    "title": "Diktirajte na ovom računaru",
+    "text": [
+      "Otvorite meni naloga i izaberite <strong>Nessie Dictation</strong>. Na Mac-u možete i da izaberete <strong>Dictation</strong> iz <strong>Tools</strong> u meniju <strong>Nessie</strong>. Podešavanje, prečice i privatnost opisani su u <dictation>diktiranju na vašem računaru</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumenti u sopstvenim prozorima",
+    "text": [
+      "Kad otvorite dokument iz pregledača dokumenata, on se otvara u posebnom prozoru, pa ga možete držati uz razgovor ili tablu. Fascikle se i dalje otvaraju u glavnom prozoru. U veb pregledaču dokument se umesto toga otvara pored liste."
+    ]
+  },
+  "alerts": {
+    "title": "Obaveštenja na Mac-u",
+    "steps": [
+      "U aplikaciji Nessie Desktop otvorite <strong>Vaša podešavanja</strong>, pa <strong>Obavijesti</strong>.",
+      "Uključite <strong>Push enabled</strong> i dozvolite zahtev iz macOS-a.",
+      "Ako ništa ne stiže, proverite da Nessie sme da šalje obaveštenja u <strong>Podešavanja sistema</strong> → <strong>Obavijesti</strong> na vašem Mac-u."
+    ],
+    "after": [
+      "Broj na ikoni Nessie-ja u Dock-u pokazuje nepročitane poruke, dodeljeni rad i objavljena znanja. Obaveštenja i broj prestaju da se ažuriraju kad zatvorite aplikaciju."
+    ]
+  },
+  "updates": {
+    "title": "Držite ga ažurnim",
+    "text": [
+      "Izmene u samom Nessie-ju stižu do aplikacije na isti način kao do pregledača: kad se aplikacija ponovo učita.",
+      "Aplikacija ima i sopstvene verzije. Kad pronađe noviju, pita <strong>Ažurirati Nessie?</strong> Izaberite <strong>Ažuriraj sada</strong>, <strong>Podseti me sutra</strong> ili <strong>Preskoči ovu verziju</strong>. Ažuriranje ponovo pokreće aplikaciju.",
+      "Najnoviju verziju možete preuzeti i sa <download>stranice za preuzimanje</download> i instalirati je preko postojeće. Aplikacija instalirana iz MSI datoteke ne ažurira se sama."
+    ]
+  },
+  "deploy": {
+    "title": "Instalacija u celoj kompaniji",
+    "text": [
+      "Za Windows, na <download>stranici za preuzimanje</download> nalazi se MSI datoteka za alate za raspoređivanje softvera, pa administrator može da instalira Nessie na mnogo računara.",
+      "Vaš alat za raspoređivanje mora i da isporučuje kasnije verzije, jer se MSI instalacija ne ažurira sama."
+    ]
+  },
+  "remove": {
+    "title": "Uklanjanje",
+    "steps": [
+      "Ako ste povezali ovaj računar, prvo ga otvorite u <strong>Računari</strong> i izaberite <strong>Ukloni iz Nessieja</strong>. Samo deinstaliranje aplikacije ne uklanja računar iz Nessieja.",
+      "Zatvorite Nessie.",
+      "Na Mac-u prevucite Nessie iz fascikle Applications u korpu. Na Windows-u deinstalirajte Nessie sa spiska instaliranih aplikacija u Podešavanjima Windows-a."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Aplikacija u kojoj radite, instalirana na Mac-u ili Windows računaru."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Deo koji agentima omogućava da koriste računar. Dolazi uz Nessie Desktop, a postoji i kao zasebna aplikacija za računare na kojima ne treba sam Nessie."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Vrsta Windows instalacije koju alati za raspoređivanje kompanije mogu da instaliraju umesto vas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Podaci vašeg tima rade isto kao u pregledaču. Tim koji ste izabrali određuje šta vidite.",
+      "Preuzimanja za Mac i Windows potpisuje UnlikeOtherAI s.r.o., a aplikaciju za Mac proverava Apple."
+    ]
+  }
+}

@@ -29,6 +29,8 @@ export type ChatModule = {
   saveStartupTheme?(json: string): void
   readStartupTabs?(): string | null
   saveStartupTabs?(json: string): void
+  /** Whether the device is dark. `Appearance` answers for the window, which has the theme's side. iOS only. */
+  readSystemDark?(): boolean | null
   updateMorePalette?(palette: Record<string, string>): void
   presentMore?(request: string, palette: Record<string, string>): void
   presentCreation?(owner: string, palette: Record<string, string>): void
@@ -49,6 +51,8 @@ export type ChatModule = {
   addListener(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
   addListener(event: 'onCreation', listener: (event: NativeChatAction) => void): { remove(): void }
   addListener(event: 'onStatusInk', listener: () => void): { remove(): void }
+  /** The device went light or dark. iOS only. */
+  addListener(event: 'onSystemAppearance', listener: () => void): { remove(): void }
   addListener(event: 'onDictation', listener: (message: { id: string; command: string }) => void): { remove(): void }
   /** The device was shaken, and what is on screen may be photographed. */
   addListener(event: 'onShake', listener: () => void): { remove(): void }

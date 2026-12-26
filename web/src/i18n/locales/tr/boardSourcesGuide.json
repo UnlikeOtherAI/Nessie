@@ -127,5 +127,29 @@
     "after": [
       "Bunlar moves need <strong>Okuyun & write</strong>. Ne zaman someone closes bir issue içinde GitHub, it appears içinde <strong>Closed</strong> regardless of how it olur closed veya whether it still has progress label."
     ]
+  },
+  "providers": {
+    "title": "Her sağlayıcının ihtiyaçları",
+    "text": [
+      "<strong>Hesap</strong> altında hangi düğmeleri göreceğiniz, Nessie’nizin nasıl kurulduğuna bağlıdır. Jira ve Trello yalnızca onlar için oturum açma kurulduğunda görünür."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Oturum açın ya da <before>Başlamadan önce</before> altında listelenen kapsamlarla kişisel bir erişim belirteci yapıştırın. <strong>Ne getirilecek</strong> altında bir depo ya da proje seçin."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Jira’ya oturum açın. <strong>Ne getirilecek</strong> altında bir proje seçin; liste her adın yanında siteyi ve proje anahtarını gösterir."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Trello’ya oturum açın. <strong>Ne getirilecek</strong> altında açık panolarınızdan birini seçin."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Bir <strong>Personal API key</strong> yapıştırın ya da bunun sunulduğu yerde oturum açın. Anahtarı Linear’da Settings → Security & access altında oluşturun. Bir takımı panoya kopyalamak için Read; buraya taşınan bir kartın sorunu da taşınması gerekiyorsa Read and Write verin. <strong>Ne getirilecek</strong> altında bir takım seçin."
+      }
+    ]
   }
 }

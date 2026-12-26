@@ -43,20 +43,76 @@
       "useWhen": "Use when you want the agent to"
     },
     "rows": [
-      ["<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>", "Setup", "Explore a project’s repos, boards and docs, ask only the missing questions, and draft or update your team and project <code>development.md</code> playbooks."],
-      ["<strong>Grill me</strong><br/><code>grill-me</code>", "Planning", "Interview you about a whole new project on question cards, then write a project brief, a decision log and an architecture in its Docs."],
-      ["<strong>Grill with docs</strong><br/><code>grill-with-docs</code>", "Planning", "Interview you thoroughly to resolve design ambiguity before coding, grounded in your existing docs and codebase."],
-      ["<strong>To spec</strong><br/><code>to-spec</code>", "Planning", "Turn an aligned discussion into a concise, testable product specification with clear boundaries and examples."],
-      ["<strong>To tickets</strong><br/><code>to-tickets</code>", "Planning", "Break an approved spec into small, independently verifiable vertical-slice tickets on a project board."],
-      ["<strong>Codebase design</strong><br/><code>codebase-design</code>", "Architecture", "Design clean module boundaries and reuse existing screens and helpers before writing new code."],
-      ["<strong>Implement</strong><br/><code>implement</code>", "Building", "Build an agreed ticket end-to-end with test-driven development, real verification and a clean pull request on a Nessie Computer or T3 Code."],
-      ["<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>", "Debugging", "Reproduce a crash or regression with a failing test first, isolate the root cause and fix it permanently."],
-      ["<strong>Code review</strong><br/><code>code-review</code>", "Review", "Run a high-signal adversarial review using your configured review seats, cross-family models and saved rules before merge."],
-      ["<strong>Engineering retro</strong><br/><code>retro</code>", "Learning", "Inspect recent run traces, PR feedback and saved rules to remove friction, verify past lessons and retire stale rules."],
-      ["<strong>Connect Sentry</strong><br/><code>connect-sentry</code>", "Observability", "Walk you through wiring Sentry crash webhooks and read-only issue lookups directly into a project."],
-      ["<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>", "Feedback", "Link customer conversations from Nessie Clients into your engineering backlog while keeping customer privacy boundaries intact."],
-      ["<strong>Connect signals</strong><br/><code>connect-signals</code>", "Observability", "Connect bug tracking, crash reporting, server monitoring, product analytics and live verification to clear Overview trackability gaps."],
-      ["<strong>Promise keeper</strong><br/><code>promise-keeper</code>", "Quality", "Define measurable reliability, speed or cost promises with objective checks and wire recurring sweeps to keep them."]
+      [
+        "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
+        "Setup",
+        "Explore a project’s repos, boards and docs, ask only the missing questions, and draft or update your team and project <code>development.md</code> playbooks."
+      ],
+      [
+        "<strong>Grill me</strong><br/><code>grill-me</code>",
+        "Planning",
+        "Interview you about a whole new project on question cards, then write a project brief, a decision log and an architecture in its Docs."
+      ],
+      [
+        "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
+        "Planning",
+        "Interview you thoroughly to resolve design ambiguity before coding, grounded in your existing docs and codebase."
+      ],
+      [
+        "<strong>To spec</strong><br/><code>to-spec</code>",
+        "Planning",
+        "Turn an aligned discussion into a concise, testable product specification with clear boundaries and examples."
+      ],
+      [
+        "<strong>To tickets</strong><br/><code>to-tickets</code>",
+        "Planning",
+        "Break an approved spec into small, independently verifiable vertical-slice tickets on a project board."
+      ],
+      [
+        "<strong>Codebase design</strong><br/><code>codebase-design</code>",
+        "Architecture",
+        "Design clean module boundaries and reuse existing screens and helpers before writing new code."
+      ],
+      [
+        "<strong>Implement</strong><br/><code>implement</code>",
+        "Building",
+        "Build an agreed ticket end-to-end with test-driven development, real verification and a clean pull request on a Nessie Computer or T3 Code."
+      ],
+      [
+        "<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Debugging",
+        "Reproduce a crash or regression with a failing test first, isolate the root cause and fix it permanently."
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "Review",
+        "Run a high-signal adversarial review using your configured review seats, cross-family models and saved rules before merge."
+      ],
+      [
+        "<strong>Engineering retro</strong><br/><code>retro</code>",
+        "Learning",
+        "Inspect recent run traces, PR feedback and saved rules to remove friction, verify past lessons and retire stale rules."
+      ],
+      [
+        "<strong>Connect Sentry</strong><br/><code>connect-sentry</code>",
+        "Observability",
+        "Walk you through wiring Sentry crash webhooks and read-only issue lookups directly into a project."
+      ],
+      [
+        "<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>",
+        "Feedback",
+        "Link customer conversations from Nessie Clients into your engineering backlog while keeping customer privacy boundaries intact."
+      ],
+      [
+        "<strong>Connect signals</strong><br/><code>connect-signals</code>",
+        "Observability",
+        "Connect bug tracking, crash reporting, server monitoring, product analytics and live verification to clear Overview trackability gaps."
+      ],
+      [
+        "<strong>Promise keeper</strong><br/><code>promise-keeper</code>",
+        "Quality",
+        "Define measurable reliability, speed or cost promises with objective checks and wire recurring sweeps to keep them."
+      ]
     ]
   },
   "playbooks": {
@@ -91,7 +147,7 @@
       "Open <dev>Dev → Model preferences</dev> to decide which models and effort levels handle planning, implementation, fast fixes and independent reviews across your connected computers.",
       "Pairing one model family for writing code with a different model family for adversarial review catches blind spots that a single model misses. Update preferences whenever new models appear on your computers — or adjust them straight from MCP.",
       "By default, a CTO agent asks for one independent reviewer on a small change that is easy to undo. It asks for two, from different model families, when a change touches sign-in, permissions, billing, secrets or stored data, or when the risk is unclear. Your own review rules always come first.",
-      "A review stops after three rounds unless your project sets another limit. If a serious problem remains, the agent brings it to you with a recommendation instead of starting another round."
+      "A review repeats until no serious problem is left and every agreed check passes, unless your project sets a limit. If the same problem keeps coming back, the agent tries a different approach. It comes to you only when the decision is yours."
     ]
   },
   "learning": {
@@ -141,12 +197,46 @@
       "access": "Effect & scope"
     },
     "rows": [
-      ["<strong>Agent skills</strong><br/>Browse the catalog and set Available, Always or Excluded per skill", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Read / Write<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Engineering playbooks</strong><br/>Read, draft and request publication of team or project <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Read / Write<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev model preferences</strong><br/>Read discovered models and update default coding & review models", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Read / Write<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Project Overview health & checks</strong><br/>Read all 4 operational signal cards, trackability gaps, dismiss/restore checks, resolve regressed rules", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Read / Write<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Remembered engineering rules</strong><br/>List, record, verify (kept or recurred) and retire project or team rules", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Read / Write / Delete<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Trace-backed retro diagnostics</strong><br/>Inspect recent tool error hotspots, repeated retry loops and before/after rule impact", "<code>nessie_retro_run_traces</code>", "Read<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Agent skills</strong><br/>Browse the catalog and set Available, Always or Excluded per skill",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Read / Write<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Engineering playbooks</strong><br/>Read, draft and request publication of team or project <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Read / Write<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev model preferences</strong><br/>Read discovered models and update default coding & review models",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Read / Write<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Project Overview health & checks</strong><br/>Read all 4 operational signal cards, trackability gaps, dismiss/restore checks, resolve regressed rules",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Read / Write<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Remembered engineering rules</strong><br/>List, record, verify (kept or recurred) and retire project or team rules",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Read / Write / Delete<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Trace-backed retro diagnostics</strong><br/>Inspect recent tool error hotspots, repeated retry loops and before/after rule impact",
+        "<code>nessie_retro_run_traces</code>",
+        "Read<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Coding sessions</strong><br/>Read T3 sessions, launch and organize threads, and ask to import earlier T3 history. Approving, enrolling and confirming on the computer stay with you",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Read / Write<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>List the team’s builds and read one. Only somebody with control can stop a build, on its page in Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Read<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Example: audit and tune a project from Claude Code or Codex",
     "recipeSteps": [

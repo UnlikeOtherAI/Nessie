@@ -817,7 +817,7 @@ than silently rewritten:
 ### 5c. Adversarial code review (2026-09-02)
 
 What the 2026-09-02 review found, and what was done about it, is in
-[2026-09-02-browserbase-cloud-browsers-reviews.md](2026-09-02-browserbase-cloud-browsers-reviews.md)
+2026-09-02-browserbase-cloud-browsers-reviews.md
 (split out to keep this plan under the repo's file-length cap).
 
 ### 5d. Tabs, last state and resume (2026-09-06)
@@ -825,7 +825,7 @@ What the 2026-09-02 review found, and what was done about it, is in
 The agent's browser now keeps its tabs, shows where it left off in the chat's
 Browser panel, and comes back for a person who taps the window. What that
 changed — and where §4.9, §4.4 and §5a/§5b above are now stale — is in
-[2026-09-06-agent-browser-tabs-and-resume.md](2026-09-06-agent-browser-tabs-and-resume.md).
+2026-09-06-agent-browser-tabs-and-resume.md.
 
 ### 5f. Browser doorway follows the explicit grant (2026-09-07)
 
@@ -966,7 +966,7 @@ session rows are its owners; see step 4 of [team, personal and private browser s
 
 ## 6a. Adversarial-review addenda (2026-09-02, reviewer B + Codex Sol)
 
-In [2026-09-02-browserbase-cloud-browsers-reviews.md](2026-09-02-browserbase-cloud-browsers-reviews.md),
+In 2026-09-02-browserbase-cloud-browsers-reviews.md,
 beside §5c.
 
 ## 7. Open questions

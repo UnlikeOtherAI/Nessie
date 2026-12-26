@@ -8,7 +8,7 @@
     "items": [
       "Í Dev skaltu opna Vinna og velja Verkflæði. Byrjaðu með sniðmáti eða á auðum fleti. Pikkaðu á skref til að breyta því. Vistaðu drögin og birtu útgáfu. Breyttu áætlun verkbeiðninnar undir tengslum hennar við önnur verk.",
       "Opnaðu <strong>Dev</strong> í aðalhliðarstikunni, fyrir neðan <strong>Projects</strong> (Verkefni). Það opnast á <strong>Work</strong> (Vinna).",
-      "Valmynd Dev er með þrjár síður, <strong>Work</strong>, <strong>Machines</strong> (Vélar) og <strong>Failing CI</strong> (CI sem mistekst), og svo <strong>Needs you</strong> (Þarfnast þín) og <strong>Tickets in progress</strong> (Verkmiðar í vinnslu) með einni línu fyrir hvern verkmiða. Forritunarlotur þínar í T3 Code koma þar á eftir undir <strong>T3 Sessions</strong>; ýttu á þá línu til að opna eða loka listanum.",
+      "Valmynd Dev hefur sex síður, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> og <strong>Model preferences</strong>, síðan <strong>Þarfnast þín</strong> og <strong>Miðar í vinnslu</strong> með einni línu fyrir hvern miða. T3 Code setturnar þínar eru undir <strong>T3 Sessions</strong> þar á eftir. Ýttu á hann til að opna eða loka listanum.",
       "Í síma opnast Dev á valmyndinni. Veldu <strong>Work</strong> eða verkmiða þaðan.",
       "Síða vélar opnast úr línu hennar á <strong>Machines</strong>. Hún er með flipana <strong>Monitor</strong> (Vöktun), <strong>Computer sessions</strong> (Tölvulotur) og <strong>Availability</strong> (Tiltækileiki) og <strong>Pause all work</strong> (Setja alla vinnu í bið) efst. <strong>Monitor</strong> sýnir á línuriti notkun örgjörva og skjákorts síðustu 60 sekúndur; í síma- og spjaldtölvuforritunum geturðu snert línuritið til að lesa af tilteknu augnabliki."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie tengist því utan frá, sem forrit</strong>, og aðeins þegar forritarinn kýs það. Forritarinn samþykkir tenginguna í T3 Code og getur afturkallað hana þar.",
       "<strong>Þráður sem Nessie ræsir fyrir verkmiða er venjulegur T3 Code-þráður.</strong> Hann birtist í forritum T3 Code við hlið annarra þráða forritarans.",
       "Opnaðu T3 Code-lotuna á tölvunni þinni í Dev til að lesa eldri skilaboð, senda leiðbeiningar eða stöðva keyrslu. Þú þarft ekki að skrá þig inn aftur. Flettu upp í T3 Code-lotu til að sækja eldri skilaboð sjálfkrafa.",
-      "<strong>Nessie les aðeins þræðina sem það ræsti fyrir verkmiða.</strong> Aðrir T3 Code-þræðir forritara eru aldrei taldir upp eða lesnir í Nessie. Verkbeiðnin sýnir vinnugreinina og líkanið sem var notað í síðustu keyrslu. Ef tengingin rofnar skaltu halda áfram í sömu lotu. Við hverja innsendingu breytinga þarf nýja yfirferð. Eigandi tölvunnar samþykkir hverja uppsetningarbeiðni fyrir sig. Í Dev er aðeins hægt að lesa umræðuþræði verkbeiðna."
+      "<strong>Þráður sem Nessie ræsir fyrir verkmiða er venjulegur T3 Code-þráður.</strong> Hann birtist í forritum T3 Code við hlið annarra þráða forritarans og heitir eftir verkefninu og verkinu, til dæmis <strong>Vefsvæði: Laga innskráningarformið</strong>. Einn þráður vinnur allan verkmiðann: kóðann, prófanirnar og yfirferð breytingarinnar. Verkbeiðnin sýnir vinnugreinina og líkanið sem var notað í síðustu keyrslu. Ef tengingin rofnar skaltu halda áfram í sömu lotu. Við hverja innsendingu breytinga þarf nýja yfirferð. Eigandi tölvunnar samþykkir hverja uppsetningarbeiðni fyrir sig. Í Dev er aðeins hægt að lesa umræðuþræði verkbeiðna."
     ],
     "native": "Dev sýnir T3 Code-forritunarlotur. Forritunarlotur sem Nessie Computer keyrir sjálft virka eins og áður: opnaðu þær úr verkmiðanum sínum eða úr samtalinu sem hrinti þeim af stað."
   },
@@ -89,7 +89,7 @@
       "<strong>Tölvurnar þínar:</strong> þín eigin vinna gengur fyrir. Þær taka verkmiða teymisins aðeins þegar þú lánar þær.",
       "<strong>Deilt með þér:</strong> tölvur annarra sem þú mátt nota."
     ],
-    "columns": "Grænt tákn sýnir að tölvan er nettengd. Hver lína sýnir hve margar <strong>Coding sessions</strong> keyra af þeim sem vélin leyfir (<strong>4 of 6 in use</strong> (4 af 6 í notkun)) og undir því <strong>Taking work</strong> (Tekur við vinnu) eða hvers vegna ekki; hvort <strong>Builds</strong> (Smíðar) mega keyra; og <strong>Load</strong> (Álag) hennar, örgjörva og minni. Álagið er lesið meðan síðan er opin; <strong>No reading</strong> (Engin mæling) þýðir að vélin hefur ekki tilkynnt neitt síðustu 30 sekúndur, oft vegna þess að hún er ótengd. Veldu <strong>Live load</strong> (Álag í beinni) fyrir mælingar allra véla í beinni.",
+    "columns": "Grænt tákn þýðir að tölvan er á netinu. Hver lína sýnir hversu margar <strong>Coding sessions</strong> keyra af þeim sem vélin leyfir (<strong>4 of 6 in use</strong>) og fyrir neðan það <strong>Taking work</strong> eða af hverju ekki; hvort <strong>Builds</strong> mega keyra; og <strong>Load</strong>, CPU og minni hennar. Álag er lesið meðan síðan er opin; <strong>No reading</strong> þýðir að vélin hefur ekki skilað sér síðustu 30 sekúndur, oft af því hún er ótengd. Veldu <strong>Live load</strong> fyrir beinar mælingar allra véla, eða <strong>Builds</strong> fyrir byggingar teymisins.",
     "t3": "Hlutinn <strong>T3 Code</strong> neðst telur upp T3 Code-tengingarnar sem Dev notar, hvort hver þeirra er <strong>Connected</strong> (Tengt) og tölvuna sem hún <strong>Runs on</strong> (Keyrir á).",
     "figure": {
       "alt": "Síðan Machines í Dev: teymisvélar, tölvurnar þínar og tölvur sem deilt er með þér, hver með forritunarlotum í notkun, smíðum og álagi, og svo T3 Code-tengingarnar.",
@@ -100,6 +100,7 @@
     "intro": "Builderella dreifir smíðum og prófunum á lausar tölvur. Ef stjórnborðið birtist ekki skaltu athuga hvort Nessie Computer sé tengt á tölvunni sem keyrir stýringuna.",
     "dashboard": "Skráðu þig inn með bella login á þínum eigin Nessie Computer sem keyrir stýringuna og leyfðu Builderella í staðbundnum forritum. Veldu hóp í Dev › Builderella og skráðu þig inn með þínum eigin Builderella-lykli. Þú skráist út þegar þú skiptir um hóp.",
     "adaptive": "Opnaðu Machines í Builderella til að bera saman meðalnotkun örgjörva og tímabundin mörk fyrir ný verk. Veldu tölvu til að sjá hvers vegna mörkin voru lækkuð og hvernig gengur að hækka þau aftur.",
+    "caching": "Overview sýnir skyndiminni yfir nýlegar smíðar og Jobs merkir keyrslur með Warm cache, Cold cache, Cached eða No cache ásamt síunni Needs optimization. Opnaðu verk til að skoða hagræðingarábendingar og ofbókað minni eða örgjörva, eða skoðaðu Queue til að sjá tillögur um grisjun biðraðar.",
     "title": "Dev › Machines › Builds",
     "text": "Með aðgangi að Builderella teymisins geturðu borið frátekinn örgjörva og minni saman við raunnotkun. Opnaðu smíði til að sjá skref og biðtíma. Langur tími sannar ekki að vinnan sitji föst. Biddu aðstoðarmanninn að kanna málið. Stöðvun þarf heimild og sérstaka staðfestingu. Tilföng losna eftir tiltekt. Sameiginleg smíði getur haldið áfram án þín. Ef mælingar vantar skaltu biðja stjórnanda að athuga tengingu teymisins og aðgang þinn að verkefninu og tölvunni. Spurðu tæknistjórann um smíðar verkefnisins í verkefnaspjallinu. Aðeins þú sérð einkaupplýsingar í svarinu. Einkakveikjur nota heimildir eigandans. Kveikjur teymisins nota heimildir fulltrúans og sleppa einkatölvum. Vinna við verkbeiðni veitir ekki aðgang að smíðum.",
     "revision": "Opnaðu verkbeiðni í Dev › Work til að sjá tengdar smíðar. Í smíðarupplýsingum sést útgáfa frumkóðans og niðurstaða óháðrar athugunar þegar hún liggur fyrir. Þegar ný útgáfa er send inn helst eldri niðurstaðan tengd útgáfunni sem var prófuð."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev í símaforritunum",
-    "intro": "Í símaforritunum skaltu opna <strong>More</strong> og velja <strong>Dev</strong>. Það opnast á valmynd sinni (<strong>Work</strong>, <strong>Machines</strong> og <strong>Failing CI</strong>, síðan verkmiðar sem þarfnast þín og verkmiðar í vinnslu) og þú getur togað niður á hvaða skjá sem er til að lesa hann aftur.",
+    "intro": "Í símaforritunum, opnaðu <strong>More</strong> og veldu <strong>Dev</strong>. Það opnast á valmyndinni sinni (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> og <strong>Model preferences</strong>, síðan miðar sem þarfnast þín og miðar í vinnslu), og þú getur dregið niður á hvaða skjá sem er til að lesa það aftur.",
     "items": [
       "<strong>Work</strong>: skiptu á milli <strong>In progress</strong> og <strong>Done</strong> og opnaðu verkmiða.",
       "Verkmiði: lestu stig hans, forritunarloturnar hans og <strong>What happened</strong>, og veldu vettvang eða vél undir <strong>Where it runs</strong>. Þegar lota bíður eftir þér ýtirðu á <strong>Answer in T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Opnaðu <strong>Dev → DeepTest</strong> til að lesa sýniskýrslu og prófa auðkenningarferlið og samkomulagið með sýnigögnum.",
-    "access": "Opnaðu síðan <strong>Aðgang</strong> til að sjá sýnishorn samkomulagsins og hermda stöðu auðkenningarinnar. Listi yfir fólk birtist þegar öryggisverkefni er á þessum flipa."
+    "preview": "Opnaðu <strong>Dev → DeepTest</strong> til að láta fara yfir kóða í geymslu með tilliti til öryggisveikleika. Áður en þú lætur fara yfir í fyrsta sinn staðfestir þú auðkenni þitt og fyrirtækið þitt samþykkir DeepTest samninginn.",
+    "access": "<deepTest>Keyra öryggisyfirferð á geymslu</deepTest> útskýrir hvert skref, hvernig lesa á niðurstöðurnar og hverjir geta séð þær."
+  },
+  "dashboard": {
+    "title": "Fylgstu með álagi tölvu og kvótum reikninga",
+    "steps": [
+      "Opnaðu <strong>Dev → Machines</strong> og veldu <strong>Live load</strong> fyrir allar vélar, eða opnaðu eina vél og veldu <strong>Monitor</strong>.",
+      "Veldu útlit: <strong>Gauges</strong>, <strong>Bars</strong> eða <strong>History</strong>. Valið þitt er munað á tækinu.",
+      "Lestu <strong>CPU</strong>, <strong>GPU</strong>, <strong>Minni</strong>, <strong>Disk</strong> og <strong>VRAM</strong>, með sögu síðustu 60 sekúndna. <strong>Top processes</strong> sýnir hvað notar vélina, með allri töflunni á síðu vélarinnar sjálfrar.",
+      "Lestu <strong>Account quotas</strong> fyrir áskriftarmörk kóðaforritanna sem eru skráð inn á tölvurnar þínar, þar á meðal Claude Code, Codex, Kimi, Grok vefsíðuna, Grok Build, Cursor, Antigravity og OpenCode Go. Vikuheimild er sýnd fyrst, ásamt þeim tíma sem hún endurstillist."
+    ],
+    "terms": [
+      {
+        "term": "Í beinni",
+        "meaning": "Mælingar eru að berast."
+      },
+      {
+        "term": "Tengist…",
+        "meaning": "Nessie er að opna mælingarnar."
+      },
+      {
+        "term": "Svarar ekki",
+        "meaning": "Tölvan svarar ekki."
+      },
+      {
+        "term": "Bíður eftir kerfismælingum",
+        "meaning": "Tölvan er tengd en hefur ekki sent neinar mælingar ennþá."
+      },
+      {
+        "term": "Síðasta mæling",
+        "meaning": "Tölurnar eru gamlar. Þær eru frá síðustu skýrslu sem barst."
+      },
+      {
+        "term": "Ekki tókst að sækja mælingar",
+        "meaning": "Nessie gat ekki sótt mælingarnar."
+      }
+    ],
+    "after": [
+      "Aðeins sá sem tengdi tölvu getur séð kvóta reikninga hennar. Reikningur sem er skráður inn á margar tölvur er sýndur einu sinni og ekki lagður saman. Mælingar eru aðeins safnaðar meðan einhver skoðar þær. Fyrir mörk Grok vefsíðunnar, opnaðu SysMon forritið á þeirri tölvu og skráðu þig inn í Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Lestu hvað bygging er að gera",
+    "text": [
+      "Hver bygging sýnir <strong>Elapsed</strong>, <strong>Reserved</strong>, <strong>Steps</strong> og <strong>Last activity</strong>, með einu af þessum orðum. <strong>Spyrja aðstoðarmanninn þinn</strong> opnar samtal við persónulega aðstoðarmanninn þinn um bygginguna og lætur hana halda áfram."
+    ],
+    "terms": [
+      {
+        "term": "Bíður",
+        "meaning": "Byggingin er ekki farin af stað."
+      },
+      {
+        "term": "Getur ekki byrjað",
+        "meaning": "Allar hindranir sem tilkynntar eru fyrir hana eru varanlegar, svo bið hjálpar ekki."
+      },
+      {
+        "term": "Í keyrslu",
+        "meaning": "Byggingin er í gangi."
+      },
+      {
+        "term": "Hljóðlátt",
+        "meaning": "Byggingin er í gangi og hefur ekki prentað neitt í nokkra stund."
+      },
+      {
+        "term": "Virðist fast",
+        "meaning": "Builderella skilar engu úttaki, og í að minnsta kosti eina mínútu hafa örgjörvinn og minnið nánast ekkert breyst."
+      },
+      {
+        "term": "Notkun óþekkt",
+        "meaning": "Engin mæling er til um hversu mikið byggingin notar."
+      },
+      {
+        "term": "Umfram sinn hlut",
+        "meaning": "Byggingin notar meira en hún frátók. Mörkin eru leiðbeinandi, svo byggingar geta gert þetta."
+      },
+      {
+        "term": "Engin skýrsla",
+        "meaning": "Vélin sem keyrir hana hætti að skila skýrslum. Byggingin gæti enn verið í gangi."
+      },
+      {
+        "term": "Stöðvast",
+        "meaning": "Nessie bíður eftir að Builderella staðfesti hreinsun og losi það sem byggingin hafði."
+      },
+      {
+        "term": "Stöðvað",
+        "meaning": "Byggingunni var stöðvað."
+      },
+      {
+        "term": "Lokið",
+        "meaning": "Byggingunni er lokið."
+      },
+      {
+        "term": "Athuga hreinsun",
+        "meaning": "Byggingunni er lokið og verið er að athuga hreinsun hennar."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Stöðvaðu byggingu eða yfirgefðu sameiginlega byggingu",
+    "text": [
+      "Hnapparnir birtast aðeins þegar þú hefur stjórn á byggingunni."
+    ],
+    "steps": [
+      "Opnaðu bygginguna.",
+      "Veldu <strong>Stop build</strong> fyrir byggingu sem er í gangi, <strong>Remove from queue</strong> fyrir byggingu sem bíður, eða <strong>Leave shared build</strong> fyrir byggingu sem aðrir bíða líka eftir.",
+      "Lestu staðfestinguna. Fyrir byggingu sem er hafin, hakaðu við <strong>Ég skil að vinna gæti enn verið í gangi.</strong>",
+      "Staðfestu, eða veldu <strong>Keep running</strong> ef þú skiptir um skoðun."
+    ],
+    "after": [
+      "Auðlindir eru frátekin þar til hreinsun er staðfest. Ef þú yfirgefur sameiginlega byggingu getur hún haldið áfram að keyra: aðrir geta enn notað hana, og Builderella stöðvar hana aðeins ef þú varst sá síðasti. Ef Nessie segir að stöðvunin sé óstaðfest skaltu athuga Builderella áður en þú reynir aftur."
+    ]
+  },
+  "failingCi": {
+    "title": "Fylgstu með bilaðri yfirferð á geymslum þínum",
+    "text": [
+      "<strong>Failing CI</strong> listar beiðnir um breytingar sem hafa bilaða yfirferð í geymslunum sem þú velur. Það les þær í gegnum GitHub tengingu teymisins, ekki í gegnum tölvurnar þínar."
+    ],
+    "steps": [
+      "Opnaðu <strong>Dev → Failing CI</strong>. Ef GitHub er ekki tengt skaltu velja <strong>Stjórna GitHub tengingu</strong>.",
+      "Veldu <strong>Velja geymslur</strong>, finndu hverja með <strong>Leita í GitHub geymslum</strong>, veldu hana og veldu <strong>Lokið</strong>. Aðeins valdar geymslur eru athugaðar.",
+      "Stilltu <strong>Beiðnir um breytingar á hverja geymslu</strong> (3 til að byrja með, frá 1 til 20).",
+      "Veldu <strong>Raða eftir</strong>: <strong>Nýlega uppfært fyrst</strong>, <strong>Elstu uppfærslur fyrst</strong> eða <strong>Heiti geymslu</strong>.",
+      "Veldu <strong>Endurnýja</strong> til að lesa yfirferðirnar aftur."
+    ],
+    "after": [
+      "Valið á geymslum, mörkin og röðunin eru vistuð á tækinu sem þú notar. Ef sumar niðurstöður náðust ekki að lesa segir síðan að listinn gæti verið ófullkominn og telur þær ekki standast."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Samþykktu að T3 keyri á tölvu og fluttu inn T3 sögu",
+    "text": [
+      "Þessi skref eru fyrir Windows tölvur, úr flipanum <strong>Sessions</strong> á tölvunni. Beiðnirnar koma frá Nessie Computer á þeirri vél, svo ekkert er skráð fyrr en hún býður eina."
+    ],
+    "steps": [
+      "Opnaðu tölvuna, veldu <strong>Sessions</strong> og veldu <strong>T3 execution permission</strong>.",
+      "Undir <strong>Leyfa T3 að keyra á þessari tölvu</strong>, veldu <strong>Yfirfara beiðni</strong> á beiðni sem er tiltæk.",
+      "Staðfestu beiðnina í vernduðum glugga Nessie Computer á tölvunni, og endurnýjaðu síðan síðuna.",
+      "Sláðu inn innskráningarkóðann og veldu <strong>Samþykkja fyrir þetta teymi</strong>. Heimildin gildir í allt að 24 klukkustundir. <strong>Afturkalla heimild</strong> lýkur henni og afturkallar ekki vinnu sem þegar hefur verið keyrð.",
+      "Til að flytja inn fyrri T3 sessions velur eigandi tölvunnar <strong>Flytja inn T3 sögu</strong>, síðan <strong>Biðja um heimild</strong> fyrir uppsprettu sem tölvan býður, síðan <strong>Yfirfara heimild</strong> og samþykkir með innskráningarkóðanum. Eftir það sendirðu beiðnina <strong>Flytja inn varðveitta T3 sögu</strong> og staðfestir hana í Nessie Computer."
+    ],
+    "after": [
+      "Ef síðan segir að engin núverandi beiðni sé tiltæk skaltu opna Nessie Computer á tölvunni og athuga að vernduð þjónusta hennar sé tengd. Ef hún segir að tölvan hafi ekki boðið fram varðveitta T3 uppsprettu er engin saga til að flytja inn. Að afturkalla heimild til innflutnings eyðir ekki sögu sem þegar hefur verið afrituð."
+    ]
   }
 }

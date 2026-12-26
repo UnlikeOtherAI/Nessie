@@ -9,9 +9,9 @@
     "title": "Sådan finder du dem",
     "items": [
       "<strong>Projekter</strong> i hovednavigationen lister projekterne i dit team. Udvid et for at nå dets <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> og <strong>Indstillinger</strong>.",
-      "<strong>Gennemse alle projekter</strong> under listen viser projekter i dit aktuelle team, herunder offentlige projekter, du ikke har tilsluttet dig.",
+      "<strong>Gennemse alle projekter</strong> under listen åbner siden <strong>Alle projekter</strong>. Den viser de offentlige projekter i dit aktuelle team, også dem du ikke har tilsluttet dig, og de projekter, du er i. Beskyttede projekter, du ikke er i, vises ikke, medmindre du er organisationsejer eller administrator.",
       "<strong>Nyt projekt</strong>, under listen, og <strong>Opret ny</strong> → <strong>Projekt</strong> starter et nyt.",
-      "På en telefon skal du bruge det udvidede projekt i <strong>Projekter</strong> til at vælge dets sektion."
+      "På en telefon bruger du det udvidede projekt under <strong>Projekter</strong> til at vælge dets sektion; se <phone>Tavler og projekter på en telefon</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Venter på, at en person svarer</strong>: en agent har stillet et spørgsmål eller har brug for en godkendelse.",
       "<strong>Venter på et andet ticket</strong>: et ticket, den afhænger af, er ikke færdigt.",
       "<strong>Merget, men stadig I gang</strong>: koden er merget, men ticketet blev ikke lukket.",
+      "<strong>Agentens AI-model er ikke tilgængelig</strong> eller <strong>Agentens seneste kørsel mislykkedes</strong>: agenten forsøgte at arbejde på ticketet, men kunne ikke. Den prøver igen inden for en time.",
       "<strong>Agenten er ikke startet</strong> eller <strong>Agenten er holdt op med at arbejde på det</strong>: ticketet hører til en agent, men der kører intet arbejde.",
       "<strong>Ingen arbejder på det</strong>: en agent arbejder på ticketet, men der er ikke sket noget i mindst en time, og intet er planlagt.",
       "<strong>Ingen aktivitet</strong>: ingen har rørt ticketet i tre dage."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Projekter delt med et andet team",
     "text": [
-      "Når en tavle i et projekt er delt med et andet team, vises det teams lille billede ved siden af projektets navn i lister og øverst i projektet. En tavle, du har modtaget, viser billedet af det team, den kommer fra."
+      "Når en tavle i et projekt deles med et andet team, vises det teams lille billede ved siden af projektets navn i lister og øverst i projektet. En tavle, du har modtaget, viser billedet af det team, den kom fra. Deling er noget, en person gør bevidst; se <share>Del en tavle med et andet team</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Navn, beskrivelse og billede",
     "text": [
-      "Under <strong>Indstillinger</strong> → <strong>Generelt</strong> kan du ændre projektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Projektbillede</strong>. Vælg en emoji, eller upload et billede. Ændringer gemmes, mens du foretager dem."
+      "Ændr projektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Projektbillede</strong> under <strong>Indstillinger</strong> → <strong>Generelt</strong>. Menuen på projektets række under <strong>Projekter</strong> åbner samme side med <strong>Projektindstillinger</strong>. Ændringer gemmes, mens du laver dem."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Indstillinger</strong> → <strong>Generelt</strong>.",
+      "For at omdøbe det, skriv det nye <strong>Navn</strong>.",
+      "For et emoji-billede, vælg <strong>Vælg emoji</strong>, eller <strong>Skift emoji</strong>, hvis det allerede har et, og vælg et.",
+      "For et foto, vælg <strong>Upload foto</strong>, eller <strong>Erstat foto</strong>. Træk billedet for at placere det, zoom med skyderen, og vælg <strong>Brug foto</strong>."
+    ],
+    "after": [
+      "Et projekt har enten et emoji eller et foto, ikke begge: valg af det ene erstatter det andet. Fotos kan være PNG- eller JPG-filer, og kvadratiske billeder fungerer bedst."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Kontrol på det udrullede websted",
-    "text": "Vælg det udrullede HTTPS-websted og eventuelt en testtavle i teamet i projektindstillingerne. Opgaven forbliver åben, til kontrollerne er bestået."
+    "text": [
+      "Livekontrol holder en opgave ude af Færdig, indtil et tjek mod den udrullede hjemmeside er bestået, så en merget ændring først tæller som færdig, når den virker, der hvor folk bruger den."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Indstillinger</strong> → <strong>Livekontrol</strong>.",
+      "Under <strong>Udrullet hjemmeside</strong> indtaster du HTTPS-adressen på den udrullede API. Den skal kunne oplyse, hvilken revision den kører.",
+      "Hvis tjek skal oprette opgaver, vælg et <strong>Testprojekt (valgfrit)</strong> og en <strong>Testtavle</strong>.",
+      "Udfyld <strong>Forgejo-repository</strong> kun, hvis du vil registrere Forgejo-merges manuelt.",
+      "Vælg <strong>Gem</strong>."
+    ],
+    "after": [
+      "For at gemme disse indstillinger skal du være en teamejer eller administrator, som også kan ændre projektet. Når den første hjemmeside er gemt, kræver projektet livekontrol. <strong>Ryd mål</strong> fjerner hjemmesiden, og opgaver, der kræver et tjek, venter, indtil du angiver en igen."
+    ]
   },
   "qualityReadiness": {
     "title": "Manglende software-sporbarhed og udviklingssignaler",
     "text": [
       "På softwareprojekter viser <strong>Oversigt</strong> fire rolige driftskort, når noget kræver opmærksomhed — <strong>Kræver din handling</strong>, <strong>Live udviklingspuls</strong>, <strong>Kunde- og produktionspres</strong> og <strong>Gentagne agentfejl</strong> (med ét-kliks handlingerne <strong>Markér som overholdt</strong> og <strong>Pensionér</strong>) — plus manglende sporbarhedstjek for fejlsporing, nedbrudsrapporter (f.eks. Sentry), serverovervågning, produktanalyse eller kundefeedback, et mål til live-verificering og <code>development.md</code>. Hver række linker direkte til opsætningen.",
       "Vælg <strong>Ikke nødvendigt</strong> på punkter, der ikke gælder, eller skjul tjek for projekter uden software. Gendan afviste punkter eller slå tjek til for et nyt projekt under <strong>Indstillinger</strong> → <strong>Generelt</strong>. Se <cto>CTO og udvikling</cto> for den fulde guide til håndbøger, retro og MCP."
+    ]
+  },
+  "star": {
+    "title": "Markér et projekt med stjerne",
+    "text": [
+      "Stjerner holder de projekter, du bruger mest, øverst i <strong>Projekter</strong>. Stjerner er dine egne; de ændrer ikke, hvad andre ser."
+    ],
+    "steps": [
+      "Under <strong>Projekter</strong> vælger du stjernen på projektets række. I telefon- og tabletapps åbner du menuen på rækken og tilføjer det til <strong>Stjernemarkeret</strong> der.",
+      "Projektet flytter sig til <strong>Stjernemarkeret</strong>, over de andre projekter.",
+      "For at fjerne stjernen, åbn menuen på projektets række under <strong>Stjernemarkeret</strong>, og vælg at fjerne det fra <strong>Stjernemarkeret</strong>."
+    ],
+    "after": [
+      "Et arkiveret projekt har ingen stjerne."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Inviter en gæst til et projekt",
+    "text": [
+      "En gæst er en person uden for teamet, der kun arbejder i de projekter, du vælger. Teamejere og administratorer kan invitere en fra projektet; <guests>Inviter en gæst til valgte projekter</guests> forklarer, hvad en gæst kan se."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Indstillinger</strong> → <strong>Personer</strong>, og vælg <strong>Inviter en gæst</strong>.",
+      "Indtast deres e-mailadresse, kontrollér at de rigtige projekter er markeret, og vælg <strong>Send invitation</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Del en computer med et projekt",
+    "text": [
+      "En computer, der er forbundet med Nessie Computer, kan deles med et projekt, så dets medlemmer kan bruge den til projektets arbejde. <computers>Nessie Computer</computers> forklarer, hvordan man forbinder en."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Indstillinger</strong> → <strong>Computere</strong>, og vælg <strong>Del en computer</strong>.",
+      "Vælg en af de computere, du har forbundet. Den åbner på fanen <strong>Personer</strong>. For en computer, som en anden har delt med dig som administrator, vælg <strong>Alle computere</strong> og åbn den derfra.",
+      "Under <strong>Projekter</strong> vælger du projektet under <strong>Vælg et projekt</strong>, og vælger derefter <strong>Tilføj projekt</strong>."
+    ],
+    "after": [
+      "Deling af en computer med et projekt giver også teamets administratorer adgang til at administrere den. For at stoppe, vælg <strong>Fjern</strong> ved siden af projektet på samme fane."
+    ]
+  },
+  "liveEvals": {
+    "title": "Tilføj et live-tjek til en opgave",
+    "steps": [
+      "Åbn opgaven, og find <strong>Tjek</strong>.",
+      "Skriv tjekket i <strong>Nyt tjek</strong>.",
+      "Vælg en <strong>Tjekmetode</strong>.",
+      "Vælg <strong>Tilføj tjek</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Tjekliste",
+        "meaning": "Et almindeligt tjek, som en person eller agent sætter flueben ved. Det er ikke et live-tjek."
+      },
+      {
+        "term": "HTTPS-svar",
+        "meaning": "Nessie anmoder om <strong>Anmodningssti</strong> på den udrullede hjemmeside og leder efter <strong>Forventet svartekst</strong> i et vellykket svar."
+      },
+      {
+        "term": "Opret og arkivér en sandkasseopgave",
+        "meaning": "Nessie opretter en kladdeopgave på testtavlen gennem den udrullede hjemmeside, læser den og arkiverer den. Dette virker kun, når den udrullede hjemmeside er den samme Nessie, du arbejder i."
+      },
+      {
+        "term": "Observeret forløb",
+        "meaning": "Nogen andre end den, der skrev ændringen, prøver den og registrerer, hvad der skete. Under <strong>Mulig blokeret trin</strong> kan du angive, at det kan <strong>Kræve, at en person klikker</strong>, <strong>Kræve en enhed</strong> eller <strong>Kræve en ekstern konto eller nøgle</strong>."
+      }
+    ],
+    "after": [
+      "Alle, der kan ændre projektet, kan tilføje et live-tjek. Ændring eller fjernelse af et er for teamejere og administratorer. En opgave, der allerede er i Færdig, skal genåbnes først. Et live-tjek gør, at opgaven kræver verifikation, selv før projektet har en udrullet hjemmeside."
+    ]
+  },
+  "liveResults": {
+    "title": "Kør tjekket, og læs resultatet",
+    "text": [
+      "Boksen <strong>Livekontrol</strong> på opgaven viser tilstanden, den udrullede hjemmeside, de mergede og udrullede commits og resultatet af hvert tjek."
+    ],
+    "steps": [
+      "Vent, til den udrullede hjemmeside viser den mergede ændring, og vælg derefter <strong>Tjek igen</strong>. Alle, der kan redigere opgaven, kan gøre det.",
+      "For et observeret forløb vælger du udfaldet, skriver det <strong>Observerede resultat</strong> og vælger <strong>Registrér resultat</strong>. Teamejere og administratorer samt den tildelte testagent kan registrere det.",
+      "Hvis et trin er blokeret, udfør det trin selv, vælg <strong>Tjek igen</strong>, og registrér det nye udfald."
+    ],
+    "terms": [
+      {
+        "term": "Opsæt verifikation",
+        "meaning": "Projektet har endnu ingen udrullet hjemmeside. Opgaven bliver ude af Færdig."
+      },
+      {
+        "term": "Venter på udrulning",
+        "meaning": "Hjemmesiden viser endnu ikke den mergede ændring."
+      },
+      {
+        "term": "Afventer livekontrol",
+        "meaning": "Den udrullede revision er bekræftet. De live-tjek skal stadig bestås."
+      },
+      {
+        "term": "Live-tjek fejlede",
+        "meaning": "Opgaven er tilbage i I gang. Læs fejlen, før du forbereder en rettelse."
+      },
+      {
+        "term": "Live-blokeret",
+        "meaning": "Nogen skal gennemføre et trin. Opgaven bliver ude af Færdig."
+      },
+      {
+        "term": "Verificeret live",
+        "meaning": "Tjekkene blev bestået, og opgaven kan flyttes til Færdig."
+      }
+    ],
+    "after": [
+      "Teamejere og administratorer ser også <strong>Merge-registrering og tester</strong> på opgaven. Der vælger de <strong>Skriveragent</strong> og en <strong>Uafhængig testagent</strong> og derefter <strong>Tildel tester</strong>. En agent, der skrev ændringen, kan ikke teste den.",
+      "For en opgave, hvis arbejde ikke blev leveret gennem et forbundet repository, og i et projekt med et Forgejo-repository angivet, kan de også indtaste den <strong>Mergede Forgejo-pull request</strong> og den fulde <strong>Merget commit</strong> og derefter vælge <strong>Registrér merge</strong>. Opgaven viser, hvem der registrerede det, og siger <strong>Merge ikke bekræftet med værten</strong>."
     ]
   }
 }

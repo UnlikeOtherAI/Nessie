@@ -127,5 +127,29 @@
     "after": [
       "这些移动需要 <strong>Read & write</strong>。当有人在 GitHub 中关闭一个 issue，它会出现在 <strong>Closed</strong>，无论它是如何关闭的或是否仍有进度标签。"
     ]
+  },
+  "providers": {
+    "title": "每个提供方需要什么",
+    "text": [
+      "你在<strong>账户</strong>下看到哪些按钮，取决于你的 Nessie 如何设置。只有为 Jira 和 Trello 设置了登录时，它们才会出现。"
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "登录，或粘贴一个带有<before>开始之前</before>下列出的权限范围的个人访问令牌。在<strong>导入内容</strong>下，选择一个代码仓库或项目。"
+      },
+      {
+        "term": "Jira",
+        "meaning": "登录 Jira。在<strong>导入内容</strong>下，选择一个项目；列表会在每个名称旁边显示站点和项目键。"
+      },
+      {
+        "term": "Trello",
+        "meaning": "登录 Trello。在<strong>导入内容</strong>下，选择你的一个未关闭看板。"
+      },
+      {
+        "term": "Linear",
+        "meaning": "粘贴一个<strong>个人 API 密钥</strong>，或在提供此选项的地方登录。在 Linear 的 Settings → Security & access 下创建该密钥。如果只想把团队复制到看板上，请授予读取权限；如果把卡片移到这里应同时移动议题，则需授予读取和写入权限。在<strong>导入内容</strong>下，选择一个团队。"
+      }
+    ]
   }
 }

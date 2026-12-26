@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Dobavitelje in njihove račune hranite na enem mestu, preglejte, kaj zapade, in zabeležite, kaj je plačano. Nessie beleži plačila; denarja ne pošilja."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "text": [
+      "Odprite <strong>Finance</strong> › <strong>Dobavitelji in računi</strong>. Stran ima naslov <strong>Dobavitelji</strong> in zavihka <strong>Dobavitelji</strong> ter <strong>Računi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Za dodajanje dobaviteljev in beleženje računov potrebujete vlogo <strong>Knjigovodja</strong>. Za zabeležitev plačila potrebujete konto v valuti računa: glejte <financeCash>gotovinsko knjigo</financeCash>. Če ima vaša ekipa več podjetij, vidite privzeto podjetje."
+    ]
+  },
+  "suppliers": {
+    "title": "Dodajte dobavitelja",
+    "steps": [
+      "Na zavihku <strong>Dobavitelji</strong> izberite <strong>Dodaj dobavitelja</strong>.",
+      "Vnesite <strong>Ime</strong> in, če želite, <strong>Sklic</strong>. Z različnim sklicem ločite dobavitelje z istim imenom.",
+      "Izberite <strong>Dodaj dobavitelja</strong>. Če že obstaja, izberite <strong>Odpri obstoječega dobavitelja</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Zabeležite račun",
+    "steps": [
+      "Odprite dobavitelja.",
+      "Pod <strong>Shrani račun</strong> vnesite <strong>Sklic</strong>, ki je za tega dobavitelja edinstven, <strong>Datum računa</strong>, <strong>Datum zapadlosti</strong>, <strong>Valuta</strong> in <strong>Znesek</strong>.",
+      "Če želite hraniti izvirnik skupaj z računom, izberite <strong>Izvorni dokument</strong>: tistega, ki še ni zabeležen, z enakim zneskom in valuto ter z imenom tega dobavitelja ali brez imena.",
+      "Izberite <strong>Shrani račun</strong>. Račun se prikaže z neporavnanim zneskom. Odprite izvorni dokument, da prenesete izvirnik."
+    ]
+  },
+  "payments": {
+    "title": "Zabeležite plačilo ali dobropis dobavitelja",
+    "steps": [
+      "Odprite račun in izberite <strong>Zabeleži že opravljeno plačilo</strong>.",
+      "Pod <strong>Vir plačila</strong> izberite <strong>Zabeleži nov odliv</strong> in vnesite sklic, datum, konto in znesek. S tem se denar doda kot odliv v vašo gotovinsko knjigo. Ali pa izberite <strong>Poveži zabeleženi odliv</strong>, nato <strong>Poišči odliv</strong>, če je plačilo že tam.",
+      "Shranite. Neporavnani znesek se zmanjša. Plačate lahko v delih.",
+      "Če vam je dobavitelj odobril popust oziroma kredit, izberite <strong>Zabeleži dobropis dobavitelja</strong> in vnesite sklic, datum in znesek do višine neporavnanega zneska."
+    ],
+    "after": [
+      "Če želite popraviti plačilo, zabeleženo tukaj, odstranite morebitno bančno ujemanje iz njegovega gotovinskega vnosa, nato v <strong>Aktivnost računa</strong> izberite <strong>Storniraj zapis o plačilu</strong> ter vnesite <strong>Razlog za storno</strong> in datum v odprtem obdobju. Konto ne sme biti arhiviran. <strong>Storniraj dobropis dobavitelja</strong> popravi dobropis.",
+      "<strong>Odklopi povezavo plačila</strong> odstrani povezan odliv z računa. Saldo računa se vrne, gotovinski vnos pa ostane. <strong>Odpri gotovinski vnos</strong> vas odpelje do njega."
+    ]
+  },
+  "void": {
+    "title": "Prekličite račun",
+    "steps": [
+      "Najprej storno ali odklopite vsako plačilo in storno vsakega dobropisa na računu.",
+      "Izberite <strong>Razveljavi račun</strong>, vnesite <strong>Razlog za razveljavitev</strong> in <strong>Datum</strong> ter potrdite."
+    ],
+    "after": [
+      "Račun, njegov izvorni dokument in njegova zgodovina ostanejo zabeleženi."
+    ]
+  },
+  "unpaid": {
+    "title": "Oglejte si, kaj zapade",
+    "steps": [
+      "Odprite zavihek <strong>Računi</strong>. <strong>Neplačani računi</strong> so našteti po datumu zapadlosti.",
+      "Filtrirajte po <strong>Datum zapadlosti</strong> z <strong>Od</strong> in <strong>Do</strong>. <strong>Neporavnano</strong> pokaže skupni znesek za vsako valuto v tem obdobju.",
+      "Izberite račun, da ga odprete."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Neporavnano",
+        "meaning": "Kar je še treba plačati na računu."
+      },
+      {
+        "term": "Dobropis dobavitelja",
+        "meaning": "Znesek, ki ga dobavitelj odšteje od tistega, kar dolgujete."
+      },
+      {
+        "term": "Zabeleženi odliv",
+        "meaning": "Denar, ki je že v vaši gotovinski knjigi."
+      },
+      {
+        "term": "Izvorni dokument",
+        "meaning": "Arhivirani izvirnik dokumenta za račun."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Kadar program ali agent želi spremeniti dobavitelja ali račun, to odobri oseba: glejte <financeAgents>Xero, agenti in odobritve</financeAgents>."
+    ]
+  }
+}

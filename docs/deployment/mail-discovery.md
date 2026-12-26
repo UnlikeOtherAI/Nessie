@@ -1,7 +1,7 @@
 # Shared business mail and automatic discovery
 
 The shared Stalwart server on `178.105.82.46` owns the business mail store.
-Nessie connects to it through the existing [connected-mailbox flow](../connected-mailboxes.md).
+Nessie connects to it through the existing [connected-mailbox flow](../standards/connected-mailboxes.md).
 This is separate from UOA's authority over human identity and organisation membership.
 Provisioning a mailbox does not connect it in Nessie or grant an agent access.
 

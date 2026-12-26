@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Állítsa be azokat az e-mail-címeket, amelyekről a vállalkozása ír, például egy értékesítési vagy ügyfélszolgálati címet, válassza ki, mely ügynökök használhatják őket, és adjon a kimenő leveleknek vállalati aláírást."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-mail-címek</strong>: itt látja a saját összekapcsolt fiókjait, és ha szervezet tulajdonos vagy adminisztrátor, a kiválasztott csapat közös címeit is. Nyomjon egy címre a címe oldalának megnyitásához.",
+      "Ugyanezen az oldalon az <strong>E-mail-aláírások</strong> fül tartalmazza az aláírásokat. Ez a szervezet tulajdonosainak és adminisztrátorainak, valamint azoknak jelenik meg, akik a csapat aláírásait kezelik.",
+      "Saját aláírási adatai és választása a <strong>Az Ön beállításai</strong> › <strong>Profil</strong> alatt találhatók.",
+      "Ha egy címről szeretne ügyfeleknek válaszolni, adja hozzá a Clients-hez. Lásd: <channels>Ügyfélcsatornák</channels>. A saját leveleinek olvasásához lásd: <inbox>E-mail beérkező levelek</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Saját cím csatlakoztatása",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>E-mail-címek</strong> oldalt, és nyomja meg a <strong>Személyes e-mail csatlakoztatása</strong> gombot.",
+      "Adja meg az e-mail-címét, majd nyomja meg a <strong>Folytatás</strong> gombot. A Nessie megkeresi a kiszolgáló beállításait, és megkérdezi, mire van szüksége a bejelentkezéshez."
+    ],
+    "after": [
+      "A személyes cím magán marad, hacsak nem osztja meg a csapatával."
+    ]
+  },
+  "team": {
+    "title": "Csapatcím hozzáadása",
+    "text": [
+      "Szervezet tulajdonosának vagy adminisztrátorának kell lennie, a csapat pedig legyen kiválasztva."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>E-mail-címek</strong> oldalt, és nyomja meg az <strong>Cím hozzáadása</strong> gombot.",
+      "Írja be a címet, nyomja meg a <strong>Folytatás</strong> gombot, és jelentkezzen be a kérésnek megfelelően.",
+      "A <strong>Mely ügynökök használhatják?</strong> alatt kapcsolja be azokat az ügynököket, amelyek ezzel a címmel dolgozhatnak, majd nyomja meg a <strong>Folytatás</strong> gombot. Minden e-mailt, amelyet egy ügynök ebből a címből küld, az Ön jóváhagyására vár.",
+      "A <strong>Ügyfeleknek válaszol belőle?</strong> alatt nyomja meg az <strong>Hozzáadás a Clients-hez</strong> gombot, hogy a cím a csapat közös beérkező levelei közé kerüljön, vagy a <strong>Most nem</strong> gombot."
+    ],
+    "after": [
+      "Miután a cím csatlakozott, a párbeszédablak bezárása megtartja. A két kérdésre később is válaszolhat a cím oldalán és a Clients-ben.",
+      "A Clients beérkező leveleire adott válasz alapesetben ki van kapcsolva. Kapcsolja be a csatorna oldalán a <strong>Küldés aktiválása</strong> gombbal."
+    ]
+  },
+  "share": {
+    "title": "Cím megosztása a csapatával",
+    "text": [
+      "Ha a saját maga csatlakoztatott címet a csapat címévé szeretné tenni, nyissa meg az oldalát, nyomja meg a <strong>Megosztás ezzel</strong> gombot, majd válassza ki a csapata nevét. A megosztás csak egy irányban működik. A <share>Csatorna megosztása a csapatával</share> leírja, mit kap a csapat, és mi marad magán."
+    ]
+  },
+  "page": {
+    "title": "Cím kezelése",
+    "text": [
+      "A cím oldala megmutatja az állapotát, és a fióktól függően ezeket a részeket:"
+    ],
+    "items": [
+      "<strong>Bejövő levelek műveletei</strong>: mely ügynökök olvassák az új leveleket, a <strong>A beérkező levelek olvasói</strong> alatt.",
+      "A cím aláírási beállításai.",
+      "A címhez hozzáféréssel rendelkező ügynökök.",
+      "Hogy hol használják a címet.",
+      "Vezérlők a postafiók szerkesztéséhez vagy leválasztásához, azoknak, akik használhatják őket."
+    ]
+  },
+  "signature": {
+    "title": "Vállalati aláírás írása",
+    "text": [
+      "A szervezetnek van egy vállalati alapértelmezett aláírása. Ezt a szervezet tulajdonosai és adminisztrátorai írják. A változás minden olyan címre érvényes, amely ezt használja, a következő elküldött levéltől kezdve."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>E-mail-aláírások</strong> oldalt.",
+      "A <strong>Kezdés kész kialakításból</strong> alatt válassza a <strong>Egyszerű</strong>, a <strong>Logó balra</strong>, a <strong>Szalagcímmel</strong> vagy a <strong>Tömör</strong> lehetőséget. A <strong>Kialakítás módosítása</strong> gombbal ismét felkínálja őket.",
+      "Írja meg a záró sort. Azokhoz az adatokhoz, amelyek személyenként eltérnek, használja az <strong>Mező beszúrása</strong> lehetőséget.",
+      "Adjon hozzá logót, szalagcímet, hivatkozásokat, kiemelő színt, elválasztót vagy apró betűs szöveget. Egy kép legfeljebb 500 KB lehet.",
+      "Nézze át az előnézetet, kapcsolja be vagy ki a <strong>Használat minden e-mail-címen</strong> kapcsolót, és nyomja meg a <strong>Aláírás mentése</strong> gombot."
+    ],
+    "after": [
+      "A kapcsoló alatt a Nessie megmutatja, hány címen szerepel az aláírás."
+    ]
+  },
+  "fields": {
+    "title": "Döntse el, mely adatokat töltik ki az emberek",
+    "text": [
+      "A <strong>Aláírás mezői</strong> alatt ugyanezen a fülön adjon hozzá egy mezőt, például mobilszámot, az <strong>Mező hozzáadása</strong> gombbal. A <strong>Beosztás</strong> és a <strong>Telefon</strong> kezdetnek már ott van. Úgy nevezze el a mezőt, ahogyan a kérdést feltenné annak, aki válaszol.",
+      "A Nessie a <code>{EMAIL}</code> helyére azt a címet írja, amelyről a levél ment. Mindenki a többi mezőt az <strong>Az Ön beállításai</strong> › <strong>Profil</strong> alatt tölti ki. Az a sor, amelynek minden mezője üres, kimarad.",
+      "Jelenleg a <code>{FULL_NAME}</code> üres marad, ha valaki a saját levelét egyetlen bejelentkezéssel (SSO) bejelentkező szervezetben írja alá, ezért adjon hozzá saját mezőt a névhez."
+    ],
+    "after": [
+      "Egy mező eltávolítása mindenki arra adott válaszait is törli. Ez nem vonható vissza."
+    ]
+  },
+  "library": {
+    "title": "Több aláírás megtartása",
+    "text": [
+      "A fül tetején lévő <strong>E-mail-aláírások</strong> lista tartalmazza a <strong>Vállalati alapértelmezett</strong>, a <strong>Szervezeti aláírások</strong> és a <strong>Csapataláírások</strong> elemeit. Válassza az <strong>Aláírás hozzáadása</strong> lehetőséget a kívánt csoport alatt, adjon nevet neki, és mentse. Egy aláírás törlésekor az azt használó személyek visszatérnek a vállalati alapértelmezetthez."
+    ]
+  },
+  "mine": {
+    "title": "Saját aláírás kiválasztása",
+    "steps": [
+      "Nyissa meg az <strong>Az Ön beállításai</strong> › <strong>Profil</strong> oldalt, és keresse meg az aláírás részt.",
+      "A <strong>Az Ön aláírása ehhez a csapathoz</strong> alatt válasszon egy aláírást. Ez akkor jelenik meg, ha a vállalati alapértelmezetten kívül más aláírás is van.",
+      "Töltse ki az <strong>Az Ön adatai</strong> részt, és nyomja meg az <strong>Adatok mentése</strong> gombot."
+    ],
+    "after": [
+      "Amikor levelet ír, a <strong>Vállalati aláírás</strong> vezérlő dönti el, hogy az adott levél tartalmazza-e az aláírást."
+    ]
+  },
+  "address": {
+    "title": "Egy cím aláírásának beállítása",
+    "text": [
+      "A cím oldalán kapcsolja be vagy ki a <strong>Vállalati aláírás használata</strong> kapcsolót. A <strong>Kövesse a vállalati beállítást</strong> visszaállítja a vállalat választását.",
+      "A <strong>Ha egy ügynök magától válaszol</strong> alatt válassza a <strong>Aláírás személyként</strong> lehetőséget, és válassza ki a <strong>Kinek az elérhetőségei</strong> mezőt, vagy a <strong>Aláírás ügynökként</strong> lehetőséget, és írja be az <strong>Az ügynök neve alatti sor</strong> szövegét."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Csapatcímet csak a szervezet tulajdonosai és adminisztrátorai adhatnak hozzá.",
+      "A csapatcím ahhoz a csapathoz tartozik, amelyet a hozzáadáskor kiválasztott. Más csapatoknál nem jelenik meg.",
+      "Az aláírás későbbi módosítása nem változtatja meg a már elküldött leveleket."
+    ]
+  }
+}

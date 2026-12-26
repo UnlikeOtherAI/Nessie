@@ -94,8 +94,8 @@
   },
   "checkHelp": {
     "blocked": "Abre los documentos, revisa las instrucciones y comprueba de nuevo.",
-    "uncertain": "La comprobación completa falló. Revisa las instrucciones y comprueba de nuevo.",
-    "unavailable": "La comprobación no terminó. Vuelve a elegir Comprobar contenido.",
+    "uncertain": "La comprobación completa falló. Revisa las instrucciones y comprueba de nuevo. Si son correctas tal como están, aprueba esta versión en Detalles de la habilidad y publícala.",
+    "unavailable": "La comprobación no terminó. Vuelve a elegir Comprobar contenido. Si sigue sin estar disponible, lee las instrucciones, aprueba esta versión en Detalles de la habilidad y publícala.",
     "oversized": "Divide el contenido en habilidades independientes más pequeñas o acorta las instrucciones y comprueba de nuevo."
   },
   "unsupportedSkills": "Esta conexión con un agente externo aún no admite habilidades. Configura sus instrucciones en la aplicación conectada.",
@@ -107,7 +107,7 @@
     "public_unverified": "Público, sin verificar"
   },
   "endorseSkill": "Aprobar esta versión para Nessie",
-  "endorsementHelp": "La aprobación se aplica a las instrucciones y los datos actuales. Si se modifican, hay que aprobar la nueva versión.",
+  "endorsementHelp": "La aprobación se aplica a las instrucciones y los datos actuales. Una versión aprobada se puede publicar aunque la comprobación sea incierta o no esté disponible, pero nunca si encuentra un problema. Si se modifican, hay que aprobar la nueva versión.",
   "licenseNotices": "Licencia y avisos",
   "distribution": "Versión distribuida",
   "canUse": "{{name}} puede usarla",

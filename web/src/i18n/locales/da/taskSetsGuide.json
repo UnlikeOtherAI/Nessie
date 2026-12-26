@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Hvad batchjobs er til",
+    "text": [
+      "Et batchjob arbejder sig gennem en liste ét element ad gangen: research hvert firma i et regneark, eller opsummér hver række i en fil. Én model udfører det samme arbejde for hver post, og Nessie gemmer alle resultaterne.",
+      "Menuen kalder funktionen <strong>Batchjob</strong>. Dens sider kalder hvert enkelt et opgavesæt. Det er det samme."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du dem",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Batchjob</strong> → <strong>Nyt opgavesæt</strong>.",
+      "I Dokumenter åbner du en CSV-, TSV-, SQLite-, JSON- eller JSON Lines-fil og vælger derefter <strong>Flere filhandlinger</strong> → <strong>Behandl med batchjob</strong>. På en uploadet Excel-projektmappe vælger du <strong>Behandl rækker</strong>.",
+      "Åbn et opgavesæt på listen for at se dets fremdrift og dets poster.",
+      "Telefon- og tablet-appene har også Batchjob under Automatiseringer."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Du skal have en model til at udføre arbejdet: en af din organisations modeller, en på din egen modelplan, eller en lokal model på en computer, der er forbundet til Nessie. Se <models>Lokale modeller</models>.",
+      "Til en fil som input skal du først uploade den til <documents>Dokumenter</documents>.",
+      "Et opgavesæt er dit. Det hører til det team, du har valgt, og kun du kan se og køre det."
+    ]
+  },
+  "create": {
+    "title": "Opret et opgavesæt",
+    "steps": [
+      "Vælg <strong>Nyt opgavesæt</strong>.",
+      "Giv det et <strong>Navn</strong> og et <strong>Formål</strong>.",
+      "Under <strong>Fælles instruktioner</strong> skriver du, hvad der skal gøres med hver post, hvordan resultatet skal se ud, og hvordan man noterer, at intet blev fundet.",
+      "Vælg processoren, input, output og, hvis du vil, en agent, der overtager bagefter.",
+      "Vælg <strong>Opret opgavesæt</strong>. Det gemmes som en <strong>Kladde</strong>; intet kører, før du starter det."
+    ],
+    "after": [
+      "Mens et opgavesæt er uafsluttet, åbn <strong>Redigér opgavesæt</strong> på dets side for at ændre det. Ændringer gemmes, mens du laver dem. Du kan ikke redigere, mens en post kører, og inputfilen er låst, når sættet har poster."
+    ]
+  },
+  "processor": {
+    "title": "Vælg, hvem der behandler hver post",
+    "terms": [
+      {
+        "term": "Processormodel",
+        "meaning": "Modellen, der arbejder sig gennem posterne. En lokal model falder aldrig tilbage til en cloudmodel."
+      },
+      {
+        "term": "Researchværktøjer",
+        "meaning": "<strong>Ingen webresearch</strong>, eller <strong>Processorens konfigurerede søgning</strong>. En lokal model kræver, at Ollama-søgning er sat op på dens computer; uden den stopper jobbet og siger det."
+      },
+      {
+        "term": "Parallelle forespørgsler på tværs af opgavesæt",
+        "meaning": "Hvert opgavesæt kører én post ad gangen. Dette begrænser, hvor mange opgavesæt der bruger den samme processor på én gang. Standard er 1."
+      },
+      {
+        "term": "Maksimale forsøg pr. post",
+        "meaning": "Hvor ofte en post, der fejler, forsøges, før sættet stopper. Standard er 3, og det højeste er 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Vælg input",
+    "text": [
+      "Vælg en fil under <strong>Inputfil</strong>, eller lad den være tom og tilføj poster selv. Sættet bruger den version, du valgte, også selv om filen senere redigeres."
+    ],
+    "terms": [
+      {
+        "term": "Filformat",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON eller JSON Lines. Nessie udfylder det ud fra filen; ret det, hvis det gættede forkert."
+      },
+      {
+        "term": "Ark, Tabel og Sti til rækker",
+        "meaning": "Hvor rækkerne er: <strong>Ark</strong> i en projektmappe, <strong>Tabel</strong> i SQLite (påkrævet), eller <strong>Sti til rækker</strong> i JSON. Lad stien til rækker være tom, hvis filen er en liste på øverste niveau."
+      },
+      {
+        "term": "Overskriftsrække, Første række og Sidste række",
+        "meaning": "Rækken med feltnavnene, normalt 1, og det interval, der skal behandles. Lad første og sidste række være tomme for at behandle alt."
+      },
+      {
+        "term": "Nøglefelt",
+        "meaning": "Valgfrit. Et felt, der identificerer hver række, for eksempel company_id."
+      },
+      {
+        "term": "Inputfelter",
+        "meaning": "Hvilke felter hver post får, ét pr. linje som <code>navn = kildefelt eller kolonnenummer</code>. Lad være tomt for at medtage alle."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Tilføj poster selv",
+    "steps": [
+      "Opret opgavesættet uden inputfil.",
+      "På dets side vælger du <strong>Tilføj post</strong>, mens det stadig er en kladde.",
+      "Skriv <strong>Instruktioner til post</strong>. Sæt <strong>Inputtype</strong> til Tekst eller JSON, og udfyld <strong>Inputdata</strong>, hvis posten har brug for det.",
+      "Hvis posten bygger på tidligere poster, vælg dem under <strong>Tilføj en forudsætning</strong>. Deres resultater sendes til denne post.",
+      "Vælg <strong>Tilføj post</strong>. Poster kører i den viste rækkefølge."
+    ]
+  },
+  "output": {
+    "title": "Vælg, hvor resultaterne går",
+    "text": [
+      "Hvert resultat gemmes på opgavesættet. <strong>Gem resultater som</strong> afgør, om Nessie også skriver en fil."
+    ],
+    "terms": [
+      {
+        "term": "Resultater i dette opgavesæt",
+        "meaning": "Ingen fil. Åbn hver post for at læse dens resultat."
+      },
+      {
+        "term": "Filer i Dokumenter",
+        "meaning": "En <strong>Tekst</strong>- eller <strong>JSON Lines</strong>-fil i den <strong>Outputmappe</strong>, du vælger."
+      },
+      {
+        "term": "Et nyt Excel-regneark",
+        "meaning": "En ny projektmappe i outputmappen. Under <strong>Resultatkolonner</strong> skriver du én kolonne pr. linje som <code>kolonnenavn = resultatfelt</code>; modellen skal returnere disse felter."
+      },
+      {
+        "term": "Behold oprindelige kolonner",
+        "meaning": "Kopierer hver række fra en Excel-input til den nye projektmappe og tilføjer en kolonne Researchstatus samt dine resultatkolonner. Det kræver et ark og en overskriftsrække. Andre ark, formatering og formler kopieres ikke, og din fil ændres ikke."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Giv resultaterne til en agent",
+    "steps": [
+      "Under <strong>Modtager (valgfri)</strong> vælger du en <strong>Modtageragent</strong>.",
+      "Vælg <strong>Modtagersamtalen</strong>, hvor den skal fortsætte.",
+      "Skriv <strong>Modtagerinstruktioner</strong>. Når sættet er færdigt, får agenten resultaterne sammen med dem."
+    ],
+    "after": [
+      "Sidens leveringsstatus vises som <strong>Ikke sendt</strong>, <strong>Afventer</strong>, <strong>Leveret</strong> eller <strong>Blokeret</strong>. Hvis den er blokeret, kontrollér samtalen og vælg <strong>Prøv levering igen</strong>. De færdige poster køres ikke igen. At være i en samtale giver i sig selv ikke en agent lov til at dele data dér, som de andre måske ikke kan se."
+    ]
+  },
+  "run": {
+    "title": "Start, sæt på pause og annullér",
+    "steps": [
+      "Vælg <strong>Start behandling</strong>. En fil importeres først, derefter kører posterne én for én.",
+      "Følg tællingen af færdige poster. <strong>Åbn aktuel post</strong> viser den, der kører nu, og <strong>Opdater</strong> henter den seneste status.",
+      "For at stoppe midlertidigt, vælg <strong>Sæt opgavesæt på pause</strong>. Den aktuelle post stopper, og sættet venter derefter. <strong>Genoptag opgavesæt</strong> fortsætter og beholder de færdige resultater.",
+      "For at stoppe permanent, vælg <strong>Annullér opgavesæt</strong>. Et annulleret sæt kan ikke genoptages."
+    ],
+    "after": [
+      "Når det er færdigt, åbner <strong>Åbn gemt resultat</strong> filen, og <strong>Åbn inputfil</strong> og <strong>Åbn modtagersamtale</strong> fører dig til de to andre ender."
+    ]
+  },
+  "items": {
+    "title": "Prøv en post igen eller spring den over",
+    "steps": [
+      "Åbn posten i tabellen <strong>Poster</strong>. Den viser status, årsag, antal forsøg, input og eventuelt resultat.",
+      "Hvis den fejlede eller venter på en forudsætning, vælg <strong>Prøv post igen</strong> eller <strong>Spring post over</strong>. Kun den næste uafsluttede post kan prøves igen eller springes over.",
+      "Efter en overspringning er sættet sat på pause. Vælg <strong>Genoptag opgavesæt</strong>."
+    ],
+    "after": [
+      "Du kan redigere instruktionerne, input og forudsætningerne for en post, der ikke er færdig. En post, hvis forudsætning blev sprunget over, forbliver blokeret, indtil du ændrer dens forudsætninger."
+    ]
+  },
+  "attention": {
+    "title": "Når et sæt kræver opmærksomhed",
+    "text": [
+      "Opgavesiden viser årsagen. Ret den, og genoptag derefter sættet eller prøv posten igen."
+    ],
+    "terms": [
+      {
+        "term": "Processoren",
+        "meaning": "Den er offline, på pause eller uden ledige pladser; dens forbindelse eller tilladelse er ændret; eller den kunne ikke afslutte posten. Start eller genoptag computeren, forbind modellen eller abonnementet igen, eller vælg processoren igen. En lokal processor, der har været offline i over 30 minutter, udløser en advarsel."
+      },
+      {
+        "term": "Enheden kan ikke bekræfte, at generering er stoppet",
+        "meaning": "Løs den optagne plads på den computer, før noget andet kører der."
+      },
+      {
+        "term": "Denne post passer ikke i den valgte models kontekst",
+        "meaning": "Vælg færre felter, eller vælg en model med større kontekst. Nessie afkorter ikke input."
+      },
+      {
+        "term": "Modellen gentog de samme trin, eller bad om et værktøj, den ikke kan bruge",
+        "meaning": "Gennemgå instruktionerne og researchindstillingen, og prøv posten igen eller spring den over."
+      },
+      {
+        "term": "Resultatet af den seneste forespørgsel gik tabt",
+        "meaning": "Modellen har muligvis allerede udført arbejdet. Prøv kun igen, hvis det er sikkert at køre posten igen."
+      },
+      {
+        "term": "Denne post har nået sin grænse for forsøg",
+        "meaning": "Læs posten, og prøv den igen eller spring den over."
+      },
+      {
+        "term": "Ollama-søgning",
+        "meaning": "Sæt den op på computeren, eller erstat en afvist legitimation. Hvis kvoten er brugt op, vent på, at den nulstilles. Hvis et svar er for stort, stil et smallere spørgsmål."
+      },
+      {
+        "term": "Resultatet passer ikke til regnearket",
+        "meaning": "Resultatet er ikke gyldig JSON, et tilknyttet felt mangler, eller en værdi er for lang til en Excel-celle. Ændr instruktionerne eller tilknytningen, eller gem som JSON Lines, og prøv igen."
+      },
+      {
+        "term": "Input eller output er utilgængeligt eller ændret",
+        "meaning": "Genskab din adgang eller filen. Hvis selve filen er ændret, opret et nyt sæt ud fra den version, du vil have. Hvis outputmappen er væk, vælg en anden."
+      },
+      {
+        "term": "Modtageren kunne ikke nås",
+        "meaning": "Resultaterne er gemt. Kontrollér agentens samtale og dens tilladelse til at læse dem, og prøv levering igen."
+      },
+      {
+        "term": "Din adgang skal godkendes igen",
+        "meaning": "Genskab din adgang til organisationen og til input, og prøv igen."
+      },
+      {
+        "term": "Bed en administrator gennemgå dette sæt",
+        "meaning": "En post eller tilladelse kunne ikke verificeres. En organisationsadministrator skal se på det."
+      }
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Sættets status",
+        "meaning": "<strong>Kladde</strong>, <strong>Importerer</strong>, <strong>Klar</strong>, <strong>Behandler</strong>, <strong>Venter</strong> (på kapacitet eller en computer), <strong>Pauset</strong>, <strong>Kræver opmærksomhed</strong>, <strong>Afsluttet</strong> eller <strong>Annulleret</strong>."
+      },
+      {
+        "term": "Postens status",
+        "meaning": "<strong>Afventer</strong>, <strong>Behandler</strong>, <strong>Afsluttet</strong>, <strong>Mislykkedes</strong>, <strong>Sprunget over</strong> eller <strong>Venter på en forudsætning</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Midlertidige ventetider på en computer eller en ledig plads bruger ikke forsøg op.",
+      "Forbrugsmål stopper aldrig den næste post og skifter heller ikke modellen. Forbruget registreres stadig, og en udbyder uden resterende kreditter kan ikke svare.",
+      "Til en fast række af forskellige trin, brug en <workflows>arbejdsgang</workflows>."
+    ]
+  }
+}

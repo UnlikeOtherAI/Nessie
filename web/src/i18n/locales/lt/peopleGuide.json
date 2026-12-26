@@ -48,7 +48,7 @@
       "title": "Kur tai rasti",
       "items": [
         "Kairiajame meniu — <strong>Administravimas</strong> → <strong>Žmonės</strong>.",
-        "<strong>Administravimas</strong> → <strong>Apžvalga</strong>: kai kvietimai laukia, jų eilutė atidaro Žmones skirtuke <strong>Laukiantys kvietimai</strong>."
+        "<strong>Administravimas</strong> → <strong>Žmonės</strong> → <strong>Apžvalga</strong> skiltyje <strong>Žmonės ir organizacija</strong>: kai laukiama kvietimų, jų eilutė atveria Žmones skirtuke <strong>Laukiantys kvietimai</strong>."
       ],
       "after": [
         "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Savininkas</strong> ir <strong>Administratorius</strong> yra valdymo vaidmenys. Organizacijos savininkai ir administratoriai gali administruoti organizaciją ir, kai atsiskaitymai priglobti, tvarkyti jos mokėjimus. Komandos valdymo vaidmuo taikomas tai komandai.",
         "<strong>Narys</strong> yra įprastas komandoje dirbančio asmens vaidmuo. <strong>Žiūrovas</strong>, jei siūlomas, suteikia ribotesnę prieigą.",
+        "Organizacijos savininkai ir administratoriai turi tas pačias valdymo teises. Tik savininkas gali <handOver>perduoti nuosavybę</handOver>. Savininko įprastu būdu negalima pašalinti, deaktyvuoti ar priskirti kito vaidmens.",
+        "<strong>Svečias</strong> – tai asmuo iš už komandos ribų, kuris dirba tik pasirinktuose projektuose. Žr. <guests>Pakvieskite svečią</guests>.",
         "<strong>Visos organizacijos</strong> komandos apima visus organizacijos narius, taip pat būsimus narius. Jų savininkai ir administratoriai ateina iš organizacijos, todėl Žmonės neturi atskiro tos komandos narių sąrašo."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Naudokite savo komandos adresą",
+      "text": [
+        "Organizacijos savininkai ir administratoriai gali nukreipti jiems priklausantį domeną į vieną komandą Nessie, kuri prisijungimą vykdo per UnlikeOtherAI. Žr. <ownAddress>Naudokite savo komandos adresą</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Prisijungimo problemos",
+      "text": [
+        "Kai Nessie jus atjungia arba neleidžia prisijungti, pranešime nurodoma priežastis."
+      ],
+      "terms": [
+        {
+          "term": "Šis įrenginys buvo atjungtas",
+          "meaning": "Kas nors nutraukė šią sesiją, galbūt jūs kitame įrenginyje. Prisijunkite dar kartą. Žr. <sessions>Atjunkite įrenginį</sessions>."
+        },
+        {
+          "term": "Nepavyko patvirtinti jūsų prieigos prie šios komandos",
+          "meaning": "Prisijungimo paslauga negalėjo patvirtinti jūsų prieigos. Prisijunkite dar kartą."
+        },
+        {
+          "term": "Jūsų prieiga prie šios organizacijos išjungta",
+          "meaning": "Paprašykite vieno iš jos savininkų ar administratorių ją vėl įjungti arba prisijunkite kita paskyra."
+        },
+        {
+          "term": "Nebesate šios organizacijos narys",
+          "meaning": "Jūsų prisijungimo paslauga nebeįtraukia jūsų į narių sąrašą. Paprašykite organizacijos savininko ar administratoriaus."
+        },
+        {
+          "term": "Prisijungimas atšauktas arba prisijungimo laikas baigėsi",
+          "meaning": "Pradėkite prisijungti iš naujo."
+        },
+        {
+          "term": "Prieiga prie šios komandos nesuteikta",
+          "meaning": "Paprašykite komandos administratoriaus."
+        },
+        {
+          "term": "Dabar negalime patikrinti prieigos prie komandos arba prisijungimo paslauga neatsakė",
+          "meaning": "Palaukite akimirką ir bandykite dar kartą."
+        },
+        {
+          "term": "Ši komanda reikalauja kito prisijungimo patvirtinimo",
+          "meaning": "Prisijunkite iš naujo prie tos komandos."
+        },
+        {
+          "term": "Šiame įrenginyje nebeprisijungta",
+          "meaning": "Vėl pridėkite paskyrą paspausdami <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Jei pranešime sakoma, kad programa negali užbaigti jūsų organizacijos prisijungimo, atidarykite organizacijos prisijungimo nuorodą žiniatinklio naršyklėje."
+      ]
+    },
+    "approval": {
+      "title": "Kvietimai, laukiantys patvirtinimo",
+      "text": [
+        "Kai kurios organizacijos reikalauja, kad kvietimą patvirtintų administratorius. Tada jis rodomas su užrašu <strong>Laukiama, kol organizacijos administratorius tai patvirtins.</strong> ir negali būti iš naujo išsiųstas ar atšauktas iš Nessie.",
+        "Patvirtinimą suteikia jūsų prisijungimo paslauga, o ne Nessie. Puslapyje <strong>Apžvalga</strong> rodoma, kiek kvietimų laukia patvirtinimo."
+      ]
+    },
+    "handOver": {
+      "title": "Perduokite nuosavybę",
+      "text": [
+        "Tai gali padaryti tik savininkas ir tik aktyviam asmeniui."
+      ],
       "steps": [
-        "Skiltyje Admin → Enterprise išsaugokite domeną, pridėkite nurodytus DNS įrašus ir patikrinkite DNS. Pradinis komandos adresas veiks ir toliau."
+        "Atidarykite <strong>Administravimas</strong> → <strong>Žmonės</strong> → <strong>Visi organizacijoje</strong>.",
+        "Atidarykite asmenį, kuris taps savininku, ir paspauskite <strong>Perduoti nuosavybę</strong>.",
+        "Perskaitykite klausimą ir dar kartą paspauskite <strong>Perduoti nuosavybę</strong>."
+      ],
+      "after": [
+        "Asmuo tampa organizacijos savininku. Jūs tampate <strong>Administratoriumi</strong> ir išlaikote tas pačias valdymo teises."
+      ]
+    },
+    "notConnected": {
+      "title": "Komanda, kuri nėra prijungta",
+      "text": [
+        "Jei komanda nebesusieta su jūsų prisijungimo paslauga, jos narių negalima išvardyti ir komandos negalima atidaryti. Prisijungimas iš naujo nepadeda.",
+        "Nessie nėra mygtuko, kuriuo ją būtų galima vėl prijungti. Administratorius turi iš naujo sukurti komandą savo prisijungimo paslaugoje."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Tvarkykite automatinę prieigą",
+      "items": [
+        "Išjunkite <strong>Pridėti žmones automatiškai</strong>, kad vienu metu pristabdytumėte visus domenus. Patvirtinkite paspausdami <strong>Sustabdyti žmonių pridėjimą</strong>.",
+        "Domeno būsena gali būti <strong>Laukiama DNS</strong>, <strong>Patvirtinta – dar neįjungta</strong>, <strong>Įjungta</strong>, <strong>Pristabdyta</strong> arba <strong>Atlaisvinta</strong>. Asmeninių el. pašto paslaugų naudoti negalima, o kiekvienas subdomenas tikrinamas atskirai.",
+        "Jei DNS įrašas nebeveikia, paspauskite <strong>Išduoti naują įrašą</strong>.",
+        "Paspauskite <strong>Pridėti jau esančius žmones</strong>, kad pridėtumėte anksčiau prisijungusius atitinkamus žmones. Paleidimas parodo, kiek jų patikrinta, atitiko, pridėta, jau turėjo prieigą ar nepavyko. <strong>Sustabdyti pridėjimą</strong> jį nutraukia, o <strong>Paleisti dar kartą</strong> pakartoja.",
+        "Jei jūsų prisijungimo paslauga nebepriima administratoriaus, kuris nustatė domeną, paspauskite <strong>Iš naujo autorizuoti</strong>, o po to – komandos pavadinimą.",
+        "<strong>Pašalinti domeną</strong> sustabdo taisyklę. Žmonės išlaiko prieigą, o domeną galite pridėti dar kartą.",
+        "Vienos komandos administratorius gali įjungti <strong>Pridėti žmones iš šio domeno į šią komandą</strong>."
       ]
     }
   }

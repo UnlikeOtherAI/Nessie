@@ -15,24 +15,29 @@
         "Valitse iOS- ja Android-laitteella ensin tiimisi ja avaa sitten <strong>Ylläpito</strong>. Jos vaihtoehtoa ei näy, etsi se kohdasta <strong>Lisää</strong>. Tiimikohtaiset käyttöoikeutesi määräävät, mitä asetuksia voit muuttaa."
       ],
       "items": [
-        "<strong>Profiili</strong> — miltä näytät.",
-        "<strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong> — sähköposti- ja kalenteritilisi sekä se, mitä tiimisi näkee kalenteristasi.",
-        "<strong>Ulkoasu</strong> – värit, navigointi, tekstin koko ja muut näyttöasetukset.",
-        "<strong>Ilmoitukset</strong> – mitkä ilmoitukset toimitetaan ja milloin.",
-        "<strong>Suojaus</strong> → <strong>Käyttöavaimet</strong> — integraatioita varten tallennetut avaimet ja kirjautumistiedot."
+        "<strong>Profiili</strong>: kuvasi, tilasi, miten sinut näytetään, puhelinnumerosi ja ilmoitusvalintasi.",
+        "<strong>Ilmoitukset</strong>: mitkä ilmoitukset toimitetaan ja milloin.",
+        "<strong>Ulkoasu</strong>: teemat, navigointi, tekstin koko ja agentin muotokuvat.",
+        "<strong>Tila</strong>: mitä teet, näkyy nimesi vieressä, ja sen aikataulut.",
+        "<strong>Google</strong>: Google-tilisi ja mitä Nessie saa niistä käyttää.",
+        "<strong>Yhdistetyt tilit</strong>: sähköposti-, chat-, projektityökalu-, selain-, tekoäly- ja sovellustilisi.",
+        "<strong>Sinun tietokoneesi</strong>: yhdistämäsi tietokoneet. Katso <computers>Nessie Computer</computers>.",
+        "<strong>Tietoturva</strong>: käyttöavaimesi, istuntosi ja ohjelmat, jotka ovat kirjautuneet nimissäsi."
+      ],
+      "after": [
+        "Tiimin vieras ei näe kohtia <strong>Google</strong>, <strong>Yhdistetyt tilit</strong> tai <strong>Sinun tietokoneesi</strong>."
       ]
     },
     "appearance": {
       "title": "Muuta Nessien ulkonäköä",
       "items": [
-        "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Värit</strong> valitaksesi <strong>Teeman</strong> tilillesi.",
-        "<strong>Classic</strong>-teema noudattaa puhelimen ulkoasuasetusta: tummassa tilassa tausta on hiilenharmaa ja vaaleassa valkoinen.",
+        "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Värit</strong> valitaksesi tilillesi <strong>Teeman</strong>. Katso <themes>Valitse teema</themes>.",
         "Valitse <strong>Tyylit</strong>-kohdasta <strong>tekstin koko</strong> tai <strong>navigointityyli</strong>. <strong>Klassinen</strong> näyttää agentin keskustelut chatin vieressä. <strong>Puu</strong> luettelee ne agentin alla vasemmassa valikossa ja avaa asiakirjat puuna.",
         "Jos sovellus tukee sitä, muuta <strong>Sovelluskuvake</strong> kohdassa <strong>Tyylit</strong>.",
         "Vaihda Nessien kieli avaamalla tilivalikko ja valitsemalla <strong>Kieli</strong>."
       ],
       "after": [
-        "<strong>Agentin muotokuvat</strong> näyttää tiimin muotokuva-asetukset. Organisaation omistajat ja järjestelmänvalvojat voivat muuttaa niitä tiimissä."
+        "<strong>Agentin muotokuvat</strong> määrittää, miten tiimisi agentit piirretään. Katso <portraits>agentin muotokuvat</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Avaa <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>. Samat säätimet ovat kohdassa <strong>Profiili</strong>. Muutokset tallentuvat sitä mukaa, kun teet niitä."
       ],
       "items": [
-        "Valitse <strong>Push</strong>-kohdassa <strong>Push käytössä</strong> ohjataksesi toimitusta. Valitse <strong>Ilmoita minulle</strong> -kohdassa haluamasi tyypit, kuten <strong>kanavaviestit</strong> tai <strong>maininnat</strong>. Poista käytöstä <strong>Näytä viestin teksti</strong>, jotta viestin teksti ei pääse push-ilmoituksiin. Yksityisviestin ilmoituksessa keskustelun nimi näkyy vain, jos se eroaa lähettäjän nimestä.",
+        "Kohdassa <strong>Push</strong> käytä <strong>Push käytössä</strong> -asetusta toimituksen hallintaan ja valitse lajit kohdassa <strong>Ilmoita minulle</strong>. Katso <kinds>mitä kukin laji lähettää</kinds>.",
+        "Kytke <strong>Näytä viestin teksti</strong> pois päältä, jos haluat pitää viestien tekstin pois push-ilmoituksista. Yksityisviestien ilmoituksissa keskustelun nimi näytetään vain, jos se eroaa lähettäjän nimestä.",
         "Kun viestin teksti näytetään, yli 20 sanan vastausten ilmoituksissa voi näkyä agentin kirjoittama yksirivinen yhteenveto. Lyhyemmistä vastauksista näytetään viestin teksti.",
         "Ota <strong>Hiljaiset tunnit</strong> käyttöön ja valitse <strong>Aloita</strong>, <strong>Loppu</strong> ja <strong>Aikavyöhyke</strong>, jos haluat hiljaisen aikataulun mukaisen toimituksen.",
         "Voit keskeyttää Nessie-laitteidesi käytön käyttämällä <strong>Tarkennustilaa</strong> → <strong>Keskeytä häiriötekijät</strong>. Se keskeyttää push-ilmoitukset, sovellusmerkit ja lukemattomat korostukset, kunnes sammutat sen.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Yhdistä Microsoft-kalenteri",
       "text": [
-        "Kalenterisi voi olla Googlen tai Microsoftin. Google-kalenteri yhdistetään kohdassa <strong>Kalenteri ja Meet</strong>. Microsoftille:"
+        "Kalenterisi voi olla Google tai Microsoft. Google-kalenteri yhdistetään kohdassa <googleGuide>Asetuksesi → Google</googleGuide>. Microsoftin osalta:"
       ],
       "steps": [
         "Napauta kohdassa <strong>Sähköposti</strong> <strong>Yhdistä postilaatikko</strong>, valitse <strong>Microsoft</strong> ja kirjaudu sisään. Tili yhdistetään sähköpostia varten.",
@@ -150,6 +156,9 @@
       "title": "Käyttöavaimet",
       "text": [
         "<strong>Suojaus</strong> → <strong>Käyttöavaimet</strong> luettelee integraatioita varten tallennetut avaimet ja kirjautumistiedot: omasi sekä organisaation, työtiimisi ja sen projektien omat. Niiden arvot pysyvät holvissa."
+      ],
+      "after": [
+        "Lisätäksesi, peruuttaaksesi tai rajoittaaksesi avaimen katso <security>Tietoturva ja kirjautuminen</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Värisi, se miten agentit puhuttelevat sinua ja se, mitä tiimisi näkee kalenteristasi, ovat voimassa yhdessä organisaatiossa. Toisessa organisaatiossa valitset uudelleen.",
         "Google- tai Microsoft-tili kuuluu tiimiin, jossa yhdistit sen."
+      ]
+    },
+    "photo": {
+      "title": "Vaihda profiilikuvasi",
+      "steps": [
+        "Avaa <strong>Asetuksesi</strong> → <strong>Profiili</strong>.",
+        "Kohdassa <strong>Profiilikuva</strong> paina <strong>Lataa kuva</strong> tai <strong>Vaihda kuva</strong> ja valitse PNG-, JPG- tai WebP-tiedosto, joka on enintään 5 MB.",
+        "Vedä kuva siirtääksesi sitä ja käytä liukusäädintä zoomaukseen. Paina <strong>Tallenna kuva</strong>."
+      ],
+      "after": [
+        "Paina <strong>Poista</strong> poistaaksesi kuvasi.",
+        "Jos kirjaudut UnlikeOtherAI:lla, se pitää kuvaasi, joten tämä muutos koskee kaikkia paikkoja, joissa käytät tätä tiliä."
+      ]
+    },
+    "telephone": {
+      "title": "Lisää puhelinnumerosi",
+      "text": [
+        "<strong>Puhelinnumero</strong> on kohdassa <strong>Profiili</strong>, kun kirjaudut UnlikeOtherAI:lla. Vierailijoilla sitä ei ole."
+      ],
+      "steps": [
+        "Kirjoita numerosi maatunnuksen kanssa, esimerkiksi +44, ja paina <strong>Tallenna numero</strong>.",
+        "Jos tiimilläsi on tekstiviestinumero samassa maassa, Nessie lähettää sinulle tekstiviestillä koodin. Jos koodia ei tule, paina <strong>Varmista numeroni</strong>.",
+        "Kirjoita <strong>Kuusinumeroinen koodi</strong> ja paina <strong>Vahvista koodi</strong>. Numero näkyy sen jälkeen tilassa <strong>Varmennettu</strong>."
+      ],
+      "after": [
+        "<strong>Näkyy työkavereille</strong> päättää, näkeekö tiimisi numeron. Kun muutat varmennettua numeroa, vanha pysyy aktiivisena, kunnes varmistat uuden."
+      ]
+    },
+    "status": {
+      "title": "Aseta tilasi",
+      "text": [
+        "Tila kertoo, mitä teet. Sen kuva näkyy nimesi vieressä, ja se on sinun kaikissa saman organisaation tiimeissä."
+      ],
+      "steps": [
+        "Avaa tilivalikko ja valitse <strong>Aseta tila</strong>, tai <strong>Muokkaa tiloja</strong>, kun sinulla on jo yksi. Voit myös avata <strong>Asetuksesi</strong> → <strong>Tila</strong>.",
+        "Yleistä tilaa varten paina kohdassa <strong>Pikalisäys</strong> <strong>Palaverissa</strong>, <strong>Sairas</strong> tai <strong>Lomalla</strong>. Tila luodaan ja kytketään päälle.",
+        "Omaa tilaa varten paina <strong>Uusi tila</strong>, valitse <strong>Kuvake</strong>, kirjoita <strong>Teksti</strong> ja paina <strong>Lisää tila</strong>.",
+        "Tilan sivulla valitse <strong>Tyhjennä automaattisesti</strong>: <strong>Ei koskaan</strong> tai aika 15 minuutista 24 tuntiin. Uusi tila tyhjennetään oletuksena tunnin kuluttua.",
+        "Kytke <strong>Aktiivinen</strong> päälle, jotta se näkyy."
+      ],
+      "after": [
+        "Vain yksi tila voi olla päällä kerrallaan. Tilasi on myös luetteloitu tilivalikossa: valitse yksi näyttääksesi sen, tai poista tila valitsemalla <strong>Tyhjennä tila</strong>."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Aseta tila päälle aikataulun mukaan",
+      "steps": [
+        "Avaa tila ja paina <strong>Lisää aikataulu</strong>.",
+        "Valitse <strong>Tyyppi</strong>. <strong>Viikoittain</strong>-tyypissä valitse päivät, <strong>Alkamisaika</strong>, <strong>Päättymisaika</strong> ja <strong>Aikavyöhyke</strong>. <strong>Päivämääräväli</strong>-tyypissä kirjoita, milloin se <strong>Alkaa</strong> ja <strong>Päättyy</strong>.",
+        "Paina <strong>Lisää aikataulu</strong>."
+      ],
+      "after": [
+        "Tila kytkeytyy päälle itsestään aikataulun mukaan. Kytkeminen pois päältä käsin ei pysäytä käynnissä olevaa aikataulua."
+      ]
+    },
+    "availability": {
+      "title": "Näytä, oletko tavoitettavissa",
+      "text": [
+        "Tilivalikko näyttää tavoitettavuutesi: <strong>Aktiivinen</strong>, <strong>Poissa</strong> tai <strong>Offline</strong>. Valitse sen alta yksi kolmesta asetuksesta."
+      ],
+      "terms": [
+        {
+          "term": "Automaattinen",
+          "meaning": "Nessie päättää. Näytät olevasi poissa viiden minuutin toimettomuuden jälkeen tai kun Nessie on piilotettuna taustalla."
+        },
+        {
+          "term": "Aktiivinen",
+          "meaning": "Näytät olevasi aktiivinen, kun Nessie on yhdistettynä, käytitpä sitä tai et."
+        },
+        {
+          "term": "Poissa",
+          "meaning": "Näytät olevasi poissa, kunnes valitset jotain muuta."
+        }
+      ],
+      "after": [
+        "Kun Nessie on suljettu tai sen yhteys on katkennut, näytät olevasi offline, mitä tahansa olitkin valinnut."
+      ]
+    },
+    "themes": {
+      "title": "Valitse teema",
+      "text": [
+        "Kohdassa <strong>Ulkoasu</strong> → <strong>Värit</strong> valitse teema. <strong>Käytä tiimin oletusta</strong> seuraa sitä, mitä tiimisi tai organisaatiosi on asettanut; itse valitsemasi teema on tärkeämpi kuin tuo oletus."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Tummansininen navigointi valkoisen työpinnan ympärillä."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Lämpimät hiekkapinnat ja terrakotan väriset säätimet."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Luumunvärinen navigointi lähes valkoisen sivun vieressä. Puhelimella se seuraa sen sijaan puhelimen ulkoasua: tummassa tilassa hiilenharmaa tausta ja vaaleassa tilassa valkoinen tausta."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutraalit liuskekiven väriset pinnat ja selkeä sininen korostus."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Vaaleat pinnat, tumma teksti ja siniset korostukset."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Valkoiset pinnat, joissa on mustat ja harmaat säätimet."
+        },
+        {
+          "term": "Metsä, Valtameri, Auringonlasku, Ruusu, Grafiitti",
+          "meaning": "Tummat teemat vihreänä, sinivihreänä, oranssina, luumunvärisenä ja harmaana."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Suurin mahdollinen erottelu tekstille, säätimille ja pinnoille."
+        },
+        {
+          "term": "Järjestelmä",
+          "meaning": "Seuraa laitteesi vaalean tai tumman tilan asetusta."
+        }
+      ],
+      "after": [
+        "Jos organisaatiolla on omat värit tai joku on ladannut teeman, ne näkyvät samassa luettelossa. Organisaation värit asetetaan kohdassa <teams>Tiimit ja organisaatiosi</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Lataa oma teema",
+      "text": [
+        "Tiimin ylläpitäjät voivat lisätä teemoja omalle tiimilleen. Organisaation ylläpitäjät voivat lisätä niitä tiimille tai koko organisaatiolle."
+      ],
+      "steps": [
+        "Kohdassa <strong>Värit</strong> paina <strong>Lataa oma teema</strong>.",
+        "Jos tarvitset lähtökohdan, paina <strong>Lataa esimerkki</strong> ja muokkaa tiedostoa sen sisällä.",
+        "Valitse <strong>ZIP-tiedosto</strong>. Se voi olla enintään 128 KiB. Nessie näyttää teeman nimen ja värit tai kertoo, mikä tiedostossa on vialla.",
+        "Kohdassa <strong>Saatavilla</strong> valitse <strong>Tämä tiimi</strong> tai <strong>Organisaatio</strong>. Kytke <strong>Aseta oletukseksi</strong> päälle, jos ihmisten, jotka eivät ole valinneet teemaa, pitäisi saada se.",
+        "Paina <strong>Lataa</strong>."
+      ],
+      "after": [
+        "Oletuksen vaihtaminen myöhemmin: valitse se kohdassa <strong>Oletusteema</strong>. Jos hallinnoit molempia tasoja, <strong>Oletus kohteelle</strong> valitsee, kumpaa asetat, ja tiimin oletus on tärkeämpi kuin organisaation oletus.",
+        "Poistaaksesi ladatun teeman paina sen rivin poistopainiketta ja vahvista. Kaikki, jotka käyttivät sitä, saavat tiimin oletuksen."
+      ]
+    },
+    "portraits": {
+      "title": "Valitse agentin muotokuvien ulkoasu",
+      "text": [
+        "Kohdassa <strong>Ulkoasu</strong> → <strong>Agentin muotokuvat</strong> organisaation omistajat ja ylläpitäjät valitsevat tiimille <strong>Muotokuvatyylin</strong>. Muut näkevät, mitä tyyliä käytetään."
+      ],
+      "items": [
+        "Tyylit ovat <strong>Ystävälliset ammattilaiset</strong>, <strong>Valokuvarealistiset ammattilaiset</strong>, <strong>Metsäoppaat</strong>, <strong>Retro-avustajat</strong>, <strong>Lumoutunut työpöytä</strong>, <strong>Pienet Nessiet</strong> ja <strong>Täysin mukautettu</strong>.",
+        "Valitessasi <strong>Täysin mukautettu</strong> kuvaa tyylisi enintään 200 merkillä.",
+        "Omistajat ja ylläpitäjät näkevät myös tyylin <strong>Koko organisaatiolle</strong>. Tiimin oma valinta on tärkeämpi, ellei <strong>Sama tyyli kaikille tiimeille</strong> ole päällä.",
+        "Tyylin vaihtaminen tarjoaa olemassa olevien muotokuvien piirtämistä uudelleen. Vaihtaminen valmiiseen muotokuvaan on ilmaista, mutta jokainen uusi piirros veloitetaan tiimiltäsi, ja ladatut kuvat pysyvät ennallaan."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Mistä voit saada ilmoituksen",
+      "text": [
+        "Jokainen laji on alussa päällä."
+      ],
+      "terms": [
+        {
+          "term": "Kanavaviestit",
+          "meaning": "Uudet viestit kanavissa, joihin kuulut."
+        },
+        {
+          "term": "Maininnat",
+          "meaning": "Viestit, jotka mainitsevat sinut @-merkinnällä."
+        },
+        {
+          "term": "Budjettihälytykset",
+          "meaning": "Budjetti, joka saavuttaa varoitustason. Vain organisaation omistajat ja ylläpitäjät näkevät tämän kytkimen."
+        },
+        {
+          "term": "Aikataulutettujen tehtävien epäonnistumiset",
+          "meaning": "Aikataulutettu tehtävä, joka lakkasi toimimasta ja tarvitsee huomiota."
+        },
+        {
+          "term": "Sinulle osoitettu työ",
+          "meaning": "Projektityö, jonka joku muu on osoittanut sinulle."
+        },
+        {
+          "term": "Julkaistu tieto",
+          "meaning": "Tietosivut, jotka on äskettäin julkaistu paikoissa, joihin sinulla on pääsy."
+        },
+        {
+          "term": "Asiakaskanavat, jotka tarvitsevat huomiota",
+          "meaning": "Asiakaskanava pitää yhdistää uudelleen, agentti tarvitsee apua asiakkaan kanssa tai automaattiset vastaukset on keskeytetty."
+        },
+        {
+          "term": "Koodaussessiot",
+          "meaning": "Koodaussessio omalla tietokoneellasi odottaa vastaustasi, päättää vuoronsa, epäonnistuu tai sulkeutuu."
+        }
+      ],
+      "after": [
+        "Nessie ohittaa ilmoituksen vain silloin, kun sovellus on etualalla ja näyttää jo juuri tuon keskustelun tai sivun. Muualla Nessiessä saat bannerin, ja rekisteröidyt laitteesi saavat järjestelmäilmoituksen.",
+        "Mykistetty keskustelu ei lähetä push-ilmoitusta, vaikka sinut mainittaisiin. Hälytys näkyy silti kellossasi. Ylläpitäjien pakolliseksi merkitsemät ilmoitukset tavoittavat sinut myös mykistetystä keskustelusta; katso <channels>Kanavat ja yksityisviestit</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Hälytykset henkilöistä, joita valvot",
+      "text": [
+        "Tiimin ylläpitäjät näkevät myös kohdassa <strong>Ilmoitukset</strong> kohdan <strong>Valvotut jäsenet</strong>. Valitse, mistä <strong>Ahdistus</strong>-, <strong>Omat ohjeesi</strong>- ja <strong>Säännön kiertäminen</strong>-hälytyksistä saat ilmoituksen. <strong>Turvallisuus</strong>-hälytykset ovat aina päällä.",
+        "Katso <supervision>mitä kukin hälytys tarkoittaa</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Yhdistetyt tilisi",
+      "text": [
+        "<strong>Yhdistetyt tilit</strong> luettelee kirjautumiset, jotka sinulla on muissa palveluissa, yksi välilehti kutakin käyttötarkoitusta varten. Googlella on oma sivunsa, <strong>Google</strong>; katso <googleGuide>Yhdistä Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Sähköposti",
+          "meaning": "Sähköposti- ja kalenteritilisi muut kuin Google sekä se, mitä tiimisi näkee kalenteristasi."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Slack-yhteytesi."
+        },
+        {
+          "term": "Projektityökalut",
+          "meaning": "Tilit, joilla projektiesi tiketti- ja koodityökalut kirjautuvat."
+        },
+        {
+          "term": "Selaimet",
+          "meaning": "<browsers>Pilvi-selain</browsers>, jota agenttisi käyttävät, ja sivustot, joihin olet kirjannut ne."
+        },
+        {
+          "term": "Tekoälypalveluntarjoaja",
+          "meaning": "Tekoälypaketti, jonka maksat jo, tai <localModels>malli omalla tietokoneellasi</localModels>, jolla omistamiesi agenttien tulee ajaa."
+        },
+        {
+          "term": "Sovellukset",
+          "meaning": "Sovellukset, jotka yhdistit itsellesi ja joita mikä tahansa sinulle puhuva agentti saa käyttää puolestasi."
+        }
+      ],
+      "after": [
+        "Avaa tili nähdäksesi <strong>Agentit, joilla on pääsy</strong>, <strong>Tarkista käyttöoikeudet</strong> ja <strong>Käytössä</strong>, joka näyttää, mikä lakkaa toimimasta, jos tili poistuu. Slack-, Microsoft- ja Google-tileille voit myös <strong>Synkronoida uudelleen</strong>, <strong>Katkaista yhteyden</strong> tai <strong>Poista tuodut tiedot (Delete imported data)</strong>. Tuotu sisältö säilyy, kunnes poistat sen."
+      ]
+    },
+    "accountStatus": {
+      "title": "Mitä tilin tila tarkoittaa",
+      "terms": [
+        {
+          "term": "Yhdistetty",
+          "meaning": "Toimii."
+        },
+        {
+          "term": "Vaatii huomiota",
+          "meaning": "Jokin on pysähtynyt, kuten vanhentunut kirjautuminen tai tyhjentynyt palvelupaketin kiintiö. Sen vieressä oleva lause kertoo, mitä tehdä."
+        },
+        {
+          "term": "Ei valmis",
+          "meaning": "Aloitit sovelluksen yhdistämisen etkä viimeistellyt kirjautumista."
+        },
+        {
+          "term": "Kytketty pois",
+          "meaning": "Katkaistu tai kytketty pois päältä. Mikään ei käytä sitä, ennen kuin se kytketään päälle tai yhdistetään uudelleen."
+        },
+        {
+          "term": "Virhe",
+          "meaning": "Se epäonnistui. Seuraa sen vieressä olevaa lausetta, yleensä synkronoimalla tai yhdistämällä uudelleen."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Auta parantamaan Nessietä",
+      "text": [
+        "<strong>Profiilin</strong> alareunassa, jossa Nessie kerää tuotemääriä, kohdassa <strong>Auta parantamaan Nessietä</strong> on yksi kytkin: <strong>Jaa tuotemäärät</strong>. Se on oletuksena päällä ja koskee käyttämääsi selainta tai sovellusta."
+      ],
+      "items": [
+        "Lasketaan: avatut alueet, aktiivinen aika, onnistuneet tai epäonnistuneet viestilähetykset, tehtävien ja asiakirjojen luominen, alusta ja likimääräinen maa.",
+        "Ei mukana: nimet, tili- tai laitetunnisteet, viestien teksti, asiakirjojen otsikot, sivujen osoitteet tai tarkka sijainti.",
+        "Kytkemisen pois päältä tyhjentää lähettämättömät määrät. Jo yhdistettyjä päivittäisiä summia ei voi poistaa yhdeltä henkilöltä."
       ]
     }
   }

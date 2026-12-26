@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will decide what AI costs at Juniper Studio, an invented design studio. At the end the two most expensive model levels are open to admins only, one agent runs on a level you chose, you know what limits spending and you know where to read what was used.",
+      "Nessie has no budget that stops work at a figure you set. Credits are paid in advance, and work that needs them pauses when they run out."
+    ],
+    "items": [
+      "You own the organisation or are one of its admins, and you manage its billing. See <whoBills>Who can see billing</whoBills>.",
+      "Billing is set up for the organisation. See <setUp>Set up billing</setUp>.",
+      "One agent to try a level on. See <firstAgent>Create your first agent and give it a job</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Compare what the levels cost",
+    "steps": [
+      "In the left rail choose <strong>Admin</strong>, then <strong>AI models</strong>. Find <strong>Levels people choose from</strong>, which lists the levels from <strong>Low</strong> to <strong>Ultra</strong>.",
+      "Read the line on each row that shows how many replies or longer tasks a number of credits buys. A higher level buys fewer of them."
+    ],
+    "after": [
+      "The figures are estimates from current model prices, not a quote. A level that shows <strong>Not offered here.</strong> cannot be chosen, and you can ignore it below."
+    ]
+  },
+  "limit": {
+    "title": "2. Keep the expensive levels to admins",
+    "steps": [
+      "At the end of the <strong>Max</strong> row, under <strong>Organisation</strong>, choose <strong>Admins only</strong>.",
+      "Do the same on the <strong>Ultra</strong> row. Each change saves as you choose it."
+    ],
+    "after": [
+      "Only admins can now pick <strong>Max</strong> or <strong>Ultra</strong> for an agent. Anyone who could talk to an agent before still can."
+    ]
+  },
+  "agent": {
+    "title": "3. Choose a level for one agent",
+    "steps": [
+      "Choose <strong>Admin</strong>, then <strong>Agents</strong>, and press your agent. It opens on the <strong>About</strong> tab.",
+      "Under <strong>Model</strong>, choose <strong>Medium</strong>, which suits most work. The choice saves, and the agent uses it from its next run."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Set what limits spending",
+    "steps": [
+      "Choose <strong>Admin</strong>, then <strong>Usage + Billing</strong>. <strong>Credits and billing</strong> opens. Read <strong>Credit balance</strong>: this is what work can use before it pauses.",
+      "Read the line under <strong>Buy credits</strong> and <strong>Automatic top-up</strong>, which says whether automatic top-up is on. Leave it off, so nothing adds credits without you."
+    ],
+    "after": [
+      "If you later turn automatic top-up on, each option you can choose states the most it will add in a month."
+    ]
+  },
+  "usage": {
+    "title": "5. Find what was used",
+    "steps": [
+      "On <strong>Credits and billing</strong>, read <strong>Bill so far</strong> for this period’s charges.",
+      "Press <strong>View billing cycles</strong>, then <strong>View cycle</strong> on a month. <strong>Usage charges</strong> lists what consumed credits."
+    ],
+    "after": [
+      "A new organisation may have no cycle yet. The page then says <strong>No billing cycles are available yet.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "On <strong>AI models</strong>, the <strong>Max</strong> and <strong>Ultra</strong> rows show <strong>Admins only</strong>, and your agent’s <strong>Model</strong> shows <strong>Medium</strong>."
+    ],
+    "items": [
+      "You cannot change who may choose a level: only organisation owners and admins can set the <strong>Organisation</strong> column. See <access>Who can choose a level</access>.",
+      "<strong>Buy credits</strong> and <strong>Automatic top-up</strong> cannot be pressed, or the page is not shown to you: ask the person who manages billing. See <whoBills>Who can see billing</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<budgets>Credit budgets</budgets> explains what an older budget shows and why it does not stop work.",
+      "<topUp>Buy credits or set up automatic top-up</topUp>.",
+      "<levels>Model levels</levels> and <thinking>Thinking</thinking> explain what each choice changes.",
+      "<ownModel>Run an agent on a model on your own computer</ownModel>, which does not use your organisation’s credits."
+    ]
+  }
+}

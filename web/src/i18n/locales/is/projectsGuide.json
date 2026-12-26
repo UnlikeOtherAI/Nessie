@@ -9,9 +9,9 @@
     "title": "Hvar þau eru",
     "items": [
       "<strong>Verkefni</strong> í aðalleiðsögninni listar verkefnin í teyminu þínu. Opnaðu eitt til að komast í <strong>Yfirlit</strong>, <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong> og <strong>Stillingar</strong>.",
-      "<strong>Browse all projects</strong>, undir listanum, sýnir verkefni í núverandi teyminu þínu, þar á meðal opinber verkefni sem þú hefur ekki gengið í.",
+      "<strong>Browse all projects</strong>, undir listanum, opnar síðuna <strong>Öll verkefni</strong>. Hún sýnir opin verkefni núverandi teymis þíns, líka þau sem þú hefur ekki gengið í, og verkefnin sem þú ert í. Lokuð verkefni sem þú ert ekki í birtast ekki, nema þú sért eigandi eða stjórnandi stofnunar.",
       "<strong>Nýtt verkefni</strong>, undir listanum, og <strong>Búa til nýtt</strong> → <strong>Verkefni</strong> byrja bæði nýtt.",
-      "Í síma skaltu nota útvíkkaða verkefnið í <strong>Projects</strong> til að velja hluta þess."
+      "Í síma notarðu stækkaða verkefnið undir <strong>Verkefni</strong> til að velja hluta þess; sjá <phone>Spjöld og verkefni í síma</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Bíður eftir svari frá manneskju</strong>: umboðsmaður hefur spurt spurningar eða þarfnast samþykkis.",
       "<strong>Bíður eftir öðrum verkmiða</strong>: verkmiði sem hann byggir á er ekki kláraður.",
       "<strong>Sameinað, en enn Í vinnslu</strong>: kóðinn er sameinaður, en verkmiðinn var ekki lokaður.",
+      "<strong>Gervigreindarlíkan umboðsmannsins er ekki tiltækt</strong> eða <strong>Síðasta keyrsla umboðsmannsins mistókst</strong>: umboðsmaðurinn reyndi að vinna að verkmiðanum en gat það ekki. Hann reynir aftur innan klukkustundar.",
       "<strong>Umboðsmaðurinn er ekki byrjaður</strong> eða <strong>Umboðsmaðurinn hætti að vinna að því</strong>: verkmiðinn tilheyrir umboðsmanni, en engin vinna er í gangi.",
       "<strong>Ekkert þokast áfram</strong>: umboðsmaður vinnur að verkmiðanum, en ekkert hefur gerst í að minnsta kosti klukkustund og ekkert er á dagskrá.",
       "<strong>Engin virkni</strong>: enginn hefur snert verkmiðann í þrjá daga."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Verkefni sem deilt er með öðru teymi",
     "text": [
-      "Þegar borði í verkefni er deilt með öðru teymi birtist lítil mynd þess teymis við nafn verkefnisins í listum og efst í verkefninu. Borð sem þú fékkst sýnir mynd teymisins sem það kom frá."
+      "Þegar spjald í verkefni er deilt með öðru teymi birtist litla mynd þess teymis við hlið heitis verkefnisins í listum og efst á verkefninu. Spjald sem þú fékkst sýnir mynd teymisins sem það kom frá. Deiling er eitthvað sem manneskja gerir viljandi; sjá <share>Deildu spjaldi með öðru teymi</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Heiti, lýsing og mynd",
     "text": [
-      "Undir <strong>Settings</strong> → <strong>General</strong> skaltu breyta <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins. Veldu emoji eða hlaðið upp mynd. Breytingar vistast um leið og þú gerir þær."
+      "Breyttu <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins undir <strong>Stillingar</strong> → <strong>General</strong>. Valmyndin á línu verkefnisins undir <strong>Verkefni</strong> opnar sömu síðu með <strong>Project settings</strong>. Breytingar vistast jafnóðum og þú gerir þær."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> → <strong>Almennt</strong> verkefnisins.",
+      "Til að endurnefna það skaltu skrifa nýtt <strong>Name</strong>.",
+      "Fyrir tjáningartákn skaltu velja <strong>Choose emoji</strong>, eða <strong>Change emoji</strong> ef það er þegar með eitt, og velja eitt.",
+      "Fyrir ljósmynd skaltu velja <strong>Hlaða upp mynd</strong>, eða <strong>Skipta um mynd</strong>. Dragðu myndina til að staðsetja hana, zoomaðu með sleðanum og veldu <strong>Use photo</strong>."
+    ],
+    "after": [
+      "Verkefni hefur annaðhvort tjáningartákn eða ljósmynd, ekki hvort tveggja: ef þú velur eitt kemur það í stað hins. Myndir geta verið PNG- eða JPG-skrár, og ferkantaðar myndir virka best."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Staðfesting á útgefnum vef",
-    "text": "Veldu útgefinn HTTPS-vef og, ef þarf, prófunarborð teymisins í verkefnisstillingum. Beiðnin helst opin þar til athuganir standast."
+    "text": [
+      "Live verification heldur miða úr Done þar til athugun á birtu vefsíðunni hefur staðist, þannig að sameinuð breyting telst aðeins lokið þegar hún virkar þar sem fólk notar hana."
+    ],
+    "steps": [
+      "Opnaðu <strong>Settings</strong> → <strong>Live verification</strong> í verkefninu.",
+      "Undir <strong>Deployed site</strong> skaltu slá inn HTTPS-vistfang birtu API-þjónustunnar. Það verður að segja hvaða útgáfu það keyrir.",
+      "Ef athuganir eiga að búa til miða skaltu velja <strong>Test project (optional)</strong> og <strong>Test board</strong>.",
+      "Fylltu inn <strong>Forgejo repository</strong> aðeins ef þú vilt skrá sameiningar í Forgejo handvirkt.",
+      "Veldu <strong>Save</strong>."
+    ],
+    "after": [
+      "Til að vista þessar stillingar þarftu að vera eigandi eða stjórnandi teymis sem getur líka breytt verkefninu. Þegar fyrsta vefsíðan hefur verið vistuð krefst verkefnið live verification. <strong>Clear target</strong> fjarlægir vefsíðuna, og miðar sem krefjast athugunar bíða þar til þú setur nýja."
+    ]
   },
   "qualityReadiness": {
     "title": "Skortur á rakjanleika hugbúnaðar og verkfræðimerki",
     "text": [
       "Í hugbúnaðarverkefnum sýnir <strong>Yfirlit</strong> fjögur róleg rekstrarkort þegar eitthvað krefst athygli — <strong>Krefst aðgerða þinna</strong>, <strong>Lifandi verkfræðipúls</strong>, <strong>Álag frá viðskiptavinum og framleiðslu</strong> og <strong>Endurtekin mistök umboðsmanna</strong> (með eins-smells aðgerðum <strong>Merkja virka</strong> og <strong>Leggja niður</strong>) — auk rakningarathugana sem vantar fyrir villurakningu, hrunskýrslur (svo sem Sentry), netþjónavöktun, vörugreiningu eða endurgjöf viðskiptavina, lifandi sannprófunarmarkmið og <code>development.md</code>. Hver lína opnar uppsetninguna beint.",
       "Veldu <strong>Ekki þörf</strong> við atriði sem eiga ekki við, eða feldu athuganirnar fyrir verkefni sem eru ekki hugbúnaður. Endurheimtu atriði eða kveiktu á athugunum fyrir nýtt verkefni í <strong>Stillingar</strong> → <strong>Almennt</strong>. Sjá <cto>CTO og verkfræði</cto> fyrir allan handbókar-, endurlits- og MCP-leiðarvísinn."
+    ]
+  },
+  "star": {
+    "title": "Stjörnumerktu verkefni",
+    "text": [
+      "Stjörnumerking heldur þeim verkefnum sem þú notar mest efst í <strong>Verkefni</strong>. Stjörnumerkingar eru þínar; þær breyta engu sem aðrir sjá."
+    ],
+    "steps": [
+      "Í <strong>Verkefni</strong> velurðu stjörnuna á línu verkefnisins. Í síma- og spjaldtölvuforritunum opnarðu valmyndina á línunni og bætir því við <strong>Stjörnumerkt</strong> þar.",
+      "Verkefnið færist í <strong>Stjörnumerkt</strong>, fyrir ofan hin verkefnin.",
+      "Til að fjarlægja stjörnuna opnarðu valmyndina á línu verkefnisins undir <strong>Stjörnumerkt</strong> og velur að fjarlægja það úr <strong>Stjörnumerkt</strong>."
+    ],
+    "after": [
+      "Verkefni sem hefur verið geymt er ekki stjörnumerkt."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Bjóddu gesti í verkefni",
+    "text": [
+      "Gestur er einhver utan teymisins sem vinnur aðeins í þeim verkefnum sem þú velur. Eigendur og stjórnendur teyma geta boðið einum úr verkefninu; <guests>Bjóddu gesti í valin verkefni</guests> segir hvað gestur getur séð."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> → <strong>Fólk</strong> í verkefninu og veldu <strong>Bjóða gesti</strong>.",
+      "Sláðu inn netfangið hans, athugaðu að réttu verkefnin séu hökuð og veldu <strong>Senda boð</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Deildu tölvu með verkefni",
+    "text": [
+      "Tölvu sem er tengd með Nessie Computer er hægt að deila með verkefni, þannig að meðlimir þess geti notað hana í vinnu verkefnisins. <computers>Nessie Computer</computers> útskýrir hvernig tengja á tölvu."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> → <strong>Computers</strong> í verkefninu og veldu <strong>Deildu tölvu</strong>.",
+      "Veldu eina af tölvunum sem þú tengdir. Hún opnast á flipanum <strong>Fólk</strong>. Fyrir tölvu sem einhver annar deildi með þér sem stjórnanda velurðu <strong>All computers</strong> og opnar hana þaðan.",
+      "Undir <strong>Verkefni</strong> velurðu verkefnið í <strong>Choose a project</strong> og síðan <strong>Add project</strong>."
+    ],
+    "after": [
+      "Að deila tölvu með verkefni gerir líka stjórnendum teymisins kleift að stýra henni. Til að hætta velurðu <strong>Remove</strong> við hliðina á verkefninu á sama flipa."
+    ]
+  },
+  "liveEvals": {
+    "title": "Bættu live athugun við miða",
+    "steps": [
+      "Opnaðu miðann og finndu <strong>Staðfestingar</strong>.",
+      "Skrifaðu athugunina í <strong>New eval</strong>.",
+      "Veldu <strong>Eval method</strong>.",
+      "Veldu <strong>Add eval</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Gátlisti",
+        "meaning": "Venjuleg Eval sem manneskja eða umboðsmaður hakar við. Þetta er ekki live athugun."
+      },
+      {
+        "term": "HTTPS-svar",
+        "meaning": "Nessie biður um <strong>Request path</strong> á birtu vefsíðunni og leitar að <strong>Expected response text</strong> í árangursríku svari."
+      },
+      {
+        "term": "Búa til og geyma tilraunamiða",
+        "meaning": "Nessie býr til tilraunamiða á prófunarspjaldinu í gegnum birtu vefsíðuna, les hann og geymir hann. Þetta virkar aðeins þegar birta vefsíðan er sami Nessie og þú vinnur í."
+      },
+      {
+        "term": "Athugað ferli",
+        "meaning": "Einhver annar en sá sem skrifaði breytinguna prófar hana og skráir hvað gerðist. Undir <strong>Possible blocked step</strong> geturðu sagt að það kunni að þurfa <strong>Needs a person to click</strong>, <strong>Needs a device</strong> eða <strong>Þarf ytri aðgang eða lykil</strong>."
+      }
+    ],
+    "after": [
+      "Hver sem getur breytt verkefninu getur bætt við live athugun. Að breyta eða fjarlægja hana er fyrir eigendur og stjórnendur teymis. Miði sem þegar er í Done þarf fyrst að opna aftur. Live athugun gerir það að verkum að miðinn krefst staðfestingar jafnvel áður en verkefnið er með birta vefsíðu."
+    ]
+  },
+  "liveResults": {
+    "title": "Keyrðu athugunina og lestu niðurstöðuna",
+    "text": [
+      "Reiturinn <strong>Live verification</strong> á miðanum sýnir stöðuna, birtu vefsíðuna, sameinuðu og birtu commitin og niðurstöðu hverrar athugunar."
+    ],
+    "steps": [
+      "Bíddu þar til birta vefsíðan sýnir sameinuðu breytinguna, veldu síðan <strong>Check again</strong>. Hver sem getur breytt miðanum getur gert þetta.",
+      "Fyrir athugað ferli velurðu niðurstöðuna, skrifar <strong>Observed result</strong> og velur <strong>Record result</strong>. Eigendur og stjórnendur teyma, og úthlutaður prófunarumboðsmaður, geta skráð hana.",
+      "Ef skref er stöðvað skaltu gera það skref sjálf/ur, velja <strong>Check again</strong> og skrá nýju niðurstöðuna."
+    ],
+    "terms": [
+      {
+        "term": "Setja upp staðfestingu",
+        "meaning": "Verkefnið er ekki enn með birta vefsíðu. Miðinn helst úr Done."
+      },
+      {
+        "term": "Bíður eftir útgáfu",
+        "meaning": "Vefsíðan sýnir ekki enn sameinuðu breytinguna."
+      },
+      {
+        "term": "Bíður eftir live staðfestingu",
+        "meaning": "Útgáfan sem birt er hefur verið staðfest. Live Evals þurfa enn að standast."
+      },
+      {
+        "term": "Live athugun mistókst",
+        "meaning": "Miðinn er aftur kominn í In progress. Lestu bilunina áður en þú undirbýrð lagfæringu."
+      },
+      {
+        "term": "Live-blocked",
+        "meaning": "Einhver þarf að ljúka skrefi. Miðinn helst úr Done."
+      },
+      {
+        "term": "Verified live",
+        "meaning": "Athuganirnar stóðust og miðinn getur færst í Done."
+      }
+    ],
+    "after": [
+      "Eigendur og stjórnendur teyma sjá líka <strong>Merge record and tester</strong> á miðanum. Þar velja þeir <strong>Writer agent</strong> og <strong>Independent tester agent</strong>, og síðan <strong>Assign tester</strong>. Umboðsmaður sem skrifaði breytinguna getur ekki prófað hana.",
+      "Fyrir miða sem vinnan var ekki afhent í gegnum tengda geymslu, og í verkefni þar sem Forgejo-geymsla er stillt, geta þeir líka slegið inn <strong>Merged Forgejo pull request</strong> og allan <strong>Merged commit</strong>, og valið síðan <strong>Record merge</strong>. Miðinn sýnir hver skráði hana og segir <strong>Sameining ekki staðfest af hýsingaraðila</strong>."
     ]
   }
 }

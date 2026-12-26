@@ -10,17 +10,22 @@
     "access": "UOA:n on voitava hakea rajapinnan allekirjoitetut asetukset ja julkiset avaimet HTTPS-yhteydellä julkisesta osoitteesta. Jos rajapinnalla on vain yksityinen osoite, testaa palvelut erikseen ja kerro, mikä estää kirjautumisen."
   },
   "needs": {
-    "heading": "Aja Nessietä omalla koneellasi",
-    "intro": "Jos haluat yhdistää tietokoneen olemassa olevaan tiimiin, <computers>asenna Nessie Computer</computers>. Koko alustaa ajaaksesi noudata alla olevia vaiheita.",
-    "open": "Kun palvelut ovat valmiina, avaa <app>Nessie</app> tällä koneella. Luo ensimmäinen omistajatili rajapinnan antamalla yksityisellä käyttöönottolinkillä. Pidä tämä paikallinen asennus poissa julkisesta internetistä.",
+    "heading": "Asenna Nessie omalle tietokoneellesi",
+    "intro": "Tämä ajaa koko alustan yhdellä koneella, käytettäväksi sillä koneella. Jos haluat yhdistää tietokoneen olemassa olevaan tiimiin, <computers>asenna Nessie Computer</computers>. Tarvitset:",
+    "open": "Avaa <app>Nessie</app> tällä koneella. Luodaksesi ensimmäisen tilin avaa kertakäyttöinen asetuslinkki, joka on kirjoitettu yksityiseen lokiin. Pidä tämä asennus poissa julkisesta internetistä. Loki on tässä:",
     "production": "Käyttöönotto palvelimella",
     "items": [
       "<strong>PostgreSQL ja <code>pgvector</code>.</strong> Tämä on välttämätön eikä korvattavissa — migraatiot suorittavat <code>CREATE EXTENSION vector</code> -komennon ja luovat <code>vector(1024)</code>-sarakkeet. Tuotannossa käytetään <code>pgvector/pgvector:pg17</code>-kuvaa.",
-      "<strong>Node 22 ja pnpm.</strong> Jokainen hakemiston <code>infrastructure/docker/</code> Dockerfile rakentuu <code>node:22-slim</code>-kuvan päälle, ja repositorio lukitsee paketinhallinnan juuren <code>package.json</code>-tiedostossa (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 tai 24 ja pnpm.</strong> Jokainen Dockerfile hakemistossa <code>infrastructure/docker/</code> rakentuu kuvan <code>node:22-slim</code> päälle, ja repositorio lukitsee pakettihallinnan juurihakemiston tiedostossa <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>OpenAI-yhteensopiva mallipäätepiste ja sen avain.</strong> Sekä agentit että upotukset käyttävät sitä. Katso alla oleva kohta ”Päättelyn määrittäminen”.",
       "<strong>S3-yhteensopiva objektitallennus</strong> kaikissa muissa kuin paikallisissa kehittäjäkäyttöönotossa. Paikalliselle levylle tallentaminen estetään <code>local</code>-tilan ulkopuolella, ja esto pysäyttää käynnistyksen eikä johda vajaatoimiseen käynnistykseen — katso ”Yksi kone vai hallittu pilvi”."
     ],
-    "tooling": "Docker ja käänteinen välityspalvelin tarvitaan jäljempänä kuvattuun konttikäyttöönottoon. Internetistä tavoitettavalle palvelulle tarvitaan lisäksi verkkotunnus ja TLS."
+    "tooling": "Docker ja käänteinen välityspalvelin tarvitaan jäljempänä kuvattuun konttikäyttöönottoon. Internetistä tavoitettavalle palvelulle tarvitaan lisäksi verkkotunnus ja TLS.",
+    "ports": "Porttien 5454 ja 5455 on oltava vapaina, tai aseta <code>NESSIE_API_PORT</code> ja <code>NESSIE_ADMIN_PORT</code> kahteen muuhun vapaaseen porttiin ja käytä osoitetta, jonka skripti tulostaa. Aja se tavallisena käyttäjänä, ei root-käyttäjänä, ja joka kerta samana käyttäjänä. Käytä tuoretta kopiota ja terminaalia, jossa ei ole tunnuksia toisesta käyttöönotosta. GitHub-tiliä tai Remember-tiliä ei tarvita.",
+    "run": "Kloonaa repositorio ja aja asennusskripti. Se asentaa lukitut paketit, rakentaa Nessien, käynnistää PostgreSQL:n Dockerissa, valmistelee tietokannan ja käynnistää sovelluksen. Jätä terminaali auki:",
+    "ready": "Odota viestiä, jonka mukaan Nessie on valmis. Tarkista sitten se toisesta terminaalista. Toimiva asennus vastaa <code>\"ready\":true</code>. Tämä tarkistaa Nessien ja sen tietokannan, ei mitään mallia tai muuta yhdistämääsi palvelua:",
+    "owner": "Luo omistajan tili omalla sähköpostiosoitteellasi ja salasanalla, jota et käytä missään muualla. Älä koskaan jaa linkkiä tai lokia. Jos linkki on vanhentunut, pysäytä sovellus ja käynnistä se uudelleen, niin saat uuden.",
+    "failed": "Jos skripti pysähtyy ennen kuin Nessie on valmis, lue sama loki."
   },
   "components": {
     "heading": "Komponentit ja niiden yhteistoiminta",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Päättelyn määrittäminen",
     "chat": "Keskustelu käyttää OpenAI-yhteensopivaa rajapintaa. <code>NESSIE_MODEL_BASE_URL</code> määrittää päätepisteen, <code>NESSIE_MODEL_API_KEY</code> tunnisteavaimen ja <code>NESSIE_MODEL_PROVIDER</code> sovittimen — Nessie sisältää sovittimet palveluille <code>openai</code>, <code>kimi</code> ja <code>deepseek</code>. Muihin palveluihin yhdistetään yleisellä OpenAI-yhteensopivalla liittimellä. <code>NESSIE_MODEL_NAME</code> asettaa käyttöönoton oletusmallin, mutta yksittäiselle agentille valittu malli menee sen edelle.",
-    "embeddings": "<strong>Upotukset reititetään erikseen</strong>, koska keskustelumalli ei välttämättä tarjoa niitä lainkaan — esimerkiksi DeepSeekillä ei ole upotuspäätepistettä. Jokainen määrittämätön <code>NESSIE_EMBEDDING_*</code>-kenttä perii keskustelupalvelun asetuksen, joten jos niitä ei aseteta, upotukset tehdään keskustelupäätepisteen kautta. Jos keskustelupalvelu ei tue upotuksia, määritä <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja palvelun mukaan reitittävässä välityspalvelimessa myös palvelupolun osa. Virheellinen määritys ei aiheuta selvää virhettä: muistin haku ja tietämyskannan haku siirtyvät leksikaaliseen hakuun ja jatkavat toimintaansa samalla kun ne kirjaavat lokiin <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Upotukset reititetään erikseen</strong>, koska keskustelumalli ei välttämättä tarjoa niitä lainkaan — esimerkiksi DeepSeekillä ei ole upotuspäätepistettä. Jokainen määrittämätön <code>NESSIE_EMBEDDING_*</code>-kenttä perii keskustelupalvelun asetuksen, joten jos niitä ei aseteta, upotukset tehdään keskustelupäätepisteen kautta. Jos keskustelupalvelu ei tue upotuksia, määritä <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja palvelun mukaan reitittävässä välityspalvelimessa myös palvelupolun osa. Virheellinen määritys ei aiheuta selvää virhettä: muistin haku ja tietämyskannan haku siirtyvät leksikaaliseen hakuun ja jatkavat toimintaansa samalla kun ne kirjaavat lokiin <code>kb_search: query embedding failed</code>.",
+    "local": "Yhden koneen asennus käyttää samalla koneella olevaa Ollamaa, ellet aseta näitä. Katso <local>Anna agenteille malli</local>."
   },
   "signIn": {
     "mobileLaunch": "Jos sinun on kirjauduttava uudelleen, sovellus avaa kirjautumisnäytön. Vaihda tiimiä koko sovelluksessa yläreunan tiimivalikosta. Kun vaihdat teemaa tai keskittymistilaa yhdellä laitteella, muutos näkyy myös muilla laitteilla, joilla olet kirjautuneena.",
@@ -150,6 +156,52 @@
     "title": "Etsi joukkue, johon sinut kutsuttiin",
     "text": [
       "Jos et näe tiimiä sisäänkirjautumisen jälkeen, tarkista, että käytit kutsuttua tiliä ja avaa alkuperäinen kutsu uudelleen. Jos et vieläkään pääse sisään, pyydä sinut kutsujaa tarkistamaan osoite ja tiimisi käyttöoikeus."
+    ]
+  },
+  "choose": {
+    "title": "Valitse, miten Nessie ajetaan",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Me ajamme sen, ja kirjaudut sisään selaimestasi. Aloita kohdasta <cloud>Aloita Nessie Cloudin kanssa</cloud>."
+      },
+      {
+        "term": "Oma yksi tietokone",
+        "meaning": "Koko alusta Linux- tai macOS-koneella, käytettäväksi sillä koneella. Katso <local>Asenna Nessie omalle tietokoneellesi</local>."
+      },
+      {
+        "term": "Palvelin tiimillesi",
+        "meaning": "Ajat sen omassa infrastruktuurissasi yhden kirjautumisen, verkkotunnuksen ja objektitallennuksen kanssa. Katso <server>Käyttöönotto palvelimelle</server>."
+      },
+      {
+        "term": "Yhdistä vain tietokone",
+        "meaning": "Tiimilläsi on jo Nessie, ja haluat sen agenttien työskentelevän koneellasi. <computers>Asenna Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Jos ajat Nessien itse, <licence>Nessie Source License</licence> määrittää ehdot: saat kaikki ominaisuudet, mukana on rajaton määrä ihmisiä ja agentteja, maksat oman palvelinkapasiteettisi ja yhdistämiesi palvelujen kulut, ja jotkin organisaatiot tarvitsevat maksullisen lisenssin."
+    ]
+  },
+  "localModel": {
+    "title": "Anna agenteille malli",
+    "text": [
+      "Nessie käynnistyy, ja voit luoda omistajan tilin ilman mallia, mutta agentit tarvitsevat mallin vastatakseen. Oletuksena paikallinen asennus käyttää samalla koneella olevaa <ollama>Ollamaa</ollama> tässä osoitteessa:"
+    ],
+    "steps": [
+      "Asenna ja käynnistä Ollama.",
+      "Vedä toisessa terminaalissa keskustelumalli ja upotusmalli. Asennusskripti ei lataa niitä."
+    ],
+    "after": [
+      "Jos haluat käyttää toista palveluntarjoajaa, aseta <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> ja <code>NESSIE_MODEL_API_KEY</code> ennen Nessien käynnistämistä. Upotusmallin on palautettava 1 024 lukua. Katso <inference>Päättelyn määrittäminen</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Pysäytä, käynnistä uudelleen ja varmuuskopioi",
+    "text": [
+      "Paina Ctrl+C ensimmäisessä terminaalissa pysäyttääksesi Nessien. Käynnistääksesi sen uudelleen aja tämä kopiohakemistosta:"
+    ],
+    "after": [
+      "Ennen päivittämistä varmuuskopioi kaksi asiaa yhtä aikaa: tietokanta, joka on omassa Docker-volyymissaan, ja koko <code>~/.nessie/self-host</code>-kansio, joka sisältää ladatut tiedostosi ja avaimet, joilla suojattu data avataan. Pidä varmuuskopiot yksityisinä. Jos poistat volyymin tai menetät avaimet, dataa ei ehkä saada takaisin."
     ]
   }
 }

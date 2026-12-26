@@ -147,7 +147,7 @@
       "Open <dev>Dev → Modelvoorkeuren</dev> om te bepalen welke modellen en inspanningsniveaus planning, implementatie, snelle fixes en onafhankelijke reviews uitvoeren op je gekoppelde computers.",
       "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP.",
       "Standaard vraagt een CTO-agent om één onafhankelijke reviewer voor een kleine wijziging die makkelijk terug te draaien is. Hij vraagt er twee, uit verschillende modelfamilies, als een wijziging inloggen, rechten, facturering, geheimen of opgeslagen gegevens raakt, of als het risico onduidelijk is. Je eigen reviewregels gaan altijd voor.",
-      "Een review stopt na drie rondes, tenzij je project een andere limiet instelt. Blijft er een ernstig probleem over, dan legt de agent het met een aanbeveling aan je voor in plaats van een nieuwe ronde te starten."
+      "Een review wordt herhaald tot er geen ernstig probleem meer over is en alle afgesproken controles slagen, tenzij je project een limiet stelt. Komt hetzelfde probleem steeds terug, dan probeert de agent een andere aanpak. Hij komt alleen bij jou als de beslissing aan jou is."
     ]
   },
   "learning": {
@@ -225,6 +225,16 @@
       [
         "<strong>Trace-gebaseerde retro-diagnostiek</strong><br/>Bekijk recente fout-hotspots van tools, herhaalde retry-lussen en het effect van regels voor/na",
         "<code>nessie_retro_run_traces</code>",
+        "Lezen<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Coderingssessies</strong><br/>Lees T3-sessies, start en orden draden, en vraag om eerdere T3-geschiedenis te importeren. Goedkeuren, inschrijven en bevestigen op de computer blijven bij jou",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lezen / Schrijven<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Toon de builds van het team en lees er één. Alleen iemand met regie kan een build stoppen, op de pagina ervan in Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
         "Lezen<br/><code>coding_sessions_read</code>"
       ]
     ],

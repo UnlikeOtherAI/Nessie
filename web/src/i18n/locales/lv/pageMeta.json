@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentācija",
     "categories": {
+      "tutorials": {
+        "label": "Pamācības",
+        "summary": "Soli pa solim vadlīnijas pirmajiem darbiem, ko jauna komanda veic Nessie."
+      },
+      "chat": {
+        "label": "Komandas tērzēšana",
+        "summary": "Runājiet kanālos un tiešajās ziņās, zvaniet viens otram un sekojiet pastam un nelasītajām sarunām."
+      },
       "agents": {
         "label": "Aģenti",
         "summary": "Izveidojiet aģentus, runājiet ar tiem un liekiet tiem strādāt pēc grafikiem un notikumiem."
@@ -18,13 +26,21 @@
         "label": "Klienti un pārdošana",
         "summary": "Atbildiet klientiem visos kanālos, uzturiet CRM un sazinieties ar sarakstiem."
       },
+      "finance": {
+        "label": "Finanses",
+        "summary": "Vediet kases grāmatu, sūtiet rēķinus, maksājiet piegādātājiem, kārtojiet algas un slēdziet mēnesi."
+      },
       "computers": {
         "label": "Datori",
         "summary": "Dodiet aģentiem reālu datoru un ļaujiet tiem strādāt ar jau esošajiem AI modeļiem."
       },
+      "admin": {
+        "label": "Administrēšana",
+        "summary": "Pārvaldiet cilvēkus, komandas, drošību, AI modeļus un norēķinus savai organizācijai."
+      },
       "connect": {
         "label": "Instalēt un savienot",
-        "summary": "Instalējiet Nessie, izmantojiet tā API un savienojiet ChatGPT, Claude un MCP rīkus."
+        "summary": "Instalējiet Nessie, iepazīstieties ar to, izmantojiet tā API un pieslēdziet ChatGPT, Claude un MCP rīkus."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM un klientu kanāli",
       "title": "CRM un visi klientu kanāli, kas ir kopīgi ar jūsu aģentiem",
       "summary": "Viens CRM cilvēkiem un aģentiem: vietnes tērzēšana, īsziņas, Facebook, Instagram, koplietojamas pastkastes, jaunumu vēstules un sociālie tīkli."
+    },
+    "teamFinance": {
+      "navLabel": "Komandas finanses",
+      "title": "Veiciet komandas grāmatvedību ar Nessie Finance",
+      "summary": "Redziet, cik klients vēl parādā, atrodiet izdevumam piederošo čeku un salīdziniet grāmatas ar bankas izrakstu."
     },
     "employees": {
       "navLabel": "Digitālie darbinieki",
@@ -197,11 +218,6 @@
       "title": "Sinhronizēt dokumentus ar datoru",
       "summary": "Glabājiet komandas dokumentu kopiju sava datora mapē un sinhronizējiet izmaiņas abos virzienos."
     },
-    "teamFinance": {
-      "navLabel": "Komandas finanses",
-      "title": "Veiciet komandas grāmatvedību ar Nessie Finance",
-      "summary": "Redziet, cik klients vēl parādā, atrodiet izdevumam piederošo čeku un salīdziniet grāmatas ar bankas izrakstu."
-    },
     "sharedDocuments": {
       "navLabel": "Koplietojamie dokumenti",
       "title": "Koplietojami dokumenti aģentu darbam",
@@ -296,6 +312,226 @@
       "navLabel": "Iesūtne",
       "title": "E-pasts un nelasītais Iesūtnē",
       "summary": "Savienojiet pastkastes, kārtojiet un atbildiet uz e-pastu un pārvērtiet ziņas darbā."
+    },
+    "financeGuide": {
+      "navLabel": "Finanses",
+      "title": "Vediet savas komandas naudas uzskaiti",
+      "summary": "Atveriet Finance, pieņemiet noteikumus, izvēlieties, kas drīkst izmantot grāmatas, un iestatiet savus uzņēmumus."
+    },
+    "financeCash": {
+      "navLabel": "Kases grāmata",
+      "title": "Reģistrējiet naudu un glabājiet kvītis",
+      "summary": "Pievienojiet kontus, reģistrējiet darījumus, glabājiet kvītis, izmantojiet veidnes un grafikus un labojiet kļūdas."
+    },
+    "financeBank": {
+      "navLabel": "Banka un saskaņošana",
+      "title": "Salīdziniet savas grāmatas ar banku",
+      "summary": "Pieslēdziet banku, lai redzētu atlikumus, importētu izrakstus, saskaņotu rindas un slēgtu periodu."
+    },
+    "financeSuppliers": {
+      "navLabel": "Piegādātāji un rēķini",
+      "title": "Sekojiet piegādātāju rēķiniem un tam, ko esat parādā",
+      "summary": "Pievienojiet piegādātājus, reģistrējiet rēķinus, maksājumus un kredītus un redziet, kas jāsamaksā."
+    },
+    "financeInvoicing": {
+      "navLabel": "Rēķini un maksājumi",
+      "title": "Izrakstiet rēķinus klientiem un reģistrējiet, ko viņi samaksā",
+      "summary": "Iestatiet izrakstītāja datus, izrakstiet numurētus rēķinus un kredītrēķinus, reģistrējiet maksājumus un redziet, cik katrs klients ir parādā."
+    },
+    "financeLedger": {
+      "navLabel": "Virsgrāmata un pārskati",
+      "title": "Vediet grāmatas, veidojiet pārskatus un slēdziet mēnesi",
+      "summary": "Iestatiet galveno virsgrāmatu, ievadiet ierakstus, lasiet kases un grāmatvedības pārskatus un nosūtiet grāmatvedim mēneša ierakstus."
+    },
+    "financePayroll": {
+      "navLabel": "Algas",
+      "title": "Aprēķināt darba algu",
+      "summary": "Iestatiet darba devējus un algu lomas, veiciet un apstipriniet izmaksas, izsniedziet algas lapiņas un reģistrējiet, kam ir izmaksāts."
+    },
+    "financeCompliance": {
+      "navLabel": "Atbilstība un reģistri",
+      "title": "Sekojiet iesniegšanas termiņiem un reģistru izmaiņām",
+      "summary": "Uzturiet katra uzņēmuma iesniegšanas termiņus ar atgādinājumiem, sekojiet valsts reģistriem un skatiet, ko katra valsts prasa."
+    },
+    "financeAgents": {
+      "navLabel": "Aģenti un apstiprinājumi",
+      "title": "Izmantojiet aģentus un pieslēgtās programmas ar Finance",
+      "summary": "Apstipriniet to, ko programma ierosina, pieslēdziet Xero, liekiet CFO aģentam strādāt un izmantojiet Finance no Claude vai ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanāli un ziņas",
+      "title": "Runājiet ar komandu kanālos un tiešajās ziņās",
+      "summary": "Veidojiet kanālus un pievienojieties tiem, sūtiet tiešās ziņas, atbildiet pavedienos un izvēlieties, kā aģenti atbild."
+    },
+    "callsGuide": {
+      "navLabel": "Zvani",
+      "title": "Sāciet un atbildiet uz zvaniem",
+      "summary": "Zvaniet sarunas dalībniekiem, atbildiet vai noraidiet zvanus un izvēlieties Google Meet, Jitsi vai Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Darbplūsmas",
+      "title": "Palaidiet fiksētu soļu secību ar darbplūsmu",
+      "summary": "Zīmējiet, testējiet, instalējiet un palaidiet darbplūsmas Nessie, palaidiet tās automātiski un labojiet neizdevušos palaišanu."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Partiju darbi",
+      "title": "Apstrādājiet sarakstu ar partiju darbu",
+      "summary": "Dodiet modelim failu vai vienumu sarakstu, lai tas tos apstrādātu pa vienam, un saglabājiet katru rezultātu."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-pasts un paraksti",
+      "title": "Iestatiet uzņēmuma e-pasta adreses un parakstus",
+      "summary": "Pievienojiet komandas e-pasta adreses, izvēlieties, kas tās izmanto, un dodiet izejošajam e-pastam uzņēmuma parakstu."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Tālruņu numuri",
+      "title": "Pārvaldiet tālruņu numurus, īsziņas un zvanus",
+      "summary": "Pievienojiet uzņēmuma tālruņa numuru, izvēlieties, kas atbild uz tā īsziņām un zvaniem, un pārbaudiet, cik maksā zvani."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kontaktu veidlapas",
+      "title": "Pieņemiet ziņas ar kontaktveidlapu",
+      "summary": "Izveidojiet kontaktu veidlapu savai mājaslapai un lasiet ziņas, ko cilvēki caur to nosūta."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Izpēte ar DeepWater",
+      "title": "Izpētiet jautājumu ar DeepWater",
+      "summary": "Vienojieties ar DeepWater, ko pētīt, sekojiet tā progresam un tad izlasiet ziņojumu un pārbaudiet tā avotus sadaļā Documents."
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI modeļi un izmaksas",
+      "title": "Izvēlieties AI modeļus un skatiet, cik tie maksā",
+      "summary": "Uz ko balstās katrs modeļu līmenis un cik tas maksā, kur modeļi darbojas, kas drīkst izvēlēties līmeni un kā izmantot savu AI plānu vai datoru."
+    },
+    "connectionsGuide": {
+      "navLabel": "Savienojumi un rīki",
+      "title": "Pārvaldiet uzņēmuma savienojumus, lietotnes un rīkus",
+      "summary": "Administratoriem: redziet, ko uzņēmums ir savienojis, bloķējiet vai prasiet lietotnes un izvēlieties, kurus rīkus aģenti drīkst izmantot."
+    },
+    "personalAssistant": {
+      "navLabel": "Personīgais asistents",
+      "title": "Strādājiet ar savu personīgo asistentu",
+      "summary": "Lūdziet savam asistentam atrast, uzrakstīt, ieplānot un sekot lietām ar jūsu atļaujām."
+    },
+    "teamsGuide": {
+      "navLabel": "Komandas un organizācija",
+      "title": "Pārvaldiet savu organizāciju un tās komandas",
+      "summary": "Veidojiet un pārdēvējiet komandas, iestatiet organizācijas logotipu, laika joslu un tēmu, izmantojiet savas komandas adresi un dzēsiet komandu."
+    },
+    "securityGuide": {
+      "navLabel": "Drošība",
+      "title": "Uzturiet savu kontu un komandu drošus",
+      "summary": "Pārvaldiet sesijas, piekļuves atslēgas un sapārotās programmas, pārbaudiet auditācijas žurnālu un kontrolējiet dokumentu koplietošanu pēc saites."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest drošības pārskati",
+      "title": "Veiciet repozitorija drošības pārskatu",
+      "summary": "Pārbaudiet savu identitāti, parakstiet vienošanos, lūdziet DeepTest pārskatīt repozitoriju un izlasiet, ko tas atrod."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Darbvirsmas lietotne",
+      "title": "Izmantojiet Nessie Desktop savā Mac vai Windows datorā",
+      "summary": "Instalējiet Nessie darbvirsmas lietotni, skatiet, ko tā pievieno pārlūkprogrammai, un atjauniniet, izvietojiet vai noņemiet to."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Pieslēdziet Google Workspace",
+      "summary": "Pieslēdziet savu Google kontu un izvēlieties, ko aģenti drīkst darīt Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets un Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Atbildiet klientiem",
+      "title": "Atbildiet klientiem vienā iesūtnē",
+      "summary": "Novietojiet tērzēšanas burbuli savā mājaslapā, ļaujiet aģentam atbildēt no jūsu pašu piezīmēm, pēc tam pārņemiet sarunu un atbildiet Clients iesūtnē."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Sūtiet ziņu kontaktu sarakstam",
+      "title": "Nosūtiet vienu ziņu kontaktu sarakstam",
+      "summary": "Pievienojiet kontaktus sarakstam, uzrakstiet vienu e-pastu, pārskatiet, kas to saņems, nosūtiet to un pārbaudiet, kas tika nosūtīts."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Nosūtiet biļetenu",
+      "title": "Nosūtiet savu pirmo biļetenu",
+      "summary": "Iestatiet sūtītāju un pierakstīšanās veidlapu, noformējiet e-pastu, pārbaudiet to, nosūtiet un izlasiet rezultātus."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Izveidojiet pirmo aģentu",
+      "title": "Izveidojiet pirmo aģentu un dodiet tam darbu",
+      "summary": "Izveidojiet aģentu, pievienojiet to kanālam, lūdziet vienu lietu un izlasiet tā atbildi."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Ieplānojiet aģentu",
+      "title": "Liekiet aģentam kaut ko darīt pēc grafika",
+      "summary": "Liekiet aģentam katru darbdienas rītu publicēt kopsavilkumu, vienreiz to pārbaudiet un atrodiet tā palaišanas."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Apstipriniet aģenta darbu",
+      "title": "Liekiet aģentam jautāt, pirms tas rīkojas",
+      "summary": "Ļaujiet aģentam rakstīt e-pastus, kas aizies tikai tad, kad jūs tos apstiprināsiet, un atrodiet savus iepriekšējos lēmumus."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Mājaslapas aģenti",
+      "title": "Pievienojiet mājaslapas aģentu savai mājaslapai",
+      "summary": "Iestatiet sarunu palīgu savai vietnei, instalējiet tā skriptu, kontrolējiet, kas to var izmantot, un iemāciet tam procedūras."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Nosūtiet rēķinu",
+      "title": "Nosūtiet savu pirmo rēķinu un reģistrējiet tā samaksu",
+      "summary": "Iestatiet savu uzņēmumu, izrakstiet un nosūtiet vienu rēķinu pa e-pastu un reģistrējiet naudu, kad tā ienāk."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Vediet kases grāmatu",
+      "title": "Vediet kases grāmatu un salīdziniet to ar banku",
+      "summary": "Pievienojiet kontu, reģistrējiet divus darījumus ar kvīti, pēc tam importējiet, saskaņojiet un slēdziet bankas izrakstu."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Izmantojiet Nessie no Claude",
+      "title": "Izmantojiet Nessie no Claude",
+      "summary": "Pieslēdziet Claude Nessie, izvēlieties, ko tas drīkst darīt, jautājiet tam par savas komandas darbu un liekiet tam izveidot uzdevumu."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Plānojiet darbu tāfelē",
+      "title": "Plānojiet darbu tāfelē un nododiet uzdevumu aģentam",
+      "summary": "Izveidojiet projektu un tāfeli, pievienojiet trīs uzdevumus, pārvietojiet vienu un liekiet aģentam strādāt pie cita."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Kopīgojiet savus dokumentus",
+      "title": "Novietojiet savus dokumentus vietā, kur komanda un aģenti tos var izmantot",
+      "summary": "Izveidojiet kopīgu telpu, pievienojiet lapu un failu, ielaidiet kolēģi un aģentu un uzdodiet jautājumu."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizējiet ar darbplūsmu",
+      "title": "Automatizējiet rutīnas darbu ar darbplūsmu",
+      "summary": "Uzzīmējiet divu soļu darbplūsmu, kas nolasa tīmekļa lapu un liek aģentam to apkopot, pēc tam to pārbaudiet un palaidiet."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Iestatiet savu komandu",
+      "title": "Iestatiet komandu un uzaiciniet cilvēkus",
+      "summary": "Nosauciet savu komandu, piešķiriet tai attēlu, uzaiciniet divus kolēģus un iestatiet savu profilu."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Sāciet kanālu",
+      "title": "Sāciet kanālu, runājiet un zvaniet",
+      "summary": "Izveidojiet kanālu, pievienojiet cilvēkus, atbildiet pavedienā, nosūtiet tiešo ziņu un sāciet zvanu."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modeļi un izmaksas",
+      "title": "Izvēlieties AI modeļu līmeņus un kontrolējiet izmaksas",
+      "summary": "Salīdziniet modeļu līmeņus, ierobežojiet dārgos, iestatiet aģenta līmeni un skatiet, ko izmantoja."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Pieslēdziet datoru",
+      "title": "Pieslēdziet Nessie Computer un ļaujiet aģentam to izmantot",
+      "summary": "Instalējiet Nessie Computer savā Mac vai Windows datorā, ļaujiet vienam aģentam to izmantot un skatiet failu, ko aģents tajā sagatavo."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Kodējiet uzdevumu ar aģentu",
+      "title": "Liekiet aģentam uzrakstīt kodu uzdevumam",
+      "summary": "Uzrakstiet uzdevumu, liekiet aģentam sākt kodēšanas sesiju savā datorā, sekojiet tai un pārskatiet izmaiņu pieprasījumu."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Palaidiet savu AI modeli",
+      "title": "Palaidiet aģentu modelim savā datorā",
+      "summary": "Palaidiet mazu modeli ar Ollama savā datorā, izvēlieties to vienam aģentam un pārbaudiet, vai atbildi uzrakstīja jūsu dators."
     }
   }
 }

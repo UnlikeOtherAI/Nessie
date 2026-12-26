@@ -127,5 +127,29 @@
     "after": [
       "Te przeniesienia wymagają <strong>Read & write</strong>. Gdy ktoś zamknie issue w GitHub, pojawia się w <strong>Closed</strong> niezależnie od tego, jak zostało zamknięte lub czy nadal ma label postępu."
     ]
+  },
+  "providers": {
+    "title": "Czego potrzebuje każdy dostawca",
+    "text": [
+      "Jakie przyciski widzisz w sekcji <strong>Konto</strong>, zależy od tego, jak skonfigurowano twój Nessie. Jira i Trello pojawiają się tylko wtedy, gdy ustawiono dla nich logowanie."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Zaloguj się albo wklej osobisty token dostępu z zakresami wymienionymi w <before>Zanim zaczniesz</before>. W sekcji <strong>Co przenieść</strong> wybierz repozytorium lub projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Zaloguj się do Jira. W sekcji <strong>Co przenieść</strong> wybierz projekt; lista pokazuje obok każdej nazwy witrynę i klucz projektu."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Zaloguj się do Trello. W sekcji <strong>Co przenieść</strong> wybierz jedną ze swoich otwartych tablic."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Wklej <strong>Personal API key</strong> albo zaloguj się tam, gdzie to jest oferowane. Klucz utwórz w Linear w Settings → Security & access. Nadaj mu Odczyt, aby skopiować zespół na tablicę, albo Odczyt i zapis, jeśli przeniesienie karty tutaj ma przenosić zgłoszenie. W sekcji <strong>Co przenieść</strong> wybierz zespół."
+      }
+    ]
   }
 }

@@ -25,7 +25,7 @@ struct WorkDashboard: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       if fallbackLegacy {
         WorkDashboardLegacy(api: api, route: route, navigate: navigate).id(revision)
       } else if let bundle {

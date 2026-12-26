@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Um formulário de contacto permite que as pessoas escrevam à sua equipa a partir do seu website, de uma aplicação ou de uma ligação. Cada mensagem fica guardada no Nessie, o remetente é acrescentado ao seu CRM e à lista própria do formulário, e uma caixa de correio da equipa pode ser avisada."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formulários de contacto</strong> lista os formulários da equipa, com <strong>Novo formulário de contacto</strong> no topo.",
+      "Cada formulário tem três separadores: <strong>Formulário</strong>, <strong>Acrescentar ao seu site</strong> e <strong>Mensagens</strong>.",
+      "Um formulário que esteja ativo num website também aparece em <strong>Canais</strong>, enquanto <strong>Mostrar em Canais</strong> estiver ativo."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Todas as pessoas da equipa podem criar e alterar os formulários da equipa.",
+      "Para ser avisado das mensagens por email, e para enviar a confirmação de marketing, ligue uma caixa de correio da equipa. Veja <email>Endereços de correio da empresa</email>.",
+      "Para que os remetentes sejam acrescentados ao seu CRM, a equipa precisa do seu CRM. Sem ele, a mensagem fica guardada na mesma. Veja <crm>Contactos e o CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Criar um formulário",
+    "steps": [
+      "Carregue em <strong>Novo formulário de contacto</strong>.",
+      "Dê-lhe um <strong>Nome</strong> para a sua equipa, escolha em <strong>As pessoas entram em</strong> (uma lista nova própria, ou a lista de outro formulário de contacto) e o <strong>Idioma</strong>, e depois carregue em <strong>Criar formulário</strong>.",
+      "No separador <strong>Formulário</strong>, escreva o que o formulário diz: o título, a linha abaixo do título, o botão e as palavras apresentadas depois do envio. Uma definição em branco usa as palavras mostradas a cinzento.",
+      "Defina os <strong>Campos</strong>. Escolha <strong>Adicionar um campo…</strong>, dê a cada campo uma <strong>Etiqueta</strong> e um <strong>Tipo</strong>, marque-o como <strong>Obrigatório</strong> se tiver de ser respondido, e mova os campos para cima ou para baixo.",
+      "Em <strong>Avisar esta caixa de correio</strong>, escolha quem recebe um email por cada mensagem, ou deixe <strong>Ninguém recebe email</strong>.",
+      "Em <strong>Vão para</strong>, escolha a página de agradecimento do Nessie ou uma página do seu site. Isto aplica-se quando o seu site envia o formulário diretamente.",
+      "Verifique a <strong>Pré-visualização</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Escolher os campos",
+    "text": [
+      "Estes são os tipos de campo:"
+    ],
+    "items": [
+      "<strong>Email</strong>, o endereço de email do remetente.",
+      "<strong>Texto</strong> e <strong>Mensagem</strong>, uma linha ou uma nota mais longa.",
+      "<strong>Telefone</strong>.",
+      "<strong>Lista pendente</strong> e <strong>Botões de opção</strong>, uma escolha entre as suas opções. Escreva uma opção por linha.",
+      "<strong>Caixa de seleção</strong> e <strong>Várias caixas de seleção</strong>.",
+      "<strong>Caixa de seleção de marketing</strong>, que pede consentimento para enviar marketing."
+    ],
+    "after": [
+      "<strong>Guardado em</strong> indica o campo do CRM onde é escrita uma resposta. Um campo também pode ser <strong>Guardado apenas com a mensagem</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Pedir consentimento para marketing",
+    "text": [
+      "A caixa de seleção de marketing nunca é obrigatória. Escrever-lhe não é concordar com marketing, por isso um formulário só preenche listas que exigem consentimento.",
+      "Quem marcar a caixa recebe um email de confirmação. As campanhas para a lista só lhe chegam depois de carregar na ligação. Se não o fizer no prazo de 30 dias, a mensagem mostra <strong>Nunca confirmado</strong>."
+    ]
+  },
+  "install": {
+    "title": "Acrescentar o formulário ao seu website",
+    "steps": [
+      "Abra o formulário e escolha <strong>Acrescentar ao seu site</strong>.",
+      "Em <strong>Código de incorporação</strong>, carregue em <strong>Copiar código</strong> e cole-o no seu website onde o formulário deve aparecer.",
+      "Ou partilhe a <strong>Ligação para o formulário</strong>, que abre o formulário numa página própria. Serve para uma aplicação, uma mensagem ou um código QR.",
+      "Se o trabalho estiver a ser feito por um programador ou um assistente de programação, carregue em <strong>Copiar o briefing</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "O que o visitante vê",
+    "text": [
+      "O visitante preenche os seus campos e carrega no seu botão. O formulário mostra então as suas palavras depois do envio, no lugar dos campos. Um formulário simples enviado a partir do seu próprio site leva-os à página de agradecimento do Nessie ou à página que escolheu.",
+      "Se um campo obrigatório estiver vazio ou o endereço de email não for válido, o formulário indica-o. Se chegarem demasiadas mensagens de um mesmo endereço, pede-lhe que tente mais tarde.",
+      "Para travar robôs, cada formulário tem um campo-armadilha oculto, uma verificação que o navegador faz por si e limites para a frequência com que um mesmo local pode enviar."
+    ]
+  },
+  "messages": {
+    "title": "Ler as mensagens",
+    "steps": [
+      "Abra o formulário e escolha <strong>Mensagens</strong>.",
+      "Pesquise, ou use <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Não lidas</strong> ou <strong>Pediram marketing</strong>.",
+      "Carregue numa mensagem. A partir dela pode <strong>Responder por email</strong>, <strong>Abrir registo</strong> no CRM, ou <strong>Eliminar mensagem</strong>."
+    ],
+    "after": [
+      "Eliminar uma mensagem remove-a para todos. O registo no CRM e o seu lugar na lista mantêm-se.",
+      "O email para a caixa de correio da equipa lista todas as respostas, e responder-lhe escreve para a pessoa."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "A receber mensagens",
+        "meaning": "O formulário funciona."
+      },
+      {
+        "term": "Sem receber mensagens",
+        "meaning": "A lista do formulário foi eliminada. Escolha outra lista no separador <strong>Formulário</strong>."
+      },
+      {
+        "term": "Confirmação enviada",
+        "meaning": "A pessoa marcou a caixa de marketing e ainda não confirmou."
+      },
+      {
+        "term": "Marketing confirmado",
+        "meaning": "A pessoa confirmou por email."
+      },
+      {
+        "term": "Nunca confirmado",
+        "meaning": "A confirmação não foi carregada a tempo."
+      },
+      {
+        "term": "Endereço descartável",
+        "meaning": "O endereço vem de um serviço de email temporário."
+      },
+      {
+        "term": "Enviado invulgarmente depressa",
+        "meaning": "O formulário foi preenchido mais depressa do que uma pessoa normalmente o faz."
+      },
+      {
+        "term": "Enviado muitas vezes",
+        "meaning": "O mesmo endereço já tinha escrito aos formulários de contacto da equipa no último dia."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Uma equipa pode ter até 50 formulários de contacto.",
+      "Uma resposta de uma linha pode ter até 500 caracteres e uma mensagem até 5.000.",
+      "As mensagens são eliminadas ao fim de um ano. Os registos do CRM mantêm-se.",
+      "Eliminar um formulário deixa-o de funcionar no seu website e na sua ligação, e elimina as suas mensagens. As pessoas que já estão na lista continuam lá.",
+      "Para recolher inscrições na newsletter, use em vez disso um formulário de inscrição. Veja <newsletters>Newsletters</newsletters>."
+    ]
+  }
+}

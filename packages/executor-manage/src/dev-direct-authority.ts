@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { channelInTeamWhere, conversationDeliveryWhere, EXPLICIT_START_DELIVERY, memberCanUseTeamSection,
   projectInTeamWhere } from '@nessie/db'
 import { ExecutorMcpCallArgumentsSchema, isPersonAuthoredMessageMetadata, sharedAgentDmKey, STANDALONE_T3_BASE_REF_MAX,
-  type AuthorizedActionContext } from '@nessie/schemas'
+  t3SessionTitle, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -74,4 +74,20 @@ export async function standaloneT3Authority(tx: Prisma.TransactionClient, execut
     repository, baseRef: args.tool === 't3_thread_start' ? params.data.worktree : params.data.baseRef,
   })
   return available.authority ? { authority: available.authority } : { refusal: available.guide }
+}
+
+/** The Computer shows the title it receives. The project's name is only known here. */
+export async function titledT3Start<T extends { args?: unknown }>(tx: Prisma.TransactionClient, projectId: string,
+  payload: T): Promise<T> {
+  const args = ExecutorMcpCallArgumentsSchema.safeParse(payload.args).data
+  if (args?.tool !== 't3_thread_start') return payload
+  const project = await tx.project.findUniqueOrThrow({ where: { id: projectId },
+    select: { name: true, abbreviation: true } })
+  const { title, message } = args.arguments ?? {}
+  const task = typeof title === 'string' && title.trim() ? title
+    : String(message ?? '').trim().split(/\r?\n/u, 1)[0]!.slice(0, 80)
+  const ticketKey = project.abbreviation
+    ? new RegExp(project.abbreviation + '-\\d+', 'iu').exec(task)?.[0] ?? null : null
+  return { ...payload, args: { ...args,
+    arguments: { ...args.arguments, title: t3SessionTitle({ project: project.name, task, ticketKey }) } } }
 }

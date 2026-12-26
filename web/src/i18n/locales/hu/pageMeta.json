@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentáció",
     "categories": {
+      "tutorials": {
+        "label": "Oktatóanyagok",
+        "summary": "Lépésenkénti útmutatók az első munkákhoz, amelyeket egy új csapat végez a Nessie-ban."
+      },
+      "chat": {
+        "label": "Csapatchat",
+        "summary": "Beszéljen csatornákban és közvetlen üzenetekben, hívják egymást, és kövesse a leveleket és az olvasatlan beszélgetéseket."
+      },
       "agents": {
         "label": "Ügynökök",
         "summary": "Hozzon létre ügynököket, beszéljen velük, és dolgoztassa őket ütemezések és események szerint."
@@ -18,13 +26,21 @@
         "label": "Ügyfelek és értékesítés",
         "summary": "Válaszoljon az ügyfeleknek minden csatornán, vezesse a CRM-et, és lépjen kapcsolatba listákkal."
       },
+      "finance": {
+        "label": "Pénzügy",
+        "summary": "Vezesse a pénztárkönyvet, küldjön számlákat, fizessen szállítóknak, futtasson bérfizetést és zárja le a hónapot."
+      },
       "computers": {
         "label": "Számítógépek",
         "summary": "Adjon az ügynököknek valódi számítógépet, és futtassa őket a már meglévő MI-modelljein."
       },
+      "admin": {
+        "label": "Adminisztráció",
+        "summary": "Kezelje a személyeket, csapatokat, biztonságot, MI-modelleket és számlázást a szervezetéhez."
+      },
       "connect": {
         "label": "Telepítés és csatlakoztatás",
-        "summary": "Telepítse a Nessie-t, használja az API-ját, és csatlakoztassa a ChatGPT-t, a Claude-ot és az MCP-eszközöket."
+        "summary": "Telepítse a Nessie-t, ismerkedjen meg a használatával, használja az API-ját, és csatlakoztassa a ChatGPT-t, a Claude-ot és az MCP-eszközöket."
       }
     },
     "menu": {
@@ -296,6 +312,226 @@
       "navLabel": "Beérkezett",
       "title": "E-mail és olvasatlanok a Beérkezett részben",
       "summary": "Csatlakoztassa postafiókjait, rendezze és válaszolja meg a leveleket, és alakítsa az üzeneteket feladattá."
+    },
+    "financeGuide": {
+      "navLabel": "Pénzügy",
+      "title": "Vezesse csapata pénzügyi nyilvántartását",
+      "summary": "Nyissa meg a Pénzügyet, fogadja el a feltételeket, válassza ki, kik használhatják a könyveket, és állítsa be a vállalkozásait."
+    },
+    "financeCash": {
+      "navLabel": "Pénztárkönyv",
+      "title": "Rögzítsen pénzmozgásokat, és őrizze meg a nyugtákat",
+      "summary": "Adjon hozzá számlákat, rögzítsen tranzakciókat, iktassa a nyugtákat, használjon sablonokat és ütemezéseket, és javítsa ki a hibákat."
+    },
+    "financeBank": {
+      "navLabel": "Bank és egyeztetés",
+      "title": "Ellenőrizze könyveit a bankkal",
+      "summary": "Csatlakoztasson egy bankot az egyenlegek megtekintéséhez, importálja a kivonatokat, párosítsa a tételeket, és zárja le az időszakot."
+    },
+    "financeSuppliers": {
+      "navLabel": "Szállítók és számlák",
+      "title": "Kövesse nyomon a szállítói számlákat és azt, amivel tartozik",
+      "summary": "Adjon hozzá szállítókat, rögzítsen számlákat, fizetéseket és jóváírásokat, és nézze meg, mi esedékes."
+    },
+    "financeInvoicing": {
+      "navLabel": "Számlák és fizetések",
+      "title": "Számlázza ki ügyfeleit, és rögzítse, mit fizettek",
+      "summary": "Állítsa be a kiállító adatait, állítson ki sorszámozott számlákat és jóváírásokat, rögzítsen fizetéseket, és lássa, mennyivel tartozik minden ügyfél."
+    },
+    "financeLedger": {
+      "navLabel": "Főkönyv és jelentések",
+      "title": "Vezesse a könyveket, készítsen jelentéseket, és zárja le a hónapot",
+      "summary": "Állítsa be a főkönyvet, könyveljen tételeket, olvassa a pénzügyi és könyvelési jelentéseket, és küldje el a hónap nyilvántartásait könyvelőjének."
+    },
+    "financePayroll": {
+      "navLabel": "Bérszámfejtés",
+      "title": "Bérszámfejtés",
+      "summary": "Állítsa be a munkáltatókat és a bérszámfejtési szerepköröket, futtassa és hagyja jóvá a béreket, állítson ki bérjegyzékeket, és rögzítse, kinek fizettek már."
+    },
+    "financeCompliance": {
+      "navLabel": "Megfelelőség és nyilvántartások",
+      "title": "Kövesse a bejelentési határidőket és a nyilvántartási változásokat",
+      "summary": "Tartsa nyilván minden vállalkozás bejelentési határidőit emlékeztetőkkel, figyelje a nemzeti nyilvántartásokat, és nézze meg, mit követel az egyes országok."
+    },
+    "financeAgents": {
+      "navLabel": "Ügynökök és jóváhagyások",
+      "title": "Használjon ügynököket és csatlakoztatott programokat a Pénzüggyel",
+      "summary": "Hagyjon jóvá mindent, amit egy program javasol, csatlakoztassa a Xerót, dolgoztassa a CFO-ügynököt, és használja a Pénzügyet a Claude-ból vagy a ChatGPT-ből."
+    },
+    "channelsGuide": {
+      "navLabel": "Csatornák és üzenetek",
+      "title": "Beszéljen csapatával csatornákban és közvetlen üzenetekben",
+      "summary": "Hozzon létre csatornákat és csatlakozzon hozzájuk, küldjön közvetlen üzeneteket, válaszoljon szálakban, és válassza ki, hogyan válaszoljanak az ügynökök."
+    },
+    "callsGuide": {
+      "navLabel": "Hívások",
+      "title": "Indítson és fogadjon hívásokat",
+      "summary": "Hívja fel a beszélgetés résztvevőit, fogadjon vagy utasítson el hívásokat, és válassza ki a Google Meetet, a Jitsit vagy a Microsoft Teamst."
+    },
+    "workflowsGuide": {
+      "navLabel": "Munkafolyamatok",
+      "title": "Futtasson rögzített lépéssorozatot munkafolyamattal",
+      "summary": "Rajzoljon, teszteljen, telepítsen és futtasson munkafolyamatokat a Nessie-ban, indítsa őket automatikusan, és javítsa ki a sikertelen futást."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Kötegelt feladatok",
+      "title": "Dolgozzon végig egy listát kötegelt feladattal",
+      "summary": "Adjon egy modellnek fájlt vagy elemek listáját, hagyja, hogy egyenként dolgozza fel őket, és őrizzen meg minden eredményt."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-mail és aláírások",
+      "title": "Állítsa be a céges e-mail-címeket és aláírásokat",
+      "summary": "Adjon hozzá csapat-e-mail-címeket, válassza ki, ki használja őket, és adjon a kimenő leveleknek céges aláírást."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefonszámok",
+      "title": "Kezelje a telefonszámokat, az SMS-eket és a hívásokat",
+      "summary": "Adjon hozzá üzleti telefonszámot, válassza ki, ki válaszol az SMS-ekre és a hívásokra, és nézze meg, mibe kerülnek a hívások."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kapcsolatfelvételi űrlapok",
+      "title": "Üzenetek fogadása kapcsolatfelvételi űrlappal",
+      "summary": "Készítsen kapcsolatfelvételi űrlapot a weboldalához, és olvassa el az azon keresztül küldött üzeneteket."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Kutatás a DeepWaterrel",
+      "title": "Kutasson egy kérdést a DeepWaterrel",
+      "summary": "Egyezzen meg a DeepWaterrel, mit kutasson, kövesse a haladását, majd olvassa el a jelentést, és ellenőrizze a forrásait a Dokumentumokban."
+    },
+    "aiModelsGuide": {
+      "navLabel": "MI-modellek és költség",
+      "title": "Válasszon MI-modelleket, és nézze meg, mibe kerülnek",
+      "summary": "Mi fut az egyes modellszinteken, és mibe kerül, hol futnak a modellek, ki választhat szintet, valamint a saját MI-csomag vagy számítógép használata."
+    },
+    "connectionsGuide": {
+      "navLabel": "Kapcsolatok és eszközök",
+      "title": "Kezelje a cég kapcsolatait, alkalmazásait és eszközeit",
+      "summary": "Rendszergazdáknak: lássa, mit csatlakoztatott a cég, zárjon le vagy írjon elő alkalmazásokat, és válassza ki, mely eszközöket használhatják az ügynökök."
+    },
+    "personalAssistant": {
+      "navLabel": "Személyes asszisztens",
+      "title": "Dolgozzon a személyes asszisztensével",
+      "summary": "Kérje meg saját asszisztensét, hogy keressen, írjon, ütemezzen és kövessen nyomon dolgokat az Ön engedélyeivel."
+    },
+    "teamsGuide": {
+      "navLabel": "Csapatok és szervezet",
+      "title": "Kezelje szervezetét és csapatait",
+      "summary": "Hozzon létre és nevezzen át csapatokat, állítsa be a szervezet logóját, időzónáját és témáját, használja a saját csapatcímét, és törölje a csapatot."
+    },
+    "securityGuide": {
+      "navLabel": "Biztonság",
+      "title": "Tartsa biztonságban fiókját és csapatát",
+      "summary": "Kezelje a munkameneteket, hozzáférési kulcsokat és párosított programokat, nézze meg a naplót, és szabályozza a dokumentumok linkes megosztását."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest biztonsági átvizsgálások",
+      "title": "Futtasson biztonsági átvizsgálást egy tárolón",
+      "summary": "Igazolja személyazonosságát, írja alá a megállapodást, kérje meg a DeepTestet, hogy vizsgálja át a tárolót, és olvassa el, mit talált."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Asztali alkalmazás",
+      "title": "Használja a Nessie Desktopot Mac-en vagy Windows-gépen",
+      "summary": "Telepítse a Nessie asztali alkalmazást, nézze meg, mit ad a böngészőhöz képest, és frissítse, telepítse újra vagy távolítsa el."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Csatlakoztassa a Google Workspace-t",
+      "summary": "Csatlakoztassa Google-fiókját, és válassza ki, mit tehetnek az ügynökök a Gmailben, a Calendarban, a Meetben, a Contactsban, a Drive-ban, a Docsban, a Sheetsben és a Slidesban."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Ügyfelek megválaszolása",
+      "title": "Válaszoljon az ügyfeleknek egyetlen beérkező üzenetek nézetből",
+      "summary": "Helyezzen el chatbuborékot a weboldalán, hagyja, hogy egy ügynök az Ön saját jegyzetei alapján válaszoljon, majd vegye át a beszélgetést, és válaszoljon az Ügyfelek beérkező üzeneteiben."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Üzenet küldése egy névjegylistának",
+      "title": "Küldjön egy üzenetet egy névjegylistának",
+      "summary": "Adjon névjegyeket egy listához, írjon egy e-mailt, nézze át, kinek megy ki, küldje el, és ellenőrizze, mit küldtek el."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Hírlevél küldése",
+      "title": "Küldje el első hírlevelét",
+      "summary": "Állítson be feladót és feliratkozási űrlapot, tervezzen e-mailt, teszteljen, küldjön, és olvassa el az eredményeket."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Első ügynök létrehozása",
+      "title": "Hozzon létre első ügynökét, és adjon neki feladatot",
+      "summary": "Hozzon létre egy ügynököt, adja hozzá egy csatornához, kérjen tőle egy dolgot, és olvassa el a válaszát."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Ügynök ütemezése",
+      "title": "Ütemezzen egy ügynököt, hogy adott időben dolgozzon",
+      "summary": "Hagyja, hogy egy ügynök minden hétköznap reggel összefoglalót tegyen közzé, futtassa egyszer tesztként, és keresse meg a futásait."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Ügynök munkájának jóváhagyása",
+      "title": "Állítsa be, hogy az ügynök kérdezzen, mielőtt cselekszik",
+      "summary": "Engedje, hogy az ügynök olyan e-mailt írjon, amely csak az Ön jóváhagyásával indul el, és keresse meg korábbi döntéseit."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Weboldali ügynökök",
+      "title": "Adjon egy weboldali ügynököt a weboldalához",
+      "summary": "Állítson be chatasszisztenst a webhelyéhez, telepítse a szkriptjét, szabályozza, ki használhatja, és tanítsa meg neki az eljárásokat."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Számla küldése",
+      "title": "Küldje el első számláját, és rögzítse a fizetését",
+      "summary": "Állítsa be vállalkozását, állítson ki és küldjön el egy számlát e-mailben, és rögzítse a pénzt, amikor megérkezik."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Pénztárkönyv vezetése",
+      "title": "Vezessen pénztárkönyvet, és ellenőrizze a bankkal",
+      "summary": "Adjon hozzá egy számlát, rögzítsen két tranzakciót nyugtával, majd importálja, párosítsa és zárja le a banki kivonatot."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "A Nessie használata Claude-ból",
+      "title": "Használja a Nessie-t Claude-ból",
+      "summary": "Csatlakoztassa a Claude-ot a Nessie-hoz, válassza ki, mit tehet, kérdezze meg a csapata munkájáról, és kérje meg, hogy hozzon létre egy jegyet."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Munka tervezése egy táblán",
+      "title": "Tervezzen munkát egy táblán, és adjon át egy jegyet egy ügynöknek",
+      "summary": "Hozzon létre egy projektet és egy táblát, adjon hozzá három jegyet, helyezzen át egyet, és hagyja, hogy egy ügynök egy másikon dolgozzon."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Dokumentumok megosztása",
+      "title": "Helyezze dokumentumait ott, ahol a csapat és az ügynökök használhatják őket",
+      "summary": "Hozzon létre megosztott teret, adjon hozzá egy oldalt és egy fájlt, engedjen be egy kollégát és egy ügynököt, és tegyen fel egy kérdést."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizálás munkafolyamattal",
+      "title": "Automatizáljon egy rutinfeladatot munkafolyamattal",
+      "summary": "Rajzoljon kétlépéses munkafolyamatot, amely beolvas egy weboldalt, és egy ügynök összefoglalja, majd tesztelje és futtassa."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Csapat beállítása",
+      "title": "Állítsa be csapatát, és hívjon meg embereket",
+      "summary": "Nevezze el csapatát, adjon neki képet, hívjon meg két kollégát, és állítsa be saját profilját."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Csatorna indítása",
+      "title": "Indítson csatornát, beszélgessen és hívjon",
+      "summary": "Hozzon létre csatornát, adjon hozzá embereket, válaszoljon egy szálban, küldjön közvetlen üzenetet, és indítson hívást."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modellek és költség",
+      "title": "Válassza ki az MI-modellszinteket, és szabályozza a költséget",
+      "summary": "Hasonlítsa össze a modellszinteket, korlátozza a drágákat, állítsa be egy ügynök szintjét, és nézze meg, mit használtak el."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Számítógép csatlakoztatása",
+      "title": "Csatlakoztasson egy Nessie Computert, és engedje, hogy egy ügynök használja",
+      "summary": "Telepítse a Nessie Computert Mac-en vagy Windows-gépen, engedje, hogy egy ügynök használja, és nézze meg ott a fájlt, amelyet az ügynök vázol."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Jegy kódolása egy ügynökkel",
+      "title": "Engedje, hogy egy ügynök kódot írjon egy jegyhez",
+      "summary": "Írjon egy jegyet, indítson egy ügynökkel kódolási munkamenetet a számítógépén, kövesse azt, és nézze át a pull requestet."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Saját MI-modell futtatása",
+      "title": "Futtasson egy ügynököt egy modellen a saját számítógépén",
+      "summary": "Futtasson egy kis modellt az Ollamával a saját számítógépén, válassza ki egy ügynöknek, és ellenőrizze, hogy a számítógépe írta-e a választ."
     }
   }
 }

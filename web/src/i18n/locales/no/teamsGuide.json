@@ -1,0 +1,207 @@
+{
+  "intro": "Organisasjonen din har teamene dine, og hvert team har sitt eget arbeid. Eiere og administratorer i organisasjonen bruker denne siden til å opprette team, gi dem navn og adresser, velge hvordan organisasjonen ser ut, og arkivere et team som ikke lenger trengs.",
+  "how": {
+    "title": "Hvordan organisasjonen, teamene og prosjektene henger sammen",
+    "text": [
+      "Organisasjonen din har ett eller flere team. Hvert team har egne prosjekter, samtaler, agenter, dokumenter og tilkoblinger. Et prosjekt ligger i ett team.",
+      "Team er adskilte. Det ett team lager, vises ikke i et annet, heller ikke for en eier eller administrator i organisasjonen. For å jobbe i et annet team, bytt til det. Organisasjonen deler sine personer, eiere og administratorer, innstillinger og fakturering."
+    ],
+    "items": [
+      "En <strong>Eier</strong> eller <strong>Admin</strong> i organisasjonen administrerer organisasjonen og teamene. Begge har de samme administrasjonsrettighetene. Bare eieren kan overlate eierskapet.",
+      "En eier eller administrator av ett team administrerer personene i det teamet: medlemmene, gjestene og de veiledede medlemmene. Se <people>Personer og innlogging</people>.",
+      "En <strong>fakturaansvarlig</strong> kan se organisasjonens felles kredittsaldo og gjøre betalinger. Se <billing>Fakturering</billing>."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "Åpne <strong>Admin</strong> → <strong>Personer</strong>, og deretter <strong>Oversikt</strong>, <strong>Team</strong> eller <strong>Organisasjon</strong> under <strong>Personer og organisasjon</strong>.",
+      "For å opprette et team åpner du navnet eller bildet til gjeldende team for å åpne <strong>Team</strong>, og velger deretter <strong>Legg til et team eller en familie</strong>."
+    ],
+    "after": [
+      "<strong>Oversikt</strong> og <strong>Organisasjon</strong> er for eiere og administratorer i organisasjonen. Andre kan se listen over team, men kan ikke endre dem."
+    ]
+  },
+  "overview": {
+    "title": "Sjekk hva som trenger en avgjørelse",
+    "text": [
+      "<strong>Oversikt</strong> lister bare det som venter på en avgjørelse. Trykk på en rad for å åpne siden der du avgjør det."
+    ],
+    "items": [
+      "Invitasjoner ingen har godtatt, inkludert de som venter på godkjenning hos innloggingsleverandøren din.",
+      "Tidsplaner som har sluttet å kjøre.",
+      "Saker som venter på en datamaskin som er frakoblet.",
+      "Selskaps- eller teamkontoer som trenger oppmerksomhet.",
+      "Regler for automatisk teamtilgang som må autoriseres på nytt.",
+      "DeepCRM oppdaterer ikke lenger et teams agentverktøy.",
+      "Agenter som fortsatt bruker en modell som er slått av.",
+      "Kreditt som er brukt opp, eller en automatisk påfylling som trenger oppmerksomhet."
+    ],
+    "after": [
+      "Når ingenting venter, sier siden <strong>Ingenting trenger en avgjørelse</strong>. Hvis den ikke kan sjekke noe, sier den fra, slik at en tom liste ikke forveksles med at alt er i orden."
+    ]
+  },
+  "create": {
+    "title": "Opprett et team",
+    "text": [
+      "Eiere og administratorer i organisasjonen kan legge til et team i organisasjonen de er i. Dette krever en Nessie som logger personer inn med UnlikeOtherAI."
+    ],
+    "steps": [
+      "Åpne navnet eller bildet til gjeldende team, og velg <strong>Legg til et team eller en familie</strong>.",
+      "Velg fanen med <strong>I</strong> og navnet på organisasjonen din.",
+      "Skriv inn et <strong>Navn</strong>. Kontroller <strong>Address</strong>, eller skriv din egen.",
+      "Trykk <strong>Opprett team</strong>."
+    ],
+    "after": [
+      "Nessie åpner det nye teamet. For å opprette en egen organisasjon i stedet, se <install>Kom i gang med Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Gi et team nytt navn og endre adressen",
+    "text": [
+      "Åpne <strong>Team</strong> i Admin og trykk på teamet. Fanen <strong>Generelt</strong> har navnet, adressen, bildet og anropsleverandøren."
+    ],
+    "steps": [
+      "Bytt til teamet du vil endre. Med UnlikeOtherAI kan et team bare få nytt navn innenfra.",
+      "Skriv inn det nye <strong>Teamnavn</strong>, og trykk Enter eller gå til et annet felt. Navnet lagres.",
+      "For å endre adressen, skriv inn en ny <strong>Teamadresse</strong>. Les linjen som viser den gamle og den nye adressen, og trykk deretter <strong>Endre adresse</strong>."
+    ],
+    "items": [
+      "Den gamle adressen slutter å fungere så snart du endrer den.",
+      "En adresse har 2 til 63 tegn: bokstaver, tall og bindestreker. Den begynner og slutter med en bokstav eller et tall, har ikke to bindestreker etter hverandre og består ikke bare av tall. Noen ord er reservert.",
+      "Navnet hører til ditt UnlikeOtherAI-team, så å gi det nytt navn her gir det nytt navn i andre UnlikeOtherAI-produkter også."
+    ]
+  },
+  "picture": {
+    "title": "Sett et teambilde",
+    "steps": [
+      "Bytt til teamet, åpne det fra <strong>Team</strong> i Admin, og finn <strong>Teamavatar</strong> på fanen <strong>Generelt</strong>.",
+      "Trykk <strong>Last opp bilde</strong> og velg et PNG-, JPEG- eller WebP-bilde på inntil 1 MB. Kvadratiske bilder fungerer best.",
+      "For å gå tilbake til et generert bilde, trykk <strong>Fjern</strong>."
+    ],
+    "after": [
+      "Bare eiere og administratorer i organisasjonen kan endre det. UnlikeOtherAI lagrer bildet, så det vises også for dette teamet i andre UnlikeOtherAI-produkter. Det er adskilt fra organisasjonens logo."
+    ]
+  },
+  "calls": {
+    "title": "Velg hvor et teams anrop åpnes",
+    "text": [
+      "Under <strong>Anrop</strong> på teamets fane <strong>Generelt</strong> velger du <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En leverandør som ikke er satt opp for din Nessie, kan ikke velges. Se <calls>Anrop</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Sjekk hva et team overstyrer",
+    "text": [
+      "Fanen <strong>Overstyringer</strong> viser innstillingene som gjelder for ett team, hvor hver kommer fra, og om den er låst. Trykk på en rad for å åpne siden der den innstillingen endres."
+    ],
+    "steps": [
+      "Bytt til teamet. En annen teams fane ber deg bytte til det først.",
+      "Åpne teamet fra <strong>Team</strong> og velg <strong>Overstyringer</strong>."
+    ],
+    "items": [
+      "<strong>Modeller</strong>: <strong>Hvor modellene kjører</strong> og <strong>Lokale datamaskiner</strong>.",
+      "<strong>Agenter</strong>: <strong>Stil for agentportrett</strong> og <strong>Tidssone</strong>.",
+      "<strong>Tilkoblinger</strong>: <strong>Tilkoblede postbokser</strong>, <strong>Nettlesertilgang</strong> og <strong>Startside</strong>.",
+      "<strong>Dokumenter</strong>: <strong>Dokumentdeling</strong>.",
+      "<strong>Hemmeligheter</strong>: <strong>Tilgjengelige nøkler</strong>."
+    ],
+    "after": [
+      "En nedtonet rad sier hvem som kan åpne den innstillingen."
+    ]
+  },
+  "profile": {
+    "title": "Sett organisasjonens navn, logo og tidssone",
+    "steps": [
+      "Åpne <strong>Organisasjon</strong> i Admin. Du er på fanen <strong>Profil</strong>.",
+      "Endre <strong>Organisasjonsnavn</strong>, og trykk deretter Enter eller gå til et annet felt.",
+      "Under <strong>Logo</strong> trykker du <strong>Last opp logo</strong> eller <strong>Erstatt logo</strong>, plasserer bildet og trykker <strong>Lagre logo</strong>. Et kvadratisk PNG- eller JPG-bilde fungerer best.",
+      "Under <strong>Tidssone</strong> velger du en standard for organisasjonen, og hvis du vil, en for teamet du er i."
+    ],
+    "after": [
+      "Logoen vises i sidepanelet og på innloggingsskjermen. Med UnlikeOtherAI endrer du navnet på organisasjonen her overalt der den kontoen brukes.",
+      "Standardtidssonen gjelder for personer som ikke har valgt sin egen, og for agentarbeid ingen har startet, for eksempel en tidsplan. Den endrer ikke noens egen tidssone."
+    ]
+  },
+  "theme": {
+    "title": "Gi organisasjonen din egne farger",
+    "text": [
+      "Et organisasjonstema tilbys alle i organisasjonen, og er standard for alle som ikke har valgt et tema. Folk kan fortsatt velge et annet tema i <yourSettings>Dine innstillinger</yourSettings>."
+    ],
+    "steps": [
+      "Åpne <strong>Organisasjon</strong> i Admin og velg fanen <strong>Utseende</strong>.",
+      "Under <strong>Utseende</strong> velger du <strong>Lys</strong> eller <strong>Mørk</strong>.",
+      "Velg <strong>Aksentfarge</strong>, deretter <strong>Bakgrunn</strong>. Slå av <strong>Avled fra aksentfargen</strong> hvis du vil velge <strong>Sidepanel</strong>-fargen selv.",
+      "Les <strong>Kontrollerer</strong> ved siden av feltene."
+    ],
+    "after": [
+      "Appen viser fargene dine mens du er på denne siden, og ditt eget tema kommer tilbake når du går. For å beholde organisasjonstemaet, velg det under Utseende i <yourSettings>Dine innstillinger</yourSettings>.",
+      "Endringer lagres etter hvert som du gjør dem. En kombinasjon som ikke klarer en blokkerende kontroll, for eksempel en aksentfarge som ikke skiller seg ut mot bakgrunnen, lagres ikke før du retter den. <strong>Kontrollerer</strong> varsler også om ting som er tillatt, men vanskelige å lese.",
+      "For å gå tilbake til standardtemaene, trykk <strong>Fjern tema</strong>. Alle som ikke har valgt et tema, går tilbake til Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Bruk teamets eget domene",
+    "text": [
+      "Du kan peke et domene du eier til ett team. Når noen åpner det, sendes de til teamets vanlige adresse, som fortsatt fungerer."
+    ],
+    "steps": [
+      "Bytt til teamet. Åpne <strong>Admin</strong> → <strong>Enterprise</strong>, eller <strong>Organisasjon</strong> → <strong>Profil</strong> → <strong>Eget domene for dette teamet</strong>.",
+      "Skriv inn domenet uten protokoll, port eller sti, og trykk <strong>Lagre domene</strong>.",
+      "Hos domeneleverandøren din legger du til CNAME- og TXT-postene Nessie viser. Bruk DNS-only-modus. For et rotdomene bruker du en flattened CNAME eller ALIAS.",
+      "Trykk <strong>Test DNS</strong>. Når begge postene er riktige, sier siden <strong>Begge DNS-postene er riktige.</strong> og viser den tilkoblede adressen."
+    ],
+    "after": [
+      "DNS-endringer kan ta tid før de når alle resolvere. Hvis en test feiler, sier siden hvilken post som må rettes. For å slutte å bruke domenet ditt, trykk <strong>Koble fra domene</strong>.",
+      "Bare eiere og administratorer i organisasjonen med Nessie-innlogging via UnlikeOtherAI ser denne siden. Hvis den sier at egne domener ikke er konfigurert, tilbyr ikke din Nessie dem."
+    ]
+  },
+  "delete": {
+    "title": "Slett et team",
+    "text": [
+      "Å slette et team arkiverer det og stopper faktureringen. Alle mister tilgangen, inkludert tilkoblede datamaskiner og programmer innlogget som personer. Det arkiverer også teamet i UnlikeOtherAI og alle produkter koblet til det.",
+      "Ingenting slettes. Teamet merkes for permanent sletting, og den slettingen er satt på vent."
+    ],
+    "steps": [
+      "Bytt til teamet du vil slette.",
+      "Åpne <strong>Admin</strong> → <strong>Avansert</strong> og velg <strong>Fare</strong>.",
+      "Trykk <strong>Slett team</strong>, og deretter <strong>Ja, fortsett</strong>.",
+      "Les det andre spørsmålet og trykk <strong>Ja, slett team</strong>. For å stoppe ved et av spørsmålene, trykk <strong>Behold team</strong>."
+    ],
+    "after": [
+      "Bare en eier eller administrator i organisasjonen som er innlogget med UnlikeOtherAI, kan gjøre dette. Teamets egne administratorer kan åpne <strong>Fare</strong>, men kan ikke slette teamet."
+    ]
+  },
+  "archived": {
+    "title": "Etter at et team er arkivert",
+    "text": [
+      "Nessie viser <strong>Arkiverer</strong> etterfulgt av teamets navn mens den stopper faktureringen. Dette kan ta noen minutter. Deretter bekrefter den at teamet er arkivert, at alle er logget ut, og at faktureringen er stoppet. Trykk <strong>Fortsett til innlogging</strong>.",
+      "Hvis du ser <strong>Arkivering ikke bekreftet</strong>, kan faktureringen og tilgangen fortsatt være aktive. Sjekk tilkoblingen og trykk <strong>Prøv igjen</strong>. <strong>Gå videre uten å bekrefte</strong> tar deg til innlogging uten den bekreftelsen.",
+      "Andre team og abonnementer for hele organisasjonen berøres ikke. Betalinger som allerede er gjort, saldoer og juridiske dokumenter beholdes."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Organisasjon",
+        "meaning": "Selskapet ditt eller gruppen din. Den har teamene, personene og faktureringen."
+      },
+      {
+        "term": "Team",
+        "meaning": "Et eget område for arbeid, med egne prosjekter, samtaler og agenter."
+      },
+      {
+        "term": "Prosjekt",
+        "meaning": "Et stykke arbeid inne i ett team."
+      },
+      {
+        "term": "For hele organisasjonen",
+        "meaning": "Et team alle i organisasjonen er med i, også personer som blir med senere."
+      },
+      {
+        "term": "Satt av organisasjonen, Låst av organisasjonen",
+        "meaning": "Under <strong>Overstyringer</strong>: hvor en verdi kommer fra, og om teamet kan endre den."
+      }
+    ]
+  }
+}

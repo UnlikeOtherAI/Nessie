@@ -8,7 +8,7 @@
     "items": [
       "Te Dev, hapni Punën dhe zgjidhni Rrjedhat e punës. Nisni me një shabllon ose kanavacë bosh. Prekni një hap për ta ndryshuar. Ruani draftin dhe publikoni një version. Ndryshoni planin e kërkesës te varësitë e saj.",
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
-      "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Më poshtë janë seancat tuaja T3 Code te <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
+      "Menyja e Dev ka gjashtë faqe: <strong>Puna</strong>, <strong>Makinat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>. Më pas vijnë <strong>Ka nevojë për ju</strong> dhe <strong>Tiketa në punë</strong>, me një rresht për çdo tiketë. Seancat tuaja të T3 Code janë nën <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
       "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
       "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie lidhet me të nga jashtë, si aplikacion</strong>, dhe vetëm kur zhvilluesi e zgjedh. Zhvilluesi e miraton lidhjen në T3 Code dhe mund ta revokojë aty.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Shfaqet në aplikacionet e vetë T3 Code përkrah fijeve të tjera të zhvilluesit.",
       "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
-      "<strong>Nessie lexon vetëm fijet që ka nisur për bileta.</strong> Fijet e tjera të zhvilluesit në T3 Code nuk renditen dhe nuk lexohen kurrë në Nessie. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
+      "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Ajo shfaqet në aplikacionet e T3 Code pranë fijeve të tjera të zhvilluesit dhe mban emrin e projektit dhe të punës, për shembull <strong>Uebsajti: Rregullo formularin e hyrjes</strong>. Një fije e vetme bën të gjithë biletën: kodin, testet dhe shqyrtimin e ndryshimit. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
     ],
     "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi."
   },
@@ -89,7 +89,7 @@
       "<strong>Kompjuterët tuaj:</strong> puna juaj vjen e para. Marrin bileta të ekipit vetëm kur i huazoni.",
       "<strong>Të ndarë me ju:</strong> kompjuterë të të tjerëve që mund t’i përdorni."
     ],
-    "columns": "Një ikonë e gjelbër tregon se kompjuteri është në linjë. Çdo rresht tregon sa <strong>Seanca kodimi</strong> po ekzekutohen nga sa lejon makina (<strong>4 nga 6 në përdorim</strong>) dhe poshtë tyre <strong>Pranon punë</strong> ose pse jo; nëse lejohen <strong>Build-et</strong>; dhe <strong>Ngarkesën</strong>, procesorin dhe memorien. Ngarkesa lexohet sa kohë faqja është hapur; <strong>Pa lexim</strong> do të thotë se makina nuk ka raportuar në 30 sekondat e fundit, shpesh sepse është jashtë linje. Zgjidhni <strong>Ngarkesa drejtpërdrejt</strong> për leximet e drejtpërdrejta të çdo makine.",
+    "columns": "Një ikonë jeshile do të thotë se kompjuteri është online. Çdo rresht tregon sa <strong>Seanca kodimi</strong> po punojnë nga sa lejon makina (<strong>4 nga 6 në përdorim</strong>) dhe, nën të, <strong>Merr punë</strong> ose arsyen pse jo; nëse <strong>Build-et</strong> mund të ekzekutohen; dhe <strong>Ngarkesën</strong>, CPU-në dhe memorien e saj. Ngarkesa lexohet ndërsa faqja është e hapur; <strong>Pa lexim</strong> do të thotë se makina nuk ka raportuar në 30 sekondat e fundit, shpesh sepse është jashtë linje. Zgjidhni <strong>Ngarkesa drejtpërdrejt</strong> për leximet e drejtpërdrejta të çdo makine, ose <strong>Build-et</strong> për build-et e ekipit.",
     "t3": "Seksioni <strong>T3 Code</strong> në fund rendit lidhjet T3 Code që përdor Dev, nëse secila është <strong>E lidhur</strong> dhe kompjuterin ku <strong>Ekzekutohet</strong>.",
     "figure": {
       "alt": "Faqja Makinat e Dev: makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, secili me seancat e kodimit në përdorim, build-et dhe ngarkesën, pastaj lidhjet T3 Code.",
@@ -100,6 +100,7 @@
     "intro": "Builderella i shpërndan ndërtimet dhe testet mes kompjuterëve të lirë. Nëse nuk shfaqet paneli, kontrolloni lidhjen e Nessie Computer në kompjuterin ku funksionon kontrolluesi.",
     "dashboard": "Në Nessie Computer privat ku punon kontrolluesi, hyni me bella login dhe lejoni Builderella tek aplikacionet lokale. Te Dev › Builderella zgjidhni një grup dhe hyni me kodin tuaj të hyrjes në Builderella. Ndërrimi i grupit ju nxjerr nga llogaria.",
     "adaptive": "Në Builderella, hapni Machines për të krahasuar përdorimin mesatar të procesorit dhe kufijtë e përkohshëm për detyrat e reja. Zgjidhni një kompjuter për të parë pse u ul kufiri dhe si po ecën rikthimi i tij.",
+    "caching": "Overview tregon mbulimin e cache-it në ndërtimet e fundit dhe Jobs i etiketon ekzekutimet me Warm cache, Cold cache, Cached ose No cache krahas filtrit Needs optimization. Hapni një detyrë për të parë këshilla optimizimi dhe memorie ose CPU të rezervuar me tepri, ose kontrolloni Queue për sugjerime për pastrimin e radhës së grumbulluar.",
     "title": "Dev › Machines › Builds",
     "text": "Me qasje te Builderella e ekipit, krahasoni procesorin dhe memorien e rezervuar me përdorimin real. Hapni ndërtimin dhe kontrolloni hapat e pritjen. Kohëzgjatja nuk provon bllokim. Kërkojini asistentit ta shqyrtojë. Ndalimi kërkon leje dhe konfirmim të veçantë. Burimet lirohen pas pastrimit. Puna e përbashkët mund të vazhdojë pa ju. Nëse mungojnë matjet, kërkojini administratorit të kontrollojë lidhjen e ekipit dhe qasjen tuaj te projekti dhe kompjuteri. Në bisedën e projektit pyeteni drejtorin teknik për ndërtimet e projektit. Vetëm ju i shihni të dhënat private në përgjigje. Aktivizuesit privatë përdorin lejet e pronarit. Aktivizuesit e ekipit përdorin lejet e agjentit dhe përjashtojnë kompjuterët privatë. Puna me një kërkesë nuk jep qasje te ndërtimet.",
     "revision": "Hapni një detyrë te Dev › Work për të parë ndërtimet e lidhura. Hollësitë tregojnë rishikimin e kodit burim dhe rezultatin e kontrollit të pavarur kur është i disponueshëm. Pasi të ngarkoni një rishikim të ri, rezultati i mëparshëm mbetet i lidhur me rishikimin e testuar."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev në aplikacionet për telefon",
-    "intro": "Në aplikacionet për telefon, hapni <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menuja e vet (<strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj biletat që kanë nevojë për ju dhe biletat në proces), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar sërish.",
+    "intro": "Në aplikacionet e telefonit, hapni <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menyja e vet (<strong>Puna</strong>, <strong>Makinat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>, pastaj tiketat që kanë nevojë për ju dhe tiketat në punë), dhe mund të tërhiqni poshtë në çdo ekran për ta parë sërish.",
     "items": [
       "<strong>Puna</strong>: kaloni mes <strong>Në proces</strong> dhe <strong>Të përfunduara</strong> dhe hapni një biletë.",
       "Një biletë: lexoni fazën e saj, seancat e saj të kodimit dhe <strong>Çfarë ndodhi</strong>, dhe zgjidhni platformën ose makinën te <strong>Ku ekzekutohet</strong>. Kur një seancë po ju pret, shtypni <strong>Përgjigju në T3 Code</strong>.",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Hap <strong>Dev → DeepTest</strong> për të lexuar një raport shembull dhe për të provuar verifikimin e identitetit dhe marrëveshjen me të dhëna shembull.",
-    "access": "Pastaj hap <strong>Qasja</strong> për të parë marrëveshjen shembull dhe gjendjen e simuluar të verifikimit të identitetit. Lista e personave shfaqet kur në këtë skedë ka një projekt sigurie."
+    "preview": "Hapni <strong>Dev → DeepTest</strong> për të pasur kodin e një depoje të rishikuar për dobësi sigurie. Para rishikimit tuaj të parë verifikoni identitetin tuaj dhe organizata juaj nënshkruan marrëveshjen e DeepTest.",
+    "access": "<deepTest>Bëni një rishikim sigurie të një depoje</deepTest> shpjegon çdo hap, si të lexoni gjetjet dhe kush mund t’i shohë ato."
+  },
+  "dashboard": {
+    "title": "Shikoni ngarkesën e një kompjuteri dhe kuotat e llogarive",
+    "steps": [
+      "Hapni <strong>Dev → Makinat</strong> dhe zgjidhni <strong>Ngarkesa drejtpërdrejt</strong> për çdo makinë, ose hapni një makinë dhe zgjidhni <strong>Monitorimi</strong>.",
+      "Zgjidhni një pamje: <strong>Matës</strong>, <strong>Shtylla</strong> ose <strong>Historiku</strong>. Zgjedhja juaj mbahet mend në pajisje.",
+      "Lexoni <strong>CPU</strong>, <strong>GPU</strong>, <strong>Kujtesa</strong>, <strong>Disk</strong> dhe <strong>VRAM</strong>, me historikun e 60 sekondave të fundit. <strong>Proceset më të mëdha</strong> liston çfarë përdor makinën, me tabelën e plotë te faqja e vetë makinës.",
+      "Lexoni <strong>Kuotat e llogarive</strong> për kufijtë e abonimit të aplikacioneve të kodimit të hyra në kompjuterat tuaj, përfshirë Claude Code, Codex, Kimi, faqen e Grok, Grok Build, Cursor, Antigravity dhe OpenCode Go. Më parë shfaqet kufiri javor, me kohën kur rifillon."
+    ],
+    "terms": [
+      {
+        "term": "Drejtpërdrejt",
+        "meaning": "Leximet po arrijnë."
+      },
+      {
+        "term": "Po lidhet…",
+        "meaning": "Nessie po i hap leximet."
+      },
+      {
+        "term": "Nuk përgjigjet",
+        "meaning": "Kompjuteri nuk po përgjigjet."
+      },
+      {
+        "term": "Po pritet leximi i sistemit",
+        "meaning": "Kompjuteri është i lidhur, por nuk ka dërguar ende lexime."
+      },
+      {
+        "term": "Leximi i fundit",
+        "meaning": "Numrat janë të vjetër. Janë nga raporti i fundit i marrë."
+      },
+      {
+        "term": "Leximet nuk u ngarkuan",
+        "meaning": "Nessie nuk arriti t’i marrë leximet."
+      }
+    ],
+    "after": [
+      "Vetëm personi që ka lidhur një kompjuter mund t’i shohë kuotat e llogarive të tij. Një llogari e hyrë në disa kompjuterë shfaqet një herë dhe nuk mblidhet. Leximet mblidhen vetëm ndërsa dikush po i shikon. Për kufijtë e faqes së Grok, hapni aplikacionin SysMon në atë kompjuter dhe hyni në Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Lexoni çfarë po bën një build",
+    "text": [
+      "Çdo build shfaq <strong>Koha e kaluar</strong>, <strong>Të rezervuara</strong>, <strong>Hapat</strong> dhe <strong>Aktiviteti i fundit</strong>, me një nga këto fjalë. <strong>Pyet asistentin tuaj</strong> hap një bisedë me Asistentin tuaj Personal për build-in dhe e lë të vazhdojë."
+    ],
+    "terms": [
+      {
+        "term": "Në pritje",
+        "meaning": "Build-i nuk ka filluar."
+      },
+      {
+        "term": "Nuk mund të nisë",
+        "meaning": "Çdo pengesë e raportuar për të është e përhershme, prandaj pritja nuk do të ndihmojë."
+      },
+      {
+        "term": "Në punë",
+        "meaning": "Build-i po punon."
+      },
+      {
+        "term": "I qetë",
+        "meaning": "Build-i po punon dhe nuk ka shtypur asgjë për një farë kohe."
+      },
+      {
+        "term": "Duket i bllokuar",
+        "meaning": "Builderella nuk raporton asnjë dalje, dhe për të paktën një minutë procesori dhe memoria pothuajse nuk kanë ndryshuar."
+      },
+      {
+        "term": "Përdorimi i panjohur",
+        "meaning": "Nuk ka asnjë lexim se sa po përdor build-i."
+      },
+      {
+        "term": "Mbi pjesën e vet",
+        "meaning": "Build-i po përdor më shumë se ç’rezervoi. Kufijtë janë këshillues, prandaj build-et mund ta bëjnë këtë."
+      },
+      {
+        "term": "Pa raport",
+        "meaning": "Makina që e ekzekuton ka pushuar së raportuari. Build-i mund të jetë ende në punë."
+      },
+      {
+        "term": "Duke u ndaluar",
+        "meaning": "Nessie pret që Builderella të konfirmojë pastrimin dhe lirimin e asaj që mbante build-i."
+      },
+      {
+        "term": "I ndaluar",
+        "meaning": "Build-i u ndal."
+      },
+      {
+        "term": "E përfunduar",
+        "meaning": "Build-i ka mbaruar."
+      },
+      {
+        "term": "Po kontrollohet pastrimi",
+        "meaning": "Build-i ka mbaruar dhe pastrimi i tij po kontrollohet."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Ndaloni një build ose largohuni nga një build i përbashkët",
+    "text": [
+      "Butonat shfaqen vetëm kur keni kontrollin e build-it."
+    ],
+    "steps": [
+      "Hapni build-in.",
+      "Zgjidhni <strong>Ndalo build-in</strong> për një build që po punon, <strong>Hiq nga radha</strong> për një që është në pritje, ose <strong>Largohu nga build-i i përbashkët</strong> për një që presin edhe të tjerët.",
+      "Lexoni konfirmimin. Për një build që ka filluar, shënoni <strong>Kuptoj që puna mund të jetë ende në vazhdim.</strong>",
+      "Konfirmoni, ose zgjidhni <strong>Vazhdo të punojë</strong> nëse ndryshoni mendje."
+    ],
+    "after": [
+      "Burimet mbeten të rezervuara deri sa të konfirmohet pastrimi. Largimi nga një build i përbashkët mund ta lërë atë të vazhdojë: të tjerët mund ta përdorin ende, dhe Builderella e ndal vetëm nëse ishit i fundit. Nëse Nessie thotë se ndalimi nuk është konfirmuar, kontrolloni Builderella përpara se ta provoni përsëri."
+    ]
+  },
+  "failingCi": {
+    "title": "Ndiqni kontrollet që dështojnë te depot tuaja",
+    "text": [
+      "<strong>CI që dështon</strong> liston pull request-et me kontrolle që dështojnë në depot që zgjidhni. Ai i lexon përmes lidhjes GitHub të ekipit, jo përmes kompjuterave tuaj."
+    ],
+    "steps": [
+      "Hapni <strong>Dev → CI që dështon</strong>. Nëse GitHub nuk është i lidhur, zgjidhni <strong>Menaxho lidhjen me GitHub</strong>.",
+      "Zgjidhni <strong>Zgjidh depot</strong>, gjeni secilin me <strong>Kërko depot në GitHub</strong>, zgjidhni atë dhe shtypni <strong>U bë</strong>. Kontrollohen vetëm depot e zgjedhura.",
+      "Vendosni <strong>Pull request për çdo depo</strong> (3 për të filluar, nga 1 deri në 20).",
+      "Zgjidhni <strong>Rendit sipas</strong>: <strong>Të përditësuarat e fundit parë</strong>, <strong>Përditësimet më të vjetra parë</strong> ose <strong>Emri i depos</strong>.",
+      "Zgjidhni <strong>Rifresko</strong> për t’i lexuar kontrollet sërish."
+    ],
+    "after": [
+      "Zgjedhja e depove, limiti dhe renditja ruhen në pajisjen që përdorni. Nëse disa rezultate nuk u lexuan, faqja thotë se lista mund të jetë e paplotë dhe nuk i raporton si të kaluara."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Miratoni që T3 të punojë në një kompjuter, dhe importoni historikun e T3",
+    "text": [
+      "Këta hapa janë për kompjuterat Windows, nga skeda <strong>Sessions</strong> e kompjuterit. Kërkesat vijnë nga Nessie Computer në atë makinë, prandaj nuk shfaqet asgjë derisa ajo të ofrojë një."
+    ],
+    "steps": [
+      "Hapni kompjuterin, zgjidhni <strong>Seancat</strong> dhe zgjidhni <strong>Leja e ekzekutimit të T3</strong>.",
+      "Te <strong>Lejo T3 të punojë në këtë kompjuter</strong>, zgjidhni <strong>Shqyrto kërkesën</strong> te një kërkesë e disponueshme.",
+      "Konfirmoni kërkesën në dialogun e mbrojtur të Nessie Computer në kompjuter, pastaj rifreskoni faqen.",
+      "Shkruani kodin e hyrjes dhe zgjidhni <strong>Miratoje për këtë ekip</strong>. Leja zgjat deri në 24 orë. <strong>Hiq lejen</strong> e përfundon dhe nuk zhbën punën që është kryer tashmë.",
+      "Për të sjellë seancat e mëparshme të T3, pronari i kompjuterit zgjedh <strong>Importo historikun e T3</strong>, pastaj <strong>Kërko leje</strong> për një burim që kompjuteri e ofron, pastaj <strong>Shqyrto lejen</strong> dhe miraton me kodin e hyrjes. Pas kësaj, dërgoni kërkesën <strong>Importo historikun e ruajtur të T3</strong> dhe konfirmojeni në Nessie Computer."
+    ],
+    "after": [
+      "Nëse faqja thotë se nuk ka kërkesë aktuale të disponueshme, hapni Nessie Computer në kompjuter dhe kontrolloni që shërbimi i tij i mbrojtur është i lidhur. Nëse thotë se kompjuteri nuk ka ofruar një burim të ruajtur të T3, nuk ka histori për të importuar. Heqja e lejes së importit nuk fshin historikun që është kopjuar tashmë."
+    ]
   }
 }

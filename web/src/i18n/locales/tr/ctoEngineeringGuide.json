@@ -147,7 +147,7 @@
       "Bağlı bilgisayarlarınızda planlama, uygulama, hızlı düzeltmeler ve bağımsız incelemeleri hangi modellerin ve çaba düzeylerinin yürüteceğini belirlemek için <dev>Geliştirme → Model tercihleri</dev> bölümünü açın.",
       "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın.",
       "Varsayılan olarak bir CTO ajanı, geri alması kolay küçük bir değişiklik için tek bir bağımsız inceleyici ister. Değişiklik oturum açma, izinler, faturalandırma, gizli bilgiler veya saklanan verilerle ilgiliyse ya da risk belirsizse farklı model ailelerinden iki inceleyici ister. Kendi inceleme kurallarınız her zaman önce gelir.",
-      "Projeniz başka bir sınır belirlemedikçe inceleme üç turdan sonra durur. Ciddi bir sorun kalırsa ajan yeni bir tur başlatmak yerine sorunu bir öneriyle birlikte size getirir."
+      "Projeniz bir sınır koymadıkça inceleme, ciddi hiçbir sorun kalmayana ve kararlaştırılan tüm kontroller geçene kadar yinelenir. Aynı sorun sürekli geri gelirse ajan farklı bir yol dener. Size yalnızca karar sizin olduğunda gelir."
     ]
   },
   "learning": {
@@ -225,6 +225,16 @@
       [
         "<strong>İz destekli retro tanılaması</strong><br/>Son araç hatası yoğunluklarını, tekrarlanan yeniden deneme döngülerini ve kural öncesi/sonrası etkisini inceleyin",
         "<code>nessie_retro_run_traces</code>",
+        "Okuma<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kodlama oturumları</strong><br/>T3 oturumlarını okuyun, iş parçacıklarını başlatın ve düzenleyin ve daha önceki T3 geçmişini içe aktarmayı isteyin. Onaylama, kaydetme ve bilgisayarda doğrulama sizde kalır",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Okuma / Yazma<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Ekibin build’lerini listeleyin ve birini okuyun. Bir build’i yalnızca kontrol yetkisi olan biri, Nessie’deki kendi sayfasında durdurabilir",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
         "Okuma<br/><code>coding_sessions_read</code>"
       ]
     ],

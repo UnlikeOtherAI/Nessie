@@ -1,9 +1,7 @@
 # Clients mailbox enrollment
 
 How an email address becomes a Clients channel, who may make it one, and what
-sharing a personal mailbox with the team moves. The product contract is
-[personal and team channels](../plans/2026-11-21-clients-channel-audience.md);
-the account-level mailbox rules stay in [connected mailboxes](connected-mailboxes.md).
+sharing a personal mailbox with the team moves. The account-level mailbox rules stay in [connected mailboxes](connected-mailboxes.md).
 
 ## Personal or Team
 
@@ -105,6 +103,13 @@ owner.
 rights, Gmail sharing, the owner-only dual SMTP proof) with the private
 mailbox transfer routes. The browser
 journey and its waivers are in the product contract's Verification section.
+
+## Refreshing mail
+
+**Sync now** checks the signed-in manager's own authority against the selected
+team and mailbox before each read. A shared Gmail channel also checks the
+saved sharing authority. Scheduled refreshes continue to use the designated
+monitor. Renewing the monitor cannot substitute for the manager's sign-in.
 
 ## MCP
 

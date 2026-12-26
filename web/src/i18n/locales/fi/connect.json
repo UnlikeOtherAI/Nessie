@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Kirjaudu tavallisella Nessie-tililläsi, valitse tiimi ja tarkista ChatGPT:lle myöntämäsi oikeudet. Voit pyytää sitä etsimään tiimin projektin, päivittämään tiketin, listaamaan ja lukemaan asiakirjoja, luomaan tai muokkaamaan asiakirjaluonnosta, muokkaamaan laskentataulukkoa, hakemaan asiakastiedot, lukemaan saapuneet asiakasviestit tai laatimaan uutiskirjeluonnoksen. Voit myös valmistella jatkoviestin lähtevien viestien kansiossa tai etsiä kanavan tai tiimillä jo käytössä olevan puhelinnumeron.",
     "dev": "Jos annat ChatGPT:lle lukuoikeuden Dev-osioon, voit tarkistaa ohjelmointi-istunnon tilan tai kysyä: ”Mikä kone työstää mitäkin tikettiä?” Aloita istunto tai tee siihen muutoksia Nessiessä.",
-    "limits": "ChatGPT-sovellus ei voi lähettää yhteydenottoviestejä, ostaa puhelinnumeroita, suorittaa maksuja eikä käynnistää ohjelmointi-istuntoja tai agentteja. Voit yhdistää sovelluksen itse lisäämällä ChatGPT:hen uuden mukautetun palvelimen.",
+    "limits": "Alla olevat vaiheet käyttävät Nessie-sovelluksen osoitetta ChatGPT:lle. Osoite päättyy <code>/mcp/chatgpt</code>, ja siinä on lyhyempi työkalujoukko: sillä ei voi lähettää yhteydenottoja, ostaa puhelinnumeroita, tehdä maksuja eikä käynnistää koodaussessioita tai agentteja. Yleinen osoite kohdassa <address>Osoite</address> on eri osoite mukautettuihin liittimiin, ja siinä on kaikki työkalujaksot. Jos haluat yhdistää ChatGPT-sovelluksen itse, lisää ChatGPT:hen uusi mukautettu palvelin.",
     "steps": [
       "Avaa <plugins>ChatGPT-laajennukset</plugins>, valitse plus-painike ja sitten <strong>Lisää mukautettu MCP-palvelin</strong>.",
       "Nimeä se <strong>Nessie</strong>, ja kirjoita kohtaan <strong>Yhteys</strong> <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Mitä päätät yhdistäessäsi",
     "intro": "Valitse selaimessa tiimisi organisaation nimen sekä tiimin kuvan tai nimikirjainten perusteella. Tarkista tili, tiimi ja palautusosoite kohdassa <strong>Yhdistä ohjelma</strong>. Jatka vain, jos olet juuri aloittanut yhteyden kyseisessä sovelluksessa.",
     "items": [
-      "<strong>Mitä se saa tehdä.</strong> Kaikki pyydetyt oikeudet on valittu. Poista valinta, jos haluat valita oikeudet yksitellen, tai valitse kaikki ja poista ne, joita et halua antaa. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
+      "<strong>Mitä se saa tehdä.</strong> Jos sovellus ei pyydä hyväksyntälupia, <strong>Kaikki pyydetyt luvat</strong> on valittuna. Poista valinta valitaksesi luvat yksi kerrallaan tyhjästä listasta. Jos sovellus pyytää myös hyväksyntälupia, tätä ruutua ei näytetä: jokainen lupa on listattu, hyväksyntäluvat ilman valintaa ja muut valittuina. <strong>Valitse kaikki</strong> ja <strong>Tyhjennä kaikki</strong> muuttavat kaikkia muita lupia paitsi hyväksyntälupia. Julkaisu ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen pyynnön erikseen.",
       "<strong>Mitkä tiimit.</strong> Jos haluat valita yhteyksiä, aloita nykyisestä tiimistäsi tai valitse <strong>Kaikki tiimini</strong>. Tämä sisältää joukkueet, joihin liityt myöhemmin. Sovellus toimii yhdessä tiimissä kerrallaan ja jokaisen joukkueen säännöt ovat voimassa."
     ],
     "lifetime": "Yhteys on voimassa, kunnes peruutat sen tai kunnes sovellus on 90 päivää käyttämättä sitä. Jokainen sovelluksen käyttökerta aloittaa 90 päivän laskennan alusta."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Mitä se voi tehdä",
     "items": [
-      "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja, linkittää dokumentteja, joita voit lukea, sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
+      "<strong>Projektit ja tiketit:</strong> löydä projektit ja taulut, luo, muokkaa ja siirrä tikettejä, kommentoi, liitä tiedostoja, linkitä dokumentteja, joita voit lukea, ja hallitse nimilappuja, tikettityyppejä ja tarkistuslistoja.",
       "<strong>Dokumentit:</strong> lukea tietämystilojasi, laatia ja muokata dokumentteja ja spreadsheetejä sekä pyytää sinua julkaisemaan yksi.",
-      "<strong>Asiakkaat:</strong> lue sallittuja asiakaskeskusteluja ja yhteystietoja, hallitse keskusteluja ja luetteloita sekä valmistele uutiskirjeitä tai yhteydenottoa. Asiakkaiden vastaukset ja yhteydenottolähetykset tarvitsevat <strong>viestiasiakkaille</strong>. Uutiskirjeen lähettäminen jää henkilöön.",
-      "<strong>Agentit:</strong> lue agentit, jotka näet, ja miten kukin on määritetty. Valinnalla <strong>Luo ja muokkaa agentteja</strong> voit myös luoda agentteja ja muokata niitä, joita saat muokata."
+      "<strong>Tietotaulut:</strong> lue ja muuta tiimisi tietotauluja sekä tuo tai vie CSV- ja Excel-tiedostoja, kun tiimitietokannat on kytketty päälle.",
+      "<strong>Sähköposti:</strong> hae ja lue valitsemiasi postilaatikoita ja järjestä, luonnostele tai lähetä vain siellä, missä olet sen myös sallinut.",
+      "<strong>Kanavat:</strong> lue ja hae lukemattomia viestejäsi, ketjujasi ja yksityisviestejäsi, merkitse ne luetuiksi ja lähetä viestejä nimissäsi.",
+      "<strong>Kalenteri:</strong> näe, milloin ihmiset ovat vapaita siltä osin kuin he jakavat sen, muuta omia työaikojasi ja vapaitasi sekä ajasta kokouksia ja Nessie-kalenterin tapahtumia.",
+      "<strong>Asiakkaat:</strong> lue ja hallitse sallittuja keskusteluja, yhteystietoja, listoja ja kanavia. <strong>Viesti asiakkaille</strong> -toiminnolla lähetät vastauksia, yhteydenottoja ja uutiskirjeitä, myös valmistellut Lähtevät-luonnokset. Yksityisestä postilaatikosta tai dokumentilla, jota ei ole vielä jaettu, lähtevä sähköposti on kuitenkin lähetettävä itse.",
+      "<strong>Talous:</strong> lue ne kirjaukset ja raportit, joihin Talous-oikeutesi antavat luvan, ja valmistele kirjauksia ja laskuluonnoksia. Henkilö tuo edelleen tiliotteet ja hyväksyy taloudelliset toimet.",
+      "<strong>Hyväksynnät:</strong> näe sinulle odottavat pyynnöt ja, jos sallit sen, hyväksy tai hylkää ne puolestasi.",
+      "<strong>Agentit:</strong> lue agentit, jotka näet, ja niiden asetukset. Kohdalla <strong>Luo ja muokkaa agentteja</strong> voit myös luoda agentteja ja muokata niitä, joita saat muokata.",
+      "<strong>Koodaussessiot:</strong> lue koodauskeskusteluja yhdistetyillä tietokoneilla ja, jos sallit sen, aloita ja ohjaa koodaustyötä.",
+      "<strong>Verkkosivusto:</strong> käytä tiimisi rekisteröidyn verkkosivuston sivuja pilvi-selaimessa."
     ],
     "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
-    "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
+    "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”.",
+    "sections": "Se, mihin sovellus ylettyy, riippuu myös omista oikeuksistasi ja siitä, mitä Nessien osia sinulla on tiimissä. <sections>Työkalualueet ja osiot</sections> listaa jokaisen osion ja sen tarvitseman luvan."
   },
   "tools": {
     "heading": "Miten sovellus löytää työkalut",

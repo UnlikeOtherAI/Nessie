@@ -30,9 +30,9 @@ continuing rules are in [Admin UI architecture](../standards/admin/architecture.
 
 Supporting evidence maps:
 
-- [Structure and ownership](2026-10-16-admin-architecture-structure.md)
-- [Contracts and state](2026-10-16-admin-architecture-state.md)
-- [Navigation and enforcement](2026-10-16-admin-architecture-navigation.md)
+- Structure and ownership
+- Contracts and state
+- Navigation and enforcement
 
 These are source-based findings, not a claim that browser journeys or native
 flows were executed. Consequences inferred from code are identified below.
@@ -281,8 +281,8 @@ non-routed page subview: a private single-consumer chain is legitimate.
 
 ## Earlier audits rechecked
 
-The [August architecture audit](../plans/2026-08-13-architecture-audit.md) and
-the [September admin audit](../plans/2026-09-05-admin-architecture-review/overview.md)
+The August architecture audit and
+the September admin audit
 are evidence to recheck, not an unfiltered backlog.
 
 | Earlier claim | Current result |

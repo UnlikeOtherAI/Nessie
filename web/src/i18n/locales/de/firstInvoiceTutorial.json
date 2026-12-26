@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie richten einen Klempnerbetrieb ein, Kettle Lane Plumbing, stellen Marigold Café 120 £ für den Austausch eines Wasserhahns in Rechnung, senden die PDF per E-Mail und erfassen die Zahlung. Am Ende haben Sie eine ausgestellte Rechnung mit der zugeordneten Zahlung.",
+      "Das Beispiel ist ein britisches Einzelunternehmen ohne Umsatzsteuerregistrierung mit einem Kunden in Großbritannien. Wenn Ihr Betrieb umsatzsteuerregistriert ist oder Ihr Kunde im Ausland sitzt, lesen Sie vor dem Start <countryRules>was die Länderregeln abdecken</countryRules>. Der britische Regelsteuersatz für Umsatzsteuer braucht eine Steuerzeitpunkt-Regel, die Finanzen noch nicht erfassen kann. Finanzen prüft, was Sie eingeben; es gibt keine Steuerberatung, also antworten Sie mit dem, was für Ihren Betrieb zutrifft."
+    ],
+    "items": [
+      "Ein Team mit Finanzen, noch ohne Geschäftseinheit. Finanzen wird derzeit mit einer begrenzten Zahl von Teams getestet.",
+      "Berechtigung eines Plattformadministrators, erteilt unter Zugriffsregeln, um Geschäftseinheiten, Aussteller, Rechnungsentwürfe, Rechnungen und eingegangene Zahlungen zu verwalten. Ein Teameigentümer oder Administrator hat diese Rechte standardmäßig nicht. Siehe <access>wer die Buchhaltung nutzen darf</access>.",
+      "Ein <businesses>Geschäftsdatensatz</businesses> für Marigold Café und ein <contacts>Personendatensatz</contacts> für Ihren Ansprechpartner dort, mit E-Mail-Adresse, in <strong>Clients</strong>.",
+      "Ein <mailboxes>mit dem Team geteiltes Postfach</mailboxes> in <strong>Mail</strong>.",
+      "Ein Kunde, der zugestimmt hat, Rechnungen per E-Mail zu erhalten. Finanzen fragt danach und stellt diese Rechnung sonst nicht aus.",
+      "Senden Sie die Rechnung an dem Tag, den Sie als Rechnungsdatum angeben. Finanzen zählt diesen Tag in UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Geschäft einrichten",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong>. Lesen Sie die <terms>Finanzbedingungen</terms> bis zum Ende, setzen Sie bei allen vier Aussagen einen Haken und wählen Sie <strong>Akzeptieren & fortfahren</strong>. Haben Sie sie schon einmal akzeptiert, öffnet sich Finanzen sofort.",
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong> und wählen Sie <strong>Geschäftseinheit hinzufügen</strong>. Geben Sie unter <strong>Name der Einheit</strong> <strong>Kettle Lane Plumbing</strong> ein, wählen Sie unter <strong>Land</strong> <strong>Vereinigtes Königreich</strong> und unter <strong>Rechtsart</strong> <strong>Einzelunternehmen</strong>, dann wählen Sie <strong>Einheit speichern</strong>. Das Geschäft erscheint in der Liste.",
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> und wählen Sie <strong>Aus Geschäftseinheit übernehmen</strong>. Ergänzen Sie unter <strong>Unternehmensdaten</strong> <strong>Adresszeile 1</strong>, <strong>Ort oder Stadt</strong>, <strong>Postleitzahl</strong> und <strong>Kontaktdaten des Ausstellers</strong>. Prüfen Sie unter <strong>Steuern und Regeln</strong>, dass bei <strong>Umsatzsteuerregistrierung</strong> <strong>Nicht umsatzsteuerregistriert</strong> steht, tragen Sie unter <strong>Umsatzsteuerstatus gültig ab</strong> das Datum ein, ab dem dies gilt, und wählen Sie <strong>Ohne Enddatum</strong>. Tragen Sie unter <strong>Design & Logo</strong> Ihr Konto unter <strong>Bank- und Zahlungsdaten</strong> ein, dann <strong>14</strong> bei <strong>Standard-Zahlungsziel (Tage)</strong> und <strong>Zahlung innerhalb von 14 Tagen</strong> bei <strong>Standard-Zahlungsbedingungen</strong>. Wählen Sie <strong>Ausstellerdaten speichern</strong>. Nessie zeigt <strong>Von Finanzen erfasst.</strong>",
+      "Wählen Sie auf der Registerkarte <strong>Nummerierung</strong> bei <strong>Dokumenttyp</strong> <strong>Rechnung</strong>, geben Sie bei <strong>Nummernpräfix</strong> <strong>INV-</strong> ein und bei <strong>Erste Nummer</strong> <strong>1</strong>, dann wählen Sie <strong>Nummernserie erstellen</strong>. Die Serie erscheint in der Liste."
+    ]
+  },
+  "draft": {
+    "title": "2. Rechnung entwerfen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Rechnungen</strong> und wählen Sie <strong>Neue Rechnung</strong>. Wählen Sie auf der Registerkarte <strong>Parteien</strong> <strong>Rechnungsempfänger auswählen</strong>, wählen Sie Marigold Café und dann <strong>Aktuellen Namen in diesen Entwurf kopieren</strong>. Füllen Sie <strong>Adresszeile 1</strong>, <strong>Ort oder Stadt</strong>, <strong>Postleitzahl</strong> und <strong>Ländercode</strong> (<strong>GB</strong>) aus. Wählen Sie dann <strong>Zustellkontakt auswählen</strong>, Ihren Ansprechpartner und die Schaltfläche <strong>Verwenden</strong>, die dessen E-Mail-Adresse zeigt.",
+      "Prüfen Sie auf der Registerkarte <strong>Dokument</strong>, dass die Währung <strong>GBP</strong> ist, das vorgesehene Ausstellungsdatum heute ist, das Fälligkeitsdatum 14 Tage später liegt und die Zahlungsbedingungen ausgefüllt sind. Wählen Sie auf der Registerkarte <strong>Positionen</strong> <strong>Position hinzufügen</strong> und geben Sie <strong>Wasserhahn in der Küche ersetzen</strong>, Menge <strong>1</strong>, Einzelpreis <strong>120.00</strong> und Rabatt <strong>0</strong> ein. Wählen Sie <strong>Keine Steuerberechnung</strong>."
+    ],
+    "after": [
+      "Es gibt keine Schaltfläche zum Speichern. Der Entwurf wird automatisch gespeichert, sobald die Pflichtfelder gültig sind; die Meldung darüber zeigt dann <strong>In Finanzen gespeichert.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Ausstellen und senden",
+    "text": [
+      "Das Ausstellen hat eigene Prüfungen. Die Nummer wird zuerst reserviert, und die Rechnung gilt als ausgestellt, sobald Finanzen einen Eintrag hat, dass Sie sie am Ausstellungsdatum gesendet haben."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Gespeicherte Rechnung prüfen</strong>. Wählen Sie Ihre <strong>Nummernserie</strong> und beantworten Sie die Fragen; die optionalen Felder lassen Sie leer: beide Länder <strong>Vereinigtes Königreich (GB)</strong>, Empfängertyp <strong>Unternehmen</strong>, Art der Lieferung <strong>Services</strong>, Status der Lieferung <strong>Abgeschlossen</strong>, Behandlung des Rabatts <strong>Keine</strong>, frühere Zahlung <strong>Nein</strong> und heute als <strong>Leistungsdatum</strong>. Wählen Sie <strong>Weiter</strong>: Steuerbehandlung <strong>Inland, nicht umsatzsteuerregistriert</strong>, Status der Steuernummer <strong>Nicht vergeben</strong> (das Café in diesem Beispiel hat keine), Grundlage für das Fälligkeitsdatum <strong>Vereinbartes Datum</strong>, Vereinbarung zum elektronischen Dokument <strong>Ja</strong> und heute als <strong>Geplantes Datum der Kundenbereitstellung</strong>. Wählen Sie <strong>Weiter</strong>, tragen Sie das <strong>Ende des Geschäftsjahres</strong> für Ihren laufenden Zeitraum ein und <strong>Nein</strong> für eine rechtliche Sperre, dann wählen Sie <strong>Diese Angaben prüfen</strong>.",
+      "Wählen Sie <strong>Nummerierten Beleg vorbereiten</strong> und dann <strong>Nummerierte Vorbereitung öffnen</strong>. Wählen Sie <strong>Festgeschriebene PDF herunterladen</strong> und prüfen Sie sie. Die Seite zeigt, dass die Nummer reserviert ist und die Ausstellung noch aussteht.",
+      "Wählen Sie <strong>PDF per E-Mail senden</strong>, wählen Sie das Postfach Ihres Teams, wählen Sie <strong>E-Mail prüfen</strong> und dann <strong>E-Mail senden</strong>. Nessie meldet, dass der Mailserver die E-Mail angenommen und Finanzen den Versand gespeichert hat. Bietet es stattdessen <strong>Versand erfassen</strong> an, wählen Sie das.",
+      "Wählen Sie <strong>Ausstellung abschließen</strong> und dann <strong>Ausstellung bestätigen</strong>. Wählen Sie <strong>Ausgestellten Beleg öffnen</strong>. Die Rechnung erscheint jetzt unter <strong>Alle ausgestellten Rechnungen</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Zahlung erfassen",
+    "text": [
+      "Tun Sie das, sobald die 120 £ auf Ihrem Bankkonto ankommen. Das Erfassen bewegt kein Geld."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Erhaltene Zahlungen</strong> und wählen Sie <strong>Eingegangenes Geld erfassen</strong>. Wählen Sie mit <strong>Schuldner wählen</strong> Marigold Café, geben Sie unter <strong>Wer tatsächlich gezahlt hat</strong> <strong>Marigold Café</strong> ein, dann <strong>120.00</strong>, <strong>GBP</strong> und das Datum, an dem das Geld eingegangen ist. Wählen Sie <strong>Beleg wählen</strong>, tippen Sie die Referenz aus Ihrem Kontoauszug ein, wählen Sie <strong>Diese Referenz verwenden</strong> und dann <strong>Erfassung prüfen</strong> und <strong>Erfassung bestätigen</strong>.",
+      "Wählen Sie <strong>Zahlung öffnen</strong> und dann <strong>Einer Rechnung zuordnen</strong>. Wählen Sie Ihre Rechnung, geben Sie <strong>120.00</strong> und das Datum ein, lassen Sie den strittigen Teil leer und wählen Sie dann <strong>Erfassung prüfen</strong> und <strong>Erfassung bestätigen</strong>."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Bei der Zahlung steht unter <strong>Für Zuordnung oder Erstattung verfügbar</strong> nichts mehr, und Ihre Rechnung ist unter <strong>Finanzen</strong> › <strong>Rechnungen</strong> › <strong>Alle ausgestellten Rechnungen</strong> aufgeführt."
+    ],
+    "items": [
+      "Wenn die Angaben abgelehnt werden oder das Ausstellen nicht möglich ist, prüfen Sie, ob das Ausstellungsdatum, das Leistungsdatum und das geplante Datum der Verfügbarkeit heute sind, ob beide Adressen vollständig sind und ob die Daten des Umsatzsteuerstatus ausgefüllt sind. Prüfen Sie dann Ihre <access>Berechtigungen</access>. Mehr dazu unter <issue>Vorbereiten und Ausstellen</issue>.",
+      "Wenn <strong>PDF per E-Mail senden</strong> fehlt oder blockiert ist, laden Sie zuerst die festgeschriebene PDF herunter, prüfen Sie, ob der Entwurf einen Zustellkontakt mit E-Mail-Adresse hatte und ob das Team ein gemeinsames Postfach hat, und senden Sie am Ausstellungsdatum. Siehe <email>PDF per E-Mail senden</email>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<credits>Eine Rechnung gutschreiben oder stornieren</credits>, wenn etwas daran falsch war.",
+      "<overdue>Sehen Sie, was fällig und überfällig ist</overdue>.",
+      "<booksTutorial>Führen Sie ein Kassenbuch und gleichen Sie es mit der Bank ab</booksTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Napíšete úkol na malou změnu webu kavárny, necháte agenta spustit pro něj relaci kódování na vašem počítači a zkontrolujete pull request, který se vrátí. Relaci spustíte sami z kanálu projektu, takže uvidíte každou část dřív, než necháte agenta pracovat na úkolech bez dohledu."
+    ],
+    "items": [
+      "Vlastní počítač připojený k týmu s repozitářem webu kavárny. Viz <computer>Připojte Nessie Computer a nechte agenta, ať ho používá</computer>.",
+      "Na tom počítači běžící <t3>T3 Code</t3>, přihlášený do Claude Code nebo Codexu, s repozitářem přidaným jako projekt. Počítač také musí umět odeslat větev a otevřít pull request na GitHubu nebo Forgejo.",
+      "Projekt s nástěnkou, jehož jste členem a můžete na něm upravovat. Viz <project>Plánování práce na nástěnce</project>.",
+      "Agent sdílený s týmem, přidaný do <channels>kanálu</channels> projektu a povolený na vašem počítači na kartě <computers>Agenti</computers>. Tento tutoriál ho nazývá <strong>CTO</strong>. Viz <agent>Vytvořte prvního agenta</agent>.",
+      "Ověřený webhook repozitáře v projektu. Nessie bez něj relaci T3 Code nespustí. Nastavení vyžaduje vlastníka nebo správce organizace a existující pull request propojený s úkolem: postupujte podle <repository>Odesílání recenzí z GitHubu nebo Forgejo zpět do relace kódování</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Napište úkol",
+    "steps": [
+      "Otevřete nástěnku projektu a stiskněte <strong>Nový úkol</strong>. Otevře se okno nového úkolu.",
+      "Do pole <strong>Název</strong> napište <strong>Přidat nedělní otevírací dobu</strong>.",
+      "Do pole <strong>Popis</strong> napište: „Na stránce s otevírací dobou ukaž pro neděli 10:00 až 16:00. Pracovní dny nech tak, jak jsou.“",
+      "Stiskněte <strong>Vytvořit úkol</strong>. Úkol se objeví na nástěnce s číslem složeným ze zkratky projektu a pořadového čísla, například <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Zahajte práci",
+    "steps": [
+      "Otevřete kanál projektu a v poli zprávy stiskněte tlačítko <strong>Spustit na počítači</strong>. Otevře se okno se stejným názvem.",
+      "Pod <strong>Agent</strong> zvolte <strong>CTO</strong>. Pod <strong>Co smí dělat</strong> zvolte <strong>Místní aplikace v tomto počítači</strong> a pod <strong>Počítač</strong> vyberte <strong>Soukromý počítač</strong>.",
+      "Do pole <strong>Pokyn</strong> napište: „Přečti úkol CAF-1. Spusť relaci T3 Code v repozitáři webu kavárny, proveď změnu, spusť testy a otevři pull request, který uvede CAF-1. Napiš mi adresu pull requestu.“ Použijte číslo svého úkolu.",
+      "Stiskněte <strong>Spustit běh na počítači</strong>. Váš pokyn se objeví v kanálu a agent odpoví, jakmile relaci spustí."
+    ]
+  },
+  "follow": {
+    "title": "3. Sledujte relaci kódování",
+    "steps": [
+      "V postranním panelu otevřete <strong>Vývoj</strong> a v jeho nabídce stiskněte <strong>Relace T3</strong>. Nová relace je v seznamu a je pojmenovaná podle projektu a práce.",
+      "Otevřete relaci. Vidíte pokyny, které dostala, co napsal agent pro kódování a každý nástroj, který spustil. Počkejte, dokud nahlásí pull request."
+    ],
+    "after": [
+      "Pokud relace žádá o schválení nebo tajný údaj, otevřete ji v T3 Code a odpovězte tam. Chcete-li jí dát další pokyny, napište do pole zprávy a stiskněte <strong>Odeslat</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Zkontrolujte pull request",
+    "steps": [
+      "Otevřete pull request na adrese, kterou vám dal agent nebo relace, na GitHubu nebo Forgejo. Přečtěte si změněné soubory a výsledky jeho kontrol.",
+      "Pokud je třeba něco změnit, pošlete relaci zprávu, co přesně, a počkejte, až znovu odešle změny. Až budete spokojeni, schvalte pull request a sloučte ho.",
+      "Otevřete úkol na nástěnce, vložte adresu pull requestu do pole komentáře a stiskněte <strong>Odeslat</strong>. Potom přetáhněte úkol do <strong>Hotovo</strong>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Funguje to, pokud sloučený pull request ukazuje nedělní hodiny a uvádí váš úkol a úkol je v <strong>Hotovo</strong>."
+    ],
+    "items": [
+      "Agent říká, že má ověřit a zapnout webhook repozitáře. Webhook ze seznamu nahoře chybí nebo je pozastavený: postupujte podle <repository>kroků pro webhook</repository> a u spouštěče zvolte <strong>Pokračovat</strong>.",
+      "Agent říká, že T3 Code neběží nebo nenajde kopii repozitáře. Otevřete T3 Code na počítači, ujistěte se, že je repozitář jedním z jeho projektů, a znovu stiskněte <strong>Spustit na počítači</strong>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<devTickets>Sledujte práci na úkolech ve Vývoji</devTickets>.",
+      "<unattended>Nechte agenta pracovat na úkolech, když jste pryč</unattended>.",
+      "<factory>Nastavte pracovní postup s nezávislou kontrolou</factory>."
+    ]
+  }
+}

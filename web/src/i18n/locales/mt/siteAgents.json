@@ -16,6 +16,7 @@
   "start": {
     "title": "Kif tibda",
     "text": "F’Nessie Amministrazzjoni, iftaħ Aġenti tas-sit għat-tim magħżul, irreġistra l-origin sigur eżatt tas-sit u kkopja l-iskript tal-installazzjoni tiegħu. Żid dak l-iskript wieħed mas-sit biex turi ċ-chat. Nessie tuża l-istess integrazzjoni fil-kaxxa tal-għajnuna tagħha, fejn in-nies jistgħu jaqilbu bejn l-għajnuna tal-paġna u Chat.",
-    "setUp": "Waqqaf aġent tas-sit"
+    "setUp": "Waqqaf aġent tas-sit",
+    "guide": "Aqra <guide>kif twaqqaf u tmexxi aġent tas-sit</guide>."
   }
 }

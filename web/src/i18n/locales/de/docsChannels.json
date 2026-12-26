@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Wofür es da ist",
     "text": [
-      "Ein Kanal ist eine Adresse, an die Ihre Kunden schreiben: eine Chatblase auf Ihrer Website, Ihre Facebook-Seite oder Ihr Instagram-Konto, eine E-Mail-Adresse, eine Mobilnummer oder eine WhatsApp-Business-Nummer. Verbinden Sie ihn einmal, für sich selbst oder für Ihr Team. Seine Nachrichten landen dann im Clients-Posteingang, wo Sie, Ihr Team und die Agenten, die Sie dem Kanal zugeordnet haben, sie beantworten."
+      "Ein Kanal ist eine Adresse, an die Ihre Kunden schreiben: eine Chat-Blase auf Ihrer Website, Ihre Facebook-Seite oder Ihr Instagram-Konto, eine E-Mail-Adresse, eine Mobilnummer, eine WhatsApp-Business-Nummer oder, auf einem dafür eingerichteten Server, Apple Messages for Business. Sie verbinden ihn einmal, und seine Nachrichten kommen im Posteingang von Clients an. Dort antworten Sie, Ihr Team und die Agenten, die Sie dem Kanal zugeordnet haben."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> listet jeden Kanal auf, oben mit <strong>Kanal hinzufügen</strong>.",
       "Im Menü Clients hat jeder Kanal unter <strong>Posteingang</strong> › <strong>Konten</strong> seine eigene Zeile. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert. Das + neben <strong>Posteingang</strong> öffnet außerdem <strong>Kanal hinzufügen</strong>.",
-      "Mobilnummern finden Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong>, gemeinsame E-Mail-Adressen unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Öffnen Sie in der Liste der E-Mail-Adressen Ihre eigene Adresse, um ihre Einstellungen zu ändern. Nur Inhaber und Admins der Organisation können Team-E-Mail-Adressen und Telefonnummern verwalten."
+      "Mobilnummern finden Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong>, gemeinsam genutzte E-Mail-Adressen unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Öffnen Sie Ihre eigene Adresse unter E-Mail-Adressen, um ihre Einstellungen zu verwalten. Nur Besitzer und Administratoren der Organisation können Team-E-Mail-Adressen und Telefonnummern verwalten. Siehe <phoneNumbers>Telefonnummern</phoneNumbers> und <emailAddresses>E-Mail-Adressen und Signaturen</emailAddresses>."
     ]
   },
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Jedes Teammitglied kann einen Website-Chat, eine E-Mail-Adresse, eine Mobilnummer oder eine WhatsApp-Nummer hinzufügen. Facebook und Instagram erfordern einen Inhaber oder Administrator der Organisation.",
+      "Jede Person im Team kann einen Website-Chat, eine E-Mail-Adresse oder eine WhatsApp-Nummer hinzufügen. Facebook, Instagram und Apple Messages for Business erfordern einen Besitzer oder Administrator der Organisation.",
       "Für Facebook und Instagram: eine Facebook-Seite, die Sie mit der Aufgabe Nachrichten verwalten, und für Instagram ein Profikonto, das mit dieser Seite verknüpft ist.",
       "Für E-Mail: eine E-Mail-Adresse, bei der Sie sich anmelden können. Inhaber und Administratoren der Organisation können außerdem ein Team-Postfach hinzufügen, das unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> verbunden wird.",
-      "Für eine Mobilnummer: eine Nummer, die ein Inhaber oder Administrator der Organisation unter <strong>Admin</strong> › <strong>Telefonnummern</strong> hinzugefügt hat, für Sie oder für Ihr Team.",
-      "Für WhatsApp: eine WhatsApp-Business-Nummer, die Sie bei der Anmeldung bei Meta bestätigen können."
+      "Bei einer Mobilnummer fügt zuerst ein Besitzer oder Administrator der Organisation sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong> hinzu. Sie können Ihre eigene private Nummer hinzufügen. Eine Teamnummer kann jemand hinzufügen, der das Team oder den Kanal dieser Nummer verwaltet.",
+      "Für WhatsApp: eine WhatsApp-Business-Nummer, die Sie bei der Anmeldung bei Meta bestätigen können.",
+      "Für Apple Messages for Business: eine von Apple freigegebene Marke, die der Betreiber Ihres Nessie-Servers für Ihr Team eingerichtet hat."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Eine Telefonnummer hinzufügen",
     "text": [
-      "Ein Organisationsinhaber oder Administrator fügt eine Nummer unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Nummer hinzufügen</strong> hinzu. Wählen Sie das Land, in dem Sie die Nummer benötigen, und das Unternehmen, das sie beantragt.",
-      "Suchen Sie nach dem Ländernamen. Jedes Ergebnis zeigt die Flagge, die angebotenen Nummerntypen und beschriftete Symbole für Anrufe oder SMS. Zunächst erscheinen Länder, die Ihre aktuelle Geschäftsadresse für mindestens einen Nummerntyp akzeptieren. Aktivieren Sie <strong>Alle Länder anzeigen</strong> über der Liste, um auch Länder zu sehen, die eine Adresse vor Ort verlangen oder deren Regeln noch unbestätigt sind.",
-      "Falls verfügbar, ist die Kombination aus Anrufen und SMS vorausgewählt. Je nach Angebot können Sie auch nur Anrufe oder nur SMS wählen. Wählen Sie dann einen verfügbaren Nummerntyp aus den Mobilfunk-, Ortsnetz-, nationalen und gebührenfreien Rufnummern.",
-      "Prüfen Sie, welche Geschäftsadresse und Nachweise das Land für diesen Nummerntyp verlangt. Geben Sie die Adresse des Unternehmensstandorts an. Falls ein Adressnachweis erforderlich ist, reichen Sie ihn als separate Datei ein. Ein vorhandenes Registrierungsdokument desselben Unternehmens können Sie erneut verwenden, wenn das Zielland es akzeptiert.",
-      "Vor der Genehmigung sehen Sie unter <strong>Nummernvorschau</strong> bis zu drei Beispiele. Die Vorschau reserviert keine Nummer. Nach einer gegebenenfalls erforderlichen Genehmigung wählen Sie beim Kauf aus allen aktuell verfügbaren passenden Nummern und prüfen vor der Bestätigung den Monatspreis.",
-      "Anrufe sind anfangs ausgeschaltet. Legen Sie für Anrufe gesondert fest, wer sie annimmt, und genehmigen Sie die Gesprächskosten. Kann die Nummer SMS empfangen, wählen Sie das Team und unter <strong>Wohin sollen eingehende Textnachrichten?</strong> den <strong>Clients-Posteingang</strong> oder einen Agenten."
+      "Ein Besitzer oder Administrator der Organisation fügt Nummern unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Nummer hinzufügen</strong> hinzu. <phoneNumbers>Telefonnummern</phoneNumbers> erklärt die Anmeldung, die Identitätsprüfung, wer Anrufe annimmt und was Anrufe kosten. Um die Textnachrichten einer Nummer in Clients zu lesen und zu beantworten, fügen Sie sie als Kanal hinzu:"
     ],
     "steps": [
       "Drücken Sie in <strong>Kanal hinzufügen</strong> bei <strong>SMS</strong> auf <strong>Verbinden</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Der Agent erhält sie jedes Mal, wenn auf diesem Kanal eine Kundennachricht eintrifft, getrennt von dem, was der Kunde geschrieben hat. Anderswo erreichen sie ihn nicht.",
       "Sie dürfen bis zu 4.000 Zeichen lang sein. Leeren Sie das Feld, um sie zu entfernen.",
-      "Unter <strong>Zugriff</strong> des Agenten listet <strong>Clients-Kanäle</strong> jeden Kanal auf, auf dem er ist, und ob er dort Anweisungen hat."
+      "Unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten listet <strong>Kundenkanäle</strong> jeden Kanal auf, auf dem er ist, und ob er dort Anweisungen hat."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Eine WhatsApp-Nummer, die Sie hier verbinden, dient Unterhaltungen. Sie wird nicht für Outreach-Vorlagen unter <strong>Zur Genehmigung einreichen</strong> angeboten.",
+      "Eine WhatsApp-Nummer, die Sie hier verbinden, dient für Unterhaltungen. Mit ihr können Sie keine Outreach-Texte zur Freigabe einreichen und keine WhatsApp-Serien senden.",
       "Auf WhatsApp können Sie innerhalb von 24 Stunden nach der letzten Nachricht des Kunden antworten. Prüfen Sie bei Facebook und Instagram auf der Kanalseite den Bereich <strong>Antworten</strong>. Dort sehen Sie bis zu sieben Tage im Voraus, wann Personen Ihres Teams antworten können.",
       "Ein Agent des Website-Chats liest nur die Ordner, die Sie gewählt haben, was er anderswo auch sehen dürfte.",
       "Ein Agent sendet höchstens 8 automatische Antworten pro Stunde und 30 pro Tag an eine Unterhaltung.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Wenn die Einrichtung unterbrochen wurde, öffnen Sie die Nummer und wählen Sie <strong>Einrichtung abschließen</strong>. Wird bei einem bestehenden Kanal <strong>Erneut verbinden erforderlich</strong> angezeigt, wählen Sie <strong>Erneut verbinden</strong> und dann in Meta dieselbe Nummer, damit der Verlauf des Kanals erhalten bleibt.",
       "<strong>SMS.</strong> Öffnen Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong> die Nummer und prüfen Sie deren <strong>Details</strong>. Wurde die Nachrichteneinrichtung unterbrochen, wählen Sie, sofern angeboten, <strong>Einrichtung fortsetzen</strong>. Hat der Anbieter das Ergebnis noch nicht bestätigt, wählen Sie vor einem erneuten Versuch <strong>Status prüfen</strong>. Scheitert eine Teamnachricht wegen fehlendem Prepaid-Guthaben, laden Sie das dem Team zugewiesene Guthaben auf, bevor Sie es erneut versuchen.",
       "<strong>Website-Chat.</strong> Öffnen Sie die Designseite des Chats und prüfen Sie unter <strong>Auf Ihrer Website einfügen</strong> die Option <strong>Auf Ihrer Website anzeigen</strong>. Ist sie aktiviert und Besuchende sehen den Chat trotzdem nicht, wählen Sie <strong>Code kopieren</strong> und prüfen Sie, ob die Website den Einbettungscode für diesen Chat enthält. Öffnen Sie die veröffentlichte Seite und senden Sie eine Testnachricht. Prüfen Sie, ob sie unter <strong>Kunden</strong> › <strong>Posteingang</strong> im Konto dieses Chats erscheint."
+    ]
+  },
+  "apple": {
+    "title": "Apple Messages for Business verbinden",
+    "text": [
+      "Antworten Sie Kunden, die Ihrer Marke in der Nachrichten-App von Apple schreiben. Eine Karte dafür erscheint unter <strong>Kanal hinzufügen</strong> für Besitzer und Administratoren der Organisation, und nur dann, wenn Ihr Nessie-Server für Ihre Marke eingerichtet wurde."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> und drücken Sie <strong>Kanal hinzufügen</strong>.",
+      "Drücken Sie bei <strong>Apple Messages for Business</strong> auf <strong>Verbinden</strong>."
+    ],
+    "after": [
+      "Der Kunde muss zuerst schreiben, von Ihrer Website, Ihrer App oder Ihrem Eintrag in Apple Maps. Antworten sind Text. Wenn der Kunde die Unterhaltung schließt, können Sie erst antworten, wenn er wieder schreibt. Senden Sie eine Testnachricht von einem echten Apple-Gerät, bevor Sie Kunden davon erzählen."
+    ]
+  },
+  "manage": {
+    "title": "Kanäle neu ordnen, umbenennen und trennen",
+    "items": [
+      "<strong>Neu ordnen.</strong> Unter <strong>Posteingang</strong> › <strong>Konten</strong> im Clients-Menü ziehen Sie ein verbundenes Postfach an eine neue Stelle. Mit der Tastatur drücken Sie die Leertaste, um es aufzunehmen, bewegen es mit den Pfeiltasten und drücken die Leertaste, um es abzulegen. Mit Escape brechen Sie ab. Das erscheint, wenn Sie mehr als eines haben.",
+      "<strong>Umbenennen.</strong> Öffnen Sie einen E-Mail-Kanal und drücken Sie <strong>Bearbeiten</strong>. Der Name ist das, was Ihr Team in Clients sieht. Die Adresse ändert sich nicht.",
+      "<strong>Trennen.</strong> Öffnen Sie den Kanal, drücken Sie <strong>Kanal trennen</strong> und bestätigen Sie. Nessie empfängt und sendet dann keine Nachrichten mehr dafür. Unterhaltungen, die schon im Posteingang sind, bleiben erhalten. Die Schaltfläche wird Personen angeboten, die den Kanal trennen dürfen.",
+      "Um einen Website-Chat nicht mehr anzuzeigen, schalten Sie auf seiner Gestaltungsseite <strong>Auf Ihrer Website anzeigen</strong> aus."
     ]
   }
 }

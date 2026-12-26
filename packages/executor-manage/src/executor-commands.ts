@@ -1,6 +1,7 @@
 import { reserveDevStart } from './dev-session-slots.js'
-import { standaloneT3Authority } from './dev-direct-authority.js'
+import { standaloneT3Authority, titledT3Start } from './dev-direct-authority.js'
 import { standaloneT3Bridge } from './dev-machine-state.js'
+import { requestExecutorMonitor } from './executor-monitor.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
@@ -201,8 +202,10 @@ export const pollExecutorCommandInTransaction = async (
             await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code, success: false }, now)
             return null
           }
+          // A checkout comes before a start, which needs a fresh load reading.
+          await requestExecutorMonitor(tx, [executorId], now, 180_000)
         }
-        payload = { ...payload, standaloneT3Authority: authority }
+        payload = { ...await titledT3Start(tx, authority.projectId, payload), standaloneT3Authority: authority }
       }
     }
     const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now,
@@ -216,8 +219,15 @@ export const pollExecutorCommandInTransaction = async (
       const standaloneT3Authority = { ...payload.standaloneT3Authority as object, reconcileOnly: true }
       payload = { ...payload, standaloneT3Authority }
     }
+    let { argumentDigest } = command
+    if (payload.standaloneT3Authority) {
+      // The Computer checks the digest of the payload it receives, authority included,
+      // and names that digest when it asks whether the command was cancelled.
+      argumentDigest = executorCommandArgumentDigest(payload)
+      await tx.executorCommand.update({ where: { id: command.id }, data: { argumentDigest } })
+    }
     return ExecutorCommandEnvelopeSchema.parse({
-      argumentDigest: command.argumentDigest,
+      argumentDigest,
       bindingFence: command.binding.fence.toString(),
       bindingId: command.bindingId,
       capabilityRevision: command.binding.capabilityRevision.revision,

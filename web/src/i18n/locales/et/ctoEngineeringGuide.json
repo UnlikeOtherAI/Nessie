@@ -43,20 +43,76 @@
       "useWhen": "Kasuta, kui soovid, et agent"
     },
     "rows": [
-      ["<strong>CTO sissejuhatus</strong><br/><code>cto-onboarding</code>", "Seadistamine", "Uuriks projekti hoidlaid, tahvleid ja dokumente, küsiks ainult puuduvaid küsimusi ning koostaks või uuendaks meeskonna ja projekti <code>development.md</code> juhendeid."],
-      ["<strong>Küsitle mind</strong><br/><code>grill-me</code>", "Planeerimine", "Küsitleks sind kogu uue projekti kohta küsimuskaartidega ja kirjutaks seejärel projekti kokkuvõtte, otsustelogi ja arhitektuuri selle Dokumentidesse."],
-      ["<strong>Läbiküsitlemine dokumentidega</strong><br/><code>grill-with-docs</code>", "Planeerimine", "Küsitleks sind põhjalikult, et lahendada disainiebaselgused enne kodeerimist, tuginedes olemasolevatele dokumentidele ja koodibaasile."],
-      ["<strong>Spetsifikatsiooniks</strong><br/><code>to-spec</code>", "Planeerimine", "Muudaks läbi arutatud otsused lühikeseks ja testitavaks tootespetsifikatsiooniks selgete piiride ja näidetega."],
-      ["<strong>Piletiteks</strong><br/><code>to-tickets</code>", "Planeerimine", "Jaotaks kinnitatud spetsifikatsiooni väikesteks, eraldi kontrollitavateks vertikaallõigu piletiteks projektitahvlil."],
-      ["<strong>Koodibaasi disain</strong><br/><code>codebase-design</code>", "Arhitektuur", "Kujundaks puhtad moodulipiirid ning taaskasutaks olemasolevaid vaateid ja abifunktsioone enne uue koodi kirjutamist."],
-      ["<strong>Teosta</strong><br/><code>implement</code>", "Ehitamine", "Teostaks kokkulepitud pileti algusest lõpuni testipõhise arenduse, päris kontrollimise ja puhta tõmbataotlusega Nessie Computeris või T3 Code'is."],
-      ["<strong>Vigade diagnoosimine</strong><br/><code>diagnosing-bugs</code>", "Silumine", "Taastoodaks krahhi või regressiooni esmalt läbikukkuva testiga, isoleeriks algpõhjuse ja parandaks selle jäädavalt."],
-      ["<strong>Koodi ülevaatus</strong><br/><code>code-review</code>", "Ülevaatus", "Teeks enne ühendamist kvaliteetse kriitilise ülevaatuse seadistatud ülevaatajate, erinevate mudeliperekondade ja salvestatud reeglite abil."],
-      ["<strong>Arenduse retrospektiiv</strong><br/><code>retro</code>", "Õppimine", "Uuriks hiljutiste käivituste jälgi, tõmbataotluste tagasisidet ja salvestatud reegleid, et eemaldada hõõrdumist, kinnitada varasemaid õppetunde ja pensionile saata vananenud reeglid."],
-      ["<strong>Ühenda Sentry</strong><br/><code>connect-sentry</code>", "Jälgitavus", "Juhendaks sind Sentry krahhide webhookide ja kirjutuskaitstud veapäringute ühendamisel otse projektiga."],
-      ["<strong>Ühenda kliendid tootega</strong><br/><code>connect-clients-to-product</code>", "Tagasiside", "Seoks klientide vestlused Nessie Clientsist arenduse tööjärjekorraga, hoides klientide privaatsuspiirid puutumatuna."],
-      ["<strong>Ühenda signaalid</strong><br/><code>connect-signals</code>", "Jälgitavus", "Ühendaks vigade jälgimise, krahhiaruanded, serverite seire, tooteanalüütika ja reaalajas kontrolli, et kõrvaldada Ülevaate jälgitavuse puudujäägid."],
-      ["<strong>Lubaduste hoidja</strong><br/><code>promise-keeper</code>", "Kvaliteet", "Defineeriks mõõdetavad töökindluse, kiiruse või kululubadused objektiivsete kontrollidega ja seaks üles korduvad kontrollid nende täitmiseks."]
+      [
+        "<strong>CTO sissejuhatus</strong><br/><code>cto-onboarding</code>",
+        "Seadistamine",
+        "Uuriks projekti hoidlaid, tahvleid ja dokumente, küsiks ainult puuduvaid küsimusi ning koostaks või uuendaks meeskonna ja projekti <code>development.md</code> juhendeid."
+      ],
+      [
+        "<strong>Küsitle mind</strong><br/><code>grill-me</code>",
+        "Planeerimine",
+        "Küsitleks sind kogu uue projekti kohta küsimuskaartidega ja kirjutaks seejärel projekti kokkuvõtte, otsustelogi ja arhitektuuri selle Dokumentidesse."
+      ],
+      [
+        "<strong>Läbiküsitlemine dokumentidega</strong><br/><code>grill-with-docs</code>",
+        "Planeerimine",
+        "Küsitleks sind põhjalikult, et lahendada disainiebaselgused enne kodeerimist, tuginedes olemasolevatele dokumentidele ja koodibaasile."
+      ],
+      [
+        "<strong>Spetsifikatsiooniks</strong><br/><code>to-spec</code>",
+        "Planeerimine",
+        "Muudaks läbi arutatud otsused lühikeseks ja testitavaks tootespetsifikatsiooniks selgete piiride ja näidetega."
+      ],
+      [
+        "<strong>Piletiteks</strong><br/><code>to-tickets</code>",
+        "Planeerimine",
+        "Jaotaks kinnitatud spetsifikatsiooni väikesteks, eraldi kontrollitavateks vertikaallõigu piletiteks projektitahvlil."
+      ],
+      [
+        "<strong>Koodibaasi disain</strong><br/><code>codebase-design</code>",
+        "Arhitektuur",
+        "Kujundaks puhtad moodulipiirid ning taaskasutaks olemasolevaid vaateid ja abifunktsioone enne uue koodi kirjutamist."
+      ],
+      [
+        "<strong>Teosta</strong><br/><code>implement</code>",
+        "Ehitamine",
+        "Teostaks kokkulepitud pileti algusest lõpuni testipõhise arenduse, päris kontrollimise ja puhta tõmbataotlusega Nessie Computeris või T3 Code'is."
+      ],
+      [
+        "<strong>Vigade diagnoosimine</strong><br/><code>diagnosing-bugs</code>",
+        "Silumine",
+        "Taastoodaks krahhi või regressiooni esmalt läbikukkuva testiga, isoleeriks algpõhjuse ja parandaks selle jäädavalt."
+      ],
+      [
+        "<strong>Koodi ülevaatus</strong><br/><code>code-review</code>",
+        "Ülevaatus",
+        "Teeks enne ühendamist kvaliteetse kriitilise ülevaatuse seadistatud ülevaatajate, erinevate mudeliperekondade ja salvestatud reeglite abil."
+      ],
+      [
+        "<strong>Arenduse retrospektiiv</strong><br/><code>retro</code>",
+        "Õppimine",
+        "Uuriks hiljutiste käivituste jälgi, tõmbataotluste tagasisidet ja salvestatud reegleid, et eemaldada hõõrdumist, kinnitada varasemaid õppetunde ja pensionile saata vananenud reeglid."
+      ],
+      [
+        "<strong>Ühenda Sentry</strong><br/><code>connect-sentry</code>",
+        "Jälgitavus",
+        "Juhendaks sind Sentry krahhide webhookide ja kirjutuskaitstud veapäringute ühendamisel otse projektiga."
+      ],
+      [
+        "<strong>Ühenda kliendid tootega</strong><br/><code>connect-clients-to-product</code>",
+        "Tagasiside",
+        "Seoks klientide vestlused Nessie Clientsist arenduse tööjärjekorraga, hoides klientide privaatsuspiirid puutumatuna."
+      ],
+      [
+        "<strong>Ühenda signaalid</strong><br/><code>connect-signals</code>",
+        "Jälgitavus",
+        "Ühendaks vigade jälgimise, krahhiaruanded, serverite seire, tooteanalüütika ja reaalajas kontrolli, et kõrvaldada Ülevaate jälgitavuse puudujäägid."
+      ],
+      [
+        "<strong>Lubaduste hoidja</strong><br/><code>promise-keeper</code>",
+        "Kvaliteet",
+        "Defineeriks mõõdetavad töökindluse, kiiruse või kululubadused objektiivsete kontrollidega ja seaks üles korduvad kontrollid nende täitmiseks."
+      ]
     ]
   },
   "playbooks": {
@@ -91,7 +147,7 @@
       "Ava <dev>Dev → Mudeli eelistused</dev>, et otsustada, millised mudelid ja pingutustasemed tegelevad planeerimise, teostuse, kiirete paranduste ja sõltumatute ülevaatustega sinu ühendatud arvutites.",
       "Ühe mudeliperekonna sidumine koodi kirjutamiseks ja teise kriitiliseks ülevaatuseks aitab leida pimedaid nurki, mida üks mudel ei märka. Uuenda eelistusi alati, kui sinu arvutitesse lisandub uusi mudeleid — või muuda neid otse MCP kaudu.",
       "Vaikimisi küsib CTO-agent väikese ja kergesti tagasivõetava muudatuse jaoks ühe sõltumatu ülevaataja. Kaks, eri mudeliperekondadest, küsib ta siis, kui muudatus puudutab sisselogimist, õigusi, arveldust, saladusi või salvestatud andmeid või kui risk on ebaselge. Sinu enda ülevaatusreeglid on alati esikohal.",
-      "Ülevaatus lõpeb pärast kolme vooru, kui projektis pole määratud teist piiri. Kui alles jääb tõsine probleem, toob agent selle koos soovitusega sinu ette, mitte ei alusta uut vooru."
+      "Ülevaatust korratakse, kuni ühtegi tõsist probleemi pole jäänud ja kõik kokkulepitud kontrollid õnnestuvad, kui su projekt ei sea piiri. Kui sama probleem tuleb ikka tagasi, proovib agent teist lähenemist. Sinu poole pöördub ta ainult siis, kui otsus on sinu teha."
     ]
   },
   "learning": {
@@ -141,12 +197,46 @@
       "access": "Mõju ja õigus"
     },
     "rows": [
-      ["<strong>Agendi oskused</strong><br/>Sirvi kataloogi ja määra iga oskuse jaoks Saadaval, Alati või Välistatud", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lugemine / Kirjutamine<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Arendusjuhendid</strong><br/>Loe, koosta ja taotle meeskonna või projekti <code>development.md</code> avaldamist", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lugemine / Kirjutamine<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev mudeli eelistused</strong><br/>Loe leitud mudeleid ja uuenda vaikimisi koodikirjutamise ja ülevaatuse mudeleid", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lugemine / Kirjutamine<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Projekti ülevaate seis ja kontrollid</strong><br/>Loe kõiki 4 töösignaalikaarti, jälgitavuse puudujääke, peida/taasta kontrolle ja lahenda korduvaid vigu", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lugemine / Kirjutamine<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Meelde jäetud arendusreeglid</strong><br/>Loetle, salvesta, kinnita (täidetud või kordunud) ja saada pensionile projekti- või meeskonnareeglid", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lugemine / Kirjutamine / Kustutamine<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Jäljepõhise retrospektiivi diagnostika</strong><br/>Uuri hiljutisi tööriistavigade kohti, korduvaid uuestiproovimise tsükleid ja reegli mõju enne/pärast", "<code>nessie_retro_run_traces</code>", "Lugemine<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Agendi oskused</strong><br/>Sirvi kataloogi ja määra iga oskuse jaoks Saadaval, Alati või Välistatud",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lugemine / Kirjutamine<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Arendusjuhendid</strong><br/>Loe, koosta ja taotle meeskonna või projekti <code>development.md</code> avaldamist",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lugemine / Kirjutamine<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev mudeli eelistused</strong><br/>Loe leitud mudeleid ja uuenda vaikimisi koodikirjutamise ja ülevaatuse mudeleid",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lugemine / Kirjutamine<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Projekti ülevaate seis ja kontrollid</strong><br/>Loe kõiki 4 töösignaalikaarti, jälgitavuse puudujääke, peida/taasta kontrolle ja lahenda korduvaid vigu",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lugemine / Kirjutamine<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Meelde jäetud arendusreeglid</strong><br/>Loetle, salvesta, kinnita (täidetud või kordunud) ja saada pensionile projekti- või meeskonnareeglid",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lugemine / Kirjutamine / Kustutamine<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Jäljepõhise retrospektiivi diagnostika</strong><br/>Uuri hiljutisi tööriistavigade kohti, korduvaid uuestiproovimise tsükleid ja reegli mõju enne/pärast",
+        "<code>nessie_retro_run_traces</code>",
+        "Lugemine<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kodeerimissessioonid</strong><br/>Loe T3 seansse, käivita ja korralda lõime ning palu importida varasem T3 ajalugu. Kinnitamine, registreerimine ja arvutis kinnitamine jäävad sinu hooleks",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lugemine / Kirjutamine<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Loetle meeskonna buildid ja loe üks neist. Build'i saab peatada ainult kontrolli omav inimene, selle lehel Nessie's",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Lugemine<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Näide: auditeeri ja häälesta projekti Claude Code'ist või Codex'ist",
     "recipeSteps": [

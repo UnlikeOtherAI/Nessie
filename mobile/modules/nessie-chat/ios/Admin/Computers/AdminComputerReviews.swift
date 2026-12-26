@@ -20,7 +20,7 @@ struct AdminComputerDrafts: View {
         }
       } else {
         AdminComputerNote(adminText("executors.drafts.description"))
-        if let error = actions.error { NessieNotice(error, tone: .danger) }
+        if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
         AdminComputerLoad(
           id: "drafts:\(actions.revision)", failure: adminText("executors.drafts.loadFailed"), load: read
         ) { data in
@@ -102,7 +102,7 @@ struct AdminComputerPromotionReview: View {
         ]))
         NessieCodeBlock(promotion["manifestDigest"].text).nessiePageMargin()
         if token.isEmpty {
-          NessieNotice(adminText("executors.review.missingPromotion"), tone: .danger)
+          NessieNotice(adminText("executors.review.missingPromotion"), tone: .danger).nessiePageMargin()
         } else {
           confirmation
         }
@@ -111,7 +111,7 @@ struct AdminComputerPromotionReview: View {
   }
 
   @ViewBuilder private var confirmation: some View {
-    if !error.isEmpty { NessieNotice(error, tone: .danger) }
+    if !error.isEmpty { NessieNotice(error, tone: .danger).nessiePageMargin() }
     NessieFormField(adminText("executors.review.currentPassword")) {
       NessieTextField(adminText("executors.review.currentPassword"), text: $password, isSecure: true)
     }

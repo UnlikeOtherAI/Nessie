@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Siapkan formulir pendaftaran, daftarkan diri Anda sendiri ke daftarnya, rancang email, uji, kirim, dan baca hasilnya. Contohnya adalah Juniper Café yang mengirim kabar menu musim semi. Pembaca pertama Anda adalah Anda sendiri, jadi tidak ada yang sampai ke orang lain."
+    ],
+    "items": [
+      "Kotak surat tim untuk mengirim. Pemilik atau admin organisasi menambahkannya; lihat <mailbox>Tambahkan alamat tim</mailbox>.",
+      "Catatan pelanggan yang disiapkan untuk tim Anda, yang terjadi secara otomatis. Lihat <crm>Kontak dan CRM</crm> jika sebuah halaman mengatakan sebaliknya.",
+      "Alamat email milik Anda sendiri untuk mendaftar."
+    ]
+  },
+  "sender": {
+    "title": "1. Siapkan pengirim",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Pengaturan</strong> dan cari <strong>Mengirim</strong>. Kotak surat tim Anda tercantum di bawah <strong>Alamat pengirim</strong>.",
+      "Masukkan alamat pos kafe di <strong>Alamat pos</strong> dan klik di luar kotak. Nessie mencetaknya di footer setiap email, dan <strong>Tersimpan.</strong> muncul."
+    ]
+  },
+  "signup": {
+    "title": "2. Buat formulir pendaftaran dan ikuti",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Formulir pendaftaran</strong> dan tekan <strong>Formulir pendaftaran baru</strong>. Masukkan <strong>Kabar Juniper</strong> di <strong>Nama</strong>, biarkan <strong>Orang bergabung</strong> pada daftar barunya sendiri, dan tekan <strong>Buat formulir</strong>.",
+      "Di tab <strong>Formulir</strong>, periksa bahwa <strong>Email konfirmasi dari</strong> menampilkan kotak surat tim Anda; pilih itu jika belum.",
+      "Buka <strong>Tambahkan ke situs Anda</strong> dan, di bawah <strong>Tautan ke formulir</strong>, tekan <strong>Terbuka</strong>. Masukkan alamat email Anda sendiri di halaman itu dan kirimkan, lalu tekan tombol di email yang masuk. Anda sekarang ada di daftar, dan tab <strong>Pendaftaran</strong> formulir menampilkan Anda sebagai <strong>Ada di daftar</strong> setelah sebentar."
+    ]
+  },
+  "design": {
+    "title": "3. Rancang emailnya",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Kampanye</strong> dan tekan <strong>Kampanye baru</strong>. Masukkan <strong>Menu musim semi</strong> di <strong>Nama</strong> dan pilih daftar baru Anda di <strong>Kirim ke</strong>.",
+      "Di bawah <strong>Mulai dari</strong>, pilih <strong>Desain</strong> dan tekan <strong>Telusuri 51 desain</strong>. Pilih <strong>Makanan dan minuman</strong>, buka desain yang Anda suka, tekan <strong>Gunakan desain ini</strong>, lalu <strong>Buat kampanye</strong>.",
+      "Di halaman kampanye, di bawah <strong>Periksa sebelum mengirim</strong>, cari <strong>Dari</strong>: pilih kotak surat Anda di bawah <strong>Address</strong> dan masukkan <strong>Juniper Café</strong> di <strong>Nama</strong>. Lalu atur <strong>Baris subjek</strong> menjadi <strong>Menu musim semi kami sudah tiba</strong>.",
+      "Tekan <strong>Sunting email</strong>. Pilih judul utama desain, ketik judul Anda sendiri, misalnya <strong>Musim semi di atas meja</strong>, lalu tekan <strong>Selesai</strong>. Pembuat email menyimpan sendiri saat Anda bekerja."
+    ],
+    "after": [
+      "Ganti setiap kata contoh lain di desain sebelum Anda mengirimnya ke pembaca sungguhan."
+    ]
+  },
+  "send": {
+    "title": "4. Uji, kirim, dan baca hasilnya",
+    "steps": [
+      "Tekan <strong>Kirim uji coba ke kotak masuk saya</strong>. Nessie menyebutkan alamat yang dituju. Buka email dan baca seperti pembaca membacanya.",
+      "Tekan <strong>Kirim…</strong>. Nessie menghitung siapa yang menerimanya, lalu tekan <strong>Kirim ke 1 orang</strong>. Email yang sudah dikirim tidak bisa ditarik kembali.",
+      "Buka email yang masuk ke alamat yang Anda pakai untuk mendaftar dan klik tautan di dalamnya. Lalu buka kembali kampanye di <strong>Kampanye</strong> dan baca <strong>Ikhtisar</strong>, yang menampilkan pembukaan, klik, berhenti berlangganan, dan email yang gagal terkirim."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Kampanye ditandai <strong>Terkirim</strong>, dan <strong>Penerima</strong> mencantumkan alamat Anda dan apa yang Anda lakukan. Pembukaan dan klik bisa butuh waktu untuk muncul."
+    ],
+    "items": [
+      "<strong>Tidak ada email konfirmasi.</strong> Periksa folder spam Anda, dan periksa kotak surat yang dipilih di bawah <strong>Email konfirmasi dari</strong>. Tab <strong>Pendaftaran</strong> bisa mengirim ulang konfirmasi. Lihat <signups>Kumpulkan pendaftaran di situs web Anda</signups>.",
+      "<strong>Anda tidak bisa menekan Kirim.</strong> Halaman menulis <strong>Masih diperlukan</strong> dan menyebutkan apa yang kurang: daftar, pengirim, baris subjek, atau email."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<site>Pasang formulir pendaftaran di situs web Anda</site>",
+      "<builder>Gunakan lebih banyak blok dari pembuat email</builder>",
+      "<contact>Terima pesan dengan formulir kontak</contact>",
+      "<workflow>Otomatiskan rutinitas dengan alur kerja</workflow>"
+    ]
+  }
+}

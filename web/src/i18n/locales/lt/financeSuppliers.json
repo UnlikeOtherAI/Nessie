@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Laikykite tiekėjus ir jų sąskaitas vienoje vietoje, matykite, kas turi būti sumokėta, ir įrašykite, kas sumokėta. Nessie įrašo mokėjimus; pinigų ji nesiunčia."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "text": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Tiekėjai ir sąskaitos</strong>. Puslapio antraštė – <strong>Tiekėjai</strong>, o skirtukai – <strong>Tiekėjai</strong> ir <strong>Sąskaitos</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Tiekėjus pridėti ir sąskaitas įrašyti reikia vaidmens <strong>Buhalteris</strong>. Mokėjimui įrašyti reikia kasos sąskaitos, kurios valiuta tokia pati kaip sąskaitos: žr. <financeCash>kasos knygą</financeCash>. Jei jūsų komandai priklauso daugiau nei vienas verslas, matote numatytąjį verslą."
+    ]
+  },
+  "suppliers": {
+    "title": "Pridėkite tiekėją",
+    "steps": [
+      "Skiltyje <strong>Tiekėjai</strong> pasirinkite <strong>Pridėti tiekėją</strong>.",
+      "Įveskite <strong>Pavadinimą</strong> ir, jei norite, <strong>Nuorodą</strong>. Vienodo pavadinimo tiekėjams atskirti naudokite skirtingas nuorodas.",
+      "Pasirinkite <strong>Pridėti tiekėją</strong>. Jei jis jau yra, pasirinkite <strong>Atidaryti esamą tiekėją</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Įrašykite sąskaitą",
+    "steps": [
+      "Atidarykite tiekėją.",
+      "Skiltyje <strong>Išsaugoti sąskaitą</strong> įveskite tam tiekėjui unikalią <strong>Nuorodą</strong>, <strong>Sąskaitos datą</strong>, <strong>Apmokėjimo terminą</strong>, <strong>Valiutą</strong> ir <strong>Sumą</strong>.",
+      "Kad originalas liktų su sąskaita, pasirinkite <strong>Šaltinio kvitą</strong>: kvitą, kuris dar neįrašytas, su ta pačia suma ir valiuta, nurodantį tą tiekėją arba nieko.",
+      "Pasirinkite <strong>Išsaugoti sąskaitą</strong>. Sąskaita rodoma su likusia suma. Norėdami atsisiųsti originalą, atidarykite šaltinio kvitą."
+    ]
+  },
+  "payments": {
+    "title": "Įrašykite mokėjimą ar tiekėjo kreditą",
+    "steps": [
+      "Atidarykite sąskaitą ir pasirinkite <strong>Įrašyti jau atliktą mokėjimą</strong>.",
+      "Skiltyje <strong>Mokėjimo šaltinis</strong> pasirinkite <strong>Įrašyti naują debetą</strong> ir įveskite nuorodą, datą, sąskaitą ir sumą. Tai prideda išeinančius pinigus į jūsų kasos knygą. Arba, jei mokėjimas jau įrašytas, pasirinkite <strong>Susieti įrašytą debetą</strong>, tada <strong>Rasti debetą</strong>.",
+      "Išsaugokite. Likusi suma sumažėja. Galite mokėti dalimis.",
+      "Jei tiekėjas suteikė kreditą, pasirinkite <strong>Įrašyti tiekėjo kreditą</strong> ir įveskite nuorodą, datą ir sumą, ne didesnę nei likusi suma."
+    ],
+    "after": [
+      "Norėdami ištaisyti čia įrašytą mokėjimą, pašalinkite bet kokį banko atitikmenį iš jo kasos įrašo, tada skiltyje <strong>Sąskaitos veikla</strong> pasirinkite <strong>Storninti mokėjimo įrašą</strong>, nurodykite <strong>Storno priežastį</strong> ir datą atviame laikotarpyje. Sąskaita negali būti archyvuota. <strong>Storninti tiekėjo kreditą</strong> ištaiso kreditą.",
+      "<strong>Atjungti mokėjimo susiejimą</strong> pašalina susietą debetą iš sąskaitos. Sąskaitos likutis grįžta, o kasos įrašas lieka. <strong>Atidaryti kasos įrašą</strong> nukreipia į jį."
+    ]
+  },
+  "void": {
+    "title": "Atšaukite sąskaitą",
+    "steps": [
+      "Pirmiausia storninkite arba atjunkite kiekvieną sąskaitos mokėjimą ir storninkite visus kreditus.",
+      "Pasirinkite <strong>Anuliuoti sąskaitą</strong>, įveskite <strong>Anuliavimo priežastį</strong> ir <strong>Datą</strong>, tada patvirtinkite."
+    ],
+    "after": [
+      "Sąskaita, jos šaltinio kvitas ir istorija lieka įrašyti."
+    ]
+  },
+  "unpaid": {
+    "title": "Žiūrėkite, kas turi būti sumokėta",
+    "steps": [
+      "Atidarykite skirtuką <strong>Sąskaitos</strong>. <strong>Neapmokėtos sąskaitos</strong> išvardytos pagal apmokėjimo terminą.",
+      "Filtruokite pagal <strong>Apmokėjimo terminą</strong> su <strong>Nuo</strong> ir <strong>Iki</strong>. <strong>Neapmokėta</strong> rodo kiekvienos valiutos sumą tame laikotarpyje.",
+      "Pasirinkite sąskaitą, kad ją atidarytumėte."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Neapmokėta",
+        "meaning": "Tai, kiek dar reikia sumokėti pagal sąskaitą."
+      },
+      {
+        "term": "Tiekėjo kreditas",
+        "meaning": "Suma, kurią tiekėjas atima iš to, ką esate skolingi."
+      },
+      {
+        "term": "Įrašytas debetas",
+        "meaning": "Išeinantys pinigai, kurie jau yra jūsų kasos knygoje."
+      },
+      {
+        "term": "Šaltinio kvitas",
+        "meaning": "Sąskaitos įrašytas originalus dokumentas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Kai programa ar agentas prašo pakeisti tiekėją ar sąskaitą, patvirtina žmogus: žr. <financeAgents>Xero, agentus ir patvirtinimus</financeAgents>."
+    ]
+  }
+}

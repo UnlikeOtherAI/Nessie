@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Para qué sirven el cumplimiento y los registros",
+    "text": [
+      "<strong>Cumplimiento y registros</strong> guarda en una sola lista los plazos de presentación de tus empresas, avisa al equipo antes de que venzan y registra los cambios en los registros oficiales de empresas. No prepara ni envía ninguna declaración."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "En <strong>Finanzas</strong>, elige <strong>Cumplimiento y registros</strong> en el menú de Finanzas.",
+      "Desde la lista de empresas en <strong>Ajustes de finanzas</strong> › <strong>Entidades</strong>, y desde el selector de empresa del resumen de Finanzas, puedes abrirlo para una sola empresa."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Añade primero tus empresas, con su país, número de registro y registro de IVA: consulta <finance>Finanzas: empieza aquí</finance>. Cualquiera con acceso al libro de caja puede leer esta página. Añadir, generar o cambiar algo necesita el rol <strong>Contable</strong> o un permiso equivalente."
+    ]
+  },
+  "deadlines": {
+    "title": "Genera los plazos de una empresa",
+    "steps": [
+      "En la pestaña <strong>Plazos</strong>, elige una empresa en <strong>Filtrar por entidad</strong>.",
+      "Elige el <strong>Ejercicio fiscal</strong> (2025, 2026 o 2027).",
+      "Elige <strong>Generar calendario 2026</strong>, poniendo tu año en lugar de 2026."
+    ],
+    "after": [
+      "Nessie crea los plazos a partir del país, el tipo, el registro de IVA y el ejercicio de la empresa, y empieza a vigilar su principal registro nacional. Comprueba las fechas con tu asesor: vienen de la lista de normas de Nessie y tu caso puede ser distinto, por ejemplo con una prórroga.",
+      "Volver a generar el mismo año conserva las fechas que ajustaste."
+    ]
+  },
+  "add": {
+    "title": "Añade tu propio plazo",
+    "steps": [
+      "Elige <strong>Añadir recordatorio / plazo</strong>.",
+      "Introduce la <strong>Entidad empresarial</strong>, el <strong>Título</strong>, la <strong>Autoridad</strong> y la <strong>Fecha de vencimiento</strong>. Elige la <strong>Categoría</strong>, el <strong>Formato de exportación</strong> y la <strong>Periodicidad</strong>, y añade notas si quieres.",
+      "En <strong>Días de recordatorio previos (por comas)</strong>, deja 30, 14, 7, 3, 1 o escribe hasta 12 números del 0 al 365.",
+      "Elige <strong>Guardar plazo</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Cambia una fecha o marca una presentación como hecha",
+    "steps": [
+      "Para mover una fecha o cambiar sus recordatorios, elige <strong>Ajustar fecha y recordatorios</strong>, introduce la nueva <strong>Fecha de vencimiento</strong> y un <strong>Motivo del ajuste</strong>, y elige <strong>Guardar cambios</strong>.",
+      "Cuando la presentación esté hecha, elige <strong>Marcar como presentado</strong>."
+    ],
+    "after": [
+      "Un plazo ajustado muestra su nueva fecha y también la legal. <strong>Marcar como presentado</strong> solo lo registra en Nessie, detiene sus recordatorios y no se puede deshacer en esta página. Para conservar la presentación misma como prueba, vincúlala desde un ticket en la página de cierre mensual: consulta <ledger>Libro mayor general, informes y cierre mensual</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Recordatorios",
+    "text": [
+      "En los días de recordatorio, Nessie envía un aviso a los miembros del equipo que pueden usar Finanzas. Elige el aviso para abrir los plazos de esa empresa."
+    ]
+  },
+  "registers": {
+    "title": "Vigila un registro nacional",
+    "steps": [
+      "Abre <strong>Registros nacionales</strong> y elige <strong>Vigilar registro</strong>.",
+      "Elige la <strong>Entidad empresarial</strong> e introduce su <strong>ID externo de empresa</strong>, es decir, su número en ese registro.",
+      "Elige un <strong>Modo de vigilancia</strong> y después <strong>Guardar monitor</strong>."
+    ],
+    "after": [
+      "Nessie puede comprobar por sí mismo el registro checo ARES, Companies House del Reino Unido, el Annuaire des Entreprises de Francia y el PRH de Finlandia (<strong>API automática</strong>), aproximadamente cada seis horas; <strong>Comprobar ahora</strong> lo comprueba al momento. Para otros países, usa <strong>Abrir portal</strong>, busca la empresa y elige <strong>Registrar comprobación</strong> para introducir el nombre legal, el estado, el estado del IVA y los próximos vencimientos. Si una comprobación automática falla, regístrala a mano de la misma manera."
+    ]
+  },
+  "changes": {
+    "title": "Revisa los cambios en los registros",
+    "text": [
+      "Cuando una comprobación difiere de la anterior, aparece en <strong>Cambios recientes en registros</strong> marcada como <strong>Necesita revisión</strong>, con los valores antiguo y nuevo. La primera comprobación de una empresa enumera todos los valores encontrados.",
+      "Nessie aplica el cambio de inmediato: actualiza el nombre legal de la empresa, los datos de IVA y las fechas de vencimiento de las cuentas o de la declaración de confirmación. <strong>Confirmar</strong> solo registra que lo has visto, así que comprueba la empresa y sus plazos, y corrige lo que esté mal."
+    ]
+  },
+  "catalogue": {
+    "title": "Consulta lo que pide cada país",
+    "text": [
+      "La pestaña <strong>Exportaciones (28 países)</strong> enumera, para los 27 países de la UE y el Reino Unido, la autoridad tributaria, las presentaciones con su formato, periodicidad y regla de vencimiento, y los registros oficiales con un enlace a cada portal. Elige un país en <strong>País</strong> para ver solo uno. Los nombres y las reglas están en inglés.",
+      "La lista es una referencia. No crea ni descarga los archivos de presentación. Eso lo hace tu asesor o tu programa de presentación."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Plazos vencidos",
+        "meaning": "Plazos abiertos cuya fecha ya ha pasado."
+      },
+      {
+        "term": "Vence en 30 días",
+        "meaning": "Plazos abiertos que llegan en el próximo mes."
+      },
+      {
+        "term": "Cambios sin revisar",
+        "meaning": "Cambios en los registros que nadie ha confirmado."
+      },
+      {
+        "term": "Monitores activos",
+        "meaning": "Registros que se están vigilando."
+      },
+      {
+        "term": "Presentada",
+        "meaning": "Alguien ha marcado la presentación como hecha."
+      },
+      {
+        "term": "Sincronizado desde el registro",
+        "meaning": "La fecha viene de una comprobación del registro."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Los plazos y los registros pertenecen al equipo seleccionado y a una sola empresa cada uno.",
+      "Nessie no presenta declaraciones, y un recordatorio no garantiza que la lista de plazos esté completa."
+    ]
+  }
+}

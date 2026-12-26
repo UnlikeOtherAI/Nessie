@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Finance je místo, kde tým vede své účetní knihy: účty, účtenky, bankovní výpisy, dodavatelské faktury, faktury a mzdy. Každý tým má vlastní záznamy a mezi týmy se nic nesdílí.",
+      "Finance eviduje peníze. Zaznamenání transakce nebo platby nepohne žádnými penězi ve vaší bance."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "text": [
+      "Vyberte svůj tým a v hlavní navigaci otevřete <strong>Finance</strong>. Vidíte jen položky nabídky, ke kterým máte přístup."
+    ],
+    "items": [
+      "<strong>Finance</strong> (přehled) a <strong>Moje výplaty a výdaje</strong>.",
+      "<strong>Příjmy a výdaje</strong>: <strong>Účtenky</strong>, <strong>Transakce</strong>, <strong>Účty</strong>, <strong>Dodavatelé a přijaté faktury</strong> a <strong>Párování výpisu</strong>.",
+      "<strong>Prodej</strong>: <strong>Faktury</strong>, <strong>Dobropisy</strong>, <strong>Přijaté platby</strong> a <strong>Klienti</strong>.",
+      "<strong>Lidé a mzdy</strong> a <strong>Účetnictví</strong>: mzdy, měsíční uzávěrka, shoda, přehledy a hlavní kniha.",
+      "<strong>Nastavení financí</strong>: také pod <strong>Správa</strong> › <strong>Nastavení financí</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Přijměte podmínky Financí",
+    "text": [
+      "Každý člověk přijme podmínky jednou, než začne používat Finance, včetně <strong>Moje výplaty a výdaje</strong>, <strong>Nastavení financí</strong> a nástrojů Financí, které agent používá za vás."
+    ],
+    "steps": [
+      "Otevřete <strong>Finance</strong>. Otevře se okno <strong>Podmínky sekce Finance a CFO agenta a právní upozornění</strong>.",
+      "Přečtěte si podmínky a přejděte na konec. Pod nimi se zpřístupní čtyři prohlášení.",
+      "Zaškrtněte všechna čtyři prohlášení. Zpřístupní se <strong>Přijímám podmínky a pokračuji</strong>.",
+      "Zvolte <strong>Přijímám podmínky a pokračuji</strong>. Otevřou se Finance. Pokud zvolíte <strong>Odmítnout a odejít</strong>, vrátíte se do Kanálů."
+    ],
+    "after": [
+      "Čtyři prohlášení říkají, že Nessie je softwarový nástroj s AI, a ne autorizovaná firma, daňový poradce, auditor ani účetní firma; že vy a váš podnik kontrolujete čísla a odpovídáte za podání a platby; že AI, výpočty a data třetích stran mohou být chybná, takže je musí zkontrolovat kompetentní člověk; a že přijímáte omezení odpovědnosti v článku 1.",
+      "Závazné jsou anglické a české znění. Když se zveřejní nová verze podmínek, budete požádáni, abyste je přijali znovu."
+    ]
+  },
+  "access": {
+    "title": "Vyberte, kdo může používat účetní knihy",
+    "text": [
+      "Samotné vlastnictví nebo správa týmu neotevírá záznamy Financí. Přístup k peněžnímu deníku a k mzdám se uděluje odděleně."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Přístup</strong>.",
+      "Vyberte osobu pod <strong>Člen týmu</strong>.",
+      "Pod <strong>Role v peněžním deníku</strong> zvolte <strong>Čtenář peněžního deníku</strong> nebo <strong>Účetní</strong>. Chcete-li roli odebrat, zvolte <strong>Bez přiřazené role</strong>.",
+      "Zvolte <strong>Uložit roli</strong>."
+    ],
+    "after": [
+      "<strong>Čtenář peněžního deníku</strong> může peněžní deník prohlížet. <strong>Účetní</strong> může navíc zaznamenávat transakce, upravovat účtenky a párovat položky bank. Stornování účtenky a odpojení banky vyžadují samostatné oprávnění, které role Účetní nezahrnuje; správce platformy ho přidá v části Pravidla přístupu.",
+      "Formulář rolí vidí jen vlastník nebo správce týmu, kterému správce platformy povolil tato oprávnění předávat. Roli v peněžním deníku si nemůžete přiřadit sami a hosté nejsou v seznamu.",
+      "<strong>Mzdové role</strong> jsou na stejné obrazovce: <strong>Správce mezd</strong>, <strong>Schvalovatel mezd</strong>, <strong>Nastavení mezd</strong> a <strong>Účetní (pouze čtení)</strong>. Jediný aktivní vlastník nebo správce týmu může u rolí správce, schvalovatele a nastavení zvolit <strong>Vy</strong>. Viz <financePayroll>Mzdy</financePayroll>.",
+      "Správce platformy spravuje oprávnění k fakturám, dobropisům, konceptům, vydavatelům a vypořádáním v části Pravidla přístupu. Zaznamenání platby a její přiřazení k faktuře vyžaduje oprávnění k vypořádáním."
+    ]
+  },
+  "overview": {
+    "title": "Přečtěte si přehled Financí",
+    "text": [
+      "<strong>Finance</strong> › <strong>Finance</strong> ukazuje, co čeká, a co máte. Má tlačítka <strong>Přidat účtenku</strong> a, pokud můžete vytvářet faktury, <strong>Nová faktura</strong>."
+    ],
+    "items": [
+      "<strong>Úkoly</strong> vypisují <strong>Účtenky čekající na zaúčtování</strong> a <strong>Nespárované bankovní položky</strong>, každou s počtem. Když nic nečeká, říká, že vaše účtenky a bankovní položky jsou aktuální.",
+      "<strong>Zůstatky peněžních účtů</strong> ukazují zůstatky k datu vytištěnému nad nimi, s tlačítkem <strong>Přehledy</strong>.",
+      "Pokud vidíte faktury, přehled také shrnuje zůstatky faktur a <strong>Smluvní splatnosti</strong>. Viz <financeInvoicing>Fakturace</financeInvoicing>."
+    ],
+    "after": [
+      "Nový tým místo toho vidí první kroky: <strong>Přidejte účet, ze kterého platíte</strong>, <strong>Zaevidujte první účtenku nebo importujte bankovní výpis</strong> a <strong>Až budete chtít fakturovat klientovi, nastavte fakturaci</strong>.",
+      "Bez přístupu k účetním knihám můžete stále předávat účtenky a vidět svou výplatu pod <strong>Moje výplaty a výdaje</strong>. Finance se také zkoušejí s omezeným počtem týmů a pokud pro váš tým ještě nejsou otevřené, přehled to řekne."
+    ]
+  },
+  "entities": {
+    "title": "Nastavte své podnikatelské subjekty",
+    "text": [
+      "Podnikatelský subjekt je firma, OSVČ, společnost nebo osobní účetnictví. Přidejte jeden pro každý podnik, o jehož záznamy váš tým pečuje."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong>.",
+      "Zvolte <strong>Přidat podnikatelský subjekt</strong>. Otevře se formulář.",
+      "Zadejte <strong>Název subjektu</strong>, <strong>Země</strong> (země EU nebo Spojené království), <strong>Typ subjektu</strong> a <strong>Měnu</strong>. Měna se doplní podle země.",
+      "Přidejte registrační a daňové údaje, které platí. Zaškrtněte <strong>Nastavit jako výchozí subjekt</strong>, je-li to hlavní podnik.",
+      "Zvolte <strong>Uložit subjekt</strong>. Podnik se objeví v seznamu."
+    ],
+    "after": [
+      "V seznamu můžete otevřít <strong>Nastavení fakturace</strong>, otevřít kalendář shody podniku, zvolit <strong>Nastavit jako výchozí</strong> nebo <strong>Archivovat</strong>. Uložený podnik na této obrazovce upravit nelze. První podnik, který přidáte, převezme záznamy vedené před ním.",
+      "<strong>Účty</strong>, <strong>Transakce</strong>, <strong>Účtenky</strong>, dodavatelé a párování výpisu ukazují účetní knihy výchozího podniku. Výběr jiného podniku na přehledu mění nastavení fakturace a pohledy na faktury a shodu, ne peněžní deník. <strong>Nastavit jako výchozí</strong> mění, který peněžní deník vidí celý tým."
+    ]
+  },
+  "phone": {
+    "title": "Používejte Finance v telefonu",
+    "text": [
+      "V telefonu otevřete Finance z panelu záložek nebo z Klientů."
+    ],
+    "items": [
+      "Otevřete <strong>Filtry</strong> vedle nadpisu seznamu a hledejte nebo zúžte výsledky. Číslo na ikoně ukazuje, kolik filtrů je aktivních.",
+      "Když přidáváte účtenku na iPhonu nebo telefonu Android, <strong>Vyfotit účtenku</strong> použije fotoaparát.",
+      "Vaše podniky jsou pod <strong>Podnikatelské subjekty</strong> na přehledu."
+    ]
+  },
+  "assistant": {
+    "title": "Získejte pomoc na stránce Financí",
+    "text": [
+      "Každá stránka Financí má panel <strong>Nápověda</strong>, který stránku vysvětluje. Můžete ho zobrazit nebo skrýt. Tam, kde je zapnutý chat asistenta, umí vysvětlit kroky a pomoct najít stránku. Nevidí názvy, částky ani soubory, které jsou na vaší obrazovce."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Peněžní deník",
+        "meaning": "Účty vašeho týmu a peníze, které se na ně přijaly a z nich vydaly."
+      },
+      {
+        "term": "Podnikatelský subjekt",
+        "meaning": "Jeden podnik, jehož účetní knihy váš tým vede."
+      },
+      {
+        "term": "Výchozí podnik",
+        "meaning": "Podnik, jehož peněžní deník tým vidí."
+      },
+      {
+        "term": "Sladit",
+        "meaning": "Zkontrolovat, zda výpis banky a vaše záznamy souhlasí."
+      },
+      {
+        "term": "Zaúčtováno",
+        "meaning": "Zapsáno v účetních knihách. Zaúčtovaný záznam se opravuje opačným zápisem, nemaže se."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Příručky k Financím",
+    "items": [
+      "<financeCash>Peněžní deník</financeCash>: účty, transakce a účtenky.",
+      "<financeBank>Banka a párování</financeBank>: bankovní připojení a výpisy.",
+      "<financeSuppliers>Dodavatelé a přijaté faktury</financeSuppliers>: co dlužíte.",
+      "<financeInvoicing>Fakturace</financeInvoicing>: faktury, dobropisy a přijaté platby.",
+      "<financeLedger>Hlavní kniha a přehledy</financeLedger>: deníky, výpisy a měsíční uzávěrka.",
+      "<financePayroll>Mzdy</financePayroll>: lidé, mzdové běhy a výplatní pásky.",
+      "<financeCompliance>Shoda</financeCompliance>: termíny a rejstříky.",
+      "<financeAgents>Xero, agenti a schválení</financeAgents>: přezkoumání toho, co agenti a připojené programy chtějí dělat."
+    ]
+  }
+}

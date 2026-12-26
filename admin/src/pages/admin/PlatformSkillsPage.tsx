@@ -61,6 +61,10 @@ const PlatformSkillsWorkspace = () => {
   if (route.skillId && !skillId) return <div className="flex h-full flex-col"><ScreenHeader title={t('title')} />
     <div className="p-[var(--page-gutter)]"><FormError>{t('loadError')}</FormError></div></div>
 
+  const checkState = reviewQuery.data?.review?.state
+  // The server decides again from the stored evidence; a blocked or oversized version stays refused there too.
+  const canPublish = checkState === 'clean'
+    || Boolean(skill?.endorsed && checkState && ['uncertain', 'unavailable'].includes(checkState))
   const publication = skill ? <div className="flex flex-wrap items-center gap-3">
     <Pill tone={skill.publishedReleaseId ? 'success' : 'muted'}>{t(skill.publishedReleaseId
       ? 'published' : 'draft')}</Pill>
@@ -84,7 +88,7 @@ const PlatformSkillsWorkspace = () => {
       onSelect: () => operate({ method: 'post', path: `${skillPath(skillId)}/check`,
         body: { revision: skill!.revision }, result: 'check' }) },
     { id: 'publish', label: t('publish'), priority: 80,
-      disabled: !skill || mutation.isPending || reviewQuery.data?.review?.state !== 'clean',
+      disabled: !skill || mutation.isPending || !canPublish,
       onSelect: () => operate({ method: 'post', path: `${skillPath(skillId)}/publish`,
         body: { revision: skill!.revision }, result: 'publish' }, () => setNotice(t('publishedNotice'))) },
     ...(skill?.publishedReleaseId ? [{ id: 'unpublish', label: t('unpublish'), priority: 20,

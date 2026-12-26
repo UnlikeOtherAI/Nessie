@@ -75,7 +75,7 @@
       "Beschrijf de taak onder <strong>Wat moet Codex doen?</strong> en druk op <strong>Starten</strong>.",
       "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."
     ],
-    "assistant": "Kies het model van de Personal Assistant onder <strong>Instellingen → Model</strong>. Draait dat model op een lokale host, controleer dan of die online is. Het startvenster gebruikt Codex op de geselecteerde computer. Als voor de start goedkeuring nodig is of Nessie niet kan zien of Codex is gestart, selecteer dan <strong>Gesprek openen</strong> en controleer het antwoord van de assistent voordat je opnieuw start.",
+    "assistant": "Kies het model van de Persoonlijke Assistent onder <strong>Info → Model</strong>. Draait dat model op een lokale host, controleer dan of die host online is. Heeft de codeersessie goedkeuring nodig, of kan Nessie niet vaststellen of hij is gestart, selecteer dan <strong>Het gesprek openen</strong> en controleer het antwoord van de assistent voordat je opnieuw begint.",
     "before": "Sta je Personal Assistant op de computer toe onder <strong>Agents</strong>. Is <strong>Nieuwe sessie</strong> niet beschikbaar, volg dan het bericht op de computerpagina. Breng een offline computer weer online, hervat een gepauzeerde computer in Nessie Computer of voeg een toegestane map toe als die ontbreekt. Mislukte de startaanvraag om Nessie te bereiken en biedt het dialoogvenster <strong>Opnieuw proberen</strong>, gebruik dat dan om dezelfde aanvraag opnieuw te proberen. Als de computer de map niet kan openen, corrigeer dan de submap of kies een andere map en start de sessie opnieuw."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Het tabblad Personen van een computer in Nessie: een schakelaar voor iedereen in het team, de eigenaar en een persoon met Kan gebruiken, en een project.",
       "caption": "Personen bepaalt wie de computer mag gebruiken; Agents bepaalt welke agents dat mogen."
     }
+  },
+  "unattended": {
+    "title": "Laat agents tickets werken terwijl je weg bent",
+    "text": [
+      "Een agent voor een computer inschakelen is de toestemming om daar tickets te werken. Er is geen aparte toestemming om te geven en niets anders om te verlengen."
+    ],
+    "steps": [
+      "Open de computer in <strong>Admin</strong> › <strong>Computers</strong> en kies <strong>Agents</strong>.",
+      "Schakel de agent in die je tickets werkt.",
+      "Stel de ticketworkflow in op het bord van het project met <strong>Instellen met Project Manager</strong>.",
+      "Om de agent op die computer te laten stoppen met werken, schakel je hem weer uit. Hij stuurt daar dan geen opdrachten meer en sluit zijn ticketsessies op de computer."
+    ],
+    "after": [
+      "Ticketwerk draait onder het account van de computer, met de Git- en codeerinloggegevens van dat account. Technische vragen en goedkeuringen komen nog steeds bij jou, tenzij de eigenaar van de computer de ticketagent zijn eigen vragen laat beantwoorden. Uitschakelen van de agent is hoe je hem stopt: niets beëindigt ticketwerk na een aantal uren of een bedrag aan uitgaven.",
+      "Een lijst <strong>Vaste toegang</strong> op het tabblad <strong>Activiteit</strong> van een computer bevat alleen oudere registraties. Je hoeft daar niets in te stellen."
+    ]
   }
 }

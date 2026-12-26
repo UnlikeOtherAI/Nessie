@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Shkrimet shkojnë te një kopje, dhe vetëm një person i promovon ato",
       "draft": "Një agjent nuk shkruan kurrë në skedarët tuaj. <code>file.write</code> krijon një pemë kopje-me-shkrim të kufizuar nën drejtorinë e gjendjes së vet të Nessie Computer, të lidhur me ekzekutimin, dhe leximet dhe listimet e mëvonshme për atë ekzekutim e shohin draftin. Puna e mysafirit, duke përfshirë seancat e kodimit, përdor të njëjtën shkallë kopje-me-shkrim.",
-      "promote": "Aplikimi i një drafti në punën reale është një operacion i vetëm — <code>workspace.promote</code> — dhe është i vetmi shkrim në pritës në sistem. Nuk ka fare skemë të dukshme për modelet: asnjë agjent, asnjë asistent dhe asnjë shteg i dhënë nga thirrësi nuk mund ta kthejë një draft në një shkrim pritësi. Në vend të kësaj, një person hap <strong>Draftet e tua të shqyrtuara</strong>, shtyp <strong>Shqyrto promovimin</strong>, dhe konfirmon me fjalëkalimin e tij aktual. Serveri pastaj rikontrollon përmbledhjen e shqyrtimit të konfirmuar, përmbledhjen e manifestit, ekzekutimin burimor, përdoruesin dhe agjentin, revizionin e autorizimit, lejen e operacionit dhe politikën e aktivizuar lokale, para se të krijojë komandën. Në makinë, Nessie Computer e rindërton vetë manifestin dhe refuzon një përmbledhje që ka ndryshuar — kështu që një redaktim i bërë pas shqyrtimit nuk mund të hyjë me miratimin e shqyrtimit.",
+      "promote": "Aplikimi i një drafti në hapësirën e vërtetë të punës është një veprim i vetëm — <code>workspace.promote</code> — dhe është i vetmi shkrim në kompjuterin host në sistem. Ai nuk ka asnjë skemë për modelin: asnjë agjent, asnjë asistent dhe asnjë rrugë e dhënë nga thirrësi nuk mund ta kthejë një draft në shkrim në host. Në vend të kësaj, një person hap <strong>Draftet e shqyrtuara nga ju</strong>, shtyp <strong>Shqyrto dhe apliko</strong> dhe konfirmon me fjalëkalimin e tij aktual. Serveri pastaj rikontrollon përmbledhjen e shqyrtimit të pranuar, përmbledhjen e manifestit, ekzekutimin burimor, përdoruesin dhe agjentin, revizionin e autorizimit, lejen e veprimit dhe politikën lokale aktive, përpara se të krijojë komandën. Në makinë, Nessie Computer e rindërton vetë manifestin dhe refuzon një përmbledhje që ka ndryshuar — kështu një redaktim i bërë pas shqyrtimit nuk mund të hyjë me miratimin e shqyrtimit.",
       "apply": "Vetë aplikimi bazohet në përshkrues dhe regjistrohet në journal. Ndihmësi native merr rrënjën e punës dhe draftin si përshkrues drejtorish tashmë të hapur, kurrë si shtigje; validon çdo përbërës me operacione pa ndjekje, refuzon lidhje simbolike, lidhje të forta, skedarë speciale dhe kalime montimi, dhe mban një journal të tëri-ose-rikuperim, kështu që një rrëzim ose përfundon manifestin e validuar ose rikthen origjinalin përpara se të ekzekutohet diçka tjetër."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Çfarë jep një operator, dhe si e merr përsëri",
       "exact": "Leja për të përdorur një kompjuter nuk është një ndërrues i vetëm. Një agjent mund të thërrasë një operacion vetëm kur mban një leje për atë kompjuter <em>të saktë</em> dhe atë operacion <em>të saktë</em>, <em>dhe</em> politika e zakonshme logjike e mjetit e lejon, <em>dhe</em> fushëveprimi i ekzekutimit përputhet, <em>dhe</em> politika lokale e makinës e lejon. Dhënia e një operacioni një kompjuteri pra nuk autorizon asgjë në një tjetër, dhe asgjë nuk arrin më larg se ç’lejon pronari i makinës mbi të.",
       "immediate": "Qasja e agjentit dhe ndarja të dyja hyjnë në fuqi menjëherë në vetë faqen, pa vazhdim miratimi, kërkesë fjalëkalimi ose hap ri-vërtetimi. Te skeda <strong>Agjentët</strong> e kompjuterit, një menaxher e ndez ose e fik drejtpërdrejt qasjen e një agjenti në makinë; te <strong>Personat</strong>, i jep një personi Mund ta përdorë ose Admin, ose e zgjeron përdorimin te një projekt ose te gjithë ekipi aktual, në të njëjtën mënyrë. Në bisedën tuaj personale me asistentin — vetëm aty, kurrë në një kanal të përbashkët, një punë e programuar ose një ekzekutim tjetër agjenti — asistenti mund të përgatitë në vend të kësaj një ndryshim qasjeje agjenti ose caktimi, që postoi një kartelë konfirmimi në atë bisedë; asgjë nuk ndryshon deri sa të shtypni Lejo qasjen mbi të, dhe teksti i bisedës nuk është kurrë konfirmim.",
-      "password": "Dy ndryshime kërkojnë akoma të rishkruani fjalëkalimin tuaj aktual në momentin e konfirmimit: një caktim i përgatitur nga asistenti që i jep një personi, jo një agjenti, makinën; dhe një politikë e përhershme që i lejon kolegët të nisin komanda në të si pronari i saj, politika e punës së biletave pa mbikëqyrje. Shkëputja ose heqja e një makine qëllimisht nuk kërkon asnjërin, sepse një çelës ndalimi nuk duhet kurrë të jetë më i vështirë të arrihet sesa ajo që ndalon. Promovimi i një drafti të shqyrtuar kërkon gjithmonë. Regjistri i auditimit i regjistron veçmas personin që vepron dhe pjesëmarrjen e asistentit.",
+      "password": "Dy ndryshime kërkojnë akoma që ju të shkruani përsëri fjalëkalimin aktual në çastin e konfirmimit: një caktim i përgatitur nga një asistent, që i jep makinën një personi dhe jo një agjenti; dhe aplikimi i një drafti të shqyrtuar. Shkëputja ose heqja e një makine qëllimisht nuk kërkon asnjërën, sepse një çelës ndalimi nuk duhet të jetë kurrë më i vështirë për t’u arritur sesa ajo që ndal. Shtegu i auditimit regjistron veçmas personin që vepron dhe pjesëmarrjen e asistentit.",
       "states": "Një kompjuter kalon përmes një grupi të vogël, të qartë gjendjesh:",
       "lifecycle": "Hapni <strong>Çaktivizo ose hiq</strong> në faqen e kompjuterit. Përdorni <strong>Çaktivizo tani</strong> për të ndaluar punën e re dhe <strong>Aktivizo</strong> për të vazhduar. <strong>Shkëput</strong> përfundon çiftimin. <strong>Hiq nga Nessie</strong> e heq gjithashtu kompjuterin nga lista. Nëse e pezulluat në kompjuter, rifillojeni atje."
     }
@@ -258,6 +258,46 @@
       "Hapni një rresht për <strong>Përmbledhjen</strong>, statusin e lidhjes së kompjuterit dhe çfarë mund të bëjë. Përdorni <strong>Seancat</strong> në krye për të gjetur seanca nëpër kompjuterët tuaj.",
       "Për kompjuterët e një projekti, hapni <strong>Cilësimet</strong> › <strong>Kompjuterët</strong> e atij projekti. Nëse një ndryshim i dosjes lokale kërkon miratimin tuaj, përdorni <strong>Rishiko redaktimet</strong> mbi listë.",
       "<strong>Në linjë</strong> do të thotë se makina është e lidhur. Kontrolloni <strong>Personat</strong> dhe <strong>Agjentët</strong> në faqen e kompjuterit për qasje. Nëse makina është <strong>Jashtë linje</strong> ose <strong>E çaktivizuar</strong>, ndiqni <recovery>Ktheni një kompjuter në linjë</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Kontrolloni dhe riemërtoni një kompjuter",
+    "text": [
+      "Çdo kompjuter ka faqen e vet me skedat <strong>Përmbledhja</strong>, <strong>Agjentët</strong>, <strong>Personat</strong>, <strong>Seancat</strong> dhe <strong>Aktiviteti</strong>, dhe <strong>Sinkronizo</strong> kur mund të shihni sinkronizimin e dokumenteve. Në krye të faqes shfaqet nëse është online, sistemi i tij operativ, kur u pa së fundi dhe si mund ta përdorni."
+    ],
+    "steps": [
+      "Hapni kompjuterin nga <strong>Kompjuterët</strong>.",
+      "Për ta riemërtuar, shtypni emrin në krye të faqes, shkruani emrin e ri dhe konfirmoni. Vetëm administratorët e kompjuterit mund ta riemërtojnë.",
+      "Lexoni <strong>Tani</strong> te skeda <strong>Përmbledhja</strong>: statusin e kompjuterit dhe sa seanca janë duke u ekzekutuar. <strong>Shiko seancat</strong> i hap ato.",
+      "Lexoni <strong>Vendosur në Nessie</strong> për të parë emrin, <strong>Agjentët që mund ta përdorin</strong> dhe <strong>Kush mund ta përdorë</strong>. Administratorët mund t’i ndryshojnë me <strong>Zgjidh agjentët</strong> dhe <strong>Ndrysho</strong>.",
+      "Lexoni pjesën me titullin <strong>Vendosur në</strong> e ndjekur nga emri i kompjuterit për atë që është lejuar në vetë makinën: <strong>Dosjet që agjentët mund t’i lexojnë</strong>, <strong>Programet që agjentët mund t’i ekzekutojnë (mjete me rresht komandash)</strong>, <strong>Aplikacionet që agjentët mund t’i përdorin</strong> dhe <strong>IA që vepron në këtë kompjuter</strong>. Këto i ndryshoni në Nessie Computer në atë makinë, jo në Nessie, dhe vetëm administratorët e kompjuterit i shohin listat."
+    ],
+    "after": [
+      "Në Nessie Desktop, kompjuteri që po përdorni ofron edhe <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Shihni çfarë ka bërë një kompjuter",
+    "steps": [
+      "Hapni kompjuterin dhe zgjidhni <strong>Aktiviteti</strong>.",
+      "Te <strong>Pret miratimin tuaj</strong>, zgjidhni <strong>Shqyrto redaktimet</strong> për të parë ndryshimet që një agjent ka bërë në një kopje të një prej dosjeve tuaja. Skedarët tuaj të vërtetë mbeten të njëjtë derisa t’i miratoni.",
+      "Te <strong>Së fundi</strong>, që e shohin administratorët e kompjuterit, lexoni çfarë është ekzekutuar: <strong>Shfletuesi në Chrome-in tuaj</strong>, <strong>Seancë kodimi</strong> ose <strong>Puna në kopjet e dosjeve</strong>, dhe nëse po nis, po ekzekutohet, ka përfunduar, ka dështuar, ka humbur lidhjen ose ka nevojë për vëmendje.",
+      "Zgjidhni <strong>Hap bisedën</strong> për të parë ku u kërkua puna."
+    ]
+  },
+  "localApps": {
+    "title": "Përdorni aplikacione lokale në një kompjuter",
+    "text": [
+      "Aplikacionet lokale janë programe të tjera në kompjuter që u ofrojnë mjete agjentëve, si Kelpie, T3 Code dhe serverat e mjeteve të konfiguruara tashmë për Claude Code ose Codex, që funksionojnë në vetë makinën. Te një ekip i lidhur së fundi, çdo aplikacion lokal i instaluar është i ndezur, derisa dikush ta fikë. Një ekip i lidhur më parë mban vetëm atë që ka emëruar pronari i tij. Një kompjuter ofron më së shumti tetë."
+    ],
+    "steps": [
+      "Në Nessie Computer në makinë, hapni <strong>Qasja</strong> › <strong>Aplikacionet lokale</strong> dhe fikni ç’do që agjentët nuk duhet ta përdorin.",
+      "Në Nessie, administratorët shohin te <strong>Përmbledhja</strong> e kompjuterit cilat aplikacione lokale janë të disponueshme dhe cilat nuk janë instaluar ose nuk u nisën dot.",
+      "Në një bisedë, zgjidhni <strong>Ekzekuto në një kompjuter</strong>. Zgjidhni një <strong>Agjent</strong>, vendosni <strong>Çfarë mund të bëjë</strong> në <strong>Aplikacionet lokale në këtë kompjuter</strong>, zgjidhni një <strong>Kompjuter</strong>, shkruani një <strong>Udhëzim</strong> dhe zgjidhni <strong>Fillo ekzekutimin në kompjuter</strong>.",
+      "Ndërsa agjenti i ka aplikacionet lokale, kutia e mesazheve shfaq emrin e kompjuterit dhe kohën kur përfundojnë. Zgjidhni <strong>Përfundo</strong> për ta ndalur më herët."
+    ],
+    "after": [
+      "Agjenti i mban aplikacionet lokale për mesazhet tuaja të mëvonshme në atë bisedë. Kjo ndalon kur zgjidhni <strong>Përfundo</strong>, pas dy orësh pa përdorim ose dymbëdhjetë orësh gjithsej, ose kur kompjuteri fikej ose shkëputet ose qasja juaj hiqet. Vetëm personi që e nisi e sheh <strong>Përfundo</strong>. Cilësimet e vetë programit mbeten në kompjuter, dhe Nessie merr vetëm emrin e aplikacionit."
     ]
   }
 }

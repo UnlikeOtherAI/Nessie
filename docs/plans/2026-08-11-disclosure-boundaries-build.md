@@ -4,7 +4,7 @@
 after work landed. Corrected 2026-08-29. See "Build status" below for what is
 actually in the tree.
 **Date:** 2026-08-11 · **Status last verified against code:** 2026-08-29
-**Design:** [2026-08-11-viewer-scoped-agent-knowledge.md](2026-08-11-viewer-scoped-agent-knowledge.md)
+**Design:** 2026-08-11-viewer-scoped-agent-knowledge.md
 — read that for *why*. This document is *what to build and in what order*.
 
 ---

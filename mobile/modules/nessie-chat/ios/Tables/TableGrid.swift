@@ -14,8 +14,8 @@ struct TableGrid: View {
   /// The rows picked; nil while nothing is being picked.
   @Binding var selection: TableRowSelection?
   /// A column's name was pressed, or what stands under it.
-  let heading: (TableColumn) -> Void
-  let footing: (TableColumn) -> Void
+  let heading: (TableColumn, CGRect) -> Void
+  let footing: (TableColumn, CGRect) -> Void
   let failed: (String) -> Void
 
   @FocusState private var typing: Bool
@@ -93,14 +93,14 @@ struct TableGrid: View {
       isTicked: { row in
         grid.rows.indices.contains(row - 1) && selection?.contains(grid.rows[row - 1].id) == true
       },
-      onHeading: { column in
+      onHeading: { column, place in
         guard columns.indices.contains(column - 1), grid.commit(moving: false) else { return }
-        heading(columns[column - 1])
+        heading(columns[column - 1], place)
       },
       onTick: grid.canEdit ? { tick($0) } : nil,
-      onFooting: { column in
+      onFooting: { column, place in
         guard columns.indices.contains(column - 1), grid.commit(moving: false) else { return }
-        footing(columns[column - 1])
+        footing(columns[column - 1], place)
       })
   }
 

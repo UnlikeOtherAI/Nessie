@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Farai in modo che un agente pubblichi ogni mattina feriale un breve riepilogo nel canale #kitchen di un caffè. Alla fine avrai una pianificazione che hai provato una volta, e saprai dove sono elencate le sue esecuzioni."
+    ],
+    "items": [
+      "Un agente che è già in un canale. Questa guida usa Menu writer in #kitchen, dalla guida <firstAgent>Crea il tuo primo agente</firstAgent>.",
+      "Essere proprietario o amministratore dell’organizzazione. Serve per avviare a mano la pianificazione dalla pagina dell’agente. Vedi <roles>livelli di accesso</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Chiedi la pianificazione",
+    "steps": [
+      "Apri il canale #kitchen e invia un messaggio normale, per esempio: “Il basilico sta finendo. Chi può ordinarne altro?” Il riepilogo ora ha qualcosa da segnalare.",
+      "Digita @, scegli Menu writer dall’elenco e aggiungi: “Ogni giorno feriale alle 8:00, pubblica qui un breve riepilogo di ciò che è stato scritto in questo canale dall’ultimo giorno lavorativo, ed elenca ogni domanda rimasta senza risposta. Chiama la pianificazione Riepilogo cucina.” Premi <strong>Invia messaggio</strong>.",
+      "Leggi la risposta. Menu writer dice che la pianificazione è salvata e quando verrà eseguita la prossima volta. Se chiede qualcosa, per esempio il tuo fuso orario, rispondi."
+    ],
+    "after": [
+      "Poiché l’hai chiesta tu, la pianificazione è privata: viene eseguita con il tuo accesso, e solo tu la vedi e puoi modificarla."
+    ]
+  },
+  "review": {
+    "title": "2. Controlla cosa è stato salvato",
+    "steps": [
+      "Apri <strong>Admin</strong>, poi <strong>Agenti</strong>, scegli <strong>Condivisi</strong> e seleziona Menu writer. Si apre la sua pagina.",
+      "Scegli <strong>Trigger</strong>. È elencato un trigger chiamato Riepilogo cucina.",
+      "Premi il suo nome. La pagina del trigger mostra quando viene eseguito e la sua <strong>Prossima esecuzione</strong>, che dovrebbe essere alle 8:00 del prossimo giorno feriale."
+    ]
+  },
+  "test": {
+    "title": "3. Eseguilo una volta",
+    "steps": [
+      "Nella pagina del trigger, premi <strong>Esegui ora</strong>. Una riga sotto <strong>Consegne recenti</strong> mostra il tentativo, e <strong>Recapitate</strong> significa che Menu writer ha iniziato il lavoro.",
+      "Torna a #kitchen e aspetta il post. Dovrebbe menzionare la domanda sul basilico come senza risposta."
+    ],
+    "after": [
+      "Ogni esecuzione successiva viene aggiunta a <strong>Consegne recenti</strong> nella stessa pagina."
+    ]
+  },
+  "check": {
+    "title": "Verifica che abbia funzionato",
+    "text": [
+      "La pianificazione funziona quando <strong>Consegne recenti</strong> mostra la tua esecuzione di prova e il riepilogo è in #kitchen. Se non è così, controlla questi punti."
+    ],
+    "items": [
+      "La consegna dice <strong>Non riuscita</strong> o <strong>Saltata</strong>. Leggi il motivo accanto. Vedi <history>perché un trigger è stato o non è stato eseguito</history>.",
+      "Non c’è nessun trigger Riepilogo cucina. Menu writer non ha salvato la pianificazione. Invia di nuovo la richiesta con il giorno, l’ora e cosa pubblicare. Vedi <conversation>pianificazione da una conversazione</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<manage>Metti in pausa, modifica o elimina il trigger</manage>. Mettilo in pausa subito se l’hai creato solo per provare.",
+      "<types>Scopri cos’altro può risvegliare un agente</types>.",
+      "<approvals>Fai chiedere a un agente prima di agire</approvals>."
+    ]
+  }
+}

@@ -16,6 +16,7 @@
   "start": {
     "title": "Kom i gang",
     "text": "Åbn Site-agenter for det valgte team i Nessie Admin, registrer webstedets præcise sikre origin og kopier dets installationsscript. Føj det ene script til webstedet for at vise chatten. Nessie bruger den samme integration i sin Hjælp-skuffe, hvor folk kan skifte mellem sidehjælp og Chat.",
-    "setUp": "Opsæt en site-agent"
+    "setUp": "Opsæt en site-agent",
+    "guide": "Læs <guide>, hvordan du opsætter og kører en webstedsagent</guide>."
   }
 }

@@ -173,5 +173,30 @@
     "after": [
       "Endast personer med behörighet att ta bort instrumentpanelen ser denna åtgärd. När du tar bort den raderas instrumentpanelen, den delade konversationen och de schemalagda uppdateringarna permanent."
     ]
+  },
+  "dataSources": {
+    "title": "Varifrån instrumentpanelens data kommer",
+    "text": [
+      "En widget läser från en källa. Det finns tre typer av data som en instrumentpanel kan använda."
+    ],
+    "items": [
+      "Projektets egna ärenden. Be Dashboard Designer; ingen anslutning eller token behövs.",
+      "En ansluten tjänst, läst över HTTPS. Den kan uppdateras enligt schema.",
+      "En fil som du bifogar i konversationen. Det är en statisk import: den visar filen som den var och uppdateras inte."
+    ],
+    "after": [
+      "Om du lägger till en widget själv och det inte finns något att välja, säger panelen <strong>Inga datakällor anslutna ännu</strong>. Be Dashboard Designer skapa en källa, eller välj <strong>Öppna Appar och anslutningar</strong> för att <connections>ansluta en app</connections> först.",
+      "När en instrumentpanel är öppen bredvid en konversation listar <strong>Källanteckningar</strong> under den varje källa du får se och markerar den som <strong>HTTPS-källa</strong> eller <strong>statisk import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Byt namn på en instrumentpanel",
+    "steps": [
+      "Öppna instrumentpanelen och välj dess namn överst.",
+      "Skriv det nya namnet och tryck på Enter. Escape behåller det gamla namnet. I appar för telefon och surfplatta, välj <strong>Byt namn på instrumentpanel</strong> i menyn längst upp till höger."
+    ],
+    "after": [
+      "Namnbyte är för den som skapade instrumentpanelen och för organisationens ägare och administratörer. Instrumentpaneler i ett arkiverat projekt kan inte byta namn."
+    ]
   }
 }

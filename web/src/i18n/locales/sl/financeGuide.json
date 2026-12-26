@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Finance je mesto, kjer ekipa hrani svoje knjige: račune, potrdila, bančne izpiske, račune dobaviteljev, račune strank in plače. Vsaka ekipa ima svoje zapise, med ekipami pa se nič ne deli.",
+      "Finance beleži denar. Beleženje transakcije ali plačila ne premakne nobenega denarja pri vaši banki."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "text": [
+      "Izberite svojo ekipo in nato v glavni navigaciji odprite <strong>Finance</strong>. Vidite samo vnose menija, do katerih imate dostop."
+    ],
+    "items": [
+      "<strong>Finance</strong> (pregled) in <strong>Moja plača in stroški</strong>.",
+      "<strong>Prilivi in odlivi</strong>: <strong>Potrdila</strong>, <strong>Transakcije</strong>, <strong>Računi</strong>, <strong>Dobavitelji in računi</strong> in <strong>Uskladitev z banko</strong>.",
+      "<strong>Prodaja</strong>: <strong>Računi</strong>, <strong>Dobropisi</strong>, <strong>Prejeta plačila</strong> in <strong>Clients</strong>.",
+      "<strong>Ljudje in plače</strong> ter <strong>Rezervacije</strong>: obračun plač, konec meseca, skladnost, poročila in glavna knjiga.",
+      "<strong>Finančne nastavitve</strong>: prav tako pod <strong>Admin</strong> › <strong>Finančne nastavitve</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Sprejmite pogoje za Finance",
+    "text": [
+      "Vsaka oseba enkrat sprejme pogoje, preden uporablja Finance, vključno z <strong>Moja plača in stroški</strong>, <strong>Finančne nastavitve</strong> in orodji Financ, ki jih agent uporablja za vas."
+    ],
+    "steps": [
+      "Odprite <strong>Finance</strong>. Odpre se okno <strong>Pogoji agentov za Finance in CFO ter pravno zavrnitev odgovornosti</strong>.",
+      "Preberite pogoje in se pomaknite na dno. Štiri izjave pod njimi postanejo dostopne.",
+      "Označite vse štiri izjave. <strong>Sprejmi in nadaljuj</strong> postane dostopno.",
+      "Izberite <strong>Sprejmi in nadaljuj</strong>. Odpre se Finance. Če izberete <strong>Zavrni in odidi</strong>, se vrnete na Kanale."
+    ],
+    "after": [
+      "Štiri izjave pravijo, da je Nessie programska in AI orodje ter ni pooblaščeno podjetje, davčni svetovalec, revizor ali računovodska družba; da vi in vaše podjetje preverjate številke in odgovarjate za oddajo in plačilo; da so AI, izračuni in podatki tretjih oseb lahko napačni, zato jih mora pregledati usposobljena oseba; in da sprejemate omejitev odgovornosti iz 1. člena.",
+      "Angleško in češko besedilo sta merodajni. Ko je objavljena nova različica pogojev, vas prosijo, da jo znova sprejmete."
+    ]
+  },
+  "access": {
+    "title": "Izberite, kdo lahko uporablja knjige",
+    "text": [
+      "Samo to, da ste lastnik ali skrbnik ekipe, še ne odpre zapisov Financ. Dostop do blagajniške knjige in do obračuna plač se dodeljuje ločeno."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Dostop</strong>.",
+      "Pod <strong>Član ekipe</strong> izberite osebo.",
+      "Pod <strong>Vloga za blagajniško knjigo</strong> izberite <strong>Bralec blagajniške knjige</strong> ali <strong>Knjigovodja</strong>. Izberite <strong>Brez dodeljene vloge</strong>, da vlogo odstranite.",
+      "Izberite <strong>Shrani vlogo</strong>."
+    ],
+    "after": [
+      "<strong>Bralec blagajniške knjige</strong> lahko pregleduje blagajniško knjigo. <strong>Knjigovodja</strong> lahko poleg tega beleži transakcije, ureja potrdila in uskladi bančne vnose. Razveljavitev potrdila in prekinitev povezave z banko potrebujeta ločeno dovoljenje, ki ga vloga Knjigovodja ne vključuje; skrbnik platforme ga doda v Pravila dostopa.",
+      "Obrazec za vloge se prikaže samo lastniku ali skrbniku ekipe, ki mu je skrbnik platforme dovolil posredovati ta dovoljenja. Vloge za blagajniško knjigo ne morete dodeliti sami sebi, gostje pa niso navedeni.",
+      "<strong>Vloge za obračun plač</strong> so na istem zaslonu: <strong>Skrbnik obračuna plač</strong>, <strong>Odobritelj obračuna plač</strong>, <strong>Nastavitev obračuna plač</strong> in <strong>Računovodja (samo za branje)</strong>. Edini aktivni lastnik ali skrbnik ekipe lahko za vloge skrbnika, odobritelja in nastavitev izbere <strong>Sebe</strong>. Glejte <financePayroll>Plače</financePayroll>.",
+      "Skrbnik platforme upravlja dovoljenja za račune, dobropise, osnutke, izdajatelje in poravnave v Pravila dostopa. Za beleženje plačila in njegovo uporabo na računu potrebujete dovoljenja za poravnave."
+    ]
+  },
+  "overview": {
+    "title": "Preberite pregled Financ",
+    "text": [
+      "<strong>Finance</strong> › <strong>Finance</strong> prikaže, kaj čaka in kaj imate. Ima gumba <strong>Dodaj potrdilo</strong> in, če lahko ustvarjate račune, <strong>Nov račun</strong>."
+    ],
+    "items": [
+      "<strong>Za narediti</strong> našteje <strong>Potrdila, ki čakajo na vnos</strong> in <strong>Nepovezane bančne postavke</strong>, vsako s številom. Kadar nič ne čaka, piše, da so vaša potrdila in bančne postavke posodobljene.",
+      "<strong>Stanja blagajne</strong> prikazuje stanja do datuma, natisnjenega nad njimi, z gumbom <strong>Poročila</strong>.",
+      "Če vidite račune, pregled povzame tudi stanja računov in <strong>Pogodbeni roki plačila</strong>. Glejte <financeInvoicing>Fakturiranje</financeInvoicing>."
+    ],
+    "after": [
+      "Nova ekipa namesto tega vidi prve korake: <strong>Dodajte račun, iz katerega plačujete</strong>, <strong>Zabeležite prvo potrdilo ali uvozite bančni izpisek</strong> in <strong>Nastavite fakturiranje, ko ste pripravljeni zaračunati stranki</strong>.",
+      "Brez dostopa do knjig lahko še vedno oddate potrdila in vidite svojo plačo pod <strong>Moja plača in stroški</strong>. Finance se preizkuša tudi z omejenim številom ekip; kjer ni odprt za vašo, pregled to pove."
+    ]
+  },
+  "entities": {
+    "title": "Nastavite svoje poslovne subjekte",
+    "text": [
+      "Poslovni subjekt je podjetje, samostojni podjetnik, družba oseb ali osebne knjige. Dodajte ga za vsako podjetje, za katero vaša ekipa vodi zapise."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Poslovni subjekti</strong>.",
+      "Izberite <strong>Dodaj poslovni subjekt</strong>. Odpre se obrazec.",
+      "Vnesite <strong>Ime subjekta</strong>, <strong>Državo</strong> (država EU ali Združeno kraljestvo), <strong>Vrsto subjekta</strong> in <strong>Valuto</strong>. Valuta se izpolni glede na državo.",
+      "Dodajte ustrezne podatke o registraciji in davkih. Označite <strong>Nastavi kot privzeti subjekt</strong>, če gre za glavno podjetje.",
+      "Izberite <strong>Shrani subjekt</strong>. Podjetje se prikaže na seznamu."
+    ],
+    "after": [
+      "Na seznamu lahko odprete <strong>Nastavitve računov</strong>, odprete koledar skladnosti podjetja, izberete <strong>Nastavi kot privzeto</strong> ali <strong>Arhiviraj</strong>. Shranjenega podjetja na tem zaslonu ni mogoče urediti. Prvo podjetje, ki ga dodate, prevzame zapise, ki so bili vodeni pred tem.",
+      "<strong>Računi</strong>, <strong>Transakcije</strong>, <strong>Potrdila</strong>, dobavitelji in uskladitev z banko prikazujejo knjige privzetega podjetja. Izbira drugega podjetja na pregledu spremeni nastavitve računov ter poglede računov in skladnosti, ne pa blagajniške knjige. <strong>Nastavi kot privzeto</strong> spremeni, katero blagajniško knjigo vidi cela ekipa."
+    ]
+  },
+  "phone": {
+    "title": "Uporabljajte Finance na telefonu",
+    "text": [
+      "Na telefonu odprite Finance iz vrstice zavihkov ali iz Clients."
+    ],
+    "items": [
+      "Odprite <strong>Filtri</strong> ob naslovu seznama, da iščete ali zožite rezultate. Številka na ikoni pove, koliko filtrov je aktivnih.",
+      "Ko na iPhonu ali Android telefonu dodajate potrdilo, <strong>Fotografiraj potrdilo</strong> uporabi kamero.",
+      "Vaša podjetja so pod <strong>Poslovni subjekti</strong> na pregledu."
+    ]
+  },
+  "assistant": {
+    "title": "Poiščite pomoč na strani Financ",
+    "text": [
+      "Vsaka stran Financ ima ploščo <strong>Pomoč</strong>, ki stran razloži. Lahko jo prikažete ali skrijete. Kjer je pomočniški klepet vklopljen, lahko razloži korake in pomaga najti stran. Ne more brati imen, zneskov ali datotek, prikazanih na vašem zaslonu."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Blagajniška knjiga",
+        "meaning": "Računi vaše ekipe in denar, ki je vanje vnesen in iz njih izplačan."
+      },
+      {
+        "term": "Poslovni subjekt",
+        "meaning": "Eno podjetje, katerega knjige vodi vaša ekipa."
+      },
+      {
+        "term": "Privzeto podjetje",
+        "meaning": "Podjetje, katerega blagajniško knjigo vidi ekipa."
+      },
+      {
+        "term": "Uskladiti",
+        "meaning": "Preveriti, ali se izpisek banke in vaši zapisi ujemajo."
+      },
+      {
+        "term": "Knjiženo",
+        "meaning": "Zabeleženo v knjigah. Knjiženi zapis se popravi z nasprotnim vnosom, ne izbriše."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Vodniki za Finance",
+    "items": [
+      "<financeCash>Blagajniška knjiga</financeCash>: računi, transakcije in potrdila.",
+      "<financeBank>Banka in uskladitev</financeBank>: bančne povezave in izpiski.",
+      "<financeSuppliers>Dobavitelji in računi</financeSuppliers>: kaj dolgujete.",
+      "<financeInvoicing>Fakturiranje</financeInvoicing>: računi, dobropisi in prejeta plačila.",
+      "<financeLedger>Glavna knjiga in poročila</financeLedger>: dnevniki, izpiski in konec meseca.",
+      "<financePayroll>Plače</financePayroll>: osebe, obračuni plač in plačilne liste.",
+      "<financeCompliance>Skladnost</financeCompliance>: roki in registri.",
+      "<financeAgents>Xero, agenti in odobritve</financeAgents>: pregled tega, kar agenti in povezani programi želijo narediti."
+    ]
+  }
+}

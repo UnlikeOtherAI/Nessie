@@ -6,12 +6,11 @@
       "<strong>Sohbette sorun.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 08:00’de geçen haftanın görevlerini özetle” — o da zamanlamayı kendisi kaydeder.",
       "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran şeyler. Bir kuruluş sahibi ya da yöneticisi onun ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür; diğer herkes, ajanla kendi konuşmalarında kurduğu tetikleyicileri görür. Önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. Bir kuruluş sahibi ya da yöneticisi ayrıca <strong>Kendin bir tetikleyici ekle</strong> seçeneğini görür; bu, her tür tetikleyici için formu açar.",
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>. Erişebildiğiniz tetikleyicileri ajana, projeye, türe ve duruma göre süzebilirsiniz.",
-      "Telefonunuzda veya tabletinizde İş akışları’nı açıp İçe aktar’a dokunun. Bir .workflow.json dosyası seçin, adını kontrol edin ve tekrar İçe aktar’a dokunun. İş akışı taslak olarak açılır.",
-      "Telefonunuzda veya tabletinizde bir iş akışını tasarımcıda açın. Bir adımı taşımak için sürükleyin. İki adımı bağlamak için ilk adımın çıkışına dokunun ve listeden sonraki adımı seçin.",
+      "<workflows>İş akışları</workflows> ve <batchJobs>toplu işler</batchJobs>, <strong>Otomasyonlar</strong> bölümünde tetikleyicilerin yanında kendi sekmelerine sahiptir.",
       "<strong>Kişisel Asistan</strong> ile ana konuşması dışındaki bir konuşmanız → <strong>Tetikleyiciler</strong>: kurduğunuz ve oraya paylaşım yapan tetikleyiciler. Yalnızca siz görürsünüz.",
       "Yalnızca siz ve bir ajan olduğunuzda, ajanın ana konuşması dışındaki herhangi bir konuşmayı açın ve orada paylaşım yapan tetikleyicileri görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Orada paylaşım yapan diğer her şey <strong>Burada ayrıca paylaşım yapanlar</strong> altında listelenir.",
       "Kanalda, o kanal için yapılandırılanları görmek üzere <strong>Details</strong> → <strong>Automations</strong> seçeneklerini açın.",
-      "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, ait oldukları tetikleyicileri sunar: görev değişikliği, belge değişikliği ve e-posta alındı."
+      "Bir belge klasörü ve bir posta kutusunun e-posta ayarları, oraya ait tetikleyicileri sunar: belge değişikliği ve e-posta alındığında. Bir proje panosu, <tickets>görev işi</tickets> için <strong>Project Manager ile kur</strong> seçeneğini sunar."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Zamanlama</strong> — belirlediğiniz bir saatte bir kez ya da seçtiğiniz saat dilimine göre <strong>Hafta içi 9:00</strong> gibi tekrarlanan bir programda.",
       "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar.",
       "<strong>Olay</strong> — Nessie’de bir şey olduğunda: bir görevin durumu değiştiğinde, bir iş akışı tamamlandığında, ekibin Facebook Sayfası ya da Instagram hesabına yeni bir yorum geldiğinde ya da alıcılar bir bülteni açtığında.",
-      "<strong>Webhook</strong> — başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında. Aracıyı başlatmadan sınıflandırmak için güvenilmeyen girdiyi seçin. Şüpheli girdiler inceleme için bekletilir. Kategoriyi ve referansı DeepCRM’e kaydetmek otomasyonlarınızı başlatabilir.",
+      "<strong>Webhook</strong>: Başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında. Güvenmediğiniz kişilerden veya hizmetlerden gelen veriler için bkz. <untrusted>Güvenilmeyen girdiyi ayırın</untrusted>.",
       "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşma dizisi vardır. <strong>Çalışma başladı</strong> kartı ve haberleri projenin bir konuşmasına gider: ajan özelse sahibinin, paylaşılansa işi başlatan kişinin konuşmasına.",
       "<strong>Belge değişikliği</strong> — bir kişi ajanın izlediği bir proje belgesini kaydettikten sonra. Ajan değişikliği bir konuşmada inceler.",
       "<strong>E-posta alındı</strong> — bir posta kutusuna posta geldiğinde: <strong>E-postayı incele</strong>, <strong>Yanıt taslağı hazırla</strong> ya da <strong>Otomatik yanıtla</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Bir ajanın güncellemelerini e-postayla alın",
     "steps": [
-      "Paylaşılan bir ajanın sayfasında <strong>Access</strong> seçeneğini açın ve <strong>Email me what it sends</strong> düğmesini etkinleştirin. Bu düğme, abonelere e-posta göndermesine izin verilen ajanlarda kullanılabilir.",
+      "Paylaşılan bir ajanın sayfasında <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünü açın ve <strong>Gönderdiklerini bana e-postayla gönder</strong> seçeneğini açın. Bu seçenek, abonelere e-posta göndermesine izin verilen ajanlarda kullanılabilir.",
       "Ajan abonelere bir güncelleme gönderdiğinde, bu güncelleme ajanın kendi e-posta adresinden gelir. Güncellemede tüm abonelerin okuyamayacağı materyaller varsa ajan, göndermeden önce konuşmada inceleme ister.",
-      "Güncellemelerinizi durdurmak için <strong>Access</strong> seçeneğine dönün ve düğmeyi kapatın. Her ekip arkadaşı kendi aboneliğini yönetir."
+      "<strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümüne dönün ve güncellemelerinizi durdurmak için seçeneği kapatın. Her takım arkadaşı kendi aboneliğini yönetir."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir. Üyesi olduğunuz bir kanal için bir iş ya da mesaj zamanlamasını istemediğiniz sürece, onunla olan kendi sohbetinizde mesaj gönderirler.",
       "Bir tetikleyicinin sayfası, paylaşım yaptığı konuşma ajanın ana konuşması ya da açamadığınız bir konuşma değilse, o konuşmaya <strong>Hedef</strong> altında bağlantı verir. O konuşma <strong>Devam edenler</strong> altında listeleniyorsa menüsündeki <strong>Güncellemeleri yeni bir konuşmaya taşı</strong> seçeneğini kullanın; tek bir rutini ya da tek seferlik bir hatırlatıcıyı taşımak için ajana söyleyin. Bkz. <conversations>bir ajanla çalışmak</conversations>.",
       "Kişisel Asistan’ınız dışında yerleşik ajanlara formdan tetikleyici eklenemez. Yine de yerleşik bir ajandan konuşmada iş zamanlamasını isteyebilirsiniz: örneğin Dashboard Designer’dan bir panoyu zamanlanmış olarak güncellemesini isteyin. Webhook, olay ya da başka bir tetikleyici türü için Kişisel Asistan’ınızı ya da kendi ajanlarınızdan birini kullanın.",
-      "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın. Toplu işi oluşturduğunuz ekipte açın. İş akışı kataloğu, seçili ekipte görebildiğiniz kurulumları sayar.",
+      "Toplu işi, onu oluşturduğunuz takımda açın. İş akışı listesi yalnızca seçili takımda gördüğünüz kurulumları sayar.",
       "İş akışı engellenmiş bir adıma ulaştığında bekler. Yönetici çalıştırma ayrıntılarını açıp adımın engelini kaldırabilir veya adımı atlayabilir. Çalıştırma iptal edildiğinde bekleyen adımlar başlamaz.",
       "Bir olay, aracı adımını bir kişinin başlatması gereken bir iş akışı başlatırsa çalıştırma başarısız olur. Nedeni görmek için çalıştırmayı açın. Kendi izinlerinizi kullanmak için yeni bir çalıştırmayı elle başlatın.",
       "Sohbetler, onaylar ve bir çalıştırmayı durdurma konusunda bkz. <conversations>bir ajanla çalışmak</conversations>."
     ]
   },
-  "repository": "Önce bir proje kanalı seçin. Kurulum zaman aşımına uğrarsa 90 saniye bekleyin ve göndericiyi onarmadan veya gizli anahtarı değiştirmeden önce CTO’dan yeniden bağlanmasını isteyin. Tetikleyicilerde GitHub veya Forgejo’yu seçip Nessie Computer’ınızda yerel uygulamaları başlatın. CTO yanıtladığında ilk mesaja kendiniz yanıt vererek depoyu, çekme isteğini ve kaydı belirtin. Forgejo için uygulama belirtecini şu komutla yerel olarak kaydedin fj auth add-token. Depo uygulaması ve webhook yönetim izinleri olan bir Nessie Computer kullanın. İmzalı testten sonra tetikleyiciyi açıp devam ettirin. Test iş başlatmaz. Bağlantıyı onarmasını veya gizli anahtarı değiştirmesini CTO’dan isteyin. Etkinleştirildiğinde Nessie depoyu kontrol eder ve inceleme ile denetim güncellemelerini ilk T3 Code oturumuna gönderir. Düzenli kontroller kaçırılan güncellemeleri bulur. Sonuçları tetikleyici geçmişinde görebilirsiniz. Tetikleyici depodaki tüm çekme isteklerinin olaylarını alır. Seçilen istek yalnızca doğrulama içindir. Tetikleyiciyi sildikten sonra belirtilen web kancasını depodan ayrıca kaldırın.",
   "sentry": {
     "title": "Sentry sorunlarını hata görevlerine dönüştürün",
     "steps": [
@@ -164,7 +162,7 @@
       "<strong>Nessie projesini</strong>, <strong>Pano</strong>yu ve Bug <strong>Görev türü</strong>nü seçin. <strong>Sentry projelerini epiklere yönlendir</strong> altında her Sentry proje kısa adını girin ve epikini seçin.",
       "Trafiği sınırlamak için <strong>Yeni ve yinelenen sorunlar</strong> seçeneğini tutun. <strong>Her hata olayı</strong> seçeneği Sentry Business ya da Enterprise planını ve bir hata webhook aboneliğini gerektirir.",
       "Sentry’de bir dahili entegrasyon oluşturun. Client secret değerini <strong>Sentry client secret</strong> alanına yapıştırın, ardından <strong>Tetikleyici oluştur</strong>’a basın. Oluşan <strong>Webhook URL</strong>’yi Sentry’ye kopyalayın ve sorun webhook’larına abone olun.",
-      "Nessie <strong>Uygulamalar</strong> bölümünde, projeye ait salt okunur bir Sentry entegrasyon belirtecini bağlayın ve ajana incelenmiş okuma araçlarını verin. Ajanın <strong>Erişim</strong> sekmesinde <strong>Görevi oku</strong> ve <strong>Görevi güncelle</strong> seçeneklerini açın. Hedef projenin bir kanalını kullanın ve bulguları eklerken mevcut açıklamanın korunmasını ajana söyleyin."
+      "Nessie <strong>Apps</strong> bölümünde, projeye bağlı salt okunur bir Sentry entegrasyon belirtecini bağlayın ve ajana incelenmiş okuma araçlarını verin. Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde <strong>Read Ticket</strong> ve <strong>Update Ticket</strong> seçeneklerini açın. Hedef projenin bir kanalını kullanın ve bulguları eklerken ajana mevcut açıklamayı korumasını söyleyin."
     ],
     "limits": "Her Sentry sorunu tek bir görev ve ilk analizi alır. Tekrarlanan olaylar, yeni bir model çalıştırması olmadan görevin alındı kaydını günceller; yeniden ortaya çıkan sorunlar, sorun başına UTC gününde bir takip analizine izin verir. Göreve yapılan insan değişiklikleri yerinde kalır. Çok sayıda ayrı sorun yine de çok sayıda analize yol açabilir; bu yüzden gerektiğinde ajan ve ekip harcama denetimlerinizi kullanın.",
     "recovery": "Görev görünmezse tetikleyicideki teslimat geçmişini kontrol edin. Erişimi geri yükleyin ya da hedefini onarın; kaydedilmiş teslimat yeniden denenebilir. Sentry’den test edin; Şimdi çalıştır kullanılamaz. Gizli anahtarı döndürmek için yeni değeri yapıştırın ve Client secret’ı kaydet düğmesine basın. Kaydedilen gizli anahtar bir daha gösterilmez."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Hatalardan sonra duraklatma",
     "text": "Zamanlanmış tetikleyici art arda üç hata sonrası duraklar. Tetikleyiciler’de hatayı inceleyin ve düzeltince devam ettirin."
+  },
+  "events": {
+    "title": "Olayı seçin",
+    "text": [
+      "Bir olay tetikleyicisi, bir şey olduğunda ajanı uyandırır. Kendi veya paylaşılan bir ajanın formunda, <strong>Ne olur</strong> altında seçin. Kişisel Asistanınızın ve <workflows>iş akışlarının</workflows> formları daha kısadır."
+    ],
+    "terms": [
+      {
+        "term": "E-posta alındığında",
+        "meaning": "Bir posta kutusuna e-posta gelir. Kullanabileceğiniz bir posta kutusu olduğunda listelenir."
+      },
+      {
+        "term": "Biri bir gönderiye yorum yaptığında",
+        "meaning": "Bir Facebook Sayfası veya Instagram hesabındaki her yeni herkese açık yorum, o gönderinin kendi konuşmasında görünür. Hesabı <strong>Clients</strong> → <strong>Kanallar</strong> altında bağlayın, <strong>Kanal</strong> altında seçin, ardından <strong>Onay için yanıt öner</strong> veya <strong>Yanıtı otomatik ver</strong> seçeneğini seçin."
+      },
+      {
+        "term": "Alıcılar bir bültenden e-posta açtığında, tıkladığında veya abonelikten çıktığında",
+        "meaning": "Ajan son kez bilgilendirildikten sonra alıcıların yaptıkları; her kampanya için ayrı bir konuşma vardır. Takip edilen bültenler <strong>Clients</strong> → <strong>Bülten</strong> bölümünde seçilir."
+      },
+      {
+        "term": "Yeni GitHub sorunu",
+        "meaning": "<strong>Proje</strong> ve <strong>GitHub kaynağı</strong>’nı seçin ve <strong>Talimatları</strong> yazın. Depo, panonun ayarlarında <strong>Bağlı kaynaklar</strong> altında <strong>Okuma ve yazma</strong> ile bağlı olmalıdır. Ajan, o projenin herkese açık bir kanalında zaten bulunmalıdır. Mevcut sorunlar atlanır. Etiketler, yorumlar ve kapatma GitHub’a geri yazılır; öncelik yalnızca Nessie’de kalır."
+      },
+      {
+        "term": "Destek için teknik değerlendirme",
+        "meaning": "Ajan, Destek’in bir göreve bağladığı sorunları değerlendirir; müşteriye yanıtı ise Destek verir. <strong>Kanal</strong>, <strong>Proje</strong> ve <strong>Pano</strong> seçin."
+      },
+      {
+        "term": "Başka bir olay (gelişmiş)",
+        "meaning": "<strong>Talimatları</strong> yazın, ardından <strong>Gelişmiş</strong> bölümünü açın ve <strong>Olay adları</strong>nı her satıra bir tane olacak şekilde listeleyin. <strong>Olay filtresi JSON</strong> isteğe bağlıdır."
+      }
+    ],
+    "after": [
+      "Bu olaylar her zaman takım genelindedir ve <strong>Şimdi çalıştır</strong> seçeneği yoktur."
+    ]
+  },
+  "documentChange": {
+    "title": "Bir belge değiştiğinde bir ajanı uyandırın",
+    "steps": [
+      "<documents>Belgeler</documents> bölümünde bir klasörün, belgenin veya dosyanın menüsünü açın ve <strong>Bu değiştiğinde bir ajana haber ver…</strong> seçeneğini seçin. Ayrıca ajanın sayfasını açabilirsiniz → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong> → <strong>Belge değişikliği</strong>.",
+      "Herkese açık proje kanalını ve <strong>Boşluk</strong>’u seçin. <strong>Klasör</strong>, <strong>Sayfalar</strong> (en fazla 50) veya <strong>Etiketler</strong> ile daraltın.",
+      "<strong>Şunda uyandır</strong> altında <strong>Belgeler</strong>, <strong>Dosyalar</strong> veya ikisini birden seçin.",
+      "<strong>Uyandırma zamanı</strong> altında <strong>Her kayıt</strong> veya <strong>Bir yayımlama</strong> seçin. Başka bir ajanın kayıtlarında da uyanmasını istiyorsanız <strong>Başka bir ajanın kayıtlarında da uyan</strong> seçeneğini açın.",
+      "<strong>Sessiz pencere (saniye)</strong> değerini ayarlayın. Değiştirmezseniz 180’dir; 10 ile 3600 arasında olabilir. Bu süre içindeki tüm kayıtlar ajanı bir kez uyandırır.",
+      "<strong>Talimatları</strong> yazın ve tetikleyiciyi oluşturun."
+    ],
+    "items": [
+      "Menü girdisi, kanalı okuyabilen herkesin göreceği bir boşlukta görünür; tetikleyici oluşturma izni olan kişiler için.",
+      "Elektronik tablolar hiçbir zaman uyandırmaz; ajanın kendi kayıtları da uyandırmaz.",
+      "Ajan her belgeyi kendi konuşmasında inceler. Belge, incelemeye gönderildiğini ve daha sonra incelendiğini gösterir.",
+      "Ajanın erişimi kalmazsa ya da boşluk kanaldan daha dar hale gelirse tetikleyici durur. Erişimi düzeltin ve <strong>Resume</strong> seçeneğini seçin. <strong>Şimdi çalıştır</strong> seçeneği yoktur."
+    ]
+  },
+  "ticketWork": {
+    "title": "Bir görevden iş başlatın",
+    "steps": [
+      "Panoda <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> → <strong>Genel</strong> → <strong>Project Manager ile kur</strong> seçeneğini seçin. Formu kendiniz doldurmak için ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong> → <strong>Görev değişikliği</strong>.",
+      "<strong>Pano</strong>’yu ve isterseniz <strong>Görev türleri</strong>’ni seçin.",
+      "<strong>Görev bu ajana atandığında başlat</strong> seçeneğini açın, <strong>Bir görev şu sütuna girdiğinde işe başla</strong> altında sütunları işaretleyin ya da ikisini birden yapın.",
+      "<strong>Bir görev şu sütuna girdiğinde iş biter</strong> altında işi bitiren sütunları seçin.",
+      "<strong>İş akışı talimatları</strong>nı yazın ve tetikleyiciyi oluşturun."
+    ],
+    "items": [
+      "Yalnızca panoyu düzenleyebilen bir kişi, bir görevi taşıyarak işi başlatabilir. Bir ajanın, bir API belirtecinin veya bağlı bir panonun taşıması bunu yapmaz.",
+      "<strong>İş başladığında görevi ajana ata</strong>, kimsenin üstlenmediği bir görevi alır.",
+      "Yalnızca elle başlatmak için <strong>Yalnızca Şimdi çalıştır’ı onayladığımda</strong> seçeneğini seçin. Sonra görevi açın, kuralın yanındaki <strong>Şimdi çalıştır</strong>’a basın ve <strong>Bu görevi başlat</strong> ile onaylayın.",
+      "Özel bir ajan için bir <strong>İş projesi</strong> seçersiniz ve iş, yalnızca bir kişi ajanı bir göreve atadığında başlar.",
+      "Bir kural tarafından kullanılan bir sütun, <strong>Ajan iş akışı</strong> rozeti gösterir. Bkz. <boards>Project Manager ile bir iş akışı kurma</boards>.",
+      "Ajanın bir görev üzerinde çalışabilmesi için görev araçlarına ihtiyacı vardır ve bunlar verilene kadar kapalıdır. Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünü açın ve <strong>Görevi oku</strong>, <strong>Göreve yorum yap</strong> ve <strong>Görevi taşı</strong> seçeneklerinin açık olduğunu kontrol edin.",
+      "Ajan ayrıca projede belge kaydedebilir, görevin kontrollerini ve kontrol listesi adımlarını işaretleyebilir. Kaydettiği bir belgeyi içindeki sözcüklerle hemen bulabilirsiniz. Anlama göre arama, belgeyi bir kişi bir sonraki kez kaydettikten sonra bulur."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Görev işine bir bilgisayar verin",
+    "text": [
+      "Kod veya terminal gerektiren görev işi, bir <computers>Nessie Computer</computers> üzerinde çalışır. Ajan, özel bir bilgisayara eklenmiş olmalıdır."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Computers</strong> bölümünü açın ve bilgisayarı açın.",
+      "Bilgisayarın <strong>Ajanlar</strong> sekmesinde ajanı ekleyin."
+    ],
+    "after": [
+      "Ajanı kaldırmak, sonraki komutları durdurur ve o bilgisayardaki görev oturumlarını kapatır. Bilgisayar çevrimdışıysa, yeniden bağlandığında oturumlar kapanır. Çalışmayı durduran bir saat veya harcama sınırı yoktur."
+    ]
+  },
+  "workflowStart": {
+    "title": "Bir tetikleyiciden iş akışı başlatın",
+    "steps": [
+      "<workflows>İş akışını</workflows> ve ardından kurulumunu açın.",
+      "<strong>Tetikleyiciler</strong> altında <strong>Tetikleyici ekle</strong>’ye basın. Ayrıca başka bir yerde yeni bir tetikleyici oluşturup <strong>Hedef türü</strong>’nü <strong>İş akışı</strong> olarak da ayarlayabilirsiniz.",
+      "<strong>Zamanlama</strong>, <strong>Aralık</strong>, <strong>Webhook</strong>, <strong>Olay</strong> veya <strong>Manuel</strong> seçeneğini seçin ve doldurun."
+    ],
+    "after": [
+      "İş akışı tetikleyicisi takım genelindedir. Otomatik başlatılan bir çalışma, kişi gerektiren bir ajan adımını çalıştıramaz; o iş akışını kendiniz başlatın."
+    ]
+  },
+  "untrusted": {
+    "title": "Güvenilmeyen girdiyi ayırın",
+    "text": [
+      "Bunu, yabancılardan metin alan bir webhook için kullanın; örneğin herkese açık bir form. Jev, her teslimatı ajanı başlatmadan, bağlantıları açmadan ve dosyalarınızı okumadan kontrol edip ayırır."
+    ],
+    "steps": [
+      "Ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong> ve <strong>Webhook</strong>’u seçin.",
+      "<strong>Webhook kaynağı</strong> altında <strong>Güvenilmeyen girdi</strong>’yi seçin.",
+      "Virgülle ayırarak 2 ile 8 arasında kategori girin.",
+      "Açık girdi için bir kayıt tutmak isterseniz <strong>Açık girdi için bir DeepCRM kaydı oluştur</strong> kutusunu işaretleyin ve <strong>Nesne slug’ı</strong>, <strong>Başlık alanı slug’ı</strong> ve <strong>Kategori alanı slug’ı</strong> alanlarını doldurun. CRM otomasyonlarınız bundan sonra çalışabilir.",
+      "Tetikleyiciyi oluşturun ve adresini göndericiye verin. Tetikleyicinin teslimat geçmişinde gelenleri okuyun."
+    ],
+    "terms": [
+      {
+        "term": "Ayrıldı",
+        "meaning": "Girdi açıktı ve bir kategorisi var."
+      },
+      {
+        "term": "Olası manipülasyon ve İnceleme gerekli",
+        "meaning": "Teslimat geçmişinde kalır; sizin bakmanız için."
+      },
+      {
+        "term": "Özgün girdiyi görüntüle · 7 gün saklanır",
+        "meaning": "Gönderileni açar. Bundan sonra özgün içerik artık kullanılamaz."
+      }
+    ],
+    "after": [
+      "Tetikleyici her zaman özeldir ve hiçbir çalışmayı başlatmaz. Kategoriler ve CRM alanları oluşturulduktan sonra değiştirilemez.",
+      "En fazla 16 KiB JSON kabul eder ve dakikada 30 yeni teslimat. Aynı teslimatlar bir kez sayılır."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "GitHub veya Forgejo incelemelerini bir kodlama oturumuna geri gönderin",
+    "text": [
+      "Bu tetikleyici, bir çekme isteğindeki inceleme ve CI güncellemelerini, onun üzerinde çalışan T3 Code oturumuna geri gönderir."
+    ],
+    "steps": [
+      "Nessie Computer’ın size ait olduğunu, projeye erişiminiz olduğunu ve kuruluş sahibi veya yöneticisi olduğunuzu kontrol edin. Ajanın Project operator iznine ve bilgisayara erişimine ihtiyacı vardır; ayrıca kanalda olmalıdır.",
+      "Bu bilgisayarda, deponun webhook’larını yönetebilen bir hesapla komut satırından GitHub’a veya Forgejo’ya giriş yapın. Forgejo için bir uygulama belirteci saklayın.",
+      "Ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>, <strong>Webhook</strong>’u seçin, ardından <strong>Webhook kaynağı</strong> altında <strong>GitHub / Forgejo</strong>’yu seçin.",
+      "Bir proje kanalı seçin ve Nessie Computer’ınızda <strong>Local apps</strong>’i başlatın.",
+      "CTO yanıt verdiğinde, başlatma iletisini depo, çekme isteği ve görevle birlikte kendiniz yanıtlayın.",
+      "İmzalı testin doğrulanmasını bekleyin, ardından tetikleyiciyi açıp <strong>Resume</strong>’u seçin. Test hiçbir iş başlatmaz."
+    ],
+    "items": [
+      "Kurulum zaman aşımına uğrarsa, 90 saniye bekleyin ve göndericiyi onarmadan ya da sırrını yenilemeden önce CTO’dan yeniden bağlanmasını isteyin.",
+      "Tetikleyici, depodaki her çekme isteği için olayları alır. Bağlantıyı doğrulamak için adını verdiğiniz istek kullanılır.",
+      "Nessie ayrıca kaçırdığı güncellemeleri kurtarmak için depoyu düzenli olarak kontrol eder.",
+      "Tetikleyicinin teslimat geçmişi, neyin geldiğini ve bilgisayarın bunu doğrulayıp doğrulayamadığını gösterir.",
+      "Tetikleyiciyi sildikten sonra, adını verdiği webhook’u depodan kendiniz kaldırın."
+    ]
+  },
+  "takeOver": {
+    "title": "Bir tetikleyiciyi yeniden yetkilendirin veya devralın",
+    "steps": [
+      "<strong>Yeniden yetkilendirme gerekli</strong> işaretli bir tetikleyiciyi açın ve neden durduğunu okuyun.",
+      "Nedenini düzeltin, ardından <strong>Yeniden yetkilendir</strong>’i seçin.",
+      "Takım genelindeki bir tetikleyiciyi başka biri yetkilendirdiyse Nessie bunu söyler. Ajanın erişimiyle yeniden başlatmak için <strong>Devral ve yeniden yetkilendir</strong>’i seçin. Bir Sentry webhook’u için devralma, hedef projedeki sizin erişiminizi kullanır."
+    ],
+    "after": [
+      "Bunu yalnızca kuruluş sahibi veya yöneticisi yapabilir; tetikleyicinin kurulduğu takımda."
+    ]
   }
 }

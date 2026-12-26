@@ -1,9 +1,7 @@
 package works.nessie.ui.gallery
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,11 +104,7 @@ internal fun FormExample(onBack: () -> Unit) {
         }
         NessieSection {
             NessieSwitchRow("Set a due date", hasDue, { hasDue = it })
-            if (hasDue) {
-                NessiePageMargin(Modifier.padding(vertical = NessieSpace.s8)) {
-                    NessieDateField("Due", due, { due = it })
-                }
-            }
+            if (hasDue) NessieDateField("Due", due, { due = it })
         }
     }
 }
@@ -181,14 +175,12 @@ internal fun SettingsExample(onBack: () -> Unit) {
             NessieChoiceRow("Weekends too", quiet == "weekends", { saving { quiet = "weekends" } })
         }
         NessieSection(title = "Language") {
-            Box(Modifier.padding(NessieSpace.s8)) {
-                NessieSelect(
-                    "Language",
-                    language,
-                    { chosen -> saving { language = chosen } },
-                    listOf(NessieOption("en", "English"), NessieOption("cs", "Čeština"), NessieOption("de", "Deutsch")),
-                )
-            }
+            NessieSelect(
+                "Language",
+                language,
+                { chosen -> saving { language = chosen } },
+                listOf(NessieOption("en", "English"), NessieOption("cs", "Čeština"), NessieOption("de", "Deutsch")),
+            )
         }
         NessieSection(footer = "You lose access to this team’s channels and documents.") {
             NessieListRow(

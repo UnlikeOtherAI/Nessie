@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai manter um pequeno livro de caixa para o Juniper Corner Café: uma conta bancária, 240,00 £ de entradas, 86,40 £ de saídas com o respetivo recibo, e um extrato bancário conciliado e fechado. No fim, o saldo contabilístico e o saldo do banco coincidem em 653,60 £.",
+      "Estes são registos reais nos livros da sua equipa. Para praticar, use uma equipa reservada para testes."
+    ],
+    "items": [
+      "Uma equipa que tenha Finanças. As Finanças estão a ser testadas com um número limitado de equipas.",
+      "A função <strong>Contabilista</strong>. Veja <access>quem pode usar os livros</access>.",
+      "Um ficheiro do recibo da compra de 86,40 £: PDF, JPEG ou PNG, até 10 MiB. Qualquer imagem nítida serve para praticar.",
+      "Se a equipa já tiver um livro de caixa, use apenas a nova conta e não mexa nas outras."
+    ]
+  },
+  "record": {
+    "title": "1. Adicionar uma conta e registar duas transações",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Contas</strong>. Se aparecerem as condições das Finanças, leia-as, assinale as quatro declarações e escolha <strong>Aceitar e continuar</strong>. Escolha <strong>Adicionar conta</strong>, escreva <strong>Conta corrente</strong> como <strong>Nome</strong>, escolha <strong>GBP</strong> como <strong>Moeda</strong>, mantenha a <strong>Data</strong> de hoje, escreva <strong>500,00</strong> como <strong>Saldo inicial</strong> e escolha <strong>Adicionar conta</strong>. A conta aparece com o seu saldo.",
+      "Abra <strong>Finanças</strong> › <strong>Transações</strong> e escolha <strong>Registar transação</strong>. Escolha <strong>Conta corrente</strong> em <strong>Conta</strong>, mantenha a <strong>Data</strong> de hoje, escreva <strong>Encomenda de catering</strong> como <strong>Descrição</strong> e <strong>240,00</strong> como <strong>Montante</strong>, e depois escolha <strong>Registar transação</strong>. O Nessie indica que ficou guardada no livro de caixa da equipa.",
+      "Registe uma segunda transação da mesma forma: <strong>Grãos de café</strong>, montante <strong>-86,40</strong>. O sinal de menos faz com que seja uma saída de dinheiro."
+    ],
+    "after": [
+      "A conta tem agora 653,60 £."
+    ]
+  },
+  "receipt": {
+    "title": "2. Anexar o recibo",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Recibos</strong> e escolha <strong>Adicionar recibo</strong>. Escolha <strong>Escolher ficheiro</strong> em <strong>Ficheiro original</strong> e selecione o seu recibo. Escreva <strong>Grãos de café</strong> como <strong>Descrição</strong>, hoje como <strong>Data</strong>, <strong>GBP</strong> e <strong>86,40</strong>, e depois escolha <strong>Adicionar recibo</strong>. O recibo fica arquivado como <strong>A aguardar lançamento</strong>.",
+      "Abra o recibo, escolha <strong>Procurar uma despesa existente</strong>, selecione o movimento <strong>Grãos de café</strong> e escolha <strong>Associar recibo</strong>. O recibo passa para <strong>Registado</strong>. Nenhum saldo muda."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importar o extrato bancário",
+    "text": [
+      "Normalmente, este ficheiro transfere-se do seu banco. Para o tutorial, use as duas linhas abaixo e substitua <code>YYYY-MM-DD</code> pela data de hoje."
+    ],
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> e escolha <strong>Importar extrato</strong>. Escolha <strong>Conta corrente</strong>, escreva hoje como <strong>Data de fim do extrato</strong> e <strong>653,60</strong> como <strong>Saldo de fecho do banco</strong>. Escolha <strong>Colar CSV em vez disso</strong>, cole as linhas em <strong>Texto CSV</strong> e escolha <strong>Rever importação</strong>. As duas linhas estão marcadas como <strong>Nova linha</strong>. Escolha <strong>Importar extrato</strong>. O extrato abre-se."
+    ]
+  },
+  "close": {
+    "title": "4. Associar as linhas e fechar o extrato",
+    "steps": [
+      "No extrato, escolha <strong>Rever linhas sem correspondência</strong>. Abra a linha <strong>Encomenda de catering</strong>, selecione o movimento em <strong>Transações elegíveis</strong> e escolha <strong>Associar transação</strong>. A linha fica agora associada.",
+      "Volte atrás e faça o mesmo para <strong>Grãos de café</strong>. <strong>Linhas sem correspondência</strong> fica vazio.",
+      "Abra o separador <strong>Extratos</strong> e selecione o extrato. A <strong>Diferença</strong> é zero. Escolha <strong>Fechar extrato</strong> e confirme. O extrato passa de <strong>Aberto</strong> para <strong>Fechado</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "O extrato diz <strong>Fechado</strong>, o seu <strong>Saldo contabilístico</strong> é 653,60 £ e a <strong>Diferença</strong> é zero."
+    ],
+    "items": [
+      "Se <strong>Rever importação</strong> indicar uma linha, verifique se cada data é a de hoje, escrita como ano, mês e dia com hífenes, e se os montantes usam um ponto decimal. Veja <statements>importar um extrato</statements>.",
+      "Se <strong>Fechar extrato</strong> não aparecer, ainda há algo até à data final sem correspondência ou a diferença não é zero. Cada transação registada nesta conta até essa data também precisa da sua linha no extrato. Veja <closing>fechar um extrato</closing>."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<categories>Categorizar e etiquetar transações</categories>.",
+      "<receipts>Arquivar um recibo e registar a despesa a partir dele</receipts>, quando o dinheiro ainda não tiver sido introduzido.",
+      "<schedules>Agendar um lançamento repetido</schedules>, ou <reopen>reabrir um extrato</reopen> para o corrigir.",
+      "<invoiceTutorial>Enviar a sua primeira fatura e registar o respetivo pagamento</invoiceTutorial>."
+    ]
+  }
+}

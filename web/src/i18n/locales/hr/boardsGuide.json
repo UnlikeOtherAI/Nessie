@@ -9,7 +9,7 @@
     "title": "Gdje ih pronaći",
     "items": [
       "U <strong>Projektima</strong> proširite projekt i odaberite <strong>Ploče</strong>. Svaka ploča je navedena ispod; zadana ploča projekta otvara se prva.",
-      "Na telefonu otvorite projekt; ploče su traka na vrhu ploče.",
+      "Na telefonu otvorite projekt; ploče su traka na vrhu ploče. Pogledajte <phone>Ploče i projekti na telefonu</phone>.",
       "<strong>Stvori novo</strong> → <strong>Zadatak</strong> dodaje zadatak bilo kojem projektu i ploči iz bilo kojeg dijela aplikacije.",
       "Pretraga zadatka prema naslovu otvara ga na njegovoj ploči."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Postavke ploče",
     "text": [
-      "Otvorite ploču i odaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> i <strong>Povezani izvori</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate njezinu ikonu i odaberete <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara.",
-      "U postavkama ploče otvorite Dijeljenje i odaberite tim i dopuštenje. Tim može pregledavati, pregledavati i komentirati, izrađivati zadatke i uređivati one dodijeljene pojedinoj osobi ili uređivati sve zadatke koji se mogu mijenjati. Uz dopuštenje za vlastite zadatke novi se zadatak dodjeljuje autoru. Nakon promjene ili uklanjanja dodjele autor i dalje može čitati i komentirati. Promijenite ili uklonite pristup u retku tima. Dijeljena ploča nalazi se u pregledu projekata."
+      "Otvorite ploču i izaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani izvori</strong> i <strong>Dijeljenje</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara.",
+      "Gost ne vidi karticu <strong>Dijeljenje</strong>. Pogledajte <share>Podijelite ploču s drugim timom</share> za ono što ta kartica radi."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Provjere nikad ne pomiču zadatak: možete ga premjestiti u Gotovo i kad su provjere neoznačene. Odabir poveznice na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; poveznica nikome ne daje pristup dokumentu koji prije nije mogao otvoriti.",
-      "Tijek rada je strožiji. Ne može premjestiti zadatak u Gotovo dok je neka provjera neoznačena, osim ako je to dopušteno u tijeku rada uz razlog, koji se objavljuje na zadatku. Provjere stranice uživo drže zadatak izvan Gotovo za sve dok ne prođu."
+      "Tijek rada je strožiji. Ne može premjestiti zadatak u Gotovo dok je neki Eval neoznačen, osim ako je to u tijeku rada dopušteno uz razlog, koji se objavljuje na zadatku. Evali koji provjeravaju živo web-mjesto drže zadatak izvan Gotovo za sve dok ne prođu. <live>Provjera uživo</live> objašnjava kako ih postaviti."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Kartica Općenito postavki ploče s nazivom ploče, ikonom, napomenom da je ovo zadana ploča, odjeljkom Project Manager s gumbom Postavi s Project Managerom i Obriši ploču.",
       "caption": "Postavke ploče → Općenito, gdje je Project Manager."
     }
+  },
+  "shareBoard": {
+    "title": "Podijelite ploču s drugim timom",
+    "text": [
+      "Timovi su odvojeni: drugi tim ne vidi ništa vaše dok netko to ne podijeli. Dijelite jednu ploču u jednom trenutku, namjerno, s drugim timom čiji ste član. Taj tim dobiva samo ovu ploču, a ne projekt ni njegove druge ploče."
+    ],
+    "steps": [
+      "Otvorite ploču i izaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong> → <strong>Dijeljenje</strong>. Ako vidite ploču, ali ne možete mijenjati njezine postavke, izaberite <strong>Konfiguriraj</strong> → <strong>Dijeljenje</strong>.",
+      "Izaberite <strong>Podijeli s prvim timom</strong>, ili <strong>Podijeli ploču</strong> ako je ploča već podijeljena.",
+      "Pod <strong>Tim</strong> izaberite tim. Popis sadrži ostale timove čiji ste član, uključujući timove u drugim organizacijama.",
+      "Pod <strong>Pristup</strong> izaberite što taj tim smije raditi.",
+      "Izaberite <strong>Podijeli ploču</strong>. Tim se pojavljuje pod <strong>Timovi s pristupom</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Može pregledavati",
+        "meaning": "Čita ploču, njezine zadatke i komentare na njima."
+      },
+      {
+        "term": "Može pregledavati i komentirati",
+        "meaning": "Također dodaje komentare na zadatke."
+      },
+      {
+        "term": "Može stvarati i uređivati vlastite zadatke",
+        "meaning": "Također stvara zadatke, koji se dodjeljuju onome tko ih stvori, i uređuje naslov, opis, stupac i prioritet zadataka dodijeljenih njemu. Na drugim zadacima, uključujući one koji su ponovno dodijeljeni ili im je dodjela uklonjena, može pregledavati i komentirati."
+      },
+      {
+        "term": "Može uređivati",
+        "meaning": "Također stvara zadatke i uređuje naslov, opis, stupac i prioritet bilo kojeg zadatka koji se može uređivati s podijeljene ploče."
+      }
+    ],
+    "after": [
+      "Da promijenite ili ukinete pristup, izaberite <strong>Uredi pristup</strong> pored tima, odaberite drugu razinu ili <strong>Bez pristupa</strong>, zatim izaberite <strong>Spremi</strong>.",
+      "Dijeljenje može mijenjati samo tim koji posjeduje ploču, a vi morate biti punopravni član tog tima, a ne gost. Svatko tko može otvoriti projekt može dati <strong>Može pregledavati</strong>. Ostale tri razine zahtijevaju dopuštenje za mijenjanje ploča projekta."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Otvorite ploču podijeljenu s vašim timom",
+    "steps": [
+      "Prijeđite u tim s kojim je ploča podijeljena, zatim izaberite <strong>Projekti</strong> → <strong>Pregledaj sve projekte</strong>.",
+      "Pod <strong>Ploče dijeljene s ovim timom</strong> izaberite ploču. Odjeljak se pojavljuje tek kad je nešto podijeljeno.",
+      "Provjerite oznaku pored imena ploče, koja je vaša razina pristupa. Mala slika prikazuje tim iz kojeg ploča potječe.",
+      "Izaberite zadatak da ga pročitate. Uz odgovarajući pristup možete komentirati, uređivati ga ili izabrati <strong>Novi zadatak</strong>."
+    ],
+    "after": [
+      "Podijeljena ploča prikazuje se kao popis, uključujući arhivirane zadatke. Zadatak prikazuje naslov, opis, stupac, prioritet i komentare. Dodijeljene osobe, oznake, vrste, privitci i povezani dokumenti se ne prikazuju.",
+      "Neki zadaci mogu se samo čitati: arhivirani, koji ne primaju ni komentare, zadaci povezani s GitHubom, Jirom, Linearom ili Trellom te zadaci koji su imali odobrenje ili korak tijeka rada. Zadatak kojem treba <live>provjera uživo</live> ne može se premjestiti u Gotovo dok provjera ne prođe.",
+      "Sam projekt ostaje zatvoren za vaš tim. Gosti vašeg tima ne dobivaju podijeljene ploče."
+    ]
+  },
+  "clientTicket": {
+    "title": "Zadatak iz razgovora u Clientsu",
+    "text": [
+      "Zadatak nastao iz razgovora s kupcem piše <strong>Stvoreno iz razgovora u Clientsu</strong>. <strong>Otvori razgovor</strong> pored toga vodi vas tamo, ako smijete čitati taj razgovor."
+    ],
+    "after": [
+      "Da napravite takav zadatak, pogledajte <clients>Pretvorite razgovor u zadatak</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Ploče i projekti na telefonu",
+    "text": [
+      "Aplikacije za iPhone i Android imaju vlastite zaslone za projekte i ploče."
+    ],
+    "items": [
+      "Izbor projekta u <strong>Projekti</strong> na telefonu otvara njegovu ploču, a na tabletu njegov <strong>Pregled</strong>. Kartice na vrhu prebacuju se između odjeljaka projekta, uključujući <strong>Pregled</strong>, <strong>Ploče</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne ploče</strong> i <strong>Postavke</strong>.",
+      "Kad projekt ima više ploča, njihova imena stoje iznad zadataka. U prikazu kartica i redaka izaberite <strong>Sve</strong> ili ime stupca ispod njih da suzite popis na taj stupac.",
+      "Gumb s plusom dodaje zadatak. Na vrhu ploče možete ga filtrirati, otvoriti <strong>Postavke ploče…</strong> i otvoriti izbornik za sinkronizaciju povezanih izvora, arhiviranje završenih zadataka, članove projekta i <strong>Nova ploča…</strong>. Koje se stavke pojavljuju ovisi o ploči i vašem pristupu.",
+      "Zadatak se otvara kao list. Nakon uređivanja naslova ili opisa izaberite <strong>Spremi</strong>.",
+      "Postavke ploče imaju iste kartice kao na webu. Postavke projekta nude <strong>Općenito</strong>, <strong>Osobe</strong>, <strong>Ploče</strong>, <strong>Polja</strong>, <strong>Računala</strong> i <strong>Provjera uživo</strong>.",
+      "Ploče podijeljene s vašim timom navedene su pod <strong>Ploče dijeljene s ovim timom</strong> na zaslonu <strong>Svi projekti</strong>."
+    ]
   }
 }

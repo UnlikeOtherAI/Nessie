@@ -112,7 +112,7 @@ function RunningCardBody({
           context="The job list could not be read, so times may be missing."
         />
       ) : null}
-      <NowList rows={[...rows.launching, ...rows.running]} />
+      <NowList rows={[...rows.launching, ...rows.running]} jobs={active.data} />
     </>
   );
 }
@@ -219,6 +219,13 @@ function Headlines({
   const longest = queue.data ? longestWait(queue.data) : undefined;
   const age = Math.max(Date.now() - queue.dataUpdatedAt, 0);
   const failures = recent.data ? failuresSince(recent.data, now - HOUR, RECENT_LIMIT) : undefined;
+  const cacheStats = useMemo(() => {
+    const tracked = (recent.data ?? []).filter((job) => job.cache_status !== null && job.cache_status !== undefined);
+    const uncached = tracked.filter((job) => job.cache_status === 'uncached').length;
+    const cached = tracked.length - uncached;
+    const percent = tracked.length > 0 ? Math.round((cached / tracked.length) * 100) : null;
+    return { total: tracked.length, cached, uncached, percent };
+  }, [recent.data]);
 
   return (
     <dl className="tiles" aria-label="Fleet in numbers">
@@ -291,6 +298,26 @@ function Headlines({
             value={failures ? `${failures.count}${failures.atLeast ? '+' : ''}` : null}
             detail={failures && failures.count > 0 ? 'open the list' : 'no failures'}
             tone={failures && failures.count > 0 ? 'bad' : undefined}
+          />
+        </dd>
+      </div>
+      <div>
+        <dt className="sr-only">Cache coverage</dt>
+        <dd>
+          <Tile
+            label="Cache coverage"
+            icon="box"
+            to="/jobs?show=optimize"
+            query={recent}
+            value={cacheStats.percent !== null ? `${cacheStats.percent}%` : '—'}
+            detail={
+              cacheStats.total === 0
+                ? 'no cache data'
+                : cacheStats.uncached > 0
+                  ? `${cacheStats.uncached} uncached`
+                  : `all ${cacheStats.total} cached`
+            }
+            tone={cacheStats.uncached > 0 ? 'warn' : undefined}
           />
         </dd>
       </div>

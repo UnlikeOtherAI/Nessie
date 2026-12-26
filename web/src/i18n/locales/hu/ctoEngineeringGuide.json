@@ -43,20 +43,76 @@
       "useWhen": "Akkor használja, ha azt szeretné, hogy az ügynök"
     },
     "rows": [
-      ["<strong>CTO bevezetés</strong><br/><code>cto-onboarding</code>", "Beállítás", "Felmérje a projekt repóit, tábláit és dokumentumait, csak a hiányzó kérdéseket tegye fel, és vázolja fel vagy frissítse a csapat és a projekt <code>development.md</code> útmutatóit."],
-      ["<strong>Kérdezzen ki engem</strong><br/><code>grill-me</code>", "Tervezés", "Egy egészen új projektről kérdéskártyákon interjúvolja meg Önt, majd projektösszefoglalót, döntésnaplót és architektúrát ír a projekt Dokumentumai közé."],
-      ["<strong>Kikérdezés dokumentumokkal</strong><br/><code>grill-with-docs</code>", "Tervezés", "Alaposan kikérdezze Önt, hogy a kódolás előtt tisztázza a tervezési kétértelműségeket a meglévő dokumentumokra és kódbázisra alapozva."],
-      ["<strong>Specifikáció készítése</strong><br/><code>to-spec</code>", "Tervezés", "A közösen egyeztetett beszélgetést tömör, tesztelhető termékspecifikációvá alakítsa világos határokkal és példákkal."],
-      ["<strong>Jegyekre bontás</strong><br/><code>to-tickets</code>", "Tervezés", "A jóváhagyott specifikációt kis, önállóan ellenőrizhető vertikális szelet jegyekre bontsa egy projekttáblán."],
-      ["<strong>Kódbázis-tervezés</strong><br/><code>codebase-design</code>", "Architektúra", "Tiszta modulhatárokat tervezzen, és új kód írása előtt újrafelhasználja a meglévő képernyőket és segédfüggvényeket."],
-      ["<strong>Megvalósítás</strong><br/><code>implement</code>", "Fejlesztés", "Az egyeztetett jegyet elejétől a végéig megépítse tesztvezérelt fejlesztéssel, valódi ellenőrzéssel és tiszta pull requesttel egy Nessie Computer gépen vagy a T3 Code-ban."],
-      ["<strong>Hibakeresés</strong><br/><code>diagnosing-bugs</code>", "Hibakeresés", "Egy összeomlást vagy regressziót először sikertelen teszttel reprodukáljon, izolálja a gyökérokot, és véglegesen javítsa ki."],
-      ["<strong>Kód-felülvizsgálat</strong><br/><code>code-review</code>", "Felülvizsgálat", "Egyesítés előtt magas jelértékű, ellenvető felülvizsgálatot futtasson a beállított felülvizsgálói szerepekkel, eltérő modellcsaládokkal és mentett szabályokkal."],
-      ["<strong>Mérnöki retrospektív</strong><br/><code>retro</code>", "Tanulás", "Megvizsgálja a legutóbbi futási nyomvonalakat, PR-visszajelzéseket és mentett szabályokat a súrlódások csökkentése, a korábbi tanulságok igazolása és az elavult szabályok nyugdíjazása érdekében."],
-      ["<strong>Sentry csatlakoztatása</strong><br/><code>connect-sentry</code>", "Megfigyelhetőség", "Végigvezesse Önt a Sentry összeomlás-webhookok és csak olvasható hiba-lekérdezések közvetlen projektbe kötésén."],
-      ["<strong>Ügyfelek összekötése a termékkel</strong><br/><code>connect-clients-to-product</code>", "Visszajelzés", "Összekösse a Nessie Clients ügyfélbeszélgetéseit a mérnöki backloggal, miközben megőrzi az ügyféladatok védelmét."],
-      ["<strong>Jelek összekapcsolása</strong><br/><code>connect-signals</code>", "Megfigyelhetőség", "Összekapcsolja a hibakövetést, összeomlás-jelentést, szerverfigyelést, termékanalitikát és élő ellenőrzést az Áttekintés nyomonkövetési hiányosságainak megszüntetéséhez."],
-      ["<strong>Ígéretőr</strong><br/><code>promise-keeper</code>", "Minőség", "Mérhető megbízhatósági, sebességi vagy költségígéreteket definiáljon objektív ellenőrzésekkel, és rendszeres vizsgálatokat állítson be ezek betartásához."]
+      [
+        "<strong>CTO bevezetés</strong><br/><code>cto-onboarding</code>",
+        "Beállítás",
+        "Felmérje a projekt repóit, tábláit és dokumentumait, csak a hiányzó kérdéseket tegye fel, és vázolja fel vagy frissítse a csapat és a projekt <code>development.md</code> útmutatóit."
+      ],
+      [
+        "<strong>Kérdezzen ki engem</strong><br/><code>grill-me</code>",
+        "Tervezés",
+        "Egy egészen új projektről kérdéskártyákon interjúvolja meg Önt, majd projektösszefoglalót, döntésnaplót és architektúrát ír a projekt Dokumentumai közé."
+      ],
+      [
+        "<strong>Kikérdezés dokumentumokkal</strong><br/><code>grill-with-docs</code>",
+        "Tervezés",
+        "Alaposan kikérdezze Önt, hogy a kódolás előtt tisztázza a tervezési kétértelműségeket a meglévő dokumentumokra és kódbázisra alapozva."
+      ],
+      [
+        "<strong>Specifikáció készítése</strong><br/><code>to-spec</code>",
+        "Tervezés",
+        "A közösen egyeztetett beszélgetést tömör, tesztelhető termékspecifikációvá alakítsa világos határokkal és példákkal."
+      ],
+      [
+        "<strong>Jegyekre bontás</strong><br/><code>to-tickets</code>",
+        "Tervezés",
+        "A jóváhagyott specifikációt kis, önállóan ellenőrizhető vertikális szelet jegyekre bontsa egy projekttáblán."
+      ],
+      [
+        "<strong>Kódbázis-tervezés</strong><br/><code>codebase-design</code>",
+        "Architektúra",
+        "Tiszta modulhatárokat tervezzen, és új kód írása előtt újrafelhasználja a meglévő képernyőket és segédfüggvényeket."
+      ],
+      [
+        "<strong>Megvalósítás</strong><br/><code>implement</code>",
+        "Fejlesztés",
+        "Az egyeztetett jegyet elejétől a végéig megépítse tesztvezérelt fejlesztéssel, valódi ellenőrzéssel és tiszta pull requesttel egy Nessie Computer gépen vagy a T3 Code-ban."
+      ],
+      [
+        "<strong>Hibakeresés</strong><br/><code>diagnosing-bugs</code>",
+        "Hibakeresés",
+        "Egy összeomlást vagy regressziót először sikertelen teszttel reprodukáljon, izolálja a gyökérokot, és véglegesen javítsa ki."
+      ],
+      [
+        "<strong>Kód-felülvizsgálat</strong><br/><code>code-review</code>",
+        "Felülvizsgálat",
+        "Egyesítés előtt magas jelértékű, ellenvető felülvizsgálatot futtasson a beállított felülvizsgálói szerepekkel, eltérő modellcsaládokkal és mentett szabályokkal."
+      ],
+      [
+        "<strong>Mérnöki retrospektív</strong><br/><code>retro</code>",
+        "Tanulás",
+        "Megvizsgálja a legutóbbi futási nyomvonalakat, PR-visszajelzéseket és mentett szabályokat a súrlódások csökkentése, a korábbi tanulságok igazolása és az elavult szabályok nyugdíjazása érdekében."
+      ],
+      [
+        "<strong>Sentry csatlakoztatása</strong><br/><code>connect-sentry</code>",
+        "Megfigyelhetőség",
+        "Végigvezesse Önt a Sentry összeomlás-webhookok és csak olvasható hiba-lekérdezések közvetlen projektbe kötésén."
+      ],
+      [
+        "<strong>Ügyfelek összekötése a termékkel</strong><br/><code>connect-clients-to-product</code>",
+        "Visszajelzés",
+        "Összekösse a Nessie Clients ügyfélbeszélgetéseit a mérnöki backloggal, miközben megőrzi az ügyféladatok védelmét."
+      ],
+      [
+        "<strong>Jelek összekapcsolása</strong><br/><code>connect-signals</code>",
+        "Megfigyelhetőség",
+        "Összekapcsolja a hibakövetést, összeomlás-jelentést, szerverfigyelést, termékanalitikát és élő ellenőrzést az Áttekintés nyomonkövetési hiányosságainak megszüntetéséhez."
+      ],
+      [
+        "<strong>Ígéretőr</strong><br/><code>promise-keeper</code>",
+        "Minőség",
+        "Mérhető megbízhatósági, sebességi vagy költségígéreteket definiáljon objektív ellenőrzésekkel, és rendszeres vizsgálatokat állítson be ezek betartásához."
+      ]
     ]
   },
   "playbooks": {
@@ -91,7 +147,7 @@
       "Nyissa meg a <dev>Dev → Modellbeállítások</dev> oldalt annak meghatározásához, hogy mely modellek és gondolkodási szintek kezeljék a tervezést, a megvalósítást, a gyors javításokat és a független felülvizsgálatokat a csatlakoztatott számítógépeken.",
       "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül.",
       "Alapértelmezés szerint a CTO-ügynök egy független felülvizsgálót kér egy kis, könnyen visszavonható módosításhoz. Kettőt kér, különböző modellcsaládokból, ha a módosítás a bejelentkezést, a jogosultságokat, a számlázást, a titkokat vagy a tárolt adatokat érinti, vagy ha a kockázat nem egyértelmű. Az Ön saját felülvizsgálati szabályai mindig elsőbbséget élveznek.",
-      "A felülvizsgálat három kör után leáll, hacsak a projekt nem ad meg más korlátot. Ha súlyos probléma marad, az ügynök javaslattal együtt Ön elé tárja, és nem kezd új kört."
+      "A felülvizsgálat addig ismétlődik, amíg nem marad súlyos probléma, és minden megbeszélt ellenőrzés sikeres, hacsak a projekt nem szab korlátot. Ha ugyanaz a probléma újra és újra visszatér, az ügynök más megközelítést próbál. Csak akkor fordul Önhöz, ha a döntés az Öné."
     ]
   },
   "learning": {
@@ -141,12 +197,46 @@
       "access": "Hatás és jogosultság"
     },
     "rows": [
-      ["<strong>Ügynökkészségek</strong><br/>Böngéssze a katalógust, és állítsa be az Elérhető, Mindig vagy Kizárva értéket készségenként", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Olvasás / Írás<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Mérnöki útmutatók</strong><br/>Olvassa, vázolja fel és kérje a csapat vagy projekt <code>development.md</code> közzétételét", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Olvasás / Írás<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev modellbeállítások</strong><br/>Olvassa le a felfedezett modelleket, és frissítse az alapértelmezett kódolási és felülvizsgálati modelleket", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Olvasás / Írás<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Projekt áttekintés állapot és ellenőrzések</strong><br/>Olvassa mind a 4 üzemeltetési jelkártyát, a nyomkövetési hiányosságokat, rejtse el/állítsa vissza az ellenőrzéseket, oldja meg a visszaesett szabályokat", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Olvasás / Írás<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Megjegyzett mérnöki szabályok</strong><br/>Listázza, rögzítse, ellenőrizze (betartva vagy visszatért) és nyugdíjazza a projekt- vagy csapatszabályokat", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Olvasás / Írás / Törlés<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Nyomvonal-alapú retro diagnosztika</strong><br/>Vizsgálja meg a legutóbbi eszközhiba-gócokat, az ismétlődő újrapróbálkozási ciklusokat és a szabály előtti/utáni hatást", "<code>nessie_retro_run_traces</code>", "Olvasás<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Ügynökkészségek</strong><br/>Böngéssze a katalógust, és állítsa be az Elérhető, Mindig vagy Kizárva értéket készségenként",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Olvasás / Írás<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Mérnöki útmutatók</strong><br/>Olvassa, vázolja fel és kérje a csapat vagy projekt <code>development.md</code> közzétételét",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Olvasás / Írás<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev modellbeállítások</strong><br/>Olvassa le a felfedezett modelleket, és frissítse az alapértelmezett kódolási és felülvizsgálati modelleket",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Olvasás / Írás<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Projekt áttekintés állapot és ellenőrzések</strong><br/>Olvassa mind a 4 üzemeltetési jelkártyát, a nyomkövetési hiányosságokat, rejtse el/állítsa vissza az ellenőrzéseket, oldja meg a visszaesett szabályokat",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Olvasás / Írás<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Megjegyzett mérnöki szabályok</strong><br/>Listázza, rögzítse, ellenőrizze (betartva vagy visszatért) és nyugdíjazza a projekt- vagy csapatszabályokat",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Olvasás / Írás / Törlés<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Nyomvonal-alapú retro diagnosztika</strong><br/>Vizsgálja meg a legutóbbi eszközhiba-gócokat, az ismétlődő újrapróbálkozási ciklusokat és a szabály előtti/utáni hatást",
+        "<code>nessie_retro_run_traces</code>",
+        "Olvasás<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kódolási munkamenetek</strong><br/>T3-munkamenetek olvasása, szálak indítása és rendezése, valamint korábbi T3-előzmények importálásának kérése. A jóváhagyás, a regisztráció és a megerősítés a számítógépen Önnél marad",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Olvasás / Írás<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Buildek</strong><br/>A csapat buildjeinek listázása és egy build megnyitása. Egy buildet csak az tud leállítani, akinek van hozzá jogosultsága, a build oldalán a Nessie-ben",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Olvasás<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Példa: projekt auditálása és finomhangolása Claude Code-ból vagy Codexből",
     "recipeSteps": [

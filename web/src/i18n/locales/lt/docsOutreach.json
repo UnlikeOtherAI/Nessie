@@ -69,7 +69,7 @@
       "Užpildykite <strong>Pavadinimą</strong>, <strong>Kam skirtas</strong> ir <strong>Pirmiausia parašytas</strong>, tada paspauskite <strong>Sukurti šabloną</strong>.",
       "Parašykite tekstą kiekvienam kanalui. SMS tekstas gali būti iki 1 600 simbolių; el. laiškas turi temą ir žinutę.",
       "Paspauskite <strong>Pridėti kalbą</strong> arba naudokite <strong>Versti…</strong> pirmoje kalboje, kad pridėtumėte kitas.",
-      "WhatsApp atveju atidarykite teksto meniu ir pasirinkite <strong>Siųsti patvirtinti</strong>. Meta patikrina kiekvieną WhatsApp tekstą, prieš jam galint atverti pokalbį."
+      "WhatsApp tekstas savo meniu turi <strong>Pateikti patvirtinimui</strong>. Jis neveikia su WhatsApp numeriu, prijungtu skiltyje <channels>Kliento kanalai</channels>."
     ],
     "after": [
       "Šabloną galima įdėti į atsakymą Gautuosiuose su <strong>Įterpti šabloną</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Paketas pasiekia ne daugiau nei 500 žmonių, ir niekas negauna daugiau nei vieno paketo per 24 valandas.",
       "Rinkodaros SMS gauna atsisakymo eilutę, o rinkodaros laiškai — atsisakymo nuorodą, pridedamą jums.",
-      "Galite nustatyti WhatsApp paketus ir gauti jų šablonus patvirtintus, bet WhatsApp paketai dar nepristatomi. Kol kas naudokite SMS ar el. paštą.",
+      "WhatsApp grupinės žinutės dar nepristatomos, o WhatsApp numeris, prijungtas skiltyje <channels>Kliento kanalai</channels>, negali gauti patvirtintų šablonų. Kol kas naudokite tekstines žinutes ar el. paštą.",
       "Siuntimo dėžutė veikia SMS ir el. pašto kanaluose. Asmeninis asistentas nerengia Siuntimo dėžutės žinučių; tai daro kanalo agentas."
     ]
   }

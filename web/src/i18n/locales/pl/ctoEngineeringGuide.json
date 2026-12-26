@@ -147,7 +147,7 @@
       "Otwórz <dev>Dev → Preferencje modeli</dev>, aby wybrać modele i poziomy wysiłku obsługujące planowanie, implementację, szybkie poprawki oraz niezależne przeglądy na podłączonych komputerach.",
       "Połączenie jednej rodziny modeli do pisania kodu z inną rodziną do krytycznego przeglądu wychwytuje błędy, których pojedynczy model nie dostrzega. Aktualizuj ustawienia, gdy pojawią się nowe modele — lub zmieniaj je bezpośrednio przez MCP.",
       "Domyślnie agent CTO prosi o jednego niezależnego recenzenta przy małej zmianie, którą łatwo cofnąć. Prosi o dwóch, z różnych rodzin modeli, gdy zmiana dotyczy logowania, uprawnień, rozliczeń, sekretów lub zapisanych danych albo gdy ryzyko jest niejasne. Twoje własne zasady przeglądu zawsze mają pierwszeństwo.",
-      "Przegląd kończy się po trzech rundach, chyba że projekt ustala inny limit. Jeśli zostanie poważny problem, agent przedstawi go wraz z rekomendacją, zamiast zaczynać kolejną rundę."
+      "Przegląd powtarza się, aż nie zostanie żaden poważny problem i przejdą wszystkie uzgodnione sprawdzenia, chyba że projekt ustala limit. Jeśli ten sam problem ciągle wraca, agent próbuje innego podejścia. Zwraca się do Ciebie tylko wtedy, gdy decyzja należy do Ciebie."
     ]
   },
   "learning": {
@@ -225,6 +225,16 @@
       [
         "<strong>Diagnostyka retro ze śladów</strong><br/>Sprawdzaj najczęstsze błędy narzędzi, pętle ponowień i efekt zasad przed/po",
         "<code>nessie_retro_run_traces</code>",
+        "Odczyt<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Coding sessions</strong><br/>Odczyt sesji T3, uruchamianie i porządkowanie wątków oraz prośba o zaimportowanie wcześniejszej historii T3. Zatwierdzanie, rejestrowanie i potwierdzanie na komputerze pozostają po Twojej stronie",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Odczyt / Zapis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Lista buildów zespołu i odczyt jednego z nich. Zatrzymać build może tylko osoba z uprawnieniem do sterowania nim, na jego stronie w Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
         "Odczyt<br/><code>coding_sessions_read</code>"
       ]
     ],

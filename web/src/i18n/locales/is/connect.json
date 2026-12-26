@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Skráðu þig inn með venjulega Nessie-reikningnum þínum, veldu teymi og farðu yfir heimildirnar sem þú veitir ChatGPT. Í því teymi geturðu beðið það um að finna verkefni, uppfæra verkbeiðni, birta lista yfir skjöl og lesa þau, búa til eða breyta skjaladrögum, breyta töflureikni, fletta upp viðskiptavini, lesa innhólf viðskiptavina eða semja drög að fréttabréfi. Þú getur líka undirbúið eftirfylgniskilaboð í úthólfinu eða flett upp rás eða símanúmeri sem teymið notar nú þegar.",
     "dev": "Ef þú veitir ChatGPT lesaðgang að Dev geturðu skoðað stöðu forritunarlotu eða spurt: „Hvaða tölva vinnur að hvaða verkbeiðni?“ Opnaðu Nessie til að hefja lotu eða breyta henni.",
-    "limits": "ChatGPT-forritið getur ekki sent söluskilaboð, keypt símanúmer, innt af hendi greiðslur eða ræst forritunarlotur eða fulltrúa. Til að tengja það sjálf skaltu bæta við nýjum sérsniðnum þjóni í ChatGPT.",
+    "limits": "Skrefin hér að neðan nota vistfang Nessie-appsins fyrir ChatGPT, sem endar á <code>/mcp/chatgpt</code> og býður upp á styttra safn verkfæra: það getur ekki sent útrásarpóst, keypt símanúmer, greitt eða keyrt kóðunarlotur eða umboðsmenn. Almenna vistfangið undir <address>Vistfangið</address> er annað, fyrir sérsniðna tengla, með öllum verkfærahlutum. Til að tengja ChatGPT-appið sjálf/ur skaltu bæta nýjum sérsniðnum þjóni við í ChatGPT.",
     "steps": [
       "Opnaðu <plugins>ChatGPT Plugins</plugins>, veldu plús-hnappinn og síðan <strong>Add custom MCP server</strong>.",
       "Gefðu honum heitið <strong>Nessie</strong>, og undir <strong>Connection</strong> skrifarðu <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Það sem þú ákveður þegar þú tengir",
     "intro": "Veldu teymið þitt í vafranum út frá heiti stofnunarinnar og mynd eða upphafsstöfum teymisins. Á <strong>Connect a program</strong> skaltu athuga reikninginn, teymið og skilavistfangið. Haltu aðeins áfram ef þú byrjaðir tenginguna rétt í þessu í því forriti.",
     "items": [
-      "<strong>Hvað það má gera.</strong> Allar umbeðnar heimildir eru valdar í upphafi. Taktu hakið úr til að velja þær hverja fyrir sig eða veldu allar og fjarlægðu þær sem þú vilt ekki veita. Birting skjals er aldrei heimild: forritið getur aðeins beðið um það, og þú samþykkir hvert og eitt.",
+      "<strong>Hvað það má gera.</strong> Ef appið biður ekki um samþykkisheimildir er <strong>Allar beðnar heimildir</strong> hakað. Taktu hakið af til að velja heimildir eina í einu, og byrjað er á tómum lista. Ef appið biður líka um samþykkisheimildir sést sá reitur ekki: hver heimild er listuð, þær sem krefjast samþykkis eru ekki hakaðar og hinar eru hakaðar. <strong>Velja allt</strong> og <strong>Hreinsa allt</strong> breyta öllum heimildum nema samþykkisheimildum. Birting skjals er aldrei heimild: appið getur aðeins beðið um hana, og þú samþykkir hverja beiðni.",
       "<strong>Hvaða teymi.</strong> Fyrir tengingar sem bjóða val skaltu byrja á núverandi teymi eða velja <strong>All my teams</strong>. Það nær einnig yfir teymi sem þú gengur í síðar. Forritið vinnur í einu teymi í einu og reglur hvers teymis gilda."
     ],
     "lifetime": "Tengingin gildir þar til þú afturkallar hana, eða þar til forritið hefur ekki notað hana í 90 daga. Í hvert sinn sem forritið notar hana byrjar 90 daga tímabilið upp á nýtt."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Það sem það getur gert",
     "items": [
-      "<strong>Verkmiðar:</strong> finna verkefni og borð, búa til, breyta og færa verkmiða, skrifa athugasemdir, hengja við skrár, tengja skjöl sem þú getur lesið, og stjórna merkimiðum, gerðum verkmiða og gátlistum.",
+      "<strong>Verkefni og verkbeiðnir:</strong> finndu verkefni og verkspjöld, búðu til, breyttu og færðu verkbeiðnir, skrifaðu athugasemdir, hengdu við skrár, tengdu skjöl sem þú mátt lesa, og stýrðu merkimiðum, gerðum verkbeiðna og gátlistum.",
       "<strong>Skjöl:</strong> lesa þekkingarsvæðin þín, semja og breyta skjölum og spreadsheet, og biðja þig um að birta skjal.",
-      "<strong>Viðskiptavinir:</strong> lestu leyfð samtöl og tengiliði viðskiptavina, stjórnaðu samtölum og listum og undirbúðu fréttabréf eða útsendingar. Svör viðskiptavina og útsendingar þurfa <strong>Message customers</strong>. Fréttabréf eru áfram send af manneskju.",
-      "<strong>Agents:</strong> lestu umboðsmennina sem þú sérð og hvernig hver þeirra er uppsettur. Með <strong>Búa til og breyta umboðsmönnum</strong> geturðu líka búið til umboðsmenn og breytt þeim sem þú mátt breyta."
+      "<strong>Töflur:</strong> lestu og breyttu gagnatöflum teymisins þíns og fluttu inn eða út CSV- eða Excel-skrár, þar sem gagnagrunnar teymisins eru virkjaðir.",
+      "<strong>Póstur:</strong> leitaðu í og lestu pósthólfin sem þú hakar við, og skipuleggðu, semdu drög eða sendu aðeins þar sem þú leyfir það líka.",
+      "<strong>Rásir:</strong> lestu og leitaðu í ólesnum skilaboðum þínum, þráðum og beinskilaboðum, merktu þau sem lesin og birtu skilaboð í þínu nafni.",
+      "<strong>Dagatal:</strong> sjáðu hvenær fólk er laust, að svo miklu leyti sem það deilir því, breyttu eigin vinnutíma og fríum, og skipuleggðu fundi og viðburði í Nessie-dagatölum.",
+      "<strong>Viðskiptavinir:</strong> lestu og stýrðu samtölum, tengiliðum, listum og rásum sem þú mátt, og með <strong>Senda viðskiptavinum skilaboð</strong> sendir þú svör, útrásarpóst og fréttabréf, þar á meðal tilbúin drög í útsendingarhólfinu, þó að tölvupóstur úr einkapósthólfi eða með skjali sem ekki hefur verið deilt enn sé sá sem þú sendir sjálf/ur.",
+      "<strong>Fjármál:</strong> lestu færslur og skýrslur sem fjárheimildir þínar leyfa og útbúðu færslur og reikningsdrög, en manneskja flytur enn inn yfirlit og samþykkir fjárhagslegar aðgerðir.",
+      "<strong>Samþykki:</strong> sjáðu beiðnir sem bíða þín og, ef þú leyfir það, samþykktu þær eða hafnaðu fyrir þína hönd.",
+      "<strong>Umboðsmenn:</strong> lestu umboðsmenn sem þú sérð og hvernig hver þeirra er stilltur, og með <strong>Búa til og breyta umboðsmönnum</strong> býrðu einnig til umboðsmenn og breytir þeim sem þú mátt breyta.",
+      "<strong>Kóðunarlotur:</strong> lestu kóðunarsamtöl á tengdum tölvum og, ef þú leyfir það, hefðu og stýrðu kóðunarvinnu.",
+      "<strong>Vefsíða:</strong> notaðu síður vefsvæðis teymisins þíns í hýstum vafra."
     ],
     "phoneVerification": "Til að staðfesta símanúmerið þitt skaltu opna hlekkinn sem forritið gefur þér og slá inn SMS-kóðann í Nessie.",
-    "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
+    "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“.",
+    "sections": "Það sem app nær til fer líka eftir þínum eigin aðgangi og þeim hlutum Nessie sem þú hefur í teyminu. <sections>Verkfærasvæði og hlutar</sections> lista alla hluta og heimildina sem hver þeirra þarf."
   },
   "tools": {
     "heading": "Hvernig forrit finnur verkfærin",

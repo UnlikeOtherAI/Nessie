@@ -8,17 +8,23 @@
   "where": {
     "title": "Dove si trova",
     "items": [
-      "Apri <strong>Canali</strong>. <strong>Posta in arrivo</strong> è la prima sezione del menu, sopra <strong>Preferiti</strong>, <strong>Progetti</strong>, <strong>Canali</strong> e <strong>Messaggi diretti</strong>.",
+      "Apri <strong>Canali</strong>. <strong>Posta in arrivo</strong> è la prima sezione del menu, sopra <strong>Preferiti</strong>, <strong>Progetti</strong>, <strong>Canali condivisi</strong> e <strong>Messaggi diretti</strong>.",
       "Le <strong>Discussioni</strong> e i messaggi non letti ora sono in <strong>Posta in arrivo</strong>, non in righe separate in cima al menu. I vecchi link a posta, discussioni e non letti si aprono lì.",
-      "In <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong>, o <strong>Amministrazione</strong> → <strong>Indirizzi email</strong>, scegli <strong>Apri posta</strong>."
+      "In <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong>, o <strong>Amministrazione</strong> → <strong>Indirizzi email</strong>, scegli <strong>Apri posta</strong>.",
+      "Quando una casella è collegata, la stessa posta si trova anche in <clients>Clienti</clients> › <strong>Caselle di posta</strong> › <strong>Tutte</strong>."
     ]
   },
   "connect": {
     "title": "Collegare un account email",
+    "text": [
+      "Puoi partire da <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong> → <strong>Email</strong> → <strong>Collega la casella di posta</strong>, oppure da <strong>Clienti</strong> › <strong>Caselle di posta</strong> con <strong>Collega una casella</strong>. Finché non è collegata nessuna casella, <strong>Collega email</strong> compare anche sotto <strong>Posta in arrivo</strong> in <strong>Canali</strong>."
+    ],
     "steps": [
-      "Accanto a <strong>Posta in arrivo</strong>, premi <strong>+</strong> e scegli <strong>Collega casella</strong>.",
-      "Scegli Gmail, Microsoft 365 o un altro indirizzo. Gmail e Microsoft 365 richiedono l’accesso presso il fornitore. Gli altri indirizzi usano i propri server IMAP e SMTP e una password.",
-      "La casella compare sotto <strong>Posta in arrivo</strong>. Il menu <strong>⋯</strong> offre <strong>Impostazioni casella</strong> e <strong>Sincronizza ora</strong>."
+      "Se ti viene chiesto <strong>Dove si trova la tua email?</strong>, scegli <strong>Gmail</strong>, <strong>iCloud Mail</strong> o <strong>Altro indirizzo email</strong>. Altrimenti inserisci il tuo indirizzo email e premi <strong>Continua</strong>. Nessie cerca le impostazioni.",
+      "Per Google o Microsoft, accedi in modo sicuro con il fornitore. Per altri indirizzi, inserisci la tua password. Alcuni fornitori, tra cui iCloud, richiedono una password specifica per l’app, che crei nel tuo account presso quel fornitore.",
+      "Dai alla connessione un nome, se vuoi, poi premi <strong>Collega</strong>.",
+      "Se le impostazioni non si trovano, inserisci il <strong>Server di posta</strong>, oppure scegli <strong>Inserisci tutte le impostazioni</strong> e compila <strong>Email</strong>, <strong>Nome utente</strong>, <strong>Password</strong> e il <strong>Server di posta</strong> in entrata e in uscita, <strong>Porta</strong> e <strong>Sicurezza</strong>. Lascia porte e sicurezza su <strong>Automatico</strong> per provare quelle standard. Sono supportate solo connessioni cifrate.",
+      "La casella compare sotto <strong>Posta in arrivo</strong>. Per scegliere quali agenti possono usarla, apri la pagina del suo account da <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong> e vai su <strong>Agenti con accesso</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Un agente legge una casella solo dopo avervi ricevuto accesso.",
       "Ciò che un agente legge da una casella <strong>Solo tu</strong> non è mostrato ai colleghi.",
       "Lo spostamento nel cestino si può annullare dal <strong>Cestino</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Modifica, prova o disconnetti una casella",
+    "items": [
+      "Apri la pagina dell’account della casella da <strong>Le tue impostazioni</strong> → <strong>Account collegati</strong>. Questi comandi servono per i server di posta che hai inserito con una password.",
+      "<strong>Modifica</strong> cambia il nome, la password o i server, e controlla il nuovo accesso prima di salvare. Lascia vuota la password per mantenerla.",
+      "<strong>Prova</strong> controlla la connessione e dice <strong>La connessione alla casella funziona.</strong> oppure perché no.",
+      "<strong>Disconnetti</strong> rimuove subito l’accesso dei tuoi agenti. Non viene toccato nulla nella casella stessa.",
+      "La persona che ha collegato una casella personale la gestisce. Per una casella condivisa, lo fa un proprietario o un amministratore."
+    ]
+  },
+  "problems": {
+    "title": "Quando una casella richiede attenzione",
+    "text": [
+      "Nel menu compare un segno di avviso con la scritta <strong>Richiede attenzione</strong> accanto alla casella. In <strong>Caselle di posta</strong>, la casella può mostrare <strong>Disconnesso</strong> con <strong>Ricollega</strong>, oppure <strong>Controlla le impostazioni della casella</strong> quando l’accesso alla posta è disattivato o la lettura non è consentita."
+    ],
+    "items": [
+      "<strong>Accedi di nuovo per riprendere la sincronizzazione.</strong>: ricollega la casella.",
+      "<strong>La sincronizzazione della casella è disattivata.</strong> oppure <strong>Questa casella non consente la lettura.</strong>: controlla le impostazioni della casella.",
+      "Un limite di richieste o un timeout del fornitore: attendi un po’ e aggiorna.",
+      "Se dice che la vista delle cartelle è cambiata, aggiorna. Se il fornitore non supporta un filtro di ricerca, rimuovilo.",
+      "Una password rifiutata o una connessione sicura rifiutata compare durante il collegamento o la prova. Controlla la password, oppure usane una specifica per l’app.",
+      "Se la tua organizzazione non consente a questa app di accedere alla posta, chiedi al tuo amministratore di posta."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Bozze Gmail che richiedono Gmail",
+    "items": [
+      "Una bozza Gmail con allegati, o con contenuto che Nessie non può modificare in sicurezza, va inviata da Gmail. Usa <strong>Apri Gmail per inviare la bozza</strong>.",
+      "Se una versione precedente potrebbe essere già una bozza Gmail, riprova il testo originale per recuperarla, oppure scegli <strong>Crea una nuova bozza Gmail</strong> prima di inviare le tue modifiche.",
+      "Se l’aggiornamento di una bozza o un invio non può essere confermato, controlla le bozze o la posta inviata di Gmail. Nessie non la invia di nuovo. Poi inizia una nuova email."
     ]
   }
 }

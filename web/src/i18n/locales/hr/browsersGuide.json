@@ -11,21 +11,54 @@
       "Da biste promijenili računalo, ponovno otvorite birač i odaberite drugo. <strong>Izbriši odabir preglednika</strong> uklanja odabir za buduće poruke. Upotrijebite <strong>Aktivnost u ovom razgovoru</strong> da biste provjerili posao preglednika ili pritisnite <strong>Zaustavi</strong> dok radi."
     ]
   },
+  "manage": {
+    "title": "Upravljajte povezanim preglednicima",
+    "text": [
+      "Svaki Mac ili Windows računalo na kojem ste prijavljeni u Nessie i svaki Kelpie preglednik prijavljen vašim računom prikazani su na popisu. Popis vidite samo vi."
+    ],
+    "steps": [
+      "Otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Preglednici</strong>. Pod <strong>Odaberite preglednik</strong> možete pritisnuti i <strong>Upravljajte preglednicima</strong>.",
+      "Pod <strong>Vaši preglednici</strong> pritisnite <strong>Prekini vezu</strong> pored preglednika koji više ne želite da Nessie koristi, pa potvrdite. Taj preglednik više ne prima zadatke od Nessieja, a rad koji je već u tijeku na njemu se zaustavlja.",
+      "Da ga ponovno omogućite, pritisnite <strong>Dopusti vezu</strong>. Preglednik se prikazuje kao izvan mreže dok se to računalo ponovno ne poveže.",
+      "Pod <strong>Aktivnost vaših preglednika</strong> provjerite što su vaši preglednici radili u timu u kojem ste, i pritisnite <strong>Zaustavi</strong> pored rada koji je još u tijeku."
+    ],
+    "terms": [
+      {
+        "term": "Spreman",
+        "meaning": "Preglednik je povezan i može preuzeti zadatke."
+      },
+      {
+        "term": "Dostupan za otvaranje",
+        "meaning": "Računalo je prijavljeno i Nessie može otvoriti prozor njegova preglednika kad treba."
+      },
+      {
+        "term": "Pauziran, Odjavljen, Izvan mreže",
+        "meaning": "Preglednik trenutno ne može preuzeti zadatke. Nastavite ga, prijavite se ili otvorite aplikaciju na tom računalu."
+      },
+      {
+        "term": "Odspojeno",
+        "meaning": "Vi ste ga prekinuli. Pritisnite <strong>Dopusti vezu</strong> da ga ponovno koristite."
+      }
+    ],
+    "after": [
+      "Zaustavljanje rada ne poništava ono što se već dogodilo na web-stranici."
+    ]
+  },
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>U razgovoru.</strong> Dok agent koristi svoj preglednik, njegova slika uživo nalazi se u donjem desnom kutu razgovora, iznad polja za poruku.",
       "<strong>Stupac Preglednik.</strong> Pritisnite <strong>Preglednik</strong> na traci s desne strane razgovora s agentom. Na telefonu je <strong>Preglednik</strong> u zaglavlju razgovora.",
       "<strong>Vaš vlastiti preglednik.</strong> Otvorite svoj razgovor sa samim sobom i pritisnite <strong>Preglednik</strong>. Ovdje se prijavljujete na račune koje vaši agenti koriste.",
-      "<strong>Tko smije koristiti preglednik.</strong> Otvorite agenta, zatim <strong>Pristup</strong>, i pronađite prekidač <strong>Preglednik</strong> pod <strong>Preglednik u oblaku</strong>."
+      "<strong>Tko smije koristiti preglednik.</strong> Otvorite agenta, zatim <strong>Napredno</strong> → <strong>Pristup</strong>, i pronađite prekidač <strong>Preglednik</strong> pod <strong>Preglednik u oblaku</strong>."
     ]
   },
   "before": {
     "title": "Prije upotrebe preglednika u oblaku",
     "steps": [
-      "Superkorisnik cijele instance Nessie postavlja zajednički račun Browserbase u odjeljku <strong>Superkorisnici → Preglednici u oblaku</strong>. Ne trebate API ključ. Provjerite unaprijed plaćeni saldo u odjeljku <strong>Naplata</strong>. Vrijeme u pregledniku naplaćuje se za svaku započetu minutu po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu.",
+      "Superkorisnik Nessie instance postavlja zajednički račun Browserbase pod <strong>Superkorisnici → Preglednici u oblaku</strong>. Nessie osigurava taj račun, pa ne povezujete vlastiti i ne trebate API ključ. Provjerite unaprijed plaćeno stanje pod <strong>Stanje i naplata</strong>. Vrijeme preglednika naplaćuje se po započetoj minuti, po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu.",
       "Ako preglednik javi da naplata zahtijeva pozornost, odaberite <strong>Otvori naplatu</strong> ili se obratite administratoru svoje organizacije.",
-      "Uključite <strong>Preglednik</strong> na kartici <strong>Pristup</strong> agenta. Agent bez njega nikad ne otvara preglednik.",
+      "Uključite <strong>Preglednik</strong> pod agentovim <strong>Napredno</strong> → <strong>Pristup</strong> da dopustite plaćeno pregledavanje u oblaku.",
       "Jednom se prijavite na račune koje agent treba koristiti, kako je opisano pod <signIn>Prijave i lozinke</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Ako je upravljanje isteklo, ponovno pritisnite <strong>Preuzmi kontrolu</strong>. Ako drugi vaš prozor drži kontrolu, pritisnite <strong>Preuzmi kontrolu ovdje</strong> da biste je premjestili."
     ]
   },
+  "controls": {
+    "title": "Koristite upravljanje preglednikom",
+    "text": [
+      "Stupac Preglednik prikazuje kartice na kojima je preglednik ostao i kada su zadnji put viđene. Pritisnite <strong>Otvori preglednik</strong> da ih vratite. Da upravljate stranicom, pritisnite <strong>Cijeli zaslon</strong> i preuzmite kontrolu. Traka tamo ima:"
+    ],
+    "items": [
+      "<strong>Natrag</strong>, <strong>Naprijed</strong> i <strong>Ponovno učitaj</strong>.",
+      "Popis kartica, kada je otvoreno više od jedne.",
+      "Polje za adresu. Prima samo <code>https</code> adrese; pritisnite Enter za otvaranje.",
+      "<strong>Veličina prozora</strong>: <strong>Laptop</strong>, <strong>Računalo</strong>, <strong>Široki</strong>, <strong>Tablet</strong> ili <strong>Telefon</strong>. Ako preglednik koristi netko drugi, veličina se može promijeniti kad ostanete jedina osoba u njemu.",
+      "<strong>Početna</strong>, koja vodi na početnu stranicu."
+    ],
+    "after": [
+      "Novi preglednik otvara se na početnoj stranici. Da postavite svoju, otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Preglednici</strong> i ispunite <strong>Početna stranica</strong>. Vlasnici i administratori organizacije postavljaju početne stranice organizacije i tima pod <strong>Veze s tvrtkom</strong> i mogu ih zaključati. Ostavite polje prazno da koristite razinu iznad."
+    ]
+  },
   "handoff": {
     "title": "Prijavite se kada vam agent preda preglednik",
     "steps": [
@@ -85,12 +134,52 @@
       "Odaberite gumb <strong>Vrati natrag</strong> s nazivom svog agenta. Time odgovarate na karticu kako bi agent mogao nastaviti."
     ]
   },
+  "reset": {
+    "title": "Odjavite se i resetirajte preglednik",
+    "text": [
+      "Reset briše sve prijave u pregledniku i pokreće ga ponovno bez spremljenih kartica. Ne možete ukloniti jednu stranicu zasebno."
+    ],
+    "steps": [
+      "Za vaš osobni preglednik ili timski preglednik otvorite razgovor sa samim sobom, pritisnite <strong>Preglednik</strong> i odaberite <strong>Osobni</strong> ili <strong>Tim</strong>. Za preglednik agenta možete i otvoriti agenta, zatim <strong>Napredno</strong> → <strong>Pristup</strong>.",
+      "Zatvorite preglednik ako je otvoren.",
+      "Pritisnite <strong>Odjavi i resetiraj</strong> i potvrdite."
+    ],
+    "items": [
+      "Samo vi možete resetirati svoj osobni preglednik.",
+      "Timski preglednik može resetirati svatko tko se prijavio na neku stranicu u njemu, ili vlasnik ili administrator organizacije. Reset utječe na svakog agenta tima.",
+      "Reset vas ne odjavljuje iz samih usluga. Za to upotrijebite sigurnosnu stranicu svake usluge.",
+      "<strong>Vaše prijave u pregledniku</strong>, pod <strong>Povezani računi</strong> › <strong>Preglednici</strong>, popisuje usluge u koje ste se prijavili i koji preglednik drži svaku od njih."
+    ]
+  },
   "signIn": {
     "title": "Prijave i lozinke",
     "items": [
       "<strong>Prijavite se jednom.</strong> Otvorite svoj razgovor sa samim sobom, pritisnite <strong>Preglednik</strong>, odaberite <strong>Tim</strong> i prijavite se na račun kako inače radite. Nessie traži da potvrdite da se prijava dijeli sa cijelim timom. Od tada agenti s pristupom pregledniku rade u tom računu.",
       "<strong>Osobno ostaje osobno.</strong> Odaberite <strong>Osobno</strong> za svoje vlastite račune. Koriste se samo u vašim privatnim razgovorima s vlastitim agentima.",
       "<strong>Lozinke ostaju kod ljudi.</strong> Kad stranica traži lozinku ili kôd, agent vas to pita karticom u razgovoru. Ono što upišete ide izravno u polje na toj stranici; agent to nikad ne vidi i ne čuva se u razgovoru."
+    ]
+  },
+  "which": {
+    "title": "Odaberite osobni preglednik, timski preglednik ili privatni prozor",
+    "text": [
+      "U razgovoru sa samim sobom pritisnite <strong>Preglednik</strong> i odaberite jedan prije nego što pritisnete <strong>Otvori preglednik</strong>. <strong>Osobni</strong> je unaprijed odabran."
+    ],
+    "terms": [
+      {
+        "term": "Osobni",
+        "meaning": "Vaš vlastiti preglednik u ovom timu. Stranice u koje se prijavite ostaju prijavljene za vašeg osobnog asistenta i vaše osobne agente u vašim privatnim razgovorima, i ni za koga drugoga."
+      },
+      {
+        "term": "Tim",
+        "meaning": "Timski preglednik. Svaki agent ovog tima može koristiti stranice u koje se prijavite. Prije nego preuzmete kontrolu, Nessie pita <strong>Podijeliti vaše prijave s cijelim timom?</strong> Pritisnite <strong>Podijeli s timom</strong> da nastavite."
+      },
+      {
+        "term": "Privatno",
+        "meaning": "Prozor za stranicu kojoj ne vjerujete. Ništa se ne sprema: nema prijava i nema kartica."
+      }
+    ],
+    "after": [
+      "Kad završite u pregledniku koji ste sami otvorili, pritisnite <strong>Gotovo</strong>."
     ]
   },
   "words": {

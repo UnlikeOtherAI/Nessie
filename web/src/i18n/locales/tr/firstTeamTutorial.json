@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Uydurma bir tasarım stüdyosu olan Juniper Studio'nun takımını kuracaksınız. Sonunda takımınızın kendi adı ve resmi olacak, iki meslektaşınız davet edilmiş olacak, bunlardan biri yönetici olacak ve profiliniz fotoğrafınızı ve ajanların size hitap ettiği adı gösterecek."
+    ],
+    "items": [
+      "Kuruluşa sahip olan bir Nessie Cloud hesabı; az önce kaydolduğunuz hesap gibi. Bkz. <signUp>Nessie Cloud'a başlayın</signUp>.",
+      "İki meslektaşınızın e-posta adresleri.",
+      "Takım için kare bir resim ve kendi fotoğrafınız; PNG veya JPEG dosyası olarak. Takım resmi 1 MB veya daha küçük olmalıdır."
+    ]
+  },
+  "name": {
+    "title": "1. Takıma ad verin",
+    "text": [
+      "Adınız ve resminiz meslektaşlarınıza hangi takıma katıldıklarını söyler. Bunları yalnızca kuruluş sahipleri ve yöneticileri değiştirebilir."
+    ],
+    "steps": [
+      "Sol menüden <strong>Yönetici</strong>'yi, ardından <strong>Kişiler</strong>'i seçin. <strong>Kişiler ve kuruluş</strong> altında <strong>Teams</strong>'i seçin ve takımınıza basın. <strong>Genel</strong> sekmesi açılır.",
+      "<strong>Ekip adı</strong> alanına <strong>Juniper Studio</strong> yazın ve Enter tuşuna basın. Sayfa <strong>Kaydedildi.</strong> yazar.",
+      "<strong>Ekip avatarı</strong> altında <strong>Resim yükle</strong>'ye basın ve takım resminizi seçin. Yeni resim düğmenin yanında görünür."
+    ],
+    "after": [
+      "Takım değiştirici artık Juniper Studio'yu ve resmini gösterir."
+    ]
+  },
+  "invite": {
+    "title": "2. İki meslektaşınızı davet edin",
+    "text": [
+      "Kimseyi davet etmeden önce yeni üyelerin neleri açabileceğini belirleyin. Üyeler her zaman Belgeler ve Kanallar'ı kullanabilir."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong>, ardından <strong>Kişiler</strong>'i seçin. <strong>Üyeler</strong> sekmesinde <strong>Takım bölümü varsayılanları</strong>'nı açın ve <strong>Dev</strong> için <strong>Reddet</strong>'i seçin; çünkü stüdyoda kimse yazılım yazmaz. Diğer bölümleri olduğu gibi bırakın.",
+      "<strong>Kişi davet et</strong>'e basın ve <strong>E-postayla davet et</strong>'i seçin. <strong>E-posta</strong> alanına meslektaşınızın gerçek adresini girin; örnek olarak <strong>sam@example.com</strong>. Ardından <strong>Ad (isteğe bağlı)</strong> alanına <strong>Sam</strong> yazın ve <strong>Daveti gönder</strong>'e basın. Bir mesaj <strong>Davet gönderildi</strong> yazar.",
+      "İkinci meslektaşınızı aynı şekilde, onların adresi ve <strong>Priya</strong> adıyla davet edin.",
+      "<strong>Bekleyen davetler</strong> sekmesini açın. Meslektaşlarınız e-postayla kabul edene kadar iki davet de listelenir."
+    ]
+  },
+  "admin": {
+    "title": "3. Bir meslektaşınızı yönetici yapın",
+    "text": [
+      "Davet ettiğiniz kişiler üye olarak katılır. Sam takımı yönetmenize yardım edecek, bu yüzden Sam yönetici olur. Bunu, Sam davetini kabul ettikten sonra yapın."
+    ],
+    "steps": [
+      "<strong>Üyeler</strong> sekmesinde Sam'e basın.",
+      "<strong>Rol</strong> altında <strong>Yönetici</strong>'yi seçin. Değişiklik, seçtiğiniz anda kaydedilir."
+    ],
+    "after": [
+      "<strong>Üyeler</strong> listesinde Sam'in satırı artık <strong>Yönetici</strong> gösterir. Priya <strong>Üye</strong> olarak kalır."
+    ]
+  },
+  "profile": {
+    "title": "4. Profilinizi ayarlayın",
+    "steps": [
+      "Hesap menünüzü açın ve <strong>Ayarlarınız</strong>'ı seçin, ardından zaten açık değilse <strong>Profil</strong>'i seçin.",
+      "Fotoğrafınızın altında <strong>Fotoğrafı değiştir</strong>'a basın (hiç yoksa <strong>Fotoğraf yükle</strong> yazar), dosyanızı seçin, konumlandırın ve <strong>Fotoğrafı kaydet</strong>'e basın. Yeni fotoğrafınız görünür.",
+      "<strong>Nasıl göründüğünüz</strong> altında, ajanların size ne diye hitap etmesi gerektiğini <strong>Ad veya hitap şekli</strong> alanına yazın, örneğin <strong>Alex</strong>, ve <strong>Save</strong>'e basın. Sayfa <strong>Kaydedildi.</strong> yazar."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Takım değiştirici, resminizle birlikte <strong>Juniper Studio</strong>'yu gösterir. <strong>Yönetici</strong> → <strong>Kişiler</strong> sizi listeler; Sam ve Priya kabul ettiklerinde onları da listeler."
+    ],
+    "items": [
+      "Nessie ödeme istediği veya tüm koltukların kullanımda olduğunu söylediği için bir davet gönderilmediyse: bkz. <seats>Koltuklar ve davetler</seats>.",
+      "Bir davet <strong>Bir kuruluş yöneticisinin onaylamasını bekliyor.</strong> gösteriyorsa: oturum açma sağlayıcınız önce onaylamalıdır. Bkz. <approval>Onay bekleyen davetler</approval>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<firstChannel>Bir kanal başlatın, konuşun, bir konu içinde yanıtlayın ve arayın</firstChannel>.",
+      "<roles>Doğru erişim düzeyini seçin</roles>: her rolü ve bölüm ayarını açıklar.",
+      "<teams>Takımlar ve kuruluşunuz</teams>: kuruluşun adını, logosunu, renklerini ve diğer takımları anlatır.",
+      "<yourSettings>Ayarlarınız</yourSettings>: bildirimleri, görünümü ve bağlı hesapları anlatır."
+    ]
+  }
+}

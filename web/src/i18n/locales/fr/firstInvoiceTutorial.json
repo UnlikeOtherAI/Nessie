@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez créer une entreprise de plomberie, Kettle Lane Plumbing, facturer 120 £ à Marigold Café pour le remplacement d’un robinet, envoyer la facture en PDF par e-mail et enregistrer le paiement. À la fin, vous avez une facture émise avec son paiement affecté.",
+      "L’exemple est celui d’un entrepreneur individuel britannique non immatriculé à la TVA, avec un client au Royaume-Uni. Si votre entreprise est immatriculée à la TVA ou si votre client est à l’étranger, lisez <countryRules>ce que couvrent les règles par pays</countryRules> avant de commencer. La TVA britannique au taux standard nécessite une règle de fait générateur que Finances ne peut pas encore enregistrer. Finances vérifie ce que vous saisissez ; il ne donne pas de conseil fiscal, donc répondez avec ce qui est vrai pour votre entreprise."
+    ],
+    "items": [
+      "Une équipe qui dispose de Finances, sans entité commerciale encore. Finances est testé avec un nombre limité d’équipes.",
+      "L’autorisation d’un administrateur de la plateforme, accordée dans les Règles d’accès, pour gérer les entités commerciales, les émetteurs, les brouillons de factures, les factures et les paiements reçus. Un propriétaire ou un administrateur d’équipe ne les a pas par défaut. Voir <access>qui peut utiliser la comptabilité</access>.",
+      "Une <businesses>fiche entreprise</businesses> pour Marigold Café et une <contacts>fiche personne</contacts> pour votre contact là-bas, avec une adresse e-mail, dans <strong>Clients</strong>.",
+      "Une <mailboxes>boîte mail partagée avec l’équipe</mailboxes> dans <strong>Mail</strong>.",
+      "Un client qui a accepté de recevoir les factures par e-mail. Finances le demande, et n’émettra pas cette facture autrement.",
+      "Envoyez la facture le jour où vous la datez. Finances compte ce jour en UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Configurer votre entreprise",
+    "steps": [
+      "Ouvrez <strong>Finances</strong>. Lisez les <terms>Conditions de Finances</terms> jusqu’en bas, cochez les quatre déclarations et choisissez <strong>Accepter et continuer</strong>. Si vous les avez déjà acceptées, Finances s’ouvre tout de suite.",
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Entités commerciales</strong> et choisissez <strong>Ajouter une entité</strong>. Saisissez <strong>Kettle Lane Plumbing</strong> comme <strong>Nom de l’entité</strong>, choisissez <strong>Royaume-Uni</strong> sous <strong>Pays</strong> et <strong>Entrepreneur individuel</strong> sous <strong>Type d’entité</strong>, puis choisissez <strong>Enregistrer l’entité</strong>. L’entreprise apparaît dans la liste.",
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Émetteur et numérotation</strong> et choisissez <strong>Préremplir depuis l’entité</strong>. Sous <strong>Coordonnées de l’entreprise</strong>, ajoutez <strong>Adresse, ligne 1</strong>, <strong>Ville ou commune</strong>, <strong>Code postal</strong> et <strong>Coordonnées de l’émetteur</strong>. Sous <strong>Fiscalité et règles</strong>, vérifiez que <strong>Immatriculation TVA</strong> indique <strong>Non immatriculé à la TVA</strong>, saisissez la date à partir de laquelle c’est vrai dans <strong>Statut TVA valable à compter du</strong> et choisissez <strong>Sans date de fin</strong>. Sous <strong>Apparence et logo</strong>, saisissez votre compte sous <strong>Coordonnées bancaires et paiement</strong>, puis <strong>14</strong> dans <strong>Délai de paiement par défaut (jours)</strong> et <strong>Paiement dû sous 14 jours</strong> dans <strong>Conditions de paiement par défaut</strong>. Choisissez <strong>Enregistrer les données de l’émetteur</strong>. Nessie affiche <strong>Enregistré par Finance.</strong>",
+      "Sur l’onglet <strong>Numérotation</strong>, choisissez <strong>Facture</strong> comme <strong>Type de document</strong>, saisissez <strong>INV-</strong> dans <strong>Préfixe du numéro</strong> et <strong>1</strong> dans <strong>Premier numéro</strong>, puis choisissez <strong>Créer une série</strong>. La série apparaît dans la liste."
+    ]
+  },
+  "draft": {
+    "title": "2. Rédiger la facture",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Factures</strong> et choisissez <strong>Nouvelle facture</strong>. Sur l’onglet <strong>Parties</strong>, choisissez <strong>Choisir qui facturer</strong>, sélectionnez Marigold Café et choisissez <strong>Copier le nom actuel dans ce brouillon</strong>. Remplissez son <strong>Adresse, ligne 1</strong>, <strong>Ville ou commune</strong>, <strong>Code postal</strong> et <strong>Code pays</strong> (<strong>GB</strong>). Choisissez ensuite <strong>Choisir le contact de livraison</strong>, sélectionnez votre contact, puis le bouton <strong>Utiliser</strong> qui affiche son adresse e-mail.",
+      "Sur l’onglet <strong>Document</strong>, vérifiez que la devise est <strong>GBP</strong>, que la date d’émission prévue est aujourd’hui, que l’échéance tombe 14 jours plus tard et que les conditions de paiement sont remplies. Sur l’onglet <strong>Lignes</strong>, choisissez <strong>Ajouter une ligne</strong> et saisissez <strong>Remplacement du robinet de cuisine</strong>, quantité <strong>1</strong>, prix unitaire <strong>120.00</strong> et remise <strong>0</strong>. Choisissez <strong>Sans calcul de taxe</strong>."
+    ],
+    "after": [
+      "Il n’y a pas de bouton Enregistrer. Le brouillon s’enregistre tout seul une fois les champs obligatoires valides, et le message au-dessus indique alors <strong>Enregistré dans Finances.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Émettre et envoyer",
+    "text": [
+      "L’émission a ses propres contrôles. Le numéro est d’abord réservé, et la facture est considérée comme émise une fois que Finances a une trace de votre envoi à sa date d’émission."
+    ],
+    "steps": [
+      "Choisissez <strong>Vérifier la facture enregistrée</strong>. Choisissez votre <strong>Série de numérotation</strong> et répondez aux questions en laissant vides les facultatives : les deux pays <strong>Royaume-Uni (GB)</strong>, type de destinataire <strong>Entreprise</strong>, type de fourniture <strong>Services</strong>, statut de la fourniture <strong>Terminé</strong>, traitement de la remise <strong>Aucun</strong>, paiement anticipé <strong>Non</strong> et aujourd’hui comme <strong>Date de prestation</strong>. Choisissez <strong>Suivant</strong> : traitement fiscal <strong>Nationale, non assujettie à la TVA</strong>, statut de l’identifiant fiscal <strong>Non attribué</strong> (le café de cet exemple n’en a pas), base de la date d’échéance <strong>Date convenue</strong>, accord pour document électronique <strong>Oui</strong> et aujourd’hui comme <strong>Date prévue de mise à disposition au client</strong>. Choisissez <strong>Suivant</strong>, saisissez la <strong>Fin de période comptable</strong> de votre période en cours et <strong>Non</strong> pour un blocage légal, puis choisissez <strong>Vérifier ces données</strong>.",
+      "Choisissez <strong>Préparer le document numéroté</strong>, puis <strong>Ouvrir la préparation numérotée</strong>. Choisissez <strong>Télécharger le PDF figé</strong> et vérifiez-le. La page indique que le numéro est réservé et que l’émission est en attente.",
+      "Choisissez <strong>Envoyer le PDF par e-mail</strong>, sélectionnez la boîte mail de votre équipe, choisissez <strong>Examiner l’e-mail</strong>, puis <strong>Envoyer l’e-mail</strong>. Nessie indique que le serveur de messagerie a accepté l’e-mail et que Finances a enregistré la transmission. S’il propose <strong>Enregistrer la transmission</strong> à la place, choisissez-le.",
+      "Choisissez <strong>Finaliser l’émission</strong>, puis <strong>Confirmer l’émission</strong>. Choisissez <strong>Ouvrir le document émis</strong>. La facture apparaît maintenant sous <strong>Toutes les factures émises</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Enregistrer le paiement",
+    "text": [
+      "Faites-le quand les 120 £ arrivent sur votre compte bancaire. Enregistrer le paiement ne déplace aucune somme d’argent."
+    ],
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Paiements reçus</strong> et choisissez <strong>Enregistrer de l’argent reçu</strong>. Choisissez Marigold Café avec <strong>Choisir le débiteur</strong>, saisissez <strong>Marigold Café</strong> sous <strong>Qui a réellement payé</strong>, puis <strong>120.00</strong>, <strong>GBP</strong> et la date d’arrivée de l’argent. Choisissez <strong>Choisir une preuve</strong>, saisissez la référence de votre relevé bancaire, choisissez <strong>Utiliser cette référence</strong>, puis <strong>Vérifier l’enregistrement</strong> et <strong>Confirmer l’enregistrement</strong>.",
+      "Choisissez <strong>Ouvrir le paiement</strong>, puis <strong>Affecter à une facture</strong>. Choisissez votre facture, saisissez <strong>120.00</strong> et la date, laissez vide la part contestée, puis choisissez <strong>Vérifier l’enregistrement</strong> et <strong>Confirmer l’enregistrement</strong>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Le paiement n’affiche plus rien sous <strong>Disponible pour affectation ou remboursement</strong>, et votre facture figure sous <strong>Finances</strong> › <strong>Factures</strong> › <strong>Toutes les factures émises</strong>."
+    ],
+    "items": [
+      "Si les données sont refusées ou si l’émission n’est pas disponible, vérifiez que la date d’émission, la date de prestation et la date prévue de mise à disposition sont aujourd’hui, que les deux adresses sont complètes et que les dates du statut TVA sont remplies. Vérifiez ensuite vos <access>autorisations</access>. Plus d’informations dans <issue>préparer et émettre</issue>.",
+      "Si <strong>Envoyer le PDF par e-mail</strong> est absent ou bloqué, téléchargez d’abord le PDF figé, vérifiez que le brouillon avait un contact de livraison avec une adresse e-mail et que l’équipe dispose d’une boîte mail partagée, puis envoyez à la date d’émission. Voir <email>envoyer le PDF par e-mail</email>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<credits>Créer un avoir ou annuler une facture</credits> si une partie était fausse.",
+      "<overdue>Voir ce qui est dû et en retard</overdue>.",
+      "<booksTutorial>Tenir un livre de caisse et le comparer avec la banque</booksTutorial>."
+    ]
+  }
+}

@@ -9,7 +9,8 @@ import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
   physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
-import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
+import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
+import { currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
 import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
@@ -44,9 +45,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (auth.teamId !== link.teamId || auth.projectId !== link.projectId || auth.workId && link.agentId !== ctx.agentId
     || writer && writer.workId !== auth.workId || !await prisma.run.count({ where: {
       id: link.runId, agentId: link.agentId, ticketWorkId: auth.workId } })) throw new Error('Stale ticket session.')
+  const ended = name === 'dev_thread_read' && !!writer?.withdrawnAt
   const revalidate = async () => {
     await authorizeDevThread(ctx, link.environmentId, link.taskId)
-    if (writer) await currentWriter(prisma, writer, link, readRoutes)
+    if (writer && ended) await endedWriter(prisma, writer, link)
+    else if (writer) await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
   const coordinated = writer && await coordinationSession(prisma, writer)
@@ -64,18 +67,27 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (reason) throw new Error(reason)
   }
   const admission = () => prisma.$transaction(checkAdmission)
-  const confirmWorkspace = async () => {
+  /** The record follows a session that carried on by itself (`followSession`). */
+  const follow = async (page: Awaited<ReturnType<typeof client.read>>) => {
+    if (writer && sessionMovedOn(writer, page.thread)) {
+      Object.assign(writer, await followSession(prisma, client, writer, link, page))
+    }
+    return page
+  }
+  const confirmWorkspace = async (delivery = true) => {
     if (!writer || !link.threadId) throw new Error('No writer reservation for this session.')
-    const page = await client.read(link.threadId, { limit: 1 }, 50)
+    const page = await follow(await client.read(link.threadId, { limit: 1 }, 50))
     await revalidate()
     if (page.thread.archived || page.thread.settled) {
       await prisma.devTicketWriter.updateMany({ where: { id: link.id, releasedAt: null },
         data: { withdrawnAt: new Date(), pendingTurn: null, pendingDigest: null } })
       throw new Error('This T3 thread was retired.')
     }
-    if (!page.thread.worktreePath || page.thread.branch !== writer.branch || page.thread.archived
+    const stray = delivery && strayBranch(writer, page.thread)
+    if (stray) throw new Error(stray)
+    if (!page.thread.worktreePath || delivery && page.thread.branch !== writer.branch
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
-      || page.thread.runtimeMode !== 'approval-required' || !writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) {
+      || sessionMovedOn(writer, page.thread)) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
     await recordThreadEvidence(prisma, writer, page)
@@ -102,33 +114,43 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
       await admission()
       const page = await confirmWorkspace()
-      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r => r.startedAt
-        && r.runId === writer.lastRunId && r.status === 'completed')) throw new Error('Wait for the writer to finish.')
+      const working = page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r =>
+        r.startedAt && r.runId === writer.lastRunId && r.status === 'completed')
       return publishTicket(prisma, writer, link, input, readRoutes, async () => {
         await revalidate()
         await admission()
-      })
+      }, undefined, working)
     }
     case 'dev_thread_read': {
       const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(50), before: z.string().optional(),
         after: z.string().optional() }).parse(args)
+      const stray: { notice?: string } = {}
+      if (writer && !ended) await follow(await client.read(link.threadId, { limit: 1 }, 50))
       const log = await linkedThreadLog(prisma, client, link, page, null, async response => {
         if (!writer) return
-        if (writer.pendingTurn || (response.thread.latestRunId ?? null) !== writer.lastRunId) {
-          throw new Error('Reconcile the original T3 turn before reading results.')
+        if (ended) {
+          await revalidate()
+          stray.notice = 'This session has ended and takes no more messages. Its record stays readable.'
+          return
         }
+        if (writer.pendingTurn) throw new Error('Reconcile the original T3 turn before reading results.')
+        if (sessionMovedOn(writer, response.thread)) throw new Error('The session just started another turn. Read it again.')
         await revalidate()
         await recordThreadEvidence(prisma, writer, response)
+        const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),
+          await withheldTurn(prisma, writer, link)].filter(Boolean)
+        if (notices.length) stray.notice = notices.join(' ')
       })
       await revalidate()
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
-      return { ...log, ticketUsage: await readDevTicketUsage(prisma, { organizationId: link.organizationId,
+      return { ...log, ...stray, ticketUsage: await readDevTicketUsage(prisma, { organizationId: link.organizationId,
         teamId: link.teamId, projectId: link.projectId, taskId: link.taskId }) }
     }
     case 'dev_thread_wait': {
       const input = linkArgs.extend({ timeoutMs: z.number().int().min(1).max(30_000).default(10_000) }).parse(args)
       const result = await client.wait(link.threadId, input.timeoutMs)
       await revalidate()
+      if (writer && result.runId !== writer.lastRunId) await follow(await client.read(link.threadId, { limit: 1 }, 50))
       if (writer && (writer.pendingTurn || result.runId !== writer.lastRunId)) {
         throw new Error('Wait returned a different T3 turn.')
       }
@@ -158,7 +180,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const previous = await replay(prisma)
       if (previous) return previous
       await admission()
-      await confirmWorkspace()
+      await confirmWorkspace(false)
       const claimed = await prisma.$transaction(async tx => {
         await lockT3PhysicalThread(tx, link.threadId!)
         await checkAdmission(tx)

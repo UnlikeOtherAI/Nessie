@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Zápisy jdou do kopie a převést je může jen člověk",
       "draft": "Agent nikdy nezapisuje do vašich souborů. <code>file.write</code> vytvoří omezený strom copy-on-write v adresáři stavu Nessie Computer, svázaný s během, a pozdější čtení a výpisy pro tento běh vidí koncept. Práce v hostovi, včetně relací programování, používá stejné copy-on-write dočasné úložiště.",
-      "promote": "Použití konceptu na skutečný pracovní prostor je jediná operace — <code>workspace.promote</code> — a je to jediný zápis na hostitele v systému. Nemá vůbec žádné schéma viditelné modelům: žádný agent, žádný asistent ani cesta zadaná volajícím nemůže koncept proměnit v zápis na hostitele. Místo toho člověk otevře <strong>Vaše zkontrolované koncepty</strong>, stiskne <strong>Zkontrolovat převedení</strong> a potvrdí svým aktuálním heslem. Server pak znovu ověří potvrzený digest kontroly, digest manifestu, původní běh, uživatele a agenta, revizi oprávnění, grant operace a aktivní místní politiku, než vytvoří příkaz. Na stroji Nessie Computer sám znovu sestaví manifest a odmítne digest, který se změnil — takže úprava provedená po kontrole se nemůže svézt na schválení kontroly.",
+      "promote": "Použití konceptu na skutečný pracovní prostor je jediná operace, <code>workspace.promote</code>, a je jediným zápisem na počítač v celém systému. Nemá vůbec žádné schéma pro model: žádný agent, asistent ani cesta zadaná volajícím nemohou z konceptu udělat zápis na počítač. Místo toho člověk otevře <strong>Vaše zkontrolované změny</strong>, klepne na <strong>Zkontrolovat a použít</strong> a potvrdí to svým aktuálním heslem. Server pak ověří potvrzený otisk kontroly, otisk manifestu, běh, uživatele a agenta, kteří ho vytvořili, revizi oprávnění, oprávnění k operaci a aktivní místní pravidla, a teprve potom vytvoří příkaz. Na počítači Nessie Computer manifest sestaví znovu sám a odmítne otisk, který se změnil. Úprava provedená po kontrole tak nemůže projít s jejím schválením.",
       "apply": "Samotné použití je založené na deskriptorech a zaznamenává se do žurnálu. Nativní pomocník dostane kořen pracovního prostoru a koncept jako už otevřené deskriptory adresářů, nikdy jako cesty; ověřuje každou komponentu operacemi bez sledování odkazů, odmítá symbolické odkazy, pevné odkazy, speciální soubory a přechody přes připojení, a vede žurnál typu vše-nebo-obnovit, takže pád buď dokončí ověřený manifest, nebo obnoví původní stav dřív, než cokoli dalšího poběží."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Co operátor uděluje a jak to zase bere",
       "exact": "Oprávnění používat počítač není jeden přepínač. Agent může vyvolat operaci jen tehdy, když drží grant pro <em>přesně</em> tento počítač a <em>přesně</em> tuto operaci, <em>a</em> běžná logická politika nástrojů to povoluje, <em>a</em> rozsah běhu odpovídá, <em>a</em> vlastní místní politika stroje to dovoluje. Udělení operace na jednom počítači proto nic neautorizuje na jiném a nic nesahá dál, než dovolí vlastník stroje.",
       "immediate": "Přístup agentů i sdílení se projeví okamžitě přímo na stránce, bez pokračování schválení, výzvy k heslu nebo kroku nového ověření. Na záložce <strong>Agenti</strong> počítače správce zapne nebo vypne přístup agenta ke stroji přímo; na záložce <strong>Lidé</strong> dá osobě Může používat nebo Správce, nebo rozšíří použití na projekt či na všechny v aktuálním týmu, stejným způsobem. Ve vaší vlastní konverzaci s asistentem — jen tam, nikdy ve sdíleném kanálu, naplánované úloze nebo běhu jiného agenta — může asistent místo toho připravit změnu přístupu agenta nebo přiřazení; ta vloží potvrzovací kartu do konverzace a nic se nezmění, dokud na ní nestisknete Povolit přístup. Text chatu nikdy není potvrzení.",
-      "password": "Dvě změny stále vyžadují, abyste v okamžiku potvrzení znovu zadali své aktuální heslo: přiřazení připravené asistentem, které dává stroj osobě, a ne agentovi; a trvalá politika, která povoluje kolegům spouštět na něm příkazy jako jeho vlastník, tedy politika práce na úkolech bez dozoru. Odpojení nebo odebrání stroje to záměrně nevyžaduje, protože vypínač nesmí být těžší k dosažení, než je to, co zastavuje. Převedení zkontrolovaného konceptu to vždy vyžaduje. Auditní stopa zaznamenává jednajícího člověka a účast asistenta odděleně.",
+      "password": "Dvě změny stále vyžadují, abyste při potvrzení znovu zadali své aktuální heslo: přiřazení připravené asistentem, které dává počítač člověku místo agenta, a zveřejnění zkontrolovaného konceptu. Odpojení nebo odebrání počítače o heslo záměrně nežádá, protože vypínač nesmí být těžší k dosažení než to, co zastavuje. Auditní záznam uvádí jednajícího člověka a zapojení asistenta zvlášť.",
       "states": "Počítač se pohybuje mezi malou, výslovnou sadou stavů:",
       "lifecycle": "Na stránce počítače otevřete <strong>Vypnout nebo odebrat</strong>. Pomocí <strong>Dočasně vypnout</strong> zastavíte novou práci a volbou <strong>Zapnout</strong> ji obnovíte. <strong>Odpojit</strong> ukončí párování. <strong>Odebrat z Nessie</strong> také odebere počítač ze seznamu. Pokud jste ho pozastavili na počítači, obnovte ho tam."
     }
@@ -258,6 +258,46 @@
       "Otevřete řádek pro <strong>Přehled</strong>, stav připojení počítače a přehled jeho možností. Pomocí <strong>Relace</strong> v záhlaví najdete relace napříč svými počítači.",
       "U počítačů projektu otevřete v daném projektu <strong>Nastavení</strong> › <strong>Počítače</strong>. Pokud místní změna složky vyžaduje schválení, použijte nad seznamem <strong>Zkontrolovat úpravy</strong>.",
       "<strong>Online</strong> znamená, že je počítač připojený. Na stránce počítače zkontrolujte <strong>Lidé</strong> a <strong>Agenti</strong> a ověřte přístup. Pokud je počítač <strong>Offline</strong> nebo <strong>Vypnuto</strong>, postupujte podle <recovery>Jak dostat počítač znovu online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Zkontrolujte a přejmenujte počítač",
+    "text": [
+      "Každý počítač má vlastní stránku s kartami <strong>Přehled</strong>, <strong>Agenti</strong>, <strong>Lidé</strong>, <strong>Relace</strong> a <strong>Aktivita</strong> a kartou <strong>Synchronizace</strong>, pokud vidíte synchronizaci dokumentů. Nahoře na stránce je vidět, zda je počítač online, jeho operační systém, kdy se naposledy ozval a jak ho můžete používat."
+    ],
+    "steps": [
+      "Otevřete počítač z <strong>Počítače</strong>.",
+      "Chcete-li ho přejmenovat, klepněte na název nahoře na stránce, napište nový název a potvrďte. Přejmenovat ho mohou jen správci počítače.",
+      "Přečtěte si <strong>Právě teď</strong> na kartě <strong>Přehled</strong>: stav počítače a počet běžících relací. <strong>Zobrazit relace</strong> je otevře.",
+      "Přečtěte si <strong>Nastaveno v Nessie</strong>, kde uvidíte název, <strong>Agenti, kteří ho smějí používat</strong> a <strong>Kdo ho může používat</strong>. Správci je mohou změnit tlačítky <strong>Vybrat agenty</strong> a <strong>Změnit</strong>.",
+      "Přečtěte si část s nadpisem <strong>Nastaveno na</strong> a názvem počítače, kde je vidět, co bylo povoleno přímo na stroji: <strong>Složky, které agenti smějí číst</strong>, <strong>Programy, které agenti smějí spouštět (nástroje příkazové řádky)</strong>, <strong>Aplikace, které agenti smějí používat</strong> a <strong>AI, která běží na tomto počítači</strong>. Tyto údaje měníte v Nessie Computer na daném počítači, ne v Nessie, a seznamy vidí jen správci počítače."
+    ],
+    "after": [
+      "V Nessie Desktop nabízí počítač, který právě používáte, také <strong>Spustit nebo zastavit Nessie Computer na tomto zařízení</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Zjistěte, co počítač dělal",
+    "steps": [
+      "Otevřete počítač a zvolte <strong>Aktivita</strong>.",
+      "Pod <strong>Čeká na vaše schválení</strong> zvolte <strong>Zkontrolovat úpravy</strong> a podívejte se na změny, které agent provedl v kopii některé z vašich složek. Vaše skutečné soubory zůstanou beze změny, dokud je neschválíte.",
+      "Pod <strong>Nedávno</strong>, což vidí správci počítače, si přečtěte, co běželo: <strong>Prohlížeč ve vašem Chromu</strong>, <strong>Programovací relace</strong> nebo <strong>Práce v kopiích složek</strong>, a zda se to spouští, běží, skončilo, selhalo, ztratilo spojení, nebo potřebuje kontrolu.",
+      "Zvolte <strong>Otevřít konverzaci</strong> a uvidíte, kde byla práce zadána."
+    ]
+  },
+  "localApps": {
+    "title": "Používejte místní aplikace na počítači",
+    "text": [
+      "Místní aplikace jsou další programy v počítači, které agentům nabízejí nástroje, například Kelpie, T3 Code a nástrojové servery už nastavené pro Claude Code nebo Codex, které běží přímo na tomto počítači. U nově připojeného týmu jsou zapnuté všechny nainstalované místní aplikace, dokud je někdo nevypne. Tým připojený dříve si ponechá jen to, co jeho vlastník uvedl. Počítač jich nabízí nejvýš osm."
+    ],
+    "steps": [
+      "V Nessie Computer na počítači otevřete <strong>Přístup</strong> › <strong>Místní aplikace</strong> a vypněte všechno, co agenti nemají používat.",
+      "V Nessie vidí správci na kartě <strong>Přehled</strong> počítače, které místní aplikace jsou dostupné a které nejsou nainstalované nebo se nespustily.",
+      "V konverzaci zvolte <strong>Spustit na počítači</strong>. Zvolte <strong>Agenta</strong>, nastavte <strong>Co smí dělat</strong> na <strong>Místní aplikace v tomto počítači</strong>, vyberte <strong>Počítač</strong>, napište <strong>Pokyn</strong> a zvolte <strong>Spustit běh na počítači</strong>.",
+      "Dokud agent místní aplikace používá, okno zprávy ukazuje název počítače a čas, kdy skončí. Chcete-li to zastavit dřív, zvolte <strong>Ukončit</strong>."
+    ],
+    "after": [
+      "Agent si místní aplikace ponechá pro vaše další zprávy v této konverzaci. Končí to, když zvolíte <strong>Ukončit</strong>, po dvou hodinách bez použití nebo dvanácti hodinách celkem, nebo když je počítač vypnut či odpojen nebo když je vám přístup odebrán. <strong>Ukončit</strong> vidí jen člověk, který běh spustil. Vlastní nastavení programu zůstává na počítači a Nessie dostane jen název aplikace."
     ]
   }
 }

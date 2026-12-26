@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Il-konċiljazzjoni turi li l-ktieb tal-flus tiegħek u l-bank jaqblu. Timporta dikjarazzjoni, tabbina kull linja ma’ dħul irreġistrat u tagħlaq il-perjodu. Tista’ wkoll tqabbad bank biex tara l-bilanċi u t-tranżazzjonijiet reċenti tiegħu."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong>, bit-tabs <strong>Linji mhux abbinati</strong>, <strong>Linji abbinati</strong> u <strong>Dikjarazzjonijiet</strong>.",
+      "Minn kont taħt <strong>Finanzi</strong> › <strong>Kontijiet</strong>, agħżel <strong>Konċiljazzjoni bankarja</strong>.",
+      "<strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Konnessjonijiet tal-bank</strong>, jew il-buttuna <strong>Konnessjonijiet tal-bank</strong> fuq <strong>Kontijiet</strong> u <strong>Konċiljazzjoni bankarja</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Żid il-kont fil-<financeCash>ktieb tal-flus</financeCash>. L-abbinament, l-importazzjoni u l-konnessjoni ma’ bank jeħtieġu r-rwol ta’ <strong>Kontabbli</strong>; qarrej jista’ biss iħares. Jekk it-tim tiegħek għandu aktar minn negozju wieħed, dawn il-paġni juru n-negozju default."
+    ]
+  },
+  "connect": {
+    "title": "Qabbad bank biex tara l-bilanċi tiegħu",
+    "text": [
+      "Konnessjoni hija read-only. Ma żżid ebda dħul fil-ktieb tal-flus tiegħek u lanqas linji f’dikjarazzjoni, għalhekk xorta tagħmel il-konċiljazzjoni b’fajl importat."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Konnessjonijiet tal-bank</strong>.",
+      "Agħżel <strong>Żid l-ewwel konnessjoni tal-bank tiegħek</strong> jew <strong>Żid konnessjoni tal-bank</strong>.",
+      "Uża <strong>Fittex pajjiżi jew banek</strong>, jew agħżel pajjiż jew <strong>Il-banek kollha</strong>, u agħżel il-bank tiegħek.",
+      "Approva l-aċċess read-only f’finAPI. Meta terġa’ lura, it-tabella turi l-<strong>Bank</strong>, <strong>Kontijiet konnessi</strong> u <strong>Status</strong>.",
+      "Iftaħ il-konnessjoni biex tara t-tranżazzjonijiet reċenti, sa 100 mill-aħħar 30 jum. Agħżel <strong>Aġġorna d-dejta tal-bank</strong> biex taġġornhom."
+    ],
+    "after": [
+      "L-istatus huma <strong>Qed tistenna l-kunsens tal-bank</strong>, <strong>Il-link tal-kunsens skada</strong>, <strong>Qed niċċekkja l-kunsens tal-bank</strong>, <strong>Konnessa</strong> u <strong>Qed tiskonnettja</strong>. Il-persuna li bdiet konnessjoni tista’ tuża <strong>Kompli fil-bank</strong> jew <strong>Iċċekkja l-konnessjoni</strong> biex tlestiha.",
+      "<strong>Skonnettja</strong> ttemm l-aċċess u tneħħi mit-tim tiegħek il-bilanċi u t-tranżazzjonijiet salvati. Jeħtieġ permess separat li r-rwol ta’ Kontabbli ma fihx.",
+      "Fejn il-konnessjonijiet tal-bank ma jkunux imwaqqfa fuq l-installazzjoni tiegħek, il-Finanzi jgħid li l-fornitur mhuwiex disponibbli."
+    ]
+  },
+  "import": {
+    "title": "Importa dikjarazzjoni",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> u agħżel <strong>Importa dikjarazzjoni</strong>.",
+      "Agħżel il-<strong>Kont</strong> u daħħal id-<strong>Data tat-tmiem tad-dikjarazzjoni</strong> u l-<strong>Bilanċ tal-bank tat-tmiem</strong>.",
+      "Żid il-<strong>Fajl CSV tad-dikjarazzjoni</strong>, jew agħżel <strong>Ippejst CSV minflok</strong>. Il-fajl jista’ jkun sa 512 KB u 1,000 ringiela, issejvjat bħala UTF-8.",
+      "Agħżel <strong>Irrevedi l-importazzjoni</strong>. Kull ringiela tkun immarkata <strong>Linja ġdida</strong> jew <strong>Diġà ssejvjata</strong>, u l-iżbalji jitniżżlu. Ikkoreġi l-fajl u irrevedih mill-ġdid jekk ikun hemm bżonn.",
+      "Agħżel <strong>Importa dikjarazzjoni</strong>. Il-linji l-ġodda jidhru taħt <strong>Linji mhux abbinati</strong>."
+    ],
+    "after": [
+      "Il-kolonni huma <code>reference,date,description,amount</code>, bid-dati bħala <code>YYYY-MM-DD</code> u punt deċimali fl-ammonti. Flus li jidħlu huma pożittivi u flus li joħorġu huma negattivi.",
+      "Għal perjodu bla attività, itella’ fajl b’intestaturi tal-kolonni biss. Uża data tat-tmiem fil-perjodu miftuħ li għadu m’għandux dikjarazzjoni għal dak il-kont, u l-bilanċ tat-tmiem tad-dikjarazzjoni ta’ qabel, jew il-bilanċ tal-ftuħ tal-kont għall-ewwel dikjarazzjoni tiegħu.",
+      "Jekk l-istess fajl diġà jkun issejvjat, agħżel <strong>Ara d-dikjarazzjoni</strong>."
+    ]
+  },
+  "match": {
+    "title": "Abbina linji ta’ dikjarazzjoni",
+    "steps": [
+      "Taħt <strong>Linji mhux abbinati</strong>, iftaħ linja. <strong>Tranżazzjonijiet eliġibbli</strong> huma dħul fl-istess kont bl-istess ammont iffirmat.",
+      "Agħżel id-dħul u agħżel <strong>Abbina t-tranżazzjoni</strong> fit-tieqa li tinfetaħ.",
+      "Jekk linja waħda tkopri diversi dħul, bħal trasferiment u l-ispiża tiegħu, agħżel <strong>Għaqqad it-tranżazzjonijiet</strong>. Agħżel tnejn jew aktar mid-dħul mhux abbinat li jiżdiedu eżattament sal-linja.",
+      "Agħżel <strong>Abbina t-tranżazzjonijiet magħżula</strong> u ikkonferma. Il-linja tmur f’<strong>Linji abbinati</strong>."
+    ],
+    "after": [
+      "Jekk ebda wieħed ma jaqbel, agħżel <strong>Iftaħ Tranżazzjonijiet</strong> u irreġistra d-dħul l-ewwel. Biex tneħħi abbinament, iftaħ il-linja u agħżel <strong>Neħħi l-abbinament</strong>. F’dikjarazzjoni magħluqa jeħtieġ li l-ewwel terġa’ tiftaħha."
+    ]
+  },
+  "close": {
+    "title": "Agħlaq dikjarazzjoni",
+    "steps": [
+      "Iftaħ it-tab <strong>Dikjarazzjonijiet</strong> u agħżel id-dikjarazzjoni. Turi l-<strong>Bilanċ tal-ktieb</strong>, id-<strong>Differenza</strong> u dak li għadu mhux abbinat.",
+      "Uża <strong>Irrevedi l-linji mhux abbinati</strong> biex tittratta dak li jibqa’.",
+      "Meta kull linja u kull tranżazzjoni sal-data tat-tmiem ikunu abbinati u d-differenza tkun zero, agħżel <strong>Agħlaq id-dikjarazzjoni</strong>. Tinbidel minn <strong>Miftuħa</strong> għal <strong>Magħluqa</strong>."
+    ],
+    "after": [
+      "Jekk id-data tat-tmiem jew il-bilanċ tat-tmiem ikunu ħżiena, agħżel <strong>Ikkoreġi d-dettalji tad-dikjarazzjoni</strong> u agħti <strong>Raġuni</strong>. <strong>Niżżel il-CSV oriġinali</strong> jagħtik il-fajl li importajt."
+    ]
+  },
+  "reopen": {
+    "title": "Erġa’ tiftaħ dikjarazzjoni magħluqa",
+    "steps": [
+      "Iftaħ l-aħħar dikjarazzjoni magħluqa għall-kont. Erġa’ tiftaħ kwalunkwe waħda aktar tard qabel.",
+      "Agħżel <strong>Erġa’ tiftaħ d-dikjarazzjoni</strong>, daħħal <strong>Raġuni</strong> u ikkonferma. Issa tista’ tbiddel l-abbinamenti u d-dħul f’dak il-perjodu.",
+      "Erġa’ agħlaq id-dikjarazzjoni meta taqbel."
+    ],
+    "after": [
+      "<strong>L-istorja tad-dikjarazzjoni</strong> iżżomm dak li nbidel."
+    ]
+  },
+  "history": {
+    "title": "Ara min biddel abbinament",
+    "steps": [
+      "Iftaħ il-linja tad-dikjarazzjoni.",
+      "Iftaħ <strong>L-istorja tal-abbinament</strong>. Turi <strong>Qabel</strong> u <strong>Wara</strong> għal kull bidla, l-ID tal-utent u l-ħin.",
+      "Agħżel <strong>Ara t-tranżazzjoni</strong> biex tiftaħ dħul."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Linja tad-dikjarazzjoni",
+        "meaning": "Ringiela waħda mill-fajl tal-bank."
+      },
+      {
+        "term": "Abbinat",
+        "meaning": "Il-linja hija marbuta ma’ dħul wieħed jew aktar fil-ktieb tal-flus."
+      },
+      {
+        "term": "Bilanċ tal-ktieb",
+        "meaning": "Il-bilanċ li l-ktieb tal-flus tiegħek juri fid-data tat-tmiem tad-dikjarazzjoni."
+      },
+      {
+        "term": "Differenza",
+        "meaning": "Il-faqqa bejn il-bilanċ tat-tmiem tal-bank u l-bilanċ tal-ktieb."
+      },
+      {
+        "term": "Magħluqa",
+        "meaning": "Il-perjodu spiċċa. L-abbinamenti tiegħu jibqgħu msakkra sakemm terġa’ tiftaħ id-dikjarazzjoni."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Meta programm jew aġent jitlob li jbiddel abbinament jew dikjarazzjoni, persuna tapprovah: ara <financeAgents>Xero, aġenti u approvazzjonijiet</financeAgents>."
+    ]
+  }
+}

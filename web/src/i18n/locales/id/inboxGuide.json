@@ -8,17 +8,23 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Buka <strong>Kanal</strong>. <strong>Kotak Masuk</strong> adalah bagian pertama menu, di atas <strong>Berbintang</strong>, <strong>Proyek</strong>, <strong>Kanal</strong>, dan <strong>Pesan langsung</strong>.",
+      "Buka <strong>Kanal</strong>. <strong>Kotak Masuk</strong> adalah bagian pertama menu, di atas <strong>Berbintang</strong>, <strong>Proyek</strong>, <strong>Kanal bersama</strong>, dan <strong>Pesan langsung</strong>.",
       "<strong>Utas</strong> dan pesan belum dibaca kini ada di dalam <strong>Kotak Masuk</strong>, bukan di baris terpisah di atas menu. Tautan lama ke surat, utas, dan pesan belum dibaca terbuka di sana.",
-      "Di <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong>, atau <strong>Admin</strong> → <strong>Alamat email</strong>, pilih <strong>Buka surat</strong>."
+      "Di <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong>, atau <strong>Admin</strong> → <strong>Alamat email</strong>, pilih <strong>Buka surat</strong>.",
+      "Setelah kotak surat terhubung, email yang sama juga ada di <clients>Klien</clients> › <strong>Kotak surat</strong> › <strong>Semua</strong>."
     ]
   },
   "connect": {
     "title": "Menghubungkan akun email",
+    "text": [
+      "Anda bisa mulai dari <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong> → <strong>Email</strong> → <strong>Hubungkan kotak surat</strong>, atau dari <strong>Klien</strong> › <strong>Kotak surat</strong> dengan <strong>Hubungkan kotak surat</strong>. Selama belum ada kotak surat yang terhubung, <strong>Hubungkan email</strong> juga muncul di bawah <strong>Kotak Masuk</strong> pada <strong>Kanal</strong>."
+    ],
     "steps": [
-      "Di sebelah <strong>Kotak Masuk</strong>, tekan <strong>+</strong> lalu pilih <strong>Hubungkan kotak surat</strong>.",
-      "Pilih Gmail, Microsoft 365, atau alamat lain. Gmail dan Microsoft 365 meminta Anda masuk di penyedianya. Alamat lain memakai server IMAP dan SMTP serta kata sandi.",
-      "Kotak surat muncul di bawah <strong>Kotak Masuk</strong>. Menu <strong>⋯</strong> berisi <strong>Pengaturan kotak surat</strong> dan <strong>Sinkronkan sekarang</strong>."
+      "Jika Anda ditanya <strong>Di mana email Anda?</strong>, pilih <strong>Gmail</strong>, <strong>iCloud Mail</strong>, atau <strong>Alamat email lain</strong>. Jika tidak, masukkan alamat email Anda dan tekan <strong>Lanjutkan</strong>. Nessie mencari pengaturannya.",
+      "Untuk Google atau Microsoft, masuk dengan aman lewat penyedianya. Untuk alamat lain, masukkan kata sandi Anda. Sebagian penyedia, termasuk iCloud, memerlukan kata sandi khusus aplikasi, yang Anda buat di akun Anda pada penyedia itu.",
+      "Beri nama pada koneksi jika Anda mau, lalu tekan <strong>Hubungkan</strong>.",
+      "Jika pengaturannya tidak ditemukan, masukkan <strong>Server email</strong>, atau pilih <strong>Masukkan semua pengaturan</strong> dan isi <strong>Email</strong>, <strong>Nama pengguna</strong>, <strong>Kata sandi</strong>, serta <strong>Server email</strong> masuk dan keluar, <strong>Port</strong>, dan <strong>Keamanan</strong>. Biarkan port dan keamanan di <strong>Otomatis</strong> agar pengaturan standar dicoba. Hanya koneksi terenkripsi yang didukung.",
+      "Kotak surat muncul di bawah <strong>Kotak Masuk</strong>. Untuk memilih agen mana yang boleh memakainya, buka halaman akunnya dari <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong> dan buka <strong>Agen dengan akses</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agen baru membaca kotak surat setelah diberi akses ke sana.",
       "Apa yang dibaca agen dari kotak surat <strong>Hanya Anda</strong> tidak diperlihatkan ke rekan tim.",
       "Pembuangan bisa dibatalkan dari <strong>Sampah</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Edit, uji, atau putuskan kotak surat",
+    "items": [
+      "Buka halaman akun kotak surat dari <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong>. Kontrol ini untuk server email yang Anda masukkan dengan kata sandi.",
+      "<strong>Edit</strong> mengubah nama, kata sandi, atau server, dan memeriksa masuk yang baru sebelum disimpan. Biarkan kata sandi kosong untuk tetap memakai yang lama.",
+      "<strong>Uji</strong> memeriksa koneksi dan menampilkan <strong>Koneksi kotak surat berfungsi.</strong> atau alasan mengapa tidak.",
+      "<strong>Putuskan</strong> langsung menghapus akses agen Anda. Tidak ada yang di dalam kotak surat itu sendiri yang tersentuh.",
+      "Orang yang menghubungkan kotak surat pribadi mengelolanya. Untuk kotak surat bersama, pemilik atau admin yang mengelolanya."
+    ]
+  },
+  "problems": {
+    "title": "Saat kotak surat perlu perhatian",
+    "text": [
+      "Tanda peringatan bertuliskan <strong>Perlu perhatian</strong> muncul pada kotak surat di menu. Di <strong>Kotak surat</strong>, kotak surat mungkin menampilkan <strong>Keluar</strong> dengan <strong>Hubungkan ulang</strong>, atau <strong>Periksa pengaturan kotak surat</strong> saat akses email dimatikan atau membaca tidak diizinkan."
+    ],
+    "items": [
+      "<strong>Masuk lagi untuk melanjutkan sinkronisasi.</strong>: hubungkan ulang kotak surat.",
+      "<strong>Sinkronisasi kotak surat dimatikan.</strong> atau <strong>Kotak surat ini tidak mengizinkan pembacaan.</strong>: periksa pengaturan kotak surat.",
+      "Batas permintaan atau waktu habis di penyedia: tunggu sebentar lalu muat ulang.",
+      "Jika tertulis tampilan folder telah berubah, muat ulang. Jika penyedia tidak mendukung filter pencarian, hapus filter itu.",
+      "Kata sandi yang ditolak atau koneksi aman yang ditolak muncul saat Anda menghubungkan atau menguji. Periksa kata sandinya, atau gunakan kata sandi khusus aplikasi.",
+      "Jika organisasi Anda tidak mengizinkan aplikasi ini mengakses email, tanyakan kepada administrator email Anda."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Draf Gmail yang memerlukan Gmail",
+    "items": [
+      "Draf Gmail dengan lampiran, atau dengan isi yang tidak bisa diedit Nessie dengan aman, harus dikirim dari Gmail. Gunakan <strong>Buka Gmail untuk mengirim draf ini</strong>.",
+      "Jika versi sebelumnya mungkin sudah menjadi draf Gmail, coba lagi teks aslinya untuk memulihkannya, atau pilih <strong>Buat draf Gmail baru</strong> sebelum mengirim suntingan Anda.",
+      "Jika pembaruan draf atau pengiriman tidak bisa dikonfirmasi, periksa draf Gmail atau Email terkirim Anda. Nessie tidak mengirimnya lagi. Setelah itu, mulai email baru."
     ]
   }
 }

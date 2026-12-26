@@ -3,17 +3,21 @@ import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
 import { DocFigure } from './doc-media'
+import { GuideSection } from './guide-section'
 
 // /docs/agents: setting up an agent — the kinds there are, creating one with
 // the Agent Designer or by hand, its page and tabs, instructions, access,
 // portrait styles, email, telephone voice, model (levels, Thinking, where models
 // run and who can choose a level), sharing and ownership, memories, specialists,
-// hiring and publishing agents, skills, supervision and deleting an agent.
+// hiring and publishing agents, skills, to-dos, one-to-one chats, the memory
+// service, agent mail, the phone apps, supervision and deleting an agent.
 // Conversations, approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
 
 const tags = linkTags({
+  assistant: '/docs/personal-assistant',
+  attention: '/docs/agents#needs-attention',
   automations: '/docs/agent-automations',
   browsers: '/docs/browsers',
   computers: '/docs/executors',
@@ -40,7 +44,7 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.where.items} />
 
       <h2 id="kinds">{copy.kinds.title}</h2>
-      <RichItems items={copy.kinds.items} />
+      <RichItems items={copy.kinds.items} tags={tags} />
       <p>{copy.kinds.builtInIntro}</p>
       <RichItems items={copy.kinds.builtIn} />
       <p><Rich tags={tags} text={copy.kinds.hire} /></p>
@@ -67,8 +71,12 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.hire.rowsAfter} /></p>
       <RichItems items={copy.hire.notes} />
 
-      <h3 id="advertising-agent">AdGoes.live</h3>
-      <p>{copy.hire.advertising}</p>
+      <h3 id="advertising-agent">Advertising Agent</h3>
+      <p><Rich text={copy.hire.advertising} /></p>
+      <RichSteps items={copy.hire.advertisingSteps} />
+      <p>{copy.hire.advertisingTermsIntro}</p>
+      <RichItems items={copy.hire.advertisingTerms} />
+      <RichItems items={copy.hire.advertisingNotes} />
 
       <h3 id="hire-access">{copy.hire.access.title}</h3>
       <p><Rich text={copy.hire.access.intro} /></p>
@@ -100,6 +108,8 @@ export const AgentsGuidePage = () => {
       <h3 id="design-assistant">{copy.page.assistantTitle}</h3>
       <p><Rich text={copy.page.assistant} /></p>
 
+      <GuideSection copy={copy.needsAttention} id="needs-attention" level={3} tags={tags} />
+
       <h2 id="portraits">{copy.portraits.title}</h2>
       <p>{copy.portraits.intro}</p>
       <RichSteps items={copy.portraits.steps} />
@@ -114,6 +124,10 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.skills.items} />
       <p>{copy.skills.note}</p>
 
+      <GuideSection copy={copy.todos} id="todos" />
+      <GuideSection copy={copy.todoRun} id="run-a-to-do" level={3} />
+      <GuideSection copy={copy.todoTemplates} id="to-do-templates" level={3} />
+
       <h2 id="access">{copy.access.title}</h2>
       <p><Rich text={copy.access.intro} /></p>
       <DocFigure alt={copy.access.figureAlt} caption={copy.access.figureCaption} {...agentMedia.access} />
@@ -121,9 +135,14 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.access.check} /></p>
       <p>{copy.access.protected}</p>
 
+      <GuideSection copy={copy.clientsChannels} id="clients-channels" level={3} />
+
       <h3 id="email">{copy.email.title}</h3>
       <RichSteps items={copy.email.steps} />
       <p><Rich text={copy.email.note} /></p>
+
+      <GuideSection copy={copy.agentMail} id="read-agent-mail" level={3} />
+      <GuideSection copy={copy.agentMailReasons} id="held-messages" level={3} />
 
       <h3 id="phone">{copy.phone.title}</h3>
       <p><Rich tags={tags} text={copy.phone.text} /></p>
@@ -136,6 +155,8 @@ export const AgentsGuidePage = () => {
       <p>{copy.model.thinking.intro}</p>
       <RichItems items={copy.model.thinking.words} />
       <RichItems items={copy.model.thinking.notes} />
+
+      <GuideSection copy={copy.model.workingContext} id="working-context" level={3} />
 
       <h3 id="where-models-run">{copy.model.residency.title}</h3>
       <p>{copy.model.residency.intro}</p>
@@ -164,6 +185,8 @@ export const AgentsGuidePage = () => {
       <DocFigure alt={copy.sharing.figureAlt} caption={copy.sharing.figureCaption} {...agentMedia.settings} />
       <p><Rich tags={tags} text={copy.sharing.store} /></p>
 
+      <GuideSection copy={copy.memberChats} id="member-chats" level={3} />
+
       <h3 id="supervised-agent-access">{copy.supervision.title}</h3>
       <RichItems items={copy.supervision.items} tags={tags} />
 
@@ -173,18 +196,22 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.memories.items} />
       <p>{copy.memories.note}</p>
 
+      <GuideSection copy={copy.memoryService} id="memory-service" level={3} />
+
       <h2 id="specialists">{copy.specialists.title}</h2>
       <p>{copy.specialists.intro}</p>
       <RichSteps items={copy.specialists.steps} />
       <DocFigure alt={copy.specialists.figureAlt} caption={copy.specialists.figureCaption} {...agentMedia.team} />
       <RichItems items={copy.specialists.notes} />
 
+      <GuideSection copy={copy.phoneApps} id="phone-apps" />
+
       <h2 id="delete">{copy.delete.title}</h2>
       <p>{copy.delete.mobile}</p>
       <p><Rich text={copy.delete.text} /></p>
 
       <h2 id="words">{copy.words.title}</h2>
-      <RichItems items={copy.words.items} />
+      <RichItems items={copy.words.items} tags={tags} />
 
       <h2 id="good-to-know">{copy.good.title}</h2>
       <RichItems items={copy.good.items} tags={tags} />

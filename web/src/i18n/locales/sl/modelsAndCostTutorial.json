@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Odločili boste, koliko stane umetna inteligenca v studiu Juniper, izmišljenem oblikovalskem studiu. Na koncu sta dve najdražji ravni modelov na voljo samo skrbnikom, en agent deluje na ravni, ki ste jo izbrali, vi pa veste, kaj omejuje porabo in kje si ogledate, kaj je bilo porabljeno.",
+      "Nessie nima proračuna, ki bi ustavil delo pri znesku, ki ga nastavite. Krediti se plačajo vnaprej, delo, ki jih potrebuje, pa se ob izteku ustavi."
+    ],
+    "items": [
+      "Ste lastnik organizacije ali eden od njenih skrbnikov in upravljate njeno obračunavanje. Glejte <whoBills>Kdo lahko vidi obračunavanje</whoBills>.",
+      "Obračunavanje je nastavljeno za organizacijo. Glejte <setUp>Nastavitev obračunavanja</setUp>.",
+      "En agent, na katerem preizkusite raven. Glejte <firstAgent>Ustvarite prvega agenta in mu dodelite delo</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Primerjajte, koliko stanejo ravni",
+    "steps": [
+      "V levi vrstici izberite <strong>Admin</strong>, nato <strong>Modeli UI</strong>. Poiščite <strong>Ravni, izmed katerih ljudje izbirajo</strong>, ki našteje ravni od <strong>Nizka</strong> do <strong>Ultra</strong>.",
+      "Preberite vrstico v vsaki vrstici, ki pokaže, koliko odgovorov ali daljših opravil kupi določeno število kreditov. Višja raven jih kupi manj."
+    ],
+    "after": [
+      "Številke so ocene na podlagi sedanjih cen modelov, ne ponudba. Raven, na kateri piše <strong>Tukaj ni na voljo.</strong>, ni mogoče izbrati, zato jo lahko spodaj prezrete."
+    ]
+  },
+  "limit": {
+    "title": "2. Dražje ravni pustite samo skrbnikom",
+    "steps": [
+      "Na koncu vrstice <strong>Max</strong>, pod <strong>Organizacija</strong>, izberite <strong>Samo skrbniki</strong>.",
+      "Enako storite v vrstici <strong>Ultra</strong>. Vsaka sprememba se shrani takoj, ko jo izberete."
+    ],
+    "after": [
+      "Zdaj lahko agentu <strong>Max</strong> ali <strong>Ultra</strong> izberejo samo skrbniki. Kdor se je z agentom lahko pogovarjal prej, se lahko še vedno."
+    ]
+  },
+  "agent": {
+    "title": "3. Izberite raven za enega agenta",
+    "steps": [
+      "Izberite <strong>Admin</strong>, nato <strong>Agenti</strong> in pritisnite svojega agenta. Odpre se na zavihku <strong>O agentu</strong>.",
+      "Pod <strong>Model</strong> izberite <strong>Srednja</strong>, ki ustreza večini dela. Izbira se shrani, agent pa jo uporabi od svojega naslednjega zagona."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Nastavite, kaj omejuje porabo",
+    "steps": [
+      "Izberite <strong>Admin</strong>, nato <strong>Poraba + obračunavanje</strong>. Odpre se <strong>Krediti in obračunavanje</strong>. Preberite <strong>Stanje kreditov</strong>: to je znesek, ki ga lahko delo porabi, preden se ustavi.",
+      "Preberite vrstico pod <strong>Kupi kredite</strong> in <strong>Samodejno dopolnjevanje</strong>, ki pove, ali je samodejno dopolnjevanje vklopljeno. Pustite ga izklopljenega, da nič ne doda kreditov brez vas."
+    ],
+    "after": [
+      "Če samodejno dopolnjevanje pozneje vklopite, vsaka možnost, ki jo lahko izberete, navede, koliko največ bo dodala v enem mesecu."
+    ]
+  },
+  "usage": {
+    "title": "5. Poiščite, kaj je bilo porabljeno",
+    "steps": [
+      "Na <strong>Krediti in obračunavanje</strong> preberite <strong>Doslej zaračunano</strong> za zaračunane stroške tega obdobja.",
+      "Pritisnite <strong>Ogled obračunskih obdobij</strong>, nato pri mesecu <strong>Poglej obdobje</strong>. <strong>Obračun porabe</strong> našteje, kaj je porabilo kredite."
+    ],
+    "after": [
+      "Nova organizacija še nima obračunskega obdobja. Stran nato pokaže <strong>Obračunskih obdobij še ni na voljo.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Na strani <strong>Modeli UI</strong> vrstici <strong>Max</strong> in <strong>Ultra</strong> kažeta <strong>Samo skrbniki</strong>, pri <strong>Model</strong> vašega agenta pa je <strong>Srednja</strong>."
+    ],
+    "items": [
+      "Ne morete spremeniti, kdo sme izbrati raven: stolpec <strong>Organizacija</strong> lahko nastavijo samo lastniki organizacije in skrbniki. Glejte <access>Kdo lahko izbere raven</access>.",
+      "<strong>Kupi kredite</strong> in <strong>Samodejno dopolnjevanje</strong> ni mogoče pritisniti oziroma stran vam ni prikazana: vprašajte osebo, ki upravlja obračunavanje. Glejte <whoBills>Kdo lahko vidi obračunavanje</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Kaj sledi",
+    "items": [
+      "<budgets>Proračuni za krediti</budgets> pojasni, kaj prikazuje starejši proračun in zakaj ne ustavi dela.",
+      "<topUp>Kupite kredite ali nastavite samodejno dopolnjevanje</topUp>.",
+      "<levels>Ravni modelov</levels> in <thinking>Razmišljanje</thinking> pojasnita, kaj spremeni vsaka izbira.",
+      "<ownModel>Zaženite agenta na modelu na svojem računalniku</ownModel>, ki ne porablja kreditov vaše organizacije."
+    ]
+  }
+}

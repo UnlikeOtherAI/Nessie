@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Kontaktní formulář umožňuje lidem psát vašemu týmu z vašeho webu, aplikace nebo odkazu. Každá zpráva se uchová v Nessie, odesílatel se přidá do vašeho CRM a do seznamu formuláře a schránka týmu o ní může být informována."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Kontaktní formuláře</strong> vypíše formuláře týmu, nahoře s <strong>Nový kontaktní formulář</strong>.",
+      "Každý formulář má tři záložky: <strong>Formulář</strong>, <strong>Přidat na web</strong> a <strong>Zprávy</strong>.",
+      "Formulář, který je aktivní na webu, je také uveden v části <strong>Kanály</strong>, pokud je zapnuto <strong>Zobrazit v Kanálech</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Každý v týmu může vytvářet a měnit formuláře týmu.",
+      "Chcete-li dostávat e-mailem upozornění na zprávy a odesílat potvrzení marketingu, připojte schránku týmu. Viz <email>Firemní e-mailové adresy</email>.",
+      "Chcete-li, aby se odesílatelé přidávali do vašeho CRM, váš tým potřebuje své CRM. Bez něj se zpráva uchová tak či tak. Viz <crm>Kontakty a CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Vytvoření formuláře",
+    "steps": [
+      "Stiskněte <strong>Nový kontaktní formulář</strong>.",
+      "Dejte mu <strong>Název</strong> pro váš tým, zvolte <strong>Lidé se přidají do</strong> (vlastní nový seznam, nebo seznam jiného kontaktního formuláře) a <strong>Jazyk</strong>, poté stiskněte <strong>Vytvořit formulář</strong>.",
+      "Na záložce <strong>Formulář</strong> napište, co formulář říká: nadpis, řádek pod nadpisem, tlačítko a slova zobrazená po odeslání. Prázdné nastavení použije slova zobrazená šedě.",
+      "Nastavte <strong>Pole</strong>. Zvolte <strong>Přidat pole…</strong>, každému poli dejte <strong>Popisek</strong> a <strong>Druh</strong>, označte jej jako <strong>Povinné</strong>, pokud musí být vyplněno, a pole posouvejte nahoru nebo dolů.",
+      "V části <strong>Upozornit tuto schránku</strong> zvolte, kdo dostane e-mail u každé zprávy, nebo ponechte <strong>Nikdo nedostane e-mail</strong>.",
+      "V části <strong>Člověk se dostane na</strong> zvolte stránku s poděkováním v Nessie, nebo stránku na vašem webu. To platí, když web formulář odesílá přímo.",
+      "Zkontrolujte <strong>Náhled</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Výběr polí",
+    "text": [
+      "Druhy polí jsou tyto:"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, e-mailová adresa odesílatele.",
+      "<strong>Text</strong> a <strong>Zpráva</strong>, jeden řádek nebo delší poznámka.",
+      "<strong>Telefon</strong>.",
+      "<strong>Rozbalovací seznam</strong> a <strong>Přepínače</strong>, jedna volba z vašich možností. Napište jednu možnost na řádek.",
+      "<strong>Zaškrtávací políčko</strong> a <strong>Několik zaškrtávacích políček</strong>.",
+      "<strong>Políčko pro marketing</strong>, které žádá o souhlas s odesíláním marketingu."
+    ],
+    "after": [
+      "<strong>Ukládá se do</strong> uvádí pole CRM, do kterého se odpověď zapisuje. Pole může být také <strong>Jen ke zprávě</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Žádost o souhlas s marketingem",
+    "text": [
+      "Políčko pro marketing není nikdy povinné. Napsání vám není souhlas s marketingem, takže formulář plní jen seznamy, které vyžadují souhlas.",
+      "Kdo zaškrtne políčko, dostane potvrzovací e-mail. Kampaně pro seznam se k němu dostanou, až stiskne jeho odkaz. Pokud jej nestiskne do 30 dnů, zpráva ukáže <strong>Nikdy nepotvrzeno</strong>."
+    ]
+  },
+  "install": {
+    "title": "Přidání formuláře na váš web",
+    "steps": [
+      "Otevřete formulář a zvolte <strong>Přidat na web</strong>.",
+      "V části <strong>Kód pro vložení</strong> stiskněte <strong>Kopírovat kód</strong> a vložte jej na váš web tam, kde má formulář být.",
+      "Nebo sdílejte <strong>Odkaz na formulář</strong>, který otevře formulář na vlastní stránce. Hodí se pro aplikaci, zprávu nebo QR kód.",
+      "Pokud práci dělá vývojář nebo kódovací asistent, stiskněte <strong>Kopírovat zadání</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Co návštěvník vidí",
+    "text": [
+      "Návštěvník vyplní vaše pole a stiskne vaše tlačítko. Formulář pak místo polí ukáže vaše slova po odeslání. Prostý formulář odeslaný z vašeho vlastního webu je pošle na stránku s poděkováním v Nessie nebo na stránku, kterou jste zvolili.",
+      "Pokud je povinné pole prázdné nebo e-mailová adresa není platná, formulář to řekne. Pokud přijde příliš mnoho zpráv z jedné adresy, požádá, aby to zkusili později.",
+      "Proti botům má každý formulář skryté pole past, kontrolu, kterou prohlížeč provádí sám, a omezení, jak často může jedno místo odesílat."
+    ]
+  },
+  "messages": {
+    "title": "Čtení zpráv",
+    "steps": [
+      "Otevřete formulář a zvolte <strong>Zprávy</strong>.",
+      "Hledejte, nebo použijte <strong>Zobrazit</strong> pro výpis <strong>Vše</strong>, <strong>Nepřečtené</strong> nebo <strong>Chtějí marketing</strong>.",
+      "Stiskněte zprávu. Z ní můžete <strong>Odpovědět e-mailem</strong>, <strong>Otevřít záznam</strong> v CRM nebo <strong>Odstranit zprávu</strong>."
+    ],
+    "after": [
+      "Smazání zprávy ji odstraní pro všechny. Záznam v CRM a jeho místo v seznamu zůstanou.",
+      "E-mail do schránky týmu uvádí každou odpověď a odpověď na něj zapíše osobě."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Přijímá zprávy",
+        "meaning": "Formulář funguje."
+      },
+      {
+        "term": "Nepřijímá zprávy",
+        "meaning": "Seznam formuláře byl smazán. Zvolte jiný seznam na záložce <strong>Formulář</strong>."
+      },
+      {
+        "term": "Potvrzení odesláno",
+        "meaning": "Člověk zaškrtl políčko pro marketing a zatím nepotvrdil."
+      },
+      {
+        "term": "Marketing potvrzen",
+        "meaning": "Člověk potvrdil souhlas e-mailem."
+      },
+      {
+        "term": "Nikdy nepotvrzeno",
+        "meaning": "Potvrzení nebylo včas stisknuto."
+      },
+      {
+        "term": "Jednorázová adresa",
+        "meaning": "Adresa pochází z dočasné e-mailové služby."
+      },
+      {
+        "term": "Odesláno neobvykle rychle",
+        "meaning": "Formulář byl vyplněn rychleji, než to obvykle dělá člověk."
+      },
+      {
+        "term": "Odesláno mnohokrát",
+        "meaning": "Stejná adresa psala do kontaktních formulářů týmu již dříve za poslední den."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Tým může mít až 50 kontaktních formulářů.",
+      "Odpověď na jeden řádek může mít až 500 znaků a zpráva až 5 000.",
+      "Zprávy se mažou po roce. Záznamy v CRM zůstávají.",
+      "Smazání formuláře jej zastaví na vašem webu i na jeho odkazu a smaže jeho zprávy. Lidé, kteří jsou už v jeho seznamu, tam zůstanou.",
+      "Chcete-li místo toho sbírat přihlášení k newsletteru, použijte přihlašovací formulář. Viz <newsletters>Newslettery</newsletters>."
+    ]
+  }
+}

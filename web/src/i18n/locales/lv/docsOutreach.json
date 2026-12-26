@@ -69,7 +69,7 @@
       "Aizpildiet <strong>Nosaukumu</strong>, <strong>Kam tā paredzēta</strong> un <strong>Vispirms uzrakstīta</strong>, pēc tam nospiediet <strong>Izveidot veidni</strong>.",
       "Uzrakstiet tekstu katram kanālam. Teksts var būt līdz 1600 rakstzīmēm; e-pastam ir temats un ziņa.",
       "Nospiediet <strong>Pievienot valodu</strong> vai izmantojiet <strong>Tulkot…</strong> pirmajā valodā, lai pievienotu pārējās.",
-      "WhatsApp gadījumā atveriet teksta izvēlni un izvēlieties <strong>Iesniegt apstiprināšanai</strong>. Meta pārbauda katru WhatsApp tekstu, pirms tas var atvērt sarunu."
+      "WhatsApp teksta izmaiņas izvēlnē ir <strong>Iesniegt apstiprināšanai</strong>. Tas nedarbojas ar WhatsApp numuru, kas savienots zem <channels>Klientu kanāli</channels>."
     ],
     "after": [
       "Veidni var ievietot atbildē iesūtnē arī ar <strong>Ievietot veidni</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Izsūtne sasniedz ne vairāk kā 500 cilvēkus, un neviens nesaņem vairāk par vienu izsūtni 24 stundu laikā.",
       "Mārketinga īsziņām tiek automātiski pievienota atteikšanās rindiņa, bet mārketinga e-pastiem — atteikšanās saite.",
-      "Jūs varat iestatīt WhatsApp izsūtnes un iegūt to veidņu apstiprinājumu, bet WhatsApp izsūtnes vēl nav piegādātas. Pagaidām izmantojiet teksta vai e-pasta kanālus.",
+      "WhatsApp partijas vēl netiek piegādātas, un WhatsApp numuru, kas savienots zem <channels>Klientu kanāli</channels>, nevar iegūt apstiprinātus veidnes. Pagaidām izmantojiet īsziņu vai e-pastu.",
       "Izejošās ziņas darbojas teksta un e-pasta kanāliem. Personīgais asistents nesagatavo izejošās ziņas; to dara aģents kanālā."
     ]
   }

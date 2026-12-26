@@ -147,7 +147,7 @@
       "打开<dev>开发 → 模型偏好</dev>，决定已连接计算机上的规划、实现、快速修复和独立审查分别使用哪些模型及思考强度。",
       "用一个模型家族编写代码，再配另一个模型家族做对抗式审查，可以发现单一模型容易忽视的盲点。每当计算机上出现新模型时更新偏好——或直接通过 MCP 调整。",
       "默认情况下，对于容易撤销的小改动，CTO 智能体只请一位独立审查者。如果改动涉及登录、权限、计费、密钥或已存储的数据，或者风险不明确，它会请两位来自不同模型家族的审查者。您自己的审查规则始终优先。",
-      "除非您的项目另设上限，审查会在三轮后停止。如果仍有严重问题，智能体会附上建议交由您决定，而不是再开始一轮。"
+      "除非您的项目设定了上限，否则审查会反复进行，直到没有严重问题且所有约定的检查都通过。如果同一个问题反复出现，智能体会换一种做法。只有需要您来决定时，它才会找您。"
     ]
   },
   "learning": {
@@ -225,6 +225,16 @@
       [
         "<strong>基于追踪的复盘诊断</strong><br/>检查近期工具错误热点、重复重试循环以及规则生效前后的影响",
         "<code>nessie_retro_run_traces</code>",
+        "只读<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>编程会话</strong><br/>读取 T3 会话，启动并整理讨论串，并请求导入更早的 T3 历史记录。批准、登记以及在电脑上的确认仍由你本人完成",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "读 / 写<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>构建</strong><br/>列出团队的构建并读取其中一个。只有具备控制权的人才能在 Nessie 中该构建的页面上停止构建",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
         "只读<br/><code>coding_sessions_read</code>"
       ]
     ],

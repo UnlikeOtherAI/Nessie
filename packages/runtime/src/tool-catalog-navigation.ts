@@ -73,6 +73,21 @@ const recoveryFor = (entry: CatalogSelectionEntry): CatalogNavigationCall =>
     : { action: 'open', capabilityId: entry.capabilityId ?? entry.id,
       ...(entry.groupId ? { groupId: entry.groupId } : {}) }
 
+/** The requested names this run has no operation for, bounded for a result. */
+const namesNotFound = (ids: readonly string[]) => {
+  const unknown: string[] = []
+  for (const id of ids) {
+    if (bytes([...unknown, bounded(id)]) > 1_500) break
+    unknown.push(bounded(id))
+  }
+  return { unknown, unknownCount: ids.length, omittedCount: ids.length - unknown.length }
+}
+
+/** What a load that found the other names says about these. */
+export const unknownOperations = (ids: readonly string[]) => ids.length ? { ...namesNotFound(ids),
+  unknownAdvice: 'No operation of this run has these exact names. '
+    + 'Do not guess again: search for what you need, or go on without it.' } : {}
+
 const selectionError = (all: readonly CatalogSelectionEntry[], args: Record<string, unknown>,
   field: Field, requestedId: string, referenceOnly = false, unknown: string[] = []): ToolCatalogResult => {
   const capabilityId = typeof args.capabilityId === 'string' ? args.capabilityId : undefined
@@ -94,15 +109,7 @@ const selectionError = (all: readonly CatalogSelectionEntry[], args: Record<stri
     advice: 'Use the exact IDs and supported calls below; references are read with open and cannot be loaded. '
       + 'Recovery does not load or execute anything. Follow nextCursor to null for all available children.',
   }
-  if (unknown.length) {
-    error.unknown = []
-    error.unknownCount = unknown.length
-    for (const id of unknown) {
-      if (bytes([...error.unknown, bounded(id)]) > 1_500) break
-      error.unknown.push(bounded(id))
-    }
-    error.omittedCount = unknown.length - error.unknown.length
-  }
+  if (unknown.length) Object.assign(error, namesNotFound(unknown))
   // Keep complete exact IDs in actionable metadata. Never return a truncated recovery call.
   for (const entry of matches) {
     const recovery = recoveryFor(entry)
@@ -146,6 +153,8 @@ export const validateCatalogNavigation = (source: Source,
   if ((action === 'load' || action === 'release') && ids.length) {
     const admitted = new Set(source.operations.map((entry) => entry.descriptor.toolName))
     const unknown = ids.filter((id) => !admitted.has(id))
+    // One wrong name does not cost the others: the load activates them and names the wrong one.
+    if (action === 'load' && unknown.length < ids.length) return null
     return unknown.length ? selectionError(metadata(source), { ...args, capabilityId: undefined },
       'operationIds', unknown[0]!, false, unknown) : null
   }

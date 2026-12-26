@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Vendosni një flluskë bisede në faqen tuaj të uebit, lejoni një agjent t’i përgjigjet një vizitori nga shënimet tuaja, pastaj merrni bisedën përsipër dhe përgjigjuni vetë. Do të keni një kanal të vetëm që funksionon, mesazhet e të cilit arrijnë në kutinë hyrëse të Klientëve. Shembulli është një kafene e quajtur Juniper Café."
+    ],
+    "items": [
+      "Një faqe interneti që mund ta redaktoni, ose dikush që mund të ngjisë një rresht kodi në të.",
+      "Një hapësirë te Dokumentet me <strong>Dukshmërinë</strong> të vendosur në <strong>Organizata</strong>, që mban një faqe të publikuar me orarin tuaj të hapjes. Shihni <space>Krijoni një hapësirë</space> dhe <publish>Shkruani dhe publikoni</publish>.",
+      "Çdo anëtar i ekipit mund t’i bëjë hapat e tjerë."
+    ]
+  },
+  "create": {
+    "title": "1. Krijoni bisedën",
+    "steps": [
+      "Hapni <strong>Klientët</strong> dhe zgjidhni <strong>+</strong> pranë <strong>Kutisë hyrëse</strong>. Dialogu <strong>Shto një kanal</strong> hapet.",
+      "Te <strong>Biseda në faqe</strong>, zgjidhni <strong>Shto bisedë në faqe</strong>. Një formular i shkurtër zë vendin e listës së kanaleve.",
+      "Emërtojeni <strong>Faqja Juniper Café</strong>, shkruani adresën e faqes suaj te <strong>Për cilën faqe është?</strong> dhe zgjidhni <strong>Krijo</strong>. Shkruajeni adresën saktësisht siç e shohin vizitorët, pa https://, sepse www.juniper.example dhe juniper.example numërohen si dy faqe. Faqja e dizajnit të bisedës hapet me një pamje paraprake."
+    ]
+  },
+  "agent": {
+    "title": "2. Lejoni një agjent të përgjigjet",
+    "text": [
+      "Nessie ka një agjent të integruar, Mbështetjen. Ai përgjigjet vetëm nga dosjet që i jepni dhe ia kalon bisedën ekipit tuaj kur përgjigja nuk gjendet aty."
+    ],
+    "steps": [
+      "Nën <strong>Kush përgjigjet</strong>, zgjidhni <strong>Lëre Mbështetjen të përgjigjet automatikisht</strong>. Mbështetja shfaqet nën <strong>Agjentët</strong> me rolin <strong>Përgjigjet automatikisht</strong>.",
+      "Nën <strong>Përgjigjet nga këto dosje</strong>, zgjidhni hapësirën tuaj nën <strong>Shto dosje</strong>. Emri i saj shfaqet mbi listë."
+    ]
+  },
+  "install": {
+    "title": "3. Vendoseni në faqen tuaj",
+    "steps": [
+      "Nën <strong>Vendoseni në faqen tuaj</strong>, zgjidhni <strong>Kopjo kodin</strong> dhe ngjitni rreshtin te faqja juaj pak para etiketës mbyllëse të body, pastaj publikoni faqen. Kushdo që e administron faqen mund ta bëjë këtë për ju.",
+      "Hapni faqen tuaj, klikoni flluskën e bisedës dhe dërgoni <strong>A jeni të hapur të dielën?</strong>. Përgjigja nga Mbështetja shfaqet në bisedë, dhe statusi i faqes së dizajnit ndryshon duke thënë se biseda është aktive në faqen tuaj."
+    ]
+  },
+  "answer": {
+    "title": "4. Përgjigjuni vetë",
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Kutia hyrëse</strong> › <strong>Të pacaktuara</strong> dhe hapeni bisedën. Një rresht në krye të bisedës thotë se përgjigjet automatike janë të ndezura.",
+      "Zgjidhni <strong>Merr përsipër</strong>. Agjenti ndalon së përgjigjuri në këtë bisedë.",
+      "Nën <strong>Përgjigju</strong>, shkruani <strong>Po, jemi të hapur të dielën nga ora nëntë deri në dy.</strong> dhe zgjidhni <strong>Dërgo</strong>. Vizitori e sheh mesazhin tuaj në bisedën në faqen tuaj."
+    ],
+    "after": [
+      "Për t’ia kthyer bisedën Mbështetjes, zgjidhni <strong>Rifillo përgjigjet automatike</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Pyetja e vizitorit, përgjigja e agjentit dhe përgjigja juaj janë të gjitha në një bisedë nën <strong>Kutia hyrëse</strong>. Nëse diçka mungon:"
+    ],
+    "items": [
+      "<strong>Nuk ka flluskë në faqen tuaj.</strong> Adresa nën <strong>Mbajeni të sigurt</strong> duhet të përputhet saktësisht me faqen. Kur një faqe refuzohet, faqja e dizajnit e emëron dhe ofron një buton për ta shtuar. <website>Vendosni një bisedë në faqen tuaj</website> ka më shumë.",
+      "<strong>Nuk ka përgjigje nga Mbështetja.</strong> Statusi i faqes së dizajnit thotë kur nuk është zgjedhur asnjë dosje ose kur asnjë agjent nuk përgjigjet. Kontrolloni që faqja në hapësirën tuaj të jetë e publikuar, që Nessie ta kërkojë."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vijon",
+    "items": [
+      "<services>Kush mund të përgjigjet dhe çfarë mund të bëjnë agjentët</services>",
+      "<inbox>Caktoni, zgjidhni dhe shkruani bisedat</inbox>",
+      "<crm>Mbani një regjistër të personave që shkruajnë</crm>",
+      "<outreach>Dërgoni një mesazh një liste kontaktesh</outreach>"
+    ]
+  }
+}

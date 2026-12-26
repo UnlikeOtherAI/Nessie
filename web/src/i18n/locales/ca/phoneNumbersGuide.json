@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "La teva empresa pot tenir els seus propis números de telèfon a Nessie per a SMS, trucades o les dues coses. Els SMS dels clients poden arribar a la safata de Clients o anar a un agent, i un agent pot contestar les trucades."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> › <strong>Números de telèfon</strong> té tres pestanyes: <strong>Números</strong>, <strong>Aplicacions</strong> i <strong>Trucades</strong>, amb <strong>Afegeix un número</strong> a dalt. És per als propietaris i administradors de l’organització.",
+      "<strong>Admin</strong> › <strong>Equips</strong> › el teu equip › <strong>Números de telèfon</strong> enumera els números del teu equip seleccionat i qui contesta cadascun.",
+      "Les trucades en què has participat són sota <strong>Les meves trucades</strong> a <strong>La teva configuració</strong> › <strong>Perfil</strong>.",
+      "Per llegir i respondre els SMS a Clients, afegeix el número com a canal. Vegeu <channels>Canals de clients</channels>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "La persona que afegeix un número ha de ser propietària o administradora de l’organització.",
+      "El teu servidor de Nessie necessita la seva connexió amb el proveïdor de SMS. Si no en té cap, la pantalla ho diu, i qui gestiona el servidor la pot configurar.",
+      "Ten a mà el nom legal, el número de registre i l’adreça de l’empresa que serà propietària del número, i els documents que demana el país.",
+      "Els SMS i les trucades d’un número d’equip es paguen amb els crèdits prepagats de l’equip. Vegeu <billing>Crèdits i facturació</billing>."
+    ]
+  },
+  "add": {
+    "title": "Afegeix un número",
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Números de telèfon</strong> i prem <strong>Afegeix un número</strong>.",
+      "Tria el país a <strong>De quin país ha de ser el número?</strong> Els països que necessiten una adreça local, o que tenen les normes sense confirmar, apareixen quan activis <strong>Mostra tots els països</strong>. Si una empresa ja ho ha sol·licitat abans, la pots triar a <strong>Empresa legal</strong>.",
+      "Si el país ofereix opcions, tria trucades, SMS o les dues coses, i després el <strong>Tipus de número</strong>: <strong>Mòbil</strong>, <strong>Local</strong>, <strong>Nacional</strong> o <strong>Gratuït</strong>. <strong>Vista prèvia dels números</strong> mostra fins a tres exemples. No estan reservats. Prem <strong>Següent</strong>.",
+      "Omple les dades de l’empresa i puja els documents que demana el país. Cada fitxer és un PDF, JPEG o PNG de menys de 5 MB. Les teves respostes es desen a mesura que avances.",
+      "Si demanen una verificació d’identitat, completa-la. Vegeu la secció sobre identitat més avall.",
+      "Indica un <strong>Correu de contacte de la sol·licitud</strong> i prem <strong>Envia la sol·licitud</strong>. El proveïdor envia les actualitzacions d’estat a aquesta adreça.",
+      "Quan la sol·licitud estigui aprovada, tria el teu número o números. Posa-li nom si vols, tria una adreça d’empresa si el número la necessita, i comprova el preu mensual.",
+      "Prem el botó que mostra quants números afegeixes i el preu mensual, i paga. Cada número és un pagament mensual separat."
+    ],
+    "after": [
+      "Si no apareixen els preus, tria la regió de facturació de la teva organització quan Nessie ho demani."
+    ]
+  },
+  "status": {
+    "title": "Segueix la teva sol·licitud",
+    "text": [
+      "Obre <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Aplicacions</strong> i prem una sol·licitud. Pots sortir mentre el proveïdor la revisa. Prem <strong>Comprova l’estat</strong> per tornar a preguntar. Per aturar una sol·licitud, tria <strong>Cancel·la la sol·licitud</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Esborrany",
+        "meaning": "Encara no s’ha enviat. Pots continuar on ho vas deixar."
+      },
+      {
+        "term": "Enviada o En revisió",
+        "meaning": "El proveïdor la està revisant."
+      },
+      {
+        "term": "Aprovada provisionalment",
+        "meaning": "La revisió no ha acabat. Espera a l’estat Aprovada abans de triar un número."
+      },
+      {
+        "term": "Cal fer alguna cosa",
+        "meaning": "Cal corregir alguna cosa. Obre la sol·licitud, canvia el que es demana i envia-la de nou."
+      },
+      {
+        "term": "Aprovat",
+        "meaning": "Pots triar un número."
+      },
+      {
+        "term": "Caducada",
+        "meaning": "L’aprovació s’ha acabat. Demana-ho a qui gestiona el teu servidor de Nessie."
+      },
+      {
+        "term": "Cancel·lada",
+        "meaning": "Tancada. Pots iniciar una sol·licitud nova per a la mateixa empresa i el mateix país."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Verifica la identitat del representant",
+    "text": [
+      "Algunes sol·licituds demanen que la persona que representa l’empresa demostri qui és, a <strong>Verifica la identitat del representant</strong>. Aquesta comprovació és separada de l’aprovació de la sol·licitud."
+    ],
+    "steps": [
+      "Ten a mà el document d’identitat original que es demana, i usa un dispositiu amb càmera.",
+      "Prem <strong>Inicia la verificació d’identitat</strong>.",
+      "Prem <strong>Obre en aquest dispositiu</strong>, o escaneja el codi amb un altre dispositiu.",
+      "Segueix les instruccions del proveïdor i llegeix el seu avís de consentiment abans de compartir res.",
+      "Torna a Nessie i prem <strong>Comprova l’estat</strong>. Tancar la pàgina del proveïdor no vol dir que estiguis verificat."
+    ],
+    "after": [
+      "L’enllaç caduca. Si passa, prem <strong>Obtén un enllaç de verificació nou</strong>. No comparteixis l’enllaç amb ningú."
+    ]
+  },
+  "team": {
+    "title": "Assigna el número a un equip i configura la missatgeria",
+    "text": [
+      "Un número pertany a un sol equip. Quan obres un número que no té equip mentre tens un equip seleccionat, Nessie l’assigna a aquell equip i després configura la missatgeria per si sola. La pàgina mostra <strong>Preparant el teu número</strong> mentre això s’executa, i continua si surts.",
+      "Si la configuració s’atura amb un missatge, prem <strong>Continua la configuració</strong>. Fins que la configuració no acabi, el número mostra <strong>Cal configurar-ho</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Tria de qui és el número",
+    "text": [
+      "Amb l’equip del número seleccionat, obre el número i tria a <strong>De qui és aquest número?</strong>: <strong>Número d’equip</strong>, <strong>El meu número personal</strong> o <strong>El número d’un altre company</strong>. Per passar un número personal a una altra persona, primer torna’l a fer número d’equip."
+    ]
+  },
+  "answering": {
+    "title": "Tria qui contesta els SMS i les trucades",
+    "steps": [
+      "Amb l’equip del número seleccionat, obre el número.",
+      "Sota <strong>On han d’anar els SMS entrants?</strong>, tria <strong>Safata de Clients</strong> o un agent. Un número personal ofereix l’Assistent personal d’aquella persona en lloc de la safata de Clients.",
+      "Sota <strong>Quin agent ha de contestar les trucades?</strong>, tria un agent, o <strong>Només SMS</strong> (<strong>Trucades desactivades</strong> en un número només de trucades) per no rebre cap trucada."
+    ],
+    "after": [
+      "Només els companys que han verificat el seu propi número de telèfon poden enviar SMS al número.",
+      "Triar un agent per als SMS li permet respondre per si sol, i l’autoritza a gastar els crèdits prepagats de l’equip en aquestes respostes.",
+      "Les trucades comencen desactivades. Activar-les no costa res per si sola. Les trucades i l’àudio en directe es facturen per minut, i l’ús del model es factura per tokens."
+    ]
+  },
+  "countries": {
+    "title": "A quins països pot enviar SMS un número",
+    "text": [
+      "Un número envia SMS dins del seu propi país. Per enviar SMS a altres països, escriu a <email/>. Encara poden arribar missatges de números estrangers, segons les operadores, però rebre’n un no et permet respondre."
+    ]
+  },
+  "calls": {
+    "title": "Veure i fer trucades",
+    "text": [
+      "Obre el número des de <strong>Admin</strong> › <strong>Equips</strong> › el teu equip › <strong>Números de telèfon</strong>. Les persones que gestionen el número veuen la seva llista de <strong>Trucades</strong>: l’altre número, <strong>Estat</strong>, <strong>Temps</strong>, <strong>Qui truca</strong>, <strong>Durada</strong> i <strong>Crèdits de telèfon</strong>."
+    ],
+    "items": [
+      "Amb les trucades activades, escriu un <strong>Número al qual trucar</strong> i prem <strong>Truca</strong>. El número al qual truques ha de ser del mateix país que el teu.",
+      "Mentre una trucada sona o està connectada, pots prémer <strong>Finalitza la trucada</strong>. Una trucada connectada es pot passar amb <strong>Transfereix</strong>.",
+      "<strong>Historial de trucades</strong> mostra què ha dit l’agent, a les persones que van participar en la trucada. La veu de qui truca no es grava i no hi ha reproducció.",
+      "<strong>Les meves trucades</strong> a <strong>La teva configuració</strong> › <strong>Perfil</strong> enumera les trucades en què has participat."
+    ]
+  },
+  "usage": {
+    "title": "Revisa l’ús de trucades i el crèdit",
+    "text": [
+      "A <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Trucades</strong>, tria un <strong>Mes</strong> per veure el nombre de trucades, el temps connectat, els minuts facturats i els crèdits de telèfon de cada persona. Els tokens del model es cobren per separat."
+    ],
+    "items": [
+      "No hi ha cap límit de trucades per configurar. Una trucada dura mentre els crèdits prepagats de l’equip la cobreixin, fins a quatre hores.",
+      "Si s’acaben els crèdits, qui truca sent tres pitits curts cap a un minut abans del final, l’agent es acomiada i la llista mostra <strong>Acabada: s’han acabat els crèdits</strong>. Una trucada que arriba a les quatre hores mostra <strong>Acabada: s’ha arribat a la durada màxima</strong>.",
+      "Sota <strong>SMS prepagats</strong> en un número d’equip, pots reservar crèdits existents de l’equip per als SMS entrants: escriu una quantitat a <strong>Crèdits addicionals per als SMS entrants</strong> i prem <strong>Reserva crèdits</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Atura o allibera un número",
+    "steps": [
+      "Obre el número des de <strong>Admin</strong> › <strong>Números de telèfon</strong>.",
+      "Sota <strong>Atura o allibera</strong>, prem <strong>Atura l’enviament</strong> o, en un número només de trucades, <strong>Atura les trucades</strong>. El lloguer mensual continua.",
+      "Per deixar el número, prem <strong>Allibera el número</strong>. Les trucades i els missatges futurs s’aturen, i potser no podràs recuperar el mateix número."
+    ],
+    "after": [
+      "<strong>Edita el número</strong> sota <strong>Detalls del número</strong> canvia el seu nom i la descripció. Els canvis es desen sols."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un número es cobra cada mes. Els SMS i les trucades es cobren a més.",
+      "Un SMS llarg es pot dividir en diversos segments facturats.",
+      "Un número alliberat no pot rebre trucades ni enviar o rebre SMS.",
+      "La trucada d’emergència i la identificació de qui truca són configuracions del proveïdor. No es gestionen a Nessie."
+    ]
+  }
+}

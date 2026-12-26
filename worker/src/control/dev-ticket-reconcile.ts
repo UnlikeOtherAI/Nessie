@@ -86,12 +86,17 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
   if (remote.credentialDigest !== link.credentialDigest) return
   const { client } = remote
-  const threadId = link.threadId ?? await client.findLaunch(writer.intent.t3ProjectId, '[' + id + ']')
+  const threadId = link.threadId ?? await client.findLaunch(writer.intent.t3ProjectId,
+    // Launches from before the title was kept carry their id in it.
+    writer.intent.threadTitle ?? '[' + id + ']', writer.branch)
   if (!threadId) return
   let receipt: { threadId: string; archived: boolean; missing?: boolean } = { threadId, archived: true }
+  // Where the ticket's next session continues, also when nobody read this one.
+  let worktree: string | null = null
   try {
     const { thread } = await client.read(threadId, { limit: 1 }, 50)
     if (thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
+    if (thread.branch === writer.branch) worktree = thread.worktreePath ?? null
     if (!thread.archived || thread.activeRunId) {
       const cancelled = await db.$transaction(async tx => {
         const all = await physicalT3OrganizePolicy(tx, {
@@ -116,7 +121,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     await lockT3PhysicalThread(tx, receipt.threadId)
     await lockT3WriterRows(tx, [writer])
     if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now(),
-        pending_turn = NULL, intent = intent - 'sealedStart',
+        pending_turn = NULL, intent = intent - 'sealedStart', worktree = coalesce(worktree, ${worktree}),
         shutdown = ${JSON.stringify(receipt)}::jsonb, session_id = ${receipt.threadId}, pending_digest = NULL
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NOT NULL
         AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid

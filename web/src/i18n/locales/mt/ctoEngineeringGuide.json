@@ -147,7 +147,7 @@
       "Iftaħ <dev>Żvilupp → Preferenzi tal-mudelli</dev> biex tiddeċiedi liema mudelli u livelli ta’ sforz jieħdu ħsieb l-ippjanar, l-implimentazzjoni, tiswijiet veloċi u reviżjonijiet indipendenti fuq il-kompjuters konnessi tiegħek.",
       "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP.",
       "B’mod awtomatiku, aġent CTO jitlob reviżur indipendenti wieħed għal bidla żgħira li tista’ titreġġa’ lura faċilment. Jitlob tnejn, minn familji ta’ mudelli differenti, meta bidla tmiss id-dħul, il-permessi, il-kontijiet, is-sigrieti jew id-data maħżuna, jew meta r-riskju ma jkunx ċar. Ir-regoli ta’ reviżjoni tiegħek dejjem jiġu l-ewwel.",
-      "Reviżjoni tieqaf wara tliet rawnds sakemm il-proġett tiegħek ma jistabbilixxix limitu ieħor. Jekk tibqa’ problema serja, l-aġent iġibha quddiemek b’rakkomandazzjoni minflok jibda rawnd ieħor."
+      "Ir-reviżjoni tirrepeti ruħha sakemm ma tibqa’ l-ebda problema serja u jgħaddu l-kontrolli kollha miftiehma, sakemm il-proġett tiegħek ma jistabbilixxix limitu. Jekk l-istess problema tibqa’ terġa’ tiġi, l-aġent jipprova approċċ ieħor. Jiġi għandek biss meta d-deċiżjoni tkun tiegħek."
     ]
   },
   "learning": {
@@ -225,6 +225,16 @@
       [
         "<strong>Dijanjostika tar-retro bbażata fuq traċċi</strong><br/>Eżamina fejn l-għodod qed jfallu l-aktar, loops ta’ retry ripetuti u l-impatt qabel/wara tar-regoli",
         "<code>nessie_retro_run_traces</code>",
+        "Qari<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sessjonijiet tal-kodiċi</strong><br/>Aqra sessjonijiet T3, ibda u organizza ħjut, u itlob li timporta l-istorja T3 ta' qabel. L-approvazzjoni, ir-reġistrazzjoni u l-konferma fuq il-kompjuter jibqgħu f'idejk",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Qari / Kitba<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Elenka l-builds tat-tim u aqra wieħed minnhom. Persuna b'kontroll biss tista' twaqqaf build, fuq il-paġna tiegħu f'Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
         "Qari<br/><code>coding_sessions_read</code>"
       ]
     ],

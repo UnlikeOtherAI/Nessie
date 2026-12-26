@@ -10,17 +10,22 @@
     "access": "UOA deve poter recuperare la configurazione firmata e le chiavi pubbliche dell’API tramite HTTPS a un indirizzo pubblico. Se l’API ha solo un indirizzo privato, verifica i servizi separatamente e dimmi cosa impedisce l’accesso."
   },
   "needs": {
-    "heading": "Esegui Nessie sulla tua macchina",
-    "intro": "Per collegare un computer a un team esistente, <computers>installa Nessie Computer</computers>. Per eseguire l’intera piattaforma, segui i passaggi qui sotto.",
-    "open": "Quando i servizi sono pronti, apri <app>Nessie</app> su questa macchina. Usa il link di configurazione privato fornito dall’API per creare il primo account proprietario. Non esporre questa installazione locale all’internet pubblica.",
+    "heading": "Installa Nessie sul tuo computer",
+    "intro": "Questo fa girare l’intera piattaforma su una macchina, per usarla su quella macchina. Per collegare invece un computer a un team esistente, <computers>installa Nessie Computer</computers>. Ti serve:",
+    "open": "Apri <app>Nessie</app> su questa macchina. Per creare il primo account, apri il link di configurazione una tantum scritto nel registro privato. Tieni questa installazione fuori dalla rete pubblica. Il registro si trova in:",
     "production": "Distribuzione su un server",
     "items": [
       "<strong>PostgreSQL con <code>pgvector</code>.</strong> È obbligatorio e non sostituibile: le migrazioni eseguono <code>CREATE EXTENSION vector</code> e creano colonne <code>vector(1024)</code>. In produzione viene usato <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 e pnpm.</strong> Ogni Dockerfile in <code>infrastructure/docker/</code> usa <code>node:22-slim</code> come base e il repository fissa la versione del gestore dei pacchetti nel <code>package.json</code> alla radice (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 o 24 e pnpm.</strong> Ogni Dockerfile in <code>infrastructure/docker/</code> si basa su <code>node:22-slim</code>, e il repository fissa il suo gestore di pacchetti nel <code>package.json</code> radice (<code>pnpm@10.22.0</code>).",
       "<strong>Un endpoint di modello compatibile con OpenAI e una chiave per accedervi.</strong> Sia gli agenti sia gli embedding lo utilizzano. Vedi «Configurare l'inferenza» più avanti.",
       "<strong>Archiviazione a oggetti compatibile con S3</strong>, per ogni distribuzione diversa da quella di sviluppo locale. I caricamenti su disco locale vengono rifiutati fuori dalla modalità <code>local</code> e il rifiuto causa un errore di avvio, non un avvio degradato: vedi «Una macchina o un cloud gestito»."
     ],
-    "tooling": "Docker e un reverse proxy sono necessari per la procedura con container descritta più avanti; per qualsiasi servizio raggiungibile da Internet servono anche un dominio e TLS."
+    "tooling": "Docker e un reverse proxy sono necessari per la procedura con container descritta più avanti; per qualsiasi servizio raggiungibile da Internet servono anche un dominio e TLS.",
+    "ports": "Le porte 5454 e 5455 devono essere libere, oppure imposta <code>NESSIE_API_PORT</code> e <code>NESSIE_ADMIN_PORT</code> su altre due porte libere e usa l’indirizzo che lo script stampa. Eseguilo come utente normale, non come root, e sempre con lo stesso utente. Usa una copia fresca del repository e un terminale che non contenga credenziali di un’altra installazione. Non ti serve un account GitHub né un account Remember.",
+    "run": "Clona il repository ed esegui lo script di installazione. Installa i pacchetti fissati, compila Nessie, avvia PostgreSQL in Docker, prepara il database e avvia l’app. Lascia aperto il terminale:",
+    "ready": "Attendi il messaggio che Nessie è pronto. Poi controllalo da un secondo terminale. Un’installazione funzionante risponde con <code>\"ready\":true</code>. Questo controlla Nessie e il suo database, non un modello o un altro servizio che colleghi:",
+    "owner": "Crea l’account proprietario con il tuo indirizzo email e una password che non usi altrove. Non condividere mai il link o il registro. Se il link è scaduto, ferma l’app e avviala di nuovo per ottenerne uno nuovo.",
+    "failed": "Se lo script si ferma prima che Nessie sia pronto, leggi lo stesso registro."
   },
   "components": {
     "heading": "I componenti e come si integrano",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Configurare l'inferenza",
     "chat": "La chat è compatibile con OpenAI. <code>NESSIE_MODEL_BASE_URL</code> è l'endpoint, <code>NESSIE_MODEL_API_KEY</code> è il bearer token e <code>NESSIE_MODEL_PROVIDER</code> indica l'adattatore: Nessie compila adattatori per <code>openai</code>, <code>kimi</code> e <code>deepseek</code> e raggiunge gli altri provider tramite il connettore generico compatibile con OpenAI. <code>NESSIE_MODEL_NAME</code> imposta il modello predefinito della distribuzione, ma la selezione del modello del singolo agente ha comunque la precedenza.",
-    "embeddings": "<strong>Gli embedding sono instradati separatamente</strong>, perché il provider della chat potrebbe non offrirli: DeepSeek, per esempio, non ha un endpoint per gli embedding. Ogni campo <code>NESSIE_EMBEDDING_*</code> non impostato eredita il valore del provider della chat, quindi una distribuzione che non ne imposta nessuno genera gli embedding tramite l'endpoint della chat. Imposta <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> e, su un proxy che instrada per servizio, il segmento del servizio, quando il provider della chat non può generare embedding. Una configurazione errata non produce un errore evidente: il richiamo della memoria e la ricerca nella base di conoscenza ripiegano su un canale lessicale e continuano a funzionare, registrando <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Gli embedding sono instradati separatamente</strong>, perché il provider della chat potrebbe non offrirli: DeepSeek, per esempio, non ha un endpoint per gli embedding. Ogni campo <code>NESSIE_EMBEDDING_*</code> non impostato eredita il valore del provider della chat, quindi una distribuzione che non ne imposta nessuno genera gli embedding tramite l'endpoint della chat. Imposta <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> e, su un proxy che instrada per servizio, il segmento del servizio, quando il provider della chat non può generare embedding. Una configurazione errata non produce un errore evidente: il richiamo della memoria e la ricerca nella base di conoscenza ripiegano su un canale lessicale e continuano a funzionare, registrando <code>kb_search: query embedding failed</code>.",
+    "local": "Un’installazione su un solo computer usa Ollama sulla stessa macchina, a meno che tu non imposti questi valori. Vedi <local>Assegna un modello agli agenti</local>."
   },
   "signIn": {
     "mobileLaunch": "Se devi accedere di nuovo, l’app apre la schermata di accesso. Usa il selettore in alto per cambiare squadra in tutta l’app. Se cambi il tema o la modalità concentrazione su un dispositivo, la modifica appare anche sugli altri dispositivi da cui hai effettuato l’accesso.",
@@ -150,6 +156,52 @@
     "title": "Trova il team a cui sei stato invitato",
     "text": [
       "Se non puoi vedere il team dopo l'accesso, verifica che hai usato l'account invitato e apri di nuovo l'invito originale. Se ancora non riesci ad entrare, chiedi alla persona che ti ha invitato di verificare l'indirizzo e il tuo accesso al team."
+    ]
+  },
+  "choose": {
+    "title": "Scegli come eseguire Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Lo eseguiamo noi e tu accedi dal tuo browser. Inizia con <cloud>Inizia con Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Un computer tuo",
+        "meaning": "L’intera piattaforma su una macchina Linux o macOS, per l’uso su quella macchina. Vedi <local>Installa Nessie sul tuo computer</local>."
+      },
+      {
+        "term": "Un server per il tuo team",
+        "meaning": "Lo esegui sulla tua infrastruttura con single sign-on, un dominio e archiviazione a oggetti. Vedi <server>Distribuzione su un server</server>."
+      },
+      {
+        "term": "Collega solo un computer",
+        "meaning": "Il tuo team ha già Nessie e vuoi che i suoi agenti lavorino sulla tua macchina. <computers>Installa Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Se esegui Nessie da solo, la <licence>Licenza Nessie Source</licence> stabilisce i termini: ottieni ogni funzione con qualsiasi numero di persone e agenti, paghi il tuo hosting e i servizi che colleghi, e alcune organizzazioni hanno bisogno di una licenza a pagamento."
+    ]
+  },
+  "localModel": {
+    "title": "Assegna un modello agli agenti",
+    "text": [
+      "Nessie si avvia e puoi creare l’account proprietario senza un modello, ma gli agenti ne hanno bisogno per rispondere. Per impostazione predefinita un’installazione locale usa <ollama>Ollama</ollama> sulla stessa macchina, a questo indirizzo:"
+    ],
+    "steps": [
+      "Installa e avvia Ollama.",
+      "In un altro terminale, scarica il modello di chat e il modello di embedding. Lo script di installazione non li scarica."
+    ],
+    "after": [
+      "Per usare un altro fornitore, imposta <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> e <code>NESSIE_MODEL_API_KEY</code> prima di avviare Nessie. Il modello di embedding deve restituire 1,024 numeri. Vedi <inference>Configurare l’inferenza</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Arresta, riavvia e fai una copia di sicurezza",
+    "text": [
+      "Premi Ctrl+C nel primo terminale per fermare Nessie. Per avviarlo di nuovo, esegui questo dalla copia del repository:"
+    ],
+    "after": [
+      "Prima di aggiornare, fai una copia di sicurezza di due cose insieme: il database, che si trova nel suo volume Docker, e l’intera cartella <code>~/.nessie/self-host</code>, che contiene i file caricati e le chiavi che sbloccano i dati protetti. Tieni le copie private. Se rimuovi il volume o perdi le chiavi, i dati potrebbero non essere recuperabili."
     ]
   }
 }

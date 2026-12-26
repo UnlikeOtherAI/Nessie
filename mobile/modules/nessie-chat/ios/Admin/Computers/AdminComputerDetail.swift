@@ -149,12 +149,12 @@ struct AdminComputerDetail: View {
         }
       }
       if data.record["ownerConfirmationNeeded"].yes {
-        NessieNotice(adminText("computerPage.ownerConfirmation.body"), tone: .warning)
+        NessieNotice(adminText("computerPage.ownerConfirmation.body"), tone: .warning).nessiePageMargin()
         AdminComputerButton(
           title: adminText("computerPage.ownerConfirmation.action"), busy: actions.busy == "confirm"
         ) { confirmOwnership() }
       }
-      if let error = actions.error { NessieNotice(error, tone: .danger) }
+      if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
       NessieTabStrip(selection: $tab, tabs: tabs(data))
     }
   }

@@ -75,7 +75,7 @@
       "Beschreiben Sie die Aufgabe unter <strong>Was soll Codex tun?</strong> und drücken Sie <strong>Starten</strong>.",
       "Der Dialog zeigt <strong>Codex wird gestartet auf …</strong> und öffnet dann die Sitzung. Senden Sie Folgenachrichten, drücken Sie <strong>Unterbrechen</strong>, um einen Durchgang zu stoppen, und <strong>Schließen</strong>, um die Sitzung zu beenden, wie bei jeder anderen Sitzung."
     ],
-    "assistant": "Wählen Sie unter <strong>Einstellungen → Modell</strong> das Modell des persönlichen Assistants aus. Läuft das Modell auf einem lokalen Host, prüfen Sie, ob dieser online ist. Das Startfenster verwendet Codex auf dem ausgewählten Computer. Wenn der Start eine Genehmigung erfordert oder Nessie nicht feststellen kann, ob Codex gestartet wurde, wählen Sie <strong>Unterhaltung öffnen</strong> und prüfen Sie die Antwort des Assistants, bevor Sie es erneut versuchen.",
+    "assistant": "Wählen Sie das Modell des persönlichen Assistenten unter <strong>Info → Modell</strong>. Wenn dieses Modell auf einem lokalen Host läuft, prüfen Sie, ob der Host online ist. Wenn die Programmiersitzung eine Freigabe braucht oder Nessie nicht erkennen kann, ob sie gestartet ist, wählen Sie <strong>Unterhaltung öffnen</strong> und prüfen die Antwort des Assistenten, bevor Sie erneut starten.",
     "before": "Erlauben Sie Ihrem persönlichen Assistant auf dem Computer den Zugriff unter <strong>Agents</strong>. Wenn <strong>Neue Sitzung</strong> nicht verfügbar ist, folgen Sie dem Hinweis auf der Computerseite. Verbinden Sie einen Offline-Computer erneut, setzen Sie einen pausierten Computer in Nessie Computer fort oder fügen Sie einen fehlenden erlaubten Ordner hinzu. Wenn die Startanfrage Nessie nicht erreicht hat und im Dialog <strong>Erneut versuchen</strong> angeboten wird, wählen Sie es, um dieselbe Anfrage erneut zu senden. Wenn der Computer den Ordner nicht öffnen kann, korrigiere den Unterordner oder wähle einen anderen Ordner und starte die Sitzung erneut."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Der Tab Personen eines Computers in Nessie: ein Schalter für alle im Team, der Eigentümer und eine Person mit Darf nutzen sowie ein Projekt.",
       "caption": "Unter Personen wird festgelegt, wer den Computer nutzen darf; unter Agenten, welche Agenten."
     }
+  },
+  "unattended": {
+    "title": "Agenten Tickets bearbeiten lassen, während Sie abwesend sind",
+    "text": [
+      "Einen Agenten für einen Computer einzuschalten ist die Erlaubnis, dort Tickets zu bearbeiten. Es gibt keine separate Berechtigung zu vergeben und nichts anderes zu erneuern."
+    ],
+    "steps": [
+      "Öffnen Sie den Computer unter <strong>Admin</strong> › <strong>Computer</strong> und wählen Sie <strong>Agenten</strong>.",
+      "Schalten Sie den Agenten ein, der Ihre Tickets bearbeitet.",
+      "Richten Sie den Ticket-Workflow auf dem Board des Projekts mit <strong>Mit dem Projektmanager einrichten</strong> ein.",
+      "Um zu stoppen, dass der Agent auf diesem Computer arbeitet, schalten Sie ihn wieder aus. Er sendet dort keine weiteren Befehle und schließt seine Ticket-Sitzungen auf dem Computer."
+    ],
+    "after": [
+      "Die Ticketarbeit läuft unter dem Konto des Computers mit dessen Git- und Programmieranmeldungen. Fragen zur Technik und Freigaben kommen weiterhin zu Ihnen, außer der Besitzer des Computers hat dem Ticket-Agenten erlaubt, seine eigenen Fragen zu beantworten. Sie stoppen ihn, indem Sie ihn ausschalten. Nichts beendet die Ticketarbeit nach einer bestimmten Anzahl von Stunden oder einem Ausgabenbetrag.",
+      "Die Liste <strong>Dauerhafter Zugriff</strong> im Reiter <strong>Aktivität</strong> eines Computers enthält nur frühere Einträge. Dort müssen Sie nichts einstellen."
+    ]
   }
 }

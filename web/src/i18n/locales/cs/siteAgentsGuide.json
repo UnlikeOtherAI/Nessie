@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "K čemu slouží agenti webů",
+    "text": [
+      "Agent webu je chatovací asistent, který přidáte na web nebo webový produkt. Pomáhá člověku se stránkou, na které je: umí ji vysvětlit, vyplnit pole a použít ovládací prvky, zatímco se na to člověk dívá.",
+      "Každý web má vlastního agenta a vlastní nastavení a na web přidáte jeden řádek skriptu."
+    ]
+  },
+  "where": {
+    "title": "Kde je najdete",
+    "text": [
+      "Přepněte se do týmu, který bude agenta webu vlastnit, otevřete <strong>Správa</strong> a zvolte <strong>Agenti webů</strong>. Je to také karta vedle vašich agentů. Seznam ukazuje u každého <strong>Název produktu</strong>, <strong>Adresu webu</strong> a <strong>Stav</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Musíte být vlastník nebo správce organizace. Každý agent webu patří k týmu, který jste vybrali.",
+      "Potřebujete web běžící přes HTTPS, jehož stránky a zásady zabezpečení obsahu můžete měnit.",
+      "Lidé, kteří chat používají, potřebují účet Nessie a tým, pokud váš produkt neručí za své vlastní návštěvníky. Popisujeme to níže."
+    ]
+  },
+  "add": {
+    "title": "Přidejte agenta webu",
+    "steps": [
+      "V části <strong>Agenti webů</strong> zvolte <strong>Přidat agenta webu</strong>.",
+      "Zadejte <strong>Název produktu</strong>, 2 až 80 znaků. Chat pro návštěvníky zná agenta pod tímto názvem.",
+      "Zadejte <strong>Adresu webu</strong>: přesný původ vašeho webu, jak je popsáno v části Které adresy fungují.",
+      "Zapněte <strong>Dostupný v Nessie</strong>, pokud s tímto agentem má chatovat také váš tým v Nessie a dostat nástroje nebo plány. <strong>Otevřít agenta</strong> vás pak přesune do jeho nastavení.",
+      "Přidejte <strong>Poznámky k nastavení</strong>, pokud si chcete o webu nechat poznámky pro správce. Chat na vašem webu je nečte.",
+      "Zvolte <strong>Uložit nastavení</strong>. Chcete-li ho později změnit, otevřete agenta, upravte <strong>Nastavení produktu</strong> a zvolte <strong>Uložit změny</strong>."
+    ],
+    "after": [
+      "Uložení nespustí zkušební období ani předplatné."
+    ]
+  },
+  "install": {
+    "title": "Vložte skript na svůj web",
+    "steps": [
+      "Otevřete agenta webu a najděte <strong>Instalace na váš web</strong>.",
+      "Zkopírujte <strong>Instalační skript</strong>. Vypadá jako řádek níže, s vaším vlastním identifikátorem instalace místo zástupného textu.",
+      "Přidejte ho na stránky, kde mají lidé moci požádat o pomoc, a pak načtěte jednu z těchto stránek."
+    ],
+    "after": [
+      "Skript se ve výchozím nastavení zobrazí jako vlastní tlačítko, které otevře chat. Chcete-li chat umístit do vlastního prvku, přidejte <code>data-mount</code> s id tohoto prvku a <code>data-launcher=\"false\"</code>. Skript lze načíst na libovolném počtu stránek; každé nové úplné načtení stránky spustí nový chat."
+    ]
+  },
+  "address": {
+    "title": "Které adresy fungují",
+    "items": [
+      "Použijte přesný původ: <code>https://</code>, název hostitele a port, pouze pokud není obvyklý.",
+      "Vynechte cesty, parametry dotazu a zástupné znaky. Koncové lomítko je přijato.",
+      "Každá subdoména je samostatná adresa. Skript zaregistrovaný pro jednu z nich na jiné nefunguje.",
+      "Adresa musí používat HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Povolte to ve svých zásadách zabezpečení obsahu",
+    "text": [
+      "Pokud váš web posílá zásady zabezpečení obsahu, musí povolit skript, jeho připojení k API a rámec chatu. Na Nessie Cloud to znamená tyto položky:"
+    ],
+    "after": [
+      "Tlačítko chatu používá také vložené styly, takže zásady, které je zakazují, je musí pro něj povolit, aby se tlačítko zobrazilo správně. Pokud hostujete Nessie sami, použijte adresy svého API a webové aplikace."
+    ]
+  },
+  "signIn": {
+    "title": "Jak se návštěvník přihlásí",
+    "steps": [
+      "Návštěvník otevře chat a uvidí <strong>Chcete-li používat chat, přihlaste se.</strong> Zvolí <strong>Přihlásit se</strong>.",
+      "V okně <strong>Připojit chat Nessie</strong> se přihlásí pomocí UnlikeOtherAI, zvolí <strong>Týmový</strong> a klikne na <strong>Pokračovat</strong>.",
+      "Vrátí se na web a může položit svou otázku."
+    ],
+    "after": [
+      "Váš web nikdy nedostane jeho přihlašovací údaje ani profil. Web, jehož vlastní přihlášení funguje s Nessie, může předat tým, který si člověk už zvolil, takže tyto kroky přeskočí. Vaši vývojáři musí toto propojení vytvořit."
+    ]
+  },
+  "visitors": {
+    "title": "Nechte dovnitř návštěvníky svého produktu",
+    "text": [
+      "Návštěvníci bez účtu Nessie mohou dostat nápovědu ke stránce, pokud je váš produkt už ověřil. Vyžaduje to práci vašich vývojářů: server produktu musí podepisovat krátkodobé tokeny soukromým klíčem, který odpovídá veřejnému klíči, jenž zde zaregistrujete."
+    ],
+    "steps": [
+      "Přihlaste se do Nessie pomocí UnlikeOtherAI jako správce a otevřete agenta webu.",
+      "V části <strong>Přihlášení návštěvníci produktu</strong> zadejte <strong>Neprůhledný identifikátor organizace produktu</strong>: 16 až 128 písmen, číslic, pomlček nebo podtržítek, které v produktu představují zákazníka.",
+      "Vložte <strong>Veřejný podpisový klíč (JWK)</strong>, což je veřejný klíč RSA.",
+      "Zvolte <strong>Povolit návštěvníky produktu</strong>."
+    ],
+    "after": [
+      "Za tyto návštěvníky platí kredity AI vašeho týmu. Dostávají pomoc se stránkou a jejich konverzace ukládá Nessie. Obnovte oprávnění, až vám Nessie oznámí, že je potřeba obnovit. <strong>Zakázat návštěvníky produktu</strong> to ukončí."
+    ]
+  },
+  "abilities": {
+    "title": "Co může agent na stránce dělat",
+    "items": [
+      "Číst, co je na aktuální stránce vidět, a sledovat viditelné odkazy na stejném webu.",
+      "Vyplňovat pole a používat tlačítka a další ovládací prvky, jeden krok po druhém.",
+      "Používat akce, které vaši vývojáři zaregistrovali pro danou stránku.",
+      "Ukázat člověku obrázek aktuálního zobrazení. Samotný asistent obrázek vidět nemůže."
+    ],
+    "after": [
+      "Funguje s vlastním přístupem návštěvníka na váš web. Vynechává skryté, soukromé, heslové a platební pole. Nemůže číst stránky, na kterých člověk není, ani volat váš server přímo. Provedení akce na stránce není důkaz, že ji váš produkt uložil, proto požádejte lidi, aby zkontrolovali důležité změny."
+    ]
+  },
+  "teaching": {
+    "title": "Naučte ho postup",
+    "text": [
+      "Vlastník organizace nebo správce týmu, který vlastní agenta webu, ho může naučit, jak na webu udělat určitou práci. Chaty ostatních lidí pak používají uložený postup."
+    ],
+    "steps": [
+      "Otevřete chat na svém webu, přihlášeni za tým, který agenta vlastní. Uvidíte <strong>Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.</strong>",
+      "Vysvětlete práci a požádejte asistenta, aby si zapamatoval, jak ji udělat.",
+      "Přečtěte si kroky, které navrhne, a zvolte <strong>Uložit postup</strong>."
+    ],
+    "after": [
+      "Nessie nejdřív zkontroluje text, zda neobsahuje soukromé údaje. Pokud ho nedokáže bezpečně upravit, napíše <strong>Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.</strong> Uložený postup popisuje ovládací prvky a kroky, nikoli zákazníky ani záznamy. Když se změní akce na stránce, naučte ho postup znovu."
+    ]
+  },
+  "pays": {
+    "title": "Kdo platí za použití AI",
+    "items": [
+      "U přihlášeného uživatele Nessie platí tým, který zvolil, podle vlastního modelu a pravidel kreditů.",
+      "U návštěvníků vašeho produktu platí tým, který je oprávnil.",
+      "Kontrola postupu před uložením také spotřebovává placené požadavky AI, i když je odmítnuta.",
+      "Když kredity dojdou, chat zobrazí zprávu o fakturaci. Někdo, kdo spravuje fakturaci, může kredity přidat a ostatní členové si o ně mohou říct."
+    ],
+    "after": [
+      "Jedna relace může u jednoho agenta webu za deset minut provést 60 požadavků a kontrol postupů. Jeden požadavek může mít až 24 kroků."
+    ]
+  },
+  "remove": {
+    "title": "Smazat agenta webu",
+    "steps": [
+      "Otevřete agenta webu a zvolte <strong>Smazat nastavení</strong>.",
+      "Potvrďte tlačítkem <strong>Smazat nastavení</strong>."
+    ],
+    "after": [
+      "Tím se smaže agent webu a jeho nastavení a instalační skript se přestane připojovat. Odstraňte také skript ze svého webu."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Agent webu",
+        "meaning": "Jeden agent a jeho nastavení pro jeden web."
+      },
+      {
+        "term": "Instalační skript",
+        "meaning": "Řádek kódu, který na váš web vloží chat. Identifikátor v něm určuje nastavení a sám o sobě nedává žádný přístup."
+      },
+      {
+        "term": "Původ",
+        "meaning": "Začátek webové adresy: protokol, název hostitele a port, bez jakékoli cesty."
+      },
+      {
+        "term": "Postup",
+        "meaning": "Uložené obecné kroky, jak na vašem webu provést určitou práci."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Pro lidi přihlášené do Nessie vydrží chat po dobu relace prohlížeče a Nessie nevede přepis.",
+      "Chat na vašem webu nepoužívá dokumenty, paměti, nástroje ani soukromé pokyny agenta, a to ani tehdy, když je agent dostupný v Nessie.",
+      "Samostatný agent webu pro každý produkt udržuje jejich nastavení a přístup oddělené."
+    ]
+  }
+}

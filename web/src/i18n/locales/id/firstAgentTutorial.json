@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan membuat agen yang menulis deskripsi papan tulis untuk kafe kecil, memasukkannya ke saluran, dan mendapatkan jawaban pertamanya. Di akhir, Anda memiliki agen bersama yang dapat ditanyai lagi oleh tim Anda besok."
+    ],
+    "items": [
+      "Masuk ke tim Anda. Lihat <signIn>masuk ke tim Anda</signIn>.",
+      "Menjadi pemilik atau admin organisasi, karena hanya mereka yang dapat menambahkan agen ke saluran. Lihat <roles>tingkat akses</roles>.",
+      "Memiliki kredit atau model sendiri agar agen dapat berjalan. Membuat agen dengan Perancang Agen memakai kredit. Lihat <billing>penagihan</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Buat agen",
+    "steps": [
+      "Tekan <strong>Buat</strong> dan pilih <strong>Agen</strong>. Halaman agen baru terbuka di tab <strong>Buat</strong>, dengan obrolan Perancang Agen di samping <strong>Draf</strong> yang masih kosong.",
+      "Di obrolan, ketik berikut ini dan tekan <strong>Kirim</strong>: “Beri nama Penulis menu. Ia menulis deskripsi papan tulis untuk makanan di kafe kami. Paling banyak dua kalimat yang ramah, dan ia tidak pernah mengarang bahan. Bagikan dengan tim.” Perancang Agen mengisi <strong>Draf</strong>. Jika ia mengajukan pertanyaan, jawab pertanyaan itu.",
+      "Baca <strong>Draf</strong>. Namanya harus Penulis menu dan tertulis <strong>Dibagikan dengan tim</strong>. Jika tertulis <strong>Hanya Anda</strong>, minta Perancang Agen untuk membagikan agen dengan tim.",
+      "Tekan <strong>Buat agen</strong>. Percakapan Anda sendiri dengan Penulis menu terbuka."
+    ]
+  },
+  "add": {
+    "title": "2. Masukkan ke saluran",
+    "steps": [
+      "Tekan <strong>Buat</strong> dan pilih <strong>Saluran</strong>. Di <strong>Nama</strong>, ketik <code>kitchen</code>, biarkan <strong>Visibilitas</strong> pada <strong>Publik</strong> dan tekan <strong>Buat kanal</strong>. Kanal baru terbuka.",
+      "Tekan <strong>Detail</strong> di header saluran dan pilih <strong>Agen</strong>. Di bawah <strong>Tambah ke saluran ini</strong>, tekan <strong>Tambah</strong> di samping Penulis menu. Ini memerlukan pemilik atau admin organisasi. Penulis menu sekarang muncul di antara agen di saluran."
+    ]
+  },
+  "ask": {
+    "title": "3. Minta sesuatu kepadanya",
+    "steps": [
+      "Kembali ke percakapan #kitchen. Di kotak pesan, ketik @, pilih Penulis menu dari daftar dan tambahkan: “Sup hari ini adalah tomat panggang dengan basil. Tolong tulis baris papan tulisnya.” Tekan <strong>Kirim pesan</strong>. Pesan Anda muncul dengan nama Penulis menu di dalamnya.",
+      "Tunggu jawabannya. Jawaban muncul di bawah pesan Anda, baik di saluran maupun sebagai utas. Jika berupa utas, buka balasan di bawah pesan Anda. Anda seharusnya melihat satu atau dua kalimat tentang sup itu."
+    ],
+    "after": [
+      "Untuk mengubah kata-katanya, balas di bawah jawaban dan sebut Penulis menu lagi, misalnya: “@Penulis menu lebih pendek, tolong.”"
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Anda sudah selesai jika Penulis menu telah menjawab di #kitchen. Jika tidak ada yang masuk, periksa dua hal berikut."
+    ],
+    "items": [
+      "Penulis menu tidak ada di saluran. Buka <strong>Detail</strong>, lalu <strong>Agen</strong>, dan tambahkan. Jika tombol <strong>Tambah</strong> tidak bisa ditekan, minta pemilik atau admin organisasi. Lihat <settings>pengaturan saluran</settings>.",
+      "Nama diketik sendiri dan tidak dipilih dari daftar, sehingga hanya berupa teks biasa. Ketik @ lagi, pilih Penulis menu, dan kirim pesan lagi. Lihat <respond>cara agen menjawab</respond>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<scheduled>Minta agen melakukan sesuatu sesuai jadwal</scheduled>.",
+      "<instructions>Ubah apa yang diperintahkan kepadanya</instructions>.",
+      "<access>Pilih apa yang boleh dipakainya</access>, seperti pencarian web atau dokumen Anda.",
+      "<conversations>Bekerja dengan agen dalam percakapan dan saluran</conversations>."
+    ]
+  }
+}

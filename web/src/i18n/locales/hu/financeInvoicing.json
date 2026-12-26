@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Pénzügyek nyilvántartja a számláit és helyesbítő számláit, és rögzíti, mit fizettek ki az ügyfelek. Piszkozatot ír, rögzített PDF-fel foglal számot, elküldi, megerősíti a kibocsátást, majd minden fizetést hozzárendel a lefedett számlákhoz. Hogy egy-egy ügyfél mennyivel tartozik még, ezekből a nyilvántartásokból következik.",
+      "A Pénzügyek olyan pénzmozgást rögzít, amely már megtörtént. Nem számláz ügyfelet, és nem vesz pénzt banki számláról."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Pénzügyek</strong> › <strong>Számlák</strong>, a <strong>Összes kibocsátott</strong>, a <strong>Piszkozatok</strong> és a <strong>Kibocsátásra kész</strong> nézetekkel.",
+      "<strong>Pénzügyek</strong> › <strong>Helyesbítő számlák</strong> és <strong>Pénzügyek</strong> › <strong>Beérkezett fizetések</strong>.",
+      "<strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Kibocsátó és számozás</strong>, a vállalkozása adataihoz és a számsorozatokhoz.",
+      "Az ügyfél nyilvántartása a <strong>Clients</strong> › <strong>Pénzügyek</strong> alatt, ahol látszik, mennyivel tartozik az adott ügyfél."
+    ],
+    "after": [
+      "Az iPhone-, iPad- és Android-os Nessie-alkalmazásokban külön képernyők vannak a számlákhoz, a helyesbítő számlákhoz és a beérkezett fizetésekhez."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Fogadja el a Pénzügyek feltételeit, és ellenőrizze a hozzáférését. A <finance>Pénzügyek: kezdje itt</finance> mindkettőt elmagyarázza.",
+      "Minden cégét, egyéni vállalkozóját vagy más vállalkozását, amelynek számláz, vegye fel <finance>vállalkozásként</finance>.",
+      "Állítsa be a csapat <crm>ügyfélnyilvántartásait</crm>. A számlát ezekből a nyilvántartásokból állítja ki az ügyfélnek."
+    ]
+  },
+  "issuer": {
+    "title": "Állítsa be a kibocsátót, a logót és a számsorozatokat",
+    "text": [
+      "Minden vállalkozás megtartja a saját cégadatait, logóját, elrendezését, bankadatait, számsorozatait, piszkozatait és kibocsátott számláit. Egy vállalkozás beállításainak megnyitásához válassza az <strong>Számla beállításai</strong> lehetőséget a Pénzügyek áttekintésén, vagy a <strong>Pénzügyi beállítások</strong> › <strong>Vállalkozások</strong> alatt."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Kibocsátó és számozás</strong> részt. Ha a csapatnak több vállalkozása van, a <strong>Vállalkozás</strong> alatt válassza ki azt, amelyet éppen beállít.",
+      "Ha még nincs mentés, a <strong>Kitöltés a vállalkozás adataiból</strong> lehetőséggel a vállalkozás nyilvántartásából indulhat.",
+      "A <strong>Vállalkozás adatai</strong> alatt adja meg a jogi nevet, a jogi formát, a címet, a nyilvántartási adatokat, valamint azokat a kapcsolattartási és nyilvántartási adatokat, amelyeknek a dokumentumain meg kell jelenniük.",
+      "Az <strong>Adó és szabályok</strong> alatt ellenőrizze az országot, válassza ki a pénznemet, és rögzítse az ÁFA-regisztrációt az érvényességi dátumokkal. Csak olyan dátumot adjon meg, amelyet igazolni tud. Az ismeretlen befejezési dátum és a befejezési dátum hiánya nem ugyanaz.",
+      "A <strong>Megjelenés és logó</strong> alatt töltsön fel egy legfeljebb 2 MiB-os PNG vagy JPEG logót, amelynek oldalanként 16 és 4096 pixel közötti a mérete. Válassza ki az elhelyezését és méretét, a <strong>Számlasablon</strong>t (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> vagy <strong>Vezetői</strong>), a papírméretet, a kiemelő színt, a számla nyelvét és a megjelenítendő oszlopokat.",
+      "A <strong>Bank- és fizetési adatok</strong> alatt adja meg a számlát, a fizetési utasításokat, az alapértelmezett fizetési határidő napjait és az alapértelmezett fizetési feltételeket.",
+      "Az elrendezés ellenőrzéséhez válassza a <strong>Mintapélda PDF letöltése</strong> lehetőséget, majd a <strong>Kibocsátó adatainak mentése</strong> gombot.",
+      "A <strong>Számozás</strong> alatt válassza ki a dokumentum típusát, egy előtagot, amely A–Z betűkből, 0–9 számokból, / vagy - jelekből áll, valamint az első még nem használt számot. Válassza a <strong>Számozási sorozat létrehozása</strong> lehetőséget. A számlákhoz és a helyesbítő számlákhoz külön sorozat kell."
+    ],
+    "after": [
+      "Hiányos adatokat is menthet, de a mentés nem teszi lehetővé dokumentum kibocsátását. A logó és az elrendezés módosításai a később kibocsátott számlákra vonatkoznak. A már kibocsátott dokumentumok változatlanok maradnak. A számokat soha nem használják fel kétszer.",
+      "Ezeket az adatokat szerkeszteni és sorozatot létrehozni külön-külön jogosultság kell. Kérdezze meg a csapat adminisztrátorát a <strong>Pénzügyi beállítások</strong> › <strong>Hozzáférés</strong> részről."
+    ]
+  },
+  "countryRules": {
+    "title": "Mire terjednek ki az országszabályok",
+    "text": [
+      "A kibocsátó ország a vállalkozást követi. A Nessie a 27 uniós ország és az Egyesült Királyság számlázási szabályait tartalmazza. A dokumentum kibocsátási és teljesítési dátumának 2026-ban vagy 2027-ben kell esnie, vagy 2026-ban, ha a 2026-tal jelölt, két régebbi brit vagy cseh szabálykészlet egyikét használja. Ha országot választ, az <strong>Adó és szabályok</strong> alatt egy kártya mutatja annak pénznemét, a normál és a csökkentett ÁFA-kulcsot, az ÁFA-szám formátumát, a cégnyilvántartást, azt, hogy meddig kell megőrizni a nyilvántartásokat, és az elektronikus számlázás 2026-os helyzetét."
+    ],
+    "items": [
+      "A szabályok kiterjednek a normál, a csökkentett, a nulla kulcsú és a mentes számlákra, az ÁFA-regisztráció nélküli vállalkozás számlájára, az EU-s vállalkozások közötti fordított adózásra, az ÁFA hatályán kívüli exportra, valamint a devizás számla helyi ÁFA-átszámítására.",
+      "A <strong>(nem támogatott)</strong> jelölésű lehetőségek, például a pénzforgalmi elszámolás, az átalányadózás, a különbözeti adózás, az ÁFA-csoportok, az önszámlázás és Észak-Írország, nem használhatók dokumentum kibocsátására.",
+      "Egyesült Királyság: a normál kulcsú ÁFA-hoz dátumozott adózási időpont-szabályzat is kell, bizonyítékkal. Ez az oldal megmutatja, hogy van-e rögzítve, de nem tudja hozzáadni. Ennek hiányában nem állíthat ki normál kulcsú brit számlát.",
+      "Cseh Köztársaság: a tranzakcióért és a könyvelési tételért felelős személyek mindketten rögzítenek egy nyilatkozatot, mielőtt dokumentum kibocsátható.",
+      "Ahol az ország strukturált elektronikus számlát követel meg, a kártya ezt jelzi. Ellenőrizze ezt, mielőtt ott a PDF-re támaszkodik."
+    ]
+  },
+  "drafts": {
+    "title": "Számla-piszkozat írása",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> részt, és válassza az <strong>Új számla</strong> lehetőséget. Ugyanez a gomb a Pénzügyek áttekintésén is megvan. A kibocsátó alapértékei kitölthetik a pénznemet, a kibocsátás dátumát, a fizetési határidőt és a fizetési feltételeket.",
+      "A <strong>Felek</strong> alatt válassza a <strong>Számlázandó személy kiválasztása</strong> lehetőséget. Ha valaki más fizet, adjon hozzá fizetőt, és ha a PDF-et e-mailben küldi, kézbesítési kapcsolattartót. A kézbesítési kapcsolattartónak e-mail-cím kell.",
+      "A dokumentumon megjelenő névhez írja be, vagy válassza a <strong>Jelenlegi név másolása ebbe a piszkozatba</strong> lehetőséget.",
+      "A <strong>Dokumentum</strong> alatt ellenőrizze a pénznemet, a tervezett kibocsátási és esedékességi dátumokat, a fizetési feltételeket és a kibocsátó adatait.",
+      "A <strong>Tételek</strong> alatt válassza a <strong>Tétel hozzáadása</strong> lehetőséget. Minden tételhez adjon meg leírást, mennyiséget, egységárat, kedvezményt (ha nincs, 0) és adószámítási módot: <strong>Adószámítás nélkül</strong>, <strong>Adó a nettóhoz adva</strong> vagy <strong>Adó az árban</strong>.",
+      "Ha a piszkozathoz támogató fájlt szeretne tartani, nyissa meg a <strong>Kapcsolt bizonyíték</strong> részt, válasszon egy meglévő, olvasható fájlt, tekintse meg az előnézetét, majd válassza a <strong>Fájl csatolása</strong> lehetőséget."
+    ],
+    "after": [
+      "Nincs Mentés gomb. A változások akkor mentődnek, amikor minden kötelező mező érvényes, a piszkozat fölötti üzenet pedig megmondja, hogy mentve vannak-e. Ha egy korábbi mentés kimenetele ismeretlen, válassza az <strong>Mentési állapot ellenőrzése</strong> lehetőséget. Ha valaki más egy másik változatot mentett, válassza a <strong>Folytatás a mentett változatból</strong> lehetőséget, és másolja vissza azokat a módosításokat, amelyekre még szüksége van a lent megőrzöttekből.",
+      "A piszkozat nem hoz létre számlát és nem keletkeztet tartozást. Eltávolításához válassza a <strong>Műveletek</strong> közül a <strong>Piszkozat törlése</strong> lehetőséget. A törölt piszkozat nem állítható vissza.",
+      "Az ügynökök és a csatlakoztatott programok Pénzügyi munkát készíthetnek elő Ön számára ellenőrzésre. Lásd <financeAgents>Xero, a CFO-ügynök és a pénzügyi jóváhagyások</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Számozott számla előkészítése és a kibocsátás megerősítése",
+    "steps": [
+      "Nyissa meg a mentett piszkozatot, és válassza a <strong>Mentett számla átnézése</strong> lehetőséget. Válaszoljon a címzettre, a teljesítésre, az adóra és a dátumokra vonatkozó kérdésekre, és válasszon számsorozatot. Válassza az <strong>Ezek ellenőrzése</strong> lehetőséget.",
+      "Válassza a <strong>Számozott dokumentum előkészítése</strong> lehetőséget. Ez lefoglalja a számot, és rögzíti az Ön által átnézett adatokat. A számla még nincs kibocsátva.",
+      "Válassza a <strong>Számozott előkészítés megnyitása</strong> lehetőséget, vagy később a <strong>Kibocsátásra kész</strong> alatt keresse meg. Válassza a <strong>Rögzített PDF letöltése</strong> lehetőséget.",
+      "Küldje el a PDF-et, vagy adjon az ügyfélnek hozzáférést hozzá a rajta feltüntetett kibocsátási dátumon (UTC). Az alábbiak szerint a Nessie-ből e-mailben is elküldheti.",
+      "Ha más módon küldte el, válassza a <strong>Eredeti bizonyíték csatolása</strong> lehetőséget, és válasszon egy csapat-jegyhez csatolt JSON-nyilatkozatot. Ez rögzíti, hogy mikor és hogyan küldték el a címzettnek a pontos PDF-et, vagy hogy hozzáférhetett-e hozzá. Az <strong>Üres bizonyítéksablon letöltése</strong> megadja a kitöltendő szerkezetet. Ezután válassza a <strong>Bizonyíték rögzítése</strong> lehetőséget.",
+      "Olyan cseh dokumentumnál, amelyhez nyilatkozat kell, minden felelős személy használja a <strong>Nyilatkozatom letöltése</strong> lehetőséget, csatolja a JSON-fájlt egy csapat-jegyhez, és rögzíti a saját elfogadását.",
+      "Válassza a <strong>Kibocsátás véglegesítése</strong> lehetőséget, majd a <strong>Kibocsátás megerősítése</strong> lehetőséget. Az eredmény ellenőrzéséhez használja a <strong>Kibocsátott dokumentum megnyitása</strong> lehetőséget."
+    ],
+    "after": [
+      "A Pénzügyek csak a megerősítés után számolja a számlát kibocsátottnak. A megerősítés nem küld semmit. A kibocsátáshoz a kibocsátás napján rögzített küldés vagy a címzett hozzáférése kell, ezért tervezze úgy, hogy azon a napon elküldi a PDF-et.",
+      "A kibocsátott számla az <strong>Összes kibocsátott</strong> alatt jelenik meg. Nyissa meg, hogy lássa az összegeket, a vitás ügyeket és a <strong>PDF letöltése</strong> lehetőséget."
+    ]
+  },
+  "email": {
+    "title": "A PDF e-mailben küldése",
+    "text": [
+      "Kell egy csapattal megosztott postafiók a <strong>Mail</strong>-ben, a vázlaton egy kézbesítési partner e-mail-címmel, és a mai napnak kell lennie a PDF kiállítási dátumának (UTC)."
+    ],
+    "steps": [
+      "A számozott előkészítésben töltse le a rögzített PDF-et, majd válassza az <strong>A PDF e-mailben küldése</strong> lehetőséget.",
+      "Válasszon csapat-postafiókot, és ellenőrizze a címzettet, a tárgyat, a mellékletet és az üzenetet.",
+      "Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget.",
+      "Ha a levelezőszerver elfogadta az e-mailt, de a Pénzügyek még nem mentette el, válassza a <strong>Küldés rögzítése</strong> lehetőséget. Ezután térjen vissza az előkészítéshez, és erősítse meg a kiállítást."
+    ],
+    "after": [
+      "Ha az eredmény nem egyértelmű, egy újabb példány küldése előtt válassza a <strong>Küldés állapotának ellenőrzése</strong> lehetőséget. A levelezőszerver lehet, hogy már elfogadta."
+    ]
+  },
+  "credits": {
+    "title": "Számla helyesbítése vagy törlése",
+    "text": [
+      "Egy kiállított számlát helyesbítő számlával javítunk. Ha törölni szeretne egyet, a teljes fennmaradó összegét helyesbítse. Az eredeti számla és a kapott fizetések megmaradnak az előzményekben."
+    ],
+    "steps": [
+      "Nyissa meg a kiállított számlát, és válassza a <strong>Helyesbítő számla áttekintése</strong> lehetőséget.",
+      "Adja meg az okot, jelölje ki a csökkentett tételeket, és írja be mindegyik csökkentést. Válassza az <strong>Ezek ellenőrzése</strong> lehetőséget.",
+      "Válassza a <strong>Számozott dokumentum előkészítése</strong> lehetőséget, majd töltse le, küldje el és véglegesítse ugyanúgy, mint egy számlát.",
+      "Nyissa meg a kiállított helyesbítő számlát a <strong>Pénzügyek</strong> › <strong>Helyesbítő számlák</strong> menüpontban. A jóváírás felhasználásához válassza a <strong>Hozzárendelés egy számlához</strong> lehetőséget, a már visszaadott pénzhez pedig a <strong>Megfigyelt visszatérítés rögzítése</strong> lehetőséget."
+    ],
+    "after": [
+      "A helyesbítő számla kiállítása, felhasználása és a pénz visszaadása külön lépések. A ki nem osztott jóváírás nem fizet ki egy számlát, a visszatérítés rögzítése pedig nem küld pénzt."
+    ]
+  },
+  "payments": {
+    "title": "Fizetés rögzítése és hozzárendelése számlákhoz",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Beérkezett fizetések</strong> menüpontot, és válassza a <strong>Beérkezett pénz rögzítése</strong> lehetőséget.",
+      "Válassza ki az eredeti adóst, vagyis azt az ügyfelet, aki tartozik. Ha valaki más fizetett, adja meg, ki fizetett valójában.",
+      "Adja meg az összeget, a pénznemet és a tranzakció dátumát. Válassza a <strong>Bizonylat kiválasztása</strong> lehetőséget, írja be a banki kivonat vagy a készpénzes nyugta hivatkozását, majd válassza az <strong>Ezt a hivatkozást használja</strong> lehetőséget.",
+      "Válassza a <strong>Rögzítés áttekintése</strong>, majd a <strong>Rögzítés megerősítése</strong> lehetőséget.",
+      "Nyissa meg a fizetést, és válassza a <strong>Hozzárendelés egy számlához</strong> lehetőséget. Válassza ki a számlát, adja meg a pénz egészének vagy egy részének összegét és a dátumot, majd tekintse át és erősítse meg. Ha tudja, mekkora része vitatott ennek a hozzárendelésnek, adja meg. Ha nem tudja, hagyja üresen a mezőt."
+    ],
+    "after": [
+      "Semmi sem rendelődik hozzá automatikusan. A ki nem osztott pénz elérhető marad, és csak ugyanazon adós, kiállító és pénznem számláira alkalmazhatja.",
+      "Egy hozzárendelés javításához válassza a <strong>Teljes hozzárendelés visszavonása</strong> lehetőséget, adja meg az okot, majd rendelje hozzá újra. A fel nem használt összegből már visszaküldött pénzt a <strong>Megfigyelt visszatérítés rögzítése</strong> lehetőséggel rögzítheti.",
+      "Ha a Nessie nem tudja megerősíteni egy rögzítés kimenetelét, a újrapróbálkozás előtt válassza az <strong>Eredeti kimenetel ellenőrzése</strong> lehetőséget, hogy semmi ne kerüljön kétszer rögzítésre."
+    ]
+  },
+  "disputes": {
+    "title": "Vita rögzítése és lezárása",
+    "steps": [
+      "Nyissa meg a kiállított számlát a <strong>Pénzügyek</strong> › <strong>Számlák</strong> menüpontból, és válassza a <strong>Vita rögzítése</strong> lehetőséget.",
+      "Adja meg a tételenként vitatott összegeket, a hatályos dátumot, az okot, és azt, hogy hol jelezték, például e-mailben vagy telefonon.",
+      "Ha a vita rendeződött, válassza a <strong>Vita lezárása</strong> lehetőséget, és rögzítse a dátumot, az okot és a forrást."
+    ]
+  },
+  "balance": {
+    "title": "Ellenőrizze az ügyfél egyenlegét",
+    "text": [
+      "Nyissa meg az ügyfelet a <strong>Clients</strong> menüpontban, és válassza a <strong>Pénzügyek</strong> lehetőséget.",
+      "A <strong>Számlaegyenleg</strong> a kiállított számlákon még fennálló összeg. A <strong>Nettó pozíció</strong> levonja az ugyanazon adósnál rögzített, de még nem hozzárendelt fizetéseket és jóváírásokat. A negatív nettó pozíció azt jelenti, hogy az ügyfélnek jóváírása van. Minden pénznem külön sorban látszik. Ha a szükséges rekordok nem mind elérhetők, a Nessie jelzi, hogy a nettó pozíció nem elérhető.",
+      "Például egy 120 £-os nyitott számla és egy még nem hozzárendelt, 50 £-os fizetés 120 £-os számlaegyenleget és 70 £-os nettó pozíciót ad."
+    ]
+  },
+  "schedule": {
+    "title": "Megtekintheti, mi esedékes és mi lejárt",
+    "text": [
+      "A <strong>Szerződés szerinti esedékességek</strong> a Pénzügyi áttekintésen és az ügyfél Pénzügyek nézetén a számláin megadott fizetési határidők szerint csoportosítja a tartozásokat. A rögzített esedékességi dátumokat, hozzárendeléseket és vitákat használja. Az összegek jelölve lesznek: <strong>Lejárt</strong>, <strong>Vitatott</strong> vagy <strong>Nincs esedékességi dátum</strong>.",
+      "A fizetési határidőn túli, nem vitatott összeg lejártnak számít, ha a rekordok alapján csak egyféleképpen lehet szétosztani az egyenleget vitatott és nem vitatott részre. Ha több felosztás is lehetséges, a felosztás megoldatlan marad."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Piszkozat",
+        "meaning": "Az Ön által írt számla. Nincs száma, és nincs tartozás."
+      },
+      {
+        "term": "Kiállításra vár",
+        "meaning": "A szám le van foglalva, a PDF rögzített, de a kiállítás még nincs rögzítve."
+      },
+      {
+        "term": "Kiállítva",
+        "meaning": "A Pénzügyek a dokumentumot kiállítottként rögzítette."
+      },
+      {
+        "term": "Nyitott összeg",
+        "meaning": "Ami a számlából a hozzárendelt fizetések és jóváírások után még hátra van."
+      },
+      {
+        "term": "Hozzárendelhető vagy visszatéríthető",
+        "meaning": "A fizetésnek vagy jóváírásnak az a része, amelyet még nem rendelt hozzá, illetve nem küldött vissza."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Pénzügyek nem hoz létre fizetési linkeket, és nem küld automatikusan fizetési emlékeztetőt.",
+      "Az egyenlegek a Nessie-ben rögzített adatokat fedik le. Máshol vezetett könyvek és olyan fizetések, amelyeket senki nem rögzített, nincsenek benne.",
+      "A listaoldal a rekordok egy oldalát mutatja, ezért ne tekintse végösszegnek.",
+      "A Pénzügyek csak a kiválasztott csapat olyan rekordjait mutatja, amelyeket az Ön hozzáférése enged. Minden üzleti egység rekordjai külön maradnak."
+    ]
+  }
+}

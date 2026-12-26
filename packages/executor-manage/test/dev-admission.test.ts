@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { defaultWorkingHours } from '@nessie/schemas'
+import { defaultWorkingHours, EXECUTOR_HEARTBEAT_INTERVAL_MS, LOCAL_MCP_REFRESH_INTERVAL_MS,
+  STANDALONE_T3_BRIDGE_VERSION } from '@nessie/schemas'
 import { defaultDevSettings, evaluateDevAdmission, type DevAdmissionInput } from '../src/dev-admission.js'
+import { standaloneT3Bridge } from '../src/dev-machine-state.js'
 
 const now = new Date('2026-10-23T08:00:00Z')
 const settings = defaultDevSettings(16, 32 * 1024 ** 3)
@@ -52,4 +54,12 @@ test('overnight lending in Tokyo ends at the next local morning, including the U
     })
   }
   assert.equal(evaluateDevAdmission(input, new Date('2026-12-08T00:00:00Z')).reason, 'outside_hours')
+})
+
+test('the T3 bridge stays available between two sweeps of the local apps', () => {
+  const bridge = (age: number) => standaloneT3Bridge({ localMcpObservedAt: now, localMcp: [{ server: 't3-code',
+    available: true, observedAt: new Date(+now - age).toISOString(),
+    serverVersion: STANDALONE_T3_BRIDGE_VERSION }] }, now)
+  assert.equal(bridge(LOCAL_MCP_REFRESH_INTERVAL_MS), null)
+  assert.equal(bridge(LOCAL_MCP_REFRESH_INTERVAL_MS + EXECUTOR_HEARTBEAT_INTERVAL_MS + 1), 't3_bridge_unavailable')
 })

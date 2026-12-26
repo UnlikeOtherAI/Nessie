@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Logi sisse oma tavapärase Nessie kontoga, vali meeskond ja vaata üle ChatGPT-le antavad õigused. Selles meeskonnas saad paluda tal leida projekti, uuendada piletit, kuvada dokumentide loendi ja lugeda dokumente, luua või muuta dokumendi mustandit, muuta arvutustabelit, otsida kliendikirjet, lugeda klientidelt saabunud sõnumeid või koostada uudiskirja mustandi. Samuti saad väljundkaustas ette valmistada järelkirja või otsida kanalit või meeskonna olemasolevat telefoninumbrit.",
     "dev": "Kui annad ChatGPT-le Dev-jaotises lugemisõiguse, saad vaadata programmeerimisseansi olekut või küsida „Milline arvuti millise piletiga tegeleb?“ Seansi alustamiseks või muutmiseks ava Nessie.",
-    "limits": "ChatGPT rakendus ei saa saata müügipöördumisi, osta telefoninumbreid, teha makseid ega käivitada programmeerimisseansse või agente. Rakenduse ise ühendamiseks lisa ChatGPT-s uus kohandatud server.",
+    "limits": "Allolevad sammud kasutavad Nessie rakenduse aadressi ChatGPT jaoks, mis lõpeb <code>/mcp/chatgpt</code> ja pakub lühemat tööriistade komplekti: see ei saa saata väljaminekuid, osta telefoninumbreid, teha makseid ega käivitada kodeerimissessioone või agente. Üldine aadress jaotises <address>Aadress</address> on teine, kohandatud ühenduste jaoks, ning sisaldab kõiki tööriistade jaotisi. ChatGPT rakenduse ühendamiseks lisa ChatGPT-s uus kohandatud server.",
     "steps": [
       "Ava <plugins>ChatGPT pistikprogrammid</plugins>, vali plussnupp ja seejärel <strong>Lisa kohandatud MCP server</strong>.",
       "Nimeta see <strong>Nessie</strong> ja sisesta jaotises <strong>Ühendus</strong> <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Mida otsustad ühendamisel",
     "intro": "Vali brauseris meeskond organisatsiooni nime ja meeskonna pildi või algustähtede järgi. Kontrolli lehel <strong>Connect a program</strong> kontot, meeskonda ja tagasiaadressi. Jätka ainult siis, kui alustasid just selles rakenduses ühendust.",
     "items": [
-      "<strong>Mida see tohib teha.</strong> Alguses on valitud kõik küsitud õigused. Ükshaaval valimiseks eemaldage märge või valige kõik ja eemaldage õigused, mida te anda ei soovi. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
+      "<strong>Mida see tohib teha.</strong> Kui rakendus ei küsi ühtegi kinnitamisõigust, on märgitud <strong>Kõik nõutud õigused</strong>. Eemalda märge, et valida õigused ükshaaval tühjast loendist. Kui rakendus küsib ka kinnitamisõigusi, seda märkeruutu ei näidata: iga õigus on loetletud, kinnitamisõigused on märkimata ja ülejäänud märgitud. <strong>Vali kõik</strong> ja <strong>Tühista kõik</strong> muudavad kõiki õigusi, välja arvatud kinnitamisõigused. Dokumendi avaldamine ei ole kunagi õigus: rakendus saab ainult küsida ja sina kinnitad igaühe.",
       "<strong>Millised meeskonnad.</strong> Kui ühendus pakub valikut, alusta praegusest meeskonnast või vali <strong>All my teams</strong>. See hõlmab ka hiljem liitutavaid meeskondi. Rakendus töötab korraga ühes meeskonnas ja iga meeskonna reeglid kehtivad seal."
     ],
     "lifetime": "Ühendus kehtib, kuni selle tühistad või kuni rakendus on 90 päeva kasutamata. Iga kord, kui rakendus seda kasutab, algavad 90 päeva otsast."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Mida see suudab teha",
     "items": [
-      "<strong>Piletid:</strong> leida projekte ja tahvleid, luua, muuta ja liigutada pileteid, kommenteerida, lisada faile, linkida dokumente, mida saad lugeda, ning hallata silte, pileti tüüpe ja kontrollnimekirju.",
+      "<strong>Projektid ja tööpiletid:</strong> leia projektid ja tahvlid, loo, muuda ja liiguta tööpileteid, kommenteeri, lisa faile, lingi dokumente, mida võid lugeda, ning halda silte, pileti tüüpe ja kontrollnimekirju.",
       "<strong>Dokumendid:</strong> lugeda oma teadmistealasid, koostada ja muuta dokumente ning spreadsheeteid ning paluda sinult dokumendi avaldamist.",
-      "<strong>Clients:</strong> loe lubatud kliendivestlusi ja kontakte, halda vestlusi ja loendeid ning valmista ette uudiskirju või pöördumisi. Klientidele vastamiseks ja pöördumiste saatmiseks on vaja õigust <strong>Message customers</strong>. Uudiskirju saadab endiselt inimene.",
-      "<strong>Agendid:</strong> loe nähtavaid agente ja nende seadistust. Õigusega <strong>Loo ja muuda agente</strong> saab luua agente ja muuta ka neid, mida sa võid muuta."
+      "<strong>Tabelid:</strong> loe ja muuda oma meeskonna tabeleid ning impordi või ekspordi CSV- või Exceli faile, kus meeskonna andmebaasid on sisse lülitatud.",
+      "<strong>Post:</strong> otsi ja loe postkaste, mille oled märkinud, ning korrasta, koosta või saada ainult seal, kus oled selle ka lubanud.",
+      "<strong>Kanalid:</strong> loe ja otsi oma lugemata sõnumeid, lõimi ja otsesõnumeid, märgi need loetuks ning postita sõnumeid sinu nimel.",
+      "<strong>Kalender:</strong> vaata, millal inimesed on vabad, niivõrd kui nad seda jagavad, muuda oma tööaega ja puhkust ning planeeri koosolekuid ja Nessie kalendri sündmusi.",
+      "<strong>Kliendid:</strong> loe ja halda lubatud vestlusi, kontakte, loendeid ja kanaleid ning <strong>Saada kliendile sõnum</strong> abil saada vastuseid, väljaminekuid ja uudiskirju, sealhulgas ettevalmistatud väljaminevate kirjade mustandeid, kuigi kirja isiklikust postkastist või dokumendiga, mida pole veel jagatud, saadad sa ise.",
+      "<strong>Finants:</strong> loe kirjeid ja aruandeid, mida sinu finantsõigused lubavad, ning koosta kirjeid ja arvete mustandeid, samas kui inimene ikka impordib väljavõtteid ja kinnitab finantstegevused.",
+      "<strong>Kinnitused:</strong> vaata sulle ootel olevaid taotlusi ja kui lubad, kinnita või keeldu neist sinu nimel.",
+      "<strong>Agendid:</strong> loe agente, mida näed, ja seda, kuidas igaüks on seadistatud, ning <strong>Loo ja muuda agente</strong> abil loo ka agente ja muuda neid, mida tohid muuta.",
+      "<strong>Kodeerimissessioonid:</strong> loe kodeerimisvestlusi ühendatud arvutites ning kui lubad, alusta ja juhi kodeerimistööd.",
+      "<strong>Veebisait:</strong> kasuta oma meeskonna registreeritud veebisaidi lehti hallatud brauseris."
     ],
     "phoneVerification": "Telefoninumbri kinnitamiseks ava rakenduse saadetud link ja sisesta SMS-kood Nessies.",
-    "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
+    "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“.",
+    "sections": "See, mida rakendus saab kasutada, sõltub ka sinu enda ligipääsust ja sellest, millised Nessie osad on sinu meeskonnas. <sections>Tööriistade valdkonnad ja jaotised</sections> loetleb iga jaotise ja selle nõutud õiguse."
   },
   "tools": {
     "heading": "Kuidas rakendus tööriistad leiab",

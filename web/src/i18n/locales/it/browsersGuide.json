@@ -11,21 +11,54 @@
       "Per cambiare computer, riapri il picker e scegli un altro. <strong>Cancella scelta browser</strong> rimuove la selezione per i messaggi futuri. Usa <strong>Attività in questa conversazione</strong> per controllare un lavoro del browser o premi <strong>Stop</strong> mentre è in corso."
     ]
   },
+  "manage": {
+    "title": "Gestisci i tuoi browser collegati",
+    "text": [
+      "Ogni Mac o PC Windows su cui hai effettuato l’accesso a Nessie, e ogni browser Kelpie con accesso con il tuo account, è elencato per te. Solo tu puoi vedere l’elenco."
+    ],
+    "steps": [
+      "Apri <strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Browser</strong>. Da <strong>Scegli un browser</strong> puoi anche premere <strong>Gestisci i tuoi browser</strong>.",
+      "In <strong>I tuoi browser</strong>, premi <strong>Disconnetti</strong> accanto a un browser che non vuoi più far usare a Nessie, e conferma. Smette di accettare lavoro da Nessie, e il lavoro già in corso lì viene interrotto.",
+      "Per farlo tornare a lavorare, premi <strong>Consenti connessione</strong>. Risulta offline finché quel computer non si ricollega.",
+      "In <strong>La tua attività del browser</strong>, controlla che cosa hanno fatto i tuoi browser nel team in cui ti trovi, e premi <strong>Interrompi</strong> accanto al lavoro ancora in corso."
+    ],
+    "terms": [
+      {
+        "term": "Pronto",
+        "meaning": "Il browser è collegato e può accettare lavoro."
+      },
+      {
+        "term": "Disponibile da aprire",
+        "meaning": "Il computer ha effettuato l’accesso e Nessie può aprire la sua finestra del browser quando serve."
+      },
+      {
+        "term": "In pausa, Uscito, Offline",
+        "meaning": "Il browser non può accettare lavoro adesso. Riprendilo, accedi o apri l’app su quel computer."
+      },
+      {
+        "term": "Disconnesso",
+        "meaning": "Lo hai disconnesso. Premi <strong>Consenti connessione</strong> per usarlo di nuovo."
+      }
+    ],
+    "after": [
+      "Interrompere il lavoro non annulla ciò che è già successo su una pagina web."
+    ]
+  },
   "where": {
     "title": "Dove trovarlo",
     "items": [
       "<strong>Nella conversazione.</strong> Mentre l’agente usa il suo browser, un’immagine in diretta compare nell’angolo in basso a destra della conversazione, sopra la casella dei messaggi.",
       "<strong>La colonna Browser.</strong> Premi <strong>Browser</strong> nella barra a destra di una conversazione con l’agente. Su un telefono, <strong>Browser</strong> è nell’intestazione della conversazione.",
       "<strong>Il tuo browser.</strong> Apri la tua conversazione con te stesso e premi <strong>Browser</strong>. È qui che accedi agli account che usano i tuoi agenti.",
-      "<strong>Chi può usare un browser.</strong> Apri l’agente, poi <strong>Accesso</strong>, e trova l’interruttore <strong>Browser</strong> sotto <strong>Browser nel cloud</strong>."
+      "<strong>Chi può usare un browser.</strong> Apri l’agente, poi <strong>Avanzate</strong> → <strong>Accesso</strong>, e trova l’interruttore <strong>Browser</strong> sotto <strong>Browser nel cloud</strong>."
     ]
   },
   "before": {
     "title": "Prima di usare il browser cloud",
     "steps": [
-      "Un superutente dell’intera istanza Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Non serve una chiave API. Consulta il saldo prepagato in <strong>Fatturazione</strong>. Il tempo del browser viene addebitato per ogni minuto iniziato al prezzo indicato nelle impostazioni del browser. Nessie paga il canone mensile fisso.",
+      "Un superutente dell’istanza di Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Nessie fornisce quell’account, quindi non ne colleghi uno e non ti serve una chiave API. Controlla il saldo prepagato in <strong>Crediti e fatturazione</strong>. Il tempo del browser è addebitato per ogni minuto iniziato, al prezzo indicato nelle impostazioni del browser. Nessie paga l’abbonamento mensile fisso.",
       "Se il browser indica che occorre verificare la fatturazione, scegli <strong>Apri Fatturazione</strong> o contatta l’amministratore della tua organizzazione.",
-      "Attiva <strong>Browser</strong> nella scheda <strong>Accesso</strong> dell’agente. Un agente senza questa opzione non apre mai un browser.",
+      "Attiva <strong>Browser</strong> in <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente per permettere la navigazione a pagamento nel cloud.",
       "Accedi una volta agli account che l’agente deve usare, come descritto in <signIn>Accessi e password</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Se il controllo è scaduto, premi <strong>Prendi il controllo</strong> di nuovo. Se un'altra finestra tua detiene il controllo, premi <strong>Prendi il controllo qui</strong> per spostarlo."
     ]
   },
+  "controls": {
+    "title": "Usa i comandi del browser",
+    "text": [
+      "La colonna Browser mostra le schede in cui il browser è stato lasciato e quando sono state viste l’ultima volta. Premi <strong>Apri browser</strong> per riportarle. Per controllare la pagina, premi <strong>Schermo intero</strong> e prendi il controllo. La barra lì contiene:"
+    ],
+    "items": [
+      "<strong>Indietro</strong>, <strong>Avanti</strong> e <strong>Ricarica</strong>.",
+      "Un elenco di schede, quando ne è aperta più di una.",
+      "Il campo dell’indirizzo. Accetta solo indirizzi <code>https</code>; premi Invio per andare.",
+      "<strong>Dimensioni finestra</strong>: <strong>Portatile</strong>, <strong>Desktop</strong>, <strong>Ampio</strong>, <strong>Tablet</strong> o <strong>Telefono</strong>. Se qualcun altro sta usando il browser, la dimensione può cambiare quando sei l’unico a usarlo.",
+      "<strong>Home</strong>, che porta alla pagina iniziale."
+    ],
+    "after": [
+      "Un nuovo browser si apre sulla pagina iniziale. Per impostarne una tua, apri <strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Browser</strong> e compila <strong>Pagina iniziale</strong>. I proprietari e gli amministratori dell’organizzazione impostano le pagine iniziali dell’organizzazione e del team in <strong>Connessioni aziendali</strong>, e possono bloccarle. Lascia il campo vuoto per usare il livello superiore."
+    ]
+  },
   "handoff": {
     "title": "Autentica quando l'agente ti lascia il browser",
     "steps": [
@@ -85,12 +134,52 @@
       "Scegli il pulsante <strong>Rimetti a</strong> con il nome del tuo agente. Questo risponde alla scheda così l'agente può continuare."
     ]
   },
+  "reset": {
+    "title": "Esci e reimposta un browser",
+    "text": [
+      "Un ripristino cancella tutti gli accessi nel browser e lo riavvia senza schede salvate. Non puoi rimuovere un solo sito da solo."
+    ],
+    "steps": [
+      "Per il tuo browser personale o il browser del team, apri la conversazione con te stesso, premi <strong>Browser</strong> e scegli <strong>Personale</strong> o <strong>Team</strong>. Per il browser di un agente, puoi anche aprire l’agente, poi <strong>Avanzate</strong> → <strong>Accesso</strong>.",
+      "Chiudi il browser se è aperto.",
+      "Premi <strong>Esci e reimposta</strong> e conferma."
+    ],
+    "items": [
+      "Solo tu puoi reimpostare il tuo browser personale.",
+      "Il browser del team può essere reimpostato da chiunque abbia effettuato l’accesso a un sito al suo interno, oppure da un proprietario o amministratore dell’organizzazione. Il ripristino riguarda ogni agente del team.",
+      "Un ripristino non ti disconnette dai servizi stessi. Per farlo, usa la pagina di sicurezza di ciascun servizio.",
+      "<strong>Accessi del browser</strong>, in <strong>Account collegati</strong> › <strong>Browser</strong>, elenca i servizi a cui hai effettuato l’accesso e quale browser ne conserva ciascuno."
+    ]
+  },
   "signIn": {
     "title": "Accessi e password",
     "items": [
       "<strong>Accedi una volta.</strong> Apri la tua conversazione con te stesso, premi <strong>Browser</strong>, scegli <strong>Team</strong> e accedi all’account nel modo che usi di solito. Nessie ti chiede di confermare che l’accesso sia condiviso con l’intero team. Da quel momento, gli agenti con accesso al browser lavorano in quell’account.",
       "<strong>Il personale resta personale.</strong> Scegli <strong>Personale</strong> per i tuoi account. Vengono usati solo nelle tue conversazioni private con i tuoi agenti.",
       "<strong>Le password restano alle persone.</strong> Quando una pagina richiede una password o un codice, l’agente te lo chiede con una scheda nella conversazione. Ciò che digiti va direttamente nel campo di quella pagina; l’agente non lo vede e non viene conservato nella conversazione."
+    ]
+  },
+  "which": {
+    "title": "Scegli il tuo browser personale, il browser del team o una finestra privata",
+    "text": [
+      "Nella conversazione con te stesso, premi <strong>Browser</strong> e scegline uno prima di premere <strong>Apri browser</strong>. <strong>Personale</strong> è selezionato per impostazione predefinita."
+    ],
+    "terms": [
+      {
+        "term": "Personale",
+        "meaning": "Il tuo browser in questo team. I siti in cui accedi restano attivi per il tuo Assistente personale e per i tuoi agenti personali nelle conversazioni private, e per nessun altro."
+      },
+      {
+        "term": "Team",
+        "meaning": "Il browser del team. Ogni agente di questo team può usare i siti in cui accedi. Prima che tu prenda il controllo, Nessie chiede <strong>Condividere i tuoi accessi con tutto il team?</strong> Premi <strong>Condividi con il team</strong> per continuare."
+      },
+      {
+        "term": "Privata",
+        "meaning": "Una finestra per un sito di cui non ti fidi. Non si salva nulla: né accessi né schede."
+      }
+    ],
+    "after": [
+      "Quando hai finito in un browser che hai aperto tu, premi <strong>Fine</strong>."
     ]
   },
   "words": {

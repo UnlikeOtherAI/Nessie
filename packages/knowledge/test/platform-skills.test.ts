@@ -309,6 +309,71 @@ dbTest('initial provisioning creates unpublished bundles once and preserves edit
   }
 })
 
+dbTest('approval publishes a version its check could not decide, and never one with a hazard', async () => {
+  // A longer slug looks like an encoded blob to the detectors.
+  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = randomUUID().slice(0, 8)
+  const ids: { skill?: string; category?: string } = {}
+  try {
+    await prisma.user.create({ data: { id: actorId, email: `${actorId}@skill.test`, displayName: 'Operator',
+      superAdmin: true } })
+    ids.category = (await createPlatformSkillCategory(prisma, actorId, { name: `Approval ${suffix}`, position: 32 })).id
+    const skillId = ids.skill = (await createPlatformSkill(prisma, actorId, { slug: `approved-${suffix}`,
+      name: 'Approved skill', description: 'Use for documentation', categoryId: ids.category })).id
+    const page = await createPlatformSkillPage(prisma, actorId, skillId,
+      { kind: 'document', title: 'SKILL.md', body: 'Keep the facts.' })
+    const revision = async () => (await getPlatformSkill(prisma, skillId)).revision
+    const publish = async () => publishPlatformSkill(prisma, actorId, skillId, await revision())
+    const approve = async () => updatePlatformSkill(prisma, actorId, skillId,
+      { revision: await revision(), endorsed: true })
+    const review = async (state: string, completedAt: Date | null = new Date()) => {
+      const { snapshot } = await draftPlatformSkillSnapshot(prisma, skillId)
+      return prisma.catalogContentReview.create({ data: { subjectKind: 'skill_bundle', subjectId: skillId, snapshot,
+        digest: catalogContentDigest(snapshot), requestedBy: actorId, requestKey: randomUUID(), state, completedAt } })
+    }
+    const edit = async (body: string) => updatePlatformSkillPage(prisma, actorId, skillId, page.id,
+      { revision: (await getPlatformSkillPage(prisma, skillId, page.id)).revision, body })
+
+    await approve()
+    await assert.rejects(publish(), /Check this version before/, 'approval does not replace trying the check')
+    await review('unavailable', null)
+    await assert.rejects(publish(), /Check this version before/, 'a check that is still retrying is not finished')
+
+    const unavailable = await review('unavailable')
+    const { releaseId } = await publish()
+    const read = await readPublishedPlatformSkill(prisma, { skillId })
+    assert.equal(read.body, 'Keep the facts.'); assert.equal(read.classification, 'nessie_approved')
+    const release = await prisma.platformSkillRelease.findUniqueOrThrow({ where: { id: releaseId } })
+    assert.equal(release.reviewId, unavailable.id)
+    assert.equal(await prisma.platformSkillAudit.count({ where: { skillId, action: 'skill.published_on_approval' } }), 1)
+
+    await edit('Keep the facts and name the source.')
+    await review('uncertain')
+    await assert.rejects(publish(), /successful check/, 'an edit removes the approval')
+    await approve(); await publish()
+    assert.equal((await readPublishedPlatformSkill(prisma, { skillId })).body, 'Keep the facts and name the source.')
+
+    for (const state of ['blocked', 'oversized']) {
+      await edit(`Version the check calls ${state}.`)
+      await approve(); await review(state); await review('uncertain')
+      await assert.rejects(publish(), /found a problem/, state)
+    }
+    await edit('Keep the\u200b facts.')
+    await approve(); await review('unavailable')
+    await assert.rejects(publish(), /found a problem/, 'hidden characters stay refused')
+
+    await prisma.catalogContentReview.update({ where: { id: unavailable.id }, data: { state: 'blocked' } })
+    await assert.rejects(readPublishedPlatformSkill(prisma, { skillId, releaseId }), /found a problem/)
+  } finally {
+    if (ids.skill) {
+      await prisma.platformSkillAudit.deleteMany({ where: { skillId: ids.skill } })
+      await prisma.catalogContentReview.deleteMany({ where: { subjectId: ids.skill } })
+      await prisma.platformSkill.delete({ where: { id: ids.skill } })
+    }
+    if (ids.category) await prisma.platformSkillCategory.deleteMany({ where: { id: ids.category } })
+    await prisma.user.deleteMany({ where: { id: actorId } }); await prisma.$disconnect()
+  }
+})
+
 dbTest('publication binds complete review evidence; metadata edits and category changes need another check', async () => {
   const prisma = new PrismaClient(), actorId = randomUUID(), suffix = randomUUID()
   let skillId: string | undefined

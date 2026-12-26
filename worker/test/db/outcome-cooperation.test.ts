@@ -118,7 +118,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       call('outcome_job_propose', {
         jobId: job.id,
         scope: { resourceRefs: [], allowedActions: ['Read the supplied brief and return a plan.', 'clients_message_prepare'],
-          audience: { kind: 'private' }, destination: { kind: 'external', ref: 'clients_outbox' } },
+          audience: { kind: 'private' }, destination: { kind: 'external', ref: 'clients_outbox', audience: 'team' } },
         budget: { currency: 'USD', maxTokens: 1000000, maxToolCalls: 100 },
         proposedAgents: [{ key: 'librarian', name: 'Plan librarian', role: 'researcher',
           instructions: 'Check implementation constraints and return evidence. Use temporary workers when useful.',
@@ -145,6 +145,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     assert(currentRevision.approvalCardId)
     const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: currentRevision.approvalCardId } })
     assert.equal(card.threadId, seeded.threadId)
+    assert.match(JSON.stringify(card.spec), /Everyone on this team can read the Outbox drafts/u)
     assert(AgentCardSpecSchema.parse(card.spec).blocks.some((block) => block.type === 'diagram'),
       'initial review must include the team thumbnail')
 
@@ -203,6 +204,18 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     }
     assert.equal((await proof('clients_message_prepare'))?.userId, scope.userId)
     assert.equal(await proof('clients_message_revise'), null, 'only the accepted action is available')
+    // Older cards named the private job and a destination, but never disclosed the draft audience.
+    const legacy = structuredClone(revision.proposal) as { scope: { destination: { audience?: string } } }
+    delete legacy.scope.destination.audience
+    await prisma.outcomeJobSetupRevision.update({ where: { id: revision.id }, data: { proposal: legacy } })
+    assert.equal(await proof('clients_message_prepare'), null, 'the owner must approve team visibility explicitly')
+    await prisma.outcomeJobSetupRevision.update({ where: { id: revision.id }, data: { proposal: revision.proposal! } })
+    const oldActions = structuredClone(card.preparedActions) as { accept: { arguments: { outboxAudience?: string } } }
+    assert.equal(oldActions.accept.arguments.outboxAudience, 'team')
+    delete oldActions.accept.arguments.outboxAudience
+    await prisma.agentCard.update({ where: { id: card.id }, data: { preparedActions: oldActions } })
+    assert.equal(await proof('clients_message_prepare'), null, 'an older presenter omitted the audience')
+    await prisma.agentCard.update({ where: { id: card.id }, data: { preparedActions: card.preparedActions! } })
     // A typed acceptance uses the person's composer message as the card response.
     await prisma.message.update({ where: { id: acceptance.id },
       data: { metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP } } })

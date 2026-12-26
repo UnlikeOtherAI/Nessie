@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se twaqqaf it-tim ta’ studju tad-disinn immaġinarju, Juniper Studio. Fl-aħħar it-tim tiegħek ikollu isem u ritratt tiegħu, żewġ kollegi jkunu ġew stiednin, wieħed minnhom ikun amministratur, u l-profil tiegħek juri r-ritratt tiegħek u l-isem li l-aġenti jsejħulek."
+    ],
+    "items": [
+      "Kont ta’ Nessie Cloud li jmexxi l-organizzazzjoni, bħal dak li għadek kif irreġistrajt bih. Ara <signUp>Ibda ma’ Nessie Cloud</signUp>.",
+      "L-indirizzi tal-email ta’ żewġ kollegi.",
+      "Ritratt kwadru għat-tim u ritratt tiegħek, bħala fajls PNG jew JPEG. Ir-ritratt tat-tim irid ikun 1 MB jew inqas."
+    ]
+  },
+  "name": {
+    "title": "1. Agħti isem lit-tim",
+    "text": [
+      "L-isem u r-ritratt tiegħek jgħidu lill-kollegi f’liema tim ingħaqdu. Sid tal-organizzazzjoni u amministraturi biss jistgħu jibdluhom."
+    ],
+    "steps": [
+      "Fil-kolonna tax-xellug agħżel <strong>Amministrazzjoni</strong>, imbagħad <strong>Persuni</strong>. Taħt <strong>Persuni u organizzazzjoni</strong>, agħżel <strong>Timijiet</strong> u ikklikkja t-tim tiegħek. Jinfetaħ it-tab <strong>Ġenerali</strong>.",
+      "Fi <strong>Isem it-tim</strong>, ikteb <strong>Juniper Studio</strong> u ikklikkja Enter. Il-paġna tgħid <strong>Issejvjat</strong>.",
+      "Taħt <strong>Avatar tat-tim</strong>, ikklikkja <strong>Tella’ stampa</strong> u agħżel ir-ritratt tat-tim tiegħek. Ir-ritratt il-ġdid jidher ħdejn il-buttuna."
+    ],
+    "after": [
+      "L-għażla tat-tim issa turi Juniper Studio u r-ritratt tiegħu."
+    ]
+  },
+  "invite": {
+    "title": "2. Stieden żewġ kollegi",
+    "text": [
+      "Agħżel x’jistgħu jiftħu l-membri l-ġodda qabel ma tistieden lil ħadd. Il-membri dejjem jistgħu jużaw Dokumenti u Kanali."
+    ],
+    "steps": [
+      "Agħżel <strong>Amministrazzjoni</strong>, imbagħad <strong>Persuni</strong>. Fit-tab <strong>Membri</strong>, iftaħ <strong>Default tal-sezzjonijiet tat-tim</strong> u ssettja <strong>Dev</strong> għal <strong>Ċaħad</strong>, għax ħadd fl-istudjo ma jikteb software. Ħalli s-sezzjonijiet l-oħra kif inhuma.",
+      "Ikklikkja <strong>Stieden persuni</strong> u agħżel <strong>Stieden bl-email</strong>. Ikteb <strong>sam@example.com</strong> fi <strong>Email</strong>, b’indirizz reali tal-kollega tiegħek, imbagħad ikteb <strong>Sam</strong> fi <strong>Isem (fakultattiv)</strong> u ikklikkja <strong>Ibgħat stedina</strong>. Messaġġ jgħid <strong>Stedina mibgħuta</strong>.",
+      "Stieden it-tieni kollega bl-istess mod, bl-indirizz tagħhom u bl-isem <strong>Priya</strong>.",
+      "Iftaħ it-tab <strong>Stedinet pendenti</strong>. Iż-żewġ stedinet jidhru sakemm il-kollegi tiegħek jaċċettawhom bl-email."
+    ]
+  },
+  "admin": {
+    "title": "3. Agħmel kollega wieħed amministratur",
+    "text": [
+      "In-nies li tistieden jingħaqdu bħala membri. Sam se jgħinek timmexxi t-tim, għalhekk Sam isir amministratur. Agħmel dan ladarba Sam ikun aċċetta l-istedina."
+    ],
+    "steps": [
+      "Fit-tab <strong>Membri</strong>, ikklikkja Sam.",
+      "Taħt <strong>Rwol</strong>, agħżel <strong>Amministratur</strong>. Il-bidla tiġi salvata hekk kif tagħżilha."
+    ],
+    "after": [
+      "Ir-ringiela ta’ Sam fuq <strong>Membri</strong> issa turi <strong>Amministratur</strong>. Priya tibqa’ <strong>Membru</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Issettja l-profil tiegħek",
+    "steps": [
+      "Iftaħ il-menu tal-kont tiegħek u agħżel <strong>L-impostazzjonijiet tiegħek</strong>, imbagħad <strong>Profil</strong> jekk ma jkunx diġà miftuħ.",
+      "Taħt ir-ritratt tiegħek, ikklikkja <strong>Ibdel ir-ritratt</strong> (jgħid <strong>Tella’ ritratt</strong> jekk ma jkunx hemm wieħed), agħżel il-fajl tiegħek, poġġih u ikklikkja <strong>Issejvja r-ritratt</strong>. Ir-ritratt il-ġdid jidher.",
+      "Taħt <strong>Kif tidher</strong>, ikteb kif għandhom isejħulek l-aġenti fi <strong>Isem jew forma ta’ indirizz</strong>, pereżempju <strong>Alex</strong>, u ikklikkja <strong>Save</strong>. Il-paġna tgħid <strong>Issejvjat.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "L-għażla tat-tim turi <strong>Juniper Studio</strong> bir-ritratt tiegħek. <strong>Amministrazzjoni</strong> → <strong>Persuni</strong> ittellgħek, u ittella’ lil Sam u lil Priya hekk kif jaċċettaw."
+    ],
+    "items": [
+      "Stedina ma nbgħatitx għax Nessie titlob ħlas jew tgħid li s-siġġijiet kollha qed jintużaw: ara <seats>Siġġijiet u stedinet</seats>.",
+      "Stedina turi <strong>Qed tistenna approvazzjoni minn admin tal-organizzazzjoni.</strong>: il-fornitur tal-aċċess tiegħek irid japprovaha l-ewwel. Ara <approval>Stedinet li qed jistennew approvazzjoni</approval>."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<firstChannel>Ibda kanal, tkellem, wieġeb f’thread u agħmel sejħa</firstChannel>.",
+      "<roles>Agħżel il-livell tal-aċċess it-tajjeb</roles> jispjega kull rwol u kull settings tas-sezzjoni.",
+      "<teams>It-timijiet u l-organizzazzjoni tiegħek</teams> jkopru l-isem, il-logo, il-kuluri tal-organizzazzjoni u aktar timijiet.",
+      "<yourSettings>L-impostazzjonijiet tiegħek</yourSettings> jkopru n-notifiki, id-dehra u l-kontijiet konnessi."
+    ]
+  }
+}

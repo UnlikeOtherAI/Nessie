@@ -36,6 +36,10 @@ internal fun PageTopBar(
     val shell = shellControls()
     var drawn = actions
     val more = overflow.toMutableList()
+    val root = LocalShellRoot.current?.takeIf {
+        leading is NessieBarLeading.Back && LocalPagePalette.current["stackRoot"] == "true"
+    }
+    root?.let { more += teamItems(it.copy, it.ask) }
     shell?.recents?.let { more += listOf(it) }
     // The library's bar draws two actions. What does not fit goes under More: a tab root's Alerts first.
     for (action in listOfNotNull(shell?.alerts, assistantDoorway())) {
@@ -44,7 +48,8 @@ internal fun PageTopBar(
             if (action.badge > 0) "${action.label} · ${action.badge}" else action.label,
             action.icon, onClick = action.onClick))
     }
-    NessieTopBar(title, modifier, subtitle, leading, actions = drawn, overflow = more, primary = primary)
+    NessieTopBar(title, modifier, subtitle, root?.let { teamLeading(it.copy, it.ask) } ?: leading, actions = drawn,
+        overflow = more, primary = primary)
 }
 
 /** Whether a [PageTopBar] draws the button here. */

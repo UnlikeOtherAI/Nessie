@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Finanse to miejsce, w którym zespół prowadzi swoje księgi: konta, rachunki, wyciągi bankowe, faktury od dostawców, faktury sprzedażowe i listy płac. Każdy zespół ma własne zapisy i nic nie jest współdzielone między zespołami.",
+      "Finanse rejestrują pieniądze. Zarejestrowanie transakcji lub płatności nie przesuwa żadnych pieniędzy w twoim banku."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "text": [
+      "Wybierz swój zespół, a potem otwórz <strong>Finanse</strong> w głównej nawigacji. Widzisz tylko pozycje menu, do których masz dostęp."
+    ],
+    "items": [
+      "<strong>Finanse</strong> (przegląd) i <strong>Moje wynagrodzenie i wydatki</strong>.",
+      "<strong>Wpływy i wydatki</strong>: <strong>Rachunki</strong>, <strong>Transakcje</strong>, <strong>Konta</strong>, <strong>Dostawcy i faktury</strong> oraz <strong>Uzgadnianie bankowe</strong>.",
+      "<strong>Sprzedaż</strong>: <strong>Faktury</strong>, <strong>Noty kredytowe</strong>, <strong>Otrzymane płatności</strong> i <strong>Clients</strong>.",
+      "<strong>Ludzie i płace</strong> oraz <strong>Księgi</strong>: płace, zamknięcie miesiąca, zgodność, raporty i księga główna.",
+      "<strong>Ustawienia finansów</strong>: także w <strong>Administracja</strong> › <strong>Ustawienia finansów</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Zaakceptuj warunki Finansów",
+    "text": [
+      "Każda osoba akceptuje warunki raz, zanim zacznie korzystać z Finansów, w tym z <strong>Moje wynagrodzenie i wydatki</strong>, <strong>Ustawienia finansów</strong> i narzędzi Finansów, z których agent korzysta w twoim imieniu."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong>. Otworzy się okno <strong>Warunki agenta Finanse i CFO oraz zastrzeżenie prawne</strong>.",
+      "Przeczytaj warunki i przewiń do końca. Pojawią się pod nimi cztery oświadczenia.",
+      "Zaznacz wszystkie cztery oświadczenia. Stanie się dostępny przycisk <strong>Przyjmij i kontynuuj</strong>.",
+      "Wybierz <strong>Przyjmij i kontynuuj</strong>. Otworzą się Finanse. Jeśli wybierzesz <strong>Odrzuć i wyjdź</strong>, wrócisz do Kanałów."
+    ],
+    "after": [
+      "Cztery oświadczenia mówią, że Nessie jest narzędziem programowym i AI, a nie autoryzowaną firmą, doradcą podatkowym, audytorem ani firmą księgową; że ty i twoja firma sprawdzacie liczby i odpowiadacie za składanie dokumentów i płatności; że AI, obliczenia i dane od stron trzecich mogą być błędne, więc muszą je sprawdzić kompetentne osoby; oraz że akceptujesz ograniczenie odpowiedzialności z klauzuli 1.",
+      "Wiążące są wersje angielska i czeska. Gdy zostanie opublikowana nowa wersja warunków, zostaniesz poproszony o ich ponowną akceptację."
+    ]
+  },
+  "access": {
+    "title": "Wybierz, kto może korzystać z ksiąg",
+    "text": [
+      "Bycie właścicielem lub administratorem zespołu samo w sobie nie otwiera zapisów Finansów. Dostęp do księgi kasowej i dostęp do płac nadaje się osobno."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Dostęp</strong>.",
+      "Wybierz osobę w <strong>Członek zespołu</strong>.",
+      "W polu <strong>Rola w księdze kasowej</strong> wybierz <strong>Czytelnik księgi kasowej</strong> albo <strong>Księgowy</strong>. Wybierz <strong>Brak przypisanej roli</strong>, aby usunąć rolę.",
+      "Wybierz <strong>Zapisz rolę</strong>."
+    ],
+    "after": [
+      "<strong>Czytelnik księgi kasowej</strong> może przeglądać księgę kasową. <strong>Księgowy</strong> może też rejestrować transakcje, edytować rachunki i uzgadniać pozycje banku. Unieważnianie rachunku i odłączanie banku wymagają osobnego uprawnienia, którego rola Księgowy nie obejmuje; dodaje je administrator platformy w Regułach dostępu.",
+      "Formularz ról widzi tylko właściciel lub administrator zespołu, któremu administrator platformy pozwolił przekazywać te uprawnienia. Nie możesz przypisać roli księgi kasowej sobie, a goście nie są na liście.",
+      "<strong>Role płacowe</strong> są na tym samym ekranie: <strong>Manager ds. płac</strong>, <strong>Osoba zatwierdzająca dane</strong>, <strong>Konfiguracja płac</strong> i <strong>Księgowy (tylko do odczytu)</strong>. Jedyny aktywny właściciel lub administrator zespołu może wybrać <strong>siebie</strong> dla ról managera, zatwierdzającego i konfiguracji. Zobacz <financePayroll>Płace</financePayroll>.",
+      "Administrator platformy zarządza w Regułach dostępu uprawnieniami dotyczącymi faktur, not kredytowych, szkiców, wystawców i rozliczeń. Zarejestrowanie płatności i przypisanie jej do faktury wymagają uprawnień do rozliczeń."
+    ]
+  },
+  "overview": {
+    "title": "Przeczytaj przegląd Finansów",
+    "text": [
+      "<strong>Finanse</strong> › <strong>Finanse</strong> pokazuje, co czeka i co posiadasz. Ma przyciski <strong>Dodaj rachunek</strong> oraz, jeśli możesz tworzyć faktury, <strong>Nowa faktura</strong>."
+    ],
+    "items": [
+      "<strong>Do zrobienia</strong> wymienia <strong>Rachunki oczekujące na wpis</strong> i <strong>Niedopasowane wiersze banku</strong>, każde z liczbą. Gdy nic nie czeka, pokazuje, że rachunki i wiersze banku są na bieżąco.",
+      "<strong>Salda kasowe</strong> pokazuje salda na dzień wydrukowany nad nimi, z przyciskiem <strong>Raporty</strong>.",
+      "Jeśli widzisz faktury, przegląd podsumowuje też salda faktur i <strong>Umowne terminy płatności</strong>. Zobacz <financeInvoicing>Fakturowanie</financeInvoicing>."
+    ],
+    "after": [
+      "Nowy zespół widzi zamiast tego pierwsze kroki: <strong>Dodaj konto, z którego płacisz</strong>, <strong>Zarejestruj pierwszy rachunek albo zaimportuj wyciąg bankowy</strong> oraz <strong>Skonfiguruj fakturowanie, gdy będziesz gotowy wystawić fakturę klientowi</strong>.",
+      "Bez dostępu do ksiąg nadal możesz składać rachunki i widzieć swoje wynagrodzenie w <strong>Moje wynagrodzenie i wydatki</strong>. Finanse są też testowane z ograniczoną liczbą zespołów; tam, gdzie nie są otwarte dla twojego, przegląd to mówi."
+    ]
+  },
+  "entities": {
+    "title": "Skonfiguruj podmioty gospodarcze",
+    "text": [
+      "Podmiot gospodarczy to spółka, jednoosobowa działalność, spółka osobowa lub osobisty zestaw ksiąg. Dodaj jeden dla każdej firmy, którą zespół prowadzi w księgach."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Podmioty gospodarcze</strong>.",
+      "Wybierz <strong>Dodaj podmiot gospodarczy</strong>. Otworzy się formularz.",
+      "Wpisz <strong>Nazwa podmiotu</strong>, <strong>Kraj</strong> (kraj UE lub Wielka Brytania), <strong>Typ podmiotu</strong> i <strong>Walutę</strong>. Waluta uzupełnia się na podstawie kraju.",
+      "Dodaj odpowiednie dane rejestrowe i podatkowe. Zaznacz <strong>Ustaw jako domyślny podmiot</strong>, jeśli to główna firma.",
+      "Wybierz <strong>Zapisz podmiot</strong>. Firma pojawi się na liście."
+    ],
+    "after": [
+      "Na liście możesz otworzyć <strong>Invoice settings</strong>, otworzyć kalendarz zgodności firmy, wybrać <strong>Ustaw jako domyślne</strong> albo <strong>Archiwum</strong>. Na tym ekranie nie da się edytować zapisanej firmy. Pierwsza dodana firma przejmuje zapisy prowadzone wcześniej.",
+      "<strong>Konta</strong>, <strong>Transakcje</strong>, <strong>Rachunki</strong>, dostawcy i uzgadnianie bankowe pokazują księgi domyślnej firmy. Wybór innej firmy w przeglądzie zmienia ustawienia faktur i widoki faktur oraz zgodności, a nie księgę kasową. <strong>Ustaw jako domyślne</strong> zmienia, którą księgę kasową widzi cały zespół."
+    ]
+  },
+  "phone": {
+    "title": "Używaj Finansów w telefonie",
+    "text": [
+      "W telefonie otwórz Finanse z paska kart lub z Clients."
+    ],
+    "items": [
+      "Otwórz <strong>Filtry</strong> obok tytułu listy, aby wyszukać lub zawęzić wyniki. Liczba na ikonie pokazuje, ile filtrów jest aktywnych.",
+      "Gdy dodajesz rachunek na iPhonie lub telefonie z Androidem, <strong>Zrób zdjęcie rachunku</strong> używa aparatu.",
+      "Twoje firmy znajdziesz w <strong>Podmioty gospodarcze</strong> na przeglądzie."
+    ]
+  },
+  "assistant": {
+    "title": "Uzyskaj pomoc na stronie Finansów",
+    "text": [
+      "Każda strona Finansów ma panel <strong>Pomoc</strong>, który wyjaśnia stronę. Możesz go pokazać lub ukryć. Tam, gdzie czat asystenta jest włączony, może wyjaśnić kroki i pomóc znaleźć stronę. Nie może odczytać nazw, kwot ani plików widocznych na ekranie."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Księga kasowa",
+        "meaning": "Konta twojego zespołu i pieniądze zapisywane na nich i z nich."
+      },
+      {
+        "term": "Podmiot gospodarczy",
+        "meaning": "Jedna firma, której księgi prowadzi zespół."
+      },
+      {
+        "term": "Domyślna firma",
+        "meaning": "Firma, której księgę kasową widzi zespół."
+      },
+      {
+        "term": "Uzgodnić",
+        "meaning": "Sprawdzić, czy wyciąg banku i twoje zapisy się zgadzają."
+      },
+      {
+        "term": "Zaksięgowane",
+        "meaning": "Zapisane w księgach. Zaksięgowany zapis poprawia się przez zapis przeciwny, a nie przez usunięcie."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Przewodniki po Finansach",
+    "items": [
+      "<financeCash>Księga kasowa</financeCash>: konta, transakcje i rachunki.",
+      "<financeBank>Bank i uzgadnianie</financeBank>: połączenia bankowe i wyciągi.",
+      "<financeSuppliers>Dostawcy i faktury</financeSuppliers>: co jesteś winien.",
+      "<financeInvoicing>Fakturowanie</financeInvoicing>: faktury, noty kredytowe i otrzymane płatności.",
+      "<financeLedger>Księga główna i raporty</financeLedger>: dzienniki, zestawienia i zamknięcie miesiąca.",
+      "<financePayroll>Płace</financePayroll>: ludzie, cykle wypłat i pasy płacowe.",
+      "<financeCompliance>Zgodność</financeCompliance>: terminy i rejestry.",
+      "<financeAgents>Xero, agenci i zatwierdzenia</financeAgents>: przegląd tego, o co proszą agenci i podłączone programy."
+    ]
+  }
+}

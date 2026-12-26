@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Pisanja gredo v kopijo, spremembe pa uveljavi samo oseba",
       "draft": "Agent nikoli ne piše v vaše datoteke. <code>file.write</code> ustvari omejeno drevo s kopiranjem ob pisanju v lastnem stanju imenika Nessie Computer, vezano na zagon, pozneje pa branja in seznami za ta zagon vidijo osnutek. Delo v gostu, vključno s sejami kodiranja, uporablja isto začasno shrambo s kopiranjem ob pisanju.",
-      "promote": "Uporaba osnutka na pravem delovnem prostoru je ena operacija – <code>workspace.promote</code> – in je edini zapis v gostitelja v sistemu. Nima sheme, vidne modelu: noben agent, noben pomočnik in nobena pot, ki jo poda klicatelj, ne more osnutka spremeniti v zapis v gostitelja. Namesto tega oseba odpre <strong>Vaši pregledani osnutki</strong>, pritisne <strong>Pregled uveljavitve</strong> in potrdi s trenutnim geslom. Strežnik nato znova preveri potrjen povzetek pregleda, povzetek manifesta, izvorni zagon, uporabnika in agenta, revizijo pooblastila, odobritev operacije in aktivno lokalno politiko, preden ustvari ukaz. Na stroju Nessie Computer sam ponovno zgradi manifest in zavrne povzetek, ki se je spremenil – tako sprememba, narejena po pregledu, ne more prijahati z odobritvijo pregleda.",
+      "promote": "Uporaba osnutka v pravem delovnem prostoru je ena sama operacija — <code>workspace.promote</code> — in edina zapisovalna operacija na gostitelju v sistemu. Nima sheme, ki bi bila vidna modelu: noben agent, noben pomočnik in nobena pot, ki jo poda klicatelj, ne more osnutka spremeniti v zapis na gostitelju. Namesto tega oseba odpre <strong>Vaši pregledani osnutki</strong>, pritisne <strong>Pregled in uporaba</strong> in potrdi s svojim trenutnim geslom. Strežnik nato preveri potrjeni povzetek pregleda, povzetek manifesta, izvorni zagon, uporabnika in agenta, revizijo pooblastila, dovoljenje za operacijo ter aktivno lokalno pravilo, preden ustvari ukaz. Nessie Computer na računalniku sam ponovno sestavi manifest in zavrne povzetek, ki se je spremenil, zato urejanje po pregledu ne more priti skozi s pregledovo odobritvijo.",
       "apply": "Sama uveljavitev temelji na deskriptorjih in je zabeležena v dnevniku. Domači pomočnik prejme koren delovnega prostora in osnutek kot že odprte deskriptorje imenikov, nikoli kot poti; vsako komponento preveri z operacijami brez sledenja simbolnim povezavam, zavrne simbolne povezave, trde povezave, posebne datoteke in prehode pripetij ter ohrani dnevnik vse-ali-obnovi, tako da se zrušitev bodisi konča potrjen manifest bodisi obnovi prvotno stanje, preden se zažene kaj drugega."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Kaj upravljalec dodeli in kako to spet vzame",
       "exact": "Dovoljenje za uporabo računalnika ni eno stikalo. Agent lahko kliče operacijo samo, če ima dodelitev za <em>natančen</em> računalnik in <em>natančno</em> operacijo, <em>in</em> običajna logična politika orodij to dovoli, <em>in</em> področje zagona se ujema, <em>in</em> lokalna politika stroja to dovoli. Dodelitev ene operacije enemu računalniku zato nič ne dovoli na drugem in nič ne seže dlje, kot dovoli lastnik stroja.",
       "immediate": "Dostop agentov in deljenje začneta veljati takoj na sami strani, brez nadaljevanja odobritve, poziva za geslo ali koraka ponovne overitve. Na zavihku <strong>Agenti</strong> računalnika upravljavec neposredno vklopi ali izklopi dostop agenta do stroja; na zavihku <strong>Osebe</strong> osebi dodeli Lahko uporablja ali Skrbnik ali razširi uporabo na projekt ali na vse v trenutni ekipi, na enak način. V vašem lastnem pogovoru s pomočnikom – samo tam, nikoli v skupnem kanalu, načrtovanem delu ali zagonu drugega agenta – lahko pomočnik namesto tega pripravi spremembo dostopa agenta ali dodelitve, kar objavi potrditveno kartico v tem pogovoru; nič se ne spremeni, dokler na njej ne pritisnete Dovoli dostop, besedilo klepeta pa nikoli ni potrditev.",
-      "password": "Dve spremembi še vedno zahtevata, da trenutno geslo ponovno vnesete ob potrditvi: dodelitev, ki jo pripravi pomočnik in osebi, ne pa agentu, da dostop do stroja; in stalna politika, ki sodelavcem dovoli zaganjanje ukazov kot lastnik, politika dela na nalogah brez nadzora. Prekinitev povezave ali odstranitev stroja namenoma ne zahteva nobenega od teh, saj stikalo za izklop nikoli ne sme biti težje dosegljivo kot to, kar ustavi. Uveljavitev pregledanega osnutka vedno zahteva. Revizijski dnevnik beleži dejansko osebo in sodelovanje pomočnika ločeno.",
+      "password": "Dve spremembi še vedno zahtevata, da ob potrditvi ponovno vnesete svoje trenutno geslo: dodelitev, ki jo pripravi pomočnik in osebi (ne agentu) da računalnik, ter uporaba pregledanega osnutka. Prekinitev povezave ali odstranitev računalnika namenoma ne zahteva ničesar od tega, saj ne sme biti stikalo za zaustavitev težje dosegljivo kot to, kar ustavi. Dnevnik dejavnosti loči osebo, ki dejanje izvede, in sodelovanje pomočnika.",
       "states": "Računalnik se premika skozi majhen, izrecen nabor stanj:",
       "lifecycle": "Na strani računalnika odprite <strong>Izklopi ali odstrani</strong>. Uporabite <strong>Začasno izklopi</strong>, da ustavite novo delo, in <strong>Vklopi</strong>, da nadaljujete. <strong>Prekini povezavo</strong> konča povezovanje. <strong>Odstrani iz Nessie</strong> računalnik odstrani tudi s seznama. Če ste ga začasno ustavili v računalniku, ga tam nadaljujte."
     }
@@ -258,6 +258,46 @@
       "Odprite vrstico za <strong>Pregled</strong>, stanje povezave računalnika in njegova dejanja. Uporabite <strong>Seje</strong> v glavi, da poiščete seje v vseh svojih računalnikih.",
       "Za računalnike projekta odprite projektove <strong>Nastavitve</strong> › <strong>Računalniki</strong>. Če sprememba lokalne mape potrebuje vašo odobritev, nad seznamom uporabite <strong>Preglej spremembe</strong>.",
       "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Preverite računalnik in ga preimenujte",
+    "text": [
+      "Vsak računalnik ima svojo stran z zavihki <strong>Pregled</strong>, <strong>Agenti</strong>, <strong>Osebe</strong>, <strong>Seje</strong> in <strong>Dejavnost</strong>, ter <strong>Sinhronizacija</strong>, kadar vidite sinhronizacijo dokumentov. Na vrhu strani je prikazano, ali je računalnik na spletu, njegov operacijski sistem, kdaj je bil nazadnje viden in kako ga lahko uporabljate."
+    ],
+    "steps": [
+      "Odprite računalnik iz <strong>Računalniki</strong>.",
+      "Za preimenovanje pritisnite ime na vrhu strani, vpišite novo ime in potrdite. Računalnik lahko preimenujejo samo njegovi skrbniki.",
+      "Na zavihku <strong>Pregled</strong> preberite <strong>Zdaj</strong>: stanje računalnika in koliko sej teče. <strong>Poglej seje</strong> jih odpre.",
+      "Preberite <strong>Nastavljeno v Nessie</strong> za ime, <strong>Agenti, ki ga smejo uporabljati</strong> in <strong>Kdo ga lahko uporablja</strong>. Skrbniki lahko spremenijo to z <strong>Izberi agente</strong> in <strong>Spremeni</strong>.",
+      "Preberite del z naslovom <strong>Nastavljeno na</strong> in imenom računalnika, kjer je zapisano, kaj je dovoljeno na samem stroju: <strong>Mape, ki jih agenti smejo brati</strong>, <strong>Programi, ki jih agenti smejo zagnati (orodja ukazne vrstice)</strong>, <strong>Aplikacije, ki jih agenti smejo uporabljati</strong> in <strong>UI, ki teče na tem računalniku</strong>. To spreminjate v Nessie Computer na tistem stroju, ne v Nessie, in sezname vidijo samo skrbniki računalnika."
+    ],
+    "after": [
+      "V Nessie Desktop računalnik, ki ga uporabljate, ponuja tudi <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Poglejte, kaj je računalnik naredil",
+    "steps": [
+      "Odprite računalnik in izberite <strong>Dejavnost</strong>.",
+      "Pod <strong>Čaka na vašo odobritev</strong> izberite <strong>Preglej urejanja</strong>, da si ogledate spremembe, ki jih je agent naredil na kopiji ene od vaših map. Vaše prave datoteke ostanejo nespremenjene, dokler jih ne odobrite.",
+      "Pod <strong>Nedavno</strong>, kar vidijo skrbniki računalnika, preberite, kaj je bilo zagnano: <strong>Brskalnik v vašem Chromu</strong>, <strong>Sejo s kodo</strong> ali <strong>Delo v kopijah map</strong>, in ali se zaganja, teče, je končano, neuspešno, je izgubilo povezavo ali potrebuje pregled.",
+      "Izberite <strong>Odpri pogovor</strong>, da vidite, kje je bilo delo zahtevano."
+    ]
+  },
+  "localApps": {
+    "title": "Uporaba lokalnih aplikacij na računalniku",
+    "text": [
+      "Lokalne aplikacije so drugi programi na računalniku, ki agentom ponujajo orodja, na primer Kelpie, T3 Code in strežniki orodij, ki so že nastavljeni za Claude Code ali Codex in tečejo na samem stroju. V novo povezani ekipi je vsaka nameščena lokalna aplikacija vklopljena, dokler je kdo ne izklopi. Ekipa, povezana prej, ohrani samo tisto, kar je navedel lastnik. Računalnik ponudi največ osem."
+    ],
+    "steps": [
+      "V Nessie Computer na stroju odprite <strong>Dostop</strong> › <strong>Lokalne aplikacije</strong> in izklopite vse, kar agenti ne smejo uporabljati.",
+      "V Nessie skrbniki na zavihku <strong>Pregled</strong> računalnika vidijo, katere lokalne aplikacije so na voljo in katere niso nameščene ali se niso zagnale.",
+      "V pogovoru izberite <strong>Zaženi na računalniku</strong>. Izberite <strong>Agenta</strong>, pri <strong>Kaj sme početi</strong> nastavite <strong>Lokalne aplikacije na tem računalniku</strong>, izberite <strong>Računalnik</strong>, napišite <strong>Navodilo</strong> in izberite <strong>Zaženi zagon računalnika</strong>.",
+      "Dokler ima agent lokalne aplikacije, polje za sporočila prikazuje ime računalnika in čas, ko se končajo. Izberite <strong>Končaj</strong>, da ustavite prej."
+    ],
+    "after": [
+      "Agent ohrani lokalne aplikacije za vaša poznejša sporočila v tem pogovoru. To preneha, ko izberete <strong>Končaj</strong>, po dveh urah neuporabe ali dvanajstih urah skupaj, ali ko je računalnik izklopljen ali odklopljen ali ko vaš dostop je odvzet. <strong>Končaj</strong> vidi samo oseba, ki je zagon začela. Nastavitve programa ostanejo na računalniku, Nessie pa prejme samo ime aplikacije."
     ]
   }
 }

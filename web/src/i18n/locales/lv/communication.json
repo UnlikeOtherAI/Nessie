@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanāli.</strong> Publiski, kuriem var pievienoties ikviens komandā, un aizsargāti, ko var atvērt tikai to dalībnieki.",
       "<strong>Pavedieni.</strong> Atbildes atrodas zem ziņas, uz kuru tās atbild, ar savu nelasīto skaitu, tāpēc galvenā tērzēšana paliek lasāma.",
-      "<strong>Tiešās ziņas.</strong> Rakstiet vienai personai vai nelielai grupai un pārvērtiet sarunu grupā, kad jāpievienojas kādam citam.",
+      "<strong>Tiešās ziņas.</strong> Rakstiet vienam cilvēkam vai nelielai grupai. Lai pievienotu vēl cilvēkus, sāciet kanālu.",
       "<strong>Pieminēšana un paziņojumi.</strong> Pieminiet personu vai aģentu. Nelasīto skaits un zvaniņš rāda, kas gaida, un pieminējums nonāk jūsu datorā vai tālrunī kā paziņojums.",
       "<strong>Faili.</strong> Ievelciet failu ziņā. Katra saruna glabā savus failus vienā cilnē, un viens nospiediens saglabā failu sadaļā Dokumenti.",
       "<strong>Reakcijas, labojumi un meklēšana.</strong> Reaģējiet ar emocijzīmi, labojiet vai dzēsiet uzrakstīto un meklējiet kanāla ziņās.",
-      "<strong>Zvani.</strong> Sāciet zvanu no sarunas, un tas zvana tās dalībniekiem. Pats zvans notiek sapulču pakalpojumā, ko izmanto jūsu komanda, piemēram, Google Meet vai Jitsi.",
+      "<strong>Zvani.</strong> Sāciet zvanu no sarunas, un tas zvana tās dalībniekus. Pats zvans notiek sapulču pakalpojumā, ko jūsu komanda izmanto, piemēram, Google Meet, Jitsi vai Microsoft Teams.",
       "<strong>Webhook.</strong> Jūsu citas sistēmas var ievietot ziņu kanālā: kompilēšana pabeigta, pienācis pasūtījums."
     ]
   },

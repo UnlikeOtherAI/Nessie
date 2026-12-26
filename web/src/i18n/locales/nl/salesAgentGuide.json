@@ -48,7 +48,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "De agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Gedeeld</strong>, dan de tabbladen <strong>Toegang</strong> en <strong>Instellingen</strong>.",
+      "De agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Gedeeld</strong>, daarna het tabblad <strong>Info</strong>, en <strong>Geavanceerd</strong> → <strong>Toegang</strong>.",
       "De bron: <strong>Docs</strong>, de map met je lijst, dan <strong>Delen &amp; instellingen</strong>.",
       "Het kanaal: <strong>Admin</strong> › <strong>Clients</strong>, dan de pagina van het kanaal.",
       "Het resultaat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Te beoordelen</strong>, en de records onder <strong>Clients</strong> › <strong>Contacten</strong> en <strong>Bedrijven</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Open <strong>Docs</strong> en de map met de lijst en je aanbiedingsdocument.",
       "Open <strong>Delen &amp; instellingen</strong>. Selecteer onder <strong>Agents met toegang</strong> de agent en wacht tot <strong>Opslaan…</strong> verdwijnt.",
-      "Controleer op het tabblad <strong>Toegang</strong> van de agent of de tools <strong>Kennisbank</strong> en <strong>Spreadsheets</strong> aan staan. Zonder die kan de agent de map die hij kreeg niet openen."
+      "Controleer onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent of de tools <strong>Kennisbank</strong> en <strong>Spreadsheets</strong> aanstaan. Zonder die tools kan de agent de map die hem is gegeven niet openen."
     ],
     "after": [
       "Deel de ene map die de klus nodig heeft, niet een hele ruimte. De agent ziet alleen wat je met hem deelt."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Laat hem onderzoek doen",
     "text": [
-      "Zoek op het tabblad <strong>Toegang</strong> van de agent naar <strong>web</strong> en zet <strong>Web Search</strong> en <strong>Web Fetch</strong> aan. Dat is genoeg om websites van bedrijven, gidsen en openbare bedrijfsregisters te lezen."
+      "Zoek onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent naar de tools voor <strong>web</strong> en zet <strong>Web Search</strong> en <strong>Web Fetch</strong> aan. Dat is genoeg om bedrijfswebsites, adresboeken en openbare bedrijfsregisters te lezen."
     ],
     "after": [
       "Een website die een inlog vraagt of zijn inhoud niet toont aan een eenvoudige fetch, heeft een browser nodig. Dat is een afzonderlijke toekenning van een eigenaar of beheerder: zie <browsers>Agents met browsers</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Laat hem bewaren wat hij vindt",
     "steps": [
-      "Zoek op het tabblad <strong>Toegang</strong> van de agent het gedeelte <strong>DeepCRM</strong>.",
+      "Zoek onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent het gedeelte <strong>DeepCRM</strong>.",
       "Zet de groepen aan voor het lezen van records en voor het aanmaken en bijwerken van records en notities. Laat verwijderen uit.",
       "Een tool met de markering <strong>Uit tot een eigenaar of beheerder hem toekent</strong> heeft een van hen nodig om hem aan te zetten."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "Voorbereiden verstuurt niets. Iedereen in het team kan de Outbox lezen, maar alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen.",
+      "Voorbereiden verstuurt niets. Iedereen in het team kan de Outbox lezen, maar alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen. Ook bij een privéopdracht staat op de goedkeuringskaart dat het hele team de concepten kan lezen.",
       "Het onderzoek van de agent draait op zijn model en gebruikt de credits van je team, tenzij zijn model op een van je computers draait: zie <localModels>AI-modellen op je eigen computers</localModels>.",
       "Outbox-berichten zijn elk voor één persoon. Om hetzelfde bericht naar een hele lijst te sturen, gebruik je een outreachbatch: zie <outreach>Outreach en de Outbox</outreach>.",
       "De agent leest de Outbox van zijn kanalen in elke lijst, ook wat is verzonden, of het is aangekomen en of de klant heeft teruggeschreven. Gebruik een privéplanning om klantrecords wekelijks te bekijken. De eigenaar moet toegang hebben tot de records en de taak en de plek waar de agent de resultaten plaatst goedkeuren.",

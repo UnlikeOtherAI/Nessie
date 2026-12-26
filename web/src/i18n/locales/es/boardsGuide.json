@@ -9,7 +9,7 @@
     "title": "Dónde encontrarlos",
     "items": [
       "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Tableros</strong>. Cada tablero aparece debajo; el tablero predeterminado del proyecto se abre primero.",
-      "En un teléfono, abre el proyecto; los tableros aparecen como una franja en la parte superior del tablero.",
+      "En un teléfono, abre el proyecto; los tableros aparecen en una franja en la parte superior del tablero. Consulta <phone>Tableros y proyectos en un teléfono</phone>.",
       "<strong>Crear nuevo</strong> → <strong>Ticket</strong> añade un ticket a cualquier proyecto y tablero desde cualquier punto de la aplicación.",
       "Buscar un ticket por su título lo abre en su tablero."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Ajustes del tablero",
     "text": [
-      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Seguidores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong> y <strong>Fuentes conectadas</strong>. En <strong>General</strong> cambias el nombre del tablero y su icono, y eliges <strong>Hacer predeterminado</strong> para que sea el tablero en el que se abre el proyecto.",
-      "En los ajustes del tablero, abre Compartir y elige un equipo y su permiso. Puede ver, ver y comentar, crear tickets y editar los que tenga asignados cada persona, o editar todos los tickets editables. Con el permiso de tickets propios, los nuevos se asignan a quien los crea. Al cambiar o quitar esa asignación, la persona puede seguir leyendo y comentando. Cambia o retira el acceso en la fila del equipo. El tablero compartido aparece en el directorio de proyectos."
+      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fuentes conectadas</strong> y <strong>Compartir</strong>. En <strong>General</strong> cambias el nombre del tablero, cambias su icono y eliges <strong>Establecer como predeterminado</strong> para que sea el tablero que se abre con el proyecto.",
+      "Un invitado no ve la pestaña <strong>Compartir</strong>. Consulta <share>Compartir un tablero con otro equipo</share> para saber qué hace esa pestaña."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Las comprobaciones nunca mueven una tarea: puedes pasarla a Hecho aunque queden comprobaciones sin marcar. Un enlace a un documento lo abre en Documentos, donde se puede descargar un archivo; un enlace no da a nadie acceso a un documento que antes no podía abrir.",
-      "Un flujo de trabajo es más estricto. No puede pasar un ticket a Hecho mientras una comprobación esté sin marcar, salvo que se haya permitido en el flujo de trabajo con un motivo, que se publica en el ticket. Las comprobaciones que revisan el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen."
+      "Un flujo de trabajo es más estricto. No puede mover un ticket a Hecho mientras una Evaluación esté sin marcar, salvo que el flujo de trabajo lo haya permitido con un motivo, que se publica en el ticket. Las evaluaciones que comprueban el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen. <live>La verificación en vivo</live> explica cómo configurarlas."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "La pestaña General de los ajustes del tablero, con el nombre y el icono del tablero, una nota que indica que es el tablero predeterminado, la sección Gestor de proyectos con un botón Configurar con el Gestor de proyectos, y Eliminar tablero.",
       "caption": "Ajustes del tablero → General, donde está el Gestor de proyectos."
     }
+  },
+  "shareBoard": {
+    "title": "Compartir un tablero con otro equipo",
+    "text": [
+      "Los equipos están separados: otro equipo no ve nada de lo tuyo a menos que alguien lo comparta. Compartes un tablero cada vez, a propósito, con otro equipo al que perteneces. Ese equipo recibe solo este tablero, no el proyecto ni sus otros tableros."
+    ],
+    "steps": [
+      "Abre el tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong> → <strong>Compartir</strong>. Si puedes ver el tablero pero no cambiar sus ajustes, elige <strong>Configurar</strong> → <strong>Compartir</strong>.",
+      "Elige <strong>Compartir con tu primer equipo</strong>, o <strong>Compartir tablero</strong> si el tablero ya está compartido.",
+      "En <strong>Equipo</strong>, elige un equipo. La lista incluye los demás equipos a los que perteneces, también los de otras organizaciones.",
+      "En <strong>Acceso</strong>, elige lo que puede hacer ese equipo.",
+      "Elige <strong>Compartir tablero</strong>. El equipo aparece en <strong>Equipos con acceso</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Puede ver",
+        "meaning": "Lee el tablero, sus tickets y sus comentarios."
+      },
+      {
+        "term": "Puede ver y comentar",
+        "meaning": "Además, añade comentarios a los tickets."
+      },
+      {
+        "term": "Puede crear y editar sus propios tickets",
+        "meaning": "Además, crea tickets, que se asignan a quien los crea, y edita el título, la descripción, la columna y la prioridad de los tickets que tiene asignados. En otros tickets, incluido uno que se haya reasignado o quedado sin asignar, puede ver y comentar."
+      },
+      {
+        "term": "Puede editar",
+        "meaning": "Además, crea tickets y edita el título, la descripción, la columna y la prioridad de cualquier ticket que pueda editarse desde un tablero compartido."
+      }
+    ],
+    "after": [
+      "Para cambiar o quitar el acceso, elige <strong>Editar acceso</strong> junto al equipo, selecciona otro nivel o <strong>Sin acceso</strong>, y elige <strong>Guardar</strong>.",
+      "Solo el equipo que es dueño del tablero puede cambiar el uso compartido, y tienes que ser miembro completo de ese equipo, no invitado. Cualquiera que pueda abrir el proyecto puede dar <strong>Puede ver</strong>. Los otros tres niveles necesitan permiso para cambiar los tableros del proyecto."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Abrir un tablero compartido con tu equipo",
+    "steps": [
+      "Cambia al equipo con el que se compartió el tablero y luego elige <strong>Proyectos</strong> → <strong>Explorar todos los proyectos</strong>.",
+      "En <strong>Tableros compartidos con este equipo</strong>, elige el tablero. La sección aparece solo cuando hay algo compartido.",
+      "Fíjate en la etiqueta junto al nombre del tablero, que es tu nivel de acceso. La imagen pequeña muestra el equipo del que procede el tablero.",
+      "Elige un ticket para leerlo. Con el acceso adecuado puedes comentarlo, editarlo o elegir <strong>Nueva tarea</strong>."
+    ],
+    "after": [
+      "Un tablero compartido se muestra como lista, incluidos los tickets archivados. Un ticket muestra su título, descripción, columna, prioridad y comentarios. Los responsables, etiquetas, tipos, adjuntos y documentos vinculados no se muestran.",
+      "Algunos tickets solo se pueden leer: los archivados, que tampoco admiten comentarios; los vinculados a GitHub, Jira, Linear o Trello, y los que han tenido una aprobación o un paso de flujo de trabajo. Un ticket que necesita <live>verificación en vivo</live> no se puede mover a Hecho hasta que pase la comprobación.",
+      "El proyecto en sí sigue cerrado para tu equipo. Los invitados de tu equipo no reciben tableros compartidos."
+    ]
+  },
+  "clientTicket": {
+    "title": "Un ticket de una conversación de Clientes",
+    "text": [
+      "Un ticket creado a partir de una conversación con un cliente indica <strong>Creado a partir de una conversación de Clientes</strong>. <strong>Abrir conversación</strong> junto a él te lleva allí, si puedes leer esa conversación."
+    ],
+    "after": [
+      "Para crear uno, consulta <clients>Convertir una conversación en un ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tableros y proyectos en un teléfono",
+    "text": [
+      "Las aplicaciones de iPhone y Android tienen sus propias pantallas para proyectos y tableros."
+    ],
+    "items": [
+      "Al elegir un proyecto en <strong>Proyectos</strong> se abre su tablero en un teléfono, y su <strong>Resumen</strong> en una tableta. Las pestañas de la parte superior cambian entre las secciones del proyecto, incluidas <strong>Resumen</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong> y <strong>Ajustes</strong>.",
+      "Cuando un proyecto tiene más de un tablero, sus nombres aparecen encima de los tickets. En las vistas de tarjetas y de líneas, elige <strong>Todas</strong> o el nombre de una columna debajo de ellos para limitar la lista a esa columna.",
+      "El botón de más añade un ticket. En la parte superior del tablero puedes filtrarlo, abrir <strong>Ajustes del tablero…</strong> y abrir un menú para sincronizar las fuentes conectadas, archivar los tickets terminados, ver los miembros del proyecto y <strong>Nuevo tablero…</strong>. Qué entradas aparecen depende del tablero y de tu acceso.",
+      "Un ticket se abre como una hoja. Después de editar su título o su descripción, elige <strong>Guardar</strong>.",
+      "Los ajustes del tablero tienen las mismas pestañas que en la web. Los ajustes del proyecto ofrecen <strong>General</strong>, <strong>Personas</strong>, <strong>Tableros</strong>, <strong>Campos</strong>, <strong>Ordenadores</strong> y <strong>Verificación en vivo</strong>.",
+      "Los tableros compartidos con tu equipo aparecen en <strong>Tableros compartidos con este equipo</strong>, en la pantalla <strong>Todos los proyectos</strong>."
+    ]
   }
 }

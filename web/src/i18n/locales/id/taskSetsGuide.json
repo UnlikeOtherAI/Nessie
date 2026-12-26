@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Untuk apa tugas batch",
+    "text": [
+      "Tugas batch mengerjakan daftar satu item dalam satu waktu: meneliti setiap perusahaan di sebuah spreadsheet, atau merangkum setiap catatan dalam sebuah berkas. Satu model melakukan pekerjaan yang sama untuk setiap item, dan Nessie menyimpan setiap hasil.",
+      "Menu menyebut fitur ini <strong>Tugas batch</strong>. Halamannya menyebut setiap tugas sebagai kumpulan tugas. Keduanya sama."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Tugas batch</strong> → <strong>Tugas batch baru</strong>.",
+      "Di Dokumen, buka berkas CSV, TSV, SQLite, JSON, atau JSON Lines, lalu <strong>Tindakan file lainnya</strong> → <strong>Proses dengan Batch Job</strong>. Pada buku kerja Excel yang sudah diunggah, pilih <strong>Proses baris</strong>.",
+      "Buka kumpulan tugas dalam daftar untuk melihat kemajuan dan itemnya.",
+      "Aplikasi ponsel dan tablet juga memiliki Tugas batch di bawah Otomatisasi."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Anda memerlukan model untuk mengerjakan tugasnya: salah satu model organisasi Anda, model dari paket model Anda sendiri, atau model lokal di komputer yang terhubung ke Nessie. Lihat <models>Model lokal</models>.",
+      "Untuk berkas sebagai masukan, unggah dulu ke <documents>Dokumen</documents>.",
+      "Kumpulan tugas adalah milik Anda. Kumpulan tugas itu termasuk tim yang Anda pilih, dan hanya Anda yang dapat melihat serta menjalankannya."
+    ]
+  },
+  "create": {
+    "title": "Buat kumpulan tugas",
+    "steps": [
+      "Pilih <strong>Tugas batch baru</strong>.",
+      "Beri <strong>Nama</strong> dan <strong>Tujuan</strong>.",
+      "Di bawah <strong>Instruksi bersama</strong>, tulis apa yang harus dilakukan pada setiap item, seperti apa hasilnya, dan cara mencatat bahwa tidak ada yang ditemukan.",
+      "Pilih pemroses, masukan, keluaran, dan, jika Anda mau, agen yang mengambil alih setelahnya.",
+      "Pilih <strong>Buat kumpulan tugas</strong>. Kumpulan itu disimpan sebagai <strong>Draf</strong>; tidak ada yang berjalan sampai Anda memulainya."
+    ],
+    "after": [
+      "Selama kumpulan tugas belum selesai, buka <strong>Sunting kumpulan tugas</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat menyunting saat sebuah item sedang berjalan, dan berkas masukan tetap setelah kumpulan memiliki item."
+    ]
+  },
+  "processor": {
+    "title": "Pilih siapa yang memproses setiap item",
+    "terms": [
+      {
+        "term": "Model pemroses",
+        "meaning": "Model yang mengerjakan item satu per satu. Model lokal tidak pernah beralih ke model cloud."
+      },
+      {
+        "term": "Alat riset",
+        "meaning": "<strong>Tanpa riset web</strong>, atau <strong>Pencarian yang diatur pemroses</strong>. Model lokal memerlukan pencarian Ollama yang sudah disiapkan di komputernya; tanpa itu, tugas berhenti dan memberi tahu hal tersebut."
+      },
+      {
+        "term": "Permintaan paralel di seluruh kumpulan tugas",
+        "meaning": "Setiap kumpulan tugas menjalankan satu item dalam satu waktu. Ini membatasi berapa banyak kumpulan tugas yang memakai pemroses yang sama sekaligus. Bawaannya 1."
+      },
+      {
+        "term": "Percobaan maksimum per item",
+        "meaning": "Seberapa sering item yang gagal dicoba ulang sebelum kumpulan berhenti. Bawaannya 3 dan paling banyak 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Pilih masukan",
+    "text": [
+      "Pilih berkas di bawah <strong>Berkas masukan</strong>, atau kosongkan dan tambahkan item sendiri. Kumpulan memakai versi yang Anda pilih, meskipun berkas disunting nanti."
+    ],
+    "terms": [
+      {
+        "term": "Format berkas",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON, atau JSON Lines. Nessie mengisinya dari berkas; ubah jika tebakannya salah."
+      },
+      {
+        "term": "Lembar kerja, Tabel, dan Jalur catatan",
+        "meaning": "Tempat catatannya berada: <strong>Lembar kerja</strong> dalam buku kerja, <strong>Tabel</strong> di SQLite (wajib), atau <strong>Jalur catatan</strong> di JSON. Kosongkan jalur catatan jika berkas berupa daftar di tingkat paling atas."
+      },
+      {
+        "term": "Baris judul, Baris pertama, dan Baris terakhir",
+        "meaning": "Baris yang berisi nama kolom, biasanya 1, dan rentang yang diproses. Kosongkan baris pertama dan terakhir untuk memproses semuanya."
+      },
+      {
+        "term": "Kolom kunci",
+        "meaning": "Opsional. Kolom yang mengenali setiap catatan, misalnya company_id."
+      },
+      {
+        "term": "Kolom masukan",
+        "meaning": "Kolom mana yang didapat setiap item, satu per baris dalam bentuk <code>nama = kolom sumber atau nomor kolom</code>. Kosongkan untuk menyertakan semua."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Tambahkan item sendiri",
+    "steps": [
+      "Buat kumpulan tugas tanpa berkas masukan.",
+      "Di halamannya, pilih <strong>Tambah item</strong> selama kumpulan masih berupa draf.",
+      "Tulis <strong>Instruksi item</strong>. Atur <strong>Jenis masukan</strong> ke Teks atau JSON dan isi <strong>Data masukan</strong> jika item memerlukannya.",
+      "Jika item dibangun dari item sebelumnya, pilih itu di bawah <strong>Tambah prasyarat</strong>. Hasilnya diteruskan ke item ini.",
+      "Pilih <strong>Tambah item</strong>. Item berjalan sesuai urutan yang ditampilkan."
+    ]
+  },
+  "output": {
+    "title": "Pilih tempat hasil disimpan",
+    "text": [
+      "Setiap hasil disimpan di kumpulan tugas. <strong>Simpan hasil sebagai</strong> menentukan apakah Nessie juga menulis berkas."
+    ],
+    "terms": [
+      {
+        "term": "Hasil dalam kumpulan tugas ini",
+        "meaning": "Tanpa berkas. Buka setiap item untuk membaca hasilnya."
+      },
+      {
+        "term": "Berkas di Dokumen",
+        "meaning": "Berkas <strong>Teks</strong> atau <strong>JSON Lines</strong> di <strong>Folder keluaran</strong> yang Anda pilih."
+      },
+      {
+        "term": "Spreadsheet Excel baru",
+        "meaning": "Buku kerja baru di folder keluaran. Di bawah <strong>Kolom hasil</strong>, tulis satu kolom per baris dalam bentuk <code>nama kolom = kolom hasil</code>; model harus mengembalikan kolom-kolom itu."
+      },
+      {
+        "term": "Pertahankan kolom asli",
+        "meaning": "Menyalin setiap baris masukan Excel ke buku kerja baru dan menambahkan kolom Status riset serta kolom hasil Anda. Ini memerlukan lembar kerja dan baris judul. Lembar lain, format, dan rumus tidak disalin, dan berkas Anda tidak diubah."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Serahkan hasil kepada agen",
+    "steps": [
+      "Di bawah <strong>Penerima (opsional)</strong>, pilih <strong>Agen penerima</strong>.",
+      "Pilih <strong>Percakapan penerima</strong> tempat agen ini melanjutkan pekerjaannya.",
+      "Tulis <strong>Instruksi penerima</strong>. Saat kumpulan selesai, agen menerima hasilnya bersama instruksi ini."
+    ],
+    "after": [
+      "Halaman kumpulan menampilkan pengiriman sebagai <strong>Tidak terkirim</strong>, <strong>Tertunda</strong>, <strong>Terkirim</strong>, atau <strong>Terhambat</strong>. Jika terhambat, periksa percakapan dan pilih <strong>Coba kirim ulang</strong>. Item yang sudah selesai tidak dijalankan ulang. Berada di dalam percakapan tidak dengan sendirinya membuat agen dapat membagikan data di sana yang mungkin tidak dilihat orang lain."
+    ]
+  },
+  "run": {
+    "title": "Mulai, jeda, dan batalkan",
+    "steps": [
+      "Pilih <strong>Mulai pemrosesan</strong>. Berkas diimpor lebih dulu, lalu item berjalan satu per satu.",
+      "Pantau jumlah item yang selesai. <strong>Buka item saat ini</strong> menampilkan item yang sedang berjalan, dan <strong>Muat ulang</strong> membaca keadaan terbaru.",
+      "Untuk berhenti sebentar, pilih <strong>Jeda kumpulan tugas</strong>. Item yang sedang berjalan berhenti, lalu kumpulan menunggu. <strong>Lanjutkan tugas batch</strong> meneruskan pekerjaan dan menyimpan hasil yang sudah selesai.",
+      "Untuk berhenti selamanya, pilih <strong>Batalkan kumpulan tugas</strong>. Kumpulan yang dibatalkan tidak dapat dilanjutkan."
+    ],
+    "after": [
+      "Setelah selesai, <strong>Buka keluaran tersimpan</strong> membuka berkasnya, dan <strong>Buka berkas masukan</strong> serta <strong>Buka percakapan penerima</strong> membawa Anda ke dua ujung lainnya."
+    ]
+  },
+  "items": {
+    "title": "Coba ulang atau lewati item",
+    "steps": [
+      "Buka item di tabel <strong>Item</strong>. Tabel menampilkan status, alasan, jumlah percobaan, masukan, dan hasil apa pun.",
+      "Jika item gagal atau menunggu prasyarat, pilih <strong>Coba item lagi</strong> atau <strong>Lewati item</strong>. Hanya item belum selesai berikutnya yang dapat dicoba ulang atau dilewati.",
+      "Setelah item dilewati, kumpulan dijeda. Pilih <strong>Lanjutkan tugas batch</strong>."
+    ],
+    "after": [
+      "Anda dapat menyunting instruksi, masukan, dan prasyarat item yang belum selesai. Item yang prasyaratnya dilewati tetap terhambat sampai Anda mengubah prasyaratnya."
+    ]
+  },
+  "attention": {
+    "title": "Saat kumpulan perlu perhatian",
+    "text": [
+      "Halaman kumpulan menampilkan alasannya. Perbaiki, lalu lanjutkan kumpulan atau coba ulang item."
+    ],
+    "terms": [
+      {
+        "term": "Pemroses",
+        "meaning": "Ia luring, dijeda, atau kehabisan slot; koneksi atau izinnya berubah; atau ia tidak dapat menyelesaikan item. Nyalakan atau lanjutkan komputer, hubungkan ulang model atau langganan, atau pilih pemroses lagi. Pemroses lokal yang luring lebih dari 30 menit memunculkan peringatan."
+      },
+      {
+        "term": "Perangkat tidak dapat memastikan pembuatan jawaban berhenti",
+        "meaning": "Selesaikan slot yang terpakai di komputer itu sebelum ada yang lain berjalan di sana."
+      },
+      {
+        "term": "Item ini tidak muat dalam konteks model yang dipilih",
+        "meaning": "Pilih lebih sedikit kolom atau pilih model dengan konteks yang lebih besar. Nessie tidak memotong masukan."
+      },
+      {
+        "term": "Model mengulang langkah yang sama, atau meminta alat yang tidak bisa dipakainya",
+        "meaning": "Tinjau instruksi dan pengaturan riset, lalu coba ulang atau lewati item."
+      },
+      {
+        "term": "Hasil permintaan terakhir hilang",
+        "meaning": "Model mungkin sudah mengerjakan tugasnya. Coba ulang hanya jika menjalankan item lagi aman."
+      },
+      {
+        "term": "Item ini sudah mencapai batas percobaan ulangnya",
+        "meaning": "Baca item, lalu coba ulang atau lewati."
+      },
+      {
+        "term": "Pencarian Ollama",
+        "meaning": "Siapkan di komputer, atau ganti kredensial yang ditolak. Jika kuota sudah habis, tunggu sampai diatur ulang. Jika respons terlalu besar, ajukan pertanyaan yang lebih sempit."
+      },
+      {
+        "term": "Hasil tidak cocok dengan spreadsheet",
+        "meaning": "Hasilnya bukan JSON yang valid, sebuah kolom yang dipetakan hilang, atau nilai terlalu panjang untuk sel Excel. Ubah instruksi atau pemetaannya, atau simpan sebagai JSON Lines, lalu coba ulang."
+      },
+      {
+        "term": "Masukan atau keluaran tidak tersedia atau berubah",
+        "meaning": "Pulihkan akses Anda atau berkasnya. Jika berkasnya sendiri berubah, buat kumpulan baru dari versi yang Anda inginkan. Jika folder keluaran hilang, pilih yang lain."
+      },
+      {
+        "term": "Penerima tidak dapat dihubungi",
+        "meaning": "Hasil sudah tersimpan. Periksa percakapan agen dan izinnya untuk membacanya, lalu coba kirim ulang."
+      },
+      {
+        "term": "Akses Anda perlu diotorisasi ulang",
+        "meaning": "Pulihkan akses Anda ke organisasi dan ke masukan, lalu coba ulang."
+      },
+      {
+        "term": "Minta administrator meninjau kumpulan ini",
+        "meaning": "Sebuah catatan atau izin tidak dapat diverifikasi. Admin organisasi perlu meninjaunya."
+      }
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Status kumpulan",
+        "meaning": "<strong>Draf</strong>, <strong>Mengimpor</strong>, <strong>Siap</strong>, <strong>Diproses</strong>, <strong>Menunggu</strong> (untuk kapasitas atau komputer), <strong>Dijeda</strong>, <strong>Perlu perhatian</strong>, <strong>Selesai</strong>, atau <strong>Dibatalkan</strong>."
+      },
+      {
+        "term": "Status item",
+        "meaning": "<strong>Tertunda</strong>, <strong>Diproses</strong>, <strong>Selesai</strong>, <strong>Gagal</strong>, <strong>Dilewati</strong>, atau <strong>Menunggu prasyarat</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Jeda sementara untuk komputer atau slot yang kosong tidak memakai percobaan.",
+      "Target belanja tidak pernah menghentikan item berikutnya atau mengganti model. Pemakaian tetap dicatat, dan penyedia yang kreditnya habis tidak dapat menjawab.",
+      "Untuk rangkaian langkah tetap yang berbeda-beda, gunakan <workflows>alur kerja</workflows>."
+    ]
+  }
+}

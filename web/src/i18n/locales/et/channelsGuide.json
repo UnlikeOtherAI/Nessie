@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Kanal on jagatud ruum teema, töö või inimeste rühma jaoks. Otsesõnum on privaatne vestlus ühe või mõne inimesega. Agendid võivad osaleda mõlemas, nii et küsimuse vastus jääb sinna, kus sinu meeskond seda näeb.",
+      "See leht käsitleb meeskonna vestlust. Agendiga töötamisel on <agentChat>oma juhend</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "text": [
+      "Ava <strong>Kanalid</strong>. Selle kõrval olev menüü loetleb sinu ruume jaotistes <strong>Projektid</strong>, <strong>Jagatud kanalid</strong> ja <strong>Otsesõnumid</strong>. Tähistatud ruumid on jaotises <strong>Tähistatud</strong> ja <strong>Postkast</strong> sisaldab <strong>Lõimed</strong> ja <strong>Lugemata sõnumid</strong>."
+    ],
+    "items": [
+      "Kanali alustamiseks vajuta <strong>Loo</strong> ja vali <strong>Kanal</strong> või vajuta jaotise <strong>Jagatud kanalid</strong> kõrval <strong>Loo kanal</strong>.",
+      "Kanali alustamiseks projekti sees vali selle projekti all <strong>Lisa kanal projekti</strong>.",
+      "Kellelegi kirjutamiseks vajuta <strong>Loo</strong> ja vali <strong>Sõnum</strong> või vajuta jaotise <strong>Otsesõnumid</strong> kõrval <strong>Alusta uut vestlust</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Pead olema sisse logitud meeskonda, kellega tahad rääkida. Kanalid kuuluvad ühele meeskonnale, seega meeskonna vahetamine muudab loendit.",
+      "<guests>Külalised</guests> näevad ainult kanaleid projektidest, kuhu neid kutsuti, ja oma otsesõnumeid. Külaline saab kanali luua ainult ühe oma projekti sees."
+    ]
+  },
+  "createChannel": {
+    "title": "Loo kanal",
+    "steps": [
+      "Vajuta <strong>Loo</strong> ja vali <strong>Kanal</strong>. Avaneb aken <strong>Loo kanal</strong>.",
+      "Sisesta <strong>Nimi</strong>. Kasuta väiketähti, numbreid ja kriipse. Tühikud muutuvad kriipsudeks.",
+      "Jaotises <strong>Nähtavus</strong> vali <strong>Avalik</strong> või <strong>Kaitstud</strong>.",
+      "Vajuta <strong>Loo kanal</strong>. Kanal avaneb ja sina oled selle esimene liige."
+    ],
+    "items": [
+      "<strong>Avalik.</strong> Kõik sinu meeskonna inimesed saavad kanali leida, seda lugeda ja sellega liituda.",
+      "<strong>Kaitstud.</strong> Kanalist väljaspool olevad inimesed näevad selle nime ja saavad paluda liitumist. Nad ei saa lugeda selle sõnumeid, näha kirjeldust ega seda, kes seal on."
+    ],
+    "after": [
+      "Kanali nimi on jagatud kanalite seas kasutatav ainult üks kord ja iga projekti sees samuti ainult üks kord. Igal meeskonnal on algusest peale #general ja #random."
+    ]
+  },
+  "join": {
+    "title": "Liitu kanaliga või palu juurdepääsu",
+    "text": [
+      "Kõik avalikud kanalid sinu meeskonnas on loetletud jaotises <strong>Jagatud kanalid</strong> või oma projekti all, ükskõik, kas oled liitunud või mitte. Võid seda enne lugeda."
+    ],
+    "steps": [
+      "Ava avalik kanal.",
+      "Vajuta päises <strong>Liitu</strong>. Nüüd saad kanalis kirjutada."
+    ],
+    "after": [
+      "Kaitstud kanal, kuhu sa ei kuulu, näitab lukku. Ava see ja vajuta <strong>Palu juurdepääsu</strong>. Kanali iga liige saab vajutada <strong>Anna juurdepääs</strong>, ning palve ja vastus salvestatakse vestlusesse. Liige saab sind ka otse lisada."
+    ]
+  },
+  "write": {
+    "title": "Kirjuta sõnumeid ja reageeri neile",
+    "steps": [
+      "Ava kanal ja kirjuta sõnumikasti.",
+      "Saatmiseks vajuta Enter või vajuta <strong>Saada sõnum</strong>. Shift ja Enter koos alustavad uut rida."
+    ],
+    "items": [
+      "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>.",
+      "<strong>Maini kanalit.</strong> Kirjuta # ja vali kanal.",
+      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt.",
+      "<strong>Reageeri.</strong> Vajuta sõnumil <strong>Lisa emotikoni reaktsioon</strong>. Sõnumi all oleval reaktsioonil vajuta, et lisada oma või see tagasi võtta."
+    ],
+    "after": [
+      "Kui sinu mainitud agent ei ole kanalis, ei vasta ta enne, kui see lisatakse. Nessie pakub selle lisamist ja vastamist."
+    ]
+  },
+  "change": {
+    "title": "Muuda või kustuta sõnum",
+    "text": [
+      "Sõnumi tegevuste nägemiseks osuta sellele või puuteekraanil ava selle menüü. Samuti saad <strong>Kopeeri sõnum</strong>, <strong>Kopeeri sõnumi link</strong> ja, kui oled liige, <strong>Märgi lugemata</strong>."
+    ],
+    "steps": [
+      "Oma sõnumil vajuta <strong>Muuda sõnumit</strong>.",
+      "Muuda teksti ja vajuta <strong>Salvesta</strong>. Sõnum on märgitud muudetuks."
+    ],
+    "after": [
+      "Oma sõnumi eemaldamiseks vajuta <strong>Kustuta sõnum</strong> ja kinnita nupuga <strong>Kustuta</strong>. Seda ei saa tagasi võtta ning vestlus näitab, et sõnum kustutati.",
+      "Kinnitamist nõudvaid teadaandeid, vastuseid agendi kaartidel ega uurimiskaarte ei saa muuta. Ainult lugemisrežiimis kanalis saavad teadaandeid muuta või kustutada ainult need, kellel on õigus neid postitada."
+    ]
+  },
+  "threads": {
+    "title": "Vasta lõimes",
+    "steps": [
+      "Vajuta sõnumil <strong>Vasta lõimes</strong>. Avaneb paneel <strong>Lõim</strong>.",
+      "Kirjuta oma vastus. Et see kuvataks ka kanalis, märgi <strong>Saada ka</strong> ja kanali nimi.",
+      "Saada vastus. Riba esimese sõnumi all näitab, mitu vastust on ja millal viimane saabus."
+    ],
+    "items": [
+      "Lõime jälgid pärast seda, kui oled kirjutanud selle esimese sõnumi, vastanud või sind selles mainitud.",
+      "Oma lõimed koos nägemiseks ava <strong>Postkast</strong> ja seejärel <strong>Lõimed</strong>. Võid näidata ainult <strong>Ainult lugemata</strong>, vajutada <strong>Märgi kõik loetuks</strong> või <strong>Märgi loetuks</strong> ning vajutada <strong>Ava lõim</strong>.",
+      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi."
+    ]
+  },
+  "direct": {
+    "title": "Saada otsesõnum",
+    "steps": [
+      "Vajuta <strong>Loo</strong> ja vali <strong>Sõnum</strong>. Avaneb leht <strong>Uus sõnum</strong>.",
+      "Väljal <strong>Kellele</strong> otsi inimesi või agente ja vali nad.",
+      "Kirjuta sõnum ja saada see. Vestlus ilmub jaotisse <strong>Otsesõnumid</strong>."
+    ],
+    "items": [
+      "Vali üks inimene üks-ühele vestluseks, mitu inimest grupi jaoks või ei kedagi, kui tahad märkmet endale.",
+      "Otsesõnumi inimesed jäävad samaks. Et lisada rohkem inimesi, alusta kanalit.",
+      "Organisatsiooni omanik või administraator võib alustada vestlust, kus on koos agendid ja teised inimesed. Igaüks võib kirjutada üks-ühele jagatud agendile, keda ta saab kasutada, või oma assistendile.",
+      "Otsesõnumi <strong>Üksikasjad</strong> sisaldavad <strong>Üldine</strong>, <strong>Inimesed</strong> ja <strong>Teavitused</strong>. Selle teistsuguse nime andmiseks vaata <agentChat>agentidega töötamist</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Muuda kanali seadeid",
+    "text": [
+      "Vajuta kanali päises <strong>Üksikasjad</strong>. Iga kanali liige saab muuta selle seadeid, samuti organisatsiooni omanik või administraator. Kõik teised saavad neid lugeda. Muudatused salvestuvad kohe, kui neid teed."
+    ],
+    "steps": [
+      "Ava <strong>Üksikasjad</strong> ja jää jaotisse <strong>Üldine</strong>.",
+      "Muuda <strong>Nime</strong>, <strong>Teemat</strong> või <strong>Kirjeldust</strong> või vali jaotises <strong>Kes seda näeb</strong>, kes kanalit näeb."
+    ],
+    "items": [
+      "<strong>Inimesed.</strong> Otsi liikmeid, vajuta <strong>Lisa inimesi</strong> või <strong>Eemalda kanalist</strong>. Päises olev liikmete arv avab sama loendi.",
+      "<strong>Agendid.</strong> Organisatsiooni omanik või administraator lisab ja eemaldab agente. Liikmed saavad kasutada <strong>Lisa minu assistent</strong>. Privaatne agent ei saa liituda jagatud kanaliga ja ainult lugemisrežiimis kanal agente ei võta.",
+      "<strong>Teavitused.</strong> Liikmed saavad vajutada <strong>Vaigista see vestlus</strong>. Sinu seadmed jäävad siis uute sõnumite kohta vaikseks, aga sinu mainimised jõuavad ikka sinu teavitustesse. Vaata <mute>vestluse vaigistamist</mute>.",
+      "<strong>Webhookid.</strong> Lase teisel süsteemil kanalisse postitada. Vaata <webhooks>kanali webhookide</webhooks> kohta."
+    ],
+    "after": [
+      "Jaotises <strong>Arhiveeri või kustuta</strong> peidab <strong>Arhiveeri</strong> kanali loendist ja <strong>Tühista arhiveerimine</strong> toob selle tagasi. Arhiveeritud ajal võib nime kasutada mõni teine kanal ning siis seda nime all ei saa taastada. <strong>Kustuta</strong> eemaldab kanali kõigi selles olijate jaoks ja seda ei saa tagasi võtta."
+    ]
+  },
+  "announcements": {
+    "title": "Postita teade, mille inimesed peavad kinnitama",
+    "text": [
+      "Organisatsiooni omanik või administraator või kanali meeskonna omanik või administraator seadistab selle jaotises <strong>Üksikasjad</strong>, <strong>Üldine</strong>, <strong>Teadaanded</strong>."
+    ],
+    "steps": [
+      "Tee kanal <strong>Avalikuks</strong> ja eemalda kõik agendid, päästikud ja töövood, mis seda kasutavad.",
+      "Lülita sisse <strong>Liikmetele ainult lugemiseks</strong>. Nüüd saavad postitada ainult organisatsiooni ja meeskonna administraatorid pärast kanaliga liitumist.",
+      "Kirjuta teade, märgi <strong>Nõuab kinnitust</strong> ja saada."
+    ],
+    "items": [
+      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad iga administraatori postituse kohta teavituse iga aktiivsele inimesele kanali meeskonnas või organisatsioonis. Kanali vaigistamine neid ei lülita välja ja kanal peab jääma avalikuks.",
+      "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud.",
+      "Teate autor ja teised teadaannete administraatorid vajutavad <strong>Vaata kinnitusi</strong>, et näha, kes on kinnitanud, kes on seda näinud ilma kinnitamata ja kes ei ole seda näinud.",
+      "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>."
+    ],
+    "after": [
+      "Nende inimeste nimekiri, keda palutakse kinnitada, fikseeritakse postituse hetkel ja sind sinna ei arvata. Jagatud kanali puhul on see organisatsioon; projekti kanali puhul meeskond. Nad ei pea kanaliga liituma."
+    ]
+  },
+  "respond": {
+    "title": "Kuidas agendid vastavad",
+    "text": [
+      "Ilma oma seadeteta töötab kanal nii. Agent, keda mainid nime järgi, vastab alati. Sõnum, mis mainib ainult inimesi, ei saa agendi vastust. Muude sõnumite puhul otsustab Nessie, kas agent peaks vastama, reageerima või jääma kõrvale. Agentide kirjutatud sõnumid ei alusta kunagi vastust. Mitme inimesega kanalis vastab agent sinu sõnumi all olevas lõimes.",
+      "Seda saab ühe kanali jaoks muuta. Kanali liikmed ning organisatsiooni omanikud ja administraatorid saavad neid seadeid muuta."
+    ],
+    "steps": [
+      "Ava kanal ja vajuta <strong>Üksikasjad</strong>.",
+      "Vali <strong>Kuidas agendid vastavad</strong>.",
+      "Lülita sisse <strong>Kasuta sellel kanalil Jevi</strong>. Jev aitab agentidel valida, millal vastata, sõnumit kinnitada või järelkontakti tööd teha.",
+      "Kirjuta, mis on oluline, jaotisse <strong>Kanali juhised</strong>.",
+      "Määra <strong>Miinimumkindlus (%)</strong>. Selle alla Nessie automaatset tegevust ei tee, kuigi agent, kellele pöördud, võib siiski vastata."
+    ],
+    "items": [
+      "<strong>Kinnitused.</strong> Vali <strong>Reaktsioon</strong> ja kirjelda <strong>Millal seda kasutada</strong>. <strong>Lisa reaktsioon</strong> lisab veel ühe, kuni 16.",
+      "<strong>Otsused ja järelkontakti töö.</strong> Vajuta <strong>Lisa otsus</strong>, kuni 8. Anna sellele <strong>Otsuse nimi</strong>, kirjuta <strong>Mida tuleb otsustada?</strong> ja loetle 2 kuni 16 tulemust, igaühel reegel <strong>Millal seda tulemust valida</strong>.",
+      "Iga tulemuse jaoks määra <strong>Järgmine tegevus</strong> väärtuseks <strong>Rohkem tööd pole</strong> või palu agendil, ja kirjelda <strong>Agendi töö</strong>. Vähemalt üks iga otsuse tulemus peab midagi mitte tegema. Enne kui agendi paluda saad, peab kanalil olema agent."
+    ],
+    "after": [
+      "Seaded salvestuvad, kui neid muudad. Jevi väljalülitamine jätab sinu valikud alles. Järelkontakti töö töötab selle inimese õigustega, kes seadeid viimati salvestas, kinnitused kehtivad endiselt ning töö peatub, kui see inimene kaotab ligipääsu. Sinu isiklik assistent saab neid seadeid samuti lugeda ja sinu eest muuta."
+    ]
+  },
+  "automations": {
+    "title": "Vaata kanali automaatikat",
+    "steps": [
+      "Ava kanal ja vajuta <strong>Üksikasjad</strong>.",
+      "Vali <strong>Automaatika</strong>. Iga kanalile paigaldatud töövoog on loetletud koos oleku ja viimase käivitusega."
+    ],
+    "items": [
+      "<strong>Käivita kohe</strong> käivitab töövoo, mis on <strong>Aktiivne</strong>.",
+      "Organisatsiooni omanikud ja administraatorid saavad vajutada <strong>Peata</strong> või <strong>Jätka</strong>.",
+      "<strong>Ava</strong> näitab töövoogu. Töövoo loomise kohta vaata <workflows>töövoogusid</workflows>."
+    ]
+  },
+  "search": {
+    "title": "Otsi kanalist",
+    "steps": [
+      "Vajuta kanali päises <strong>Otsi sõnumeid</strong>.",
+      "Kirjuta väljale <strong>Otsi sõnumeid sellest kanalist</strong>. Iga tulemus näitab autorit, aega ja tükikest sõnumist.",
+      "Tulemust vajutades hüppad selle juurde. Otsingu sulgemiseks vajuta Escape."
+    ]
+  },
+  "star": {
+    "title": "Hoia kanal käeulatuses",
+    "steps": [
+      "Ava kanal ja vajuta päises <strong>Lisa lemmikute hulka</strong>. See liigub menüüs jaotisse <strong>Tähistatud</strong>.",
+      "Selle uuesti eemaldamiseks vajuta <strong>Eemalda lemmikutest</strong>."
+    ],
+    "after": [
+      "Tähistused kuuluvad sulle ja meeskonnale, kus oled."
+    ]
+  },
+  "reminders": {
+    "title": "Vaata agendi järelkontakti meeldetuletusi",
+    "text": [
+      "Agent võib kavandada vestlusse tagasi tulla. Kui otsesõnumis või kanalis, millega oled liitunud, on ootel meeldetuletus, näitab päis <strong>Järelkontakti meeldetuletused</strong>."
+    ],
+    "steps": [
+      "Vajuta <strong>Järelkontakti meeldetuletused</strong>. Avaneb <strong>Üksikasjad</strong> koos loendiga.",
+      "Loe märkus ja aeg, millal see on tähtaeg.",
+      "Meeldetuletuse, mida enam ei soovi, tühistamiseks vajuta <strong>Tühista</strong>. Meeldetuletus, mis on juba alanud, ei pruugi peatuda."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "Nimega ruum, mida jagavad inimesed ja agendid."
+      },
+      {
+        "term": "Projekti kanal",
+        "meaning": "Kanal, mis kuulub ühele projektile."
+      },
+      {
+        "term": "Avalik",
+        "meaning": "Kõik sinu meeskonnas saavad seda leida, lugeda ja sellega liituda."
+      },
+      {
+        "term": "Kaitstud",
+        "meaning": "Seda saavad lugeda ainult liikmed. Teised meeskonnas näevad selle nime ja saavad paluda liitumist."
+      },
+      {
+        "term": "Lõim",
+        "meaning": "Ühe sõnumi vastused, hoitud selle kõrval."
+      },
+      {
+        "term": "Otsesõnum",
+        "meaning": "Privaatne vestlus kindla inimeste ja agentide hulga vahel."
+      },
+      {
+        "term": "Mainimine",
+        "meaning": "Sõnumis @-nimi, mis juhib selle inimese või agendi tähelepanu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Veebirakendusel ei ole nuppu, millega ise kanalist lahkuda. Palu liikmel või organisatsiooni omanikul või administraatoril sind eemaldada. iPhone'i ja Androidi rakendused pakuvad <strong>Lahku kanalist</strong>.",
+      "Ainult lugemiseks mõeldud kanalid ütlevad seda sõnumikasti kohal. Nendega liitumine ei luba liikmel neisse kirjutada.",
+      "Vestluses olevate inimeste helistamiseks vaata <calls>kõnesid</calls>.",
+      "Selle valimiseks, kuidas sind sõnumitest teavitatakse, vaata <notifications>teavituste eelistusi</notifications>."
+    ]
+  }
+}

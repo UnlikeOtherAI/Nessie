@@ -8,7 +8,7 @@
     "items": [
       "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
-      "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Poniżej są twoje sesje T3 Code w sekcji <strong>T3 Sessions</strong>; kliknij ją, aby otworzyć lub zwinąć listę.",
+      "Menu Dev ma sześć stron: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem <strong>Wymaga ciebie</strong> i <strong>Zgłoszenia w toku</strong>, z jednym wierszem na zgłoszenie. Twoje sesje T3 Code są pod <strong>T3 Sessions</strong> za nimi; naciśnij, aby otworzyć lub zwinąć listę.",
       "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
       "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment."
     ]
@@ -30,7 +30,7 @@
       "<strong>Nessie łączy się z nim z zewnątrz, jako aplikacja</strong>, i tylko wtedy, gdy programista tego chce. Programista zatwierdza połączenie w T3 Code i może je tam cofnąć.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Pojawia się w aplikacjach T3 Code obok innych wątków programisty.",
       "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
-      "<strong>Nessie czyta tylko wątki, które sama uruchomiła dla zgłoszeń.</strong> Inne wątki programisty w T3 Code nigdy nie są w Nessie wyświetlane ani czytane. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
+      "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Widać go w aplikacjach T3 Code obok innych wątków programisty, a jego nazwa pochodzi od projektu i zadania, na przykład <strong>Strona internetowa: Naprawa formularza logowania</strong>. Jeden wątek wykonuje całe zgłoszenie: kod, testy i ocenę zmiany. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
     "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła."
   },
@@ -89,7 +89,7 @@
       "<strong>Your computers (Twoje komputery):</strong> twoja własna praca ma pierwszeństwo. Przyjmują zgłoszenia zespołu tylko, gdy je użyczysz.",
       "<strong>Shared with you (Udostępnione tobie):</strong> komputery innych osób, z których możesz korzystać."
     ],
-    "columns": "Zielona ikona oznacza, że komputer jest online. Każdy wiersz pokazuje, ile <strong>Coding sessions</strong> działa z liczby, na jaką pozwala maszyna (<strong>4 of 6 in use</strong>, czyli 4 z 6 zajętych), a pod spodem <strong>Taking work</strong> (Przyjmuje pracę) albo powód, dla którego nie; czy mogą działać <strong>Builds</strong> (Kompilacje); oraz jej <strong>Load</strong> (Obciążenie), CPU i pamięć. Obciążenie jest odczytywane, gdy strona jest otwarta; <strong>No reading</strong> (Brak odczytu) oznacza, że maszyna nie odezwała się przez ostatnie 30 sekund, często dlatego, że jest offline. Wybierz <strong>Live load</strong> (Obciążenie na żywo), aby zobaczyć bieżące odczyty wszystkich maszyn.",
+    "columns": "Zielona ikona oznacza, że komputer jest online. Każdy wiersz pokazuje, ile <strong>Sesji kodowania</strong> działa z tylu, ile maszyna dopuszcza (<strong>4 z 6 w użyciu</strong>), a pod nim <strong>Przyjmuje pracę</strong> albo powód, dla którego nie; czy <strong>Builds</strong> mogą działać; oraz jego <strong>Obciążenie</strong>, CPU i pamięć. Obciążenie jest odczytywane, gdy strona jest otwarta; <strong>Brak odczytu</strong> oznacza, że maszyna nie zgłosiła się w ciągu ostatnich 30 sekund, często dlatego, że jest offline. Wybierz <strong>Live load</strong>, aby zobaczyć odczyty na żywo wszystkich maszyn, albo <strong>Builds</strong>, aby zobaczyć buildy zespołu.",
     "t3": "Sekcja <strong>T3 Code</strong> na dole wymienia połączenia z T3 Code, których używa Dev, czy każde jest <strong>Connected</strong> (Połączone) i na którym komputerze działa (<strong>Runs on</strong>, Działa na).",
     "figure": {
       "alt": "Strona Machines w Dev: maszyny zespołu, twoje komputery i komputery udostępnione tobie, każdy z zajętymi sesjami programistycznymi, kompilacjami i obciążeniem, a niżej połączenia z T3 Code.",
@@ -100,6 +100,7 @@
     "intro": "Builderella rozdziela kompilacje i testy między dostępne maszyny. Jeśli panel się nie wyświetla, sprawdź połączenie Nessie Computer na maszynie, na której działa kontroler.",
     "dashboard": "Na prywatnym komputerze z Nessie Computer i kontrolerem zaloguj się poleceniem bella login i zezwól na Builderella w aplikacjach lokalnych. W Dev › Builderella wybierz grupę i zaloguj się własnym tokenem Builderella. Zmiana grupy powoduje wylogowanie.",
     "adaptive": "W Builderella otwórz Machines, aby porównać średnie użycie procesora i tymczasowe limity dla nowych zadań. Wybierz komputer, aby sprawdzić, dlaczego obniżono limit i jak przebiega jego przywracanie.",
+    "caching": "Overview pokazuje pokrycie pamięcią podręczną w ostatnich kompilacjach, a Jobs oznacza uruchomienia etykietami Warm cache, Cold cache, Cached lub No cache wraz z filtrem Needs optimization. Otwórz zadanie, aby sprawdzić wskazówki optymalizacyjne oraz nadmiernie zarezerwowaną pamięć lub CPU, lub zajrzyj do Queue po propozycje ograniczenia kolejki.",
     "title": "Dev › Machines › Builds",
     "text": "Mając dostęp do usługi Builderella zespołu, porównaj rezerwacje procesora i pamięci z użyciem. Otwórz zadanie i sprawdź kroki oraz czas oczekiwania. Długi czas nie dowodzi zastoju. Poproś asystenta o sprawdzenie. Zatrzymanie wymaga uprawnień i osobnego potwierdzenia. Zasoby wrócą po sprzątaniu. Wspólne zadanie może działać dalej bez Ciebie. Jeśli brakuje pomiarów, poproś administratora o sprawdzenie połączenia zespołu i Twojego dostępu do projektu oraz komputera. Na czacie projektu zapytaj dyrektora technicznego o kompilacje tego projektu. Tylko Ty widzisz prywatne informacje w odpowiedzi. Prywatne wyzwalacze używają uprawnień właściciela. Wyzwalacze zespołu używają uprawnień agenta i pomijają prywatne komputery. Praca nad zgłoszeniem nie daje dostępu do kompilacji.",
     "revision": "Otwórz zgłoszenie w Dev › Work, aby zobaczyć powiązane kompilacje. Szczegóły kompilacji pokazują wersję kodu źródłowego i wynik niezależnej weryfikacji, jeśli jest dostępny. Po wypchnięciu nowej wersji wcześniejszy wynik pozostaje przypisany do wersji przetestowanej."
@@ -155,7 +156,7 @@
   },
   "apps": {
     "title": "Dev w aplikacjach na telefon",
-    "intro": "W aplikacjach na telefon otwórz <strong>More</strong> i wybierz <strong>Dev</strong>. Otwiera się na swoim menu (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, potem zgłoszenia, które na ciebie czekają, i zgłoszenia w toku), a na dowolnym ekranie możesz pociągnąć w dół, aby odczytać go ponownie.",
+    "intro": "W aplikacjach na telefon otwórz <strong>Więcej</strong> i wybierz <strong>Dev</strong>. Otworzy się jego menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem zgłoszenia wymagające Twojej uwagi i zgłoszenia w toku). Na dowolnym ekranie możesz pociągnąć w dół, aby otworzyć je ponownie.",
     "items": [
       "<strong>Work</strong>: przełączaj się między <strong>In progress</strong> (W toku) a <strong>Done</strong> (Gotowe) i otwórz zgłoszenie.",
       "Zgłoszenie: przeczytaj jego etap, jego sesje programistyczne i <strong>What happened</strong> (Co się stało), a platformę lub maszynę wybierz w <strong>Where it runs</strong> (Gdzie działa). Gdy sesja na ciebie czeka, naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code).",
@@ -278,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby przeczytać przykładowy raport i wypróbować weryfikację tożsamości oraz zawarcie umowy na przykładowych danych.",
-    "access": "Następnie otwórz <strong>Dostęp</strong>, aby zobaczyć przykładową umowę i symulowany stan weryfikacji tożsamości. Lista osób pojawia się, gdy w tej karcie jest projekt bezpieczeństwa."
+    "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby kod w repozytorium został przejrzany pod kątem słabości bezpieczeństwa. Przed pierwszym przeglądem weryfikujesz swoją tożsamość, a Twoja organizacja podpisuje umowę DeepTest.",
+    "access": "<deepTest>Uruchom przegląd bezpieczeństwa repozytorium</deepTest> wyjaśnia każdy krok, jak czytać ustalenia i kto je widzi."
+  },
+  "dashboard": {
+    "title": "Obserwuj obciążenie komputera i limity kont",
+    "steps": [
+      "Otwórz <strong>Dev → Machines</strong> i wybierz <strong>Live load</strong>, aby zobaczyć wszystkie maszyny, albo otwórz jedną maszynę i wybierz <strong>Monitor</strong>.",
+      "Wybierz układ: <strong>Wskaźniki</strong>, <strong>Słupki</strong> lub <strong>Historia</strong>. Twój wybór jest zapamiętywany na urządzeniu.",
+      "Odczytaj <strong>CPU</strong>, <strong>GPU</strong>, <strong>Pamięć</strong>, <strong>Dysk</strong> i <strong>VRAM</strong> wraz z historią z ostatnich 60 sekund. <strong>Najbardziej obciążające procesy</strong> pokazuje, co zajmuje maszynę, a pełna tabela znajduje się na stronie samej maszyny.",
+      "Odczytaj <strong>Limity kont</strong>, czyli limity subskrypcji aplikacji do kodowania zalogowanych na Twoich komputerach, w tym Claude Code, Codex, Kimi, stronę Grok, Grok Build, Cursor, Antigravity i OpenCode Go. Najpierw pokazany jest tygodniowy przydział, wraz z czasem jego odnowienia."
+    ],
+    "terms": [
+      {
+        "term": "Na żywo",
+        "meaning": "Odczyty napływają."
+      },
+      {
+        "term": "Łączenie…",
+        "meaning": "Nessie otwiera odczyty."
+      },
+      {
+        "term": "Brak odpowiedzi",
+        "meaning": "Komputer nie odpowiada."
+      },
+      {
+        "term": "Oczekiwanie na odczyty systemu",
+        "meaning": "Komputer jest połączony, ale nie wysłał jeszcze odczytów."
+      },
+      {
+        "term": "Ostatni odczyt",
+        "meaning": "Liczby są stare. Pochodzą z ostatniego otrzymanego raportu."
+      },
+      {
+        "term": "Nie udało się wczytać odczytów",
+        "meaning": "Nessie nie mógł pobrać odczytów."
+      }
+    ],
+    "after": [
+      "Tylko osoba, która połączyła komputer, widzi jego limity kont. Konto zalogowane na kilku komputerach jest pokazane raz i nie jest sumowane. Odczyty są zbierane tylko wtedy, gdy ktoś je ogląda. Aby zobaczyć limity strony Grok, otwórz aplikację SysMon na tym komputerze i zaloguj się do Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Czytaj, co robi build",
+    "text": [
+      "Każdy build pokazuje <strong>Upłynęło</strong>, <strong>Zarezerwowane</strong>, <strong>Kroki</strong> i <strong>Ostatnia aktywność</strong>, z jednym z tych słów. <strong>Zapytaj swojego asystenta</strong> otwiera rozmowę z Twoim osobistym asystentem o tym buildzie i zostawia ją otwartą."
+    ],
+    "terms": [
+      {
+        "term": "Oczekuje",
+        "meaning": "Build się nie rozpoczął."
+      },
+      {
+        "term": "Nie może się uruchomić",
+        "meaning": "Każda przeszkoda zgłoszona dla niego jest trwała, więc czekanie nie pomoże."
+      },
+      {
+        "term": "Działa",
+        "meaning": "Build działa."
+      },
+      {
+        "term": "Cicho",
+        "meaning": "Build działa i od pewnego czasu nic nie wypisał."
+      },
+      {
+        "term": "Wygląda na zablokowany",
+        "meaning": "Builderella nie zgłasza żadnego wyjścia, a przez co najmniej minutę procesor i pamięć prawie się nie zmieniły."
+      },
+      {
+        "term": "Zużycie nieznane",
+        "meaning": "Brak odczytu, ile zużywa build."
+      },
+      {
+        "term": "Ponad swój udział",
+        "meaning": "Build zużywa więcej, niż zarezerwował. Limity mają charakter doradczy, więc buildy mogą tak robić."
+      },
+      {
+        "term": "Brak raportu",
+        "meaning": "Maszyna, na której działa, przestała zgłaszać się. Build może nadal działać."
+      },
+      {
+        "term": "Zatrzymywanie",
+        "meaning": "Nessie czeka, aż Builderella potwierdzi sprzątanie i zwolnienie tego, co build zajmował."
+      },
+      {
+        "term": "Zatrzymany",
+        "meaning": "Build został zatrzymany."
+      },
+      {
+        "term": "Zakończona",
+        "meaning": "Build się zakończył."
+      },
+      {
+        "term": "Sprawdzanie sprzątania",
+        "meaning": "Build się zakończył i sprawdzane jest jego sprzątanie."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Zatrzymaj build albo opuść wspólny",
+    "text": [
+      "Przyciski pojawiają się tylko wtedy, gdy masz kontrolę nad buildem."
+    ],
+    "steps": [
+      "Otwórz build.",
+      "Wybierz <strong>Zatrzymaj build</strong> dla działającego builda, <strong>Usuń z kolejki</strong> dla czekającego albo <strong>Opuść wspólny build</strong> dla takiego, na który czekają także inni.",
+      "Przeczytaj potwierdzenie. Dla builda, który się rozpoczął, zaznacz <strong>Rozumiem, że praca może jeszcze trwać.</strong>",
+      "Potwierdź albo wybierz <strong>Zostaw uruchomiony</strong>, jeśli zmienisz zdanie."
+    ],
+    "after": [
+      "Zasoby pozostają zarezerwowane, dopóki sprzątanie nie zostanie potwierdzone. Opuszczenie wspólnego builda może sprawić, że będzie działał dalej: inni nadal mogą z niego korzystać, a Builderella zatrzymuje go tylko wtedy, gdy byłeś ostatni. Jeśli Nessie mówi, że zatrzymanie nie zostało potwierdzone, sprawdź Builderella, zanim spróbujesz ponownie."
+    ]
+  },
+  "failingCi": {
+    "title": "Śledź nieudane sprawdzenia w swoich repozytoriach",
+    "text": [
+      "<strong>Failing CI</strong> wymienia pull requesty z nieudanymi sprawdzeniami w repozytoriach, które wybierzesz. Czyta je przez połączenie GitHub zespołu, a nie przez Twoje komputery."
+    ],
+    "steps": [
+      "Otwórz <strong>Dev → Failing CI</strong>. Jeśli GitHub nie jest połączony, wybierz <strong>Zarządzaj połączeniem z GitHub</strong>.",
+      "Wybierz <strong>Wybierz repozytoria</strong>, znajdź każde przez <strong>Szukaj repozytoriów GitHub</strong>, zaznacz je i wybierz <strong>Gotowe</strong>. Sprawdzane są tylko wybrane repozytoria.",
+      "Ustaw <strong>Pull requesty na repozytorium</strong> (na początek 3, od 1 do 20).",
+      "Wybierz <strong>Sortuj według</strong>: <strong>Najpierw ostatnio aktualizowane</strong>, <strong>Najpierw najstarsze aktualizacje</strong> albo <strong>Nazwa repozytorium</strong>.",
+      "Wybierz <strong>Odśwież</strong>, aby odczytać sprawdzenia jeszcze raz."
+    ],
+    "after": [
+      "Wybór repozytoriów, limit i kolejność sortowania są zapisywane na urządzeniu, którego używasz. Jeśli nie udało się odczytać niektórych wyników, strona mówi, że lista może być niepełna, i nie oznacza ich jako zaliczonych."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Zatwierdź działanie T3 na komputerze i zaimportuj historię T3",
+    "text": [
+      "Te kroki dotyczą komputerów z Windows i wykonuje się je z karty <strong>Sessions</strong> komputera. Prośby pochodzą z Nessie Computer na tej maszynie, więc nic nie jest wymienione, dopóki nie zaproponuje ona prośby."
+    ],
+    "steps": [
+      "Otwórz komputer, wybierz <strong>Sessions</strong> i wybierz <strong>Zgoda na wykonanie T3</strong>.",
+      "W sekcji <strong>Zezwól T3 na działanie na tym komputerze</strong> wybierz <strong>Przejrzyj prośbę</strong> przy dostępnej prośbie.",
+      "Potwierdź prośbę w chronionym oknie Nessie Computer na komputerze, a potem odśwież stronę.",
+      "Wpisz kod logowania i wybierz <strong>Zatwierdź dla tego zespołu</strong>. Zgoda obowiązuje do 24 godzin. <strong>Cofnij zgodę</strong> ją kończy i nie cofa pracy już wykonanej.",
+      "Aby przenieść wcześniejsze sesje T3, właściciel komputera wybiera <strong>Zaimportuj historię T3</strong>, a potem <strong>Poproś o zgodę</strong> dla źródła, które komputer oferuje, następnie <strong>Przejrzyj zgodę</strong> i zatwierdza kodem logowania. Potem wyślij prośbę <strong>Zaimportuj zachowaną historię T3</strong> i potwierdź ją w Nessie Computer."
+    ],
+    "after": [
+      "Jeśli strona mówi, że bieżąca prośba nie jest dostępna, otwórz Nessie Computer na komputerze i sprawdź, czy jego chroniona usługa jest połączona. Jeśli mówi, że komputer nie oferuje zachowanego źródła T3, nie ma historii do zaimportowania. Cofnięcie zgody na import nie usuwa historii już skopiowanej."
+    ]
   }
 }

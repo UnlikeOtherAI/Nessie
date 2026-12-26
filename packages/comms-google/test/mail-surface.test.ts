@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { gmailMailSearchQuery } from '../src/gmail/mail-search-query.js'
-import { listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId } from '../src/gmail/mail-surface.js'
+import {
+  findGmailSentThreadId, listGmailInboxChanges, listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId,
+} from '../src/gmail/mail-surface.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
 
@@ -11,6 +13,23 @@ const response = (body: unknown) => ({
   ok: true,
   status: 200,
   text: async () => JSON.stringify(body),
+})
+
+test('private reply polling asks only for inbox thread ids and change markers in one bounded call', async () => {
+  const calls: string[] = []
+  const changes = await listGmailInboxChanges(async (url) => {
+    calls.push(url)
+    return response({ threads: [
+      { id: 'one', historyId: '123', snippet: 'never returned' }, { id: 'two' }, { historyId: 'bad' },
+    ] })
+  }, 'token')
+  assert.deepEqual(changes, [{ id: 'one', historyId: '123' }, { id: 'two', historyId: null }])
+  assert.equal(calls.length, 1)
+  const url = new URL(calls[0]!)
+  assert.ok(url.pathname.endsWith('/threads'))
+  assert.equal(url.searchParams.get('fields'), 'threads(id,historyId)')
+  assert.equal(url.searchParams.get('labelIds'), 'INBOX')
+  assert.equal(url.searchParams.get('maxResults'), '50')
 })
 
 test('Gmail mail paging preserves the provider cursor and estimate', async () => {
@@ -256,7 +275,7 @@ test('readGmailMessageThreadId resolves threadId from minimal message metadata',
     return response({ id: 'gmail-msg-1', threadId: 'gmail-thread-99' })
   }, 'token', 'gmail-msg-1')
   assert.equal(threadId, 'gmail-thread-99')
-  assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal$/)
+  assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal&fields=threadId$/)
 })
 
 test('gmailMailSearchQuery applies flaggedOnly and hasAttachments alone and together', () => {
@@ -270,4 +289,18 @@ test('gmailMailSearchQuery applies flaggedOnly and hasAttachments alone and toge
     gmailMailSearchQuery({ flaggedOnly: true, hasAttachments: true, filter: 'flagged' }, 'personal'),
     'has:attachment is:starred',
   )
+})
+
+test('a backfill by RFC id reads no headers and refuses an ambiguous result', async () => {
+  const lookup = (result: object) => findGmailSentThreadId(async (url) => {
+    const params = new URL(url).searchParams
+    assert.equal(params.get('fields'), 'threads(id),nextPageToken')
+    assert.equal(params.get('q'), '{in:inbox in:sent} rfc822msgid:sent+1@example.test')
+    assert.equal(params.get('maxResults'), '2')
+    return response(result)
+  }, 'token', '<sent+1@example.test>')
+  assert.equal(await lookup({ threads: [{ id: 'one' }] }), 'one')
+  assert.equal(await lookup({ threads: [{ id: 'one' }], nextPageToken: 'next' }), null)
+  assert.equal(await lookup({ threads: [{ id: 'one' }, { id: 'two' }] }), null)
+  assert.equal(await findGmailSentThreadId(async () => assert.fail(), 'token', 'invalid search'), null)
 })

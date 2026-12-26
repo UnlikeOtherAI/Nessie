@@ -36,10 +36,25 @@
       "steps": [
         "Opnaðu <strong>Search</strong> í efstu stikunni og sláðu inn að minnsta kosti tvo stafi.",
         "Veldu <strong>Full text</strong> til að leita að orðunum sem þú slóst inn eða <strong>Semantic</strong> til að taka með samsvörun eftir merkingu þar sem það er í boði.",
-        "Opnaðu skjal úr <strong>Knowledge</strong>-niðurstöðunum. Leitin notar valið teymi og aðgang þinn."
+        "Opnaðu skjal úr niðurstöðunum undir <strong>Skjöl</strong>. Leitin notar valið teymi og aðgang þinn."
       ],
       "after": [
-        "Ef upphlaðin skrá vantar í niðurstöðurnar skaltu hægrismella á línu hennar og opna <strong>Get Info</strong>. <strong>Searchable</strong> sýnir hvort Nessie hafi skráð hana eða hvers vegna það tókst ekki."
+        "Ef upphlaðin skrá vantar í niðurstöðurnar skaltu opna <getInfo>Sjá upplýsingar</getInfo> til að sjá hvort Nessie hafi skráð hana, eða af hverju það gat það ekki."
+      ]
+    },
+    "getInfo": {
+      "title": "Sjáðu hver getur séð skrá og hvort leit finnur hana",
+      "steps": [
+        "Hægrismelltu á skjal, skrá, möppu eða svæði og veldu <strong>Sjá upplýsingar</strong>, eða veldu það og ýttu á Ctrl+I (Cmd+I á Mac).",
+        "Lestu upplýsingarnar. Ýttu á slóðina við hliðina á <strong>Hvar</strong> til að fara í þá möppu, eða ýttu á <strong>Deila</strong> til að breyta því hver hefur aðgang."
+      ],
+      "items": [
+        "<strong>Gerð</strong>, <strong>Stærð</strong>, <strong>Búið til</strong> og <strong>Breytt</strong> lýsa atriðinu. Mappa sýnir líka hvað hún <strong>Inniheldur</strong>.",
+        "<strong>Á diski</strong> birtist þegar atriðið tekur meira geymslupláss en stærð þess, til dæmis af því að eldri útgáfur eru geymdar.",
+        "<strong>Deiling</strong> segir berum orðum hver getur séð það.",
+        "<strong>Search</strong> segir <strong>Leitanlegt</strong>, <strong>Skráning…</strong> eða <strong>Undirbý leit…</strong>. Fyrir möppu telur það hvað er leitanlegt, hvað er enn í skráningu og hvað er ekki skráð.",
+        "<strong>Skráning mistókst</strong> þýðir að Nessie gat ekki lesið það. Ýttu á <strong>Reyna aftur</strong>, eða veldu <strong>Reyna skráningu aftur</strong> úr valmynd atriðisins ef þú mátt breyta því.",
+        "<strong>Ekki skráð</strong> gefur ástæðuna: skjalið er enn drög, skráin er af tegund sem ekki er hægt að leita í, hún er yfir 128 MiB, enginn texti fannst í henni, eða spreadsheet hefur enga vistaða útgáfu enn."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Skrifaðu og birtu skjal",
       "steps": [
         "Opnaðu skjalið og ýttu á <strong>Breyta</strong>.",
-        "Skrifaðu. Fyrirsagnir, listar, töflur, tenglar og myndir virka öll, og breytingar þínar vistast um leið og þú skrifar.",
+        "Skrifaðu. Í skjali sem þegar er til vistast breytingarnar þínar jafnóðum og þú skrifar.",
         "Ýttu á <strong>Birta</strong> þegar það er tilbúið fyrir aðra, eða geymdu það sem drög. Ýttu á <strong>Lokið</strong> til að hætta að breyta."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Drög.</strong> Skjal merkt <strong>Drög</strong> er ekki birt ennþá. Leit finnur það aðeins þegar það hefur verið birt. Breytingar vistast í sama uppkasti þar til það er birt.",
         "<strong>Merkimiðar.</strong> Skrifaðu merkimiða undir textanum; komma eða bil breytir hverjum þeirra í merki sem þú getur fundið skjöl eftir.",
         "<strong>Tenglar milli skjala.</strong> Skrifaðu <strong>[[</strong> og upphaf titils til að tengja annað skjal. Ef það er ekki til ennþá býður Nessie að búa það til. Skjal listar þau skjöl sem tengjast því undir <strong>Tengt frá</strong>.",
-        "<strong>Viðhengi.</strong> <strong>Bæta við viðhengi</strong> neðst á skjali bætir skrá við það, án þess að setja hana í möppuna.",
-        "<strong>Aðstoðarmaður.</strong> Hnappurinn <strong>Aðstoðarmaður</strong> efst til hægri opnar umboðsmann við hlið skjalsins. Hann les skjalið sem þú ert á og getur breytt því fyrir þig, í gegnum sömu Breyta- og vistunaraðgerð og þú notar."
+        "<strong>Síðuaðstoðarmaður.</strong> Hnappurinn <strong>Síðuaðstoðarmaður</strong> efst til hægri opnar umboðsmann við hliðina á skjalinu. Hann les skjalið sem þú ert á og getur breytt því fyrir þig, með sömu Breyta og Vista og þú notar."
+      ]
+    },
+    "format": {
+      "title": "Forsníddu texta",
+      "text": [
+        "Stikan fyrir ofan textann hefur <strong>Feitletrað</strong>, <strong>Skáletrað</strong>, <strong>Fyrirsögn 1</strong>, <strong>Fyrirsögn 2</strong>, <strong>Punktalisti</strong>, <strong>Tölusettur listi</strong>, <strong>Tilvitnun</strong>, <strong>Kóði í texta</strong>, <strong>Kóðablokk</strong>, <strong>Tengill</strong> og <strong>Tengja skjal</strong>."
+      ],
+      "items": [
+        "Til að bæta við vefslóð skaltu velja orðin, ýta á <strong>Tengill</strong>, skrifa slóðina og ýta á Enter. Tóm slóð fjarlægir tengilinn.",
+        "Stikan hefur enga hnappa fyrir töflur eða myndir. Töflur og myndir sem þegar eru í skjali birtast með henni.",
+        "Nýtt skjal er ekki vistað fyrr en þú ýtir á <strong>Birta</strong> eða <strong>Vista sem drög</strong>. Þú getur bætt við athugasemd um breytinguna til að segja hvað hún er.",
+        "Í vistuðu skjali gefur <strong>Fleiri aðgerðir á skjali</strong> → <strong>Nefna þessa útgáfu…</strong> núverandi texta nafn."
+      ]
+    },
+    "attachments": {
+      "title": "Hengdu skrá við skjal",
+      "steps": [
+        "Opnaðu skjalið.",
+        "Ýttu á <strong>Bæta við viðhengi</strong> og veldu eina skrá.",
+        "Skráin er talin undir <strong>Viðhengi</strong>, fyrir neðan textann, ásamt fjölda viðhengdra skráa."
+      ],
+      "items": [
+        "Skiptu á milli <strong>Listasýn</strong> og <strong>Reitasýn</strong>. Opnaðu forskoðun, halaðu niður skrá eða eyddu henni af listanum. Eyðing spyr fyrst.",
+        "Þegar skjal er með viðhengi geturðu líka dregið aðra skrá á listann.",
+        "Viðhengi tilheyrir skjalinu. Það birtist ekki í möppunni. Að bæta við og eyða þarf heimild til að breyta."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Forskoðanir.</strong> PDF-skjöl, myndir, myndbönd, hljóð og textaskrár opnast í Skjölum. Aðrar Office-skrár, bækur og langar skrár opnast sem leitanleg textaforskoðun; sæktu skrána til að sjá upprunalegt útlit hennar.",
         "<strong>Word-skjöl.</strong> Hladdu upp .docx-skrá til að flytja texta hennar og grunnskipan inn í breytanlegt Nessie-skjal. Snið getur verið frábrugðið. Upprunalega skráin er áfram tiltæk til niðurhals, jafnvel eftir að skjalinu hefur verið breytt.",
         "<strong>Spreadsheet-skrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður spreadsheet sem þú getur breytt hér. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
-        "<strong>Textaskrár.</strong> Markdown-, HTML- og venjulegar textaskrár er hægt að breyta á staðnum með <strong>Breyta Markdown</strong>, <strong>Breyta HTML</strong> eða <strong>Breyta textaskrá</strong>.",
+        "<strong>Textaskrár.</strong> Opnaðu Markdown skrá og ýttu á <strong>Breyta</strong> til að breyta henni. HTML skrá opnast með kóðanum sínum og síðunni, eins og lýst er undir <websiteCode>kóða síðunnar</websiteCode>.",
         "<strong>Ný útgáfa af skrá.</strong> Ef þú breytir skrá í öðru forriti skaltu velja <strong>Upload new version…</strong> úr valmynd skráarinnar og velja endurskoðuðu skrána. Tengill hennar og útgáfuferill fylgja henni áfram.",
         "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>View archive contents</strong>. <strong>Unarchive</strong> setur það í nýja möppu við hliðina á henni. Þú getur geymt ZIP-skrána til að sækja hana síðar. Upprunalega safnskráin er áfram á sínum stað eftir afþjöppun."
+      ]
+    },
+    "longFile": {
+      "title": "Leitaðu innan í langri skrá",
+      "text": [
+        "Bækur, langar skrár og Office skrár sem ekki eru fluttar inn opnast sem <strong>Lesanleg forskoðun</strong>: texti skrárinnar, skipt í hluta."
+      ],
+      "steps": [
+        "Skrifaðu í <strong>Leita í þessari skrá</strong> og ýttu á <strong>Search</strong>.",
+        "Ýttu á <strong>Lesa hluta</strong> við hliðina á niðurstöðu til að opna þann hluta, eða skrifaðu númer í <strong>Hluti</strong> og ýttu á <strong>Fara</strong>."
+      ],
+      "after": [
+        "Ef Nessie gat ekki lokið við að undirbúa forskoðunina skaltu ýta á <strong>Reyna undirbúning aftur</strong>. Skrá yfir 128 MiB hefur enga forskoðun: halaðu henni niður í staðinn."
+      ]
+    },
+    "workbooks": {
+      "title": "Fylgstu með rannsókn í Excel skrá línu fyrir línu",
+      "text": [
+        "Þegar .xlsx skrá er hlaðið upp með <strong>Hlaða upp…</strong> verður hún að spreadsheet. Excel skrá sem er enn skrá, til dæmis vistuð úr samtali, opnast sem <strong>Forskoðun vinnubókar</strong>. Veldu <strong>Vinnublað</strong>, eða skrifaðu númer í <strong>Fara á línu</strong> og ýttu á <strong>Fara</strong>. Upprunalega skráin helst óbreytt."
+      ],
+      "steps": [
+        "Ýttu á <strong>Vinna úr línum</strong> til að setja upp hópverk sem vinnur í gegnum skrána. Sjá <taskSets>hópverk</taskSets>.",
+        "Ýttu á <strong>Tengja framvindu spreadsheet</strong> og veldu spreadsheet þar sem umboðsmennirnir þínir skrá rannsóknir sínar. Fyrsta vinnublað þess þarf dálkana <strong>Upprunalína</strong> og <strong>Staða rannsóknar</strong>, og það þarf vistaða útgáfu. Þú þarft heimild til að breyta skránni.",
+        "Ýttu á <strong>Endurnýja framvindu</strong> til að lesa nýjustu vistuðu útgáfuna. Forskoðunin sýnir stöðuna við hverja línu."
+      ],
+      "items": [
+        "<strong>Upprunalína</strong> er númer línunnar í upprunalegu Excel skránni, með hausnum sem línu 1.",
+        "<strong>Staða rannsóknar</strong> tekur við Ekki byrjað, Í rannsókn, Lokið, Afrit, Reyna aftur, Læst eða Sleppt.",
+        "<strong>Sækja athugasemdaafrit</strong> vistar gildi vinnublaðsins með framvindunni bættri við. Snið, formúlur og önnur vinnublöð haldast í upprunalega niðurhalinu.",
+        "CSV, TSV, SQLite, JSON eða JSONL skrá er með <strong>Vinna úr með hópverki</strong> undir <strong>Fleiri aðgerðir á skrá</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Hvað á að gera þegar geymslan er full",
+      "text": [
+        "Stikan neðst í Skjölum sýnir hversu mikla geymslu fyrirtækið þitt hefur notað og, ef mörk eru sett, mörkin."
+      ],
+      "items": [
+        "Þegar geymslan er næstum full varar innhleðsla við <strong>Þetta gæti farið yfir geymsluna þína</strong> og segir hversu mikið er eftir.",
+        "Skrá sem kemst ekki fyrir sýnir <strong>Ekki hlaðið upp — geymsla er full</strong>, og skrár sem bíða á eftir henni geta sýnt <strong>Sleppt — geymsla er full</strong>. Afrit sýnir <strong>Ekki afritað — geymsla er full</strong>.",
+        "Til að losa pláss skaltu eyða upphlöðnum skrám sem þú þarft ekki lengur. Útgáfur þeirra eru fjarlægðar úr geymslu með þeim. Að geyma skjal heldur því sem það geymir.",
+        "Eigandi eða stjórnandi fyrirtækis getur hækkað mörkin í <strong>Stjórnun</strong> → <strong>Notkun aðgerða</strong>, undir <strong>Geymslukvótar</strong>. Autt mark þýðir ótakmarkað."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Vírrammar",
       "text": [
         "Vírrammi er einföld skissa af vef eða forriti: hvað er á hverri síðu og hvernig síðurnar tengjast, áður en nokkur velur liti. Veldu <strong>New</strong> → <strong>Wireframe</strong> og lýstu honum eins og þú myndir lýsa vefsíðu. Síðurnar birtast hver á eftir annarri um leið og þær eru teiknaðar.",
-        "Fylgdu tenglum í forskoðuninni eða veldu síðu af listanum við hliðina. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> virka eins og á vefsíðu. <strong>Cards</strong> og <strong>Lines</strong> breyta því hvernig vírramminn er teiknaður fyrir alla sem opna hann, og <strong>Fullscreen</strong> sýnir eina síðu út af fyrir sig.",
+        "Fylgdu tenglum í forskoðuninni, eða veldu síðu úr listanum við hliðina á henni. <strong>Point & ask</strong>, <strong>Afturkalla</strong> og <strong>Redo</strong> virka eins og á vefsíðu. <strong>Cards</strong> og <strong>Lines</strong> breyta því hvernig vírramminn er teiknaður fyrir alla sem opna hann, og <strong>Allur skjárinn</strong> sýnir síðu eina. Á þröngum skjá skaltu ýta á <strong>Skrár</strong> til að opna listann yfir síður.",
         "Samtalið er einkamál þitt. Vistaðar breytingar birtast öllum sem geta opnað vírrammann."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Hver getur séð hvað",
       "text": [
-        "Hvar skjal er geymt ræður því hver getur séð það. Opnaðu <strong>Upplýsingar</strong>, eða <strong>Deiling…</strong> í valmynd þess, til að sjá svarið fyrir hvaða skjal sem er með einföldum orðum."
+        "Hvar skjal er geymt ræður því hver getur séð það. Opnaðu <strong>Sjá upplýsingar</strong>, eða <strong>Deila</strong> í valmynd þess, til að sjá svarið fyrir hvaða skjal sem er með berum orðum."
       ],
       "items": [
         "<strong>Skjölin mín</strong> — aðeins þú, og allir sem þú deilir skjali með.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Deildu skjali úr Skjölunum mínum",
       "steps": [
-        "Hægri-smelltu á skjalið, skrána eða möppuna og veldu <strong>Deiling…</strong>.",
+        "Hægrismelltu á skjalið, skrána eða möppuna og veldu <strong>Deila</strong>.",
         "Veldu manneskju undir <strong>Bæta við manneskju…</strong>.",
         "Veldu <strong>Getur skoðað</strong> til að leyfa henni að lesa og sækja það, eða <strong>Getur breytt</strong> til að leyfa henni að breyta því líka.",
         "Ýttu á <strong>Lokið</strong>. Hún sér það strax undir <strong>Deilt með mér</strong>; enginn þarf að samþykkja það."
@@ -216,6 +297,31 @@
       "after": [
         "Sá sem getur breytt skjalinu þínu getur samt ekki deilt, fært, birt eða eytt því. Breytingar hans vistast sem útgáfur undir hans nafni, og þú birtir þær. Þegar möppu er deilt nær deilingin einnig til efnis sem bætist við síðar. Stjórnaðu deilingunni í teymi skjalsins. Viðtakendur sjá aðeins skjöl og nöfn mappa sem þeir hafa aðgang að. Deild skjöl birtast ekki í leit hins aðilans.",
         "Ef þú deilir skjali beint með einhverjum getur markmið sem keyrir í umboði viðkomandi lesið texta skjalsins á meðan deilingin er virk. Viðtakandinn getur lesið vistaða svarið í samtalinu um markmiðið á meðan skjalinu er enn deilt og viðtakandinn hefur aðgang að öðrum heimildum svarsins."
+      ]
+    },
+    "removeShared": {
+      "title": "Taktu eitthvað af Deilt með mér",
+      "steps": [
+        "Opnaðu <strong>Deilt með mér</strong> og hægrismelltu á atriðið.",
+        "Veldu <strong>Fjarlægja úr Deilt með mér</strong>."
+      ],
+      "after": [
+        "Þetta lýkur deilingunni fyrir þig strax, án þess að spyrja aftur. Til að fá atriðið aftur skaltu biðja þann sem deildi því að deila því með þér aftur."
+      ]
+    },
+    "projectRead": {
+      "title": "Leyfðu verkefninu að lesa birta útgáfu",
+      "text": [
+        "Birt skjal í verkefni getur verið takmarkað við fólk sem má lesa það sem það var búið til úr, til dæmis einkasamtal sem umboðsmaður notaði. Birting ein og sér opnar það ekki fyrir öllum í verkefninu."
+      ],
+      "steps": [
+        "Opnaðu birta skjalið.",
+        "Undir titlinum skaltu ýta á <strong>Leyfa … að lesa þetta</strong>, sem ber nafn verkefnisins.",
+        "Lestu textann sem sýndur er, sem er nákvæmlega það sem verkefnið mun sjá, og ýttu á <strong>Deila</strong>."
+      ],
+      "after": [
+        "Allir í verkefninu geta þá lesið þann birta texta, og svör í tölvupósti sem þú hefur leyft mega vitna í hann. Drög og skrárnar sem hann kom úr haldast einkamál. Ný birt útgáfa þarf nýja yfirferð.",
+        "Ýttu á <strong>Hætta að deila</strong> í sama glugga til að taka það til baka. Þú þarft að geta stjórnað skjalinu og lesið allt sem það var búið til úr."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Deildu skjali eða skrá með einhverjum sem er ekki með Nessie-aðgang. Þú getur deilt skjali teymis eða verkefnis sem þú getur opnað og breytt, eða skjali sem þú átt í <strong>Skjölin mín</strong>, ef teymið þitt leyfir deilingu með tengli. Viðkvæm skjöl og skjöl sem eru einkamál umboðsmanns er ekki hægt að deila þannig."
       ],
       "steps": [
-        "Hægrismelltu á skrána í Skjölum eða skrám aðstoðarmanns og veldu Deila.",
+        "Í Skjölum eða í skrám umboðsmanns, hægrismelltu á skrána og veldu <strong>Deila</strong>.",
         "Takmarkaðu fjölda niðurhala (sjálfgefið þrjú), veldu lokatíma eða veittu öllum með tengilinn eða einum viðtakanda aðgang. Viðtakandinn þarf kóða úr tölvupósti. Tengillinn rennur út einni klukkustund eftir fyrsta niðurhal.",
-        "Búðu til tengilinn og afritaðu hann eða sendu í tölvupósti. Viðtakandinn opnar síðuna og velur Sækja. Þú getur hætt deilingu í sama glugga."
+        "Búðu til tengilinn, og afritaðu hann eða sendu hann í tölvupósti úr glugganum. Móttakandinn opnar síðuna og velur <strong>Sækja</strong>. Þú getur hætt að deila úr sama glugga."
       ],
       "after": [
         "Tengill getur sýnt síðari útgáfur skjalsins. Hann hættir að opnast ef skjalið er sett í geymslu, því eytt eða gert viðkvæmt. Ef skjalið er fært í annað teymi fellur tengillinn úr gildi.",
-        "Eigandi eða stjórnandi fyrirtækis getur opnað <strong>Security</strong> → <strong>Document sharing</strong> í völdu teyminu. Ef slökkt er á tengladeilingu þar loka fyrirliggjandi tenglar meðan stillingin er slökkt. Til að gera tiltekið URL óvirkt endanlega skaltu velja <strong>Stop sharing</strong> fyrir þann tengil. Ef skjalinu er deilt aftur verður til nýtt URL."
+        "Eigandi eða stjórnandi fyrirtækis getur opnað <strong>Security</strong> → <strong>Document sharing</strong> í völdu teyminu. Ef slökkt er á tengladeilingu þar loka fyrirliggjandi tenglar meðan stillingin er slökkt. Til að gera tiltekið URL óvirkt endanlega skaltu velja <strong>Stop sharing</strong> fyrir þann tengil. Ef skjalinu er deilt aftur verður til nýtt URL.",
+        "Undir <strong>Deiling skjala</strong> þýðir <strong>Sama fyrir öll teymi</strong> að teymin velja ekki öðruvísi en fyrirtækið. Listinn yfir skjöl sem deilt er með tengli í völdu teymi er þar líka, hvert með <strong>Hætta að deila</strong>."
+      ],
+      "items": [
+        "Skrifað skjal er líka með rofann <strong>Hver sem er með tengilinn getur skoðað</strong>, sem sýnir það hverjum sem hefur vefslóðina, án innskráningar. Fyrir vefsíðu er rofinn fyrst, og niðurhalsvalkostirnir eru undir <strong>Senda skrána til niðurhals í staðinn</strong>.",
+        "Spreadsheet, möppur og vírrammar er ekki hægt að deila með tengli enn. Glugginn segir það, og segir líka þegar fyrirtækið þitt hefur slökkt á deilingu með tengli.",
+        "Atriði með tengli er merkt <strong>Deilt með tengli</strong> í möppunni sinni og í <strong>Sjá upplýsingar</strong>.",
+        "Ef tengill er til en getur ekki lengur opnast breytist rofinn í <strong>Halda þessum tengli</strong>. Slökktu á honum til að leggja vefslóðina niður.",
+        "Móttakandinn þarf engan aðgang. Fyrir tengil sem takmarkast við eitt netfang ýtir hann á <strong>Senda mér kóða í tölvupósti</strong>, slær inn <strong>Niðurhalskóði</strong> úr pósthólfinu sínu og ýtir á <strong>Sækja</strong>. Skrifað skjal með myndum sækist sem ZIP skrá."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Endurnefna</strong> (F2) breytir heitinu á staðnum.",
         "<strong>Færa í…</strong> opnar möppuvali. Þú getur líka dregið atriði á möppu. Ef færslan myndi breyta því hver getur séð það segir Nessie þér hverjir munu sjá það á eftir og spyr fyrst.",
         "<strong>Eyða</strong> spyr einu sinni um eitt skjal eða litla möppu. Eyðing möppu með fleiru í eða margra atriða í einu spyr í annað sinn, því hún eyðir öllu innihaldinu fyrir alla. Ekki er hægt að afturkalla eyðingu."
+      ]
+    },
+    "copyItems": {
+      "title": "Afritaðu skjöl í aðra möppu",
+      "text": [
+        "Þú getur afritað á milli efstu möppna: Skjölin mín, verkefnamöppur, svæði og skjöl umboðsmanna. Innan einnar þeirra geturðu fært atriði en ekki afritað þau."
+      ],
+      "steps": [
+        "Hægrismelltu á atriði og veldu <strong>Færa í…</strong>, eða veldu nokkur fyrst.",
+        "Opnaðu aðra efstu möppu og veldu hvar atriðin eiga að fara.",
+        "Lestu hver mun sjá þau þar, og ýttu síðan á <strong>Afrita hingað</strong>. <strong>Færa hingað</strong> færir þau í staðinn."
+      ],
+      "items": [
+        "Þú getur líka dregið atriði yfir á hina möppuna, sem spyr <strong>Færa hingað</strong> eða <strong>Afrita hingað</strong>. Haltu Alt (Option á Mac) meðan þú sleppir til að afrita strax. Ef þú getur aðeins lesið frumritin er dráttur leiðin til að afrita þau.",
+        "Afrit er nýtt skjal með núverandi texta, merkjum og viðhengjum. Það hefur enga útgáfusögu, athugasemdir, glósur eða deilingu. Úr birtu skjali er birti textinn afritaður.",
+        "Nessie hafnar flutningi sem myndi sýna takmarkað efni fleira fólki, og segir <strong>Ekki afritað — geymsla er full</strong> þegar ekkert pláss er."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Geymdu skjal",
+      "steps": [
+        "Opnaðu skjalið.",
+        "Ýttu á <strong>Fleiri aðgerðir á skjali</strong> og veldu <strong>Geyma skjal</strong>.",
+        "Staðfestu með <strong>Geyma skjal</strong>."
+      ],
+      "after": [
+        "Skjalið fer úr möppu sinni og útgáfusaga þess er geymd. Skjöl hefur engan hnapp sem skilar því aftur, svo geymdu aðeins það sem er lokið. Valmyndin birtist ef þú mátt stjórna skjalinu."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "ZIP-skrá inniheldur allt að 500 atriði og 60 MiB. Hún inniheldur efni valinna mappa sem þú mátt lesa. Skjöl koma sem Markdown eða HTML, töflureiknar sem .xlsx, vírrammar sem .wf.zip og skrár í upprunalegu sniði. Ef valið er of stórt skaltu hlaða því niður í smærri lotum."
       ]
     },
+    "keyboard": {
+      "title": "Vinna með lyklaborðinu",
+      "text": [
+        "Í <strong>Dálkar</strong> og <strong>Listi</strong> útsýnunum skaltu velja atriði og nota þessa lykla. Þar sem stendur Ctrl skaltu nota Cmd á Mac."
+      ],
+      "items": [
+        "Upp og niður færa valið, með Shift til að velja svæði. Home og End fara á fyrsta og síðasta atriði.",
+        "Enter opnar atriðið. Hægri örin opnar möppu og vinstri fer til baka.",
+        "Skrifaðu byrjun nafns til að stökkva á það.",
+        "F2 endurnefnir, Delete eyðir eftir að spurt er, og Escape hreinsar valið.",
+        "Ctrl+A velur allt, Ctrl+I opnar <strong>Sjá upplýsingar</strong> og Ctrl+Shift+N býr til nýja möppu. Vafri gæti haldið Ctrl+Shift+N fyrir sjálfan sig.",
+        "Shift+F10 eða Menu takkinn opnar valmynd atriðisins."
+      ]
+    },
     "phone": {
       "title": "Í símanum þínum",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Notaðu + hnappinn fyrir nýtt skjal. Valmyndin býr til möppur, töflureikna, töflur og víramyndir, flytur inn töflureikni og hleður upp skrám.",
-        "Ýttu á línu til að skrifa í hana. Hnapparnir fyrir ofan hana sníða orðin sem þú velur eða það sem þú skrifar næst. Þú getur birt skjöl og nefnt útgáfur. Óvistuð orð eru áfram í símanum. Skjal með efni sem forritið getur ekki breytt opnast aðeins til skoðunar.",
+        "Pikkaðu á línu til að skrifa í hana. Hnapparnir fyrir ofan hana forsníða orðin sem þú velur, eða það sem þú skrifar næst, og ritillinn býður líka upp á <strong>Verkefnalisti</strong>, <strong>Skilalína</strong>, <strong>Tafla</strong>, <strong>Undirstrikað</strong> og <strong>Yfirstrikað</strong>. Þú getur birt skjöl og gefið útgáfum nöfn.",
         "Í forritunum er hægt að búa til og flytja inn töflureikna og breyta þeim. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
         "Hægt er að breyta textaskrám. Hljóð og myndskeið spilast á eigin síðu skrárinnar. PDF-skjöl og myndir opnast í skoðara símans. HTML-skrá hefur <strong>Preview</strong> og <strong>Code</strong>, og það sem þú breytir í Code vistast sjálfkrafa. Forritið teiknar síðuna sjálft og keyrir aldrig skriftur hennar, svo hún getur litið öðruvísi út í vafra; ýttu á <strong>Download</strong> til að vista skrána og opna hana þar. SVG-skrár eru líka teiknaðar og víramyndir opnast með virkum síðum og tenglum. Ýttu á SVG-skrá til að stækka hana.",
         "<strong>Edit with agent</strong> á víramynd eða HTML-skrá opnar spjall við fulltrúa sem getur breytt henni. Spjallið er einkamál þitt. Allir sem geta opnað skrána sjá það sem er vistað. Allt annað er í valmyndinni <strong>More</strong> undir <strong>Details</strong>: útgáfur, athugasemdir, deiling og fyrir víramynd <strong>Cards</strong> eða <strong>Lines</strong>.",
         "Til að bæta við minnispunkti skaltu halda fingri niðri til að velja orð í efnisgrein og ýta svo á <strong>Bæta við minnispunkti</strong>. Ýttu á merktan kafla til að lesa minnispunktinn og svara. Ef valið nær yfir línuskil tekur minnispunkturinn orðin á undan þeim. Ekki er hægt að velja orð í kóðablokk fyrir minnispunkt.",
-        "<strong>Útgáfusaga</strong> sýnir einn texta í stað tveggja dálka. Fjarlægð orð hafa mínusmerki og eru yfirstrikuð. Viðbætt orð hafa plúsmerki og eru undirstrikuð."
+        "<strong>Útgáfusaga</strong> sýnir einn texta í stað tveggja dálka. Fjarlægð orð hafa mínusmerki og eru yfirstrikuð. Viðbætt orð hafa plúsmerki og eru undirstrikuð.",
+        "Skjal með efni sem appið getur ekki geymt opnast til lestrar. <strong>Breyta samt</strong> spyr fyrst, því vistun fjarlægir það sem ritillinn getur ekki geymt.",
+        "Orð sem hafa ekki verið vistuð haldast í símanum. Þau birtast sem <strong>Óvistaður texti í þessu tæki</strong>, þar sem <strong>Endurheimta textann minn</strong> færir þau til baka.",
+        "Valmynd atriðis hefur <strong>Færa eða afrita</strong>. <strong>Deila</strong> nær yfir opna tengla og niðurhalstengla, og birt verkefnaskjal býður <strong>Leyfa verkefninu að lesa þetta</strong>.",
+        "Excel skrá hefur <strong>Forskoðun vinnubókar</strong>, <strong>Vinna úr línum</strong> og tengda framvindu spreadsheet."
+      ]
+    },
+    "ownWindow": {
+      "title": "Opnaðu skjal í sínum eigin glugga",
+      "text": [
+        "Í <desktop>Nessie skjáforritinu</desktop> fær skjal eða skrá sem þú opnar sinn eigin glugga, með nafni sínu sem titli. Hann hefur sömu viðhengi, útgáfusögu, athugasemdir og ritil, án hliðarstikunnar. Í vafra opnast skjöl við hliðina á möppunum þínum."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Vistaðar útgáfur og gerð skjalsins haldast eins lengi og skjalið er til. Endurnefningar, tilfærslur, geymsla í skjalasafni og birting eru geymd í 31 dag og listinn segir frá hvaða degi hann getur svarað. Stytt listi segir það; hann virðist aldrei tæmandi."
       ]
     },
+    "research": {
+      "title": "Rannsókn með DeepWater",
+      "text": [
+        "DeepWater rannsakar spurningu og skrifar skýrslu sem þú getur opnað í Skjölum. Byrjaðu hana með <strong>Rannsókn</strong> við hliðina á skilaboðareitnum í samtali, eða undir <strong>Skjöl</strong>. Sjá <deepwater>Rannsókn með DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Umboðsmenn og skjöl",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Sjáðu hver er í skjali",
       "text": [
         "Þegar aðrir — fólk eða umboðsmenn — hafa sama skjal eða spreadsheet opið birtast myndir þeirra efst, og staða þeirra í textanum er merkt. Færðu músina yfir mynd til að sjá hvar þau eru."
+      ]
+    },
+    "connected": {
+      "title": "Hvað ChatGPT eða Claude getur gert við skjölin þín",
+      "text": [
+        "Forrit sem þú tengir vinnur sem þú, innan þeirra heimilda sem þú veitir því. Sjá <connect>Tengja ChatGPT og Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT og Claude geta skráð og lesið skjöl, búið til og breytt drögum og breytt spreadsheet.",
+        "Claude og önnur forrit sem eru tengd við fullan tengil Nessie geta líka leitað í skjölum, beðið um að birta drög til samþykktar hjá þér, hlaðið upp skrám, breytt vírrömmum og unnið með töflur.",
+        "Þau geta séð hvernig skjöl eru deild með tengli og hætt tengli, ef þú mátt það. Þau geta ekki búið til einn slíkan."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Gott að vita",
       "items": [
         "Skjöl tilheyra einu teymi. Ekkert úr öðru teymi birtist hér, hvorki fyrir eigendur fyrirtækisins né stjórnendur þess.",
-        "Eyddu skjali er ekki hægt að endurheimta. Geymt skjal er horfið úr möppunni, en útgáfur þess eru geymdar.",
+        "Eyddu skjali er ekki hægt að endurheimta. <archive>Geymt</archive> skjal heldur útgáfum sínum, en Skjöl hefur engan hnapp sem skilar því aftur.",
         "Umboðsmenn fylgja sama aðgangi og fólk. Umboðsmaður sem ekki má fara inn í svæði getur ekki lesið það sem í því er, hver sem biður um það.",
         "Tengd gervigreindarforrit eins og ChatGPT og Claude geta lesið og breytt skjölunum þínum eins og þú. Sjá <connect>Tengdu ChatGPT og Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Rannsókn með DeepWater",
-      "text": [
-        "Opnaðu <strong>Rannsókn</strong> við skilaboðareitinn í samtali eða svarþræði, eða undir <strong>Skjöl</strong>. Ef aðgerðin er ekki tiltæk skaltu fylgja uppsetningarleiðbeiningunum; eigandi eða stjórnandi stofnunarinnar getur virkjað hana fyrir teymið."
-      ],
-      "steps": [
-        "Sláðu inn spurninguna og bakgrunnsupplýsingar og skipuleggðu með DeepWater. Svaraðu skipuleggjandanum til að útfæra kaflana. Farðu yfir tillögurnar áður en þú byrjar.",
-        "Veldu dýpt rannsóknar, ítarleika kafla og tungumál skýrslu. Í ítarlegum stillingum eru leitargæði, tungumál heimilda, aldur heimilda og ritstíll. Dýptin ræður umfangi rannsóknarvinnunnar; ítarleiki kafla er ekki nákvæmur orðafjöldi. Breytingar eru sendar með næsta svari eða við ræsingu.",
-        "Veldu heila skýrslu eða aðeins samantekt og byrjaðu. Rannsóknarspjaldið uppfærist í samtalinu. Þú getur opnað vistaða samantekt meðan unnið er að heildarskýrslunni. Opnaðu niðurstöðuna í Skjölum til að skoða tilvísanir eða sæktu skýrsluna og heimildirnar."
-      ],
-      "items": [
-        "Afturköllun sendir beiðni um stöðvun; bíddu eftir staðfestingu. Ekki er hægt að halda áfram með stöðvaða rannsókn. Endurtekinn innflutningur vistar fyrirliggjandi niðurstöðu aftur án þess að endurtaka rannsóknina. Ef aðgangurinn hefur breyst skaltu fylgja skilaboðunum til að hefja nýja rannsókn.",
-        "Óhafið rannsóknarerindi er einkamál. Birting á research.deepwater.live er sjálfgefið óvirk; ef þú virkjar hana verður fullbúna skýrslan opinber.",
-        "Í ítarleika skýrslu velur Ritgerð tæmandi kafla með umfangsmeiri samningu og yfirferð sönnunargagna. Það getur tekið lengri tíma og lengdin er ekki föst. Dýpt rannsóknarinnar er áfram sjálfstæð. Aðeins samantekt sleppir lokaskýrslunni, þar með talið ritgerðinni. Leyfa DeepWater að velja skilar báðum ítarleikastillingunum til skipuleggjandans."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Nýtt-valmyndin: Mappa, Skjal, Spreadsheet, Vefsíða, Vírrammi og Hlaða upp.",
-      "caption": "Nýtt bætir við möppu, skjali, spreadsheet, vefsíðu eða vírramma, eða hleður upp skrám."
+      "caption": "Nýtt bætir við möppu, skjali, spreadsheet, töflu, vefsíðu eða vírramma, eða hleður upp skrám."
     },
     "website": {
       "alt": "Vefsíða kaffihúss við hliðina á spjallinu við Web Designer. Fyrirsögn síðunnar er valin og skilaboðin „Hafðu þetta styttra og miðjaðu það“ eru um það bil að fara í sendingu.",
@@ -442,7 +608,7 @@
       "caption": "Deildu úr Skjölunum mínum: veldu manneskju og hvort hún getur skoðað eða breytt."
     },
     "menu": {
-      "alt": "Valmynd skjals: Opna, Breyta, Upplýsingar, Deiling, Útgáfusaga, Endurnefna, Færa í, Afrita tengil og Eyða.",
+      "alt": "Valmynd fyrir skjal: Opna, Breyta, Sjá upplýsingar, Deila, Útgáfusaga, Endurnefna, Færa í, Afrita tengil og Eyða.",
       "caption": "Hægri-smelltu á hvaða skjal eða möppu sem er fyrir valmynd þess."
     },
     "select": {

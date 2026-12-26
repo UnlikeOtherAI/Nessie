@@ -147,7 +147,7 @@
       "Öppna <dev>Dev → Modellpreferenser</dev> för att bestämma vilka modeller och ansträngningsnivåer som hanterar planering, implementation, snabba fixar och oberoende granskningar på dina anslutna datorer.",
       "Att para ihop en modellfamilj för kodskrivning med en annan för kritisk granskning fångar blinda fläckar som en enda modell missar. Uppdatera preferenserna när nya modeller dyker upp på dina datorer — eller justera dem direkt via MCP.",
       "Som standard ber en CTO-agent om en oberoende granskare för en liten ändring som är lätt att ångra. Den ber om två, från olika modellfamiljer, när en ändring rör inloggning, behörigheter, fakturering, hemligheter eller lagrade data, eller när risken är oklar. Dina egna granskningsregler går alltid först.",
-      "En granskning avslutas efter tre omgångar, om inte ditt projekt anger en annan gräns. Om ett allvarligt problem finns kvar tar agenten upp det med dig och ger en rekommendation i stället för att starta en ny omgång."
+      "En granskning upprepas tills inget allvarligt problem återstår och alla överenskomna kontroller är godkända, om inte ditt projekt sätter en gräns. Om samma problem kommer tillbaka gång på gång provar agenten ett annat sätt. Den kommer till dig bara när beslutet är ditt."
     ]
   },
   "learning": {
@@ -225,6 +225,16 @@
       [
         "<strong>Spårbaserad retrodiagnostik</strong><br/>Inspektera vanliga verktygsfel, upprepade omförsöksloopar och före/efter-effekt av regler",
         "<code>nessie_retro_run_traces</code>",
+        "Läs<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kodningssessioner</strong><br/>Läs T3-sessioner, starta och ordna trådar, och be om att importera tidigare T3-historik. Att godkänna, registrera och bekräfta på datorn sker hos dig",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Läs / Skriv<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Byggen</strong><br/>Lista teamets byggen och läs ett. Bara någon med kontroll kan stoppa ett bygge, på dess sida i Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
         "Läs<br/><code>coding_sessions_read</code>"
       ]
     ],

@@ -4,15 +4,15 @@ import { admittedT3Review } from '../../src/run/ticket-work-merged-pr.js'
 import { reviewTicket } from '../../src/run/dev-ticket-review.js'
 import { reviewBlocksDelivery, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import assert from 'node:assert/strict'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { PublicationRejected, reconcilePublication, publishTicket, reconcilePull, verifiedTransfer } from '../../src/run/dev-ticket-pull-request.js'
-import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
-import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
+import { pullRequestMarker, readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
+import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 
 function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const github = route.repository.provider === 'github'
   const repo = { id: 987, full_name: 'demo/app' }
-  const root = '/repos/demo/app'
+  const root = github ? '/repositories/987' : '/repos/demo/app'
   const state = { posts: 0, head: 'a'.repeat(40), branchHead: 'a'.repeat(40), body: '', hidden: true,
     failRead: false, reject: false, repoId: 987, creator: 'ticket-bot', base: 'main' }
   const url = 'https://' + route.repository.host + '/demo/app/' + (github ? 'pull/' : 'pulls/') + '7'
@@ -53,12 +53,37 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   return { request, state, url }
 }
 
+/** A stock session opens its own pull request and is seldom idle. Linking it never opens another. */
+async function checkWorkingSession(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, route: TicketWorkspace,
+  state: ReturnType<typeof fixtureHost>['state'], request: ReturnType<typeof fixtureHost>['request']) {
+  const input = { sessionId: writer.id, head: state.head }
+  const publish = async (on: TicketWorkspace) => publishTicket(db, (await readWriter(db, writer.id))!, link, input,
+    async () => [on], async () => {}, async () => request, true)
+  await assert.rejects(publish(route), /Wait for the writer/)
+  const where = { id: writer.id }
+  const { intent } = await db.devTicketWriter.findUniqueOrThrow({ where, select: { intent: true } })
+  const stock: TicketWorkspace = { ...route, isolation: 'stock' }
+  await db.devTicketWriter.update({ where, data: { intent: { ...intent as object, policy: digest(stock) } } })
+  await assert.rejects(publish(stock), /still working/)
+  assert.equal((await readWriter(db, writer.id))!.prAttemptAt, null)
+  const before = { ...state }
+  Object.assign(state, { hidden: false, body: pullRequestMarker(writer) })
+  assert.equal((await publish(stock)).number, 7)
+  assert.equal((await readWriter(db, writer.id))!.prNumber, 7)
+  assert.equal(state.posts, 0)
+  Object.assign(state, before)
+  await db.devTicketWriter.update({ where, data: { intent: intent as object, prNumber: null, prHead: null } })
+  await db.agentTicketWork.update({ where: { id: writer.workId },
+    data: { pullRequestUrl: null, lastPrState: null, prSeenAt: null, deliveryReceipt: Prisma.DbNull } })
+}
+
 export async function checkPublication(db: PrismaClient, writer: TicketWriter, route: TicketWorkspace) {
   const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: writer.id } })
   const { request, state, url } = fixtureHost(writer, route)
   const publish = async (head = 'a'.repeat(40), pullRequestUrl?: string) => publishTicket(db,
     (await readWriter(db, writer.id))!, link, { sessionId: writer.id, head, pullRequestUrl },
     async () => [route], async () => {}, async () => request)
+  await checkWorkingSession(db, writer, link, route, state, request)
   await assert.rejects(publish(undefined, url.replace('demo/app', 'demo/other')), /changed/)
   await assert.rejects(publish('b'.repeat(40)), /changed/)
   assert.equal(state.posts, 0)
@@ -120,7 +145,7 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     if (name === 't3_thread_launch') {
       key = String(args.clientRequestId).split('/').at(-1)!
       branch = 'nessie-review/' + key
-      assert.match(String(args.title), /^Nessie: Review ticket /)
+      assert.match(String(args.title), /^[^:]+: Review [^[]+$/)
       assert.deepEqual(args.workspaceStrategy, { type: 'worktree', branch, baseRef: state.head, startFromOrigin: false })
       return ok({ threadId: 'review-' + key, projectId: 'demo', modelSelection: args.modelSelection,
         runId: 'review-run', status: 'running' })
@@ -184,7 +209,11 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     const target = { ...route, machineId: '10000000-0000-4000-8000-000000000009' }
     const check = () => verifiedTransfer(db, target, writer.taskId, writer.workId, writer.generation, writer.branch,
       async () => request)
-    assert.deepEqual(await check(), { from: writer.id, marker: writer.id, head: state.head, number: 7 })
+    const handedOver = { from: writer.id, marker: writer.id, head: state.head, number: 7 }
+    assert.deepEqual(await check(), handedOver)
+    // The next session on the same Computer takes over the pull request too.
+    assert.deepEqual(await verifiedTransfer(db, route, writer.taskId, writer.workId, writer.generation, writer.branch,
+      async () => request), handedOver)
     state.branchHead = 'd'.repeat(40)
     await assert.rejects(check(), /changed/)
     assert.equal(state.posts, 1)

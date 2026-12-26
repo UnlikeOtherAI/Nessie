@@ -6,12 +6,11 @@
       "<strong>Tanyakan dalam percakapan.</strong> Beri tahu agen apa yang harus dikerjakan dan kapan — “setiap Senin pukul 8.00, rangkum tiket minggu lalu” — dan agen akan menyimpan jadwalnya sendiri.",
       "Halaman agen → <strong>Pemicu</strong>: apa yang membangunkan agen ini. Pemilik atau admin organisasi melihat pemicu timnya serta pemicu pribadi milik mereka sendiri; orang lain melihat pemicu yang mereka siapkan dalam percakapan mereka sendiri dengan agen itu. Jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri. Pemilik atau admin organisasi juga mendapat <strong>Tambahkan pemicu sendiri</strong>, yang membuka formulir untuk jenis pemicu apa pun.",
       "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong> — pemicu yang dapat Anda akses, dengan filter menurut agen, proyek, jenis, dan status.",
-      "Di ponsel atau tablet, buka Alur kerja dan ketuk Impor. Pilih file .workflow.json, periksa namanya, lalu ketuk Impor lagi. Alur kerja terbuka sebagai draf.",
-      "Di ponsel atau tablet, buka alur kerja di editor. Seret langkah untuk memindahkannya. Untuk menghubungkan dua langkah, ketuk keluaran langkah pertama dan pilih langkah berikutnya dari daftar.",
+      "<workflows>Alur kerja</workflows> dan <batchJobs>tugas batch</batchJobs> punya tab sendiri di samping pemicu di <strong>Otomatisasi</strong>.",
       "Percakapan dengan <strong>Asisten Pribadi</strong> Anda selain percakapan utamanya → <strong>Pemicu</strong>: pemicu yang Anda atur yang memposting di sana. Hanya Anda yang dapat melihatnya.",
       "Saat hanya ada Anda dan agen, buka percakapan mana pun selain percakapan utama agen, lalu pilih <strong>Pemicu</strong> untuk melihat pemicu yang memposting di sana. Semua hal lain yang memposting di sana tercantum di <strong>Juga memposting di sini</strong>.",
       "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Otomatisasi</strong> untuk melihat apa yang telah disiapkan untuk kanal tersebut.",
-      "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
+      "Folder dokumen dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengannya: perubahan dokumen dan email diterima. Papan proyek menawarkan <strong>Siapkan dengan Manajer Proyek</strong> untuk <tickets>pekerjaan tiket</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Jadwal</strong> — sekali pada waktu yang ditetapkan, atau pada jadwal berulang seperti <strong>Hari kerja 9:00</strong>, dalam zona waktu yang Anda pilih.",
       "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
       "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
-      "<strong>Webhook</strong> — saat layanan lain memanggil Nessie dengan kunci milik pemicu ini. Pilih masukan tidak tepercaya untuk memilah data tanpa menjalankan agen. Masukan mencurigakan menunggu peninjauan. Anda dapat menyimpan kategori dan referensi di DeepCRM, yang dapat memicu otomatisasi Anda.",
+      "<strong>Webhook</strong>: saat layanan lain memanggil Nessie dengan kunci pemicu ini sendiri. Untuk data dari orang atau layanan yang tidak Anda percaya, lihat <untrusted>Pilah masukan yang tidak tepercaya</untrusted>.",
       "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri. Kartu <strong>Mulai kerja</strong> dan kabarnya masuk ke satu percakapan proyek: milik pemilik untuk agen pribadi, atau milik orang yang memulai pekerjaan untuk agen bersama.",
       "<strong>Perubahan dokumen</strong> — setelah seseorang menyimpan dokumen proyek yang diawasi agen. Agen meninjau perubahan tersebut dalam sebuah utas.",
       "<strong>Email diterima</strong> — saat surat masuk ke kotak surat: <strong>Tinjau email</strong>, <strong>Siapkan balasan</strong>, atau <strong>Balas otomatis</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Dapatkan pembaruan agen melalui email",
     "steps": [
-      "Di halaman agen bersama, buka <strong>Akses</strong> lalu aktifkan <strong>Kirimi saya apa yang dikirimnya</strong>. Sakelar ini tersedia untuk agen yang diizinkan mengirim email kepada pelanggan.",
+      "Di halaman agen bersama, buka <strong>Lanjutan</strong> → <strong>Akses</strong> dan nyalakan <strong>Kirim saya email hasil yang dikirimkannya</strong>. Sakelar ini tersedia untuk agen yang boleh mengirim email kepada pelanggan.",
       "Saat agen mengirim pembaruan kepada pelanggan, pesan itu berasal dari alamat email agen sendiri. Jika pembaruan menggunakan materi yang tidak dapat dibaca oleh semua pelanggan, agen akan meminta peninjauan dalam percakapan sebelum mengirimkannya.",
-      "Kembali ke <strong>Akses</strong> dan nonaktifkan sakelar untuk menghentikan pembaruan Anda. Setiap rekan tim mengelola langganannya sendiri."
+      "Kembali ke <strong>Lanjutan</strong> → <strong>Akses</strong> dan matikan sakelar untuk menghentikan pembaruan Anda. Setiap rekan kerja mengelola langganannya sendiri."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Pemicu pada Asisten Pribadi Anda hanya milik Anda. Pemicu itu memposting dalam percakapan Anda sendiri dengannya, kecuali Anda memintanya menjadwalkan pekerjaan atau pesan untuk saluran tempat Anda menjadi anggota.",
       "Halaman pemicu menautkan percakapan tempat ia memposting di <strong>Tujuan</strong>, kecuali jika itu percakapan utama agen atau percakapan yang tidak bisa Anda buka. Jika percakapan itu tercantum di <strong>Berlangsung</strong>, gunakan <strong>Pindahkan pembaruan ke percakapan baru</strong> di menunya; untuk memindahkan satu rutinitas, atau pengingat sekali, beri tahu agen. Lihat <conversations>bekerja dengan agen</conversations>.",
       "Selain Asisten Pribadi Anda, agen bawaan tidak menerima pemicu dari formulir. Anda tetap bisa meminta agen bawaan menjadwalkan pekerjaan dalam percakapan: misalnya, minta Perancang Dasbor memperbarui dasbor sesuai jadwal. Untuk webhook, peristiwa, atau jenis pemicu lain, gunakan Asisten Pribadi Anda atau salah satu agen milik Anda sendiri.",
-      "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Jalankan alur kerja di editor untuk memperbarui contoh keluaran tiap langkah bagi tim yang dipilih. Buka tugas batch di tim tempat Anda membuatnya. Katalog alur kerja menghitung instalasi yang dapat Anda lihat di tim yang dipilih.",
+      "Buka tugas batch di tim tempat Anda membuatnya. Daftar alur kerja hanya menghitung pemasangan yang dapat Anda lihat di tim yang dipilih.",
       "Alur kerja akan menunggu saat mencapai langkah yang diblokir. Administrator dapat membuka detail proses untuk membuka blokir atau melewati langkah tersebut. Jika proses dibatalkan, langkah yang masih menunggu tidak akan dimulai.",
       "Jika sebuah peristiwa memulai alur kerja dengan langkah agen yang harus dimulai oleh seseorang, proses tersebut gagal. Buka proses untuk melihat alasannya. Mulai proses baru secara manual dengan izin Anda sendiri.",
       "Untuk percakapan, persetujuan, dan menghentikan eksekusi, lihat <conversations>bekerja dengan agen</conversations>."
     ]
   },
-  "repository": "Pilih kanal proyek terlebih dahulu. Jika waktu penyiapan habis, tunggu 90 detik dan minta CTO untuk menyambungkan kembali sebelum memperbaiki pengirim atau mengganti kunci rahasia. Di Pemicu, pilih GitHub atau Forgejo dan jalankan aplikasi lokal di Nessie Computer Anda. Setelah CTO merespons, balas sendiri pesan awal dengan menyebutkan repositori, pull request, dan tiket. Untuk Forgejo, simpan token aplikasi secara lokal dengan fj auth add-token. Gunakan Nessie Computer dengan aplikasi repositori dan izin mengelola webhook. Buka pemicu dan lanjutkan setelah pengujian bertanda tangan. Pengujian tidak memulai pekerjaan. Minta CTO memperbaiki koneksi atau mengganti kunci rahasia. Setelah pemicu aktif, Nessie memeriksa repositori dan mengirim pembaruan ulasan serta pemeriksaan ke sesi T3 Code semula. Pemeriksaan berkala memulihkan pembaruan yang terlewat. Lihat hasilnya di riwayat pemicu. Pemicu menerima peristiwa untuk semua pull request di repositori. PR yang dipilih hanya untuk verifikasi. Setelah menghapus pemicu, hapus juga webhook yang ditunjukkan secara terpisah di repositori.",
   "sentry": {
     "title": "Ubah isu Sentry menjadi tiket bug",
     "steps": [
@@ -164,7 +162,7 @@
       "Pilih <strong>Proyek Nessie</strong>, <strong>Papan</strong>, dan <strong>Jenis tiket</strong> Bug. Di bawah <strong>Arahkan proyek Sentry ke epik</strong>, masukkan slug setiap proyek Sentry dan pilih epiknya.",
       "Biarkan <strong>Isu baru dan kambuh</strong> aktif untuk membatasi lalu lintas. <strong>Setiap peristiwa galat</strong> memerlukan Sentry Business atau Enterprise dan langganan webhook galat.",
       "Di Sentry, buat integrasi internal. Tempelkan client secret-nya ke <strong>Client secret Sentry</strong>, lalu tekan <strong>Buat pemicu</strong>. Salin <strong>URL webhook</strong> yang dihasilkan ke Sentry dan berlangganan webhook isu.",
-      "Di <strong>Aplikasi</strong> Nessie, hubungkan token integrasi Sentry hanya-baca yang dibagikan di proyek dan berikan agen alat baca yang sudah ditinjau. Di tab <strong>Akses</strong> agen, aktifkan <strong>Baca tiket</strong> dan <strong>Perbarui tiket</strong>. Gunakan saluran proyek tujuan dan beri tahu agen untuk mempertahankan deskripsi yang ada saat menambahkan temuan."
+      "Di <strong>Apps</strong> Nessie, hubungkan token integrasi Sentry hanya-baca yang dibagikan proyek dan berikan agen alat baca yang sudah ditinjau. Di <strong>Lanjutan</strong> → <strong>Akses</strong> agen, aktifkan <strong>Baca Tiket</strong> dan <strong>Perbarui Tiket</strong>. Gunakan kanal proyek tujuan dan beri tahu agen agar mempertahankan deskripsi yang ada saat menambahkan temuan."
     ],
     "limits": "Setiap isu Sentry mendapat satu tiket dan analisis awal. Peristiwa berulang memperbarui tanda terimanya tanpa menjalankan model lagi; kambuhnya isu mengizinkan satu tindak lanjut per isu per hari UTC. Perubahan manusia pada tiket tetap dipertahankan. Banyak isu berbeda tetap dapat menimbulkan banyak analisis, jadi gunakan kontrol belanja agen dan tim Anda bila diperlukan.",
     "recovery": "Periksa riwayat pengiriman pada pemicu jika tiket tidak muncul. Pulihkan akses atau perbaiki tujuannya, dan pengiriman yang tersimpan dapat dicoba ulang. Uji dari Sentry; Jalankan sekarang tidak tersedia. Untuk mengganti secret, tempelkan secret pengganti dan tekan Simpan client secret. Secret yang tersimpan tidak pernah ditampilkan lagi."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Jeda setelah kegagalan",
     "text": "Pemicu terjadwal dijeda setelah tiga kegagalan beruntun. Buka Pemicu untuk melihat kesalahan, lalu lanjutkan setelah diperbaiki."
+  },
+  "events": {
+    "title": "Pilih peristiwanya",
+    "text": [
+      "Pemicu peristiwa membangunkan agen ketika sesuatu terjadi. Di formulir untuk agen Anda sendiri atau agen bersama, pilihlah di bawah <strong>Apa yang terjadi</strong>. Asisten Pribadi Anda dan <workflows>alur kerja</workflows> punya formulir yang lebih pendek."
+    ],
+    "terms": [
+      {
+        "term": "Email diterima",
+        "meaning": "Surat masuk ke kotak surat. Ini tercantum jika ada kotak surat yang dapat Anda gunakan."
+      },
+      {
+        "term": "Seseorang mengomentari sebuah postingan",
+        "meaning": "Setiap komentar publik baru pada satu Halaman Facebook atau akun Instagram, di utas postingan itu sendiri. Hubungkan akunnya di <strong>Klien</strong> → <strong>Kanal</strong>, pilih di <strong>Saluran</strong>, lalu pilih <strong>Sarankan balasan untuk persetujuan</strong> atau <strong>Balas otomatis</strong>."
+      },
+      {
+        "term": "Penerima membuka, mengklik, atau berhenti berlangganan dari buletin",
+        "meaning": "Apa yang dilakukan penerima sejak agen terakhir diberi tahu, dengan satu utas untuk setiap kampanye. Buletin yang diikuti dipilih di <strong>Klien</strong> → <strong>Buletin</strong>."
+      },
+      {
+        "term": "Isu GitHub baru",
+        "meaning": "Pilih <strong>Proyek</strong> dan <strong>Sumber GitHub</strong> lalu tulis <strong>Instruksi</strong>. Repositori harus dihubungkan di <strong>Sumber terhubung</strong> pada pengaturan papan dengan <strong>Baca & tulis</strong>, dan agen harus sudah berada di kanal publik proyek itu. Isu yang sudah ada dilewati. Label, komentar, dan penutupan ditulis kembali ke GitHub; prioritas tetap di Nessie."
+      },
+      {
+        "term": "Triase teknis untuk Dukungan",
+        "meaning": "Agen menilai isu yang ditautkan Dukungan ke sebuah tiket, sementara Dukungan menjawab pelanggan. Pilih <strong>Saluran</strong>, <strong>Proyek</strong>, dan <strong>Papan</strong>."
+      },
+      {
+        "term": "Peristiwa lain (lanjutan)",
+        "meaning": "Tulis <strong>Instruksi</strong>, lalu buka <strong>Lanjutan</strong> dan daftarkan <strong>Nama peristiwa</strong>, satu per baris. <strong>Filter peristiwa JSON</strong> bersifat opsional."
+      }
+    ],
+    "after": [
+      "Peristiwa ini selalu untuk seluruh tim dan tidak memiliki <strong>Jalankan sekarang</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Bangunkan agen ketika dokumen berubah",
+    "steps": [
+      "Di <documents>Dokumen</documents>, buka menu folder, dokumen, atau berkas dan pilih <strong>Beri tahu agen saat ini berubah…</strong>. Anda juga bisa membuka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong> → <strong>Perubahan dokumen</strong>.",
+      "Pilih kanal publik proyek dan <strong>Spasi</strong>. Persempit dengan <strong>Folder</strong>, <strong>Halaman</strong> (hingga 50), atau <strong>Label</strong>.",
+      "Di bawah <strong>Bangunkan agen saat</strong>, pilih <strong>Dokumen</strong>, <strong>Berkas</strong>, atau keduanya.",
+      "Di bawah <strong>Bangunkan saat</strong>, pilih <strong>Setiap simpan</strong> atau <strong>Saat terbit</strong>. Nyalakan <strong>Bangunkan juga saat agen lain menyimpan</strong> jika Anda menginginkannya juga.",
+      "Atur <strong>Jeda tenang (detik)</strong>. Nilainya 180 kecuali Anda mengubahnya, dari 10 sampai 3600. Semua penyimpanan dalam jeda itu membangunkan agen sekali saja.",
+      "Tulis <strong>Instruksi</strong> dan buat pemicunya."
+    ],
+    "items": [
+      "Entri menu muncul di spasi yang dapat dibaca semua orang di kanal, untuk orang yang boleh membuat pemicu.",
+      "Spreadsheet tidak pernah membangunkannya, begitu juga penyimpanan agen itu sendiri.",
+      "Agen meninjau setiap dokumen di utasnya sendiri. Dokumen menunjukkan bahwa ia dikirim untuk ditinjau dan, kemudian, bahwa ia sudah ditinjau.",
+      "Jika agen kehilangan akses, atau spasinya menjadi lebih sempit dari kanal, pemicunya berhenti. Perbaiki aksesnya dan pilih <strong>Lanjutkan</strong>. Pemicu ini tidak punya <strong>Jalankan sekarang</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Mulai pekerjaan dari sebuah tiket",
+    "steps": [
+      "Di papan, pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong> → <strong>Umum</strong> → <strong>Siapkan dengan Manajer Proyek</strong>. Untuk mengisi formulir sendiri, buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong> → <strong>Perubahan tiket</strong>.",
+      "Pilih <strong>Papan</strong> dan, jika Anda mau, <strong>Jenis tiket</strong>.",
+      "Nyalakan <strong>Mulai saat tiket ditugaskan ke agen ini</strong>, centang kolom di bawah <strong>Mulai pekerjaan saat tiket masuk</strong>, atau keduanya.",
+      "Di bawah <strong>Pekerjaan berakhir saat tiket masuk</strong>, pilih kolom yang mengakhiri pekerjaan.",
+      "Tulis <strong>Instruksi alur kerja</strong> dan buat pemicunya."
+    ],
+    "items": [
+      "Hanya orang yang boleh mengedit papan yang dapat memulai pekerjaan dengan memindahkan tiket. Pemindahan oleh agen, token API, atau papan yang terhubung tidak memulai pekerjaan.",
+      "<strong>Tugaskan tiket ke agen saat pekerjaan dimulai</strong> mengklaim tiket yang belum dimiliki siapa pun.",
+      "Untuk memulai secara manual saja, pilih <strong>Hanya saat saya konfirmasi Jalankan sekarang</strong>. Lalu buka tiket, pilih <strong>Jalankan sekarang</strong> di samping aturan, dan konfirmasi dengan <strong>Mulai tiket ini</strong>.",
+      "Untuk agen pribadi, Anda memilih <strong>Proyek kerja</strong>, dan pekerjaan hanya dimulai ketika seseorang menugaskan agen itu ke sebuah tiket.",
+      "Kolom yang dipakai aturan menampilkan lencana <strong>Alur kerja agen</strong>. Lihat <boards>menyiapkan alur kerja dengan Manajer Proyek</boards>.",
+      "Agen memerlukan alat tiket untuk bekerja pada tiket, dan alat itu mati sampai diberikan. Buka <strong>Lanjutan</strong> → <strong>Akses</strong> agen dan pastikan <strong>Baca Tiket</strong>, <strong>Beri komentar pada tiket</strong>, dan <strong>Pindahkan tiket</strong> sudah menyala.",
+      "Agen juga dapat menyimpan dokumen di proyek, serta mencentang pemeriksaan dan langkah daftar periksa pada tiket. Dokumen yang disimpannya langsung dapat ditemukan lewat kata-kata di dalamnya. Pencarian berdasarkan makna menemukannya setelah seseorang menyimpannya lagi."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Berikan komputer untuk pekerjaan tiket",
+    "text": [
+      "Pekerjaan tiket yang memerlukan kode atau terminal berjalan di <computers>Nessie Computer</computers>. Agen harus ditambahkan ke komputer pribadi."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Komputer</strong> dan buka komputernya.",
+      "Di tab <strong>Agen</strong> komputer itu, tambahkan agennya."
+    ],
+    "after": [
+      "Menghapus agen menghentikan perintah berikutnya dan menutup sesi tiketnya di komputer itu. Jika komputer sedang luring, sesi itu ditutup saat komputer tersambung kembali. Tidak ada batas jam atau biaya yang menghentikan pekerjaan."
+    ]
+  },
+  "workflowStart": {
+    "title": "Mulai alur kerja dari pemicu",
+    "steps": [
+      "Buka <workflows>alur kerja</workflows> lalu pemasangannya.",
+      "Di bawah <strong>Pemicu</strong>, pilih <strong>Tambah pemicu</strong>. Anda juga bisa membuat pemicu baru di tempat lain dan mengatur <strong>Jenis target</strong> ke <strong>Alur kerja</strong>.",
+      "Pilih <strong>Jadwal</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Peristiwa</strong>, atau <strong>Manual</strong>, lalu isi."
+    ],
+    "after": [
+      "Pemicu alur kerja berlaku untuk seluruh tim. Proses yang dimulai otomatis tidak dapat menjalankan langkah agen yang memerlukan orang: mulai alur kerja itu sendiri."
+    ]
+  },
+  "untrusted": {
+    "title": "Pilah masukan yang tidak tepercaya",
+    "text": [
+      "Gunakan ini untuk webhook yang menerima teks dari orang asing, misalnya formulir publik. Jev memeriksa dan memilah setiap pengiriman tanpa memulai agen, membuka tautan, atau membaca berkas Anda."
+    ],
+    "steps": [
+      "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong> dan pilih <strong>Webhook</strong>.",
+      "Di bawah <strong>Sumber webhook</strong>, pilih <strong>Masukan tidak tepercaya</strong>.",
+      "Masukkan 2 sampai 8 kategori, dipisahkan dengan koma.",
+      "Untuk menyimpan catatan masukan yang jelas, centang <strong>Buat catatan DeepCRM untuk masukan yang jelas</strong> dan isi <strong>Slug objek</strong>, <strong>Slug field judul</strong>, dan <strong>Slug field kategori</strong>. Otomatisasi CRM Anda kemudian dapat berjalan.",
+      "Buat pemicunya dan berikan alamatnya kepada pengirim. Baca apa yang masuk di riwayat pengiriman pemicu."
+    ],
+    "terms": [
+      {
+        "term": "Dipilah",
+        "meaning": "Masukannya jelas dan memiliki kategori."
+      },
+      {
+        "term": "Kemungkinan manipulasi dan Perlu ditinjau",
+        "meaning": "Masukan tetap berada di riwayat pengiriman untuk Anda periksa."
+      },
+      {
+        "term": "Lihat masukan asli · disimpan selama 7 hari",
+        "meaning": "Membuka apa yang dikirim. Setelah itu, versi asli tidak lagi tersedia."
+      }
+    ],
+    "after": [
+      "Pemicu ini selalu bersifat pribadi dan tidak pernah memulai proses. Kategori dan field CRM tetap setelah pemicu dibuat.",
+      "Pemicu menerima JSON hingga 16 KiB dan 30 pengiriman baru per menit. Pengiriman yang identik dihitung satu kali."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Kirim ulasan GitHub atau Forgejo kembali ke sesi pengodean",
+    "text": [
+      "Pemicu ini mengirim pembaruan ulasan dan CI pada permintaan tarik kembali ke sesi T3 Code yang sedang mengerjakannya."
+    ],
+    "steps": [
+      "Pastikan Anda memiliki Nessie Computer, punya akses ke proyek, dan merupakan pemilik atau admin organisasi. Agen memerlukan hibah Operator proyek dan akses ke komputer, serta harus berada di kanal.",
+      "Di komputer itu, masuk ke GitHub atau Forgejo dari baris perintah, dengan akun yang boleh mengelola webhook repositori. Untuk Forgejo, simpan token aplikasi.",
+      "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>, pilih <strong>Webhook</strong>, lalu <strong>GitHub / Forgejo</strong> di bawah <strong>Sumber webhook</strong>.",
+      "Pilih kanal proyek dan mulai <strong>Aplikasi lokal</strong> di Nessie Computer Anda.",
+      "Ketika CTO menjawab, balas sendiri pesan peluncuran dengan repositori, permintaan tarik kembali, dan tiketnya.",
+      "Tunggu sampai tes bertanda tangan diverifikasi, lalu buka pemicunya dan pilih <strong>Lanjutkan</strong>. Tes ini tidak memulai pekerjaan apa pun."
+    ],
+    "items": [
+      "Jika pengaturan kehabisan waktu, tunggu 90 detik dan minta CTO menyambung ulang sebelum Anda memperbaiki pengirim atau mengganti rahasianya.",
+      "Pemicu menerima peristiwa untuk setiap permintaan tarik kembali di repositori. Yang Anda sebutkan dipakai untuk memverifikasi sambungan.",
+      "Nessie juga memeriksa repositori secara berkala, untuk memulihkan pembaruan yang terlewat.",
+      "Riwayat pengiriman pemicu menunjukkan apa yang masuk dan apakah komputer dapat memverifikasinya.",
+      "Setelah Anda menghapus pemicu, hapus sendiri webhook yang disebutkannya dari repositori."
+    ]
+  },
+  "takeOver": {
+    "title": "Otorisasi ulang atau ambil alih pemicu",
+    "steps": [
+      "Buka pemicu yang ditandai <strong>Perlu otorisasi ulang</strong> dan baca alasan mengapa pemicu itu berhenti.",
+      "Perbaiki penyebabnya, lalu pilih <strong>Otorisasi ulang</strong>.",
+      "Jika orang lain mengotorisasi pemicu untuk seluruh tim, Nessie memberi tahu Anda. Pilih <strong>Ambil alih dan otorisasi ulang</strong> untuk memulainya lagi dengan akses agen. Untuk webhook Sentry, pengambilalihan memakai akses Anda ke proyek tujuan."
+    ],
+    "after": [
+      "Hanya pemilik atau admin organisasi yang dapat melakukan ini, di tim tempat pemicu dibuat."
+    ]
   }
 }

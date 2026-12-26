@@ -5,12 +5,12 @@
 How Nessie agents connect to third-party services — both MCP servers and arbitrary APIs — without writing code, without seeing credentials, and without permanently consuming context window space.
 
 Related documents:
-- [the-agents.md](the-agents.md) — agent architecture, tool policy, execution loop
-- [marketplace.md](marketplace.md) — unified marketplace, library, agent editor integration
+- the-agents.md — agent architecture, tool policy, execution loop
+- marketplace.md — unified marketplace, library, agent editor integration
 - [tool-registry-spec.md](tool-registry-spec.md) — tool registry, grants, bundles, prompt layers
 - [secret-management-spec.md](secret-management-spec.md) — credential storage, scoping, resolution
-- [multi-agent-memory-system.md](done/multi-agent-memory-system.md) — procedural memory, outcome tracking
-- [conversation-intelligence-platform.md](conversation-intelligence-platform.md) — plugin architecture
+- multi-agent-memory-system.md — procedural memory, outcome tracking
+- conversation-intelligence-platform.md — plugin architecture
 
 ---
 
@@ -957,7 +957,7 @@ The authoritative protocol and threat model is
 outbound-only connection, private/project/organization scope, exact
 agent-operation grants, durable command receipts, forced egress gateway,
 credential broker, and the only host-write boundary. The approved delivery
-sequence is [Executor Integration Plan](plans/2026-08-11-executor-integration.md).
+sequence is Executor Integration Plan.
 
 MCP remains the connector substrate for HTTP/SSE/OAuth and the existing managed
 integrations. A future local-MCP capability, if introduced, is projected by an
@@ -1344,7 +1344,7 @@ Generated plugins and execution environments are part of the same capability sys
 
 > **Current implementation:** Builtin, MCP, executor, Designer, and voice
 > operations use the same `ToolCatalog` contract described in
-> [the unified catalog design](done/2026-09-28-unified-tool-catalog.md).
+> the unified catalog design.
 > The always-visible gateway carries bounded capability briefs; its `open`
 > action provides paged guides and `load` activates exact schemas within a byte
 > budget. A run and each child own independent activation state. The historical

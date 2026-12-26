@@ -293,6 +293,8 @@ export const handleRunExecutionFailure = async (
       eventType: 'run.failed',
       payload: {
         message: messageText,
+        // The class, so a reader never has to parse the message (docs/standards/ticket-stalls.md).
+        reason: failureReason,
       },
       taskId: context.task.id,
     },

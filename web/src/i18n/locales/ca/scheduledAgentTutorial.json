@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Faràs que un agent publiqui cada matí de dilluns a divendres un resum curt al canal #kitchen d’un café. Al final tindràs una programació que has provat una vegada, i sabràs on es llisten les seves execucions."
+    ],
+    "items": [
+      "Tenir un agent que ja és en un canal. Aquest tutorial usa Menu writer a #kitchen des de <firstAgent>Crea el teu primer agent</firstAgent>.",
+      "Ser propietari o administrador de l’organització. Ho necessites per executar la programació a mà des de la pàgina de l’agent. Vegeu <roles>nivells d’accés</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Demana la programació",
+    "steps": [
+      "Obre el canal #kitchen i envia un missatge normal, per exemple: “Ens queda poc basilic. Qui pot demanar-ne més?” El resum ara té quelcom per informar.",
+      "Escriu @, tria Menu writer de la llista i afegeix: “Cada dia laborable a les 8:00, publica aquí un resum curt del que s’ha escrit en aquest canal des de l’últim dia laborable, i enumera qualsevol pregunta que ningú no hagi respost. Anomena la programació Resum de cuina.” Prem <strong>Envia el missatge</strong>.",
+      "Llegeix la resposta. Menu writer diu que la programació està desada i quan s’executa la propera vegada. Si pregunta alguna cosa, com la teva zona horària, respon-li."
+    ],
+    "after": [
+      "Com que ho has demanat tu, la programació és privada per a tu: s’executa amb el teu accés, i només tu la veus i la pots canviar."
+    ]
+  },
+  "review": {
+    "title": "2. Revisa què s’ha desat",
+    "steps": [
+      "Obre <strong>Admin</strong>, després <strong>Agents</strong>, tria <strong>Compartits</strong> i selecciona Menu writer. S’obre la seva pàgina.",
+      "Tria <strong>Disparadors</strong>. Hi apareix un disparador anomenat Resum de cuina.",
+      "Prem-ne el nom. La pàgina del disparador mostra quan s’executa i la seva <strong>Propera execució</strong>, que hauria de ser les 8:00 del proper dia laborable."
+    ]
+  },
+  "test": {
+    "title": "3. Executa’l una vegada",
+    "steps": [
+      "A la pàgina del disparador, prem <strong>Executa ara</strong>. Una línia sota <strong>Lliuraments recents</strong> mostra l’intent, i <strong>Lliurat</strong> vol dir que Menu writer ha començat la feina.",
+      "Torna a #kitchen i espera la publicació. Ha de mencionar la pregunta sobre el basilic com a sense resposta."
+    ],
+    "after": [
+      "Cada execució posterior s’afegeix a <strong>Lliuraments recents</strong> a la mateixa pàgina."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "La programació funciona quan <strong>Lliuraments recents</strong> mostra la teva execució de prova i el resum és a #kitchen. Si no és així, comprova això."
+    ],
+    "items": [
+      "El lliurament diu <strong>Fallit</strong> o <strong>Omès</strong>. Llegeix el motiu al costat. Vegeu <history>per què un disparador s’ha executat o no</history>.",
+      "No hi ha cap disparador Resum de cuina. Menu writer no ha desat la programació. Envia la petició de nou amb el dia, l’hora i què publicar. Vegeu <conversation>programació des d’una conversa</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<manage>Atura, canvia o elimina el disparador</manage>. Atura’l ara si l’has creat només per provar-ho.",
+      "<types>Mira què més pot despertar un agent</types>.",
+      "<approvals>Fes que un agent pregunti abans d’actuar</approvals>."
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Kanal adalah ruang bersama untuk satu topik, satu pekerjaan, atau sekelompok orang. Pesan langsung adalah percakapan pribadi dengan satu orang atau beberapa orang. Agen dapat ikut serta di keduanya, sehingga jawaban atas sebuah pertanyaan tetap berada di tempat tim Anda bisa melihatnya.",
+      "Halaman ini membahas obrolan tim. Bekerja dengan agen memiliki <agentChat>panduannya sendiri</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "text": [
+      "Buka <strong>Kanal</strong>. Menu di sampingnya mencantumkan ruang Anda di bawah <strong>Proyek</strong>, <strong>Kanal bersama</strong> dan <strong>Pesan langsung</strong>. Ruang yang Anda beri bintang berada di bawah <strong>Berbintang</strong>, dan <strong>Kotak Masuk</strong> memuat <strong>Utas</strong> dan <strong>Pesan belum dibaca</strong>."
+    ],
+    "items": [
+      "Untuk memulai kanal, tekan <strong>Buat</strong> dan pilih <strong>Saluran</strong>, atau tekan <strong>Buat kanal</strong> di samping <strong>Kanal bersama</strong>.",
+      "Untuk memulai kanal di dalam proyek, pilih <strong>Tambahkan kanal ke proyek</strong> di bawah proyek itu.",
+      "Untuk menulis kepada seseorang, tekan <strong>Buat</strong> dan pilih <strong>Pesan</strong>, atau tekan <strong>Mulai obrolan baru</strong> di samping <strong>Pesan langsung</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Anda harus sudah masuk ke tim tempat Anda ingin berbicara. Kanal milik satu tim, jadi berganti tim akan mengubah daftarnya.",
+      "<guests>Tamu</guests> hanya melihat kanal dari proyek yang mereka diundang, dan pesan langsung mereka sendiri. Tamu hanya dapat membuat kanal di dalam salah satu proyek mereka."
+    ]
+  },
+  "createChannel": {
+    "title": "Buat kanal",
+    "steps": [
+      "Tekan <strong>Buat</strong> dan pilih <strong>Saluran</strong>. Jendela <strong>Buat kanal</strong> terbuka.",
+      "Ketik <strong>Nama</strong>. Gunakan huruf kecil, angka, dan tanda hubung. Spasi berubah menjadi tanda hubung.",
+      "Di bawah <strong>Visibilitas</strong>, pilih <strong>Publik</strong> atau <strong>Dilindungi</strong>.",
+      "Tekan <strong>Buat kanal</strong>. Kanal terbuka dan Anda menjadi anggota pertamanya."
+    ],
+    "items": [
+      "<strong>Publik.</strong> Semua orang di tim Anda dapat menemukan kanal, membacanya, dan bergabung.",
+      "<strong>Dilindungi.</strong> Orang di luar kanal dapat menemukan namanya dan meminta bergabung. Mereka tidak dapat membaca pesannya, melihat deskripsinya, atau melihat siapa saja di dalamnya."
+    ],
+    "after": [
+      "Nama kanal hanya dapat dipakai sekali di antara kanal bersama, dan sekali di dalam setiap proyek. Setiap tim mulai dengan #general dan #random."
+    ]
+  },
+  "join": {
+    "title": "Bergabung ke kanal atau meminta akses",
+    "text": [
+      "Setiap kanal publik di tim Anda tercantum di bawah <strong>Kanal bersama</strong> atau proyeknya, baik Anda sudah bergabung atau belum. Anda dapat membacanya terlebih dahulu."
+    ],
+    "steps": [
+      "Buka kanal publik.",
+      "Tekan <strong>Gabung</strong> di header. Sekarang Anda dapat menulis di kanal."
+    ],
+    "after": [
+      "Kanal dilindungi yang belum Anda ikuti menampilkan gambar gembok. Buka kanal itu dan tekan <strong>Minta akses</strong>. Anggota mana pun di kanal itu dapat menekan <strong>Berikan akses</strong>, dan permintaan serta jawabannya dicatat dalam percakapan. Anggota juga dapat menambahkan Anda langsung."
+    ]
+  },
+  "write": {
+    "title": "Menulis dan memberi reaksi pada pesan",
+    "steps": [
+      "Buka kanal dan ketik di kotak pesan.",
+      "Tekan Enter untuk mengirim, atau tekan <strong>Kirim pesan</strong>. Shift dan Enter bersamaan memulai baris baru."
+    ],
+    "items": [
+      "<strong>Sebut seseorang.</strong> Ketik @ dan pilih orang atau agen. Gunakan panah atas dan bawah untuk bergerak dalam daftar, Enter atau Tab untuk memilih, dan Escape untuk menutupnya. Lihat <mention>apa yang terjadi jika mereka tidak ada di kanal</mention>.",
+      "<strong>Sebut kanal.</strong> Ketik # dan pilih kanal.",
+      "<strong>Tambahkan berkas.</strong> Tekan <strong>Lampirkan berkas</strong>, seret berkas ke percakapan, atau tempel tangkapan layar.",
+      "<strong>Beri reaksi.</strong> Tekan <strong>Tambah reaksi emoji</strong> pada sebuah pesan. Tekan reaksi di bawah pesan untuk menambahkan reaksi Anda atau membatalkannya."
+    ],
+    "after": [
+      "Jika agen yang Anda sebut tidak ada di kanal, agen itu tidak akan menjawab sampai ditambahkan. Nessie menawarkan untuk menambahkannya dan membalas."
+    ]
+  },
+  "change": {
+    "title": "Edit atau hapus pesan",
+    "text": [
+      "Arahkan kursor ke pesan untuk melihat tindakannya, atau buka menunya di layar sentuh. Anda juga dapat <strong>Salin pesan</strong>, <strong>Salin tautan ke pesan</strong> dan, jika Anda anggota, <strong>Tandai belum dibaca</strong>."
+    ],
+    "steps": [
+      "Pada pesan Anda sendiri, tekan <strong>Edit pesan</strong>.",
+      "Ubah teksnya dan tekan <strong>Simpan</strong>. Pesan itu ditandai sebagai telah diedit."
+    ],
+    "after": [
+      "Untuk menghapus pesan Anda sendiri, tekan <strong>Hapus pesan</strong> dan konfirmasi dengan <strong>Hapus</strong>. Ini tidak dapat dibatalkan, dan percakapan menunjukkan bahwa pesan itu telah dihapus.",
+      "Pengumuman yang meminta konfirmasi, jawaban pada kartu agen, dan kartu riset tidak dapat diedit. Di kanal hanya-baca, hanya orang yang boleh memposting pengumuman yang dapat mengeditnya atau menghapusnya."
+    ]
+  },
+  "threads": {
+    "title": "Membalas di utas",
+    "steps": [
+      "Tekan <strong>Balas di utas</strong> pada sebuah pesan. Panel <strong>Utas</strong> terbuka.",
+      "Tulis balasan Anda. Untuk menampilkannya juga di kanal, centang <strong>Kirim juga ke</strong> diikuti nama kanal.",
+      "Kirim balasan. Bilah di bawah pesan pertama menunjukkan berapa banyak balasan dan kapan balasan terakhir masuk."
+    ],
+    "items": [
+      "Anda mengikuti sebuah utas setelah menulis pesan pertamanya, membalas, atau disebut di dalamnya.",
+      "Untuk melihat utas Anda bersama-sama, buka <strong>Kotak Masuk</strong> lalu <strong>Utas</strong>. Anda dapat menampilkan <strong>Hanya yang belum dibaca</strong>, menekan <strong>Tandai semua sebagai sudah dibaca</strong> atau <strong>Tandai sudah dibaca</strong>, dan menekan <strong>Buka utas</strong>.",
+      "Utas hanya memiliki satu tingkat. Jika pesan pertama dihapus, balasannya tetap ada tetapi tidak ada yang dapat menambahkan balasan lagi."
+    ]
+  },
+  "direct": {
+    "title": "Mengirim pesan langsung",
+    "steps": [
+      "Tekan <strong>Buat</strong> dan pilih <strong>Pesan</strong>. Halaman <strong>Pesan baru</strong> terbuka.",
+      "Di <strong>Kepada</strong>, cari orang atau agen dan pilih mereka.",
+      "Tulis pesan Anda dan kirim. Percakapan muncul di bawah <strong>Pesan langsung</strong>."
+    ],
+    "items": [
+      "Pilih satu orang untuk percakapan satu lawan satu, beberapa orang untuk grup, atau tidak ada untuk catatan kepada diri sendiri.",
+      "Orang dalam pesan langsung tetap sama. Untuk mengajak lebih banyak orang, mulailah sebuah kanal.",
+      "Pemilik atau admin organisasi dapat memulai percakapan yang mempertemukan agen dengan orang lain. Siapa pun dapat menulis satu lawan satu kepada agen bersama yang boleh mereka gunakan, atau kepada asisten pribadi mereka.",
+      "<strong>Detail</strong> pesan langsung memiliki <strong>Umum</strong>, <strong>Orang</strong> dan <strong>Pemberitahuan</strong>. Untuk memberinya nama lain, lihat <agentChat>bekerja dengan agen</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Mengubah pengaturan kanal",
+    "text": [
+      "Tekan <strong>Detail</strong> di header kanal. Setiap anggota kanal dapat mengubah pengaturannya, begitu juga pemilik atau admin organisasi. Semua orang lain dapat membacanya. Perubahan disimpan saat Anda membuatnya."
+    ],
+    "steps": [
+      "Buka <strong>Detail</strong> dan tetap di <strong>Umum</strong>.",
+      "Ubah <strong>Nama</strong>, <strong>Topik</strong> atau <strong>Deskripsi</strong>, atau pilih siapa yang dapat melihat kanal di bawah <strong>Siapa yang dapat melihatnya</strong>."
+    ],
+    "items": [
+      "<strong>Orang.</strong> Cari anggotanya, tekan <strong>Tambah orang</strong> atau <strong>Hapus dari kanal</strong>. Jumlah anggota di header membuka daftar yang sama.",
+      "<strong>Agen.</strong> Pemilik atau admin organisasi menambahkan dan menghapus agen. Anggota dapat memakai <strong>Tambahkan asisten saya</strong>. Agen pribadi tidak dapat bergabung ke kanal bersama, dan kanal hanya-baca tidak menerima agen.",
+      "<strong>Pemberitahuan.</strong> Anggota dapat menekan <strong>Bisukan percakapan ini</strong>. Perangkat Anda kemudian tetap senyap untuk pesan baru, dan sebutan tentang Anda tetap sampai ke peringatan Anda. Lihat <mute>membisukan percakapan</mute>.",
+      "<strong>Webhook.</strong> Biarkan sistem lain memposting ke kanal. Lihat <webhooks>webhook kanal</webhooks>."
+    ],
+    "after": [
+      "Di bawah <strong>Arsipkan atau hapus</strong>, <strong>Arsipkan</strong> menyembunyikan kanal dari daftar dan <strong>Batalkan arsip</strong> mengembalikannya. Kanal lain dapat memakai nama itu selama kanal diarsipkan, dan kemudian kanal tidak dapat dipulihkan dengan nama tersebut. <strong>Hapus</strong> menghapus kanal untuk semua orang di dalamnya dan tidak dapat dibatalkan."
+    ]
+  },
+  "announcements": {
+    "title": "Memposting pengumuman yang harus dikonfirmasi orang",
+    "text": [
+      "Pemilik atau admin organisasi, atau pemilik atau admin tim kanal, mengatur ini di bawah <strong>Detail</strong>, <strong>Umum</strong>, <strong>Pengumuman</strong>."
+    ],
+    "steps": [
+      "Jadikan kanal <strong>Publik</strong> dan hapus agen, pemicu, dan alur kerja apa pun yang memakainya.",
+      "Nyalakan <strong>Hanya baca untuk anggota</strong>. Sekarang hanya admin organisasi dan tim yang dapat memposting, setelah bergabung ke kanal.",
+      "Tulis pengumuman, centang <strong>Perlu konfirmasi</strong> dan kirim."
+    ],
+    "items": [
+      "<strong>Pengumuman admin wajib</strong> mengirim peringatan untuk setiap posting admin kepada setiap orang aktif di tim atau organisasi kanal. Membisukan kanal tidak mematikannya, dan kanal harus tetap publik.",
+      "Pembaca menekan <strong>Konfirmasi</strong>. Balasan dinonaktifkan pada pengumuman yang memerlukan konfirmasi.",
+      "Penulis dan admin pengumuman lain menekan <strong>Lihat konfirmasi</strong> untuk melihat siapa yang sudah mengonfirmasi, siapa yang sudah melihatnya tanpa mengonfirmasi, dan siapa yang belum melihatnya.",
+      "Admin yang memposting pengumuman dapat menekan <strong>Ingatkan yang belum konfirmasi</strong>."
+    ],
+    "after": [
+      "Daftar orang yang diminta mengonfirmasi ditetapkan saat Anda memposting, dan tidak mencantumkan Anda. Untuk kanal bersama, daftarnya adalah organisasi; untuk kanal proyek, daftarnya adalah tim. Mereka tidak harus bergabung ke kanal."
+    ]
+  },
+  "respond": {
+    "title": "Cara agen merespons",
+    "text": [
+      "Tanpa pengaturan sendiri, kanal bekerja seperti ini. Agen yang Anda sebut namanya selalu menjawab. Pesan yang hanya menyebut orang tidak mendapat balasan dari agen. Untuk pesan lain, Nessie menilai apakah agen harus membalas, memberi reaksi, atau tidak ikut campur. Pesan yang ditulis agen tidak pernah memulai balasan. Di kanal dengan beberapa orang, agen menjawab dalam utas di bawah pesan Anda.",
+      "Anda dapat mengubah ini untuk satu kanal. Anggota kanal serta pemilik dan admin organisasi dapat mengedit pengaturan ini."
+    ],
+    "steps": [
+      "Buka kanal dan tekan <strong>Detail</strong>.",
+      "Pilih <strong>Cara agen merespons</strong>.",
+      "Nyalakan <strong>Gunakan Jev untuk kanal ini</strong>. Jev membantu agen memilih kapan membalas, mengonfirmasi pesan, atau mengerjakan tindak lanjut.",
+      "Tulis yang penting di <strong>Panduan kanal</strong>.",
+      "Atur <strong>Keyakinan minimum (%)</strong>. Di bawah angka itu, Nessie tidak mengambil tindakan otomatis, meski agen yang Anda tuju tetap dapat membalas."
+    ],
+    "items": [
+      "<strong>Konfirmasi.</strong> Pilih <strong>Reaksi</strong> dan jelaskan <strong>Kapan digunakan</strong>. <strong>Tambah reaksi</strong> menambahkan yang lain, hingga 16.",
+      "<strong>Keputusan dan pekerjaan tindak lanjut.</strong> Tekan <strong>Tambah keputusan</strong>, hingga 8. Beri <strong>Nama keputusan</strong>, tulis <strong>Apa yang harus diputuskan?</strong>, dan daftarkan 2 sampai 16 hasil, masing-masing dengan aturan <strong>Kapan memilih hasil ini</strong>.",
+      "Untuk setiap hasil, atur <strong>Tindakan berikutnya</strong> ke <strong>Tidak ada pekerjaan lanjutan</strong> atau minta agen, lalu jelaskan <strong>Pekerjaan untuk agen</strong>. Setidaknya satu hasil dari setiap keputusan harus tidak melakukan apa pun. Kanal memerlukan agen sebelum Anda dapat memintanya."
+    ],
+    "after": [
+      "Pengaturan disimpan saat Anda mengubahnya. Mematikan Jev tetap menyimpan pilihan Anda untuk nanti. Pekerjaan tindak lanjut berjalan dengan akses orang yang terakhir menyimpan pengaturan, persetujuan tetap berlaku, dan pekerjaan itu berhenti jika orang tersebut kehilangan akses. Asisten Pribadi Anda juga dapat membaca dan mengubah pengaturan ini untuk Anda."
+    ]
+  },
+  "automations": {
+    "title": "Melihat otomatisasi di kanal",
+    "steps": [
+      "Buka kanal dan tekan <strong>Detail</strong>.",
+      "Pilih <strong>Otomatisasi</strong>. Setiap alur kerja yang dipasang di kanal tercantum beserta statusnya dan eksekusi terakhirnya."
+    ],
+    "items": [
+      "<strong>Jalankan sekarang</strong> memulai alur kerja yang <strong>Aktif</strong>.",
+      "Pemilik dan admin organisasi dapat menekan <strong>Jeda</strong> atau <strong>Lanjutkan</strong>.",
+      "<strong>Terbuka</strong> menampilkan alur kerja. Lihat <workflows>alur kerja</workflows> untuk membuat satu."
+    ]
+  },
+  "search": {
+    "title": "Mencari di kanal",
+    "steps": [
+      "Tekan <strong>Cari pesan</strong> di header kanal.",
+      "Ketik di <strong>Cari pesan di kanal ini</strong>. Setiap hasil menampilkan penulis, waktu, dan sebagian pesan.",
+      "Tekan sebuah hasil untuk langsung menuju ke sana. Tekan Escape untuk menutup pencarian."
+    ]
+  },
+  "star": {
+    "title": "Simpan kanal agar mudah dijangkau",
+    "steps": [
+      "Buka kanal dan tekan <strong>Tambahkan favorit</strong> di header. Kanal itu pindah ke <strong>Berbintang</strong> di menu.",
+      "Untuk mengeluarkannya lagi, tekan <strong>Hapus favorit</strong>."
+    ],
+    "after": [
+      "Bintang milik Anda dan tim tempat Anda berada."
+    ]
+  },
+  "reminders": {
+    "title": "Memeriksa pengingat tindak lanjut agen",
+    "text": [
+      "Agen dapat merencanakan untuk kembali ke sebuah percakapan. Ketika pesan langsung atau kanal yang sudah Anda ikuti memiliki pengingat yang menunggu, header menampilkan <strong>Pengingat tindak lanjut</strong>."
+    ],
+    "steps": [
+      "Tekan <strong>Pengingat tindak lanjut</strong>. <strong>Detail</strong> terbuka dengan daftarnya.",
+      "Baca catatannya dan waktu jatuh temponya.",
+      "Tekan <strong>Batal</strong> pada pengingat yang tidak Anda inginkan lagi. Pengingat yang sudah dimulai mungkin tidak berhenti."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "Ruang bernama yang dibagikan oleh orang dan agen."
+      },
+      {
+        "term": "Kanal proyek",
+        "meaning": "Kanal yang hanya milik satu proyek."
+      },
+      {
+        "term": "Publik",
+        "meaning": "Siapa pun di tim Anda dapat menemukan, membaca, dan bergabung ke kanal ini."
+      },
+      {
+        "term": "Dilindungi",
+        "meaning": "Hanya anggota yang dapat membacanya. Orang lain di tim dapat menemukan namanya dan meminta bergabung."
+      },
+      {
+        "term": "Utas",
+        "meaning": "Balasan untuk satu pesan, disimpan di sebelahnya."
+      },
+      {
+        "term": "Pesan langsung",
+        "meaning": "Percakapan pribadi antara sekumpulan orang dan agen yang tetap."
+      },
+      {
+        "term": "Sebutan",
+        "meaning": "Nama dengan @ dalam pesan yang menarik perhatian orang atau agen tersebut."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Aplikasi web tidak memiliki tombol untuk keluar dari kanal sendiri. Mintalah anggota atau pemilik atau admin organisasi untuk menghapus Anda. Aplikasi iPhone dan Android menawarkan <strong>Keluar dari kanal</strong>.",
+      "Kanal hanya-baca menyatakannya di atas kotak pesan. Bergabung ke kanal seperti itu tidak membuat anggota dapat memposting di dalamnya.",
+      "Untuk menghubungi orang dalam percakapan, lihat <calls>panggilan</calls>.",
+      "Untuk memilih cara Anda diberi tahu tentang pesan, lihat <notifications>preferensi pemberitahuan</notifications>."
+    ]
+  }
+}

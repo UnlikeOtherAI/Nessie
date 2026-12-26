@@ -107,20 +107,9 @@ private struct TicketCustomField: View {
   }
 
   private var dateField: some View {
-    NessieRowLayout {
-      EmptyView()
-    } content: {
-      NessieDateField(name, selection: Binding(
-        get: { chatDate(value.text.isEmpty ? "" : value.text + "T00:00:00Z") ?? Date() },
-        set: { store.dateChanged(definition.id, TicketDay.localKey($0)) }))
-    } trailing: {
-      if editable, !value.text.isEmpty {
-        NessieIconButton(.close, label: projectsText("common.delete") + ", " + name, size: .compact) {
-          Task { await store.setField(definition.id, to: nil) }
-        }
-      }
-    }
-    .disabled(!editable)
+    TicketDayRow(
+      name: name, day: value.text, editable: editable
+    ) { store.dateChanged(definition.id, $0) }
   }
 
   private var selectField: some View {

@@ -48,7 +48,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "L’agente: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Condivisi</strong>, poi le sue schede <strong>Accesso</strong> e <strong>Impostazioni</strong>.",
+      "L’agente: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Condivisi</strong>, poi la sua scheda <strong>Informazioni</strong>, e <strong>Avanzate</strong> → <strong>Accesso</strong>.",
       "La fonte: <strong>Docs</strong>, la cartella con la tua lista, poi <strong>Condivisione e impostazioni</strong>.",
       "Il canale: <strong>Admin</strong> › <strong>Clienti</strong>, poi la pagina del canale.",
       "Il risultato: <strong>Clienti</strong> › <strong>Outbox</strong> › <strong>Da verificare</strong>, e le schede in <strong>Clienti</strong> › <strong>Contatti</strong> e <strong>Aziende</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Apri <strong>Docs</strong> e la cartella che contiene la lista e il documento della tua offerta.",
       "Apri <strong>Condivisione e impostazioni</strong>. Sotto <strong>Agenti con accesso</strong>, seleziona l’agente e attendi che scompaia <strong>Salvataggio…</strong>.",
-      "Nella scheda <strong>Accesso</strong> dell’agente, verifica che gli strumenti <strong>Knowledge base</strong> e <strong>Spreadsheet</strong> siano attivi. Senza di essi l’agente non può aprire la cartella che gli è stata data."
+      "Nella scheda <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente, controlla che gli strumenti <strong>Base di conoscenza</strong> e <strong>Spreadsheets</strong> siano attivi. Senza di essi l’agente non può aprire la cartella che gli è stata assegnata."
     ],
     "after": [
       "Condividi solo la cartella che il lavoro richiede, non un intero spazio. L’agente vede solo ciò che gli condividi."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Lascialo fare ricerca",
     "text": [
-      "Nella scheda <strong>Accesso</strong> dell’agente, cerca tra gli strumenti <strong>web</strong> e attiva <strong>Web Search</strong> e <strong>Web Fetch</strong>. Basta questo per leggere i siti delle aziende, gli elenchi e i registri pubblici delle imprese."
+      "Nella scheda <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente, cerca gli strumenti per <strong>web</strong> e attiva <strong>Web Search</strong> e <strong>Web Fetch</strong>. Basta per leggere i siti delle aziende, le directory e i registri pubblici delle imprese."
     ],
     "after": [
       "Un sito che richiede un accesso o non mostra il suo contenuto a un semplice fetch richiede un browser. È un permesso separato da concedere da un proprietario o amministratore: vedi <browsers>Agenti con browser</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lascialo conservare ciò che trova",
     "steps": [
-      "Nella scheda <strong>Accesso</strong> dell’agente, trova la sezione <strong>DeepCRM</strong>.",
+      "Nella scheda <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente, trova la sezione <strong>DeepCRM</strong>.",
       "Attiva i gruppi per leggere le schede e per creare e aggiornare schede e note. Lascia disattivata l’eliminazione.",
       "Uno strumento contrassegnato come <strong>Disattivo finché un proprietario o amministratore non lo concede</strong> richiede che uno di loro lo attivi."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "La preparazione non invia nulla. Tutto il team può leggere l’Outbox, ma solo una persona che può rispondere su quel canale può inviarne i messaggi.",
+      "La preparazione non invia nulla. Tutto il team può leggere l’Outbox, ma solo una persona che può rispondere su quel canale può inviarne i messaggi. Anche se l’incarico è privato, la scheda di approvazione indica che tutto il team può leggere le bozze.",
       "La ricerca dell’agente gira sul suo modello e usa i crediti del tuo team, a meno che il suo modello non giri su un computer tuo: vedi <localModels>Modelli IA sui tuoi computer</localModels>.",
       "I messaggi dell’Outbox sono per una persona alla volta. Per inviare lo stesso messaggio a un intero elenco, usa un lotto di outreach: vedi <outreach>Outreach e Outbox</outreach>.",
       "L’agente legge l’Outbox dei suoi canali in ogni elenco, compreso ciò che è stato inviato, se è arrivato e se il cliente ha risposto. Per esaminare ogni settimana i record dei clienti, usa una pianificazione privata. Il titolare deve avere accesso ai record e approvare l’attività e il luogo in cui l’agente pubblicherà i risultati.",

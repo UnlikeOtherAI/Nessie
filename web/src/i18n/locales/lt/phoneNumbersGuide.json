@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Jūsų verslas gali turėti savo telefono numerius Nessie žinutėms, skambučiams ar abiem. Klientų žinutės gali pasiekti Klientų gautuosius arba eiti agentui, o agentas gali atsiliepti į skambučius."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> › <strong>Telefono numeriai</strong> turi tris skirtukus: <strong>Numeriai</strong>, <strong>Programos</strong> ir <strong>Skambučiai</strong>, o viršuje – <strong>Pridėti numerį</strong>. Tai skirta organizacijos savininkams ir administratoriams.",
+      "<strong>Administravimas</strong> › <strong>Komandos</strong> › jūsų komanda › <strong>Telefono numeriai</strong> išvardija pasirinktos komandos numerius ir nurodo, kas atsako į kiekvieną iš jų.",
+      "Skambučiai, kuriuose dalyvavote, yra skiltyje <strong>Mano skambučiai</strong>, esančioje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
+      "Norėdami skaityti ir atsakyti į žinutes Clients, pridėkite numerį kaip kanalą. Žr. <channels>Klientų kanalai</channels>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Asmuo, kuris prideda numerį, turi būti organizacijos savininkas ar administratorius.",
+      "Jūsų Nessie serveriui reikia ryšio su SMS paslaugos teikėju. Jei jo nėra, ekrane tai nurodoma, o serverį prižiūrintis asmuo gali jį nustatyti.",
+      "Turėkite verslo, kuris bus numerio savininkas, juridinį pavadinimą, registracijos numerį ir adresą, taip pat dokumentus, kurių reikalauja šalis.",
+      "Žinutės ir skambučiai komandos numeriu apmokami iš komandos išankstinio apmokėjimo kreditų. Žr. <billing>Kreditai ir atsiskaitymai</billing>."
+    ]
+  },
+  "add": {
+    "title": "Pridėkite numerį",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> ir paspauskite <strong>Pridėti numerį</strong>.",
+      "Pasirinkite šalį skiltyje <strong>Iš kurios šalies turi būti numeris?</strong> Šalys, kurioms reikia vietinio adreso arba kurių taisyklės nepatvirtintos, rodomos įjungus <strong>Rodyti visas šalis</strong>. Jei verslas jau yra teikęs paraišką, galite jį pasirinkti skiltyje <strong>Juridinis asmuo</strong>.",
+      "Jei šalis siūlo pasirinkimą, pasirinkite skambučius, žinutes ar abu, o tada <strong>Numerio tipas</strong>: <strong>Mobilusis</strong>, <strong>Vietinis</strong>, <strong>Nacionalinis</strong> ar <strong>Nemokamas</strong>. <strong>Numerių peržiūra</strong> parodo iki trijų pavyzdžių. Jie nėra rezervuoti. Paspauskite <strong>Kitas</strong>.",
+      "Užpildykite verslo duomenis ir įkelkite dokumentus, kurių reikalauja šalis. Kiekvienas failas – PDF, JPEG ar PNG, mažesnis nei 5 MB. Jūsų atsakymai išsaugomi jums einant pirmyn.",
+      "Jei prašoma tapatybės patikrinimo, atlikite jį. Žr. toliau esantį skyrių apie tapatybę.",
+      "Nurodykite <strong>Paraiškos kontaktinis el. paštas</strong> ir paspauskite <strong>Pateikti paraišką</strong>. Paslaugos teikėjas siunčia būsenos pranešimus tuo adresu.",
+      "Kai paraiška patvirtinama, pasirinkite savo numerį ar numerius. Jei norite, kiekvienam suteikite pavadinimą, pasirinkite verslo adresą, jei numeriui jo reikia, ir patikrinkite mėnesio kainą.",
+      "Paspauskite mygtuką, kuriame nurodytas pridedamų numerių skaičius ir mėnesio kaina, tada mokėkite. Kiekvienas numeris – atskiras mėnesinis mokėjimas."
+    ],
+    "after": [
+      "Jei kainos nerodomos, Nessie paklausus pasirinkite savo organizacijos atsiskaitymų regioną."
+    ]
+  },
+  "status": {
+    "title": "Sekite savo paraišką",
+    "text": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Programos</strong> ir paspauskite paraišką. Galite išeiti, kol paslaugos teikėjas ją peržiūri. Paspauskite <strong>Patikrinti būseną</strong>, kad paklaustumėte dar kartą. Norėdami nutraukti paraišką, pasirinkite <strong>Atšaukti paraišką</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Juodraštis",
+        "meaning": "Dar nepateikta. Galite tęsti ten, kur baigėte."
+      },
+      {
+        "term": "Pateikta arba Peržiūrima",
+        "meaning": "Paslaugos teikėjas ją peržiūri."
+      },
+      {
+        "term": "Laikinai patvirtinta",
+        "meaning": "Peržiūra dar nebaigta. Palaukite, kol bus Patvirtinta, prieš pasirinkdami numerį."
+      },
+      {
+        "term": "Reikia veiksmo",
+        "meaning": "Reikia ką nors ištaisyti. Atidarykite paraišką, pakeiskite tai, ko prašoma, ir pateikite ją iš naujo."
+      },
+      {
+        "term": "Patvirtinta",
+        "meaning": "Galite pasirinkti numerį."
+      },
+      {
+        "term": "Pasibaigė",
+        "meaning": "Patvirtinimo laikas baigėsi. Paklauskite to, kas prižiūri jūsų Nessie serverį."
+      },
+      {
+        "term": "Atšaukta",
+        "meaning": "Uždaryta. Tam pačiam verslui ir šaliai galite pradėti naują paraišką."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Patikrinkite atstovo tapatybę",
+    "text": [
+      "Kai kurios paraiškos reikalauja, kad asmuo, atstovaujantis verslui, įrodytų, kas jis yra, skiltyje <strong>Patikrinkite atstovo tapatybę</strong>. Šis patikrinimas atskiras nuo paraiškos patvirtinimo."
+    ],
+    "steps": [
+      "Turėkite paprašytą originalų asmens dokumentą ir naudokite įrenginį su kamera.",
+      "Paspauskite <strong>Pradėti tapatybės patikrinimą</strong>.",
+      "Paspauskite <strong>Atidaryti šiame įrenginyje</strong> arba nuskenuokite kodą kitu įrenginiu.",
+      "Vykdykite paslaugos teikėjo nurodymus ir prieš ką nors bendrindami perskaitykite jo sutikimo pranešimą.",
+      "Grįžkite į Nessie ir paspauskite <strong>Patikrinti būseną</strong>. Paslaugos teikėjo puslapio uždarymas nereiškia, kad esate patikrinti."
+    ],
+    "after": [
+      "Nuoroda baigia galioti. Jei taip nutinka, paspauskite <strong>Gauti naują patikrinimo nuorodą</strong>. Niekam nesidalykite nuoroda."
+    ]
+  },
+  "team": {
+    "title": "Priskirkite numerį komandai ir nustatykite žinutes",
+    "text": [
+      "Numeris priklauso vienai komandai. Kai atidarote numerį, kuris neturi komandos, o pasirinkta jūsų komanda, Nessie priskiria jį tai komandai ir pati nustato žinutes. Kol tai vyksta, puslapyje rodoma <strong>Ruošiamas jūsų numeris</strong>, ir procesas tęsiasi, jei išeisite.",
+      "Jei sąranka sustoja su pranešimu, paspauskite <strong>Tęsti sąranką</strong>. Kol sąranka nebaigta, numeryje rodoma <strong>Reikia sąrankos</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Pasirinkite, kieno tai numeris",
+    "text": [
+      "Pasirinkę numerio komandą, atidarykite numerį ir pasirinkite skiltyje <strong>Kam priklauso šis numeris?</strong>: <strong>Komandos numeris</strong>, <strong>Mano asmeninis numeris</strong> arba <strong>Kito komandos nario numeris</strong>. Kad perduotumėte asmeninį numerį kitam, pirmiausia padarykite jį vėl komandos numeriu."
+    ]
+  },
+  "answering": {
+    "title": "Pasirinkite, kas atsako į žinutes ir skambučius",
+    "steps": [
+      "Pasirinkę numerio komandą, atidarykite numerį.",
+      "Skiltyje <strong>Kur turi keliauti gaunamos žinutės?</strong> pasirinkite <strong>Klientų gautieji</strong> arba agentą. Asmeninis numeris vietoj Klientų gautųjų siūlo to asmens Asmeninį asistentą.",
+      "Skiltyje <strong>Kuris agentas turi atsiliepti į skambučius?</strong> pasirinkite agentą arba <strong>Tik žinutės</strong> (<strong>Skambučiai išjungti</strong> numeryje, skirtame tik skambučiams), kad nepriimtumėte skambučių."
+    ],
+    "after": [
+      "Numerį gali SMS žinute rašyti tik komandos nariai, kurie patvirtino savo telefono numerį.",
+      "Pasirinkus agentą žinutėms, jis gali atsakyti pats, ir jam leidžiama tiems atsakymams naudoti komandos išankstinio apmokėjimo kreditus.",
+      "Skambučiai pradžioje išjungti. Juos įjungus pats savaime nieko nekainuoja. Skambučiai ir tiesioginis garsas apmokami pagal minutes, o modelio naudojimas apmokamas pagal žetonus."
+    ]
+  },
+  "countries": {
+    "title": "Į kurias šalis numeris gali siųsti žinutes",
+    "text": [
+      "Numeris siunčia žinutes savo šalies viduje. Norėdami siųsti žinutes į kitas šalis, parašykite el. laišką adresu <email/>. Žinutės iš užsienio numerių vis tiek gali ateiti, priklausomai nuo operatorių, bet gavus žinutę atsakyti negalima."
+    ]
+  },
+  "calls": {
+    "title": "Žiūrėkite ir inicijuokite skambučius",
+    "text": [
+      "Atidarykite numerį iš <strong>Administravimas</strong> › <strong>Komandos</strong> › jūsų komanda › <strong>Telefono numeriai</strong>. Asmenys, kurie tvarko numerį, mato jo sąrašą <strong>Skambučiai</strong>: kitą numerį, <strong>Būsena</strong>, <strong>Laikas</strong>, <strong>Skambinantysis</strong>, <strong>Trukmė</strong> ir <strong>Telefono kreditai</strong>."
+    ],
+    "items": [
+      "Įjungus skambučius, įveskite <strong>Numeris, kuriam skambinti</strong> ir paspauskite <strong>Skambinti</strong>. Numeris, kuriam skambinate, turi būti toje pačioje šalyje kaip ir jūsų.",
+      "Kol skambutis skamba arba yra prijungtas, galite paspausti <strong>Baigti skambutį</strong>. Prijungtą skambutį galima perduoti mygtuku <strong>Perduoti</strong>.",
+      "<strong>Skambučių istorija</strong> rodo, ką agentas pasakė, skambučio dalyviams. Skambinančiojo kalba neįrašoma ir atkurti įrašo negalima.",
+      "<strong>Mano skambučiai</strong>, esantys <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>, išvardija skambučius, kuriuose dalyvavote."
+    ]
+  },
+  "usage": {
+    "title": "Tikrinkite skambučių naudojimą ir kreditus",
+    "text": [
+      "Skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Skambučiai</strong> pasirinkite <strong>Mėnuo</strong>, kad pamatytumėte kiekvieno asmens skambučių skaičių, prisijungimo laiką, apmokėtas minutes ir telefono kreditus. Modelio žetonai apmokami atskirai."
+    ],
+    "items": [
+      "Skambučių ribos nustatyti nereikia. Skambutis trunka tiek, kiek jį padengia komandos išankstinio apmokėjimo kreditai, bet ne ilgiau nei keturias valandas.",
+      "Jei kreditai baigiasi, skambinantysis apie minutę iki pabaigos išgirsta tris trumpus pyptelėjimus, agentas atsisveikina, o sąraše rodoma <strong>Baigta: kreditai baigėsi</strong>. Skambutis, pasiekęs keturias valandas, rodomas kaip <strong>Baigta: pasiekta ilgiausia skambučio trukmė</strong>.",
+      "Skiltyje <strong>Išankstinis apmokėjimas už žinutes</strong> komandos numeryje galite atidėti esamus komandos kreditus gaunamoms žinutėms: įveskite sumą skiltyje <strong>Papildomi kreditai gaunamoms žinutėms</strong> ir paspauskite <strong>Atidėti kreditus</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Pristabdykite arba atsisakykite numerio",
+    "steps": [
+      "Atidarykite numerį iš <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>.",
+      "Skiltyje <strong>Pristabdyti arba atleisti</strong> paspauskite <strong>Pristabdyti siuntimą</strong> arba, numeryje, skirtame tik skambučiams, <strong>Pristabdyti skambučius</strong>. Mėnesinė nuoma tęsiama.",
+      "Norėdami atsisakyti numerio, paspauskite <strong>Atsisakyti numerio</strong>. Būsimi skambučiai ir žinutės nutrūksta, o tą patį numerį gali nepavykti atgauti."
+    ],
+    "after": [
+      "<strong>Redaguoti numerį</strong>, esantis skiltyje <strong>Numerio duomenys</strong>, keičia jo pavadinimą ir aprašymą. Pakeitimai išsaugomi patys."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Numeris apmokamas kas mėnesį. Žinutės ir skambučiai apmokami papildomai.",
+      "Ilga žinutė gali būti padalinta į kelias apmokamas dalis.",
+      "Atsisakytas numeris negali priimti skambučių ar siųsti ir gauti žinučių.",
+      "Skubios pagalbos skambučiai ir skambinančiojo ID yra paslaugos teikėjo nustatymai. Nessie jų netvarko."
+    ]
+  }
+}

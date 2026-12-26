@@ -1,6 +1,6 @@
 # Delivery
 
-Part of [ticket comments, attachments and labels](overview.md).
+Part of ticket comments, attachments and labels.
 
 ## 6. Delivery
 

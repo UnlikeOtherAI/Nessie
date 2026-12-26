@@ -2,20 +2,20 @@
 
 This is the earlier marketplace and promotion proposal, not a description of
 available tools or shipped UI. The current platform-superuser document library
-is tracked in [the completed platform skills plan](done/2026-10-12-platform-skills.md).
+is tracked in the completed platform skills plan.
 That work does not implement the marketplace, ratings or automatic promotion
 described below. Its implementation and verification status belong to that plan.
 
 The proposal describes how agents could acquire, use, share and discover
 reusable capabilities, including a marketplace and promotion pipeline.
 
-The foundational skill model (structure, visibility, lifecycle, database schema) is defined in [the-agents.md § 7](the-agents.md). This document extends that with the marketplace, security verification pipeline, and evaluation system. Read both.
+The foundational skill model (structure, visibility, lifecycle, database schema) is defined in the-agents.md § 7. This document extends that with the marketplace, security verification pipeline, and evaluation system. Read both.
 
 Related documents:
-- [the-agents.md § 7](the-agents.md) — skill structure, visibility, lifecycle, database schema, promotion pipeline
-- [multi-agent-memory-system.md](done/multi-agent-memory-system.md) — procedural memory, self-evaluation loop
+- the-agents.md § 7 — skill structure, visibility, lifecycle, database schema, promotion pipeline
+- multi-agent-memory-system.md — procedural memory, self-evaluation loop
 - [external-tool-integration.md](external-tool-integration.md) — tool outcome memory, companion skills
-- [marketplace.md](marketplace.md) — unified marketplace, library, agent editor integration
+- marketplace.md — unified marketplace, library, agent editor integration
 - [tool-registry-spec.md](tool-registry-spec.md) — sandbox constraints for security verification Stage 4
 - [secret-management-spec.md](secret-management-spec.md) — credential handling for skills that use external services
 
@@ -217,7 +217,7 @@ POST /api/skills
 
 ### Promotion from Procedural Memory
 
-See [the-agents.md § 7 — Skill Promotion Pipeline](the-agents.md) for the full 8-step pipeline. Summary:
+See the-agents.md § 7 — Skill Promotion Pipeline for the full 8-step pipeline. Summary:
 
 ```
 Successful runs → procedural memory (confidence grows) → promotion trigger

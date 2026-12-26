@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy kávézó ügynöke e-mailt ír egy ügyfélnek, amely csak az Ön jóváhagyása után megy el. Egyet jóváhagy, egy másikat elutasít, és mindkét döntést megtalálja. A Nessie minden olyan e-mail előtt kérdez, amelyet egy ügynök a saját címéről ír. Ezt a képességet Ön kapcsolja be, külön jóváhagyási beállítást nem kell választania."
+    ],
+    "items": [
+      "Legyen egy ügynöke, amelyet Ön hozott létre. Ez az útmutató a <firstAgent>Első ügynök létrehozása</firstAgent> részben létrehozott Menu writer ügynököt használja.",
+      "Az e-mailnek be kell lennie állítva a Nessie-ban. Ha nincs, az ügynök <email>e-mail beállításai</email> között ez áll: <strong>Az e-mail itt még nem érhető el.</strong>",
+      "A következő lépésben szereplő auditnapló megtekintéséhez szervezettulajdonosnak vagy rendszergazdának kell lennie. Lásd: <roles>hozzáférési szintek</roles>.",
+      "Legyen saját e-mail-címe, amely az ügyfelet helyettesíti."
+    ]
+  },
+  "allow": {
+    "title": "1. Engedélyezze az ügynöknek az e-mail írását",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> menüt, majd az <strong>Ügynökök</strong> menüpontot, válassza a <strong>Megosztott</strong> fület, és jelölje ki a Menu writer ügynököt. Válassza a <strong>Speciális</strong>, majd a <strong>Hozzáférés</strong> lehetőséget, és lépjen az <strong>E-mail</strong> részre. Látja az ügynök e-mail-címét.",
+      "Kapcsolja be a <strong>Levelek fogadása</strong> kapcsolót. A csapat tagjai most már írhatnak az ügynöknek, és a következő kapcsoló elérhetővé válik.",
+      "Kapcsolja be a <strong>Írhasson Ön helyett küldendő e-maileket</strong> kapcsolót. Alatta ez áll: <strong>Mindegyiknél Ön nyomja meg a Küldés gombot.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Kérjen e-mailt, és hagyja jóvá",
+    "steps": [
+      "Az ügynök oldalának tetején nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot. Küldje el ezt, a [your address] helyére írva a saját címét: „Küldjön e-mailt erre a címre: [your address], tárgy: Az Ön catering-rendelése. Írja meg, hogy pénteken 12:00-ra 20 ebédet szállítunk, és a kávézó nevében írja alá.”",
+      "Várja meg a <strong>Küldendő e-mail</strong> címűkártyát. Olvassa el, kinek szól, a tárgyat és az üzenetet. Még semmi nem ment el.",
+      "Nyomja meg az <strong>E-mail küldése</strong> gombot. A kártya bezárul, a Menu writer tovább dolgozik, és az e-mail az Ön címére megy."
+    ],
+    "after": [
+      "Ha egy kártyára senki nem válaszol, az 30 perc múlva lejár, és semmi nem megy el."
+    ]
+  },
+  "decline": {
+    "title": "3. Utasítson el egyet",
+    "steps": [
+      "Ugyanabban a beszélgetésben küldje el: „Küldj újra e-mailt ugyanarra a címre, és írd meg, hogy mostantól a kiszállítás ingyenes.” Új <strong>Küldendő e-mail</strong> kártya jelenik meg.",
+      "Nyomja meg a <strong>Mégse</strong> gombot. A kártya bezárul, és az e-mail nem megy el. Ha más üzenetet szeretne, mondja meg a Menu writernek, mit változtasson."
+    ]
+  },
+  "history": {
+    "title": "4. Keresse meg a döntéseit",
+    "text": [
+      "A kártya a válaszadás után nem marad meg a beszélgetésben. Az auditnapló rögzíti."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> menüt, majd a <strong>Biztonság</strong> menüpontot, azon belül az <strong>Auditnapló</strong> részt. Ehhez szervezettulajdonos vagy rendszergazda szükséges.",
+      "Keresse meg a <strong>Jóváhagyás elfogadva</strong> és a <strong>Jóváhagyás elutasítva</strong> bejegyzéseket. A listát a <strong>Mi</strong> mezővel szűkítheti. Nyomjon egy bejegyzésre, és látja, ki döntött és mikor."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működik",
+    "text": [
+      "Akkor készen van, ha az első e-mail megjelent a postafiókjában, a második nem érkezik meg, és az auditnaplóban látszik mindkét döntés. Ha nem jelenik meg kártya, ellenőrizze az alábbiakat."
+    ],
+    "items": [
+      "Az ügynök azt írja, hogy nem tud e-mailt küldeni. Ellenőrizze, hogy a <strong>Levelek fogadása</strong> és a <strong>Írhasson Ön helyett küldendő e-maileket</strong> kapcsolók be legyenek kapcsolva. Lásd: <email>az ügynök e-mail-címe</email>.",
+      "Ön nem hozta létre az ügynököt. A kártyára az ügynök tulajdonosa válaszol. Lásd: <ownership>ki módosíthat egy ügynököt</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Mi a következő",
+    "items": [
+      "<cards>Válaszoljon arra, amit egy ügynök kér</cards>, a többi kártyatípust is beleértve.",
+      "<audit>Keressen az auditnaplóban</audit>.",
+      "<customer>Válaszoljon az ügyfeleknek egy postaládából</customer>."
+    ]
+  }
+}

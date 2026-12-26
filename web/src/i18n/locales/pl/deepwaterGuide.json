@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater bada pytanie w publicznym internecie i pisze raport z jego źródłami. Używaj go, gdy pytanie wymaga więcej czytania niż szybka odpowiedź w rozmowie. Zanim badanie się zacznie, zgadzasz się, czego ma dotyczyć, a raport zapisuje się w Dokumentach.",
+  "sections": {
+    "find": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "W rozmowie albo wątku odpowiedzi naciśnij przycisk <strong>Badania z DeepWater</strong> obok pola wiadomości. Wszystko, co wpisałeś, staje się pytaniem, a wynik wraca do tej rozmowy.",
+        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Badania</strong>, aby zobaczyć każde badanie, jakie możesz zobaczyć, od najnowszego. <strong>Nowe badanie</strong> tam wysyła jego wynik do rozmowy z Twoim <assistant>osobistym asystentem</assistant>. Pozycja <strong>Badania</strong> pojawia się, gdy DeepWater jest włączony dla Twojego zespołu.",
+        "W aplikacjach na telefon otwórz menu rzeczy, które można dodać do wiadomości, i wybierz <strong>Badania z DeepWater</strong>, albo otwórz <strong>Dokumenty</strong> i wybierz <strong>Badania</strong>."
+      ],
+      "after": [
+        "Goście zespołu nie mają przycisku Badania."
+      ]
+    },
+    "before": {
+      "title": "Zanim zaczniesz",
+      "text": [
+        "DeepWater jest wyłączony, dopóki właściciel albo administrator zespołu go nie włączy. Jeśli jest wyłączony albo wymaga aktualizacji, przycisk Badania nadal się otwiera i to mówi."
+      ],
+      "steps": [
+        "Otwórz <strong>Apps</strong> i wybierz <strong>Badanie DeepWater</strong>.",
+        "Naciśnij <strong>Włącz DeepWater</strong>. Jeśli zespół ma już starszą wersję, naciśnij <strong>Zaktualizuj DeepWater</strong>."
+      ],
+      "after": [
+        "Jeśli strona mówi, że DeepWater nie jest skonfigurowany na tym serwerze Nessie, osoba prowadząca serwer musi to najpierw dokończyć. Jeśli Nessie mówi, że Twoje logowanie nie jest powiązane, naciśnij <strong>Zaloguj się ponownie</strong> i użyj konta organizacji.",
+        "<strong>Wyłącz DeepWater</strong> uniemożliwia każdemu w zespole rozpoczynanie badań i usuwa agentom narzędzia badawcze. Gotowe raporty zostają w Dokumentach. Dopóki badanie jest otwarte, DeepWater nie można wyłączyć ani zaktualizować: pozwól mu się zakończyć albo je anuluj."
+      ]
+    },
+    "brief": {
+      "title": "Uzgodnij zlecenie",
+      "steps": [
+        "Naciśnij przycisk Badania albo <strong>Nowe badanie</strong>.",
+        "Pod <strong>Co chcesz zbadać?</strong> napisz pytanie. Pod <strong>Tło</strong> możesz dodać, dla kogo jest raport, co już wiesz i co pominąć.",
+        "Naciśnij <strong>Zaplanuj z DeepWater</strong>. Planista badań odpowiada pytaniami i pierwszym planem.",
+        "Odpowiedz w polu odpowiedzi i naciśnij <strong>Wyślij</strong> albo Ctrl+Enter (⌘+Enter na Macu). <strong>Zaproponuj inne podejście</strong> prosi planistę o kolejny plan.",
+        "Sprawdź filary i ustawienia, a potem rozpocznij badanie."
+      ],
+      "after": [
+        "Nic nie jest badane, dopóki nie rozpoczniesz. Zlecenie, którego nie rozpocząłeś, jest prywatne dla Ciebie. Pytanie ma od 3 do 20 000 znaków, a tło do 50 000. Jeśli Twój tekst wygląda na zawierający hasło lub klucz, Nessie prosi o jego usunięcie."
+      ]
+    },
+    "pillars": {
+      "title": "Edytuj filary",
+      "text": [
+        "Filary to części pytania, które obejmuje badanie. Każdy staje się rozdziałem raportu."
+      ],
+      "items": [
+        "Kliknij filar, aby go przepisać.",
+        "Strzałkami przesuwaj filar w górę lub w dół, a krzyżykiem usuń go.",
+        "Naciśnij <strong>Dodaj filar</strong>, aby napisać własny. Zlecenie może mieć do 60 filarów, każdy krótszy niż 500 znaków.",
+        "Twoje zmiany są wysyłane wraz z następną odpowiedzią albo przy rozpoczęciu. Do tego czasu są oznaczone jako <strong>Jeszcze nie wysłano</strong>, a <strong>Cofnij</strong> je cofa."
+      ],
+      "after": [
+        "<strong>Porównaj plany badania</strong> ustawia <strong>Roboczy plan</strong> obok <strong>Badanie jednej sekcji</strong> i <strong>Inny zakres dat</strong>. Wybierz jeden, aby go edytować."
+      ]
+    },
+    "settings": {
+      "title": "Wybierz głębokość, długość i język",
+      "text": [
+        "Planista proponuje każde ustawienie. Ustawienie, które zmienisz, jest oznaczone jako <strong>Twój wybór</strong>; <strong>Niech DeepWater wybierze</strong> oddaje je z powrotem. Planista może nadal zmienić Twój wybór i wyjaśnia dlaczego."
+      ],
+      "terms": [
+        {
+          "term": "Jak dokładnie",
+          "meaning": "Ile badania się robi: <strong>Jasny</strong> (szybkie wprowadzenie), <strong>Standardowe</strong> (zrównoważone pokrycie dla większości pytań), <strong>Głębokie</strong> (szersze czytanie i więcej sprawdzania) albo <strong>Ciężkie</strong> (najszersze badanie)."
+        },
+        {
+          "term": "Szczegółowość raportu",
+          "meaning": "Ile mówi każdy rozdział: <strong>Krótkie</strong>, <strong>Standardowe</strong>, <strong>Szczegółowe</strong>, <strong>Wyczerpujące</strong> albo <strong>Rozprawa</strong>. Rozprawa dodaje dłuższe kompozycje i przegląd dowodów, więc może trwać dłużej. Nie ma ustalonej długości."
+        },
+        {
+          "term": "Język raportu",
+          "meaning": "Język, w którym pisany jest raport."
+        },
+        {
+          "term": "Języki źródeł",
+          "meaning": "W <strong>Ustawienia zaawansowane</strong>. Źródła angielskie są zawsze przeszukiwane; dodaj inne języki, w których też szukać. Nie zmienia to języka raportu."
+        },
+        {
+          "term": "Wyszukiwanie źródeł",
+          "meaning": "W <strong>Ustawienia zaawansowane</strong>. <strong>Standardowe</strong> albo <strong>Premium</strong>, które czyta więcej wyników przy każdym wyszukiwaniu."
+        },
+        {
+          "term": "Źródła z",
+          "meaning": "W <strong>Ustawienia zaawansowane</strong>. Jak świeże muszą być źródła: <strong>Any time</strong> albo ostatni dzień, tydzień, miesiąc lub rok."
+        },
+        {
+          "term": "Styl pisania",
+          "meaning": "W <strong>Ustawienia zaawansowane</strong>. <strong>Standardowe</strong>, <strong>Naukowy</strong>, <strong>Literacki</strong>, <strong>Tygodnik</strong>, <strong>Zwykły tekst</strong>, <strong>Narracyjny</strong>, <strong>Objaśniający</strong> albo <strong>Menedżerski</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Rozpocznij badanie",
+      "steps": [
+        "Pod <strong>Format raportu</strong> wybierz <strong>Pełny raport</strong> albo <strong>Tylko podsumowanie</strong>. Tylko podsumowanie nie pisze końcowego raportu.",
+        "Zostaw wyłączone <strong>Publikuj na research.deepwater.live</strong>, chyba że każdy, kto ma link, ma móc przeczytać gotowy raport.",
+        "Naciśnij <strong>Rozpocznij pełny raport</strong> albo <strong>Rozpocznij podsumowanie</strong>."
+      ],
+      "after": [
+        "Start pozostaje niedostępny, dopóki planista odpowiada albo zlecenie nie ma filara; wiersz pod przyciskiem mówi dlaczego. Nessie nie pokazuje ceny badania. Jeśli organizacja nie ma wystarczających kredytów, pojawia się o tym komunikat."
+      ]
+    },
+    "follow": {
+      "title": "Śledź postęp",
+      "text": [
+        "Karta badania pojawia się w rozmowie i aktualizuje się w miarę postępu prac, więc możesz opuścić stronę. Pokazuje etapy, dotychczas znalezione źródła i to, jak długo badanie trwa. Naciśnij <strong>Zobacz brief</strong>, aby zobaczyć, co uzgodniono.",
+        "Gdy podsumowanie jest gotowe przed pełnym raportem, naciśnij <strong>Otwórz podsumowanie</strong>, a reszta trwa dalej. Gdy badanie się zakończy, Nessie odpowiada pod kartą i wysyła Ci powiadomienie."
+      ]
+    },
+    "read": {
+      "title": "Czytaj raport i sprawdzaj jego źródła",
+      "steps": [
+        "Naciśnij <strong>Otwórz pełny raport w Dokumentach</strong>. Przy badaniu z samym podsumowaniem otwórz podsumowanie.",
+        "Na komputerze najedź na akapit, aby zobaczyć jego źródła obok raportu, a kliknij, aby je tam zostawić. Na telefonie albo wąskim oknie dotknij akapitu lub numeru odnośnika.",
+        "Otwórz adres źródła, aby sprawdzić, co mówi. <strong>Wyszukuje</strong> z liczbą nad raportem wymienia je wszystkie."
+      ],
+      "after": [
+        "Raport rozpoczęty w kanale projektu zapisuje się w <documents>Dokumentach</documents> tego projektu. Raport rozpoczęty w wiadomości prywatnej, z Twoim osobistym asystentem albo z <strong>Dokumenty</strong> → <strong>Badania</strong> zapisuje się w <strong>Moje dokumenty</strong>."
+      ]
+    },
+    "download": {
+      "title": "Pobierz lub skopiuj raport",
+      "text": [
+        "Karta badania, jej wiersz pod <strong>Badania</strong> i odpowiedź ogłaszająca wynik oferują te same przyciski."
+      ],
+      "items": [
+        "<strong>Pobierz raport (.md)</strong> albo <strong>Pobierz podsumowanie (.md)</strong> zapisuje tekst tak, jak napisał go DeepWater.",
+        "<strong>Pobierz źródła (.csv)</strong> zapisuje listę źródeł jako plik arkusza.",
+        "<strong>Kopiuj markdown</strong> kopiuje raport. Jeśli przeglądarka na to nie pozwala, tekst pokazuje się zaznaczony, abyś mógł go skopiować.",
+        "<strong>Otwórz na research.deepwater.live</strong> pojawia się, jeśli opublikowałeś raport."
+      ]
+    },
+    "retry": {
+      "title": "Gdy wynik nie został zapisany albo badanie się nie zakończyło",
+      "items": [
+        "Jeśli raport jest gotowy, ale nie udało się go zapisać w Dokumentach, karta mówi dlaczego. Naciśnij <strong>Ponów import</strong>. Zapisuje on istniejący wynik i nie powtarza badania. Może to zrobić tylko osoba, która poprosiła o badanie.",
+        "Jeśli zgoda na badanie przestała być ważna, naciśnij <strong>Nowe badanie</strong> i uzgodnij nowy brief.",
+        "Jeśli badanie pisze <strong>Nie zakończono</strong>, naciśnij <strong>Rozpocznij ponownie</strong>, aby otworzyć nowy brief z tym samym pytaniem."
+      ]
+    },
+    "cancel": {
+      "title": "Anuluj badanie",
+      "steps": [
+        "Otwórz badanie przyciskiem <strong>Zobacz brief</strong> albo <strong>Kontynuuj brief</strong>.",
+        "Naciśnij <strong>Odrzuć brief</strong>, zanim się zacznie, albo <strong>Anuluj badanie</strong>, gdy już trwa.",
+        "Potwierdź przyciskiem <strong>Odrzuć</strong> albo <strong>Zatrzymaj badanie</strong>."
+      ],
+      "after": [
+        "Zatrzymanie trwa chwilę, a karta pokazuje <strong>Anulowany</strong>, gdy do niego dojdzie. Zatrzymanego badania nie można wznowić. Właściciel albo administrator zespołu może też anulować otwarte badanie ze strony DeepWater w <strong>Apps</strong>, gdy blokuje tam zmianę."
+      ]
+    },
+    "words": {
+      "title": "Znaczenie słów",
+      "terms": [
+        {
+          "term": "Uzgadnianie briefu",
+          "meaning": "Ty, albo agent, i planista wciąż ustalacie, co badać."
+        },
+        {
+          "term": "Start i badanie",
+          "meaning": "Badanie zostało rozpoczęte i trwa. Podczas działania etykieta może wskazywać bieżący etap, na przykład <strong>Wyszukiwanie</strong>."
+        },
+        {
+          "term": "Konfiguracja, Wyszukiwanie, Badanie, Składanie podsumowania, Składanie raportu końcowego",
+          "meaning": "Etapy trwającego badania. Każdy jest oczekujący, w toku, ukończony, nieudany, zatrzymany albo pominięty."
+        },
+        {
+          "term": "Zakończona",
+          "meaning": "Wynik jest gotowy."
+        },
+        {
+          "term": "Nie zakończono",
+          "meaning": "Badanie zakończyło się, nie będąc ukończone."
+        },
+        {
+          "term": "Anulowany",
+          "meaning": "Ktoś je zatrzymał."
+        }
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Agent, któremu dano DeepWater, może uzgodnić brief i rozpocząć badanie za Ciebie. Jego badanie pozostaje prywatne dla osób, które widzą rozmowę, i nie może zostać opublikowane. Możesz przeczytać jego brief i je anulować.",
+        "Gdy badanie się rozpocznie, inne osoby w rozmowie mogą je śledzić tylko wtedy, gdy wolno im zobaczyć, z czego zostało zbudowane. Osoba, której nie wolno, widzi, że jest ono ukryte.",
+        "Każdy zespół ma własne badania. Przełączenie zespołu pokazuje jego badania.",
+        "Raport jest pisany z tego, co znalazł DeepWater. Sprawdź źródła, zanim na jego podstawie coś zrobisz."
+      ]
+    }
+  }
+}

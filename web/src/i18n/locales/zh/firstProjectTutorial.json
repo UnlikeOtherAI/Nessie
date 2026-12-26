@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "你将完成的事",
+    "text": [
+      "你将在看板上规划咖啡馆的春季菜单：一个项目、一个看板、三张工单，以及由智能体完成其中一张工单。"
+    ],
+    "items": [
+      "你需要是组织所有者或管理员（参见<roles>访问级别</roles>），因为只有他们可以授予智能体工单工具，以及启动它的规则。",
+      "你需要一个你拥有的私人智能体，并已选择模型。参见<firstAgent>创建你的第一个智能体</firstAgent>；关于私人与共享的区别，参见<sharing>谁可以使用以及谁可以更改</sharing>。"
+    ]
+  },
+  "project": {
+    "title": "1. 创建项目及其看板",
+    "steps": [
+      "在<strong>项目</strong>中，选择<strong>新建项目</strong>。随即打开<strong>创建项目</strong>对话框。",
+      "在<strong>名称</strong>中输入<strong>春季菜单</strong>，然后选择<strong>创建项目</strong>。项目会打开，上面已有一个看板：<strong>主看板</strong>。",
+      "在<strong>项目</strong>列表中，于<strong>春季菜单</strong>下，选择<strong>新建看板</strong>，即<strong>看板</strong>旁边的加号按钮。随即打开<strong>新建看板</strong>对话框。",
+      "在<strong>名称</strong>中输入<strong>菜单上线</strong>，保持<strong>使用默认列</strong>，然后选择<strong>创建看板</strong>。新看板会打开，包含列<strong>待办</strong>、<strong>进行中</strong>、<strong>审阅</strong>和<strong>完成</strong>。"
+    ]
+  },
+  "tickets": {
+    "title": "2. 添加三张工单并移动一张",
+    "steps": [
+      "在<strong>菜单上线</strong>中，选择<strong>新建任务</strong>，在<strong>标题</strong>中输入<strong>建议三道春季菜品</strong>，然后选择<strong>创建任务</strong>。该工单会出现在<strong>待办</strong>中。",
+      "以同样方式再添加两张，标题分别为<strong>为新菜品定价</strong>和<strong>打印菜单卡</strong>。<strong>待办</strong>现在有三张卡片。",
+      "将<strong>为新菜品定价</strong>卡片拖到<strong>进行中</strong>。它会留在那里，其状态现在为该列所代表的状态。"
+    ],
+    "after": [
+      "各列代表的含义参见<columns>列</columns>。"
+    ]
+  },
+  "agent": {
+    "title": "3. 设置智能体处理工单",
+    "text": [
+      "智能体在拥有使用工单的工具以及开始工作的规则之前，不会开始处理工单。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>智能体</strong> → <strong>我的</strong>，选择你的智能体，然后选择<strong>高级</strong> → <strong>访问权限</strong>。在<strong>工具和应用</strong>下的<strong>项目与工单</strong>中，打开<strong>读取工单</strong>、<strong>评论工单</strong>和<strong>移动工单</strong>。每个开关在你按下时即保存。",
+      "选择<strong>触发器</strong>选项卡，然后选择<strong>自行添加触发器</strong>。在<strong>触发器名称</strong>中输入<strong>春季菜单工单</strong>，并选择触发器类型<strong>工单变更</strong>。表单会显示工单设置。",
+      "在<strong>工作项目</strong>下选择<strong>春季菜单</strong>，在<strong>看板</strong>下选择<strong>菜单上线</strong>。在<strong>工作流指令</strong>中写入：<em>阅读该工单。添加一条评论，列出三个春季菜品建议，每个一行。然后将该工单移动到审阅列。</em>选择<strong>创建触发器</strong>。该触发器会列在<strong>触发器</strong>选项卡中。"
+    ]
+  },
+  "handover": {
+    "title": "4. 将工单交给智能体",
+    "steps": [
+      "返回<strong>项目</strong> → <strong>春季菜单</strong> → <strong>菜单上线</strong>，打开<strong>建议三道春季菜品</strong>。在<strong>负责人</strong>下选择你的智能体。该选择会立即保存并开始工作。",
+      "在同一工单中，选择<strong>打开工作线程</strong>。你会看到智能体正在工作，并且它会在那里发布进度。"
+    ],
+    "after": [
+      "你与智能体的对话中，在<strong>进行中</strong>下还会出现一张<strong>已开始工作</strong>卡片。参见<started>智能体何时开始处理你的工单</started>。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "工单上会有一条包含三个菜品建议的新评论，并且其卡片位于<strong>审阅</strong>列中。如果没有，请检查："
+    ],
+    "items": [
+      "工单显示<strong>此任务分配未配置触发器。</strong>规则缺失，或它指向另一个看板。请检查触发器上的<strong>工作项目</strong>和<strong>看板</strong>，然后在<strong>负责人</strong>下重新选择智能体。参见<trigger>从工单开始工作</trigger>。",
+      "智能体已运行，但没有添加评论，也没有移动卡片。请检查第 3 步中的三个工具开关；参见<access>选择它可以使用的内容</access>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<trigger>从工单开始工作</trigger>：工单进入某一列时开始工作，并选择由什么来完成它。",
+      "<projectCreate>创建项目</projectCreate>：可见性、成员和设置。",
+      "<knowledge>将你的文档放在团队和智能体都能使用的位置</knowledge>。",
+      "<coding>让智能体为一张工单编写代码</coding>。"
+    ]
+  }
+}

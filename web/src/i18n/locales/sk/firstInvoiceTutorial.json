@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Nastavíte firmu Kettle Lane Plumbing (inštalatérske služby), vystavíte faktúru pre Marigold Café na £120 za výmenu kohútika, pošlete PDF e-mailom a zaznamenáte platbu. Na konci budete mať vystavenú faktúru s priradenou platbou.",
+      "Príklad je britský živnostník, ktorý nie je registrovaný na DPH, a klient vo Veľkej Británii. Ak je vaša firma registrovaná na DPH alebo klient sídli v zahraničí, pred začiatkom si prečítajte <countryRules>, čo pokrývajú pravidlá krajiny</countryRules>. Štandardná britská DPH si vyžaduje pravidlo o dátume zdaniteľného plnenia, ktoré Financie zatiaľ nedokážu zaznamenať. Financie kontrolujú to, čo zadáte; daňové poradenstvo neposkytujú, takže odpovedzte podľa toho, čo je pravda pre vašu firmu."
+    ],
+    "items": [
+      "Tím, ktorý má Financie, zatiaľ bez obchodného subjektu. Financie sa skúšajú s obmedzeným počtom tímov.",
+      "Povolenie od správcu platformy, udelené v Pravidlách prístupu, na správu obchodných subjektov, vystavovateľov, konceptov faktúr, faktúr a prijatých platieb. Vlastník alebo správca tímu ich štandardne nemá. Pozri <access>kto môže používať účtovníctvo</access>.",
+      "<businesses>Záznam firmy</businesses> pre Marigold Café a <contacts>záznam osoby</contacts> pre vášho kontaktu tam, s e-mailovou adresou, v <strong>Clients</strong>.",
+      "<mailboxes>Poštová schránka zdieľaná s tímom</mailboxes> v <strong>Mail</strong>.",
+      "Klient, ktorý súhlasil s prijímaním faktúr e-mailom. Financie to overujú a inak túto faktúru nevystavia.",
+      "Čas na odoslanie faktúry v deň, ktorým ju datujete. Financie počítajú ten deň v UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Nastavte svoju firmu",
+    "steps": [
+      "Otvorte <strong>Financie</strong>. Prečítajte si <terms>podmienky Financií</terms> až do konca, zaškrtnite všetky štyri vyhlásenia a vyberte <strong>Prijať a pokračovať</strong>. Ak ste ich už prijali, Financie sa otvoria hneď.",
+      "Otvorte <strong>Admin</strong> › <strong>Nastavenia financií</strong> › <strong>Obchodné subjekty</strong> a vyberte <strong>Pridať obchodný subjekt</strong>. Ako <strong>Názov subjektu</strong> zadajte <strong>Kettle Lane Plumbing</strong>, pri <strong>Krajina</strong> vyberte <strong>Spojené kráľovstvo</strong> a pri <strong>Typ subjektu</strong> vyberte <strong>Živnostník</strong>, potom vyberte <strong>Uložiť subjekt</strong>. Firma sa objaví v zozname.",
+      "Otvorte <strong>Admin</strong> › <strong>Nastavenia financií</strong> › <strong>Vystavovateľ a číslovanie</strong> a vyberte <strong>Predvyplniť z obchodného subjektu</strong>. V časti <strong>Údaje o firme</strong> doplňte <strong>Adresa, riadok 1</strong>, <strong>Mesto</strong>, <strong>PSČ</strong> a <strong>Kontaktné údaje vystavovateľa</strong>. V časti <strong>Daň a pravidlá</strong> skontrolujte, že pri <strong>Registrácia DPH</strong> je uvedené <strong>Nie je registrovaný na DPH</strong>, zadajte dátum, od ktorého to platí, do poľa <strong>Stav DPH platný od</strong> a vyberte <strong>Bez dátumu konca</strong>. V časti <strong>Vzhľad a logo</strong> zadajte svoj účet v časti <strong>Bankové a platobné údaje</strong>, potom <strong>14</strong> do poľa <strong>Predvolené dni splatnosti</strong> a <strong>Splatnosť do 14 dní</strong> do poľa <strong>Predvolené platobné podmienky</strong>. Vyberte <strong>Uložiť údaje vystavovateľa</strong>. Nessie zobrazí <strong>Zaznamenané Financiami.</strong>",
+      "Na karte <strong>Číslovanie</strong> vyberte pri <strong>Typ dokumentu</strong> možnosť <strong>Faktúra</strong>, do poľa <strong>Predpona čísla</strong> zadajte <strong>INV-</strong> a do poľa <strong>Prvé číslo</strong> zadajte <strong>1</strong>, potom vyberte <strong>Vytvoriť číselný rad</strong>. Rad sa objaví v zozname."
+    ]
+  },
+  "draft": {
+    "title": "2. Pripravte koncept faktúry",
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Faktúry</strong> a vyberte <strong>Nová faktúra</strong>. Na karte <strong>Strany</strong> vyberte <strong>Vybrať, komu fakturovať</strong>, zvoľte Marigold Café a vyberte <strong>Skopírovať aktuálny názov do tohto konceptu</strong>. Vyplňte <strong>Adresa, riadok 1</strong>, <strong>Mesto</strong>, <strong>PSČ</strong> a <strong>Kód krajiny</strong> (<strong>GB</strong>). Potom vyberte <strong>Vybrať kontakt na doručenie</strong>, zvoľte svojho kontaktu a kliknite na tlačidlo <strong>Použiť</strong>, ktoré zobrazuje jeho e-mailovú adresu.",
+      "Na karte <strong>Dokument</strong> skontrolujte, že mena je <strong>GBP</strong>, dátum vystavenia je dnes, dátum splatnosti je o 14 dní neskôr a platobné podmienky sú vyplnené. Na karte <strong>Lines</strong> vyberte <strong>Pridať riadok</strong> a zadajte <strong>Výmena kuchynského kohútika</strong>, množstvo <strong>1</strong>, jednotkovú cenu <strong>120.00</strong> a zľavu <strong>0</strong>. Vyberte <strong>Bez výpočtu dane</strong>."
+    ],
+    "after": [
+      "Tlačidlo Uložiť tu nie je. Koncept sa uloží sám, keď sú povinné polia správne, a správa nad ním potom zobrazí <strong>Uložené vo Financiách.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Vystavte a odošlite",
+    "text": [
+      "Vystavovanie má vlastné kontroly. Číslo sa najprv rezervuje a faktúra sa považuje za vystavenú, keď Financie zaznamenajú, že ste ju odoslali v deň jej vystavenia."
+    ],
+    "steps": [
+      "Vyberte <strong>Skontrolovať uloženú faktúru</strong>. Vyberte svoj <strong>Číselný rad</strong> a odpovedzte na otázky, nepovinné nechajte prázdne: obe krajiny <strong>United Kingdom (GB)</strong>, typ príjemcu <strong>Firma</strong>, typ dodávky <strong>Služby</strong>, stav dodávky <strong>Dokončené</strong>, zaobchádzanie so zľavou <strong>Žiadne</strong>, predčasná platba <strong>Nie</strong> a dnešný dátum ako <strong>Dátum dodávky</strong>. Vyberte <strong>Ďalšie</strong>: daňové zaobchádzanie <strong>Domáce, nie je registrované na DPH</strong>, stav daňového identifikátora <strong>Nepridelený</strong> (kaviareň v tomto príklade ho nemá), základ pre dátum splatnosti <strong>Dohodnutý dátum</strong>, dohoda o elektronickom dokumente <strong>Áno</strong> a dnešný dátum ako <strong>Plánovaný dátum dostupnosti pre zákazníka</strong>. Vyberte <strong>Ďalšie</strong>, zadajte <strong>Koniec účtovného obdobia</strong> pre vaše aktuálne obdobie a <strong>Nie</strong> pri právnom zadržaní, potom vyberte <strong>Skontrolovať tieto údaje</strong>.",
+      "Vyberte <strong>Pripraviť očíslovaný dokument</strong>, potom <strong>Otvoriť prípravu očíslovania</strong>. Vyberte <strong>Stiahnuť pevné PDF</strong> a skontrolujte ho. Stránka uvádza, že číslo je rezervované a vystavenie čaká.",
+      "Vyberte <strong>Odoslať PDF e-mailom</strong>, zvoľte poštovú schránku tímu, vyberte <strong>Skontrolovať e-mail</strong> a potom <strong>Odoslať e-mail</strong>. Nessie oznámi, že poštový server e-mail prijal a Financie uložili odoslanie. Ak namiesto toho ponúkne <strong>Zaznamenať odoslanie</strong>, vyberte ho.",
+      "Vyberte <strong>Dokončiť vystavenie</strong>, potom <strong>Potvrdiť vystavenie</strong>. Vyberte <strong>Otvoriť vystavený dokument</strong>. Faktúra sa teraz zobrazí v <strong>Všetky vystavené</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Zaznamenajte platbu",
+    "text": [
+      "Urobte to, keď £120 dorazí na váš účet. Zaznamenanie nepresúva žiadne peniaze."
+    ],
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Prijaté platby</strong> a vyberte <strong>Zaznamenať prijaté peniaze</strong>. Vyberte Marigold Café pomocou <strong>Vybrať dlžníka</strong>, zadajte <strong>Marigold Café</strong> pri <strong>Kto skutočne zaplatil</strong>, potom <strong>120.00</strong>, <strong>GBP</strong> a dátum, keď peniaze prišli. Vyberte <strong>Vybrať doklad</strong>, napíšte referenciu z výpisu z banky, vyberte <strong>Použiť túto referenciu</strong>, potom <strong>Skontrolovať záznam</strong> a <strong>Potvrdiť záznam</strong>.",
+      "Vyberte <strong>Otvoriť platbu</strong>, potom <strong>Priradiť k faktúre</strong>. Vyberte svoju faktúru, zadajte <strong>120.00</strong> a dátum, sporná časť nech zostane prázdna, potom vyberte <strong>Skontrolovať záznam</strong> a <strong>Potvrdiť záznam</strong>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Platba neukazuje nič zostávajúce pod <strong>Dostupné na priradenie alebo vrátenie</strong> a vaša faktúra je uvedená pod <strong>Financie</strong> › <strong>Faktúry</strong> › <strong>Všetky vystavené</strong>."
+    ],
+    "items": [
+      "Ak sú údaje odmietnuté alebo vystavenie nie je dostupné, skontrolujte, že dátum vystavenia, dátum dodávky a plánovaný dátum dostupnosti sú dnešné, že obe adresy sú úplné a že dátumy stavu DPH sú vyplnené. Potom skontrolujte svoje <access>oprávnenia</access>. Viac v časti <issue>príprava a vystavenie</issue>.",
+      "Ak chýba alebo je zablokované <strong>Odoslať PDF e-mailom</strong>, najprv stiahnite pevné PDF, skontrolujte, že koncept mal kontakt na doručenie s e-mailovou adresou a že tím má zdieľanú poštovú schránku, a odošlite v deň vystavenia. Pozri <email>odoslanie PDF e-mailom</email>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<credits>Vystavte dobropis alebo zrušte faktúru</credits>, ak na nej niečo nebolo správne.",
+      "<overdue>Pozrite si, čo je splatné a po splatnosti</overdue>.",
+      "<booksTutorial>Vediete pokladničnú knihu a kontrolujte ju oproti banke</booksTutorial>."
+    ]
+  }
+}

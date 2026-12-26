@@ -6,12 +6,13 @@ import { BUILTIN_TOOL_DEFINITIONS, MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
 import type { McpToolset } from '../mcp-toolset.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
-import { holdStartupTools, offerConversationMove } from './startup-tools.js'
+import { holdStartupTools, offerConversationMove, TICKET_WORK_STARTUP_TOOL_IDS } from './startup-tools.js'
 
-const started = (contextWindowTokens: number, liveRequester: boolean, held = BUILTIN_TOOL_DEFINITIONS) => {
+const started = (contextWindowTokens: number, liveRequester: boolean, held = BUILTIN_TOOL_DEFINITIONS,
+  ticketWork = false) => {
   const catalog = createRunToolCatalog({ builtins: held, executorDescriptors: [], contextWindowTokens,
     mcpToolset: { entries: [] } as unknown as McpToolset })
-  holdStartupTools(catalog, { liveRequester })
+  holdStartupTools(catalog, { liveRequester, ticketWork })
   return catalog
 }
 const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers']
@@ -25,6 +26,18 @@ test('nobody there: none of them is loaded', () => {
   const { activeIds } = started(128_000, false).snapshot()
   assert.ok(activeIds.includes('system_tool_feedback'))
   for (const id of HELPING) assert.ok(!activeIds.includes(id), id)
+})
+
+test('a run on a ticket starts with the ticket and coding-session tools, and no other run does', () => {
+  const onTicket = started(128_000, false, BUILTIN_TOOL_DEFINITIONS, true)
+  const elsewhere = started(128_000, false)
+  for (const id of TICKET_WORK_STARTUP_TOOL_IDS) {
+    assert.ok(onTicket.isActive(id), id)
+    assert.equal(elsewhere.isActive(id), false, id)
+  }
+  const withheld = started(128_000, false, BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id !== 'dev_thread_start'), true)
+  assert.equal(withheld.hasOperation('dev_thread_start'), false, 'a tool the run may not use is not brought back')
+  assert.ok(withheld.isActive('dev_thread_read'))
 })
 
 test('a small model keeps what it already held, and loads the rest when it needs it', () => {

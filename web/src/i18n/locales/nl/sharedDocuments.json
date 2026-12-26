@@ -27,7 +27,7 @@
       "items": [
         "<strong>Vraag het, en hij vindt het document.</strong> Een agent doorzoekt de documenten die hij mag lezen en antwoordt op basis daarvan.",
         "<strong>Kijk mee terwijl hij schrijft.</strong> Wanneer een agent een rapport schrijft, zie je de tekst verschijnen terwijl hij schrijft. Stop hem op elk moment en er wordt niets opgeslagen.",
-        "<strong>Een assistent naast elk document.</strong> Druk op <strong>Assistent</strong> bij elk geopend document en vraag om een wijziging; de agent bewerkt de pagina waar je naar kijkt.",
+        "<strong>Een assistent naast elk document.</strong> Tik op <strong>Pagina-assistent</strong> bij elk geopend document en vraag om een wijziging; de agent past de pagina aan die je bekijkt.",
         "<strong>Live spreadsheets.</strong> Een agent vult een spreadsheet in of ruimt hem op terwijl jij de cellen ziet veranderen, en iedereen ziet wie erin zit."
       ]
     },
@@ -61,7 +61,7 @@
         "Sleep een paar bestanden erin: een prijslijst, een contract, de notities van vorige maand.",
         "Vraag in een gesprek aan je Personal Assistant ze te lezen en een samenvatting van één pagina in dezelfde map te schrijven. Kijk mee terwijl hij schrijft.",
         "Open de samenvatting, druk op <strong>Bewerken</strong> en wijzig een regel. Open daarna de <strong>Versiegeschiedenis</strong> om beide versies te zien.",
-        "Klik met de rechtermuisknop op de samenvatting, kies <strong>Delen…</strong> en deel hem met een collega."
+        "Klik met de rechtermuisknop op de samenvatting, kies <strong>Delen</strong> en deel die met een collega."
       ],
       "after": [
         "Elke stap wordt uitgelegd in de gidsen: <documents>Documenten</documents>, <spreadsheets>Spreadsheets</spreadsheets> en <folderSync>Documenten synchroniseren naar je computer</folderSync>."

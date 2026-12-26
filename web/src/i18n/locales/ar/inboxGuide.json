@@ -8,17 +8,23 @@
   "where": {
     "title": "أين تجده",
     "items": [
-      "افتح <strong>القنوات</strong>. <strong>صندوق الوارد</strong> هو أول قسم في القائمة، فوق <strong>المميزة بنجمة</strong> و<strong>المشاريع</strong> و<strong>القنوات</strong> و<strong>الرسائل المباشرة</strong>.",
+      "افتح <strong>القنوات</strong>. <strong>صندوق الوارد</strong> هو أول قسم في القائمة، فوق <strong>Starred</strong> و<strong>المشاريع</strong> و<strong>القنوات المشتركة</strong> و<strong>Direct messages</strong>.",
       "أصبحت <strong>سلاسل الردود</strong> والرسائل غير المقروءة داخل <strong>صندوق الوارد</strong>، لا في صفوف منفصلة أعلى القائمة. وتُفتح الروابط القديمة للبريد والسلاسل وغير المقروء هناك.",
-      "من <strong>إعداداتك</strong> ← <strong>الحسابات المرتبطة</strong>، أو <strong>الإدارة</strong> ← <strong>عناوين البريد</strong>، اختر <strong>فتح البريد</strong>."
+      "من <strong>إعداداتك</strong> ← <strong>الحسابات المرتبطة</strong>، أو <strong>الإدارة</strong> ← <strong>عناوين البريد</strong>، اختر <strong>فتح البريد</strong>.",
+      "بعد ربط صندوق بريد، تظهر الرسائل نفسها أيضاً تحت <clients>Clients</clients> › <strong>صناديق البريد</strong> › <strong>All</strong>."
     ]
   },
   "connect": {
     "title": "ربط حساب بريد إلكتروني",
+    "text": [
+      "يمكنك البدء من <strong>إعداداتك</strong> → <strong>الحسابات المتصلة</strong> → <strong>البريد الإلكتروني</strong> → <strong>Connect mailbox</strong>، أو من <strong>العملاء</strong> › <strong>صناديق البريد</strong> مع <strong>Connect a mailbox</strong>. عندما لا يكون هناك صندوق بريد مربوط، يظهر <strong>Connect email</strong> أيضاً تحت <strong>صندوق الوارد</strong> في <strong>القنوات</strong>."
+    ],
     "steps": [
-      "بجانب <strong>صندوق الوارد</strong> اضغط <strong>+</strong> واختر <strong>ربط صندوق بريد</strong>.",
-      "اختر Gmail أو Microsoft 365 أو عنوانًا آخر. يطلب Gmail وMicrosoft 365 تسجيل الدخول لدى المزوّد. أما العناوين الأخرى فتستخدم خوادم IMAP وSMTP وكلمة مرور.",
-      "يظهر صندوق البريد تحت <strong>صندوق الوارد</strong>. وفي قائمته <strong>⋯</strong> تجد <strong>إعدادات صندوق البريد</strong> و<strong>مزامنة الآن</strong>."
+      "إذا سُئلت <strong>Where is your email?</strong>، فاختر <strong>Gmail</strong> أو <strong>iCloud Mail</strong> أو <strong>Other email address</strong>. وإلا فأدخل عنوان بريدك الإلكتروني واضغط <strong>متابعة</strong>. يبحث Nessie عن الإعدادات.",
+      "بالنسبة إلى Google أو Microsoft، سجّل الدخول بأمان مع المزود. أما للعناوين الأخرى فأدخل كلمة المرور. بعض المزودين، ومنهم iCloud، يحتاجون إلى كلمة مرور خاصة بالتطبيق، تنشئها في حسابك لدى ذلك المزود.",
+      "أعطِ الربط اسماً إن أردت، ثم اضغط <strong>Connect</strong>.",
+      "إذا لم تُعثر على الإعدادات، فأدخل <strong>خادم البريد</strong>، أو اختر <strong>Enter all settings</strong> واملأ <strong>البريد الإلكتروني</strong> و<strong>Username</strong> و<strong>كلمة المرور</strong> وخادم <strong>خادم البريد</strong> الوارد والصادر و<strong>Port</strong> و<strong>الأمان</strong>. اترك المنافذ والأمان على <strong>Automatic</strong> لتُجرَّب المنافذ القياسية. الاتصالات المشفّرة فقط مدعومة.",
+      "يظهر صندوق البريد تحت <strong>صندوق الوارد</strong>. لاختيار الوكلاء الذين يحق لهم استخدامه، افتح صفحة حسابه من <strong>إعداداتك</strong> → <strong>الحسابات المتصلة</strong>، واذهب إلى <strong>Agents with access</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "لا يقرأ الوكيل صندوق بريد إلا بعد منحه الوصول إليه.",
       "ما يقرؤه وكيل من صندوق <strong>أنت فقط</strong> لا يظهر لزملائك.",
       "يمكن التراجع عن الحذف من <strong>المهملات</strong>."
+    ]
+  },
+  "manage": {
+    "title": "عدّل صندوق بريد أو اختبره أو اقطع اتصاله",
+    "items": [
+      "افتح صفحة حساب صندوق البريد من <strong>إعداداتك</strong> → <strong>الحسابات المتصلة</strong>. هذه الضوابط مخصصة لخوادم البريد التي أدخلتها بكلمة مرور.",
+      "<strong>Edit</strong> يغيّر الاسم أو كلمة المرور أو الخوادم، ويتحقق من تسجيل الدخول الجديد قبل الحفظ. اترك كلمة المرور فارغة للإبقاء عليها.",
+      "<strong>Test</strong> يتحقق من الاتصال ويقول <strong>The mailbox connection works.</strong> أو يذكر السبب إذا لم يعمل.",
+      "<strong>Disconnect</strong> يزيل وصول وكلائك فوراً. ولا يُمس أي شيء في صندوق البريد نفسه.",
+      "من ربط صندوق بريد شخصي هو من يديره. أما لصندوق بريد مشترك فيديره المالك أو المسؤول."
+    ]
+  },
+  "problems": {
+    "title": "عندما يحتاج صندوق البريد إلى انتباه",
+    "text": [
+      "تظهر علامة تحذير تقرأ <strong>يحتاج إلى انتباه</strong> على صندوق البريد في القائمة. وفي <strong>صناديق البريد</strong> قد يعرض صندوق البريد <strong>Signed out</strong> مع <strong>Reconnect</strong>، أو <strong>Check mailbox settings</strong> عندما يكون الوصول إلى البريد متوقفاً أو القراءة غير مسموحة."
+    ],
+    "items": [
+      "<strong>سجّل الدخول مرة أخرى لاستئناف المزامنة.</strong>: أعد ربط صندوق البريد.",
+      "<strong>Mailbox syncing is switched off.</strong> أو <strong>لا يسمح هذا الصندوق بالقراءة.</strong>: تحقق من إعدادات صندوق البريد.",
+      "حد للطلبات أو انتهاء مهلة من المزود: انتظر قليلاً ثم حدّث الصفحة.",
+      "إذا قال إن عرض المجلد قد تغيّر، فحدّث الصفحة. إذا كان المزود لا يدعم مرشح بحث، فأزله.",
+      "تظهر كلمة مرور مرفوضة أو اتصال آمن مرفوض أثناء الربط أو الاختبار. تحقق من كلمة المرور، أو استخدم كلمة مرور خاصة بالتطبيق.",
+      "إذا كانت مؤسستك لا تسمح لهذا التطبيق بالوصول إلى البريد، فاسأل مسؤول البريد لديك."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "مسودات Gmail التي تحتاج إلى Gmail",
+    "items": [
+      "المسودة في Gmail التي فيها مرفقات، أو فيها محتوى لا يستطيع Nessie تعديله بأمان، يجب إرسالها من Gmail. استخدم <strong>افتح Gmail لإرسال هذه المسودة</strong>.",
+      "إذا كانت نسخة سابقة قد تكون مسودة في Gmail، فأعد محاولة النص الأصلي لاستعادتها، أو اختر <strong>Create a new Gmail draft</strong> قبل إرسال تعديلاتك.",
+      "إذا تعذّر تأكيد تحديث المسودة أو الإرسال، فابحث في مسودات Gmail أو في البريد المُرسل. لا يرسل Nessie الرسالة مرة أخرى. ثم ابدأ بريداً جديداً."
     ]
   }
 }

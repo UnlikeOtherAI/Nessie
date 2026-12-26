@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Web sitenize bir sohbet balonu koyacak, bir ajanın ziyaretçiye sizin notlarınızdan yanıt vermesini sağlayacak, sonra konuşmayı devralıp kendiniz yanıt vereceksiniz. Mesajları Clients gelen kutusuna düşen tek bir çalışan kanalınız olacak. Örnek, Juniper Café adlı bir kafe."
+    ],
+    "items": [
+      "Düzenleyebileceğiniz bir web siteniz ya da siteye bir satır kod yapıştırabilecek biri.",
+      "<strong>Görünürlüğünü</strong> <strong>Kuruluş</strong> olarak ayarlanmış bir Belgeler alanı; açılış saatlerinizi içeren yayımlanmış bir sayfa. Bkz. <space>Bir alan oluşturun</space> ve <publish>Yazın ve yayımlayın</publish>.",
+      "Ekibin herhangi bir üyesi bu adımların geri kalanını yapabilir."
+    ]
+  },
+  "create": {
+    "title": "1. Sohbeti oluşturun",
+    "steps": [
+      "<strong>Clients</strong> bölümünü açın ve <strong>Gelen Kutusu</strong>'nun yanındaki <strong>+</strong> düğmesine basın. <strong>Kanal ekle</strong> penceresi açılır.",
+      "<strong>Web sitesi sohbeti</strong> seçeneğinde <strong>Web sitesi sohbeti ekle</strong> düğmesine basın. Kısa bir form, kanal listesinin yerini alır.",
+      "Adını <strong>Juniper Café web sitesi</strong> koyun, <strong>Bu hangi web sitesi için?</strong> altına web sitenizin adresini girin ve <strong>Oluştur</strong> düğmesine basın. Adresi ziyaretçilerin gördüğü gibi, https:// olmadan yazın; çünkü www.juniper.example ve juniper.example iki ayrı site sayılır. Sohbetin tasarım sayfası bir önizlemeyle açılır."
+    ]
+  },
+  "agent": {
+    "title": "2. Bir ajanın yanıt vermesini sağlayın",
+    "text": [
+      "Nessie'nin yerleşik bir Destek ajanı vardır. Yalnızca verdiğiniz klasörlerdeki bilgilerle yanıt verir ve yanıt orada yoksa sohbeti ekibinize devreder."
+    ],
+    "steps": [
+      "<strong>Kim yanıtlar</strong> altında <strong>Desteğin otomatik yanıtlamasına izin ver</strong> düğmesine basın. Destek, <strong>Ajanlar</strong> altında <strong>Otomatik yanıtlar</strong> rolüyle görünür.",
+      "<strong>Bu klasörlerden yanıtla</strong> altında, <strong>Klasör ekle</strong> seçeneğinin altından alanınızı seçin. Adı listenin üstünde görünür."
+    ]
+  },
+  "install": {
+    "title": "3. Web sitenize koyun",
+    "steps": [
+      "<strong>Web sitenizde göster</strong> altında <strong>Kodu kopyala</strong> düğmesine basın ve satırı sitenize, kapanış body etiketinden hemen önce yapıştırın; sonra siteyi yayımlayın. Siteyi işleten kişi bunu sizin yerinize yapabilir.",
+      "Web sitenizi açın, sohbet balonuna tıklayın ve <strong>Pazar günü açık mısınız?</strong> yazıp gönderin. Destek'in yanıtı sohbette görünür ve tasarım sayfasının durumu sohbetin sitenizde canlı olduğunu belirtir."
+    ]
+  },
+  "answer": {
+    "title": "4. Kendiniz yanıtlayın",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Gelen Kutusu</strong> › <strong>Atanmamış</strong> bölümünü açın ve konuşmayı açın. Konuşmanın üstündeki bir satır, otomatik yanıtların açık olduğunu söyler.",
+      "<strong>Take over</strong> düğmesine basın. Ajan bu konuşmada yanıt vermeyi bırakır.",
+      "<strong>Yanıt</strong> altına <strong>Evet, Pazar günü dokuzdan ikiye kadar açığız.</strong> yazın ve <strong>Gönder</strong> düğmesine basın. Ziyaretçi, web sitenizdeki sohbette mesajınızı görür."
+    ],
+    "after": [
+      "Konuşmayı Destek'e geri vermek için <strong>Otomatik yanıtları sürdür</strong> düğmesine basın."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "Ziyaretçinin sorusu, ajanın yanıtı ve sizin yanıtınız, <strong>Gelen Kutusu</strong> altındaki tek bir konuşmada yer alır. Bir şey eksikse:"
+    ],
+    "items": [
+      "<strong>Web sitenizde balon yok.</strong> <strong>Güvende tutun</strong> altındaki adres siteyle birebir eşleşmelidir. Bir sayfa reddedildiğinde, tasarım sayfası onu adıyla belirtir ve eklemek için bir düğme sunar. Daha fazlası için <website>web sitenize sohbet koyun</website> bölümüne bakın.",
+      "<strong>Destek'ten yanıt yok.</strong> Tasarım sayfasının durumu, hiçbir klasör seçilmediğinde ya da hiçbir ajan yanıt vermediğinde bunu belirtir. Alanınızdaki sayfanın yayımlandığını kontrol edin ki Nessie onu arayabilsin."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<services>Kimlerin yanıt verebileceği ve ajanların neler yapabileceği</services>",
+      "<inbox>Konuşmaları atayın, çözün ve yazın</inbox>",
+      "<crm>Yazan kişilerin kaydını tutun</crm>",
+      "<outreach>Bir kişi listesine tek bir mesaj gönderin</outreach>"
+    ]
+  }
+}

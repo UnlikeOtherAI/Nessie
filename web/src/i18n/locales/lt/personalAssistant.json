@@ -1,0 +1,87 @@
+{
+  "intro": "Kiekvienas turi asmeninį asistentą. Tai agentas, kuris dirba tik jums, su jūsų leidimais, todėl galite jo paprašyti ką nors surasti, parašyti, suplanuoti ar sekti, nesukūrus agento iš anksto.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Asmeninis asistentas</strong> kairiajame meniu atveria jūsų pokalbį su juo.",
+      "Skambučio mygtukas tame pokalbyje pradeda balso skambutį su juo.",
+      "<strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Mano</strong> atveria jo puslapį. Jį prižiūri Nessie, todėl jo nustatymų čia pakeisti negalima. Savo pokalbiuose galite pasirinkti, kurį modelį jis naudoja."
+    ]
+  },
+  "holds": {
+    "title": "Ką ji gali daryti",
+    "items": [
+      "Jis visada turi visus įtaisytuosius įrankius, įskaitant vėliau pridėtus, todėl jų įjungti nereikia. Jis skaito ir rašo dokumentus, dirba su užduotimis ir projektais, ieško žmonių ir kuria kanalus.",
+      "Jis gali suplanuoti darbą vėlesniam laikui, sukurti susitikimo nuorodą ir pradėti skambutį.",
+      "Jis dirba su jūsų leidimais. Gali skaityti tik tai, ką galite skaityti jūs, ir nieko daugiau.",
+      "Jis nekuria ir netrina agentų. Jei to paprašysite, jis perduos jus Agent Designer su nuoroda <strong>Tęsti ten</strong>.",
+      "Norėdami naudoti vieną iš savo kompiuterių, pridėkite jį to kompiuterio skirtuke <strong>Agentai</strong>."
+    ],
+    "after": [
+      "Veiksmai, kuriems reikia žmogaus, pavyzdžiui, laiško siuntimas, vis tiek laukia, kol jūs juos patvirtinsite kortelėje. Žr. <conversations>darbas su agentu</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Jūsų asmeninis pokalbis",
+    "items": [
+      "Jį gali skaityti tik jūs. Ten asistentas gali naudoti viską, ką galite skaityti jūs, o tai, ką jis parašo, lieka jūsų, kol jo nepasidalijate.",
+      "Nuolat kartojami dalykai, pavyzdžiui, pasikartojantis grafikas, gauna atskirą pokalbį skiltyje <strong>Vykstantys</strong>.",
+      "Jei esate asmuo, kuris turi ką nors patvirtinti, bet negali matyti to pokalbio, kortelė atsiranda ir čia.",
+      "Norėdami pakeisti jo portretą, paprašykite jo. Jį mato tik jūs."
+    ]
+  },
+  "later": {
+    "title": "Grafikai, paleidikliai ir stebėjimai",
+    "items": [
+      "Paprašykite jo ką nors padaryti vėliau arba kartoti. Klauskite, ką esate suplanavę, arba paprašykite pakeisti ar sustabdyti grafiką. Žr. <schedules>grafikas iš pokalbio</schedules>.",
+      "Jo paleidikliai visada privatūs. Atidarykite su juo kitą pokalbį, nei pagrindinis, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte, kas ten skelbiama.",
+      "Paprašykite jo pranešti, kai ką nors gausite, pavyzdžiui, laukiamą laišką ar Slack atsakymą. Jis stebi ir kalba tik tada, kai atkeliauja atitinkama žinutė. Žr. <watches>gauti pranešimą, kai kas nors atkeliauja</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Pridėkite savo asistentą į kanalą",
+    "steps": [
+      "Atidarykite kanalą, kuriame esate, ir pasirinkite <strong>Išsami informacija</strong> → <strong>Agentai</strong>.",
+      "Paspauskite <strong>Pridėti mano asistentą</strong>. Kanalo dalyviai dabar gali jam perduoti užduotį.",
+      "Norėdami jį pašalinti, paspauskite šalia jo esantį mygtuką <strong>Pašalinti iš kanalo</strong>."
+    ],
+    "after": [
+      "Kiti gali jo paklausti apie bendrą pokalbį. Jūsų privatūs dokumentai lieka privatūs, o jis ten gali padaryti mažiau nei jūsų asmeniniame pokalbyje su juo. Jei jam reikia naujo leidimo, pašalinkite jį ir pridėkite dar kartą."
+    ]
+  },
+  "accounts": {
+    "title": "Prijungtos paskyros ir prisijungimai",
+    "text": [
+      "Atidarykite savo paskyros meniu → <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong>, kad prijungtumėte savo paštą, kalendorių, Slack ir DI planus. Prijungta pašto dėžutė pasiekiama jūsų asistentui, nebent tai išjungsite skiltyje <strong>Agentai su prieiga</strong>."
+    ],
+    "items": [
+      "<strong>Įrašyti naršyklės prisijungimai.</strong> Svetainės, į kurias prisijungiate savo <strong>Asmeninėje</strong> naršyklėje, lieka prisijungusios jūsų asistentui ir jūsų pačių agentams jūsų asmeniniuose pokalbiuose. Žr. <signIns>prisijungimai ir slaptažodžiai</signIns>.",
+      "<strong>Saugus įvedimas.</strong> Kai puslapiui reikia slaptažodžio ar kodo, jis parodo kortelę. Tai, ką įrašote, patenka į puslapį; asistentas to niekada nemato ir tai nesaugoma pokalbyje.",
+      "Paklauskite jo, kokias naršyklės paskyras ir DI planus esate prijungę. Jis gali pasakyti, kurios egzistuoja, bet niekada – jų raktų."
+    ]
+  },
+  "people": {
+    "title": "Rasti žmogų",
+    "text": [
+      "Paprašykite asistento rasti žmogų dabartiniame jūsų komandos narių sąraše, pavyzdžiui, sužinoti, kam priklauso vardas, prieš rašant jam žinutę. Jis žiūri tik į komandą, su kuria dirbate."
+    ]
+  },
+  "supervised": {
+    "title": "Jei esate prižiūrimas narys",
+    "items": [
+      "Jūsų asistentas jums visada prieinamas, o jūsų komandos administratoriai negali skaityti jūsų pokalbių su juo.",
+      "Jis laikosi jūsų administratorių nustatytų gairių ir darbo valandų.",
+      "Jis negali naudoti el. pašto, skambučių, socialinių tinklų, Clients, naujienlaiškių, naršyklės ar prijungtų programų ir negali kurti agentų. Jis vis tiek gali skaityti jūsų kalendorių ir komandos savaitę."
+    ],
+    "after": [
+      "Žr. <supervision>prižiūrimi nariai</supervision>. Komandos administratorius taip pat gali paprašyti savo asistento pridėti vieną gairių eilutę nariui."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Asistentas priklauso jums komandoje, su kuria dirbate. Kita komanda su juo turi savo pokalbį.",
+      "Norėdami sukurti agentą, kuo naudosis kiti žmonės, žr. <agents>agentai</agents>."
+    ]
+  }
+}

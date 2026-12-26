@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Administratörer bestämmer vad företaget har anslutit för sina agenter, vilka appar personer får eller måste ansluta, och vilka anslutna verktyg agenter kan använda. Den här sidan täcker de uppgifterna. För att ansluta en tjänst för dig själv, se <connectApp>Anslut en tjänst i Appar</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Admin</strong> → <strong>Företagsanslutningar</strong>: delade brevlådor, startsidan för webbläsaren och låsta appar. Endast organisationens ägare och administratörer.",
+      "<strong>Admin</strong> → <strong>Appar</strong>: lås en app eller kräv den.",
+      "<strong>Admin</strong> → <strong>Avancerat</strong> → <strong>Verktygsregister</strong>: godkänn eller inaktivera verktyg. Endast organisationens ägare och administratörer."
+    ]
+  },
+  "company": {
+    "title": "Se vad företaget har anslutit",
+    "text": [
+      "Under <strong>Konton</strong> listar <strong>Företagsanslutningar</strong> kontona för det team du arbetar i och de för hela organisationen. Varje rad anger vems den är."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Företagsanslutningar</strong>.",
+      "Välj ett konto för att öppna dess sida.",
+      "Använd <strong>Agenter med åtkomst</strong> för att välja vilka agenter som får arbeta med det, <strong>Kontrollera åtkomst</strong> för att testa en agent steg för steg, och <strong>Används i</strong> för att se vad som skulle sluta fungera om kontot togs bort."
+    ],
+    "after": [
+      "För att se ett annat teams anslutningar, byt till det teamet. Om en anslutning slutar fungera, se <repair>Reparera eller koppla från en tjänst</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Anslut en delad brevlåda",
+    "text": [
+      "En delad brevlåda är en sådan som support@ eller hello@ som teamet redan använder. Agenter läser den och svarar direkt från den; ingenting kopieras till Nessie."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Företagsanslutningar</strong> och hitta <strong>Delade brevlådor för</strong> ditt team.",
+      "Ange brevlådans adress och fortsätt. Nessie slår upp inställningarna för postservern. Logga in hos leverantören, eller ange lösenordet eller appspecifika lösenordet som den frågar efter.",
+      "Öppna den nya brevlådan i listan och slå på de agenter som får använda den."
+    ],
+    "after": [
+      "En agent behöver också att brevlådeverktygen är påslagna i sin egen verktygslista. Åtkomst till en brevlåda anger vilken brevlåda den får använda; verktygsreglaget anger om den över huvud taget får använda brevlådor.",
+      "En företags e-postadress som Nessie tillhandahåller ställs in på annat håll; se <emailAddresses>Företagets e-postadresser</emailAddresses>. För Gmail- och Drive-konton, se <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Ställ in molnwebbläsarens startsida",
+    "text": [
+      "Nessie tillhandahåller molnwebbläsaren; det finns inget konto att ansluta. Avsnittet <strong>Browser</strong> under <strong>Företagsanslutningar</strong> anger om molnwebbläsare är anslutna och, om ett pris är satt, vad en minut kostar."
+    ],
+    "steps": [
+      "I avsnittet <strong>Browser</strong>, hitta <strong>Startsida för hela organisationen</strong> eller startsidan för ditt team.",
+      "Ange en offentlig webbadress. En webbläsare öppnas där innan en agent går någon annanstans. Lämna fältet tomt för att följa nivån ovanför."
+    ],
+    "after": [
+      "Webbläsartid betalas med förbetalda poäng; se <billing>Poäng och fakturering</billing>. För att använda en webbläsare med en agent, se <browsers>Webbläsare</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Lås en app",
+    "text": [
+      "Medlemmar kan inte ansluta en låst app själva. Konton som redan är anslutna fortsätter att fungera tills någon tar bort dem."
+    ],
+    "steps": [
+      "Öppna <strong>Appar</strong>, öppna appen och gå till <strong>Hantera</strong>.",
+      "Tryck på <strong>Lås för din organisation</strong> och bekräfta."
+    ],
+    "after": [
+      "De appar du har låst listas under <strong>Låsta appar</strong> i <strong>Företagsanslutningar</strong>, där du kan låsa upp dem. De som driver en Nessie kan också låsa en app för varje organisation på den, och bara de kan häva den låsningen.",
+      "En app som säger att den är blockerad för din organisation kan inte anslutas alls."
+    ]
+  },
+  "required": {
+    "title": "Kräv en app",
+    "text": [
+      "Varje person tillfrågas om att ansluta en obligatorisk app med sitt eget konto. Ett teams ägare och administratörer kan kräva en app för sitt team. Organisationens ägare och administratörer kan också kräva den för hela organisationen eller för ett projekt."
+    ],
+    "steps": [
+      "Öppna <strong>Appar</strong> och öppna appen.",
+      "Om appen redan har ett konto, öppna <strong>Konton</strong>. Annars tryck på <strong>Anslut för dig</strong> och lämna <strong>Vem som kan använda den</strong> på <strong>Bara du</strong>.",
+      "Slå på <strong>Obligatoriskt för hela teamet</strong>, <strong>Obligatoriskt för hela organisationen</strong> eller <strong>Obligatoriskt för ett projekt</strong>. För ett projekt, välj det först.",
+      "Ändra <strong>Prioritet</strong> om du vill. Lägre tal listas först."
+    ],
+    "after": [
+      "Reglaget sparas direkt, oavsett om du sedan ansluter appen själv. Appar som är inbyggda i Nessie kan inte krävas.",
+      "En person som inte har anslutit en obligatorisk app ser <strong>Obligatoriska åtgärder</strong> när hen loggar in eller laddar om, med <strong>Anslut</strong> bredvid varje app. Hen kan stänga den, och kommer att se den igen. Ett projektkrav når medlemmarna i projektet. Gäster tillfrågas inte."
+    ]
+  },
+  "registry": {
+    "title": "Bläddra i verktygsregistret",
+    "text": [
+      "Registret listar varje verktyg en agent kan få: de som Nessie levereras med, de som kommer från anslutna appar, och de från en kopplad session."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Avancerat</strong> → <strong>Verktygsregister</strong>.",
+      "Begränsa listan med flikarna <strong>Alla</strong>, <strong>Inbyggda</strong>, <strong>Egna</strong>, <strong>Appar</strong> och <strong>Session</strong>, statusfiltret eller <strong>Sök verktyg</strong>.",
+      "Välj ett verktyg för att läsa vad det gör och vilka agenter som får använda det."
+    ]
+  },
+  "approve": {
+    "title": "Godkänn eller inaktivera ett anslutet verktyg",
+    "text": [
+      "Ett verktyg från en app som är ansluten för ett team, projekt eller en organisation väntar på granskning innan någon agent kan anropa det. Om appen senare ändrar vad ett verktyg gör, väntar det igen. Inbyggda verktyg granskas inte här."
+    ],
+    "steps": [
+      "I registret, välj <strong>Väntar på granskning</strong> i statusfiltret.",
+      "Öppna ett verktyg, läs vad det gör, och tryck på <strong>Godkänn</strong> eller <strong>Inaktivera</strong>.",
+      "För att besluta om flera samtidigt, markera dem i listan, tryck på <strong>Granska valda verktyg</strong> och sedan på <strong>Godkänn valda</strong> eller <strong>Inaktivera valda</strong>."
+    ],
+    "after": [
+      "Kontrollera vad varje verktyg gör innan du godkänner det. Några kan ändra eller ta bort data. Ingen agent kan anropa ett inaktiverat verktyg. En apps flik <strong>Hantera</strong> erbjuder också att granska dess nya funktioner."
+    ]
+  },
+  "agents": {
+    "title": "Välj vilka agenter som får ett verktyg",
+    "text": [
+      "Att godkänna ett verktyg ger inte alltid det till en agent. Vad du gör därefter beror på vad verktygets sida säger under <strong>Agentåtkomst</strong>."
+    ],
+    "items": [
+      "Om verktyget är avstängt som standard, slå på raden för varje agent som ska ha det. Att stänga av en rad tar bara bort den behörigheten.",
+      "Annars, välj verktyget på varje agents egen sida tillsammans med resten av dess verktyg. Se <agentAccess>Ge en agent åtkomst</agentAccess>."
+    ],
+    "after": [
+      "En apps sida visar vem som kan använda den under <strong>Agenter med åtkomst</strong>. Den personliga assistenten har alltid varje inbyggt verktyg den är berättigad till."
+    ]
+  },
+  "overrides": {
+    "title": "Se vad ett team bestämmer för sig självt",
+    "text": [
+      "Öppna <strong>Admin</strong> → <strong>Team</strong>, öppna teamet och välj <strong>Undantag</strong>. Den visar de värden som gäller för teamet, inklusive <strong>Anslutna brevlådor</strong>, <strong>Åtkomst till webbläsare</strong> och <strong>Startsida</strong>. Varje rad öppnar sidan där inställningen ändras. Fliken fylls bara i för teamet du arbetar i. Se <teams>Team och din organisation</teams>."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Väntar på granskning",
+        "meaning": "Verktyget väntar på en administratör. Ingen agent kan anropa det ännu."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Verktyget är godkänt eller levereras med Nessie. En agent som fått det kan anropa det."
+      },
+      {
+        "term": "Inaktiverad",
+        "meaning": "Ingen agent kan anropa verktyget."
+      },
+      {
+        "term": "Låst",
+        "meaning": "Medlemmar kan inte ansluta appen själva. Befintliga konton fortsätter att fungera."
+      },
+      {
+        "term": "Obligatorisk",
+        "meaning": "Varje person som kravet når tillfrågas om att ansluta sitt eget konto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Företagsanslutningar är det företaget har loggat in på. Appar är katalogen över tjänster som kan anslutas.",
+      "Ett annat teams anslutningar visas inte förrän du byter till det.",
+      "Att kräva en app ansluter den inte åt någon: varje person loggar in med sitt eget konto."
+    ]
+  }
+}

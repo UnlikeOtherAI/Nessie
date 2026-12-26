@@ -319,7 +319,7 @@ refreshes. A CRM state other than
 
 **Link an email or number**, `AssignmentDialog`, `?assign=<identityId>`, or
 `?link=1` for a contact with several addresses and none chosen
-([identity assignment](../../2026-10-15-clients-identity-assignment.md),
+(identity assignment,
 [UI simplification §3](../../2026-10-15-clients-ui-simplification.md)). One
 step, titled "Link casey@acme.example to…": a search field "Search people and
 businesses" over the team's CRM people, businesses and locations, the

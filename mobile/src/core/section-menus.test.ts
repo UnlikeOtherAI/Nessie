@@ -7,6 +7,7 @@ import {
   defineMenu, markCurrent, menuFold, menuRequest, menuRow, type MenuColumn, type MenuInput, type MenuSource,
 } from './navigation/menu-model'
 import { menuSlotOf, type MenuSlot } from './navigation/menu-slots'
+import { settingsMenu } from './navigation/menus/admin'
 import { clientsMenu, compareNames } from './navigation/menus/clients'
 import { NO_CLIENTS_DATA } from './navigation/menus/clients-data'
 import { devMenu } from './navigation/menus/dev'
@@ -223,6 +224,12 @@ test('Clients draws its pages before any read, and Finance only where the team h
   assert.ok(ids(without).includes('dashboard'))
 })
 
+test('no two lines of Clients share an id, because the lists draw a repeated one twice', () => {
+  const box = { id: 'm1', source: 'mailbox', label: 'Post', address: 'post@acme.example', shared: true, problem: null }
+  const drawn = clientsMenu.draw({ ...NO_CLIENTS_DATA, mailboxes: [box] }, INPUT)
+  assert.deepEqual(ids(drawn).filter((id, index, all) => all.indexOf(id) !== index), [])
+})
+
 test('one refused read leaves the rest of Clients, and none at all is a failure', async () => {
   const paths: string[] = []
   const get = Object.assign((path: string): Promise<unknown> => {
@@ -295,4 +302,9 @@ test('an answer is its data, a count is its total, and a refusal keeps its statu
   assert.deepEqual(await readData(() => Promise.resolve(answer({ a: 1 })), '/a'), { a: 1 })
   await assert.rejects(readData(() => Promise.resolve(answer({ code: 'NO', message: 'Ada may not' }, 403)), '/a'),
     { name: 'ReadRefusedError', status: 403, code: 'NO', message: 'The server answered 403 (NO).' })
+})
+
+test('Google has its own mark in your settings, where the other rows have an icon', () => {
+  const rows = settingsMenu.draw(null, INPUT).entries
+  assert.deepEqual(rows.filter(({ icon }) => !icon).map(({ id, mark }) => [id, mark]), [['/settings/google', 'google']])
 })

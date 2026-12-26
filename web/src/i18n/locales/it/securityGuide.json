@@ -1,0 +1,202 @@
+{
+  "intro": "Usa questa pagina per vedere come persone e programmi entrano nel tuo Nessie, conservare le chiavi segrete, chiudere una sessione che non riconosci e controllare cosa è stato fatto in un team.",
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "Apri <strong>Admin</strong> → <strong>Sicurezza</strong>.",
+      "Per le tue chiavi, i tuoi programmi e le tue sessioni, apri il menu dell’account → <strong>Le tue impostazioni</strong> → <strong>Sicurezza</strong>."
+    ],
+    "after": [
+      "Tutti vedono <strong>Chiavi di accesso</strong>, <strong>Nessie MCP</strong> e <strong>Sessioni attive</strong>. <strong>Accesso unico</strong>, <strong>Registro di controllo</strong> e <strong>Condivisione dei documenti</strong> sono per chi gestisce l’organizzazione."
+    ]
+  },
+  "signIn": {
+    "title": "Come funziona l’accesso",
+    "text": [
+      "Quando il tuo Nessie fa accedere le persone tramite UnlikeOtherAI, quel servizio gestisce la tua password e la verifica in due passaggi, e le cambi lì. Un’installazione senza di esso mantiene i propri account, con le password conservate da Nessie.",
+      "Nessie può chiedere un codice dalla tua app di autenticazione quando mostri una chiave salvata. Vedi <showKey>Mostra o copia una chiave</showKey>. Se non riesci ad accedere, vedi <problems>Problemi di accesso</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Controlla l’accesso unico",
+    "text": [
+      "Proprietari e amministratori possono vedere se la tua organizzazione fa accedere le persone tramite il proprio provider di identità. La connessione si configura e si modifica in UnlikeOtherAI, non in Nessie."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Sicurezza</strong> → <strong>Accesso unico</strong>.",
+      "Leggi lo stato di ogni connessione sotto <strong>Provider di identità</strong>, e la regola sotto <strong>Accesso obbligatorio</strong>.",
+      "Per cambiare una delle due cose, il proprietario di UnlikeOtherAI dell’organizzazione preme <strong>Gestisci in UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "L’accesso obbligatorio è una di tre regole: le persone possono comunque usare gli altri metodi consentiti, le persone con un dominio email aziendale verificato devono usare l’accesso unico, oppure lo deve usare tutta l’organizzazione. Un’installazione che non usa UnlikeOtherAI non ha un accesso unico di organizzazione."
+    ]
+  },
+  "sessions": {
+    "title": "Disconnetti un dispositivo",
+    "steps": [
+      "Apri <strong>Sicurezza</strong> e scegli <strong>Sessioni attive</strong>. Elenca i dispositivi connessi al tuo account e quando ciascuno è stato attivo l’ultima volta.",
+      "Trova un dispositivo che non usi o non riconosci, e premi <strong>Esci</strong>.",
+      "Conferma <strong>Disconnettere questo dispositivo?</strong> Quel dispositivo viene disconnesso subito."
+    ],
+    "after": [
+      "Il dispositivo che stai usando è contrassegnato come <strong>Questo dispositivo</strong>. Per uscire da questo, usa <strong>Esci</strong> nel menu dell’account."
+    ]
+  },
+  "password": {
+    "title": "Cambia la tua password",
+    "text": [
+      "Questo vale per le installazioni che mantengono i propri account. Se il tuo accesso avviene tramite un provider di identità, cambia la password con quel provider."
+    ],
+    "steps": [
+      "Apri <strong>Sicurezza</strong> → <strong>Sessioni attive</strong> e trova <strong>Password</strong>.",
+      "Inserisci la tua <strong>Password attuale</strong>, poi una <strong>Nuova password</strong> di almeno 8 caratteri, e di nuovo sotto <strong>Conferma nuova password</strong>.",
+      "Premi <strong>Cambia password</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Aggiungi una chiave",
+    "text": [
+      "Una chiave di accesso è un segreto salvato, come un token per un servizio, che gli agenti possono usare senza che tu lo incolli in una conversazione."
+    ],
+    "steps": [
+      "Apri <strong>Sicurezza</strong> → <strong>Chiavi di accesso</strong> e premi <strong>Aggiungi una chiave</strong>.",
+      "Inserisci una <strong>Chiave segreta</strong>, cioè il nome del segreto: lettere maiuscole, numeri e trattini bassi, che inizia con una lettera. Poi inserisci il suo <strong>Valore</strong>.",
+      "Se ti serve, aggiungi un <strong>Nome utente</strong>, un <strong>Indirizzo web</strong> e una <strong>Nota</strong>.",
+      "Sotto <strong>Disponibile per</strong>, scegli <strong>Solo io</strong>, <strong>Un progetto</strong>, <strong>Questo team</strong> oppure <strong>Tutta l’organizzazione</strong>.",
+      "Premi <strong>Salva in modo sicuro</strong>."
+    ],
+    "after": [
+      "Solo un proprietario o un amministratore dell’organizzazione può salvare una chiave per un progetto, un team o l’organizzazione. La chiave di chiunque altro viene salvata come chiave personale.",
+      "Per mostrare, copiare o modificare una chiave, vedi <showKey>Mostra o copia una chiave</showKey> e <editKey>Modifica una chiave</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Sapere quale chiave si usa",
+    "text": [
+      "La stessa chiave segreta può essere salvata a più livelli. L’ordine è organizzazione, team, progetto, poi la tua. Vince quella più specifica.",
+      "Per evitarlo, un proprietario o un amministratore attiva <strong>Impedisci sostituzioni</strong> quando salva una chiave condivisa. La chiave più ampia allora vince, e sotto di essa non si può aggiungere una nuova chiave con lo stesso nome."
+    ],
+    "items": [
+      "<strong>Origine</strong> mostra <strong>Effettivo</strong> per la chiave in uso e <strong>Bloccato</strong> per quella che impedisce le sostituzioni.",
+      "Una chiave in grigio non è quella in uso. La colonna dice cosa la sostituisce o la blocca."
+    ]
+  },
+  "revoke": {
+    "title": "Revoca una chiave",
+    "steps": [
+      "Trova la chiave sotto <strong>Chiavi di accesso</strong> e premi <strong>Revoca</strong>.",
+      "Conferma <strong>Revocare questa chiave?</strong> con <strong>Revoca segreto</strong>. La chiave smette di funzionare ovunque fosse usata."
+    ],
+    "after": [
+      "Puoi revocare le tue chiavi. I proprietari e gli amministratori dell’organizzazione possono revocare quelle condivise. Attiva <strong>Mostra revocate</strong> per vedere le chiavi revocate e scadute."
+    ]
+  },
+  "programs": {
+    "title": "Gestisci i programmi che accedono come te",
+    "text": [
+      "Un programma come ChatGPT, Claude o un agente di coding può accedere come te tramite Nessie MCP. Funziona con il tuo accesso. Vedi <connect>Collega il tuo agente a Nessie</connect>."
+    ],
+    "steps": [
+      "Apri <strong>Sicurezza</strong> → <strong>Nessie MCP</strong>.",
+      "Leggi <strong>Programmi connessi come te</strong>: ogni programma, se è <strong>Attiva</strong>, <strong>Scaduta</strong> o <strong>Revocata</strong>, e quando scade.",
+      "Premi un programma per vedere cosa può fare, quali team e quali caselle di posta può raggiungere e quando è stato usato l’ultima volta.",
+      "Per interrompere il suo accesso, premi <strong>Revoca</strong>."
+    ],
+    "after": [
+      "L’accesso dura fino alla data indicata, oppure finché non viene revocato o resta senza uso per 90 giorni.",
+      "Per associare un agente da riga di comando, premi <strong>Associa un agente</strong>, inserisci il <strong>Codice di abbinamento</strong> che mostra lo strumento, leggi che cosa potrà fare e premi <strong>Consenti</strong>. Consentilo solo se hai appena eseguito tu quello strumento."
+    ]
+  },
+  "codingSessions": {
+    "title": "Lascia che un programma avvii sessioni di programmazione",
+    "text": [
+      "Questa opzione è disponibile per il tuo programma attivo che ha il permesso <strong>Controllare i lavori di programmazione</strong>."
+    ],
+    "steps": [
+      "Apri il programma da <strong>Programmi connessi come te</strong>.",
+      "In <strong>Avviare sessioni di programmazione</strong>, scegli un <strong>Ambiente T3</strong> e un <strong>Agente Nessie</strong>.",
+      "Premi <strong>Consenti gli avvii</strong>. Per ritirare il consenso più tardi, premi <strong>Revoca</strong> in quella sezione."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Controlla i programmi associati per l’organizzazione",
+    "text": [
+      "Gli amministratori dell’organizzazione vedono <strong>Agenti associati all’organizzazione</strong> nella scheda <strong>Nessie MCP</strong> di Admin. Ogni voce indica chi <strong>Opera come</strong> e può essere revocata.",
+      "Disattivando <strong>Consenti l’associazione degli agenti</strong> non si approvano più nuovi programmi. Anche i programmi già associati non possono agire nei team dell’organizzazione finché è disattivata."
+    ]
+  },
+  "audit": {
+    "title": "Cerca nel registro di controllo",
+    "text": [
+      "I proprietari e gli amministratori possono vedere chi ha fatto cosa. Il registro mostra il team in cui lavori, insieme alle voci sull’organizzazione nel suo insieme. Per vedere un altro team, passa a quello."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Sicurezza</strong> → <strong>Registro di controllo</strong>.",
+      "Restringi l’elenco con <strong>Chi</strong>, <strong>Cosa</strong>, <strong>Dove</strong>, <strong>Da</strong> e <strong>A</strong>, e scegli <strong>Tutte</strong>, <strong>Riuscita</strong>, <strong>Rifiutate</strong> o <strong>Non riuscito</strong>.",
+      "Premi una voce per aprirla. <strong>Cancella filtri</strong> mostra di nuovo tutto."
+    ],
+    "after": [
+      "<strong>Chi</strong> elenca fino alle 100 persone e programmi più attivi."
+    ]
+  },
+  "entry": {
+    "title": "Leggi una voce del registro",
+    "items": [
+      "<strong>Cosa è successo</strong>: quando, chi, cosa, l’esito e il motivo, e il record, il team, il progetto o la conversazione coinvolti.",
+      "<strong>Dettagli</strong>: tutto il resto registrato insieme all’azione.",
+      "<strong>Il record</strong>: il codice dell’azione, chi l’ha compiuta, la richiesta, l’indirizzo IP, il browser o l’app e il numero della voce.",
+      "<strong>Correlate</strong>: altre voci della stessa persona, o relative alla stessa azione."
+    ]
+  },
+  "verify": {
+    "title": "Verifica ed esporta il registro di controllo",
+    "steps": [
+      "Premi <strong>Verifica integrità</strong>. Controlla ogni voce dell’organizzazione rispetto a quella precedente.",
+      "Leggi il risultato. Indica che tutte le voci sono verificate, quante voci più vecchie risalgono a prima della verifica e non possono essere controllate, oppure dove la traccia non corrisponde. Premi <strong>Apri questa voce</strong> per vederla.",
+      "Per salvarne una copia, imposta i filtri e premi <strong>Esporta</strong>. Ottieni un file CSV con ogni voce corrispondente, o con tutte se non è impostato alcun filtro."
+    ],
+    "after": [
+      "Una traccia che non corrisponde significa che una voce è stata modificata, rimossa, aggiunta o spostata. Ogni esportazione è a sua volta registrata nel registro."
+    ]
+  },
+  "sharing": {
+    "title": "Controlla la condivisione dei documenti tramite link",
+    "text": [
+      "Un link permette a qualcuno di aprire un documento senza accedere. È consentito, a meno che tu non lo disattivi. Per condividere un documento, vedi <shareDocument>Condividi un documento tramite link</shareDocument>."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Sicurezza</strong> → <strong>Condivisione dei documenti</strong>.",
+      "Per l’organizzazione, imposta <strong>Consenti la condivisione tramite link</strong>. I team lo seguono, a meno che non scelgano diversamente. Attiva <strong>Stessa scelta per tutti i team</strong> per impedire loro di scegliere.",
+      "Per il team in cui sei, imposta <strong>Consenti la condivisione tramite link in</strong> quel team.",
+      "Controlla l’elenco di ciò che è condiviso tramite link. Premi <strong>Interrompi la condivisione</strong> per chiudere un link per tutti."
+    ],
+    "after": [
+      "Mentre la condivisione è disattivata, i link esistenti non si aprono."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Sessione",
+        "meaning": "Un dispositivo o un browser su cui hai effettuato l’accesso."
+      },
+      {
+        "term": "Chiave di accesso",
+        "meaning": "Un segreto salvato che Nessie e i suoi agenti possono usare."
+      },
+      {
+        "term": "Chiave segreta",
+        "meaning": "Il nome di una chiave di accesso, usato per decidere quale prevale."
+      },
+      {
+        "term": "Programma associato",
+        "meaning": "Un programma che hai autorizzato a lavorare in Nessie come te."
+      },
+      {
+        "term": "Rifiutate",
+        "meaning": "Nel registro di controllo: qualcosa è stato tentato e non è stato consentito."
+      }
+    ]
+  }
+}

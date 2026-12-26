@@ -1,0 +1,87 @@
+{
+  "intro": "Setiap orang memiliki Asisten Pribadi. Ini adalah agen yang bekerja hanya untuk Anda, dengan izin Anda, sehingga Anda dapat memintanya untuk mencari, menulis, menjadwalkan, atau menindaklanjuti hal-hal tanpa menyiapkan agen terlebih dahulu.",
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Asisten Pribadi</strong> di menu kiri membuka percakapan Anda dengannya.",
+      "Tombol panggilan di percakapan itu memulai panggilan suara dengannya.",
+      "<strong>Admin</strong> → <strong>Agen</strong> → <strong>Milik saya</strong> membuka halamannya. Nessie yang memeliharanya, jadi pengaturannya tidak dapat diubah di sana. Anda dapat memilih model yang dipakainya dalam percakapan Anda sendiri."
+    ]
+  },
+  "holds": {
+    "title": "Yang dapat dilakukannya",
+    "items": [
+      "Asisten selalu memiliki setiap alat bawaan, termasuk alat yang ditambahkan kemudian, jadi tidak ada yang perlu dinyalakan. Asisten membaca dan menulis dokumen, bekerja dengan tiket dan proyek, mencari orang, dan membuat saluran.",
+      "Asisten dapat menjadwalkan pekerjaan untuk nanti, membuat tautan rapat, dan memulai panggilan.",
+      "Asisten bekerja dengan izin Anda. Ia dapat membaca apa yang dapat Anda baca, dan tidak lebih.",
+      "Asisten tidak merancang atau menghapus agen. Jika Anda memintanya, ia akan mengarahkan Anda ke Perancang Agen, dengan tautan <strong>Lanjutkan di sana</strong>.",
+      "Untuk memakai salah satu komputer Anda, tambahkan di tab <strong>Agen</strong> pada komputer itu."
+    ],
+    "after": [
+      "Tindakan yang memerlukan orang, seperti mengirim email, tetap menunggu Anda menyetujuinya di sebuah kartu. Lihat <conversations>bekerja dengan agen</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Percakapan pribadi Anda",
+    "items": [
+      "Hanya Anda yang dapat membacanya. Di sana asisten dapat memakai apa pun yang dapat Anda baca, dan apa yang ditulisnya tetap menjadi milik Anda sampai Anda membagikannya.",
+      "Hal-hal yang terus berulang, seperti jadwal berulang, mendapat percakapan sendiri di bawah <strong>Berlangsung</strong>.",
+      "Jika Anda orang yang harus menyetujui sesuatu tetapi tidak dapat melihat percakapan itu, kartunya juga muncul di sini.",
+      "Untuk mengubah potretnya, mintalah kepadanya. Hanya Anda yang melihat potretnya."
+    ]
+  },
+  "later": {
+    "title": "Jadwal, pemicu, dan pemantauan",
+    "items": [
+      "Minta asisten melakukan sesuatu nanti atau berulang. Tanyakan apa yang sudah Anda jadwalkan, atau minta ia mengubah atau menghentikan jadwal. Lihat <schedules>jadwalkan dari percakapan</schedules>.",
+      "Pemicunya selalu bersifat pribadi. Buka percakapan dengannya selain percakapan utamanya dan pilih <strong>Pemicu</strong> untuk melihat apa yang dikirim di sana.",
+      "Minta asisten memberi tahu Anda saat sesuatu masuk, seperti email atau balasan Slack yang sedang Anda tunggu. Ia memantau, dan hanya bersuara saat pesan yang cocok masuk. Lihat <watches>diberi tahu saat sesuatu masuk</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Tambahkan asisten Anda ke kanal",
+    "steps": [
+      "Buka kanal yang Anda ikuti dan pilih <strong>Rincian</strong> → <strong>Agen</strong>.",
+      "Tekan <strong>Tambahkan asisten saya</strong>. Orang-orang di kanal kini dapat menyerahkan tugas kepadanya.",
+      "Untuk mengeluarkannya, tekan <strong>Hapus dari kanal</strong> di sebelahnya."
+    ],
+    "after": [
+      "Orang lain dapat bertanya kepadanya tentang percakapan bersama. Dokumen pribadi Anda tetap pribadi, dan asisten dapat melakukan lebih sedikit di sana dibanding di percakapan pribadinya dengan Anda. Jika ia memerlukan otorisasi baru, keluarkan lalu tambahkan lagi."
+    ]
+  },
+  "accounts": {
+    "title": "Akun terhubung dan login",
+    "text": [
+      "Buka menu akun Anda → <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong> untuk menghubungkan surat, kalender, Slack, dan paket AI Anda. Kotak surat yang Anda hubungkan tersedia bagi asisten Anda kecuali Anda mematikannya di <strong>Agen dengan akses</strong>."
+    ],
+    "items": [
+      "<strong>Login peramban tersimpan.</strong> Situs yang Anda masuki di peramban <strong>Pribadi</strong> Anda tetap masuk bagi asisten Anda dan agen Anda sendiri dalam percakapan pribadi Anda. Lihat <signIns>login dan kata sandi</signIns>.",
+      "<strong>Entri aman.</strong> Ketika sebuah halaman memerlukan kata sandi atau kode, halaman itu memunculkan kartu. Apa yang Anda ketik masuk ke halaman; asisten tidak pernah melihatnya dan itu tidak disimpan dalam percakapan.",
+      "Tanyakan kepadanya akun peramban dan paket AI mana yang sudah Anda hubungkan. Ia dapat memberi tahu mana yang ada, tidak pernah kuncinya."
+    ]
+  },
+  "people": {
+    "title": "Cari seseorang",
+    "text": [
+      "Minta asisten Anda mencari seseorang dalam daftar anggota tim Anda saat ini, misalnya siapa pemilik sebuah nama sebelum Anda mengirim pesan kepadanya. Ia hanya melihat tim tempat Anda sedang bekerja."
+    ]
+  },
+  "supervised": {
+    "title": "Jika Anda anggota yang diawasi",
+    "items": [
+      "Asisten Anda sendiri selalu tersedia bagi Anda, dan admin tim Anda tidak dapat membaca percakapan Anda dengannya.",
+      "Ia mengikuti panduan dan jam yang diatur admin Anda.",
+      "Ia tidak dapat memakai email, panggilan, media sosial, Klien, buletin, peramban, atau aplikasi terhubung, dan tidak dapat merancang agen. Ia tetap dapat membaca kalender Anda sendiri dan minggu tim."
+    ],
+    "after": [
+      "Lihat <supervision>anggota yang diawasi</supervision>. Admin tim juga dapat meminta asisten pribadinya menambahkan satu baris panduan untuk seorang anggota."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Asisten menjadi milik Anda di tim tempat Anda bekerja. Tim lain memiliki percakapannya sendiri dengannya.",
+      "Untuk membuat agen yang dipakai orang lain, lihat <agents>agen</agents>."
+    ]
+  }
+}
