@@ -1,4 +1,5 @@
 import { htmlToText } from '@nessie/agent-mail'
+import { canUseTeamSection } from '@nessie/db'
 import { AgentCoreConflictError } from '@nessie/knowledge'
 import { AgentEditAuthorityError, createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, buildPage, decodeKeysetCursor, isFinanceProposalApprovalAction, ReconcileAgentCoreDocumentBodySchema } from '@nessie/schemas'
@@ -148,6 +149,10 @@ const reconcile = async (
 ) => {
   if (!context.approvalRuntime) {
     return { status: 503, code: 'APPROVALS_UNAVAILABLE', error: 'Approval decisions are unavailable.' }
+  }
+  if (typeof context.prisma.teamSectionRule?.findMany === 'function'
+    && !await canUseTeamSection(context.prisma, context.actorContext, 'admin')) {
+    return { status: 403, code: 'TEAM_SECTION_DENIED', error: 'You do not have access to Admin in the selected team.' }
   }
   try {
     const changed = await context.approvalRuntime.reconcile(context.actorContext, agentId, body, paired)

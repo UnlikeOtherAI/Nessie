@@ -36,6 +36,7 @@ export type TrelloCommentAction = {
 export type TrelloCard = {
   id: string
   idShort?: number
+  idBoard?: string
   name: string
   desc: string | null
   url: string

@@ -136,6 +136,7 @@ export const registerTeamRoutes = (
     const team = await prisma.team.findFirst({
       where: {
         id: teamId,
+        systemManaged: false,
         project: { organizationId: actorContext.tenant.organizationId },
       },
       select: { externalTeamId: true, id: true },
@@ -199,6 +200,7 @@ export const registerTeamRoutes = (
     const team = await prisma.team.findFirst({
       where: {
         id: teamId,
+        systemManaged: false,
         project: { organizationId: actorContext.tenant.organizationId },
       },
       select: { id: true },

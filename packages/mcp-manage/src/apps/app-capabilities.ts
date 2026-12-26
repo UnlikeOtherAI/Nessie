@@ -4,6 +4,8 @@ import type { AuthorizedActionContext, McpTransportConfig } from '@nessie/schema
 import type { PrismaClient } from '@prisma/client'
 
 import { getCatalogEntry } from '../mcp-catalog.js'
+import { endpointMatchesCatalogDefault } from '../mcp-catalog-endpoint-lock.js'
+import { remoteAddressConfigOf } from '../remote-address.js'
 import { resolveCredentialRef } from '../mcp-credentials.js'
 import {
   resolveProbeTransport,
@@ -381,7 +383,12 @@ export const captureConnectionCapabilities = async (
       managerFactory: ctx.managerFactory,
       refreshResourceTemplates: Array.isArray(toJsonRecord(entry.contentCapabilitySnapshot).resourceTemplates),
     })
-    await persistAppCapabilities(ctx.prisma, instance.catalogEntryId, discovery)
+    const transportUrl = transport.transport === 'http' || transport.transport === 'sse' ? transport.url : null
+    const mayWriteGlobalCatalog = entry.organizationId !== null
+      || (!remoteAddressConfigOf(entry.defaultTransportConfig) && endpointMatchesCatalogDefault(entry, transportUrl))
+    if (mayWriteGlobalCatalog) {
+      await persistAppCapabilities(ctx.prisma, instance.catalogEntryId, discovery)
+    }
     return discovery
   } catch {
     // Credential resolution, transport assembly and the two writes are the only

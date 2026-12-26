@@ -31,4 +31,28 @@ describe('what the browser remembers', () => {
     assert.equal(read.visitorId, 'visitor-0001')
     assert.equal(read.consentText, null)
   })
+
+  it('rotates the visitor id and clears the conversation while keeping form answers', () => {
+    const store = storage()
+    const memory = createMemory(store, 'wc_k')
+    memory.save({
+      visitorId: 'visitor-0001',
+      conversationId: 'conv-1',
+      visitorToken: 'tok-1',
+      name: 'Ada',
+      email: 'ada@example.test',
+      consentAcceptedAt: '2026-10-19T09:00:00.000Z',
+      consentText: 'I agree.',
+    })
+    const rotated = memory.resetVisitor()
+    assert.notEqual(rotated.visitorId, 'visitor-0001')
+    assert.match(rotated.visitorId, /^[0-9a-f]{32}$/)
+    assert.equal(rotated.conversationId, null)
+    assert.equal(rotated.visitorToken, null)
+    assert.equal(rotated.name, 'Ada')
+    assert.equal(rotated.email, 'ada@example.test')
+    assert.equal(rotated.consentAcceptedAt, '2026-10-19T09:00:00.000Z')
+    assert.equal(rotated.consentText, 'I agree.')
+    assert.deepEqual(createMemory(store, 'wc_k').read(), rotated)
+  })
 })

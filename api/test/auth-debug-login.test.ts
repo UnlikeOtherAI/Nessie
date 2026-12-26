@@ -194,6 +194,11 @@ test('admin issue requires the live platform flag and exact source binding; pers
     const handoff = readSiteAgentSessionHandoff(frame.json().data.token, siteAgent, 'fixture-secret')
     assert.equal(handoff?.configUrl, scopedConfig)
     assert.equal(handoff?.code, token)
+    const rawNonAdmin = await app.inject({ method: 'POST', url: '/api/auth/debug-login/issue',
+      headers: { cookie: 'nessie_refresh=source-local-refresh', origin: 'https://app.nessie.test' },
+      payload: {} })
+    assert.equal(rawNonAdmin.statusCode, 403)
+    assert.equal(rawNonAdmin.json().error.code, 'SITE_AGENT_CONTEXT_REQUIRED')
     superAdmin = true
     revokedAt = new Date()
     assert.equal((await issue()).statusCode, 403)

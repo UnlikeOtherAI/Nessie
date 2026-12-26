@@ -14,6 +14,7 @@ import { validateIntake } from './render-intake.js'
 import { buildPanel, DISCLOSURE_ID, shownHandling, statusLine, type PanelView } from './render-panel.js'
 import { applyAppearance, createShell, renderBubble } from './render-shell.js'
 import { renderTimeline } from './render-timeline.js'
+import { startConversationWithRecovery } from './start.js'
 import { initialState, reduce, type WidgetAction, type WidgetState } from './state.js'
 
 /** The API's refusal once the team has turned the chat off on every website. */
@@ -163,8 +164,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     const errors = validateIntake(ctx.config.intake, offline, values, ctx.words)
     view.intake.showErrors(errors)
     if (Object.keys(errors).length > 0) return
-    const input: WebsiteChatStartInput = {
-      visitorId: memory.read().visitorId,
+    const input: Omit<WebsiteChatStartInput, 'visitorId'> = {
       pageUrl: options.pageUrl,
       language: ctx.language,
       message: text,
@@ -183,7 +183,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     }
     dispatch({ type: 'sending' })
     try {
-      const conversation = await transport.start(input)
+      const conversation = await startConversationWithRecovery(transport, memory, input, () => destroyed)
       if (destroyed) return
       memory.save({
         conversationId: conversation.conversationId,

@@ -54,10 +54,11 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
+    const teamId = selectedTeamIdOf(actor.tenant)
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
-      organizationId: actor.tenant.organizationId,triggerId,viewerUserId:actor.actor.actorId,
-      personNames:organizationPersonNames(prisma,{organizationId:actor.tenant.organizationId,
-        teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays),
+      organizationId: actor.tenant.organizationId, teamId, triggerId, viewerUserId: actor.actor.actorId,
+      personNames: organizationPersonNames(prisma, { organizationId: actor.tenant.organizationId,
+        teamId, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays),
     }) : null
     if (!view || (!view.viewerIsAuthor && !isAdminActor(actor))) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -70,12 +71,13 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
+    const teamId = selectedTeamIdOf(actor.tenant)
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
-      organizationId: actor.tenant.organizationId,triggerId,viewerUserId:actor.actor.actorId,
-      personNames:organizationPersonNames(prisma,{organizationId:actor.tenant.organizationId,
-        teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays),
+      organizationId: actor.tenant.organizationId, teamId, triggerId, viewerUserId: actor.actor.actorId,
+      personNames: organizationPersonNames(prisma, { organizationId: actor.tenant.organizationId,
+        teamId, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays),
     }) : null
-    if (!view) {
+    if (!view || (!view.viewerIsAuthor && !isAdminActor(actor))) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
