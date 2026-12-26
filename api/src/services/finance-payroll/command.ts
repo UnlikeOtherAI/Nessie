@@ -119,6 +119,8 @@ type Tx = Prisma.TransactionClient
 type Write = { key: string; action: PayrollCommand['action'] | 'calculate' | 'import' | 'undoImport' | 'importPeople' | 'undoPeople' | 'time_import' | 'time_undoImport'; intent: Prisma.InputJsonObject;
   entityId?: string | null;
   entityKey?: string | null;
+  /** The book key of the business a command belongs to when it names a record of it, not the business. */
+  entityOf?: (tx: Tx, team: { organizationId: string; teamId: string }) => Promise<string | undefined>;
   prepare?: () => Promise<void>;
   run: (tx: Tx, bookId: string, actorId: string) => Promise<{ id: string; audit: Prisma.InputJsonObject }> }
 
@@ -155,7 +157,7 @@ export async function writePayroll(db: PrismaClient, actor: AuthorizedActionCont
       const resolvedEntity = await resolveFinanceEntityKey(
         tx,
         { organizationId, teamId },
-        write.entityId ?? write.entityKey,
+        write.entityId ?? write.entityKey ?? await write.entityOf?.(tx, { organizationId, teamId }),
       )
       const book = await tx.payrollBook.upsert({
         where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolvedEntity.entityKey }),
@@ -228,6 +230,10 @@ export async function saveCalculatedPayrollEntry(db: PrismaClient, actor: Author
     intent: { periodId, employeeId, version, intent },
     entityId: entityRef?.entityId,
     entityKey: entityRef?.entityKey,
+    // A pay run belongs to one business, and the preview reads it there. The entry is saved to the same
+    // book, whichever business is the default.
+    entityOf: async (tx, team) => (await tx.payrollPeriod.findFirst({ where: { id: periodId, book: team },
+      select: { book: { select: { entityKey: true } } } }))?.book.entityKey,
     run: async (tx, bookId) => {
       const period = await tx.payrollPeriod.findFirst({ where: { id: periodId, bookId } })
       if (!period) return missing()

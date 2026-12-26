@@ -29,7 +29,7 @@ internal fun ArchivedChannels(
 ) {
     val t = session.copy
     Column(Modifier.fillMaxWidth()) {
-        NessieSectionHeader(t("Archived channels"), isExpanded = isOpen, onToggle = toggle)
+        NessieSectionHeader(t("Archived channels"), isExpanded = isOpen, onToggle = { toggle() })
         if (isOpen) {
             val read = readPage(session.route.owner, version) {
                 session.page("/api/v1/messaging/channels?includeArchived=true").rows("data")

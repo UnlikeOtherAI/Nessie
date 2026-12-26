@@ -108,7 +108,7 @@
     "terms": [
       { "term": "Cash book", "meaning": "Your team’s accounts and the money recorded in and out of them." },
       { "term": "Business entity", "meaning": "One business whose books your team keeps." },
-      { "term": "Default business", "meaning": "The business whose cash book the team sees." },
+      { "term": "Default business", "meaning": "The business you see until you choose another." },
       { "term": "Reconcile", "meaning": "Check that the bank’s statement and your records agree." },
       { "term": "Posted", "meaning": "Recorded in the books. A posted record is corrected with an opposite entry, not deleted." }
     ]

@@ -282,6 +282,24 @@ requireDb('only the trusted calculator can pin evidence. A replay does not recal
     source: detail.entries[0].source } }).success, false)
 })
 
+requireDb('calculated pay is saved to the pay run\'s own business when another one is the default', async t => {
+  const f = await setup(t), { periodId, employeeId } = await f.draft()
+  const business = { organizationId: f.org.id, teamId: f.team.id, legalName: 'Test employer', countryCode: 'GB',
+    currency: 'GBP' }
+  // The books the fixture made now belong to a business that is not the default one.
+  await f.db.financeEntity.create({ data: { ...business, slug: 'branch', bookKey: 'default', name: 'Branch' } })
+  await f.db.financeEntity.create({ data: { ...business, slug: 'head', bookKey: 'head', name: 'Head office',
+    isDefault: true } })
+  const saved = await saveCalculatedPayrollEntry(f.db, f.manager,
+    { key: randomUUID(), periodId, employeeId, version: 1, intent: { factsVersion: 1 } },
+    async () => ({ lines: [...lines], sourceReference: 'Verified provider result', rulesVersion: 'test-pinned-v1',
+      evidence: { appliedVersion: 1 } }))
+  const entry = await f.db.payrollEntry.findFirstOrThrow({ where: { periodId, employeeId } })
+  assert.equal(saved.id, entry.id)
+  assert.equal(entry.bookId, f.book.id)
+  assert.equal(await f.db.payrollBook.count({ where: { teamId: f.team.id } }), 1)
+})
+
 requireDb('revoking the binding denies a retry and unrepresentable payroll conditions grant nothing', async t => {
   const f = await setup(t)
   const key = randomUUID(), command = { action: 'employee', employerId: f.employerId, employeeNumber: 'PAY-1', payslipName: 'Taylor May' } as const
