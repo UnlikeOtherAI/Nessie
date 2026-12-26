@@ -108,10 +108,12 @@ export const channelCallHeaderAction = ({
     return null
   }
 
+  // A voice call is with the conversation's agent, which is only "your
+  // assistant" in the Personal Assistant's own conversation.
   const callLabel = voiceCallSupported
     ? voiceCallActive
       ? t('header.callInProgress')
-      : t('header.callAssistant')
+      : t(isPersonalAssistantConversation ? 'header.callAssistant' : 'header.voiceCall')
     : callStarting
       ? t('header.startingCall')
       : callEligible
