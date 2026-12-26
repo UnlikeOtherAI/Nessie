@@ -8,7 +8,6 @@ import { safeFetch } from '@nessie/runtime'
  * internal or metadata address after the guard has already run. Used by both
  * the API probe path and the worker runtime.
  */
-export const safeMcpFetch: typeof globalThis.fetch = ((input, init) => {
-  const url = typeof input === 'string' || input instanceof URL ? input : input.url
-  return safeFetch(url, init ?? undefined)
-}) as typeof globalThis.fetch
+export const safeMcpFetch: typeof globalThis.fetch = ((input, init) =>
+  safeFetch(input, init ?? undefined, { credentialsPresent: true })
+) as typeof globalThis.fetch

@@ -99,4 +99,10 @@ export const registerCommsConnectorsFromEnv = (
 }
 
 export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from '@nessie/comms-microsoft'
-export { SlackApiError, SlackClient, type FetchLike as SlackFetchLike } from '@nessie/comms-slack'
+export {
+  SlackApiError,
+  SlackClient,
+  SlackSignatureError,
+  verifySlackSignature,
+  type FetchLike as SlackFetchLike,
+} from '@nessie/comms-slack'

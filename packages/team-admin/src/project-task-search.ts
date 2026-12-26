@@ -434,19 +434,36 @@ export type UnmappedTicketPerson = {
 export const listUnmappedTicketPeople = async (
   prisma: PrismaClient,
   organizationId: string,
-  options: { projectId?: string } = {},
+  options: {
+    projectId?: string
+    projectIds?: readonly string[]
+    onProject?: (projectId: string) => void
+  } = {},
 ): Promise<UnmappedTicketPerson[]> => {
+  if (options.projectIds !== undefined && options.projectIds.length === 0) {
+    return []
+  }
+  const projectFilter: Prisma.TaskWhereInput =
+    options.projectIds !== undefined
+      ? { projectId: { in: [...options.projectIds] } }
+      : options.projectId
+        ? { projectId: options.projectId }
+        : {}
   const links = await prisma.taskExternalLink.findMany({
     where: {
       organizationId,
       ...UNMAPPED_LINK,
-      ...(options.projectId ? { task: { projectId: options.projectId } } : {}),
-      task: { archivedAt: null, ...(options.projectId ? { projectId: options.projectId } : {}) },
+      task: {
+        archivedAt: null,
+        project: { deletedAt: null },
+        ...projectFilter,
+      },
     },
     select: {
       remoteAssigneeExternalId: true,
       remoteAssigneeDisplay: true,
       source: { select: { provider: true } },
+      task: { select: { projectId: true } },
     },
   })
 
@@ -454,6 +471,7 @@ export const listUnmappedTicketPeople = async (
   for (const link of links) {
     const displayName = link.remoteAssigneeDisplay
     if (!displayName) continue
+    if (link.task.projectId) options.onProject?.(link.task.projectId)
     const provider = link.source.provider
     // The provider scopes its own ids, so it is part of the identity; the name
     // is only a fallback for a provider that gave us no id.

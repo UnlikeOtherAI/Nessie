@@ -48,8 +48,12 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
 } & AgentModelTierSources) => {
   const organizationId = input.actor.tenant.organizationId
   const supplierUserId = input.actor.actor.actorId
+  const selectedTeamId = selectedTeamIdOf(input.actor.tenant)
   const refused = (message: string) => new AgentModelSelectionError('AGENT_MODEL_FUNDING_REFUSED', message)
   if (input.actor.actor.actorType !== 'user') throw refused('A person must authorize their own AI connection.')
+  if (input.teamId && selectedTeamId && input.teamId !== selectedTeamId) {
+    throw refused('Team not found.')
+  }
   const live = await resolveLiveEntitlementDecision(prisma, {
     organizationId, userId: supplierUserId, uoaIdentity: input.actor.actionContext.uoaIdentity,
   }, { assuranceResolver: input.humanAuthority?.assuranceResolver })

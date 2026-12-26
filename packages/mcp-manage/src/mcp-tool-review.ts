@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   MCP_INSTANCE_ERROR_CODES,
@@ -42,6 +42,7 @@ export type SetToolRegistryEntriesStatusInput = {
   organizationId: string
   status: 'active' | 'disabled'
   toolRegistryEntryIds: string[]
+  visibilityWhere?: Prisma.ToolRegistryEntryWhereInput
 }
 
 /**
@@ -63,6 +64,7 @@ export const setToolRegistryEntriesStatus = async (
       handlerKind: 'mcp',
       id: { in: requestedIds },
       organizationId: input.organizationId,
+      ...(input.visibilityWhere ? { AND: [input.visibilityWhere] } : {}),
     },
   })
 
@@ -104,6 +106,7 @@ export const setToolRegistryEntriesStatus = async (
       handlerKind: 'mcp',
       id: { in: requestedIds },
       organizationId: input.organizationId,
+      ...(input.visibilityWhere ? { AND: [input.visibilityWhere] } : {}),
     },
   })
 

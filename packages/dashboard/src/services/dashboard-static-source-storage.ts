@@ -12,6 +12,7 @@ import {
   type DashboardStaticImportFormat,
 } from './dashboard-static-sources.js'
 import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
+import { isRelinkableAttachment } from './attachment-access.js'
 import { selectedDashboardSourceTeam } from './dashboard-source-access.js'
 
 type OriginalSourceAttachment = {
@@ -36,11 +37,15 @@ const loadAuthorizedOriginalAttachment = async (
   const attachment = await context.prisma.attachment.findFirst({
     where: { id: attachmentId, organizationId: context.actor.organizationId },
     select: {
+      commsMessageId: true,
+      emailMessageId: true,
+      executorCommandId: true,
       filename: true,
       id: true,
       knowledgePageId: true,
       messageId: true,
       mime: true,
+      taskId: true,
       uploaderId: true,
     },
   })
@@ -58,8 +63,17 @@ const loadAuthorizedOriginalAttachment = async (
   const readableKnowledge = knowledgeVersion
     ? await context.membership.canReadKnowledgePageVersion(context.actor.userId, knowledgeVersion.id)
     : false
-  const readableOwnUpload = attachment.uploaderId === context.actor.userId
-    && !attachment.messageId && !attachment.knowledgePageId && !knowledgeVersion
+  const isUnlinkedPendingOwnUpload =
+    attachment.uploaderId === context.actor.userId
+    && !attachment.messageId
+    && !attachment.knowledgePageId
+    && !knowledgeVersion
+    && !attachment.taskId
+    && !attachment.emailMessageId
+    && !attachment.executorCommandId
+    && !attachment.commsMessageId
+  const readableOwnUpload =
+    isUnlinkedPendingOwnUpload && await isRelinkableAttachment(context.prisma, attachment)
   if (!readableMessage && !readableKnowledge && !readableOwnUpload) {
     throw new DashboardServiceError(404, 'SOURCE_ATTACHMENT_NOT_FOUND', 'source attachment is not available')
   }

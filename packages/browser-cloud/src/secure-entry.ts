@@ -110,6 +110,7 @@ export type SecureEntryRecord = {
   agentId: string
   agentBrowserId: string
   origin: string
+  requestedByUserId: string
   attempts: number
   consumedAt: Date | null
   consumedSessionId: string | null
@@ -132,6 +133,7 @@ export const findSecureEntry = (
       expiresAt: true,
       id: true,
       origin: true,
+      requestedByUserId: true,
     },
   })
 

@@ -49,6 +49,8 @@ const assertDocxArchive = async (bytes: Buffer): Promise<void> => {
   if (!document) refuse('The upload is not a readable Word document')
 }
 
+const SAFE_DOCX_IMAGE_SRC = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/
+
 // Mammoth emits semantic HTML, but explicitly warns that hyperlinks may be
 // untrusted. Retain only its native rich-text vocabulary and inert attributes.
 const safeHtml = (html: string): string => {
@@ -64,9 +66,13 @@ const safeHtml = (html: string): string => {
           if (node.tagName === 'a' && attr.name === 'href') {
             return /^(https?:|mailto:|#)/i.test(attr.value)
           }
-          if (node.tagName === 'img') return ['src', 'alt', 'title'].includes(attr.name)
+          if (node.tagName === 'img') {
+            if (attr.name === 'src') return SAFE_DOCX_IMAGE_SRC.test(attr.value)
+            return attr.name === 'alt' || attr.name === 'title'
+          }
           return ['colspan', 'rowspan'].includes(attr.name) && /^\d{1,3}$/.test(attr.value)
         })
+        if (node.tagName === 'img' && !node.attrs.some(attr => attr.name === 'src')) return []
       }
       return [node]
     })

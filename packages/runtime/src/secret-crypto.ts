@@ -13,6 +13,14 @@ import crypto from 'node:crypto'
 
 const ALGORITHM = 'aes-256-gcm'
 const IV_BYTES = 12
+const AUTH_TAG_BYTES = 16
+
+const decodeHexFixedLength = (value: string, expectedBytes: number, label: string): Buffer => {
+  if (!/^[0-9a-f]+$/i.test(value) || value.length !== expectedBytes * 2) {
+    throw new Error(`[secret-crypto] invalid ${label} length.`)
+  }
+  return Buffer.from(value, 'hex')
+}
 
 export type EncryptedParts = {
   ciphertext: string
@@ -161,13 +169,11 @@ const decryptWithAad = (
   parts: EncryptedParts,
   aad: Buffer,
 ): string => {
-  const decipher = crypto.createDecipheriv(
-    ALGORITHM,
-    key,
-    Buffer.from(parts.iv, 'hex'),
-  )
+  const iv = decodeHexFixedLength(parts.iv, IV_BYTES, 'iv')
+  const authTag = decodeHexFixedLength(parts.authTag, AUTH_TAG_BYTES, 'authTag')
+  const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, { authTagLength: AUTH_TAG_BYTES })
   decipher.setAAD(aad)
-  decipher.setAuthTag(Buffer.from(parts.authTag, 'hex'))
+  decipher.setAuthTag(authTag)
   return decipher.update(parts.ciphertext, 'hex', 'utf8') + decipher.final('utf8')
 }
 
@@ -266,12 +272,10 @@ export const encryptWithKey = (key: Buffer, plaintext: string): EncryptedParts =
 }
 
 export const decryptWithKey = (key: Buffer, parts: EncryptedParts): string => {
-  const decipher = crypto.createDecipheriv(
-    ALGORITHM,
-    key,
-    Buffer.from(parts.iv, 'hex'),
-  )
-  decipher.setAuthTag(Buffer.from(parts.authTag, 'hex'))
+  const iv = decodeHexFixedLength(parts.iv, IV_BYTES, 'iv')
+  const authTag = decodeHexFixedLength(parts.authTag, AUTH_TAG_BYTES, 'authTag')
+  const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, { authTagLength: AUTH_TAG_BYTES })
+  decipher.setAuthTag(authTag)
   return decipher.update(parts.ciphertext, 'hex', 'utf8') + decipher.final('utf8')
 }
 

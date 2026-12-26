@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream'
 
 import sharp from 'sharp'
+import { normalizeMimeType } from './download.js'
 import { type GeneratedThumbnail, renderImageThumbnail } from './thumbnail.js'
 
 /** Read the display dimensions from the stored raster header. */
@@ -38,11 +39,15 @@ export const readRasterDimensions = async (bytes: Buffer): Promise<{ width: numb
 // Only these declared content types are processed; everything else streams
 // through untouched.
 const STRIPPABLE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const STRIPPABLE_FORMATS = new Set(['jpeg', 'png', 'webp'])
+// Matches thumbnail raster ceiling so pixel bombs never allocate ~1 GiB in API replicas.
+const IMAGE_STRIP_MAX_PIXELS = 33_000_000
+const IMAGE_STRIP_MAX_ANIMATED_PAGES = 64
 
 // Images above this size are passed through unchanged (see module docstring).
 export const IMAGE_STRIP_MAX_BYTES = 50 * 1024 * 1024
 
-export const isStrippableImageMime = (mime: string): boolean => STRIPPABLE_MIMES.has(mime)
+export const isStrippableImageMime = (mime: string): boolean => STRIPPABLE_MIMES.has(normalizeMimeType(mime))
 
 export type PreparedImageUpload = {
   body: Readable
@@ -98,13 +103,25 @@ export const prepareImageUpload = async (
     body: Readable.from(original), width: null, height: null, thumbnail: await renderImageThumbnail(original),
   }
   try {
-    const format = (await sharp(original).metadata()).format
-    const pipeline = sharp(original, { animated: true })
+    const metadata = await sharp(original, { limitInputPixels: IMAGE_STRIP_MAX_PIXELS }).metadata()
+    const format = metadata.format
+    if (!format || !STRIPPABLE_FORMATS.has(format)) {
+      return { body: Readable.from(original), width: null, height: null }
+    }
+    const pages = metadata.pages ?? 1
+    const frameHeight = metadata.pageHeight ?? metadata.height ?? 0
+    const frameWidth = metadata.width ?? 0
+    if (
+      pages > IMAGE_STRIP_MAX_ANIMATED_PAGES
+      || (frameWidth > 0 && frameHeight > 0 && frameWidth * frameHeight * pages > IMAGE_STRIP_MAX_PIXELS)
+    ) {
+      return { body: Readable.from(original), width: null, height: null }
+    }
+    const pipeline = sharp(original, { animated: pages > 1, limitInputPixels: IMAGE_STRIP_MAX_PIXELS })
       .rotate() // bake the EXIF orientation into the pixels before stripping it
       .keepIccProfile()
     if (format === 'jpeg') pipeline.jpeg({ quality: 95 })
     else if (format === 'webp') pipeline.webp({ quality: 95 })
-    // png and any mislabeled-but-decodable content keep their input format.
     const { data, info } = await pipeline.toBuffer({ resolveWithObject: true })
     // Derive the preview from the RESULT: already oriented and stripped, so it
     // needs no re-rotate and can never carry back metadata this step removed.

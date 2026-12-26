@@ -20,12 +20,32 @@ import type { Storage } from '../storage/index.js'
  * row that check returned.
  */
 
-// image/svg+xml is an active-content type (it can carry <script>), so it must
-// never be served inline — only raster images and PDFs preview in-browser.
-const INLINE_DISPOSITION_MIMES = new Set(['application/pdf'])
+const MIME_ESSENCE_PATTERN = /^[a-z0-9][a-z0-9.+-]{0,63}\/[a-z0-9][a-z0-9.+-]{0,127}$/
 
 /**
- * Inline preview or save-to-disk, decided from the stored MIME type alone.
+ * Canonicalize a declared MIME string to its bare lowercase `type/subtype`
+ * essence, stripping parameters (`; charset=...`) and falling back to
+ * `application/octet-stream` when malformed.
+ */
+export const normalizeMimeType = (mime: string): string => {
+  const essence = mime.split(';', 1)[0]?.trim().toLowerCase() ?? ''
+  return MIME_ESSENCE_PATTERN.test(essence) ? essence : 'application/octet-stream'
+}
+
+// Strict safe-inline allowlist: only benign raster images and PDFs preview
+// in-browser; active content (`image/svg+xml`, `text/html`, etc.) and any
+// case/parameter variant always download as attachments.
+const INLINE_DISPOSITION_MIMES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'image/avif',
+  'application/pdf',
+])
+
+/**
+ * Inline preview or save-to-disk, decided from the canonicalized MIME type alone.
  *
  * One function, because the answer has to be identical on both routes: the
  * proxy writes it into a `Content-Disposition` header, and the signed URL bakes
@@ -34,8 +54,7 @@ const INLINE_DISPOSITION_MIMES = new Set(['application/pdf'])
  * file's size.
  */
 export const attachmentDisposition = (mime: string): 'attachment' | 'inline' =>
-  (mime.startsWith('image/') && mime !== 'image/svg+xml')
-  || INLINE_DISPOSITION_MIMES.has(mime)
+  INLINE_DISPOSITION_MIMES.has(normalizeMimeType(mime))
     ? 'inline'
     : 'attachment'
 
@@ -106,15 +125,16 @@ export const resolveAttachmentDownload = async (
   options: { minBytes: number },
 ): Promise<AttachmentDownload | null> => {
   const sign = storage.signedDownloadUrl?.bind(storage)
+  const normalizedMime = normalizeMimeType(attachment.mime)
   // Media needs browser range requests even below the ordinary download threshold.
-  const media = attachment.mime.startsWith('audio/') || attachment.mime.startsWith('video/')
+  const media = normalizedMime.startsWith('audio/') || normalizedMime.startsWith('video/')
   if (sign && (media || attachment.sizeBytes >= BigInt(options.minBytes))) {
     try {
       const url = await sign(attachment.storageKey, {
-        disposition: attachmentDisposition(attachment.mime),
+        disposition: attachmentDisposition(normalizedMime),
         expiresInSeconds: SIGNED_DOWNLOAD_EXPIRY_SECONDS,
         filename: attachment.filename,
-        mime: attachment.mime,
+        mime: normalizedMime,
       })
       return {
         attachment,

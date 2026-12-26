@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schemas'
 import { isAdminRole } from '@nessie/schemas'
-import { isSelectedTeam, isTeamGuest, listCustomConnectorScopes } from '@nessie/db'
+import { isSelectedTeam, isTeamGuest, listCustomConnectorScopes, mcpInstanceReachWhere } from '@nessie/db'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
@@ -148,6 +148,16 @@ export const canManageInstanceScope = (
   if (scopeType === 'team' && access.managesSelectedTeam && access.selectedTeamId === scopeId) return true
   return scopeType === 'user' && scopeId === userId
 }
+
+export const toolRegistryInstanceVisibilityWhere = (
+  access: McpUserAccess,
+  userId: string,
+): Prisma.ToolRegistryEntryWhereInput => ({
+  OR: [
+    { mcpInstanceId: null },
+    { mcpInstance: { is: mcpInstanceReachWhere({ userId, ...access }) } },
+  ],
+})
 
 export const canAccessInstanceScope = (
   access: Partial<McpUserAccess>,

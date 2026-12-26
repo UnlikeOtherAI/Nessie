@@ -389,6 +389,9 @@ const isUsablePending = (value: unknown): value is PendingExternalAuth => {
   if (pending.returnPath !== undefined && sanitizeReturnPath(pending.returnPath) === undefined) {
     return false
   }
+  if (pending.successPath !== undefined && sanitizeReturnPath(pending.successPath) === undefined) {
+    return false
+  }
   if (pending.organizationId !== undefined
     && (typeof pending.organizationId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(pending.organizationId))) {
     return false

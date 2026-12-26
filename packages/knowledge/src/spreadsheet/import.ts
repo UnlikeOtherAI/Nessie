@@ -222,6 +222,30 @@ export const stageSpreadsheetImport = async (
  * exactly as a restore does, so any pane already open on the empty page
  * re-bootstraps instead of trying to apply diffs it cannot have.
  */
+const readBoundedImportStream = async (
+  stream: NodeJS.ReadableStream,
+  maxBytes: number,
+  pageId: string,
+): Promise<Buffer> => {
+  const chunks: Buffer[] = []
+  let totalBytes = 0
+  for await (const chunk of stream) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : typeof chunk === 'string' ? Buffer.from(chunk) : Buffer.from(chunk)
+    totalBytes += buf.byteLength
+    if (totalBytes > maxBytes) {
+      if ('destroy' in stream && typeof (stream as Readable).destroy === 'function') {
+        ;(stream as Readable).destroy()
+      }
+      throw tooLarge(
+        `Spreadsheet file exceeds the ${Math.round(maxBytes / (1024 * 1024))} MiB import limit`,
+        { pageId, maxBytes },
+      )
+    }
+    chunks.push(buf)
+  }
+  return Buffer.concat(chunks)
+}
+
 export const completeSpreadsheetImport = async (
   deps: SpreadsheetServiceDeps,
   input: {
@@ -235,10 +259,13 @@ export const completeSpreadsheetImport = async (
 ): Promise<{ versionId: string; warnings: XlsxImportWarning[] }> => {
   const opened = await deps.fileService.openStream(input.attachmentId, input.organizationId)
   if (!opened) throw invalidRequest('The uploaded file could not be read', { pageId: input.pageId })
-  const chunks: Buffer[] = []
-  for await (const chunk of opened.stream) chunks.push(Buffer.from(chunk as Buffer))
+  const rawBytes = await readBoundedImportStream(
+    opened.stream,
+    SPREADSHEET_IMPORT_LIMITS.maxImportBytes,
+    input.pageId,
+  )
 
-  const { workbook, warnings } = workbookFromUpload(input.filename, Buffer.concat(chunks))
+  const { workbook, warnings } = workbookFromUpload(input.filename, rawBytes)
   const bytes = Buffer.from(workbook.model.toBytes())
   const sheetNames = workbook.model.sheets().map((sheet) => sheet.name)
 
@@ -389,8 +416,11 @@ export const stageFileConversion = async (
   })
   const opened = await deps.fileService.openStream(attachmentId, input.organizationId)
   if (!opened) throw invalidRequest('That file could not be read', { pageId: input.pageId })
-  const chunks: Buffer[] = []
-  for await (const chunk of opened.stream) chunks.push(Buffer.from(chunk as Buffer))
+  const rawBytes = await readBoundedImportStream(
+    opened.stream,
+    SPREADSHEET_IMPORT_LIMITS.maxImportBytes,
+    input.pageId,
+  )
 
   const staged = await stageSpreadsheetImport(deps, {
     organizationId: input.organizationId,
@@ -398,7 +428,7 @@ export const stageFileConversion = async (
     projectId: page.projectId,
     title: input.title ?? page.title,
     filename: attachment?.filename ?? page.title,
-    bytes: Buffer.concat(chunks),
+    bytes: rawBytes,
     parentPageId: page.parentPageId,
     taskId: page.taskId,
     actor: input.actor,

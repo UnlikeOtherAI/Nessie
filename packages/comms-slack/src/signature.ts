@@ -37,8 +37,11 @@ export const verifySlackSignature = (input: SlackSignatureInput): void => {
     throw new SlackSignatureError('missing')
   }
 
+  if (!/^\d+$/.test(input.timestamp)) {
+    throw new SlackSignatureError('missing')
+  }
   const timestampSeconds = Number.parseInt(input.timestamp, 10)
-  if (!Number.isFinite(timestampSeconds)) {
+  if (!Number.isSafeInteger(timestampSeconds)) {
     throw new SlackSignatureError('missing')
   }
   const skewSeconds = Math.abs(input.nowMs / 1000 - timestampSeconds)

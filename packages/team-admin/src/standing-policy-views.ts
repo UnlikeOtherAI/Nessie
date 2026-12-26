@@ -1,3 +1,4 @@
+import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -23,7 +24,7 @@ import {
 } from '@nessie/schemas'
 
 import type { TicketPersonNames } from './ticket-actor-display.js'
-import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
+import { isProjectAccessibleToUser, projectInTeamWhere, projectOwningTeamId } from './project-structure.js'
 import { agentTriggerScopeWhere } from './trigger-lifecycle.js'
 import { ticketWorkThreadTitle } from './ticket-work-thread.js'
 
@@ -84,10 +85,29 @@ const cardLocationOf = async (
 /** A ticket trigger's machine access, for someone who may read its page; null when it is no ticket trigger here. */
 export const loadTriggerMachineAccess = async (
   prisma: PrismaClient,
-  input: { organizationId: string; triggerId: string; viewerUserId: string; personNames?: TicketPersonNames },
+  input: {
+    organizationId: string
+    teamId?: string
+    triggerId: string
+    viewerUserId: string
+    personNames?: TicketPersonNames
+  },
 ): Promise<TriggerMachineAccessView | null> => {
   const trigger = await prisma.agentTrigger.findFirst({
-    where: agentTriggerScopeWhere({ organizationId: input.organizationId, triggerId: input.triggerId }),
+    where: {
+      AND: [
+        agentTriggerScopeWhere({ organizationId: input.organizationId, triggerId: input.triggerId }),
+        ...(input.teamId
+          ? [{
+              OR: [
+                { agent: agentInTeamWhere(input.teamId, input.viewerUserId) },
+                { scopeProject: { is: projectInTeamWhere(input.teamId, input.viewerUserId) } },
+                { targetChannel: { is: channelInTeamWhere(input.teamId, input.viewerUserId) } },
+              ],
+            }]
+          : []),
+      ],
+    },
     select: { config: true, id: true, type: true },
   })
   if (!trigger || trigger.type !== 'ticket_changed') return null

@@ -13,6 +13,7 @@ import {
 } from '@nessie/retrieval'
 import type { Pool } from 'pg'
 import { applyLocalLearningEvent } from './learning-lifecycle.js'
+import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
 
 type Queryable = Pick<Pool, 'query'>
 
@@ -48,6 +49,7 @@ export type RecordRecallSignalInput = {
   recallId: string
   organizationId: string
   requesterUserId: string
+  teamId?: string | null
   userSignal: ThoughtRecallUserSignal
 }
 
@@ -89,99 +91,104 @@ export const recordRecallSignal = async (
   input: RecordRecallSignalInput,
   db: Queryable,
 ): Promise<boolean> => {
+  const teamClause = input.teamId ? `AND ${thoughtInTeamSql(5)}` : ''
+  const params: unknown[] = [
+    input.userSignal,
+    input.recallId,
+    input.organizationId,
+    input.requesterUserId,
+    ...(input.teamId ? [input.teamId] : []),
+  ]
   const result = await db.query(
     `UPDATE thought_recalls AS tr
      SET user_signal = $1
-     FROM thoughts AS t
+     FROM thoughts AS th
+     ${THOUGHT_TEAM_JOINS_SQL}
      WHERE tr.id = $2
-       AND tr.thought_id = t.id
-       AND t.organization_id = $3
+       AND tr.thought_id = th.id
+       AND th.organization_id = $3
+       ${teamClause}
        AND (tr.requester_user_id IS NULL OR tr.requester_user_id = $4::uuid)
        AND thought_requester_has_access(
          $4::uuid,
          resolve_thought_audience_type(
-           t.audience_type,
-           t.visibility,
-           t.owner_type,
-           t.owner_id,
-           t.user_id,
-           t.organization_id,
-           t.project_id,
-           t.team_id,
-           t.channel_id
+           th.audience_type,
+           th.visibility,
+           th.owner_type,
+           th.owner_id,
+           th.user_id,
+           th.organization_id,
+           th.project_id,
+           th.team_id,
+           th.channel_id
          ),
          resolve_thought_audience_id(
-           t.audience_id,
+           th.audience_id,
            resolve_thought_audience_type(
-             t.audience_type,
-             t.visibility,
-             t.owner_type,
-             t.owner_id,
-             t.user_id,
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id
+             th.audience_type,
+             th.visibility,
+             th.owner_type,
+             th.owner_id,
+             th.user_id,
+             th.organization_id,
+             th.project_id,
+             th.team_id,
+             th.channel_id
            ),
-           t.organization_id,
-           t.project_id,
-           t.team_id,
-           t.channel_id,
-           t.user_id,
-           t.owner_type,
-           t.owner_id
+           th.organization_id,
+           th.project_id,
+           th.team_id,
+           th.channel_id,
+           th.user_id,
+           th.owner_type,
+           th.owner_id
          ),
-         t.organization_id
+         th.organization_id
        )
        AND (
          tr.output_audience_type IS NULL
          OR tr.output_audience_id IS NULL
          OR thought_audience_compatible_with_output(
            resolve_thought_audience_type(
-             t.audience_type,
-             t.visibility,
-             t.owner_type,
-             t.owner_id,
-             t.user_id,
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id
+             th.audience_type,
+             th.visibility,
+             th.owner_type,
+             th.owner_id,
+             th.user_id,
+             th.organization_id,
+             th.project_id,
+             th.team_id,
+             th.channel_id
            ),
            resolve_thought_audience_id(
-             t.audience_id,
+             th.audience_id,
              resolve_thought_audience_type(
-               t.audience_type,
-               t.visibility,
-               t.owner_type,
-               t.owner_id,
-               t.user_id,
-               t.organization_id,
-               t.project_id,
-               t.team_id,
-               t.channel_id
+               th.audience_type,
+               th.visibility,
+               th.owner_type,
+               th.owner_id,
+               th.user_id,
+               th.organization_id,
+               th.project_id,
+               th.team_id,
+               th.channel_id
              ),
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id,
-             t.user_id,
-             t.owner_type,
-             t.owner_id
+             th.organization_id,
+             th.project_id,
+             th.team_id,
+             th.channel_id,
+             th.user_id,
+             th.owner_type,
+             th.owner_id
            ),
            tr.output_audience_type,
            tr.output_audience_id,
-           t.organization_id
+           th.organization_id
          )
        )
-       AND t.deleted_at IS NULL
+       AND th.deleted_at IS NULL
      RETURNING tr.id`,
-    [
-      input.userSignal,
-      input.recallId,
-      input.organizationId,
-      input.requesterUserId,
-    ],
+    params,
   )
 
   return result.rowCount !== null && result.rowCount > 0

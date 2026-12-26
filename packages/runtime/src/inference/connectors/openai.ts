@@ -146,6 +146,32 @@ export const createOpenAiLikeConnector = (
     tools: mapToolsToOpenAi(request.tools),
   })
 
+  const EMBED_TIMEOUT_MS = 60_000
+
+  const requestEmbeddings = async (
+    body: Record<string, unknown>,
+    requestHeaders?: Record<string, string>,
+  ): Promise<Response> => {
+    const init: RequestInit = {
+      body: JSON.stringify(body),
+      headers: { ...requestHeaders, ...headers },
+      method: 'POST',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
+    }
+    return pinnedTransport
+      ? safeFetch(
+        new URL('embeddings', `${baseUrl.replace(/\/+$/, '')}/`),
+        init,
+        {
+          ...options.pinnedFetchOptions,
+          credentialsPresent: true,
+          maxRedirects: 0,
+        },
+      )
+      : fetch(`${baseUrl}/embeddings`, init)
+  }
+
   return {
     provider,
 
@@ -161,7 +187,7 @@ export const createOpenAiLikeConnector = (
         }
         const response = pinnedTransport
           ? await safeFetch(
-            new URL('/models', `${baseUrl.replace(/\/+$/, '')}/`),
+            new URL('models', `${baseUrl.replace(/\/+$/, '')}/`),
             init,
             {
               ...options.pinnedFetchOptions,
@@ -213,15 +239,14 @@ export const createOpenAiLikeConnector = (
       const model = request.model ?? DEFAULT_EMBEDDING_MODEL
 
       try {
-        const response = await fetch(`${baseUrl}/embeddings`, {
-          body: JSON.stringify({
+        const response = await requestEmbeddings(
+          {
             dimensions: EMBEDDING_DIMENSIONS,
             input: request.input.slice(0, 8000),
             model,
-          }),
-          headers: { ...request.requestHeaders, ...headers },
-          method: 'POST',
-        })
+          },
+          request.requestHeaders,
+        )
 
         if (!response.ok) {
           throw await providerHttpError({
@@ -272,15 +297,14 @@ export const createOpenAiLikeConnector = (
       const model = request.model ?? DEFAULT_EMBEDDING_MODEL
 
       try {
-        const response = await fetch(`${baseUrl}/embeddings`, {
-          body: JSON.stringify({
+        const response = await requestEmbeddings(
+          {
             dimensions: EMBEDDING_DIMENSIONS,
             input: request.input.map((text) => text.slice(0, 8000)),
             model,
-          }),
-          headers: { ...request.requestHeaders, ...headers },
-          method: 'POST',
-        })
+          },
+          request.requestHeaders,
+        )
 
         if (!response.ok) {
           throw await providerHttpError({

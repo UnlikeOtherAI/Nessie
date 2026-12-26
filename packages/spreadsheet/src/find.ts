@@ -8,6 +8,7 @@ import { cellA1, rectangleOf } from './a1.js'
 import { SpreadsheetEngineError, type SpreadsheetEngineModel } from './engine.js'
 import { formulaParses, isFormula, type TokenizeOptions } from './formula-shift.js'
 import { usedRange } from './read.js'
+import { isSafeRegexPattern } from './regex-safety.js'
 import { runPaused, summaryOf } from './write.js'
 
 // Find and replace over a workbook, a sheet or a range. Find reads formatted
@@ -57,29 +58,18 @@ function rejected(message: string): SpreadsheetEngineError {
   return new SpreadsheetEngineError(SPREADSHEET_ERROR_CODES.batchRejected, message)
 }
 
-// No RE2 in this repo, so the accepted subset is the one a backtracking engine
-// cannot blow up on: no nested quantifier, no backreference, no lookaround, and
-// a bounded pattern length. Anything else is refused rather than run.
-const UNSAFE_REGEX = [
-  /\\[1-9]/, // backreference
-  /\(\?[=!<]/, // lookaround
-  /[*+?}]\s*[*+]/, // quantified quantifier
-  /\)[*+]\s*[*+?{]/,
-  /\([^)]*[*+][^)]*\)[*+{]/, // a quantifier inside a quantified group
-]
+const FIND_SCAN_TIME_BUDGET_MS = 2_000
 
 export function compileQuery(options: FindOptions): (text: string) => boolean {
   const { query } = options
   if (query === '') throw rejected('find needs a non-empty query')
   if (query.length > 1000) throw rejected('a find query is limited to 1000 characters')
   if (options.regex) {
-    for (const unsafe of UNSAFE_REGEX) {
-      if (unsafe.test(query)) {
-        throw new SpreadsheetEngineError(
-          SPREADSHEET_ERROR_CODES.unsupportedFeature,
-          'this pattern can backtrack exponentially; nested quantifiers, backreferences and lookaround are not supported',
-        )
-      }
+    if (!isSafeRegexPattern(query)) {
+      throw new SpreadsheetEngineError(
+        SPREADSHEET_ERROR_CODES.unsupportedFeature,
+        'this pattern can backtrack exponentially; nested quantifiers, backreferences and lookaround are not supported',
+      )
     }
     let expression: RegExp
     try {
@@ -114,12 +104,17 @@ function scopeRanges(
 export function findInWorkbook(model: SpreadsheetEngineModel, options: FindOptions): FindResult {
   const test = compileQuery(options)
   const limit = options.limit ?? FIND_MATCH_LIMIT
+  const deadline = performance.now() + FIND_SCAN_TIME_BUDGET_MS
   const matches: SpreadsheetMatch[] = []
   let scanned = 0
   let truncated = false
   for (const target of scopeRanges(model, options.scope ?? { kind: 'workbook' })) {
     for (let row = target.range.r0; row <= target.range.r1 && !truncated; row++) {
       for (let column = target.range.c0; column <= target.range.c1; column++) {
+        if ((scanned & 255) === 255 && performance.now() > deadline) {
+          truncated = true
+          break
+        }
         scanned++
         const text = options.inFormulas
           ? (model.cellContent(target.sheet, row, column) ?? '')

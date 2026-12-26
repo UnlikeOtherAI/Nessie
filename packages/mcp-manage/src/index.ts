@@ -97,3 +97,4 @@ export * from './first-party-connection.js'
 export * from './project-setup.js'
 
 export { applyDevT3Organize, devT3OrganizeError, readBackDevT3Organize, t3ThreadWorking } from './dev-t3-organize.js'
+export { toolRegistryInstanceVisibilityWhere } from './mcp-user-access.js'

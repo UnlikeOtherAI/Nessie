@@ -25,6 +25,7 @@ import {
   thumbnailStorageKey,
 } from './attachment-thumbnails.js'
 import {
+  normalizeMimeType,
   resolveAttachmentDownload,
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
@@ -72,6 +73,7 @@ export type { SetThumbnailInput } from './attachment-thumbnails.js'
 export {
   type AttachmentDownload,
   attachmentDisposition,
+  normalizeMimeType,
   SIGNED_DOWNLOAD_EXPIRY_SECONDS,
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
@@ -113,6 +115,7 @@ export const createFileService = (deps: {
   const storeFile = async (
     input: StoreFileInput, preserveStoredBytes = false,
   ): ReturnType<FileService['store']> => {
+    const mime = normalizeMimeType(input.mime)
     const scope = budgetScope(input.organizationId, input.scope)
     // Advisory pre-check: rejects when already over the cap before we read bytes.
     const pre = await checkStorageQuota(prisma, scope, 0)
@@ -130,7 +133,7 @@ export const createFileService = (deps: {
     // Preview derived from the same buffered bytes the strip step already
     // holds — no second decode, no queued job for the common chat photo.
     let thumbnail: GeneratedThumbnail | null = null
-    if (isStrippableImageMime(input.mime)
+    if (isStrippableImageMime(mime)
       && (preserveStoredBytes || await shouldStripImageMetadata(input.organizationId))) {
       const prepared = await prepareImageUpload(body, preserveStoredBytes ? 'stored-copy' : 'upload')
       body = prepared.body
@@ -146,7 +149,7 @@ export const createFileService = (deps: {
     let bytesWritten: number
     try {
       const result = await storage.putStream(storageKey, hashed?.stream ?? body, {
-        mime: input.mime,
+        mime,
         abortSignal: input.abortSignal,
       })
       bytesWritten = result.bytesWritten
@@ -228,8 +231,8 @@ export const createFileService = (deps: {
               executorCommandId: input.executorCommand?.id ?? null,
               contentDigest: input.executorCommand?.contentDigest ?? null,
               contentByteLength: input.executorCommand?.contentByteLength ?? null,
-              kind: kindFromMime(input.mime),
-              mime: input.mime,
+              kind: kindFromMime(mime),
+              mime,
               filename: input.filename,
               sizeBytes: BigInt(bytesWritten),
               storageKey,

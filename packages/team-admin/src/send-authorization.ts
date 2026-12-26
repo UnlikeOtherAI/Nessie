@@ -184,7 +184,7 @@ export const grantSendAuthorization = async (
 
 export const revokeSendAuthorization = async (
   prisma: PrismaClient,
-  input: { organizationId: string; grantId: string; userId: string },
+  input: { organizationId: string; grantId: string; teamId?: string; userId: string },
   now: Date = new Date(),
 ): Promise<boolean> => {
   const result = await prisma.sendAuthorizationGrant.updateMany({
@@ -193,7 +193,10 @@ export const revokeSendAuthorization = async (
       organizationId: input.organizationId,
       revokedAt: null,
       // Only the mailbox owner may revoke; the grant was theirs to give.
-      connection: { ownerUserId: input.userId },
+      connection: {
+        ownerUserId: input.userId,
+        ...(input.teamId ? { teamId: input.teamId } : {}),
+      },
     },
     data: { revokedAt: now },
   })
@@ -217,7 +220,7 @@ export type SendGrantRecord = {
 
 export const listSendAuthorizations = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId?: string; userId: string },
   now: Date = new Date(),
 ): Promise<SendGrantRecord[]> => {
   const rows = await prisma.sendAuthorizationGrant.findMany({
@@ -225,7 +228,10 @@ export const listSendAuthorizations = async (
       organizationId: input.organizationId,
       revokedAt: null,
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      connection: { ownerUserId: input.userId },
+      connection: {
+        ownerUserId: input.userId,
+        ...(input.teamId ? { teamId: input.teamId } : {}),
+      },
     },
     select: {
       id: true,

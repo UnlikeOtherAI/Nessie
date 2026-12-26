@@ -27,6 +27,7 @@ import {
   DEEP_WATER_RUN_UPDATE_TOOL_ID,
 } from '@nessie/runtime'
 import { DeepWaterActiveRunRevocationError, guardDeepWaterPolicyRevocation } from './deepwater-revocation-guard.js'
+import { assertRegistryEntryInstanceInScope } from './agent-tool-policy-scope.js'
 
 export const REGISTRY_ENTRY_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -57,6 +58,7 @@ export const registryEntrySelect = {
   metadata: true,
   mcpInstance: {
     select: {
+      audienceTeamId: true,
       id: true,
       scopeId: true,
       scopeType: true,
@@ -119,6 +121,7 @@ const requireExplicitEntry = async (
       'Tool registry entry not found.',
     )
   }
+  await assertRegistryEntryInstanceInScope(prisma, entry.mcpInstance, input)
   if (!registryEntryRequiresExplicitPolicy(entry)) {
     throw new AgentToolPolicyError(
       AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_EXPLICIT,

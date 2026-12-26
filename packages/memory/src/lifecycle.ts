@@ -147,11 +147,36 @@ export const getExperienceStats = async (
   /** The selected team: only decisions recorded on its thoughts are counted. */
   teamId: string,
   pool: Pool,
+  requesterUserId?: string,
 ): Promise<ExperienceStats> => {
-  const whereClause = actorId
-    ? `WHERE r.organization_id = $1 AND ${thoughtInTeamSql(2)} AND r.actor_id = $3`
-    : `WHERE r.organization_id = $1 AND ${thoughtInTeamSql(2)}`
-  const params = actorId ? [organizationId, teamId, actorId] : [organizationId, teamId]
+  const params: unknown[] = [organizationId, teamId]
+  const clauses: string[] = ['r.organization_id = $1', thoughtInTeamSql(2), 'th.deleted_at IS NULL']
+  if (actorId) {
+    params.push(actorId)
+    clauses.push(`r.actor_id = $${params.length}`)
+  }
+  if (requesterUserId) {
+    params.push(requesterUserId)
+    const idx = params.length
+    clauses.push(`thought_requester_has_access(
+      $${idx}::uuid,
+      resolve_thought_audience_type(
+        th.audience_type, th.visibility, th.owner_type, th.owner_id, th.user_id,
+        th.organization_id, th.project_id, th.team_id, th.channel_id
+      ),
+      resolve_thought_audience_id(
+        th.audience_id,
+        resolve_thought_audience_type(
+          th.audience_type, th.visibility, th.owner_type, th.owner_id, th.user_id,
+          th.organization_id, th.project_id, th.team_id, th.channel_id
+        ),
+        th.organization_id, th.project_id, th.team_id, th.channel_id,
+        th.user_id, th.owner_type, th.owner_id
+      ),
+      th.organization_id
+    )`)
+  }
+  const whereClause = `WHERE ${clauses.join(' AND ')}`
 
   const result = await pool.query(
     `SELECT

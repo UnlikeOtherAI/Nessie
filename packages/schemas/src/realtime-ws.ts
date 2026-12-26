@@ -130,21 +130,23 @@ export const WsScopeSchema = z.union([
 ])
 export type WsScope = z.infer<typeof WsScopeSchema>
 
+export const MAX_WS_SCOPES_PER_FRAME = 100
+
 export const WsSubscribeSchema = z.object({
   type: z.literal('subscribe'),
-  scopes: z.array(WsScopeSchema),
+  scopes: z.array(WsScopeSchema).max(MAX_WS_SCOPES_PER_FRAME),
 })
 export type WsSubscribe = z.infer<typeof WsSubscribeSchema>
 
 export const WsSetSubscriptionsSchema = z.object({
   type: z.literal('set_subscriptions'),
-  scopes: z.array(WsScopeSchema),
+  scopes: z.array(WsScopeSchema).max(MAX_WS_SCOPES_PER_FRAME),
 })
 export type WsSetSubscriptions = z.infer<typeof WsSetSubscriptionsSchema>
 
 export const WsUnsubscribeSchema = z.object({
   type: z.literal('unsubscribe'),
-  scopes: z.array(WsScopeSchema),
+  scopes: z.array(WsScopeSchema).max(MAX_WS_SCOPES_PER_FRAME),
 })
 export type WsUnsubscribe = z.infer<typeof WsUnsubscribeSchema>
 

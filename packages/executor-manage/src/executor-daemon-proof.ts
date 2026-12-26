@@ -117,6 +117,7 @@ export const requireDaemonExecutor = async (
       scopeKind: true,
       id: true,
       lastSeenAt: true,
+      localMcpObservedAt: true,
       builderellaObservedAt: true,
       t3LocalBridgeObservedAt: true,
       t3LocalBridgeEnvironmentId: true,

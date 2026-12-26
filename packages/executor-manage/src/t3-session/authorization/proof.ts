@@ -1,4 +1,11 @@
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
+
+const safeDigestEqual = (left: unknown, right: string): boolean => {
+  if (typeof left !== 'string') return false
+  const leftBuf = Buffer.from(left, 'utf8')
+  const rightBuf = Buffer.from(right, 'utf8')
+  return leftBuf.length === rightBuf.length && timingSafeEqual(leftBuf, rightBuf)
+}
 import { calculateJwkThumbprint, decodeProtectedHeader, importJWK, jwtVerify } from 'jose'
 import { T3EnvironmentError } from './errors.js'
 
@@ -26,10 +33,12 @@ export const verifyT3Dpop = async (input: {
     if (payload.htm !== input.method || payload.htu !== target.href
       || !Number.isSafeInteger(payload.iat) || Math.abs(now.getTime() / 1000 - payload.iat!) > 60
       || typeof payload.jti !== 'string' || payload.jti.length < 1 || payload.jti.length > 200) throw Error('claims')
-    if (input.accessToken !== undefined && payload.ath !== createHash('sha256')
-      .update(input.accessToken).digest('base64url')) throw Error('ath')
+    if (
+      input.accessToken !== undefined
+      && !safeDigestEqual(payload.ath, createHash('sha256').update(input.accessToken).digest('base64url'))
+    ) throw Error('ath')
     const thumbprint = await calculateJwkThumbprint(jwk, 'sha256')
-    if (input.expectedThumbprint && thumbprint !== input.expectedThumbprint) throw Error('thumbprint')
+    if (input.expectedThumbprint && !safeDigestEqual(thumbprint, input.expectedThumbprint)) throw Error('thumbprint')
     return Object.freeze({ thumbprint, jtiHash: t3CredentialHash(payload.jti),
       expiresAt: new Date((payload.iat! + 61) * 1000), [proofSeal]: true as const })
   } catch {

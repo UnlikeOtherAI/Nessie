@@ -141,6 +141,7 @@ export const viewerMaySeeAgentBrowser = async (
     select: { principalUserId: true, logins: { select: { teamShareConfirmedAt: true, userId: true } } },
   })
   if (!browser) return false
+  if (browser.principalUserId !== null && browser.principalUserId !== input.viewerId) return false
   const status = loginStatusOf(browser)
   if (!status.permitsSensitiveUse) return false
   if (status.kind === 'unsigned' || status.kind === 'team') return true

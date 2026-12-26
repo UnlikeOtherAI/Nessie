@@ -263,16 +263,16 @@ export const reportExecutorHeartbeat = async (
       && sampled && +now - +sampled <= 30_000 && +sampled - +now <= 5_000
     const retired = await retireT3DevSlots(tx, executor.id,
       complete ? sampled : null, complete ? dev.activeT3ThreadIds! : null, now)
+    const newerHeartbeat = !executor.lastSeenAt || observedAt > executor.lastSeenAt
+    const newerLocalMcp = !executor.localMcpObservedAt || observedAt > executor.localMcpObservedAt
     // The report this one replaces, for the session intake to compare against.
-    const previousLocalMcp = input.localMcp === undefined
+    const previousLocalMcp = input.localMcp === undefined || !newerLocalMcp
       ? null
       : (await tx.executor.findUnique({ where: { id: executor.id }, select: { localMcp: true } }))?.localMcp ?? null
     const updated = await tx.executor.update({
       where: { id: executor.id },
       data: {
-        lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt
-          ? observedAt
-          : executor.lastSeenAt,
+        lastSeenAt: newerHeartbeat ? observedAt : executor.lastSeenAt,
         ...monitor.data,
         ...(newer && (dashboard || executor.builderellaObservedAt) ? {
           builderellaObservedAt: observedAt,
@@ -293,17 +293,19 @@ export const reportExecutorHeartbeat = async (
         // observation with nothing would destroy the only thing we know.
         // The same holds for the coding bridge's sessions within a report that
         // was taken without them: the last list stays until one replaces it.
-        ...(input.localMcp === undefined
+        ...(input.localMcp === undefined || !newerLocalMcp
           ? {}
           : {
               localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
               localMcpObservedAt: observedAt,
             }),
         // Every heartbeat states the owner's pause: present means paused (since
-        // the first report that said so), absent means not. Nessie routes
-        // nothing to a paused computer (`owner_paused`) and shows it as
-        // "Paused on the computer"; the status stays the computer's presence.
-        ownerPausedAt: input.ownerPaused === true ? executor.ownerPausedAt ?? observedAt : null,
+        // the first report that said so), absent means not. Only a newer
+        // heartbeat may transition ownerPausedAt so a replayed older packet
+        // within the freshness window cannot un-pause the computer.
+        ...(newerHeartbeat
+          ? { ownerPausedAt: input.ownerPaused === true ? executor.ownerPausedAt ?? observedAt : null }
+          : {}),
         status: executor.status === 'offline' ? 'online' : executor.status,
         statusDetail: executor.status === 'offline'
           ? 'Authenticated executor daemon connected.'
@@ -315,7 +317,10 @@ export const reportExecutorHeartbeat = async (
     // existing row takes it: the handshake is the one path that creates one.
     if (input.folderSync !== undefined) {
       await tx.executorFolderSync.updateMany({
-        where: { executorId: executor.id },
+        where: {
+          executorId: executor.id,
+          OR: [{ heartbeatSummaryAt: null }, { heartbeatSummaryAt: { lt: observedAt } }],
+        },
         data: { heartbeatSummary: input.folderSync, heartbeatSummaryAt: observedAt },
       })
     }

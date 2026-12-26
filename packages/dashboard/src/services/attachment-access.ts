@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox, canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
   type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
@@ -259,7 +259,9 @@ const canAccessCommsCustomerPicture = async (
     && !await isTeamGuest(prisma, input)
 }
 
-const isFinancePrivateAttachment = async (prisma: PrismaClient, attachmentId: string): Promise<boolean> => {
+type RelinkPrisma = PrismaClient | Prisma.TransactionClient
+
+const isFinancePrivateAttachment = async (prisma: RelinkPrisma, attachmentId: string): Promise<boolean> => {
   const [artifact, receipt, statement] = await Promise.all([
     prisma.financeNativeArtifactOutput.count({ where: { attachmentId } }),
     prisma.financeCashReceipt.count({ where: { originalAttachmentId: attachmentId } }),
@@ -280,7 +282,7 @@ const isFinancePrivateAttachment = async (prisma: PrismaClient, attachmentId: st
  * `canAccessAttachment`, which only answers whether the caller may read it.
  */
 export const isRelinkableAttachment = async (
-  prisma: PrismaClient,
+  prisma: RelinkPrisma,
   attachment: { id: string; executorCommandId?: string | null; commsMessageId?: string | null },
 ): Promise<boolean> => {
   if (attachment.executorCommandId || attachment.commsMessageId) return false
