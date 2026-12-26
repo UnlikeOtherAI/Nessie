@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Let another system post into the channel. See <webhooks>channel webhooks</webhooks>."
     ],
     "after": [
-      "Under <strong>Archive or delete</strong>, <strong>Archive</strong> hides the channel from the list and <strong>Unarchive</strong> brings it back. Another channel may take the name while it is archived, and then it cannot be restored under that name. <strong>Delete</strong> removes the channel for everyone in it and cannot be undone."
+      "Under <strong>Archive or delete</strong>, <strong>Archive</strong> hides the channel from the list and <strong>Unarchive</strong> brings it back. To find an archived channel, open <strong>Archived channels</strong> at the end of the Channels menu, choose the channel and open its details. Another channel may take the name while it is archived, and then it cannot be restored under that name. <strong>Delete</strong> removes the channel for everyone in it and cannot be undone."
     ]
   },
   "announcements": {

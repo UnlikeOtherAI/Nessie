@@ -39,6 +39,7 @@ const makeInput = (overrides: Partial<ChannelsMenuInput> = {}): ChannelsMenuInpu
   onOpenCreateProject: () => {},
   onOpenPersonalAssistant: () => {},
   onOpenProjectSettings: () => {},
+  onToggleArchivedChannels: () => {},
   onToggleStar: () => {},
   openFromMenu: () => {},
   pathname: '/channels/inbox',

@@ -76,6 +76,7 @@ const renderChannelsMenu = (shown: Partial<ChannelsMenuInput>): string =>
               onOpenCreateProject: nothing,
               onOpenPersonalAssistant: nothing,
               onOpenProjectSettings: nothing,
+              onToggleArchivedChannels: nothing,
               onToggleStar: nothing,
               pathname: '/threads',
               personalAssistantAgent: null,
