@@ -89,7 +89,7 @@ import SwiftUI
             @unknown default: continue
             }
             try Task.checkCancellation()
-            guard let item = try? JSONDecoder().decode(ChatValue.self, from: data) else { continue }
+            guard let item = ChatValue.decodeJSON(data) else { continue }
             if item["type"].text == "subscribed" {
               delay = 1
               api.noteMutation()

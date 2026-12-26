@@ -12,7 +12,7 @@ import { BookableFields, CrewFields, PlaceFields } from '../components/features/
 import { useCalendarWords, type CalendarWords } from '../components/features/calendar/useCalendarWords'
 import { useResourceDraft } from '../components/features/calendar/useResourceDraft'
 import { TeamCalendarHelpRail } from '../components/features/team-calendar/TeamCalendarHelpRail'
-import { ConfirmDialog } from '../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../components/shared/ConfirmMutationDialog'
 import { EmptyState } from '../components/shared/EmptyState'
 import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
 import { PageBody } from '../components/shared/PageBody'
@@ -71,11 +71,11 @@ const ResourceFrame = ({ kind, row, query, thing, start, onRename, children }: F
           ) : <EmptyState title={t('resource.gone')}>{t('resource.goneHelp')}</EmptyState>}
         </CalendarProblem>
       </PageBody>
-      <ConfirmDialog
-        body={t(`resource.removeHelp.${kind}`)} cancelLabel={t('cancel')} confirmLabel={t('remove')} destructive
-        onCancel={() => setRemoving(false)}
-        onConfirm={() => remove.mutate(row?.id ?? '', { onSuccess: () => { void openRoute(back, { replace: true }) } })}
-        open={removing} pending={remove.isPending} title={t('resource.removeAsk', { name: row?.name ?? '' })}
+      <ConfirmMutationDialog
+        body={t(`resource.removeHelp.${kind}`)} cancelLabel={t('cancel')} confirmLabel={t('remove')}
+        errorFallback={t('problem.failed')} mutation={remove} onClose={() => setRemoving(false)}
+        onSuccess={() => { void openRoute(back, { replace: true }) }}
+        open={removing} title={t('resource.removeAsk', { name: row?.name ?? '' })} variables={row?.id ?? null}
       />
     </HelpRailLayout>
   )

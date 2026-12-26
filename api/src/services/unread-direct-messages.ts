@@ -175,15 +175,28 @@ const listUnreadChannels = async (
     })
     const meta = { type: channel.type, projectId: channel.projectId, project: channel.project }
     if (channelId) return unreadThreads.map(({ messageId, count }) => ({
-      dmUserId, id: channel.id, label: channel.label, previewIds: [messageId], unreadCount: count, meta,
+      dmUserId, id: channel.id, label: channel.label, meta, previewIds: [messageId], unreadCount: count,
     }))
     const previewIds = unreadThreads.flatMap(thread =>
       !directOnly || thread.id === defaultThreadId ? [thread.messageId] : [])
     const unreadCount = unreadThreads.reduce((total, thread) => total + thread.count, 0)
     return previewIds.length > 0
-      ? [{ dmUserId, id: channel.id, label: channel.label, previewIds, unreadCount, meta }]
+      ? [{ dmUserId, id: channel.id, label: channel.label, meta, previewIds, unreadCount }]
       : []
   })
+}
+
+type ChannelInboxMeta = {
+  type: string
+  projectId: string | null
+  project: {
+    id: string
+    name: string
+    avatarEmoji: string | null
+    avatarAttachmentId: string | null
+    channelRoot: boolean
+    deletedAt: Date | null
+  } | null
 }
 
 const listUnreadMessagesWithMeta = async (
@@ -192,10 +205,10 @@ const listUnreadMessagesWithMeta = async (
   directOnly: boolean,
   channelId?: string,
   personDisplays?: LivePersonDisplayResolver,
-) => {
+): Promise<{ records: UnreadMessageRecord[]; metaById: Map<string, ChannelInboxMeta> }> => {
   const unreadChannels = await listUnreadChannels(prisma, input, directOnly, channelId)
   const metaById = new Map(unreadChannels.map((channel) => [channel.id, channel.meta]))
-  if (!unreadChannels.length) return { records: [] as UnreadMessageRecord[], metaById }
+  if (!unreadChannels.length) return { records: [], metaById }
 
   const dmUserIds = [...new Set(unreadChannels.flatMap((channel) => (channel.dmUserId ? [channel.dmUserId] : [])))]
   const [messages, dmPeople] = await Promise.all([

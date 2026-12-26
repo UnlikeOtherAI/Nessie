@@ -45,6 +45,7 @@ internal fun AdminAgentModelFields(
 ) {
     val session = form.session
     val canChoose = !readOnly || form.modelOnly
+    var lending by remember { mutableStateOf<AdminAgentOption?>(null) }
     if (form.loadingModels) {
         NessieSpinner(label = session.adminText("agentSetup.capability.loading"))
     } else {
@@ -60,10 +61,11 @@ internal fun AdminAgentModelFields(
             )
         }
         if (selected != null) {
-            if (form.needsReselect) {
+            if (form.needsReselect || form.awaitsLending) {
                 AdminAgentNote(session.adminText("agents.designer.localReselect"), tone = NessieTone.Warning) {
                     NessieButton(
-                        session.adminText("agents.designer.localReselectAction"), { form.save.choose(selected) },
+                        session.adminText("agents.designer.localReselectAction"),
+                        { if (form.lends(selected)) lending = selected else form.save.choose(selected) },
                         size = NessieButtonSize.Compact, enabled = canChoose && !selected.disabled,
                     )
                 }
@@ -78,6 +80,27 @@ internal fun AdminAgentModelFields(
     NessieSheet(
         session.adminText("agents.designer.model"), choosing, { onChoosing(false) }, size = NessieSheetSize.Large,
     ) { AdminAgentModelPicker(form) { onChoosing(false) } }
+    LendingQuestion(session, lending, { lending = null }) { form.save.choose(it, lent = true) }
+}
+
+/** Everyone's work with a team agent will use the owner's own plan, so they say yes to that first. */
+@Composable
+private fun LendingQuestion(
+    session: AdminSession, option: AdminAgentOption?, dismiss: () -> Unit, lend: (AdminAgentOption) -> Unit,
+) {
+    // The dialog dismisses itself before it confirms, so the answer is about this option, not the state.
+    if (option == null) return
+    NessieConfirm(
+        isPresented = true,
+        title = session.adminText("settingsConnections.localInference.teamShare.ownTitle"),
+        message = session.adminText(
+            "settingsConnections.localInference.teamShare.ownBody", "computer" to option.computer,
+        ),
+        confirmTitle = session.adminText("settingsConnections.localInference.teamShare.ownConfirm"),
+        cancelTitle = session.adminText("settingsConnections.localInference.teamShare.cancel"),
+        onConfirm = { lend(option) },
+        onDismiss = dismiss,
+    )
 }
 
 @Composable
@@ -251,6 +274,7 @@ private fun ConnectedAccounts(session: AdminSession, before: () -> Unit = {}) {
 private fun AdminAgentModelPicker(form: AdminAgentForm, close: () -> Unit) {
     val session = form.session
     var search by remember { mutableStateOf("") }
+    var lending by remember { mutableStateOf<AdminAgentOption?>(null) }
     val rows = form.rows.filter { it.matches(search) }
     NessiePageMargin {
         NessieSearchField(search, { search = it }, placeholder = session.adminText("agents.designer.searchModels"))
@@ -263,8 +287,10 @@ private fun AdminAgentModelPicker(form: AdminAgentForm, close: () -> Unit) {
             NessieChoiceRow(
                 option.title(session), form.selected?.key == option.key,
                 {
-                    form.save.choose(option)
-                    close()
+                    if (form.lends(option)) lending = option else {
+                        form.save.choose(option)
+                        close()
+                    }
                 },
                 detail = agentJoined(
                     option.detail(session),
@@ -275,4 +301,8 @@ private fun AdminAgentModelPicker(form: AdminAgentForm, close: () -> Unit) {
         }
     }
     NessieSection { ConnectedAccounts(session, close) }
+    LendingQuestion(session, lending, { lending = null }) { option ->
+        form.save.choose(option, lent = true)
+        close()
+    }
 }

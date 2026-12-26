@@ -583,6 +583,7 @@ a.cal-check:hover { background: var(--warning-soft); }
   color: var(--tx);
 }
 .cal-standing-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-standing-error { flex-basis: 100%; }
 .cal-facts { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .cal-fact { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 16px; padding: 11px 14px; font-size: 14px; color: var(--tx); }
 .cal-fact + .cal-fact { border-top: 1px solid var(--line); }
@@ -609,7 +610,7 @@ a.cal-check:hover { background: var(--warning-soft); }
 .cal-planners-section { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .cal-planners-list { display: grid; gap: 12px; }
 .cal-planners { display: grid; justify-items: start; gap: 8px; font-size: 14px; color: var(--tx); }
-.cal-planners > :last-child { justify-self: stretch; }
+.cal-planners > :last-child, .cal-planners > :nth-child(n + 3) { justify-self: stretch; }
 
 /* ── The dialog that adds and changes ────────────────────────────────── */
 .cal-form { display: grid; gap: 16px; padding-bottom: 12px; }

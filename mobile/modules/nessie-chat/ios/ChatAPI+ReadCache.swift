@@ -77,12 +77,14 @@ extension ChatAPI {
 
   func noteMutation() {
     ChatReadCache.shared.noteMutation(generation: generation)
+    ChatInFlightReads.shared.noteMutation()
   }
 
   func noteMutationBeforeWrite(path: String, method: String) {
     let upper = method.uppercased()
     guard upper != "GET", !ChatReadCache.isReadOnlyPost(path: path, method: upper) else { return }
     ChatReadCache.shared.noteMutation(generation: generation)
+    ChatInFlightReads.shared.noteMutation()
   }
 
   func attachDeltaHeaders(
@@ -145,7 +147,7 @@ extension ChatAPI {
     let decoded: ChatValue
     if data.isEmpty {
       decoded = .null
-    } else if let parsed = try? JSONDecoder().decode(ChatValue.self, from: data) {
+    } else if let parsed = ChatValue.decodeJSON(data) {
       decoded = parsed
     } else {
       return nil
@@ -197,12 +199,14 @@ extension ChatAPI {
       } else {
         ChatReadCache.shared.retire(generation)
       }
+      ChatInFlightReads.shared.noteMutation()
     } else if status == 404 || status == 410
       || (status == 403 && (method.uppercased() == "GET" || ChatReadCache.isReadOnlyPost(path: path, method: method))) {
       // Run subtree eviction even on non-cacheable paths (e.g. /messages?updatedSince=).
       if allowsDeltaCache {
         ChatReadCache.shared.evictSubtree(scope: cacheScope, path: path, method: method, body: body)
       }
+      ChatInFlightReads.shared.noteMutation()
     }
   }
 
@@ -231,18 +235,25 @@ extension ChatAPI {
     if !forceNetwork, headers.isEmpty, let cached = resolveCachedRead(path: path, method: method, body: body) {
       return (cached, cachedSyncAt(path))
     }
-    let cached = cachedRecord(path: path, method: method, body: body)
-    let first = try await performDeltaRequest(
-      path: path, method: method, body: body, cached: cached, includeValidators: true, headers: headers
-    )
-    if let resolved = first.resolved {
-      return (resolved, first.syncAt ?? cachedSyncAt(path))
+    let execute: () async throws -> (ChatValue, String?) = { [self] in
+      let cached = cachedRecord(path: path, method: method, body: body)
+      let first = try await performDeltaRequest(
+        path: path, method: method, body: body, cached: cached, includeValidators: true, headers: headers
+      )
+      if let resolved = first.resolved {
+        return (resolved, first.syncAt ?? cachedSyncAt(path))
+      }
+      let recovered = try await performDeltaRequest(
+        path: path, method: method, body: body, cached: nil, includeValidators: false, headers: headers
+      )
+      guard let resolved = recovered.resolved else { throw URLError(.cannotDecodeContentData) }
+      return (resolved, recovered.syncAt)
     }
-    let recovered = try await performDeltaRequest(
-      path: path, method: method, body: body, cached: nil, includeValidators: false, headers: headers
-    )
-    guard let resolved = recovered.resolved else { throw URLError(.cannotDecodeContentData) }
-    return (resolved, recovered.syncAt)
+    if method.uppercased() == "GET", body == nil, headers.isEmpty {
+      let baseKey = "\(instanceID)|\(cacheScope)|\(generation)|\(forceNetwork ? "1" : "0")|\(ChatReadCache.normalizePath(path))"
+      return try await ChatInFlightReads.shared.run(baseKey: baseKey, operation: execute)
+    }
+    return try await execute()
   }
 
   private func performDeltaRequest(
@@ -270,5 +281,61 @@ extension ChatAPI {
       requestStartedAt: startedAt, requestEpoch: requestEpoch
     )
     return (resolved, syncAt)
+  }
+}
+
+/// Shared ephemeral `URLSession` pool keyed by origin so Channels, Clients, and child pages
+/// reuse warm HTTP/2 + TLS connections instead of performing a fresh handshake per screen.
+final class ChatSessionPool: @unchecked Sendable {
+  static let shared = ChatSessionPool()
+  private let lock = NSLock()
+  private var sessions: [String: URLSession] = [:]
+
+  func session(for origin: URL) -> URLSession {
+    let key = origin.absoluteString
+    return lock.withLock {
+      if let existing = sessions[key] { return existing }
+      let config = URLSessionConfiguration.ephemeral
+      config.httpShouldSetCookies = false
+      config.urlCache = nil
+      config.httpMaximumConnectionsPerHost = 12
+      let created = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+      sessions[key] = created
+      return created
+    }
+  }
+}
+
+/// Coalesces identical in-flight GET reads per `(instanceID, scope, generation, mutationVersion, path, forceNetwork)`
+/// so concurrent views on one `ChatAPI` share one network round trip without crossing mutation boundaries.
+final class ChatInFlightReads: @unchecked Sendable {
+  static let shared = ChatInFlightReads()
+  private let lock = NSLock()
+  private var tasks: [String: Task<(ChatValue, String?), Error>] = [:]
+  private var mutationVersion: UInt64 = 0
+
+  func noteMutation() {
+    lock.withLock {
+      mutationVersion &+= 1
+      tasks.removeAll()
+    }
+  }
+
+  func run(
+    baseKey: String,
+    operation: @escaping () async throws -> (ChatValue, String?)
+  ) async throws -> (ChatValue, String?) {
+    let (key, task, isOwner): (String, Task<(ChatValue, String?), Error>, Bool) = lock.withLock {
+      let key = "\(baseKey)|\(mutationVersion)"
+      if let existing = tasks[key] { return (key, existing, false) }
+      let created = Task { try await operation() }
+      tasks[key] = created
+      return (key, created, true)
+    }
+    if isOwner {
+      defer { lock.withLock { if tasks[key] == task { tasks.removeValue(forKey: key) } } }
+      return try await task.value
+    }
+    return try await task.value
   }
 }

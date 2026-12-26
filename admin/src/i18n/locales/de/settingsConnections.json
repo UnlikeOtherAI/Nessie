@@ -594,6 +594,10 @@
     "requestsAtOnce": "Anfragen gleichzeitig",
     "teamShare": {
       "codex": "Codex läuft auf {{computer}}. Anfragen werden dem verbundenen OpenAI-Projekt berechnet.",
+      "own": "Codex auf {{computer}} antwortet allen im Team mit deinem eigenen Tarif, auch bei Arbeit, die dieser Agent selbst beginnt. Anfragen und Antworten gehen unter deinem Konto an OpenAI.",
+      "ownTitle": "Darf dieser Agent deinen Codex-Tarif nutzen?",
+      "ownBody": "Danach können alle im Team diesen Agenten mit deinem eigenen Tarif nutzen, und auch Arbeit, die er selbst beginnt, läuft darüber. Das zählt zu deinen Limits, und Anfragen und Antworten gehen unter deinem Konto an OpenAI. Der Agent antwortet nur, solange {{computer}} eingeschaltet ist.",
+      "ownConfirm": "Meinen Codex-Tarif nutzen",
       "warning": "Wenn du das Modell entfernst oder ersetzt, kann es nur der Besitzer des Computers wieder verbinden.",
       "stops": "Der Agent antwortet erst wieder, wenn du ein anderes Modell auswählst.",
       "remove": "Modell entfernen",
