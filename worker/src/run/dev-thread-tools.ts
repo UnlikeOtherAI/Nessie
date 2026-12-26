@@ -3,7 +3,7 @@ import { outgoingTicketLineage, specialistSourceIds } from './dev-ticket-audienc
 import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
 import { launchConversationScope } from './executor-host-output.js'
-import type { Prisma } from '@prisma/client'
+import type { DevThreadLink, Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
@@ -15,7 +15,9 @@ import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
 import { currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
-import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
+import {
+  digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
+} from './dev-ticket-workspace.js'
 import { z } from 'zod'
 import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -40,22 +42,23 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes)
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
-  let link = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
+  const initialLink = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
     organizationId: ctx.actorContext.tenant.organizationId } })
-  if (!link?.threadId) throw new Error('No access to this ticket thread.')
+  if (!initialLink?.threadId) throw new Error('No access to this ticket thread.')
+  let link: DevThreadLink = initialLink
   let auth = await authorizeDevThread(ctx, link.environmentId, link.taskId)
   const writer = await readWriter(prisma, sessionId)
   if (auth.teamId !== link.teamId || auth.projectId !== link.projectId || auth.workId && link.agentId !== ctx.agentId
     || writer && writer.workId !== auth.workId || !await prisma.run.count({ where: {
       id: link.runId, agentId: link.agentId, ticketWorkId: auth.workId } })) throw new Error('Stale ticket session.')
   const ended = name === 'dev_thread_read' && !!writer?.withdrawnAt
+  let route: TicketWorkspace | undefined
   const revalidate = async () => {
-    await authorizeDevThread(ctx, link!.environmentId, link!.taskId)
-    if (writer && ended) await endedWriter(prisma, writer, link!)
-    else if (writer) return currentWriter(prisma, writer, link!, readRoutes)
-    return undefined
+    await authorizeDevThread(ctx, link.environmentId, link.taskId)
+    if (writer && ended) await endedWriter(prisma, writer, link)
+    else if (writer) route = await currentWriter(prisma, writer, link, readRoutes)
   }
-  let route = await revalidate()
+  await revalidate()
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
     if (!writer) throw new Error('No writer reservation for this session.')
@@ -64,7 +67,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const tryFollowHandoff = async () => {
     if (!writer || ended || coordinated || !route || !ctx.executorCommandEncryptionSecret) return null
     const moved = await followHandedOffSession({
-      db: prisma, writer, link: link!, route, readRoutes, resolver: mcpSecrets.resolver,
+      db: prisma, writer, link, route, readRoutes, resolver: mcpSecrets.resolver,
       connect, encryption: ctx.executorCommandEncryptionSecret,
       triggerId: auth.triggerId, ownerUserId: auth.ownerUserId,
     })
@@ -91,20 +94,20 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const checkAdmission = async (tx: Prisma.TransactionClient) => {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${auth.env.id}::uuid FOR UPDATE`
     const env = await tx.devEnvironment.findFirstOrThrow({ where: requestScope(auth) })
-    const row = await tx.devThreadLink.findUniqueOrThrow({ where: { id: link!.id } })
+    const row = await tx.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
     const active = liveDevThreadStates.some(state => state === row.state)
-    const reason = await devThreadAdmission(tx, ctx.executorCommandEncryptionSecret, env, link!.taskId,
-      auth.ownerUserId, { id: link!.id, active })
+    const reason = await devThreadAdmission(tx, ctx.executorCommandEncryptionSecret, env, link.taskId,
+      auth.ownerUserId, { id: link.id, active })
     if (reason) throw new Error(reason)
   }
   const admission = () => prisma.$transaction(checkAdmission)
   /** The record follows a session that carried on or switched model/machine by itself. */
   const follow = async (page: Awaited<ReturnType<typeof client.read>>) => {
     if (writer && sessionMovedOn(writer, page.thread)) {
-      Object.assign(writer, await followSession(prisma, client, writer, link!, page))
+      Object.assign(writer, await followSession(prisma, client, writer, link, page))
     }
     if (writer && !ended && route) {
-      const synced = await followThreadConfig(prisma, writer, link!, route, page, ctx.executorCommandEncryptionSecret)
+      const synced = await followThreadConfig(prisma, writer, link, route, page, ctx.executorCommandEncryptionSecret)
       if (synced.changed) {
         Object.assign(writer, synced.writer)
         link = synced.link
@@ -114,7 +117,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   }
   const readActiveThread = async () => {
     try {
-      const page = await client.read(link!.threadId!, { limit: 1 }, 50)
+      const page = await client.read(link.threadId!, { limit: 1 }, 50)
       if (page.thread.archived || page.thread.settled || page.thread.readOnly) {
         const moved = await tryFollowHandoff()
         if (moved) return moved
@@ -130,11 +133,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
   }
   const confirmWorkspace = async (delivery = true) => {
-    if (!writer || !link!.threadId) throw new Error('No writer reservation for this session.')
+    if (!writer || !link.threadId) throw new Error('No writer reservation for this session.')
     const page = await follow(await readActiveThread())
-    route = await revalidate()
+    await revalidate()
     if (page.thread.archived || page.thread.settled) {
-      await prisma.devTicketWriter.updateMany({ where: { id: link!.id, releasedAt: null },
+      await prisma.devTicketWriter.updateMany({ where: { id: link.id, releasedAt: null },
         data: { withdrawnAt: new Date(), pendingTurn: null, pendingDigest: null } })
       throw new Error('This T3 thread was retired.')
     }

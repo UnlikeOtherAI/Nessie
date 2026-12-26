@@ -92,8 +92,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   coordination?: CoordinationSweep) {
   let candidate = initialCandidate
   const { id, workId, triggerId } = candidate
-  let link = await db.devThreadLink.findUnique({ where: { id } })
-  if (!link?.threadId) return
+  const initialLink = await db.devThreadLink.findUnique({ where: { id } })
+  if (!initialLink?.threadId) return
+  let link: DevThreadLink = initialLink
   const current = await permitted(db, link, candidate)
   if (!current) return
   const config = TicketChangedStoredConfigSchema.parse(current.config)
@@ -112,7 +113,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const tryFollowHandoff = async () => {
     if (!writer || coordinated || !route || !coordination?.ring) return false
     const moved = await followHandedOffSession({
-      db, writer, link: link!, route, readRoutes: routes, resolver, connect,
+      db, writer, link, route, readRoutes: routes, resolver, connect,
       encryption: coordination.ring, triggerId, ownerUserId: null,
     })
     if (!moved) return false
@@ -136,10 +137,10 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (writer && credentialDigest !== link.credentialDigest) return
   const drain = async () => {
     if (!writer || !coordinated || !coordination) return
-    await deliverTicketCoordination({ prisma: db, writer, link: link!, session: coordinated,
+    await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated,
       client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-      realtimeTransport: coordination.realtimeTransport }, writer, link!, coordinated, routes)
+      realtimeTransport: coordination.realtimeTransport }, writer, link, coordinated, routes)
   }
   if (coordinated && writer?.pendingTurn) return drain()
   // Request identity and status suffice. Never include a prompt, answer, secret
