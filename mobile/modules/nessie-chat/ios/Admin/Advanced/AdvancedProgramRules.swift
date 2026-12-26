@@ -44,7 +44,7 @@ struct AdvancedTeam {
 
   /// The team in use, by the name people know it by.
   static func currentName(_ viewer: AdminViewer) -> String {
-    current(viewer)?.label ?? viewer.teamName.advancedFilled ?? viewer.teamID
+    viewer.teamName.advancedFilled ?? viewer.teamID
   }
 
   /// How many of the person's teams a program does not reach.
