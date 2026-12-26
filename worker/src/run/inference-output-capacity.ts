@@ -99,7 +99,7 @@ export const resolveRunOutputCapacity = async (prisma: PrismaClient, input: {
   })
   // Automatically seed missing `provider_default` pricing for this org from the
   // Ledger catalog response we just fetched, so unattended orgs never log $0.00.
-  if (publishedPrice && !input.subscription && prisma.modelPricingProfile?.findFirst) {
+  if (publishedPrice && !input.subscription && typeof prisma.modelPricingProfile?.findFirst === 'function') {
     await ensurePublishedModelPriceForOrg(prisma, input.organizationId, publishedPrice).catch((error: unknown) => {
       console.warn('[pricing] could not seed model pricing from Ledger metadata', {
         error: error instanceof Error ? error.message : String(error),

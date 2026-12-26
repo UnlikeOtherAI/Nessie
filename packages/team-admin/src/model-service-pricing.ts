@@ -74,7 +74,12 @@ export const writeModelServicePrices = async (
       },
     })
     const activeByPattern = new Map(active.map((row) => [`${row.provider}\u0000${row.modelPattern}`, row]))
-    const result: ModelServicePricingWriteResult = { added: 0, ownerPriced: 0, publishedModels: prices.length, updated: 0 }
+    const result: ModelServicePricingWriteResult = {
+      added: 0,
+      ownerPriced: 0,
+      publishedModels: prices.length,
+      updated: 0,
+    }
 
     for (const published of prices) {
       const price = {
