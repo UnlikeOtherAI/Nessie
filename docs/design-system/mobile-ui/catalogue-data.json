@@ -2098,12 +2098,39 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "a7ac216ccf",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Catalogue the family design system and check it on every platform",
+          "platforms": [
             "RN"
           ]
         },
@@ -2334,12 +2361,39 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "a7ac216ccf",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Catalogue the family design system and check it on every platform",
+          "platforms": [
             "RN"
           ]
         },
@@ -2931,6 +2985,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -2939,6 +3003,24 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -2967,15 +3049,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -3200,6 +3273,24 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -3477,6 +3568,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3485,6 +3586,24 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -3513,15 +3632,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -3719,6 +3829,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3727,6 +3847,24 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -3755,15 +3893,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -3987,6 +4116,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3995,6 +4134,24 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -4023,15 +4180,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -4257,6 +4405,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -4265,6 +4423,24 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -4293,15 +4469,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -4491,6 +4658,16 @@
       "sourceHash": "d6446a7466a820f1",
       "visualHash": "3a82a19ee89affac",
       "recentCommits": [
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -5498,6 +5675,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -5848,6 +6035,16 @@
           "date": "2026-12-26",
           "author": "Ondrej Rafaj",
           "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
           "platforms": [
             "iOS",
             "Compose"
@@ -6223,6 +6420,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -6515,6 +6722,15 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -6760,6 +6976,15 @@
           "date": "2026-12-26",
           "author": "Ondrej Rafaj",
           "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
           "platforms": [
             "Compose"
           ]
@@ -7014,6 +7239,25 @@
           "date": "2026-12-26",
           "author": "Ondrej Rafaj",
           "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
           "platforms": [
             "Compose"
           ]
@@ -7317,6 +7561,25 @@
           "date": "2026-12-26",
           "author": "Ondrej Rafaj",
           "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
           "platforms": [
             "Compose"
           ]
@@ -7818,6 +8081,24 @@
           ]
         },
         {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -7850,24 +8131,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8084,6 +8347,24 @@
           ]
         },
         {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -8116,24 +8397,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8356,6 +8619,24 @@
           ]
         },
         {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -8388,24 +8669,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8666,6 +8929,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -8708,24 +8990,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8983,6 +9247,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -9025,24 +9308,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -9328,6 +9593,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -9336,6 +9611,15 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -9372,24 +9656,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep the native dock and scoped directory visible on tablets and adopt shared transcript touch targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "d410f7bfff",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -9589,6 +9855,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -9597,6 +9873,15 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "486f5c369e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Describe the family look as it is and bring the web journeys to it",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -9633,24 +9918,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep the native dock and scoped directory visible on tablets and adopt shared transcript touch targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "d410f7bfff",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -9895,6 +10162,33 @@
           ]
         },
         {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -9920,15 +10214,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -10637,6 +10922,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -10663,17 +10958,6 @@
           "author": "Ondrej Rafaj",
           "subject": "Keep workflow expressions and advanced JSON case-sensitive in native Admin fields",
           "platforms": [
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "cde3c5bcbe",
-          "date": "2026-12-21",
-          "author": "Ondrej Rafaj",
-          "subject": "Grow the mobile rich text editor with its text and add the inline field and formatting bar",
-          "platforms": [
-            "iOS",
             "Compose",
             "RN"
           ]
@@ -11308,6 +11592,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -11334,17 +11628,6 @@
           "author": "Ondrej Rafaj",
           "subject": "Keep workflow expressions and advanced JSON case-sensitive in native Admin fields",
           "platforms": [
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "cde3c5bcbe",
-          "date": "2026-12-21",
-          "author": "Ondrej Rafaj",
-          "subject": "Grow the mobile rich text editor with its text and add the inline field and formatting bar",
-          "platforms": [
-            "iOS",
             "Compose",
             "RN"
           ]
@@ -11664,6 +11947,15 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "8a282a9600",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -11718,16 +12010,6 @@
           "subject": "Keep unread queues typed and exercise preview pagination in the three overlay examples",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "9830181d50",
-          "date": "2026-12-20",
-          "author": "Ondrej Rafaj",
-          "subject": "Preserve rich text selection through composition",
-          "platforms": [
-            "iOS",
-            "Compose"
           ]
         }
       ],
@@ -11933,6 +12215,15 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "8a282a9600",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -11987,16 +12278,6 @@
           "subject": "Keep unread queues typed and exercise preview pagination in the three overlay examples",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "9830181d50",
-          "date": "2026-12-20",
-          "author": "Ondrej Rafaj",
-          "subject": "Preserve rich text selection through composition",
-          "platforms": [
-            "iOS",
-            "Compose"
           ]
         }
       ],
@@ -12186,6 +12467,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -12212,17 +12503,6 @@
           "author": "Ondrej Rafaj",
           "subject": "Keep workflow expressions and advanced JSON case-sensitive in native Admin fields",
           "platforms": [
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "cde3c5bcbe",
-          "date": "2026-12-21",
-          "author": "Ondrej Rafaj",
-          "subject": "Grow the mobile rich text editor with its text and add the inline field and formatting bar",
-          "platforms": [
-            "iOS",
             "Compose",
             "RN"
           ]
@@ -12581,6 +12861,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -12607,17 +12897,6 @@
           "author": "Ondrej Rafaj",
           "subject": "Keep workflow expressions and advanced JSON case-sensitive in native Admin fields",
           "platforms": [
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "cde3c5bcbe",
-          "date": "2026-12-21",
-          "author": "Ondrej Rafaj",
-          "subject": "Grow the mobile rich text editor with its text and add the inline field and formatting bar",
-          "platforms": [
-            "iOS",
             "Compose",
             "RN"
           ]
@@ -12820,6 +13099,15 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "691c2b5cb3",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
+          "platforms": [
+            "Compose"
           ]
         }
       ],
@@ -13327,6 +13615,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -13353,17 +13651,6 @@
           "author": "Ondrej Rafaj",
           "subject": "Keep workflow expressions and advanced JSON case-sensitive in native Admin fields",
           "platforms": [
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "cde3c5bcbe",
-          "date": "2026-12-21",
-          "author": "Ondrej Rafaj",
-          "subject": "Grow the mobile rich text editor with its text and add the inline field and formatting bar",
-          "platforms": [
-            "iOS",
             "Compose",
             "RN"
           ]
@@ -13853,6 +14140,16 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -14168,6 +14465,16 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
           ]
         },
         {
@@ -14499,6 +14806,16 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -14727,6 +15044,16 @@
             "iOS",
             "Compose",
             "RN"
+          ]
+        },
+        {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
           ]
         },
         {
@@ -14989,6 +15316,42 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -15014,15 +15377,6 @@
           "subject": "Finish the Compose components: sheets, date field, cards, conversation",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -16185,6 +16539,35 @@
           ]
         },
         {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -16604,6 +16987,35 @@
           ]
         },
         {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -16832,6 +17244,35 @@
           "subject": "Bring back the fixes from hand tests of the native apps",
           "platforms": [
             "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
             "Compose"
           ]
         },
@@ -17067,6 +17508,35 @@
           "subject": "Bring back the fixes from hand tests of the native apps",
           "platforms": [
             "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2074e2de16",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
+          "platforms": [
             "Compose"
           ]
         },
@@ -18191,6 +18661,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -18249,15 +18729,6 @@
           "platforms": [
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -18728,6 +19199,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -18786,15 +19267,6 @@
           "platforms": [
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -19246,6 +19718,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19304,15 +19786,6 @@
           "platforms": [
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -19625,6 +20098,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19683,15 +20166,6 @@
           "platforms": [
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -20095,6 +20569,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -20153,15 +20637,6 @@
           "platforms": [
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -20392,6 +20867,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -20450,15 +20935,6 @@
           "platforms": [
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -20691,6 +21167,15 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -20731,15 +21216,6 @@
         },
         {
           "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "ca8d7ab728",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
@@ -21271,6 +21747,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -21581,6 +22067,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -21840,6 +22336,16 @@
           "author": "Ondrej Rafaj",
           "subject": "Bring back the fixes from hand tests of the native apps",
           "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
             "Compose"
           ]
         },
@@ -22809,6 +23315,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -23166,6 +23682,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -23420,6 +23946,16 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -23668,6 +24204,16 @@
           "author": "Ondrej Rafaj",
           "subject": "Bring back the fixes from hand tests of the native apps",
           "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
             "Compose"
           ]
         },
@@ -25992,6 +26538,25 @@
       "visualHash": "b32245c169fa40b5",
       "recentCommits": [
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -26670,6 +27235,25 @@
       "visualHash": "0a744eec9cc73c34",
       "recentCommits": [
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -27229,6 +27813,25 @@
       "visualHash": "d0178c0a150f01f9",
       "recentCommits": [
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -27563,6 +28166,25 @@
       "visualHash": "97919866e5725a14",
       "recentCommits": [
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -27842,6 +28464,25 @@
       "visualHash": "2649575675996e1a",
       "recentCommits": [
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -28119,6 +28760,25 @@
       "sourceHash": "477500f055f6cafe",
       "visualHash": "794f75540119b7f0",
       "recentCommits": [
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -28401,6 +29061,25 @@
       "visualHash": "67226cd715a67f1e",
       "recentCommits": [
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -28653,6 +29332,25 @@
       "sourceHash": "dca66cef0e605667",
       "visualHash": "2c619b583bd49a91",
       "recentCommits": [
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -28916,6 +29614,25 @@
       "sourceHash": "ed3561016aa29460",
       "visualHash": "28fed572c5d5e86f",
       "recentCommits": [
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -29266,12 +29983,40 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -29300,15 +30045,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -29554,12 +30290,40 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -29588,15 +30352,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -29859,12 +30614,40 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -29893,15 +30676,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -30875,6 +31649,33 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "8a282a9600",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -31134,6 +31935,24 @@
           ]
         },
         {
+          "hash": "691c2b5cb3",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "c662fee24b",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -31165,26 +31984,6 @@
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
           "subject": "Drive the native iOS Outbox in an app of its own, and fix what that showed",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "f674585b84",
-          "date": "2026-12-22",
-          "author": "Ondrej Rafaj",
-          "subject": "Add an outermost primary action to the mobile top bar",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
           "platforms": [
             "iOS"
           ]
@@ -31419,6 +32218,24 @@
           ]
         },
         {
+          "hash": "691c2b5cb3",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "c662fee24b",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -31450,26 +32267,6 @@
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
           "subject": "Drive the native iOS Outbox in an app of its own, and fix what that showed",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "f674585b84",
-          "date": "2026-12-22",
-          "author": "Ondrej Rafaj",
-          "subject": "Add an outermost primary action to the mobile top bar",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
           "platforms": [
             "iOS"
           ]
@@ -31685,6 +32482,24 @@
           ]
         },
         {
+          "hash": "691c2b5cb3",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "c662fee24b",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -31716,26 +32531,6 @@
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
           "subject": "Drive the native iOS Outbox in an app of its own, and fix what that showed",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "f674585b84",
-          "date": "2026-12-22",
-          "author": "Ondrej Rafaj",
-          "subject": "Add an outermost primary action to the mobile top bar",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "b051469042",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Fix what the first iOS pictures showed in the mobile design system",
           "platforms": [
             "iOS"
           ]
@@ -31955,12 +32750,40 @@
           ]
         },
         {
+          "hash": "fb1a70d1f1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Start every open page where its bar does on a wide screen",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
           ]
         },
         {
@@ -31989,15 +32812,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -32228,6 +33042,24 @@
           ]
         },
         {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -32261,24 +33093,6 @@
           "subject": "Add the mobile design system library (SwiftUI and React Native)",
           "platforms": [
             "iOS",
-            "RN"
-          ]
-        },
-        {
-          "hash": "73329c1483",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Finish the Compose components: sheets, date field, cards, conversation",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
             "RN"
           ]
         }
@@ -32935,6 +33749,24 @@
           ]
         },
         {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -32968,24 +33800,6 @@
           "subject": "Add the mobile design system library (SwiftUI and React Native)",
           "platforms": [
             "iOS",
-            "RN"
-          ]
-        },
-        {
-          "hash": "73329c1483",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Finish the Compose components: sheets, date field, cards, conversation",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
             "RN"
           ]
         }
@@ -33616,6 +34430,24 @@
           ]
         },
         {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -33649,24 +34481,6 @@
           "subject": "Add the mobile design system library (SwiftUI and React Native)",
           "platforms": [
             "iOS",
-            "RN"
-          ]
-        },
-        {
-          "hash": "73329c1483",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Finish the Compose components: sheets, date field, cards, conversation",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
             "RN"
           ]
         }
@@ -33912,6 +34726,24 @@
           ]
         },
         {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -33945,24 +34777,6 @@
           "subject": "Add the mobile design system library (SwiftUI and React Native)",
           "platforms": [
             "iOS",
-            "RN"
-          ]
-        },
-        {
-          "hash": "73329c1483",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Finish the Compose components: sheets, date field, cards, conversation",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
             "RN"
           ]
         }
@@ -34430,6 +35244,24 @@
           ]
         },
         {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -34463,24 +35295,6 @@
           "subject": "Add the mobile design system library (SwiftUI and React Native)",
           "platforms": [
             "iOS",
-            "RN"
-          ]
-        },
-        {
-          "hash": "73329c1483",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Finish the Compose components: sheets, date field, cards, conversation",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
             "RN"
           ]
         }
@@ -34715,6 +35529,24 @@
           ]
         },
         {
+          "hash": "05b8bc714e",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -34748,24 +35580,6 @@
           "subject": "Add the mobile design system library (SwiftUI and React Native)",
           "platforms": [
             "iOS",
-            "RN"
-          ]
-        },
-        {
-          "hash": "73329c1483",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Finish the Compose components: sheets, date field, cards, conversation",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "f29cea6c07",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
-          "platforms": [
             "RN"
           ]
         }
@@ -35264,6 +36078,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35311,28 +36144,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Render native chat transcripts with the shared message row, dividers, reactions and reply controls",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "3bdb41760a",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "2c5395438b",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
           "platforms": [
             "iOS",
             "Compose",
@@ -35531,7 +36342,35 @@
       "usageCount": 6,
       "sourceHash": "c79c9d71b5c74de8",
       "visualHash": "b9754769488cc294",
-      "recentCommits": [],
+      "recentCommits": [
+        {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
+          "hash": "a7ac216ccf",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Catalogue the family design system and check it on every platform",
+          "platforms": [
+            "RN"
+          ]
+        }
+      ],
       "approvedVisualHash": null,
       "changeLog": [
         {
@@ -35598,6 +36437,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35645,28 +36503,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Render native chat transcripts with the shared message row, dividers, reactions and reply controls",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "3bdb41760a",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "2c5395438b",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
           "platforms": [
             "iOS",
             "Compose",
@@ -35879,6 +36715,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35926,28 +36781,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Render native chat transcripts with the shared message row, dividers, reactions and reply controls",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "3bdb41760a",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "2c5395438b",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
           "platforms": [
             "iOS",
             "Compose",
@@ -36156,6 +36989,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -36203,28 +37055,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Render native chat transcripts with the shared message row, dividers, reactions and reply controls",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "3bdb41760a",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "2c5395438b",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
           "platforms": [
             "iOS",
             "Compose",
@@ -36443,6 +37273,25 @@
           ]
         },
         {
+          "hash": "a1d7643844",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
+          "hash": "2be9f6afe1",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Move the Android family app onto the clean design",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -36490,28 +37339,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Render native chat transcripts with the shared message row, dividers, reactions and reply controls",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "3bdb41760a",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "2c5395438b",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Announce chat rows once and expose send progress across mobile platforms",
           "platforms": [
             "iOS",
             "Compose",
@@ -36902,36 +37729,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/actions-dark.webp",
-            "sha256": "2877baf198d5188b",
-            "bytes": 73176,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "0c40477c326f369c",
+            "bytes": 73148,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/actions-light.webp",
-            "sha256": "f8fd11e00ba6850e",
-            "bytes": 77268,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "b782f4db9ee2d5eb",
+            "bytes": 77254,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/actions-dark.webp",
-            "sha256": "a6b5ce96883649ca",
-            "bytes": 44934,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "0b85f748ffcf956c",
+            "bytes": 44904,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/actions-light.webp",
             "sha256": "4862b134fb29a30c",
             "bytes": 46904,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -36940,18 +37767,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/actions-dark.webp",
-            "sha256": "7348c082443b9afe",
-            "bytes": 76720,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "cc272de35c542026",
+            "bytes": 76662,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/actions-light.webp",
             "sha256": "478cb3b7c9580c5d",
             "bytes": 81870,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -36960,16 +37787,16 @@
             "path": "screenshots/ios/tablet/actions-dark.webp",
             "sha256": "5ca3c0d10d1aca60",
             "bytes": 47790,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/actions-light.webp",
             "sha256": "2433f8ee5c86f516",
             "bytes": 50136,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -36982,7 +37809,7 @@
             "path": "screenshots/compose/phone/charts-dark.webp",
             "sha256": "77cbd5ac24d7207a",
             "bytes": 269806,
-            "capturedVisualHash": "1b7838feb9d518d7",
+            "capturedVisualHash": "959ffdeb05886bfd",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
@@ -36990,7 +37817,7 @@
             "path": "screenshots/compose/phone/charts-light.webp",
             "sha256": "1e5ed4897a7471ef",
             "bytes": 288178,
-            "capturedVisualHash": "1b7838feb9d518d7",
+            "capturedVisualHash": "959ffdeb05886bfd",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
@@ -37000,7 +37827,7 @@
             "path": "screenshots/compose/tablet/charts-dark.webp",
             "sha256": "51827a1b1ef24953",
             "bytes": 213136,
-            "capturedVisualHash": "1b7838feb9d518d7",
+            "capturedVisualHash": "959ffdeb05886bfd",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
@@ -37008,7 +37835,7 @@
             "path": "screenshots/compose/tablet/charts-light.webp",
             "sha256": "430843eb3c4fb16d",
             "bytes": 223186,
-            "capturedVisualHash": "1b7838feb9d518d7",
+            "capturedVisualHash": "959ffdeb05886bfd",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
@@ -37020,7 +37847,7 @@
             "path": "screenshots/ios/phone/charts-dark.webp",
             "sha256": "858478c0921ecb96",
             "bytes": 273228,
-            "capturedVisualHash": "780d0169c1e7f575",
+            "capturedVisualHash": "8489d2edaa535759",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
@@ -37028,7 +37855,7 @@
             "path": "screenshots/ios/phone/charts-light.webp",
             "sha256": "e0b90a8df2ae1a78",
             "bytes": 295540,
-            "capturedVisualHash": "780d0169c1e7f575",
+            "capturedVisualHash": "8489d2edaa535759",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
@@ -37038,7 +37865,7 @@
             "path": "screenshots/ios/tablet/charts-dark.webp",
             "sha256": "b2c1f9fa17de1bbb",
             "bytes": 218796,
-            "capturedVisualHash": "780d0169c1e7f575",
+            "capturedVisualHash": "8489d2edaa535759",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
@@ -37046,7 +37873,7 @@
             "path": "screenshots/ios/tablet/charts-light.webp",
             "sha256": "ae19d015bcf175e7",
             "bytes": 229730,
-            "capturedVisualHash": "780d0169c1e7f575",
+            "capturedVisualHash": "8489d2edaa535759",
             "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
@@ -37058,36 +37885,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/containers-dark.webp",
-            "sha256": "30e9d3c3ff7aa135",
-            "bytes": 219812,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "23f3f4b2b14e8fac",
+            "bytes": 219824,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/containers-light.webp",
             "sha256": "0432145c814f50be",
             "bytes": 230604,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/containers-dark.webp",
-            "sha256": "a6081f143ff6517e",
-            "bytes": 144112,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "d07d373d6fc3e999",
+            "bytes": 144108,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/containers-light.webp",
-            "sha256": "3f03c5c340b6cdd0",
-            "bytes": 150268,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "daf8c2633aaf33a7",
+            "bytes": 150278,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37098,16 +37925,16 @@
             "path": "screenshots/ios/phone/containers-dark.webp",
             "sha256": "ef1fe7690b0f1a0d",
             "bytes": 223548,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/containers-light.webp",
             "sha256": "d1db6eb596631aba",
             "bytes": 237296,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37116,16 +37943,16 @@
             "path": "screenshots/ios/tablet/containers-dark.webp",
             "sha256": "464d1af1216096c9",
             "bytes": 148002,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/containers-light.webp",
-            "sha256": "4cfd52a8c89d3dd2",
-            "bytes": 153306,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "98a456abd4d02d92",
+            "bytes": 153300,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37136,36 +37963,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/conversation-dark.webp",
-            "sha256": "bf55c89fcd64f5f4",
-            "bytes": 102834,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "323bf3d570f50eef",
+            "bytes": 115064,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/conversation-light.webp",
-            "sha256": "5bad5a5b3526f8bb",
-            "bytes": 107442,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "5b03fb8f124bdffc",
+            "bytes": 120846,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/conversation-dark.webp",
-            "sha256": "1b229e65eb457e3d",
-            "bytes": 63606,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "53bdc3c8d2213aab",
+            "bytes": 70164,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/conversation-light.webp",
-            "sha256": "e290641754292523",
-            "bytes": 65404,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "a9159aa935e80ac7",
+            "bytes": 72354,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37174,36 +38001,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/conversation-dark.webp",
-            "sha256": "4c84be66f12964e5",
-            "bytes": 110220,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "13fb999e5a7e464d",
+            "bytes": 122238,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/conversation-light.webp",
-            "sha256": "95ac2d7f5aba33fd",
-            "bytes": 117144,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "4afa6f55bfedde63",
+            "bytes": 130654,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/conversation-dark.webp",
-            "sha256": "1d87b70b214e2312",
-            "bytes": 67322,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "278da41ca861a205",
+            "bytes": 74890,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/conversation-light.webp",
-            "sha256": "7dcf27fcb13fc529",
-            "bytes": 69168,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "ee8e5f56ba262c62",
+            "bytes": 77632,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37214,36 +38041,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-chat-actions-dark.webp",
-            "sha256": "7fd411212939b402",
-            "bytes": 53412,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "4968ffaa2bba318b",
+            "bytes": 51574,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-chat-actions-light.webp",
-            "sha256": "259953cfd2c04821",
-            "bytes": 56018,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "2dd754a8bc7b6dee",
+            "bytes": 53936,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-chat-actions-dark.webp",
-            "sha256": "fc2ea6c216c21ae1",
-            "bytes": 38806,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "5ea1b004ada0d0d4",
+            "bytes": 38530,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-chat-actions-light.webp",
-            "sha256": "009f557075e91276",
-            "bytes": 40694,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "11f9463426b2a170",
+            "bytes": 40500,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37252,18 +38079,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-chat-actions-dark.webp",
-            "sha256": "12d0270e3d04ab56",
-            "bytes": 55856,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "45f9cbe643699299",
+            "bytes": 55816,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-chat-actions-light.webp",
-            "sha256": "98859b4edecc86ae",
-            "bytes": 59484,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "52afa8d636a9e460",
+            "bytes": 59948,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37272,16 +38099,16 @@
             "path": "screenshots/ios/tablet/example-chat-actions-dark.webp",
             "sha256": "49e8038b991be9ee",
             "bytes": 42394,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-chat-actions-light.webp",
             "sha256": "53fb235e6795ab3f",
             "bytes": 44568,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37292,36 +38119,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-conversation-dark.webp",
-            "sha256": "50caa69934d74f41",
-            "bytes": 41182,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "9ffafcb1817d8c1d",
+            "bytes": 41288,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-conversation-light.webp",
-            "sha256": "d43e2570e84a17e1",
-            "bytes": 43048,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "6818abecfec43a83",
+            "bytes": 42990,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-conversation-dark.webp",
-            "sha256": "dda7f0869e1afff7",
-            "bytes": 26296,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "28ff9ab49fa4731e",
+            "bytes": 26228,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-conversation-light.webp",
-            "sha256": "dfc6bb3b5c76524b",
-            "bytes": 27890,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "97b4b86da2e39786",
+            "bytes": 27740,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37330,18 +38157,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-conversation-dark.webp",
-            "sha256": "6b15a586fc1a8ae5",
-            "bytes": 44936,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "9b6d59f9d8968939",
+            "bytes": 45000,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-conversation-light.webp",
-            "sha256": "8108ee9c3b75e347",
-            "bytes": 47812,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "029da5a284855cd4",
+            "bytes": 48142,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37350,16 +38177,16 @@
             "path": "screenshots/ios/tablet/example-conversation-dark.webp",
             "sha256": "b914cbda4f742e6e",
             "bytes": 28168,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-conversation-light.webp",
             "sha256": "83e382ae0e1f4f52",
             "bytes": 30004,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37370,36 +38197,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-dashboard-dark.webp",
-            "sha256": "4fb550cf249a6586",
-            "bytes": 35044,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "9a0f0c5d42786513",
+            "bytes": 34810,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-dashboard-light.webp",
-            "sha256": "0e261220fa1e4a6e",
-            "bytes": 36030,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "1c7fa675b0428b99",
+            "bytes": 35720,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-dashboard-dark.webp",
-            "sha256": "d9bd5b19dc3ac0b9",
-            "bytes": 26206,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "1d4fdcfe10291570",
+            "bytes": 26140,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-dashboard-light.webp",
-            "sha256": "056b3361394534de",
-            "bytes": 27400,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "ac53a129fe318dc7",
+            "bytes": 27246,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37410,16 +38237,16 @@
             "path": "screenshots/ios/phone/example-dashboard-dark.webp",
             "sha256": "ab459d4f459ac776",
             "bytes": 37576,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-dashboard-light.webp",
             "sha256": "cedad978cd3bd12b",
             "bytes": 40082,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37428,16 +38255,16 @@
             "path": "screenshots/ios/tablet/example-dashboard-dark.webp",
             "sha256": "dfa68ccac393c39c",
             "bytes": 28866,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-dashboard-light.webp",
             "sha256": "4b916ee13f8ae42f",
             "bytes": 30602,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37448,36 +38275,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-detail-dark.webp",
-            "sha256": "cce40030f2ef1b41",
-            "bytes": 35640,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "3c86a3701d633ee8",
+            "bytes": 35084,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-detail-light.webp",
-            "sha256": "736ed6431f77fee9",
-            "bytes": 37828,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "9d1c945fd57268a8",
+            "bytes": 37478,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-detail-dark.webp",
-            "sha256": "fefcdaed590872b9",
-            "bytes": 27608,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "1879deb983dfc387",
+            "bytes": 27686,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-detail-light.webp",
-            "sha256": "3a4b025abebbb322",
-            "bytes": 29472,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "6b0c04d29de53183",
+            "bytes": 29284,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37486,18 +38313,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-detail-dark.webp",
-            "sha256": "6fd0534d749b4384",
-            "bytes": 37766,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "c2d244ad504dae56",
+            "bytes": 37742,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-detail-light.webp",
-            "sha256": "5c153ffae5ab210c",
-            "bytes": 41254,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "806b4c0b53b1b140",
+            "bytes": 41238,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37506,16 +38333,16 @@
             "path": "screenshots/ios/tablet/example-detail-dark.webp",
             "sha256": "3e2cd143740f9cf8",
             "bytes": 29670,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-detail-light.webp",
             "sha256": "ce32e1545a8ff8c2",
             "bytes": 31968,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37526,36 +38353,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-email-dark.webp",
-            "sha256": "30fc6afddcf70535",
-            "bytes": 35112,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "2d34b84dbaf6de99",
+            "bytes": 35542,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-email-light.webp",
-            "sha256": "a65eb899b96520bb",
-            "bytes": 37238,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "3a369a521b14ccd1",
+            "bytes": 37574,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-email-dark.webp",
-            "sha256": "1c79ce22854fa3d4",
-            "bytes": 22658,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "dd3097e8f9a7880e",
+            "bytes": 22758,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-email-light.webp",
-            "sha256": "5268996116963d51",
-            "bytes": 24154,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "4547e1ad8c9608fe",
+            "bytes": 24060,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37566,16 +38393,16 @@
             "path": "screenshots/ios/phone/example-email-dark.webp",
             "sha256": "a92fa23ba15d6123",
             "bytes": 37636,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-email-light.webp",
             "sha256": "a7c2c289e0bc636c",
             "bytes": 40356,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37584,16 +38411,16 @@
             "path": "screenshots/ios/tablet/example-email-dark.webp",
             "sha256": "90f744a2763b372c",
             "bytes": 24522,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-email-light.webp",
             "sha256": "186ef0209ed3459c",
             "bytes": 25844,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37604,36 +38431,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-form-dark.webp",
-            "sha256": "827adf52c9dd87bc",
-            "bytes": 19438,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "0da971afc1b3bc5b",
+            "bytes": 19466,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-form-light.webp",
-            "sha256": "0a293e51a5cab21c",
-            "bytes": 21226,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "a223d5cbdfe8b606",
+            "bytes": 20796,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-form-dark.webp",
-            "sha256": "41cd6de974b97623",
-            "bytes": 13824,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "8b5dff92979626a1",
+            "bytes": 14118,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-form-light.webp",
-            "sha256": "570b7b1d0c4914ed",
-            "bytes": 14656,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "ad81bf5b6b2dc957",
+            "bytes": 14724,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37642,18 +38469,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-form-dark.webp",
-            "sha256": "454340240f999cf6",
-            "bytes": 21038,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "cd43a0cc7185def9",
+            "bytes": 21102,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-form-light.webp",
-            "sha256": "928fe62baf70a2be",
-            "bytes": 22206,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "dc29f8c1f0a3c6d4",
+            "bytes": 22286,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37662,16 +38489,16 @@
             "path": "screenshots/ios/tablet/example-form-dark.webp",
             "sha256": "8870f611fab98688",
             "bytes": 14992,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-form-light.webp",
             "sha256": "1bcac6994dcb8577",
             "bytes": 15566,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37682,36 +38509,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-list-dark.webp",
-            "sha256": "dd30f803773801aa",
-            "bytes": 57962,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "b763fae7e5a81e44",
+            "bytes": 57858,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-list-light.webp",
-            "sha256": "b2ba3575d5d0d339",
-            "bytes": 61108,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "3a51e90d0fa293ad",
+            "bytes": 61490,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-list-dark.webp",
-            "sha256": "48e071ef4deb254d",
-            "bytes": 36290,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "8301a44181d299d4",
+            "bytes": 36338,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-list-light.webp",
-            "sha256": "e7a3760e8d407b2c",
-            "bytes": 38694,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "22bc81e997c958d4",
+            "bytes": 39208,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37720,18 +38547,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-list-dark.webp",
-            "sha256": "6255b0993ce4cf53",
-            "bytes": 61732,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "ec783e696124f68e",
+            "bytes": 61758,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-list-light.webp",
-            "sha256": "734e1c4756e4e29c",
-            "bytes": 68094,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "d148ad0958f657ae",
+            "bytes": 67496,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37740,16 +38567,16 @@
             "path": "screenshots/ios/tablet/example-list-dark.webp",
             "sha256": "4a4f2c3ca4618976",
             "bytes": 39720,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-list-light.webp",
             "sha256": "0ab6d12b4ddeba32",
             "bytes": 42880,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37760,36 +38587,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-overlay-states-dark.webp",
-            "sha256": "cd2c11e25f4015c9",
-            "bytes": 49952,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "82c4825ee50505bf",
+            "bytes": 48832,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-overlay-states-light.webp",
-            "sha256": "72a66654ab3d1b14",
-            "bytes": 53934,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "eb3e6c620fab1996",
+            "bytes": 52624,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-overlay-states-dark.webp",
-            "sha256": "2d74392637dbcb0c",
-            "bytes": 31294,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "3f63b7664f188006",
+            "bytes": 31296,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-overlay-states-light.webp",
-            "sha256": "8933e8eaeafe5f0c",
-            "bytes": 33406,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "6899057e309709b9",
+            "bytes": 33422,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37800,16 +38627,16 @@
             "path": "screenshots/ios/phone/example-overlay-states-dark.webp",
             "sha256": "c31eb36a80d8df2a",
             "bytes": 50712,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-overlay-states-light.webp",
             "sha256": "fbbd0bd2800c56fe",
             "bytes": 55176,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37818,16 +38645,16 @@
             "path": "screenshots/ios/tablet/example-overlay-states-dark.webp",
             "sha256": "2c7771c458df6a66",
             "bytes": 32278,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-overlay-states-light.webp",
             "sha256": "59cf373eb2712e83",
             "bytes": 34098,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37838,36 +38665,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-overlays-dark.webp",
-            "sha256": "998ebdfe4d3b8f94",
-            "bytes": 19258,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "d93847a045022ab9",
+            "bytes": 19266,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-overlays-light.webp",
-            "sha256": "52fdf2239e4b4915",
-            "bytes": 21052,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "2ed8679316d752dc",
+            "bytes": 21190,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-overlays-dark.webp",
-            "sha256": "df2df9f620acb650",
-            "bytes": 13406,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "904e918fb101a309",
+            "bytes": 13678,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-overlays-light.webp",
-            "sha256": "77c83892d846cade",
-            "bytes": 14670,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "5ab69406846ceaa5",
+            "bytes": 14836,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37878,16 +38705,16 @@
             "path": "screenshots/ios/phone/example-overlays-dark.webp",
             "sha256": "c53d13ccd64dcea8",
             "bytes": 20014,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-overlays-light.webp",
             "sha256": "98b67ad631827394",
             "bytes": 22060,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37896,16 +38723,16 @@
             "path": "screenshots/ios/tablet/example-overlays-dark.webp",
             "sha256": "cf5bc1c4afad641f",
             "bytes": 14158,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-overlays-light.webp",
             "sha256": "6261ed3c881d05da",
             "bytes": 15516,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37916,36 +38743,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-settings-dark.webp",
-            "sha256": "d4bd2df495562c11",
-            "bytes": 35142,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "bf7f8f1dd5cb583c",
+            "bytes": 35364,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-settings-light.webp",
-            "sha256": "ad0097129cc9fee8",
-            "bytes": 38074,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "06dc1d2a023febe8",
+            "bytes": 37994,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-settings-dark.webp",
-            "sha256": "e04311bced418fd0",
-            "bytes": 22730,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "f368e9b738669762",
+            "bytes": 22990,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-settings-light.webp",
-            "sha256": "8f79e458e2af82b8",
-            "bytes": 24378,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "a5416b4759b99768",
+            "bytes": 24282,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37956,16 +38783,16 @@
             "path": "screenshots/ios/phone/example-settings-dark.webp",
             "sha256": "574bfd90eef1135f",
             "bytes": 36282,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-settings-light.webp",
             "sha256": "5459c8fd3109eb3e",
             "bytes": 39308,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -37974,16 +38801,16 @@
             "path": "screenshots/ios/tablet/example-settings-dark.webp",
             "sha256": "196d1cedbbbf37ed",
             "bytes": 23628,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-settings-light.webp",
             "sha256": "1a2a1732787185d8",
             "bytes": 25488,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -37994,36 +38821,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-setup-dark.webp",
-            "sha256": "c9b32d24d9efdcb3",
-            "bytes": 39216,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "12ebfc6e383cfda1",
+            "bytes": 39726,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-setup-light.webp",
-            "sha256": "11f1a42304c8ba6a",
-            "bytes": 41900,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "74643accee3afc7a",
+            "bytes": 42084,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-setup-dark.webp",
-            "sha256": "10c3f0b3533b1ef7",
-            "bytes": 25684,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "30b5474dead283b8",
+            "bytes": 25886,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-setup-light.webp",
-            "sha256": "da8d453537cb72a2",
-            "bytes": 27110,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "59df044b7b115a65",
+            "bytes": 27228,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38032,18 +38859,18 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/example-setup-dark.webp",
-            "sha256": "1d87628a28c79d8c",
-            "bytes": 40468,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "8ac85fbdbce1b99f",
+            "bytes": 40446,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-setup-light.webp",
-            "sha256": "df13e826c4b4b8bd",
-            "bytes": 43554,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "d0a68c535febe7c8",
+            "bytes": 43494,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38052,16 +38879,16 @@
             "path": "screenshots/ios/tablet/example-setup-dark.webp",
             "sha256": "4ecf4090c0512878",
             "bytes": 27046,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-setup-light.webp",
             "sha256": "f9e70018dc3f0440",
             "bytes": 28602,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38072,36 +38899,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-table-dark.webp",
-            "sha256": "9249cabdb90e1faa",
-            "bytes": 44910,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "a112eaebe9e5967c",
+            "bytes": 44028,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-table-light.webp",
-            "sha256": "b3b11f4e8d0f29c5",
-            "bytes": 48724,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "3016d9f9277abeab",
+            "bytes": 47514,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-table-dark.webp",
-            "sha256": "f98eb053c02bc44a",
-            "bytes": 28582,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "ea4babf5fda55229",
+            "bytes": 28386,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-table-light.webp",
-            "sha256": "b4a4bf5025788d09",
-            "bytes": 30760,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "1058ed10733b5bcd",
+            "bytes": 30220,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38112,16 +38939,16 @@
             "path": "screenshots/ios/phone/example-table-dark.webp",
             "sha256": "2d91822387f231d9",
             "bytes": 48570,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-table-light.webp",
             "sha256": "f5a59a001694d8fe",
             "bytes": 52276,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38130,16 +38957,16 @@
             "path": "screenshots/ios/tablet/example-table-dark.webp",
             "sha256": "31434bfa58182952",
             "bytes": 31522,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-table-light.webp",
             "sha256": "3eec6c48a487e2e0",
             "bytes": 33176,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38150,36 +38977,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/example-workflow-dark.webp",
-            "sha256": "4b3547999eaa2ae9",
-            "bytes": 31108,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "2cc6c891602bab81",
+            "bytes": 31536,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/example-workflow-light.webp",
-            "sha256": "a5659a97c8522c85",
-            "bytes": 33240,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "5af29d4a34e73074",
+            "bytes": 33330,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/example-workflow-dark.webp",
-            "sha256": "c1e8b5c58a16a541",
-            "bytes": 21380,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "e2399ad85f5a1e61",
+            "bytes": 21486,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/example-workflow-light.webp",
-            "sha256": "807b22aeffaab09d",
-            "bytes": 22666,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "0f9c75d3e87cf0f2",
+            "bytes": 22802,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38190,16 +39017,16 @@
             "path": "screenshots/ios/phone/example-workflow-dark.webp",
             "sha256": "c87b8ec6e2c492fc",
             "bytes": 30530,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/example-workflow-light.webp",
             "sha256": "620fac0c0d453ce8",
             "bytes": 32616,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38208,16 +39035,16 @@
             "path": "screenshots/ios/tablet/example-workflow-dark.webp",
             "sha256": "c69939b7a8b0cd1c",
             "bytes": 21060,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/example-workflow-light.webp",
             "sha256": "4e70e72825f002ae",
             "bytes": 22098,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38228,36 +39055,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/foundations-dark.webp",
-            "sha256": "3a754ccfc4141c53",
-            "bytes": 365056,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "57c0b9a6cbbd3f47",
+            "bytes": 366164,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/foundations-light.webp",
-            "sha256": "9bb5a8a3cd7a683c",
-            "bytes": 391384,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "a5cb02e1664f2a42",
+            "bytes": 392590,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/foundations-dark.webp",
-            "sha256": "ffa0dab6f2a3f060",
-            "bytes": 227878,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "7595504e27582fbf",
+            "bytes": 228734,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/foundations-light.webp",
-            "sha256": "ecffef1f196c4405",
-            "bytes": 238796,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "7996b4cb47bea04f",
+            "bytes": 239740,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38266,36 +39093,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/foundations-dark.webp",
-            "sha256": "7c52ce4af1f57537",
-            "bytes": 402038,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "34a7951bc3e5cc2e",
+            "bytes": 403482,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/foundations-light.webp",
-            "sha256": "f68f423db63c9687",
-            "bytes": 436288,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "9bdc22dcd20866ed",
+            "bytes": 437788,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/foundations-dark.webp",
-            "sha256": "d3830e4359506f53",
-            "bytes": 251224,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "fa0036ab38d4d506",
+            "bytes": 251826,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/foundations-light.webp",
-            "sha256": "a2daf5c3369b464e",
-            "bytes": 264654,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "88df9beadeba4e6a",
+            "bytes": 265418,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38308,16 +39135,16 @@
             "path": "screenshots/compose/phone/inputs-dark.webp",
             "sha256": "47565ac0bcff025e",
             "bytes": 194446,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/inputs-light.webp",
             "sha256": "2ca23af694d823f8",
             "bytes": 206288,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38326,16 +39153,16 @@
             "path": "screenshots/compose/tablet/inputs-dark.webp",
             "sha256": "a8be7f7f05f2b03a",
             "bytes": 120332,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/inputs-light.webp",
             "sha256": "25426cf9901f709c",
             "bytes": 125332,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38346,16 +39173,16 @@
             "path": "screenshots/ios/phone/inputs-dark.webp",
             "sha256": "98953146b02261da",
             "bytes": 198978,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/inputs-light.webp",
             "sha256": "2012efd7099c217d",
             "bytes": 211824,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38364,16 +39191,16 @@
             "path": "screenshots/ios/tablet/inputs-dark.webp",
             "sha256": "6ac88f58b770d2f3",
             "bytes": 124860,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/inputs-light.webp",
             "sha256": "244592cfc85a20a8",
             "bytes": 130014,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38384,36 +39211,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/lists-dark.webp",
-            "sha256": "76fcc22e6a40e1f6",
-            "bytes": 182066,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "35eb4ea396fa81f8",
+            "bytes": 182056,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/lists-light.webp",
-            "sha256": "bea4fa82ce525f7a",
-            "bytes": 193668,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "cdf3318c1a8be9b0",
+            "bytes": 193654,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/lists-dark.webp",
-            "sha256": "8353d5af64f1c3b7",
-            "bytes": 111196,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "790701ad57de7ae4",
+            "bytes": 111208,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/lists-light.webp",
             "sha256": "81f254f3f898292e",
             "bytes": 117852,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38424,16 +39251,16 @@
             "path": "screenshots/ios/phone/lists-dark.webp",
             "sha256": "31a6f820dcab5d38",
             "bytes": 169688,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/lists-light.webp",
             "sha256": "fb20f05faf26fd12",
             "bytes": 182838,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38442,16 +39269,16 @@
             "path": "screenshots/ios/tablet/lists-dark.webp",
             "sha256": "7797ed1e10691cb6",
             "bytes": 104494,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/lists-light.webp",
             "sha256": "4bbb8f847aa79eeb",
             "bytes": 110700,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38464,16 +39291,16 @@
             "path": "screenshots/compose/phone/marks-dark.webp",
             "sha256": "4ab6998d141dc387",
             "bytes": 112194,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/marks-light.webp",
             "sha256": "e36687136e0a18ed",
             "bytes": 119544,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38482,16 +39309,16 @@
             "path": "screenshots/compose/tablet/marks-dark.webp",
             "sha256": "1292c7f50ed93ad8",
             "bytes": 68600,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/marks-light.webp",
             "sha256": "926ebb8a7ccb5586",
             "bytes": 71778,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38502,16 +39329,16 @@
             "path": "screenshots/ios/phone/marks-dark.webp",
             "sha256": "54b743c1ee276871",
             "bytes": 115594,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/marks-light.webp",
             "sha256": "d03532db5530f88d",
             "bytes": 121800,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38520,16 +39347,16 @@
             "path": "screenshots/ios/tablet/marks-dark.webp",
             "sha256": "e278b63d5ab1f2ad",
             "bytes": 70606,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/marks-light.webp",
             "sha256": "0918799be3a3d5a4",
             "bytes": 73908,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38542,16 +39369,16 @@
             "path": "screenshots/compose/phone/screens-dark.webp",
             "sha256": "17a0184230e947ad",
             "bytes": 166828,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/screens-light.webp",
             "sha256": "205c688c72c3de84",
             "bytes": 175102,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38560,16 +39387,16 @@
             "path": "screenshots/compose/tablet/screens-dark.webp",
             "sha256": "dc6a5aefc21cdb42",
             "bytes": 104132,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/screens-light.webp",
             "sha256": "4711233e5744794c",
             "bytes": 108078,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38580,16 +39407,16 @@
             "path": "screenshots/ios/phone/screens-dark.webp",
             "sha256": "03450ce9fb923efd",
             "bytes": 175134,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/screens-light.webp",
             "sha256": "b35d261dac9b1268",
             "bytes": 183430,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
@@ -38598,16 +39425,16 @@
             "path": "screenshots/ios/tablet/screens-dark.webp",
             "sha256": "c83a23d138ec0955",
             "bytes": 108416,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/screens-light.webp",
             "sha256": "1e91c2bd1917d969",
             "bytes": 111700,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38618,36 +39445,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/compose/phone/states-dark.webp",
-            "sha256": "55fcff163cf4f7c6",
-            "bytes": 92668,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "9b327d95891a1cb4",
+            "bytes": 92214,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/phone/states-light.webp",
-            "sha256": "61aac8f048e749cb",
-            "bytes": 97960,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "b227e88fdaeeae70",
+            "bytes": 98282,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/compose/tablet/states-dark.webp",
-            "sha256": "fd829e186e23bf8c",
-            "bytes": 56858,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "7395beee5a6bb228",
+            "bytes": 56724,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/compose/tablet/states-light.webp",
-            "sha256": "76db2c300297d3b5",
-            "bytes": 59638,
-            "capturedVisualHash": "8ad3d9c3625487f3",
-            "capturedAt": "2026-12-25",
+            "sha256": "909ba0aee194408a",
+            "bytes": 59666,
+            "capturedVisualHash": "959ffdeb05886bfd",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
@@ -38656,36 +39483,36 @@
         "phone": {
           "dark": {
             "path": "screenshots/ios/phone/states-dark.webp",
-            "sha256": "1179b376b99d7e83",
-            "bytes": 96184,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "a448644ba60c9f8b",
+            "bytes": 96034,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/phone/states-light.webp",
-            "sha256": "3da52df3e05e0d05",
-            "bytes": 103958,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "ea5c14629756dc6a",
+            "bytes": 104006,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         },
         "tablet": {
           "dark": {
             "path": "screenshots/ios/tablet/states-dark.webp",
-            "sha256": "0c644b49b5bc2d15",
-            "bytes": 60388,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "681312ac5a92d693",
+            "bytes": 59858,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           },
           "light": {
             "path": "screenshots/ios/tablet/states-light.webp",
-            "sha256": "3a9d1da37a9ffe91",
-            "bytes": 63042,
-            "capturedVisualHash": "5fc04890d3653ee2",
-            "capturedAt": "2026-12-25",
+            "sha256": "906e23a0fc42b66b",
+            "bytes": 63124,
+            "capturedVisualHash": "8489d2edaa535759",
+            "capturedAt": "2026-12-26",
             "viewport": "synthetic"
           }
         }
