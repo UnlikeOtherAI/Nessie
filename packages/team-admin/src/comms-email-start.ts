@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { startCommsMailboxConversation } from './comms-mailbox-start.js'
 import { CommsMailboxReplyError } from './comms-mailbox-reply.js'
 import type { CommsReplyClaimInput, CommsReplyFile } from './comms-reply-admission.js'
-import type { ConnectedMailDeps } from './connected-mail.js'
+import type { ConnectedMailSendDeps } from './connected-mail.js'
 
 export type CommsEmailStartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'> & {
   organizationId: string
@@ -37,7 +37,7 @@ export type CommsEmailStartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'
  * "Delivery").
  */
 export const startCommsEmailConversation = async (
-  prisma: PrismaClient, input: CommsEmailStartInput, deps: ConnectedMailDeps,
+  prisma: PrismaClient, input: CommsEmailStartInput, deps: ConnectedMailSendDeps,
 ) => {
   const endpoint = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
     organizationId: input.organizationId, teamId: input.teamId, provider: 'email' }, select: { id: true } })

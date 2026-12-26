@@ -141,7 +141,8 @@ export const GOOGLE_CALENDAR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Change the time, title, description or guests of an existing event. '
       + 'Guests are notified, including those already on the event, so the '
-      + 'person is asked to approve first. An event with no guests changes at once.',
+      + 'person is asked to approve first. A change that names no guests, to an event '
+      + 'with none, goes through at once.',
     parameters: {
       type: 'object',
       properties: {

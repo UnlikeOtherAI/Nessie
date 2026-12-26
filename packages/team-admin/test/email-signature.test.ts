@@ -175,7 +175,7 @@ test('a UOA-bound sender never signs with a stored profile name', async () => {
   const db = fakeDb({ template: TEMPLATE, externalOrgId: 'uoa-org',
     members: { u1: 'Stale local name' }, values: [{ userId: 'u1', key: 'POSITION', value: 'Analyst' }] })
   const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
-    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' } })
+    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' }, personName: async () => null })
   assert.equal(rendered?.text, 'Analyst\nada@acme.test')
 })
 
@@ -226,6 +226,9 @@ test('the live name is read with the acting person\u2019s own session in the tea
   assert.equal(await signaturePersonName(prisma, actor, directory(() => [{ userId: 'u1', displayName: null }]))('u1'), null)
   assert.equal(await signaturePersonName(prisma, actor, directory(() => { throw new Error('directory down') }))('u1'), null)
   assert.equal(await signaturePersonName(prisma, actor, undefined)('u1'), null)
+  // A send with no person's session asks nobody.
+  assert.equal(await signaturePersonName(prisma, undefined, directory(() => []))('u1'), null)
+  assert.equal(asked.length, 3)
 })
 
 test('an agent signs as itself: its name, its subtitle or the default, every person field empty', async () => {

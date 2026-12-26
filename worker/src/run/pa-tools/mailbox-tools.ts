@@ -18,7 +18,7 @@ import {
   MailboxAccessError,
   mailboxDialOptions,
   openMailboxEndpoints,
-  signaturePersonName, signOutgoingMail,
+  signaturePersonName,
   type ReachableMailbox,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -32,12 +32,12 @@ import {
   ForwardedAttachmentsInputSchema,
   loadRunMailSendFiles,
 } from './email-attachments.js'
-import { agentEmailMedia, emailMediaRefusal } from './email-body-media.js'
+import { agentEmailMedia } from './email-body-media.js'
 import {
   appendMailPresentationReferences,
   mailPresentationReference,
 } from './mail-presentation-reference.js'
-import { assertApprovedMailboxBody } from './mailbox-send-approved-body.js'
+import { approvedMailboxMail, signMailboxSend } from './mailbox-send-signed-body.js'
 import { runAgainstMailbox, useMailbox } from './mailbox-tool-access.js'
 
 /**
@@ -425,19 +425,12 @@ export const runMailboxSendTool = async (
   })
   const media = agentEmailMedia(context, 'send')
   await media.prepare(args.text)
-  const signed = await signOutgoingMail(context.prisma, {
-    organizationId: context.channel.organizationId,
-    kind: 'mailbox',
-    mailboxId: mailbox.connection.id,
-    address: mailbox.connection.address,
-    author: { kind: 'agent', agentId: context.agentId },
-    body: args.text,
-    format: args.format === 'plain' ? 'plain' : 'markdown',
-    teamId: mailbox.connection.teamId,
-    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+  // What the approver read is what leaves; only a send with no frozen copy signs here.
+  const signed = await approvedMailboxMail(context, input) ?? await signMailboxSend(context.prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agentId, mailbox: mailbox.connection,
+    body: args.text, format: args.format, media,
     personName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
-  }).catch((error: unknown) => emailMediaRefusal(error, 'send'))
-  await assertApprovedMailboxBody(context, input, signed)
+  })
   const result = await runAgainstMailbox(context, mailbox, () => dispatchMailboxSendAction(context.prisma, {
     attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
     clientRequestId: executionId,

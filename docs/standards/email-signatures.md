@@ -14,7 +14,7 @@ Org default applies to inheriting addresses; org/team admins manage org/selected
 | Published pics | `EmailSignatureImage` (unguessable id→attachment,`publicKey`) | Template save |
 | Address switch/agent id | `MailboxSignatureSetting` (`mailbox`\|`comms`\|`agent`+id; nullable `enabled` inherits `applyToAll`; `agentIdentity`) | Manager `PUT /api/v1/identity/accounts/:accountId/signature` or `PATCH /api/v1/comms/agents/:agentId/mailbox` (`signature`) |
 
-Reads: `GET /api/v1/comms/email-signature` (members), `GET /api/v1/identity/accounts/:accountId/signature` (openers; `withMailConnectionSettingsAccess` governs both). Audit: `email.signature.*`, `mail.signature.settings.updated`. Position/phone=extension data only; `FULL_NAME`/`EMAIL` never stored (`EMAIL`=sending address). Local org: `FULL_NAME` from local profile. UOA-bound: `FULL_NAME`=live name from the acting person's own session and selected team (`signaturePersonName`, `packages/team-admin/src/signature-person-name.ts`; every caller that signs passes it); a directory that cannot answer, or a run with no person's session, leaves it empty and still sends (never the stale mirror); empty-only lines omitted. Person selector uses live team roster w/ translated unnamed-member label; previews match.
+Reads: `GET /api/v1/comms/email-signature` (members), `GET /api/v1/identity/accounts/:accountId/signature` (openers; `withMailConnectionSettingsAccess` governs both). Audit: `email.signature.*`, `mail.signature.settings.updated`. Position/phone=extension data only; `FULL_NAME`/`EMAIL` never stored (`EMAIL`=sending address). Local org: `FULL_NAME` from local profile. UOA-bound: `FULL_NAME`=live name from the acting person's own session and selected team (`signaturePersonName`, `packages/team-admin/src/signature-person-name.ts`). Every signing function and every send's deps (`ConnectedMailSendDeps`) require that lookup, so a send path that leaves it out does not compile. A directory that cannot answer, or a run with no person's session, leaves the name empty, logs a warning and still sends (never the stale mirror); empty-only lines omitted. Person selector uses live team roster w/ translated unnamed-member label; previews match.
 
 ## Design and coverage
 
@@ -72,7 +72,7 @@ Append once; freeze `inlineImages` (cid→attachmentId); `loadSignatureInlineIma
 - Connected SMTP: sign pre-`dispatchMailboxSendAction` fingerprint (`/mail` `includeSignature`, `mailbox_send`, trigger reply w/ agent identity); `ConnectedMailDeps.files` loads pre-claim (error stays `ready`).
 - Clients: `sendCommsMailboxReply` pre-`claimCommsReply`; replay uses `isStoredBodyOf`.
 - Gmail: `composeDraftForUser` only; plain, no pics; refuses HTML part.
-- `mailbox_send` approval preview renders live signature beside frozen body.
+- `mailbox_send`: signed once at the approval gate (`signMailboxSend`, `worker/src/run/pa-tools/mailbox-send-signed-body.ts`) and frozen in the approval's resume state. The approval preview shows that copy and the approved send transmits it without signing again; picture access and document links are still rechecked first.
 
 ## Verification
 

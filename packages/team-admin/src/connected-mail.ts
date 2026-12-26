@@ -54,6 +54,7 @@ export {
   type Actor,
   type ConnectedMailDeps,
   type ConnectedMailErrorCode,
+  type ConnectedMailSendDeps,
 } from './connected-mail-core.js'
 export { listConnectedMailAccounts } from './connected-mail-accounts.js'
 

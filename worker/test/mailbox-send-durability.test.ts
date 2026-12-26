@@ -161,3 +161,37 @@ test('an agent reports a live SMTP action as checking, never as sent', async () 
     else process.env.NESSIE_AUTH_SECRET = previousSecret
   }
 })
+
+test('an approved mailbox send transmits the copy the approver read, not a second signing', async () => {
+  // What the gate froze: signed with a name the send itself cannot read any more.
+  const approved = { text: 'Hello\n\n-- \nAda Lovelace', html: '<div>Hello<br>-- <br>Ada Lovelace</div>' }
+  const sent: { html?: string; text: string }[] = []
+  let action: Record<string, unknown> | undefined
+  const prisma = {
+    ...mailboxDelegates(),
+    commsEndpoint: { findUnique: async () => null },
+    approvalRequest: { findFirst: async () => ({ resumeState: { signedMail: approved } }) },
+    mailboxConnectionCredential: {
+      findUnique: async () => ({ secretCiphertext: sealSecret(encryptionRing, 'password', 'mailbox.credential') }),
+    },
+    mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
+    mailboxSendAction: {
+      upsert: async ({ create }: { create: Record<string, unknown> }) => (action ??= { ...create, state: 'ready' }),
+      updateMany: async () => ({ count: 1 }),
+    },
+  } as unknown as PrismaClient
+  const context = buildContext(prisma)
+  context.actorContext.approval = { approvalId: 'approval-1', approvalProof: 'proof', approverId: ids.owner } as never
+  context.atRestEncryptionKeyRing = encryptionRing
+  context.commsMailboxSend = (async (_endpoints: unknown, message: { html?: string; text: string }) => {
+    sent.push(message)
+  }) as unknown as BuiltinToolRuntimeContext['commsMailboxSend']
+
+  const result = await runMailboxSendTool(context, {
+    subject: 'Status', text: 'Hello', to: ['recipient@example.test'],
+  })
+
+  assert.match(result.outputPreview, /^Sent from/)
+  assert.deepEqual(sent.map(({ html, text }) => ({ html, text })), [{ html: approved.html, text: approved.text }])
+})

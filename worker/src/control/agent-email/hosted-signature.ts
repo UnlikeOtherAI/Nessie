@@ -13,7 +13,7 @@ export const signHostedEmailDraft = (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; mailbox: { id: string; address: string;
     displayName: string | null }; text: string; teamId?: string | null; mediaAuthority: EmailMediaAuthority;
-    documentLinks?: Pick<EmailDocumentLinks, 'findActive'>; personName?: SignaturePersonName },
+    documentLinks?: Pick<EmailDocumentLinks, 'findActive'>; personName: SignaturePersonName },
 ): Promise<SignedOutgoingMail> => signOutgoingMail(prisma, {
   organizationId: input.organizationId, kind: 'agent', mailboxId: input.mailbox.id, address: input.mailbox.address,
   author: { kind: 'agent', agentId: input.agentId, displayName: input.mailbox.displayName ?? undefined },

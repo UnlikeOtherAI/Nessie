@@ -17,6 +17,7 @@ import {
   mailboxForActor,
   type Actor,
   type ConnectedMailDeps,
+  type ConnectedMailSendDeps,
 } from './connected-mail.js'
 import {
   MailboxCredentialMissingError,
@@ -273,7 +274,7 @@ export const sendConnectedMailboxMail = async (
   actor: Actor,
   accountId: string,
   input: ConnectedMailboxSendInput,
-  deps: ConnectedMailDeps,
+  deps: ConnectedMailSendDeps,
   commsDispatch?: MailboxSendActionInput['commsDispatch'],
   attachments?: readonly OutboundAttachment[],
   prepareBodyMedia?: () => Promise<void>,

@@ -205,3 +205,28 @@ test('the hook claims mailbox_send and nothing else', async () => {
     'the approval row carries no address',
   )
 })
+
+test('the hook signs a plain message once and freezes what will be sent', async () => {
+  const prisma = {
+    ...makePrisma([shared]),
+    mailboxConnection: {
+      ...(makePrisma([shared]) as unknown as { mailboxConnection: object }).mailboxConnection,
+      findFirstOrThrow: async () => ({ address: shared.address, id: SHARED, teamId: TEAM }),
+    },
+    // No signature settings stored: this send carries none.
+    mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
+  } as unknown as PrismaClient
+  const context = {
+    ...makeContext(),
+    run: { id: 'run-1', threadId: '00000000-0000-4000-8000-000000000110' },
+    task: { id: '00000000-0000-4000-8000-000000000111' },
+  } as unknown as RunContext
+  const hook = buildMailboxSendApprovalHook(prisma, context, null, {
+    actionContext: { requestId: 'request-1' },
+    actor: { actorId: AGENT, actorType: 'agent' },
+    tenant: { organizationId: ORG, teamId: TEAM },
+  } as never)
+  const claimed = await hook({ args: { subject: 'Status', text: 'Hello', to: ['a@b.test'] }, toolName: 'mailbox_send' })
+  assert.deepEqual((claimed?.contextExtra as { signedMail?: unknown }).signedMail, { text: 'Hello' })
+})

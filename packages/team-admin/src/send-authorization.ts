@@ -341,6 +341,12 @@ export const resolveStandingConsentForToolCall = async (
   })
   if (!grant) return { outcome: 'ask' }
   if (grant.mode === 'always') return { outcome: 'proceed', grantId: grant.id }
+  // The judge reads the call's arguments and nothing else. A cancellation, and
+  // a change naming no guests, mail people those arguments never name, so there
+  // is nothing to weigh them against the owner's note.
+  if (input.toolName === 'calendar_event_cancel' || !Array.isArray(attendees) || attendees.length === 0) {
+    return { outcome: 'ask' }
+  }
   if (!grant.boundary || grant.boundary.trim().length === 0) {
     // A judged grant with no boundary has nothing to judge against, so it asks
     // rather than inventing one.

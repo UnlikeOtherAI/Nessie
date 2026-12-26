@@ -46,10 +46,12 @@ runDatabaseTest('publishing opens an approval and leaves the draft a draft', asy
 
     const asked = await tool('nessie_doc_publish').run(context, {
       pageId: created.page.id,
-    }) as { approvalId?: string; error?: string; status?: string }
+    }) as { approvalId?: string; error?: string; message?: string; status?: string }
 
     assert.equal(asked.error, undefined, `publish request failed: ${asked.error}`)
     assert.equal(asked.status, 'awaiting_approval')
+    // A connection allowed to decide approvals may answer it, so the reply names it beside the person.
+    assert.match(asked.message ?? '', /from a connection they allowed to decide approvals/u)
     assert.ok(asked.approvalId, 'an approval id must come back for the agent to report')
 
     const stored = await prisma.knowledgePage.findUniqueOrThrow({

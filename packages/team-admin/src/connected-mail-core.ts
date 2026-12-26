@@ -83,6 +83,11 @@ export type ConnectedMailDeps = {
   externalMailRead?: { signal: AbortSignal; allowFolders?: boolean }
 }
 
+/** What a send that may carry the company signature needs: a send path cannot leave the name lookup out. */
+export type ConnectedMailSendDeps = ConnectedMailDeps & {
+  signaturePersonName: import('./signature-person-name.js').SignaturePersonName
+}
+
 /**
  * The person reading and the team they stand in: a shared mailbox is read only
  * from its own team (docs/standards/team-model.md).

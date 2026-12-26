@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   ExecutorWorkspaceReviewChangeSchema,
   type AuthorizedActionContext,
@@ -79,7 +80,40 @@ export const listExecutorWorkspaceReviews = async (
   return reviews.filter((review): review is WorkspaceReview => review !== null)
 }
 
-/** A user sees only reviews from runs they themselves started, across their entitled executors. */
+/**
+ * The runs whose drafts this person may review and apply: ones they started, in
+ * a conversation of the selected team, under the same team predicate the final
+ * apply resolves its run with. Another team's run is missing, not forbidden.
+ */
+export const originatingRunWhere = (
+  actorContext: AuthorizedActionContext,
+  actorUserId: string,
+): Prisma.RunWhereInput => ({
+  triggerMessage: { userId: actorUserId },
+  thread: { channel: {
+    organizationId: actorContext.tenant.organizationId,
+    AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), actorUserId)],
+  } },
+})
+
+/** Whether the run behind a stored promotion is one of `originatingRunWhere`. */
+export const isPromotionRunInSelectedTeam = async (
+  prisma: Pick<Prisma.TransactionClient, 'run'>,
+  actorContext: AuthorizedActionContext,
+  actorUserId: string,
+  storedPromotion: unknown,
+): Promise<boolean> => {
+  const runId = storedPromotion && typeof storedPromotion === 'object'
+    ? (storedPromotion as { runId?: unknown }).runId
+    : undefined
+  if (typeof runId !== 'string') return false
+  return await prisma.run.findFirst({
+    where: { id: runId, ...originatingRunWhere(actorContext, actorUserId) },
+    select: { id: true },
+  }) !== null
+}
+
+/** A user sees only reviews from runs they themselves started, in the selected team. */
 export const listOriginatingExecutorWorkspaceReviews = async (
   prisma: PrismaClient,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
@@ -90,10 +124,7 @@ export const listOriginatingExecutorWorkspaceReviews = async (
     where: {
       binding: {
         operationKey: 'workspace.review',
-        run: {
-          triggerMessage: { userId: actorContext.actor.actorId },
-          thread: { channel: { organizationId: actorContext.tenant.organizationId } },
-        },
+        run: originatingRunWhere(actorContext, actorContext.actor.actorId),
       },
       state: 'result_acknowledged',
     },

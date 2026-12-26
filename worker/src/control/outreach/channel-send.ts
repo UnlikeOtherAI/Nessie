@@ -142,8 +142,8 @@ Promise<OutreachChannelAnswer> => {
     organizationId: message.batch.organizationId, subject: message.subject ?? '', teamId: message.batch.teamId,
     to: message.to,
   }, { encryptionSecret: deps.encryptionSecret, files: deps.files, sendMailbox: deps.sendMailbox,
-    threadTokenSecret: deps.threadTokenSecret, ...(message.actorContext ? {
-      signaturePersonName: signaturePersonName(deps.prisma, message.actorContext, deps.personDisplays) } : {}) })
+    threadTokenSecret: deps.threadTokenSecret,
+    signaturePersonName: signaturePersonName(deps.prisma, message.actorContext, deps.personDisplays) })
   return { kind: 'sent' }
 }
 

@@ -11,7 +11,7 @@ Use this workflow when preparing corporate income tax (CIT), local business taxe
 
 Before applying any rate or rule:
 1. Confirm the **entity**, its **country of tax residence**, **legal form**, **accounting period** (start and end dates — several 2026/2027 rate changes key off either period start or period end), **VAT registration status**, and **functional currency**.
-2. Validate statutory identifiers (`VAT ID`, company registration number, tax ID) against the official register or the VAT number service before preparing filings or exports.
+2. Validate statutory identifiers (`VAT ID`, company registration number, tax ID) on the official register before preparing filings or exports: find it with `web_search`, or ask the person to look it up. Say which identifiers have not been checked.
 3. Load the matching country bundle `finance-accounting-{cc}` and open its `commercial-tax.md` reference (plus `SKILL.md` for VAT/month-end). Never extrapolate one EU state's rules to another.
 
 ## 2. Core commercial tax checks (every period)

@@ -84,11 +84,14 @@ const postCardInOwnersConversation = async (
 }
 
 /**
- * One card per run for one request. A run that meets the same gap again — a
- * calendar list and then its events, both with no account — points at the
- * card already raised: `post` runs once, and every later call for the same
- * card waits for that one answer. A write that failed is forgotten, so the
+ * One card per run for one request. A run that meets the same gap again points
+ * at the card already raised: `post` runs once, and every later call for the
+ * same card waits for that one answer. A write that failed is forgotten, so the
  * next call tries again.
+ *
+ * A missing account is one gap whatever needed it: a calendar read and then a
+ * mail read raise one Connect button, which opens the same settings page. A
+ * missing permission is one gap per permission.
  */
 const raiseOnce = (
   runContext: RunContext,
@@ -96,7 +99,7 @@ const raiseOnce = (
   post: () => Promise<boolean>,
 ): Promise<boolean> => {
   const raised = runContext.providerCardsRaised ??= new Map()
-  const key = `${card.kind}:${card.capabilityId}:${card.remedy}`
+  const key = card.remedy === 'connect' ? `${card.kind}:connect` : `${card.kind}:${card.capabilityId}`
   const earlier = raised.get(key)
   if (earlier) return earlier
   const posting = post()

@@ -10,7 +10,7 @@ import { readCommsEmailCoverage, commsEmailCoverageEqual } from './comms-email-c
 
 import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
 import { findAgentChannelRole } from './comms-channel-responder.js'
-import { ConnectedMailError, type ConnectedMailDeps } from './connected-mail.js'
+import { ConnectedMailError, type ConnectedMailSendDeps } from './connected-mail.js'
 import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
 import {
   claimCommsReply, commsReplySentFiles, CommsReplyAttachmentsError,
@@ -70,7 +70,7 @@ const sendCommsMailboxMessage = async (
     reviewedPrimary?: string
     admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
   },
-  deps: ConnectedMailDeps,
+  deps: ConnectedMailSendDeps,
 ) => {
   const files = input.files ?? []
   const emailBodyMediaKey = input.bodyMedia === false ? undefined : emailBodyMediaReplayKey(input.body)
@@ -267,7 +267,7 @@ const sendCommsMailboxMessage = async (
 }
 
 /** Replies and first human emails share exactly one claim, SMTP admission and recovery path. */
-export const sendCommsMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput, deps: ConnectedMailDeps) =>
+export const sendCommsMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput, deps: ConnectedMailSendDeps) =>
   sendCommsMailboxMessage(prisma, input, deps)
 
 /** Only a reviewed Outbox claim may continue a sent email before a customer replies. */
@@ -275,7 +275,7 @@ export const sendOutboxMailboxReply = (prisma: PrismaClient, input: CommsMailbox
   author: { kind: 'person'; userId: string }; reviewedSubject: string; reviewedPrimary: string
   additionalTo?: string[]; cc?: string[]
   admitOutboxClaim: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
-}, deps: ConnectedMailDeps) => sendCommsMailboxMessage(prisma, input, deps)
+}, deps: ConnectedMailSendDeps) => sendCommsMailboxMessage(prisma, input, deps)
 
 export const sendCommsMailboxFirstMessage = (prisma: PrismaClient,
   input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId' | 'coveredMessageIds' | 'replyCoverage' | 'author'> & {
@@ -284,4 +284,4 @@ export const sendCommsMailboxFirstMessage = (prisma: PrismaClient,
     cc?: string[]
     reviewedPrimary?: string
     admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
-  }, deps: ConnectedMailDeps) => sendCommsMailboxMessage(prisma, { ...input, inReplyToMessageId: null }, deps)
+  }, deps: ConnectedMailSendDeps) => sendCommsMailboxMessage(prisma, { ...input, inReplyToMessageId: null }, deps)

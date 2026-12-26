@@ -7,6 +7,7 @@ import {
   signaturePersonName,
   type Actor,
   type ConnectedMailDeps,
+  type ConnectedMailSendDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -32,7 +33,7 @@ export const AccountOnlySchema = z.object({ accountId: z.string().uuid().optiona
 export const serviceDepsFor = (
   context: BuiltinToolRuntimeContext,
   deps: M365MailDependencies = {},
-): ConnectedMailDeps => ({
+): ConnectedMailSendDeps => ({
   encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
   fetchImpl: (deps.fetch ?? safeFetch) as unknown as ConnectedMailDeps['fetchImpl'],
   signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
