@@ -152,11 +152,13 @@ internal fun AdminComputerButton(
     variant: NessieButtonVariant = NessieButtonVariant.Primary,
     destructive: Boolean = false,
     busy: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     NessiePageMargin {
         NessieButton(
             title, onClick, variant = variant, destructive = destructive, fullWidth = true, isLoading = busy,
+            enabled = enabled,
         )
     }
 }

@@ -101,9 +101,9 @@ struct NativeExecutorReview: Equatable {
   var copy: NativeExecutorChangeCopy { NativeExecutorTerms.copy(change, agent: agent, person: person) }
   private var method: String { record["verificationMethod"].text }
   private var verifies: Bool { record["requiresFreshVerification"].yes }
-  var usesCode: Bool { !review.isPromotion && verifies && method == "sso_code" }
-  var unsupported: Bool { !review.isPromotion && verifies && method != "password" && !usesCode }
-  var usesPassword: Bool { review.isPromotion || (verifies && method == "password") }
+  var usesCode: Bool { verifies && method == "sso_code" }
+  var unsupported: Bool { verifies && !usesPassword && !usesCode }
+  var usesPassword: Bool { verifies && method == "password" }
 
   private var latest: ChatValue? { revisions.max { $0["revision"].count < $1["revision"].count } }
   private var named: ChatValue? { revisions.first { $0["revision"].count == change["revision"].count } }
@@ -141,16 +141,16 @@ struct NativeExecutorReview: Equatable {
   }
 
   var confirmLabel: String {
-    if review.isPromotion { return L("Confirm promotion") }
     if usesCode && challenge.isEmpty { return busy ? L("Sending code…") : L("Send code to approve") }
+    if review.isPromotion { return L("Confirm promotion") }
     return record == .null ? L("Confirm") : copy.action
   }
 
   var canConfirm: Bool {
     guard record != .null, !busy, record["status"].text == "pending" else { return false }
     if usesPassword && password.isEmpty { return false }
-    if review.isPromotion { return true }
-    if unsupported || !copy.reviewable || !policyFound || !grantReady { return false }
+    if unsupported { return false }
+    if !review.isPromotion && (!copy.reviewable || !policyFound || !grantReady) { return false }
     if usesCode && !challenge.isEmpty {
       return sixDigits(code) && (!needsAuthenticator || sixDigits(authenticator))
     }
@@ -298,14 +298,14 @@ private struct NativeExecutorReviewForm: View {
       NessieNotice(
         L("The computer’s permissions could not be loaded. Close this change and try again."), tone: .danger)
     }
+  }
+
+  @ViewBuilder private var proof: some View {
     if model.unsupported {
       NessieNotice(
         L("Your sign-in provider does not yet support the extra identity check needed for this change."),
         tone: .danger)
     }
-  }
-
-  @ViewBuilder private var proof: some View {
     if model.usesPassword {
       NessieFormField(L("Confirm with current password")) {
         NessieTextField(L("Confirm with current password"), text: $model.password, isSecure: true)

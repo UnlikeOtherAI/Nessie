@@ -420,6 +420,7 @@ export * from './task-document-links.js'
 export * from './activity-reads.js'
 
 export * from '@nessie/executor-protocol'
+export * from './executor-promotion-review.js'
 export * from './executor-session-catalog.js'
 export * from './dev-machines.js'
 export { BellaArtifact, BellaDigest, BellaTrustedCheck, BellaRevisionBinding, DevBuildRevision } from './build-revision.js'

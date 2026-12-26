@@ -65,7 +65,7 @@ import { registerExecutorPairingCodeRoutes } from './executor-pairing-codes.js'
 import { registerExecutorManagementReadRoutes } from './executor-management-reads.js'
 import { registerExecutorWorkspacePromotionRoutes } from './executor-workspace-promotions.js'
 import { registerExecutorSsoVerificationRoutes } from './executor-sso-verification.js'
-import { executorSsoVerificationAvailable } from '../services/executor-sso-verification.js'
+import { executorVerificationMethod } from '../services/executor-sso-verification.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
@@ -365,12 +365,10 @@ export const registerExecutorRoutes = (
       sendApiError(reply, 404, 'EXECUTOR_ACCESS_CHANGE_NOT_FOUND', 'Access change not found')
       return reply
     }
-    const user = found.requiresFreshVerification ? await prisma.user.findUnique({
-      where: { id: actorContext.actor.actorId }, select: { passwordHash: true },
-    }) : null
     return createApiResponse(ExecutorAccessChangeRecordSchema.parse({
-      ...found, verificationMethod: user?.passwordHash ? 'password'
-        : executorSsoVerificationAvailable(actorContext) ? 'sso_code' : 'unavailable',
+      ...found,
+      ...(found.requiresFreshVerification
+        ? { verificationMethod: await executorVerificationMethod(prisma, actorContext) } : {}),
       expiresAt: found.expiresAt.toISOString(),
     }))
   })
@@ -394,7 +392,8 @@ export const registerExecutorRoutes = (
         actorContext,
         currentPassword: body.currentPassword,
         ...(body.ssoVerification ? { sso: {
-          accessChangeId, confirmationToken: body.confirmationToken, verification: body.ssoVerification,
+          kind: 'access_change' as const, continuationId: accessChangeId,
+          confirmationToken: body.confirmationToken, verification: body.ssoVerification,
         } } : {}),
         prisma,
         rateLimit: config.api.rateLimit,
