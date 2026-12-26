@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "audience": "internal",
-  "title": "Czech addresses of the Finance guides use the Czech word",
-  "changes": [
-    "The nine Finance guides on the Czech website had the Slovak word in their addresses (financie). They now use the Czech one (finance), for example /cs/dokumentace/finance-faktury."
-  ]
-}
