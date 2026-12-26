@@ -23,7 +23,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 test('formatCorrectionsBlock returns null for empty input, frames as team-authored data, and enforces compact budget', () => {
   assert.equal(formatCorrectionsBlock([]), null)
 
-  const longItems = Array.from({ length: 12 }, (_, idx) => ({
+  const longItems = Array.from({ length: 16 }, (_, idx) => ({
     accessCount: idx,
     checkedCount: idx,
     cleanStreak: 0,
@@ -46,6 +46,7 @@ test('formatCorrectionsBlock returns null for empty input, frames as team-author
   const block = formatCorrectionsBlock(longItems)
   assert.ok(block)
   assert.ok(block.length <= DEFAULT_SESSION_CORRECTIONS_MAX_CHARS, `Too long: ${block.length}`)
+  assert.ok(formatCorrectionsBlockWithDelivered(longItems).delivered.length < longItems.length)
   assert.match(block, /never override security, grants, or approvals/i)
   assert.doesNotMatch(block, /verified from team memory/i)
   assert.match(block, /\[RECURRED 2x\]/)
