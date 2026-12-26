@@ -434,7 +434,7 @@ extension ChatAlertsView {
     case "workflow_run_failed":
       return L("A workflow run failed")
     case "task_set_health":
-      return L("A task set needs attention")
+      return L("A batch job needs attention")
     case "approval_requested":
       return alert["actorDisplayName"].text.isEmpty
         ? L("An agent needs your approval")

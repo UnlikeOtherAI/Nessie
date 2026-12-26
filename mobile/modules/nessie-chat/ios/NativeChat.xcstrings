@@ -8976,55 +8976,25 @@
         }
       }
     },
-    "A task set needs attention": {
+    "A batch job needs attention": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sada úkolů vyžaduje pozornost"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Aufgabensatz braucht Aufmerksamkeit"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A task set needs attention"
+            "value": "A batch job needs attention"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A task set needs attention"
+            "value": "A batch job needs attention"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A task set needs attention"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un conjunto de tareas necesita atención"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un ensemble de tâches nécessite votre attention"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un insieme di attività richiede attenzione"
+            "value": "A batch job needs attention"
           }
         }
       }
@@ -13110,55 +13080,25 @@
         }
       }
     },
-    "Admin announcements create in-app alerts for everyone in scope.": {
+    "Admin announcements create in-app alerts for everyone in this channel’s team.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oznámení správců vytvářejí upozornění v aplikaci pro všechny v daném rozsahu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ankündigungen von Administratoren lösen für alle im Geltungsbereich In-App-Benachrichtigungen aus."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in scope."
+            "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in scope."
+            "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in scope."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los anuncios de administración generan alertas en la aplicación para todas las personas incluidas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les annonces administratives créent des alertes dans l’application pour toutes les personnes concernées."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli annunci degli amministratori creano avvisi nell’app per tutte le persone incluse."
+            "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
           }
         }
       }
@@ -121098,55 +121038,25 @@
         }
       }
     },
-    "Admin announcements notify everyone in this channel’s scope. These alerts are always on.": {
+    "Admin announcements notify everyone in this channel’s team. These alerts are always on.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oznámení správců upozorní všechny v rozsahu tohoto kanálu. Tato upozornění jsou vždy zapnutá."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin-Ankündigungen benachrichtigen alle im Geltungsbereich dieses Kanals. Diese Hinweise sind immer aktiviert."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s scope. These alerts are always on."
+            "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s scope. These alerts are always on."
+            "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s scope. These alerts are always on."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los anuncios de administración avisan a todas las personas del ámbito del canal. Estas alertas siempre están activadas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les annonces administratives avertissent toutes les personnes concernées par ce canal. Ces alertes sont toujours activées."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli annunci degli amministratori avvisano tutte le persone incluse nel canale. Questi avvisi sono sempre attivi."
+            "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
           }
         }
       }

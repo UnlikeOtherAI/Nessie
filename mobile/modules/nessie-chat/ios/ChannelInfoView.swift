@@ -823,7 +823,7 @@ import SwiftUI
         Section {
           VStack(alignment: .leading, spacing: 4) {
             Text(L("Notifications always on")).font(.headline)
-            Text(L("Admin announcements create in-app alerts for everyone in scope."))
+            Text(L("Admin announcements create in-app alerts for everyone in this channel’s team."))
               .font(.footnote).foregroundStyle(palette.textMuted)
           }.listRowBackground(palette.surface)
         }

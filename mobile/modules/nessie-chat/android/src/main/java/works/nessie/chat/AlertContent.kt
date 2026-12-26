@@ -194,7 +194,7 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
         "local_inference_health" -> t("Your local Ollama connection needs attention")
         "board_ticket_changed" -> t("A ticket you watch changed")
         "workflow_run_failed" -> t("A workflow run failed")
-        "task_set_health" -> t("A task set needs attention")
+        "task_set_health" -> t("A batch job needs attention")
         "approval_requested" -> if (name.isEmpty()) t("An agent needs your approval") else t("%@ needs your approval", actor)
         "task_due" -> {
             val compliance = a.optJSONObject("financeCompliance")

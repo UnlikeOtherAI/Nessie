@@ -8,7 +8,7 @@ struct ChatAnnouncementNote: View {
   var body: some View {
     if channel["type"].text == "standard", channel["mandatoryAnnouncements"].yes {
       NessieNotice(
-        L("Admin announcements notify everyone in this channel’s scope. These alerts are always on."), tone: .info)
+        L("Admin announcements notify everyone in this channel’s team. These alerts are always on."), tone: .info)
         .padding(.horizontal, NessieSpace.s12)
     }
   }

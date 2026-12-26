@@ -48,14 +48,6 @@ struct AdminAgentBrowser: View {
     if row == .null {
       AdminAgentNote(
         team ? adminText("browserCloud.agent.emptyTeam") : adminText("browserCloud.agent.emptyPersonal"))
-      if !agent.home.isEmpty {
-        NessieSection {
-          NessieListRow(
-            adminText("agents.privateHome.open"), subtitle: adminText("browserCloud.agent.importLink"),
-            leading: .icon(.home), accessory: .chevron
-          ) { session.open("/channels/" + AdminAgentPath.part(agent.home)) }
-        }
-      }
     } else {
       facts(row, team: team)
       logins(row, team: team)

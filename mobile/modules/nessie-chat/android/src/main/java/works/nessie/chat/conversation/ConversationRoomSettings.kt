@@ -40,7 +40,7 @@ internal fun ConversationNotifications(
         when {
             channel.optBoolean("mandatoryAnnouncements") -> NessieListRow(
                 copy("Notifications always on"),
-                subtitle = copy("Admin announcements create in-app alerts for everyone in scope."),
+                subtitle = copy("Admin announcements create in-app alerts for everyone in this channel’s team."),
             )
             !channel.optBoolean("viewerIsMember") -> NessieText(
                 copy("Join this channel to choose its notifications."),

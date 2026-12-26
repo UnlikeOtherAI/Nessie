@@ -51,14 +51,6 @@ private fun NoBrowser(session: AdminSession, agent: AdminAgentRecord) {
         if (agent.isPrivate) session.adminText("browserCloud.agent.emptyPersonal")
         else session.adminText("browserCloud.agent.emptyTeam"),
     )
-    if (agent.home.isNotEmpty()) NessieSection {
-        NessieListRow(
-            session.adminText("agents.privateHome.open"),
-            subtitle = session.adminText("browserCloud.agent.importLink"),
-            leading = NessieRowLeading.Icon(NessieIconName.Home), accessory = NessieRowAccessory.Chevron,
-            onClick = { session.open("/channels/" + segment(agent.home)) },
-        )
-    }
 }
 
 @Composable
