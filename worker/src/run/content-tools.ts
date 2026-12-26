@@ -144,13 +144,6 @@ const selectDocumentPath = async (prompt: string): Promise<string | null> => {
   return ranked.find((entry) => entry.score > 0)?.filePath ?? null
 }
 
-export const shouldUseDocumentRead = (prompt: string): boolean =>
-  /\b(doc|docs|read|spec|phase|architecture|implementation)\b/i.test(prompt) ||
-  /\bdocs\/[A-Za-z0-9._/-]+\.md\b/.test(prompt)
-
-export const shouldUseWebSearch = (prompt: string): boolean =>
-  /\b(search|latest|look up|lookup|find on the web|web)\b/i.test(prompt)
-
 export const runDocumentReadTool = async (prompt: string): Promise<ToolExecutionResult> => {
   const filePath = await selectDocumentPath(prompt)
   if (!filePath) {
