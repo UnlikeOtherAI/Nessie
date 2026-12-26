@@ -160,6 +160,18 @@ test('R2-11, WORKER-3 & WORKER-12: storage-capacity band, shared-browser secret 
   const capApp = Fastify()
   registerKnowledgeStorageUsageRoutes(capApp, {
     prisma: {
+      $queryRaw: async () => [{
+        id: '00000000-0000-4000-8000-000000000099',
+        scope: 'organization',
+        scopeId: ORG_ID,
+        resourceType: 'knowledge_space',
+        action: 'view',
+        effect: 'allow',
+        priority: 10,
+        conditions: null,
+        actorType: 'role',
+        actorId: '*',
+      }],
       budget: {
         findMany: async () => [{ scopeType: 'organization', scopeId: ORG_ID, storageLimitBytes: 1000n }],
       },
@@ -170,8 +182,9 @@ test('R2-11, WORKER-3 & WORKER-12: storage-capacity band, shared-browser secret 
     fileService: {} as never,
     knowledgeProvider: {} as never,
     requireActorContext: () => makeActor({ roles: ['member'], teamId: TEAM_A }),
-    requireKnowledgePolicy: async () => ({ decision: 'allow' }),
-    policyEngine: { evaluate: async () => ({ decision: 'allow' }) },
+    requirePolicyDecision: async () => ({ allowed: true }),
+    isAgentAccessibleToActor: async () => false,
+    isProjectAccessibleToActor: async () => false,
   } as unknown as KnowledgeRouteDeps)
   try {
     const capRes = await capApp.inject({ method: 'GET', url: '/api/v1/knowledge/storage-capacity' })
