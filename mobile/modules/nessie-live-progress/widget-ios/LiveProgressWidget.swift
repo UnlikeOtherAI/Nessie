@@ -20,9 +20,11 @@ struct LiveProgressWidget: Widget {
 
   private func island(_ progress: LiveProgress) -> DynamicIsland {
     DynamicIsland {
-      DynamicIslandExpandedRegion(.leading) { OnIsland { LiveProgressAgent(progress: progress) } }
-      DynamicIslandExpandedRegion(.trailing) { OnIsland { LiveProgressCount(progress: progress) } }
-      DynamicIslandExpandedRegion(.bottom) { OnIsland { LiveProgressWork(progress: progress) } }
+      DynamicIslandExpandedRegion(.leading) { OnIsland(isOpen: true) { LiveProgressStanding(progress: progress) } }
+      DynamicIslandExpandedRegion(.trailing) { OnIsland(isOpen: true) { LiveProgressCount(progress: progress) } }
+      DynamicIslandExpandedRegion(.bottom) {
+        OnIsland(isOpen: true) { LiveProgressWork(progress: progress, namesAgent: true) }
+      }
     } compactLeading: {
       OnIsland { LiveProgressMark(progress: progress) }
     } compactTrailing: {
@@ -36,9 +38,14 @@ struct LiveProgressWidget: Widget {
   }
 }
 
-/// The Dynamic Island is black in either appearance.
+/// The Dynamic Island is black in either appearance. Open, its round corners cut what stands at its edges.
 private struct OnIsland<Content: View>: View {
+  var isOpen = false
   @ViewBuilder let content: Content
 
-  var body: some View { content.environment(\.nessiePalette, NessieTheme.dark.content) }
+  var body: some View {
+    content
+      .padding(.horizontal, isOpen ? NessieSpace.s8 : NessieSpace.s0)
+      .environment(\.nessiePalette, NessieTheme.dark.content)
+  }
 }

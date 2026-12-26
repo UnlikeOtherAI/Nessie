@@ -45,6 +45,20 @@ struct LiveProgressMark: View {
   }
 }
 
+/// How it stands, in the narrow place beside the camera: the agent's name would not fit there.
+struct LiveProgressStanding: View {
+  let progress: LiveProgress
+
+  var body: some View {
+    HStack(spacing: NessieSpace.s6) {
+      LiveProgressMark(progress: progress)
+      Text(verbatim: progress.stateWord).nessieText(.caption, .inkMuted).lineLimit(1)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(progress.stateWord)
+  }
+}
+
 /// The parts that are done: `3/7`.
 struct LiveProgressCount: View {
   let progress: LiveProgress
@@ -74,6 +88,8 @@ struct LiveProgressRing: View {
 /// The work itself: what it is, where it is now, how far, and when that last changed.
 struct LiveProgressWork: View {
   let progress: LiveProgress
+  /// Where nothing above it says whose work it is.
+  var namesAgent = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s6) {
@@ -82,13 +98,14 @@ struct LiveProgressWork: View {
         Text(verbatim: detail).nessieText(.caption, .inkMuted).lineLimit(1)
       }
       NessieProgressBar(value: progress.fraction, label: progress.headline, tone: progress.state.tone)
-      HStack(spacing: NessieSpace.s4) {
-        Text(progress.state.isOver ? "ended" : "changed")
-        // Work that stalls shows as a time that grows, with nothing sent for it.
-        Text(progress.changedAt, style: progress.state.isOver ? .time : .relative).monospacedDigit()
-      }
-      .nessieText(.caption, .inkSubtle)
-      .lineLimit(1)
+      lastChange.nessieText(.caption, .inkSubtle).lineLimit(1)
     }
+  }
+
+  /// Work that stalls shows as a time that grows, with nothing sent for it.
+  private var lastChange: Text {
+    let when = Text(progress.changedAt, style: progress.state.isOver ? .time : .relative).monospacedDigit()
+    let since = Text("\(Text(progress.state.isOver ? "ended" : "changed")) \(when)")
+    return namesAgent ? Text("\(Text(verbatim: progress.agentName)) · \(since)") : since
   }
 }
