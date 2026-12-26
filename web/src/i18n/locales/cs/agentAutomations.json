@@ -255,7 +255,8 @@
       "Chcete-li práci spouštět jen ručně, zvolte <strong>Pouze po potvrzení volby Spustit nyní</strong>. Pak otevřete úkol, u pravidla zvolte <strong>Spustit nyní</strong> a potvrďte tlačítkem <strong>Spustit tento úkol</strong>.",
       "U soukromého agenta zvolte <strong>Projekt práce</strong>. Práce začne teprve tehdy, když člověk agenta přiřadí k úkolu.",
       "Sloupec, který pravidlo používá, ukazuje štítek <strong>Workflow agenta</strong>. Viz <boards>nastavení workflow s projektovým manažerem</boards>.",
-      "Agent k práci na úkolu potřebuje nástroje pro úkoly. Jsou vypnuté, dokud je neudělíte. Otevřete jeho <strong>Pokročilé</strong> → <strong>Přístup</strong> a zkontrolujte, že jsou zapnuté <strong>Číst úkol</strong>, <strong>Komentovat úkol</strong> a <strong>Přesunout úkol</strong>."
+      "Agent k práci na úkolu potřebuje nástroje pro úkoly. Jsou vypnuté, dokud je neudělíte. Otevřete jeho <strong>Pokročilé</strong> → <strong>Přístup</strong> a zkontrolujte, že jsou zapnuté <strong>Číst úkol</strong>, <strong>Komentovat úkol</strong> a <strong>Přesunout úkol</strong>.",
+      "Agent může také ukládat dokumenty v projektu a odškrtávat ověření a kroky kontrolního seznamu daného úkolu. Dokument, který uložil, najdete hned podle slov v něm. Hledání podle významu ho najde poté, co ho příště uloží člověk."
     ]
   },
   "ticketMachine": {

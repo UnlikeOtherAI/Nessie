@@ -255,7 +255,8 @@
       "如果只想手动开始，请选择<strong>仅在我确认时才立即运行</strong>。然后打开工单，点击规则旁边的<strong>立即运行</strong>，并用<strong>开始此工单</strong>确认。",
       "对于私有智能体，你需要选择<strong>工作项目</strong>，只有当有人将该智能体分配到某张工单时，工作才会开始。",
       "规则所使用的列会显示<strong>智能体工作流</strong>标记。参见<boards>借助项目经理设置工作流</boards>。",
-      "智能体需要工单工具才能处理工单，而这些工具在被授权之前是关闭的。打开其<strong>高级</strong> → <strong>访问权限</strong>，并确认<strong>读取工单</strong>、<strong>评论工单</strong>和<strong>移动工单</strong>均已开启。"
+      "智能体需要工单工具才能处理工单，而这些工具在被授权之前是关闭的。打开其<strong>高级</strong> → <strong>访问权限</strong>，并确认<strong>读取工单</strong>、<strong>评论工单</strong>和<strong>移动工单</strong>均已开启。",
+      "智能体还可以在项目中保存文档，并勾选工单的检查项和清单步骤。它保存的文档可以立即通过其中的文字找到。等到有人下一次保存该文档后，按含义搜索也能找到它。"
     ]
   },
   "ticketMachine": {

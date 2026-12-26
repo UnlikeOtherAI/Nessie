@@ -41,6 +41,7 @@ export const runTicketEvalsUpdateTool = async (
   const member = await resolveTicketMember(context)
   const ticket = await projectTicketFor(context, member, ticketId)
   await assertProjectWriteDestination(context, {
+    destination: { kind: 'ticket_progress', taskId: ticket.id },
     organizationId: member.organizationId, projectId: ticket.projectId!,
     taskUserIds: [ticket.assigneeUserId, ticket.ownerUserId],
   })

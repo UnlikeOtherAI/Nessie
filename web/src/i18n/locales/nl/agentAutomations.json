@@ -255,7 +255,8 @@
       "Wil je alleen met de hand starten, kies dan <strong>Alleen wanneer ik Nu uitvoeren bevestig</strong>. Open daarna het ticket, kies <strong>Nu uitvoeren</strong> naast de regel en bevestig met <strong>Dit ticket starten</strong>.",
       "Voor een privé-agent kies je een <strong>Werkproject</strong>. Het werk start pas wanneer iemand de agent aan een ticket toewijst.",
       "Een kolom die een regel gebruikt, toont het label <strong>Agentworkflow</strong>. Zie <boards>een workflow instellen met Project Manager</boards>.",
-      "De agent heeft ticketgereedschap nodig om aan het ticket te werken, en dat staat uit tot je het toekent. Open zijn <strong>Geavanceerd</strong> → <strong>Toegang</strong> en controleer of <strong>Ticket lezen</strong>, <strong>Reageren op ticket</strong> en <strong>Ticket verplaatsen</strong> aan staan."
+      "De agent heeft ticketgereedschap nodig om aan het ticket te werken, en dat staat uit tot je het toekent. Open zijn <strong>Geavanceerd</strong> → <strong>Toegang</strong> en controleer of <strong>Ticket lezen</strong>, <strong>Reageren op ticket</strong> en <strong>Ticket verplaatsen</strong> aan staan.",
+      "De agent kan ook documenten in het project opslaan en de controles en checkliststappen van het ticket afvinken. Een document dat hij heeft opgeslagen, vind je meteen op de woorden erin. Zoeken op betekenis vindt het nadat iemand het de volgende keer opslaat."
     ]
   },
   "ticketMachine": {

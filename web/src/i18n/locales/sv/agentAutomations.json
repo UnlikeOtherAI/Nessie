@@ -255,7 +255,8 @@
       "För att bara starta för hand väljer du <strong>Endast när jag bekräftar Kör nu</strong>. Öppna sedan ärendet, välj <strong>Kör nu</strong> bredvid regeln och bekräfta med <strong>Starta det här ärendet</strong>.",
       "För en privat agent väljer du ett <strong>Arbetsprojekt</strong>, och arbetet startar bara när en person tilldelar agenten ett ärende.",
       "En kolumn som en regel använder visar en <strong>Agentarbetsflöde</strong>-märke. Se <boards>så sätter du upp ett arbetsflöde med Project Manager</boards>.",
-      "Agenten behöver ärendeverktyg för att arbeta med ärendet, och de är avstängda tills de beviljas. Öppna agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> och kontrollera att <strong>Read Ticket</strong>, <strong>Kommentera ärende</strong> och <strong>Flytta ärende</strong> är påslagna."
+      "Agenten behöver ärendeverktyg för att arbeta med ärendet, och de är avstängda tills de beviljas. Öppna agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> och kontrollera att <strong>Read Ticket</strong>, <strong>Kommentera ärende</strong> och <strong>Flytta ärende</strong> är påslagna.",
+      "Agenten kan också spara dokument i projektet och bocka av ärendets kontroller och steg i checklistan. Ett dokument som den har sparat hittar du direkt med orden i det. Sökning efter betydelse hittar det när en person har sparat det nästa gång."
     ]
   },
   "ticketMachine": {

@@ -255,7 +255,8 @@
       "Për ta nisur vetëm me dorë, zgjidhni <strong>Vetëm kur konfirmoj Ekzekuto tani</strong>. Pastaj hapni biletën, zgjidhni <strong>Ekzekuto tani</strong> pranë rregullit dhe konfirmoni me <strong>Fillo këtë biletë</strong>.",
       "Për një agjent privat zgjidhni një <strong>Projekt pune</strong>, dhe puna fillon vetëm kur një person ia cakton agjentit një biletë.",
       "Një kolonë që përdor një rregull shfaq një shenjë <strong>Rrjedhën e punës së agjentit</strong>. Shihni <boards>konfigurimin e një rrjedhe pune me Menaxherin e projektit</boards>.",
-      "Agjenti ka nevojë për mjetet e biletave për të punuar mbi biletën, dhe ato janë të fikura derisa të jepen. Hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> të tij dhe kontrolloni që <strong>Lexo biletën</strong>, <strong>Komento në biletë</strong> dhe <strong>Zhvendos biletën</strong> të jenë të aktivizuara."
+      "Agjenti ka nevojë për mjetet e biletave për të punuar mbi biletën, dhe ato janë të fikura derisa të jepen. Hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> të tij dhe kontrolloni që <strong>Lexo biletën</strong>, <strong>Komento në biletë</strong> dhe <strong>Zhvendos biletën</strong> të jenë të aktivizuara.",
+      "Agjenti mund edhe të ruajë dokumente në projekt dhe të shënojë verifikimet dhe hapat e listës së kontrollit të biletës. Një dokument që ai ka ruajtur e gjeni menjëherë me fjalët që përmban. Kërkimi sipas kuptimit e gjen pasi ta ruajë herën tjetër një person."
     ]
   },
   "ticketMachine": {

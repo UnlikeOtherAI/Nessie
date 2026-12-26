@@ -1,4 +1,5 @@
 import {
+  hashJsonValue,
   viewerSatisfiesBasis,
   type DisclosureViewer,
 } from '@nessie/runtime'
@@ -21,3 +22,17 @@ export const canReadKnowledgePageVersion = (
   ...version.basisScopes,
   ...version.disclosureSources.map((source) => ({ scopeType: 'channel', scopeId: source.sourceChannelId })),
 ], viewer)
+
+/**
+ * Whether a body a run read earlier is still that version's body. An active
+ * draft is edited in place, so a later save of the same draft leaves its row
+ * with new text and a higher draftRevision. That is an edit, the same as a new
+ * version beside the old one, and it takes nothing back from its readers. Text
+ * that changed without a new revision, or a read that recorded no revision,
+ * does not hold. Callers check access to the current row separately.
+ */
+export const knowledgeVersionBodyHolds = (
+  version: { body: string | null; sourceContentHash: string | null; draftRevision: number | null },
+  read: { hash: string; draftRevision?: number },
+): boolean => (version.sourceContentHash ?? hashJsonValue(version.body)) === read.hash
+  || read.draftRevision !== undefined && (version.draftRevision ?? 0) > read.draftRevision

@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 
 import { TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../../src/run/execute/ticket-work-setup.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
+import { runTicketEvalsUpdateTool } from '../../src/run/pa-tools/ticket-evals.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { runDatabaseTest } from './support.js'
 import {
@@ -20,7 +21,7 @@ import {
  * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Disclosure"):
  * once a local program has answered it — the run is stamped with its work
  * thread's channel as the launch conversation — only its own ticket's
- * comments and its work thread take it. Another ticket's comments, the
+ * comments, checklists and evals and its work thread take it. Another ticket's comments, the
  * ticket's own fields and another channel are refused; a move, which carries
  * no text, is not. Before any host output, the run writes as it always could.
  */
@@ -48,6 +49,19 @@ runDatabaseTest('a ticket.work run that read its machine\'s output posts it only
   })).outputPreview, /Added comment/)
   await assert.rejects(runTicketCommentAddTool(context, { body: 'Claude says hi.', ticketId: other.id }),
     new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL))
+
+  // The ticket's evals and checklists have the readers its comments have.
+  const ticked = await executeBuiltinTool('ticket_evals_update',
+    { change: { action: 'add', title: 'The tests pass' }, ticketId: task.id }, context)
+  assert.equal(ticked.success, true, ticked.output)
+  const listed = await executeBuiltinTool('ticket_checklist_apply',
+    { steps: [{ title: 'Run the tests' }], ticketId: task.id, title: 'Before merging' }, context)
+  assert.equal(listed.success, true, listed.output)
+  const added = await executeBuiltinTool('ticket_checklist_step_update',
+    { change: { action: 'add', title: 'Read the review' }, ticketId: task.id }, context)
+  assert.equal(added.success, true, added.output)
+  await assert.rejects(runTicketEvalsUpdateTool(context,
+    { change: { action: 'add', title: 'Claude says hi' }, ticketId: other.id }), new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL))
 
   // Every other writing tool refuses before it runs: another channel, the ticket's own fields.
   for (const [tool, args] of [

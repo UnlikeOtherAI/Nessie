@@ -255,7 +255,8 @@
       "Ak chcete začať iba ručne, vyberte <strong>Len keď potvrdím Spustiť teraz</strong>. Potom otvorte tiket, vedľa pravidla vyberte <strong>Spustiť teraz</strong> a potvrďte tlačidlom <strong>Spustiť tento tiket</strong>.",
       "Pre súkromného agenta vyberiete <strong>Pracovný projekt</strong> a práca sa začne, len keď mu osoba priradí tiket.",
       "Stĺpec, ktorý používa pravidlo, zobrazuje odznak <strong>Pracovný postup agenta</strong>. Pozrite si <boards>nastavenie pracovného postupu s Projektovým manažérom</boards>.",
-      "Agent potrebuje nástroje na tikety, aby mohol na tikete pracovať, a sú vypnuté, kým ich nepovolíte. Otvorte jeho <strong>Rozšírené</strong> → <strong>Prístup</strong> a skontrolujte, či sú zapnuté <strong>Čítať tiket</strong>, <strong>Komentovať tiket</strong> a <strong>Presunúť tiket</strong>."
+      "Agent potrebuje nástroje na tikety, aby mohol na tikete pracovať, a sú vypnuté, kým ich nepovolíte. Otvorte jeho <strong>Rozšírené</strong> → <strong>Prístup</strong> a skontrolujte, či sú zapnuté <strong>Čítať tiket</strong>, <strong>Komentovať tiket</strong> a <strong>Presunúť tiket</strong>.",
+      "Agent môže aj ukladať dokumenty v projekte a odškrtávať kontroly a kroky kontrolného zoznamu na tikete. Dokument, ktorý uložil, nájdete hneď podľa slov v ňom. Vyhľadávanie podľa významu ho nájde po tom, čo ho nabudúce uloží človek."
     ]
   },
   "ticketMachine": {

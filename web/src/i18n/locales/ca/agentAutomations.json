@@ -255,7 +255,8 @@
       "Per iniciar-ho només a mà, tria <strong>Només quan jo confirmi Executa ara</strong>. Després obre el tiquet, prem <strong>Executa ara</strong> al costat de la regla i confirma amb <strong>Inicia aquest tiquet</strong>.",
       "Per a un agent privat tries un <strong>Projecte de treball</strong>, i la feina només comença quan una persona assigna l’agent a un tiquet.",
       "Una columna que fa servir una regla mostra una insígnia <strong>Flux de treball d’agent</strong>. Consulta <boards>com configurar un flux de treball amb el Gestor de projectes</boards>.",
-      "L’agent necessita eines de tiquets per treballar-hi, i estan desactivades fins que se li concedeixin. Obre <strong>Avançat</strong> → <strong>Accés</strong> de l’agent i comprova que <strong>Llegeix el tiquet</strong>, <strong>Comenta la tasca</strong> i <strong>Mou la tasca</strong> estiguin activats."
+      "L’agent necessita eines de tiquets per treballar-hi, i estan desactivades fins que se li concedeixin. Obre <strong>Avançat</strong> → <strong>Accés</strong> de l’agent i comprova que <strong>Llegeix el tiquet</strong>, <strong>Comenta la tasca</strong> i <strong>Mou la tasca</strong> estiguin activats.",
+      "L’agent també pot desar documents al projecte i marcar les comprovacions i els passos de la llista de comprovació del tiquet. Un document que ha desat es pot trobar de seguida per les paraules que conté. La cerca per significat el troba després que una persona el torni a desar."
     ]
   },
   "ticketMachine": {

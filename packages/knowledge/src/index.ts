@@ -346,7 +346,7 @@ export type {
   TransferCopyPlan,
 } from './transfer/copy.js'
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
-export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
+export { canReadKnowledgePageVersion, knowledgeVersionBodyHolds } from './version-disclosure-access.js'
 export { publishedPageProjection, publishedKnowledgeText, knowledgeVersionCaption } from './published-page-projection.js'
 export {
   allKnowledgePageVersionsReadable,
