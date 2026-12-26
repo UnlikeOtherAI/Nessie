@@ -22,7 +22,8 @@ const Planners = ({ calendar, people, words }: {
   const save = useSetPlanners()
   const name = words.calendarName(calendar)
   const planners = (save.isPending ? save.variables.planners : calendar.planners) ?? { only: false, userIds: [] }
-  const set = (next: typeof planners) => save.mutate({ calendarId: calendar.id, planners: next }, { onError: claimError })
+  const set = (next: typeof planners) =>
+    save.mutate({ calendarId: calendar.id, planners: next }, { onError: claimError })
   return (
     <li className="cal-planners">
       <span className="cal-title">{name}</span>

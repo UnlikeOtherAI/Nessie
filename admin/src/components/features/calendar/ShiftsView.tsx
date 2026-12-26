@@ -107,7 +107,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     return missing > 0 ? [[event.id, t('mark.open', { count: missing })] as const] : []
   }))
   const drag = usePlanDrag({
-    onMove: (entry, span) => save(entry.event ?? entry, { start: span.start.toISOString(), end: span.end.toISOString() }),
+    onMove: (entry, span) =>
+      save(entry.event ?? entry, { start: span.start.toISOString(), end: span.end.toISOString() }),
     onPlan: () => undefined,
   })
   const board: BoardShared = {
