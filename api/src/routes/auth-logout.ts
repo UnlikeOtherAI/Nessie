@@ -54,11 +54,7 @@ type LogoutDeps = {
 
 type LogoutOperations = {
   clearPresence: typeof clearPushSurfacePresenceForUser
-  revokeByRefreshToken: (
-    prisma: PrismaClient,
-    rawToken: string,
-    beforeRevoke?: BeforeRefreshFamilyRevocation,
-  ) => Promise<{ sessionId?: string; userId: string } | null>
+  revokeByRefreshToken: typeof revokeRefreshTokenByRaw
   revokeSession: typeof revokeUserSession
 }
 
@@ -191,7 +187,6 @@ export const registerAuthLogoutRoute = (
     if (rawRefreshToken) {
       const revoked = await operations.revokeByRefreshToken(deps.prisma, rawRefreshToken, deps.beforeRevoke)
       if (revoked) {
-        if (revoked.sessionId) await dropRevokedSession(deps, request, revoked.sessionId)
         await operations.clearPresence(deps.prisma, revoked.userId)
       }
       // Revoked just now, or unknown to begin with: nothing live remains here.

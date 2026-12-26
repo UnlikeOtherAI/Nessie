@@ -9,29 +9,6 @@ import {
 } from './mcp-catalog-effective-lock.js'
 import { normalizeEndpoint } from './registry/registry-mapper.js'
 
-export const catalogDefaultEndpointUrl = (
-  entry: { defaultTransportConfig?: unknown },
-): string | null => endpointUrlOf({ defaultTransportConfig: entry.defaultTransportConfig })
-
-export const normalizedEndpointUrl = (url: string | null | undefined): string | null => {
-  if (!url || url.trim().length === 0) return null
-  return normalizeEndpoint(url) ?? url.replace(/\/+$/, '')
-}
-
-/**
- * True when an instance's effective HTTP/SSE endpoint matches its catalog
- * entry's fixed default URL. Returns false for overridden or templated
- * endpoints so per-tenant endpoints never write back to global catalog state.
- */
-export const endpointMatchesCatalogDefault = (
-  catalogEntry: { defaultTransportConfig?: unknown },
-  resolvedUrl: string | null | undefined,
-): boolean => {
-  const defaultUrl = catalogDefaultEndpointUrl(catalogEntry)
-  const actualUrl = normalizedEndpointUrl(resolvedUrl)
-  return defaultUrl !== null && actualUrl !== null && defaultUrl === actualUrl
-}
-
 const endpointUrlOf = (
   entry: { defaultTransportConfig: unknown },
 ): string | null => {
@@ -74,9 +51,8 @@ export const findApplicableLock = async (
   // match, need the one below.
   const [flagLock] = entry ? effectiveCatalogLocks(entry, null) : []
   if (entry && flagLock) return { label: entry.label, scope: flagLock.scope }
-  const url = endpointUrl
-    ? (normalizeEndpoint(endpointUrl) ?? endpointUrl.replace(/\/+$/, ''))
-    : (entry ? endpointUrlOf(entry) : null)
+  const url = endpointUrl?.replace(/\/+$/, '')
+    ?? (entry ? endpointUrlOf(entry) : null)
   // Read even without an endpoint: an entry with no flag may still carry this
   // organisation's own row, which only this read sees.
   const lockedEntries = await prisma.mcpCatalogEntry.findMany({

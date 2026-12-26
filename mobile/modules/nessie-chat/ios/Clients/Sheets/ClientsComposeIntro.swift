@@ -4,7 +4,7 @@ struct ClientsComposeIntro: View {
   let action: ChatAction
 
   var body: some View {
-    ThemedList {
+    List {
       Text(clientsComposeText("setup.intro.lead"))
       point("setup.intro.inbox.title", "setup.intro.inbox.body", symbol: "tray")
       point("setup.intro.agents.title", "setup.intro.agents.body", symbol: "sparkles")

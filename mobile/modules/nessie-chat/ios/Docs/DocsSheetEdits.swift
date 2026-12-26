@@ -70,8 +70,7 @@ extension DocsSheetSession {
   /// Puts the values on the clipboard for other apps, and remembers the cells themselves for a paste here.
   func copy(cutting: Bool) async {
     guard let api, let layout else { return }
-    let range = DocsSheetRules.copied(
-      selection, rows: rows, columns: columns, usedRows: layout.usedRows, usedColumns: layout.usedColumns)
+    let range = DocsSheetRules.used(selection, rows: layout.usedRows, columns: layout.usedColumns)
     let wide = min(range.right, range.left + DocsSheetRules.cellLimit - 1)
     let deep = min(range.bottom, range.top + DocsSheetRules.cellLimit / (wide - range.left + 1) - 1)
     let shown = NessieSheetRange(top: range.top, left: range.left, bottom: deep, right: wide)

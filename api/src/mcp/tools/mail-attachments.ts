@@ -242,20 +242,15 @@ export const mailAttachmentTools = (): McpToolDefinition[] => [
       documentId: z.string().uuid().optional(),
       attachmentId: z.string().uuid().optional(),
     },
-    run: (context, input) => {
-      const scopes = typeof input.documentId === 'string'
-        ? (['mail_write', 'documents_read'] as const)
-        : (['mail_write'] as const)
-      return withMailOp(context, 'write', scopes, async mail => {
-        if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Staging mail attachments is unavailable.' }
-        const remaining = await mail.releaseGrants()
-        if (!remaining) return MAIL_UNAVAILABLE
-        try {
-          return await mail.actions.uploadFile(input as never)
-        } catch (error) {
-          return { code: mailFailureCode(error), error: 'File could not be staged under the 25 MiB cap.' }
-        }
-      })
-    },
+    run: (context, input) => withMailOp(context, 'write', ['mail_write'], async mail => {
+      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Staging mail attachments is unavailable.' }
+      const remaining = await mail.releaseGrants()
+      if (!remaining) return MAIL_UNAVAILABLE
+      try {
+        return await mail.actions.uploadFile(input as never)
+      } catch (error) {
+        return { code: mailFailureCode(error), error: 'File could not be staged under the 25 MiB cap.' }
+      }
+    }),
   },
 ]

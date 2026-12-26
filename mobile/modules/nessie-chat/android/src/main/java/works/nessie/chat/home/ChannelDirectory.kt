@@ -54,8 +54,6 @@ internal data class ChannelDirectory(
     /** The work waiting in each project that is not a message: assigned work and knowledge. */
     val attention: Map<String, Int>,
     val incomplete: Set<String> = emptySet(),
-    val mailAccounts: List<JSONObject> = emptyList(),
-    val inboxData: JSONObject = JSONObject(),
 ) {
     fun awaits(path: String): Boolean = when {
         path == "/channels/inbox/all" || path.startsWith("/channels/inbox/mail/") -> "mail" in incomplete
@@ -74,59 +72,7 @@ internal suspend fun <T> homeOptional(read: suspend () -> T): T? = try { read() 
     catch (_: Exception) { null }
 
 internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope {
-    val incomplete = mutableSetOf<String>()
-    suspend fun <T> directoryPart(name: String, empty: T, fetch: suspend () -> T): T = try {
-        fetch()
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: Exception) {
-        if (error !is PageFailure || error.code !in setOf("HTTP_403", "HTTP_404")) incomplete.add(name)
-        empty
-    }
-    val accounts = async {
-        directoryPart("mail", emptyList()) { page("/api/v1/comms/mail/accounts").rows("data") }
-    }
-    val bundle = try {
-        get("/api/v1/messaging/channels/home")
-    } catch (error: PageFailure) {
-        if (error.code == "HTTP_404" || error.code == "HTTP_405") {
-            return@coroutineScope directoryLegacy(accounts.await(), incomplete)
-        }
-        throw error
-    }
-    val serverIncomplete = bundle.optJSONArray("incomplete")?.cardStrings().orEmpty()
-    incomplete.addAll(serverIncomplete)
-    buildChannelDirectory(
-        identity = bundle.obj("me"),
-        rooms = bundle.rows("channels"),
-        held = bundle.rows("projects"),
-        memberList = bundle.rows("users"),
-        roster = bundle.rows("agents"),
-        favoriteRows = bundle.rows("favorites"),
-        personal = bundle.obj("assistant"),
-        lockedRooms = bundle.rows("locked"),
-        alertSummary = bundle.obj("attention"),
-        mailboxes = accounts.await(),
-        mailSummary = JSONObject(),
-        inboxData = bundle.obj("inboxUnread"),
-        presenceData = bundle.obj("presence"),
-        productList = bundle.rows("products"),
-        incomplete = incomplete.toSet(),
-    )
-}
-
-internal fun applyMailSummary(base: ChannelDirectory, summary: JSONObject, copy: PageCopy): ChannelDirectory {
-    val updated = base.groups.map { group ->
-        if (group.id != "inbox") group
-        else group.copy(rows = inboxRows(copy, base.inboxData, base.mailAccounts, summary, "mail" in base.incomplete))
-    }
-    return base.copy(groups = updated)
-}
-
-private suspend fun PageSession.directoryLegacy(
-    mailboxes: List<JSONObject>,
-    incomplete: MutableSet<String>,
-): ChannelDirectory = coroutineScope {
+    val t = copy
     val me = async { get("/api/auth/me") }
     val rooms = async { page("/api/v1/messaging/channels").rows("data") }
     val projects = async { page("/api/v1/tasks/projects").rows("data") }
@@ -134,6 +80,8 @@ private suspend fun PageSession.directoryLegacy(
     val agents = async { page("/api/v1/agents?scope=all").rows("data") }
     fun list(path: String) = async { homeOptional { page("/api/v1/$path").rows("data") }.orEmpty() }
     fun optional(path: String) = async { homeOptional { get("/api/v1/$path") } ?: JSONObject() }
+    // Unavailable auxiliary lists must not masquerade as authoritative removals.
+    val incomplete = mutableSetOf<String>()
     suspend fun <T> directoryPart(name: String, empty: T, fetch: suspend () -> T): T = try {
         fetch()
     } catch (cancelled: CancellationException) {
@@ -148,49 +96,17 @@ private suspend fun PageSession.directoryLegacy(
     val assistant = optional("messaging/personal-assistant")
     val locked = list("messaging/channels/locked")
     val alerts = optional("messaging/alerts/summary")
+    val accounts = async {
+        directoryPart("mail", emptyList()) { page("/api/v1/comms/mail/accounts").rows("data") }
+    }
+    val summary = optional("comms/mail/accounts/summary")
     val inbox = async {
         directoryPart("inbox", JSONObject()) { get("/api/v1/messaging/channels/inbox/unread") }
     }
     val presence = optional("identity/presence")
     // The integrated products, whose chat assistants are pinned in Direct messages.
     val products = list("integrations/products")
-    buildChannelDirectory(
-        identity = me.await(),
-        rooms = rooms.await(),
-        held = projects.await(),
-        memberList = users.await(),
-        roster = agents.await(),
-        favoriteRows = favorites.await(),
-        personal = assistant.await(),
-        lockedRooms = locked.await(),
-        alertSummary = alerts.await(),
-        mailboxes = mailboxes,
-        mailSummary = JSONObject(),
-        inboxData = inbox.await(),
-        presenceData = presence.await(),
-        productList = products.await(),
-        incomplete = incomplete.toSet(),
-    )
-}
-
-private suspend fun PageSession.buildChannelDirectory(
-    identity: JSONObject,
-    rooms: List<JSONObject>,
-    held: List<JSONObject>,
-    memberList: List<JSONObject>,
-    roster: List<JSONObject>,
-    favoriteRows: List<JSONObject>,
-    personal: JSONObject,
-    lockedRooms: List<JSONObject>,
-    alertSummary: JSONObject,
-    mailboxes: List<JSONObject>,
-    mailSummary: JSONObject,
-    inboxData: JSONObject,
-    presenceData: JSONObject,
-    productList: List<JSONObject>,
-    incomplete: Set<String>,
-): ChannelDirectory {
-    val t = copy
+    val identity = me.await()
     check(identity.obj("context").text("teamId") == route.team && identity.obj("user").id == route.user)
     val context = identity.obj("context")
     val guest = context.text("standing") == "guest"
@@ -207,18 +123,21 @@ private suspend fun PageSession.buildChannelDirectory(
     val prefs = identity.obj("user").obj("preferences").rows("starred")
     val prefersTree = identity.obj("user").obj("preferences").text("navigationStyle") == "tree"
     val stars = (prefs.map { Star(it.text("type"), it.id) } +
-        favoriteRows.map { Star(it.text("targetType"), it.text("targetId")) }).toSet()
-    val presences = presenceData.rows("users")
+        favorites.await().map { Star(it.text("targetType"), it.text("targetId")) }).toSet()
+    val presences = presence.await().rows("users")
     val live = presences.associate { it.text("userId") to it.text("state") }
     val statuses = presences.associate { it.text("userId") to it.text("statusEmoji") }
-    val channels = rooms.filter {
+    val channels = rooms.await().filter {
         it.text("systemChannelType") != "client_channel" && it.text("scope") != "clients"
     }.sortedBy { it.text("createdAt") }
-    val members = memberList.associateBy { it.id }
+    val members = users.await().associateBy { it.id }
+    val roster = agents.await()
     val reach = agentReach(roster)
-    val waiting = projAttention(alertSummary)
+    val personal = assistant.await()
+    val held = projects.await()
+    val waiting = projAttention(alerts.await())
     val projectMap = held.associateBy { it.id }.toMutableMap()
-    val visible = (channels + lockedRooms).filter { it.text("type") != "dm" }.distinctBy { it.id }
+    val visible = (channels + locked.await()).filter { it.text("type") != "dm" }.distinctBy { it.id }
     visible.forEach { room ->
         val id = room.text("projectId")
         if (id.isNotEmpty() && room.text("scope") != "standalone" && id !in projectMap) {
@@ -306,7 +225,7 @@ private suspend fun PageSession.buildChannelDirectory(
     }
     // Direct messages lists conversations, not a directory (`sidebar-dm-lists.ts`), in the web's order: the
     // assistant, the viewer, the products' assistants, the agents, the groups, then the other people.
-    val assistants = productAssistants(productList, channels)
+    val assistants = productAssistants(products.await(), channels)
     val pinned = assistants.map { it.room.id }.toSet()
     val shown = uri.pathSegments
     val onScreen = if (shown.firstOrNull() == "channels") shown.getOrNull(1).orEmpty() else ""
@@ -349,8 +268,9 @@ private suspend fun PageSession.buildChannelDirectory(
             portrait = if (star.type == "user") directoryPerson(person, star.id) else directoryAgent(person, route.user))
         if (star in stars) favoritesByKey[star] = row else direct.add(minOf(1, direct.size), row)
     }
+    val mailboxes = accounts.await()
     val groups = listOfNotNull(
-        DirectoryGroup(t("Inbox"), inboxRows(t, inboxData, mailboxes, mailSummary, "mail" in incomplete),
+        DirectoryGroup(t("Inbox"), inboxRows(t, inbox.await(), mailboxes, summary.await(), "mail" in incomplete),
             when {
                 "mail" in incomplete -> null
                 mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" } ->
@@ -366,12 +286,12 @@ private suspend fun PageSession.buildChannelDirectory(
         DirectoryGroup(t("Direct messages"), direct, "message", id = "dms"),
     )
     val projectsAllowed = may("projects")
-    return ChannelDirectory(groups, identity, stars, alertSummary.optInt("unreadCount"), team,
+    ChannelDirectory(groups, identity, stars, alerts.await().optInt("unreadCount"), team,
         teamRecord?.text("avatarImageUrl").orEmpty(), identity.obj("user").directoryName, guest,
         CreationAccess(agent = may("admin"), project = projectsAllowed && !guest,
             // A ticket needs a project to put it in.
             ticket = projectsAllowed && held.isNotEmpty()),
-        waiting, incomplete, mailboxes, inboxData)
+        waiting, incomplete.toSet())
 }
 
 private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObject>, summary: JSONObject,

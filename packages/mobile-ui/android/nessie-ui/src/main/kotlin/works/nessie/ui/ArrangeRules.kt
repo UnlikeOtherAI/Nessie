@@ -72,24 +72,19 @@ internal fun arrangeStepped(
     }
 }
 
-/**
- * A tile let go at a cell: above a tile whose upper half it is over, below one whose lower half it is.
- * The others count where they stand once it has left, so carrying it past one is enough to trade places.
- */
+/** A tile let go at a cell: above a tile whose upper half it is over, below one whose lower half it is. */
 internal fun arrangeDropped(
     items: List<NessieArrangeItem>, id: String, column: Int, row: Int, columns: Int,
 ): List<NessieArrangeItem> {
     val item = items.firstOrNull { it.id == id } ?: return items
     val placed = item.copy(column = column.coerceIn(0, maxOf(columns - item.width, 0)))
-    val others = arrangeSettled(items.filter { it.id != id })
     var target = maxOf(row, 0)
-    for (other in others) {
-        if (!placed.sharesColumns(other)) continue
+    for (other in items) {
+        if (other.id == id || !placed.sharesColumns(other)) continue
         if (target < other.row || target >= other.row + other.height) continue
         target = if (target * 2 <= other.row * 2 + other.height) other.row else other.row + other.height
     }
-    val left = others.associateBy { it.id }
-    return arrangeSettled(items.map { left[it.id] ?: placed.copy(row = target) }, id)
+    return arrangeSettled(items.replacing(placed.copy(row = target)), id)
 }
 
 /** A new size, held to the tile's limits; a tile at the right edge grows to the left. */

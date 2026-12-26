@@ -9,50 +9,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.graphics.compositeOver
 import works.nessie.ui.*
 
 internal val LocalPagePalette = compositionLocalOf<Map<String, String>> { emptyMap() }
-
-private val accentRoles = mapOf(
-    NessieColorRole.Accent to "accent", NessieColorRole.OnAccent to "onAccent", NessieColorRole.Link to "accent",
-)
-
-/** What a page has beyond the shell's own colours, as in `ConversationAppearance.swift`. */
-private val contentRoles = mapOf(
-    NessieColorRole.SurfacePressed to "controlPressed",
-    NessieColorRole.InkMuted to "textMuted", NessieColorRole.InkSubtle to "textMuted",
-    NessieColorRole.Divider to "divider",
-    NessieColorRole.Accent to "contentAccent", NessieColorRole.OnAccent to "contentOnAccent",
-    NessieColorRole.AccentSoft to "contentSelection", NessieColorRole.Link to "link",
-    NessieColorRole.DangerText to "danger", NessieColorRole.WarningText to "warning",
-)
 
 /** Keep the three scopes independent. A team can choose light pages and a dark navigation bar. */
 @Composable
 internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @Composable () -> Unit) {
     val system = nessieSystemTheme()
     val theme = remember(palette, system) {
-        fun scope(background: String, text: String, roles: Map<NessieColorRole, String>): NessiePalette {
+        fun scope(background: String, text: String, muted: String?): NessiePalette {
             val dark = palette[background]?.let(NessieColor::isDarkSurface) ?: system.content.isDark
             val base = if (dark) NessieThemes.dark.content else NessieThemes.light.content
             return base.applying(buildMap {
                 palette[background]?.let { put(NessieColorRole.Surface, it) }
-                // Rows of a list column stand on the navigation itself, not on cards.
-                if (background == "list") palette[background]?.let { put(NessieColorRole.SurfaceSunken, it) }
                 palette[text]?.let { put(NessieColorRole.Ink, it) }
-                for ((role, name) in roles) palette[name]?.let { put(role, it) }
+                muted?.let(palette::get)?.let { put(NessieColorRole.InkMuted, it) }
+                palette["accent"]?.let { put(NessieColorRole.Accent, it) }
+                palette["onAccent"]?.let { put(NessieColorRole.OnAccent, it) }
+                palette[if (background == "surface") "link" else "accent"]?.let { put(NessieColorRole.Link, it) }
             })
         }
-        fun page(): NessiePalette = scope("surface", "text", accentRoles + contentRoles).let { scope ->
-            // The web lays this one over the page. Sheets and floating bars wear it here, and nothing may show through.
-            val raised = palette["controlSurface"]?.let(NessieColor::css) ?: return@let scope
-            scope.copy(surfaceRaised = raised.compositeOver(scope.surface))
-        }
         if (palette.isEmpty()) system else NessieThemeSpec(
-            content = page(),
-            navigation = scope("list", "ink", accentRoles + (NessieColorRole.InkMuted to "muted")),
-            bar = scope("rail", "railInk", accentRoles),
+            content = scope("surface", "text", "textMuted"),
+            navigation = scope("list", "ink", "muted"),
+            bar = scope("rail", "railInk", null),
         )
     }
     val strings = remember(copy) {

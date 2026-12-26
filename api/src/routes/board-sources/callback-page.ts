@@ -1,19 +1,5 @@
-import { createHash } from 'node:crypto'
 import type { NativeCommsReturn } from '@nessie/schemas'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
-
-/**
- * Hash-pinned CSP for the inline script on the OAuth callback HTML page:
- * allows only the exact server-emitted `<script>` block and self `fetch`
- * (for Trello redemption), blocking all other script execution and framing.
- */
-export const callbackPageCsp = (html: string): string => {
-  const match = /<script>([\s\S]*?)<\/script>/.exec(html)
-  const scriptSrc = match
-    ? `'sha256-${createHash('sha256').update(match[1] ?? '', 'utf8').digest('base64')}'`
-    : `'none'`
-  return `default-src 'none'; script-src ${scriptSrc}; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
-}
 
 /** The installed app's own return address, carrying the state value it started the flow with. */
 export const appReturnUrl = (target: NativeCommsReturn): string =>

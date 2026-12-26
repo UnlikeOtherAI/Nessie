@@ -18,6 +18,7 @@ struct FamilyNessieCard: View {
         familyHomeText("helpers.card.chat"), icon: .message, variant: .primary, fullWidth: true, isLoading: opening
       ) { open(name) }
       .accessibilityLabel(familyHomeText("helpers.card.chatWith", ["name": name]))
+      .nessiePageMargin()
       if let error { FamilyRefusalLine(text: error) }
     }
   }
@@ -69,6 +70,7 @@ struct FamilyHelperCard: View {
         familyHomeText("helpers.card.chat"), icon: .message, variant: .primary, fullWidth: true, isLoading: opening
       ) { chat() }
       .accessibilityLabel(familyHomeText("helpers.card.chatWith", ["name": shown]))
+      .nessiePageMargin()
       if parent {
         NessieLink(familyHomeText("helpers.card.rename")) {
           name = shown
@@ -76,8 +78,10 @@ struct FamilyHelperCard: View {
           renaming = true
         }
         .accessibilityLabel(familyHomeText("helpers.card.renameNamed", ["name": shown]))
+        .nessiePageMargin()
         NessieLink(familyHomeText("helpers.card.remove")) { removing = true }
           .accessibilityLabel(familyHomeText("helpers.card.removeNamed", ["name": shown]))
+          .nessiePageMargin()
       }
       if let error { FamilyRefusalLine(text: error) }
     }

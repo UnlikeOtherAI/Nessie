@@ -159,16 +159,6 @@ class NativeReadCacheTest {
             )
             assertNotNull(cache.record(scope, tablePath, "POST", "{\"filter\":\"a\"}"))
             assertNull(cache.record(scope, tablePath, "POST", "{\"filter\":\"b\"}"))
-
-            // Negative disk-miss cache avoids repeated misses and clears as soon as the entry is stored
-            val missPath = "/api/v1/messaging/channels/home"
-            assertNull(cache.record(scope, missPath))
-            assertNull(cache.record(scope, missPath))
-            cache.store(
-                scope = scope, generation = "g1", path = missPath,
-                json = v1.toString(), etag = "W/\"nd1-$h1\"", deltaBase = "hb1", contentHash = h1,
-            )
-            assertEquals(v1.toString(), cache.record(scope, missPath)?.json)
             val postNm = cache.resolveDeltaResponse(
                 scope = scope, generation = "g1", path = tablePath, method = "POST", bodyJson = "{\"filter\":\"a\"}",
                 status = 200, etag = "W/\"nd1-$h1\"", deltaHash = h1, deltaBase = "tb1",

@@ -1,6 +1,5 @@
 import type { OpenIntent } from '../contract'
 import { type CoreLayout, besideIn, layoutFor, pathnameOf } from './address'
-import { listColumnOf } from './list-columns'
 import { resolveAddress, type NavEntry, type Resolved } from './presenter'
 import { replacesEntry } from './replace'
 import {
@@ -94,8 +93,7 @@ const isOtherSection = (path: string, tab: TabRoot): boolean =>
 const chainTo = (tab: TabRoot, target: Resolved, layout: CoreLayout): Resolved[] => {
   const root = rootOf(tab, layout)
   const shortcut = tab.key.startsWith('project:')
-  const parents = surfaceSeedChain(
-    normalizeNavigationPathname(target.address), listColumnOf(tab.key) ? layoutName(layout) : 'single')
+  const parents = surfaceSeedChain(normalizeNavigationPathname(target.address), layoutName(layout))
     .reverse().filter(path => !isOtherSection(path, tab) && (!shortcut || under(path, tab.path)))
     .flatMap(path => {
       const parent = resolveAddress(path, layout)
@@ -108,7 +106,7 @@ const chainTo = (tab: TabRoot, target: Resolved, layout: CoreLayout): Resolved[]
     chain.push(step)
   }
   // Beside its list a section's first screen is the floor: nothing is beneath it to go back to.
-  return besideList(layout, tab.key) && sharesFloor(chain[0], chain[1]) ? chain.slice(1) : chain
+  return besideIn(layout, tab.key) && sharesFloor(chain[0], chain[1]) ? chain.slice(1) : chain
 }
 
 /** Visits already open on the way keep their key, so their screens are not built again. */
@@ -120,12 +118,6 @@ const visited = (stack: readonly NavEntry[], chain: readonly Resolved[], tab: st
     return same && open ? open : keys.entry(step, tab)
   })
 }
-
-/**
- * Whether a tab's screens stand beside its list, so that one takes the place of another. Docs, Search and most of
- * Nessie Family have no list on a wide screen either: their screens go on top of each other, as on a phone.
- */
-const besideList = (layout: CoreLayout, tab: string): boolean => besideIn(layout, tab) && listColumnOf(tab) !== null
 
 const sectionDepth = (address: string, layout: CoreLayout) =>
   surfaceScreen(normalizeNavigationPathname(address), layoutName(layout))
@@ -174,7 +166,7 @@ const reset = (state: NavState, action: Extract<NavAction, { type: 'reset' }>): 
     // A history saved in another layout, or by another build, still starts at this tab's root.
     const root = rootOf(tab, state.layout)
     const rooted = pathnameOf(saved[0]?.address ?? '') === pathnameOf(root.address)
-      || (besideList(state.layout, tab.key) && sharesFloor(root, saved[0]))
+      || (besideIn(state.layout, tab.key) && sharesFloor(root, saved[0]))
     stacks[tab.key] = trimmed((rooted ? saved : [root, ...saved]).map(step => keys.entry(step, tab.key)))
   }
   const selected = action.tabs.some(tab => tab.key === snapshot.selected) ? snapshot.selected : fresh.selected
@@ -211,9 +203,7 @@ const push = (state: NavState, target: Resolved): NavState => {
   if (stack.at(-2)?.address === target.address) return withStack(state, state.selected, stack.slice(0, -1))
   if (replacesEntry(top.address, target.address, state.layout)) return replaceTop(state, target)
   let beneath = stack
-  // Your settings bring their list along, whichever tab they are open in.
-  const settings = besideIn(state.layout, state.selected) && under(target.address, '/settings')
-  if (settings || besideList(state.layout, state.selected)) {
+  if (besideIn(state.layout, state.selected)) {
     // Beside the list, a screen of the same section takes the place of the one at its own depth.
     const next = sectionDepth(target.address, state.layout)
     while (next && beneath.length) {
@@ -268,7 +258,7 @@ const relayout = (state: NavState, layout: CoreLayout): NavState => {
       return next && next.presenter !== 'sheet' ? { ...entry, ...next } : entry
     })
     const [first, second] = entries
-    if (besideList(layout, tab.key)) {
+    if (besideIn(layout, tab.key)) {
       stacks[tab.key] = second && sharesFloor(first, second) ? entries.slice(1) : entries
     } else {
       const rooted = pathnameOf(first?.address ?? '') === pathnameOf(root.address)

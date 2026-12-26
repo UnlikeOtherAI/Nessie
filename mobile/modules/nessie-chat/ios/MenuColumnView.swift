@@ -236,12 +236,10 @@ private struct MenuEntryContents: View {
             )
             .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let mark = entry.mark.flatMap(NessieMarkName.init(rawValue:)) {
-            NessieBrandMark(mark).nessieScope(.navigation).nessieTheme(palette.conversationTheme)
-              .frame(width: 24).accessibilityHidden(true)
+            NessieBrandMark(mark).nessieTheme(palette.conversationTheme).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let stage = menuStage(entry) {
-            NessieStageMark(stage).nessieScope(.navigation).nessieTheme(palette.conversationTheme)
-              .frame(width: 24).accessibilityHidden(true)
+            NessieStageMark(stage).nessieTheme(palette.conversationTheme).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let icon = entry.icon, let symbol = menuSymbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)

@@ -30,7 +30,6 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         Thread(r, "nessie-read-cache-disk").apply { isDaemon = true }
     }
     private val entries = LinkedHashMap<Key, Record>(64, 0.75f, true)
-    private val knownDiskMisses = mutableSetOf<Key>()
     private val lastMutationAt = mutableMapOf<String, Long>()
     private val lastSyncAt = mutableMapOf<String, String>()
     private var memoryBytes = 0L
@@ -54,20 +53,19 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         val startEpoch = synchronized(lock) {
             if (!holds(scope)) return null
             entries[key]?.let { return it }
-            if (key in knownDiskMisses) return null
             epoch
         }
-        val loaded = diskExecutor.submit<Record?> { loadFromDisk(scope, requestKey) }.get()
-        if (loaded == null) {
-            synchronized(lock) { if (epoch == startEpoch) knownDiskMisses.add(key) }
-            return null
-        }
-        synchronized(lock) { if (epoch == startEpoch) { knownDiskMisses.remove(key); insertMemory(key, loaded) } }
+        val loaded = diskExecutor.submit<Record?> { loadFromDisk(scope, requestKey) }.get() ?: return null
+        synchronized(lock) { if (epoch == startEpoch) insertMemory(key, loaded) }
         return loaded
     }
 
     fun freshRecord(
-        scope: String, generation: String, path: String, method: String = "GET", bodyJson: String? = null,
+        scope: String,
+        generation: String,
+        path: String,
+        method: String = "GET",
+        bodyJson: String? = null,
         nowMs: Long = System.currentTimeMillis(),
     ): Record? {
         if (scope.isEmpty() || generation.isEmpty()) return null
@@ -83,9 +81,18 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
     }
 
     fun store(
-        scope: String, generation: String, path: String, method: String = "GET", bodyJson: String? = null,
-        json: String, etag: String? = null, deltaBase: String? = null, contentHash: String? = null,
-        syncAt: String? = null, nowMs: Long = System.currentTimeMillis(), expectedEpoch: Long? = null,
+        scope: String,
+        generation: String,
+        path: String,
+        method: String = "GET",
+        bodyJson: String? = null,
+        json: String,
+        etag: String? = null,
+        deltaBase: String? = null,
+        contentHash: String? = null,
+        syncAt: String? = null,
+        nowMs: Long = System.currentTimeMillis(),
+        expectedEpoch: Long? = null,
     ) {
         if (scope.isEmpty()) return
         val requestKey = makeRequestKey(path, method, bodyJson) ?: return
@@ -99,7 +106,6 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
             if (!holds(scope) || expectedEpoch != null && epoch != expectedEpoch) return
             val existing = entries[key]
             if (existing != null && existing.storedAtMs > nowMs) return
-            knownDiskMisses.remove(key)
             insertMemory(key, record)
             epoch
         }
@@ -109,9 +115,17 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
     }
 
     fun touch(
-        scope: String, generation: String, path: String, method: String = "GET", bodyJson: String? = null,
-        deltaBase: String? = null, syncAt: String? = null, expectedEtag: String? = null, expectedHash: String? = null,
-        nowMs: Long = System.currentTimeMillis(), expectedEpoch: Long? = null,
+        scope: String,
+        generation: String,
+        path: String,
+        method: String = "GET",
+        bodyJson: String? = null,
+        deltaBase: String? = null,
+        syncAt: String? = null,
+        expectedEtag: String? = null,
+        expectedHash: String? = null,
+        nowMs: Long = System.currentTimeMillis(),
+        expectedEpoch: Long? = null,
     ): String? {
         if (scope.isEmpty()) return null
         val requestKey = makeRequestKey(path, method, bodyJson) ?: return null
@@ -141,10 +155,22 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
     }
 
     fun resolveDeltaResponse(
-        scope: String, generation: String, path: String, method: String, bodyJson: String?, status: Int,
-        etag: String?, deltaHash: String?, deltaBase: String?, deltaMode: String?, baseHash: String?,
-        syncAt: String?, responseBody: String, cached: Record?,
-        nowMs: Long = System.currentTimeMillis(), expectedEpoch: Long? = null,
+        scope: String,
+        generation: String,
+        path: String,
+        method: String,
+        bodyJson: String?,
+        status: Int,
+        etag: String?,
+        deltaHash: String?,
+        deltaBase: String?,
+        deltaMode: String?,
+        baseHash: String?,
+        syncAt: String?,
+        responseBody: String,
+        cached: Record?,
+        nowMs: Long = System.currentTimeMillis(),
+        expectedEpoch: Long? = null,
     ): String? {
         val mode = deltaMode?.lowercase()
         val targetHash = deltaHash?.takeIf { it.isNotEmpty() } ?: NativeDeltaCodec.parseEtagHash(etag)
@@ -216,7 +242,6 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         synchronized(lock) {
             epoch++
             dropMemory { key, _ -> key.scope == scope && prefixes.any { key.requestKey.contains(it) } }
-            knownDiskMisses.clear()
         }
         diskExecutor.execute { removeDiskMatching(scope, prefixes) }
     }
@@ -247,7 +272,6 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
                 key.scope == scope || generation.isNotEmpty() && record.generation == generation
             }
             if (generation.isNotEmpty()) lastMutationAt.remove(generation)
-            knownDiskMisses.removeAll { it.scope == scope }
             lastSyncAt.keys.removeAll { it.startsWith("$scope|") }
         }
         diskExecutor.submit { scopeDirectory(scope)?.deleteRecursively() }.get()
@@ -259,7 +283,6 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
             kept = scopes
             epoch++
             dropMemory { key, _ -> key.scope !in scopes }
-            knownDiskMisses.removeAll { it.scope !in scopes }
             lastSyncAt.keys.removeAll { held -> scopes.none { held.startsWith("$it|") } }
         }
         diskExecutor.submit {
@@ -285,7 +308,6 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         synchronized(lock) {
             epoch++
             entries.clear()
-            knownDiskMisses.clear()
             memoryBytes = 0L
             lastMutationAt.clear()
             lastSyncAt.clear()

@@ -51,8 +51,6 @@ export function automationParams(params: URLSearchParams) {
       if (key === 'status' && ['all', 'active', 'paused', 'error', 'done'].includes(value)) continue
       if (key === 'type' && ['all', 'manual', 'scheduled', 'interval', 'webhook', 'event',
         'ticket_changed', 'document_changed'].includes(value)) continue
-      // An agent's own page sends a person here to add a trigger by hand.
-      if (key === 'new' && value === '1') continue
     }
     if (tab === 'workflows') {
       if (['template', 'installation', 'run'].includes(key) && NATIVE_UUID_RE.test(value)) continue

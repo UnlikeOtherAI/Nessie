@@ -35,14 +35,5 @@ const expandIPv6Hextets = (ip: string): string[] => {
  */
 export const canonicalizeIpIdentity = (ip: string): string => {
   if (!isIPv6(ip)) return ip
-  const hextets = expandIPv6Hextets(ip)
-  if (hextets.slice(0, 7).every((part) => part === '0000') && hextets[7] === '0001') {
-    return '::1'
-  }
-  if (hextets.slice(0, 5).every((part) => part === '0000') && hextets[5] === 'ffff') {
-    const high = Number.parseInt(hextets[6]!, 16)
-    const low = Number.parseInt(hextets[7]!, 16)
-    return `${(high >> 8) & 0xff}.${high & 0xff}.${(low >> 8) & 0xff}.${low & 0xff}`
-  }
-  return `${hextets.slice(0, 4).join(':')}::/64`
+  return `${expandIPv6Hextets(ip).slice(0, 4).join(':')}::/64`
 }

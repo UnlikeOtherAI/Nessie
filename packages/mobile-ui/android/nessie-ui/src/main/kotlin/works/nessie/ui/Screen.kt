@@ -36,8 +36,7 @@ enum class NessieScreenWidth { Readable, Full }
 
 /**
  * The body of every screen: its background, its scrolling, its width and pull to refresh, with the
- * bars, the floating button and the toast in their places around it. Text, a button or a field that
- * stands directly in it gets the page margin.
+ * bars, the floating button and the toast in their places around it.
  * Pass `scrolls = false` for a screen whose content scrolls itself: a `NessieList`, a transcript.
  *
  * `topBar` is a `NessieTopBar`, `bottomBar` a `NessieBottomBar` or a `NessieTabBar`, and `floating`
@@ -87,7 +86,11 @@ fun NessieScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 CompositionLocalProvider(LocalBringIntoViewSpec provides pageScroll) {
-                                    MarginColumn(measure.fillMaxWidth(), spacing, content)
+                                    Column(
+                                        measure.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(spacing),
+                                        content = content,
+                                    )
                                 }
                             }
                         }
@@ -148,17 +151,10 @@ fun NessieBottomBar(modifier: Modifier = Modifier, content: @Composable ColumnSc
     }
 }
 
-/**
- * Insets a block of a screen to the page margin, its parts a step apart. A part on its own needs none.
- * In a section it also gets the room of a row above and below.
- */
+/** Insets a block of a screen to the page margin. Sections and cards do this themselves. */
 @Composable
 fun NessiePageMargin(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.nessieMargin(NessieMargin.Block).fillMaxWidth().padding(horizontal = NessieSpace.s16),
-        verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-        content = content,
-    )
+    Column(modifier.fillMaxWidth().padding(horizontal = NessieSpace.s16), content = content)
 }
 
 /** The heading of a page inside its scroll: what this screen is, in a line, and one sentence if it needs it. */

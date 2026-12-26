@@ -76,16 +76,6 @@ export {
   SIGNED_DOWNLOAD_MIN_BYTES,
 } from './download.js'
 
-const SAFE_MIME_ESSENCE = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,63}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,63}$/
-
-const normalizeStoredMime = (raw: string): string => {
-  if (/[\r\n\x00-\x1f\x7f]/.test(raw)) return 'application/octet-stream'
-  const semi = raw.indexOf(';')
-  const essence = (semi === -1 ? raw : raw.slice(0, semi)).trim().toLowerCase()
-  if (!SAFE_MIME_ESSENCE.test(essence)) return 'application/octet-stream'
-  return semi === -1 ? essence : `${essence}${raw.slice(semi)}`
-}
-
 const reportObjectCleanupFailure = (error: unknown): void => {
   captureNodeFault(error, { component: 'runtime', phase: 'files', faultCode: 'object_cleanup_failed' })
 }
@@ -130,7 +120,6 @@ export const createFileService = (deps: {
       throw new QuotaExceededError(pre.reason, pre.usedBytes, pre.limitBytes)
     }
 
-    const mime = normalizeStoredMime(input.mime)
     // Privacy: strip EXIF/GPS metadata from JPEG/PNG/WebP uploads (applying
     // EXIF orientation first) unless the org opted out. Accounting below
     // records the post-strip byte size. Oversized or undecodable images pass
@@ -141,7 +130,7 @@ export const createFileService = (deps: {
     // Preview derived from the same buffered bytes the strip step already
     // holds — no second decode, no queued job for the common chat photo.
     let thumbnail: GeneratedThumbnail | null = null
-    if (isStrippableImageMime(mime)
+    if (isStrippableImageMime(input.mime)
       && (preserveStoredBytes || await shouldStripImageMetadata(input.organizationId))) {
       const prepared = await prepareImageUpload(body, preserveStoredBytes ? 'stored-copy' : 'upload')
       body = prepared.body
@@ -157,7 +146,7 @@ export const createFileService = (deps: {
     let bytesWritten: number
     try {
       const result = await storage.putStream(storageKey, hashed?.stream ?? body, {
-        mime,
+        mime: input.mime,
         abortSignal: input.abortSignal,
       })
       bytesWritten = result.bytesWritten
@@ -239,8 +228,8 @@ export const createFileService = (deps: {
               executorCommandId: input.executorCommand?.id ?? null,
               contentDigest: input.executorCommand?.contentDigest ?? null,
               contentByteLength: input.executorCommand?.contentByteLength ?? null,
-              kind: kindFromMime(mime),
-              mime,
+              kind: kindFromMime(input.mime),
+              mime: input.mime,
               filename: input.filename,
               sizeBytes: BigInt(bytesWritten),
               storageKey,

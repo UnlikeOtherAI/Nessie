@@ -100,8 +100,6 @@ class FakeRateLimitStore {
 
 const { default: Fastify } = await import('fastify')
 const { RateLimiter } = await import('../src/services/rate-limit.js')
-const { canonicalizeIpIdentity } = await import('../src/services/rate-limit-identity.js')
-const { getAuthorizationToken } = await import('../src/services/request-admission.js')
 const { registerGlobalAuthHook } = await import('../src/lib/global-auth-hook.js')
 
 const noopLogger = { error: () => {} }
@@ -225,70 +223,4 @@ test('a route with no bucket and no public flag consults no limiter', async () =
   assert.equal(rateLimiter.snapshot().checks, 0)
 
   await app.close()
-})
-
-test('global auth hook halts downstream handlers on refusal and restricts query tokens to WS routes', async () => {
-  const store = new FakeRateLimitStore()
-  const app = Fastify({ logger: false })
-  const rateLimiter = new RateLimiter(store.prisma as never, noopLogger)
-  let handlerRan = 0
-  let seenToken: string | null = null
-  registerGlobalAuthHook(app, {
-    authenticateRequest: (async (
-      req: Parameters<typeof getAuthorizationToken>[0],
-      reply: { code: (c: number) => { send: (b: unknown) => unknown } },
-    ) => {
-      seenToken = getAuthorizationToken(req)
-      if (seenToken === 'ok-ws') return { claims: { sub: 'u1' } }
-      reply.code(401).send({ error: { code: 'UNAUTHORIZED', message: 'Denied' } })
-      return null
-    }) as never,
-    config: { api: { rateLimit: {} } } as never,
-    prisma: {} as never,
-    rateLimiter,
-  })
-  app.get('/api/v1/protected-check', async () => {
-    handlerRan += 1
-    return { ok: true }
-  })
-  app.get('/api/v1/messaging/activity', async () => {
-    handlerRan += 1
-    return { ok: true }
-  })
-  await app.ready()
-
-  // Query token is ignored on ordinary REST routes (even with Upgrade: websocket) and refusal stops the handler.
-  const denied = await app.inject({
-    method: 'GET',
-    url: '/api/v1/protected-check?token=ok-ws',
-    headers: { upgrade: 'websocket' },
-  })
-  assert.equal(denied.statusCode, 401)
-  assert.equal(handlerRan, 0)
-  assert.equal(seenToken, null)
-
-  // Plain HTTP GET to an allowlisted WS path also ignores ?token=.
-  const deniedNonUpgrade = await app.inject({ method: 'GET', url: '/api/v1/messaging/activity?token=ok-ws' })
-  assert.equal(deniedNonUpgrade.statusCode, 401)
-  assert.equal(handlerRan, 0)
-  assert.equal(seenToken, null)
-
-  // Explicit WebSocket upgrade on an allowlisted route still honors ?token=.
-  const wsAllowed = await app.inject({
-    method: 'GET',
-    url: '/api/v1/messaging/activity?token=ok-ws',
-    headers: { upgrade: 'websocket' },
-  })
-  assert.equal(wsAllowed.statusCode, 200)
-  assert.equal(handlerRan, 1)
-  assert.equal(seenToken, 'ok-ws')
-
-  await app.close()
-})
-
-test('canonicalizeIpIdentity normalizes IPv4-mapped IPv6 and keeps ::1 distinct', () => {
-  assert.equal(canonicalizeIpIdentity('::ffff:203.0.113.9'), '203.0.113.9')
-  assert.equal(canonicalizeIpIdentity('0:0:0:0:0:ffff:cb00:7109'), '203.0.113.9')
-  assert.equal(canonicalizeIpIdentity('::1'), '::1')
-  assert.notEqual(canonicalizeIpIdentity('::1'), canonicalizeIpIdentity('::ffff:127.0.0.1'))
 })

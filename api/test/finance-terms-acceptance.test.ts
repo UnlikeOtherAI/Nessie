@@ -134,12 +134,11 @@ const createInMemoryPrisma = (
         })
         .sort((a, b) => b.acceptedAt.getTime() - a.acceptedAt.getTime())[0] ?? null,
       findMany: async ({ where, take }: {
-        where: { organizationId: string; teamId?: string; userId?: string }
+        where: { organizationId: string; userId?: string }
         take?: number
       }) => rows
         .filter((r) =>
           r.organizationId === where.organizationId
-          && (!where.teamId || r.teamId === where.teamId)
           && (!where.userId || r.userId === where.userId),
         )
         .sort((a, b) => b.acceptedAt.getTime() - a.acceptedAt.getTime())

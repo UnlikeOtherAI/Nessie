@@ -246,23 +246,12 @@ export const registerTenantHostRoutes = (
     if (!query) return reply
 
     try {
-      // Only disclose addresses for teams or organisations the signed-in caller
-      // actually holds in their live directory; never act as a cross-tenant oracle.
-      const teams = await readActorUoaTeams(prisma, {
-        identity: actorContext.actionContext.uoaIdentity,
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-      }, { ...directoryDeps, uoaReadScope: requestUoaReadOf(actorContext) })
-
+      // A family is opened at the family address whatever shape is asked for.
+      if (query.teamId && !await teamHasTenantHost(prisma, query.teamId)) {
+        return createApiResponse({ url: await resolveTeamAppUrl({ prisma, teamHostBaseDomain }, query.teamId) })
+      }
+      if (!teamHostBaseDomain) return createApiResponse({ url: null })
       if (query.teamId) {
-        if (!teams.some((entry) => entry.teamId === query.teamId)) {
-          return createApiResponse({ url: null })
-        }
-        // A family is opened at the family address whatever shape is asked for.
-        if (!await teamHasTenantHost(prisma, query.teamId)) {
-          return createApiResponse({ url: await resolveTeamAppUrl({ prisma, teamHostBaseDomain }, query.teamId) })
-        }
-        if (!teamHostBaseDomain) return createApiResponse({ url: null })
         const address = await resolveUoaTeamAddress({ teamId: query.teamId }, rosterDeps)
         if (!address) return createApiResponse({ url: null })
         if (query.shape === 'path') {
@@ -274,6 +263,11 @@ export const registerTenantHostRoutes = (
             }),
           })
         }
+        const teams = await readActorUoaTeams(prisma, {
+          identity: actorContext.actionContext.uoaIdentity,
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+        }, { ...directoryDeps, uoaReadScope: requestUoaReadOf(actorContext) })
         return createApiResponse({
           url: tenantTeamOrigin({
             baseDomain: teamHostBaseDomain,
@@ -285,10 +279,6 @@ export const registerTenantHostRoutes = (
       }
 
       if (query.orgId) {
-        if (!teams.some((entry) => entry.organizationId === query.orgId)) {
-          return createApiResponse({ url: null })
-        }
-        if (!teamHostBaseDomain) return createApiResponse({ url: null })
         // A family's organisation has no address to offer.
         if (!await organisationHasTenantHost(prisma, query.orgId)) return createApiResponse({ url: null })
         const address = await resolveUoaOrgAddress({ orgId: query.orgId }, rosterDeps)

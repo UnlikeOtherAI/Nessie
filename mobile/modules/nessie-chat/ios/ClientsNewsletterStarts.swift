@@ -211,7 +211,7 @@ struct NewsletterExistingStart: View {
   @State private var pending = false
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         NewsletterStartPicker(store: store, selection: $selection, templates: templates, campaigns: campaigns,
           brand: store.records["settings"]?["brand"] ?? .null) { deleting = $0 }
         if !error.isEmpty { Text(error).foregroundStyle(.red) }

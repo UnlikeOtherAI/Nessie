@@ -70,7 +70,7 @@ internal fun ScreensPage() {
             Column {
                 NessieTopBar(
                     "Inbox",
-                    leading = NessieBarLeading.Menu(onClick = noop),
+                    leading = NessieBarLeading.Menu(noop),
                     actions = listOf(NessieBarAction(NessieIconName.Search, "Search", onClick = noop)),
                 )
                 NessieTopBar(

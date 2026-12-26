@@ -139,36 +139,14 @@ export const executorLocalInferenceDaemonStillAuthorized = async (
     }
     return executorPersonalDaemonStillAuthorized(tx, authorization.host, authorization.personalAuthority)
   }
-  if (authorization.executorConnectionEpoch === null) {
-    return (await tx.localInferenceHost.findFirst({
-      where: {
-        id: authorization.host.id,
-        revokedAt: null,
-        connectionEpoch: authorization.host.connectionEpoch,
-      },
-      select: { id: true },
-    })) !== null
-  }
+  if (authorization.executorConnectionEpoch === null) return true
   const executor = await currentExecutor(tx, authorization.host)
   if (executor === null || executor.activeConnectionEpoch.toString() !== authorization.executorConnectionEpoch) {
     return false
   }
-  // A withdrawn local_cli engine advanced its epoch so the old socket takes no
-  // new work, while receipts of what it already ran still settle — unless the
-  // host itself has been revoked.
-  if (authorization.host.role === 'local_cli' && (purpose === 'result' || purpose === 'termination')) {
-    return (await tx.localInferenceHost.findFirst({
-      where: { id: authorization.host.id, revokedAt: null },
-      select: { id: true },
-    })) !== null
-  }
-  return (await tx.localInferenceHost.findFirst({
-    where: {
-      id: authorization.host.id,
-      revokedAt: null,
-      ...(authorization.host.role === 'local_cli' ? { cliWithdrawnAt: null } : {}),
-      connectionEpoch: authorization.host.connectionEpoch,
-    },
-    select: { id: true },
-  })) !== null
+  // A withdrawn engine advanced its epoch: the socket of the old one takes no
+  // more work. Receipts of what it already ran still settle.
+  if (authorization.host.role !== 'local_cli' || purpose === 'result' || purpose === 'termination') return true
+  return await tx.localInferenceHost.count({ where: { id: authorization.host.id, revokedAt: null,
+    cliWithdrawnAt: null, connectionEpoch: authorization.host.connectionEpoch } }) === 1
 }

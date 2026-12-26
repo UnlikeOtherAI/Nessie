@@ -46,7 +46,6 @@ import {
   PreparedExecutorAccessChangeSchema,
 } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { launchExecutorRun } from '../services/executor-run-launch.js'
@@ -198,9 +197,6 @@ export const registerExecutorRoutes = (
     const body = parseInput(ExecutorRunLaunchBodySchema, request.body, reply)
     if (!body) return reply
     const { threadId } = routeParams(request.params, 'threadId')
-    if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, [body.agentId])) {
-      return reply
-    }
     try {
       const launched = await launchExecutorRun(prisma, actorContext, { ...body, threadId })
       if (launched.kind === 'thread_not_found') {

@@ -4,7 +4,6 @@ import {
   DeepTestServiceError,
   requireDeepTestClient,
   resolveDeepTestContext,
-  resolveVerifiedSelectedTeamUsers,
   type DeepTestServiceDeps,
 } from './deeptest-access.js'
 import { mapFindingDetail, mapSeverity } from './deeptest-mapper.js'
@@ -102,7 +101,6 @@ export const addSecurityProjectMember = async (
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
   await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  await resolveVerifiedSelectedTeamUsers(deps, ctx, [targetUserId])
   await deps.prisma.projectMember.upsert({
     where: { projectId_userId: { projectId, userId: targetUserId } },
     create: { projectId, userId: targetUserId, role: 'member' },

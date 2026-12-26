@@ -62,7 +62,7 @@ private struct ClientsFormsHome: View {
   @Environment(\.locale) private var locale
 
   var body: some View {
-    ThemedList {
+    List {
       if let problem {
         ClientsFormsProblem(message: problem) { Task { await load() } }
       } else if let rows {
@@ -159,7 +159,7 @@ private struct ClientsFormsCreate: View {
 
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         Section {
           TextField(formsText("new.name"), text: $name)
         } footer: { Text(formsText("new.nameHelp")) }
@@ -224,7 +224,7 @@ private struct ClientsFormsDetail: View {
   private var base: String { formsRoute + "/" + id }
 
   var body: some View {
-    ThemedList {
+    List {
       if let problem {
         ClientsFormsProblem(message: problem) { Task { await reload() } }
       }

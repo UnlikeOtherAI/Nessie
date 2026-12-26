@@ -195,14 +195,6 @@ const android = (layout: CoreLayout, kind: 'nessie' | 'family' = 'nessie') => {
 }
 const shown = (layers: readonly AndroidLayer[]): boolean[] => layers.map(layer => layer.shown)
 
-test("Android marks a tab's first screen, whose bar has the team where another has Back", () => {
-  const { navigation, present } = android(ANDROID_PHONE)
-  navigation.select('/projects')
-  navigation.open('/projects/directory')
-  const marks = present().screens.map(layer => [layer.palette.stackRoot, layer.shown])
-  assert.deepEqual(marks.slice(0, 2), [['true', false], [undefined, true]])
-})
-
 test('Android keeps the screen beneath the open one, so Back shows it at once', () => {
   const { navigation, screens, present, key } = android(ANDROID_PHONE)
   navigation.open(room(1))

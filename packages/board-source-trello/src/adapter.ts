@@ -226,19 +226,16 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       externalIds: string[],
     ): Promise<NormalisedItem[]> => {
       if (externalIds.length === 0) return []
-      const boardId = String(container.boardId ?? '')
-      const safeCardIds = externalIds.filter((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id)).slice(0, 20)
-      if (safeCardIds.length === 0) return []
-      const lists = await listsFor(ctx, boardId)
+      const lists = await listsFor(ctx, String(container.boardId ?? ''))
       const listNames = new Map(lists.map((list) => [list.id, list.name]))
       const cards = await Promise.all(
-        safeCardIds.map((cardId) =>
+        externalIds.slice(0, 20).map((cardId) =>
           http.json<TrelloCard>({
             assertCurrent: ctx.assertCurrent, signal: ctx.signal,
             headers: authHeaders(ctx.credential.accessToken),
             // The webhook path: the card with its files and its newest comments.
             url:
-              `https://${TRELLO_API_HOST}/1/cards/${encodeURIComponent(cardId)}?fields=${CARD_FIELDS}` +
+              `https://${TRELLO_API_HOST}/1/cards/${cardId}?fields=${CARD_FIELDS}` +
               `&attachments=true&attachment_fields=${ATTACHMENT_FIELDS}` +
               `&actions=commentCard&actions_limit=${CARD_COMMENTS_LIMIT}` +
               `&action_memberCreator_fields=fullName,username`,
@@ -247,7 +244,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
         ),
       )
       return cards
-        .filter((card): card is TrelloCard => card !== null && (!boardId || !card.idBoard || card.idBoard === boardId))
+        .filter((card): card is TrelloCard => card !== null)
         .map((card) => normaliseTrelloCard(card, listNames))
     },
 
@@ -302,9 +299,6 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       const signature = request.headers['x-trello-webhook']
       const callbackUrl = secrets.callbackUrl
       if (!signature || !callbackUrl) return false
-      if (secrets.tokenHash && (!request.token || !secureEquals(hashCallbackToken(request.token), secrets.tokenHash))) {
-        return false
-      }
       // Trello signs base64(HMAC-SHA1(body + callbackURL)) with the app secret,
       // so the callback URL is part of the signed material.
       return secureEquals(

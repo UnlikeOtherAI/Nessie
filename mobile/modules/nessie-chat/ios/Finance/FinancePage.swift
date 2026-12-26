@@ -90,7 +90,6 @@ struct FinancePage: View {
   @ObservedObject var api: ChatAPI
   let route: FinanceRoute
   let action: ChatAction
-  @Environment(\.nativeListColumn) private var listColumn
   @State private var visible = false
 
   var body: some View {
@@ -108,8 +107,8 @@ struct FinancePage: View {
     .id(api.path)
     .navigationTitle(route.title)
     .navigationBarTitleDisplayMode(.inline)
-    .nessieScope(listColumn ? .navigation : .content)
-    .nessieAppearance(palette)
+    .nessieTheme(palette.conversationTheme)
+    .environment(\.nessieStrings, palette.conversationStrings)
     .onAppear { visible = true }
     .onDisappear { visible = false }
     .onChange(of: phase) { _, next in
@@ -196,19 +195,13 @@ private struct FinanceAdmission: View {
             case .time: FinanceTime(session: session)
             }
           }
-        } else if listColumn {
-          // The page beside this column asks for the terms. The menu follows once they are accepted, as on the web.
-          Color.clear.accessibilityHidden(true)
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
-                       decline: { action("navigate", "/channels") })
+                       decline: { action("navigate", "/channels") },
+                       refresh: { FinanceAdmissionLease.clear(); retry += 1 })
             .id(status["document"]["contentSha256"].text)
         }
       } else { NessieSpinner(financeCopy("cash.loading")) }
-    }
-    .onReceive(NotificationCenter.default.publisher(for: FinanceTerms.accepted)) { _ in
-      FinanceAdmissionLease.clear()
-      retry += 1
     }
     .task(id: retry) { await admit() }
     .task(id: leaseExpiry) {

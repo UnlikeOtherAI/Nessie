@@ -20,11 +20,6 @@ internal suspend fun PageSession.financeRead(path: String, body: JSONObject? = n
     return data
 }
 
-/** How often the terms were accepted here. On a wide screen the menu beside the page waits for it as well. */
-internal object FinanceTermsAcceptance {
-    var count by mutableIntStateOf(0)
-}
-
 internal data class FinanceAdmission(val sessionId: String, val terms: JSONObject, val superAdmin: Boolean)
 
 /** RAM-only, foreground-scoped Finance admission lease. Never persisted to disk, strictly bounded to
@@ -123,9 +118,6 @@ private fun AdmittedFinancePage(session: PageSession) {
         val initialLease = remember(session.route.owner, session.route.revision, language) {
             FinanceAdmissionLease.valid(session, language)
         }
-        // Terms accepted before this page opened are no reason to pass over its lease.
-        val acceptedBefore = remember { FinanceTermsAcceptance.count }
-        val reading = actions.version + FinanceTermsAcceptance.count - acceptedBefore
         var admitted by remember { mutableStateOf(initialLease?.admission) }
         var leaseExpiry by remember { mutableLongStateOf(initialLease?.expiry ?: 0L) }
         var failed by remember { mutableStateOf(false) }
@@ -141,7 +133,7 @@ private fun AdmittedFinancePage(session: PageSession) {
             }
         }
 
-        LaunchedEffect(reading) {
+        LaunchedEffect(actions.version) {
             suspend fun fetch(background: Boolean, start: Long): Boolean {
                 return try {
                     val fresh = checkNotNull(withTimeoutOrNull(30_000L) { session.financeAdmission() })
@@ -173,7 +165,7 @@ private fun AdmittedFinancePage(session: PageSession) {
                 }
             }
             var background = false
-            if (reading == 0) {
+            if (actions.version == 0) {
                 val leased = FinanceAdmissionLease.valid(session, language)
                 if (leased != null) {
                     admitted = leased.admission
@@ -210,8 +202,6 @@ private fun AdmittedFinancePage(session: PageSession) {
                     onRetry = { FinanceAdmissionLease.clear(); actions.refresh() })
             }
             currentAdmitted == null -> NessieSpinner(label = session.finance("cash.loading"))
-            // The page beside the menu asks for the terms. The menu follows once they are accepted, as on the web.
-            !currentAdmitted.terms.getBoolean("accepted") && LocalPagePalette.current["sidebarPercent"] != null -> Unit
             !currentAdmitted.terms.getBoolean("accepted") -> FinanceTerms(session, currentAdmitted.terms.obj("document"), actions)
             session.uri.path == "/finance/live/month-end" -> FinanceMonthEnd(session)
             (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "ledger") ||

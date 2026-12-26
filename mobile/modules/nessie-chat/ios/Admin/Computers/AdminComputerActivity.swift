@@ -97,7 +97,7 @@ private struct AdminComputerStanding: View {
           adminText("executors.standing.title"), subtitle: adminText("executors.standing.description"),
           subtitleLines: 12)
       }
-      if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
+      if let error = actions.error { NessieNotice(error, tone: .danger) }
       AdminComputerLoad(
         id: "standing:\(actions.revision)", every: .seconds(30),
         failure: adminText("executors.standing.loadError"),

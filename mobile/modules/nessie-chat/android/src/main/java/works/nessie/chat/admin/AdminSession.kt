@@ -18,9 +18,6 @@ internal fun PageSession.adminText(key: String, vararg args: Pair<String, Any?>)
 
 /** Viewer identity and permissions loaded from `/api/auth/me` for the active team grant. */
 internal data class AdminViewer(val raw: JSONObject) {
-    /** An answer that differs only in when the sign-in was renewed must not start the page again. */
-    fun saysTheSame(other: AdminViewer): Boolean = raw.toString() == other.raw.toString()
-
     private val user get() = raw.obj("user")
     private val context get() = raw.obj("context")
     private val auth get() = raw.obj("auth")
@@ -40,39 +37,19 @@ internal data class AdminViewer(val raw: JSONObject) {
     val standing: String get() = context.text("standing")
     val isGuest: Boolean get() = standing == "guest"
     val teamId: String get() = context.text("teamId")
-
-    /** UOA's directory entry of the team this session is on; without one, the memberships name it. */
-    private val listed: JSONObject? get() = raw.rows("uoaTeams").let { rows ->
-        rows.firstOrNull { it.optBoolean("active") }
-            ?: rows.firstOrNull { it.text("teamId") == teamId || it.text("avatarTeamId") == teamId }
-    }
-
-    /** `activeTeam` in `admin/src/lib/teams.ts`: the session's own `context` carries ids only. */
-    val teamName: String get() = listed?.text("label").orEmpty().ifEmpty {
-        raw.rows("memberships").flatMap { it.rows("projects") }.flatMap { it.rows("teams") }
-            .firstOrNull { it.text("teamId") == teamId }?.text("teamName").orEmpty()
-    }
+    val teamName: String get() = context.text("teamName")
     val organizationId: String get() = context.text("organizationId")
-    val organizationName: String get() = listed?.text("orgName").orEmpty().ifEmpty {
-        raw.rows("memberships").firstOrNull { it.text("organizationId") == organizationId }
-            ?.text("organizationName").orEmpty()
-    }
+    val organizationName: String get() = context.text("organizationName")
     val teamInterface: String get() = context.text("teamInterface")
     val providerType: String get() = auth.text("providerType")
     val isUoa: Boolean get() = providerType == "uoa"
-    val authProviderId: String get() = auth.text("providerId")
+    val authProviderName: String get() = auth.text("providerName")
+    val authProviderUrl: String get() = auth.text("providerUrl")
     val allowedSections: List<String> get() {
         val arr = context.optJSONArray("allowedSections") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotEmpty) }
     }
     val writesToClients: Boolean get() = allowedSections.isEmpty() || "comms" in allowedSections
-
-    companion object {
-        fun of(me: JSONObject): AdminViewer {
-            me.optJSONObject("auth")?.run { listOf("issuedAt", "expiresAt").forEach(::remove) }
-            return AdminViewer(me)
-        }
-    }
 }
 
 /** Shared session & action helper passed into every native Admin screen on Android. */

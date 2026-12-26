@@ -101,46 +101,42 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
         }
     }
     selected?.let { row ->
-        val email = row.text("email")
-        NessieSheet(
-            row.clientMarketingLabel(), isPresented = true, onClose = { selected = null },
-            subtitle = email.takeIf { it.isNotBlank() && it != row.clientMarketingLabel() },
-        ) {
-            PageNote(session.copy.date(row.text("createdAt")))
-            val marketing = row.text("marketing")
-            if (marketing.isNotEmpty() && marketing != "none") PageNote(label("marketing.$marketing"))
-            val flags = row.optJSONArray("flags")
-            for (index in 0 until (flags?.length() ?: 0)) PageNote(label("flags." + flags!!.optString(index)))
-            val origin = row.text("pageOrigin")
-            PageNote(if (origin.isEmpty()) label("from." + row.text("source"))
-                else session.copy.text("ClientsForms", "submissions.from.site", "origin" to origin))
-            if (failedReceipt == row.id) {
-                PageButton(session.copy("Retry"), actions.busy == null) { markRead(row.id) }
-            }
-            val values = row.obj("values")
-            for (field in form.rows("fields").filter { it.text("kind") != "email" }) {
-                val tag = field.text("tag")
-                val answers = values.optJSONArray(tag)?.let { array ->
-                    (0 until array.length()).map { array.optString(it) }
-                } ?: listOf(values.text(tag))
-                val options = field.rows("options").associate { it.text("value") to it.text("label") }
-                val answer = when {
-                    answers.none(String::isNotBlank) -> "—"
-                    field.text("kind") in listOf("checkbox", "consent") -> label("yes")
-                    else -> answers.joinToString(", ") { options[it] ?: it }
-                }
-                NessieValueRow(field.text("label"), answer)
-            }
-            if (email.isNotBlank()) PageButton(label("dialog.reply")) {
-                val link = "mailto:" + Uri.encode(email, "@") + "?subject=" + Uri.encode(form.text("title"))
-                runCatching { uriHandler.openUri(link) }
-            }
-            marketingRecordPath(row.obj("record"))?.let { target ->
-                PageButton(label("dialog.openRecord")) { session.open(target) }
-            }
-            actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-            PageButton(label("dialog.remove"), actions.busy == null) { remove = row }
+        val rowPath = "$base/${segment(row.id)}"
+        NessiePageHeader(row.clientMarketingLabel(), subtitle = row.text("email"))
+        PageNote(session.copy.date(row.text("createdAt")))
+        val marketing = row.text("marketing")
+        if (marketing.isNotEmpty() && marketing != "none") PageNote(label("marketing.$marketing"))
+        val flags = row.optJSONArray("flags")
+        for (index in 0 until (flags?.length() ?: 0)) PageNote(label("flags." + flags!!.optString(index)))
+        val origin = row.text("pageOrigin")
+        PageNote(if (origin.isNotEmpty()) session.copy.text("ClientsForms", "submissions.from.site", "origin" to origin)
+        else label("from." + row.text("source")))
+        if (failedReceipt == row.id) {
+            PageButton(session.copy("Retry"), actions.busy == null) { markRead(row.id) }
         }
+        val values = row.obj("values")
+        for (field in form.rows("fields").filter { it.text("kind") != "email" }) {
+            val tag = field.text("tag")
+            val answers = values.optJSONArray(tag)?.let { array ->
+                (0 until array.length()).map { array.optString(it) }
+            } ?: listOf(values.text(tag))
+            val options = field.rows("options").associate { it.text("value") to it.text("label") }
+            val answer = when {
+                answers.none(String::isNotBlank) -> "—"
+                field.text("kind") in listOf("checkbox", "consent") -> label("yes")
+                else -> answers.joinToString(", ") { options[it] ?: it }
+            }
+            NessieValueRow(field.text("label"), answer)
+        }
+        val email = row.text("email")
+        if (email.isNotBlank()) PageButton(label("dialog.reply")) {
+            val link = "mailto:" + Uri.encode(email, "@") + "?subject=" + Uri.encode(form.text("title"))
+            runCatching { uriHandler.openUri(link) }
+        }
+        marketingRecordPath(row.obj("record"))?.let { target ->
+            PageButton(label("dialog.openRecord")) { session.open(target) }
+        }
+        PageButton(label("dialog.remove"), actions.busy == null) { remove = row }
     }
     val target = remove
     NessieConfirm(

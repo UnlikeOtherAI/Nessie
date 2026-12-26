@@ -25,12 +25,8 @@ export const registerSiteAgentSessionEndRoute = (app: FastifyInstance, deps: Rou
     const record = await deps.prisma.refreshToken.findUnique({
       where: { tokenHash: hashRefreshToken(body.frameRefreshToken) }, select: { sessionId: true, userId: true },
     })
-    if (record) {
-      await revokeUserSession(deps.prisma, record.userId, record.sessionId,
-        uoaFamilyLogout(deps.encryptionKeyRing))
-      deps.invalidateSessionRevocationCache?.(record.sessionId)
-      await deps.realtimeHub?.publishSessionRevocation(record.sessionId).catch(() => undefined)
-    }
+    if (record) await revokeUserSession(deps.prisma, record.userId, record.sessionId,
+      uoaFamilyLogout(deps.encryptionKeyRing))
     return createApiResponse({ ended: true })
   })
 }

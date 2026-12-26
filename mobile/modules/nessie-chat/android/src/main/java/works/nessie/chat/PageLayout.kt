@@ -324,16 +324,15 @@ internal fun PageList(
     }
 }
 
-/** A line of text with the page margin. `margin = false` where the card or block around it gives one. */
 @Composable
-internal fun PageNote(text: String, margin: Boolean = true) {
-    NessieText(text, if (margin) Modifier.padding(NessieSpace.s16, NessieSpace.s8) else Modifier)
+internal fun PageNote(text: String) {
+    NessieText(text, modifier = Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8))
 }
 
 @Composable
-internal fun PageButton(title: String, enabled: Boolean = true, margin: Boolean = true, onClick: () -> Unit) {
-    NessieButton(title, onClick, if (margin) Modifier.padding(NessieSpace.s16, NessieSpace.s4) else Modifier,
-        enabled = enabled)
+internal fun PageButton(title: String, enabled: Boolean = true, onClick: () -> Unit) {
+    NessieButton(title = title, onClick = onClick, enabled = enabled,
+        modifier = Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s4))
 }
 
 internal data class Feed(val items: List<JSONObject>, val next: String?, val count: Int)

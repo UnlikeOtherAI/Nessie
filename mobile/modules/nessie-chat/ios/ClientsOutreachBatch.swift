@@ -68,7 +68,7 @@ struct ReachBatch: View {
   }
 
   var body: some View {
-    ThemedList {
+    List {
       if !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
       if admitted && batch != .null {
         if editable || status == "approved" {

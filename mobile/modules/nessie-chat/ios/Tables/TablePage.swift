@@ -74,8 +74,6 @@ struct TablePage: View {
   /// What was pressed in the grid: a column's name, or what stands under it.
   @State var heading: TableColumn?
   @State var footing: TableColumn?
-  /// Where the pressed name or total stands in the grid.
-  @State var pressedPlace = CGRect.zero
   @State var removing: TableColumn?
   @State var renaming = false
   @State var newName = ""

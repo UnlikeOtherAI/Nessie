@@ -12,7 +12,7 @@ struct ClientsInboxTimeline<Rows: View>: View {
 
   var body: some View {
     ScrollViewReader { scroll in
-      ThemedList {
+      List {
         rows
         Color.clear.frame(height: 1).id(end)
           .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)

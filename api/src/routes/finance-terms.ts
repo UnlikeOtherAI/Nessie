@@ -1,5 +1,4 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { isSelectedTeam } from '@nessie/db'
 import { z } from 'zod'
 import { isAdminActor } from '@nessie/schemas'
 import { AcceptFinanceTermsRequestSchema } from '@nessie/schemas/finance-terms'
@@ -122,7 +121,6 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
     if (!query) return reply
     const list = await listFinanceTermsAcceptances(deps.prisma, {
       organizationId: actor.tenant.organizationId,
-      ...(!isSuperAdmin && isSelectedTeam(actor.tenant.teamId) ? { teamId: actor.tenant.teamId } : {}),
       ...(query.userId ? { userId: query.userId } : {}),
       ...(query.limit ? { limit: query.limit } : {}),
       includeSecurityHeaders: isSuperAdmin,

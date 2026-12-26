@@ -31,9 +31,9 @@ enum StackBarBuilder {
     item.title = team ? "" : bar.title
     item.hidesBackButton = team
     let phone = UIDevice.current.userInterfaceIdiom == .phone
-    item.leftBarButtonItem = team ? teamItem(
-      label: bar.teamLabel, palette: palette, availableWidth: phone ? StackTeamControl.phoneWidth : 190
-    ) { press("team") } : nil
+    item.leftBarButtonItem = team ? teamItem(label: bar.teamLabel, palette: palette, availableWidth: phone ? 126 : 190) {
+      press("team")
+    } : nil
     // UIKit lists the trailing-most control first.
     let controls: UIBarButtonItem = team && phone
       ? hosted(StackTabControls(accountLabel: bar.accountLabel, open: attention,
@@ -102,12 +102,6 @@ struct StackTeamControl: View {
   @EnvironmentObject private var palette: ChatPalette
   let availableWidth: CGFloat
   let open: () -> Void
-
-  /// Half of a phone's bar, as on the Channels home, which leaves the controls beside it their place.
-  @MainActor static var phoneWidth: CGFloat {
-    let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds
-    return max(126, min(screen?.width ?? 390, screen?.height ?? 390) / 2 - 28)
-  }
 
   var body: some View {
     ChannelsTeamButton(

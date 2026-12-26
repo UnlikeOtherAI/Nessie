@@ -115,10 +115,10 @@ fun NessieSheetScaffold(
                     .padding(vertical = NessieSpace.s16),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                MarginColumn(
+                Column(
                     Modifier.widthIn(max = NessieSize.readableWidth).fillMaxWidth(),
-                    NessieSpace.s16,
-                    content,
+                    verticalArrangement = Arrangement.spacedBy(NessieSpace.s16),
+                    content = content,
                 )
             }
         } else {

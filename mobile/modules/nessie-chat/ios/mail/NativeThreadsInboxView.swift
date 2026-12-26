@@ -114,7 +114,7 @@ struct NativeThreadsInboxView: View {
         Text(error)
       } actions: {
         Button(L("Try again")) { Task { await load(append: false) } }
-          .buttonStyle(.prominent)
+          .buttonStyle(.borderedProminent)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     } else if items.isEmpty {

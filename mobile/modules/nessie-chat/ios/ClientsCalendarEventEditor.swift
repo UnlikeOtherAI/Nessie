@@ -79,7 +79,7 @@ struct ClientsCalendarEventEditor: View {
 
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         if !draft.meeting {
           Picker(calendarText("nessie.event.calendar"), selection: $calendarID) {
             ForEach(calendars, id: \.id) { Text(calendarName($0)).tag($0.id) }

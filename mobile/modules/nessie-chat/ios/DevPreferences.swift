@@ -7,7 +7,7 @@ struct DevCI: View {
   @State private var revision = 0
 
   var body: some View {
-    ThemedList {
+    List {
       DevRead(api: api, path: devRoot + "/github-ci/connection", loadingKey: "ciPage.loading",
               errorKey: "ciPage.connectionError", revision: revision) { data in
         let status = data["status"].text
@@ -44,7 +44,7 @@ private struct DevRepositories: View {
       if let selected = options {
         ForEach(Array(Set(selected.repositories + matches)).sorted(), id: \.self) { name in
           let chosen = selected.repositories.contains(name)
-          NessieChoiceRow(name, kind: .multiple, isSelected: chosen) {
+          NessieListRow(name, meta: chosen ? "✓" : nil, isEmphasized: chosen) {
             if chosen {
               options?.repositories.removeAll { $0 == name }
             } else if selected.repositories.count < 200 { options?.repositories.append(name) }

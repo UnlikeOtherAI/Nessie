@@ -7,14 +7,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,16 +33,7 @@ internal fun ChannelsPage(
     val read = readPage(session.route.owner, actions.version) {
         withTimeoutOrNull(30_000L) { session.directory() } ?: error("Directory timed out")
     }
-    var mailSummary by remember(session.route.owner) { mutableStateOf<JSONObject?>(null) }
-    LaunchedEffect(session.route.owner, actions.version, read.value?.mailAccounts?.isNotEmpty()) {
-        if (read.value?.mailAccounts.isNullOrEmpty()) return@LaunchedEffect
-        homeOptional { session.get("/api/v1/comms/mail/accounts/summary") }?.let { mailSummary = it }
-    }
-    val data = remember(read.value, mailSummary) {
-        val base = read.value ?: return@remember null
-        val summary = mailSummary ?: return@remember base
-        applyMailSummary(base, summary, t)
-    }
+    val data = read.value
     val pictures = rememberPictures(session, LocalGrantRevision.current)
     val palette = LocalPagePalette.current
     val failure = t("Could not complete this action. Try again.")
@@ -77,7 +65,6 @@ internal fun ChannelsPage(
     }
     var filter by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
-    PageBackHandler(session, showSearch) { showSearch = false; filter = "" }
     var menu by remember { mutableStateOf<DirectoryRow?>(null) }
     fun closeOrOpen(key: String) {
         collapsed = if (key in collapsed) collapsed - key else collapsed + key
@@ -115,19 +102,17 @@ internal fun ChannelsPage(
     LaunchedEffect(session.route.revision) {
         var cursor = ""
         var backoff = 1000L
-        // A first connection replays what the server still holds: a burst lands as one read a second.
-        val changed = Channel<Unit>(Channel.CONFLATED)
-        launch {
-            for (signal in changed) {
-                actions.refresh()
-                delay(1000)
-            }
-        }
+        var refresh = 0L
         while (isActive && session.active()) {
             try {
                 session.events("/api/v1/messaging/events/stream", cursor).collect { event ->
                     if (event.cursor.isNotBlank()) cursor = event.cursor
-                    if (event.name != "connected") changed.trySend(Unit)
+                    if (event.name != "connected") {
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        if (now < refresh) delay(refresh - now)
+                        actions.refresh()
+                        refresh = android.os.SystemClock.elapsedRealtime() + 1000
+                    }
                     backoff = 1000
                 }
             } catch (cancel: CancellationException) { throw cancel }
@@ -155,7 +140,7 @@ internal fun ChannelsPage(
                     ?: t("Channels")
                 val offers = data?.canCreate
                 PageTopBar(teamName, subtitle = data?.userName,
-                leading = teamLeading(session.copy) { session.emit(it) },
+                leading = NessieBarLeading.Menu { session.emit("team-picker") },
                 actions = listOf(
                     NessieBarAction(NessieIconName.Search, t("Search")) { showSearch = !showSearch; filter = "" },
                     alertsAction(t, shellAlertCount(palette, data?.alerts ?: 0), session::open)),
@@ -254,7 +239,7 @@ internal fun ChannelsPage(
                                 ?: TreeBranch(host).also { branches[host.agent] = it }
                             ChannelTree(session, branch, actions.version, focus)
                         }
-                        if (expandable && isExpanded) Column(Modifier.padding(start = NessieSpace.s32)) {
+                        if (expandable && isExpanded) Column(Modifier.padding(start = NessieSpace.s16)) {
                             if (row.settings.isNotEmpty()) MailFolders(session, row, actions.version, focus)
                             for (child in row.children) DirectoryEntry(child, pictures, t, focus, null, {}, { open(child) }, { menu = child })
                         }
@@ -330,14 +315,9 @@ private fun DirectoryEntry(row: DirectoryRow, pictures: TranscriptPictures, copy
     // An open project says what waits on its rooms, as on the web; one with no rooms keeps its own count.
     val waiting = if (row.star?.type == "project" && expanded == true) 0 else row.unread + row.attention
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        // The row brings a margin of its own, so the arrow gives back the room it does not draw in.
         if (expanded != null) NessieIconButton(
             if (expanded) NessieIconName.ChevronDown else NessieIconName.ChevronRight,
-            disclosure ?: copy(if (expanded) "Collapse %@" else "Expand %@", row.title), toggle,
-            Modifier.layout { measurable, constraints ->
-                val button = measurable.measure(constraints)
-                layout(button.width - NessieSpace.s16.roundToPx(), button.height) { button.placeRelative(0, 0) }
-            })
+            disclosure ?: copy(if (expanded) "Collapse %@" else "Expand %@", row.title), toggle)
         val badge = waiting.takeIf { it > 0 && !focus } ?: 0
         // A shortened list keeps one line and is still named in full to assistive technology.
         val entry: @Composable (Modifier, String?) -> Unit = { at, shown ->

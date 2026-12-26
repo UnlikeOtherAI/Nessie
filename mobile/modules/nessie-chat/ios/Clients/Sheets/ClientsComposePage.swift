@@ -11,7 +11,7 @@ struct ClientsComposePage: View {
       case "clients-contacts":
         AccountsLoad(load: loadImport, cancelLoading: { action("back", "") }) { data in
           if data["authority"] == .null {
-            ThemedForm {
+            Form {
               Text(clientsComposeText("create.noCrm"))
               if data["canConfigure"].yes {
                 Button(clientsComposeText("create.configure")) {

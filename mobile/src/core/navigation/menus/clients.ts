@@ -292,7 +292,7 @@ class ClientsRows {
     const { words } = this
     return [
       ...this.group('businesses', words.businesses, [
-        menuRow('businesses:all', words.businessesAll, '/comms/businesses', { icon: 'organisation' }),
+        menuRow('businesses', words.businessesAll, '/comms/businesses', { icon: 'organisation' }),
         menuRow('locations', words.locations, '/comms/locations', { icon: 'organisation' }),
       ]),
       ...(this.data.mailboxes.length ? this.group('mailboxes', words.mailboxes, [

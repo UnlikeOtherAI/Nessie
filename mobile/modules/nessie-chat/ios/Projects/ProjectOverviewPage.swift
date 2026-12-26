@@ -132,7 +132,7 @@ struct ProjectOverviewPage: View {
 
         DocsRecentSection(api: api, projectID: projectID, navigate: navigate)
 
-        NessieSection {
+        NessieSection(projectsText("projectSettings.sections")) {
           NessieListRow(
             projectsText("navigation.tileLabels.docs"),
             leading: .icon(.document),

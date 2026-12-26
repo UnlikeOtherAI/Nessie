@@ -1,9 +1,6 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -22,20 +19,10 @@ internal class DirectoryExtras(
 internal suspend fun PageSession.directoryExtras(
     authorities: JSONObject, authority: JSONObject?, channels: JSONObject, directory: JSONObject,
     view: String, list: String, query: String,
-): DirectoryExtras = coroutineScope {
+): DirectoryExtras {
     val wanted = authority != null && view == "people" && list.isEmpty() && clientsParam("stage").isEmpty()
-    val previewJob: Deferred<JSONObject>? = if (wanted) async {
-        get(clientsQuery("$CLIENTS_API/contacts", "view" to "unlinked", "limit" to "5",
-            "teamId" to route.team, "q" to query, "endpointId" to clientsParam("endpoint")))
-    } else null
-    // The door to deleted people; without the catalogue there is simply no door.
-    val personObjectJob: Deferred<String>? = if (authority != null && view != "suggestions") async {
-        try {
-            get("$CLIENTS_API/crm-profiles/" + segment(authority.text("provider")) + "/" + segment(route.team) +
-                "/catalog").rows("objects").firstOrNull { it.text("key") == "person" }?.id.orEmpty()
-        } catch (_: PageFailure) { "" }
-    } else null
-    val preview = previewJob?.await() ?: JSONObject()
+    val preview = if (wanted) get(clientsQuery("$CLIENTS_API/contacts", "view" to "unlinked", "limit" to "5",
+        "teamId" to route.team, "q" to query, "endpointId" to clientsParam("endpoint"))) else JSONObject()
     val shown = preview.rows("rows").filter { it.text("kind") == "contact" }
     val answerable = if (view == "unlinked") directory.rows("rows") else shown
     val suggested = if (answerable.any { it.optBoolean("hasOpenSuggestion") }) {
@@ -43,8 +30,12 @@ internal suspend fun PageSession.directoryExtras(
             "limit" to "100", "page" to "1")).rows("rows").filter { it.text("kind") == "link" }
             .associate { it.obj("contact").id to it.obj("record") }
     } else emptyMap()
-    val personObject = personObjectJob?.await().orEmpty()
-    DirectoryExtras(shown, preview.obj("meta").optInt("total", shown.size), suggested, personObject,
+    // The door to deleted people; without the catalogue there is simply no door.
+    val personObject = if (authority == null || view == "suggestions") "" else try {
+        get("$CLIENTS_API/crm-profiles/" + segment(authority.text("provider")) + "/" + segment(route.team) +
+            "/catalog").rows("objects").firstOrNull { it.text("key") == "person" }?.id.orEmpty()
+    } catch (_: PageFailure) { "" }
+    return DirectoryExtras(shown, preview.obj("meta").optInt("total", shown.size), suggested, personObject,
         authorities.rows("teams").any { it.id == route.team && it.optBoolean("canConfigure") },
         (channels.optJSONArray("availableMailboxes")?.length() ?: 0) > 0)
 }

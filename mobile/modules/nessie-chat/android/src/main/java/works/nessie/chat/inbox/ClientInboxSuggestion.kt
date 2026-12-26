@@ -45,7 +45,7 @@ internal fun InboxSuggestionRow(
                     else -> clientsQuery("/comms/customers", mapOf("view" to "people", "q" to label))
                 }
                 PageButton(session.inbox(if (target.contains("/customers")) "crmSuggestions.findPerson"
-                    else "crmSuggestions.openRecords"), margin = false) { session.open(target) }
+                    else "crmSuggestions.openRecords")) { session.open(target) }
             }
             else -> {
                 NessieText(label)
@@ -53,11 +53,11 @@ internal fun InboxSuggestionRow(
                 val current = confirmation ?: item.optJSONObject("confirmation")
                 if (current != null) {
                     NessieText(current.text("message"))
-                    PageButton(session.inbox("crmSuggestions.confirm"), margin = false) {
+                    PageButton(session.inbox("crmSuggestions.confirm")) {
                         act("confirm", continuation = current.text("continuation"))
                     }
                 } else if (item.text("actionReason") == "needs_target") {
-                    PageButton(session.inbox("crmSuggestions.someoneElse"), margin = false) { picking = true }
+                    PageButton(session.inbox("crmSuggestions.someoneElse")) { picking = true }
                 } else if (item.optBoolean("canAct")) {
                     if (item.text("actionReason") == "needs_name") {
                         val nameLabel = session.inbox("crmSuggestions.nameLabel")
@@ -68,7 +68,7 @@ internal fun InboxSuggestionRow(
                         if (targetName.isEmpty()) session.inbox("crmSuggestions.add")
                         else session.inbox("crmSuggestions.addTo", "name" to targetName),
                         actions.busy == null && (item.text("actionReason") != "needs_name" ||
-                            enteredName.isNotBlank()), margin = false) { act("create") }
+                            enteredName.isNotBlank())) { act("create") }
                 } else {
                     val reason = item.text("actionReason")
                     val key = when (reason) {
@@ -82,7 +82,7 @@ internal fun InboxSuggestionRow(
                     }
                     NessieText(session.inbox("crmSuggestions.reason.$key"), role = NessieTextRole.Caption)
                     if (reason in setOf("crm_changed", "identity_lookup_unavailable", "identity_in_progress")) {
-                        PageButton(session.inbox("crmSuggestions.recheck"), actions.busy == null, margin = false) {
+                        PageButton(session.inbox("crmSuggestions.recheck"), actions.busy == null) {
                             actions.submit("recheck", session.inbox("tickets.retry")) {
                                 session.post("$base/crm-suggestions/retry",
                                     JSONObject().put("messageId", item.text("messageId")))
@@ -92,9 +92,7 @@ internal fun InboxSuggestionRow(
                     }
                 }
                 if (item.optBoolean("canCancel")) {
-                    PageButton(session.inbox("crmSuggestions.dismiss", "name" to label), margin = false) {
-                        act("cancel")
-                    }
+                    PageButton(session.inbox("crmSuggestions.dismiss", "name" to label)) { act("cancel") }
                 }
             }
         }

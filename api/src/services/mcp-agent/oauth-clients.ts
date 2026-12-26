@@ -162,13 +162,9 @@ export const presentedClientCredentials = (
     const separator = decoded.indexOf(':')
     if (separator > 0) {
       // RFC 6749 §2.3.1: both halves are form-urlencoded inside the header.
-      try {
-        return {
-          clientId: decodeURIComponent(decoded.slice(0, separator)),
-          clientSecret: decodeURIComponent(decoded.slice(separator + 1)),
-        }
-      } catch {
-        return { clientId: null, clientSecret: null }
+      return {
+        clientId: decodeURIComponent(decoded.slice(0, separator)),
+        clientSecret: decodeURIComponent(decoded.slice(separator + 1)),
       }
     }
   }

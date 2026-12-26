@@ -156,15 +156,12 @@ struct ShellTabToolbar: ViewModifier {
     content.toolbar {
       if draws {
         ToolbarItem(placement: .topBarLeading) {
-          StackTeamControl(availableWidth: StackTeamControl.phoneWidth) { press("team-picker") }
-        }.reachPlainBarItem()
-        // As on the Channels home, the team stands where the title would: the tab bar names the section.
-        ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
-          .reachPlainBarItem()
+          StackTeamControl(availableWidth: 126) { press("team-picker") }
+        }
         ToolbarItem(placement: .topBarTrailing) {
           StackTabControls(accountLabel: L("Account"), open: open,
                            focus: { press("focus") }, account: { press("account") })
-        }.reachPlainBarItem()
+        }
       }
     }
   }

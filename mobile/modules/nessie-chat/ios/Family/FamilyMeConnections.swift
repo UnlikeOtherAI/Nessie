@@ -46,6 +46,7 @@ struct FamilyMeConnections: View {
           variant: index == 0 && loaded.accounts.isEmpty ? .primary : .secondary, fullWidth: true
         ) { connect(provider, connectionID: nil, calendarOnly: false) }
         .disabled(working)
+        .nessiePageMargin()
       }
       if failed { FamilyRefusalLine(text: familyHomeText("me.connections.startFailed")) }
     }
@@ -66,10 +67,12 @@ struct FamilyMeConnections: View {
       NessieLink(familyHomeText("me.connections.signInAgain")) {
         connect(provider, connectionID: account.id, calendarOnly: false)
       }
+      .nessiePageMargin()
     } else if refused {
       NessieLink(familyHomeText("me.connections.allowCalendar")) {
         connect(provider, connectionID: account.id, calendarOnly: true)
       }
+      .nessiePageMargin()
     }
   }
 

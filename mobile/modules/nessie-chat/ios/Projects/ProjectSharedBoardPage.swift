@@ -79,7 +79,7 @@ struct ProjectSharedBoardPage: View {
   @ViewBuilder private func columns(_ board: ChatValue) -> some View {
     let tasks = board["tasks"].items
     if tasks.isEmpty {
-      NessieEmptyState(projectsText("taskTypes.noTickets"), icon: .columns)
+      NessieEmptyState(projectsText("board.noCardsForAssignee"), icon: .columns)
     }
     ForEach(board["columns"].items.sorted { $0["position"].count < $1["position"].count }, id: \.id) { column in
       let held = tasks.filter { $0["columnId"].text == column.id }

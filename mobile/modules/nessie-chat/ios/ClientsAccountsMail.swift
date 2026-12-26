@@ -117,7 +117,7 @@ struct AccountsMail: View {
   }
 
   var body: some View {
-    ThemedForm {
+    Form {
       Picker(accountsText("audience.question"), selection: $audience) {
         Text(accountsText("audience.personal")).tag("personal")
         Text(accountsText("audience.team")).tag("team")

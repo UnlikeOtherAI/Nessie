@@ -137,7 +137,6 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   }
 
   func layout(_ bounds: CGRect) {
-    SystemAppearance.dress(container.view.window, as: palette.contentScheme)
     if let pad {
       pad.layout(bounds)
       if let surface { pad.layoutSplitter(in: surface) }
@@ -178,7 +177,6 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       }
     }
     pad?.paletteChanged()
-    SystemAppearance.dress(container.view.window, as: palette.contentScheme)
     let surface = UIColor(palette.surface)
     let list = UIColor(palette.list)
     for screen in screens + core.kept { colour(screen, list: list, surface: surface, rail: rail) }

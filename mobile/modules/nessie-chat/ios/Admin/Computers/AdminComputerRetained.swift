@@ -37,9 +37,9 @@ struct AdminComputerRetainedImport: View {
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if session.query["retainedEnrollment"] != nil && session.query["retainedGrant"] != nil {
-        NessieNotice(adminText("executors.retainedImport.invalidReview"), tone: .warning).nessiePageMargin()
+        NessieNotice(adminText("executors.retainedImport.invalidReview"), tone: .warning)
       }
-      if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
+      if let error = actions.error { NessieNotice(error, tone: .danger) }
       AdminComputerLoad(
         id: "retained:\(actions.revision)", every: .seconds(5),
         failure: adminText("executors.retainedImport.unavailable"), load: read
@@ -185,7 +185,7 @@ struct AdminComputerRetainedImport: View {
         adminText("executors.retainedImport.review.issuer"),
         subtitle: adminText("executors.retainedImport.explain.issuer"))
     }
-    NessieNotice(adminText("executors.retainedImport.status.\(status)")).nessiePageMargin()
+    NessieNotice(adminText("executors.retainedImport.status.\(status)"))
     facts(terms, expires: expires)
     NessieSection {
       NessieValueRow(adminText("executors.retainedImport.enrollmentId"), value: id, isMonospaced: true)
@@ -193,11 +193,11 @@ struct AdminComputerRetainedImport: View {
         adminText("executors.retainedImport.fingerprint"), value: terms["keyId"].text, isMonospaced: true)
     }
     if status == "pending-local" {
-      NessieNotice(adminText("executors.retainedImport.localConfirmation", ["computer": computer])).nessiePageMargin()
+      NessieNotice(adminText("executors.retainedImport.localConfirmation", ["computer": computer]))
     }
     if status == "pending-human" { approval(id, keyID: terms["keyId"].text) }
     if status == "active" {
-      NessieNotice(adminText("executors.retainedImport.baseline"), tone: .warning).nessiePageMargin()
+      NessieNotice(adminText("executors.retainedImport.baseline"), tone: .warning)
       NessieSection {
         NessieValueRow(
           adminText("executors.retainedImport.scope"),
@@ -226,7 +226,7 @@ struct AdminComputerRetainedImport: View {
     NessiePageHeader(
       adminText("executors.retainedImport.review.revoke"),
       subtitle: adminText("executors.retainedImport.explain.revoke"))
-    NessieNotice(adminText("executors.retainedImport.importStatus.\(status)")).nessiePageMargin()
+    NessieNotice(adminText("executors.retainedImport.importStatus.\(status)"))
     facts(grant["challenge"], expires: millis(grant["expiresAtMs"]))
     NessieSection {
       NessieValueRow(adminText("executors.retainedImport.grantId"), value: id, isMonospaced: true)
@@ -265,7 +265,7 @@ struct AdminComputerRetainedImport: View {
       ) { approve(id, keyID: keyID) }
     } else {
       if challenge.started {
-        NessieNotice(adminText("executors.retainedImport.codeExpired"), tone: .warning).nessiePageMargin()
+        NessieNotice(adminText("executors.retainedImport.codeExpired"), tone: .warning)
       }
       AdminComputerNote(adminText("executors.review.verifyDescription"))
       AdminComputerButton(title: adminText("executors.review.sendCode"), busy: actions.busy == "send") {

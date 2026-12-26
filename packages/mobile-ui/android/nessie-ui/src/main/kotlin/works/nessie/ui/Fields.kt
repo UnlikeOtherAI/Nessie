@@ -72,7 +72,7 @@ fun NessieFormField(
     content: @Composable () -> Unit,
 ) {
     val required = LocalNessieStrings.current.required
-    Column(modifier.nessieMargin().fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
         Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
             NessieText(label, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
             if (isRequired) {
@@ -170,7 +170,7 @@ fun NessieTextField(
     BasicTextField(
         value = text.shown,
         onValueChange = text.change,
-        modifier = modifier.nessieMargin().fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
         keyboardOptions = if (isSecure) keyboardOptions.copy(keyboardType = KeyboardType.Password) else keyboardOptions,
@@ -234,7 +234,7 @@ fun NessieTextArea(
     BasicTextField(
         value = text.shown,
         onValueChange = text.change,
-        modifier = modifier.nessieMargin().fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
         keyboardOptions = keyboardOptions,
@@ -334,7 +334,7 @@ fun NessieSearchField(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.nessieMargin().fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,

@@ -362,16 +362,16 @@ jobs:
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
           VITE_API_BASE_URL: https://api.nessie.works
 
-      # The phone apps share modules of admin/src, which Metro compiles without types. An import
-      # that needs a page builds for the web and breaks the apps, so an Admin change is bundled
-      # here the way the apps do it.
+      # The phone apps bundle Admin's controllers from admin/src, which Metro compiles without
+      # types. An import that needs a page builds for the web and breaks the apps, so an Admin
+      # change is bundled here the way Metro bundles it.
       - name: Check the Admin code the phone apps bundle
         if: >-
           needs.scope.outputs.code == '1'
           && (needs.scope.outputs.test_admin_unit == '1' || needs.scope.outputs.test_other == '1')
         run: |
           pnpm --filter @nessie/mobile build:packages
-          pnpm --filter @nessie/mobile check:app-bundle android
+          pnpm --filter @nessie/mobile check:admin-bundle
 
       - name: Typecheck Admin E2E fixtures
         if: needs.scope.outputs.admin_e2e == '1'

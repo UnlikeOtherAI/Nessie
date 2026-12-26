@@ -15,7 +15,6 @@ final class ChatSeeds: @unchecked Sendable {
     var recent: [String] = []
     var selected: [String: String] = [:]
     var arrivals: [ConversationMove.Arrival: ConversationMove.Kept] = [:]
-    var adminViewer: AdminViewer?
   }
 
   private var entries: [String: Entry] = [:]
@@ -37,9 +36,6 @@ final class ChatSeeds: @unchecked Sendable {
   func favorites(_ generation: String) -> [ChatValue] { read { $0[generation]?.favorites ?? [] } }
   func remember(_ directory: ChatDirectory, generation: String) { write(generation) { $0.directory = directory } }
   func remember(favorites: [ChatValue], generation: String) { write(generation) { $0.favorites = favorites } }
-
-  func adminViewer(_ generation: String) -> AdminViewer? { read { $0[generation]?.adminViewer } }
-  func remember(_ viewer: AdminViewer, generation: String) { write(generation) { $0.adminViewer = viewer } }
 
   private func key(_ thread: String, _ root: String?) -> String { thread + "/" + (root ?? "") }
 

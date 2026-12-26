@@ -5,18 +5,13 @@ import {
   LOCAL_INFERENCE_WAKE_CHANNEL, createLocalInferenceFrameRelay, parseLocalInferenceWake,
   type LocalInferenceFrameRelay, type PgListener,
 } from '@nessie/runtime'
-import {
-  LOCAL_INFERENCE_SOCKET_REFUSED,
-  LOCAL_INFERENCE_SOCKET_REPLACED,
-  type LocalInferenceServerSocketMessage,
-} from '@nessie/schemas'
+import { LOCAL_INFERENCE_SOCKET_REPLACED, type LocalInferenceServerSocketMessage } from '@nessie/schemas'
 import { reconcilePersonalAutomationAttempts } from './personal-automation-reconciliation.js'
 
 const RECONCILE_INTERVAL_MS = 60_000
 
 /** What the hub needs from one open host socket on this replica. */
 export type LocalInferenceHostConnection = {
-  connectionEpoch?: number
   hostId: string
   organizationId: string
   resourceId: () => string | null
@@ -85,29 +80,12 @@ export const createLocalInferenceRelayHub = (input: {
   const reconcile = async (): Promise<void> => {
     const hostIds = [...hostsById.keys()]
     if (hostIds.length === 0) return
-    if (typeof input.prisma.localInferenceHost?.findMany === 'function') {
-      const hostRows = await input.prisma.localInferenceHost.findMany({
-        where: { id: { in: hostIds } },
-        select: { id: true, revokedAt: true, connectionEpoch: true },
-      })
-      const liveHosts = new Map(hostRows.map((row) => [row.id, row]))
-      for (const [hostId, connection] of [...hostsById.entries()]) {
-        const row = liveHosts.get(hostId)
-        if (!row || row.revokedAt !== null
-          || (connection.connectionEpoch !== undefined && row.connectionEpoch !== connection.connectionEpoch)) {
-          hostsById.delete(hostId)
-          connection.close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local host revoked.')
-        }
-      }
-    }
-    const remainingHostIds = [...hostsById.keys()]
-    if (remainingHostIds.length === 0) return
-    const revoked = new Set(await reconcilePersonalAutomationAttempts(input.prisma, { hostIds: remainingHostIds }))
+    const revoked = new Set(await reconcilePersonalAutomationAttempts(input.prisma, { hostIds }))
     for (const host of hostsById.values()) {
       for (const attemptId of host.trackedAttemptIds()) if (revoked.has(attemptId)) host.stop(attemptId, 'fenced')
     }
     const queued = await input.prisma.localInferenceAttempt.findMany({
-      where: { deadlineAt: { gt: new Date() }, hostId: { in: remainingHostIds }, state: 'queued' },
+      where: { deadlineAt: { gt: new Date() }, hostId: { in: hostIds }, state: 'queued' },
       distinct: ['hostId'], select: { hostId: true },
     })
     for (const row of queued) await announce(row.hostId, null, true)
@@ -138,14 +116,6 @@ export const createLocalInferenceRelayHub = (input: {
   const unsubscribe = input.listener.subscribe(LOCAL_INFERENCE_WAKE_CHANNEL, (payload) => {
     const wake = parseLocalInferenceWake(payload)
     if (!wake) return
-    if (wake.event === 'host_revoked') {
-      const target = hostsById.get(wake.hostId)
-      if (target) {
-        hostsById.delete(wake.hostId)
-        target.close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local host revoked.')
-      }
-      return
-    }
     if (wake.event === 'queued') void announce(wake.hostId, wake.resourceId).catch(() => undefined)
     if (wake.event !== 'cancelled') return
     hostsById.get(wake.hostId)?.stop(wake.attemptId, 'cancelled')

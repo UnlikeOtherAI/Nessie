@@ -3,13 +3,10 @@ import { Readable } from 'node:stream'
 import sharp from 'sharp'
 import { type GeneratedThumbnail, renderImageThumbnail } from './thumbnail.js'
 
-const MAX_IMAGE_STRIP_PIXELS = 50_000_000
-const STRIPPABLE_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif'])
-
 /** Read the display dimensions from the stored raster header. */
 export const readRasterDimensions = async (bytes: Buffer): Promise<{ width: number; height: number } | null> => {
   try {
-    const { autoOrient, pageHeight } = await sharp(bytes, { limitInputPixels: MAX_IMAGE_STRIP_PIXELS }).metadata()
+    const { autoOrient, pageHeight } = await sharp(bytes).metadata()
     return autoOrient.width && autoOrient.height
       ? { width: autoOrient.width, height: pageHeight ?? autoOrient.height } : null
   } catch {
@@ -101,11 +98,8 @@ export const prepareImageUpload = async (
     body: Readable.from(original), width: null, height: null, thumbnail: await renderImageThumbnail(original),
   }
   try {
-    const format = (await sharp(original, { limitInputPixels: MAX_IMAGE_STRIP_PIXELS }).metadata()).format
-    if (!format || !STRIPPABLE_FORMATS.has(format)) {
-      return { body: Readable.from(original), width: null, height: null }
-    }
-    const pipeline = sharp(original, { animated: true, limitInputPixels: MAX_IMAGE_STRIP_PIXELS })
+    const format = (await sharp(original).metadata()).format
+    const pipeline = sharp(original, { animated: true })
       .rotate() // bake the EXIF orientation into the pixels before stripping it
       .keepIccProfile()
     if (format === 'jpeg') pipeline.jpeg({ quality: 95 })

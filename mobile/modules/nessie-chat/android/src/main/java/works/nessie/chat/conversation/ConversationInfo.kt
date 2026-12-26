@@ -58,8 +58,8 @@ internal fun ConversationInfo(
         }
     }
     val activeSection = section.takeIf { it in sections } ?: "General"
-    NessieChipStrip {
-        sections.forEach { tab -> NessieChip(copy(tab), isSelected = activeSection == tab, onClick = { section = tab }) }
+    sections.forEach { tab ->
+        NessieListRow(copy(tab), isSelected = activeSection == tab, onClick = { section = tab })
     }
     when (activeSection) {
         "People" -> {

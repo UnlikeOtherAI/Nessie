@@ -30,7 +30,7 @@ struct ClientsInboxAssignment: View {
 
   var body: some View {
     NavigationStack {
-      ThemedList {
+      List {
         Text(choose == nil ? contactsChannelKey(identity) : suggestion["displayName"].text).font(.headline)
         if !identity["assignment"]["label"].text.isEmpty { Text(identity["assignment"]["label"].text) }
         TextField(inboxText("crm.assignment.search"), text: $search)

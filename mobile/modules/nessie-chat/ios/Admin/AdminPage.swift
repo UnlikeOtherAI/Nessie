@@ -1,9 +1,8 @@
 import NessieUI
 import SwiftUI
 
-/// Top-level native Admin & Settings host on iOS. Enforces super-admin gating and dispatches to the matching native
-/// domain router. It opens on what `/api/auth/me` last said and asks again behind the page: a screen waits for that
-/// answer, or fails with it, only when there is none yet.
+/// Top-level native Admin & Settings host on iOS. Loads `/api/auth/me` once per route/grant, enforces
+/// super-admin gating, and dispatches to the matching native domain router with zero web controller code.
 struct AdminPage: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
@@ -15,7 +14,11 @@ struct AdminPage: View {
 
   var body: some View {
     Group {
-      if let viewer = viewer ?? ChatSeeds.shared.adminViewer(api.generation) {
+      if let loadError {
+        AdminScreen(title: adminText("common.loading"), path: route.path) {
+          NessieErrorState(loadError) { attempt += 1 }
+        }
+      } else if let viewer {
         let session = AdminSession(api: api, route: route, action: action, viewer: viewer)
         if route.isSuperAdminOnly && !viewer.superAdmin {
           let copy = route.restrictedCopy
@@ -29,12 +32,8 @@ struct AdminPage: View {
           routed(session)
         }
       } else {
-        AdminScreen(title: place, path: route.path) {
-          if let loadError {
-            NessieErrorState(loadError) { attempt += 1 }
-          } else {
-            NessieSpinner()
-          }
+        AdminScreen(title: adminText("common.loading"), path: route.path) {
+          NessieSpinner()
         }
       }
     }
@@ -42,10 +41,7 @@ struct AdminPage: View {
       loadError = nil
       do {
         let data = try await api.get("/api/auth/me", "GET", nil, forceNetwork: true)
-        guard !Task.isCancelled else { return }
-        let next = AdminViewer(raw: data)
-        ChatSeeds.shared.remember(next, generation: api.generation)
-        viewer = next
+        if !Task.isCancelled { viewer = AdminViewer(raw: data) }
       } catch is CancellationError {
         return
       } catch {
@@ -55,11 +51,6 @@ struct AdminPage: View {
       }
     }
     .accessibilityIdentifier("nessie.native.admin")
-  }
-
-  /// The page's own title comes with its screen, which needs the answer first.
-  private var place: String {
-    route.pathname.hasPrefix("/settings") ? L("Your settings") : adminText("shell.navigation.admin")
   }
 
   @ViewBuilder private func routed(_ session: AdminSession) -> some View {

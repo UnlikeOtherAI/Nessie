@@ -21,7 +21,7 @@ struct NativeCardButton: View {
   let action: () -> Void
   var body: some View {
     if prominent {
-      Button(title, role: role, action: action).buttonStyle(.prominent).disabled(disabled)
+      Button(title, role: role, action: action).buttonStyle(.borderedProminent).disabled(disabled)
     } else {
       Button(title, role: role, action: action).buttonStyle(.bordered).disabled(disabled)
     }

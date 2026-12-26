@@ -55,21 +55,7 @@ enum TicketDay {
 
   /// The day a picker chose, read in the device's own zone: a picked midnight is that day where it was picked.
   static func localKey(_ date: Date) -> String {
-    key(local.dateComponents([.year, .month, .day], from: date))
-  }
-
-  /// A picker's date for a day: noon of that same day in the device's own zone. Nil for none.
-  static func picked(_ key: String) -> Date? {
-    let parts = key.split(separator: "-").compactMap { Int($0) }
-    guard parts.count == 3 else { return nil }
-    return local.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
-  }
-
-  /// The wire counts in the Gregorian calendar, whichever one the device shows.
-  private static var local: Calendar {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = .current
-    return calendar
+    key(Calendar.current.dateComponents([.year, .month, .day], from: date))
   }
 
   /// The instant a day stands for: midnight UTC.

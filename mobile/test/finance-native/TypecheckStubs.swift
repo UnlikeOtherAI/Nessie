@@ -47,8 +47,3 @@ final class ChatPalette: ObservableObject {
   var textMuted: Color { .secondary }
   var danger: Color { .red }
 }
-
-// ConversationAppearance gives a page the colours of the person's theme.
-extension View {
-  func nessieAppearance(_ palette: ChatPalette) -> some View { self }
-}

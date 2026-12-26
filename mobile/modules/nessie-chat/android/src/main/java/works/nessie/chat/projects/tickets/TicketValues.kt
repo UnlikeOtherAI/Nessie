@@ -86,11 +86,6 @@ internal object TicketDay {
     fun localKey(date: java.util.Date): String =
         java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(date)
 
-    /** A picker's date for a day: noon of that same day in the device's own zone; null for none. */
-    fun picked(key: String): java.util.Date? = runCatching {
-        java.text.SimpleDateFormat("yyyy-MM-dd HH", Locale.ROOT).parse("$key 12")
-    }.getOrNull()
-
     /** The instant a day stands for: midnight UTC; null for a day that is none. */
     fun instant(key: String): String? = key.takeIf(String::isNotEmpty)?.let { "${it}T00:00:00.000Z" }
 

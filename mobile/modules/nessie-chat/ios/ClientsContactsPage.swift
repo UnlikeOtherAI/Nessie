@@ -97,7 +97,7 @@ struct ContactsDirectory: View {
     navigate(contactsURL("/comms/customers", ["view": value, "list": list]))
   }
   var body: some View {
-    ThemedList {
+    List {
       Menu(title) {
         Button(contactsText("contacts.title")) { segment("people") }
         Button(contactsText("unlinked.title")) { segment("unlinked") }
@@ -385,23 +385,20 @@ struct ContactsDirectory: View {
       do { try await operation() } catch { self.error = contactsRefusal(error, "contacts.unavailable") }
     }
   }
-  private var directoryPath: String {
-    var query = ["teamId": team, "limit": location["limit"].isEmpty ? "25" : location["limit"]]
+  func readDirectory() async throws -> ChatValue {
+    var query = ["teamId":team, "limit":location["limit"].isEmpty ? "25" : location["limit"]]
     if view == "suggestions" {
       query["status"] = location["status"] == "dismissed" ? "dismissed" : "open"
       query["page"] = String(page + 1)
-      return contactsURL("/api/v1/comms/contact-suggestions", query)
+      return try await api.get(contactsURL("/api/v1/comms/contact-suggestions", query))
+    } else {
+      if list.isEmpty {
+        query.merge(["view":view,"q":location["q"],"endpointId":location["endpoint"],"sort":location["sort"] == "name" ? "name" : "","stage":view == "people" ? location["stage"] : ""]) { _, v in v }
+      } else { query["teamId"] = nil; query["listId"] = list }
+      query["cursor"] = location["cursor"]
+      query["direction"] = location["direction"]
+      return try await api.get(contactsURL("/api/v1/comms/contacts", query), forceNetwork: true)
     }
-    if list.isEmpty {
-      query.merge(["view": view, "q": location["q"], "endpointId": location["endpoint"],
-        "sort": location["sort"] == "name" ? "name" : "", "stage": view == "people" ? location["stage"] : ""]) { _, v in v }
-    } else { query["teamId"] = nil; query["listId"] = list }
-    query["cursor"] = location["cursor"]
-    query["direction"] = location["direction"]
-    return contactsURL("/api/v1/comms/contacts", query)
-  }
-  func readDirectory() async throws -> ChatValue {
-    try await api.get(directoryPath, forceNetwork: view != "suggestions")
   }
   var canPoll: Bool {
     scenePhase == .active && api.isActive && !busy && editingList.isEmpty && !createPerson && !importing && !deleteList &&
@@ -409,22 +406,23 @@ struct ContactsDirectory: View {
   }
   @MainActor func poll() async {
     let version = readVersion
-    let wantPreview = !preview.isEmpty || (view == "people" && list.isEmpty && location["stage"].isEmpty && authority != nil)
-    let previewURL = contactsURL("/api/v1/comms/contacts", [
-      "view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"],
-    ])
     do {
-      async let rowsRead = readDirectory()
-      async let listsRead = try? api.get("/api/v1/comms/contact-lists", forceNetwork: true)
-      async let previewRead: ChatValue? = wantPreview ? (try await api.get(previewURL, forceNetwork: true)) : nil
-      let (rows, freshListsValue, freshPreview) = try await (rowsRead, listsRead, previewRead)
+      let rows = try await readDirectory()
+      let freshLists = try? await api.get("/api/v1/comms/contact-lists", forceNetwork: true)["lists"].items
       try Task.checkCancellation()
       guard canPoll && version == readVersion else { return }
       if result == .null { error = "" }
       result = rows
-      if let freshListsValue { lists = freshListsValue["lists"].items }
-      if let freshPreview {
-        preview = freshPreview["rows"].items; previewTotal = freshPreview["meta"]["total"].count
+      if let freshLists { lists = freshLists }
+      if !preview.isEmpty || view == "people" && list.isEmpty && location["stage"].isEmpty && authority != nil {
+        let fresh = try await api.get(
+          contactsURL("/api/v1/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]),
+          forceNetwork: true
+        )
+        try Task.checkCancellation()
+        if canPoll && version == readVersion {
+          preview = fresh["rows"].items; previewTotal = fresh["meta"]["total"].count
+        }
       }
     } catch {
       if !Task.isCancelled && canPoll && version == readVersion {
@@ -438,62 +436,34 @@ struct ContactsDirectory: View {
   }
   @MainActor func load() async {
     error = ""
-    if result == .null, let cachedDir = api.cachedGet(directoryPath) { result = cachedDir }
     if let cachedLists = api.cachedGet("/api/v1/comms/contact-lists") { lists = cachedLists["lists"].items }
     if let cachedAuth = api.cachedGet("/api/v1/comms/crm-authorities") { authorities = cachedAuth }
-    if list.isEmpty && view != "suggestions" {
-      if let cachedEndpoints = api.cachedGet("/api/v1/comms/endpoints") {
-        endpoints = cachedEndpoints["endpoints"].items.filter { $0["teamId"].text == team }
-        canAddChannel = !cachedEndpoints["availableMailboxes"].items.isEmpty
-      }
-      if view == "people", let cachedStages = api.cachedGet(contactsURL("/api/v1/comms/overview/stages", ["teamId": team])) {
-        stages = cachedStages["stages"].items
-      }
-    }
     do {
       readVersion += 1
-      let needFilters = list.isEmpty && view != "suggestions"
-      let needStages = needFilters && view == "people"
-      let needManaged = view == "suggestions"
-      let stagesURL = contactsURL("/api/v1/comms/overview/stages", ["teamId": team])
-      async let dirRead = readDirectory()
-      async let authRead = api.get("/api/v1/comms/crm-authorities", forceNetwork: true)
-      async let listsRead = api.get("/api/v1/comms/contact-lists", forceNetwork: true)
-      async let endpointsRead: ChatValue? = needFilters ? (try await api.get("/api/v1/comms/endpoints", forceNetwork: true)) : nil
-      async let stagesRead: ChatValue? = needStages ? (try await api.get(stagesURL, forceNetwork: true)) : nil
-      async let managedRead: Set<String>? = needManaged ? await contactsManaged(api) : nil
-      let (freshResult, freshAuth, freshLists, freshEndpoints, freshStages, freshManaged) =
-        try await (dirRead, authRead, listsRead, endpointsRead, stagesRead, managedRead)
-      result = freshResult
-      authorities = freshAuth
-      lists = freshLists["lists"].items
-      if let freshManaged { managed = freshManaged }
-      if let freshEndpoints {
-        endpoints = freshEndpoints["endpoints"].items.filter { $0["teamId"].text == team }
-        canAddChannel = !freshEndpoints["availableMailboxes"].items.isEmpty
-      }
-      if let freshStages { stages = freshStages["stages"].items }
-      let activeAuthority = freshAuth["authorities"].items.first { $0["teamId"].text == team }
-      let needPreview = needStages && location["stage"].isEmpty && activeAuthority != nil
-      let catalogPath = activeAuthority.map {
-        "/api/v1/comms/crm-profiles/" + contactsID($0["provider"].text) + "/" + contactsID(api.teamID) + "/catalog"
-      }
-      let previewURL = contactsURL("/api/v1/comms/contacts", [
-        "view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"],
-      ])
-      async let catalogRead: ChatValue? = catalogPath != nil ? (try? await api.get(catalogPath!, forceNetwork: true)) : nil
-      async let previewRead: ChatValue? = needPreview ? (try await api.get(previewURL, forceNetwork: true)) : nil
-      let (catalog, freshPreview) = try await (catalogRead, previewRead)
-      if activeAuthority != nil {
+      result = try await readDirectory()
+      authorities = try await api.get("/api/v1/comms/crm-authorities", forceNetwork: true)
+      if let authority {
+        let catalog = try? await api.get("/api/v1/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(api.teamID) + "/catalog", forceNetwork: true)
         personObject = catalog?["objects"].items.first { $0["key"].text == "person" }?.id ?? ""
       }
-      if let freshPreview {
-        preview = freshPreview["rows"].items; previewTotal = freshPreview["meta"]["total"].count
-      }
-      if needFilters && (view == "unlinked" ? result["rows"].items : preview).contains(where: { $0["hasOpenSuggestion"].yes }) {
-        suggestions = try await api.get(contactsURL("/api/v1/comms/contact-suggestions", [
-          "teamId": team, "status": "open", "limit": "100", "page": "1",
-        ]), forceNetwork: true)["rows"].items
+      lists = try await api.get("/api/v1/comms/contact-lists", forceNetwork: true)["lists"].items
+      if view == "suggestions" { managed = await contactsManaged(api) }
+      if list.isEmpty && view != "suggestions" {
+        let channels = try await api.get("/api/v1/comms/endpoints", forceNetwork: true)
+        endpoints = channels["endpoints"].items.filter { $0["teamId"].text == team }
+        canAddChannel = !channels["availableMailboxes"].items.isEmpty
+        if view == "people" {
+          stages = try await api.get(contactsURL("/api/v1/comms/overview/stages", ["teamId":team]), forceNetwork: true)["stages"].items
+          if location["stage"].isEmpty && authorities["authorities"].items.contains(where: { $0["teamId"].text == team }) {
+            let waiting = try await api.get(contactsURL("/api/v1/comms/contacts", [
+              "view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"]
+            ]), forceNetwork: true)
+            preview = waiting["rows"].items; previewTotal = waiting["meta"]["total"].count
+          }
+        }
+        if (view == "unlinked" ? result["rows"].items : preview).contains(where:{ $0["hasOpenSuggestion"].yes }) {
+          suggestions = try await api.get(contactsURL("/api/v1/comms/contact-suggestions",["teamId":team,"status":"open","limit":"100","page":"1"]), forceNetwork: true)["rows"].items
+        }
       }
     } catch { if !Task.isCancelled { self.error = contactsRefusal(error, "contacts.loadFailed") } }
   }

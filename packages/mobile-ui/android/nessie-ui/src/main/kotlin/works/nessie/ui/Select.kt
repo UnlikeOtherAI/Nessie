@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,8 +24,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,7 +32,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import kotlin.math.roundToInt
 
 /** One choice of a select, a segmented control or a choice list. */
 data class NessieOption<Value>(
@@ -59,7 +55,7 @@ fun <Value> NessieSelect(
     val palette = LocalNessiePalette.current
     var isOpen by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.value == value }
-    Box(modifier.nessieMargin().fillMaxWidth()) {
+    Box(modifier.fillMaxWidth()) {
         NessiePressable(
             { isOpen = true },
             Modifier.fillMaxWidth().semantics { stateDescription = current?.title.orEmpty() },
@@ -108,7 +104,6 @@ fun <Value> NessieSegmentedControl(
     val segment = RoundedCornerShape(NessieRadius.sm)
     Row(
         modifier
-            .nessieMargin()
             .fillMaxWidth()
             .background(palette.surfaceRaised, RoundedCornerShape(NessieRadius.md))
             .padding(NessieSpace.s2)
@@ -153,20 +148,10 @@ fun <Value> NessieTabStrip(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNessiePalette.current
-    val scroll = rememberScrollState()
-    // Where the chosen tab stands in the strip: its middle, in pixels.
-    var middle by remember { mutableStateOf<Int?>(null) }
-    var isPlaced by remember { mutableStateOf(false) }
-    LaunchedEffect(middle, scroll.viewportSize) {
-        // The chosen tab comes into view whole, with the ones beside it.
-        val target = (middle ?: return@LaunchedEffect) - scroll.viewportSize / 2
-        if (isPlaced) scroll.animateScrollTo(target) else scroll.scrollTo(target)
-        isPlaced = true
-    }
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier
-                .horizontalScroll(scroll)
+                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = NessieSpace.s16)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s20),
@@ -174,14 +159,8 @@ fun <Value> NessieTabStrip(
             for (tab in tabs) {
                 val selected = tab.value == value
                 val rule = if (selected) palette.accent else Color.Transparent
-                val spot = if (selected) {
-                    Modifier.onPlaced { middle = it.positionInParent().x.roundToInt() + it.size.width / 2 }
-                } else {
-                    Modifier
-                }
                 NessiePressable(
                     { onChange(tab.value) },
-                    spot,
                     feedback = NessieFeedback.Fade,
                     role = Role.Tab,
                     isSelected = selected,
@@ -224,7 +203,7 @@ fun NessieStepper(
 ) {
     val strings = LocalNessieStrings.current
     Row(
-        modifier.nessieMargin(),
+        modifier,
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {

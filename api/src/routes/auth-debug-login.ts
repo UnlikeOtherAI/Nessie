@@ -44,11 +44,7 @@ export const registerAuthDebugLoginRoutes = (
     reply.header('Cache-Control', 'no-store')
     return guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'loginIp'), request, reply)
   }
-  const issue = async (
-    request: FastifyRequest,
-    reply: FastifyReply,
-    options: { requireSiteAgent: boolean },
-  ) => {
+  const issue = async (request: FastifyRequest, reply: FastifyReply) => {
     if (!(await guard(request, reply))) return reply
     const source = request.authenticatedState ?? await deps.authenticateRequest(request, reply)
     if (!source) return reply
@@ -62,14 +58,6 @@ export const registerAuthDebugLoginRoutes = (
       || record.userId !== source.claims.sub || record.sessionId !== source.claims.sid
       || record.revokedAt || record.expiresAt.getTime() <= Date.now()) {
       return sendApiError(reply, 403, 'UOA_SIGN_IN_REQUIRED', 'Sign in with UnlikeOtherAI to create a login code.')
-    }
-    if (options.requireSiteAgent && !body.siteAgent) {
-      return sendApiError(
-        reply,
-        403,
-        'SITE_AGENT_CONTEXT_REQUIRED',
-        'Use an administrator login code or a verified website context to create a login handoff.',
-      )
     }
     try {
       const prepared = await upstream.prepare(deps.prisma, {
@@ -113,11 +101,11 @@ export const registerAuthDebugLoginRoutes = (
           'A login code could not be created. Sign in again and retry.')
     }
   }
-  app.post('/api/auth/debug-login/issue', (request, reply) => issue(request, reply, { requireSiteAgent: true }))
+  app.post('/api/auth/debug-login/issue', issue)
   app.post('/api/auth/debug-login/admin-issue', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !await deps.requireSuperAdmin(actor, reply)) return reply
-    return issue(request, reply, { requireSiteAgent: false })
+    return issue(request, reply)
   })
   app.post('/api/auth/debug-login/redeem', { config: { public: true } }, async (request, reply) => {
     if (!(await guard(request, reply))) return reply

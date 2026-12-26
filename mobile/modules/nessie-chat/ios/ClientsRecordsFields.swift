@@ -225,7 +225,7 @@ struct RecordsPicker: View {
   }
   var body: some View {
     NavigationStack {
-      ThemedList {
+      List {
         Picker(recordsText("profiles.object"), selection: Binding(get: { objectID }, set: { change(object: $0, search: search) })) {
           if objects.count != 1 { Text(recordsText("profiles.chooseObject")).tag("") }
           ForEach(objects, id: \.id) { Text($0.label).tag($0.id) }

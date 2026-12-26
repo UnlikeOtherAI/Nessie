@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { ObservedLocalModelSchema } from '@nessie/schemas'
-import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 
@@ -42,15 +41,10 @@ export class LocalModelContextError extends Error {
  * reported context is the provider's and is never overridden here.
  */
 export const enterModelContext = async (prisma: PrismaClient, input: {
-  organizationId: string; custodianUserId: string; hostId: string; modelName: string; contextTokens: number;
-  teamId?: string | null
+  organizationId: string; custodianUserId: string; hostId: string; modelName: string; contextTokens: number
 }): Promise<void> => {
-  const teamScope = input.teamId
-    ? [await localInferenceHostTeamScope(prisma, input.organizationId, input.teamId)]
-    : []
   const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
-    organizationId: input.organizationId, custodianUserId: input.custodianUserId, revokedAt: null,
-    ...(teamScope.length ? { AND: teamScope } : {}) },
+    organizationId: input.organizationId, custodianUserId: input.custodianUserId, revokedAt: null },
     select: { inventory: true } })
   const inventory = ObservedLocalModelSchema.array().safeParse(host?.inventory)
   const model = inventory.success ? inventory.data.find((item) => item.name === input.modelName) : undefined

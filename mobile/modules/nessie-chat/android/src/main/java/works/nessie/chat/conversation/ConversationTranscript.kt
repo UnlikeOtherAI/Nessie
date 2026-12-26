@@ -215,7 +215,7 @@ internal fun ConversationTranscript(
         NessieErrorState(copy("Conversation unavailable"), onRetry = { state.refresh++ })
         return
     }
-    if (state.failed) NessieErrorState(copy("Could not load messages."), onRetry = { state.refresh++ })
+    if (state.failed) NessieErrorState(copy("Could not load this message."), onRetry = { state.refresh++ })
     if (missing) NessieErrorState(copy("This message is no longer available to you."))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     val reach = steeringReach(state.runs.values, route.root, state.soleAgent, session.route.user)
@@ -246,8 +246,6 @@ internal fun ConversationTranscript(
                     NessieButton(copy("inbox.unreadMessages"), {
                         session.open("/unread-messages?channelId=${segment(route.channel)}")
                     }, size = NessieButtonSize.Compact)
-                } else if (runs.isEmpty() && state.documents.isEmpty() && pending == null) {
-                    NessieEmptyState(copy("No messages yet"))
                 }
             }
             replies[-1]?.forEach { ConversationReply(session, it, agents) }

@@ -285,7 +285,7 @@ export const exchangeAuthorizationCode = async (
   if (!request.authorizationCodeExpiresAt || request.authorizationCodeExpiresAt.getTime() <= Date.now()) {
     return invalid('The authorization code has expired.')
   }
-  if (request.redirectUri !== null && input.redirectUri !== request.redirectUri) {
+  if (input.redirectUri !== undefined && input.redirectUri !== request.redirectUri) {
     return invalid('redirect_uri does not match the authorization request.')
   }
   if (!request.codeChallenge || s256(input.codeVerifier) !== request.codeChallenge) {

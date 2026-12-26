@@ -39,18 +39,9 @@ class NessieChatModule : Module() {
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
-    private val client by lazy {
-        val dispatcher = okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 16 }
-        OkHttpClient.Builder().dispatcher(dispatcher)
-            .connectionPool(okhttp3.ConnectionPool(10, 5, TimeUnit.MINUTES))
-            .followRedirects(false).followSslRedirects(false).build()
-    }
+    private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
     private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
-    /** Live connections stay open, a few for every page kept: OkHttp's five a host would leave a later one waiting. */
-    private val streaming by lazy {
-        val dispatcher = okhttp3.Dispatcher().apply { maxRequestsPerHost = maxRequests }
-        client.newBuilder().dispatcher(dispatcher).readTimeout(0, TimeUnit.MILLISECONDS).build()
-    }
+    private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {
@@ -139,9 +130,7 @@ class NessieChatModule : Module() {
             && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
         val owner = data.getValue("owner")
         UUID.fromString(owner)
-        // A session may follow its page to another query, and to nothing else.
-        val scope = listOf("generation", "userId", "teamId", "organizationId").map { data.getValue(it) } +
-            data.getValue("path").substringBefore('?')
+        val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
         synchronized(grants) {
             val existing = grants[owner]
             val token = data.getValue("token")

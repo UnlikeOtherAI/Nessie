@@ -126,7 +126,6 @@ struct AdminAppearanceColours: View {
         ) { pick(choice.id) }
       }
     }
-    .nessiePageMargin()
     .task(id: choices) { await paint(choices) }
   }
 

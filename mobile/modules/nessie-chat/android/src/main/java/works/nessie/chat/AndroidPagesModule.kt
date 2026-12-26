@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import android.content.Context
 import android.util.Log
-import android.view.MotionEvent
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,8 +20,6 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
-import works.nessie.ui.NessieScope
-import works.nessie.ui.NessieScopeKind
 import works.nessie.ui.NessieTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -132,16 +129,6 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
         requestLayout()
     }
 
-    // The screens that wait lie unseen over the open one, and Compose hears a touch whatever React's
-    // `pointerEvents` says. A gesture that has begun runs to its end, or it would stay half done.
-    private val unseen get() = alpha == 0f
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
-        !(unseen && event.actionMasked == MotionEvent.ACTION_DOWN) && super.dispatchTouchEvent(event)
-
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
-        !unseen && super.dispatchGenericMotionEvent(event)
-
     var owner by mutableStateOf<String?>(null)
     var presented by mutableStateOf(false)
     var column by mutableStateOf<String?>(null)
@@ -215,8 +202,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                         val root = id != "menu//settings" && !palette["menuTitle"].isNullOrEmpty() &&
                                             palette["menuLeading"] != "back"
                                         val shell = remember(id, words) {
-                                            val open = { path: String -> respond("navigate", path) }
-                                            ShellRoot(words, { menuSession(words) }, open) { respond(it) }
+                                            ShellRoot(words, { menuSession(words) }) { respond("navigate", it) }
                                         }
                                         CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
                                             WithAssistant(assistant, list)
@@ -261,16 +247,14 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 val assistant = remember(session) {
                                     AssistantPage(id, words, { session }, { session.emit("assistant", it) })
                                 }
-                                val shell = remember(session) {
-                                    ShellRoot(words, { session }, session::open) { session.emit(it) }
-                                }
+                                val shell = remember(session) { ShellRoot(words, { session }, session::open) }
                                 // Beside a list column the row under the list has the bell instead.
                                 val root = session.uri.path in shellRootPages && palette["sheet"] != "true" &&
                                     palette["besideList"] != "true" && palette["history"] == null
                                 val alerts = words("Alerts").takeIf { context.packageName != "works.nessie.family" }
                                 WithHistory({ session.emit("history", it) }, alerts = alerts) {
                                     CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
-                                        WithAssistant(assistant) { ColumnOrPage(session) }
+                                        WithAssistant(assistant) { AndroidDestination(session) }
                                     }
                                 }
                             }
@@ -284,12 +268,4 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
             }
         }
     }
-}
-
-/** The Projects and Finance menus beside a page have the colours of the lists of the other sections. */
-@Composable
-private fun ColumnOrPage(session: PageSession) {
-    val isColumn = LocalPagePalette.current["sidebarPercent"] != null
-    val isMenu = isColumn && session.uri.path in setOf("/projects", "/finance")
-    if (isMenu) NessieScope(NessieScopeKind.Navigation) { AndroidDestination(session) } else AndroidDestination(session)
 }

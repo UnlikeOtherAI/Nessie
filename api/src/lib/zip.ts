@@ -1,13 +1,11 @@
 import AdmZip from 'adm-zip'
 import { Readable } from 'node:stream'
 import { createInflateRaw, crc32 } from 'node:zlib'
-import { createBoundedAdmZipDecoder } from './archive-zip.js'
 
 // Listing reads the whole archive into memory (adm-zip parses the central
 // directory from a buffer), so cap how big a zip we will read — larger ones stay
 // download-only rather than overwhelming the server.
 export const ZIP_LIST_MAX_BYTES = 64 * 1024 * 1024
-const ZIP_MAX_ENTRIES = 1000
 // Inline-preview a single text entry up to this size (decompressed).
 export const ZIP_ENTRY_PEEK_MAX_BYTES = 256 * 1024
 
@@ -30,19 +28,9 @@ const entryIsText = (name: string): boolean => {
   return ext ? TEXT_ENTRY_EXT.has(ext) : false
 }
 
-const openBoundedZip = (buffer: Buffer): AdmZip => {
-  if (buffer.length > ZIP_LIST_MAX_BYTES) throw new Error('ZIP exceeds inline limit')
-  const zip = new AdmZip(buffer, {
-    noSort: true,
-    decoder: createBoundedAdmZipDecoder({ maxEntries: ZIP_MAX_ENTRIES, maxNameBytes: 1024, maxDepth: 32 }),
-  })
-  if (zip.getEntryCount() > ZIP_MAX_ENTRIES) throw new Error('ZIP entry limit exceeded')
-  return zip
-}
-
 // List a zip's entries from its central directory (no extraction to disk).
 export const listZipEntries = (buffer: Buffer): ZipEntry[] =>
-  openBoundedZip(buffer).getEntries().map((entry) => ({
+  new AdmZip(buffer).getEntries().map((entry) => ({
     name: entry.entryName,
     size: entry.header.size,
     compressedSize: entry.header.compressedSize,
@@ -56,7 +44,8 @@ export const readZipEntryText = async (
   buffer: Buffer,
   entryPath: string,
 ): Promise<{ text: string; truncated: boolean } | null> => {
-  const entry = openBoundedZip(buffer).getEntry(entryPath)
+  if (buffer.length > ZIP_LIST_MAX_BYTES) throw new Error('ZIP exceeds inline limit')
+  const entry = new AdmZip(buffer).getEntry(entryPath)
   if (!entry || entry.isDirectory) return null
   if ((entry.header.flags & 1) !== 0) throw new Error('Encrypted ZIP entries cannot be previewed')
   const compressed = entry.getCompressedData()

@@ -9,7 +9,6 @@ import {
   DeepTestProjectsResponseSchema,
   DeepTestSignAgreementBodySchema,
   DeepTestStartKycBodySchema,
-  isUoaGuestRole,
   NativeCommsReturnSchema,
 } from '@nessie/schemas'
 import {
@@ -20,9 +19,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
-import { isOriginAllowed } from '../../lib/server-origin-policy.js'
 import { routeParams, scalarQuery } from '../../lib/request-input.js'
-import { listTeamMembers, withUoaRosterSubjectAssertion } from '../../services/uoa-org-roster.js'
 import { sendNativeConsentReturn } from '../comms/native-consent-return.js'
 import {
   askDeepTestSigner,
@@ -69,26 +66,6 @@ const handleDeepTestError = (reply: FastifyReply, error: unknown): FastifyReply 
   throw error
 }
 
-const isAllowedKycReturnUrl = (deps: RouteDeps, rawUrl: string): boolean => {
-  let parsed: URL
-  try {
-    parsed = new URL(rawUrl)
-  } catch {
-    return false
-  }
-  if (parsed.protocol !== 'https:' && !(deps.config.mode === 'local' && parsed.protocol === 'http:')) {
-    return false
-  }
-  const adminOrigin = resolveAdminOrigin(deps.config)
-  if (adminOrigin && parsed.origin === adminOrigin) return true
-  return isOriginAllowed({
-    allowedOrigins: deps.allowedCorsOrigins,
-    mode: deps.config.mode,
-    origin: parsed.origin,
-    teamHostBaseDomain: deps.teamHostBaseDomain,
-  })
-}
-
 const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
   prisma: deps.prisma,
   encryptionKeyRing: deps.encryptionKeyRing,
@@ -96,39 +73,6 @@ const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
   uoaCompliance: deps.uoaDeepTestCompliance ?? null,
   deepTestIdentity: deps.deepTestIdentity ?? null,
   deepTestClient: deps.deepTestClient ?? null,
-  resolveSelectedTeamSubjects: async (ctx) => {
-    const team = {
-      externalOrgId: ctx.externalOrgId,
-      externalTeamId: ctx.externalTeamId,
-      id: ctx.teamId,
-      name: '',
-      organizationId: ctx.organizationId,
-    }
-    const rosterDeps = await withUoaRosterSubjectAssertion(
-      team,
-      {
-        ...(ctx.uoaIdentity.assuranceCredentialId
-          ? { assuranceCredentialId: ctx.uoaIdentity.assuranceCredentialId }
-          : {}),
-        organizationId: ctx.externalOrgId,
-        subject: ctx.uoaIdentity.subject,
-        teamId: ctx.externalTeamId,
-        tokenVersion: ctx.uoaIdentity.tokenVersion,
-      },
-      { assuranceResolver: deps.uoaAssuranceResolver },
-    )
-    const allowed = new Set<string>()
-    let cursor: string | undefined
-    for (let pageIndex = 0; pageIndex < 20; pageIndex += 1) {
-      const page = await listTeamMembers(team, { limit: 100, status: 'ACTIVE', cursor }, rosterDeps)
-      for (const item of page.items) {
-        if (!isUoaGuestRole(item.teamRole)) allowed.add(item.uoaSub)
-      }
-      if (!page.meta.hasMore || !page.meta.nextCursor) break
-      cursor = page.meta.nextCursor
-    }
-    return allowed
-  },
 })
 
 export const registerDeepTestRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -150,9 +94,6 @@ export const registerDeepTestRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(DeepTestStartKycBodySchema, request.body, reply)
     if (!body) return reply
-    if (!isAllowedKycReturnUrl(deps, body.returnUrl)) {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Return URL must point to a trusted Nessie origin.')
-    }
     try {
       const session = await startDeepTestKyc(serviceDeps(deps), actorContext, request.id, body.returnUrl)
       return reply.code(201).send(createApiResponse({

@@ -97,7 +97,7 @@ struct ProjectBoardPage: View {
     }) { item in
       ProjectTicketSheet(
         api: api, projectID: projectID, board: currentBoard, taskID: item.id, canWrite: currentCanWrite,
-        onOpenTicket: openTicket, onOpenRoute: leave,
+        onOpenTicket: openTicket, onOpenRoute: navigate,
         onCreateInEpic: { epic in
           creatingInEpic = epic
           activeTaskID = nil
@@ -277,17 +277,9 @@ struct ProjectBoardPage: View {
     if project.isEmpty || project == projectID {
       activeTaskID = id
     } else {
-      leave(ProjectsRoute.project(project, tab: "board") + "?task=" + ClientsLink.segment(id))
+      activeTaskID = nil
+      navigate(ProjectsRoute.project(project, tab: "board") + "?task=" + ClientsLink.segment(id))
     }
-  }
-
-  /// A page opened from a ticket. The board's address lets go of the ticket before it, while the board is in front.
-  private func leave(_ path: String) {
-    activeTaskID = nil
-    var next = address
-    next.task = ""
-    apply(next)
-    navigate(path)
   }
 
   private var currentBoard: ChatValue? {

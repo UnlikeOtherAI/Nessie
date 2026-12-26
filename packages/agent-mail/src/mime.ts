@@ -215,17 +215,10 @@ const outboundMessageId = (label: string, value: string): string => {
   return normalized
 }
 
-const RFC5322_SPECIALS = /[()<>@,;:\\".[\]]/
-
 const formatFrom = (address: string, name?: string | null): string => {
   if (!name || name.trim().length === 0) return address
   assertHeaderSafe('From name', name)
-  const trimmed = name.trim()
-  if (!/^[\x20-\x7E]*$/.test(trimmed)) return `${encodeHeaderValue(trimmed)} <${address}>`
-  const display = RFC5322_SPECIALS.test(trimmed)
-    ? `"${trimmed.replace(/([\\"])/g, '\\$1')}"`
-    : trimmed
-  return `${display} <${address}>`
+  return `${encodeHeaderValue(name.trim())} <${address}>`
 }
 
 const foldBase64 = (value: string): string => (value.match(/.{1,76}/g) ?? []).join('\r\n')

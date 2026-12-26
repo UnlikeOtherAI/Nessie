@@ -102,23 +102,18 @@ func arrangeStepped(
 }
 
 /// A tile let go at a cell: above a tile whose upper half it is over, below one whose lower half it is.
-/// The others count where they stand once it has left, so carrying it past one is enough to trade places.
 func arrangeDropped(
   _ items: [NessieArrangeItem], id: String, column: Int, row: Int, columns: Int
 ) -> [NessieArrangeItem] {
   guard let index = items.firstIndex(where: { $0.id == id }) else { return items }
   var result = items
   result[index].column = min(max(column, 0), max(columns - items[index].width, 0))
-  let others = arrangeSettled(items.filter { $0.id != id })
   var target = max(row, 0)
-  for other in others where result[index].sharesColumns(other) {
+  for other in items where other.id != id && result[index].sharesColumns(other) {
     guard target >= other.row, target < other.row + other.height else { continue }
     target = target * 2 <= other.row * 2 + other.height ? other.row : other.row + other.height
   }
   result[index].row = target
-  for other in others {
-    if let place = result.firstIndex(where: { $0.id == other.id }) { result[place] = other }
-  }
   return arrangeSettled(result, first: id)
 }
 

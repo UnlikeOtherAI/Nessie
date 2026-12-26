@@ -212,6 +212,7 @@ struct ChatEmojiSheet: View {
                     tone > 0 && entry.variants.count >= tone
                     ? entry.variants[tone - 1] : entry.glyph
                   Button(glyph) { select(glyph) }.font(.title2).frame(minHeight: 40)
+                    .accessibilityLabel(entry.name)
                 }
               } header: {
                 Text(L(group.name)).font(.caption.bold()).foregroundStyle(palette.textMuted).frame(

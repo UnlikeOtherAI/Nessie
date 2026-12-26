@@ -24,7 +24,7 @@ struct DevModels: View {
   private let path = devRoot + "/model-preferences"
 
   var body: some View {
-    ThemedList {
+    List {
       DevRead(api: api, path: path, loadingKey: "work.loading", errorKey: "modelPreferences.loadError",
               revision: revision, every: { _ in nil }, content: { data in
         let server = saved.map { $0["revision"].count > data["revision"].count ? $0 : data } ?? data

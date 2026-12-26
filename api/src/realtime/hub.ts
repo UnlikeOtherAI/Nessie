@@ -15,7 +15,6 @@ import {
 import type { DocumentSseEventName, SseEvent, UoaSessionIdentity, WsScope } from '@nessie/schemas'
 import { initializeWsDirectoryCursor } from './ws-directory-registration.js'
 import { createWsDirectoryRecovery } from './ws-directory-recovery.js'
-import { canReadUserEvent } from './user-event-delivery.js'
 import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canReadSpaceForDocumentLane } from './knowledge-page-entitlement.js'
@@ -135,7 +134,6 @@ export const createRealtimeHub = async (input: {
   }
   const directoryRecovery = createWsDirectoryRecovery({ connections: wsConnections,
     invalidateDisplays,
-    canReadEvent: (connection, message) => canReadUserEvent(connection, message, entitlements),
     canReadTeam: async connection => await sessions.admits(connection) && connection.teamId
       ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
         selectedTeamId: connection.teamId, teamId: connection.teamId,

@@ -36,13 +36,6 @@ export type DeepTestServiceDeps = {
   uoaCompliance: UoaDeepTestComplianceClient | null
   deepTestIdentity: DeepTestIdentityService | null
   deepTestClient?: DeepTestClient | null
-  /**
-   * Resolves the set of active, non-guest UOA subjects currently belonging to
-   * the caller's selected team. Wired in production routes from the live UOA
-   * roster so cross-team or foreign-org users can never be added to a security
-   * project or targeted for contract signing.
-   */
-  resolveSelectedTeamSubjects?: (ctx: ResolvedDeepTestContext) => Promise<ReadonlySet<string>>
 }
 
 export type ResolvedDeepTestContext = {
@@ -324,71 +317,6 @@ export const signDeepTestAgreement = async (
   return getDeepTestAccess(deps, actorContext, requestId)
 }
 
-/**
- * Verifies every requested colleague is an active, non-guest member of the
- * caller's selected team. Missing, foreign-org, other-team, or guest accounts
- * all receive the same 404 so cross-tenant user IDs cannot be probed.
- */
-export const resolveVerifiedSelectedTeamUsers = async (
-  deps: DeepTestServiceDeps,
-  ctx: ResolvedDeepTestContext,
-  userIds: readonly string[],
-): Promise<Array<{ id: string; uoaSub: string }>> => {
-  const uniqueIds = [...new Set(userIds)]
-  if (uniqueIds.length === 0) return []
-  const users = await Promise.all(
-    uniqueIds.map((id) =>
-      deps.prisma.user.findUnique({
-        where: { id },
-        select: { id: true, uoaSub: true },
-      }),
-    ),
-  )
-  const resolved: Array<{ id: string; uoaSub: string }> = []
-  for (const user of users) {
-    if (!user?.uoaSub) {
-      throw new DeepTestServiceError(404, 'USER_NOT_FOUND', 'Colleague not found.')
-    }
-    resolved.push({ id: user.id, uoaSub: user.uoaSub })
-  }
-  const externalIds = resolved.filter((u) => u.id !== ctx.userId)
-  if (externalIds.length === 0) return resolved
-
-  if (deps.resolveSelectedTeamSubjects) {
-    const allowedSubjects = await deps.resolveSelectedTeamSubjects(ctx)
-    if (externalIds.some((u) => !allowedSubjects.has(u.uoaSub))) {
-      throw new DeepTestServiceError(404, 'USER_NOT_FOUND', 'Colleague not found.')
-    }
-    return resolved
-  }
-
-  // Fallback when invoked directly against Prisma without a wired UOA roster seam.
-  if (typeof deps.prisma.teamMember?.findMany === 'function') {
-    const [memberships, guestSetups] = await Promise.all([
-      deps.prisma.teamMember.findMany({
-        where: {
-          teamId: ctx.teamId,
-          team: { project: { organizationId: ctx.organizationId } },
-          userId: { in: externalIds.map((u) => u.id) },
-        },
-        select: { userId: true },
-      }),
-      typeof deps.prisma.guestSetup?.findMany === 'function'
-        ? deps.prisma.guestSetup.findMany({
-            where: { teamId: ctx.teamId, userId: { in: externalIds.map((u) => u.id) } },
-            select: { userId: true },
-          })
-        : Promise.resolve([]),
-    ])
-    const memberSet = new Set(memberships.map((m) => m.userId))
-    const guestSet = new Set(guestSetups.map((g) => g.userId))
-    if (externalIds.some((u) => !memberSet.has(u.id) || guestSet.has(u.id))) {
-      throw new DeepTestServiceError(404, 'USER_NOT_FOUND', 'Colleague not found.')
-    }
-  }
-  return resolved
-}
-
 export const askDeepTestSigner = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
@@ -396,8 +324,11 @@ export const askDeepTestSigner = async (
   targetUserId: string,
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const [target] = await resolveVerifiedSelectedTeamUsers(deps, ctx, [targetUserId])
-  if (!target) {
+  const target = await deps.prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: { id: true, uoaSub: true },
+  })
+  if (!target?.uoaSub) {
     throw new DeepTestServiceError(404, 'USER_NOT_FOUND', 'Colleague not found.')
   }
   await requireDeepTestCompliance(deps).askOrgContractSigner(

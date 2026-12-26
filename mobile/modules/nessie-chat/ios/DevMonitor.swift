@@ -20,7 +20,7 @@ struct DevMonitor: View {
 
   var body: some View {
     let view = ChatPath.query(api.path, "view") ?? "monitor"
-    ThemedList {
+    List {
       DevMachineTabs(machine: machine, current: view, navigate: navigate)
       if view == "sessions" {
         DevCatalog(api: api, machine: machine, revision: revision, navigate: navigate)

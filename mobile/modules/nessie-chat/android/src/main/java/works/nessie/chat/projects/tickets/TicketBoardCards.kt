@@ -122,7 +122,7 @@ internal class TicketBoardRows(
         if (items.isEmpty()) {
             NessieSection {
                 NessieListRow(
-                    session.proj("board.emptyColumn"), leading = NessieRowLeading.Icon(NessieIconName.Inbox),
+                    session.proj("board.noCardsForAssignee"), leading = NessieRowLeading.Icon(NessieIconName.Inbox),
                 )
             }
             return

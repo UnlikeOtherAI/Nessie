@@ -62,13 +62,10 @@ export const listClientsChannelDetails = async (prisma: PrismaClient, actor: Aut
 }
 
 export const listChannelDirectory = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
-  const [{ channels }, mailboxes] = await Promise.all([
-    listClientsChannelDetails(prisma, actor),
-    listAvailableChannelMailboxes(prisma, actor),
-  ])
+  const { channels } = await listClientsChannelDetails(prisma, actor)
   return CommsEndpointListResponseSchema.parse({
     endpoints: channels,
-    ...mailboxes,
+    ...await listAvailableChannelMailboxes(prisma, actor),
   })
 }
 

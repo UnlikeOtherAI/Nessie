@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,8 +49,7 @@ internal fun NessieMenuPopover(isOpen: Boolean, sections: List<List<NessieMenuIt
         sections.forEachIndexed { index, items ->
             if (index > 0) NessieDivider()
             for (item in items) {
-                val ink = if (item.destructive) palette.dangerText else palette.ink
-                val tint = if (item.enabled) ink else ink.copy(alpha = NessieOpacity.disabled)
+                val tint = if (item.destructive) palette.dangerText else palette.ink
                 val icon = if (item.isSelected) NessieIconName.Check else item.icon
                 DropdownMenuItem(
                     text = { NessieTextScale { NessieText(item.title, tint = tint) } },
@@ -60,6 +60,12 @@ internal fun NessieMenuPopover(isOpen: Boolean, sections: List<List<NessieMenuIt
                     modifier = Modifier.semantics { if (item.isSelected) selected = true },
                     trailingIcon = icon?.let { { NessieIcon(it, tint = tint) } },
                     enabled = item.enabled,
+                    colors = MenuDefaults.itemColors(
+                        textColor = tint,
+                        trailingIconColor = tint,
+                        disabledTextColor = tint.copy(alpha = NessieOpacity.disabled),
+                        disabledTrailingIconColor = tint.copy(alpha = NessieOpacity.disabled),
+                    ),
                 )
             }
         }
@@ -84,13 +90,10 @@ fun NessieMenu(
     }
 }
 
-/**
- * The “More” button of a bar or a row: the actions that did not fit. In a list, `label` says aloud
- * which row they are for.
- */
+/** The “More” button of a bar or a row: the actions that did not fit. */
 @Composable
-fun NessieMoreButton(sections: List<List<NessieMenuItem>>, modifier: Modifier = Modifier, label: String? = null) {
-    NessieMenu(sections, label ?: LocalNessieStrings.current.more, modifier) {
+fun NessieMoreButton(sections: List<List<NessieMenuItem>>, modifier: Modifier = Modifier) {
+    NessieMenu(sections, LocalNessieStrings.current.more, modifier) {
         Box(
             Modifier.sizeIn(minWidth = NessieSize.touchTarget, minHeight = NessieSize.touchTarget),
             contentAlignment = Alignment.Center,

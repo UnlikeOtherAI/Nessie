@@ -93,7 +93,7 @@ struct NativeConnectionFieldInputs: View {
         .keyboardType(kind == "server_url" ? .URL : kind == "account_email" ? .emailAddress : .default)
         .textContentType(kind == "account_email" ? .emailAddress : nil)
         .textInputAutocapitalization(.never).autocorrectionDisabled()
-        .textFieldStyle(.themed).disabled(disabled)
+        .textFieldStyle(.roundedBorder).disabled(disabled)
         Text(NativeConnectionFields.help(field, app: app)).font(.caption).foregroundStyle(palette.textMuted)
         if let error = errors[key] { Text(error).font(.caption).foregroundStyle(palette.danger) }
       }

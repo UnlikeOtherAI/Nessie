@@ -66,7 +66,7 @@ private struct NewsletterFontField: View {
     Button { query = ""; kind = "all"; choosing = true } label: { LabeledContent(newsletterText(title), value: shown) }
       .sheet(isPresented: $choosing) {
         NavigationStack {
-          ThemedList {
+          List {
             Section {
               TextField(newsletterText("builder.fonts.search"), text: $query).autocorrectionDisabled()
               if optional && !value.isEmpty {

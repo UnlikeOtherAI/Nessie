@@ -57,45 +57,6 @@ export type OAuthDiscoveryOptions = {
 }
 
 const DEFAULT_TIMEOUT_MS = 8_000
-export const MAX_OAUTH_JSON_BYTES = 1024 * 1024
-
-export const readJsonResponseCapped = async (
-  response: Response,
-  maxBytes = MAX_OAUTH_JSON_BYTES,
-): Promise<unknown> => {
-  const contentLength = Number(response.headers?.get?.('content-length'))
-  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new Error('Response body exceeds maximum size')
-  }
-  const body = response.body
-  if (!body || typeof body.getReader !== 'function') {
-    if (typeof response.text === 'function') {
-      const text = await response.text()
-      if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new Error('Response body exceeds maximum size')
-      return JSON.parse(text) as unknown
-    }
-    return (await response.json()) as unknown
-  }
-  const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      total += value.byteLength
-      if (total > maxBytes) {
-        await reader.cancel().catch(() => undefined)
-        throw new Error('Response body exceeds maximum size')
-      }
-      chunks.push(value)
-    }
-  } finally {
-    reader.releaseLock()
-  }
-  return JSON.parse(Buffer.concat(chunks, total).toString('utf8')) as unknown
-}
 
 const ProtectedResourceMetadataSchema = z.object({
   resource: z.string().optional(),
@@ -135,7 +96,7 @@ const safeFetchJson = async (
       await response.body?.cancel().catch(() => undefined)
       return null
     }
-    return await readJsonResponseCapped(response)
+    return (await response.json()) as unknown
   } catch {
     return null
   }
@@ -369,7 +330,7 @@ export const registerDynamicClient = async (
       response.status,
     )
   }
-  const payload = (await readJsonResponseCapped(response)) as Record<string, unknown>
+  const payload = (await response.json()) as Record<string, unknown>
   const clientId = payload['client_id']
   if (typeof clientId !== 'string' || clientId.length === 0) {
     throw new OAuthDiscoveryError('Registration response missing client_id')

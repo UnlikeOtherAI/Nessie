@@ -28,17 +28,6 @@ internal object PageReadCache {
     private val entries = LinkedHashMap<CacheKey, Entry>(64, 0.75f, true)
     private val lastMutationAt = mutableMapOf<String, Long>()
 
-    /** Who the Admin screens last heard they are for, with its generation: Admin itself is never kept. */
-    private var adminViewer: Pair<String, AdminViewer>? = null
-
-    @Synchronized
-    fun adminViewer(generation: String): AdminViewer? = adminViewer?.takeIf { it.first == generation }?.second
-
-    @Synchronized
-    fun remember(viewer: AdminViewer, generation: String) {
-        if (generation.isNotEmpty()) adminViewer = generation to viewer
-    }
-
     private val EXCLUDED_SITES = listOf(
         "Finance", "MailConversation", "DevSessionAccess", "DevDeepTest",
         "AccountsConnect", "AccountsWhatsApp", "ContactImport",
@@ -108,14 +97,12 @@ internal object PageReadCache {
     fun retire(generation: String) {
         if (generation.isEmpty()) return
         entries.entries.removeAll { it.key.generation == generation }
-        if (adminViewer?.first == generation) adminViewer = null
         lastMutationAt.remove(generation)
     }
 
     @Synchronized
     fun clear() {
         entries.clear()
-        adminViewer = null
         lastMutationAt.clear()
     }
 }

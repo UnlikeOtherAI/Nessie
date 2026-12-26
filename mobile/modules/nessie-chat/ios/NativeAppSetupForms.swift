@@ -77,7 +77,7 @@ struct NativeAppKeyForm: View {
         errors: state.shown(refused: refused), disabled: busy,
         edited: { state.edited.insert($0); state.errors[$0] = nil })
       VStack(alignment: .leading, spacing: 4) {
-        SecureField(L("API key"), text: $secret).textFieldStyle(.themed).disabled(busy)
+        SecureField(L("API key"), text: $secret).textFieldStyle(.roundedBorder).disabled(busy)
           .secretOnScreen(!secret.isEmpty)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
           .onChange(of: secret) { _, _ in state.errors["secret"] = nil }
@@ -132,7 +132,7 @@ struct NativeAppClientForm: View {
       Group {
         if secure { SecureField("", text: text) } else { TextField("", text: text) }
       }
-      .textFieldStyle(.themed).disabled(busy)
+      .textFieldStyle(.roundedBorder).disabled(busy)
       .autocorrectionDisabled().textInputAutocapitalization(.never)
       .onChange(of: text.wrappedValue) { _, _ in state.errors[key] = nil }
       if let error = state.errors[key] { Text(error).font(.caption).foregroundStyle(palette.danger) }

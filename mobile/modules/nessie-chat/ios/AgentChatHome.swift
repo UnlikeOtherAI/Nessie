@@ -184,7 +184,6 @@ struct AgentChatHome: View {
       NessieButton(
         L(starting ? "Starting…" : "New conversation"), icon: .pencil, variant: .primary,
         size: .compact, isLoading: starting, action: startEmptyConversation)
-        .layoutPriority(1)
     }
     .nessiePageMargin()
     .padding(.vertical, NessieSpace.s8)

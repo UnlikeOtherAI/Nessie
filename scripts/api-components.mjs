@@ -166,7 +166,6 @@ const EXACT_TEST_OWNER = {
 
   // comms
   'conversation-records': 'comms',
-  'mobile-channels-clients-loading': 'comms',
 
   // t3-sessions
   'personal-connection-model': 't3-sessions',

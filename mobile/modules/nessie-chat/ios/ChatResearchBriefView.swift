@@ -586,7 +586,7 @@ import UIKit
         Button(sendingReply ? L("Sending…") : L("Send")) {
           Task { await sendReply(text: replyText) }
         }
-        .buttonStyle(.prominent)
+        .buttonStyle(.borderedProminent)
         .disabled(!replyReady || !validReply)
       }
       if isReplying {
@@ -631,7 +631,7 @@ import UIKit
                 }
               )
             )
-            .textFieldStyle(.themed)
+            .textFieldStyle(.roundedBorder)
             Button {
               var updated = effectivePillars
               guard index > 0, updated.indices.contains(index) else { return }
@@ -989,17 +989,17 @@ import UIKit
           Button(retryingDelivery ? L("Retrying…") : L("Retry import")) {
             Task { await retryDelivery() }
           }
-          .buttonStyle(.prominent)
+          .buttonStyle(.borderedProminent)
           .disabled(retryingDelivery)
         } else if block.action == .newResearch {
           Button(L("New research")) { replacement = Replacement(freshFor: runID) }
-            .buttonStyle(.prominent)
+            .buttonStyle(.borderedProminent)
         }
       }
 
       if status == "failed" && isRequester && brief["origin"]["kind"].text == "person" && !withdrawn {
         Button(L("Start again")) { replacement = Replacement(topic: brief["topic"].text) }
-          .buttonStyle(.prominent)
+          .buttonStyle(.borderedProminent)
       }
 
       if let summary = plan?.summary {
@@ -1007,7 +1007,7 @@ import UIKit
           close()
           navigate(summary.path)
         }
-        .buttonStyle(.prominent)
+        .buttonStyle(.borderedProminent)
       }
 
       if let report = plan?.report {
@@ -1015,7 +1015,7 @@ import UIKit
           close()
           navigate(report.path)
         }
-        .buttonStyle(.prominent)
+        .buttonStyle(.borderedProminent)
       }
 
       if plan?.downloadsReport == true {
@@ -1103,7 +1103,7 @@ import UIKit
             confirmingCancel = false
             Task { await cancelResearch() }
           }
-          .buttonStyle(.prominent)
+          .buttonStyle(.borderedProminent)
           Button(L("Keep it")) { confirmingCancel = false }
             .buttonStyle(.bordered)
         }
@@ -1118,7 +1118,7 @@ import UIKit
             Button(startingRun ? L("Starting…") : (outputTier == "summary" ? L("Start summary") : L("Start full report"))) {
               Task { await startResearch() }
             }
-            .buttonStyle(.prominent)
+            .buttonStyle(.borderedProminent)
             .disabled(startBlockedReason != nil || startingRun)
           }
         }

@@ -71,7 +71,7 @@ struct NewsletterDesignStore: View {
   @State private var error = ""
   var body: some View {
     NavigationStack(path: $path) {
-      ThemedForm {
+      Form {
         Section {
           if failed {
             Text(newsletterText("designs.failed")).foregroundStyle(.red)
@@ -211,7 +211,7 @@ private struct NewsletterDesignDetail: View {
     NewsletterStartSelection(source: "design/" + design.id, palette: palette, font: font, pictures: pictures)
   }
   var body: some View {
-    ThemedForm {
+    Form {
       Section {
         Text(design["summary"].text)
         NewsletterPicturesChoice(brand: brand, industries: industries, value: pictures, select: choose)

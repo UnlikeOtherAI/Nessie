@@ -172,7 +172,7 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                     }
                 }
                 DocsRecentSection(session, projectId)
-                NessieSection {
+                NessieSection(title = session.proj("projectSettings.sections")) {
                     NessieListRow(
                         session.proj("navigation.tileLabels.docs"),
                         leading = NessieRowLeading.Icon(NessieIconName.Document),

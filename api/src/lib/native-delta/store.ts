@@ -133,28 +133,26 @@ export const saveNativeDeltaSnapshot = async (
       throw error
     }
 
-    // Bound stored history per (scope, request) AND per scopeHash overall without blocking the response.
-    void (async () => {
-      const existing = await model.findMany({
-        where: { scopeHash: input.scopeHash, requestHash: input.requestHash },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        select: { id: true },
-        skip: RETAINED_VERSIONS_PER_REQUEST,
-      })
-      if (existing.length > 0) {
-        await model.deleteMany({ where: { id: { in: existing.map((r) => r.id) } } })
-      }
-      const scopeOverflow = await model.findMany({
-        where: { scopeHash: input.scopeHash },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        select: { id: true },
-        skip: MAX_SNAPSHOTS_PER_SCOPE,
-        take: 100,
-      })
-      if (scopeOverflow.length > 0) {
-        await model.deleteMany({ where: { id: { in: scopeOverflow.map((r) => r.id) } } })
-      }
-    })().catch(() => undefined)
+    // Bound stored history per (scope, request) AND per scopeHash overall.
+    const existing = await model.findMany({
+      where: { scopeHash: input.scopeHash, requestHash: input.requestHash },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true },
+      skip: RETAINED_VERSIONS_PER_REQUEST,
+    })
+    if (existing.length > 0) {
+      await model.deleteMany({ where: { id: { in: existing.map((r) => r.id) } } })
+    }
+    const scopeOverflow = await model.findMany({
+      where: { scopeHash: input.scopeHash },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true },
+      skip: MAX_SNAPSHOTS_PER_SCOPE,
+      take: 100,
+    })
+    if (scopeOverflow.length > 0) {
+      await model.deleteMany({ where: { id: { in: scopeOverflow.map((r) => r.id) } } })
+    }
     return id
   } catch (error) {
     if (isIgnorableStorageError(error)) return null
