@@ -1377,7 +1377,7 @@
       "publicDescription": "Everyone in the team can find it and join.",
       "publicConsequence": "Choosing Public applies at once: everyone in the team can find this channel and join it.",
       "protected": "Protected",
-      "protectedDescription": "Only people in it can read it. Everyone else must be added.",
+      "protectedDescription": "Only the people in it can read it. Others in the team can find its name and request access.",
       "protectedConsequence": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
     },
     "peopleCount": "{{count}} people",

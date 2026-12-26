@@ -127837,19 +127837,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the people in it can read it. Everyone else has to be added."
+            "value": "Only the people in it can read it. Others in the team can find its name and request access."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the people in it can read it. Everyone else has to be added."
+            "value": "Only the people in it can read it. Others in the team can find its name and request access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people in it can read it. Everyone else must be added."
+            "value": "Only the people in it can read it. Others in the team can find its name and request access."
           }
         },
         "es": {
