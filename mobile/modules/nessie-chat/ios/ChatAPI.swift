@@ -41,7 +41,7 @@ final class ChatAPI: ObservableObject {
   private var token: String
   private let session: URLSession
   private let usesPooledSession: Bool
-  private let instanceID = UUID().uuidString
+  let instanceID = UUID().uuidString
   private let activeFlag = ChatTaskActiveFlag()
   var authorizationFailed: (() -> Void)?
   init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?,

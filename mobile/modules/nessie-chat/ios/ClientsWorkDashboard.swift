@@ -30,38 +30,14 @@ struct WorkDashboard: View {
     let currentFailed = failedPath == path && currentBundle == nil
     List {
       if fallbackLegacy {
-        WorkDashboardLegacy(api: api, route: route, navigate: navigate).id(revision)
+        WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { directory in
+          WorkDashboardBody(api: api, route: route, directory: directory, bundle: nil, navigate: navigate) {
+            revision += 1
+          }
+        }.id(revision)
       } else if let bundle = currentBundle {
-        let directory = bundle["directory"]
-        let endpoints = directory["endpoints"].items.filter { $0["teamId"].text == team }
-        let waiting = endpoints.filter {
-          $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
-        }
-        let authorities = bundle["authorities"]
-        let configure = authorities["ok"].yes
-          && authorities["data"]["teams"].items.contains { $0.id == team && $0["canConfigure"].yes }
-        if endpoints.count == waiting.count {
-          WorkSetup(
-            api: api,
-            waiting: waiting,
-            mailboxes: directory["availableMailboxes"].items.filter { $0["teamId"].text == team },
-            navigate: navigate
-          )
-          if !authorities["ok"].yes {
-            Text(workText("dashboard.lifecycle.error")).foregroundStyle(.red)
-          } else if configure {
-            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-          }
-        } else {
-          WorkDashboardBundledCards(
-            api: api, route: route, bundle: bundle, configure: configure, navigate: navigate,
-            onRefresh: { revision += 1 }
-          )
-          if !authorities["ok"].yes {
-            Text(workText("dashboard.lifecycle.error")).foregroundStyle(.red)
-          } else if configure {
-            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-          }
+        WorkDashboardBody(api: api, route: route, directory: bundle["directory"], bundle: bundle, navigate: navigate) {
+          revision += 1
         }
       } else if currentFailed {
         Text(workText("accounts.error")).foregroundStyle(.red)
@@ -101,143 +77,67 @@ struct WorkDashboard: View {
   }
 }
 
-private struct WorkDashboardBundledCards: View {
+private struct WorkSectionRead<Content: View>: View {
+  let api: ChatAPI
+  let path: String
+  let errorKey: String
+  let preloaded: ChatValue?
+  let onRetry: () -> Void
+  @ViewBuilder let content: (ChatValue) -> Content
+
+  var body: some View {
+    if let preloaded {
+      if preloaded["ok"].yes {
+        content(preloaded["data"])
+      } else {
+        Text(workText(errorKey)).foregroundStyle(.red)
+        Button(workText("common.retry"), action: onRetry)
+      }
+    } else {
+      WorkRead(api: api, path: path, errorKey: errorKey, content: content)
+    }
+  }
+}
+
+private struct WorkDashboardBody: View {
   let api: ChatAPI
   let route: WorkRoute
-  let bundle: ChatValue
-  let configure: Bool
+  let directory: ChatValue
+  let bundle: ChatValue?
   let navigate: (String) -> Void
   let onRefresh: () -> Void
 
-  private var team: String { api.teamID }
-  private var tab: String { ["assigned", "unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
-  private var range: String { ["7", "30"].contains(route.value("range")) ? route.value("range") : "14" }
-  private func update(_ values: [String: String]) { navigate(route.updating(values)) }
-  private func scope(_ path: String, _ fields: [String: String] = [:]) -> String {
-    WorkRoute(path).updating(fields.merging(["teamId": team]) { value, _ in value })
-  }
-
   var body: some View {
-    Section(workText("dashboard.lifecycle.title")) {
-      if bundle["lifecycle"]["ok"].yes {
-        WorkLifecycle(value: bundle["lifecycle"]["data"], configure: configure, navigate: navigate, retry: onRefresh)
-      } else {
-        Text(workText("dashboard.lifecycle.error")).foregroundStyle(.red)
-        Button(workText("common.retry"), action: onRefresh)
-      }
+    let endpoints = directory["endpoints"].items.filter { $0["teamId"].text == api.teamID }
+    let waiting = endpoints.filter {
+      $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
     }
-    WorkSuggestions(
-      api: api,
-      path: scope("/api/v1/comms/contact-suggestions", ["status": "open", "limit": "5", "page": String(route.page("suggestionPage"))]),
-      route: route,
-      team: team,
-      navigate: navigate,
-      preloaded: bundle["suggestions"]["ok"].yes ? bundle["suggestions"]["data"] : nil,
-      onChanged: onRefresh
-    )
-    let presence = bundle["presence"]["ok"].yes ? bundle["presence"]["data"]["users"].items : []
-    Section(workText("dashboard.inbox.title")) {
-      if bundle["queue"]["ok"].yes {
-        let value = bundle["queue"]["data"]
-        Picker(workText("dashboard.inbox.tabsLabel"), selection: Binding(get: { tab }, set: { update(["tab": $0, "inboxPage": ""]) })) {
-          ForEach(["open", "assigned", "unassigned"], id: \.self) { name in
-            Text(workText("dashboard.inbox.tabs." + name) + " (\(value["counts"][name].count))").tag(name)
-          }
+    if endpoints.count == waiting.count {
+      WorkSetup(
+        api: api,
+        waiting: waiting,
+        mailboxes: directory["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID },
+        navigate: navigate
+      )
+      WorkSectionRead(
+        api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error",
+        preloaded: bundle?["authorities"], onRetry: onRefresh
+      ) { authority in
+        if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
+          Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
         }
-        if value["rows"].items.isEmpty { Text(workText("dashboard.inbox.empty")) }
-        ForEach(value["rows"].items, id: \.id) { row in
-          let holder = row["assignee"]["userId"].text
-          Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
-            WorkQueueRow(api: api, row: row, presence: holder.isEmpty ? nil
-              : presence.first { $0["userId"].text == holder }?["state"].text ?? "offline")
-          }
-        }
-        WorkPager(page: value["page"].count, count: value["pageCount"].count) { update(["inboxPage": String($0)]) }
-      } else {
-        Text(workText("dashboard.inbox.error")).foregroundStyle(.red)
-        Button(workText("common.retry"), action: onRefresh)
       }
-      Button(workText("dashboard.inbox.viewAll")) {
-        navigate(WorkRoute("/comms/inbox").updating(["team": team, "view": tab == "open" ? "all" : tab]))
-      }
-    }
-    Section(workText("dashboard.members.title")) {
-      if bundle["team"]["ok"].yes && bundle["presence"]["ok"].yes {
-        WorkMembers(
-          api: api, members: bundle["team"]["data"]["members"].items, presence: presence,
-          route: route, team: team, navigate: navigate
+    } else {
+      WorkSectionRead(
+        api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error",
+        preloaded: bundle?["authorities"], onRetry: onRefresh
+      ) { authority in
+        let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
+        WorkDashboardCards(
+          api: api, route: route, configure: configure, bundle: bundle, navigate: navigate, onRefresh: onRefresh
         )
-      } else {
-        Text(workText("dashboard.members.error")).foregroundStyle(.red)
-        Button(workText("common.retry"), action: onRefresh)
-      }
-    }
-    Section(workText("dashboard.conversations.title")) {
-      Picker(workText("dashboard.conversations.rangeLabel"), selection: Binding(get: { range }, set: { update(["range": $0]) })) {
-        ForEach(["7", "14", "30"], id: \.self) { Text(workText("dashboard.conversations.range", ["count": $0])).tag($0) }
-      }
-      if bundle["trend"]["ok"].yes {
-        WorkTrendBody(data: bundle["trend"]["data"])
-      } else {
-        Text(workText("dashboard.conversations.error")).foregroundStyle(.red)
-        Button(workText("common.retry"), action: onRefresh)
-      }
-    }
-  }
-}
-
-private struct WorkTrendBody: View {
-  let data: ChatValue
-  var body: some View {
-    ForEach(["opened", "closed"], id: \.self) { key in
-      let current = data["totals"][key].count
-      let previous = data["previous"][key].count
-      let change = previous > 0 ? (Double(current - previous) / Double(previous)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) : "—"
-      LabeledContent(workText("dashboard.conversations." + key), value: "\(current)  (\(change))")
-    }
-    let kinds = ["opened", "closed"]
-    let days = data["days"].items
-    let label = workText("dashboard.conversations.chartLabel")
-    NessieSeriesChart(label, categories: days.map { $0["date"].text }, series: kinds.map { kind in
-      NessieChartSeries(
-        workText("dashboard.conversations." + kind), tone: .status(kind == "opened" ? .info : .success),
-        values: days.map { Double($0[kind].count) })
-    })
-    DisclosureGroup(label) {
-      ForEach(days, id: \.self) { day in
-        Text(day["date"].text).nessieText(.captionStrong)
-        ForEach(kinds, id: \.self) { kind in
-          LabeledContent(workText("dashboard.conversations." + kind), value: day[kind].count.formatted())
-        }
-      }
-    }
-  }
-}
-
-private struct WorkDashboardLegacy: View {
-  let api: ChatAPI
-  let route: WorkRoute
-  let navigate: (String) -> Void
-  var body: some View {
-    WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { data in
-      let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
-      let waiting = endpoints.filter {
-        $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
-      }
-      if endpoints.count == waiting.count {
-        WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: navigate)
-        WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-          if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
-            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-          }
-        }
-      } else {
-        WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-          let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
-          WorkDashboardCards(api: api, route: route, configure: configure, navigate: navigate)
-          if configure {
-            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-          }
+        if configure {
+          Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
         }
       }
     }
@@ -248,7 +148,9 @@ private struct WorkDashboardCards: View {
   let api: ChatAPI
   let route: WorkRoute
   let configure: Bool
+  let bundle: ChatValue?
   let navigate: (String) -> Void
+  let onRefresh: () -> Void
   @State private var retried = 0
   private var team: String { api.teamID }
   private var tab: String { ["assigned","unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
@@ -257,24 +159,49 @@ private struct WorkDashboardCards: View {
   private func scope(_ path: String, _ fields: [String: String] = [:]) -> String {
     WorkRoute(path).updating(fields.merging(["teamId": team]) { value, _ in value })
   }
+  private func retrySection() {
+    if bundle != nil { onRefresh() } else { retried += 1 }
+  }
   var body: some View {
     Section(workText("dashboard.lifecycle.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
-        WorkLifecycle(value: value, configure: configure, navigate: navigate) { retried += 1 }
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error",
+        preloaded: bundle?["lifecycle"], onRetry: onRefresh
+      ) { value in
+        WorkLifecycle(value: value, configure: configure, navigate: navigate, retry: retrySection)
       }.id(retried)
     }
-    WorkSuggestions(api: api, path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
-      route: route, team: team, navigate: navigate)
+    if let preloadedSuggestions = bundle?["suggestions"], !preloadedSuggestions["ok"].yes {
+      Section {
+        Text(workText("suggestions.loadFailed")).foregroundStyle(.red)
+        Button(workText("common.retry"), action: onRefresh)
+      }
+    } else {
+      WorkSuggestions(
+        api: api,
+        path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
+        route: route,
+        team: team,
+        navigate: navigate,
+        preloaded: bundle?["suggestions"]["data"],
+        onChanged: bundle != nil ? onRefresh : nil
+      )
+    }
     Section(workText("dashboard.inbox.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
-        errorKey: "dashboard.inbox.error") { value in
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
+        errorKey: "dashboard.inbox.error", preloaded: bundle?["queue"], onRetry: onRefresh
+      ) { value in
         Picker(workText("dashboard.inbox.tabsLabel"), selection: Binding(get: { tab }, set: { update(["tab":$0, "inboxPage":""]) })) {
           ForEach(["open","assigned","unassigned"], id: \.self) { name in
             Text(workText("dashboard.inbox.tabs." + name) + " (\(value["counts"][name].count))").tag(name)
           }
         }
         if value["rows"].items.isEmpty { Text(workText("dashboard.inbox.empty")) }
-        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.inbox.error") { presence in
+        WorkSectionRead(
+          api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.inbox.error",
+          preloaded: bundle?["presence"], onRetry: onRefresh
+        ) { presence in
           ForEach(value["rows"].items, id: \.id) { row in
             let holder = row["assignee"]["userId"].text
             Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
@@ -290,8 +217,14 @@ private struct WorkDashboardCards: View {
       }
     }
     Section(workText("dashboard.members.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error") { value in
-        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error") { presence in
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error",
+        preloaded: bundle?["team"], onRetry: onRefresh
+      ) { value in
+        WorkSectionRead(
+          api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error",
+          preloaded: bundle?["presence"], onRetry: onRefresh
+        ) { presence in
           WorkMembers(
             api: api, members: value["members"].items, presence: presence["users"].items,
             route: route, team: team, navigate: navigate)
@@ -302,8 +235,32 @@ private struct WorkDashboardCards: View {
       Picker(workText("dashboard.conversations.rangeLabel"), selection: Binding(get: { range }, set: { update(["range": $0]) })) {
         ForEach(["7","14","30"], id: \.self) { Text(workText("dashboard.conversations.range", ["count":$0])).tag($0) }
       }
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]), errorKey: "dashboard.conversations.error") { data in
-        WorkTrendBody(data: data)
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]),
+        errorKey: "dashboard.conversations.error", preloaded: bundle?["trend"], onRetry: onRefresh
+      ) { data in
+        ForEach(["opened","closed"], id: \.self) { key in
+          let current = data["totals"][key].count
+          let previous = data["previous"][key].count
+          let change = previous > 0 ? (Double(current - previous) / Double(previous)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) : "—"
+          LabeledContent(workText("dashboard.conversations." + key), value: "\(current)  (\(change))")
+        }
+        let kinds = ["opened", "closed"]
+        let days = data["days"].items
+        let label = workText("dashboard.conversations.chartLabel")
+        NessieSeriesChart(label, categories: days.map { $0["date"].text }, series: kinds.map { kind in
+          NessieChartSeries(
+            workText("dashboard.conversations." + kind), tone: .status(kind == "opened" ? .info : .success),
+            values: days.map { Double($0[kind].count) })
+        })
+        DisclosureGroup(label) {
+          ForEach(days, id: \.self) { day in
+            Text(day["date"].text).nessieText(.captionStrong)
+            ForEach(kinds, id: \.self) { kind in
+              LabeledContent(workText("dashboard.conversations." + kind), value: day[kind].count.formatted())
+            }
+          }
+        }
       }
     }
   }

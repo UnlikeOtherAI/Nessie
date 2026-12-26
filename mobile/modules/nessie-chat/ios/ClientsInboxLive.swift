@@ -54,7 +54,6 @@ import SwiftUI
 
   private func listen() async {
     var delay = 1
-    var hasSubscribed = false
     let org = api.drafts.scope.organization
     let scopes: [[String: String]] = [
       ["kind": "organization", "organizationId": org],
@@ -93,11 +92,8 @@ import SwiftUI
             guard let item = ChatValue.decodeJSON(data) else { continue }
             if item["type"].text == "subscribed" {
               delay = 1
-              if hasSubscribed {
-                api.noteMutation()
-                activity?.yield(())
-              }
-              hasSubscribed = true
+              api.noteMutation()
+              activity?.yield(())
             } else if item["type"].text == "event" && events.contains(item["event"].text) {
               api.noteMutation()
               activity?.yield(())

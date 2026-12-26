@@ -246,7 +246,7 @@ extension ChatAPI {
       return (resolved, recovered.syncAt)
     }
     if method.uppercased() == "GET", body == nil, headers.isEmpty {
-      let dedupeKey = "\(cacheScope)|\(generation)|\(forceNetwork ? "1" : "0")|\(ChatReadCache.normalizePath(path))"
+      let dedupeKey = "\(instanceID)|\(cacheScope)|\(generation)|\(forceNetwork ? "1" : "0")|\(ChatReadCache.normalizePath(path))"
       return try await ChatInFlightReads.shared.run(key: dedupeKey, operation: execute)
     }
     return try await execute()
