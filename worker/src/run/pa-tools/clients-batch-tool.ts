@@ -4,7 +4,6 @@ import {
   ClientsBatchProposeInputSchema,
   ClientsTemplateListInputSchema,
   OUTREACH_CARD_WORDS,
-  OUTREACH_CHANNELS,
   outreachAudienceFromTool,
   outreachBatchCardWords,
   type OutreachBatchApprovalContext,
@@ -42,14 +41,15 @@ import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead 
  */
 
 type ToolResult = { outputPreview: string }
-type OutreachAgentChannel = AgentClientChannel & { provider: OutreachChannel }
+type OutreachAgentChannel = AgentClientChannel & { provider: Exclude<OutreachChannel, 'whatsapp'> }
 
 export const BATCH_NOT_PROPOSED = 'The batch could not be proposed. Tell the person and stop.'
 export const BATCH_TRANSLATION_OFF = 'Translation is not turned on for this team, so the batch cannot be sent in each '
   + 'recipient’s language. Propose it without translate, or ask a person to turn on translation in Clients settings.'
 
+/** The channels a new batch may go out from (see `requireOutreachEndpoint`). */
 const isOutreachChannel = (channel: AgentClientChannel): channel is OutreachAgentChannel =>
-  (OUTREACH_CHANNELS as readonly string[]).includes(channel.provider)
+  channel.provider === 'sms' || channel.provider === 'email'
 
 const invalidInput = (error: ZodError): string => `The proposal is not complete: ${error.issues
   .map((issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`).join('; ')}`
@@ -83,7 +83,7 @@ const refusal = (error: unknown): Error => {
   }
 }
 
-/** The batch's channel: an SMS, email or WhatsApp one the agent was added to (see `chooseAgentChannel`). */
+/** The batch's channel: an SMS or email one the agent was added to (see `chooseAgentChannel`). */
 const chooseChannel = (context: BuiltinToolRuntimeContext, endpointId: string | undefined) =>
   chooseAgentChannel(context, endpointId, isOutreachChannel,
     'You were not added to an SMS or email channel, so you cannot propose a batch.')
