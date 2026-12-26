@@ -13,6 +13,7 @@ import { ScreenHeader, type ScreenHeaderProps } from '../../../shared/ScreenHead
 import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 import { SetupDoorway } from '../../../shared/SetupDoorway'
 import { PageBody } from '../../../shared/PageBody'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export type PayrollSession = {
   home: PayrollHome
@@ -31,7 +32,7 @@ export function PayrollPage({ title, back, children, actions }: {
   return <div data-nessie-private="" className="flex h-full min-h-0 min-w-0 flex-col">
     <ScreenHeader title={title} actions={actions} leading={<Icon name="credits" size="lg" />}
       onBack={() => { void open(back) }} />
-    <PageBody>{children}</PageBody>
+    <PageBody><FinanceBusinessLine />{children}</PageBody>
   </div>
 }
 

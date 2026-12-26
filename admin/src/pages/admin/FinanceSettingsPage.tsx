@@ -87,7 +87,7 @@ function LedgerSettings() {
     : <p>{t('ledger.errors.denied')}</p>}</>}</LedgerDrafts>
 }
 // These sections belong to one business. The others cover the team or choose their own business.
-const bookSections: readonly string[] = ['banks', 'reporting', 'labels', 'ledger']
+const bookSections: readonly string[] = ['banks', 'reporting', 'labels', 'ledger', 'employers', 'payroll']
 
 function SettingsContent() {
   const { t } = useTranslation('finance')

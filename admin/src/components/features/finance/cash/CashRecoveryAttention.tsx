@@ -12,6 +12,7 @@ export function CashRecoveryAttention() {
   if (!access.data?.available) return null
   const operations = uncertainCashOperations()
   // An operation is found only in the books of the business it was sent for.
+  // Only a reminder saved before businesses were recorded has none; the default is where it was sent then.
   const lookup = (operation?: UncertainCashOperation) => {
     if (access.canUse()) void open(operation ? withFinanceEntityParam(
       cashRecoveryPath + '?' + new URLSearchParams({ key: operation.key }), operation.entityId ?? defaultEntityId,

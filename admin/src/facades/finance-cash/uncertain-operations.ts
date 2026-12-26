@@ -4,7 +4,7 @@ import { scopedContentStorageKey, type TeamContentContext } from '../../lib/team
 
 const prefix = 'finance:check-operation:'
 
-/** `entityId` is null for the team's default business, whose operations need no business named. */
+/** `entityId` is null when the team keeps no named businesses, and on reminders saved before they were. */
 export type UncertainCashOperation = { key: string; entityId: string | null }
 
 // Separate from the replay slot. Reading a receipt must never issue a fresh key for a retried command.
