@@ -7,6 +7,7 @@ type Property = { type: string; key?: string; value: string }
 const plugin = require('../../plugins/with-android-memory-optimization') as {
   trimManifestProviders: (manifest: Record<string, unknown>) => Record<string, unknown>
   patchAppBuildGradle: (contents: string) => string
+  patchProjectBuildGradle: (contents: string) => string
   patchMainApplication: (contents: string) => string
   enableR8FullMode: (properties: Property[]) => Property[]
   appendProguardRules: (contents: string) => string
@@ -47,7 +48,12 @@ test('Android build gradle, R8 properties, ProGuard rules, and MainApplication p
   const gradle = plugin.patchAppBuildGradle(plugin.patchAppBuildGradle('android { compileSdk 36 }'))
   assert.match(gradle, /libsherpaonnx\.so/)
   assert.match(gradle, /libavcodec\.so/)
+  assert.match(gradle, /pickFirsts \+= \['\*\*\/libonnxruntime\.so'\]/)
   assert.match(gradle, /macos-start-page\.png/)
+
+  const rootGradle = plugin.patchProjectBuildGradle(plugin.patchProjectBuildGradle('allprojects { repositories {} }'))
+  assert.equal(rootGradle.match(/Sherpa Maven repository/g)?.length, 1)
+  assert.match(rootGradle, /https:\/\/xdcobra\.github\.io\/maven/)
 
   const props = plugin.enableR8FullMode(plugin.enableR8FullMode([
     { type: 'property', key: 'android.enableR8.fullMode', value: 'false' },
