@@ -61,6 +61,7 @@ export const createFeedback = async (
   config: NessieConfig,
   owner: FeedbackOwner,
   input: CreateFeedbackInput,
+  githubFetch?: Parameters<typeof createGithubIssue>[1],
 ): Promise<FeedbackRecord> => {
   let attachmentFilename: string | null = null
   const attachmentId = input.attachmentId ?? null
@@ -111,7 +112,7 @@ export const createFeedback = async (
       repo: config.github.repo,
       title: input.title,
       body: buildFeedbackIssueBody({ body: input.body, feedbackId: saved.id, attachmentId }),
-    })
+    }, githubFetch)
     outcome = { status: 'submitted', githubIssueNumber: issue.number, githubIssueUrl: issue.htmlUrl }
   } catch (error) {
     console.warn(

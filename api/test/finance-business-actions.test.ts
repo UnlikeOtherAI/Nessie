@@ -33,7 +33,7 @@ async function sentReceipt(world: World, business: { bookKey: string }, label: s
     attribution: attributionFromActorContext(actor), body: Readable.from([bytes]), computeDigest: true })
   const digest = createHash('sha256').update(bytes).digest('hex')
   return db.financeEmployeeReceipt.create({ data: { bookId: await bookId(world, business), uoaSubject: randomUUID(),
-    requestKey: randomUUID(), requestHash: 'a'.repeat(64), originalSha256: digest, storedSha256: digest,
+    requestKey: randomUUID(), requestHash: 'a'.repeat(64), originalSha256: digest, storedSha256: 'sha256:' + digest,
     filename: 'train.pdf', mime: 'application/pdf', originalAttachmentId: attachment.id,
     facts: { money: { currency: 'CZK', amount: '12.00' }, label, date: '2026-01-02', paidBy: 'employee' } } })
 }

@@ -73,6 +73,8 @@ test('executor managers can inspect bounded review receipts without draft conten
       findFirst: async () => ({ role: 'admin' }),
     },
     executorTeamAccess: { findUnique: async () => null },
+    // The selected team the computer is looked up in.
+    team: { findFirst: async () => ({ externalTeamId: null }) },
   // This fixture is an explicitly unbound installation with a local principal.
   organization: { findUnique: async () => ({ externalOrgId: null }) },
   user: { findUnique: async () => ({ uoaSub: null }) },

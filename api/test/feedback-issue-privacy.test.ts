@@ -30,24 +30,22 @@ const fakePrisma = (writes: Record<string, unknown>[]) => {
 const config = loadConfig({ argv: [], env: { NESSIE_GITHUB_TOKEN: 'fixture-token' } })
 const input = { title: 'The board is slow', body: '  It takes ten seconds to open.  ' }
 
+type GithubFetch = NonNullable<Parameters<typeof createFeedback>[4]>
+
 /** The issue is the one request `createFeedback` makes; the test answers it in GitHub's place. */
-const withGithub = async (status: number, run: (sent: string[]) => Promise<void>) => {
-  const original = globalThis.fetch
+const github = (status: number) => {
   const sent: string[] = []
-  globalThis.fetch = (async (_url: unknown, init?: { body?: unknown }) => {
+  const answer: GithubFetch = async (_url, init) => {
     sent.push(String(init?.body))
     return new Response(JSON.stringify({ number: 7, html_url: 'https://github.com/o/r/issues/7' }), { status })
-  }) as typeof fetch
-  try {
-    await run(sent)
-  } finally {
-    globalThis.fetch = original
   }
+  return { sent, answer }
 }
 
-test('the public issue names the stored feedback and nothing about its sender', () => withGithub(201, async (sent) => {
+test('the public issue names the stored feedback and nothing about its sender', async () => {
+  const { sent, answer } = github(201)
   const writes: Record<string, unknown>[] = []
-  const record = await createFeedback(fakePrisma(writes), config, owner, input)
+  const record = await createFeedback(fakePrisma(writes), config, owner, input, answer)
 
   assert.equal(sent.length, 1)
   assert.deepEqual(JSON.parse(sent[0]!), {
@@ -60,14 +58,16 @@ test('the public issue names the stored feedback and nothing about its sender', 
   assert.equal(record.status, 'submitted')
   assert.equal(record.githubIssueNumber, 7)
   assert.equal(writes[0]!.status, 'saved')
-}))
+})
 
-test('feedback is kept as failed when GitHub refuses it', () => withGithub(500, async () => {
-  const record = await createFeedback(fakePrisma([]), config, owner, input)
+test('feedback is kept as failed when GitHub refuses it', async () => {
+  const { sent, answer } = github(500)
+  const record = await createFeedback(fakePrisma([]), config, owner, input, answer)
+  assert.equal(sent.length, 1)
   assert.equal(record.id, FEEDBACK_ID)
   assert.equal(record.status, 'failed')
   assert.equal(record.githubIssueUrl, null)
-}))
+})
 
 test('an attachment is named by its internal id only', () => {
   assert.equal(
