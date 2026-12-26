@@ -34,6 +34,7 @@
     "none": "Ještě nekontrolováno",
     "preparing": "Příprava",
     "running": "Kontroluje se",
+    "paused": "Pozastaveno",
     "finished": "Dokončeno",
     "stuck": "Čeká na vás",
     "stopped": "Zastaveno",
@@ -245,6 +246,7 @@
     "none": "Kontrola {{repository}} ještě neproběhla.",
     "preparing": "Stahuje se {{repository}} a zjišťuje se, co na větvi {{branch}} kontrolovat.",
     "running": "Kontroluje se větev {{branch}} na commitu {{commit}} od {{when}}.",
+    "paused": "Kontrola větve {{branch}} na commitu {{commit}} je pozastavená. Pokračovat bude, až ji znovu spustíte.",
     "finished": "Kontrola větve {{branch}} na commitu {{commit}} byla dokončena {{date}}.",
     "stillOpen_one": "Ještě otevřen: {{open}} z {{count}} nálezu.",
     "stillOpen_few": "Ještě otevřeno: {{open}} z {{count}} nálezů.",
@@ -269,10 +271,10 @@
     "progressCount": "{{done}} z {{total}}",
     "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál.",
     "launchTitle": "Spustit kontrolu pro {{project}}",
-    "launchAction_one": "Spustit 1 větev",
-    "launchAction_few": "Spustit {{count}} větve paralelně",
-    "launchAction_many": "Spustit {{count}} větví paralelně",
-    "launchAction_other": "Spustit {{count}} větví paralelně",
+    "launchAction_one": "Spustit 1 kontrolu",
+    "launchAction_few": "Spustit {{count}} kontroly současně",
+    "launchAction_many": "Spustit {{count}} kontroly současně",
+    "launchAction_other": "Spustit {{count}} kontrol současně",
     "startFailed": "Kontrolu se nepodařilo spustit."
   },
   "findings": {
@@ -336,7 +338,7 @@
       "title": "Zatím žádné kontroly",
       "text": "Každá kontrola tohoto repozitáře je uvedena zde."
     },
-    "tracks": "Větve"
+    "tracks": "Druhy kontroly"
   },
   "finding": {
     "lines": "Řádky {{from}}–{{to}}",
@@ -461,9 +463,9 @@
     }
   },
   "tracks": {
-    "pickerTitle": "Větve kontroly",
-    "pickerHelp": "Vyberte libovolnou kombinaci větví. Vybrané větve běží paralelně se samostatnými živými aktualizacemi.",
-    "atLeastOne": "Vyberte alespoň jednu větev kontroly.",
+    "pickerTitle": "Druhy kontroly",
+    "pickerHelp": "Vyberte libovolnou kombinaci. Vybrané kontroly běží současně a každá hlásí svůj postup zvlášť.",
+    "atLeastOne": "Vyberte alespoň jeden druh kontroly.",
     "findingsCount_one": "1 nález",
     "findingsCount_few": "{{count}} nálezy",
     "findingsCount_many": "{{count}} nálezů",
@@ -481,7 +483,7 @@
       "label": "Decepticon",
       "description": "Autonomní penetrační testování",
       "configTitle": "Nastavení Decepticon (volitelné)",
-      "configHelp": "Ponechte prázdné pro výchozí nastavení řídicí roviny.",
+      "configHelp": "Ponechte prázdné, pokud se má použít nastavení, se kterým byl DeepTest zprovozněn.",
       "target": "Cílová URL nebo host",
       "workspace": "Cesta k pracovnímu prostoru",
       "instruction": "Instrukce",
@@ -500,7 +502,7 @@
     }
   },
   "live": {
-    "connected": "Živě (WS)",
+    "connected": "Živě",
     "reconnecting": "Připojování",
     "announcementsTitle_one": "1 nový nález oznámen živě",
     "announcementsTitle_few": "{{count}} nové nálezy oznámeny živě",
@@ -511,8 +513,8 @@
   },
   "reports": {
     "label": "Zprávy",
-    "track": "Větev",
-    "allTracks": "Všechny větve",
+    "track": "Kontrola",
+    "allTracks": "Všechny kontroly",
     "format": "Formát",
     "status": "Stav",
     "size": "Velikost",
@@ -522,7 +524,7 @@
     "view": "Zobrazit",
     "download": "Stáhnout",
     "close": "Zavřít",
-    "loading": "Načítání zprávy z databáze…",
+    "loading": "Načítání zprávy…",
     "pdfInlineNote": "Zprávy PDF nelze zobrazit přímo zde. Pro otevření souboru použijte Stáhnout.",
     "generateFailed": "Požadavek na zprávu se nezdařil.",
     "previewFailed": "Zprávu se nepodařilo načíst.",
@@ -535,7 +537,7 @@
     },
     "empty": {
       "title": "Zatím žádné zprávy",
-      "text": "Zprávy HTML a JSON se automaticky ukládají do databáze po dokončení každé větve, nebo si můžete zprávu vygenerovat výše."
+      "text": "Zprávy HTML a JSON se vytvoří automaticky po dokončení každé kontroly, nebo si můžete zprávu vygenerovat výše."
     }
   }
 }

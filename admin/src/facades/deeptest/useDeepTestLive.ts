@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
-import type {
-  FindingAnnouncement,
-  Review,
-  ReviewPart,
-  ReviewPartKind,
+import {
+  withAnnouncement,
+  type FindingAnnouncement,
+  type Review,
+  type ReviewPart,
+  type ReviewPartKind,
 } from '../../lib/deep-test-model'
 import { getBaseUrl } from '../../lib/api-client'
 import { deepTestKeys } from './keys'
@@ -23,6 +24,9 @@ const buildDeepTestWsUrl = (projectId: string, token: string | null, after: numb
   return url.toString()
 }
 
+/** Every update is followed by one fresh read of the project, not one read each. */
+const REFRESH_DELAY_MS = 1_000
+
 export type DeepTestLiveState = {
   announcements: FindingAnnouncement[]
   clearAnnouncements: () => void
@@ -35,9 +39,11 @@ export const useDeepTestLive = (options: {
   enabled: boolean
   onFindingAnnouncement?: (finding: FindingAnnouncement) => void
   projectId: string | undefined
+  /** The review the page shows. A new one gets a stream of its own. */
+  reviewId: string | undefined
   token: string | null
 }): DeepTestLiveState => {
-  const { enabled, onFindingAnnouncement, projectId, token } = options
+  const { enabled, onFindingAnnouncement, projectId, reviewId, token } = options
   const queryClient = useQueryClient()
   const [connected, setConnected] = useState(false)
   const [liveReview, setLiveReview] = useState<Review | null>(null)
@@ -51,10 +57,10 @@ export const useDeepTestLive = (options: {
     setTrackParts({})
     setAnnouncements([])
     setConnected(false)
-  }, [projectId])
+  }, [projectId, reviewId])
 
   useEffect(() => {
-    if (!enabled || !projectId) {
+    if (!enabled || !projectId || !reviewId) {
       setConnected(false)
       return
     }
@@ -62,6 +68,17 @@ export const useDeepTestLive = (options: {
     let lastSeq = 0
     let socket: WebSocket | null = null
     let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined
+    let standing: string | null = null
+    const announced = new Set<string>()
+
+    const refreshProject = () => {
+      refreshTimer ??= setTimeout(() => {
+        refreshTimer = undefined
+        // Findings can arrive faster than one read takes, so a read under way is left to finish.
+        void queryClient.invalidateQueries({ queryKey: deepTestKeys.project(projectId) }, { cancelRefetch: false })
+      }, REFRESH_DELAY_MS)
+    }
 
     const connect = () => {
       if (closed) return
@@ -79,22 +96,24 @@ export const useDeepTestLive = (options: {
             const part = msg.part as ReviewPart
             setTrackParts((prev) => ({ ...prev, [track]: part }))
           } else if (msg.type === 'review' && msg.review) {
-            setLiveReview(msg.review as Review)
+            const review = msg.review as Review
+            setLiveReview(review)
             setTrackParts({})
-            void queryClient.invalidateQueries({ queryKey: deepTestKeys.project(projectId) })
+            // Progress is already in the message; only these change what else the page shows.
+            const next = JSON.stringify([review.state, review.findings, review.parts.map((part) => part.state)])
+            if (standing !== null && standing !== next) refreshProject()
+            standing = next
           } else if (msg.type === 'finding' && msg.finding) {
             const finding = msg.finding as FindingAnnouncement
             if (finding.eventSeq > lastSeq) lastSeq = finding.eventSeq
-            setAnnouncements((prev) => {
-              if (prev.some((item) => item.eventSeq === finding.eventSeq && item.findingId === finding.findingId)) {
-                return prev
-              }
-              return [finding, ...prev].slice(0, 50)
-            })
-            onFindingRef.current?.(finding)
-            void queryClient.invalidateQueries({ queryKey: deepTestKeys.project(projectId) })
+            setAnnouncements((prev) => withAnnouncement(prev, finding))
+            if (finding.eventType === 'finding.proposed' && !announced.has(finding.findingId)) {
+              announced.add(finding.findingId)
+              onFindingRef.current?.(finding)
+            }
+            refreshProject()
           } else if (msg.type === 'report') {
-            void queryClient.invalidateQueries({ queryKey: deepTestKeys.project(projectId) })
+            refreshProject()
           } else if (msg.type === 'track.event' && msg.event && typeof (msg.event as { seq?: unknown }).seq === 'number') {
             const seq = (msg.event as { seq: number }).seq
             if (seq > lastSeq) lastSeq = seq
@@ -124,11 +143,12 @@ export const useDeepTestLive = (options: {
     return () => {
       closed = true
       clearTimeout(retryTimer)
+      clearTimeout(refreshTimer)
       if (socket && socket.readyState <= WebSocket.OPEN) {
         try { socket.close() } catch { /* ignore */ }
       }
     }
-  }, [enabled, projectId, queryClient, token])
+  }, [enabled, projectId, queryClient, reviewId, token])
 
   return {
     announcements,

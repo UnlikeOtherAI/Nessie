@@ -145,6 +145,8 @@ export type ReviewPart = {
   findings?: number
   investigationId?: string
   kind: ReviewPartKind
+  /** Somebody paused this track; resuming carries on where it stopped. */
+  paused?: boolean
   state?: ReviewState
   statusReason?: string | null
   total: number
@@ -159,6 +161,8 @@ export type Review = {
   id: string
   jobId?: string | null
   parts: readonly ReviewPart[]
+  /** Somebody paused it; its state is then `stopped`. */
+  paused?: boolean
   scopeKind?: 'full' | 'partial'
   startedAt: string
   state: ReviewState
@@ -193,6 +197,23 @@ export type FindingAnnouncement = {
   title: string
   track: ReviewPartKind | null
   where: string
+}
+
+/**
+ * One line per finding, newest first. DeepTest announces a finding when it is found, checked and
+ * changed. Only the first is news: the others bring its line up to date, and a rejection removes it.
+ */
+export const withAnnouncement = (
+  current: readonly FindingAnnouncement[],
+  finding: FindingAnnouncement,
+): FindingAnnouncement[] => {
+  if (finding.eventType === 'finding.rejected') {
+    return current.filter((item) => item.findingId !== finding.findingId)
+  }
+  if (current.some((item) => item.findingId === finding.findingId)) {
+    return current.map((item) => (item.findingId === finding.findingId ? finding : item))
+  }
+  return finding.eventType === 'finding.proposed' ? [finding, ...current].slice(0, 50) : [...current]
 }
 
 export type ReviewLaunchConfig = {

@@ -62,6 +62,7 @@ export const DeepTestReviewPartSchema = z.object({
   kind: DeepTestTrackKindSchema,
   investigationId: z.string().optional(),
   state: DeepTestReviewStateSchema.optional(),
+  paused: z.boolean().optional(),
   done: z.number().int().nonnegative(),
   total: z.number().int().nonnegative(),
   completion: z.number().min(0).max(1).optional(),
@@ -82,6 +83,8 @@ export const DeepTestReviewSchema = z.object({
   finishedAt: z.string().nullable(),
   findings: z.number().int().nonnegative(),
   state: DeepTestReviewStateSchema,
+  /** Somebody paused it and can resume it. Its state is `stopped`, which a client without pausing reads correctly. */
+  paused: z.boolean().optional(),
   stuck: z.literal('access').optional(),
   parts: z.array(DeepTestReviewPartSchema),
 })

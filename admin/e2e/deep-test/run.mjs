@@ -47,6 +47,8 @@ const SCREENS = [
     text: 'Fetching git.northwind.example/mobile/gateway' },
   { name: 'project-not-reviewed', path: '/projects/gateway/security', query: `${ACCESS}&review=none`, testId: 'deep-test-review',
     text: 'No review yet' },
+  { name: 'project-paused', path: '/projects/checkout/security', query: `${ACCESS}&review=paused`, testId: 'deep-test-track-card-security',
+    text: 'is paused. Resume it to carry on.' },
   { name: 'project-stuck', path: '/projects/checkout/security', query: `${ACCESS}&review=stuck`, testId: 'deep-test-review-stuck',
     text: 'DeepTest can no longer read northwind/checkout-api' },
   { name: 'project-clean', path: PAYMENTS, query: `${ACCESS}&review=clean`, testId: 'deep-test-review', text: 'Nothing found' },

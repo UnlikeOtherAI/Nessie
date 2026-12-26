@@ -100,8 +100,11 @@ export const SecurityReviewPage = ({
   const [tab, setTab] = useTabParam('tab', SECURITY_REVIEW_TABS, 'findings')
   const review = project.review
   const active = review?.state === 'running' || review?.state === 'preparing'
+  // Its card says why it stopped and has the button that carries on.
+  const needsSomebody = review?.paused === true || review?.state === 'stuck' || review?.state === 'failed'
   const where = review ? { branch: review.branch, commit: review.commit } : null
   const line = !review || !where ? t('review.none', { repository: project.repository.label })
+    : review.paused ? t('review.paused', where)
     : review.state === 'preparing' ? t('review.preparing', { branch: review.branch, repository: project.repository.label })
       : review.state === 'running' ? t('review.running', { ...where, when: words.dateTime(review.startedAt) })
         : t(`review.${review.state}`, { ...where, date: words.date(review.finishedAt ?? review.startedAt) })
@@ -128,8 +131,8 @@ export const SecurityReviewPage = ({
     <EmptyState title={t('findings.empty.noneYet.title')}>
       {t('findings.empty.noneYet.text', { repository: project.repository.label, branch: project.repository.branch })}
     </EmptyState>
-  ) : active ? (
-    <EmptyState title={t('findings.empty.running.title')}>{t('findings.empty.running.text')}</EmptyState>
+  ) : active || review.paused ? (
+    <EmptyState title={t('findings.empty.running.title')}>{review.paused ? line : t('findings.empty.running.text')}</EmptyState>
   ) : (
     <EmptyState title={t('findings.empty.clean.title')}>{t('findings.empty.clean.text')}</EmptyState>
   )
@@ -143,7 +146,7 @@ export const SecurityReviewPage = ({
           {example ? <Notice data-testid="deep-test-example-notice" tone="info">{t('example.notice')}</Notice> : null}
           <SecurityProjectLine name={title} />
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            {review ? <ReviewStatePill state={review.state} />
+            {review ? <ReviewStatePill paused={review.paused} state={review.state} />
               : <Pill height="control" tone="muted" uppercase={false}>{t('reviewState.none')}</Pill>}
             {!example && review ? (
               <Pill data-testid="deep-test-live-status" height="control" tone={liveConnected ? 'success' : 'muted'} uppercase={false}>
@@ -160,7 +163,7 @@ export const SecurityReviewPage = ({
             ))}
             <p className="min-w-0 text-sm text-[color:var(--tx2)]">{left ? `${line} ${left}` : line}</p>
           </div>
-          {review?.state === 'stuck' ? (
+          {review?.stuck === 'access' ? (
             <Notice data-testid="deep-test-review-stuck" role="alert" tone="warning">
               <span className="flex flex-wrap items-center justify-between gap-3">
                 <span className="min-w-0 flex-1">{t('review.stuckAccess', { repository: project.repository.label })}</span>
@@ -168,7 +171,7 @@ export const SecurityReviewPage = ({
               </span>
             </Notice>
           ) : null}
-          {review && (active || review.parts.length > 1) ? (
+          {review && (active || needsSomebody || review.parts.length > 1) ? (
             <ReviewProgress
               busy={controlBusy}
               onControl={example ? undefined : onControlReview}

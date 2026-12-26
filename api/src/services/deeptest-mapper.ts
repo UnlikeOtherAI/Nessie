@@ -111,11 +111,17 @@ export const mapReviewState = (raw: string | null | undefined): ReviewState => {
   if (lower === 'completed' || lower === 'complete' || lower === 'finished') return 'finished'
   if (lower === 'running' || lower === 'active' || lower === 'in_progress') return 'running'
   if (lower === 'preparing' || lower === 'queued' || lower === 'created') return 'preparing'
-  if (lower === 'paused' || lower === 'blocked' || lower === 'stuck') return 'stuck'
-  if (lower === 'cancelled' || lower === 'canceled' || lower === 'stopped') return 'stopped'
+  if (lower === 'blocked' || lower === 'stuck') return 'stuck'
+  if (lower === 'paused' || lower === 'cancelled' || lower === 'canceled' || lower === 'stopped') return 'stopped'
   if (lower === 'failed' || lower === 'error') return 'failed'
   return 'preparing'
 }
+
+/** A review or track's state, marked `paused` when somebody can resume it. */
+const reviewStanding = (raw: string | null | undefined): { paused?: true; state: ReviewState } => ({
+  state: mapReviewState(raw),
+  ...((raw ?? '').toLowerCase() === 'paused' ? { paused: true as const } : {}),
+})
 
 export const mapTaskStatusToTicketProgress = (status: string | null | undefined): TicketProgress => {
   const lower = (status ?? '').toLowerCase()
@@ -146,7 +152,7 @@ export const mapJobTrackToPart = (track: DeepTestJobTrack): ReviewPart => {
   return {
     kind: track.track,
     investigationId: track.investigation_id,
-    state: mapReviewState(track.status),
+    ...reviewStanding(track.status),
     done,
     total: Math.max(total, done),
     completion: Math.max(0, Math.min(1, track.completion)),
@@ -183,7 +189,7 @@ export const mapJobToReview = (
     startedAt: job.started_at || job.created_at || fallback.startedAt,
     finishedAt: job.finished_at ?? fallback.finishedAt,
     findings: job.findings_total,
-    state: mapReviewState(job.status || fallback.state),
+    ...reviewStanding(job.status || fallback.state),
     parts,
   }
 }
@@ -202,7 +208,7 @@ export const mapInvestigationToReview = (
   },
   findingCount: number,
 ): Review => {
-  const state = mapReviewState(inv.status || fallback.state)
+  const standing = reviewStanding(inv.status || fallback.state)
   const ob = inv.coverage?.obligations ?? inv.progress?.obligations
   const obByStatus = ob?.by_status ?? {}
   const terminalFromStatus =
@@ -229,11 +235,11 @@ export const mapInvestigationToReview = (
     startedAt: inv.started_at || inv.created_at || fallback.startedAt,
     finishedAt: inv.finished_at ?? inv.completed_at ?? fallback.finishedAt,
     findings: Math.max(findingCount, inv.progress?.findings?.total ?? 0),
-    state,
+    ...standing,
     parts: tracks.map((kind) => ({
       kind,
       investigationId: inv.id || fallback.id,
-      state,
+      ...standing,
       done: kind === tracks[0] ? done : 0,
       total: kind === tracks[0] ? Math.max(total, done) : 0,
     })),

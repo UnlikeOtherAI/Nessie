@@ -7,6 +7,7 @@ import {
   securityFindingPath,
   securityProjectPath,
 } from '../components/features/deep-test/deep-test-paths'
+import { useDeepTestWords } from '../components/features/deep-test/deep-test-words'
 import { FindingPage } from '../components/features/deep-test/FindingPage'
 import { SecurityProjectGate } from '../components/features/deep-test/SecurityProjectGate'
 import { SecurityProjectMembersDialog } from '../components/features/deep-test/SecurityProjectMembersDialog'
@@ -45,6 +46,7 @@ export const SecurityProjectPage = () => {
   const { projectId } = useParams()
   const { t } = useTranslation('deepTest')
   const { t: common } = useTranslation('common')
+  const words = useDeepTestWords()
   const openRoute = useOpenRoute()
   const { pushToast } = useToasts()
   const { token } = useAuthSession()
@@ -61,23 +63,27 @@ export const SecurityProjectPage = () => {
   const addMember = useAddSecurityProjectMember(projectId ?? '')
   const removeMember = useRemoveSecurityProjectMember(projectId ?? '')
 
+  const reviewId = detailQuery.data?.project.review?.id
   const live = useDeepTestLive({
-    enabled: Boolean(projectId && verified && detailQuery.data?.project.review),
+    enabled: Boolean(projectId && verified && reviewId),
     onFindingAnnouncement: (finding) => {
       pushToast({
-        body: `${finding.severity.toUpperCase()} · ${finding.title}`,
+        body: `${words.severity(finding.severity).label} · ${finding.title}`,
         title: t('live.findingToastTitle'),
       })
     },
     projectId,
+    reviewId,
     token,
   })
 
   const mergedProject = useMemo(() => {
     const detail = detailQuery.data
     if (!detail) return null
-    const baseReview = live.liveReview ?? detail.project.review
-    if (!baseReview) return detail.project
+    const saved = detail.project.review
+    if (!saved) return detail.project
+    // Right after "Review again" the stream may still hold the review before it.
+    const baseReview = live.liveReview?.id === saved.id ? live.liveReview : saved
     const parts = baseReview.parts.map((part) => live.trackParts[part.kind] ?? part)
     return {
       ...detail.project,

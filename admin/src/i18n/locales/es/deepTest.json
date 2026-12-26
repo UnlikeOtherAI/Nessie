@@ -34,6 +34,7 @@
     "none": "Sin revisar todavía",
     "preparing": "Preparando",
     "running": "Revisando",
+    "paused": "En pausa",
     "finished": "Terminada",
     "stuck": "Necesita tu atención",
     "stopped": "Detenida",
@@ -243,6 +244,7 @@
     "none": "Todavía no se ha ejecutado ninguna revisión de {{repository}}.",
     "preparing": "Descargando {{repository}} y decidiendo qué comprobar en {{branch}}.",
     "running": "Revisando {{branch}} en {{commit}} desde {{when}}.",
+    "paused": "La revisión de {{branch}} en {{commit}} está en pausa. Reanúdala para que continúe.",
     "finished": "Revisión de {{branch}} en {{commit}} terminada el {{date}}.",
     "stillOpen_one": "{{open}} de {{count}} hallazgo sigue abierto.",
     "stillOpen_many": "{{open}} de {{count}} hallazgos siguen abiertos.",
@@ -474,7 +476,7 @@
       "label": "Decepticon",
       "description": "Pruebas adversariales autónomas",
       "configTitle": "Configuración de Decepticon (opcional)",
-      "configHelp": "Deje en blanco para usar los valores predeterminados del plano de control.",
+      "configHelp": "Déjalo en blanco para usar los ajustes con los que se configuró DeepTest.",
       "target": "URL o host objetivo",
       "workspace": "Ruta del espacio de trabajo",
       "instruction": "Instrucción",
@@ -493,7 +495,7 @@
     }
   },
   "live": {
-    "connected": "En vivo (WS)",
+    "connected": "En vivo",
     "reconnecting": "Reconectando",
     "announcementsTitle_one": "1 nuevo hallazgo anunciado en vivo",
     "announcementsTitle_other": "{{count}} nuevos hallazgos anunciados en vivo",
@@ -513,7 +515,7 @@
     "view": "Ver",
     "download": "Descargar",
     "close": "Cerrar",
-    "loading": "Cargando informe desde la base de datos…",
+    "loading": "Cargando informe…",
     "pdfInlineNote": "Los informes PDF no se muestran en línea aquí. Use Descargar para abrir el archivo.",
     "generateFailed": "No se pudo solicitar el informe.",
     "previewFailed": "No se pudo cargar el informe.",
@@ -526,7 +528,7 @@
     },
     "empty": {
       "title": "Aún no hay informes",
-      "text": "Los informes HTML y JSON se guardan automáticamente en la base de datos al finalizar cada pista, o puede generar uno arriba."
+      "text": "Los informes HTML y JSON se crean automáticamente al finalizar cada pista, o puedes generar uno arriba."
     }
   }
 }

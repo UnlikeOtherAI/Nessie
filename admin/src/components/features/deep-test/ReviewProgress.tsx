@@ -55,10 +55,14 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
             {review.parts.map((part) => {
               const pct = Math.round(partProgress(part) * 100)
               const trackState = part.state ?? review.state
-              const canPause = trackState === 'running' || trackState === 'stuck'
-              const canResume = trackState === 'stuck'
-              const canRetry = trackState === 'stuck' || trackState === 'failed'
-              const canCancel = trackState === 'preparing' || trackState === 'running' || trackState === 'stuck'
+              const paused = part.state ? part.paused === true : review.paused === true
+              const canPause = trackState === 'running'
+              // DeepTest can only try a failed track again when it is Decepticon's.
+              const canRetry = trackState === 'stuck' || (trackState === 'failed' && part.kind === 'decepticon')
+              const canCancel = paused || trackState === 'preparing' || trackState === 'running' || trackState === 'stuck'
+              // The engine writes a reason for every state; only these need one.
+              const reason = trackState === 'failed' || trackState === 'preparing' || trackState === 'stuck'
+                ? part.statusReason : null
 
               return (
                 <div
@@ -68,7 +72,7 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <TrackPill track={part.kind} />
-                    <ReviewStatePill state={trackState} />
+                    <ReviewStatePill paused={paused} state={trackState} />
                   </div>
                   <div className="grid gap-1">
                     <div className="flex items-baseline justify-between text-xs text-[color:var(--tx2)]">
@@ -80,7 +84,7 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                                 done: words.number(part.done),
                                 total: words.number(part.total),
                               })
-                            : words.reviewState(trackState).label}
+                            : words.reviewState(trackState, paused).label}
                       </span>
                       <span className="tabular-nums font-medium">{pct}%</span>
                     </div>
@@ -102,7 +106,7 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                             {t('tracks.control.pause')}
                           </Button>
                         ) : null}
-                        {canResume ? (
+                        {paused ? (
                           <Button compact disabled={busy} onClick={() => onControl({ action: 'resume', track: part.kind })}>
                             {t('tracks.control.resume')}
                           </Button>
@@ -120,16 +124,16 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                       </div>
                     ) : null}
                   </div>
-                  {part.statusReason ? (
-                    <p className="text-xs text-[color:var(--tx3)]">{part.statusReason}</p>
-                  ) : null}
+                  {reason ? <p className="text-xs text-[color:var(--tx3)]">{reason}</p> : null}
                 </div>
               )
             })}
           </div>
         ) : null}
 
-        <p className="text-sm text-[color:var(--tx2)]">{t('review.runningNote')}</p>
+        {review.state === 'preparing' || review.state === 'running' ? (
+          <p className="text-sm text-[color:var(--tx2)]">{t('review.runningNote')}</p>
+        ) : null}
       </div>
     </Card>
   )

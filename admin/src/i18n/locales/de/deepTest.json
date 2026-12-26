@@ -34,6 +34,7 @@
     "none": "Noch nicht geprüft",
     "preparing": "Wird vorbereitet",
     "running": "Wird geprüft",
+    "paused": "Pausiert",
     "finished": "Abgeschlossen",
     "stuck": "Braucht Sie",
     "stopped": "Gestoppt",
@@ -241,6 +242,7 @@
     "none": "Für {{repository}} ist noch keine Prüfung gelaufen.",
     "preparing": "{{repository}} wird geholt, und auf {{branch}} wird festgelegt, was geprüft wird.",
     "running": "{{branch}} bei {{commit}} wird seit {{when}} geprüft.",
+    "paused": "Die Prüfung von {{branch}} bei {{commit}} ist pausiert. Setzen Sie sie fort, damit sie weiterläuft.",
     "finished": "Prüfung von {{branch}} bei {{commit}} am {{date}} abgeschlossen.",
     "stillOpen_one": "{{open}} von {{count}} Befund ist noch offen.",
     "stillOpen_other": "{{open}} von {{count}} Befunden sind noch offen.",
@@ -471,7 +473,7 @@
       "label": "Decepticon",
       "description": "Autonomes adversarielles Testen",
       "configTitle": "Decepticon-Einsatz (optional)",
-      "configHelp": "Leer lassen für die Standardwerte der Steuerungsebene.",
+      "configHelp": "Leer lassen, um die Einstellungen zu verwenden, mit denen DeepTest eingerichtet wurde.",
       "target": "Ziel-URL oder Host",
       "workspace": "Arbeitsbereichspfad",
       "instruction": "Anweisung",
@@ -490,7 +492,7 @@
     }
   },
   "live": {
-    "connected": "Live (WS)",
+    "connected": "Live",
     "reconnecting": "Verbindet neu",
     "announcementsTitle_one": "1 neuer Befund live gemeldet",
     "announcementsTitle_other": "{{count}} neue Befunde live gemeldet",
@@ -510,7 +512,7 @@
     "view": "Ansehen",
     "download": "Herunterladen",
     "close": "Schließen",
-    "loading": "Bericht wird aus der Datenbank geladen…",
+    "loading": "Bericht wird geladen…",
     "pdfInlineNote": "PDF-Berichte können hier nicht direkt angezeigt werden. Nutzen Sie Herunterladen.",
     "generateFailed": "Bericht konnte nicht angefordert werden.",
     "previewFailed": "Bericht konnte nicht geladen werden.",
@@ -523,7 +525,7 @@
     },
     "empty": {
       "title": "Noch keine Berichte",
-      "text": "HTML- und JSON-Berichte werden nach Abschluss jeder Spur automatisch in der Datenbank gespeichert, oder Sie erstellen oben einen."
+      "text": "HTML- und JSON-Berichte werden nach Abschluss jeder Spur automatisch erstellt, oder Sie erstellen oben einen."
     }
   }
 }

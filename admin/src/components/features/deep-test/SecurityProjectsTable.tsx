@@ -67,7 +67,7 @@ export const SecurityProjectsTable = ({ empty, onOpen, projects }: SecurityProje
                 {words.host(project.repository.host)} · {project.repository.label} · {project.repository.branch}
               </span>
               <span className="mt-1 flex flex-wrap items-center gap-2 @3xl:hidden">
-                {project.review ? <ReviewStatePill state={project.review.state} />
+                {project.review ? <ReviewStatePill paused={project.review.paused} state={project.review.state} />
                   : <Pill height="control" tone="muted" uppercase={false}>{t('reviewState.none')}</Pill>}
                 {project.review ? <OpenFindings project={project} /> : null}
               </span>
@@ -76,7 +76,7 @@ export const SecurityProjectsTable = ({ empty, onOpen, projects }: SecurityProje
         ) },
         { key: 'review', header: t('projects.review'), hideWhenNarrow: true, width: '13rem', render: (project) => (
           <div className="grid justify-items-start gap-1">
-            {project.review ? <ReviewStatePill state={project.review.state} /> : null}
+            {project.review ? <ReviewStatePill paused={project.review.paused} state={project.review.state} /> : null}
             <span className="text-xs text-[color:var(--tx3)]">{reviewLine(project)}</span>
           </div>
         ) },

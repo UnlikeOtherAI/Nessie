@@ -43,7 +43,7 @@ export const ReviewsTable = ({ reviews }: { reviews: Review[] }) => {
           key: 'state',
           header: t('reviews.state'),
           width: '9rem',
-          render: (review) => <ReviewStatePill state={review.state} />,
+          render: (review) => <ReviewStatePill paused={review.paused} state={review.state} />,
         },
         {
           key: 'findings',

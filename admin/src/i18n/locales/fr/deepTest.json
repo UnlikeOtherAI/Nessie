@@ -34,6 +34,7 @@
     "none": "Pas encore examiné",
     "preparing": "Préparation",
     "running": "Examen en cours",
+    "paused": "En pause",
     "finished": "Terminé",
     "stuck": "En attente de vous",
     "stopped": "Arrêté",
@@ -243,6 +244,7 @@
     "none": "Aucun examen de {{repository}} n’a encore été lancé.",
     "preparing": "Récupération de {{repository}} et détermination de ce qu’il faut vérifier sur {{branch}}.",
     "running": "Examen de {{branch}} au commit {{commit}} depuis {{when}}.",
+    "paused": "L’examen de {{branch}} au commit {{commit}} est en pause. Reprenez-le pour qu’il continue.",
     "finished": "Examen de {{branch}} au commit {{commit}} terminé le {{date}}.",
     "stillOpen_one": "{{open}} constat sur {{count}} est encore ouvert.",
     "stillOpen_many": "{{open}} constats sur {{count}} sont encore ouverts.",
@@ -474,7 +476,7 @@
       "label": "Decepticon",
       "description": "Tests adversariaux autonomes",
       "configTitle": "Engagement Decepticon (facultatif)",
-      "configHelp": "Laisser vide pour utiliser les valeurs par défaut du plan de contrôle.",
+      "configHelp": "Laissez vide pour utiliser les réglages avec lesquels DeepTest a été installé.",
       "target": "URL ou hôte cible",
       "workspace": "Chemin de l’espace de travail",
       "instruction": "Instruction",
@@ -493,7 +495,7 @@
     }
   },
   "live": {
-    "connected": "En direct (WS)",
+    "connected": "En direct",
     "reconnecting": "Reconnexion",
     "announcementsTitle_one": "1 nouveau constat annoncé en direct",
     "announcementsTitle_other": "{{count}} nouveaux constats annoncés en direct",
@@ -513,7 +515,7 @@
     "view": "Afficher",
     "download": "Télécharger",
     "close": "Fermer",
-    "loading": "Chargement du rapport depuis la base de données…",
+    "loading": "Chargement du rapport…",
     "pdfInlineNote": "Les rapports PDF ne peuvent pas être affichés ici. Utilisez Télécharger pour ouvrir le fichier.",
     "generateFailed": "Impossible de demander le rapport.",
     "previewFailed": "Impossible de charger le rapport.",
@@ -526,7 +528,7 @@
     },
     "empty": {
       "title": "Aucun rapport pour l’instant",
-      "text": "Les rapports HTML et JSON sont enregistrés automatiquement en base de données à la fin de chaque piste, ou générez-en un ci-dessus."
+      "text": "Les rapports HTML et JSON sont créés automatiquement à la fin de chaque piste, ou générez-en un ci-dessus."
     }
   }
 }

@@ -34,6 +34,7 @@
     "none": "Not reviewed yet",
     "preparing": "Preparing",
     "running": "Reviewing",
+    "paused": "Paused",
     "finished": "Finished",
     "stuck": "Needs you",
     "stopped": "Stopped",
@@ -241,6 +242,7 @@
     "none": "No review of {{repository}} has run yet.",
     "preparing": "Fetching {{repository}} and working out what to check on {{branch}}.",
     "running": "Reviewing {{branch}} at {{commit}} since {{when}}.",
+    "paused": "The review of {{branch}} at {{commit}} is paused. Resume it to carry on.",
     "finished": "Finished reviewing {{branch}} at {{commit}} on {{date}}.",
     "stillOpen_one": "{{open}} of {{count}} finding is still open.",
     "stillOpen_other": "{{open}} of {{count}} findings are still open.",
@@ -471,7 +473,7 @@
       "label": "Decepticon",
       "description": "Autonomous adversarial testing",
       "configTitle": "Decepticon engagement (optional)",
-      "configHelp": "Leave blank to use control-plane defaults.",
+      "configHelp": "Leave blank to use the settings DeepTest was set up with.",
       "target": "Target URL or host",
       "workspace": "Workspace path",
       "instruction": "Instruction",
@@ -490,7 +492,7 @@
     }
   },
   "live": {
-    "connected": "Live (WS)",
+    "connected": "Live",
     "reconnecting": "Reconnecting",
     "announcementsTitle_one": "1 new finding announced live",
     "announcementsTitle_other": "{{count}} new findings announced live",
@@ -510,7 +512,7 @@
     "view": "View",
     "download": "Download",
     "close": "Close",
-    "loading": "Loading report from database…",
+    "loading": "Loading report…",
     "pdfInlineNote": "PDF reports cannot be shown inline here. Use Download to open the file.",
     "generateFailed": "Could not request the report.",
     "previewFailed": "Could not load the report.",
@@ -523,7 +525,7 @@
     },
     "empty": {
       "title": "No reports yet",
-      "text": "HTML and JSON reports are saved to the database automatically when each track finishes, or you can generate one above."
+      "text": "HTML and JSON reports are made automatically when each track finishes, or you can generate one above."
     }
   }
 }

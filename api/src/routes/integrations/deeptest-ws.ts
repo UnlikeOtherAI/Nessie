@@ -27,6 +27,13 @@ const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
   deepTestClient: deps.deepTestClient ?? null,
 })
 
+/**
+ * A stream opened from the beginning gets the review's whole history. Findings and reports
+ * older than this before it opened are already on the page, so they are not announced as new.
+ * The margin allows for the two services' clocks.
+ */
+const REPLAY_MARGIN_MS = 5_000
+
 /** How often an open stream asks again whether this person may still read the project. */
 const ACCESS_RECHECK_MS = 30_000
 
@@ -60,6 +67,8 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
     let upstream: WebSocket | null = null
     let accessTimer: NodeJS.Timeout | null = null
     let closed = false
+    const announceFrom = after === 0 ? Date.now() - REPLAY_MARGIN_MS : 0
+    const isReplay = (at: unknown): boolean => typeof at === 'string' && Date.parse(at) < announceFrom
 
     const safeSend = (payload: unknown) => {
       if (!closed && socket.readyState === 1) {
@@ -166,8 +175,9 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
               const announcement = mapFindingAnnouncement(
                 msg.finding as Parameters<typeof mapFindingAnnouncement>[0],
               )
-              safeSend({ type: 'finding', finding: announcement })
+              if (!isReplay(announcement.at)) safeSend({ type: 'finding', finding: announcement })
             } else if (op === 'report' && msg.report_id) {
+              if (isReplay(msg.at)) return
               safeSend({
                 type: 'report',
                 jobId: (msg.job_id as string | undefined) ?? latest.jobId ?? null,
@@ -178,11 +188,14 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
                 at: String(msg.at ?? new Date().toISOString()),
               })
             } else if (op === 'track.event' && msg.event) {
+              // The page only needs its place in the stream; the engine's own event data stays here.
+              const event = msg.event as { seq?: unknown; type?: unknown }
+              if (typeof event.seq !== 'number') return
               safeSend({
                 type: 'track.event',
                 jobId: (msg.job_id as string | undefined) ?? latest.jobId ?? null,
                 track: (msg.track as DeepTestReviewTrack | null) ?? null,
-                event: msg.event,
+                event: { seq: event.seq, type: String(event.type ?? '') },
               })
             } else if (op === 'heartbeat') {
               safeSend({ type: 'heartbeat', seq: typeof msg.seq === 'number' ? msg.seq : after })
