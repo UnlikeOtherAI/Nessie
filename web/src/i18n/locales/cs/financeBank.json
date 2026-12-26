@@ -1,6 +1,6 @@
 {
   "purpose": {
-    "title": "Zkontrolujte účetní knihy proti bance",
+    "title": "K čemu to slouží",
     "text": [
       "Párování ukazuje, že se vaše peněžní kniha a banka shodují. Importujete výpis, každý řádek spárujete se zaznamenaným záznamem a uzavřete období. Můžete také připojit banku a zobrazit její zůstatky a nedávné transakce."
     ]

@@ -239,7 +239,7 @@ export const McpPage = () => {
           {scopes.map(([scope, key]) => (
             <tr key={scope}>
               <td><code>{scope}</code></td>
-              <td>{inbound.scopes.rows[key]}</td>
+              <td><Rich text={inbound.scopes.rows[key]} /></td>
             </tr>
           ))}
         </tbody>
