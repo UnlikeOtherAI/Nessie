@@ -69,6 +69,10 @@ test('the address of one record needs its business, and a list or the home does 
     ['/finance/live/cash/accounts', '?page=2'],
     ['/finance/live/cash/accounts', '?entityId=' + branch],
     ['/finance/live/clients/' + record, ''],
+    ['/finance/live/me/receipts/' + record, ''],
+    ['/finance/live/compliance', '?deadline=' + record],
+    ['/finance/live/cash/accounts/' + record, '?entityId=' + branch],
+    ['/admin/finance', '?bankReturn=' + record],
     ['/admin/finance', '?section=banks'],
     ['/channels/' + record, ''],
   ] as const) assert.equal(isFinanceRecordAddress(path, search), false, path + search)

@@ -84,8 +84,7 @@ function useFinanceRecordAddress() {
   const { activeEntity, hasMultiple } = useActiveFinanceEntity()
   const { pathname, search, state } = useLocation()
   const [, setSearchParams] = useSearchParams()
-  const business = hasMultiple && !new URLSearchParams(search).has('entityId')
-    && isFinanceRecordAddress(pathname, search) ? activeEntity?.id : undefined
+  const business = hasMultiple && isFinanceRecordAddress(pathname, search) ? activeEntity?.id : undefined
   useEffect(() => {
     if (!business) return
     setSearchParams(current => {

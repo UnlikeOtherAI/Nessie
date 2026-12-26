@@ -53,10 +53,13 @@ const uuid = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i
  */
 export function isFinanceRecordAddress(pathname: string, search: string): boolean {
   if (!/^\/(?:finance\/live|admin\/finance)(?:\/|$)/.test(pathname)) return false
-  // A CRM client is the client provider's record, not one business's.
-  if (pathname.startsWith('/finance/live/clients')) return false
+  // A CRM client, the compliance calendar and a person's own pages are not one business's records.
+  if (/^\/finance\/live\/(?:clients|compliance|me)(?:\/|$)/.test(pathname)) return false
+  const query = new URLSearchParams(search)
+  if (query.has('entityId')) return false
   if (pathname.split('/').some(segment => uuid.test(segment))) return true
-  return [...new URLSearchParams(search)].some(([name, value]) => name !== 'entityId' && uuid.test(value))
+  // A bank's consent return names its business itself, or has none to name.
+  return [...query].some(([name, value]) => name !== 'bankReturn' && uuid.test(value))
 }
 
 type FinanceBookClient = ApiClient & { readonly financeBook?: string }
