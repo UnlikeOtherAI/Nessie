@@ -1,4 +1,5 @@
 import NessieUI
+import SwiftUI
 
 let calendarTicks = [
   NessieCalendarTick(0, "08:00"), NessieCalendarTick(0.5, "12:00"), NessieCalendarTick(1, "16:00")
