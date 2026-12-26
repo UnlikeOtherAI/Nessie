@@ -251,6 +251,29 @@ dbTest('a warning names what it is with, on the days asked about or not', async 
   assert.deepEqual((await team.detail(early.id)).against.map((event) => event.id), [late.id], 'its own page leads to it')
 })
 
+dbTest('an event’s page hints at nothing its reader cannot read', async (t) => {
+  const team = await calendarTeam(t)
+  const { users } = team
+  const project = await team.makeProject('Hillside', ['jana', 'eva'])
+  team.as('jana')
+  const calendar = (await team.call<NessieCalendar>('POST', '/api/v1/comms/calendars',
+    { kind: 'project', name: 'Hillside plan', projectId: project })).data
+  const survey = await team.plan({ title: 'Survey', attendees: [users.petr, users.eva], start: at('08:00'), end: at('10:00') }, calendar.id)
+  await team.plan({ title: 'Interview', attendees: [users.eva], start: at('09:00'), end: at('11:00') }, calendar.id)
+  const draft = await team.plan({ title: 'Roof install', draft: true, attendees: [users.petr], start: at('09:30'), end: at('12:00') })
+  await team.call('PATCH', `/api/v1/comms/calendars/${draft.calendarId}`, { planners: { only: true, userIds: [users.jana] } })
+  const said = async () => {
+    const page = await team.detail(survey.id)
+    assert.equal(page.checks.filter((check) => check.otherEventId).length, page.against.length)
+    return page.against.map((event) => event.title).sort()
+  }
+  assert.deepEqual(await said(), ['Interview', 'Roof install'], 'Jana opens the project and plans the shifts')
+  team.as('eva')
+  assert.deepEqual(await said(), ['Interview'], 'Eva opens the project; the draft is not hers to know of')
+  team.as('petr')
+  assert.deepEqual(await said(), [], 'Petr is named on this event alone')
+})
+
 dbTest('people answer, start and take open places for themselves', async (t) => {
   const team = await calendarTeam(t)
   const { users } = team

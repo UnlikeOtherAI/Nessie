@@ -63,6 +63,7 @@ export const readNessieEventDetail = async (
   if (!calendar) throw missing()
   const readable = open.some((entry) => entry.id === calendar.id)
   const canChange = readable && readerMayChange(calendar, viewer)
+  const shared = open.filter((entry) => entry.ownerKind !== 'person')
   if (row.draft ? !canChange : !readable && !names(row, viewer)) throw missing()
 
   // A day either side: enough for rest, clashes and the journeys between.
@@ -74,9 +75,15 @@ export const readNessieEventDetail = async (
     seriesOf(db, viewer, row),
     calendar.ownerKind === 'person' ? [] : readAllNessieEvents(db, {
       ...inViewerTeam(viewer), startsAt: { lt: range.to }, endsAt: { gt: range.from },
-      // What the reader cannot read is not hinted at, not even by a clash.
-      calendarId: { in: [...open.filter((entry) => entry.ownerKind !== 'person').map((entry) => entry.id), row.calendarId] },
-      ...(canChange ? {} : { draft: false }),
+      // What the reader cannot read is not hinted at, not even by a clash: of a calendar they
+      // cannot open they get this event and the others that name them.
+      OR: [
+        { id: row.id },
+        { calendarId: { in: shared.map((entry) => entry.id) }, draft: false },
+        { calendarId: { in: shared.filter((entry) => readerMayChange(entry, viewer)).map((entry) => entry.id) }, draft: true },
+        { draft: false, calendar: { ownerKind: 'project' },
+          OR: [{ everyone: true }, { attendeeUserIds: { has: viewer.userId } }] },
+      ],
     }),
     db.nessieCalendarEvent.findMany({
       where: { ...inViewerTeam(viewer), OR: [{ shiftId: row.id }, ...(row.shiftId ? [{ id: row.shiftId }] : [])] },
