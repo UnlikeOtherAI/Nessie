@@ -173,6 +173,7 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'prompt-cache-key': 'unit-runtime',
   'publication-audience': 'unit-runtime',
   'recall-benchmark-pack': 'unit-runtime',
+  'dev-ticket-placement': 'unit-runtime',
   'dev-ticket-publisher': 'unit-runtime',
   'repository-feedback': 'unit-runtime',
   'repository-feedback-outbox': 'unit-runtime',
