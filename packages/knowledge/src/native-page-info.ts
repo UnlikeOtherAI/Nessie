@@ -57,7 +57,7 @@ export type PageInfoInput = {
   organizationId: string
   page: Pick<
     KnowledgePageRecord,
-    'id' | 'kind' | 'title' | 'status' | 'taskId' | 'createdBy' | 'createdAt' | 'spaceId'
+    'id' | 'kind' | 'title' | 'status' | 'publishedVersionId' | 'taskId' | 'createdBy' | 'createdAt' | 'spaceId'
   >
   space: KnowledgeSpaceRecord
   viewer: SpaceViewer
