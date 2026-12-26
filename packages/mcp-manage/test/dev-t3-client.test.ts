@@ -293,9 +293,13 @@ test('findBranch locates a unique live thread on the issued branch and fails clo
     new DevT3Client(async (tool, args) => {
     if (tool === 't3_thread_list') {
       assert.equal(args.settled, false)
+      const cursor = typeof args.cursor === 'number' ? args.cursor : 0
+      const limit = typeof args.limit === 'number' ? args.limit : 50
+      const slice = entries.slice(cursor, cursor + limit)
+      const pageNext = cursor + slice.length < entries.length ? cursor + slice.length : nextCursor
       return { isError: false, content: [], structuredContent: {
-        projectId: 'app', nextCursor,
-        threads: entries.map(entry => ({ threadId: entry.id, title: 'Ticket', projectId: 'app' })),
+        projectId: 'app', nextCursor: pageNext,
+        threads: slice.map(entry => ({ threadId: entry.id, title: 'Ticket', projectId: 'app' })),
       } }
     }
     const entry = entries.find(item => item.id === args.threadId)!

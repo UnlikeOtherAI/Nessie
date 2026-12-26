@@ -125,10 +125,15 @@ function createMockHost(spec: {
 }
 
 async function createGrantedEnv(prisma: PrismaClient, seed: Seed, remoteEnvironmentId: string, platform: 'macos' | 'linux') {
+  const platformFacts = platform === 'macos'
+    ? { platform: { architecture: 'arm64', os: 'macos', osMajorVersion: 15 },
+      sandboxBackend: 'virtualization_framework', supervisor: 'desktop' }
+    : { platform: { architecture: 'x64', os: 'linux', osMajorVersion: 6 },
+      sandboxBackend: 'firecracker', supervisor: 'service' }
   const machine = await prisma.executor.create({ data: {
     organizationId: seed.organizationId, pairingTeamId: seed.teamId, pairingOwnerUserId: seed.editorId,
     label: 'Host ' + remoteEnvironmentId, scopeKind: 'private', status: 'online', lastSeenAt: new Date(),
-    devKind: 'team', platform, profiles: ['workspace_sandbox'], devSettings: { maxSessions: 4 },
+    devKind: 'team', platformFacts, profiles: ['workspace_sandbox'], devSettings: { maxSessions: 4 },
   } })
   const instance = await prisma.mcpServerInstance.create({ data: {
     organizationId: seed.organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
@@ -324,7 +329,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await assert.rejects(runDevThread('dev_thread_move', { ...moveReq, platform: 'macos' }, ctx, connect, routes),
     /Required platform/)
   const privateCtx = { ...ctx, consumedSources: createConsumedSourceSink() }
-  privateCtx.consumedSources.add({ scopeType: 'channel', scopeId: seed.channelId })
+  privateCtx.consumedSources.add({ scopeType: 'user', scopeId: seed.editorId })
   await assert.rejects(runDevThread('dev_thread_move', moveReq, privateCtx, connect, routes), /cannot be shared/)
   // Pushed branch succeeds, preserves sessionId + branch + PR + marker, archives A, replays idempotently.
   originBranchPushed = true
