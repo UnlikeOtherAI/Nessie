@@ -3,7 +3,7 @@ import {
 } from './resource.js'
 export { isThisResource } from './resource.js'
 import { UoaOrgRequestUnavailableError } from '@nessie/runtime'
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { AgentAccessScope, type AgentOAuthClient, type Prisma, type PrismaClient } from '@prisma/client'
 
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
@@ -288,7 +288,12 @@ export const exchangeAuthorizationCode = async (
   if (input.redirectUri !== undefined && input.redirectUri !== request.redirectUri) {
     return invalid('redirect_uri does not match the authorization request.')
   }
-  if (!request.codeChallenge || s256(input.codeVerifier) !== request.codeChallenge) {
+  if (!request.codeChallenge) {
+    return invalid('code_verifier does not match the code challenge.')
+  }
+  const actualChallenge = Buffer.from(s256(input.codeVerifier), 'utf8')
+  const expectedChallenge = Buffer.from(request.codeChallenge, 'utf8')
+  if (actualChallenge.length !== expectedChallenge.length || !timingSafeEqual(actualChallenge, expectedChallenge)) {
     return invalid('code_verifier does not match the code challenge.')
   }
   if (input.resource !== undefined

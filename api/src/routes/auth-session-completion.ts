@@ -22,7 +22,15 @@ import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 type ConsumedSession = Extract<ConsumeRefreshTokenResult, { ok: true }>
-type AuthSessionCompletionDeps = OwnerRecoveryDeps & Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser'>
+type AuthSessionCompletionDeps = OwnerRecoveryDeps
+  & Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser'>
+  & Partial<Pick<RouteDeps, 'invalidateSessionRevocationCache' | 'realtimeHub'>>
+
+const dropSession = async (deps: AuthSessionCompletionDeps, sessionId?: string | null): Promise<void> => {
+  if (!sessionId) return
+  deps.invalidateSessionRevocationCache?.(sessionId)
+  await deps.realtimeHub?.publishSessionRevocation(sessionId).catch(() => undefined)
+}
 
 /** Issue the common token/me/cookie response after refresh or UOA rescoping. */
 export const completeConsumedAuthSession = async (
@@ -68,7 +76,8 @@ export const completeConsumedAuthSession = async (
           error.reason === 'unavailable' ? 'UOA_UNAVAILABLE' : 'SSO_TEAM_REAUTH_REQUIRED', error.message)
       }
       if (!(error instanceof UoaLocalSessionBindingError)) throw error
-      await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
+      const revoked = await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
+      await dropSession(deps, revoked?.sessionId ?? consumed.sessionId)
       if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
       return sendApiError(
         reply,
@@ -145,12 +154,14 @@ export const completeConsumedAuthSession = async (
         })
       } catch (sourceError) {
         if (!(sourceError instanceof UoaSessionAdmissionError) || sourceError.reason === 'unavailable') throw sourceError
-        await revokeRefreshTokenByRaw(prisma, consumed.rawToken)
+        const revoked = await revokeRefreshTokenByRaw(prisma, consumed.rawToken)
+        await dropSession(deps, revoked?.sessionId ?? consumed.sessionId)
         if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
         return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', sourceError.message)
       }
     } else {
-      await revokeRefreshTokenByRaw(prisma, consumed.rawToken)
+      const revoked = await revokeRefreshTokenByRaw(prisma, consumed.rawToken)
+      await dropSession(deps, revoked?.sessionId ?? consumed.sessionId)
       if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
       return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', error.message)
     }

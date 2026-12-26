@@ -5,6 +5,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 
 import { createFastifyTrustProxyConfig } from '../src/lib/rate-limit.js'
+import { normalizeClientIpForRateLimit } from '../src/services/rate-limit-identity.js'
 
 test('only configured proxy addresses within the hop limit are trusted', () => {
   assert.equal(createFastifyTrustProxyConfig(0).trustProxy, false)
@@ -100,4 +101,14 @@ test('Fastify preserves forwarded origin and client IP from a DNS proxy after ca
   const afterExpiry = (await app.inject({ method: 'GET', url: '/probe', headers })).json()
   assert.deepEqual(afterExpiry, { host: 'nessie.works', ip: '203.0.113.10', protocol: 'https' })
   await app.close()
+})
+
+test('IPv4-mapped IPv6 addresses collapse to their canonical IPv4 bucket without colliding', () => {
+  assert.equal(normalizeClientIpForRateLimit('::ffff:203.0.113.10'), '203.0.113.10')
+  assert.equal(normalizeClientIpForRateLimit('::FFFF:203.0.113.10'), '203.0.113.10')
+  assert.notEqual(
+    normalizeClientIpForRateLimit('::ffff:203.0.113.10'),
+    normalizeClientIpForRateLimit('::ffff:203.0.113.11'),
+  )
+  assert.equal(normalizeClientIpForRateLimit('::1'), '::1')
 })

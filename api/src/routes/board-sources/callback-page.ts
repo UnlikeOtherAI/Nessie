@@ -1,5 +1,27 @@
+import { createHash } from 'node:crypto'
 import type { NativeCommsReturn } from '@nessie/schemas'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
+
+const CALLBACK_PAGE_STYLE = 'body{font:14px system-ui;padding:2rem}'
+const CALLBACK_STYLE_HASH = createHash('sha256').update(CALLBACK_PAGE_STYLE).digest('base64')
+
+/** Compute a strict CSP header pinning the exact inline style and script of a callback HTML document. */
+export const callbackPageCsp = (html: string): string => {
+  const scriptMatch = /<script>([\s\S]*?)<\/script>/.exec(html)
+  const scriptHash = scriptMatch?.[1] !== undefined
+    ? createHash('sha256').update(scriptMatch[1]).digest('base64')
+    : null
+  const scriptSrc = scriptHash ? `'sha256-${scriptHash}'` : "'none'"
+  return [
+    "default-src 'none'",
+    `style-src 'sha256-${CALLBACK_STYLE_HASH}'`,
+    `script-src ${scriptSrc}`,
+    "connect-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ')
+}
 
 /** The installed app's own return address, carrying the state value it started the flow with. */
 export const appReturnUrl = (target: NativeCommsReturn): string =>
@@ -12,8 +34,8 @@ export const appReturnUrl = (target: NativeCommsReturn): string =>
 export const callbackPage = (ok: boolean, detail: string, adminOrigin: string | null = null,
   trello = false, returnPath = '/settings/accounts?tab=tickets', redirectFlow = false,
   appReturn: string | null = null): string => `<!doctype html>
-<html><head><meta charset="utf-8"><title>Connection</title></head>
-<body style="font:14px system-ui;padding:2rem">
+<html><head><meta charset="utf-8"><title>Connection</title><style>${CALLBACK_PAGE_STYLE}</style></head>
+<body>
 <p id="m">${ok ? 'Connected. You can close this window.' : escapeHtml(detail)}</p>
 <script>
   var adminOrigin = ${JSON.stringify(adminOrigin).replace(/</g, '\\u003c')}

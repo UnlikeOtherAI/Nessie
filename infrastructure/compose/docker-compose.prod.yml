@@ -97,10 +97,26 @@ services:
     entrypoint:
       - /bin/sh
       - -c
-      - >
-        until mc alias set local http://nessie-minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 2; done;
-        mc mb --ignore-existing "local/$$NESSIE_STORAGE_BUCKET";
-        mc anonymous set download "local/$$NESSIE_STORAGE_BUCKET/public";
+      - |
+        umask 077
+        mkdir -p /tmp/mc
+        trap 'rm -rf /tmp/mc' EXIT
+        esc() {
+          s="$$1"; out=""
+          while [ -n "$$s" ]; do
+            c="$${s%"$${s#?}"}"; s="$${s#?}"
+            case "$$c" in
+              \\) out="$$out\\\\" ;;
+              \") out="$$out\\\"" ;;
+              *) out="$$out$$c" ;;
+            esac
+          done
+          printf '%s' "$$out"
+        }
+        printf '{"version":"10","aliases":{"local":{"url":"http://nessie-minio:9000","accessKey":"%s","secretKey":"%s","api":"s3v4","path":"auto"}}}\n' "$$(esc "$$MINIO_ROOT_USER")" "$$(esc "$$MINIO_ROOT_PASSWORD")" > /tmp/mc/config.json
+        until mc --config-dir /tmp/mc ready local; do sleep 2; done
+        mc --config-dir /tmp/mc mb --ignore-existing "local/$$NESSIE_STORAGE_BUCKET"
+        mc --config-dir /tmp/mc anonymous set download "local/$$NESSIE_STORAGE_BUCKET/public"
     networks:
       - db
     restart: "no"
@@ -199,10 +215,11 @@ services:
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
-      # Both Caddy (direct api.nessie.works traffic) and nessie-web (which
-      # proxies nessie.works/mcp and /.well-known/oauth-protected-resource*
-      # with Caddy's forwarded headers untouched) connect directly to nessie-api.
-      NESSIE_API_TRUSTED_PROXY_PEERS: ${NESSIE_API_TRUSTED_PROXY_PEERS:-dns:caddy,dns:nessie-web}
+      # Caddy (direct api.nessie.works traffic), nessie-web (proxying /mcp and
+      # /.well-known/oauth-protected-resource*), and nessie-admin (forwarding
+      # auth_request /_site_agent_frame_policy with X-Forwarded-For) connect
+      # directly to nessie-api.
+      NESSIE_API_TRUSTED_PROXY_PEERS: ${NESSIE_API_TRUSTED_PROXY_PEERS:-dns:caddy,dns:nessie-web,dns:nessie-admin}
       # Bearer the worker presents on the internal local-inference channel
       # (/api/internal/local-inference/channel); the same value on both.
       NESSIE_INTERNAL_SERVICE_SECRET: ${NESSIE_INTERNAL_SERVICE_SECRET}

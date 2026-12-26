@@ -99,7 +99,8 @@ export const resolveSignedWebhookOrg = async (
   encryption: EncryptionKeyRingInput,
   input: { productSlug: string; rawBody: Buffer; signatureHeader: string | undefined },
 ): Promise<string | null> => {
-  if (!input.signatureHeader || input.signatureHeader.trim().length === 0) {
+  const normalizedSignature = input.signatureHeader?.trim() ?? ''
+  if (!/^sha256=[0-9a-f]{64}$/i.test(normalizedSignature)) {
     return null
   }
 

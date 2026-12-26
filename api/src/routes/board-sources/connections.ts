@@ -30,7 +30,7 @@ import {
 import { sendNativeConsentReturn } from '../comms/native-consent-return.js'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
-import { appReturnUrl, callbackPage as renderCallbackPage } from './callback-page.js'
+import { appReturnUrl, callbackPage as renderCallbackPage, callbackPageCsp } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
 import {
   consumeOAuthState, createOAuthState, createPkcePair, hashToken, type BoardSourceOAuthStatePayload,
@@ -55,6 +55,8 @@ export const registerBoardSourceConnectionRoutes = (
 
   const callbackPage = (ok: boolean, detail: string): string =>
     renderCallbackPage(ok, detail, resolveAdminOrigin(config))
+  const sendCallbackHtml = (reply: FastifyReply, html: string): FastifyReply =>
+    reply.header('Content-Security-Policy', callbackPageCsp(html)).type('text/html').send(html)
 
   const callbackUrl = (provider: string): string =>
     `${config.api.publicUrl ?? 'http://localhost:5454'}/api/board-sources/connections/${provider}/callback`
@@ -201,18 +203,16 @@ export const registerBoardSourceConnectionRoutes = (
         token: query.state, provider: 'trello', expiresAt: { gt: new Date() },
       }, select: { payload: true } })
       const payload = row?.payload as BoardSourceOAuthStatePayload | undefined
-      if (payload?.openerOrigin) return reply.type('text/html').send(
+      if (payload?.openerOrigin) return sendCallbackHtml(reply,
         renderCallbackPage(false, '', payload.openerOrigin, true, payload.returnPath, payload.redirectFlow,
           payload.nativeReturn ? appReturnUrl(payload.nativeReturn) : null))
     }
     if (!query.state || (!query.error && (!query.code || provider === 'trello'))) {
-      return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))
+      return sendCallbackHtml(reply, callbackPage(false, 'The provider sent no code.'))
     }
     const claimed = await consumeOAuthState(prisma, query.state, provider)
     if (!claimed) {
-      return reply
-        .type('text/html')
-        .send(callbackPage(false, 'That sign-in link has already been used.'))
+      return sendCallbackHtml(reply, callbackPage(false, 'That sign-in link has already been used.'))
     }
     const webOrigin = claimed.payload.openerOrigin ?? resolveAdminOrigin(config)
     // An app gets a code it can word itself; the web page says the sentence.
@@ -224,7 +224,7 @@ export const registerBoardSourceConnectionRoutes = (
           ok ? { connected: claimed.provider } : { error: outcome.error, provider: claimed.provider },
           `${webOrigin ?? ''}${claimed.payload.returnPath ?? ''}`, request.headers['accept-language'])
       }
-      return reply.type('text/html').send(renderCallbackPage(ok, ok ? outcome.connectionId : outcome.detail,
+      return sendCallbackHtml(reply, renderCallbackPage(ok, ok ? outcome.connectionId : outcome.detail,
         webOrigin, false, claimed.payload.returnPath, claimed.payload.redirectFlow))
     }
     if (query.error) return finish({ error: 'access_denied', detail: 'Authorization was declined.' })

@@ -41,6 +41,42 @@ export {
 } from './notification-delivery.js'
 export type { RealtimeFanOutLogger } from './watermark.js'
 
+const REALTIME_CAPS = {
+  ws: { perUser: 32, global: 4096 },
+  user: { perUser: 32, global: 4096 },
+  thread: { perUser: 64, global: 4096 },
+  document: { perUser: 64, global: 4096 },
+} as const
+
+export type RealtimeLane = keyof typeof REALTIME_CAPS
+
+export class RealtimeCapacityError extends Error {
+  readonly code = 'REALTIME_CONNECTION_LIMIT'
+
+  constructor(lane: RealtimeLane) {
+    super(`Too many concurrent ${lane} realtime connections`)
+    this.name = 'RealtimeCapacityError'
+  }
+}
+
+const hasCapacity = <T>(
+  connections: ReadonlySet<T>,
+  userId: string | undefined,
+  limits: { readonly perUser: number; readonly global: number },
+  ownerOf: (connection: T) => string | undefined,
+): boolean => {
+  if (connections.size >= limits.global) return false
+  if (!userId) return true
+  let count = 0
+  for (const connection of connections) {
+    if (ownerOf(connection) === userId) {
+      count += 1
+      if (count >= limits.perUser) return false
+    }
+  }
+  return true
+}
+
 
 export const createRealtimeHub = async (input: {
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
@@ -158,11 +194,30 @@ export const createRealtimeHub = async (input: {
     },
   })
 
+  const canAcceptConnection = (lane: RealtimeLane, userId?: string): boolean => {
+    const limits = REALTIME_CAPS[lane]
+    switch (lane) {
+      case 'ws':
+        return hasCapacity(wsConnections, userId, limits, (item) => item.userId)
+      case 'user':
+        return hasCapacity(userSseConnections, userId, limits, (item) => item.userId)
+      case 'thread':
+        return hasCapacity(threadSseConnections, userId, limits, (item) => item.viewer?.userId)
+      case 'document':
+        return hasCapacity(documentConnections, userId, limits, (item) => item.userId)
+    }
+  }
+
+  const assertCapacity = (lane: RealtimeLane, userId?: string): void => {
+    if (!canAcceptConnection(lane, userId)) throw new RealtimeCapacityError(lane)
+  }
+
   const addThreadSseConnection = async (
     request: string | AddThreadSseConnectionInput,
     response: ServerResponse,
     lastEventId?: string,
   ): Promise<ThreadSseConnection> => {
+    assertCapacity('thread', typeof request === 'string' ? undefined : request.userId)
     const parsedLastEventId = Number(lastEventId ?? '0')
     const connection: ThreadSseConnection = {
       kind: 'thread',
@@ -196,6 +251,7 @@ export const createRealtimeHub = async (input: {
     response: ServerResponse,
     lastEventId?: string,
   ): Promise<UserSseConnection> => {
+    assertCapacity('user', request.userId)
     const connection: UserSseConnection = {
       kind: 'user',
       sessionId: request.sessionId,
@@ -223,6 +279,7 @@ export const createRealtimeHub = async (input: {
   }
 
   return {
+    canAcceptConnection,
     addSseConnection: async (
       input: string | AddThreadSseConnectionInput | AddUserSseConnectionInput,
       response: ServerResponse,
@@ -245,6 +302,7 @@ export const createRealtimeHub = async (input: {
       },
       response: ServerResponse,
     ): DocumentSseConnection => {
+      assertCapacity('document', request.userId)
       // No hydration and no pending buffer: the lane is ephemeral by
       // construction, and the client bootstraps over REST after the stream is
       // open (the bootstrap carries `headSeq`, so anything delivered below it
@@ -374,6 +432,7 @@ export const createRealtimeHub = async (input: {
         userId: string
       },
     ): WsConnection => {
+      assertCapacity('ws', input.userId)
       const connection: WsConnection = {
         close: input.close,
         sessionId: input.sessionId,

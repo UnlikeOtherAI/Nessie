@@ -1,4 +1,5 @@
 import { routeParams } from '../lib/request-input.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
@@ -110,7 +111,9 @@ export const registerBrowserCookieImportRoutes = (
       channelId: thread.channelId,
       organizationId: actor.tenant.organizationId,
     })
-    if (!target || !executor || !teamId || executor.scopeKind !== 'private'
+    const selectedTeamId = selectedTeamIdOf(actor.tenant)
+    if (!target || !executor || !teamId || (selectedTeamId && teamId !== selectedTeamId)
+      || executor.scopeKind !== 'private'
       || executor.pairingOwnerUserId !== actor.actor.actorId || executor.status !== 'online') {
       sendApiError(reply, 404, 'NOT_FOUND', 'Private browser import is not available.')
       return reply
@@ -138,8 +141,14 @@ export const registerBrowserCookieImportRoutes = (
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = routeParams(request.params, 'importId')
+    const selectedTeamId = selectedTeamIdOf(actor.tenant)
     const row = await deps.prisma.browserCookieImport.findFirst({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId },
+      where: {
+        id: importId,
+        actorId: actor.actor.actorId,
+        organizationId: actor.tenant.organizationId,
+        ...(selectedTeamId ? { teamId: selectedTeamId } : {}),
+      },
       select: { errorCode: true, expiresAt: true, id: true, state: true },
     })
     if (!row) {
@@ -155,8 +164,15 @@ export const registerBrowserCookieImportRoutes = (
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = routeParams(request.params, 'importId')
+    const selectedTeamId = selectedTeamIdOf(actor.tenant)
     const cancelled = await deps.prisma.browserCookieImport.updateMany({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, state: 'pending' },
+      where: {
+        id: importId,
+        actorId: actor.actor.actorId,
+        organizationId: actor.tenant.organizationId,
+        ...(selectedTeamId ? { teamId: selectedTeamId } : {}),
+        state: 'pending',
+      },
       data: { state: 'cancelled' },
     })
     if (cancelled.count !== 1) {

@@ -15,4 +15,4 @@ export type ConsumeRefreshTokenResult =
       locale?: string
       localeWriteFailed?: boolean
     }
-  | { ok: false; reason: 'expired' | 'invalid' | 'reuse' }
+  | { ok: false; reason: 'expired' | 'invalid' | 'reuse'; revokedSessionId?: string }

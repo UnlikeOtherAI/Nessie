@@ -1,14 +1,17 @@
-import { execFile } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { execFile, spawn } from 'node:child_process'
+import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
+import { Readable } from 'node:stream'
 import { promisify } from 'node:util'
-import { gunzipSync } from 'node:zlib'
+import { createGunzip, gunzipSync } from 'node:zlib'
 import { readOrdinaryZipFiles } from './archive-zip.js'
+import { readZipEntryText, ZIP_ENTRY_PEEK_MAX_BYTES } from './zip.js'
 
 const run = promisify(execFile)
 const archiveCommand = process.platform === 'win32' ? 'tar' : 'bsdtar'
 export const ARCHIVE_MAX_BYTES = 64 * 1024 * 1024
+export const ARCHIVE_ENTRY_PEEK_MAX_BYTES = ZIP_ENTRY_PEEK_MAX_BYTES
 const MAX_ENTRIES = 1000
 const MAX_FILE_BYTES = 64 * 1024 * 1024
 const MAX_OUTPUT_BYTES = 128 * 1024 * 1024
@@ -124,6 +127,151 @@ const gzipEntry = (filename: string, bytes: Buffer): { entries: ArchiveEntry[]; 
   return { entries: [asEntry(name, output.length, false)], files: new Map([[name, output]]) }
 }
 
+const gunzipPrefix = async (bytes: Buffer, maxBytes: number): Promise<{ text: string; truncated: boolean }> => {
+  const gunzip = createGunzip({ chunkSize: 16 * 1024 })
+  const source = Readable.from([bytes])
+  const chunks: Buffer[] = []
+  let size = 0
+  source.pipe(gunzip)
+  try {
+    for await (const chunk of gunzip) {
+      const part = chunk as Buffer
+      const prefix = part.subarray(0, maxBytes + 1 - size)
+      chunks.push(prefix)
+      size += prefix.length
+      if (size > maxBytes) break
+    }
+  } finally {
+    source.destroy()
+    gunzip.destroy()
+  }
+  const data = Buffer.concat(chunks, size)
+  const truncated = data.length > maxBytes
+  return { text: data.subarray(0, maxBytes).toString('utf8'), truncated }
+}
+
+const readContainerEntryPrefix = async (
+  archivePath: string,
+  sourceName: string,
+  maxBytes: number,
+): Promise<{ text: string; truncated: boolean }> => new Promise((resolvePromise, rejectPromise) => {
+  const child = spawn(archiveCommand, ['-xOf', archivePath, '--', sourceName], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  const chunks: Buffer[] = []
+  let size = 0
+  let truncated = false
+  let settled = false
+  const finish = (error?: Error) => {
+    if (settled) return
+    settled = true
+    clearTimeout(timer)
+    if (error) {
+      rejectPromise(error)
+      return
+    }
+    const data = Buffer.concat(chunks, size)
+    resolvePromise({
+      text: data.subarray(0, maxBytes).toString('utf8'),
+      truncated: truncated || data.length > maxBytes,
+    })
+  }
+  const timer = setTimeout(() => {
+    child.kill()
+    finish(new Error('Archive entry extraction timed out'))
+  }, 30_000)
+
+  child.stdout.on('data', (chunk: Buffer) => {
+    if (truncated || settled) return
+    const prefix = chunk.subarray(0, maxBytes + 1 - size)
+    chunks.push(prefix)
+    size += prefix.length
+    if (size > maxBytes) {
+      truncated = true
+      child.stdout.destroy()
+      child.kill()
+    }
+  })
+  child.on('error', (error) => finish(error))
+  child.on('close', (code) => {
+    if (truncated || code === 0) finish()
+    else finish(new Error(`Archive entry extraction failed (${code ?? 'signal'})`))
+  })
+})
+
+export const readArchiveEntry = async (
+  filename: string,
+  bytes: Buffer,
+  targetPath: string,
+  maxBytes = ARCHIVE_ENTRY_PEEK_MAX_BYTES,
+): Promise<{ text: string; truncated: boolean } | null> => {
+  const kind = archiveKind(filename)
+  if (!kind || bytes.length > ARCHIVE_MAX_BYTES) throw new Error('Unsupported or oversized archive')
+  if (kind === 'gzip') {
+    const name = filename.replace(/\.gz$/i, '') || 'file'
+    validateName(name)
+    if (name !== targetPath || !asEntry(name, 0, false).isText) return null
+    return gunzipPrefix(bytes, maxBytes)
+  }
+  return withArchiveFile(bytes, async (path) => {
+    const { entries, sourceNames } = await listContainer(path)
+    const entry = entries.find((row) => row.name === targetPath && row.isText)
+    if (!entry) return null
+    const sourceName = sourceNames.get(entry.name) ?? entry.name
+    if (/\.zip$/i.test(filename) && maxBytes === ZIP_ENTRY_PEEK_MAX_BYTES) {
+      try {
+        const preview = await readZipEntryText(bytes, sourceName)
+        if (preview) return preview
+      } catch {
+        // Fall back to libarchive for ZIP compression methods outside store/deflate.
+      }
+    }
+    return readContainerEntryPrefix(path, sourceName, maxBytes)
+  })
+}
+
+const extractSinglePass = async (
+  archivePath: string,
+  entries: readonly ArchiveEntry[],
+  zipFiles: ReadonlyMap<string, Buffer> | undefined,
+): Promise<Map<string, Buffer>> => {
+  const files = new Map<string, Buffer>()
+  const needsDiskExtract = entries.some((entry) => !entry.isDirectory && !zipFiles?.has(entry.name))
+  let extractDir: string | null = null
+  if (needsDiskExtract) {
+    extractDir = join(dirname(archivePath), 'extracted')
+    await mkdir(extractDir, { mode: 0o700 })
+    await run(archiveCommand, ['-xf', archivePath, '-C', extractDir], {
+      maxBuffer: 4 * 1024 * 1024,
+      timeout: 30_000,
+    })
+  }
+  let totalRead = 0
+  const rootPrefix = extractDir ? `${resolve(extractDir)}${sep}` : ''
+  for (const entry of entries) {
+    if (entry.isDirectory) continue
+    const zipFile = zipFiles?.get(entry.name)
+    if (zipFile) {
+      totalRead += zipFile.length
+      if (totalRead > MAX_OUTPUT_BYTES) throw new Error('Archive expands beyond limit')
+      files.set(entry.name, zipFile)
+      continue
+    }
+    if (!extractDir) throw new Error('Archive extraction directory missing')
+    const candidate = resolve(extractDir, ...entry.name.split('/'))
+    if (!candidate.startsWith(rootPrefix)) throw new Error('Unsafe archive entry')
+    const info = await lstat(candidate)
+    if (info.isSymbolicLink() || !info.isFile()) throw new Error('Archive contains a non-file entry')
+    if (info.size !== entry.size) throw new Error('Archive entry size changed')
+    totalRead += info.size
+    if (totalRead > MAX_OUTPUT_BYTES) throw new Error('Archive expands beyond limit')
+    const content = await readFile(candidate)
+    if (content.length !== entry.size) throw new Error('Archive entry size changed')
+    files.set(entry.name, content)
+  }
+  return files
+}
+
 export const readArchive = async (
   filename: string,
   bytes: Buffer,
@@ -134,23 +282,9 @@ export const readArchive = async (
   if (kind === 'gzip') return gzipEntry(filename, bytes)
   return withArchiveFile(bytes, async (path) => {
     const { entries, sourceNames } = await listContainer(path)
-    const files = new Map<string, Buffer>()
-    if (includeFiles) {
-      const zipFiles = /\.zip$/i.test(filename) ? await readOrdinaryZipFiles(bytes, entries, sourceNames) : undefined
-      for (const entry of entries) {
-        if (entry.isDirectory) continue
-        const zipFile = zipFiles?.get(entry.name)
-        if (zipFile) {
-          files.set(entry.name, zipFile)
-          continue
-        }
-        const { stdout } = await run(archiveCommand, ['-xOf', path, '--', sourceNames.get(entry.name) ?? entry.name], {
-          encoding: 'buffer', maxBuffer: MAX_FILE_BYTES + 1, timeout: 30_000,
-        })
-        if (stdout.length !== entry.size) throw new Error('Archive entry size changed')
-        files.set(entry.name, stdout)
-      }
-    }
+    if (!includeFiles) return { entries, files: new Map<string, Buffer>() }
+    const zipFiles = /\.zip$/i.test(filename) ? await readOrdinaryZipFiles(bytes, entries, sourceNames) : undefined
+    const files = await extractSinglePass(path, entries, zipFiles)
     return { entries, files }
   })
 }

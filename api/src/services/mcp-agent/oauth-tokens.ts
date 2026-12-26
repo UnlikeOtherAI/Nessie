@@ -69,7 +69,8 @@ export const refreshAgentAccessCredential = async (
   const asked = typeof input.scope === 'string' ? [...new Set(input.scope.split(/\s+/).filter(Boolean))] : undefined
   if (asked?.length === 0 || (input.scope != null && !asked)) return { kind: 'invalid_scope' }
   const recoverRetired = (db: Parameters<typeof answerRetiredRefreshToken>[0]) =>
-    answerRetiredRefreshToken(db, grantDeps, presentedHash, clientId, input.resourceTeamId, input.resourceOrigin, asked)
+    answerRetiredRefreshToken(db, grantDeps, presentedHash, clientId, input.resourceTeamId, input.resourceOrigin,
+      asked, authorize)
   if (!credential) return recoverRetired(prisma)
   if (input.resourceOrigin && !matchesMcpAudience(credential.resourceOrigin, input.resourceOrigin)) {
     return { kind: 'invalid_target' }

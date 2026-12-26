@@ -10,8 +10,6 @@ import { useRedirect } from '../navigation/redirect'
 import { signInContinuationState } from '../lib/sign-in-continuation'
 import { teamsFromMe } from '../lib/teams'
 import { SITE_AGENT_SIGN_IN_PROTOCOL } from '../lib/site-agent-sign-in'
-import { issueSessionDebugCode } from '../lib/session-debug-export'
-import { parseSessionDebugImport } from '../lib/session-debug-code'
 
 /** Top-level, normal SSO and selected-team choice; never credentials entered into a third-party page. */
 export const SiteAgentSignInPage = () => {
@@ -30,17 +28,19 @@ export const SiteAgentSignInPage = () => {
   useEffect(() => {
     if (auth.sessionState === 'unauthenticated') redirect('/login', { state: signInContinuationState(location) })
   }, [auth.sessionState, location, redirect])
-  const valid = attempt !== null && /^[0-9a-f-]{36}$/i.test(attempt)
+  const valid = attempt !== null && /^[0-9a-f-]{36}$/i.test(attempt) && Boolean(hostOrigin)
   const complete = async () => {
-    if (!valid || !window.opener || !auth.me?.context.teamId || busy) return
+    if (!valid || !hostOrigin || !window.opener || !auth.me?.context.teamId || busy) return
     setError(false)
     setBusy(true)
     try {
       // Reading this origin throws for a foreign opener. Do this before issuing any login grant.
       if (window.opener.location.origin !== window.location.origin) throw new Error('foreign_opener')
-      const code = hostOrigin ? await issueSiteAgentSessionHandoff(api, { installationId: publicId, hostOrigin },
-        auth.readCurrentAccountSlot())
-        : parseSessionDebugImport(await issueSessionDebugCode(), window.location.origin).token
+      const code = await issueSiteAgentSessionHandoff(
+        api,
+        { installationId: publicId, hostOrigin },
+        auth.readCurrentAccountSlot(),
+      )
       window.opener.postMessage({ protocol: SITE_AGENT_SIGN_IN_PROTOCOL, type: 'login-code',
         attempt, installationId: publicId, code }, window.location.origin)
       window.close()

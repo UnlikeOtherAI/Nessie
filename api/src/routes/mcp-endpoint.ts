@@ -13,6 +13,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
+import { API_SECURITY_HEADERS, applyApiSecurityHeaders } from '../lib/security-headers.js'
 import { BILLING_ACCESS_PAUSED_MESSAGE } from '../lib/billing-access-hook.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
@@ -82,7 +83,7 @@ export const answerHijackedFailure = (raw: {
     raw.end()
     return
   }
-  raw.writeHead(500, { 'content-type': 'application/json' })
+  raw.writeHead(500, { ...API_SECURITY_HEADERS, 'content-type': 'application/json' })
   raw.end(JSON.stringify({
     // -32603 is JSON-RPC's internal error, which is what a client reading this
     // knows how to handle.
@@ -451,6 +452,7 @@ export const registerMcpEndpointRoutes = (
       // until the client's own timeout — the worst failure shape available,
       // because it looks like a slow server rather than a broken one.
       reply.hijack()
+      applyApiSecurityHeaders(reply.raw)
       reply.raw.setHeader('Cache-Control', 'private, no-store')
       try {
         await server.connect(transport)

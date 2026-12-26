@@ -153,7 +153,10 @@ test('the embed document allows only the admitted parent and defaults to no ance
   ])
   assert.deepEqual(nginxDirectives(subrequest, 'proxy_pass_request_body'), [['off']])
   assert.deepEqual(nginxDirectives(subrequest, 'proxy_set_header'), [
-    ['Content-Length', ''], ['Authorization', ''], ['Cookie', ''],
+    ['Content-Length', ''],
+    ['Authorization', ''],
+    ['Cookie', ''],
+    ['X-Forwarded-For', '$proxy_add_x_forwarded_for'],
   ])
 })
 

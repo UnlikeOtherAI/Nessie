@@ -119,6 +119,9 @@ export const registerBoardSourceWebhookRoutes = (
     return reply.code(202).send()
   }
 
-  app.post('/api/board-sources/webhooks/:provider/:token', { config: { public: true } }, handle)
-  app.post('/api/board-sources/webhooks/:provider', { config: { public: true } }, handle)
+  const webhookBodyLimit = 256 * 1024
+  app.post('/api/board-sources/webhooks/:provider/:token',
+    { bodyLimit: webhookBodyLimit, config: { public: true } }, handle)
+  app.post('/api/board-sources/webhooks/:provider',
+    { bodyLimit: webhookBodyLimit, config: { public: true } }, handle)
 }

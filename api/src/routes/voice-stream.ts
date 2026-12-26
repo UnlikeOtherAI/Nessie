@@ -35,6 +35,10 @@ import type { RouteDeps } from './types.js'
 
 const RAW_AUDIO_KEYS = new Set(['audio', 'pcm', 'audioBase64', 'audioData', 'realtimeInput'])
 const TOOL_REPLY_TIMEOUT_MS = 180_000
+const VOICE_WS_IDLE_TIMEOUT_MS = 5 * 60 * 1000
+const VOICE_WS_FRAME_WINDOW_MS = 10_000
+const VOICE_WS_MAX_FRAMES_PER_WINDOW = 120
+const VOICE_WS_MAX_WATCHERS = 8
 
 const containsRawAudio = (payload: unknown): boolean => {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false
@@ -95,6 +99,7 @@ export const registerVoiceStreamRoute = (
 
   app.get('/api/v1/messaging/voice/sessions/:sessionId/stream', {
     ...duringACall,
+    config: { ...(duringACall.config ?? {}), websocketToken: true },
     websocket: true,
   }, async (socket, request) => {
     const initialActor = request.actorContext
@@ -118,6 +123,17 @@ export const registerVoiceStreamRoute = (
 
     const abortController = new AbortController()
     let finalizedCleanly = false
+    const frameTimes: number[] = []
+    const activeWatchers = new Set<string>()
+    let idleTimer: NodeJS.Timeout
+    const resetIdleTimer = (): void => {
+      clearTimeout(idleTimer)
+      idleTimer = setTimeout(() => {
+        abortController.abort()
+        if (socket.readyState < 2) socket.close(4002, 'Idle timeout')
+      }, VOICE_WS_IDLE_TIMEOUT_MS)
+    }
+    resetIdleTimer()
 
     const currentActor = async (): Promise<AuthorizedActionContext> => {
       const actor = await readVoiceStreamActor(deps, request)
@@ -150,7 +166,15 @@ export const registerVoiceStreamRoute = (
       lastTranscriptBatch: initialSession.lastTranscriptBatch,
     })
 
-    socket.on('message', async (rawMessage, isBinary) => {
+    const handleMessage = async (rawMessage: Buffer | ArrayBuffer | Buffer[], isBinary: boolean): Promise<void> => {
+      resetIdleTimer()
+      const now = Date.now()
+      while (frameTimes.length > 0 && now - frameTimes[0]! > VOICE_WS_FRAME_WINDOW_MS) frameTimes.shift()
+      if (frameTimes.length >= VOICE_WS_MAX_FRAMES_PER_WINDOW) {
+        sendFrame({ type: 'error', code: 'RATE_LIMITED', message: 'Too many call control frames.' })
+        return
+      }
+      frameTimes.push(now)
       if (isBinary) {
         sendFrame({
           type: 'error',
@@ -302,20 +326,24 @@ export const registerVoiceStreamRoute = (
                   detail: 'Started. Tell the person you are on it — the answer will arrive shortly.',
                 },
               })
-              void watchToolReplies(deps, {
-                currentActor: currentConversationActor,
-                anchor: {
-                  createdAt: posted.createdAt,
-                  id: posted.messageId,
-                  rootMessageId: posted.rootMessageId,
-                },
-                session,
-                signal: abortController.signal,
-                onReply: (replyText) => {
-                  sendFrame({ type: 'chat.updated', threadId: session.threadId })
-                  sendFrame({ type: 'assistant.reply', text: replyText })
-                },
-              })
+              if (!posted.replayed && !activeWatchers.has(posted.messageId)
+                && activeWatchers.size < VOICE_WS_MAX_WATCHERS) {
+                activeWatchers.add(posted.messageId)
+                void watchToolReplies(deps, {
+                  currentActor: currentConversationActor,
+                  anchor: {
+                    createdAt: posted.createdAt,
+                    id: posted.messageId,
+                    rootMessageId: posted.rootMessageId,
+                  },
+                  session,
+                  signal: abortController.signal,
+                  onReply: (replyText) => {
+                    sendFrame({ type: 'chat.updated', threadId: session.threadId })
+                    sendFrame({ type: 'assistant.reply', text: replyText })
+                  },
+                }).finally(() => activeWatchers.delete(posted.messageId))
+              }
               break
             }
 
@@ -426,9 +454,16 @@ export const registerVoiceStreamRoute = (
           message: error instanceof VoiceSessionError ? error.message : 'Call action failed.',
         })
       }
+    }
+
+    socket.on('message', (rawMessage, isBinary) => {
+      void handleMessage(rawMessage, isBinary).catch(() => {
+        if (socket.readyState < 2) socket.close(1011, 'Voice stream failed')
+      })
     })
 
-    socket.on('close', async () => {
+    const handleClose = async (): Promise<void> => {
+      clearTimeout(idleTimer)
       abortController.abort()
       if (finalizedCleanly) return
       try {
@@ -446,6 +481,14 @@ export const registerVoiceStreamRoute = (
       const latest = await requireRecordableSession(prisma, owner).catch(() => null)
       await closeOpenAiVoiceLedgerSession(prisma, {
         actorContext: billingContext, ledgerIdentity, session: latest ?? initialSession,
+      }).catch(() => {
+        request.log.warn({ sessionId }, 'Could not close voice ledger session on disconnect')
+      })
+    }
+
+    socket.on('close', () => {
+      void handleClose().catch(() => {
+        request.log.warn({ sessionId }, 'Voice stream close handler failed')
       })
     })
   })

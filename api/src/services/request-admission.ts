@@ -60,7 +60,10 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
     if (scheme === 'Bearer' && token) return token
   }
 
-  if (request.headers.upgrade?.toLowerCase() === 'websocket') {
+  if (
+    request.routeOptions?.config?.websocketToken === true
+    && request.headers.upgrade?.toLowerCase() === 'websocket'
+  ) {
     const query = request.query as { token?: unknown } | undefined
     if (query && typeof query.token === 'string' && query.token) return query.token
   }

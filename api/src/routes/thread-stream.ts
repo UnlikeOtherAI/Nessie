@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { sendApiError } from '../lib/api.js'
+import { API_SECURITY_HEADERS } from '../lib/security-headers.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import type { RouteDeps } from './types.js'
@@ -40,8 +41,14 @@ export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
+    if (realtimeHub.canAcceptConnection?.('thread', actorContext.actor.actorId) === false) {
+      sendApiError(reply, 429, 'REALTIME_CONNECTION_LIMIT', 'Too many concurrent thread streams')
+      return reply
+    }
+
     reply.hijack()
     reply.raw.writeHead(200, {
+      ...API_SECURITY_HEADERS,
       ...buildStreamCorsHeaders({
         origin: request.headers.origin,
         allowedOrigins: allowedCorsOrigins,

@@ -16,6 +16,7 @@ import { belongsToPageConsent } from '../../lib/android-consent'
 import { localDictation } from '../../lib/local-dictation'
 import { reportMobileFault } from '../../lib/error-reporting'
 import { installShell } from '../services/installed'
+import { parseSafeExternalUrl } from '../links/external-url'
 import { requireSessionModule } from '../session/module'
 import type { CoreLayout } from './address'
 import { AndroidScreens } from './android-screens'
@@ -125,7 +126,10 @@ const create = (layout: CoreLayout, locale: NativeLocale): RunningCore => {
       if (everything) rememberAndroidLaunch(false)
     },
     remember: () => rememberAndroidLaunch(true),
-    openOutside: url => { Linking.openURL(url).catch(report) },
+    openOutside: url => {
+      const safeUrl = parseSafeExternalUrl(url)
+      if (safeUrl) Linking.openURL(safeUrl).catch(report)
+    },
     openDictation: () => { void localDictation({ action: 'open' }).catch(report) },
     ownConsent: belongsToPageConsent,
     report,

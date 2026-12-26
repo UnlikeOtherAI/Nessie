@@ -31,9 +31,12 @@ export const readSiteAgentSessionHandoff = (
     if (token.length > 4096) return null
     const [prefix, iv, encrypted, tag, extra] = token.split('.')
     if (prefix !== PREFIX || !iv || !encrypted || !tag || extra !== undefined) return null
-    const decipher = createDecipheriv('aes-256-gcm', key(secret), Buffer.from(iv, 'base64url'))
+    const ivBuf = Buffer.from(iv, 'base64url')
+    const tagBuf = Buffer.from(tag, 'base64url')
+    if (ivBuf.length !== 12 || tagBuf.length !== 16) return null
+    const decipher = createDecipheriv('aes-256-gcm', key(secret), ivBuf, { authTagLength: 16 })
     decipher.setAAD(Buffer.from(PREFIX))
-    decipher.setAuthTag(Buffer.from(tag, 'base64url'))
+    decipher.setAuthTag(tagBuf)
     const bytes = Buffer.concat([decipher.update(Buffer.from(encrypted, 'base64url')), decipher.final()])
     const value = Scope.parse(JSON.parse(bytes.toString()))
     return value.installationId === target.installationId && value.hostOrigin === target.hostOrigin

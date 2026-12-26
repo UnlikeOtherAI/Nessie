@@ -187,5 +187,50 @@ test('GET /health returns ok', async () => {
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(response.json(), { ok: true })
+  assert.equal(response.headers['x-content-type-options'], 'nosniff')
+  assert.equal(response.headers['x-frame-options'], 'DENY')
   await app.close()
+})
+
+test('POST /v1/push caps target count and bounds concurrent upstream deliveries', async () => {
+  let inFlight = 0
+  let maxInFlight = 0
+  const sender: GatewaySender = {
+    sendApns: async () => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      inFlight -= 1
+      return result()
+    },
+    sendFcm: async () => result(),
+  }
+  const app = buildGatewayApp({ config: config(), sender, logger: false })
+  try {
+    const oversized = await app.inject({
+      method: 'POST',
+      url: '/v1/push',
+      headers: { authorization: 'Bearer secret' },
+      payload: {
+        targets: Array.from({ length: 501 }, (_, i) => ({ token: `t-${i}`, platform: 'ios' })),
+        payload: { title: 'T', body: 'B' },
+      },
+    })
+    assert.equal(oversized.statusCode, 400)
+
+    const bounded = await app.inject({
+      method: 'POST',
+      url: '/v1/push',
+      headers: { authorization: 'Bearer secret' },
+      payload: {
+        targets: Array.from({ length: 45 }, (_, i) => ({ token: `t-${i}`, platform: 'ios' })),
+        payload: { title: 'T', body: 'B' },
+      },
+    })
+    assert.equal(bounded.statusCode, 200)
+    assert.equal((bounded.json() as GatewayPushResponse).results.length, 45)
+    assert.ok(maxInFlight <= 20, `expected <= 20 concurrent sends, saw ${maxInFlight}`)
+  } finally {
+    await app.close()
+  }
 })

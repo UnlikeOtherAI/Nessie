@@ -3,6 +3,8 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { WsScope } from '@nessie/schemas'
 
+import { sendApiError } from '../lib/api.js'
+import { API_SECURITY_HEADERS } from '../lib/security-headers.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
 import { markConnected, touch } from '../services/presence.js'
 import { resolveUserChannelRealtimeScopes } from '../services/realtime-events.js'
@@ -44,6 +46,11 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
       )
       .map((scope) => scope.channelId)
 
+    if (realtimeHub.canAcceptConnection?.('user', userId) === false) {
+      sendApiError(reply, 429, 'REALTIME_CONNECTION_LIMIT', 'Too many concurrent live event streams')
+      return reply
+    }
+
     // Presence is the heartbeat alone — the stream's close handler writes
     // nothing, because a row this process stops touching goes offline by
     // itself and a hard kill would never have run the handler (audit 2.4).
@@ -51,6 +58,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
     reply.hijack()
     reply.raw.writeHead(200, {
+      ...API_SECURITY_HEADERS,
       ...buildStreamCorsHeaders({
         origin: request.headers.origin,
         allowedOrigins: allowedCorsOrigins,

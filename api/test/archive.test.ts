@@ -6,7 +6,9 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { gzipSync } from 'node:zlib'
 import { archiveFolderName } from '@nessie/schemas'
-import { archiveKind, readArchive } from '../src/lib/archive.js'
+import { archiveKind, readArchive, readArchiveEntry } from '../src/lib/archive.js'
+import { listZipEntries } from '../src/lib/zip.js'
+import AdmZip from 'adm-zip'
 
 test('archive extensions and standalone gzip', async () => {
   for (const name of ['a.zip', 'a.rar', 'a.tar', 'a.tar.gz', 'a.tgz', 'a.tar.bz2',
@@ -80,4 +82,17 @@ test('tar archives with a dot root show ordinary member paths', { skip: !hasLiba
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
+})
+
+test('readArchiveEntry previews a bounded prefix of gzip and rejects oversized zip listings', async () => {
+  const gz = gzipSync('a'.repeat(1024))
+  const preview = await readArchiveEntry('big.txt.gz', gz, 'big.txt', 100)
+  assert.deepEqual(preview, { text: 'a'.repeat(100), truncated: true })
+  assert.equal(await readArchiveEntry('big.txt.gz', gz, 'other.txt', 100), null)
+
+  const zip = new AdmZip()
+  for (let i = 0; i < 1001; i += 1) {
+    zip.addFile(`f${i}.txt`, Buffer.from('x'))
+  }
+  assert.throws(() => listZipEntries(zip.toBuffer()), /entry limit exceeded/i)
 })

@@ -175,6 +175,7 @@ export const registerAuthSecurityRoutes = (
 
     const currentSid = (await currentSessionId(request))
     const newPasswordHash = await hashPassword(body.newPassword)
+    const revokedSessionIds: string[] = []
     try {
       await prisma.$transaction(async (tx) => {
         await lockUserSessions(tx, userId)
@@ -191,6 +192,7 @@ export const registerAuthSecurityRoutes = (
         })
         await revokeUserRefreshFamilies(tx, {
           exceptSessionId: currentSid,
+          revokedSessionIds,
           userId,
         })
       }, AUTH_LOCK_TRANSACTION_OPTIONS)
@@ -200,6 +202,10 @@ export const registerAuthSecurityRoutes = (
         return reply
       }
       throw error
+    }
+    for (const sid of revokedSessionIds) {
+      deps.invalidateSessionRevocationCache?.(sid)
+      await deps.realtimeHub?.publishSessionRevocation(sid).catch(() => undefined)
     }
     return acknowledge()
   })

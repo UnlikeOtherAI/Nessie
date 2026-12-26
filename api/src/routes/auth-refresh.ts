@@ -198,7 +198,11 @@ export const registerAuthRefreshRoute = (
         || error instanceof UoaUnrecognizedRoleError
         || (error instanceof UoaSessionRefreshError && error.definitive)
       if (definitive) {
-        await revokeRefreshTokenByRaw(prisma, rawToken)
+        const revoked = await revokeRefreshTokenByRaw(prisma, rawToken)
+        if (revoked?.sessionId) {
+          deps.invalidateSessionRevocationCache?.(revoked.sessionId)
+          await deps.realtimeHub?.publishSessionRevocation(revoked.sessionId).catch(() => undefined)
+        }
         if (!frame) clearRefreshCookie(reply, config, accountSlot)
         sendApiError(
           reply,
@@ -225,6 +229,10 @@ export const registerAuthRefreshRoute = (
       throw error
     }
     if (!consumed.ok) {
+      if (consumed.revokedSessionId) {
+        deps.invalidateSessionRevocationCache?.(consumed.revokedSessionId)
+        await deps.realtimeHub?.publishSessionRevocation(consumed.revokedSessionId).catch(() => undefined)
+      }
       if (!frame) clearRefreshCookie(reply, config, accountSlot)
       sendApiError(reply, 401, 'REFRESH_INVALID', 'Refresh token is invalid or expired')
       return reply

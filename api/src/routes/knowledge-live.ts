@@ -5,6 +5,7 @@ import { collabSurfaceForPage, requestCollabPresence } from '@nessie/knowledge'
 import { COLLAB_PRESENCE_LIMITS, participantKey } from '@nessie/schemas'
 
 import { sendApiError } from '../lib/api.js'
+import { API_SECURITY_HEADERS } from '../lib/security-headers.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
 import {
   requireKnowledgePolicy,
@@ -82,8 +83,14 @@ export const registerKnowledgeLiveRoute = (
     // the rule: the space grant *and* every-version-readable.
     if (!(await access.accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
 
+    if (realtimeHub.canAcceptConnection?.('document', actorContext.actor.actorId) === false) {
+      sendApiError(reply, 429, 'REALTIME_CONNECTION_LIMIT', 'Too many concurrent document streams')
+      return reply
+    }
+
     reply.hijack()
     reply.raw.writeHead(200, {
+      ...API_SECURITY_HEADERS,
       ...buildStreamCorsHeaders({
         origin: request.headers.origin,
         allowedOrigins: allowedCorsOrigins,

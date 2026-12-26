@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import vm from 'node:vm'
-import { appReturnUrl, callbackPage } from '../src/routes/board-sources/callback-page.js'
+import { createHash } from 'node:crypto'
+import { appReturnUrl, callbackPage, callbackPageCsp } from '../src/routes/board-sources/callback-page.js'
 
 const evaluate = (origin: string | null, hasOpener: boolean) => {
   const messages: unknown[] = [], redirects: string[] = []
@@ -91,4 +92,19 @@ test('an app sign-in returns to the app with its own state and only the outcome'
   vm.runInNewContext(page.split('<script>')[1]!.split('</script>')[0]!, context)
   assert.deepEqual(redirects, [`${appReturn}&connected=trello`])
   assert.equal(new URL(redirects[0]!).searchParams.get('state'), state)
+})
+
+test('callback HTML carries no inline style attribute and emits a strict hash-pinned CSP', () => {
+  const html = callbackPage(true, '', 'https://app.nessie.test')
+  assert.ok(!html.includes('style="'))
+  const styleBody = html.split('<style>')[1]!.split('</style>')[0]!
+  const scriptBody = html.split('<script>')[1]!.split('</script>')[0]!
+  const styleHash = createHash('sha256').update(styleBody).digest('base64')
+  const scriptHash = createHash('sha256').update(scriptBody).digest('base64')
+  const csp = callbackPageCsp(html)
+  assert.ok(csp.includes("default-src 'none'"))
+  assert.ok(csp.includes(`style-src 'sha256-${styleHash}'`))
+  assert.ok(csp.includes(`script-src 'sha256-${scriptHash}'`))
+  assert.ok(csp.includes("frame-ancestors 'none'"))
+  assert.ok(!csp.includes('unsafe-inline'))
 })

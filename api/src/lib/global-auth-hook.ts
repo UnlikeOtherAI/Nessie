@@ -43,7 +43,12 @@ const bearerToken = (header: string | undefined): string | null => {
 }
 
 const websocketQueryToken = (request: FastifyRequest): string | null => {
-  if (request.headers.upgrade?.toLowerCase() !== 'websocket') return null
+  if (
+    request.routeOptions?.config?.websocketToken !== true
+    || request.headers.upgrade?.toLowerCase() !== 'websocket'
+  ) {
+    return null
+  }
   const token = (request.query as { token?: unknown } | undefined)?.token
   return typeof token === 'string' && token.trim().length > 0 ? token.trim() : null
 }
@@ -218,5 +223,11 @@ export const registerGlobalAuthHook = (
   }
 
   // Server-Timing's `admission` span is this gate, public routes included (as ~0).
-  app.addHook('preHandler', async (request, reply) => timeAdmission(() => admit(request, reply)))
+  // Fastify 5 with an async `onSend` hook requires returning `reply` when a
+  // `preHandler` sends an early error, otherwise downstream handlers still run.
+  app.addHook('preHandler', async (request, reply) => {
+    await timeAdmission(() => admit(request, reply))
+    if (reply.sent) return reply
+    return undefined
+  })
 }

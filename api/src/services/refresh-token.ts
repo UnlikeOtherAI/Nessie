@@ -215,8 +215,11 @@ export const consumeRefreshToken = async (
       }
     }
     if (presented.expiresAt.getTime() <= requestTime.getTime()) {
-      await revokeRefreshFamilyRows(tx, presented.familyId, requestTime)
-      return { kind: 'result', result: { ok: false, reason: 'expired' } }
+      const revokedSessionId = await revokeRefreshFamilyRows(tx, presented.familyId, requestTime)
+      return {
+        kind: 'result',
+        result: { ok: false, reason: 'expired', ...(revokedSessionId ? { revokedSessionId } : {}) },
+      }
     }
     if (presented.providerType !== 'uoa') {
       if (input.uoaTeamSwitch) {

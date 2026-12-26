@@ -1,9 +1,9 @@
 import { getBaseUrl } from './api-client'
 import { loadStoredAccountSlot, loadStoredToken } from './storage'
 
-export const issueSessionDebugCode = async (previousToken?: string, purpose: 'sign-in' | 'admin' = 'sign-in'): Promise<string> => {
-  const endpoint = purpose === 'admin' ? 'admin-issue' : 'issue'
-  const response = await fetch(`${getBaseUrl()}/api/auth/debug-login/${endpoint}`, {
+export const issueSessionDebugCode = async (previousToken?: string, purpose: 'admin' = 'admin'): Promise<string> => {
+  void purpose
+  const response = await fetch(`${getBaseUrl()}/api/auth/debug-login/admin-issue`, {
     method: 'POST', credentials: 'include',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${loadStoredToken() ?? ''}`,
       ...(loadStoredAccountSlot() ? { 'x-nessie-account-slot': loadStoredAccountSlot()! } : {}) },

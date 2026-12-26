@@ -42,11 +42,13 @@ export const refreshTokenSelect = {
 type RefreshFamilyStore = Pick<
   Prisma.TransactionClient,
   '$queryRaw' | 'refreshToken' | 'uoaSessionCredential'
->
+> & {
+  authSession?: Pick<Prisma.TransactionClient['authSession'], 'updateMany'>
+}
 
 export type ReplayResolution =
   | { ok: true; rawToken: string; record: RefreshTokenRecord }
-  | { ok: false; reason: 'expired' | 'reuse' }
+  | { ok: false; reason: 'expired' | 'reuse'; revokedSessionId?: string }
 
 const sameRotationFamily = (
   left: RefreshTokenRecord,
@@ -78,12 +80,30 @@ export const revokeRefreshFamilyRows = async (
   tx: RefreshFamilyStore,
   familyId: string,
   now: Date,
-): Promise<void> => {
+): Promise<string | null> => {
+  const sample = typeof tx.refreshToken.findFirst === 'function'
+    ? await tx.refreshToken.findFirst({
+      where: { familyId },
+      select: { sessionId: true, userId: true },
+    })
+    : null
   await tx.refreshToken.updateMany({
     where: { familyId, revokedAt: null },
     data: { revokedAt: now },
   })
   await tx.uoaSessionCredential.deleteMany({ where: { familyId } })
+  if (sample && tx.authSession && typeof tx.refreshToken.count === 'function') {
+    const remaining = await tx.refreshToken.count({
+      where: { userId: sample.userId, sessionId: sample.sessionId, revokedAt: null, expiresAt: { gt: now } },
+    })
+    if (remaining === 0) {
+      await tx.authSession.updateMany({
+        where: { id: sample.sessionId, userId: sample.userId, revokedAt: null },
+        data: { revokedAt: now },
+      })
+    }
+  }
+  return sample?.sessionId ?? null
 }
 
 /** Revoke every still-live token and upstream credential in one family. */
@@ -91,21 +111,20 @@ export const revokeRefreshFamily = async (
   prisma: PrismaClient,
   familyId: string,
   beforeRevoke?: BeforeRefreshFamilyRevocation,
-): Promise<void> => {
-  await prisma.$transaction(async (tx) => {
+): Promise<string | null> =>
+  prisma.$transaction(async (tx) => {
     await lockRefreshFamily(tx, familyId)
     await beforeRevoke?.(tx, familyId)
-    await revokeRefreshFamilyRows(tx, familyId, new Date())
+    return revokeRefreshFamilyRows(tx, familyId, new Date())
   }, AUTH_LOCK_TRANSACTION_OPTIONS)
-}
 
 const rejectReuse = async (
   tx: RefreshFamilyStore,
   familyId: string,
   now: Date,
 ): Promise<ReplayResolution> => {
-  await revokeRefreshFamilyRows(tx, familyId, now)
-  return { ok: false, reason: 'reuse' }
+  const revokedSessionId = await revokeRefreshFamilyRows(tx, familyId, now)
+  return { ok: false, reason: 'reuse', ...(revokedSessionId ? { revokedSessionId } : {}) }
 }
 
 /**
@@ -180,8 +199,8 @@ export const resolveReplayDescendant = async (
 ): Promise<ReplayResolution> => {
   const result = await readReplayDescendant(tx, input)
   if (!result.ok) {
-    await revokeRefreshFamilyRows(tx, input.root.familyId, input.now)
-    return result
+    const revokedSessionId = await revokeRefreshFamilyRows(tx, input.root.familyId, input.now)
+    return { ...result, ...(revokedSessionId ? { revokedSessionId } : {}) }
   }
   const { record: current, rawToken } = result
   const { now, root } = input

@@ -1,8 +1,8 @@
-import { authorizeExecutorDaemonControlCall } from '@nessie/executor-manage'
+import { authorizeExecutorDaemonControlCall, EXECUTOR_ERROR_CODES, ExecutorError } from '@nessie/executor-manage'
 import type { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
-import { LOCAL_CLI_ENGINES, LocalCliHostRequestSchema, LocalCliHostResponseSchema, type LocalCliHostRequest,
-  type LocalCliHostResponse } from '@nessie/schemas'
+import { LOCAL_CLI_ENGINES, LocalCliHostRequestSchema, LocalCliHostResponseSchema,
+  type LocalCliHostRequest, type LocalCliHostResponse } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
@@ -35,13 +35,17 @@ export const registerLocalCliHost = async (
     select: { connectionEpoch: true, custodianUserId: true, id: true, organizationId: true, revokedAt: true,
       cliWithdrawnAt: true },
   })
+  const observedAt = new Date(body.observedAt)
   if (!body.available) {
     // A withdrawal of nothing, or of a revoked host, has nothing left to fence.
     if (existing && !existing.revokedAt) {
+      const withdrawnAt = existing.cliWithdrawnAt && existing.cliWithdrawnAt > observedAt
+        ? existing.cliWithdrawnAt
+        : Number.isNaN(observedAt.getTime()) ? now : observedAt
       await tx.localInferenceHost.update({
         where: { id: existing.id },
         data: {
-          cliWithdrawnReason: body.reason ?? null, cliWithdrawnAt: existing.cliWithdrawnAt ?? now,
+          cliWithdrawnReason: body.reason ?? null, cliWithdrawnAt: withdrawnAt,
           // The old epoch's socket is refused from here on (claim, accept, heartbeat).
           ...(existing.cliWithdrawnAt ? {} : { connectionEpoch: { increment: 1 }, lastSeenAt: null }),
         },
@@ -58,6 +62,10 @@ export const registerLocalCliHost = async (
       throw new LocalCliHostUnavailableError('This engine connection was disconnected from Nessie.')
     }
     if (existing.cliWithdrawnAt) {
+      // Refuse replayed `{ available: true }` requests observed at or before withdrawal.
+      if (!Number.isNaN(observedAt.getTime()) && observedAt <= existing.cliWithdrawnAt) {
+        throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Stale engine registration rejected.')
+      }
       await tx.localInferenceHost.update({ where: { id: existing.id },
         data: { cliWithdrawnReason: null, cliWithdrawnAt: null } })
     }

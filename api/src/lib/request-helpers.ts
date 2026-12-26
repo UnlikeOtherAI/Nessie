@@ -147,43 +147,56 @@ export const createRequestHelpers = (
   ): Promise<WsScope[]> => {
     const parsedOrgId = parseOrganizationId(tenantOrganizationId)
     const parsedUserId = parseUserId(userId)
-    const normalized = withSessionTeamScope(scopes, teamId)
-    const results = await Promise.all(
-      normalized.map(async (scope): Promise<WsScope | null> => {
-        if (scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team') {
-          return scope.organizationId === parsedOrgId ? scope : null
-        }
-        if (scope.kind === 'channel') {
-          return (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId, sourceActor))
-            ? scope
-            : null
-        }
-        if (scope.kind === 'user') {
-          return scope.userId === parsedUserId && scope.organizationId === parsedOrgId ? scope : null
-        }
-        if (scope.kind === 'dashboard') {
-          return (await canAccessDashboardRealtimeEvent({
-            dashboardId: scope.dashboardId,
-            sourceActor,
-            organizationId: tenantOrganizationId,
-            teamId,
-            userId,
-          }))
-            ? scope
-            : null
-        }
-        // A connection carries its session's team: an agent's events reach only
-        // a viewer who sees that agent inside it (docs/standards/team-model.md).
-        if (scope.kind === 'agent') {
-          return (await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId, sourceActor))
-            ? scope
-            : null
-        }
-        return null
-      }),
-    )
-
-    return results.filter((scope): scope is WsScope => scope !== null)
+    const deduped: WsScope[] = []
+    const seen = new Set<string>()
+    for (const scope of withSessionTeamScope(scopes, teamId)) {
+      const key = JSON.stringify(scope)
+      if (seen.has(key)) continue
+      seen.add(key)
+      deduped.push(scope)
+      if (deduped.length >= 250) break
+    }
+    const authorizeOne = async (scope: WsScope): Promise<WsScope | null> => {
+      if (scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team') {
+        return scope.organizationId === parsedOrgId ? scope : null
+      }
+      if (scope.kind === 'channel') {
+        return (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId, sourceActor))
+          ? scope
+          : null
+      }
+      if (scope.kind === 'user') {
+        return scope.userId === parsedUserId && scope.organizationId === parsedOrgId ? scope : null
+      }
+      if (scope.kind === 'dashboard') {
+        return (await canAccessDashboardRealtimeEvent({
+          dashboardId: scope.dashboardId,
+          sourceActor,
+          organizationId: tenantOrganizationId,
+          teamId,
+          userId,
+        }))
+          ? scope
+          : null
+      }
+      // A connection carries its session's team: an agent's events reach only
+      // a viewer who sees that agent inside it (docs/standards/team-model.md).
+      if (scope.kind === 'agent') {
+        return (await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId, sourceActor))
+          ? scope
+          : null
+      }
+      return null
+    }
+    const results: WsScope[] = []
+    const BATCH_SIZE = 8
+    for (let index = 0; index < deduped.length; index += BATCH_SIZE) {
+      const batch = await Promise.all(deduped.slice(index, index + BATCH_SIZE).map(authorizeOne))
+      for (const scope of batch) {
+        if (scope !== null) results.push(scope)
+      }
+    }
+    return results
   }
 
   // Project access, inside the session's selected team: an org owner or admin

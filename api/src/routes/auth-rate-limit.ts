@@ -128,6 +128,7 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/t3/catalog',
   '/api/executor-daemon/browser-cookie-imports/pending',
   '/api/executor-daemon/browser-cookie-imports/upload',
+  '/api/executor-daemon/retained-import',
   // Connectionless team names: a signed batch read, priced like its siblings.
   '/api/executor-daemon/teams',
   '/api/executor-enrollments/submit',
@@ -167,6 +168,8 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],
   ['/api/comms/webhooks/slack', 'commsWebhookIp'],
   ['/api/comms/webhooks/google', 'commsWebhookIp'],
+  ['/api/comms/webhooks/microsoft', 'commsWebhookIp'],
+  ['/api/integrations/deepsignal/events', 'commsWebhookIp'],
   ['/api/comms/apple-business/events/inbound', 'commsWebhookIp'],
   ['/api/comms/apple-business/events/delivery', 'commsWebhookIp'],
   ['/api/comms/webhooks/meta', 'commsWebhookIp'],
@@ -211,8 +214,17 @@ export const resolveGlobalRateLimitBucket = (input: {
   if (method === 'POST' && input.routePath.startsWith(EXECUTOR_SYNC_PREFIX)) return 'executorSyncIp'
   if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
   if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
-  // The one route that answers whether a team exists at a given address.
-  if (method === 'GET' && input.routePath === '/api/hosts/team') return 'hostsTeamIp'
+  // Routes that answer whether a team or slug exists.
+  if (
+    method === 'GET'
+    && (
+      input.routePath === '/api/hosts/team'
+      || input.routePath === '/api/hosts/address'
+      || input.routePath === '/api/v1/identity/teams/slug-available'
+    )
+  ) {
+    return 'hostsTeamIp'
+  }
   if (method === 'POST') {
     const named = POST_ROUTE_BUCKETS.get(input.routePath)
     if (named) return named
@@ -239,8 +251,14 @@ export const createGlobalRateLimitCheck = (deps: {
   // request that matched no route reaches the 404 handler with no `url`; fall
   // back to the request path so such a request is still classified rather
   // than throwing.
-  const routePath = request.routeOptions?.url
-    ?? new URL(request.url, 'http://localhost').pathname
+  let routePath = request.routeOptions?.url
+  if (!routePath) {
+    try {
+      routePath = new URL(request.url, 'http://localhost').pathname
+    } catch {
+      routePath = request.url.split(/[?#]/, 1)[0] || '/'
+    }
+  }
   const bucket = resolveGlobalRateLimitBucket({
     isPublic: request.routeOptions?.config?.public === true,
     method: request.method,

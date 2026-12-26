@@ -19,6 +19,8 @@ declare module 'fastify' {
      */
     cors?: FastifyCorsOptions
     public?: boolean
+    /** Route accepts a WebSocket upgrade `?token=` query bearer when `Upgrade: websocket`. */
+    websocketToken?: boolean
     /** Read-only shell bootstrap needed to reach billing recovery; authentication still applies. */
     billingRecovery?: boolean
     /** This GET has a narrower reader for the person's own agent DM when Admin is closed. */

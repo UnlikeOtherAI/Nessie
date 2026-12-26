@@ -26,6 +26,7 @@ const code = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 const codeDigest = (token: string) => createHash('sha256').update('nessie:debug-login:v1:').update(token).digest('hex')
 const siteAgent = z.object({ installationId: z.string().uuid(), hostOrigin: z.string().url() }).strict()
 const issueSchema = z.object({ previousToken: code.optional(), siteAgent: siteAgent.optional() }).strict()
+const adminIssueSchema = z.object({ previousToken: code.optional() }).strict()
 const redeemSchema = z.object({ token: z.string().min(43).max(4096), siteAgent: siteAgent.optional() }).strict()
 
 export const registerAuthDebugLoginRoutes = (
@@ -44,12 +45,25 @@ export const registerAuthDebugLoginRoutes = (
     reply.header('Cache-Control', 'no-store')
     return guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'loginIp'), request, reply)
   }
-  const issue = async (request: FastifyRequest, reply: FastifyReply) => {
+  const issue = async (request: FastifyRequest, reply: FastifyReply, mode: 'site-agent' | 'admin') => {
     if (!(await guard(request, reply))) return reply
     const source = request.authenticatedState ?? await deps.authenticateRequest(request, reply)
     if (!source) return reply
-    const body = parseInput(issueSchema, request.body, reply)
-    if (!body) return reply
+    let previousToken: string | undefined
+    let siteAgentInput: z.infer<typeof siteAgent> | undefined
+    if (mode === 'admin') {
+      const body = parseInput(adminIssueSchema, request.body, reply)
+      if (!body) return reply
+      previousToken = body.previousToken
+    } else {
+      const body = parseInput(issueSchema, request.body, reply)
+      if (!body) return reply
+      if (!body.siteAgent) {
+        return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'This website registration is unavailable.')
+      }
+      previousToken = body.previousToken
+      siteAgentInput = body.siteAgent
+    }
     const rawToken = readRefreshCookie(request)
     const record = rawToken ? await deps.prisma.refreshToken.findUnique({
       where: { tokenHash: hashRefreshToken(rawToken) }, select: refreshTokenSelect,
@@ -69,15 +83,15 @@ export const registerAuthDebugLoginRoutes = (
         || prepared.expectedIdentity.tokenVersion !== source.claims.uoaIdentity.tokenVersion) {
         return sendApiError(reply, 403, 'SESSION_CHANGED', 'Sign in again to create a login code.')
       }
-      const installation = body.siteAgent ? await findSiteAgentInstallation(deps.prisma,
-        { publicId: body.siteAgent.installationId }) : null
-      if (body.siteAgent && (!installation
-        || !resolveSiteAgentHostOrigin(deps, installation, body.siteAgent.hostOrigin))) {
+      const installation = siteAgentInput ? await findSiteAgentInstallation(deps.prisma,
+        { publicId: siteAgentInput.installationId }) : null
+      if (siteAgentInput && (!installation
+        || !resolveSiteAgentHostOrigin(deps, installation, siteAgentInput.hostOrigin))) {
         return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'This website registration is unavailable.')
       }
       const issuedAt = Date.now()
       const grant = await upstream.issue({ configUrl: prepared.credential.configUrl,
-        refreshToken: prepared.refreshToken, previousToken: body.previousToken })
+        refreshToken: prepared.refreshToken, previousToken })
       const url = process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
         ?? request.headers.origin
       if (!url || !['http:', 'https:'].includes(new URL(url).protocol)) {
@@ -85,27 +99,27 @@ export const registerAuthDebugLoginRoutes = (
       }
       // A receiving device may use a different hostname. Preserve the issuing
       // config without putting a URL in the code or accepting one from the device.
-      if (!body.siteAgent) await deps.prisma.debugLoginRoute.create({ data: {
+      if (!siteAgentInput) await deps.prisma.debugLoginRoute.create({ data: {
         codeDigest: codeDigest(grant.token), configUrl: prepared.credential.configUrl,
         expiresAt: new Date(issuedAt + grant.expiresIn * 1000),
       } })
-      const token = body.siteAgent ? issueSiteAgentSessionHandoff({ ...body.siteAgent,
+      const token = siteAgentInput ? issueSiteAgentSessionHandoff({ ...siteAgentInput,
         subject: prepared.expectedIdentity.subject, organizationId: prepared.expectedIdentity.organizationId,
         teamId: prepared.expectedIdentity.teamId, code: grant.token, configUrl: prepared.credential.configUrl,
       }, deps.authSecret) : grant.token
-      return createApiResponse({ token, expiresIn: body.siteAgent ? 60 : grant.expiresIn, url: new URL(url).origin })
+      return createApiResponse({ token, expiresIn: siteAgentInput ? 60 : grant.expiresIn, url: new URL(url).origin })
     } catch {
-      return body.siteAgent
+      return siteAgentInput
         ? sendApiError(reply, 503, 'SITE_AGENT_SESSION_UNAVAILABLE', 'Chat could not reconnect. Please retry.')
         : sendApiError(reply, 403, 'LOGIN_CODE_UNAVAILABLE',
           'A login code could not be created. Sign in again and retry.')
     }
   }
-  app.post('/api/auth/debug-login/issue', issue)
+  app.post('/api/auth/debug-login/issue', (request, reply) => issue(request, reply, 'site-agent'))
   app.post('/api/auth/debug-login/admin-issue', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !await deps.requireSuperAdmin(actor, reply)) return reply
-    return issue(request, reply)
+    return issue(request, reply, 'admin')
   })
   app.post('/api/auth/debug-login/redeem', { config: { public: true } }, async (request, reply) => {
     if (!(await guard(request, reply))) return reply

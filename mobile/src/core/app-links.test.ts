@@ -5,6 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { answer, faults, room, settled } from './core-fixtures'
 import { approvalTeam, classifyLink, type LinkConfig, type TeamIds } from './links/classify'
+import { parseSafeExternalUrl } from './links/external-url'
 import { LinkRouter, type LinkHost } from './links/router'
 
 const CONFIG: LinkConfig = {
@@ -244,4 +245,21 @@ test('a consent a native page started is its own, and a link that is none is rep
   assert.deepEqual(did, ['sign-in', 'outside https://example.com/page'])
   assert.equal(messages().length, 1)
   assert.doesNotMatch(messages().join(), /SECRET/)
+})
+
+test('follow refuses malformed, credentialed, and control-character external URLs', () => {
+  const { router, did } = setUp()
+  for (const unsafe of [
+    'https://user:pass@example.com/path',
+    'https://example.com\\evil',
+    'https://example.com/\u0000',
+    'http://user@example.com',
+    'javascript:alert(1)',
+    'file:///etc/passwd',
+  ]) {
+    router.follow(unsafe)
+    assert.equal(parseSafeExternalUrl(unsafe), null, unsafe)
+  }
+  assert.deepEqual(did, [])
+  assert.equal(parseSafeExternalUrl('https://example.com/ok?a=1'), 'https://example.com/ok?a=1')
 })

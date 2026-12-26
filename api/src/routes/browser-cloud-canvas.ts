@@ -91,7 +91,8 @@ export const registerBrowserCloudCanvasRoutes = (
   const touchSession = deps.browserCanvasOperations?.touchResumedSession ?? touchResumedSession
   const withControlLock = deps.browserCanvasOperations?.withCloudBrowserSessionControlLock
     ?? withCloudBrowserSessionControlLock
-  app.get('/api/v1/executors/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
+  app.get('/api/v1/executors/browser-sessions/:sessionId/canvas',
+    { websocket: true, config: { websocketToken: true } }, async (socket, request) => {
     let actorContext = request.actorContext
     const { sessionId } = routeParams(request.params, 'sessionId')
     const watchOnly = isWatchOnly(request.query)

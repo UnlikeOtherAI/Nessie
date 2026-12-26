@@ -187,7 +187,7 @@ type RefreshSessionTransaction = Pick<
 /** Revoke matching local families and erase their encrypted UOA credentials. */
 export const revokeUserRefreshFamilies = async (
   tx: RefreshSessionTransaction,
-  input: { exceptSessionId?: string | null; userId: string },
+  input: { exceptSessionId?: string | null; userId: string; revokedSessionIds?: string[] },
 ): Promise<number> => {
   await lockUserSessions(tx, input.userId)
   const sessionFilter = input.exceptSessionId
@@ -195,10 +195,12 @@ export const revokeUserRefreshFamilies = async (
     : {}
   const families = await tx.refreshToken.findMany({
     where: { userId: input.userId, ...sessionFilter },
-    select: { familyId: true },
+    select: { familyId: true, sessionId: true },
     distinct: ['familyId'],
   })
   const familyIds = families.map((row) => row.familyId).sort()
+  const sessionIds = [...new Set(families.map((row) => row.sessionId))]
+  if (input.revokedSessionIds) input.revokedSessionIds.push(...sessionIds)
   for (const familyId of familyIds) {
     await lockRefreshFamily(tx, familyId)
   }

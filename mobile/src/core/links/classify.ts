@@ -2,6 +2,7 @@ import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
 import { isAdminDocumentUrl } from '../../lib/admin-url'
 import { isNativeAuthCallbackUrl } from '../../lib/external-auth-result'
 import { pathnameOf, queryOf } from '../navigation/address'
+import { parseSafeExternalUrl } from './external-url'
 
 export type LinkConfig = {
   app: 'nessie' | 'family'
@@ -44,12 +45,11 @@ export const classifyLink = (value: string, config: LinkConfig): Link => {
       : { kind: 'open', address: hosted.path }
   }
   // The parser refuses more than unknown sections: a control character or a password in a link is no link.
-  if (value.length > 4096 || /[\\\u0000-\u001f\u007f]/.test(value)) return REFUSED
-  let url: URL
-  try { url = new URL(value) } catch { return REFUSED }
-  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return REFUSED
+  const safeHref = parseSafeExternalUrl(value)
+  if (!safeHref) return REFUSED
+  const url = new URL(safeHref)
   return isAdminDocumentUrl(value, config.adminUrl) ? { kind: 'open', address: addressIn(url, config.adminUrl) }
-    : { kind: 'outside', url: url.href }
+    : { kind: 'outside', url: safeHref }
 }
 
 export type TeamIds = { organizationId: string; teamId: string }

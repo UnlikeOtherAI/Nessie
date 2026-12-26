@@ -142,7 +142,11 @@ export const registerAuthUoaTeamRoute = (
         || error instanceof UoaLocalSessionBindingError
         || (error instanceof UoaSessionRefreshError && error.definitive)
       if (definitive) {
-        await revokeRefreshTokenByRaw(prisma, rawToken)
+        const revoked = await revokeRefreshTokenByRaw(prisma, rawToken)
+        if (revoked?.sessionId) {
+          deps.invalidateSessionRevocationCache?.(revoked.sessionId)
+          await deps.realtimeHub?.publishSessionRevocation(revoked.sessionId).catch(() => undefined)
+        }
         clearRefreshCookie(reply, config)
         sendApiError(
           reply,
@@ -169,6 +173,10 @@ export const registerAuthUoaTeamRoute = (
       throw error
     }
     if (!consumed.ok) {
+      if (consumed.revokedSessionId) {
+        deps.invalidateSessionRevocationCache?.(consumed.revokedSessionId)
+        await deps.realtimeHub?.publishSessionRevocation(consumed.revokedSessionId).catch(() => undefined)
+      }
       clearRefreshCookie(reply, config)
       sendApiError(
         reply,

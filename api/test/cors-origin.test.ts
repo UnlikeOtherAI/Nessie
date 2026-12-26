@@ -248,3 +248,31 @@ test('no base domain configured admits no team hostnames at all', async () => {
     false,
   )
 })
+
+test('reserved platform subdomains are refused as tenant origins', async () => {
+  for (const origin of [
+    'https://api.nessie.works',
+    'https://app.nessie.works',
+    'https://www.nessie.works',
+    'https://family.nessie.works',
+    'https://mailout.nessie.works',
+    'https://team.api.nessie.works',
+    'https://team.mailout.nessie.works',
+  ]) {
+    assert.equal(
+      await checkOrigin({ mode: 'hosted', origin, teamHostBaseDomain: TEAM_HOST_BASE }),
+      false,
+      origin,
+    )
+    assert.deepEqual(
+      buildStreamCorsHeaders({
+        allowedOrigins: new Set(),
+        mode: 'hosted',
+        origin,
+        teamHostBaseDomain: TEAM_HOST_BASE,
+      }),
+      {},
+      origin,
+    )
+  }
+})

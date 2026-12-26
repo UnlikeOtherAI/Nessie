@@ -114,7 +114,10 @@ export const createDocumentLane = (input: {
             return await input.canAccessKnowledgePage({ ...actor, pageId })
           } catch { return false }
         },
-        input.now ? { now: input.now } : {},
+        {
+          ...(input.now ? { now: input.now } : {}),
+          ...(connection.uoaIdentity ? { ttlMs: 0 } : {}),
+        },
       )
       gates.set(connection, gate)
     }

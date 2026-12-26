@@ -73,7 +73,7 @@ export class LinkRouter {
     const link = classifyLink(url, this.config)
     if (link.kind === 'open') this.arrive(link.address)
     else if (link.kind === 'team') this.whenSignedIn(() => this.openTeam(link))
-    else if (/^https?:/i.test(url)) this.host.openOutside(url)
+    else if (link.kind === 'outside') this.host.openOutside(link.url)
   }
 
   /** Somebody is signed in, so what waited for that can go on. */

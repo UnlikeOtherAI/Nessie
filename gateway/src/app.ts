@@ -31,6 +31,53 @@ interface DeliveryObservations {
   throttled: boolean
 }
 
+export const MAX_PUSH_TARGETS = 500
+const MAX_DISPATCH_CONCURRENCY = 20
+const RATE_LIMIT_WINDOW_MS = 60_000
+const RATE_LIMIT_MAX_REQUESTS = 600
+const RATE_LIMIT_MAX_BUCKETS = 10_000
+
+const createGatewayRateLimiter = (
+  maxRequests = RATE_LIMIT_MAX_REQUESTS,
+  windowMs = RATE_LIMIT_WINDOW_MS,
+) => {
+  const buckets = new Map<string, number[]>()
+  return (key: string, now = Date.now()): boolean => {
+    const cutoff = now - windowMs
+    const existing = buckets.get(key)
+    const active = existing ? existing.filter((ts) => ts > cutoff) : []
+    if (active.length >= maxRequests) {
+      buckets.set(key, active)
+      return false
+    }
+    active.push(now)
+    if (!existing && buckets.size >= RATE_LIMIT_MAX_BUCKETS) {
+      const oldestKey = buckets.keys().next().value
+      if (oldestKey !== undefined) buckets.delete(oldestKey)
+    }
+    buckets.set(key, active)
+    return true
+  }
+}
+
+const mapWithConcurrency = async <T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> => {
+  const results = new Array<R>(items.length)
+  let cursor = 0
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor
+      cursor += 1
+      results[index] = await worker(items[index]!)
+    }
+  })
+  await Promise.all(runners)
+  return results
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -87,6 +134,9 @@ const parseRequestBody = (body: unknown): ValidationResult => {
   if (!isRecord(body)) return { ok: false, error: 'body must be a JSON object' }
   if (!Array.isArray(body.targets)) {
     return { ok: false, error: 'targets must be an array' }
+  }
+  if (body.targets.length > MAX_PUSH_TARGETS) {
+    return { ok: false, error: `targets may contain at most ${MAX_PUSH_TARGETS} entries` }
   }
   const targets: GatewayPushTarget[] = []
   for (const [index, target] of body.targets.entries()) {
@@ -164,11 +214,26 @@ const sendTarget = async (
 export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayAppOptions) => {
   const app = Fastify({ logger })
   const observeProvider = createProviderOutageTracker()
+  const allowPushRequest = createGatewayRateLimiter()
+
+  app.addHook('onSend', async (_request, reply, payload) => {
+    reply.header('X-Content-Type-Options', 'nosniff')
+    reply.header('X-Frame-Options', 'DENY')
+    reply.header('Referrer-Policy', 'no-referrer')
+    reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+    reply.removeHeader('X-Powered-By')
+    return payload
+  })
 
   app.setErrorHandler((error, request, reply) => {
     const candidate = error && typeof error === 'object' && 'statusCode' in error ? error.statusCode : undefined
     const status = typeof candidate === 'number' && Number.isInteger(candidate) ? candidate : 500
-    if (status >= 400 && status < 500) return reply.status(status).send(error)
+    if (status >= 400 && status < 500) {
+      return reply.status(status).send({
+        error: status === 413 ? 'payload_too_large' : 'invalid_request',
+        message: status === 413 ? 'Request payload is too large' : 'Invalid request',
+      })
+    }
     const statusCode = status >= 500 && status <= 599 ? status : 500
 
     const route = request.routeOptions.url
@@ -190,6 +255,9 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
   app.get('/health', { config: { public: true } }, async () => ({ ok: true }))
 
   app.post('/v1/push', async (request, reply) => {
+    if (!allowPushRequest(request.ip)) {
+      return reply.status(429).send({ error: 'rate_limited' })
+    }
     const authorization = Array.isArray(request.headers.authorization)
       ? request.headers.authorization[0]
       : request.headers.authorization
@@ -207,10 +275,10 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
     const pushRequest = parsed.request
 
     const observations = new Map<GatewayProvider, DeliveryObservations>()
-    const results = await Promise.all(
-      pushRequest.targets.map((target) =>
-        sendTarget(target, pushRequest.payload, config, sender, observations),
-      ),
+    const results = await mapWithConcurrency(
+      pushRequest.targets,
+      MAX_DISPATCH_CONCURRENCY,
+      (target) => sendTarget(target, pushRequest.payload, config, sender, observations),
     )
     for (const [provider, { healthy, unavailable, throttled }] of observations) {
       observeProvider(provider, healthy ? 'healthy' : unavailable ? 'unavailable' : 'irrelevant')

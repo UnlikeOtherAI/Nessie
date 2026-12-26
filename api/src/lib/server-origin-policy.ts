@@ -1,6 +1,7 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 
 import { localAdminOrigins } from './local-admin.js'
+import { parseTenantHost } from '../services/tenant-host-parser.js'
 import type { AppConfig } from './server-context.js'
 
 const localWebOrigins = new Set([
@@ -59,17 +60,13 @@ const isTeamHostOrigin = (origin: string, baseDomain: string | undefined): boole
   } catch {
     return false
   }
-  if (url.protocol !== 'https:' || url.port) return false
+  if (url.origin !== origin || url.protocol !== 'https:' || url.port || url.username || url.password) {
+    return false
+  }
 
   const base = baseDomain.trim().toLowerCase().replace(/^\.+|\.+$/g, '')
-  const host = url.hostname.toLowerCase()
-  if (!base || !host.endsWith(`.${base}`)) return false
-
-  const prefix = host.slice(0, -(base.length + 1))
-  const labels = prefix.split('.')
-  if (labels.length !== 1 && labels.length !== 2) return false
-
-  return labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
+  if (!base) return false
+  return parseTenantHost(url.hostname, base) !== null
 }
 
 export const parseOriginList = (

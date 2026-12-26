@@ -4,8 +4,14 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { WsClientMessageSchema, type WsScope } from '@nessie/schemas'
+import { RealtimeCapacityError } from '../realtime/hub.js'
 import { buildSnapshotForScopes } from '../services/agents.js'
 import type { RouteDeps } from './types.js'
+
+const MAX_WS_QUEUED_FRAMES = 16
+const MAX_WS_FRAMES_PER_WINDOW = 60
+const WS_FRAME_WINDOW_MS = 10_000
+const MAX_WS_SCOPES = 250
 
 export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const {
@@ -15,7 +21,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     createAgentVisibilityScope,
   } = deps
 
-  app.get('/api/v1/messaging/activity', { websocket: true }, (socket, request) => {
+  app.get('/api/v1/messaging/activity', { websocket: true, config: { websocketToken: true } }, (socket, request) => {
     const actorContext = request.actorContext
     if (!actorContext) {
       socket.close(4001, 'Authentication required')
@@ -25,23 +31,36 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const userId = actorContext.actor.actorId
     const tenantOrganizationId = actorContext.tenant.organizationId
     const teamId = selectedTeamIdOf(actorContext.tenant)
-    const wsConnection = realtimeHub.registerWsConnection({
-      organizationId: tenantOrganizationId,
-      sessionId: actorContext.actionContext.sessionId ?? undefined,
-      teamId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-      userId,
-      send: (message) => {
-        sendJson(message)
-      },
-      // Lets a drain close this socket with 1012 ("service restart") — the hub
-      // tracks the connection but never sees the socket.
-      close: (code, reason) => {
-        socket.close(code, reason)
-      },
-    })
+    let wsConnection: ReturnType<typeof realtimeHub.registerWsConnection>
+    try {
+      wsConnection = realtimeHub.registerWsConnection({
+        organizationId: tenantOrganizationId,
+        sessionId: actorContext.actionContext.sessionId ?? undefined,
+        teamId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId,
+        send: (message) => {
+          sendJson(message)
+        },
+        // Lets a drain close this socket with 1012 ("service restart") — the hub
+        // tracks the connection but never sees the socket.
+        close: (code, reason) => {
+          socket.close(code, reason)
+        },
+      })
+    } catch (error) {
+      if (error instanceof RealtimeCapacityError) {
+        socket.close(1008, 'Too many concurrent activity streams')
+        return
+      }
+      throw error
+    }
     let currentScopes: WsScope[] = []
     let idleTimer: NodeJS.Timeout
+    let closed = false
+    const frameTimes: number[] = []
+    const pendingFrames: Buffer[] = []
+    let processingQueue = false
 
     const resetIdleTimer = () => {
       clearTimeout(idleTimer)
@@ -85,10 +104,11 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
         return
       }
 
-      const nextScopes =
+      const nextScopes = (
         parsed.data.type === 'set_subscriptions'
           ? parsed.data.scopes
           : [...currentScopes, ...parsed.data.scopes]
+      ).slice(0, MAX_WS_SCOPES)
 
       let reader = actorContext
       if (reader.actionContext.uoaIdentity) {
@@ -113,14 +133,41 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
         snapshot,
       })
     }
+    const drainQueue = async (): Promise<void> => {
+      processingQueue = true
+      try {
+        while (!closed && pendingFrames.length > 0) {
+          const next = pendingFrames.shift()
+          if (!next) break
+          await onMessage(next)
+        }
+      } finally {
+        processingQueue = false
+      }
+    }
+
     socket.on('message', (rawMessage: Buffer) => {
-      void onMessage(rawMessage).catch((error: unknown) => {
-        captureApiFault(error, 'websocket', 'activity_message_failed', request)
-        if (socket.readyState < 2) socket.close(1011, 'Activity stream unavailable')
-      })
+      const now = Date.now()
+      while (frameTimes.length > 0 && now - frameTimes[0]! > WS_FRAME_WINDOW_MS) {
+        frameTimes.shift()
+      }
+      if (frameTimes.length >= MAX_WS_FRAMES_PER_WINDOW || pendingFrames.length >= MAX_WS_QUEUED_FRAMES) {
+        sendJson({ type: 'error', code: 'RATE_LIMITED', message: 'Too many WebSocket messages' })
+        return
+      }
+      frameTimes.push(now)
+      pendingFrames.push(rawMessage)
+      if (!processingQueue) {
+        void drainQueue().catch((error: unknown) => {
+          captureApiFault(error, 'websocket', 'activity_message_failed', request)
+          if (socket.readyState < 2) socket.close(1011, 'Activity stream unavailable')
+        })
+      }
     })
 
     socket.on('close', () => {
+      closed = true
+      pendingFrames.length = 0
       clearTimeout(idleTimer)
       realtimeHub.removeWsConnection(wsConnection)
     })

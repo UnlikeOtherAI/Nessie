@@ -24,17 +24,53 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
   entitlementOverrides: ResolveLiveEntitlementsDeps = {}): void => {
   const entitlementDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...entitlementOverrides }
   registerKelpieHostRoutes(app, deps, entitlementDeps)
+  const MAX_AUTH_SOCKETS = 256
+  const MAX_PENDING_SOCKETS = 64
+  const MAX_PENDING_PER_IP = 4
   const sockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
+  const pendingSockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
+  const pendingByIp = new Map<string, number>()
+  const releasePending = (socket: Parameters<typeof attachKelpieSocket>[0], ip: string): void => {
+    if (!pendingSockets.delete(socket)) return
+    const remaining = (pendingByIp.get(ip) ?? 1) - 1
+    if (remaining <= 0) pendingByIp.delete(ip)
+    else pendingByIp.set(ip, remaining)
+  }
   app.get('/api/kelpie/connect', { websocket: true, config: { public: true } }, (socket, request) => {
-    if (request.url.includes('?') || !process.env.KELPIE_CONNECT_RESOURCE?.trim() || sockets.size >= 256) {
+    const ip = request.ip || 'unknown'
+    const pendingForIp = pendingByIp.get(ip) ?? 0
+    if (
+      request.url.includes('?')
+      || !process.env.KELPIE_CONNECT_RESOURCE?.trim()
+      || pendingSockets.size >= MAX_PENDING_SOCKETS
+      || pendingForIp >= MAX_PENDING_PER_IP
+      || sockets.size >= MAX_AUTH_SOCKETS
+    ) {
       socket.close(1008, 'Kelpie connection unavailable.'); return
     }
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-    attachKelpieSocket(socket, { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing, onTerminal,
-      authorizeDispatch: jobId => authorizeKelpieDispatch(deps.prisma, jobId, policyAllows, entitlementDeps) })
+    pendingSockets.add(socket)
+    pendingByIp.set(ip, pendingForIp + 1)
+    socket.on('close', () => {
+      releasePending(socket, ip)
+      sockets.delete(socket)
+    })
+    attachKelpieSocket(socket, {
+      prisma: deps.prisma,
+      encryptionKeyRing: deps.encryptionKeyRing,
+      onTerminal,
+      onAuthenticated: () => {
+        releasePending(socket, ip)
+        if (sockets.size >= MAX_AUTH_SOCKETS) return false
+        sockets.add(socket)
+        return true
+      },
+      authorizeDispatch: jobId => authorizeKelpieDispatch(deps.prisma, jobId, policyAllows, entitlementDeps),
+    })
   })
-  app.addHook('onClose', async () => { for (const socket of sockets) socket.close(1001, 'Server restarting.') })
+  app.addHook('onClose', async () => {
+    for (const socket of pendingSockets) socket.close(1001, 'Server restarting.')
+    for (const socket of sockets) socket.close(1001, 'Server restarting.')
+  })
   app.get('/api/v1/integrations/kelpie/devices', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

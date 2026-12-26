@@ -8,6 +8,7 @@ import { createInflateRaw, crc32 } from 'node:zlib'
 export const ZIP_LIST_MAX_BYTES = 64 * 1024 * 1024
 // Inline-preview a single text entry up to this size (decompressed).
 export const ZIP_ENTRY_PEEK_MAX_BYTES = 256 * 1024
+export const MAX_ZIP_ENTRIES = 1000
 
 const TEXT_ENTRY_EXT = new Set([
   'txt', 'md', 'markdown', 'csv', 'tsv', 'json', 'xml', 'yml', 'yaml', 'log',
@@ -29,14 +30,19 @@ const entryIsText = (name: string): boolean => {
 }
 
 // List a zip's entries from its central directory (no extraction to disk).
-export const listZipEntries = (buffer: Buffer): ZipEntry[] =>
-  new AdmZip(buffer).getEntries().map((entry) => ({
+export const listZipEntries = (buffer: Buffer): ZipEntry[] => {
+  const entries = new AdmZip(buffer).getEntries()
+  if (entries.length > MAX_ZIP_ENTRIES) {
+    throw new Error('ZIP entry limit exceeded')
+  }
+  return entries.map((entry) => ({
     name: entry.entryName,
     size: entry.header.size,
     compressedSize: entry.header.compressedSize,
     isDirectory: entry.isDirectory,
     isText: !entry.isDirectory && entryIsText(entry.entryName),
   }))
+}
 
 // Decompress a single text entry (only that entry, not the whole archive),
 // capped. Returns null when the entry is missing or a directory.

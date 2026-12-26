@@ -36,7 +36,9 @@ export const verifyExecutorDaemonChallenge = (
   secret: string,
   now = new Date(),
 ): boolean => {
-  const [payload, signature] = challenge.split('.')
+  const parts = challenge.split('.')
+  if (parts.length !== 2) return false
+  const [payload, signature] = parts
   // Same base64url wire form as before; the comparison is the shared verifier
   // (2026-09-05 review, F5-2) rather than a fourth local timing-safe compare.
   if (

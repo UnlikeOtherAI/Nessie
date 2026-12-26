@@ -168,7 +168,7 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
   // ─── Unauthenticated insight webhook receiver ─────────────────────────────
   app.post(
     '/api/integrations/deepsignal/events',
-    { config: { public: true } },
+    { bodyLimit: 64 * 1024, config: { public: true } },
     async (request, reply) => {
       if (!isJsonContentType(request)) {
         sendApiError(reply, 415, 'UNSUPPORTED_MEDIA_TYPE', 'Expected application/json')

@@ -32,6 +32,7 @@ import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerNativeDeltaHook } from './lib/native-delta/hook.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
+import { API_SECURITY_HEADERS } from './lib/security-headers.js'
 import { createLifecycleState } from './lifecycle.js'
 import { createRealtimeHub } from './realtime/hub.js'
 import { runReconcile } from './db/reconcile-cli.js'
@@ -260,11 +261,9 @@ export const buildApp = async (
   // so realtime is unaffected. `Cross-Origin-Resource-Policy: cross-origin` is
   // required so the admin, served from a different origin, can read responses.
   app.addHook('onSend', async (_request, reply, payload) => {
-    reply.header('X-Content-Type-Options', 'nosniff')
-    reply.header('X-Frame-Options', 'DENY')
-    reply.header('Referrer-Policy', 'no-referrer')
-    reply.header('Cross-Origin-Resource-Policy', 'cross-origin')
-    reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+    for (const [name, value] of Object.entries(API_SECURITY_HEADERS)) {
+      reply.header(name, value)
+    }
     reply.removeHeader('X-Powered-By')
     return payload
   })

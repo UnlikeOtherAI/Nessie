@@ -10,6 +10,7 @@ import { validateKelpieTicket, type KelpieTicketIdentity } from './kelpie-ticket
 export type KelpieSocketDeps = {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; onTerminal: KelpieTerminalHook;
   validateTicket?: (ticket: string) => Promise<KelpieTicketIdentity>;
+  onAuthenticated?: () => boolean;
   authorizeDispatch: (jobId: string) => Promise<boolean>;
 }
 /** Per-socket memory carries only a credential, serialization and liveness; all jobs/fences live in Postgres. */
@@ -60,6 +61,10 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
         if (hello.capabilities.includes('browser.present.v1') && (next.source !== 'embedded'
           || !['macos', 'windows'].includes(hello.platform))) throw new Error('Embedded desktop required')
         if (closed) return
+        if (deps.onAuthenticated && !deps.onAuthenticated()) {
+          close(1008)
+          return
+        }
         identity = next; ticket = hello.ticket; validatedAt = Date.now()
         connection = await claimKelpieConnection(deps.prisma, next, hello)
         if (closed) {
@@ -97,7 +102,7 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
   })
   const interval = setInterval(() => {
     if (identity && identity.expiresAt <= Date.now()) { close(); return }
-    if (Date.now() - lastHeartbeatAt > (connection ? KELPIE_LIVENESS_MS : 10_000)) { close(); return }
+    if (Date.now() - lastHeartbeatAt > (connection ? KELPIE_LIVENESS_MS : 4_000)) { close(); return }
     enqueue(async () => {
       if (!connection) return
       await revalidate()

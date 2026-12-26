@@ -35,5 +35,20 @@ const expandIPv6Hextets = (ip: string): string[] => {
  */
 export const canonicalizeIpIdentity = (ip: string): string => {
   if (!isIPv6(ip)) return ip
-  return `${expandIPv6Hextets(ip).slice(0, 4).join(':')}::/64`
+  const hextets = expandIPv6Hextets(ip)
+  const leadZero4 = hextets[0] === '0000' && hextets[1] === '0000'
+    && hextets[2] === '0000' && hextets[3] === '0000'
+  // Unwrap IPv4-mapped IPv6 (`::ffff:a.b.c.d`) back to its individual IPv4
+  // address so dual-stack listeners never collapse all IPv4 clients into ::/64.
+  if (leadZero4 && hextets[4] === '0000' && hextets[5] === 'ffff') {
+    const hi = Number.parseInt(hextets[6] ?? '0', 16)
+    const lo = Number.parseInt(hextets[7] ?? '0', 16)
+    return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`
+  }
+  // Keep IPv6 loopback distinct rather than collapsing into 0000:...::/64.
+  if (leadZero4 && hextets[4] === '0000' && hextets[5] === '0000'
+    && hextets[6] === '0000' && hextets[7] === '0001') {
+    return '::1'
+  }
+  return `${hextets.slice(0, 4).join(':')}::/64`
 }

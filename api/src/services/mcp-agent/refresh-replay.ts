@@ -2,7 +2,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 
 import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
-import { hashAgentCredential, type MintedAgentCredential } from './agent-credential.js'
+import {
+  connectionAuthorityOptions,
+  hashAgentCredential,
+  type MintedAgentCredential,
+} from './agent-credential.js'
+import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { matchesMcpAudience } from './resource.js'
 
 /**
@@ -48,9 +54,13 @@ export const answerRetiredRefreshToken = async (
   presentedHash: string,
   clientId: string | null,
   resourceTeamId?: string | null, resourceOrigin?: string, asked?: readonly string[],
-): Promise<{ kind: 'issued'; credential: MintedAgentCredential } | { kind: 'invalid_grant' | 'invalid_scope' }> => {
+  authorize = authorizeUoaRequest,
+): Promise<
+  | { kind: 'issued'; credential: MintedAgentCredential }
+  | { kind: 'invalid_grant' | 'invalid_scope' | 'temporarily_unavailable' }
+> => {
   const retired = await prisma.agentRefreshTokenRetirement.findUnique({ where: { hash: presentedHash },
-    include: { credential: true } })
+    include: { credential: { include: { _count: { select: { teams: true } } } } } })
   if (!retired || retired.credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
   const credential = retired.credential
   if (resourceOrigin && !matchesMcpAudience(credential.resourceOrigin, resourceOrigin)) {
@@ -68,6 +78,17 @@ export const answerRetiredRefreshToken = async (
     if ((asked?.length ?? 0) !== current.length || current.some(scope => !asked?.includes(scope))) {
       return { kind: 'invalid_scope' }
     }
+    const authority = await readDelegatedCredentialAuthority(prisma as PrismaClient, {
+      userId: credential.userId,
+      organizationId: credential.organizationId,
+      teamId: credential.teamId,
+      identity: credential.uoaIdentity,
+      tokenVersion: credential.tokenVersion,
+      ...connectionAuthorityOptions(prisma as PrismaClient, credential),
+      ...(deps ? { grant: { deps, touch: credential.allTeams || credential._count.teams === 0 } } : {}),
+    }, authorize)
+    if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
+    if (authority.status !== 'allowed') return { kind: 'invalid_grant' }
     return { kind: 'issued', credential: { credential, ...successor } }
   }
   if (Date.now() - retired.retiredAt.getTime() <= REFRESH_REUSE_LEEWAY_MS) return { kind: 'invalid_grant' }

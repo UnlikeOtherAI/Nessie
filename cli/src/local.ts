@@ -1,5 +1,6 @@
 import { recoverLocalUploads } from './local-storage-recovery.js'
 import { spawn, spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import {
   closeSync,
@@ -365,6 +366,33 @@ const waitForPostgresReady = async (
   throw new Error(`Timed out waiting for Postgres readiness at ${new URL(databaseUrl).host}`)
 }
 
+const LEGACY_LOCAL_DEV_SECRET = 'nessie-local-dev-secret'
+
+export const resolveLocalAuthSecret = (
+  configuredSecret: string | undefined,
+  configPath: string,
+): string => {
+  const trimmed = configuredSecret?.trim()
+  if (trimmed && trimmed !== LEGACY_LOCAL_DEV_SECRET) {
+    return trimmed
+  }
+  if (existsSync(configPath)) {
+    try {
+      const existing = JSON.parse(readFileSync(configPath, 'utf8')) as { auth?: { secret?: unknown } }
+      if (
+        typeof existing.auth?.secret === 'string'
+        && existing.auth.secret.length >= 16
+        && existing.auth.secret !== LEGACY_LOCAL_DEV_SECRET
+      ) {
+        return existing.auth.secret
+      }
+    } catch {
+      // Unreadable or malformed config file — generate a fresh secret below.
+    }
+  }
+  return randomBytes(32).toString('base64url')
+}
+
 const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfig => {
   const baseConfig = loadConfig({
     argv: [],
@@ -386,7 +414,7 @@ const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfi
     auth: {
       ...baseConfig.auth,
       autoRedirectToSso: false,
-      secret: baseConfig.auth.secret ?? 'nessie-local-dev-secret',
+      secret: resolveLocalAuthSecret(baseConfig.auth.secret, paths.configPath),
       providers: [],
     },
     database: {
