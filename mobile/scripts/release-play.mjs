@@ -1,6 +1,7 @@
 // Signs an Android bundle with the Play upload key and puts it on a testing track of Google Play. Nobody signs in to
 // Play Console: a service account does it, and gcloud makes it a token of fifteen minutes
-// (docs/running-the-apps/mobile.md#google-play).
+// (docs/running-the-apps/mobile.md#google-play). With no NESSIE_ANDROID_KEYSTORE_PATH the bundle was signed on the
+// machine that keeps the upload key, and is sent as it is: Play takes no other signature.
 //
 //   node mobile/scripts/release-play.mjs <bundle.aab> [track, internal unless said] [draft]
 import { execFileSync } from 'node:child_process'
@@ -21,17 +22,20 @@ const need = name => {
 const config = fileURLToPath(new URL('../app.json', import.meta.url))
 const { version, android } = JSON.parse(readFileSync(config, 'utf8')).expo
 
-// Whatever signed the bundle where it was built gives way to the upload key, which stays on this machine.
-const bundle = join(source, '..', `Nessie-${version}-${android.versionCode}-play.aab`)
-rmSync(bundle, { force: true })
-copyFileSync(source, bundle)
-const names = execFileSync('unzip', ['-Z1', bundle], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n')
-const signatures = names.filter(name => /^META-INF\/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))$/.test(name))
-if (signatures.length) execFileSync('zip', ['-q', '-d', bundle, ...signatures])
-execFileSync('jarsigner', ['-keystore', need('NESSIE_ANDROID_KEYSTORE_PATH'),
-  '-storepass:env', 'NESSIE_ANDROID_KEYSTORE_PASSWORD', '-keypass:env', 'NESSIE_ANDROID_KEY_PASSWORD',
-  '-sigalg', 'SHA256withRSA', '-digestalg', 'SHA-256', bundle, need('NESSIE_ANDROID_KEY_ALIAS')],
-{ stdio: ['ignore', 'ignore', 'inherit'] })
+let bundle = source
+if (process.env.NESSIE_ANDROID_KEYSTORE_PATH) {
+  // Whatever signed the bundle where it was built gives way to the upload key, which stays on this machine.
+  bundle = join(source, '..', `Nessie-${version}-${android.versionCode}-play.aab`)
+  rmSync(bundle, { force: true })
+  copyFileSync(source, bundle)
+  const names = execFileSync('unzip', ['-Z1', bundle], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n')
+  const signatures = names.filter(name => /^META-INF\/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))$/.test(name))
+  if (signatures.length) execFileSync('zip', ['-q', '-d', bundle, ...signatures])
+  execFileSync('jarsigner', ['-keystore', need('NESSIE_ANDROID_KEYSTORE_PATH'),
+    '-storepass:env', 'NESSIE_ANDROID_KEYSTORE_PASSWORD', '-keypass:env', 'NESSIE_ANDROID_KEY_PASSWORD',
+    '-sigalg', 'SHA256withRSA', '-digestalg', 'SHA-256', bundle, need('NESSIE_ANDROID_KEY_ALIAS')],
+  { stdio: ['ignore', 'ignore', 'inherit'] })
+}
 execFileSync('jarsigner', ['-verify', bundle], { stdio: ['ignore', 'ignore', 'inherit'] })
 
 async function ask(url, token, method = 'GET', body, type = 'application/json') {
