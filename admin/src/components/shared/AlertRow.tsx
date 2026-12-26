@@ -1,5 +1,6 @@
 import i18n from '../../i18n/i18n'
 import type { UserAlertRecord } from '../../facades/alerts/hooks'
+import { ownDays } from '../../lib/local-datetime'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import { useTranslation } from 'react-i18next'
 import { formatDateTime, formatDay, formatRelativeTime } from '../../i18n/formatters'
@@ -232,7 +233,7 @@ const describeAlert = (
     const shift = alert.calendarShift
     if (!shift) return translate('alertRow.calendarShift.unknown')
     const language = locale ?? 'en-GB'
-    const when = shift.allDay ? formatDay(shift.start, language) : formatDateTime(shift.start, language)
+    const when = shift.allDay ? formatDay(ownDays(shift).start, language) : formatDateTime(shift.start, language)
     const what = [shift.title, when, shift.where].filter(Boolean).join(' · ')
     const said = shift.count > 1
       ? translate('alertRow.calendarShift.andMore', { more: String(shift.count - 1), what }) : what

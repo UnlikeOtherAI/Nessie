@@ -75,8 +75,9 @@ internal data class FamilyEntryDraft(
         }
 
         fun of(event: JSONObject): FamilyEntryDraft {
-            val first = FamilyDay.instant(event.text("start")) ?: Date()
-            val last = FamilyDay.instant(event.text("end")) ?: first
+            val span = calendarEventInterval(event)
+            val first = span?.start ?: Date()
+            val last = span?.end ?: first
             val allDay = event.optBoolean("allDay")
             val day = FamilyDay.startOfDay(first)
             // A whole day ends at the midnight after its last day.

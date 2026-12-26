@@ -234,10 +234,9 @@ private fun scheduleStopped(failure: String, t: PageCopy): String {
 /** The title and time are what they were when it happened: a removed shift has nothing left to read. */
 private fun calendarShift(shift: JSONObject?, actor: String, t: PageCopy): String {
     if (shift == null) return t("Something changed on your calendar")
-    val start = shift.text("start")
-    val day = if (shift.optBoolean("allDay")) parseTime(start)?.let {
-        java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, t.locale).format(it)
-    }.orEmpty() else t.date(start)
+    val day = if (shift.optBoolean("allDay")) calendarEventInterval(shift)?.let {
+        java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, t.locale).format(it.start)
+    }.orEmpty() else t.date(shift.text("start"))
     val what = listOf(shift.text("title"), day, shift.text("where")).filter(String::isNotEmpty).joinToString(" · ")
     val count = shift.optInt("count", 1)
     val said = (if (count > 1) t("%@, and %lld more", what, count - 1) else what) +

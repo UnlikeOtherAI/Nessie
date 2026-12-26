@@ -306,6 +306,16 @@ do {
   expectEqual(TeamMonth.free([hour(9)..<hour(11), hour(15)..<hour(17)], days).map(\.minutes), [240, 0, 0])
 }
 
+// Whole days written in another zone are the same days of the reader's own; what has an hour keeps it.
+do {
+  func span(_ hours: Double, allDay: Bool = true) -> Range<Date>? {
+    let ends = [day(0), day(2)].map { $0.addingTimeInterval(hours * 3600).ISO8601Format() }
+    return ClientsCalendarClock.range(json("{'start':'\(ends[0])','end':'\(ends[1])','allDay':\(allDay)}"))
+  }
+  for hours in [-1.0, 5, 11, 0] { expectEqual(span(hours), day(0)..<day(2)) }
+  expectEqual(span(-1, allDay: false)?.lowerBound, day(0).addingTimeInterval(-3600))
+}
+
 // The month names who is away once, wherever the absence is kept, and folds a shift's journeys into it.
 do {
   let calendars = [json("{'id':'c1','kind':'team','events':[{'id':'h','title':'Jo on holiday','away':true,'attendees':['a'],"

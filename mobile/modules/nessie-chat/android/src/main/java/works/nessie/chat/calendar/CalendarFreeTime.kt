@@ -24,7 +24,19 @@ internal data class CalendarInterval(val start: Date, val end: Date) {
 internal fun calendarEventInterval(value: JSONObject): CalendarInterval? {
     val start = calendarWireDate(value.text("start")) ?: return null
     val end = calendarWireDate(value.text("end")) ?: return null
-    return if (start < end) CalendarInterval(start, end) else null
+    if (start >= end) return null
+    return CalendarInterval(start, end).let { if (value.optBoolean("allDay")) calendarOwnDays(it) else it }
+}
+
+/**
+ * Whole days are kept as their author's: from their midnight to a later one. Somebody in another zone reads them as the
+ * same days of their own, so a holiday from Monday to Tuesday says so in Prague and in London.
+ */
+private fun calendarOwnDays(days: CalendarInterval): CalendarInterval {
+    fun nearestMidnight(at: Date) = startOfPlanDay(Date(at.time + 12 * 60 * 60 * 1_000L))
+    val start = nearestMidnight(days.start)
+    val end = nearestMidnight(days.end)
+    return if (start < end) CalendarInterval(start, end) else days
 }
 
 internal fun calendarFreeTime(

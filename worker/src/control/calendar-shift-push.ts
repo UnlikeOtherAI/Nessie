@@ -61,7 +61,8 @@ export const calendarShiftPush = async (
   }
   const { timeZone } = await readTimeZone(prisma,
     { organizationId: alert.organizationId, teamId: news.teamId, userId: alert.userId })
-  const start = new Date(news.start)
+  // Whole days are their author's, from midnight to midnight: the reader's own day is the one most of the first is on.
+  const start = new Date(Date.parse(news.start) + (news.allDay ? 12 * 60 * 60_000 : 0))
   const day = new Intl.DateTimeFormat('en-CA', { timeZone }).format(start)
   return {
     teamId: news.teamId,

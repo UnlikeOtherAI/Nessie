@@ -46,7 +46,15 @@ enum ClientsCalendarClock {
   static func range(_ value: ChatValue) -> Range<Date>? {
     guard let start = date(value["start"].text), let end = date(value["end"].text),
       end > start else { return nil }
-    return start..<end
+    return value["allDay"].yes ? ownDays(start..<end) : start..<end
+  }
+  /// Whole days are kept as their author's: from their midnight to a later one. Somebody in another zone reads them as
+  /// the same days of their own, so a holiday from Monday to Tuesday says so in Prague and in London.
+  static func ownDays(_ days: Range<Date>) -> Range<Date> {
+    func nearestMidnight(_ at: Date) -> Date { local.startOfDay(for: at.addingTimeInterval(12 * 3600)) }
+    let start = nearestMidnight(days.lowerBound)
+    let end = nearestMidnight(days.upperBound)
+    return start < end ? start..<end : days
   }
   static func roundedNow(_ seconds: Double) -> Date {
     Date(timeIntervalSince1970: ceil(Date().timeIntervalSince1970 / seconds) * seconds)

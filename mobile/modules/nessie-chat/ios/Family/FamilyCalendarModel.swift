@@ -144,9 +144,7 @@ enum FamilyWeek {
     _ calendar: ChatValue, viewer: String?, members: Set<String>
   ) -> [FamilyWeekEntry] {
     calendar["events"].items.compactMap { event in
-      guard let start = FamilyDay.instant(event["start"].text), let rawEnd = FamilyDay.instant(event["end"].text)
-      else { return nil }
-      let allDay = event["allDay"].yes
+      guard let span = ClientsCalendarClock.range(event) else { return nil }
       let people: [String]
       if calendar["kind"].text == "person" {
         people = calendar["mine"].yes ? [viewer].compactMap { $0 } : []
@@ -155,9 +153,9 @@ enum FamilyWeek {
       }
       return FamilyWeekEntry(
         id: "entry:" + event.id, kind: .entry, userID: people.count == 1 ? people[0] : nil,
-        people: people.count > 1 ? people : [], allDay: allDay, start: start,
-        end: rawEnd > start ? rawEnd : start.addingTimeInterval(allDay ? dayLength : 0),
-        title: event["title"].text, location: event["location"].text, done: false, calendar: calendar, event: event)
+        people: people.count > 1 ? people : [], allDay: event["allDay"].yes, start: span.lowerBound,
+        end: span.upperBound, title: event["title"].text, location: event["location"].text, done: false,
+        calendar: calendar, event: event)
     }
   }
 

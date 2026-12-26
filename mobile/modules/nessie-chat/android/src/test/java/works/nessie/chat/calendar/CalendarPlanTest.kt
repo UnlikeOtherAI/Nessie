@@ -31,6 +31,17 @@ class CalendarPlanTest {
         assertFalse("over", awaitsAnswer(event, "me", monday.plusPlanDays(2)))
     }
 
+    /** An hour east of the reader, five and eleven hours west of them, and in their own zone. */
+    @Test
+    fun wholeDaysWrittenInAnotherZoneAreTheSameDaysHere() {
+        val until = monday.plusPlanDays(2)
+        fun span(hours: Int, allDay: Boolean = true) = calendarEventInterval(json(
+            "{'start':'${wireTime(Date(monday.time + hours * 3_600_000L))}'," +
+                "'end':'${wireTime(Date(until.time + hours * 3_600_000L))}','allDay':$allDay}"))
+        for (hours in listOf(-1, 5, 11, 0)) assertEquals(CalendarInterval(monday, until), span(hours))
+        assertEquals("what has an hour keeps it", Date(monday.time - 3_600_000L), span(-1, allDay = false)?.start)
+    }
+
     @Test
     fun findsTheNextStretchThatHoldsTheTime() {
         val entry = planEntry(shift("e1", 9, 16, "'me'"), "me", now)!!

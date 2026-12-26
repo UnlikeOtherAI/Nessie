@@ -13,6 +13,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import type { TaskRecord } from '../tasks/hooks'
 import { taskKeys } from '../tasks/keys'
 import { teamCalendarKeys } from './keys'
+import { detailInOwnDays, linkedInOwnDays, scheduleInOwnDays } from './own-days'
 
 /**
  * Planning on the calendars kept in Nessie (docs/standards/nessie-calendars.md):
@@ -31,6 +32,7 @@ export const useCalendarSchedule = (teamId: string | null, from: string, to: str
     keepPrevious: true,
     path: withQueryParams('/api/v1/comms/calendar/schedule', { from, to }),
     queryKey: teamCalendarKeys.schedule(teamId, from, to),
+    select: scheduleInOwnDays,
     staleTime: 30_000,
   })
 
@@ -51,6 +53,7 @@ export const useCalendarEvent = (teamId: string | null, eventId: string) =>
     enabled: Boolean(teamId && eventId),
     path: `${EVENTS}/${encodeURIComponent(eventId)}`,
     queryKey: teamCalendarKeys.event(teamId, eventId),
+    select: detailInOwnDays,
     staleTime: 15_000,
   })
 
@@ -64,8 +67,8 @@ export const useLinkedEvents = (teamId: string | null, thing: LinkedThing | null
     enabled: Boolean(teamId && thing),
     queryKey: teamCalendarKeys.linked(teamId, thing ?? {}),
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => apiClient.get<CalendarLinked>(
-      withQueryParams('/api/v1/comms/calendar/linked', { ...thing, cursor: pageParam ?? undefined })),
+    queryFn: async ({ pageParam }) => linkedInOwnDays(await apiClient.get<CalendarLinked>(
+      withQueryParams('/api/v1/comms/calendar/linked', { ...thing, cursor: pageParam ?? undefined }))),
     getNextPageParam: (last) => last.nextCursor,
     staleTime: 30_000,
   })

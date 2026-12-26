@@ -11,6 +11,7 @@ import {
 } from '../src/components/features/calendar/plan-entries'
 import { atMinute, firstMinuteOf, movedTo, placeEntries, stretchedBy } from '../src/components/features/calendar/plan-layout'
 import { dayKey } from '../src/components/features/team-calendar/days'
+import { weekInOwnDays } from '../src/facades/team-calendar/own-days'
 
 /**
  * One person's plan as values: which days a view draws, what is on them and
@@ -133,6 +134,19 @@ test('a person’s days hold every source once: calendars in Nessie, connected o
   const declined = event({ kind: 'shift', answers: [{ userId: ME, answer: 'declined' }] })
   const [no] = ownEntries({ ...week, mine: [declined] }, words, at(22, 12))
   assert.deepEqual([no!.declined, no!.free, no!.unanswered], [true, true, undefined])
+})
+
+test('whole days written in another zone are the same days of the reader’s own', () => {
+  const days = (hours: number, more: Partial<NessieCalendarEvent> = {}) => weekInOwnDays({
+    people: [], roster: [], items: [], mine: [event({
+      allDay: true, start: at(23, hours).toISOString(), end: at(25, hours).toISOString(), ...more,
+    })],
+  } as unknown as TeamCalendarWeek).mine[0]!
+  const whole = [at(23, 0).toISOString(), at(25, 0).toISOString()]
+  // An hour east of the reader, five and eleven hours west of them, and in their own zone.
+  for (const hours of [-1, 5, 11, 0]) assert.deepEqual([days(hours).start, days(hours).end], whole)
+  const timed = days(-1, { allDay: false })
+  assert.equal(timed.start, at(23, -1).toISOString(), 'what has an hour keeps it')
 })
 
 test('a shift asks for an answer until it is given, over, or not published yet', () => {

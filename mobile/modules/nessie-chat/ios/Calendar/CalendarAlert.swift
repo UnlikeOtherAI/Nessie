@@ -4,7 +4,7 @@ import Foundation
 /// nothing left to read.
 enum CalendarAlert {
   static func sentence(_ shift: ChatValue, actor: String) -> String {
-    let start = ClientsCalendarClock.date(shift["start"].text)
+    let start = ClientsCalendarClock.range(shift)?.lowerBound
     let day = start.map { shift["allDay"].yes ? PlanClock.day($0) : PlanClock.stamp($0) } ?? ""
     let what = [shift["title"].text, day, shift["where"].text].filter { !$0.isEmpty }.joined(separator: " · ")
     let more = shift["count"].count - 1

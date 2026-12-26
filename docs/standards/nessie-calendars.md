@@ -77,7 +77,13 @@ saying this is where their time is kept:
   sign-in provider's, where there is one). An id that is not a member's takes
   nobody's time and shows nowhere.
 - **`allDay`** is how an event is shown. `start` and `end` are instants: the
-  dialog writes local midnight to the midnight after the last day.
+  dialog writes local midnight to the midnight after the last day. Those hours
+  are what it takes of a person's time. Everybody *reads* whole days as the same
+  days of their own: a start and an end are moved to the reader's nearest
+  midnight where an answer arrives (`own-days.ts` on the web,
+  `ClientsCalendarClock.range` on iOS, `calendarEventInterval` on Android, the
+  push in the worker), so a holiday from Monday to Tuesday says so in Prague
+  and in London.
 - **Nothing is sent.** No invitation leaves Nessie for these events. People
   named on planned work hear of it in [the bell](#the-bell).
 - **A person named on a published event may read that event**, whatever
