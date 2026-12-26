@@ -95,7 +95,7 @@
     "steps": [
       "Choose <strong>Start processing</strong>. A file is imported first, then items run one by one.",
       "Follow the count of completed items. <strong>Open current item</strong> shows the one running now, and <strong>Refresh</strong> reads the latest state.",
-      "To stop for a while, choose <strong>Pause batch job</strong>. The current item stops, then the job waits. <strong>Resume batch job</strong> carries on and keeps finished results.",
+      "To stop for a while, choose <strong>Pause batch job</strong>. The current item stops, then the job waits. Once it has stopped, <strong>Resume batch job</strong> carries on and keeps finished results.",
       "To stop for good, choose <strong>Cancel batch job</strong>. A cancelled job cannot be resumed."
     ],
     "after": [

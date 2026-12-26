@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
+import type { TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../../../facades/local-inference/keys'
 import { taskSetKeys } from '../../../facades/task-sets/keys'
 import { useTaskSet, useTaskSetAction, useTaskSetProcessors, useUpdateTaskSet } from '../../../facades/task-sets/hooks'
 import type { PageHeaderButtonAction } from '../../shared/ResponsivePageHeader'
+import { batchJobActions, type BatchJobAction } from './batch-job-actions'
 
 export function useBatchJob(taskSetId: string) {
   const { t } = useTranslation('taskSets')
@@ -40,16 +41,15 @@ export function useBatchJob(taskSetId: string) {
     && !set.currentItemId)
   // A finished job whose delivery is blocked keeps one field open: its receiver.
   const receiverOnly = set?.status === 'completed' && set.deliveryStatus === 'blocked'
-  const actions: PageHeaderButtonAction[] = []
-  const addAction = (value: TaskSetAction['action'], label: string, primary = false) => actions.push({
-    id: value, label, primary, priority: primary ? 100 : 70, disabled: action.isPending,
-    onSelect: () => action.mutate({ action: value }),
-  })
-  if (set?.status === 'draft' || set?.status === 'ready') addAction('start', t('detail.start'), true)
-  if (set?.status === 'paused' || set?.status === 'blocked') addAction('resume', t('detail.resume'), true)
-  if (set?.status === 'completed' && set.deliveryStatus === 'blocked') addAction('retry', t('detail.retryDelivery'), true)
-  if (set && ['running', 'waiting', 'importing'].includes(set.status)) addAction('pause', t('detail.pause'))
-  if (set && !['completed', 'cancelled'].includes(set.status)) addAction('cancel', t('detail.cancel'))
+  const labels: Record<BatchJobAction, string> = {
+    start: t('detail.start'), resume: t('detail.resume'), retry: t('detail.retryDelivery'),
+    pause: t('detail.pause'), cancel: t('detail.cancel'),
+  }
+  const actions: PageHeaderButtonAction[] = (set ? batchJobActions(set) : []).map(
+    ({ action: value, primary, waiting }) => ({
+      id: value, label: labels[value], primary, priority: primary ? 100 : 70,
+      disabled: action.isPending || waiting, onSelect: () => action.mutate({ action: value }),
+    }))
   if (set?.status === 'draft' && !set.source) actions.push({
     id: 'add-item', label: t('detail.addItem'), priority: 80, onSelect: () => setAdding(true),
   })

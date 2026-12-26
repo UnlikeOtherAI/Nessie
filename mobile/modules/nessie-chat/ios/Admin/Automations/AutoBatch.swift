@@ -181,7 +181,12 @@ struct AutoBatch: View {
         action, label, primary: primary, danger: action == "cancel", disabled: work.busy) { act(action) })
     }
     if status == "draft" || status == "ready" { button("start", adminText("taskSets.detail.start"), true) }
-    if status == "paused" || status == "blocked" { button("resume", adminText("taskSets.detail.resume"), true) }
+    if status == "paused" || status == "blocked" {
+      // The server refuses Resume until the item that is stopping has let go.
+      lines.append(.button(
+        "resume", adminText("taskSets.detail.resume"), primary: true, disabled: work.busy || !current.isEmpty
+      ) { act("resume") })
+    }
     if status == "completed", job["deliveryStatus"].text == "blocked" {
       button("retry", adminText("taskSets.detail.retryDelivery"), true)
     }

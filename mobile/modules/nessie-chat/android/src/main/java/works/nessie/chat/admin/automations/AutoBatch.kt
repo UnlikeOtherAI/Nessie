@@ -151,12 +151,15 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
         if (hostId.isNotEmpty()) models.items(this, hostId)
     }
 
-    private fun AutoLines.action(name: String, label: String, primary: Boolean = false) =
-        button(name, label, primary, danger = name == "cancel", disabled = work.busy) { act(name) }
+    private fun AutoLines.action(name: String, label: String, primary: Boolean = false, waiting: Boolean = false) =
+        button(name, label, primary, danger = name == "cancel", disabled = work.busy || waiting) { act(name) }
 
     private fun AutoLines.actions(job: AutoValue) {
         if (status == "draft" || status == "ready") action("start", adminText("taskSets.detail.start"), true)
-        if (status == "paused" || status == "blocked") action("resume", adminText("taskSets.detail.resume"), true)
+        // The server refuses Resume until the item that is stopping has let go.
+        if (status == "paused" || status == "blocked") {
+            action("resume", adminText("taskSets.detail.resume"), primary = true, waiting = current.isNotEmpty())
+        }
         if (status == "completed" && job["deliveryStatus"].text == "blocked") {
             action("retry", adminText("taskSets.detail.retryDelivery"), true)
         }
