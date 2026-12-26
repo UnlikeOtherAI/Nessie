@@ -1,5 +1,6 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 
+import { PRODUCT_RESERVED_LABELS } from '../services/tenant-host-parser.js'
 import { localAdminOrigins } from './local-admin.js'
 import type { AppConfig } from './server-context.js'
 
@@ -68,6 +69,8 @@ const isTeamHostOrigin = (origin: string, baseDomain: string | undefined): boole
   const prefix = host.slice(0, -(base.length + 1))
   const labels = prefix.split('.')
   if (labels.length !== 1 && labels.length !== 2) return false
+  const orgLabel = labels[labels.length - 1]
+  if (!orgLabel || PRODUCT_RESERVED_LABELS.has(orgLabel)) return false
 
   return labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
 }

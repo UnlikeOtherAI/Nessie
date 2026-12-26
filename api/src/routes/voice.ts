@@ -60,6 +60,7 @@ import { registerVoiceStreamRoute } from './voice-stream.js'
 import { sendVoiceError } from './voice-route-errors.js'
 import { RATE_LIMIT_BUCKETS } from '../services/rate-limit-rules.js'
 import { guardAuthRequest } from './auth-rate-limit.js'
+import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 
 import type { RouteDeps } from './types.js'
@@ -202,6 +203,9 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
             thread: assistant.thread,
           }
         })()
+      if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, [target.agent.id])) {
+        return reply
+      }
       const installation = await requireOwnedInstallation(prisma, {
         installationId: body.installationId,
         organizationId: actorContext.tenant.organizationId,

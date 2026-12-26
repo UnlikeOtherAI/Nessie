@@ -248,3 +248,20 @@ test('no base domain configured admits no team hostnames at all', async () => {
     false,
   )
 })
+
+test('reserved product subdomains are never admitted as tenant CORS origins', async () => {
+  for (const origin of [
+    'https://www.nessie.works',
+    'https://docs.nessie.works',
+    'https://family.nessie.works',
+    'https://api.nessie.works',
+    'https://team.www.nessie.works',
+    'https://team.docs.nessie.works',
+  ]) {
+    assert.equal(
+      await checkOrigin({ mode: 'hosted', origin, teamHostBaseDomain: TEAM_HOST_BASE }),
+      false,
+      origin,
+    )
+  }
+})

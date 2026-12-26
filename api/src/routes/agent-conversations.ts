@@ -373,6 +373,7 @@ export const registerAgentConversationRoutes = (
       channelId,
       organizationId: actorContext.tenant.organizationId,
       startWithLatestConversation: body.startWithLatestConversation,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (outcome.kind === 'not_found') {

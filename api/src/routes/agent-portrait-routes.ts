@@ -3,6 +3,7 @@ import {
   AgentPortraitPlatformRedrawSchema,
   AgentPortraitRedrawStartedSchema,
   AgentPortraitRedrawSummarySchema,
+  isAdminActor,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
@@ -34,11 +35,7 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a team first.')
       return null
     }
-    const membership = await prisma.organizationMember.findFirst({
-      select: { role: true },
-      where: { deactivatedAt: null, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
-    })
-    if (membership?.role !== 'owner' && membership?.role !== 'admin') {
+    if (!isAdminActor(actor)) {
       sendApiError(reply, 403, 'FORBIDDEN', 'Only owners and admins can redraw the team’s portraits.')
       return null
     }

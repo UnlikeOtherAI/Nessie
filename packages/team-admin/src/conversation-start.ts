@@ -1,3 +1,4 @@
+import { channelInTeamWhere, isSelectedTeam } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 
 /**
@@ -23,6 +24,7 @@ export const setConversationStartForUser = async (
     channelId: string
     organizationId: string
     startWithLatestConversation: boolean
+    teamId?: string
     userId: string
   },
 ): Promise<SetConversationStartOutcome> => {
@@ -30,7 +32,11 @@ export const setConversationStartForUser = async (
     where: {
       channelId: input.channelId,
       userId: input.userId,
-      channel: { organizationId: input.organizationId, deletedAt: null },
+      channel: {
+        organizationId: input.organizationId,
+        deletedAt: null,
+        ...(isSelectedTeam(input.teamId) ? channelInTeamWhere(input.teamId, input.userId) : {}),
+      },
     },
     select: {
       id: true,

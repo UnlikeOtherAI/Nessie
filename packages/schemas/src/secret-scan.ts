@@ -40,7 +40,6 @@ const AUTHORIZATION_HEADER = '(?:["\'](?:proxy-)?authorization["\']|(?:proxy-)?a
 const AUTHORIZATION_PREFIX = new RegExp(`^${AUTHORIZATION_HEADER}["']?`, 'i')
 
 const PATTERNS: SecretPattern[] = [
-  { type: 'pem_private_key', expression: /-----BEGIN(?: [A-Z0-9]+)? PRIVATE KEY-----[\s\S]*?-----END(?: [A-Z0-9]+)? PRIVATE KEY-----/g },
   { type: 'stripe_api_key', expression: /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b/g },
   { type: 'github_token', expression: /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/g },
   { type: 'github_token', expression: /\bglpat-[A-Za-z0-9_-]{20,}\b/g },
@@ -274,6 +273,69 @@ const urlPathSpans = (content: string): [number, number][] => {
   return spans
 }
 
+const PEM_BEGIN_MARKER = '-----BEGIN'
+const PEM_END_MARKER = '-----END'
+const PEM_BEGIN_HEADER = /^-----BEGIN(?: [A-Z0-9]{1,32})? PRIVATE KEY-----/
+const PEM_END_HEADER = /^-----END(?: [A-Z0-9]{1,32})? PRIVATE KEY-----/
+const MAX_PEM_BLOCK_BYTES = 16_384
+
+/** Linear-time PEM private key scanner (avoids quadratic backtracking on unmatched BEGIN lines). */
+const findPemPrivateKeys = (content: string): DetectedSecret[] => {
+  const results: DetectedSecret[] = []
+  let cursor = 0
+  let nextEnd = content.indexOf(PEM_END_MARKER)
+  while (nextEnd !== -1) {
+    const begin = content.indexOf(PEM_BEGIN_MARKER, cursor)
+    if (begin === -1) break
+    const beginMatch = PEM_BEGIN_HEADER.exec(content.slice(begin, begin + 64))
+    if (!beginMatch) {
+      cursor = begin + PEM_BEGIN_MARKER.length
+      continue
+    }
+    const bodyStart = begin + beginMatch[0].length
+    while (nextEnd !== -1 && nextEnd < bodyStart) {
+      nextEnd = content.indexOf(PEM_END_MARKER, nextEnd + PEM_END_MARKER.length)
+    }
+    if (nextEnd === -1) break
+    if (nextEnd - begin > MAX_PEM_BLOCK_BYTES) {
+      cursor = bodyStart
+      continue
+    }
+    let candidateEnd = nextEnd
+    let matchedEnd: number | null = null
+    while (candidateEnd !== -1 && candidateEnd - begin <= MAX_PEM_BLOCK_BYTES) {
+      const endMatch = PEM_END_HEADER.exec(content.slice(candidateEnd, candidateEnd + 64))
+      if (endMatch) {
+        matchedEnd = candidateEnd + endMatch[0].length
+        break
+      }
+      candidateEnd = content.indexOf(PEM_END_MARKER, candidateEnd + PEM_END_MARKER.length)
+    }
+    if (matchedEnd !== null) {
+      results.push({ type: 'pem_private_key', prefix: beginMatch[0], start: begin, end: matchedEnd })
+      cursor = matchedEnd
+      nextEnd = content.indexOf(PEM_END_MARKER, cursor)
+    } else {
+      cursor = bodyStart
+      nextEnd = candidateEnd
+    }
+  }
+  return results
+}
+
+const isInsideSortedSpan = (spans: readonly [number, number][], index: number): boolean => {
+  let lo = 0
+  let hi = spans.length - 1
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1
+    const span = spans[mid]!
+    if (index < span[0]) hi = mid - 1
+    else if (index >= span[1]) lo = mid + 1
+    else return true
+  }
+  return false
+}
+
 const highEntropyTokens = (content: string): DetectedSecret[] => {
   const candidates: DetectedSecret[] = []
   const urlPaths = urlPathSpans(content)
@@ -282,7 +344,7 @@ const highEntropyTokens = (content: string): DetectedSecret[] => {
     for (let match = run.expression.exec(content); match; match = run.expression.exec(content)) {
       const value = match[0]
       if (!run.accept(value, { content, index: match.index })) continue
-      if (urlPaths.some(([from, to]) => match.index >= from && match.index < to)) continue
+      if (isInsideSortedSpan(urlPaths, match.index)) continue
       candidates.push({
         type: 'high_entropy_token',
         prefix: prefixFor(value, 'high_entropy_token'),
@@ -302,7 +364,8 @@ const highEntropyTokens = (content: string): DetectedSecret[] => {
  * that names the credential in the capture form.
  */
 const findSecretSpans = (content: string, mergeOverlaps: boolean): DetectedSecret[] => {
-  const candidates: (DetectedSecret & { priority: number })[] = []
+  const candidates: (DetectedSecret & { priority: number })[] = findPemPrivateKeys(content)
+    .map((match) => ({ ...match, priority: 0 }))
   for (const pattern of PATTERNS) {
     pattern.expression.lastIndex = 0
     for (let match = pattern.expression.exec(content); match; match = pattern.expression.exec(content)) {
