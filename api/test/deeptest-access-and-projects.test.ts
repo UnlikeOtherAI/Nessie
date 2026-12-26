@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import Fastify from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { DeepTestClient, UoaDeepTestComplianceClient } from '@nessie/runtime'
+
+import { registerDeepTestRoutes } from '../src/routes/integrations/deeptest.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 import {
   askDeepTestSigner,
@@ -637,4 +641,73 @@ test('DeepTest rejects cross-team or guest userIds when selected-team roster is 
     () => askDeepTestSigner(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-3', CAROL_ID),
     isNotFound,
   )
+})
+
+test(
+  'POST /api/v1/integrations/deeptest/kyc/start admits native API callback path only on configured API origin',
+  async (t) => {
+  const seenReturnUrls: string[] = []
+  const app = Fastify({ logger: false })
+  t.after(() => app.close())
+
+  const fakePrisma = {
+    organization: { findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }) },
+    team: { findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }) },
+    user: {
+      findUnique: async () => ({
+        id: ALICE_ID, displayName: 'Alice', email: 'alice@northwind.test', uoaSub: 'uoa-alice',
+      }),
+    },
+  }
+  const uoaDeepTestCompliance: Pick<UoaDeepTestComplianceClient, 'createKycSession'> = {
+    createKycSession: async (_identity, returnUrl) => {
+      seenReturnUrls.push(returnUrl)
+      return { session_id: 'vs_native_1', url: 'https://verify.stripe.com/start/vs_native_1', status: 'checking' }
+    },
+  }
+
+  registerDeepTestRoutes(app, {
+    allowedCorsOrigins: new Set(['https://nessie.works', 'https://app.nessie.works']),
+    config: { mode: 'hosted', api: { publicUrl: 'https://api.nessie.works' } },
+    encryptionKeyRing: { activeVersion: 'v1', keys: { v1: 'test-encryption-key-material-32bytes!' } },
+    personDisplays: { resolve: async () => [] },
+    prisma: fakePrisma,
+    requireActorContext: () => actorFor(ALICE_ID, 'uoa-alice'),
+    requireUserActor: () => true,
+    teamHostBaseDomain: 'nessie.works',
+    uoaDeepTestCompliance,
+  } as unknown as RouteDeps)
+
+  const postStart = (returnUrl: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/integrations/deeptest/kyc/start',
+      payload: { returnUrl },
+    })
+
+  // Both iOS and Android submit the native KYC callback on the configured API origin.
+  for (const allowed of [
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-1',
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=android&state=state-2',
+    'https://app.nessie.works/dev/deeptest?kyc=return',
+    'https://team.org.nessie.works/dev/deeptest?kyc=return',
+  ]) {
+    const res = await postStart(allowed)
+    assert.equal(res.statusCode, 201, `expected 201 for ${allowed}, got ${res.statusCode}: ${res.body}`)
+  }
+  assert.equal(seenReturnUrls.length, 4)
+
+  // Non-callback paths on the API origin, plaintext http, credentials, and foreign origins stay refused.
+  for (const refused of [
+    'https://api.nessie.works/dev/deeptest?kyc=return',
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return/extra',
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return/../other',
+    'http://api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-3',
+    'https://user:pass@api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-4',
+    'https://evil.example/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-5',
+  ]) {
+    const res = await postStart(refused)
+    assert.equal(res.statusCode, 400, `expected 400 for ${refused}, got ${res.statusCode}: ${res.body}`)
+  }
+  assert.equal(seenReturnUrls.length, 4)
 })

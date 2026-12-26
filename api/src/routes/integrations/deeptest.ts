@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   DeepTestAccessResponseSchema,
   DeepTestAddMemberBodySchema,
@@ -20,6 +20,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
+import { toPublicOrigin } from '../../lib/public-origin.js'
 import { isOriginAllowed } from '../../lib/server-origin-policy.js'
 import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import { listTeamMembers, withUoaRosterSubjectAssertion } from '../../services/uoa-org-roster.js'
@@ -69,15 +70,44 @@ const handleDeepTestError = (reply: FastifyReply, error: unknown): FastifyReply 
   throw error
 }
 
-const isAllowedKycReturnUrl = (deps: RouteDeps, rawUrl: string): boolean => {
+const NATIVE_KYC_RETURN_PATH = '/api/v1/integrations/deeptest/kyc/return'
+
+const configuredApiOrigin = (
+  request: Pick<FastifyRequest, 'protocol' | 'host' | 'hostname'>,
+  deps: RouteDeps,
+): string | null => {
+  const publicUrl = deps.config.api?.publicUrl
+  if (publicUrl) {
+    const origin = toPublicOrigin(publicUrl)
+    if (!origin) return null
+    return deps.config.mode === 'local' || origin.startsWith('https://') ? origin : null
+  }
+  if (deps.config.mode === 'local') {
+    return toPublicOrigin(`${request.protocol}://${request.host || request.hostname}`)
+  }
+  return null
+}
+
+const isAllowedKycReturnUrl = (
+  request: Pick<FastifyRequest, 'protocol' | 'host' | 'hostname'>,
+  deps: RouteDeps,
+  rawUrl: string,
+): boolean => {
   let parsed: URL
   try {
     parsed = new URL(rawUrl)
   } catch {
     return false
   }
+  if (parsed.username || parsed.password) {
+    return false
+  }
   if (parsed.protocol !== 'https:' && !(deps.config.mode === 'local' && parsed.protocol === 'http:')) {
     return false
+  }
+  const apiOrigin = configuredApiOrigin(request, deps)
+  if (apiOrigin && parsed.origin === apiOrigin && parsed.pathname === NATIVE_KYC_RETURN_PATH) {
+    return true
   }
   const adminOrigin = resolveAdminOrigin(deps.config)
   if (adminOrigin && parsed.origin === adminOrigin) return true
@@ -150,7 +180,7 @@ export const registerDeepTestRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(DeepTestStartKycBodySchema, request.body, reply)
     if (!body) return reply
-    if (!isAllowedKycReturnUrl(deps, body.returnUrl)) {
+    if (!isAllowedKycReturnUrl(request, deps, body.returnUrl)) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Return URL must point to a trusted Nessie origin.')
     }
     try {
@@ -168,7 +198,7 @@ export const registerDeepTestRoutes = (app: FastifyInstance, deps: RouteDeps): v
   // Public: where Stripe's identity check sends an installed app's browser. The provider only accepts an
   // https address on the product domain, so this hands the app back its own state and nothing else. The
   // outcome itself is read by the app's signed-in refresh.
-  app.get('/api/v1/integrations/deeptest/kyc/return', { config: { public: true } }, async (request, reply) => {
+  app.get(NATIVE_KYC_RETURN_PATH, { config: { public: true } }, async (request, reply) => {
     const query = scalarQuery.parse(request.query)
     const target = NativeCommsReturnSchema.safeParse({ app: query.app, transport: 'session', state: query.state })
     if (!target.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid app return.')
