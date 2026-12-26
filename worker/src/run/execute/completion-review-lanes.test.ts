@@ -24,7 +24,13 @@ const tools: ToolSchemaDescriptor[] = [
   { toolName: 'tool_catalog', description: 'Find more tools.', inputSchema: { type: 'object', properties: {} } },
 ]
 const snapshot: ToolCatalogSnapshot = {
-  revision: 'r1', activeIds: ['disk_read'], descriptors: tools, instructions: '', schemaBytes: 10, schemaTokens: 3,
+  revision: 'r1',
+  activeIds: ['disk_read'],
+  activeFingerprints: {},
+  descriptors: tools,
+  instructions: '',
+  schemaBytes: 10,
+  schemaTokens: 3,
 }
 // The persona, a recalled memory and the stored request: everything the main
 // call sends, including what a digest leaves out.
