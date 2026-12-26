@@ -40,8 +40,12 @@ import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
  * permanent refusal.
  */
 
-/** Named the way the agent should report it back to whoever is reading. */
-const PUBLISH_APPROVER_HINT = 'the person whose account this agent works as'
+/**
+ * What a request waits for, named the way the agent should report it back. A connection allowed to decide
+ * approvals acts for the person, so it may be this very program that answers.
+ */
+const PUBLISH_DECISION_HINT = 'a decision from the person whose account this agent works as, '
+  + 'or from a connection they allowed to decide approvals'
 
 export const documentPublishTools = (): McpToolDefinition[] => [
   {
@@ -188,16 +192,13 @@ export const requestMcpDocumentPublication = async (
       status: 'awaiting_approval',
       approvalId: approval.id,
       message:
-        'Publication was already requested for this draft and is waiting for '
-        + `${PUBLISH_APPROVER_HINT}.`,
+        `Publication was already requested for this draft and is waiting for ${PUBLISH_DECISION_HINT}.`,
     }
   }
 
   return {
     status: 'awaiting_approval',
     approvalId: approval.id,
-    message:
-      'Publication requested. Agents draft; a person publishes — this is now '
-      + `waiting for ${PUBLISH_APPROVER_HINT}.`,
+    message: `Publication requested. It is not published yet: it is waiting for ${PUBLISH_DECISION_HINT}.`,
   }
 }
