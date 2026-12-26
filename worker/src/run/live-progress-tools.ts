@@ -76,10 +76,10 @@ const outcomeText = (outcome: StartLiveProgressResult, source: LiveProgressSourc
   switch (outcome.kind) {
     case 'switched_off':
       return 'Not started: this person switched live progress or notifications off in Settings › Notifications. '
-        + 'Say so, and tell them how the work goes here instead.'
+        + 'Say so, and how the work stands now.'
     case 'no_device':
       return 'Not started: no phone of theirs can show it. It needs the Nessie app (iOS 17.2 or later, or Android) '
-        + 'signed in to this team with notifications allowed. Say so, and tell them how the work goes here instead.'
+        + 'signed in to this team with notifications allowed. Say so, and how the work stands now.'
     case 'limit':
       return `Not started: they already follow ${LIVE_PROGRESS_ACTIVE_MAX} pieces of work, the most a phone shows. `
         + 'Ask which one to stop.'
