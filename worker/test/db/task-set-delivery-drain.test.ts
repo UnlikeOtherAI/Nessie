@@ -129,13 +129,13 @@ runDatabaseTest('a busy receiver runs two task-set deliveries and a message betw
   const expected = [
     { messageId: alicePending.messageId, actorId: f.user.id, effectiveUserId: f.user.id,
       purpose: TASK_SET_DELIVERY_PURPOSE, correlationId: `task-set:${f.set.id}`, interactive: false,
-      notice: `Task set ${f.set.id} has finished processing.`, replyRoot: undefined },
+      notice: `Batch job ${f.set.id} has finished processing.`, replyRoot: undefined },
     { messageId: bobMessage.id, actorId: bob!.id, effectiveUserId: undefined,
       purpose: undefined, correlationId: undefined, interactive: true,
       notice: 'Are the numbers in yet?', replyRoot: bobMessage.id },
     { messageId: carolPending.messageId, actorId: carol!.id, effectiveUserId: carol!.id,
       purpose: TASK_SET_DELIVERY_PURPOSE, correlationId: `task-set:${carolSet.id}`, interactive: false,
-      notice: `Task set ${carolSet.id} has finished processing.`, replyRoot: undefined },
+      notice: `Batch job ${carolSet.id} has finished processing.`, replyRoot: undefined },
   ]
   let predecessorId = busy.id
   for (const turn of expected) {

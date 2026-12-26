@@ -113,7 +113,7 @@ export const updateTaskSetForActor = async (
       throw new TaskSetError('TASK_SET_BUSY', 'Wait for the active item to stop before editing the set.')
     }
     if (patch.source !== undefined && (set.totalItems > 0 || set.inputClosedAt)) {
-      throw new TaskSetError('TASK_SET_SOURCE_FROZEN', 'The input revision is frozen; create another task set.')
+      throw new TaskSetError('TASK_SET_SOURCE_FROZEN', 'The input revision is frozen; create another batch job.')
     }
     const updated = await tx.taskSet.update({ where: { id }, data: {
       ...(patch.name === undefined ? {} : { name: patch.name }),
