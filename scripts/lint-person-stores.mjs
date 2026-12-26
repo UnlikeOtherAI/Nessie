@@ -82,6 +82,8 @@ export const STORES = [
   [`${CHAT_IOS}Projects/SearchPages.swift`, 2, 'device'],
   [`${CHAT_IOS}Admin/Apps/AppsStoreList.swift`, 1, 'device'],
   ['mobile/modules/nessie-session/ios/EarlierInstall.swift', 1, 'device'],
+  // It keeps nothing: it takes away what the web page of an earlier version kept.
+  ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'device'],
 
   ['mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift', 1, 'phone'],
   ['mobile/modules/nessie-dictation/ios/NessieDictationModule.swift', 2, 'phone'],
