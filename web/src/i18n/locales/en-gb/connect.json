@@ -83,7 +83,7 @@
       "<strong>Settings:</strong> name, job, instructions, personality, model level and thinking, effort, working context, the voice it speaks in on a call, to-dos and the default credit target for each run (advice, never a stop).",
       "<strong>AGENTS.md and personality.md:</strong> the app reads and saves these files with its document tools. They keep their names, and only someone who may edit the agent can save them.",
       "<strong>Skills, sub-agents, memories, team rooms and triggers:</strong> which skills it uses, who it hands work to, whether it keeps memories, which team rooms it is in and what wakes it.",
-      "<strong>Tools, cloud browser and computers:</strong> what the agent may use, as its <strong>Access</strong> shows it, and which computers it may work on."
+      "<strong>Tools, cloud browser and computers:</strong> what the agent may use, as <strong>Advanced → Access</strong> on its page shows it, and which computers it may work on."
     ],
     "after": [
       "Each change needs the same standing as on the agent’s page. Protected tools, the cloud browser, team rooms and the to-dos switch need an organisation owner or admin. Letting an agent use a computer needs someone who manages that computer.",

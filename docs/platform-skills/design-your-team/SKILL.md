@@ -53,8 +53,8 @@ allow it, and that your owner or an admin can add one on your Sub-agents tab.
    before you write one.
 
 Adding the same one twice returns the one you have. A new sub-agent has no
-browser, research, mailbox or app access: a person grants those on its Access
-page. Do not promise work that needs something it does not have.
+browser, research, mailbox or app access: a person grants those in Advanced → Access
+on its page. Do not promise work that needs something it does not have.
 
 Tell the person what you added in one sentence, with the link the tool
 returned.

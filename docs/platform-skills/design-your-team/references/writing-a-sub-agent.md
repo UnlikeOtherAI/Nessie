@@ -8,7 +8,7 @@ instructions, and the purpose you read before handing it work.
 - Could the ready-made researcher do it? Then add that instead.
 - Will this kind of work come back? If not, use a temporary helper.
 - Does it need something it will not have, such as a browser, a mailbox or an
-  app? Tell the person first: they grant those on its Access page.
+  app? Tell the person first: they grant those in Advanced → Access on its page.
 
 ## Name and job
 
