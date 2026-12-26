@@ -35,7 +35,6 @@
   },
   "itemsLoading": "Načítáme seznam…",
   "itemsError": "Seznam se nenačetl.",
-  "tryAgain": "Zkusit znovu",
   "openLabel": "Zbývá na seznamu {{list}}",
   "tickedLabel": "Odškrtnuté",
   "empty": {

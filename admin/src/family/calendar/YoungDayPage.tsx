@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamPeople } from '@nessie/family-ui'
 
 import { Icon } from '../../components/primitives/icons'
 import { QueryState } from '../../components/shared/QueryState'
-import { UserAvatar } from '../../components/shared/UserAvatar'
 import { addDays, dayKey, dayOfKey } from '../../components/features/team-calendar/days'
 import { useTeamCalendarWeek } from '../../facades/team-calendar/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFamilyChats } from '../chat/useFamilyChats'
 import { FamilyButton, FamilyEmptyState, FamilyPage } from '../shell'
-import { EntryFace, entryFaces } from './CalendarEntry'
 import { useKeepFresh } from './useKeepFresh'
 import { useReadAloud } from './useReadAloud'
-import { firstName } from './WhoseWeek'
+import { entryColour, entryDiscs, entryFaces } from './useEntryWords'
+import { firstName } from './names'
 import { dayFor, dayPartOf, familyPeopleOf, layoutWeek, youngMoments, type YoungMoment } from './week'
 import './family-calendar.css'
 
@@ -27,7 +27,7 @@ import './family-calendar.css'
  */
 export const YoungDayPage = () => {
   const { t, i18n } = useTranslation('family-calendar')
-  const { me, token } = useAuthSession()
+  const { me } = useAuthSession()
   const openRoute = useOpenRoute()
   const family = useFamilyChats()
   const say = useReadAloud(i18n.language)
@@ -67,7 +67,7 @@ export const YoungDayPage = () => {
     const spoken = [label, title, words, entry.location, company].filter(Boolean).join('. ')
     const body = (
       <>
-        <span aria-hidden="true" className="fcal-young-sky" data-part={part}>
+        <span aria-hidden="true" className="fcal-young-sky" data-person-colour={entryColour(faces)}>
           <Icon name={part === 'morning' || part === 'afternoon' ? 'sun' : 'moon'} size="lg" />
         </span>
         <span aria-hidden="true" className="fcal-young-text">
@@ -76,10 +76,7 @@ export const YoungDayPage = () => {
           <span className="fcal-young-time">{words}</span>
           {entry.location ? <span className="fcal-young-where">{entry.location}</span> : null}
         </span>
-        <span aria-hidden="true" className="fcal-young-faces">
-          {faces.length === 0 ? <span className="fcal-entry-family">{t('entry.everyone')}</span>
-            : faces.map((person) => <EntryFace key={person.userId} person={person} size={40} token={token} />)}
-        </span>
+        <FamPeople people={entryDiscs(faces)} />
       </>
     )
     return (
@@ -111,7 +108,7 @@ export const YoungDayPage = () => {
         {() => (
           <div className="fcal-young" data-testid="fcal-young">
             {moments.length === 0
-              ? <FamilyEmptyState body={hadSomething ? t('young.allDone') : t('young.nothingToday')} helper="tick" />
+              ? <FamilyEmptyState body={hadSomething ? t('young.allDone') : t('young.nothingToday')} />
               : <div className="fcal-young-list" role="list">{moments.map((moment) => card(moment, false))}</div>}
             <FamilyButton aria-expanded={showsTomorrow} className="fcal-young-tomorrow" data-testid="fcal-young-tomorrow"
               onClick={() => setShowsTomorrow((shown) => !shown)} tone="quiet">
@@ -128,12 +125,7 @@ export const YoungDayPage = () => {
             {seen ? (
               <button className="fcal-young-seen" data-testid="fcal-young-seen" disabled={!say}
                 onClick={() => say?.(seen)} type="button">
-                <span aria-hidden="true" className="fcal-young-seen-faces">
-                  {others.map((person) => (
-                    <UserAvatar displayName={person.displayName} key={person.userId} size={32} token={token}
-                      userId={person.userId} />
-                  ))}
-                </span>
+                <FamPeople most={6} people={entryDiscs(others.flatMap((person) => people.get(person.userId) ?? []))} />
                 <span>{seen}</span>
               </button>
             ) : null}

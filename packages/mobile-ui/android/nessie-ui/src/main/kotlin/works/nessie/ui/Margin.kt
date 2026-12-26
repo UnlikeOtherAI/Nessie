@@ -40,9 +40,10 @@ internal val IntrinsicMeasurable.nessieMargin: NessieMargin? get() = parentData 
 /** Internal: the parts of a screen or a sheet, one under the other, each with the page margin it asks for. */
 @Composable
 internal fun MarginColumn(modifier: Modifier, spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val side = look.margin
     Column(modifier) {
         Layout({ content() }) { measurables, constraints ->
-            val margin = NessieSpace.s16.roundToPx()
+            val margin = side.roundToPx()
             val gap = spacing.roundToPx()
             val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
             val starts = measurables.map { if (it.nessieMargin?.sides == true) margin else 0 }

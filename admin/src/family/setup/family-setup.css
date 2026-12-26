@@ -1,6 +1,5 @@
-/* Family Setup (mockups/e-onboarding.html, k-connect-notes.html). One step per
-   screen in a column a phone's width can hold. Colours, radii and the font come
-   from the `--family-*` tokens; nothing here names a colour of its own. */
+/* Family Setup: one step per screen in a column a phone's width can hold,
+   drawn from the family design system's tokens. */
 
 .fsetup { display: grid; gap: 12px; }
 
@@ -33,7 +32,7 @@
   margin: 0;
   color: var(--danger-text);
   font-size: calc(14px * var(--family-scale));
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.45;
 }
 
@@ -43,7 +42,7 @@
   background: none;
   color: var(--family-blue);
   font: inherit;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -60,12 +59,14 @@
   display: grid;
   gap: 10px;
   margin: 0;
-  padding: 0 0 0 20px;
+  padding: 0 0 0 24px;
+  list-style: decimal;
   font-size: calc(16px * var(--family-scale));
   line-height: 1.45;
 }
 
-.fsetup-lines li::marker { color: var(--family-blue); font-weight: 800; }
+.fsetup-lines li { padding-inline-start: 6px; }
+.fsetup-lines li::marker { color: var(--fam-ink-muted); font-variant-numeric: tabular-nums; }
 
 .fsetup-done-words { display: grid; gap: 8px; min-width: 0; }
 
@@ -77,7 +78,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--family-soft);
+  border-bottom: 1px solid var(--family-line);
 }
 
 .fsetup-row:last-child { border-bottom: 0; }
@@ -93,14 +94,14 @@
   background: var(--family-card);
   color: var(--family-ink);
   font-size: calc(17px * var(--family-scale));
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .fsetup-mark[data-provider='other'] { background: var(--family-soft); color: var(--family-muted); }
 
 .fsetup-row-text { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
 
-.fsetup-row-name { font-size: calc(16px * var(--family-scale)); font-weight: 800; }
+.fsetup-row-name { font-size: calc(16px * var(--family-scale)); font-weight: 600; }
 
 .fsetup-row-action { flex: none; }
 
@@ -111,9 +112,9 @@
   padding: 4px 12px;
   border-radius: var(--family-radius-pill);
   background: var(--family-loch);
-  color: var(--family-blue-deep);
+  color: var(--family-blue);
   font-size: calc(13.5px * var(--family-scale));
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .fsetup-sharing { display: grid; gap: 10px; }
@@ -141,7 +142,7 @@
   color: var(--family-blue);
   font: inherit;
   font-size: calc(15px * var(--family-scale));
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 

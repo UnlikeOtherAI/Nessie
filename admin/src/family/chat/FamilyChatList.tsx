@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FamBadge, FamRow } from '@nessie/family-ui'
 import { useThreadMessages } from '../../facades/threads/hooks'
 import type { AgentRecord } from '../../lib/api-client'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -17,15 +18,11 @@ const LastLine = ({ agents, chat, meUserId }: {
   // opening the chat paints at once.
   const messages = useThreadMessages(chat.channel.defaultThreadId)
   const line = chatLastLine({ agents, messages: messages.data, meUserId })
-  if (!line) return <small>{messages.isPending ? ' ' : t('lastLine.none')}</small>
+  if (!line) return messages.isPending ? ' ' : t('lastLine.none')
   const text = line.text || t('lastLine.file')
   const showsAuthor = chat.kind === 'family' || chat.kind === 'group'
-  return (
-    <small>
-      {line.author === 'me' ? t('lastLine.mine', { text })
-        : showsAuthor && line.name ? t('lastLine.theirs', { name: line.name, text }) : text}
-    </small>
-  )
+  return line.author === 'me' ? t('lastLine.mine', { text })
+    : showsAuthor && line.name ? t('lastLine.theirs', { name: line.name, text }) : text
 }
 
 /**
@@ -49,25 +46,26 @@ export const FamilyChatList = ({ activeChannelId, agents, chats, meUserId, onNew
       <ScreenHeader actions={[{
         collapse: 'never', icon: 'plus', id: 'family-new-chat', label: t('newChat'), onSelect: onNewChat, primary: true, priority: 0,
       }]} title={t('title')} />
-      <ul aria-label={t('listLabel')} className="family-chat-rows">
+      <ul aria-label={t('listLabel')} className="fam-list family-chat-rows">
         {chats.map((chat) => {
           const name = familyChatName(chat, words)
-          const active = chat.channel.id === activeChannelId
           return (
             <li key={chat.channel.id}>
-              <button aria-current={active ? 'page' : undefined} className="family-chat-row"
-                data-kind={chat.kind} onClick={() => onOpen(chat)} type="button">
-                <FamilyChatPicture chat={chat} name={name} token={token} />
-                <span className="family-chat-row-text">
-                  <b>{name}</b>
-                  <LastLine agents={agents} chat={chat} meUserId={meUserId} />
-                </span>
-                {chat.unreadCount > 0 ? (
-                  <span aria-label={t('unread', { count: chat.unreadCount })} className="family-chat-unread">
-                    {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
-                  </span>
+              <FamRow
+                current={chat.channel.id === activeChannelId}
+                data-kind={chat.kind}
+                end={chat.unreadCount > 0 ? (
+                  <>
+                    <FamBadge count={chat.unreadCount} />
+                    <span className="sr-only">{t('unread', { count: chat.unreadCount })}</span>
+                  </>
                 ) : null}
-              </button>
+                line={<LastLine agents={agents} chat={chat} meUserId={meUserId} />}
+                new={chat.unreadCount > 0}
+                onOpen={() => onOpen(chat)}
+                picture={<FamilyChatPicture chat={chat} name={name} token={token} />}
+                title={name}
+              />
             </li>
           )
         })}

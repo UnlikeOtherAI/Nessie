@@ -2,11 +2,13 @@ package works.nessie.ui.gallery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import works.nessie.ui.NessieAttachmentPill
@@ -15,6 +17,7 @@ import works.nessie.ui.NessieAvatarShape
 import works.nessie.ui.NessieBarAction
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieBottomBar
+import works.nessie.ui.NessieBubble
 import works.nessie.ui.NessieButton
 import works.nessie.ui.NessieButtonRow
 import works.nessie.ui.NessieButtonSize
@@ -308,6 +311,12 @@ internal fun ConversationPage() {
             state = NessieMessageState.Failed("Not sent. You’re offline."),
             onRetry = noop,
         )
+    }
+    Specimen("NessieBubble", "What a message says, where two or three talk rather than a team.") {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+            NessieBubble(isMine = false) { NessieText("Swimming starts at four on Thursday.") }
+            NessieBubble(isMine = true, Modifier.align(Alignment.End)) { NessieText("I’ll take them.") }
+        }
     }
     Specimen("NessieReactionChip") {
         Flow {

@@ -88,7 +88,7 @@ fun NessieTopBar(
                 if (overflow.isNotEmpty()) NessieMoreButton(overflow)
                 if (primary != null) BarButton(primary)
             }
-            NessieDivider()
+            if (!look.isOpen) NessieDivider()
         }
     }
 }
@@ -129,7 +129,7 @@ fun <Value> NessieTabBar(
                 val height = with(LocalDensity.current) {
                     (NessieSize.bottomBarHeight - NessieSize.iconLg - NessieSpace.s2).roundToPx()
                 }
-                val style = NessieTextRole.Micro.style
+                val style = nessieTextStyle(NessieTextRole.Micro)
                 val showTitles = items.all {
                     val bounds = measure.measure(it.title, style, maxLines = 1).size
                     bounds.width <= width && bounds.height <= height

@@ -87,16 +87,16 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.equal(family.slug, 'nessie-family')
   assert.equal(family.scheme, 'nessie-family')
   assert.equal(family.ios.bundleIdentifier, 'works.nessie.family')
-  assert.equal(family.ios.buildNumber, '27')
+  assert.equal(family.ios.buildNumber, '28')
   assert.equal(nessie.ios.buildNumber, appJson.expo.ios.buildNumber, 'the family build number never moves Nessie\'s')
   assert.equal(family.android.package, 'works.nessie.family')
   assert.deepEqual(family.ios.associatedDomains, ['applinks:family.nessie.works'])
   assert.deepEqual(family.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)),
     nessie.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)))
   assert.deepEqual(pluginOptions(family, 'expo-splash-screen'), {
-    image: './assets/family/splash-mark.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#fff7ec',
+    image: './assets/family/splash-mark.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#ffffff',
   })
-  assert.equal(family.android.adaptiveIcon.backgroundColor, '#fff7ec')
+  assert.equal(family.android.adaptiveIcon.backgroundColor, '#ffffff')
   assert.deepEqual(family.extra.eas, { projectId: 'e7c17896-1da4-4af8-8f39-49ae765c63fd' },
     'the family app builds in its own EAS project, never Nessie\'s')
   assert.notDeepEqual(family.extra.eas, nessie.extra.eas)
@@ -105,7 +105,7 @@ test('Nessie Family carries its own identity on the same plugins', () => {
     adminUrl: 'https://family.nessie.works/app',
     scheme: 'nessie-family',
     devAdminPath: '/app',
-    chrome: { paper: '#fff7ec', ink: '#0b172a', muted: '#566074', accent: '#0266fa', accentStrong: '#0149b8' },
+    chrome: { paper: '#ffffff', ink: '#0f1217', muted: '#5b636f', accent: '#0a5ef0', accentStrong: '#0a5ef0' },
   })
   for (const file of [family.icon, family.android.adaptiveIcon.foregroundImage,
     pluginOptions(family, 'expo-splash-screen').image, pluginOptions(family, './plugins/with-light-app-icon').image]) {
@@ -170,10 +170,10 @@ test('reload addresses stay inside the entry address\'s folder', () => {
 test('pre-paint chrome is paper for the family app and unchanged for Nessie', () => {
   assert.equal(nativeShellPresentationFor(null), DEFAULT_NATIVE_SHELL_PRESENTATION)
   const family = nativeShellPresentationFor(parseVariantIdentity(resolve('family').extra.nessieVariant).chrome)
-  assert.equal(family.background, '#fff7ec')
-  assert.equal(family.chromeSurface, '#fff7ec')
-  assert.equal(family.phoneText, '#0b172a')
-  assert.equal(family.accent, '#0266fa')
+  assert.equal(family.background, '#ffffff')
+  assert.equal(family.chromeSurface, '#ffffff')
+  assert.equal(family.phoneText, '#0f1217')
+  assert.equal(family.accent, '#0a5ef0')
   assert.equal(family.statusBarStyle, 'dark')
 })
 

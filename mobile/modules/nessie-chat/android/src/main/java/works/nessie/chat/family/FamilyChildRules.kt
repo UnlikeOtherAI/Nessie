@@ -1,230 +1,241 @@
 package works.nessie.chat
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.text.Collator
 import works.nessie.ui.*
 
-private fun PageSession.familyRuleWord(key: String, vararg values: Pair<String, Any?>) =
-    famHome("shell.memberRules.$key", *values)
+/** What the server said about a refused write, or the family's own words for it. */
+internal fun Exception.familySaid(otherwise: String): String =
+    (this as? PageFailure)?.detail?.text("message").orEmpty().ifEmpty { otherwise }
 
-private const val FAMILY_TEAM_RULES = "/api/v1/identity/supervision/guidance"
-
-/** The helpers an admin can name for a child: the family's own, not spawned or built-in work ones. */
-internal suspend fun PageSession.familyRuleAgents(): List<JSONObject> {
-    val collator = Collator.getInstance(copy.locale)
-    return projRows("/api/v1/agents?scope=all")
+/**
+ * The helpers a parent can name in a rule or tick for a child: the family's helpers, never a
+ * spawned sub-helper or the app's own work agents (`member-rules/agent-choices.ts`).
+ */
+internal suspend fun PageSession.familyRuleHelpers(withAssistant: Boolean): List<NessieOption<String>> =
+    familyOptional { projRows("/api/v1/agents?scope=all") }.orEmpty()
         .filter { it.text("parentAgentId").isEmpty() }
         .filter { it.text("agentKind") == "personal_assistant" || !it.optBoolean("systemManaged") }
-        .sortedWith { a, b -> collator.compare(a.text("name"), b.text("name")) }
-}
+        .filter { withAssistant || it.text("agentKind") != "personal_assistant" }
+        .map { NessieOption(it.id, it.text("name")) }
+        .sortedBy { it.title.lowercase(copy.locale) }
 
-private data class FamilyRuleDraft(val id: String, val text: String, val agentId: String)
+/** A rule being written; `id` is empty for a new one. */
+private data class FamilyRuleDraft(val id: String, val text: String, val helper: String?)
 
-/** A list of house rules: one child's, or the rules for every child of the family. */
+/**
+ * One list of house rules: the child's own, or the one for every child in the family. `path` is
+ * where the list lives: a child's `…/guidance`, or `/api/v1/identity/supervision/guidance`.
+ * `refusal` says why nothing can be changed here, when the server says so.
+ */
 @Composable
-private fun FamilyRuleList(
-    session: PageSession,
-    path: String,
-    lines: List<JSONObject>,
-    agents: List<JSONObject>,
-    writable: Boolean,
-    changed: () -> Unit,
+internal fun FamilyRuleList(
+    session: PageSession, path: String, title: String, footer: String, helpers: List<NessieOption<String>>,
+    modifier: Modifier = Modifier, refusal: (String) -> String = { "" },
 ) {
     val actions = rememberActions()
-    var draft by remember(path) { mutableStateOf<FamilyRuleDraft?>(null) }
-    val failure = session.familyRuleWord("guidance.saveFailed")
-    val report: (Exception) -> String = { session.familyRefusalText(it, failure) }
+    val scope = rememberCoroutineScope()
+    var draft by remember { mutableStateOf<FamilyRuleDraft?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    val read = familyUncachedRead(path, actions.version) { session.projObj(path) }
+    val answer = read.value
 
-    fun target(line: JSONObject): String {
-        val agent = line.text("agentId")
-        if (agent.isEmpty()) return session.familyRuleWord("guidance.allAgents")
-        return agents.firstOrNull { it.id == agent }?.text("name") ?: session.familyRuleWord("guidance.formerAgent")
+    /** "Every helper", the helper's name, or that the helper has gone. */
+    fun name(agent: String): String = when {
+        agent.isEmpty() -> session.fam("shell.memberRules.guidance.allAgents")
+        else -> helpers.firstOrNull { it.value == agent }?.title ?: session.fam("shell.memberRules.guidance.formerAgent")
     }
 
-    actions.error?.let { if (draft == null) FamilyRefusalLine(it) }
-    NessieSection {
-        if (lines.isEmpty()) NessieListRow(session.familyRuleWord("guidance.empty"))
-        lines.forEach { line ->
-            key(line.id) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    NessieListRow(
-                        line.text("text"), modifier = Modifier.weight(1f), titleLines = 20,
-                        subtitle = session.familyRuleWord("guidance.forWhom", "agent" to target(line)),
-                    )
-                    val remove = NessieMenuItem(
-                        session.familyRuleWord("guidance.remove"), NessieIconName.Trash, destructive = true,
-                    ) {
-                        actions.submitRecovering("family-rule-remove", report) {
-                            session.exchange("$path/${segment(line.id)}", "DELETE")
-                            changed()
-                        }
-                    }
-                    val edit = NessieMenuItem(session.familyRuleWord("guidance.edit"), NessieIconName.Pencil) {
-                        actions.clearError()
-                        draft = FamilyRuleDraft(line.id, line.text("text"), line.text("agentId"))
-                    }
-                    NessieMoreButton(listOf(if (writable) listOf(edit, remove) else listOf(remove)))
-                }
-            }
-        }
-    }
-    if (writable) NessiePageMargin {
-        NessieButton(
-            session.familyRuleWord("guidance.add"),
-            {
-                actions.clearError()
-                draft = FamilyRuleDraft("", "", "")
-            },
-            icon = NessieIconName.Plus, variant = NessieButtonVariant.Secondary, fullWidth = true,
-        )
-    }
-    val value = draft ?: return
-    val busy = actions.busy != null
-    NessieSheet(
-        title = session.familyRuleWord("guidance.title"), isPresented = true, onClose = { draft = null },
-        size = NessieSheetSize.Large,
-        confirm = NessieSheetAction(
-            session.familyRuleWord(if (value.id.isEmpty()) "guidance.add" else "guidance.save"),
-            enabled = !busy && value.text.isNotBlank(), isLoading = busy,
-        ) {
-            val body = JSONObject().put("text", value.text.trim())
-                .put("agentId", value.agentId.ifEmpty { JSONObject.NULL })
-            actions.submitRecovering("family-rule", report) {
-                if (value.id.isEmpty()) session.post(path, body)
-                else session.exchange("$path/${segment(value.id)}", "PATCH", body)
+    fun change(target: String, method: String, body: JSONObject?) {
+        if (saving) return
+        saving = true
+        failure = null
+        scope.launch {
+            try {
+                session.exchange(target, method, body)
                 draft = null
-                changed()
-            }
-        },
-    ) {
-        actions.error?.let { FamilyRefusalLine(it) }
-        NessiePageMargin {
-            NessieFormField(session.familyRuleWord("guidance.textLabel")) {
-                NessieTextArea(
-                    value.text, { draft = value.copy(text = it.take(500)) },
-                    session.familyRuleWord("guidance.placeholder"),
-                )
-            }
-        }
-        NessiePageMargin {
-            NessieFormField(session.familyRuleWord("guidance.forLabel")) {
-                NessieSelect(
-                    session.familyRuleWord("guidance.forLabel"), value.agentId, { draft = value.copy(agentId = it) },
-                    listOf(NessieOption("", session.familyRuleWord("guidance.allAgents"))) +
-                        agents.map { NessieOption(it.id, it.text("name")) },
-                )
+                actions.refresh()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (refused: Exception) {
+                failure = refused.familySaid(session.fam("shell.memberRules.guidance.saveFailed"))
+            } finally {
+                saving = false
             }
         }
     }
-}
 
-private class FamilyRules(
-    val lines: List<JSONObject>,
-    val refusal: String,
-    val shared: List<JSONObject>?,
-    val agents: List<JSONObject>,
-)
-
-/** The house rules tab: this child's rules, and the ones for every child. */
-@Composable
-internal fun FamilyChildRules(session: PageSession, child: FamilyMember) {
-    val actions = rememberActions()
-    val path = "${familyPersonPath(child.userId)}/guidance"
-    val read = familyUncachedRead("${session.route.owner}:$path", actions.version) {
-        val own = session.projObj(path)
-        val mark = session.projObj(familySupervisionPath(child.userId))
-        val shared = if (mark.optBoolean("supervised")) {
-            session.projObj(FAMILY_TEAM_RULES).rows("lines")
-        } else {
-            null
-        }
-        // The rules stand on their own: a refused helper list leaves the For choice at "all helpers".
-        val agents = familyOptional { session.familyRuleAgents() }.orEmpty()
-        FamilyRules(own.rows("lines"), own.text("refusal"), shared, agents)
-    }
-    NessiePageMargin { NessieNotice(session.familyRuleWord("guidance.description", "name" to child.name)) }
-    val value = read.value
-    if (value == null) {
-        if (read.failed) {
-            NessieErrorState(session.familyRuleWord("guidance.loadFailed"), onRetry = { actions.refresh() })
-        } else {
-            NessieSkeleton(variant = NessieSkeletonVariant.List)
-        }
-        return
-    }
-    if (value.refusal.isEmpty()) {
-        FamilyRuleList(session, path, value.lines, value.agents, true) { actions.refresh() }
-        value.shared?.let { shared ->
-            NessiePageMargin {
-                NessieNotice(
-                    session.familyRuleWord("guidance.supervisedDescription", "name" to child.name),
-                    title = session.familyRuleWord("guidance.supervisedTitle"),
-                )
-            }
-            FamilyRuleList(session, FAMILY_TEAM_RULES, shared, value.agents, true) { actions.refresh() }
-        }
-    } else {
-        NessiePageMargin {
-            NessieNotice(session.familyRuleWord("refusal.${value.refusal}", "name" to child.name))
-        }
-        // What was written before the refusal can still be taken off.
-        if (value.lines.isNotEmpty()) {
-            FamilyRuleList(session, path, value.lines, value.agents, false) { actions.refresh() }
-        }
-    }
-}
-
-/** One house rule added from under the chat that prompted it. */
-@Composable
-internal fun FamilyChatHouseRule(session: PageSession, child: FamilyMember, agents: List<JSONObject>) {
-    val actions = rememberActions()
-    var text by remember { mutableStateOf("") }
-    var agentId by remember { mutableStateOf("") }
-    var added by remember { mutableStateOf(false) }
-    fun word(key: String, vararg values: Pair<String, Any?>) = session.famHouse("parents.rule.$key", *values)
-    val helper = agents.firstOrNull { it.id == agentId } ?: agents.firstOrNull()
-    val name = helper?.let { session.familyChildAgentName(it) } ?: word("helpers")
-    if (agents.size > 1) NessiePageMargin {
-        NessieSelect(
-            word("forHelper"), helper?.id.orEmpty(), { agentId = it },
-            agents.map { NessieOption(it.id, session.familyChildAgentName(it)) },
-        )
-    }
-    NessiePageMargin {
-        NessieFormField(word("label", "helper" to name, "name" to child.name)) {
-            NessieTextField(
-                text,
-                {
-                    text = it.take(500)
-                    added = false
-                },
-                word("placeholder"),
-            )
-        }
-    }
-    NessiePageMargin {
-        NessieButton(
-            word("add"),
-            {
-                val rule = text.trim()
-                added = false
-                val failure = word("failed")
-                actions.submitRecovering("family-chat-rule", { session.familyRefusalText(it, failure) }) {
-                    session.post(
-                        "${familyPersonPath(child.userId)}/guidance",
-                        JSONObject().put("text", rule).put("agentId", helper?.id ?: JSONObject.NULL),
+    NessieSection(modifier, title = title, footer = footer) {
+        when {
+            answer == null && read.failed -> NessieErrorState(
+                session.fam("shell.memberRules.guidance.loadFailed"), layout = NessieStateLayout.Inline,
+                onRetry = actions::refresh)
+            answer == null -> NessieSkeleton(count = 2)
+            answer.text("refusal").isNotEmpty() -> NessieListRow(refusal(answer.text("refusal")), titleLines = 6)
+            else -> {
+                val lines = answer.rows("lines")
+                lines.forEach { line ->
+                    NessieListRow(
+                        line.text("text"),
+                        subtitle = session.fam("shell.memberRules.guidance.forWhom", "agent" to name(line.text("agentId"))),
+                        accessory = NessieRowAccessory.Chevron, titleLines = 6,
+                        onClick = {
+                            failure = null
+                            draft = FamilyRuleDraft(line.id, line.text("text"), line.text("agentId").ifEmpty { null })
+                        },
                     )
-                    text = ""
-                    added = true
                 }
-            },
-            isLoading = actions.busy != null, enabled = actions.busy == null && text.isNotBlank(),
-        )
+                // With no rules yet, the row that adds one says so.
+                NessieListRow(
+                    session.fam("shell.memberRules.guidance.add"),
+                    subtitle = if (lines.isEmpty()) session.fam("shell.memberRules.guidance.empty") else null,
+                    leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
+                    onClick = {
+                        failure = null
+                        draft = FamilyRuleDraft("", "", null)
+                    },
+                )
+            }
+        }
     }
-    if (added) NessiePageMargin { NessieNotice(word("added"), tone = NessieTone.Success) }
-    actions.error?.let { FamilyRefusalLine(it) }
+    draft?.let { rule ->
+        val known = rule.id.isNotEmpty()
+        val target = if (known) "$path/${segment(rule.id)}" else path
+        NessieSheet(
+            title, isPresented = true, onClose = { if (!saving) draft = null },
+            confirm = NessieSheetAction(
+                session.fam(if (known) "shell.memberRules.guidance.save" else "shell.memberRules.guidance.add"),
+                enabled = rule.text.isNotBlank() && !saving, isLoading = saving,
+            ) {
+                change(
+                    target, if (known) "PATCH" else "POST",
+                    JSONObject().put("text", rule.text.trim()).put("agentId", rule.helper ?: JSONObject.NULL))
+            },
+        ) {
+            FamilyStack {
+                NessieFormField(session.fam("shell.memberRules.guidance.textLabel"), isRequired = true) {
+                    NessieTextArea(
+                        rule.text, { draft = rule.copy(text = it.take(500)) },
+                        session.fam("shell.memberRules.guidance.placeholder"), minLines = 3,
+                    )
+                }
+                NessieFormField(session.fam("shell.memberRules.guidance.forLabel")) {
+                    NessieSelect(
+                        session.fam("shell.memberRules.guidance.allAgents"), rule.helper,
+                        { draft = rule.copy(helper = it) }, helpers,
+                    )
+                }
+            }
+            failure?.let { FamilyRefusalLine(it) }
+            if (known) {
+                NessiePageMargin {
+                    NessieButton(
+                        session.fam("shell.memberRules.guidance.remove"), { change(target, "DELETE", null) },
+                        icon = NessieIconName.Trash, variant = NessieButtonVariant.Plain, destructive = true,
+                        fullWidth = true, enabled = !saving,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The House rules tab: what every helper sticks to with this child, then the rules for every child
+ * in the family. The child sees that there are rules, never what they say.
+ */
+@Composable
+internal fun FamilyChildRules(session: PageSession, child: FamilyChild) {
+    val helpers = produceState(emptyList<NessieOption<String>>(), session.route.owner) {
+        value = session.familyRuleHelpers(withAssistant = true)
+    }.value
+    FamilyRuleList(
+        session, child.path("guidance"), session.fam("shell.memberRules.guidance.title"),
+        session.fam("shell.memberRules.guidance.description", "name" to child.name), helpers,
+        Modifier.testTag("family.child.rules"),
+    ) { session.fam("shell.memberRules.refusal.$it", "name" to child.name) }
+    FamilyRuleList(
+        session, "/api/v1/identity/supervision/guidance", session.fam("shell.memberRules.guidance.supervisedTitle"),
+        session.fam("shell.memberRules.guidance.supervisedDescription", "name" to child.name), helpers,
+        Modifier.testTag("family.child.rulesForAll"),
+    )
+}
+
+/**
+ * "Tell Digit how to help Tom" under a chat a parent is reading: one house rule for this child and
+ * this chat's helper, added to the list the House rules tab shows. Nothing is written in the chat.
+ * `helpers` are the helpers in the chat (`{id, name}`).
+ */
+@Composable
+internal fun FamilyChatHouseRule(session: PageSession, child: FamilyChild, helpers: List<JSONObject>) {
+    val scope = rememberCoroutineScope()
+    var text by remember { mutableStateOf("") }
+    var chosen by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var added by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    val helper = helpers.firstOrNull { it.id == chosen } ?: helpers.firstOrNull()
+
+    fun add() {
+        val rule = text.trim().take(500)
+        if (rule.isEmpty() || busy) return
+        busy = true
+        failure = null
+        scope.launch {
+            try {
+                session.page(
+                    child.path("guidance"), JSONObject().put("text", rule).put("agentId", helper?.id ?: JSONObject.NULL))
+                text = ""
+                added = true
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (refused: Exception) {
+                failure = refused.familySaid(session.fam("parents.rule.failed"))
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    val label = session.fam(
+        "parents.rule.label", "helper" to (helper?.text("name") ?: session.fam("parents.rule.helpers")),
+        "name" to child.name)
+    Column(Modifier.testTag("family.child.chatRule"), verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
+        FamilyStack {
+            if (helpers.size > 1) {
+                NessieFormField(session.fam("parents.rule.forHelper")) {
+                    NessieSelect(
+                        helper?.text("name").orEmpty(), helper?.id, { chosen = it },
+                        helpers.map { NessieOption(it.id, it.text("name")) },
+                    )
+                }
+            }
+            NessieFormField(label) {
+                NessieTextArea(
+                    text,
+                    {
+                        text = it
+                        // Clearing the box after a rule is added is no edit: the confirmation stays.
+                        if (it.isNotEmpty()) added = false
+                    },
+                    session.fam("parents.rule.placeholder"), minLines = 2, maxLines = 5,
+                )
+            }
+            NessieButton(
+                session.fam("parents.rule.add"), ::add, icon = NessieIconName.Plus, variant = NessieButtonVariant.Primary,
+                fullWidth = true, isLoading = busy, enabled = !busy && text.isNotBlank(),
+            )
+            if (added) {
+                NessieText(session.fam("parents.rule.added"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+            }
+        }
+        failure?.let { FamilyRefusalLine(it) }
+    }
 }

@@ -277,6 +277,7 @@ inputs = [
   "package.json", "admin/package.json", "admin/scripts", "admin/release-notes", "mobile/package.json",
   "mobile/scripts", "mobile/modules/nessie-chat", "mobile/modules/nessie-session", "mobile/test/android-pages",
   "mobile/test/docs-native", "mobile/test/fixtures", "mobile/test/session-authority", "packages/mobile-ui/android",
+  "packages/family-ui/android",
 ]
 
 # Kotlin accepts code that D8 then refuses to turn into dex, so compiling alone is not enough.

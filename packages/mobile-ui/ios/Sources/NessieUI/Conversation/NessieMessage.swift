@@ -79,6 +79,7 @@ public struct NessieMessageRow<Content: View>: View {
   private let note: String?
   private let state: NessieMessageState
   private let isHighlighted: Bool
+  private let side: NessieMessageSide
   private let reactions: [NessieReaction]
   private let menu: [[NessieMenuItem]]
   private let onReact: (NessieReaction) -> Void
@@ -87,12 +88,13 @@ public struct NessieMessageRow<Content: View>: View {
 
   /// `tag` marks the kind of author (“Agent”); `note` follows the time (“edited”). Both arrive translated.
   /// The host can supply a remote portrait and its own actions. A trailing control replaces the menu.
+  /// On a `side` the menu opens with a long press, and the caller puts the words in a `NessieBubble`.
   public init(
     author: String, time: String, avatar: some View, tag: String? = nil, note: String? = nil,
-    state: NessieMessageState = .sent, isHighlighted: Bool = false, reactions: [NessieReaction] = [],
-    menu: [[NessieMenuItem]] = [], onReact: @escaping (NessieReaction) -> Void = { _ in },
-    onRetry: (() -> Void)? = nil, onAuthor: (() -> Void)? = nil, trailing: AnyView? = nil,
-    @ViewBuilder content: () -> Content
+    state: NessieMessageState = .sent, isHighlighted: Bool = false, side: NessieMessageSide = .row,
+    reactions: [NessieReaction] = [], menu: [[NessieMenuItem]] = [],
+    onReact: @escaping (NessieReaction) -> Void = { _ in }, onRetry: (() -> Void)? = nil,
+    onAuthor: (() -> Void)? = nil, trailing: AnyView? = nil, @ViewBuilder content: () -> Content
   ) {
     self.author = author
     self.time = time
@@ -103,6 +105,7 @@ public struct NessieMessageRow<Content: View>: View {
     self.note = note
     self.state = state
     self.isHighlighted = isHighlighted
+    self.side = side
     self.reactions = reactions
     self.menu = menu
     self.onReact = onReact
@@ -156,7 +159,42 @@ public struct NessieMessageRow<Content: View>: View {
     }
   }
 
-  public var body: some View {
+  /// Who, where that is not already clear, and when: a quiet line over the bubble.
+  private var caption: some View {
+    HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
+      if side.isNamed { Text(author).nessieText(.captionStrong, .inkMuted) }
+      Text(time).nessieText(.caption, .inkMuted)
+      if let note, !note.isEmpty { Text(note).nessieText(.caption, .inkMuted) }
+    }
+    .padding(.horizontal, NessieSpace.s4)
+  }
+
+  @ViewBuilder public var body: some View {
+    if side == .row { row } else { talk }
+  }
+
+  private var talk: some View {
+    let edge: Alignment = side.isMine ? .trailing : .leading
+    return HStack(alignment: .top, spacing: NessieSpace.s8) {
+      if side == .theirs(named: true) { avatar }
+      VStack(alignment: side.isMine ? .trailing : .leading, spacing: NessieSpace.s4) {
+        caption
+        content.frame(maxWidth: .infinity, alignment: edge)
+        footer
+      }
+      .contentShape(Rectangle())
+      .contextMenu { if !menu.isEmpty { NessieMenuContent(sections: menu) } }
+    }
+    .nessiePageMargin()
+    .padding(.vertical, NessieSpace.s6)
+    .background(isHighlighted ? palette.accentSoft : Color.clear)
+    .opacity(state == .sending ? NessieOpacity.disabled : 1)
+    .nessieAnimation(value: isHighlighted)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(author)
+  }
+
+  private var row: some View {
     HStack(alignment: .top, spacing: NessieSpace.s12) {
       avatar
       VStack(alignment: .leading, spacing: NessieSpace.s4) {
@@ -207,6 +245,7 @@ public enum NessieTranscriptMark: Sendable {
 /// A rule across a conversation with a few words on it: “Today”, “New messages”.
 public struct NessieTranscriptDivider: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   private let label: String
   private let mark: NessieTranscriptMark
 
@@ -216,7 +255,8 @@ public struct NessieTranscriptDivider: View {
   }
 
   public var body: some View {
-    let line = mark == .unread ? palette.link : palette.divider
+    // In an open conversation a day is only named; where the reader left off is still ruled.
+    let line = mark == .unread ? palette.link : (look.isOpen ? .clear : palette.divider)
     HStack(spacing: NessieSpace.s8) {
       Rectangle().fill(line).frame(height: NessieSize.borderWidth)
       Text(label).nessieText(.captionStrong, mark == .unread ? .link : .inkSubtle).fixedSize()

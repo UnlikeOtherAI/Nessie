@@ -1,106 +1,120 @@
+import NessieFamilyUI
 import NessieUI
 import PhotosUI
 import SwiftUI
-import UIKit
 
-/// The person's own picture as the family sees it, and the ways to change it: one of the family's
-/// portraits or a photo. Both are saved through the one profile-picture path.
+/// A person's own profile picture, for the discs that show one.
+enum FamilyPictures {
+  /// Nil when they have none, which is drawn as their letter.
+  static func image(_ api: ChatAPI, user: String) async -> UIImage? {
+    guard !user.isEmpty,
+      let bytes = try? await api.bytes("/api/v1/identity/users/" + ClientsLink.segment(user) + "/avatar"),
+      api.isActive, !Task.isCancelled
+    else { return nil }
+    return UIImage(data: bytes)
+  }
+
+  static func read(_ api: ChatAPI, user: String) async -> Image? {
+    await image(api, user: user).map(Image.init(uiImage:))
+  }
+}
+
+/// The person's picture: the one everyone in the family sees, and the family's portraits to pick
+/// another from, or a photo. A portrait is saved as the person's ordinary profile picture; there
+/// is no second kind of avatar (`admin/src/family/me/portraits.ts`). A child finds the choices open;
+/// a grown-up opens them when they want another picture.
 struct FamilyMePicture: View {
   let api: ChatAPI
-  let account: ChatValue
-  /// The colour they chose; empty when they chose none.
-  let colour: String
+  let userID: String
+  let name: String
+  let colour: FamPersonColour
+  /// Told once a new picture is saved, so the rest of the app draws it too.
   let changed: () -> Void
 
-  @State private var chosen: String?
-  /// The picture just saved, drawn at once: its address may stay the same.
-  @State private var saved: UIImage?
-  @State private var photo: PhotosPickerItem?
-  @State private var picking = false
-  @State private var cropping: PhotoToCrop?
+  @State private var picture: UIImage?
   @State private var saving = false
   @State private var failed = false
+  @State private var photo: PhotosPickerItem?
+  @State private var cropping: PhotoToCrop?
+  @State private var choosing = false
 
-  private var user: ChatValue { account["user"] }
+  @Environment(\.famPalette) private var palette
+  @Environment(\.famView) private var view
 
-  private var picture: String {
-    ChatAvatarSpec.person(
-      id: api.userID, uoaSub: user["uoaSub"].text,
-      attachment: user["avatarAttachmentId"].text, remote: user["avatarUrl"].text) ?? ""
+  private var isGrownUp: Bool { view == .grownUp }
+
+  private var columns: [GridItem] {
+    [GridItem(.adaptive(minimum: 72, maximum: 96), spacing: FamSpace.inner)]
+  }
+
+  private func tile<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    let shape = RoundedRectangle(cornerRadius: FamRadius.field, style: .continuous)
+    return palette.surface
+      .aspectRatio(1, contentMode: .fit)
+      .overlay { content() }
+      .clipShape(shape)
+      .overlay { shape.strokeBorder(palette.line, lineWidth: 1) }
+      .contentShape(shape)
   }
 
   var body: some View {
-    NessieSection {
-      VStack(spacing: NessieSpace.s8) {
-        ChatAvatar(
-          name: user["displayName"].text, photo: picture, size: 96, background: .secondary.opacity(0.15),
-          image: saved
-        )
-        .environment(\.chatAPI, api)
-        HStack(spacing: NessieSpace.s8) {
-          if !colour.isEmpty { FamilyColourDots(colours: [colour]) }
-          Text(user["displayName"].text).nessieText(.title, .ink)
-        }
-        Text(familyHomeText("me.picture.seenByFamily")).nessieText(.footnote, .inkMuted)
-      }
-      .frame(maxWidth: .infinity)
-      .padding(.vertical, NessieSpace.s12)
-    }
-    NessieSection(familyHomeText("me.picture.title")) {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: NessieSpace.s12)], spacing: NessieSpace.s12) {
-        ForEach(Array(FamilyArt.avatars.enumerated()), id: \.element) { index, name in
-          portrait(name, number: index + 1)
+    HStack(spacing: FamSpace.page) {
+      FamDisc(
+        FamPerson(id: userID, name: name, colour: colour, picture: picture.map(Image.init(uiImage:))), size: .hero)
+      VStack(alignment: .leading, spacing: FamSpace.hair) {
+        Text(name).famText(.lead, \.ink)
+        Text(familyText(saving ? "me.picture.saving" : "me.picture.seenByFamily")).famText(.note, \.inkMuted)
+        if isGrownUp {
+          FamLink(familyText("me.picture.title")) { choosing.toggle() }.padding(.top, FamSpace.hair)
         }
       }
-      .padding(NessieSpace.s12)
-      NessieButton(
-        familyHomeText("me.picture.photo"), icon: .camera, variant: .secondary, fullWidth: true,
-        isLoading: saving
-      ) { picking = true }
-      .disabled(saving)
-      if saving { Text(familyHomeText("me.picture.saving")).nessieText(.footnote, .inkMuted).nessiePageMargin() }
-      if failed { FamilyRefusalLine(text: familyHomeText("me.picture.saveFailed")) }
     }
-    .photosPicker(isPresented: $picking, selection: $photo, matching: .images, preferredItemEncoding: .compatible)
-    .onChange(of: photo) { _, selected in
-      guard let selected else { return }
-      photo = nil
-      Task { await open(selected) }
-    }
-    .sheet(item: $cropping) { chosenPhoto in
-      PhotoCropSheet(
-        photo: chosenPhoto.photo, name: user["displayName"].text, words: .familyPicture, saving: saving,
-        problem: failed ? familyHomeText("me.picture.saveFailed") : nil,
-        onClose: { cropping = nil },
-        use: { png in
-          Task {
-            guard await save(png) else { return }
-            chosen = nil
-            cropping = nil
+    .nessiePageMargin()
+    .task(id: userID) { await read() }
+    if choosing || !isGrownUp { choices }
+  }
+
+  private var choices: some View {
+    FamSection(isGrownUp ? nil : familyText("me.picture.title")) {
+      LazyVGrid(columns: columns, alignment: .leading, spacing: FamSpace.inner) {
+        ForEach(Array(FamilyArt.avatars.enumerated()), id: \.element) { index, portrait in
+          Button {
+            Task { await save(FamilyArt.image(portrait)?.pngData()) }
+          } label: {
+            tile {
+              if let image = FamilyArt.image(portrait) { Image(uiImage: image).resizable().scaledToFill() }
+            }
           }
-        })
+          .buttonStyle(.nessieFade)
+          .accessibilityLabel(familyText("me.picture.portrait", ["number": String(index + 1)]))
+        }
+        PhotosPicker(selection: $photo, matching: .images) {
+          tile { NessieIcon(.camera, size: .lg).foregroundStyle(palette.ink) }
+        }
+        .buttonStyle(.nessieFade)
+        .accessibilityLabel(familyText("me.picture.photo"))
+      }
+      .disabled(saving)
+      if failed { FamilyRefusal(familyText("me.picture.saveFailed")) }
+    }
+    .nessiePageMargin()
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.me.pictures")
+    .onChange(of: photo) { _, picked in
+      guard let picked else { return }
+      photo = nil
+      Task { await open(picked) }
+    }
+    .sheet(item: $cropping) { chosen in
+      PhotoCropSheet(
+        photo: chosen.photo, name: name, words: .familyPicture, saving: saving,
+        problem: failed ? familyText("me.picture.saveFailed") : nil, onClose: { cropping = nil },
+        use: { png in Task { if await save(png) { cropping = nil } } })
     }
   }
 
-  private func portrait(_ name: String, number: Int) -> some View {
-    Button {
-      chosen = name
-      Task { await save(FamilyArt.image(name)?.pngData()) }
-    } label: {
-      if let image = FamilyArt.image(name) {
-        Image(uiImage: image).resizable().aspectRatio(1, contentMode: .fit)
-          .clipShape(RoundedRectangle(cornerRadius: NessieRadius.lg))
-          .overlay {
-            if chosen == name {
-              RoundedRectangle(cornerRadius: NessieRadius.lg).stroke(Color.accentColor, lineWidth: 3)
-            }
-          }
-      }
-    }
-    .buttonStyle(.plain)
-    .disabled(saving)
-    .accessibilityLabel(familyHomeText("me.picture.portrait", ["number": String(number)]))
-    .accessibilityAddTraits(chosen == name ? .isSelected : [])
+  @MainActor private func read() async {
+    if let own = await FamilyPictures.image(api, user: userID) { picture = own }
   }
 
   /// The photo to frame before it is saved, as the web's picture card asks.
@@ -113,32 +127,27 @@ struct FamilyMePicture: View {
     cropping = PhotoToCrop(photo: image)
   }
 
-  /// Whether the picture was saved.
+  /// Every profile picture is a square PNG. Says whether it was saved.
   @discardableResult
   @MainActor private func save(_ png: Data?) async -> Bool {
     guard !saving else { return false }
+    failed = false
     guard let png else {
       failed = true
       return false
     }
     saving = true
-    failed = false
     defer { saving = false }
     do {
-      if account["auth"]["providerType"].text == "uoa" {
-        _ = try await api.upload(
-          png, name: "avatar.png", mime: "image/png", path: "/api/auth/me/avatar/uoa", method: "PUT")
-      } else {
-        let file = try await api.upload(png, name: "avatar.png", mime: "image/png")
-        try await api.get("/api/auth/me/avatar", "PATCH", ["avatarAttachmentId": file.id])
-      }
+      _ = try await api.upload(
+        png, name: "avatar.png", mime: "image/png", path: "/api/auth/me/avatar/uoa", method: "PUT")
       guard api.isActive else { return false }
-      saved = UIImage(data: png)
+      picture = UIImage(data: png)
+      choosing = false
       changed()
       return true
     } catch {
       guard api.isActive else { return false }
-      chosen = nil
       failed = true
       return false
     }
@@ -148,8 +157,51 @@ struct FamilyMePicture: View {
 extension PhotoCropWords {
   fileprivate static var familyPicture: PhotoCropWords {
     PhotoCropWords(
-      title: familyHomeText("me.picture.cropTitle"), description: familyHomeText("me.picture.cropDescription"),
-      use: familyHomeText("me.picture.usePhoto"), zoom: familyHomeText("me.crop.zoom"),
-      horizontal: familyHomeText("me.crop.horizontal"), vertical: familyHomeText("me.crop.vertical"))
+      title: familyText("me.picture.cropTitle"), description: familyText("me.picture.cropDescription"),
+      use: familyText("me.picture.usePhoto"), zoom: familyText("me.crop.zoom"),
+      horizontal: familyText("me.crop.horizontal"), vertical: familyText("me.crop.vertical"))
+  }
+}
+
+/// Which chapters of the family's help a person is shown, and where each one opens
+/// (`admin/src/family/help/chapters.ts`).
+enum FamilyHelp {
+  struct Chapter: Identifiable {
+    /// The heading on the website's help page.
+    let id: String
+    /// The chapter's words in the app.
+    let key: String
+    /// Listed only to a person who has this section in reach.
+    var section: FamilyTab?
+    /// Written for the grown-ups of a family.
+    var grownUps = false
+  }
+
+  static let chapters = [
+    Chapter(id: "starting", key: "starting", section: .parents),
+    Chapter(id: "who-is-in-a-family", key: "who"),
+    Chapter(id: "what-parents-can-see", key: "parents"),
+    Chapter(id: "about-helpers", key: "helpers", section: .helpers),
+    Chapter(id: "home", key: "home"),
+    Chapter(id: "chat", key: "chat"),
+    Chapter(id: "lists", key: "lists", section: .lists),
+    Chapter(id: "calendar", key: "calendar", section: .calendar),
+    Chapter(id: "notes", key: "notes", section: .notes),
+    Chapter(id: "the-safe", key: "safe", section: .safe),
+    Chapter(id: "keeping-children-safe", key: "safety", grownUps: true),
+    Chapter(id: "me", key: "me"),
+    Chapter(id: "plans", key: "plans", section: .parents)
+  ]
+
+  static func shown(to viewer: FamilyViewer, menu: FamilyMenu) -> [Chapter] {
+    chapters.filter { chapter in
+      (!chapter.grownUps || !viewer.supervised) && (chapter.section.map(menu.holds) ?? true)
+    }
+  }
+
+  /// The website serves each language at its own address.
+  static func page(_ chapter: Chapter, language: String) -> URL? {
+    let page = language.lowercased().hasPrefix("cs") ? "/cs/napoveda" : "/help"
+    return URL(string: "https://family.nessie.works" + page + "#" + chapter.id)
   }
 }

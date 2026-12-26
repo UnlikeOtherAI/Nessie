@@ -1,13 +1,7 @@
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 
-/** Nessie Family's chats and notes stand beside the open one, as on the web (`FamilySplitLayout.tsx`). */
-export const FAMILY_CHATS = '/family/chat'
-export const FAMILY_NOTES = '/family/notes'
-
 /** Sections whose list is a native view with its own reads, by the address its session is for. */
-const NATIVE_LISTS: Readonly<Record<string, string>> = {
-  projects: '/projects', finance: '/finance', 'family-chat': FAMILY_CHATS, 'family-notes': FAMILY_NOTES,
-}
+const NATIVE_LISTS: Readonly<Record<string, string>> = { projects: '/projects', finance: '/finance' }
 
 const sectionOf = (tab: string): string => tab.startsWith('project:') ? 'projects' : tab
 

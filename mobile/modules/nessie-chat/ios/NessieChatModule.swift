@@ -130,6 +130,8 @@ public final class NessieChatModule: Module {
       Prop("palette") { (view: ChatSurfaceView, values: [String: String]) in
         view.updatePalette(values)
       }
+      // Nessie Family's tab bar or side column, as JSON (Family/App/FamilyChrome.swift).
+      Prop("column") { (view: ChatSurfaceView, json: String?) in view.familyChrome.receive(json) }
       Prop("owner") { (view: ChatSurfaceView, owner: String) in view.show(owner) }
     }
   }
@@ -321,6 +323,7 @@ final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette(values: ChannelsHomeCache.shared.readStartupPalette())
   let teamPicker = TeamPickerState()
+  let familyChrome = FamilyChrome()
   private var stack: PhoneStackHost?
   private var displayedOwner: String?
   private let host = UIHostingController(rootView: AnyView(EmptyView()))
@@ -368,11 +371,12 @@ final class ChatSurfaceView: ExpoView {
   func show(_ owner: String) {
     guard displayedOwner != owner else { return }
     displayedOwner = owner
-    if owner == "stack" {
+    if owner == "stack" || owner == "family-stack" {
       host.willMove(toParent: nil)
       host.view.removeFromSuperview()
       host.removeFromParent()
-      let stack = PhoneStackHost(surface: self, palette: palette) { [weak self] owner, id, value, revision in
+      let stack = PhoneStackHost(surface: self, palette: palette, family: owner == "family-stack") {
+        [weak self] owner, id, value, revision in
         var event: [String: Any] = ["owner": owner, "id": id, "value": value]
         if let revision { event["columnRevision"] = revision }
         self?.onAction(event)
@@ -386,6 +390,12 @@ final class ChatSurfaceView: ExpoView {
       host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: TeamPickerHost(state: teamPicker) {
         [weak self] snapshot, id in
         self?.onAction(["owner": snapshot.owner, "revision": snapshot.revision, "id": id, "value": ""])
+      }))
+      return
+    }
+    if owner == "family-chrome" {
+      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: FamilyChromeView(chrome: familyChrome) {
+        [weak self] id, value in self?.onAction(["owner": owner, "id": id, "value": value])
       }))
       return
     }
@@ -412,6 +422,7 @@ private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String
     }
   }
   palette.values = values
+  palette.dressFamily()
   return true
 }
 

@@ -167,7 +167,7 @@ fun <Value> NessieTabStrip(
         Row(
             Modifier
                 .horizontalScroll(scroll)
-                .padding(horizontal = NessieSpace.s16)
+                .padding(horizontal = look.margin)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s20),
         ) {

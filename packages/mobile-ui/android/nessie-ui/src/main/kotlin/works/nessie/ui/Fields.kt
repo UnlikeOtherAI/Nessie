@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -39,21 +40,23 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 
 /** Internal: the frame every field shares: surface, border, and the focus and error states. */
+@Composable
 internal fun Modifier.nessieFieldFrame(
     palette: NessiePalette,
     focused: Boolean,
     hasError: Boolean,
     enabled: Boolean = true,
 ): Modifier {
-    val shape = RoundedCornerShape(NessieRadius.md)
+    val shape = RoundedCornerShape(look.controlRadius)
     val color = when {
         hasError -> palette.danger
         focused -> palette.accent
+        look.isOpen -> Color.Transparent
         else -> palette.border
     }
     return alpha(if (enabled) 1f else NessieOpacity.disabled)
         .heightIn(min = NessieSize.controlRegular)
-        .background(palette.surface, shape)
+        .background(if (look.isOpen) palette.surfaceRaised else palette.surface, shape)
         .border(if (focused || hasError) NessieSpace.s2 else NessieSize.borderWidth, color, shape)
         .padding(horizontal = NessieSpace.s12)
 }
@@ -172,7 +175,7 @@ fun NessieTextField(
         onValueChange = text.change,
         modifier = modifier.nessieMargin().fillMaxWidth(),
         enabled = enabled,
-        textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+        textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
         keyboardOptions = if (isSecure) keyboardOptions.copy(keyboardType = KeyboardType.Password) else keyboardOptions,
         keyboardActions = submitActions(onSubmit),
         singleLine = true,
@@ -236,7 +239,7 @@ fun NessieTextArea(
         onValueChange = text.change,
         modifier = modifier.nessieMargin().fillMaxWidth(),
         enabled = enabled,
-        textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+        textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
         keyboardOptions = keyboardOptions,
         minLines = minLines,
         maxLines = maxOf(minLines, maxLines),
@@ -307,7 +310,7 @@ fun NessieInlineField(
                 .onFocusChanged { onFocusChange(it.isFocused) }
                 .semantics { contentDescription = label },
             enabled = enabled,
-            textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+            textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
             keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Next),
             cursorBrush = SolidColor(palette.link),
         ) { words -> InlineLine(label, words) }
@@ -335,7 +338,7 @@ fun NessieSearchField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.nessieMargin().fillMaxWidth(),
-        textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+        textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
@@ -347,8 +350,8 @@ fun NessieSearchField(
     ) { field ->
         Row(
             Modifier
-                .heightIn(min = NessieSize.controlCompact)
-                .background(palette.surfaceRaised, RoundedCornerShape(NessieRadius.md))
+                .heightIn(min = if (look.isOpen) NessieSize.controlRegular else NessieSize.controlCompact)
+                .background(palette.surfaceRaised, RoundedCornerShape(look.controlRadius))
                 .padding(horizontal = NessieSpace.s12),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
             verticalAlignment = Alignment.CenterVertically,

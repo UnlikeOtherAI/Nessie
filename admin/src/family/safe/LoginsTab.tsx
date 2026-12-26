@@ -51,7 +51,7 @@ export const LoginsTab = ({ projectId }: { projectId: string }) => {
             <FamilyButton onClick={() => setEditing('new')}>{t('logins.add')}</FamilyButton>
           </div>
           {logins.length === 0 ? (
-            <FamilyEmptyState body={t('logins.emptyParent')} helper="clip" />
+            <FamilyEmptyState body={t('logins.emptyParent')} />
           ) : (
             <ul aria-label={t('logins.label')} className="fsafe-rows">
               {logins.map((login) => {

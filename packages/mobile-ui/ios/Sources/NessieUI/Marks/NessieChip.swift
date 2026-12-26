@@ -4,6 +4,7 @@ import SwiftUI
 /// token in a field (a recipient, a label) that can be taken out.
 public struct NessieChip: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.nessieStrings) private var strings
   private let title: String
   private let icon: NessieIconName?
@@ -35,6 +36,16 @@ public struct NessieChip: View {
     self.onRemove = onRemove
   }
 
+  private var ink: Color {
+    if look.isOpen { return isSelected ? palette.surface : palette.ink }
+    return isSelected ? palette.link : palette.inkMuted
+  }
+
+  private var fill: Color {
+    if look.isOpen { return isSelected ? palette.ink : .clear }
+    return isSelected ? palette.accentSoft : palette.surfaceRaised
+  }
+
   private var label: some View {
     HStack(spacing: NessieSpace.s4) {
       if let icon { NessieIcon(icon, size: .sm) }
@@ -47,10 +58,13 @@ public struct NessieChip: View {
       }
     }
     .nessieText(isSelected ? .labelStrong : .label)
-    .foregroundStyle(isSelected ? palette.link : palette.inkMuted)
+    .foregroundStyle(ink)
     .padding(.horizontal, NessieSpace.s12)
     .frame(minHeight: NessieSize.controlCompact)
-    .background(isSelected ? palette.accentSoft : palette.surfaceRaised, in: Capsule())
+    .background(fill, in: Capsule())
+    .overlay {
+      if look.isOpen && !isSelected { Capsule().strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
+    }
     .contentShape(Capsule())
   }
 
@@ -73,7 +87,7 @@ public struct NessieChipStrip<Content: View>: View {
 
   public var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: NessieSpace.s8) { content }.padding(.horizontal, NessieSpace.s16)
+      HStack(spacing: NessieSpace.s8) { content }.nessiePageMargin()
     }
   }
 }

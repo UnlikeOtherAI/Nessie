@@ -9,7 +9,7 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name']
 // is open. iOS draws SF Symbols, Android Material icons. The Search tab has the
 // iOS 26 search role, so it stands apart on the trailing edge.
 export type FamilyTabKey = 'family-home' | 'family-chat' | 'family-lists' | 'family-calendar' | 'family-notes'
-  | 'family-helpers' | 'family-safe' | 'family-parents' | 'family-me' | 'family-help'
+  | 'family-helpers' | 'family-safe' | 'family-parents' | 'family-me' | 'family-help' | 'family-more'
 
 export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin' | 'search'
   | `project:${string}` | FamilyTabKey

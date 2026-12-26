@@ -250,7 +250,7 @@ internal fun ConversationTranscript(
                     NessieEmptyState(copy("No messages yet"))
                 }
             }
-            replies[-1]?.forEach { ConversationReply(session, it, agents) }
+            replies[-1]?.forEach { ConversationReply(session, channel, it, agents) }
         }
         itemsIndexed(rows, key = { _, message -> "message:${message.id}" }) { index, message ->
             val zone = java.util.TimeZone.getDefault()
@@ -266,7 +266,7 @@ internal fun ConversationTranscript(
                 )
             }
             if (folded) {
-                replies[index]?.forEach { ConversationReply(session, it, agents) }
+                replies[index]?.forEach { ConversationReply(session, channel, it, agents) }
                 return@itemsIndexed
             }
             if (unread == message.id) NessieTranscriptDivider(copy("New messages"), mark = NessieTranscriptMark.Unread)
@@ -307,22 +307,23 @@ internal fun ConversationTranscript(
                 older = message.id != rows.lastOrNull()?.id,
                 status = statuses[message.text("userId")].orEmpty(),
             )
-            replies[index]?.forEach { ConversationReply(session, it, agents) }
+            replies[index]?.forEach { ConversationReply(session, channel, it, agents) }
             if (message.id == rows.lastOrNull { it.text("deletedAt").isEmpty() }?.id)
                 steeringLine(session, agents, reach, message)?.let { PageNote(it) }
         }
         pending?.let { attempt ->
             item("pending") {
-                NessieMessageRow(copy("You"), "", { NessieAvatar(copy("You")) },
+                val side = transcriptSide(channel, isMine = true)
+                NessieMessageRow(copy("You"), "", { NessieAvatar(copy("You")) }, side = side,
                     state = if (draft.sending) NessieMessageState.Sending
                     else NessieMessageState.Failed(copy("conversation.couldNotSendMessage"))) {
-                    TranscriptText(session, attempt.text("content"))
+                    TranscriptBubble(side) { TranscriptText(session, attempt.text("content")) }
                 }
             }
         }
         item("awaiting") { ConversationAwaitingReply(session, state, runs.isNotEmpty()) }
         runs.forEach { (id, data) ->
-            item("run:$id") { ConversationRun(session, data, agents, actions) { activity = id } }
+            item("run:$id") { ConversationRun(session, channel, data, agents, actions) { activity = id } }
         }
         state.documents.forEach { (id, document) ->
             item("document:$id") { ConversationDocumentRow(session, document) { written = id } }

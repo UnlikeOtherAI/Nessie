@@ -122,6 +122,10 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(date)
     }.getOrDefault("")
 
+    /** The hour alone, where the day is already said above, as in a conversation. */
+    fun clock(raw: String): String =
+        parseTime(raw)?.let { DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(it) }.orEmpty()
+
     companion object {
         private val substitution = Regex("""\{\{\s*([\w.-]+)\s*(?:,\s*number\s*)?\}\}""")
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")

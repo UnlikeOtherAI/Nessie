@@ -1,158 +1,254 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
-/// `/family/chat/:id` — one chat and its reply threads: the existing conversation, with its
-/// messages, composer, files, reactions and cards, under the family's own header. The composer
-/// is the family's because the account says so (`ChatComposerPolicy.forSession`).
+/// `/family/chat/:id` — one chat: who it is with, that parents can read it when they can, lines
+/// to start with in a helper's empty chat, and the conversation itself, which is the app's own
+/// transcript and message box with the family's plain set of tools.
 struct FamilyConversationPage: View {
-  let screen: FamilyScreen
+  let api: ChatAPI
+  let channelID: String
+  /// The thread and message a reply address names; nil for the chat itself.
+  let replyThread: String?
+  let replyRoot: String?
+  let navigate: (String) -> Void
+  let replace: (String) -> Void
 
-  private enum Phase {
-    case loading
-    case failed
-    case missing
-    case open(FamilyOpenChat)
+  struct Loaded {
+    let directory: ChatDirectory
+    let chat: FamilyChat
+    let users: [ChatValue]
+    let helpers: [FamilyHelper]
+    /// Nobody has said anything yet.
+    let empty: Bool
+    let notice: String?
   }
 
-  @EnvironmentObject private var palette: ChatPalette
-  @State private var phase = Phase.loading
+  @State private var phase: NessieLoadPhase<Loaded> = .loading
+  @State private var missing = false
   @State private var revision = 0
-  @State private var dialog: FamilyChatDialog?
-  @State private var refused = false
+  @State private var said = 0
+  @State private var sending = false
+  @State private var refusal: String?
+  @State private var sheet: FamilyChatManage.Sheet?
 
-  private var api: ChatAPI { screen.api }
+  private var loaded: Loaded? {
+    if case .loaded(let value) = phase { return value }
+    return nil
+  }
 
   var body: some View {
     Group {
-      switch phase {
-      case .loading:
-        NessieScreen(surface: .grouped) { NessieSkeleton(.detail) }
-      case .failed:
-        NessieScreen(surface: .grouped) {
-          NessieErrorState(familyText("chat.error")) { revision += 1 }
+      if missing {
+        FamPage {
+          FamEmpty(familyText("chat.missing"), icon: .conversations) {
+            FamButton(familyText("chat.backToChats"), tone: .quiet) { replace(FamilyRoute.chats) }
+          }
+          .nessiePageMargin()
         }
-      case .missing:
-        NessieScreen(surface: .grouped) {
-          NessieEmptyState(familyText("chat.missing"), icon: .message)
+      } else {
+        switch phase {
+        case .loading: FamPage { FamWaiting(rows: 6).nessiePageMargin() }
+        case .failed(let message):
+          FamPage { FamWaiting(failed: message) { revision += 1 }.nessiePageMargin() }
+        case .loaded(let loaded): conversation(loaded)
         }
-      case .open(let open):
-        conversation(open)
       }
     }
-    .navigationTitle(title)
-    .task(id: revision) { await load() }
-    .task(id: screen.route.path) { answerNamedCall() }
-  }
-
-  private var title: String {
-    if case .open(let open) = phase { return FamilyChats.name(open.chat) }
-    return familyText("chat.title")
-  }
-
-  private func conversation(_ open: FamilyOpenChat) -> some View {
-    VStack(spacing: 0) {
-      if !open.subtitle.isEmpty && open.root == nil {
-        Text(open.subtitle).font(.caption).foregroundStyle(palette.textMuted).lineLimit(1)
-          .frame(maxWidth: .infinity).padding(.horizontal, NessieSpace.s16).padding(.vertical, NessieSpace.s4)
-      }
-      ChatSupervisionNotice(
-        api: api, channelID: open.chat.id, family: true, supervised: open.viewer.supervised)
-      if refused { FamilyRefusalLine(text: familyText("chat.manage.failed")) }
-      ChatConversation(
-        api: api, channel: open.chat.channel, thread: open.thread, root: open.root,
-        agents: open.directory.agents, mentions: open.directory.mentions, navigate: screen.navigate,
-        targetMessage: screen.route.queryValue("message") ?? screen.route.queryValue("messageId")
-          ?? api.highlightMessageID,
-        directAgentID: open.chat.kind == .helper ? open.chat.helpers.first?.id : nil,
-        conversationChanged: { changed in if changed { revision += 1 } }
-      )
-      .id(open.thread + "/" + (open.root ?? ""))
-      .environment(\.chatSurfaceCopy, surfaceCopy(open))
-    }
-    .background { palette.surface.ignoresSafeArea(edges: .bottom) }
-    .environment(\.chatAPI, api)
-    .nessieTheme(palette.conversationTheme)
-    .environment(\.nessieStrings, palette.conversationStrings)
+    .navigationTitle(loaded.map { FamilyChats.name($0.chat) } ?? familyText("chat.title"))
     .toolbar {
-      let sections = menu(open)
-      if !sections.isEmpty {
-        NessieBarItems { NessieMoreButton(sections: sections) }
+      if let loaded, manages(loaded.chat) {
+        ToolbarItem(placement: .topBarTrailing) {
+          NessieMoreButton(items: [
+            NessieMenuItem(familyText("chat.manage.rename"), icon: .pencil) { sheet = .rename },
+            NessieMenuItem(familyText("chat.manage.addPeople"), icon: .personAdd) { sheet = .add },
+            NessieMenuItem(familyText("chat.manage.leave"), icon: .signOut, destructive: true) { sheet = .leave }
+          ])
+          .accessibilityLabel(familyText("chat.manage.menu"))
+        }
       }
     }
-    .modifier(
-      FamilyChatManage(
-        api: api, open: open, dialog: $dialog, changed: { revision += 1 },
-        left: { screen.back() }))
+    .modifier(FamilyChatManage(
+      api: api, chat: loaded?.chat, users: loaded?.users ?? [], helpers: loaded?.helpers ?? [], sheet: $sheet,
+      changed: { revision += 1 }, left: { replace(FamilyRoute.chats) }))
+    .task(id: revision) { await load() }
   }
 
-  private func surfaceCopy(_ open: FamilyOpenChat) -> ChatSurfaceCopy {
-    let starters = open.starterKey.map { key in
-      AnyView(FamilyChatStarters(api: api, open: open, key: key))
-    }
-    return ChatSurfaceCopy(placeholder: open.placeholder, emptyConversation: starters)
+  /// A chat the family made can be renamed, grown and left by whoever may manage it; the family
+  /// chat and a one-to-one cannot.
+  private func manages(_ chat: FamilyChat) -> Bool {
+    chat.kind == .group && chat.channel["type"].text == "standard" && chat.channel["viewerCanManage"].yes
   }
 
-  private func menu(_ open: FamilyOpenChat) -> [[NessieMenuItem]] {
-    guard open.root == nil else { return [] }
-    var sections: [[NessieMenuItem]] = []
-    if open.chat.channel["viewerIsMember"] != .flag(false) {
-      let muted = open.chat.channel["muted"].yes
-      sections.append([NessieMenuItem(L(muted ? "Unmute" : "Mute"), icon: .mute) { mute(open, !muted) }])
+  private func conversation(_ loaded: Loaded) -> some View {
+    let channel = loaded.chat.channel
+    let thread = replyRoot == nil ? channel["defaultThreadId"].text : replyThread ?? ""
+    return VStack(alignment: .leading, spacing: 0) {
+      if let notice = loaded.notice {
+        Text(notice).famText(.small, \.inkMuted).multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity).padding(.vertical, 6).nessiePageMargin()
+      }
+      if let refusal { FamilyRefusal(refusal).nessiePageMargin() }
+      if loaded.empty, said == 0, replyRoot == nil, let key = starterKey(loaded) {
+        starters(key, thread: thread)
+      }
+      ChatConversation(
+        api: api, channel: channel, thread: thread, root: replyRoot, agents: loaded.directory.agents,
+        mentions: loaded.directory.mentions, navigate: open, activityOnly: true
+      )
+      .id(thread + "/" + (replyRoot ?? "") + "/" + String(said))
     }
-    if open.managed {
-      sections.append([
-        NessieMenuItem(familyText("chat.manage.rename"), icon: .pencil) { dialog = .rename },
-        NessieMenuItem(familyText("chat.manage.addPeople"), icon: .users) { dialog = .add },
-        NessieMenuItem(familyText("chat.manage.leave"), destructive: true) { dialog = .leave },
-      ])
+    .toolbar {
+      // Who it is with, under the chat's name.
+      ToolbarItem(placement: .principal) {
+        VStack(spacing: 0) {
+          Text(FamilyChats.name(loaded.chat)).famText(.item, \.ink, weight: .semibold)
+          if replyRoot == nil, let subtitle = subtitle(loaded) {
+            Text(subtitle).famText(.small, \.inkMuted)
+          }
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+      }
     }
-    return sections
+    .environment(\.chatSurfaceCopy, ChatSurfaceCopy(placeholder: placeholder(loaded.chat)))
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.conversation")
   }
 
-  private func mute(_ open: FamilyOpenChat, _ muted: Bool) {
+  /// Where the conversation wants to go (a reply thread, a chat with whoever wrote), as the
+  /// family's own address. Anything the family does not show is not opened.
+  private func open(_ path: String) {
+    if let family = FamilyAddresses.family(path) { navigate(family) }
+  }
+
+  private func subtitle(_ loaded: Loaded) -> String? {
+    let chat = loaded.chat
+    switch chat.kind {
+    case .family: return familyText("chat.everyone")
+    case _ where chat.personalAssistant: return familyText("chat.nessieRole")
+    case .helper:
+      let job = loaded.helpers.first { $0.id == chat.helpers.first?.id }?.job ?? ""
+      return job.isEmpty ? nil : job
+    case .group:
+      let names = chat.people.map { FamilyWeek.firstName($0["displayName"].text) }.filter { !$0.isEmpty }
+        + chat.helpers.map { $0["name"].text }
+      return names.isEmpty ? nil : familyList(names)
+    case .person: return nil
+    }
+  }
+
+  private func placeholder(_ chat: FamilyChat) -> String {
+    chat.kind == .family
+      ? familyText("chat.composer.family") : familyText("chat.composer.chat", ["name": FamilyChats.name(chat)])
+  }
+
+  /// Whose first lines an empty chat offers: the person's Nessie, or a helper from Nessie's shelf.
+  private func starterKey(_ loaded: Loaded) -> String? {
+    let chat = loaded.chat
+    guard chat.kind == .helper else { return nil }
+    if chat.personalAssistant { return "nessie" }
+    guard chat.helpers.count == 1 else { return nil }
+    return loaded.helpers.first { $0.id == chat.helpers[0].id }?.key
+  }
+
+  private func starters(_ key: String, thread: String) -> some View {
+    VStack(spacing: 0) {
+      if let portrait = FamilyArt.helper(key) {
+        portrait.resizable().scaledToFit().frame(height: FamSize.discHero).accessibilityHidden(true)
+      }
+      Text(familyText(key == "nessie" ? "chat.nessieRole" : "helpers.helper." + key + ".about"))
+        .famText(.body, \.inkMuted).multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 420)
+        .padding(.top, FamSpace.inner)
+      Text(familyText("chat.starters.title")).famText(.strong, \.ink)
+        .padding(.top, FamSpace.page).padding(.bottom, FamSpace.tight)
+        .accessibilityAddTraits(.isHeader)
+      ForEach(["one", "two", "three"], id: \.self) { which in
+        let line = familyText("chat.starters." + key + "." + which)
+        FamButton(line, tone: .quiet, isWide: true) { say(line, thread: thread) }
+          .disabled(sending)
+          .padding(.top, FamSpace.small)
+      }
+    }
+    .frame(maxWidth: 480)
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, FamSpace.pad)
+    .nessiePageMargin()
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.conversation.starters")
+  }
+
+  /// A starter is said as the person's own message; the conversation then shows it and the answer.
+  private func say(_ line: String, thread: String) {
+    guard !sending, !thread.isEmpty else { return }
+    sending = true
+    refusal = nil
     Task { @MainActor in
+      defer { sending = false }
       do {
-        try await api.get(
-          "/api/v1/messaging/channels/" + open.chat.id + "/notifications", "PATCH", ["muted": muted])
-        refused = false
-        revision += 1
+        try await FamilyHelpers.say(line, thread: thread, api)
+        guard api.isActive else { return }
+        said += 1
       } catch {
-        refused = !Task.isCancelled && api.isActive
+        guard api.isActive else { return }
+        refusal = familyText("chat.manage.failed")
       }
     }
   }
 
-  private func answerNamedCall() {
-    guard let callID = screen.route.queryValue("incomingCall") else { return }
-    CallRingCenter.shared.present(callID: callID, channelID: screen.route.value(2))
-  }
-
-  /// Paints from what is already known, then reads the room again.
   @MainActor private func load() async {
-    if case .loading = phase,
-      let kept = ChatSeeds.shared.directory(api.generation),
-      let users = api.cachedGet("/api/v1/identity/users")?.items,
-      let account = api.cachedGet("/api/auth/me") {
-      let team = api.teams.first { $0.id == api.teamID }?.label ?? ""
-      let viewer = FamilyViewer(account: account, teamID: api.teamID, teamName: team)
-      if let open = FamilyOpenChat(
-        route: screen.route, directory: kept, users: users, viewer: viewer) {
-        phase = .open(open)
-      }
-    }
     do {
-      async let users = api.get("/api/v1/identity/users")
-      async let viewer = FamilyViewer.load(api)
+      async let people = try? api.get("/api/v1/identity/users")
+      async let listings = try? FamilyHelpers.recruits(api)
+      async let mark = try? api.get(
+        "/api/v1/identity/channels/" + ClientsLink.segment(channelID) + "/supervision")
+      async let assistant = try? api.get("/api/v1/messaging/personal-assistant")
       let directory = try await ChatDirectory.read(api)
-      let open = FamilyOpenChat(
-        route: screen.route, directory: directory, users: try await users.items, viewer: try await viewer)
+      let users = await people?.items ?? []
+      let chats = FamilyChats.build(
+        channels: directory.channels, users: users, agents: directory.agents, viewer: api.userID,
+        assistantChannel: await assistant?["channel"].id ?? "")
+      let helpers = FamilyHelpers.build(agents: directory.agents, recruits: await listings ?? [])
+      let supervision = await mark
       guard !Task.isCancelled, api.isActive else { return }
-      ChatSeeds.shared.remember(directory, generation: api.generation)
-      phase = open.map(Phase.open) ?? .missing
+      guard let chat = chats.first(where: { $0.id == channelID }) else {
+        missing = true
+        return
+      }
+      var empty = false
+      let thread = chat.channel["defaultThreadId"].text
+      if chat.kind == .helper, replyRoot == nil, UUID(uuidString: thread) != nil {
+        empty = (try? await ChatTranscriptPage.read(api, thread: thread, root: nil))?.messages.isEmpty ?? false
+      }
+      guard !Task.isCancelled, api.isActive else { return }
+      missing = false
+      phase = .loaded(Loaded(
+        directory: directory, chat: chat, users: users, helpers: helpers, empty: empty,
+        notice: Self.notice(supervision ?? .null, users: users, viewer: api.userID)))
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      if case .open = phase, (error as? ChatFailure)?.refusedDefinitively != true { return }
-      phase = .failed
+      if case .loaded = phase { return }
+      phase = .failed(familyText("chat.error"))
     }
+  }
+
+  /// "Sarah and Tom can read this chat", when they can, and that there are rules for helpers
+  /// here, when a parent wrote some: only that they exist, never what they say.
+  private static func notice(_ supervision: ChatValue, users: [ChatValue], viewer: String) -> String? {
+    var lines: [String] = []
+    if supervision["readableBySupervisors"].yes {
+      let parents = users.filter {
+        $0.id != viewer && $0["deactivatedAt"].text.isEmpty && ["owner", "admin"].contains($0["role"].text)
+      }.map { $0["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        .prefix(3)
+      lines.append(parents.isEmpty
+        ? familyText("shell.supervision.noticeFallback")
+        : familyCount("shell.supervision.notice", parents.count, ["names": familyList(Array(parents))]))
+    }
+    if supervision["guidanceForYou"].yes { lines.append(familyText("shell.memberRules.notice")) }
+    return lines.isEmpty ? nil : lines.joined(separator: "\n")
   }
 }

@@ -7,8 +7,8 @@
  * `window.__nessieNativeShell.nativeFamily`.
  */
 export const NATIVE_FAMILY_SECTIONS = [
-  'home', 'chats', 'newChat', 'chat', 'lists', 'list', 'calendar', 'notes', 'helpers', 'safe', 'parents', 'people',
-  'child', 'plan', 'me', 'help', 'setup',
+  'home', 'more', 'chats', 'newChat', 'chat', 'lists', 'list', 'calendar', 'notes', 'note', 'helpers', 'safe',
+  'parents', 'people', 'child', 'childChat', 'childMemories', 'plan', 'me', 'help', 'setup',
 ] as const
 export type NativeFamilySection = typeof NATIVE_FAMILY_SECTIONS[number]
 
@@ -18,19 +18,24 @@ const at = (pattern: string) => new RegExp(`^/family${pattern}/?$`)
 /** Order matters: a named address precedes the `:id` one beside it. */
 export const NATIVE_FAMILY_ROUTES: ReadonlyArray<{ section: NativeFamilySection; pattern: RegExp }> = [
   { section: 'home', pattern: at('') },
+  // The apps' own list of what their tab bar has no room for. The web opens its More in place.
+  { section: 'more', pattern: at('/more') },
   { section: 'chats', pattern: at('/chat') },
   { section: 'newChat', pattern: at('/chat/new') },
   { section: 'chat', pattern: at(`/chat/(?!new(?:/|$))${ID}(?:/threads/${ID}/replies/${ID})?`) },
   { section: 'lists', pattern: at('/lists') },
   { section: 'list', pattern: at(`/lists/${ID}`) },
   { section: 'calendar', pattern: at('/calendar') },
-  { section: 'notes', pattern: at(`/notes(?:/${ID})?`) },
+  { section: 'notes', pattern: at('/notes') },
+  { section: 'note', pattern: at(`/notes/${ID}`) },
   { section: 'helpers', pattern: at('/helpers') },
   { section: 'safe', pattern: at('/safe') },
   { section: 'parents', pattern: at('/parents') },
   { section: 'people', pattern: at('/parents/people') },
   { section: 'plan', pattern: at('/parents/plan') },
-  { section: 'child', pattern: at(`/parents/children/${ID}(?:/chats/${ID}|/memories)?`) },
+  { section: 'child', pattern: at(`/parents/children/${ID}`) },
+  { section: 'childChat', pattern: at(`/parents/children/${ID}/chats/${ID}`) },
+  { section: 'childMemories', pattern: at(`/parents/children/${ID}/memories`) },
   { section: 'me', pattern: at('/me') },
   { section: 'help', pattern: at('/help') },
   { section: 'setup', pattern: at(`/setup(?:/${ID})?`) },

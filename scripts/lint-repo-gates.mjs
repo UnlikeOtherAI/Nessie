@@ -34,6 +34,7 @@ export const REPO_LINT_TASKS = Object.freeze([
   'lint:swift-loaders',
   'lint:related-surfaces',
   'lint:mobile-ui',
+  'lint:family-ui',
   'lint:native-palettes',
 ]);
 

@@ -240,13 +240,14 @@ const main = () => {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // The Swift and Android catalogues share the Finance, Dev, Family, calendar and trigger translations from Admin.
+  // The Swift and Android catalogues share the Finance, Dev, Family, calendar and trigger translations from
+  // Admin, and the family apps draw the web section's own pictures.
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/finance-forms.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/finance-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/trigger-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/dev-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/family-strings.mjs'), '--check'], { stdio: 'inherit' })
-  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/family-home-strings.mjs'), '--check'], { stdio: 'inherit' })
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/family-art.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/calendar-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'mobile/scripts/generate-admin-xcstrings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/compile.mjs'), '--check'], { stdio: 'inherit' })

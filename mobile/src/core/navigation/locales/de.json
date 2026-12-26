@@ -19,7 +19,8 @@
     "safe": "Tresor",
     "parents": "Eltern",
     "me": "Ich",
-    "help": "Hilfe"
+    "help": "Hilfe",
+    "more": "Mehr"
   },
   "clients": {
     "title": "Klienten",

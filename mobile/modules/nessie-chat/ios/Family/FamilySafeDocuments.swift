@@ -1,158 +1,196 @@
 import NessieUI
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// The important papers: the parents' project documents, opened in the app or the system's viewer.
-/// A copy made to open one is deleted when the viewer closes.
+/// The Safe's documents: every file of the parents' project's documents space, newest first.
+/// A file opens in the phone's own viewer from a private copy (`FamilyFileOpener`).
 struct FamilySafeDocuments: View {
-  @ObservedObject var store: FamilySafeStore
-  let changed: () -> Void
-  let say: (String) -> Void
+  let api: ChatAPI
+  let projectID: String
 
-  @State private var preview: URL?
-  @State private var folder: URL?
-  @State private var picking = false
-  @State private var uploading = false
-  @State private var opening = false
-  @State private var renaming: DocsPage?
-  @State private var name = ""
-  @State private var saving = false
-  @State private var removing: DocsPage?
-
-  private func word(_ key: String, _ values: [String: String] = [:]) -> String {
-    familyHouseText("safe.documents." + key, values)
+  private struct Loaded {
+    let spaceID: String
+    let files: [ChatValue]
   }
 
+  /// The largest file the Safe takes from a phone.
+  private static let limit = 50 * 1024 * 1024
+
+  @State private var phase: NessieLoadPhase<Loaded> = .loading
+  @State private var revision = 0
+  @State private var picking = false
+  @State private var uploading = false
+  @StateObject private var opener = FamilyFileOpener()
+  @State private var managing: ChatValue?
+  @State private var renaming: ChatValue?
+  @State private var removing: ChatValue?
+  @State private var name = ""
+  @State private var saving = false
+  @State private var refusal: String?
+
   var body: some View {
-    NessieLoadState(store.files, retry: changed, content: { files in
-      if files.writable {
-        NessieButton(
-          word(uploading ? "uploading" : "upload"), icon: .upload, variant: .primary, fullWidth: true,
-          isLoading: uploading
-        ) { picking = true }
-        .disabled(uploading)
-        .nessiePageMargin()
-      }
-      if files.pages.isEmpty {
-        NessieEmptyState(word("empty"), icon: .document)
+    NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
+      NessieButton(
+        familyText(uploading ? "safe.documents.uploading" : "safe.documents.upload"), icon: .upload,
+        variant: .primary, isLoading: uploading
+      ) { picking = true }
+      .disabled(uploading)
+      .nessiePageMargin()
+      if let refusal { FamilyRefusalLine(text: refusal) }
+      if loaded.files.isEmpty {
+        NessieEmptyState(familyText("safe.documents.empty"), icon: .fileText)
       } else {
-        NessieSection(word("label")) {
-          ForEach(files.pages, id: \.id) { page in row(page, writable: files.writable) }
+        NessieSection {
+          ForEach(loaded.files, id: \.id) { file in row(file) }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(familyText("safe.documents.label"))
       }
     })
     .fileImporter(isPresented: $picking, allowedContentTypes: [.item]) { result in
-      Task { await upload(result) }
+      guard let url = try? result.get() else { return }
+      Task { await upload(url) }
     }
-    .filePreview($preview, api: store.api)
-    .onChange(of: preview) { _, shown in if shown == nil { discard() } }
+    .familyFilePreview(opener)
     .nessieSheet(
-      word("renameTitle"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }),
-      confirm: NessieSheetAction(
-        word("save"), disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving,
-        isLoading: saving
-      ) { Task { await rename() } }
+      familyText("safe.documents.renameTitle"),
+      isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), size: .medium,
+      confirm: NessieSheetAction(familyText("safe.documents.save"), disabled: saving, isLoading: saving) {
+        Task { await rename() }
+      }
     ) {
-      NessieFormField(word("name"), isRequired: true) {
+      NessieFormField(familyText("safe.documents.name"), isRequired: true) {
         NessieTextField("", text: $name)
       }
       .nessiePageMargin()
     }
     .nessieConfirm(
-      word("removeTitle", ["file": removing?.title ?? ""]),
+      familyText("safe.documents.removeTitle", ["file": removing?["title"].text ?? ""]),
       isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-      message: word("removeBody"), confirmTitle: word("remove"), cancelTitle: word("keep")
+      message: familyText("safe.documents.removeBody"), confirmTitle: familyText("safe.documents.remove"),
+      cancelTitle: familyText("safe.documents.keep")
     ) {
-      if let page = removing { Task { await remove(page) } }
+      if let file = removing { Task { await remove(file) } }
     }
-    .onDisappear {
-      // The viewer standing over this screen still reads the copy.
-      if preview == nil { discard() }
-    }
+    .task(id: revision) { await load() }
   }
 
-  @ViewBuilder private func row(_ page: DocsPage, writable: Bool) -> some View {
-    HStack(spacing: NessieSpace.s4) {
-      NessieListRow(page.title, subtitle: word("open"), leading: .icon(.document)) {
-        Task { await open(page) }
+  private func row(_ file: ChatValue) -> some View {
+    let title = file["title"].text
+    return NessieRowLayout {
+      NessieIcon(.fileText, role: .inkSubtle)
+    } content: {
+      Button { open(file) } label: {
+        VStack(alignment: .leading, spacing: NessieSpace.s2) {
+          Text(title).nessieText(.body, .ink)
+          Text(familyText("safe.documents.open")).nessieText(.footnote, .inkMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
       }
-      if writable {
-        NessieMoreButton(items: [
-          NessieMenuItem(word("rename"), icon: .pencil) {
-            name = page.title
-            renaming = page
-          },
-          NessieMenuItem(word("remove"), icon: .trash, destructive: true) { removing = page }
-        ])
-        .padding(.trailing, NessieSpace.s8)
+      .buttonStyle(.plain)
+      .disabled(opener.opening != nil)
+    } trailing: {
+      if opener.opening == file.id {
+        NessieSpinner()
+      } else {
+        NessieIconButton(
+          .ellipsis, label: familyDetails(title, familyText("shell.navigation.more")) ?? title, variant: .plain,
+          size: .compact
+        ) { managing = file }
+          // On a tablet the choices point at the file they are about.
+          .nessieActions(
+            title, isPresented: Binding(get: { managing?.id == file.id }, set: { if !$0 { managing = nil } }),
+            items: choices(file), cancelTitle: familyText("safe.documents.cancel"))
       }
     }
   }
 
-  private func discard() {
-    folder.map(DocsFiles.remove)
-    folder = nil
+  private func choices(_ file: ChatValue) -> [NessieMenuItem] {
+    [
+      NessieMenuItem(familyText("safe.documents.open"), icon: .eye) { open(file) },
+      NessieMenuItem(familyText("safe.documents.rename"), icon: .pencil) {
+        name = file["title"].text
+        renaming = file
+      },
+      NessieMenuItem(familyText("safe.documents.remove"), icon: .trash, destructive: true) { removing = file }
+    ]
   }
 
-  @MainActor private func open(_ page: DocsPage) async {
-    guard !opening, let version = page.latestVersion else { return }
-    opening = true
-    defer { opening = false }
-    do {
-      let url = try await DocsAPI.download(store.api, page: page, version: version)
-      discard()
-      folder = url.deletingLastPathComponent()
-      preview = url
-    } catch {
-      guard !Task.isCancelled, store.api.isActive else { return }
-      say(word("error"))
-    }
+  private func page(_ id: String) -> String { "/api/v1/knowledge/pages/" + ClientsLink.segment(id) }
+
+  /// The newest version of a file is what opens; the page says which one that is.
+  private func open(_ file: ChatValue) {
+    refusal = nil
+    let address = page(file.id)
+    opener.open(api, id: file.id, name: file["title"].text, path: {
+      let version = try await api.get(address)["latestVersion"].id
+      guard !version.isEmpty else { throw ChatFailure(message: "") }
+      return address + "/versions/" + ClientsLink.segment(version) + "/download"
+    }, failed: { refusal = familyText("safe.documents.error") })
   }
 
-  @MainActor private func upload(_ result: Result<URL, Error>) async {
-    guard case .loaded(let files) = store.files else { return }
-    var fileName = ""
+  @MainActor private func upload(_ url: URL) async {
+    guard case .loaded(let loaded) = phase else { return }
+    let file = url.lastPathComponent
+    uploading = true
+    refusal = nil
+    defer { uploading = false }
     do {
-      let file = try DocsPickedFile(copying: result.get())
-      defer { file.discard() }
-      fileName = file.name
-      uploading = true
-      defer { uploading = false }
-      try await DocsAPI.uploadFile(store.api, spaceID: files.spaceID, parentID: nil, file: file)
-      guard store.api.isActive else { return }
-      changed()
+      let bytes = try await AdminFilePicker.read(url, limit: Self.limit)
+      let mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+      _ = try await api.upload(
+        bytes, name: file, mime: mime,
+        path: "/api/v1/knowledge/spaces/" + ClientsLink.segment(loaded.spaceID) + "/files")
+      guard api.isActive else { return }
+      revision += 1
     } catch {
-      guard store.api.isActive else { return }
-      say(word("uploadFailed", ["file": fileName]))
+      guard api.isActive else { return }
+      refusal = familyText("safe.documents.uploadFailed", ["file": file])
     }
   }
 
   @MainActor private func rename() async {
-    let title = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
-    guard let page = renaming, !title.isEmpty, !saving else { return }
+    guard let file = renaming else { return }
+    let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !title.isEmpty else { return }
     saving = true
     defer { saving = false }
-    do {
-      let path = "/api/v1/knowledge/pages/" + ClientsLink.segment(page.id)
-      _ = try await store.api.docsFenced(path, "PATCH", ["title": title], revision: page.revision)
-      guard store.api.isActive else { return }
-      renaming = nil
-      changed()
-    } catch {
-      guard store.api.isActive else { return }
-      renaming = nil
-      say(word("renameFailed"))
+    let read = file["revision"].familyNumber
+    let done = (try? await api.page(
+      page(file.id), "PATCH", ["title": title],
+      headers: read.map { ["If-Match": String(Int($0))] } ?? [:])) != nil
+    guard api.isActive else { return }
+    renaming = nil
+    if done { revision += 1 } else { refusal = familyText("safe.documents.renameFailed") }
+  }
+
+  @MainActor private func remove(_ file: ChatValue) async {
+    refusal = nil
+    let done = (try? await api.page(page(file.id), "DELETE")) != nil
+    guard api.isActive else { return }
+    if done {
+      revision += 1
+    } else {
+      refusal = familyText("safe.documents.removeFailed", ["file": file["title"].text])
     }
   }
 
-  @MainActor private func remove(_ page: DocsPage) async {
-    removing = nil
+  @MainActor private func load() async {
     do {
-      try await DocsAPI.delete(store.api, pageID: page.id)
-      guard store.api.isActive else { return }
-      changed()
+      let space = try await api.get(
+        "/api/v1/knowledge/projects/" + ClientsLink.segment(projectID) + "/documents", "POST", [:]).id
+      let pages = try await api.get(
+        "/api/v1/knowledge/spaces/" + ClientsLink.segment(space) + "/page-summaries").items
+      guard !Task.isCancelled, api.isActive else { return }
+      let files = pages.filter {
+        $0["kind"].text != "folder" && $0["status"].text != "archived" && $0["deletedAt"].text.isEmpty
+      }.sorted { $0["updatedAt"].text > $1["updatedAt"].text }
+      phase = .loaded(Loaded(spaceID: space, files: files))
     } catch {
-      guard store.api.isActive else { return }
-      say(word("removeFailed", ["file": page.title]))
+      guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase { return }
+      phase = .failed(familyText("safe.documents.error"))
     }
   }
 }

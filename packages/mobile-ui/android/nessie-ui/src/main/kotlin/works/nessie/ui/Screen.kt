@@ -67,6 +67,8 @@ fun NessieScreen(
     val measure = if (readable) Modifier.widthIn(max = NessieSize.readableWidth) else Modifier
     // With no bottom bar the content itself keeps clear of the system navigation.
     val systemEdge = if (bottomBar == null) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier
+    // An open page starts where its bar does; a page of cards stands in the middle.
+    val across = if (look.isOpen) Alignment.Start else Alignment.CenterHorizontally
     var floatingHeight by remember { mutableIntStateOf(0) }
     val covered = if (floating == null) 0 else floatingHeight
     val pageScroll = LocalBringIntoViewSpec.current
@@ -77,14 +79,14 @@ fun NessieScreen(
             topBar?.invoke()
             Box(Modifier.weight(1f).fillMaxWidth().then(systemEdge)) {
                 if (scrolls) {
-                    RefreshBox(onRefresh, Modifier.fillMaxSize()) {
+                    NessieRefresh(onRefresh, Modifier.fillMaxSize()) {
                         CompositionLocalProvider(LocalBringIntoViewSpec provides screenScroll) {
                             Column(
                                 Modifier
                                     .fillMaxSize()
                                     .verticalScroll(rememberScrollState())
                                     .padding(top = NessieSpace.s16, bottom = end),
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                                horizontalAlignment = across,
                             ) {
                                 CompositionLocalProvider(LocalBringIntoViewSpec provides pageScroll) {
                                     MarginColumn(measure.fillMaxWidth(), spacing, content)
@@ -142,7 +144,7 @@ fun NessieBottomBar(modifier: Modifier = Modifier, content: @Composable ColumnSc
             Modifier
                 .widthIn(max = NessieSize.readableWidth)
                 .fillMaxWidth()
-                .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
+                .padding(horizontal = look.margin, vertical = NessieSpace.s8),
             content = content,
         )
     }
@@ -155,7 +157,7 @@ fun NessieBottomBar(modifier: Modifier = Modifier, content: @Composable ColumnSc
 @Composable
 fun NessiePageMargin(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.nessieMargin(NessieMargin.Block).fillMaxWidth().padding(horizontal = NessieSpace.s16),
+        modifier.nessieMargin(NessieMargin.Block).fillMaxWidth().padding(horizontal = look.margin),
         verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         content = content,
     )
@@ -171,7 +173,7 @@ fun NessiePageHeader(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = NessieSpace.s16),
+        modifier.fillMaxWidth().padding(horizontal = look.margin),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         verticalAlignment = Alignment.Top,
     ) {

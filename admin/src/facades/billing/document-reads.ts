@@ -5,11 +5,21 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useUoaBillingCapability } from './hooks'
 import { billingApiUrl, useBillingLocale } from './presentation'
 import { billingKeys } from './keys'
 
 
+
+/**
+ * What the two history screens say above their lists. A family is one household: it is told neither about
+ * the teams of an organisation nor that its bills are real, only when it looks at a sandbox.
+ */
+const useBillingHistoryWords = (mode: BillingHistoryMode | undefined) => {
+  const family = useAuthSession().me?.context.teamInterface === 'family'
+  return { introduced: !family, statedMode: family && mode === 'live' ? undefined : mode }
+}
 
 export const useBillingCycleReads = (cursor: string | null, selectedId: string | null) => {
   const [params] = useSearchParams()
@@ -40,7 +50,7 @@ export const useBillingCycleReads = (cursor: string | null, selectedId: string |
     retry: false,
     staleTime: 0,
   })
-  return { capability, scopeKey, canRead, list, detail, billingMode }
+  return { capability, scopeKey, canRead, list, detail, billingMode, ...useBillingHistoryWords(billingMode) }
 }
 
 export const useBillingInvoiceReads = (month: string, cursor: string | null, selectedId: string | null) => {
@@ -73,5 +83,5 @@ export const useBillingInvoiceReads = (month: string, cursor: string | null, sel
     })}`, locale)),
     retry: false,
   })
-  return { capability, scopeKey, canRead, list, detail, billingMode }
+  return { capability, scopeKey, canRead, list, detail, billingMode, ...useBillingHistoryWords(billingMode) }
 }

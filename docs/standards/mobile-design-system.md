@@ -23,6 +23,7 @@ No web views (`pnpm lint:no-web-engine` / `scripts/lint-no-web-engine.mjs` enfor
 | SwiftUI / Compose / RN | `packages/mobile-ui/ios/Sources/NessieUI/<family>/`, `android/nessie-ui/src/main/kotlin/works/nessie/ui/`, `src/<family>/` |
 | Catalogues | `packages/mobile-ui/catalogue/components.json`, [`docs/design-system/mobile-ui/index.html`](../design-system/mobile-ui/index.html) |
 | Galleries & examples | `ios/Sources/NessieUIGallery/`, `android/nessie-ui-gallery/`, `src/gallery/` (examples: `Examples/`, `*Examples.kt`, `examples/`) |
+| Nessie Family's own components (SwiftUI, Compose, web) | [`packages/family-ui`](../../packages/family-ui/README.md), checked by `pnpm lint:family-ui` |
 | Setup & screenshots | [`packages/mobile-ui/README.md`](../../packages/mobile-ui/README.md) |
 
 Families: `foundations`, `actions`, `marks`, `inputs`, `lists`, `containers`, `states`, `screens`, `conversation`.

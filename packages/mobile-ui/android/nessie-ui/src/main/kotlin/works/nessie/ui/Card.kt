@@ -34,16 +34,16 @@ internal val LocalNessieCardFills = staticCompositionLocalOf { false }
 @Composable
 fun NessieCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalNessiePalette.current
-    val shape = RoundedCornerShape(NessieRadius.lg)
+    val shape = RoundedCornerShape(look.cardRadius)
     val widest = if (LocalNessieCardFills.current) Dp.Unspecified else NessieSize.readableWidth
     Column(
         modifier
             .nessieMargin(NessieMargin.Page)
             .widthIn(max = widest)
             .fillMaxWidth()
-            .background(palette.surfaceRaised, shape)
+            .background(if (look.isOpen) palette.surface else palette.surfaceRaised, shape)
             .border(NessieSize.borderWidth, palette.border, shape)
-            .padding(NessieSpace.s12),
+            .padding(if (look.isOpen) NessieSpace.s16 else NessieSpace.s12),
         verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         content = content,
     )
@@ -116,7 +116,7 @@ fun NessieNotice(
         modifier
             .nessieMargin(NessieMargin.Page)
             .fillMaxWidth()
-            .background(palette.toneSoft(tone), RoundedCornerShape(NessieRadius.lg))
+            .background(palette.toneSoft(tone), RoundedCornerShape(look.cardRadius))
             .padding(NessieSpace.s12)
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),

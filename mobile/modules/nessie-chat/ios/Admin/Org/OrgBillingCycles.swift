@@ -22,7 +22,7 @@ struct OrgBillingCycles: View {
   var body: some View {
     let mode = OrgBillingHistoryMode(session)
     OrgScreen(session: session, title: adminText("billing.cycles.title")) {
-      if let name = OrgBillings.mode(mode.name) { OrgNote(name) }
+      if let name = OrgBillings.historyMode(session, mode.name) { OrgNote(name) }
       OrgBillingGate(
         session: session, failure: adminText("billing.cycles.unavailable"),
         denied: adminText("billing.cycles.managerOnly")
@@ -51,7 +51,7 @@ struct OrgBillingCycles: View {
     if cycles.isEmpty {
       NessieEmptyState(adminText("billing.cycles.empty"), icon: .calendar)
     } else {
-      NessieSection(footer: adminText("billing.cycles.intro")) {
+      NessieSection(footer: OrgBillings.historyIntro(session, adminText("billing.cycles.intro"))) {
         ForEach(cycles, id: \.self) { cycle in
           let due = cycle["state"].text == "voided"
             ? [] : cycle["totals"].items.map { $0["total_due"]["display"].text }

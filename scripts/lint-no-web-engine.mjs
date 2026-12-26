@@ -5,7 +5,7 @@
 // They used to keep the web app in a hidden web view and show it wherever a
 // screen was missing. That page is gone, and with it a second session, a second
 // set of drafts and a second way back. This check fails when a web engine is
-// named again under `mobile/`, `packages/mobile-ui/` or the shared packages the
+// named again under `mobile/`, the design systems or the shared packages the
 // apps bundle, when a manifest there or a workspace patch depends on one, when
 // any library brings `react-native-webview` along, or when Expo's own web views
 // are linked.
@@ -27,7 +27,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const APPS = ['mobile/', 'packages/mobile-ui/', 'packages/screen-bar/', 'packages/schemas/']
+const APPS = ['mobile/', 'packages/mobile-ui/', 'packages/family-ui/', 'packages/screen-bar/', 'packages/schemas/']
 const BROWSER = 'mobile/modules/nessie-kelpie/'
 const APP_MANIFEST = 'mobile/package.json'
 const WORKSPACE = 'pnpm-workspace.yaml'
@@ -43,8 +43,10 @@ const ENGINE = new RegExp([
 const EXPO_ENGINES = ['@expo/dom-webview', '@expo/log-box']
 const ENGINE_LIBRARIES = ['react-native-webview', ...EXPO_ENGINES]
 
-/** Files that may name an engine for a while, each with its reason. One that names none any more leaves the list. */
-export const EXEMPT = new Map()
+/** Files that may name an engine, each with its reason. One that names none any more leaves the list. */
+export const EXEMPT = new Map([
+  ['mobile/test/family-native/run.sh', 'puts back what an older app kept of its web page, to prove the app removes it'],
+])
 
 const checked = file => APPS.some(app => file.startsWith(app)) && !file.startsWith(BROWSER)
 

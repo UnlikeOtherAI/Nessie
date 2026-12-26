@@ -20,6 +20,27 @@ Chapter of [Navigation](overview.md). No web page, web engine or JavaScript scre
 - Hold (`navigation/hold.ts`): `/billing-hold` covers all except `/admin/billing` during UOA hold (history kept).
 - Lists (`menu-sources.ts`): Clients, Dev, Admin, Your settings = core models; Channels, Projects, Finance read directly.
 
+## Nessie Family
+
+The family app is the same core, stack and session with the family's sections
+and look. What differs:
+
+- **Its own chrome.** `navigation/family-chrome.ts` says which sections stand in
+  the bar or the column, and `FamilyChrome.swift` / `FamilyChrome.kt` draw them
+  with `packages/family-ui`. A section's first screen draws its own header; the
+  bar above the stack shows only over a deeper screen.
+- **Who is looking.** `theme/palette.ts` sends `view` (grown-up, child or young)
+  and `people` (each person's colour) with the palette. `dressFamily()` turns
+  them into the shared native library's `NessieLook`, so a shared screen, such as
+  a conversation, takes the family look without a copy of it.
+- **Landing.** An address of a section the person may not open (Safe or Parents
+  for a child) lands on Home.
+- **Nothing private is kept.** Safe, a child's chats and Plan stay out of the
+  page cache.
+
+The journeys are in
+[the native family screens](../testing/focused-gates/family-native.md).
+
 ## The bar
 
 Uniform iOS bar appearance; pushed items set pre-push. iPhone Channels leading item: 44 pt UIKit button sized by SwiftUI team pic/name/chevron; truncates long names so Alerts/More, Focus, Account stay reachable; forwards team picker; touch stays below status region. Other iPhone tab roots use the same team switcher, Alerts, Focus and account actions; Focus changes the person's existing setting. Finance Overview opens from the Finance list, so Back returns there. Regression ([fixture server](../../mobile/test/tablet-native/README.md)):

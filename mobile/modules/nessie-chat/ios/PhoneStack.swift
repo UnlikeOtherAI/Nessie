@@ -41,6 +41,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   weak var surface: UIView?
   let palette: ChatPalette
   let send: (_ owner: String, _ id: String, _ value: String, _ revision: Int?) -> Void
+  /// Nessie Family's stack: a section's first screen draws its own title under no bar, and an iPad
+  /// keeps the whole stack beside the family's own column.
+  let family: Bool
   /// The iPad's sections and list column; nil on an iPhone, where the stack is the whole screen.
   var pad: PadColumns?
   var phoneClientsColumn: UINavigationController?
@@ -60,16 +63,17 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   private var memoryWarningObserver: NSObjectProtocol?
 
   init(
-    surface: UIView, palette: ChatPalette,
+    surface: UIView, palette: ChatPalette, family: Bool = false,
     send: @escaping (_ owner: String, _ id: String, _ value: String, _ revision: Int?) -> Void
   ) {
     self.surface = surface
     self.palette = palette
+    self.family = family
     self.send = send
     super.init()
     navigation.delegate = self
     navigation.view.backgroundColor = .clear
-    if UIDevice.current.userInterfaceIdiom == .pad {
+    if !family, UIDevice.current.userInterfaceIdiom == .pad {
       let columns = PadColumns(
         detail: navigation, palette: palette,
         shell: { [weak self] id, value in self?.send("stack", id, value, nil) },

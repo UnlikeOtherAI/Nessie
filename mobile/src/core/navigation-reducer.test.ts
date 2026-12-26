@@ -245,3 +245,11 @@ test('a visit is named once for the life of the process', () => {
   const used = new Set(Object.values(first.stacks).flat().map(({ key }) => key))
   assert.ok(Object.values(second.stacks).flat().every(({ key }) => !used.has(key)))
 })
+
+test('a screen that steps aside gives its place away, and is never drawn twice', () => {
+  const made = after(start(), push(room(1)), push(room(2)))
+  const aside = (state: NavState, address: string) => after(state, { type: 'open', address, intent: 'replace' })
+  assert.deepEqual(addresses(aside(made, room(3))), ['/channels', room(1), room(3)])
+  assert.deepEqual(addresses(aside(made, room(1))), ['/channels', room(1)])
+  assert.equal(aside(made, '/projects').selected, 'projects')
+})

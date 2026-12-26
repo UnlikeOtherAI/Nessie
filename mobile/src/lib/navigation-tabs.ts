@@ -18,6 +18,8 @@ export const familyTabs: readonly TabDef[] = [
   { key: 'family-parents', title: '', path: '/family/parents', sfSymbol: 'person.2', materialIcon: 'people-outline' },
   { key: 'family-me', title: '', path: '/family/me', sfSymbol: 'person', materialIcon: 'person-outline' },
   { key: 'family-help', title: '', path: '/family/help', sfSymbol: 'questionmark.circle', materialIcon: 'help-outline' },
+  // What does not fit on a phone's bar, as a list of its own (`FamilyMorePage`).
+  { key: 'family-more', title: '', path: '/family/more', sfSymbol: 'ellipsis', materialIcon: 'more-horiz' },
 ]
 
 /** The tabs this person has, in their order. An entry names one of the known sections, never another address. */

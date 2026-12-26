@@ -25,6 +25,7 @@ import {
 import {
   SHELL_SLOTS, type AnnouncementProps, type EntryProps, type ShellSlots, type SignedOutProps, type TeamPickerProps,
 } from './index'
+import { FamilyLookWatch } from './family-look'
 import { helpCatalog } from './help-words'
 import { KelpieHost } from './kelpie'
 import { LanguageKeeper } from './language'
@@ -92,7 +93,10 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
   const access = app === 'nessie'
     ? new AccessWatch({ ...watching, storage: AsyncStorage, appStore: Platform.OS === 'ios' }) : null
   const billing = access ? [access, new RequiredApps({ ...watching, held: () => access.held() !== null })] : []
-  const kept = [theme, language, attention, presence, surface, record, announcements, usage, ...billing]
+  const kept = [
+    theme, language, attention, presence, surface, record, announcements, usage, ...billing,
+    ...(app === 'family' ? [new FamilyLookWatch(watching)] : []),
+  ]
   const people = new PeopleHere({
     storage: AsyncStorage, forgetShared: forgetSharedHere, silence: devicePush.giveUp, report,
     forget: async userId => {

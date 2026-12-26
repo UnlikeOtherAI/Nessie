@@ -115,6 +115,7 @@ public struct NessieTab<Value: Hashable>: Identifiable {
 public struct NessieTabStrip<Value: Hashable>: View {
   @Environment(\.nessiePalette) private var palette
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.nessieLook) private var look
   @Binding private var selection: Value
   private let tabs: [NessieTab<Value>]
 
@@ -144,7 +145,7 @@ public struct NessieTabStrip<Value: Hashable>: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
           }
         }
-        .padding(.horizontal, NessieSpace.s16)
+        .padding(.horizontal, look.margin)
       }
       // The chosen tab comes into view whole, with the ones beside it.
       .onAppear { strip.scrollTo(selection, anchor: .center) }

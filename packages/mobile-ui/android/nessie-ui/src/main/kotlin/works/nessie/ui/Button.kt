@@ -65,12 +65,12 @@ fun NessieButton(
     }
     val fill = when (variant) {
         NessieButtonVariant.Primary -> if (destructive) palette.danger else palette.accent
-        NessieButtonVariant.Secondary -> palette.surface
+        NessieButtonVariant.Secondary -> if (look.isOpen) palette.surfaceRaised else palette.surface
         NessieButtonVariant.Tinted -> if (destructive) palette.dangerSoft else palette.accentSoft
         NessieButtonVariant.Plain -> Color.Transparent
     }
     val feedback = if (variant == NessieButtonVariant.Secondary) NessieFeedback.Highlight else NessieFeedback.Fade
-    val shape = RoundedCornerShape(NessieRadius.md)
+    val shape = RoundedCornerShape(look.controlRadius)
     val interaction = remember { MutableInteractionSource() }
     val width = if (fullWidth) Modifier.fillMaxWidth() else Modifier
     // The touch target is the outer box; the ripple stays inside the button's own shape.
@@ -99,7 +99,7 @@ fun NessieButton(
                 .clip(shape)
                 .background(fill)
                 .then(
-                    if (variant == NessieButtonVariant.Secondary) {
+                    if (variant == NessieButtonVariant.Secondary && !look.isOpen) {
                         Modifier.border(NessieSize.borderWidth, palette.border, shape)
                     } else {
                         Modifier

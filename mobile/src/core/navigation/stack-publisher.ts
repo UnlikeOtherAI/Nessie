@@ -5,7 +5,7 @@ import {
 } from '../../lib/native-stack'
 import { besideIn, pathnameOf } from './address'
 import type { Admittance } from './grants'
-import { FAMILY_CHATS, FAMILY_NOTES, listColumnOf, type ListColumn } from './list-columns'
+import { listColumnOf, type ListColumn } from './list-columns'
 import { menuTitle } from './menu-controller'
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
@@ -24,9 +24,6 @@ export type StackChrome = {
 type Send = (message: NativeStackMessage) => void
 type StackKind = NativeStackEntry['kind']
 
-/** The native lists that mark their open row, so each is told what is open. */
-const MARKS_OPEN: ReadonlySet<string> = new Set([FAMILY_CHATS, FAMILY_NOTES])
-
 /** Your settings has no tab, so its list stands beside a settings page whichever tab opened it. */
 const inSettings = (state: NavState): boolean =>
   pathnameOf(topOf(state)?.address ?? '').startsWith('/settings/')
@@ -35,10 +32,6 @@ const inSettings = (state: NavState): boolean =>
 export const padListOf = (state: NavState): ListColumn | { section: null; slot?: undefined; path?: undefined } =>
   inSettings(state) ? { section: 'settings', slot: '/settings' }
     : listColumnOf(state.selected) ?? { section: null }
-
-/** The address open beside a list that marks its row. */
-export const openBeside = (state: NavState, listPath: string | undefined): string | undefined =>
-  listPath && MARKS_OPEN.has(listPath) ? topOf(state)?.address : undefined
 
 /** A phone held sideways: the Clients list in a column beside its screens (`PhoneStackClientsColumn.swift`). */
 const clientsColumnOf = (state: NavState): MenuSlot | null =>
@@ -162,10 +155,8 @@ export class StackPublisher implements ScenePresenter {
     const { state, sections } = scene
     const list = padListOf(state)
     const owner = list.path ? scene.owner(LIST_SCREEN) : null
-    const current = openBeside(state, list.path)
     this.tell('list', {
       t: 'list', section: list.section, generation: state.generation, ...(owner ? { owner } : {}),
-      ...(current ? { current } : {}),
     })
     const { copy, badges, offers } = this.chrome
     this.tell('sections', nativeStackSections(sections.tabs, state.selected, badges, copy, offers))

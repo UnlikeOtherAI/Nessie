@@ -56,8 +56,7 @@ a second grown-up (`dan-family-lists@example.test`) and signs them in, then:
   refused tick (the move answered `409` by the journey) is put back with one
   line; Bread gets Dan and today in its sheet and shows both; the second
   person sees a new item and a tick arrive without a reload; Clear ticked asks
-  once and archives the ticked items; Bread is on the Calendar; the Calendar's
-  Add puts Dentist on To do, which shows its day; a new list is made, renamed
+  once and archives the ticked items; Bread is on the Calendar; a new list is made, renamed
   and removed from the list's menu; Shopping offers no Remove; a photo picked
   on Shopping opens the helper's chat with the prepared line.
 - 390 px: the lists and a list are two screens and Back returns to the lists;

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -124,12 +125,25 @@ fun NessieChip(
     onRemove: (() -> Unit)? = null,
 ) {
     val palette = LocalNessiePalette.current
-    val tint = if (isSelected) palette.link else palette.inkMuted
+    val tint = when {
+        look.isOpen -> if (isSelected) palette.surface else palette.ink
+        else -> if (isSelected) palette.link else palette.inkMuted
+    }
+    val ground = when {
+        look.isOpen -> if (isSelected) palette.ink else Color.Transparent
+        else -> if (isSelected) palette.accentSoft else palette.surfaceRaised
+    }
+    val outline = if (look.isOpen && !isSelected) {
+        Modifier.border(NessieSize.borderWidth, palette.border, pillShape)
+    } else {
+        Modifier
+    }
     val body: @Composable (Modifier) -> Unit = { bodyModifier ->
         Row(
             bodyModifier
                 .heightIn(min = NessieSize.controlCompact)
-                .background(if (isSelected) palette.accentSoft else palette.surfaceRaised, pillShape)
+                .background(ground, pillShape)
+                .then(outline)
                 .padding(horizontal = NessieSpace.s12),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
             verticalAlignment = Alignment.CenterVertically,
@@ -174,7 +188,7 @@ fun NessieChip(
 @Composable
 fun NessieChipStrip(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(horizontal = NessieSpace.s16),
+    contentPadding: PaddingValues = PaddingValues(horizontal = look.margin),
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -208,9 +222,9 @@ private val avatarTones = listOf(
 )
 private val wordBreak = Regex("[^\\p{L}\\p{N}]+")
 
-/** The initials an avatar falls back to: the first letter of the first two words. */
-fun nessieAvatarInitials(name: String): String =
-    name.split(wordBreak).filter { it.isNotEmpty() }.take(2)
+/** The initials an avatar falls back to: the first letter of the first `count` words. */
+fun nessieAvatarInitials(name: String, count: Int = 2): String =
+    name.split(wordBreak).filter { it.isNotEmpty() }.take(count)
         .joinToString("") { word -> word.substring(0, word.offsetByCodePoints(0, 1)) }
         .uppercase()
 
@@ -232,6 +246,9 @@ private const val AVATAR_PRESENCE = 0.28f
 private const val AVATAR_INITIALS = 0.4f
 private const val AVATAR_INITIALS_LINE = 0.5f
 private const val AVATAR_OVERLAP = 0.2f
+private const val AVATAR_INSET = 0.06f
+private const val AVATAR_WASH = 0.13f
+private const val AVATAR_WASH_DARK = 0.21f
 
 /**
  * The picture of a person, an agent, a team or a project. With no picture it shows initials or an
@@ -251,7 +268,14 @@ fun NessieAvatar(
     val palette = LocalNessiePalette.current
     val side = size.dp
     val tone = nessieAvatarTone(name)
-    val tint = palette.toneText(tone)
+    // The colour the person has in this product, where it gives its people one. In the open look an
+    // icon stands on the plain surface, so only people have colours.
+    val own = if (icon == null) look.people[name] else null
+    val plain = look.isOpen && own == null
+    val figure = look.isOpen && shape == NessieAvatarShape.Tile
+    val tint = own ?: if (plain) palette.ink else palette.toneText(tone)
+    val ground = own?.copy(alpha = if (palette.isDark) AVATAR_WASH_DARK else AVATAR_WASH)
+        ?: if (plain) palette.surfaceRaised else palette.toneSoft(tone)
     val outline = if (shape == NessieAvatarShape.Tile) RoundedCornerShape(side * AVATAR_TILE_CORNER) else CircleShape
     Box(
         modifier.nessieMargin().size(side).clearAndSetSemantics {
@@ -260,11 +284,14 @@ fun NessieAvatar(
         },
     ) {
         Box(
-            Modifier.size(side).clip(outline).background(palette.toneSoft(tone)),
+            Modifier.size(side).clip(outline).background(ground),
             contentAlignment = Alignment.Center,
         ) {
             if (image != null) {
-                Image(image, null, Modifier.size(side), contentScale = ContentScale.Crop)
+                // A cut-out figure stands whole on a plain tile.
+                val inset = side * if (figure) AVATAR_INSET else 0f
+                val fit = if (figure) ContentScale.Fit else ContentScale.Crop
+                Image(image, null, Modifier.size(side).padding(inset), contentScale = fit)
             } else if (icon != null) {
                 val iconSize = when {
                     side >= NessieSize.avatarXl -> NessieIconSize.Xl
@@ -282,7 +309,7 @@ fun NessieAvatar(
                         fontWeight = FontWeight.W600,
                     )
                 }
-                BasicText(nessieAvatarInitials(name), style = style, maxLines = 1)
+                BasicText(nessieAvatarInitials(name, if (look.isOpen) 1 else 2), style = style, maxLines = 1)
             }
         }
         if (presence != null) {

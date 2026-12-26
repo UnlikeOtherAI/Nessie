@@ -15,6 +15,7 @@ import { FamilyChatStarters } from './FamilyChatStarters'
 import { starterKeyOf } from './chat-starters'
 import type { FamilyChats } from './useFamilyChats'
 import { useFamilyChatWords } from './useFamilyChatWords'
+import './family-conversation.css'
 
 
 /**

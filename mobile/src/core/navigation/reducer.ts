@@ -213,6 +213,17 @@ const replaceTop = (state: NavState, target: Resolved): NavState => {
   return withStack(state, state.selected, [...stack.slice(0, -1), keys.entry(target, state.selected)], keys)
 }
 
+/** The open screen gives its place to `target`, which is never drawn a second time where it already stands. */
+const stepAside = (state: NavState, target: Resolved): NavState => {
+  const stack = stackOf(state)
+  const self = pathnameOf(stack.at(-1)?.address ?? '') === pathnameOf(target.address)
+  if (self) return replaceTop(state, target)
+  const beneath = stack.length > 1 ? withStack(state, state.selected, stack.slice(0, -1)) : state
+  if (stack.at(-2)?.address === target.address) return beneath
+  return openRoot(beneath, target, state.tabs.filter(tab => !tab.key.startsWith('project:')))
+    ?? replaceTop(state, target)
+}
+
 const push = (state: NavState, target: Resolved): NavState => {
   const stack = stackOf(state)
   const top = stack.at(-1)
@@ -256,7 +267,7 @@ const open = (state: NavState, address: string, intent: OpenIntent): NavState =>
   }
   const bare = state.sheet ? { ...state, sheet: null } : state
   if (intent === 'tab') return openRoot(bare, target) ?? link(bare, target)
-  if (intent === 'replace') return replaceTop(bare, target)
+  if (intent === 'replace') return stepAside(bare, target)
   // A section's own root, asked for by name, is that tab and never a copy of it in this one. A project
   // that also has a shortcut opens where it was tapped, so Back returns there.
   const sections = bare.tabs.filter(tab => !tab.key.startsWith('project:'))

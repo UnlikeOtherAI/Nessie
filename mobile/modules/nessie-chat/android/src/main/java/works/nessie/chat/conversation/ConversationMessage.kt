@@ -108,8 +108,9 @@ internal fun ConversationMessage(
         .groupBy { it.text("emoji") }.map { (emoji, entries) ->
             NessieReaction(emoji, entries.size, entries.any { it.text("userId") == session.route.user })
         } else emptyList()
+    val side = transcriptSide(channel, mine && role == "user")
     NessieMessageRow(
-        if (status.isEmpty() || webhook.isNotEmpty()) name else "$name $status", t.date(message.transcriptTime()),
+        if (status.isEmpty() || webhook.isNotEmpty()) name else "$name $status", t.clock(message.transcriptTime()),
         {
             if (readable) NessiePressable({ showAuthor = true }) {
                 TranscriptAvatar(session, name, if (role == "assistant") agent else author, role == "assistant", message.text("userId"))
@@ -126,14 +127,14 @@ internal fun ConversationMessage(
         note = if (!readable) null else watchNote(t, message).ifEmpty {
             if (message.text("editedAt").isNotEmpty()) t("(edited)") else ""
         }.ifEmpty { null },
-        isHighlighted = highlight, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
+        isHighlighted = highlight, side = side, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
     ) {
         if (message.optBoolean("restricted")) {
             // Who cannot reach a reply's sources reads why it is missing, and whom to ask.
             ConversationRestricted(session, message, false, onRefresh)
         } else if (readable) {
             if (conversationCreditRefusal(message)) ConversationCreditNotice(session)
-            else if (!conversationCardsReplaceText(message)) {
+            else if (!conversationCardsReplaceText(message)) TranscriptBubble(side) {
                 ConversationFoldingText(session, older) { TranscriptText(session, t.messageText(message)) }
                 TranscriptMentions(session, route, channel, message, agents, people)
             }
@@ -161,6 +162,24 @@ internal fun ConversationMessage(
     if (ticket) NewTicket(session, t.messageText(message)) { ticket = false }
 }
 
+/**
+ * Where messages stand in bubbles: the reader's own on the right, and with one other in the chat
+ * nobody's name, which the screen's title already says.
+ */
+@Composable
+internal fun transcriptSide(channel: JSONObject, isMine: Boolean): NessieMessageSide = when {
+    !NessieTheme.look.isOpen -> NessieMessageSide.Row
+    isMine -> NessieMessageSide.Mine
+    channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") -> NessieMessageSide.Theirs
+    else -> NessieMessageSide.TheirsNamed
+}
+
+/** The words of a message: in a bubble where the conversation has sides. */
+@Composable
+internal fun TranscriptBubble(side: NessieMessageSide, content: @Composable () -> Unit) {
+    if (side == NessieMessageSide.Row) content() else NessieBubble(side == NessieMessageSide.Mine) { content() }
+}
+
 @Composable
 internal fun ConversationMessageFiles(session: PageSession, message: JSONObject) {
     val actions = rememberActions()
@@ -172,11 +191,14 @@ internal fun ConversationMessageFiles(session: PageSession, message: JSONObject)
 }
 
 @Composable
-internal fun ConversationReply(session: PageSession, data: JSONObject, agents: List<JSONObject>) {
+internal fun ConversationReply(
+    session: PageSession, channel: JSONObject, data: JSONObject, agents: List<JSONObject>,
+) {
     val agent = agents.firstOrNull { it.id == data.text("agentId") }
     val name = agent?.conversationLabel()?.ifEmpty { null } ?: session.copy("Assistant")
-    NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") }) {
-        TranscriptText(session, data.text("content"))
+    val side = transcriptSide(channel, isMine = false)
+    NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") }, side = side) {
+        TranscriptBubble(side) { TranscriptText(session, data.text("content")) }
     }
 }
 
