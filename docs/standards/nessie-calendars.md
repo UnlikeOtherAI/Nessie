@@ -40,7 +40,7 @@ that owner already has (`packages/team-admin/src/nessie-calendars.ts`):
   limited by it). Asking for it again returns it.
 - **A team keeps at most 50** team and project calendars.
 - **Removing a calendar removes its events**, and there is no way back, so the
-  page asks first.
+  page asks first. Whoever still had a shift on it hears that it is gone.
 
 ## A person's own calendar says their time is known
 
@@ -125,6 +125,10 @@ stays a plain range read. `calendarOccurrences` (`@nessie/schemas`
 across clock changes, for at most 366 days and 370 events. A change or a removal says
 how far it reaches: `scope` is `one`, `following` or `all`. Moving `following`
 or `all` moves each by the same number of days and to the same clock time.
+**A series lives on one calendar** (`leaveSeries`), so a change that reaches all
+of it never reaches a calendar its writer cannot change: what moves to another
+calendar without the rest leaves the series, one alone as a single event and
+several as a series of their own.
 
 ### Answers, start and finish
 
@@ -148,7 +152,8 @@ changes them; every member of the team reads them. A team keeps at most 500 of e
 - **A bookable** may carry seats, so a full van is noticed.
 - **Travel times are learnt.** The last journey between two places says how long
   it takes and how far it is, both ways, and fills in the next one
-  (`readTravelTimes`). No map service is asked.
+  (`readTravelTimes`). A journey on somebody else's own calendar teaches nobody
+  anything. No map service is asked.
 
 ## What the plan is checked for
 
@@ -334,6 +339,9 @@ Moving a card is done in its editor: the apps have no dragging.
   publishing, answers and taking a place, journeys that follow their shift,
   crews that change what is ahead, series by scope, copying a week, planners,
   links a reader may not open, and nothing across teams.
+- `api/test/calendar-reach-db.test.ts` (Postgres, the same gate): a series moved
+  to another calendar, a removed calendar told to whoever had a shift on it,
+  guests told nothing, and what stays with a personal calendar's owner.
 - `packages/schemas/src/__tests__/calendar-schedule.test.ts`: occurrences across
   clock changes and every check. `admin/test/calendar-plan.test.ts` and
   `calendar-shifts.test.ts`: what the page draws, and `calendar-plan-site-agent.test.ts`: its page tools.

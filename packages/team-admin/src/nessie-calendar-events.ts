@@ -14,7 +14,9 @@ import { columnsOf, EMPTY_EVENT_COLUMNS, settleLinks } from './nessie-calendar-l
 import {
   NESSIE_EVENT_FIELDS, presentNessieEvents, readAllNessieEvents, repeatOf, type NessieEventRow,
 } from './nessie-calendar-present.js'
-import { eventsInScope, movedWithSeries, replaceSeries, sameRepeat, type EventTimes } from './nessie-calendar-series.js'
+import {
+  eventsInScope, leaveSeries, movedWithSeries, replaceSeries, sameRepeat, type EventTimes,
+} from './nessie-calendar-series.js'
 import { readTimeZone } from './person-time-zone.js'
 import { listAccessibleProjectIds } from './project-structure.js'
 
@@ -188,6 +190,7 @@ export const patchNessieEvent = (
       })
     }
   }
+  if (target.id !== calendar.id) await leaveSeries(tx, viewer, event, before)
 
   const { gone, made } = repeatChanges
     ? await replaceSeries(tx, viewer, await readEvent(tx, viewer, eventId), patch.repeat ?? null, zone)

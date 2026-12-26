@@ -121,6 +121,26 @@ const endEarlier = async (tx: Tx, earlier: readonly NessieEventRow[]): Promise<v
 }
 
 /**
+ * A series lives on one calendar, so that who may change it has one answer.
+ * What moves to another calendar without the rest leaves the series: one alone
+ * no longer repeats, several go on as a series of their own.
+ */
+export const leaveSeries = async (
+  tx: Tx, viewer: NessieCalendarViewer, event: NessieEventRow, moved: readonly NessieEventRow[],
+): Promise<void> => {
+  if (!event.seriesId) return
+  const ids = moved.map((row) => row.id)
+  const rest = await readAllNessieEvents(tx, {
+    ...inViewerTeam(viewer), seriesId: event.seriesId, id: { notIn: ids },
+  })
+  if (rest.length === 0) return
+  if (rest.every((row) => (row.seriesDay ?? '') < (event.seriesDay ?? ''))) await endEarlier(tx, rest)
+  await tx.nessieCalendarEvent.updateMany({
+    where: { id: { in: ids } }, data: ids.length > 1 ? { seriesId: randomUUID() } : NO_SERIES,
+  })
+}
+
+/**
  * Give an event a new repeat, or none, from itself on. The days before it stay
  * as they are, as a series that ends sooner. A later day the new rule still
  * falls on keeps its event, with whatever was changed or answered on it; a day

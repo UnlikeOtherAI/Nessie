@@ -137,7 +137,7 @@ export const settleLinks = async (
   // A person's own calendar is their own time: its events name them and nobody else.
   if (input.calendar.ownerKind === 'person') {
     Object.assign(columns, { attendeeUserIds: [], everyone: false, crewId: null, leadUserId: null, headcount: null })
-    if (columns.kind === 'shift') columns.kind = 'event'
+    if ((columns.kind ?? current?.kind) === 'shift') columns.kind = 'event'
   }
   // Naming people on something that named the whole team names just them.
   if (columns.attendeeUserIds?.length && columns.everyone === undefined && current?.everyone) columns.everyone = false

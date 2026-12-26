@@ -5,6 +5,8 @@ import {
   canReadCalendar, changeableCalendar, inViewerTeam, NESSIE_CALENDAR_FIELDS, NessieCalendarError, readerMayChange,
   refuseOverCalendarLimit, type NessieCalendarDb, type NessieCalendarRow, type NessieCalendarViewer,
 } from './nessie-calendar-access.js'
+import { tellPeopleOfChanges } from './nessie-calendar-alerts.js'
+import { inCalendarTransaction } from './nessie-calendar-events.js'
 import { presentNessieEvents, readAllNessieEvents, type NessieEventRow } from './nessie-calendar-present.js'
 import { listAccessibleProjectIds } from './project-structure.js'
 import { canModifyProject } from './resource-authority.js'
@@ -139,13 +141,21 @@ export const renameNessieCalendar = (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, calendarId: string, name: string,
 ): Promise<void> => changeNessieCalendar(db, viewer, calendarId, { name })
 
-/** Remove a calendar and every event on it. There is no way back, so the page asks first. */
-export const removeNessieCalendar = async (
+/**
+ * Remove a calendar and every event on it. There is no way back, so the page
+ * asks first, and whoever still had a shift on it hears that it is gone.
+ */
+export const removeNessieCalendar = (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, calendarId: string,
-): Promise<void> => {
-  const calendar = await changeableCalendar(db, viewer, calendarId)
-  await db.nessieCalendar.delete({ where: { id: calendar.id } })
-}
+): Promise<void> => inCalendarTransaction(db, async (tx) => {
+  const calendar = await changeableCalendar(tx, viewer, calendarId)
+  const planned = await readAllNessieEvents(tx, {
+    ...inViewerTeam(viewer), calendarId: calendar.id, draft: false, shiftId: null, kind: { in: ['shift', 'journey'] },
+    endsAt: { gt: new Date() },
+  })
+  await tellPeopleOfChanges(tx, viewer, planned.map((before) => ({ before, after: null })))
+  await tx.nessieCalendar.delete({ where: { id: calendar.id } })
+})
 
 export type TeamNessieEvent = NessieEventRow & {
   calendar: Pick<NessieCalendarRow, 'ownerKind' | 'ownerUserId' | 'projectId' | 'keepsTime'>

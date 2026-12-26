@@ -60,15 +60,18 @@ export const readSchedulePeople = async (
 /**
  * How long the way between the team's places last took: the latest journey
  * between each two of them, in the last year. It fills in the next one and
- * says when two shifts are too close together.
+ * says when two shifts are too close together. A journey on somebody else's own
+ * calendar is theirs, and teaches nobody anything.
  */
 export const readTravelTimes = async (
-  db: NessieCalendarDb, viewer: Pick<NessieCalendarViewer, 'organizationId' | 'teamId'>, now: Date = new Date(),
+  db: NessieCalendarDb, viewer: Pick<NessieCalendarViewer, 'organizationId' | 'teamId' | 'userId'>,
+  now: Date = new Date(),
 ): Promise<CalendarTravelTime[]> => {
   const rows = await db.nessieCalendarEvent.findMany({
     where: {
       ...inViewerTeam(viewer), kind: 'journey', placeId: { not: null }, fromPlaceId: { not: null },
       startsAt: { gt: new Date(now.getTime() - 366 * 24 * 60 * 60 * 1000) },
+      calendar: { OR: [{ ownerKind: { not: 'person' } }, { ownerUserId: viewer.userId }] },
     },
     orderBy: { updatedAt: 'desc' }, take: 2000,
     select: { placeId: true, fromPlaceId: true, startsAt: true, endsAt: true, distanceKm: true },

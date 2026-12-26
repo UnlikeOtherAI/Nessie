@@ -157,6 +157,7 @@ const EXACT_TEST_OWNER = {
   'guest-setup-db': 'work-boards',
   'internal-events-contracts-migration': 'work-boards',
   'member-board-sharing-db': 'work-boards',
+  'calendar-reach-db': 'work-boards',
   'calendar-schedule-db': 'work-boards',
   'nessie-calendars-db': 'work-boards',
   'product-integration-runs-migration': 'work-boards',

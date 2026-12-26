@@ -58,9 +58,15 @@ const ring = async (
   }
 }
 
-/** Only people who exist: an event may name an id the team no longer knows. */
-const existing = async (tx: Tx, userIds: Iterable<string>): Promise<Set<string>> => {
-  const users = await tx.user.findMany({ where: { id: { in: [...userIds] } }, select: { id: true } })
+/**
+ * Only people who exist, because an event may name an id the team no longer
+ * knows, and never a guest: the calendar is the team's, and a guest is in only
+ * their projects.
+ */
+const hearing = async (tx: Tx, viewer: NessieCalendarViewer, userIds: Iterable<string>): Promise<Set<string>> => {
+  const users = await tx.user.findMany({
+    where: { id: { in: [...userIds] }, guestSetups: { none: { teamId: viewer.teamId } } }, select: { id: true },
+  })
   return new Set(users.map((user) => user.id))
 }
 
@@ -97,7 +103,7 @@ export const tellPeopleOfChanges = async (
     for (const userId of were) if (!are.has(userId)) tell(userId, 'removed', before!)
   }
 
-  const known = await existing(tx, news.keys())
+  const known = await hearing(tx, viewer, news.keys())
   const bells = [...news].filter(([userId]) => known.has(userId)).flatMap(([userId, mine]) =>
     (['published', 'changed', 'removed'] as const).flatMap((reason) => {
       const rows = mine[reason].sort((left, right) => left.startsAt.getTime() - right.startsAt.getTime())
@@ -122,7 +128,7 @@ export const tellPlanner = async (
   tx: Tx, viewer: NessieCalendarViewer, row: NessieEventRow, reason: 'declined' | 'taken', note?: string | null,
 ): Promise<void> => {
   if (row.createdByUserId === viewer.userId || row.endsAt <= new Date()) return
-  if (!(await existing(tx, [row.createdByUserId])).size) return
+  if (!(await hearing(tx, viewer, [row.createdByUserId])).size) return
   // Changing one's mind twice is one line, about how it stands now.
   await tx.userAlert.deleteMany({ where: {
     organizationId: viewer.organizationId, kind: 'calendar_shift', readAt: null,

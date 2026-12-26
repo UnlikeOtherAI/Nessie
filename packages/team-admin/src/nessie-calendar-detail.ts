@@ -29,13 +29,18 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const names = (row: Pick<NessieEventRow, 'everyone' | 'attendeeUserIds'>, viewer: NessieCalendarViewer): boolean =>
   row.everyone || row.attendeeUserIds.includes(viewer.userId)
 
+/** Where it stands in its series, counted over the days this reader can open. */
 const seriesOf = async (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, row: NessieEventRow,
+  may: { read: boolean; change: boolean },
 ): Promise<NessieEventDetail['series']> => {
   if (!row.seriesId) return null
   const all = await db.nessieCalendarEvent.findMany({
-    where: { ...inViewerTeam(viewer), seriesId: row.seriesId }, orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-    select: { id: true, startsAt: true },
+    where: {
+      ...inViewerTeam(viewer), seriesId: row.seriesId, ...(may.change ? {} : { draft: false }),
+      ...(may.read ? {} : { OR: [{ everyone: true }, { attendeeUserIds: { has: viewer.userId } }] }),
+    },
+    orderBy: [{ startsAt: 'asc' }, { id: 'asc' }], select: { id: true, startsAt: true },
   })
   const at = all.findIndex((entry) => entry.id === row.id)
   if (at < 0 || all.length < 2) return null
@@ -72,7 +77,7 @@ export const readNessieEventDetail = async (
     readSchedulePeople(deps, { ...input, ...range }),
     readCalendarResources(db, viewer),
     readTravelTimes(db, viewer),
-    seriesOf(db, viewer, row),
+    seriesOf(db, viewer, row, { read: readable, change: canChange }),
     calendar.ownerKind === 'person' ? [] : readAllNessieEvents(db, {
       ...inViewerTeam(viewer), startsAt: { lt: range.to }, endsAt: { gt: range.from },
       // What the reader cannot read is not hinted at, not even by a clash: of a calendar they

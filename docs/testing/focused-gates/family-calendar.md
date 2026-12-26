@@ -85,7 +85,9 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   is told, answers, taking an open place, started and finished, a repeat as
   real events changed one or all from here, journeys that move with their
   shift, crews, places and vehicles, copying a week, and what is planned for
-  one ticket, project, place, person or customer.
+  one ticket, project, place, person or customer; and how far one person's
+  change reaches (`calendar-reach-db.test.ts`): a series moved to another
+  calendar, a removed calendar, guests, and a personal calendar's journeys.
 - `@nessie/admin` (unit): the family week layout (Monday start, the choices,
   clashes for one person only, all-day spans, items as events in their
   person's colour or the family's, an item without a time at local midnight,
