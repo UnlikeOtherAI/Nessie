@@ -129,6 +129,7 @@ export const STORES = [
   ['mobile/src/core/navigation/storage.ts', 2, 'session'],
   // What an earlier version kept. It is only removed.
   ['mobile/src/core/navigation/earlier-builds.ts', 5, 'session'],
+  ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'session'],
   ['mobile/src/i18n/use-native-locale.ts', 4, 'device'],
   ['mobile/src/lib/push-notifications.ts', 3, 'device'],
   ['mobile/src/lib/use-direct-android-update.ts', 4, 'device'],
