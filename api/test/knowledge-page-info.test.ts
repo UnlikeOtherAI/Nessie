@@ -10,6 +10,7 @@ import {
   knowledgeExtractJobKey,
   loadSpaceViewer,
 } from '@nessie/knowledge'
+import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
 import type { AuthorizedActionContext, KnowledgeItemInfo } from '@nessie/schemas'
 
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
@@ -36,7 +37,9 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
     `kb-info-carol-${suffix}@test.local`,
   ]
   let organizationId: string | null = null
+  let exhaustedJobKey: string | null = null
   t.after(async () => {
+    if (exhaustedJobKey) await prisma.queueJob.deleteMany({ where: { idempotencyKey: exhaustedJobKey } })
     if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { email: { in: emails } } })
     await prisma.$disconnect()
@@ -174,10 +177,18 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   assert.deepEqual(fileInfo.counts, { folders: 0, documents: 0, files: 0, spreadsheets: 0 })
 
   // The triple counts a file whose indexing gave up as "not indexed"; the
-  // item's own state is what says it failed.
-  await prisma.$executeRaw`
-    UPDATE queue_jobs SET status = 'dead' WHERE idempotency_key = ${knowledgeExtractJobKey(file.id, second.id)}
-  `
+  // item's own state is what says it failed. The upload route queues the read
+  // of a file, and this test goes round it, so the exhausted job is written here.
+  exhaustedJobKey = knowledgeExtractJobKey(file.id, second.id)
+  await prisma.queueJob.create({
+    data: {
+      topic: KNOWLEDGE_EXTRACT_TOPIC,
+      payload: { organizationId: organization.id },
+      status: 'dead',
+      idempotencyKey: exhaustedJobKey,
+      attempt: 3,
+    },
+  })
   const failedResponse = await infoAs('alice', `/api/v1/knowledge/pages/${file.id}/info`)
   const failedInfo = (failedResponse.json() as { data: KnowledgeItemInfo }).data
   assert.deepEqual(failedInfo.ownIndexing, { state: 'failed', stage: 'extract' })
