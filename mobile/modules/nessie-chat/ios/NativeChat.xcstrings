@@ -121953,108 +121953,48 @@
         }
       }
     },
-    "Anyone in the organisation can find this channel, read it and join.": {
+    "Anyone in the team can find this channel, read it and join.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kdokoli v organizaci může tento kanál najít, číst a připojit se k němu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jede Person in der Organisation kann diesen Kanal finden, lesen und ihm beitreten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this channel, read it and join."
+            "value": "Anyone in the team can find this channel, read it and join."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this channel, read it and join."
+            "value": "Anyone in the team can find this channel, read it and join."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organization can find this channel, read it, and join."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cualquier persona de la organización puede encontrar este canal, leerlo y unirse."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toute personne de l’organisation peut trouver ce canal, le lire et le rejoindre."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chiunque nell’organizzazione può trovare questo canale, leggerlo e partecipare."
+            "value": "Anyone in the team can find this channel, read it, and join."
           }
         }
       }
     },
-    "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here.": {
+    "Shown with a lock. People outside it see only its name and can request access.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zobrazuje se se zámkem. Ostatní vidí jen jeho název a členy; přidat je může někdo, kdo už v kanálu je."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit einem Schloss gekennzeichnet. Außenstehende sehen nur den Namen und die Mitglieder; Mitglieder können weitere Personen hinzufügen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here."
+            "value": "Shown with a lock. People outside it see only its name and can request access."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here."
+            "value": "Shown with a lock. People outside it see only its name and can request access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se muestra con un candado. El resto solo ve su nombre y miembros; alguien que ya esté puede añadirlos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Affiché avec un cadenas. Les autres ne voient que son nom et ses membres ; un membre peut les ajouter."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indicato con un lucchetto. Gli altri vedono solo il nome e i membri; chi è già nel canale può aggiungerli."
+            "value": "Shown with a lock. People outside it see only its name and can request access."
           }
         }
       }
