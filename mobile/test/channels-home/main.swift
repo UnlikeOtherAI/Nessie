@@ -1,7 +1,7 @@
 import Foundation
 
 // Host check of what the iPhone Channels home composes: product assistants, presence, readiness
-// dots and the long-press actions. Built with ChatWire, Catalogue.generated and ChannelsHome
+// dots, the long-press actions and Archived channels. Built with ChatWire, Catalogue.generated and ChannelsHome*
 // (docs/plans/2026-11-26-native-channels-home.md); no simulator.
 
 func L(_ key: String) -> String { key }
@@ -250,6 +250,18 @@ cache.clearAll()
 precondition(!cache.hasLastActive(endpoint: apiOrigin, now: now))
 precondition(cache.readStartupTheme() == nil && cache.readStartupTabs() == nil)
 precondition(cache.readStartupPalette().isEmpty)
+
+// Archived channels is the last section, folded until opened, and lists only the archived rooms.
+data = home()
+precondition(titles(data.menu(collapsed: [], now: now)).last == "Archived channels")
+precondition(titles(data.menu(collapsed: [], expandedInbox: ["archived"], now: now)).last == "Loading…")
+data.archivedChannels = data.channels + [
+  json(#"{"id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc", "type": "channel", "scope": "standalone", "projectId": "p", "projectName": "P", "label": "old", "archivedAt": "2026-02-01T00:00:00.000Z"}"#),
+]
+menu = data.menu(collapsed: [], expandedInbox: ["archived"], now: now)
+precondition(Array(titles(menu).suffix(2)) == ["Archived channels", "old"])
+if case .toggleInbox(let section)? = menu.actions["archived#toggle"] { precondition(section == "archived") }
+else { preconditionFailure("the section opens and closes") }
 
 // Fast JSONSerialization-backed ChatValue.decodeJSON matches JSONDecoder across every JSON type.
 let sampleJSON = Data(#"{"str":"hello","flagTrue":true,"flagFalse":false,"zero":0,"num":42.5,"nil":null,"arr":[1,true,"x",null,{"nested":false}]}"#.utf8)

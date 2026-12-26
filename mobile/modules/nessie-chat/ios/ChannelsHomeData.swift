@@ -28,6 +28,10 @@ struct ChannelsHomeData {
   var favorites: [ChatValue] = []
   var assistant: ChatValue = .null
   var locked: [ChatValue] = []
+  /// The room list with archived rooms in it, read only while Archived channels is open: nil until
+  /// it has been read.
+  var archivedChannels: [ChatValue]?
+  var archivedChannelsFailed = false
   var attention: ChatValue = .null
   var threadsUnread = 0
   var mailAccounts: [ChatValue] = []

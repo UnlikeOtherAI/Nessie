@@ -472,6 +472,7 @@ export const API_COMPONENTS = [
       'api/src/contracts/messaging.ts',
       'api/src/contracts/thread-activity.ts',
       'api/src/contracts/users-presence.ts',
+      'api/src/mcp/tools/channel-membership.ts',
       'api/src/mcp/tools/channels-inbox.ts',
       'api/src/mcp/tools/phone-calls.ts',
       'api/src/mcp/tools/telephone-profile.ts',

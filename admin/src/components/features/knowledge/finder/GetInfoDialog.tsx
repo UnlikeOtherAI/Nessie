@@ -288,8 +288,10 @@ export const GetInfoDialog = ({
             onOpenTicket={onOpenTicket}
             // Offered only where retrying is a real answer: a pipeline that
             // actually failed. "Not indexed — draft" is not a failure, and a
-            // Retry beside it would promise something no retry can do.
-            onRetryIndexing={indexingCopy(info.ownIndexing).retry ? onRetryIndexing : undefined}
+            // Retry beside it would promise something no retry can do. Nor is it
+            // offered to somebody the reindex route would refuse.
+            onRetryIndexing={info.canRetryIndexing && indexingCopy(info.ownIndexing).retry
+              ? onRetryIndexing : undefined}
           />
         ) : null)}
       </QueryState>

@@ -53,6 +53,7 @@ import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
 import { boardCreateTool } from './tools/board-create.js'
 import { calendarTools } from './tools/calendar.js'
+import { channelMembershipTools } from './tools/channel-membership.js'
 import { channelSearchTools } from './tools/channel-search.js'
 import { channelsInboxTools } from './tools/channels-inbox.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
@@ -291,7 +292,7 @@ export const nessieMcpToolSections = (
     id: 'channels-inbox', domain: 'channels', access: null,
     title: 'Channels · Inbox',
     skill: channelsInboxSkill, workflows: [],
-    tools: [...channelsInboxTools(), ...channelSearchTools()],
+    tools: [...channelsInboxTools(), ...channelSearchTools(), ...channelMembershipTools()],
   },
   {
     id: 'clients-inbox', domain: 'clients', access: 'comms',

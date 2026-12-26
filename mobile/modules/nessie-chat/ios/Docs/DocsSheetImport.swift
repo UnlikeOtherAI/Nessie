@@ -17,6 +17,16 @@ struct DocsSheetImported: Equatable {
   }
 }
 
+extension DocsAPI {
+  /// Builds a spreadsheet from a file. The answer names the page and what the file held that it cannot.
+  static func importSpreadsheet(_ api: ChatAPI, spaceID: String, parentID: String?, file: DocsPickedFile) async throws
+    -> ChatValue {
+    var path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(spaceID) + "/spreadsheets/import"
+    if let parentID { path += "?parentPageId=" + ClientsLink.segment(parentID) }
+    return try await api.upload(file.bytes(), name: file.name, mime: file.mime, path: path)
+  }
+}
+
 /// Says what an import left out, once, and opens the spreadsheet when the server has read the whole file.
 /// The same page lives in docs/DocsSheetImport.kt.
 struct DocsSheetImportResult: ViewModifier {

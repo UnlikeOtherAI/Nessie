@@ -52,7 +52,7 @@ struct DocsInfoSheet: View {
         NessieSection(subject.title) {
           ForEach(rows(info), id: \.label) { row in NessieValueRow(row.label, value: row.value) }
         }
-        if case .page(let page) = subject, info["ownIndexing"]["state"].text == "failed" {
+        if case .page(let page) = subject, info["canRetryIndexing"].yes, info["ownIndexing"]["state"].text == "failed" {
           NessieButton(docsText("indexing.retry"), icon: .refresh, isLoading: retrying) {
             Task { await retry(page.id) }
           }

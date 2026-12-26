@@ -256,6 +256,10 @@ internal fun ChannelsPage(
                         }
                     }
                 }
+                if (data != null && filter.isBlank()) item("archived") {
+                    ArchivedChannels(session, actions.version, "archived" in expanded, { toggleInbox("archived") },
+                        actions::refresh, ::open)
+                }
             }
         }
     }

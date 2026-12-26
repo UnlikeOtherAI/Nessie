@@ -10,7 +10,7 @@ import {
   type LiveTeamPerson,
 } from '@nessie/team-admin'
 
-import { emitAuditEvent } from './audit.js'
+import { recordAuditEventInTransaction } from './audit.js'
 import { admitChannelMember, pendingRequestWhere } from './channel-access-requests.js'
 
 /**
@@ -225,19 +225,20 @@ export const removeMemberFromChannel = async (
   await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid FOR UPDATE`
     const removed = await tx.channelMember.deleteMany({ where: { channelId: input.channelId, userId: input.userId } })
-    if (removed.count) {
-      // A request followed by a separate invitation cannot restore access after leaving.
-      await tx.message.updateMany({ where: pendingRequestWhere(input.channelId, input.userId),
-        data: { metadata: { channelAccess: 'requestClosed' } } })
-    }
-  })
-  await emitAuditEvent(prisma, {
-    actorContext,
-    action: 'channel.member_removed',
-    resourceId: input.channelId,
-    resourceType: 'channel',
-    outcome: 'success',
-    metadata: { left: isLeaving, memberUserId: input.userId },
+    // Somebody else, or a second press, got here first: nothing changed, so
+    // there is nothing to record.
+    if (!removed.count) return
+    // A request followed by a separate invitation cannot restore access after leaving.
+    await tx.message.updateMany({ where: pendingRequestWhere(input.channelId, input.userId),
+      data: { metadata: { channelAccess: 'requestClosed' } } })
+    await recordAuditEventInTransaction(tx, {
+      actorContext,
+      action: 'channel.member_removed',
+      resourceId: input.channelId,
+      resourceType: 'channel',
+      outcome: 'success',
+      metadata: { left: isLeaving, memberUserId: input.userId },
+    })
   })
   return { kind: 'changed' }
 }

@@ -10,6 +10,14 @@ enum DocsFileKind {
   case drawing
   case other
 
+  /// Whether an upload of this name becomes a spreadsheet, as the web's upload queue decides it. An old `.xls`
+  /// cannot be read and is kept as the file it is.
+  static func makesSpreadsheet(_ name: String) -> Bool {
+    spreadsheetEndings.contains((name as NSString).pathExtension.lowercased())
+  }
+
+  static let spreadsheetEndings = ["xlsx", "csv", "tsv"]
+
   init(name: String) {
     let lower = name.lowercased()
     let ending = (lower as NSString).pathExtension

@@ -30,6 +30,15 @@ export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) =>
     staleTime: 60_000,
   })
 
+/** The list with archived rooms in it, for the Channels menu's Archived channels row. */
+export const useArchivedChannels = () =>
+  useApiQuery<ChannelRecord[]>({
+    path: '/api/v1/messaging/channels?includeArchived=true',
+    queryKey: channelKeys.archived,
+    schema: ChannelRecordSchema.array(),
+    staleTime: 60_000,
+  })
+
 export const useLockedChannelDoors = () =>
   useApiQuery<LockedChannelDoor[]>({
     path: '/api/v1/messaging/channels/locked',

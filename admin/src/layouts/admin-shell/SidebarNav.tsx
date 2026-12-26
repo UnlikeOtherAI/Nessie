@@ -12,6 +12,7 @@ import { isReactNativeWebView } from '../../lib/native-shell';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { usePresenceLookup } from '../../providers/PresenceProvider';
+import { ARCHIVED_CHANNELS_ROW_ID } from './channels-menu/archived-channels';
 import { agentOfRoom, buildChannelsMenuModel } from './channels-menu/buildChannelsMenuModel';
 import { useChannelsMenuExpansion } from './channels-menu/useChannelsMenuExpansion';
 import type {
@@ -149,6 +150,9 @@ export const SidebarNav = (props: SidebarNavProps) => {
       label: inbox('markAllRead'),
       onPress: () => bulkRead.markAllRead(scope),
     }),
+    onToggleArchivedChannels: () => controller.toggle(
+      ARCHIVED_CHANNELS_ROW_ID, controller.isExpanded(ARCHIVED_CHANNELS_ROW_ID, false),
+    ),
     openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
     collapsedProjectIds,
     getPresence,

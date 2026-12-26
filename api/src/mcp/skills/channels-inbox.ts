@@ -6,7 +6,7 @@ export const channelsInboxSkill: SectionSkill = {
   id: 'channels-inbox',
   section: 'channels-inbox',
   title: 'Channels · Inbox',
-  when: 'Search and read the team’s Channels inbox: unreads, threads, rooms and DMs; mark read and reply.',
+  when: 'Search and read the team’s Channels inbox: unreads, threads, rooms and DMs; mark read, reply or leave a room.',
   scopes: { read: ['channels_read'], change: ['channels_write'] },
   things: [
     { kind: 'channel', text: '`channelId` ← nessie_channels_list, nessie_channels_search, nessie_channels_inbox_unread' },
@@ -24,10 +24,11 @@ export const channelsInboxSkill: SectionSkill = {
     'nessie_channels_message_send posts as the person who connected this program and refuses text that looks like '
       + 'a secret.',
     'Sharing a personal mail excerpt into a shared room needs `confirmSharedChannel`.',
+    'nessie_channels_leave removes only the connected person from a room; a protected room must be requested again.',
   ],
   elsewhere: [
     { section: 'mail', for: 'The mailboxes a shared excerpt comes from' },
     { section: 'clients-inbox', for: 'Customer conversations' },
   ],
-  toolSetHash: '69aab7f4284ea85a',
+  toolSetHash: '22dee7861c7cf4e3',
 }

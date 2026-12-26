@@ -82,6 +82,7 @@ export const registerKnowledgeFinderRoutes = (
     buildDisclosureViewer,
     accessSpace,
     accessPageSpace,
+    canRetryPageIndexing,
   } = createKnowledgeAccess(deps)
 
   app.get('/api/v1/knowledge/root', async (request, reply) => {
@@ -236,6 +237,7 @@ export const registerKnowledgeFinderRoutes = (
         loaded.actorContext,
         loaded.viewer,
       ),
+      canRetryIndexing: await canRetryPageIndexing(loaded.actorContext, loaded.page, loaded.viewer),
     })
     return createApiResponse(KnowledgeItemInfoSchema.parse(info))
   })

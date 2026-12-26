@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Let another system post into the channel. See <webhooks>channel webhooks</webhooks>."
     ],
     "after": [
-      "Under <strong>Archive or delete</strong>, <strong>Archive</strong> hides the channel from the list and <strong>Unarchive</strong> brings it back. Another channel may take the name while it is archived, and then it cannot be restored under that name. <strong>Delete</strong> removes the channel for everyone in it and cannot be undone."
+      "Under <strong>Archive or delete</strong>, <strong>Archive</strong> hides the channel from the list and <strong>Unarchive</strong> brings it back. To find an archived channel, open <strong>Archived channels</strong> at the end of the Channels menu, choose the channel and open its details. Another channel may take the name while it is archived, and then it cannot be restored under that name. <strong>Delete</strong> removes the channel for everyone in it and cannot be undone."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Write the announcement, tick <strong>Requires confirmation</strong> and send it."
     ],
     "items": [
-      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team, except guests. Muting the channel does not turn these off, and the channel must stay public.",
+      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team, except guests and the author. Muting the channel does not turn these off, and the channel must stay public.",
       "Readers press <strong>Acknowledge</strong>. Replies are turned off on an announcement that needs confirmation.",
       "The author and other announcement admins press <strong>View confirmations</strong> to see who has acknowledged, who has seen it without confirming and who has not seen it.",
       "The admin who posted it can press <strong>Remind unconfirmed</strong>."

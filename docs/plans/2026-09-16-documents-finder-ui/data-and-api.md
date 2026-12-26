@@ -609,7 +609,9 @@ function).
 from the failed job's `attempt`); for a published document re-runs
 `indexVersionChunks`. 202 with the new `indexing` state; 400
 `REINDEX_NOT_APPLICABLE` for folders, drafts, unsupported and too-large.
-Audit `kb.page.reindexed`.
+Audit `kb.page.reindexed`. Get Info for a page carries `canRetryIndexing`
+(the `knowledge_page` edit policy and write access to that page, as this route
+admits them), and no surface offers Retry without it.
 
 ## 7. The root — `GET /api/knowledge-base/root`
 

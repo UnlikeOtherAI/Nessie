@@ -464,7 +464,7 @@ const backgroundItems = (
           ? [item('new-folder', finderText('newFolder', 'New folder'), on.newFolder, {
             icon: KNOWLEDGE_ICONS.folderPlus,
             outlineIcon: KNOWLEDGE_ICONS.folderPlus,
-            shortcut: 'Mod+Shift+N',
+            shortcut: 'Shift+N',
           })]
           : []),
         ...newRows,

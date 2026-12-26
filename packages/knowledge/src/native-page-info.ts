@@ -63,6 +63,8 @@ export type PageInfoInput = {
   viewer: SpaceViewer
   /** `canManageKnowledgeSpaceAccess` — it needs the actor context, which the route has. */
   canManageAccess: boolean
+  /** What `POST /pages/:id/reindex` would admit, for the same reason. */
+  canRetryIndexing: boolean
   /** Lower the walk's bound. Never raises it past `SUBTREE_ROW_CAP`. */
   rowCap?: number
 }
@@ -405,6 +407,7 @@ export const getKnowledgePageInfo = async (
     // a single file can still say whether that file is searchable.
     indexing,
     ownIndexing,
+    canRetryIndexing: input.canRetryIndexing,
     createdBy: input.page.createdBy,
     createdAt: input.page.createdAt,
     updatedAt: latestUpdate(rows, input.page.createdAt),
@@ -451,6 +454,7 @@ export const getKnowledgeSpaceInfo = async (
     truncated,
     indexing,
     ownIndexing: { state: 'not_applicable' },
+    canRetryIndexing: false,
     createdBy: input.space.createdBy,
     createdAt: input.space.createdAt,
     updatedAt: latestUpdate(rows, input.space.updatedAt),

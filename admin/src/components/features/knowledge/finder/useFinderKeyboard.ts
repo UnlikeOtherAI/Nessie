@@ -122,7 +122,12 @@ export const useFinderKeyboard = ({
         event.preventDefault()
         return onGetInfo(selectedIds.length > 0 ? selectedIds : [id])
       }
-      if (accelerator && event.shiftKey && (event.key === 'n' || event.key === 'N') && onNewFolder) {
+      // Shift+N and no other modifier: browsers keep Ctrl/Cmd+Shift+N for a
+      // private window and never hand it to the page. A name already being
+      // typed keeps its capital N.
+      const typing = Date.now() - buffer.current.at <= TYPE_AHEAD_MS
+      const bareShift = event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey
+      if (bareShift && !typing && (event.key === 'n' || event.key === 'N') && onNewFolder) {
         event.preventDefault()
         return onNewFolder()
       }

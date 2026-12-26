@@ -20,6 +20,8 @@ export const cacheDirectoryChannel = (cache: QueryClient, id: string, row: Chann
     return rows.some((item) => item.id === id)
       ? rows.map((item) => item.id === id ? row : item) : [...rows, row]
   })
+  // A room that has just been archived or restored moves in or out of the archived list too.
+  void cache.invalidateQueries({ queryKey: channelKeys.archived, exact: true })
   // Unlike the list, an open channel can show the archived state.
   cache.setQueryData(channelKeys.detail(id), row)
 }

@@ -23,7 +23,7 @@ const result: KnowledgeDirectoryPage = { page, listInSpace: true, shared: null,
 const childInfo = () => KnowledgeItemInfoSchema.parse({ id: id(7), target: 'page', kind: 'document', title: 'Plan',
     mime: null, sizeBytes: '0', storageBytes: '0', retainedVersions: 0,
     counts: { folders: 0, documents: 0, files: 0, spreadsheets: 0 }, truncated: false,
-    indexing: { indexed: 0, pending: 0, notIndexed: 0 }, ownIndexing: { state: 'not_indexed', reason: 'draft' },
+    indexing: { indexed: 0, pending: 0, notIndexed: 0 }, ownIndexing: { state: 'not_indexed', reason: 'draft' }, canRetryIndexing: false,
     createdBy: id(5), createdAt: time, updatedAt: time,
     home: { ...result.home, parentPath: [{ id: page.id, title: page.title }] },
     access: { mode: 'project', projectId: id(4), projectName: 'Delivery', memberCount: 1 }, taskId: null })
