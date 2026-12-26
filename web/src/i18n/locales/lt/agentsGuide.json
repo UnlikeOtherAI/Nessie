@@ -254,6 +254,7 @@
       "Modelį už lygio taip pat lemia tai, kur gali veikti jūsų organizacijos modeliai; žr. <residency>Kur veikia modeliai</residency>. Kai jūsų komanda veikia viename regione, eilutė po lygiu tai nurodo, pavyzdžiui: „Apdorojama Europos Sąjungoje.“",
       "Norėdami paleisti agentą su DI planu, už kurį jau mokate, prijunkite jį <strong>Prijungtose paskyrose</strong>. Agentas taip pat gali veikti su modeliu jūsų kompiuteryje; žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
       "Jei modeliui nenustatyta vieta, kur gali veikti jūsų komandos modeliai, modelio laukas tai nurodo. Pasirinkite vieną iš savo modelių arba paprašykite savininko ar administratoriaus pasirinkti kitą vietą, kur veikia modeliai.",
+      "Jei modelis nustoja atsakyti, agento savininkas gauna vieną pranešimą, o agento skirtukas <strong>Apie</strong> tai parodo. Modeliui vėl veikiant, agentas tęsia pats; jei nenorite laukti, pasirinkite kitą modelį.",
       "Norėdami paleisti jį su modeliu, kurį talpinate patys, naudodami Ollama ar kitą modelių serverį savo kompiuteryje ar vietiniame tinkle, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>. Vietiniai modeliai niekada neperjungia į debesies teikėją."
     ],
     "thinking": {

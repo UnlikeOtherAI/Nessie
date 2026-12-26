@@ -43,7 +43,8 @@ import {
   SecretsPage, SecurityPage, SessionDebugPage, SuperUsersPage, CloudBrowserSettingsPage, SettingsProfilePage,
   StatusDetailPage, StatusesPage, TaskSetCreatePage, TaskSetDetailPage, TeamPage, SmsNumbersPage, SmsNumberPage,
   SmsAddNumberPage, SmsApplicationPage, SmsTeamNumberPage, EmailAddressesPage, AddEmailAddressPage,
-  EmailAddressAccountPage, TeamsPage, TelemetryPage, ThreadsPage, TeamCalendarPage, ToolDetailPage, ToolsPage,
+  EmailAddressAccountPage, TeamsPage, TelemetryPage, ThreadsPage, ToolDetailPage, ToolsPage,
+  CalendarPage, CalendarEventPage, CalendarCrewPage, CalendarPlacePage, CalendarBookablePage,
   TriggerDetailPage, UnreadMessagesPage, UsagePage, WorkflowDesignerPage, YourComputersPage, preloadChannelsPage,
 } from './router-lazy-pages'
 
@@ -132,7 +133,11 @@ export const createAppRouter = (basename = '/') => {
     children: [
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
       { path: '/unread-messages', element: lazyElement(UnreadMessagesPage, 'list') },
-      { path: '/calendar', element: lazyElement(TeamCalendarPage, 'detail') },
+      { path: '/calendar', element: lazyElement(CalendarPage, 'detail') },
+      { path: '/calendar/events/:eventId', element: lazyElement(CalendarEventPage, 'detail') },
+      { path: '/calendar/crews/:resourceId', element: lazyElement(CalendarCrewPage, 'detail') },
+      { path: '/calendar/places/:resourceId', element: lazyElement(CalendarPlacePage, 'detail') },
+      { path: '/calendar/bookables/:resourceId', element: lazyElement(CalendarBookablePage, 'detail') },
       { path: '/channels/inbox', element: lazyElement(ChannelsInboxTriagePage, 'list') },
       { path: '/channels/inbox/all', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/channels/inbox/direct', element: lazyElement(ChannelsInboxTriagePage, 'list') },

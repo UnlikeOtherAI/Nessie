@@ -158,6 +158,9 @@ struct RecordsDetail: View {
         if selected != "finance" {
           if !deleted {
             RecordsTickets(api: api, provider: scope.provider, object: object, recordID: record.id, navigate: navigate)
+            RecordsPlanned(
+              api: api, customer: PlanCustomer(
+                provider: scope.provider, team: scope.team, object: object, record: record.id), navigate: navigate)
           }
           Button(recordsText("profiles.openDirectory")) { navigate(scope.directory(object)) }
           if role != "person" { Button(recordsText("fields.title")) { navigate(bound.fields) } }

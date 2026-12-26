@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendari uz vaše razgovore",
     "items": [
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je u početku skupljen i pamti vaš izbor na ovom uređaju. Zajednički kalendar prikazuje učesnike.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smjene</strong>. Odjeljak se u početku prikazuje skupljen i pamti vaš izbor na ovom uređaju. Zajednički kalendar prikazuje učesnike.",
       "Ispod kalendara, spisak objašnjava šta znači svaka boja.",
       "Ako nema potvrde da je sastanak zakazan, provjerite kalendar prije nego što ponovo pošaljete pozivnice."
     ]

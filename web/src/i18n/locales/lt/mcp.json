@@ -389,7 +389,7 @@
         "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
         "agentsWrite": "Kurti ir tvarkyti agentus, įskaitant įgūdžius, subagentus, kanalus, trigerius ir įrankius. Redaguoti agentų, kuriuos šiuo metu leidžiama redaguoti, <code>AGENTS.md</code> ir <code>personality.md</code> failus. Publikavimui reikia patvirtinimo.",
         "calendarRead": "Jūsų komandos kalendorius, kaip kiekvienas žmogus jį rodo, kada žmonės laisvi kartu, ir jūsų darbo laikas bei atostogos",
-        "calendarWrite": "Keisti pasiekiamumą ir matomumą, planuoti susitikimus, į kuriuos kviečiami svečiai, kurti, redaguoti arba trinti kalendorius ir įvykius, saugomus Nessie.",
+        "calendarWrite": "Keisti pasiekiamumą ir matomumą, planuoti susitikimus, į kuriuos kviečiami svečiai, kurti, redaguoti arba trinti kalendorius ir įvykius, saugomus Nessie, ir planuoti pamainas ir keliones žmonėms, kurie jose dalyvauja.",
         "codingSessionsRead": "Skaityti kodavimo pokalbius ir leidžiamus failus prijungtuose kompiuteriuose, peržiūrėti Dev modelių nuostatas ir skaityti vykdymų pėdsakais grįstas inžinerijos retrospektyvų santraukas.",
         "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, atnaujinti Dev modelių nuostatas (kur leidžiama), prašyti išlaikomo importo ir atšaukti importo leidimus. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiro leidimo.",
         "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus. Peržiūrėti banko CSV failus, rasti atitinkančius kvitus ir atsisiųsti išsaugotas ataskaitas.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendorius",
-          "covers": "Kas užimtas, išvykęs ar laisvas, jūsų darbo valandos ir atostogos, susitikimai ir Nessie kalendoriai."
+          "covers": "Kas užimtas, išvykęs ar laisvas, jūsų darbo valandos ir atostogos, susitikimai, pamainos ir Nessie kalendoriai."
         },
         "clientsInbox": {
           "title": "Klientai: gautieji",

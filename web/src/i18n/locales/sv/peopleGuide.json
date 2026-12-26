@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Sidan Kalender med en teamkalender som en rad ovanför personerna, med en händelse, och samma händelse på raden för en person som den anger.",
       "caption": "En teamkalender är en rad ovanför personerna. Dess händelser tar tid från de personer de anger."
+    },
+    "calendarMine": {
+      "alt": "En persons vecka på sidan Kalender: möten, ett pass med dess körning och avsatt tid i timmarna på varje dag, hur mycket av varje dag som är ledigt, och en lista med tickets som ska planeras bredvid.",
+      "caption": "Allt som tar din tid, med de tickets som ännu behöver lite tid."
+    },
+    "calendarShifts": {
+      "alt": "Passdelen av sidan Kalender: en rad för varje person och en kolumn för varje dag i veckan, med pass som visar tid, plats och arbetslag, två av dem är utkast.",
+      "caption": "En veckas pass. De streckade är utkast som ingen har fått veta något om."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "För att ge någon tillbaka åtkomsten slår en ägare eller administratör på omkopplaren, öppnar personen under <strong>Alla i organisationen</strong> och trycker på <strong>Aktivera igen i organisationen</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planera din dag, vecka och månad",
+      "text": [
+        "<strong>Mina</strong> under <strong>Kalender</strong> samlar allt som tar din tid på ett ställe: möten från Google eller Outlook, pass, körningar, tid du har avsatt, ledighet och tickets på den dag de ska vara klara. Varje dag visar hur mycket av din arbetstid som fortfarande är ledig.",
+        "Det du lägger till här finns i din egen kalender. Ditt team ser dig som upptagen då, och ser bara vad det handlar om i den mån du har valt under <strong>Inställningar</strong>."
+      ],
+      "steps": [
+        "Öppna <strong>Clients</strong> och tryck på <strong>Dina dagar</strong> under <strong>Kalendrar</strong>. Välj <strong>Dag</strong>, <strong>Vecka</strong>, <strong>Månad</strong> eller <strong>Lista</strong>.",
+        "<strong>Att planera</strong> visar dina tickets som saknar avsatt tid, de försenade först. Dra en till en timme, eller tryck på <strong>Planera tid</strong> så föreslår Nessie nästa lediga.",
+        "Tryck på en tom timme för att lägga till något: <strong>Avsatt tid</strong> för arbete du vill bli klar med, eller <strong>Händelse</strong> för en avtalad tid. Dra den för att flytta den, eller dra dess nedre kant för att göra den längre.",
+        "Tryck på något för att öppna det. Du ser dess plats, personer, körning och anteckningar, med länkar till dess projekt, ticket och kund."
+      ],
+      "after": [
+        "Ett pass som någon har satt dig på väntar under <strong>Pass att svara på</strong>. Tryck på <strong>Jag kan</strong> eller <strong>Jag kan inte</strong>. På dagen öppnar du det och trycker på <strong>Start</strong> och <strong>Slut</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planera pass, arbetslag och körningar",
+      "text": [
+        "<strong>Pass</strong> är för arbete som måste vara på en plats vid en bestämd tid: montörer, förare, vårdpersonal, ett butiksschema. Ett pass säger vem som åker, var och när, för vilket projekt, ticket eller kund, vilket fordon de tar och hur de tar sig dit.",
+        "Ett pass du sparar som utkast tar ingens tid, och ingen får veta något. <strong>Publicera</strong> säger till de som står på det, och det visas sedan på deras egna dagar."
+      ],
+      "steps": [
+        "På <strong>Kalender</strong> trycker du på <strong>Inställningar</strong> och lägger till dina <strong>Arbetslag</strong>, <strong>Platser</strong> och <strong>Fordon och lokaler</strong>. Det är värt att göra för det du använder varje vecka. För resten skriver du platsen och väljer personerna allt eftersom.",
+        "Tryck på <strong>Pass</strong> och sedan på <strong>Nytt pass</strong>. Ge det en titel och en tid, välj arbetslaget eller personerna och skriv var det är.",
+        "Lägg till det som passet behöver. <strong>Körning</strong> planerar resan dit och tillbaka. <strong>Fordon, lokaler och utrustning</strong> reserverar en skåpbil åt det. <strong>Projekt, ticket eller kund</strong> kopplar det till arbetet. <strong>Upprepa</strong> gör att det kommer tillbaka varje vecka, eller på arbetsdagar och lediga dagar.",
+        "Tryck på <strong>Spara som utkast</strong> medan du fortfarande planerar. När veckan stämmer trycker du på <strong>Publicera</strong> ovanför den, så får alla veta en gång.",
+        "Se samma vecka efter <strong>Person</strong>, <strong>Arbetslag</strong>, <strong>Projekt</strong>, <strong>Plats</strong> eller <strong>Fordon eller lokal</strong>. Dra ett pass till en annan dag eller en annan rad för att flytta det. <strong>Kopiera den här veckan</strong> planerar de kommande veckorna på samma sätt."
+      ],
+      "after": [
+        "Nessie markerar det som är värt en titt: någon på två pass samtidigt, borta eller utanför sin arbetstid, en körning som är för kort, för lite vila, ett fordon taget två gånger eller för få personer. Den varnar dig och stoppar dig aldrig.",
+        "Den som planerade ett pass får veta när någon på det inte kan göra det. Om ett pass fortfarande behöver folk kan vem som helst i teamet trycka på <strong>Ta det här passet</strong>.",
+        "Det som är planerat för ett projekt, en ticket eller en kund visas också på dess egen sida, under <strong>Planerat</strong>."
+      ]
+    },
     "calendar": {
       "title": "Se vem som är ledig och boka ett möte",
       "text": [
-        "<strong>Kalender</strong> visar ditt teams tid på en sida: en rad för varje person, med dygnets timmar bredvid. Ett färgat block är tid då personen är upptagen. Skrafferad tid är tid då personen är borta eller inte arbetar. Ett grönt block på första raden, <strong>Ledig för alla</strong>, är tid då alla på skärmen arbetar och är lediga.",
+        "<strong>Team</strong> under <strong>Kalender</strong> visar teamets tid på en sida: en rad för varje person, med dygnets timmar tvärs över. Ett färgat block är tid då personen är upptagen. Skrafferad tid är tid då de är borta eller inte arbetar. Ett grönt block på första raden, <strong>Ledig för alla</strong>, är tid då alla på skärmen arbetar och är lediga.",
         "Varje person väljer vad teamet ser av sin kalender: <strong>Titlar, platser och gäster</strong>, <strong>Titlar och platser</strong>, <strong>Endast upptagen</strong> eller <strong>Ingenting</strong>. Ingen kan ändra det valet åt någon annan, inte ens en ägare eller administratör. Arbetstider och ledighet visas alltid."
       ],
       "steps": [
-        "Öppna <strong>Clients</strong> och tryck på <strong>Översikt</strong> under <strong>Kalendrar</strong>. Under <strong>Din kalender</strong> trycker du på <strong>Anslut Google Calendar</strong> eller <strong>Anslut Outlook</strong> så att även din egen tid visas. Ditt konto visas sedan under <strong>Kalendrar</strong>: tryck på det för att öppna din egen vecka.",
-        "Välj <strong>Dag</strong> eller <strong>Vecka</strong>. Tryck på <strong>Alla</strong> för att välja vilka personer som ska visas, eller tryck på ett namn för att se den personens vecka.",
-        "Kontrollera <strong>Dina arbetstider</strong>. De börjar som måndag till fredag, 09:00 till 17:00: ändra tiderna, eller avmarkera en dag du inte arbetar. Lägg till semester under <strong>Ledighet</strong>. Arbetstiderna gäller i din tidszon.",
+        "Öppna <strong>Clients</strong> och tryck på <strong>Team</strong> under <strong>Kalendrar</strong>. För att visa även din egen tid trycker du på <strong>Inställningar</strong> och sedan på <strong>Anslut Google Calendar</strong> eller <strong>Anslut Outlook</strong>. Ditt konto visas sedan under <strong>Kalendrar</strong>: tryck på det för att öppna din egen vecka.",
+        "Välj <strong>Dag</strong>, <strong>Vecka</strong> eller <strong>Månad</strong>. Månadsvyn visar hur fullt varje dag är och vem som är borta. Tryck på en dag för att se dess timmar. Tryck på <strong>Alla</strong> för att välja vilka personer som ska visas, eller tryck på ett namn för att se den personens vecka.",
+        "Under <strong>Inställningar</strong> kontrollerar du <strong>Dina arbetstider</strong>. De börjar som måndag till fredag, 09:00 till 17:00: ändra tiderna, eller avmarkera en dag du inte arbetar. Lägg till semester under <strong>Ledighet</strong>. Arbetstiderna gäller i din tidszon.",
         "Välj hur långt mötet ska vara, <strong>30 min</strong>, <strong>1 h</strong> eller <strong>2 h</strong>, och tryck sedan på ett grönt block i <strong>Ledig för alla</strong> eller tryck på <strong>Boka ett möte</strong>.",
         "Ge mötet en titel, kontrollera gästerna och tryck på <strong>Skapa och bjud in</strong>. Mötet läggs i din egen kalender, och din kalender skickar inbjudningarna."
       ],
@@ -171,13 +214,13 @@
       "title": "Håll en kalender i Nessie",
       "text": [
         "Vissa saker finns inte i någons Google- eller Outlook-kalender: företagsledigheter, en jourlista, ett mötesrum, en lansering. Håll dem i en kalender i Nessie. En <strong>Teamkalender</strong> är till för alla i teamet, och en <strong>Projektkalender</strong> är till för personerna i ett projekt.",
-        "En händelse tar bara tid från de personer den anger. Markera <strong>Alla i teamet</strong> för en företagsledighet, eller markera ingen för ett datum som bara är en påminnelse. Ingenting skickas till någon."
+        "En händelse tar bara tid från de personer den anger. Markera <strong>Alla i teamet</strong> för en företagsledighet, eller ange ingen för ett datum som bara är en påminnelse. Ingenting skickas till någon."
       ],
       "steps": [
-        "Bläddra ner till <strong>Kalendrar i Nessie</strong> på <strong>Kalender</strong>. Skriv ett namn under <strong>Ny kalender</strong>, välj <strong>Hela teamet</strong> eller ett projekt och tryck på <strong>Skapa kalender</strong>.",
-        "Kalendern visas som en rad ovanför personerna. Tryck på plusset bredvid dess namn för att lägga till en händelse. Den finns också under <strong>Kalendrar</strong> i menyn: tryck på den där för att se just den kalendern.",
-        "Ge händelsen en titel och en tid, markera de personer den tar tid från och tryck på <strong>Spara händelse</strong>. Markera <strong>De är borta under den, till exempel en semester</strong> för att visa dem som borta.",
-        "Tryck på en händelse för att ändra eller ta bort den. Bredvid en kalenders namn ger <strong>Byt namn</strong> den ett nytt namn, och <strong>Ta bort</strong> tar bort den tillsammans med dess händelser."
+        "På <strong>Kalender</strong> trycker du på <strong>Inställningar</strong> och sedan på <strong>Kalendrar</strong>. Skriv ett namn under <strong>Ny kalender</strong>, välj <strong>Hela teamet</strong> eller ett projekt och tryck på <strong>Skapa kalender</strong>.",
+        "På <strong>Team</strong> visas kalendern som en rad ovanför personerna. Tryck på plusset bredvid dess namn för att lägga till en händelse. Den finns också under <strong>Kalendrar</strong> i menyn: tryck där för att se just den kalendern.",
+        "Ge händelsen en titel och en tid, lägg till de personer den tar tid från och tryck på <strong>Publicera</strong>. Markera <strong>De är borta</strong> för en semester så visas de som borta. Tryck på <strong>Upprepa</strong> för något som kommer tillbaka varje vecka eller månad.",
+        "Tryck på en händelse för att öppna den och tryck sedan på <strong>Ändra</strong> eller <strong>Ta bort</strong>. Under <strong>Inställningar</strong> ger <strong>Byt namn</strong> en kalender ett nytt namn, <strong>Ta bort</strong> tar bort den med dess händelser, och <strong>Vem kan ändra dem</strong> håller en teamkalender till några få personer."
       ],
       "after": [
         "Har du ingen Google- eller Outlook-kalender? Tryck på <strong>Behåll din kalender i Nessie</strong>. Ditt team ser då när du är upptagen, så mycket du väljer, och du räknas i <strong>Ledig för alla</strong>."

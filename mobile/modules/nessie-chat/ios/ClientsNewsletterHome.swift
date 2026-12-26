@@ -233,7 +233,7 @@ private struct NewsletterCreate: View {
               var meta: [String:String] = [:]
               if form { body["language"] = language }
               else if let draft = try start.materialize(brand: brand) {
-                body["start"] = ["kind":"content", "content":draft.content.newsletterJSON]
+                body["start"] = ["kind":"content", "content":draft.content.json]
                 meta = draft.meta
               }
               else if start.source.hasPrefix("t/") { body["start"] = ["kind":"template", "templateId":String(start.source.dropFirst(2))] }

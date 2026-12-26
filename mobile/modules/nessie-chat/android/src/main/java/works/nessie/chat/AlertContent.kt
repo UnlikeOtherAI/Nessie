@@ -27,6 +27,9 @@ internal fun alertDestination(alert: JSONObject): String? {
             nested("safeguardingCase", "caseId").suffix("/")
         "local_inference_health" -> "/settings/accounts?tab=ai" + id("localInferenceHostId").suffix("#local-inference-host-")
         "connection_health" -> "/settings/accounts?tab=mail"
+        "agent_model_health" -> "/admin/agents" + id("actorAgentId").suffix("/")
+        // The shift itself; one that was removed opens the person's own calendar.
+        "calendar_shift" -> "/calendar" + nested("calendarShift", "eventId").suffix("/events/")
         "executor_folder_sync" -> if (computer.isEmpty()) "/admin/computers" else "/admin/computers/$computer?tab=sync"
         "executor_session" -> {
             val session = nested("executorSession", "sessionId")
@@ -166,6 +169,8 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
                 else -> t("Your %@ account %@ stopped working. Sign in again to reconnect it.", provider, account)
             }
         }
+        "agent_model_health" -> if (name.isEmpty()) t("One of your agents can’t work: its AI model isn’t answering")
+            else t("%@ can’t work: its AI model isn’t answering", name)
         "executor_session" -> {
             val session = a.optJSONObject("executorSession") ?: return t("A coding session needs your attention")
             val reason = t(when (session.text("reason").let { if (it == "waiting") session.text("pendingKind") else it }) {
@@ -201,6 +206,7 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
                 else -> t("A task reminder is due")
             }
         }
+        "calendar_shift" -> calendarShift(a.optJSONObject("calendarShift"), actor, t)
         "task_assigned" -> t("%@ assigned work to you", actor)
         "knowledge_published" -> t("%@ published knowledge for you", actor)
         "knowledge_shared" -> t("%@ shared a document with you", actor)
@@ -222,6 +228,26 @@ private fun scheduleStopped(failure: String, t: PageCopy): String {
         else -> return t("A scheduled task stopped running")
     }
     return t(cause) + " " + t("Fix the error, then select Resume.")
+}
+
+/** The title and time are what they were when it happened: a removed shift has nothing left to read. */
+private fun calendarShift(shift: JSONObject?, actor: String, t: PageCopy): String {
+    if (shift == null) return t("Something changed on your calendar")
+    val day = if (shift.optBoolean("allDay")) calendarEventInterval(shift)?.let {
+        java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, t.locale).format(it.start)
+    }.orEmpty() else t.date(shift.text("start"))
+    val what = listOf(shift.text("title"), day, shift.text("where")).filter(String::isNotEmpty).joinToString(" · ")
+    val count = shift.optInt("count", 1)
+    val said = (if (count > 1) t("%@, and %lld more", what, count - 1) else what) +
+        shift.text("note").let { if (it.isEmpty()) "" else " ($it)" }
+    return when (shift.text("reason")) {
+        "published" -> t("New on your calendar: %@", said)
+        "changed" -> t("Changed on your calendar: %@", said)
+        "removed" -> t("Taken off your calendar: %@", said)
+        "declined" -> t("%@ can't make it: %@", actor, said)
+        "taken" -> t("%@ took a place: %@", actor, said)
+        else -> t("Something changed on your calendar")
+    }
 }
 
 private fun provider(code: String, t: PageCopy): String = when (code) {

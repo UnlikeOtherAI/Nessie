@@ -190,6 +190,41 @@ export const listEvents = async (
   return ((body as { items?: unknown[] }).items ?? []).flatMap(toEvent)
 }
 
+const RANGE_PAGE_SIZE = 250
+const RANGE_MAX_PAGES = 8
+
+/**
+ * Every occurrence between two instants, recurring events expanded, read a
+ * page at a time. A range that needs more than eight pages of 250 answers null
+ * instead of a cut-short list, because a silently shortened week reads as free
+ * time.
+ */
+export const listEventsInRange = async (
+  fetchImpl: FetchLike,
+  accessToken: string,
+  input: { calendarId?: string; timeMin: string; timeMax: string },
+): Promise<CalendarEvent[] | null> => {
+  const calendarId = input.calendarId ?? 'primary'
+  const events: CalendarEvent[] = []
+  let pageToken: string | undefined
+  for (let page = 0; page < RANGE_MAX_PAGES; page += 1) {
+    const { body } = await requestJson(
+      fetchImpl,
+      'events.list',
+      `${CALENDAR_API_BASE}/calendars/${encodeURIComponent(calendarId)}/events?${encodeForm({
+        singleEvents: 'true', orderBy: 'startTime', maxResults: String(RANGE_PAGE_SIZE),
+        timeMin: input.timeMin, timeMax: input.timeMax, ...(pageToken ? { pageToken } : {}),
+      })}`,
+      { headers: auth(accessToken) },
+    )
+    const value = body as { items?: unknown[]; nextPageToken?: unknown }
+    events.push(...(value.items ?? []).flatMap(toEvent))
+    pageToken = typeof value.nextPageToken === 'string' && value.nextPageToken ? value.nextPageToken : undefined
+    if (!pageToken) return events
+  }
+  return null
+}
+
 export type BusyBlock = { email: string; start: string; end: string }
 
 /**

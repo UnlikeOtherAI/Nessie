@@ -24,7 +24,7 @@ import { MenuController, type MailboxOrders } from './menu-controller'
 import type { MenuSource } from './menu-model'
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 import { readData, readTotal } from './read'
-import { stackOf, topOf } from './reducer'
+import { placeOf, stackOf } from './reducer'
 import type { ScenePresenter } from './scene'
 import { savedOrder } from './sections'
 import { saveSectionOrder } from './section-order'
@@ -418,7 +418,8 @@ export class AppCore {
     })
     grants.admit(session, [...screens, ...this.hold.needs(state)])
     menus.show({
-      session, copy, locale, besideList: besideIn(state.layout, state.selected), current: topOf(state)?.address ?? null,
+      session, copy, locale, besideList: besideIn(state.layout, state.selected),
+      current: placeOf(state)?.address ?? null,
     }, needs.menus)
     config.presenter.present({
       session, state, sections, copy, locale, teamName: this.chrome.getState().teamName,

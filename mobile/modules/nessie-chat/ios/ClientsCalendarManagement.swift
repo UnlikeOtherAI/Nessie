@@ -1,80 +1,114 @@
+import NessieUI
 import SwiftUI
 
+/// The calendars kept in Nessie: each opens on the team's grid, and those the reader may change are renamed and
+/// removed here. A new one is the team's or a project's.
 struct ClientsCalendarManagement: View {
   let api: ChatAPI
   let calendars: [ChatValue]
   let hasProvider: Bool
-  let add: (ChatValue) -> Void
   let focus: (ChatValue) -> Void
   let changed: () -> Void
   @State private var projects: [ChatValue] = []
   @State private var name = ""
   @State private var project = ""
+  @State private var adding = false
   @State private var rename: ChatValue?
   @State private var replacement = ""
   @State private var remove: ChatValue?
   @State private var busy = false
   @State private var problem: String?
-  @State private var projectError = false
 
   var body: some View {
-    Section(calendarText("nessie.title")) {
-      if !hasProvider && !calendars.contains(where: { $0["mine"].yes }) {
-        Button(calendarText("nessie.keepOwn")) { run("/api/v1/comms/calendars", "POST", ["kind": "person"]) }
-      }
-      ForEach(calendars, id: \.id) { calendar in
-        HStack {
-          Button(calendarName(calendar)) { focus(calendar) }
-          Spacer()
-          if calendar["canChange"].yes {
-            Menu {
-              Button(calendarText("nessie.addEvent")) { add(calendar) }
-              if calendar["kind"].text != "person" {
-                Button(calendarText("nessie.rename")) { replacement = calendar.label; rename = calendar }
-                Button(calendarText("nessie.remove"), role: .destructive) { remove = calendar }
-              }
-            } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(calendarName(calendar)) }
-          }
+    NessieSection(calendarText("nessie.title")) {
+      if !hasProvider, !calendars.contains(where: { $0["mine"].yes }) {
+        NessieListRow(calendarText("nessie.keepOwn"), leading: .icon(.plus)) {
+          run(PlanAPI.calendars, "POST", ["kind": "person"])
         }
       }
-      DisclosureGroup(calendarText("nessie.new")) {
-        TextField(calendarText("nessie.name"), text: $name)
-        Picker(calendarText("nessie.for"), selection: $project) {
-          Text(calendarText("nessie.forTeam")).tag("")
-          ForEach(projects, id: \.id) { Text($0.label).tag($0.id) }
-        }
-        if projectError { Button(calendarText("tryAgain")) { Task { await loadProjects() } } }
-        Button(calendarText("nessie.create")) {
-          var body = ["name": name.trimmingCharacters(in: .whitespacesAndNewlines), "kind": project.isEmpty ? "team" : "project"]
-          if !project.isEmpty { body["projectId"] = project }
-          run("/api/v1/comms/calendars", "POST", body) { name = "" }
-        }.disabled(!valid(name))
-      }
-      if let problem { Text(problem).foregroundStyle(.red) }
+      ForEach(calendars, id: \.id, content: row)
+      NessieListRow(calendarText("nessie.new"), leading: .icon(.plus)) { adding = true }
+      if let problem { NessieErrorState(problem, layout: .inline) }
     }
     .disabled(busy)
-    .alert(calendarText("nessie.rename"), isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }), presenting: rename) { calendar in
-      TextField(calendarText("nessie.name"), text: $replacement)
-      Button(calendarText("nessie.save")) { run("/api/v1/comms/calendars/" + calendar.id, "PATCH", ["name": replacement]) }
-        .disabled(!valid(replacement))
-      Button(calendarText("nessie.cancel"), role: .cancel) {}
+    .nessieSheet(
+      calendarText("nessie.new"), isPresented: $adding,
+      confirm: NessieSheetAction(calendarText("nessie.create"), disabled: !valid(name), isLoading: busy, action: create)
+    ) {
+      NessieFormField(calendarText("nessie.name"), isRequired: true) {
+        NessieTextField(calendarText("nessie.name"), text: $name)
+      }
+      .nessiePageMargin()
+      NessieSection {
+        PlanChoice(
+          label: calendarText("nessie.for"), value: project, options: projects.map { NessieOption($0.id, $0.label) },
+          none: calendarText("nessie.forTeam"), icon: .folder
+        ) { project = $0 }
+      }
+      if let problem { NessieErrorState(problem, layout: .inline) }
     }
-    .confirmationDialog(calendarText("nessie.removeAsk", ["name": remove.map(calendarName) ?? ""]),
-      isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }), titleVisibility: .visible, presenting: remove) { calendar in
-      Button(calendarText("nessie.removeConfirm"), role: .destructive) { run("/api/v1/comms/calendars/" + calendar.id, "DELETE", nil) }
+    .nessieSheet(
+      calendarText("nessie.rename"),
+      isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }),
+      confirm: NessieSheetAction(calendarText("nessie.save"), disabled: !valid(replacement), isLoading: busy) {
+        guard let rename else { return }
+        run(path(rename), "PATCH", ["name": replacement.trimmingCharacters(in: .whitespacesAndNewlines)])
+      }
+    ) {
+      NessieFormField(calendarText("nessie.name"), isRequired: true) {
+        NessieTextField(calendarText("nessie.name"), text: $replacement)
+      }
+      .nessiePageMargin()
+      if let problem { NessieErrorState(problem, layout: .inline) }
     }
-    .task { await loadProjects() }
+    .nessieConfirm(
+      calendarText("nessie.removeAsk", ["name": remove.map(planCalendarName) ?? ""]),
+      isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }),
+      confirmTitle: calendarText("nessie.removeConfirm"), cancelTitle: calendarText("nessie.cancel")
+    ) {
+      if let remove { run(path(remove), "DELETE", nil) }
+    }
+    .planTask(api) { projects = await openProjects() }
   }
+
+  private func row(_ calendar: ChatValue) -> some View {
+    HStack(spacing: NessieSpace.s0) {
+      NessieListRow(planCalendarName(calendar), leading: .icon(.calendar), accessory: .chevron) { focus(calendar) }
+      if calendar["canChange"].yes, calendar["kind"].text != "person" {
+        NessieMenu(items: [
+          NessieMenuItem(calendarText("nessie.rename"), icon: .pencil) {
+            replacement = calendar.label
+            rename = calendar
+          },
+          NessieMenuItem(calendarText("nessie.remove"), icon: .trash, destructive: true) { remove = calendar }
+        ]) {
+          NessieIcon(.ellipsis, role: .inkMuted)
+            .frame(width: NessieSize.rowMinHeight, height: NessieSize.rowMinHeight)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(planCalendarName(calendar))
+      }
+    }
+  }
+
+  private func path(_ calendar: ChatValue) -> String { PlanAPI.calendars + "/" + ClientsLink.segment(calendar.id) }
+
   private func valid(_ name: String) -> Bool {
     (1...80).contains(name.trimmingCharacters(in: .whitespacesAndNewlines).count)
   }
-  @MainActor private func loadProjects() async {
-    do {
-      projects = try await api.get("/api/v1/tasks/projects").items.filter { $0["archivedAt"] == .null }
-      projectError = false
-    } catch { projectError = true }
+
+  @MainActor private func openProjects() async -> [ChatValue] {
+    ((try? await api.get("/api/v1/tasks/projects").items) ?? []).filter { $0["archivedAt"] == .null }
   }
-  private func run(_ path: String, _ method: String, _ body: [String: Any]?, done: @escaping () -> Void = {}) {
+
+  private func create() {
+    let said = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    var body = ["name": said, "kind": project.isEmpty ? "team" : "project"]
+    if !project.isEmpty { body["projectId"] = project }
+    run(PlanAPI.calendars, "POST", body)
+  }
+
+  private func run(_ path: String, _ method: String, _ body: [String: Any]?) {
     guard !busy else { return }
     busy = true
     Task { @MainActor in
@@ -83,7 +117,9 @@ struct ClientsCalendarManagement: View {
         try await api.get(path, method, body)
         guard api.isActive else { return }
         problem = nil
-        done()
+        adding = false
+        rename = nil
+        name = ""
         changed()
       } catch { problem = calendarReason(error) }
     }

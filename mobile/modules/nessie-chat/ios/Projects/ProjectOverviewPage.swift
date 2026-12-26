@@ -110,6 +110,14 @@ struct ProjectOverviewPage: View {
           }
         }
 
+        if project["archivedAt"].text.isEmpty {
+          PlannedEvents(api: api, key: "project", value: projectID, own: true, navigate: navigate) { form, _ in
+            var next = form
+            next.project = projectID
+            return next
+          }
+        }
+
         if data.failed.contains(.dashboards) {
           NessieSection(projectsText("navigation.tileLabels.dashboards")) { unread("dashboardList.loadError") }
         } else if !data.dashboards.isEmpty {

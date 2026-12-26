@@ -117,11 +117,11 @@ test('a calendar that is not shown is a reason, never an empty lane', () => {
   const rows = layoutAvailability([
     person('hidden', { sharing: 'nothing', calendar: 'hidden' }),
     person('none', { calendar: 'not_connected' }),
-    person('broken', { calendar: 'unavailable', events: [timed('x', at(0, 9), at(0, 10))] }),
+    person('broken', { calendar: 'unavailable' }),
     person('mine', { self: true, calendar: 'needs_permission' }),
   ], [MONDAY], DEFAULT_VISIBLE_HOURS)
   assert.deepEqual(rows.map((row) => row.state), ['hidden', 'not_connected', 'unavailable', 'needs_permission'])
-  assert.ok(rows.every((row) => row.blocks.length === 0 && row.shades.length === 0), 'no event is drawn, the unreadable one included')
+  assert.ok(rows.every((row) => row.blocks.length === 0 && row.shades.length === 0), 'nothing is made up for them')
   // Hours and time off are the person's to tell the team: drawn whatever the calendar shows.
   const [away] = layoutAvailability([person('tomas', {
     sharing: 'nothing', calendar: 'hidden', workingHours: defaultWorkingHours(HERE),
@@ -130,6 +130,15 @@ test('a calendar that is not shown is a reason, never an empty lane', () => {
   assert.equal(away!.state, 'hidden')
   assert.deepEqual(away!.blocks.map((block) => block.kind), ['away'])
   assert.equal(away!.shades.length, 2)
+  // So is a shift kept in Nessie, with the way to its page. The row stays
+  // unknown beside it: never free, only busy while it runs.
+  const installer = person('tom', { calendar: 'not_connected', workingHours: defaultWorkingHours(HERE),
+    events: [{ ...timed('n0', at(0, 9), at(0, 12)), title: 'Install the kitchen', eventId: 'shift-1', kind: 'shift' }] })
+  const [planned] = layoutAvailability([installer], [MONDAY], DEFAULT_VISIBLE_HOURS)
+  assert.equal(planned!.state, 'not_connected')
+  assert.deepEqual(planned!.blocks.map((block) => [block.kind, block.title, block.eventId]), [['busy', 'Install the kitchen', 'shift-1']])
+  assert.deepEqual(personNow(installer, at(0, 10)), { kind: 'busy', until: at(0, 12) })
+  assert.equal(personNow(installer, at(0, 14)), null)
 })
 
 test('now is a place in the lane only while it is on screen', () => {
@@ -233,6 +242,14 @@ test('a team larger than a family takes its colours from the whole palette, chos
   const colours = personColours(roster, WORK_ROTATION_COLOURS)
   assert.equal(colours.get('b'), 'green')
   assert.deepEqual(['a', 'c', 'd', 'e', 'f', 'g'].map((id) => colours.get(id)), ['blue', 'violet', 'orange', 'pink', 'sun', 'blue'])
+})
+
+test("a shift's journey keeps the way it goes: it carries the shift's name", () => {
+  const [row] = layoutAvailability([person('petr', { events: [
+    timed('there', at(0, 7), at(0, 8), { title: 'Roof install', leg: 'there' }),
+    timed('shift', at(0, 8), at(0, 16), { title: 'Roof install' }),
+  ] })], [MONDAY], DEFAULT_VISIBLE_HOURS)
+  assert.deepEqual(row!.blocks.map((block) => [block.id, block.leg]), [['there', 'there'], ['shift', undefined]])
 })
 
 test('one meeting on several rows names the other people in it, in row order', () => {

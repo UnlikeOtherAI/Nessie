@@ -14,7 +14,7 @@ import type { ClientsMenuCalendars } from '../src/layouts/admin-shell/clients-me
 const calendars: ClientsMenuCalendars = {
   accounts: [{ id: 'account-1', account: 'me@example.test' }],
   calendars: [{ id: 'calendar-1', name: 'Holidays' }, { id: 'calendar-2', name: null }],
-  labels: { overview: 'Overview', title: 'Calendars', unnamed: 'Your calendar' },
+  labels: { mine: 'Your days', shifts: 'Shifts', team: 'Team', title: 'Calendars', unnamed: 'Your calendar' },
   readerId: 'reader-1',
 }
 
@@ -53,21 +53,26 @@ test('Calendars sits immediately above Outbox in Clients', () => {
   assert.deepEqual(group?.header, { label: 'Calendars' })
 })
 
-test('Calendars lists the overview, the reader\'s accounts and each calendar, each opening its own address', () => {
+test('Calendars lists the page\'s parts, the reader\'s accounts and each calendar, each opening its own address', () => {
   assert.deepEqual(rows(build()).map((row) => [row.label, row.to, row.selection]), [
-    ['Overview', '/calendar', undefined],
-    ['me@example.test', '/calendar?account=account-1&view=week&people=reader-1', undefined],
-    ['Holidays', '/calendar?calendar=calendar-1&view=week', undefined],
+    ['Your days', '/calendar', undefined],
+    ['Team', '/calendar?tab=team', undefined],
+    ['Shifts', '/calendar?tab=shifts', undefined],
+    ['me@example.test', '/calendar?tab=team&account=account-1&view=week&people=reader-1', undefined],
+    ['Holidays', '/calendar?tab=team&calendar=calendar-1&view=week', undefined],
     // A person's own calendar kept in Nessie has no name of its own.
-    ['Your calendar', '/calendar?calendar=calendar-2&view=week', undefined],
+    ['Your calendar', '/calendar?tab=team&calendar=calendar-2&view=week', undefined],
   ])
 })
 
 test('only the calendar view on screen is current', () => {
   const selection = (pathname: string, search: string) => rows(build({ pathname, search })).map((row) => row.selection)
-  assert.deepEqual(selection('/calendar', ''), ['current', undefined, undefined, undefined])
-  assert.deepEqual(selection('/calendar', '?calendar=calendar-1'), [undefined, undefined, 'current', undefined])
-  assert.deepEqual(selection('/calendar', '?account=account-1&view=week'), [undefined, 'current', undefined, undefined])
+  const only = (index: number) => Array.from({ length: 6 }, (_, at) => (at === index ? 'current' : undefined))
+  assert.deepEqual(selection('/calendar', ''), only(0))
+  assert.deepEqual(selection('/calendar', '?tab=team'), only(1))
+  assert.deepEqual(selection('/calendar', '?tab=shifts&view=month'), only(2))
+  assert.deepEqual(selection('/calendar', '?account=account-1&view=week'), only(3))
+  assert.deepEqual(selection('/calendar', '?tab=team&calendar=calendar-1'), only(4))
   // Off the page nothing is current, whatever the address carries.
   assert.ok(selection('/comms/inbox', '?calendar=calendar-1').every((held) => held === undefined))
 })

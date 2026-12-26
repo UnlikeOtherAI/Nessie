@@ -72,7 +72,7 @@ export const parseWorkingHours = (stored: unknown): WorkingHours | null => {
 
 // ─── Clock arithmetic in a named zone ────────────────────────────────────
 
-type ZonedDate = { year: number; month: number; day: number }
+export type ZonedDate = { year: number; month: number; day: number }
 
 const minutesOf = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
@@ -114,10 +114,23 @@ export const zonedDateOf = (instant: Date, timeZone: string): ZonedDate => dateA
 export const zonedInstant = (date: ZonedDate, minutes: number, timeZone: string): Date =>
   instantAt(date, minutes, clockOf(timeZone))
 
-const addZonedDays = (date: ZonedDate, days: number): ZonedDate => {
+/** The calendar date and the minutes past midnight the zone's clock shows at an instant. */
+export const zonedClockOf = (instant: Date, timeZone: string): { date: ZonedDate; minutes: number } => {
+  const wall = new Date(wallClock(instant.getTime(), clockOf(timeZone)))
+  return {
+    date: { year: wall.getUTCFullYear(), month: wall.getUTCMonth() + 1, day: wall.getUTCDate() },
+    minutes: wall.getUTCHours() * 60 + wall.getUTCMinutes(),
+  }
+}
+
+export const addZonedDays = (date: ZonedDate, days: number): ZonedDate => {
   const next = new Date(Date.UTC(date.year, date.month - 1, date.day + days))
   return { year: next.getUTCFullYear(), month: next.getUTCMonth() + 1, day: next.getUTCDate() }
 }
+
+/** How many days `to` is after `from`. */
+export const zonedDaysBetween = (from: ZonedDate, to: ZonedDate): number => Math.round(
+  (Date.UTC(to.year, to.month - 1, to.day) - Date.UTC(from.year, from.month - 1, from.day)) / (24 * 60 * 60 * 1000))
 
 const weekdayOf = (date: ZonedDate): WorkingDay =>
   WORKING_DAYS[(new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() + 6) % 7]!

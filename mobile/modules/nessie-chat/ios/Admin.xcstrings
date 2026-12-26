@@ -1977,6 +1977,58 @@
         }
       }
     },
+    "agentPage.about.modelFailing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its AI model isn’t answering, so its work fails. It goes on by itself once the model works again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeho AI model neodpovídá, takže jeho práce selhává. Jakmile model zase funguje, pokračuje sám."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sein KI-Modell antwortet nicht, daher schlägt seine Arbeit fehl. Sobald das Modell wieder funktioniert, macht er von selbst weiter."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its AI model isn’t answering, so its work fails. It goes on by itself once the model works again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its AI model isn’t answering, so its work fails. It goes on by itself once the model works again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su modelo de IA no responde, por lo que su trabajo falla. Seguirá por su cuenta cuando el modelo vuelva a funcionar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son modèle d’IA ne répond pas, son travail échoue donc. Il reprendra de lui-même dès que le modèle fonctionnera à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo modello di IA non risponde, quindi il suo lavoro non riesce. Riprenderà da solo quando il modello tornerà a funzionare."
+          }
+        }
+      }
+    },
     "agentPage.about.modelUnavailable": {
       "localizations": {
         "en": {
@@ -271134,49 +271186,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Project work assigned to you by another person."
+            "value": "Project work and shifts given to you by another person."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Práce na projektu, kterou vám přiřadila jiná osoba."
+            "value": "Práce na projektech a směny, které vám přidělil jiný člověk."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projektarbeit, die dir von einer anderen Person zugewiesen wurde."
+            "value": "Projektarbeit und Schichten, die Ihnen eine andere Person gegeben hat."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Project work assigned to you by another person."
+            "value": "Project work and shifts given to you by another person."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Project work assigned to you by another person."
+            "value": "Project work and shifts given to you by another person."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trabajo del proyecto que otra persona te ha asignado."
+            "value": "Trabajo de proyectos y turnos que te asigna otra persona."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Travail de projet qui vous a été attribué par une autre personne."
+            "value": "Travail sur des projets et des créneaux qui vous sont confiés par une autre personne."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lavoro di progetto assegnato a te da un’altra persona."
+            "value": "Lavoro di progetto e turni assegnati a te da un’altra persona."
           }
         }
       }
@@ -285538,49 +285590,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations."
+            "value": "Change your working hours, time off and what your team sees of your calendar, schedule meetings on your calendar, and plan events, shifts and journeys in the Nessie calendars you may change. Guests receive invitations."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky."
+            "value": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, plánovat schůzky ve vašem kalendáři, a plánovat události, směny a cesty v kalendářích Nessie, které můžete měnit. Hosté dostanou pozvánky."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen."
+            "value": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern, Termine in Ihrem Kalender planen sowie Ereignisse, Schichten und Fahrten in den Nessie-Kalendern planen, die Sie ändern dürfen. Gäste erhalten Einladungen."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations."
+            "value": "Change your working hours, time off and what your team sees of your calendar, schedule meetings on your calendar, and plan events, shifts and journeys in the Nessie calendars you may change. Guests receive invitations."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations."
+            "value": "Change your working hours, time off and what your team sees of your calendar, schedule meetings on your calendar, and plan events, shifts and journeys in the Nessie calendars you may change. Guests receive invitations."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y programar reuniones en tu calendario. Los invitados reciben invitaciones."
+            "value": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, programar reuniones en tu calendario, y planificar eventos, turnos y desplazamientos en los calendarios de Nessie que puedes modificar. Los invitados reciben invitaciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations."
+            "value": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, planifier des réunions dans votre calendrier, et planifier des événements, des créneaux et des trajets dans les calendriers Nessie que vous pouvez modifier. Les invités reçoivent des invitations."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti."
+            "value": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, pianificare riunioni nel tuo calendario, e pianificare eventi, turni e tragitti nei calendari Nessie che puoi modificare. Gli invitati ricevono gli inviti."
           }
         }
       }

@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalender di samping percakapan Anda",
     "items": [
-      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Kalender bersama menampilkan peserta.",
+      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong> untuk <strong>Hari Anda</strong>, <strong>Tim</strong>, dan <strong>Shift</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Kalender bersama menampilkan peserta.",
       "Di bawah kalender, daftar menjelaskan arti setiap warna.",
       "Jika Anda belum menerima konfirmasi bahwa rapat berhasil dibuat, periksa kalender sebelum mengirim ulang undangan."
     ]

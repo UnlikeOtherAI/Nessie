@@ -94,6 +94,7 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
     registerTeamCalendarMeetingRoutes(app, {
       prisma,
       encryptionKeyRing: KEY_RING,
+      realtimeHub: { publishWs: async () => undefined },
       requireActorContext: () => actor,
       requireUserActor: () => true,
     } as unknown as RouteDeps, { fetch: recordingFetch(calls, failing) as never })

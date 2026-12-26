@@ -298,7 +298,7 @@
   "calendars": {
     "title": "与对话并列的日历",
     "items": [
-      "打开 <strong>Outbox</strong> 正上方的 <strong>Calendars</strong>。此区块默认折叠，并会在这台设备上记住你的选择。共享日历会显示参会者。",
+      "打开 <strong>Calendars</strong>，它位于 <strong>Outbox</strong> 正上方，其中包括<strong>我的日程</strong>、<strong>团队</strong>和<strong>班次</strong>。此区块默认折叠，并会在这台设备上记住你的选择。共享日历会显示参会者。",
       "在日历下方，有一个列表说明每种颜色的含义。",
       "如果未收到会议创建成功的确认，请先查看日历，再决定是否重新发送邀请。"
     ]

@@ -175,7 +175,7 @@
     "codingSessions": "Programmiersitzungen",
     "codingSessionsDescription": "Eine Programmiersitzung auf Ihrem Computer wartet auf Ihre Antwort, beendet ihren Zug, schlägt fehl oder wird beendet.",
     "assignedWork": "Zugewiesene Arbeit",
-    "assignedWorkDescription": "Projektarbeit, die dir von einer anderen Person zugewiesen wurde.",
+    "assignedWorkDescription": "Projektarbeit und Schichten, die Ihnen eine andere Person gegeben hat.",
     "publishedKnowledge": "Veröffentlichtes Wissen",
     "publishedKnowledgeDescription": "Neu veröffentlichte Wissensseiten, auf die du Zugriff hast.",
     "toggleSpecific": "Benachrichtigungen für {{label}} umschalten",
@@ -1034,7 +1034,7 @@
       },
       "calendar_write": {
         "label": "Ihren Kalender ändern",
-        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen."
+        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern, Termine in Ihrem Kalender planen sowie Ereignisse, Schichten und Fahrten in den Nessie-Kalendern planen, die Sie ändern dürfen. Gäste erhalten Einladungen."
       },
       "finance_read": {
         "label": "Finanzen lesen",

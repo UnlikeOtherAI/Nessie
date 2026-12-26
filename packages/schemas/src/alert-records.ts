@@ -119,8 +119,42 @@ export const UserAlertKindSchema = z.enum([
   // allow the calendar) and stops surfacing once the connection works again.
   // No realtime frame carries it, only the owner's next bell read.
   'connection_health',
+  // An agent's AI model stopped answering, so its runs fail
+  // (`agent-model-health:<agent>:<revision>`), for the agent's owner, once
+  // until it works again. The agent is the row's `actorAgentId`. No realtime
+  // frame carries it, only the owner's next bell read.
+  'agent_model_health',
+  // Planned work changed for this person: shifts published for them, one
+  // moved, changed or removed, or somebody declined or took a place on one
+  // they planned (docs/standards/nessie-calendars.md, "The bell").
+  'calendar_shift',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
+
+/**
+ * What a `calendar_shift` row says. The title, time and place are what they
+ * were when it was written, because a shift that was removed has nothing left
+ * to read; `count` is how many shifts it is about, the first of them told.
+ */
+export const CalendarShiftAlertReasonSchema = z.enum(['published', 'changed', 'removed', 'declined', 'taken'])
+export type CalendarShiftAlertReason = z.infer<typeof CalendarShiftAlertReasonSchema>
+export const CalendarShiftAlertMetadataSchema = z.object({
+  teamId: z.string(),
+  reason: CalendarShiftAlertReasonSchema,
+  count: z.number().int().positive(),
+  title: z.string(),
+  start: z.string(),
+  end: z.string(),
+  allDay: z.boolean(),
+  where: z.string().optional(),
+  note: z.string().optional(),
+}).strict()
+export type CalendarShiftAlertMetadata = z.infer<typeof CalendarShiftAlertMetadataSchema>
+export const CalendarShiftAlertSummarySchema = CalendarShiftAlertMetadataSchema.omit({ teamId: true }).extend({
+  /** The shift to open; null for one that was removed. */
+  eventId: z.string().nullable(),
+}).strict()
+export type CalendarShiftAlertSummary = z.infer<typeof CalendarShiftAlertSummarySchema>
 
 export const BillingAttentionKindSchema = z.enum([
   'low_credits',
@@ -298,6 +332,8 @@ export const UserAlertRecordSchema = z.object({
   // Present only on a `connection_health` row: which of the person's own
   // accounts stopped working and why. Optional so the previous build's rows still parse.
   connectionHealth: ConnectionHealthAlertMetadataSchema.nullable().optional(),
+  // Present only on a `calendar_shift` row; optional so the previous build's rows still parse.
+  calendarShift: CalendarShiftAlertSummarySchema.nullable().optional(),
   // Present on a `task_due` row written by finance compliance reminder sweeps
   // (where `taskId` is null). Routes to the entity's compliance dashboard.
   financeCompliance: FinanceComplianceAlertSummarySchema.nullable().optional(),

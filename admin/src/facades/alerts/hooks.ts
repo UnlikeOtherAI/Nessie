@@ -131,10 +131,20 @@ export const getAlertLink = (
     // opens on Mail and calendar by default.
     return { to: `/settings/accounts?tab=ai#local-inference-host-${alert.localInferenceHostId}` }
   }
+  if (alert.kind === 'calendar_shift') {
+    // The shift itself, with Can't make it and who else is on it. One that was removed opens the person's own calendar.
+    // Spelled as `calendarEventPath` spells it: a facade cannot import a component's file.
+    const eventId = alert.calendarShift?.eventId
+    return { to: eventId ? `/calendar/events/${encodeURIComponent(eventId)}` : '/calendar' }
+  }
   if (alert.kind === 'connection_health') {
     // Connected accounts › Email, where the account has its Sign in again or
     // Allow calendar. A family maps this address to its own Me page.
     return { to: '/settings/accounts?tab=mail' }
+  }
+  if (alert.kind === 'agent_model_health' && alert.actorAgentId) {
+    // The agent's own page, where its model is chosen.
+    return { to: `/admin/agents/${encodeURIComponent(alert.actorAgentId)}` }
   }
   if (alert.kind === 'executor_folder_sync' && alert.executorId) {
     // The computer's Sync tab, where the request, the problem or the conflict

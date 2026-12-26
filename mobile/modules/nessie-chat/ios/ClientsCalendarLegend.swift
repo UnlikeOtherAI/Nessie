@@ -5,6 +5,8 @@ import SwiftUI
 struct ClientsCalendarLegend: View {
   /// The row of time everyone has free is drawn only while no single calendar is open.
   let showsFreeTime: Bool
+  /// A month draws how full a day is, not what is on it.
+  var isMonth = false
 
   private struct Mark {
     let tone: NessieTone
@@ -12,7 +14,7 @@ struct ClientsCalendarLegend: View {
   }
 
   private var marks: [Mark] {
-    var marks = [
+    var marks = isMonth ? [Mark(tone: .accent, key: "legend.taken"), Mark(tone: .warning, key: "away")] : [
       Mark(tone: .accent, key: "legend.titled"), Mark(tone: .info, key: "busy"),
       Mark(tone: .neutral, key: "legend.free"), Mark(tone: .warning, key: "away")
     ]
@@ -21,7 +23,7 @@ struct ClientsCalendarLegend: View {
   }
 
   var body: some View {
-    Section(calendarText("legend.label")) {
+    NessieSection(calendarText("legend.label")) {
       VStack(alignment: .leading, spacing: NessieSpace.s8) {
         ForEach(marks, id: \.key) { mark in
           HStack(spacing: NessieSpace.s8) {
@@ -31,6 +33,8 @@ struct ClientsCalendarLegend: View {
         }
         Text(calendarText("legend.shaded")).nessieText(.footnote, .inkSubtle)
       }
+      .padding(.vertical, NessieSpace.s12)
+      .nessiePageMargin()
     }
   }
 

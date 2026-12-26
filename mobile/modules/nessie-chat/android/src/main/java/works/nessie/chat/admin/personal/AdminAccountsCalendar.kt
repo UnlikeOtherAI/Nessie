@@ -47,7 +47,7 @@ internal fun AdminAccountsCalendar(session: AdminSession) {
             }
             NessieListRow(
                 session.adminText("settingsConnections.calendarSharing.openTeamCalendar"),
-                accessory = NessieRowAccessory.Chevron, onClick = { session.open("/calendar") })
+                accessory = NessieRowAccessory.Chevron, onClick = { session.open("/calendar?tab=team") })
         }
     }
     AdminPersonalProblem(actions.error)

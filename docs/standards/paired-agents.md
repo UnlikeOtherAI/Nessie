@@ -118,11 +118,12 @@ See [connected-mailboxes/mcp.md](connected-mailboxes/mcp.md).
 
 Scopes: `calendar_read`, `calendar_write` (calls `api/src/services/team-calendar.ts`: `readTeamWeekForPerson`, `scheduleMeetingForPerson`, `commonFreeTimeAnswer`, `writeScopedSettingView`; personal-level rows only).
 
-- `nessie_calendar_get` (`read`): `from`, `to` (≤31 d), `people`, `freeMinutes` (hidden/unreadable = unknown, never free; shared `meeting` = 1 event).
+- `nessie_calendar_get` (`read`): `from`, `to` (≤42 d), `people`, `freeMinutes` (hidden/unreadable = unknown, never free; shared `meeting` = 1 event).
 - `nessie_calendar_availability_get` (`read`): own `timeZone` + level + device-follow flag, working hours, time off, team visibility.
 - `nessie_calendar_preferences_set` / `nessie_calendar_time_off_write` (`write`): own prefs/time off; `timeZone` stored canonical as chosen ([person-settings](person-settings.md#time-zone)).
 - `nessie_calendar_meeting_create` (`write`, open-world): invites external guests on own connected calendar only; errors: `not_connected`, `needs_permission`, `needs_reauthorization`, `ambiguous`; unconfirmed provider → `outcome: "unknown"` (never retry).
-- Nessie calendars ([nessie-calendars](nessie-calendars.md)): `nessie_calendar_list`, `nessie_calendar_write`, `nessie_calendar_event_write` (via `/api/v1/comms/calendars` services; not open-world).
+- Nessie calendars ([nessie-calendars](nessie-calendars.md)): `nessie_calendar_list`, `nessie_calendar_write` (calendars + who plans them), `nessie_calendar_event_write` (events, shifts, journeys; via `/api/v1/comms/calendars` services; nothing leaves Nessie, so not open-world).
+- Shifts: `nessie_schedule_get` (range + crews, places, vehicles, checks), `nessie_calendar_event_get`, `nessie_calendar_linked_get` (`read`); `nessie_schedule_write` (publish, copy), `nessie_schedule_resource_write` (crews, places, bookables), `nessie_calendar_shift_respond` (answer, start, finish, take; the person themselves only) (`write`).
 - Gate: `test:family-calendar` (`mcp-calendar-tools-db.test.ts`, `nessie-calendars-db.test.ts`).
 
 ## Finance

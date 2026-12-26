@@ -254,6 +254,7 @@
       "Le modèle derrière un niveau dépend aussi de l’endroit où fonctionnent les modèles de votre équipe ; voir <residency>Où fonctionnent les modèles</residency>. Lorsque votre équipe fonctionne dans une seule région, la ligne sous le niveau l’indique, par exemple « Traité dans l’Union européenne ».",
       "Pour faire fonctionner un agent avec une offre d’IA que vous payez déjà, reliez-la dans <strong>Comptes connectés</strong>. Un agent peut aussi fonctionner avec un modèle installé sur votre propre ordinateur ; voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
       "Si aucun modèle n’est configuré pour l’endroit où les modèles de votre équipe peuvent fonctionner, le champ de modèle l’indique et nomme cet endroit. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou administrateur de choisir un autre endroit.",
+      "Si le modèle cesse de répondre, le propriétaire de l’agent reçoit une seule notification et l’onglet <strong>À propos</strong> de l’agent l’indique. L’agent reprend de lui-même dès que le modèle fonctionne à nouveau ; choisissez un autre modèle si vous ne voulez pas attendre.",
       "Pour le faire fonctionner avec un modèle que vous hébergez, avec Ollama ou un autre serveur de modèles sur votre propre ordinateur ou votre réseau local, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>. Les modèles locaux ne basculent jamais vers un fournisseur cloud."
     ],
     "thinking": {

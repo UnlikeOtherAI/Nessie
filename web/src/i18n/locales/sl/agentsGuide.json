@@ -254,6 +254,7 @@
       "Model za ravnjo je odvisen tudi od tega, kje vaša organizacija dovoli izvajanje svojih modelov; glejte <residency>Kje se izvajajo modeli</residency>. Ko ekipa deluje v eni regiji, vrstica pod ravnjo to pove, na primer „Obdelano v Evropski uniji.“",
       "Da agenta zaženete na načrtu UI, ki ga že plačujete, ga povežite pod <strong>Povezani računi</strong>. Agent lahko teče tudi na modelu na vašem lastnem računalniku; glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
       "Če za kraj, kjer lahko delujejo modeli vaše ekipe, ni nastavljen noben model, to polje pove in navede kraj. Izberite enega od svojih modelov ali prosite lastnika ali skrbnika, naj izbere drug kraj.",
+      "Če se model neha odzivati, lastnik agenta prejme eno obvestilo, zavihek <strong>O agentu</strong> agenta pa to pokaže. Ko model spet deluje, agent nadaljuje sam; če ne želite čakati, izberite drug model.",
       "Da ga zaženete na modelu, ki ga gostite sami, z Ollamo ali drugim strežnikom modelov na vašem računalniku ali lokalnem omrežju, glejte <localModels>modele UI na lastnih računalnikih</localModels>. Lokalni modeli nikoli ne preidejo na ponudnika v oblaku."
     ],
     "thinking": {

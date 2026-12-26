@@ -175,7 +175,7 @@
     "codingSessions": "Coding sessions",
     "codingSessionsDescription": "A coding session on your own computer waits for your answer, finishes its turn, fails or closes.",
     "assignedWork": "Assigned work",
-    "assignedWorkDescription": "Project work assigned to you by another person.",
+    "assignedWorkDescription": "Project work and shifts given to you by another person.",
     "publishedKnowledge": "Published knowledge",
     "publishedKnowledgeDescription": "Knowledge pages newly published where you have access.",
     "toggleSpecific": "Toggle {{label}} notifications",
@@ -1034,7 +1034,7 @@
       },
       "calendar_write": {
         "label": "Change your calendar",
-        "detail": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations."
+        "detail": "Change your working hours, time off and what your team sees of your calendar, schedule meetings on your calendar, and plan events, shifts and journeys in the Nessie calendars you may change. Guests receive invitations."
       },
       "finance_read": {
         "label": "Read Finance",

@@ -3,7 +3,7 @@
  * tested as plain values: the view and the people.
  */
 
-export const CALENDAR_VIEWS = ['day', 'week'] as const
+export const CALENDAR_VIEWS = ['day', 'week', 'month'] as const
 export type CalendarView = (typeof CALENDAR_VIEWS)[number]
 
 /** How long a meeting to find time for, in minutes. */

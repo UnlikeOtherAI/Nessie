@@ -175,7 +175,7 @@
     "codingSessions": "Sessions de programmation",
     "codingSessionsDescription": "Une session de programmation sur votre ordinateur attend votre réponse, termine son tour, échoue ou se ferme.",
     "assignedWork": "Travail attribué",
-    "assignedWorkDescription": "Travail de projet qui vous a été attribué par une autre personne.",
+    "assignedWorkDescription": "Travail sur des projets et des créneaux qui vous sont confiés par une autre personne.",
     "publishedKnowledge": "Connaissances publiées",
     "publishedKnowledgeDescription": "Pages de connaissances récemment publiées auxquelles vous avez accès.",
     "toggleSpecific": "Activer ou désactiver les notifications {{label}}",
@@ -1034,7 +1034,7 @@
       },
       "calendar_write": {
         "label": "Modifier votre calendrier",
-        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations."
+        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, planifier des réunions dans votre calendrier, et planifier des événements, des créneaux et des trajets dans les calendriers Nessie que vous pouvez modifier. Les invités reçoivent des invitations."
       },
       "finance_read": {
         "label": "Lire les Finances",

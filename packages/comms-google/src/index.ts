@@ -95,6 +95,7 @@ export {
 export {
   listCalendars,
   listEvents,
+  listEventsInRange,
   queryFreeBusy,
   createEvent,
   eventReachesOthers,

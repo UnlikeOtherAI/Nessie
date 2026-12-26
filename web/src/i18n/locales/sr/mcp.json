@@ -389,7 +389,7 @@
         "agentsRead": "Agenti koje vidite, kako je svaki podešen i kojim podagentima svaki predaje posao",
         "agentsWrite": "Креирајте и управлявајте агентима, укључујући вештине, суб-агенте, канале, окидаче и алатке. Уредите <code>AGENTS.md</code> и <code>personality.md</code> агената за које тренутно имате право уређивања. Објављивање захтева одобрење.",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni, i vaše radno vreme i odsustva",
-        "calendarWrite": "Menjajte dostupnost i vidljivost, zakažite sastanke koji uključuju goste, te kreirajte, menjajte ili brišite kalendare i događaje čuvane u Nessieju.",
+        "calendarWrite": "Menjajte dostupnost i vidljivost, zakažite sastanke koji uključuju goste, kreirajte, menjajte ili brišite kalendare i događaje čuvane u Nessieju, te planirajte smene i putovanja za ljude koji su na njima.",
         "codingSessionsRead": "Čitajte programske razgovore i dozvoljene datoteke na povezanim računarima, pregledajte podešavanja modela u Razvoju i čitajte rezimee inženjerskih retrospektiva zasnovanih na tragovima.",
         "codingSessionsExecute": "Pokrenite i kontrolišite programerski rad, ažurirajte podešavanja modela u Razvoju gde je to dozvoljeno, zatražite sačuvane uvoze i opozovite dozvole za uvoz. Programerski rad može menjati datoteke ili pokretati komande. Čitanje istorije zahteva sopstvenu dozvolu.",
         "financeRead": "Читајте Финансијске записе, извештаје и прегледе конверзије валута одабраног тима у оквиру ваших овлашћења. Детали клијената такође захтевају Читање клијената. Прегледајте банковне CSV датотеке, пронађите одговарајуће рачуне и преузмите сачуване извештаје.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendar",
-          "covers": "Ko je zauzet, odsutan ili slobodan, vaše radno vreme i odsustva, sastanci i Nessie kalendari."
+          "covers": "Ko je zauzet, odsutan ili slobodan, vaše radno vreme i odsustva, sastanci, smene i Nessie kalendari."
         },
         "clientsInbox": {
           "title": "Klijenti: Ulazno sanduče",

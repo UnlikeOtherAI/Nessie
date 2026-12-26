@@ -1,4 +1,5 @@
-// The team Calendar's journey (`pnpm --filter @nessie/admin test:e2e:team-calendar`).
+// The journey of the Calendar's Team tab (`pnpm --filter @nessie/admin test:e2e:team-calendar`).
+// Planning days and shifts has its own, e2e/calendar-plan.
 // Headless, against a real local API and admin on this worktree's ports.
 //
 // It keeps the signed-in local team a work team and seeds six more people into
@@ -18,7 +19,7 @@
 // details by its owner's choice, one meeting on two people's rows, the page's
 // own tools for an assistant (WebMCP), the people filter and the address it
 // writes, a person's week, the meeting length,
-// working hours set for the reader, time off added and removed, a meeting
+// working hours set for the reader, time off added and removed under Set up, a meeting
 // scheduled from the free stretch (the request the page sends), Czech, the
 // doorways from the Channels sidebar and Settings › Connected accounts, and
 // calendars kept in Nessie: Eva's own makes her time known, and a team
@@ -47,11 +48,12 @@ const en = catalog('en-GB', 'teamCalendar')
 const helpRail = catalog('en-GB', 'common').helpRail
 const assistantRail = catalog('en-GB', 'common').siteAgent
 const cs = catalog('cs', 'teamCalendar')
+const plan = catalog('en-GB', 'calendarPlan')
 const sidebar = catalog('en-GB', 'shell').sidebar
 const sharing = catalog('en-GB', 'settingsConnections').calendarSharing
 const SUFFIX = 'team-calendar-journey.test'
 const ZONE = 'Europe/Prague'
-const KEYS = ['calendar.teamVisibility', 'person.workingHours', 'person.timeOff']
+const KEYS = ['calendar.teamVisibility', 'person.workingHours', 'person.timeOff', 'clock.timeZone']
 
 const checks = []
 const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
@@ -74,9 +76,9 @@ const at = (hours, minutes = 0) => {
     workingDay.getFullYear(), workingDay.getMonth(), workingDay.getDate(), hours - offset, minutes,
   )).toISOString()
 }
-const weekHours = (timeZone) => {
+const weekHours = () => {
   const day = { start: '09:00', end: '17:00' }
-  return { timeZone, days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null } }
+  return { days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null } }
 }
 
 /** Seed the six people, their connections, choices, hours and time off. */
@@ -116,9 +118,11 @@ const seed = async (prisma, session) => {
   // Petr never chose: only busy, the default.
   await own(people.Lucie.id, KEYS[0], 'everything')
   await own(people.Tomas.id, KEYS[0], 'nothing')
-  await own(people.Jana.id, KEYS[1], weekHours(ZONE))
-  await own(people.Petr.id, KEYS[1], weekHours(ZONE))
-  await own(people.Lucie.id, KEYS[1], weekHours('Europe/London'))
+  // A person's hours are kept in their own time zone, which is a setting of its own.
+  for (const [name, timeZone] of [['Jana', ZONE], ['Petr', ZONE], ['Lucie', 'Europe/London']]) {
+    await own(people[name].id, KEYS[1], weekHours())
+    await own(people[name].id, KEYS[3], { timeZone })
+  }
   // Lucie is away from one o'clock; Tomas is away all day and hides his calendar.
   await own(people.Lucie.id, KEYS[2], { entries: [{ id: 'off-lucie-1', start: at(13), end: at(23) }] })
   await own(people.Tomas.id, KEYS[2], { entries: [{ id: 'off-tomas-1', start: at(0), end: at(23) }] })
@@ -275,7 +279,7 @@ try {
   // ── 1280 px ─────────────────────────────────────────────────────────────
   {
     const { context, errors, page } = await open({ width: 1280, help: true })
-    await goto(page, `/calendar?day=${dayKey}`)
+    await goto(page, `/calendar?tab=team&day=${dayKey}`)
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
     await page.locator('.tcal-grid').waitFor()
     await row(page, 'Jana').locator('.tcal-block[data-titled]').first().waitFor()
@@ -291,10 +295,11 @@ try {
     if (await helpTab.count() > 0) await helpTab.click()
     await rail.getByText(en.help.steps.title).waitFor()
     assert.ok(await rail.getByText(en.help.shows.title).isVisible())
-    assert.equal(await rail.locator('ol > li').count(), 9, "the guide's steps: five to schedule, four to keep a calendar")
+    assert.equal(await rail.locator('ol > li').count(), 18,
+      "the guide's steps: four for a day, five for shifts, five to schedule, four to keep a calendar")
     assert.ok(await rail.getByText(en.help.nessie.title).isVisible())
     assert.ok(await rail.locator('strong', { hasText: en.freeTime.title }).first().isVisible(), 'control names are emphasised')
-    assert.equal(await rail.locator('a[href="https://nessie.works/docs/people#team-calendar"]').count(), 1)
+    assert.equal(await rail.locator('a[href="https://nessie.works/docs/people#plan-your-days"]').count(), 1)
     await page.waitForTimeout(400)
     await shot(page, '1280-help', false)
     await rail.getByRole('button', { name: helpRail.hide, exact: true }).click()
@@ -320,11 +325,14 @@ try {
     assert.ok(await row(page, 'Lucie').getByText(/London/u).isVisible(), 'a person in another zone says where')
     check('1280 px: each lane draws what its owner shows, and says why when it draws nothing')
 
-    // Working hours were set for the reader on this first visit, in the device's zone.
-    await page.getByText(en.hours.setForYou).waitFor()
+    // Opening the calendar set the reader's working hours, whichever part they opened. Set up says so.
     for (let attempt = 0; attempt < 40 && !(await stored(KEYS[1])); attempt += 1) await page.waitForTimeout(250)
-    assert.deepEqual(await stored(KEYS[1]), weekHours(ZONE))
-    check('1280 px: working hours are set for the reader, Monday to Friday, in the device\'s time zone')
+    assert.deepEqual(await stored(KEYS[1]), weekHours())
+    await page.getByRole('tab', { name: plan.tab.setup, exact: true }).click()
+    await page.getByText(en.hours.setForYou).waitFor()
+    await page.getByRole('tab', { name: plan.tab.team, exact: true }).click()
+    await row(page, 'Jana').locator('.tcal-block[data-titled]').first().waitFor()
+    check('1280 px: working hours are set for the reader, Monday to Friday, on their first visit, and Set up says so')
 
     // Free for all: everyone who can be checked is working and free from 11:30 to 13:00.
     const free = page.locator('.tcal-free-row .tcal-free')
@@ -407,7 +415,8 @@ try {
 
     // The page's own tools for an assistant (WebMCP), called through the registry the app publishes them in.
     // The dev server serves the registry module at its file address, so this import is the app's own instance.
-    const registryModule = `/@fs/${REPO_ROOT.split(/[\\/]/u).join('/')}/packages/site-agent-browser/src/capability-registry.ts`
+    const root = REPO_ROOT.split(/[\\/]/u).join('/').replace(/^\//u, '')
+    const registryModule = `/@fs/${root}/packages/site-agent-browser/src/capability-registry.ts`
     const published = await page.evaluate(async (module) => {
       const registry = await import(/* @vite-ignore */ module)
       const tools = Object.fromEntries(registry.siteAgentCapabilities(document)
@@ -495,7 +504,8 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.tcal-grid > .tcal-row[data-state]').length === 7)
     check('1280 px: a name opens that person\'s week; Day and Show everyone return to the team')
 
-    // Time off: added and removed, saved as the reader's own setting.
+    // Time off, under Set up: added and removed, saved as the reader's own setting.
+    await goto(page, '/calendar?tab=setup')
     const timeOff = page.locator('[data-time-off]')
     await timeOff.scrollIntoViewIfNeeded()
     await timeOff.getByRole('button', { name: en.timeOff.add }).click()
@@ -509,6 +519,8 @@ try {
     check('1280 px: time off is added and removed, as the reader\'s own setting')
 
     // Schedule a meeting from the free stretch: the request the page sends.
+    await goto(page, `/calendar?tab=team&day=${dayKey}`)
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-free-row .tcal-free').length === 1)
     let meeting = null
     await page.route('**/api/v1/comms/calendar/meetings', async (route) => {
       meeting = route.request().postDataJSON()
@@ -542,7 +554,7 @@ try {
   // ── 390 px ──────────────────────────────────────────────────────────────
   {
     const { context, errors, page } = await open({ width: 390 })
-    await goto(page, `/calendar?day=${dayKey}`)
+    await goto(page, `/calendar?tab=team&day=${dayKey}`)
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
     await page.locator('.tcal[data-layout="single"] .tcal-grid').waitFor()
     await row(page, 'Jana').locator('.tcal-block').first().waitFor()
@@ -578,29 +590,30 @@ try {
     await other.click()
     await page.waitForFunction((shown) => new URL(location.href).searchParams.get('day') !== shown, dayKey)
     assert.equal(await page.locator('.tcal-daystrip-day[aria-pressed="true"]').count(), 1)
-    await goto(page, `/calendar?day=${dayKey}`)
+    await goto(page, `/calendar?tab=team&day=${dayKey}`)
     await row(page, 'Jana').locator('.tcal-block').first().waitFor()
-    // The controls sit in even rows, each the full width of its half.
+    // The controls fill their rows: the view, then length and people side by side, then the meeting.
     const controls = await page.locator('.tcal-controls > *').evaluateAll((items) => items.map((item) => {
       const box = item.getBoundingClientRect()
       return { left: Math.round(box.left), width: Math.round(box.width), top: Math.round(box.top) }
     }))
     assert.equal(controls.length, 4)
     const even = (left, right) => Math.abs(controls[left].width - controls[right].width) <= 2
-    assert.ok(even(0, 1) && even(2, 3), 'two even columns')
-    const level = (left, right) => controls[left].top === controls[right].top
-    assert.ok(level(0, 1) && level(2, 3) && controls[2].top > controls[0].top, 'in two rows')
-    // The reader's own hours fit the width.
-    await page.locator('.tcal-hours').scrollIntoViewIfNeeded()
-    const hoursFit = await page.locator('.weekly-hours-day').evaluateAll((rows) => rows.every((entry) =>
-      entry.scrollWidth <= entry.clientWidth + 1 && entry.getBoundingClientRect().right <= window.innerWidth))
-    assert.ok(hoursFit, 'the working hours fit a phone')
-    await shot(page, '390-own-hours', false)
+    assert.ok(even(0, 3) && even(1, 2) && controls[0].width > controls[1].width * 2, 'a whole row, or an even half of one')
+    const tops = controls.map((control) => control.top)
+    assert.ok(tops[1] === tops[2] && tops[0] < tops[1] && tops[2] < tops[3], 'in three rows')
     await page.locator('.tcal-toolbar').scrollIntoViewIfNeeded()
     await page.getByRole('radio', { name: en.view.week }).click()
     await page.locator('.tcal-grid[data-view="week"]').waitFor()
     assert.ok((await sizes()).whole >= 7 * 196, 'a week gives each day room, and scrolls')
     await shot(page, '390-week')
+    // The reader's own hours, under Set up, fit the width.
+    await goto(page, '/calendar?tab=setup')
+    await page.locator('.tcal-hours').scrollIntoViewIfNeeded()
+    const hoursFit = await page.locator('.weekly-hours-day').evaluateAll((rows) => rows.every((entry) =>
+      entry.scrollWidth <= entry.clientWidth + 1 && entry.getBoundingClientRect().right <= window.innerWidth))
+    assert.ok(hoursFit, 'the working hours fit a phone')
+    await shot(page, '390-own-hours', false)
     assert.deepEqual(errors, [])
     await close(context)
     check('390 px: names stay put above lanes that scroll sideways, even controls, own hours fit, no page sideways scroll')
@@ -609,7 +622,7 @@ try {
   // ── Czech ───────────────────────────────────────────────────────────────
   {
     const czech = await open({ width: 1280, language: 'cs' })
-    await goto(czech.page, `/calendar?day=${dayKey}`)
+    await goto(czech.page, `/calendar?tab=team&day=${dayKey}`)
     await czech.page.getByRole('heading', { level: 1, name: cs.title }).waitFor()
     await row(czech.page, 'Tomas').getByText(cs.row.hidden).waitFor()
     assert.ok(await czech.page.locator('.tcal-free-row').getByText(cs.freeTime.title).isVisible())
@@ -622,11 +635,11 @@ try {
   // ── Doorways ────────────────────────────────────────────────────────────
   {
     const doorway = await open({ width: 1280 })
-    // Mail is a Clients page the Clients introduction never covers, like the calendar itself.
-    await goto(doorway.page, '/mail')
+    // Another part of the calendar: a page of the Clients section that its introduction never covers.
+    await goto(doorway.page, '/calendar?tab=setup')
     const calendarsToggle = doorway.page.getByRole('button', { name: sidebar.calendars, exact: true })
     const calendarsMenu = doorway.page.locator('#sidebar-nav-calendars')
-    const overview = calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true })
+    const overview = calendarsMenu.getByRole('link', { name: sidebar.calendarTeam, exact: true })
     await calendarsToggle.waitFor()
     assert.equal(await calendarsToggle.evaluate((button) => button.closest('section').nextElementSibling
       ?.querySelector('.sidebar-menu-header [data-menu-part="label"]')?.textContent), 'Outbox')
@@ -643,10 +656,9 @@ try {
     assert.equal(await calendarsToggle.getAttribute('aria-expanded'), 'false')
     await calendarsToggle.click()
     await overview.click()
-    await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
-    await doorway.page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    assert.equal(await calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true })
-      .getAttribute('aria-current'), 'page')
+    await doorway.page.waitForURL(`${ADMIN_URL}/calendar?tab=team`)
+    await doorway.page.locator('.tcal-grid[data-view="day"]').waitFor()
+    assert.equal(await overview.getAttribute('aria-current'), 'page')
     // The reader's own account is listed below it, and opens their own week.
     const ownAccount = calendarsMenu.getByRole('link', { name: `owner@${SUFFIX}`, exact: true })
     await ownAccount.click()
@@ -655,22 +667,21 @@ try {
     assert.equal(await doorway.page.locator('.tcal-row[data-self]').count(), 1)
     assert.equal(await doorway.page.locator('.tcal-row[data-state]').count(), 1, 'their own row alone')
     assert.equal(await ownAccount.getAttribute('aria-current'), 'page')
-    assert.equal(await calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true })
-      .getAttribute('aria-current'), null, 'one row is current at a time')
+    assert.equal(await overview.getAttribute('aria-current'), null, 'one row is current at a time')
     await doorway.page.mouse.move(700, 600)
     await doorway.page.waitForTimeout(400)
     await shot(doorway.page, '1280-menu-account')
     await doorway.page.locator('.tcal-focus').getByRole('button', { name: en.nessie.showAll }).click()
-    await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
+    await doorway.page.waitForURL(`${ADMIN_URL}/calendar?tab=team`)
     await doorway.page.locator('.tcal-grid[data-view="day"]').waitFor()
-    check('the Clients sidebar has Calendars: Overview opens the page, and an own account opens the reader\'s week')
+    check('the Clients sidebar has Calendars: Team opens the page, and an own account opens the reader\'s week')
 
     await goto(doorway.page, '/settings/accounts?tab=mail')
     const panel = doorway.page.locator('section[aria-labelledby="calendar-sharing-title"]')
     await panel.getByRole('heading', { name: sharing.title }).waitFor()
     assert.equal(await panel.getByRole('radio').count(), 4, 'four levels, from guests to nothing')
     await panel.locator('[data-calendar-doorway]').click()
-    await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
+    await doorway.page.waitForURL(`${ADMIN_URL}/calendar?tab=team`)
     check('Settings › Connected accounts › Email offers four levels and opens the team\'s calendar')
 
     // A doorway elsewhere asks for a meeting once, with its guest.
@@ -700,13 +711,20 @@ try {
     check('the real API: a calendar kept in Nessie makes a person\'s time known, under their own choice')
 
     const { context, errors, page } = await open({ width: 1280 })
-    await goto(page, `/calendar?day=${dayKey}`)
+    await goto(page, `/calendar?tab=team&day=${dayKey}`)
     await row(page, 'Eva').locator('.tcal-block[data-kind="busy"]').waitFor()
     assert.equal(await row(page, 'Eva').getAttribute('data-state'), 'shown')
     assert.ok(await page.locator('.tcal-free-row').getByText(
       en.freeTime.checked.replace('{{checked}}', '5').replace('{{total}}', '7')).isVisible(), 'Eva is counted now')
+    // Calendars are kept under Set up; their events are drawn on the Team tab.
     const section = page.locator('[data-nessie-calendars]')
-    await section.scrollIntoViewIfNeeded()
+    const toTeam = async () => {
+      await page.getByRole('tab', { name: plan.tab.team, exact: true }).click()
+      await page.locator('.tcal-grid').waitFor()
+      if (new URL(page.url()).searchParams.get('day') !== dayKey) await goto(page, `/calendar?tab=team&day=${dayKey}`)
+    }
+    await goto(page, `/calendar?tab=setup&part=calendars&day=${dayKey}`)
+    await section.waitFor()
     assert.ok(await section.getByText(en.nessie.none).isVisible())
     assert.equal(await section.getByRole('button', { name: en.nessie.keepOwn }).count(), 0,
       'the reader has a provider calendar, so is not offered one of their own here')
@@ -714,17 +732,19 @@ try {
     // A team calendar: created, and at once a row above the people.
     await section.getByPlaceholder(en.nessie.name).fill('Journey holidays')
     await section.getByRole('button', { name: en.nessie.create }).click()
+    await section.locator('.tcal-calendars-list').getByText('Journey holidays').waitFor()
+    await toTeam()
     const lane = page.locator('.tcal-calendar-row', { hasText: 'Journey holidays' })
     await lane.waitFor()
     assert.ok(await lane.getByText(en.nessie.kind.team).isVisible())
 
     // An event that names Eva and Jana, opened from the row's plus.
     await lane.getByRole('button', { name: en.nessie.addEventTo.replace('{{name}}', 'Journey holidays') }).click()
-    const dialog = page.getByRole('dialog', { name: en.nessie.event.new })
+    const dialog = page.getByRole('dialog', { name: plan.new.event })
     await dialog.waitFor()
-    await dialog.getByLabel(en.nessie.event.title).fill('Offsite')
+    await dialog.getByLabel(plan.field.title).fill('Offsite')
     // People are typed and picked, as the recipients of a message are.
-    const toField = dialog.getByLabel(en.nessie.event.to, { exact: true })
+    const toField = dialog.getByLabel(plan.field.who, { exact: true })
     for (const name of ['Eva', 'Jan']) {
       await toField.fill(name)
       await dialog.locator('button', { hasText: name }).first().waitFor()
@@ -733,7 +753,7 @@ try {
     assert.equal(await dialog.getByRole('checkbox').count(), 3, 'no checkbox per person: all day, everyone, away')
     await page.waitForTimeout(300)
     await shot(page, '1280-nessie-event-dialog', false)
-    await dialog.getByRole('button', { name: en.nessie.event.save }).click()
+    await dialog.getByRole('button', { name: plan.save.publish, exact: true }).click()
     await dialog.waitFor({ state: 'detached' })
     await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).waitFor()
     // It takes Eva's time, with its title: it is the team's own calendar. Nobody else's row changes.
@@ -752,11 +772,11 @@ try {
     await page.getByRole('button', { name: sidebar.calendars, exact: true }).click()
     const menuRow = page.locator('#sidebar-nav-calendars').getByRole('link', { name: 'Journey holidays', exact: true })
     await menuRow.click()
-    await page.waitForURL(`${ADMIN_URL}/calendar?calendar=${journeyCalendar.id}&view=week`)
+    await page.waitForURL(`${ADMIN_URL}/calendar?tab=team&calendar=${journeyCalendar.id}&view=week`)
     await page.locator('.tcal-focus').getByText('Journey holidays').waitFor()
     assert.equal(await menuRow.getAttribute('aria-current'), 'page')
     // On the day of its event: its own lane, the two people the event names, and no "Free for all".
-    await goto(page, `/calendar?day=${dayKey}&calendar=${journeyCalendar.id}`)
+    await goto(page, `/calendar?tab=team&day=${dayKey}&calendar=${journeyCalendar.id}`)
     await page.locator('.tcal-focus').getByText('Journey holidays').waitFor()
     await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).waitFor()
     assert.equal(await page.locator('.tcal-calendar-row').count(), 1)
@@ -770,7 +790,7 @@ try {
     assert.equal(await page.locator('.tcal-row[data-state]').count(), 7)
     check('1280 px: the menu lists the calendar, and its row shows that calendar alone until Show all calendars')
 
-    // Its block shows its card on hover and its details on press; Edit is in the details.
+    // Its block shows its card on hover and its details on press; Open leads to its own page, where it is changed.
     await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).hover()
     await page.locator('.tcal-hover').getByText('Offsite').waitFor()
     assert.equal(await page.locator('.tcal-hover .tcal-card-face').count(), 2, 'the two people it names')
@@ -778,32 +798,35 @@ try {
     await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).click()
     const eventDetails = page.locator('.tcal-details')
     assert.deepEqual((await eventDetails.locator('.tcal-card-name').allTextContents()).sort(), ['Eva', 'Jana'])
-    await eventDetails.getByRole('button', { name: en.nessie.event.edit }).click()
-    const editing = page.getByRole('dialog', { name: en.nessie.event.edit })
-    await editing.getByLabel(en.nessie.event.title).fill('Offsite, moved')
-    await editing.getByRole('button', { name: en.nessie.event.save }).click()
+    await eventDetails.getByRole('button', { name: en.nessie.event.open, exact: true }).click()
+    await page.waitForURL(`${ADMIN_URL}/calendar/events/${offsite.id}`)
+    await page.getByRole('button', { name: plan.edit.edit, exact: true }).click()
+    const editing = page.getByRole('dialog', { name: plan.edit.event })
+    await editing.getByLabel(plan.field.title).fill('Offsite, moved')
+    await editing.getByRole('button', { name: plan.save.save, exact: true }).click()
     await editing.waitFor({ state: 'detached' })
-    await lane.locator('.tcal-calendar-event', { hasText: 'Offsite, moved' }).waitFor()
-    await lane.locator('.tcal-calendar-event').click()
-    await eventDetails.getByRole('button', { name: en.nessie.event.edit }).click()
-    await editing.getByRole('button', { name: en.nessie.event.remove }).click()
-    await editing.getByText(en.nessie.event.removeAsk).waitFor()
-    await editing.getByRole('button', { name: en.nessie.remove, exact: true }).click()
-    await editing.waitFor({ state: 'detached' })
-    await page.waitForFunction(() => document.querySelectorAll('.tcal-calendar-event').length === 0)
+    await page.getByRole('heading', { level: 1, name: 'Offsite, moved' }).waitFor()
+    await page.getByRole('button', { name: plan.edit.remove, exact: true }).click()
+    await page.getByText(plan.edit.removeTold).waitFor()
+    await page.getByRole('dialog').or(page.getByRole('alertdialog')).getByRole('button', { name: plan.edit.remove, exact: true }).click()
+    await page.waitForURL(/\/calendar\?tab=mine|\/calendar$/u)
+    await goto(page, `/calendar?tab=team&day=${dayKey}`)
+    await page.locator('.tcal-calendar-row').first().waitFor()
+    assert.equal(await page.locator('.tcal-calendar-event').count(), 0)
     assert.equal(await prisma.nessieCalendarEvent.count({ where: { teamId, title: { startsWith: 'Offsite' } } }), 0)
 
     // The calendar itself: a new name, then removal after a question.
-    await section.scrollIntoViewIfNeeded()
+    await goto(page, `/calendar?tab=setup&part=calendars&day=${dayKey}`)
+    await section.waitFor()
     const listed = section.locator('.tcal-calendars-list > li')
     await listed.getByRole('button', { name: en.nessie.rename }).click()
     await listed.getByLabel(en.nessie.name).fill('Journey team')
     await listed.getByRole('button', { name: en.nessie.save }).click()
-    await page.locator('.tcal-calendar-row', { hasText: 'Journey team' }).waitFor()
+    await listed.getByText('Journey team').waitFor()
     await listed.getByRole('button', { name: en.nessie.remove, exact: true }).click()
     await listed.getByText(en.nessie.removeAsk.replace('{{name}}', 'Journey team')).waitFor()
     await listed.getByRole('button', { name: en.nessie.removeConfirm }).click()
-    await page.waitForFunction(() => document.querySelectorAll('.tcal-calendar-row').length === 0)
+    await listed.waitFor({ state: 'detached' })
     assert.equal(await prisma.nessieCalendar.count({ where: { teamId, ownerKind: 'team' } }), 0)
     assert.deepEqual(errors, [])
     await close(context)
@@ -815,6 +838,14 @@ try {
   const expected = ['Jana', 'Petr', 'Lucie', 'Marek', 'Eva', 'Tomas']
   assert.equal([...seen].filter((name) => !expected.includes(name)).length, 1, 'only the reader besides the six')
   check('every week read named only this team\'s people')
+} catch (error) {
+  // What was on screen when it stopped, beside the pictures of what passed.
+  const pages = browser.contexts().flatMap((context) => context.pages())
+  for (const [index, page] of pages.entries()) {
+    console.error(`  ✗ at ${page.url()}`)
+    await page.screenshot({ path: resolve(evidence, `failed-${index}.png`) }).catch(() => {})
+  }
+  throw error
 } finally {
   if (session) await cleanup(prisma, session).catch((error) => console.error('cleanup failed', error))
   await prisma.$disconnect()

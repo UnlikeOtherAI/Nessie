@@ -389,7 +389,7 @@
         "agentsRead": "Agjentët që mund të shihni, si është konfiguruar secili dhe cilëve nën-agjentë u jep punë secili",
         "agentsWrite": "Krijoni dhe menaxhoni agjentë, përfshirë aftësitë, nën-agjentët, kanalet, nxitësit dhe mjetet. Redaktoni <code>AGENTS.md</code> dhe <code>personality.md</code> për agjentët që keni aktualisht leje të redaktoni. Publikimi kërkon miratim.",
         "calendarRead": "Kalendari i ekipit tuaj sa shihet nga secili person, kur njerëzit janë të lirë bashkë, dhe orari juaj i punës dhe mungesat",
-        "calendarWrite": "Ndrysho disponueshmërinë dhe dukshmërinë, planifiko takime që ftojnë mysafirë, si dhe krijo, përpuno ose fshi kalendari dhe ngjarje të ruajtura në Nessie.",
+        "calendarWrite": "Ndrysho disponueshmërinë dhe dukshmërinë, planifiko takime që ftojnë mysafirë, krijo, përpuno ose fshi kalendari dhe ngjarje të ruajtura në Nessie, si dhe planifiko turnet dhe udhëtimet për personat e përfshirë në to.",
         "codingSessionsRead": "Lexo bisedat e kodimit dhe skedarët e lejuar në kompjuterët e lidhur, shqyrto preferencat e modeleve në Zhvillim dhe lexo përmbledhjet e retrospektivave inxhinierike të mbështetura në gjurmë.",
         "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, përditëso preferencat e modeleve në Zhvillim aty ku lejohet, kërko importe të ruajtura dhe revoko lejimet e importit. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë.",
         "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve. Parashikoni skedarët CSV të bankës, gjeni faturat përkatëse dhe shkarkoni raportet e ruajtura.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendari",
-          "covers": "Kush është i zënë, larg ose i lirë, orari yt dhe pushimet, takimet dhe kalendarët e Nessie."
+          "covers": "Kush është i zënë, larg ose i lirë, orari yt dhe pushimet, takimet, turnet dhe kalendarët e Nessie."
         },
         "clientsInbox": {
           "title": "Klientët: Kutia",

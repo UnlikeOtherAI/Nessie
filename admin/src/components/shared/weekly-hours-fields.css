@@ -1,13 +1,21 @@
-/* A week of hours: one row per day, then the time zone (WeeklyHoursFields). */
-.weekly-hours-days { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+/* A week of hours: one row per day, then the time zone (WeeklyHoursFields). The days share two columns, so on
+   a narrow card every time gives way by the same amount and the names stay whole. */
+.weekly-hours-days {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto);
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .weekly-hours-day {
   display: grid;
-  grid-template-columns: minmax(8.5em, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 8px;
   min-height: 36px;
 }
-.weekly-hours-times { display: inline-flex; align-items: center; gap: 6px; }
-.weekly-hours-time { width: 7.5em; padding-block: 4px; font-variant-numeric: tabular-nums; }
-.weekly-hours-off { font-size: 13px; color: var(--tx3); }
+.weekly-hours-times { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.weekly-hours-time { flex: 0 1 7.5em; width: 7.5em; min-width: 0; padding-block: 4px; font-variant-numeric: tabular-nums; }
+.weekly-hours-off { justify-self: end; font-size: 13px; color: var(--tx3); }
 .weekly-hours-zone { display: grid; gap: 4px; font-size: 13px; color: var(--tx2); }

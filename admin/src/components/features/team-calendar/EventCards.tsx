@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next'
 import { Popover } from '../../overlays/Popover'
 import { EventCard, type EventCardModel } from './EventCard'
 
-/** One event a card can be shown for: what it says, the meeting it is (if on several rows), and its Edit. */
+/** One event a card can be shown for: what it says, the meeting it is (if on several rows), and its own page. */
 export type CardTarget = {
   model: EventCardModel
   /** The same on every row's block of one meeting: they are outlined together. */
   meeting?: string
-  /** Present when the reader may change it. */
-  onEdit?: () => void
+  /** Present for an event kept in Nessie: everything it is linked to, and changing it, are on its page. */
+  onOpen?: () => void
 }
 
 const HOVER_DELAY_MS = 140
@@ -99,7 +99,7 @@ const HoverCard = ({ hover }: { hover: NonNullable<EventCards['hover']> }) => {
   )
 }
 
-/** Draws the cards: the hover card while one is due, and the details popup with Edit where the reader may. */
+/** Draws the cards: the hover card while one is due, and the details popup with the way to the event's own page. */
 export const EventCardLayer = ({ cards }: { cards: EventCards }) => {
   const { t } = useTranslation('teamCalendar')
   const { open } = cards
@@ -117,10 +117,10 @@ export const EventCardLayer = ({ cards }: { cards: EventCards }) => {
         {open ? (
           <div className="tcal-details-body">
             <EventCard full model={open.model} />
-            {open.onEdit ? (
+            {open.onOpen ? (
               <button className="admin-button tcal-details-edit" type="button"
-                onClick={() => { const edit = open.onEdit; cards.close(); edit?.() }}>
-                {t('nessie.event.edit')}
+                onClick={() => { const go = open.onOpen; cards.close(); go?.() }}>
+                {t('nessie.event.open')}
               </button>
             ) : null}
           </div>

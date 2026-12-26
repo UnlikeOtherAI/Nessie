@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  defaultWorkingWeek,
   parseTimeOff,
   parseWorkingWeek,
   TIME_OFF_SETTING_KEY,
@@ -52,6 +54,32 @@ export const useSetWorkingHours = () => {
     }),
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: teamCalendarKeys.all }) },
   })
+}
+
+/** What this visit did about somebody's first hours: gave them, or was refused. Null when they had some. */
+export type FirstHours = 'given' | 'refused' | null
+
+/**
+ * A person who never set any hours gets the usual working week the first time
+ * they open the calendar, whichever part of it that is, so nobody is asked a
+ * question and nobody's free time is worked out from no hours at all.
+ */
+export const useFirstWorkingHours = (): FirstHours => {
+  const own = useOwnAvailability()
+  const save = useSetWorkingHours()
+  const [first, setFirst] = useState<FirstHours>(null)
+  const started = useRef(false)
+  useEffect(() => {
+    if (!own.isLoaded || own.hasHours || started.current) return
+    started.current = true
+    try {
+      void save.mutateAsync(defaultWorkingWeek()).then(() => setFirst('given')).catch(() => setFirst('refused'))
+    } catch {
+      // The team on screen changed under the write: nothing was sent, so the next render tries again.
+      started.current = false
+    }
+  }, [own.hasHours, own.isLoaded, save])
+  return first
 }
 
 /** Save the person's whole list of time off; an empty list clears the row. */

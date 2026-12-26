@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Halaman Kalender dengan kalender tim sebagai baris di atas orang-orang, berisi satu acara, dan acara yang sama pada baris orang yang disebutkannya.",
       "caption": "Kalender tim adalah baris di atas orang-orang. Acaranya memakan waktu dari orang-orang yang disebutkannya."
+    },
+    "calendarMine": {
+      "alt": "Minggu seseorang di halaman Kalender: rapat, sebuah shift dengan perjalanannya dan waktu yang disisihkan di jam-jam setiap hari, seberapa banyak setiap hari yang kosong, dan daftar tiket untuk direncanakan di sebelahnya.",
+      "caption": "Semua yang memakan waktu, dengan tiket yang masih membutuhkan sedikit waktu."
+    },
+    "calendarShifts": {
+      "alt": "Bagian Shift di halaman Kalender: satu baris untuk setiap orang dan satu kolom untuk setiap hari dalam seminggu, dengan shift yang menampilkan waktu, tempat, dan kru mereka, dua di antaranya berupa draf.",
+      "caption": "Satu minggu shift. Yang bergaris putus-putus adalah draf yang belum diberitahukan kepada siapa pun."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Untuk mengembalikan akses seseorang, pemilik atau admin menyalakan sakelar, membuka orang itu di <strong>Semua di organisasi</strong>, dan menekan <strong>Aktifkan lagi di organisasi</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Rencanakan hari, minggu, dan bulan Anda",
+      "text": [
+        "<strong>Milik saya</strong> pada <strong>Kalender</strong> mengumpulkan semua yang memakan waktu Anda di satu tempat: rapat dari Google atau Outlook, shift, perjalanan, waktu yang disisihkan, hari libur, dan tiket pada hari jatuh temponya. Setiap hari menunjukkan berapa banyak waktu kerja Anda yang masih kosong.",
+        "Apa yang Anda tambahkan di sini ada di kalender Anda sendiri. Tim Anda melihat Anda sibuk pada waktu itu, dan mereka hanya melihat isinya sejauh yang Anda pilih di bawah <strong>Atur</strong>."
+      ],
+      "steps": [
+        "Buka <strong>Klien</strong> dan tekan <strong>Hari Anda</strong> di bawah <strong>Kalender</strong>. Pilih <strong>Hari</strong>, <strong>Minggu</strong>, <strong>Bulan</strong> atau <strong>Daftar</strong>.",
+        "<strong>Untuk direncanakan</strong> memuat tiket Anda yang belum punya waktu yang disisihkan, yang terlambat lebih dulu. Seret satu ke sebuah jam, atau tekan <strong>Rencanakan waktu</strong> dan Nessie menawarkan jam kosong berikutnya.",
+        "Tekan jam kosong untuk menambahkan sesuatu: <strong>Waktu yang disisihkan</strong> untuk pekerjaan yang ingin Anda selesaikan, atau <strong>Acara</strong> untuk janji temu. Seret untuk memindahkannya, atau seret tepi bawahnya untuk memperpanjangnya.",
+        "Tekan apa saja untuk membukanya. Anda melihat tempat, orang, perjalanan, dan catatannya, dengan tautan ke proyek, tiket, dan pelanggannya."
+      ],
+      "after": [
+        "Shift yang diberikan seseorang kepada Anda menunggu di bawah <strong>Shift menunggu jawaban</strong>. Tekan <strong>Saya bisa</strong> atau <strong>Saya tidak bisa</strong>. Pada harinya, buka shift itu dan tekan <strong>Mulai</strong> dan <strong>Selesai</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Rencanakan shift, kru, dan perjalanan",
+      "text": [
+        "<strong>Shift</strong> untuk pekerjaan yang harus berada di suatu tempat pada waktu tertentu: teknisi pemasangan, sopir, pendamping perawatan, jadwal toko. Shift menentukan siapa yang berangkat, ke mana dan kapan, untuk proyek, tiket, atau pelanggan yang mana, kendaraan apa yang mereka pakai, dan bagaimana mereka sampai ke sana.",
+        "Shift yang Anda simpan sebagai draf tidak memakan waktu siapa pun, dan tidak ada yang diberi tahu. <strong>Terbitkan</strong> memberi tahu orang-orang di dalamnya, dan shift itu kemudian tampil di hari mereka sendiri."
+      ],
+      "steps": [
+        "Pada <strong>Kalender</strong>, tekan <strong>Atur</strong> dan tambahkan <strong>Kru</strong>, <strong>Tempat</strong>, dan <strong>Kendaraan dan ruang</strong>. Ini layak dilakukan untuk yang Anda pakai setiap minggu. Untuk selebihnya, tulis tempatnya dan pilih orangnya saat bekerja.",
+        "Tekan <strong>Shift</strong> lalu <strong>Shift baru</strong>. Beri judul dan waktu, pilih kru atau orang-orangnya, dan tentukan lokasinya.",
+        "Tambahkan hal lain yang dibutuhkannya. <strong>Perjalanan</strong> merencanakan pergi dan pulang. <strong>Kendaraan, ruang, dan peralatan</strong> menyimpan van untuknya. <strong>Proyek, tiket, atau pelanggan</strong> menautkannya ke pekerjaan. <strong>Ulangi</strong> membuatnya kembali setiap minggu, atau pada hari kerja dan hari libur bergantian.",
+        "Tekan <strong>Simpan sebagai draf</strong> selagi Anda masih merencanakan. Saat minggunya sudah benar, tekan <strong>Terbitkan</strong> di atasnya, dan semua orang diberi tahu sekali.",
+        "Lihat minggu yang sama menurut <strong>Orang</strong>, <strong>Kru</strong>, <strong>Proyek</strong>, <strong>Tempat</strong>, atau <strong>Kendaraan atau ruang</strong>. Seret shift ke hari lain atau baris lain untuk memindahkannya. <strong>Salin minggu ini</strong> merencanakan minggu-minggu berikutnya dengan cara yang sama."
+      ],
+      "after": [
+        "Nessie menandai hal yang layak diperiksa: seseorang di dua shift sekaligus, sedang cuti, atau di luar jam kerja, perjalanan yang terlalu singkat, istirahat yang kurang, van yang dipakai dua kali, atau orang yang terlalu sedikit. Nessie memperingatkan Anda dan tidak pernah menghentikan Anda.",
+        "Orang yang merencanakan shift diberi tahu ketika seseorang di dalamnya tidak bisa menjalankannya. Jika sebuah shift masih membutuhkan orang, siapa pun di tim dapat menekan <strong>Ambil shift ini</strong>.",
+        "Yang direncanakan untuk proyek, tiket, atau pelanggan juga tercantum di halamannya sendiri, di bawah <strong>Terjadwal</strong>."
+      ]
+    },
     "calendar": {
       "title": "Lihat siapa yang sedang bebas dan jadwalkan rapat",
       "text": [
-        "<strong>Kalender</strong> menampilkan waktu tim Anda dalam satu halaman: satu baris untuk setiap orang, dengan jam dalam sehari di sepanjang baris. Blok berwarna adalah waktu ketika orang itu sibuk. Waktu bergaris adalah waktu ketika mereka sedang cuti atau tidak bekerja. Blok hijau di baris pertama, <strong>Semua bebas</strong>, adalah waktu ketika semua orang di layar sedang bekerja dan bebas.",
+        "<strong>Tim</strong> pada <strong>Kalender</strong> menampilkan waktu tim Anda dalam satu halaman: satu baris untuk setiap orang, dengan jam dalam sehari di sepanjang baris. Blok berwarna adalah waktu ketika orang itu sibuk. Waktu bergaris adalah waktu ketika mereka sedang cuti atau tidak bekerja. Blok hijau di baris pertama, <strong>Semua bebas</strong>, adalah waktu ketika semua orang di layar sedang bekerja dan bebas.",
         "Setiap orang memilih apa yang dilihat tim dari kalendernya: <strong>Judul, tempat dan tamu</strong>, <strong>Judul dan tempat</strong>, <strong>Hanya sibuk</strong> atau <strong>Tidak ada</strong>. Tidak seorang pun dapat mengubah pilihan itu untuk orang lain, termasuk pemilik atau admin. Jam kerja dan waktu libur selalu ditampilkan."
       ],
       "steps": [
-        "Buka <strong>Klien</strong> lalu tekan <strong>Ikhtisar</strong> di bawah <strong>Kalender</strong>. Di bawah <strong>Kalender Anda</strong>, tekan <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong> agar waktu Anda sendiri juga ditampilkan. Akun Anda kemudian tercantum di bawah <strong>Kalender</strong>: tekan akun tersebut untuk membuka minggu Anda sendiri.",
-        "Pilih <strong>Hari</strong> atau <strong>Minggu</strong>. Tekan <strong>Semua orang</strong> untuk memilih orang yang ingin ditampilkan, atau tekan sebuah nama untuk melihat minggu orang tersebut.",
-        "Periksa <strong>Jam kerja Anda</strong>. Awalnya Senin sampai Jumat, 09.00 sampai 17.00: ubah jamnya, atau hapus centang pada hari yang tidak Anda kerjakan. Tambahkan hari libur di bawah <strong>Waktu libur</strong>. Jam kerja mengikuti zona waktu Anda.",
+        "Buka <strong>Klien</strong> dan tekan <strong>Tim</strong> di bawah <strong>Kalender</strong>. Untuk menampilkan waktu Anda sendiri juga, tekan <strong>Atur</strong> lalu <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong>. Akun Anda kemudian tercantum di bawah <strong>Kalender</strong>: tekan akun tersebut untuk membuka minggu Anda sendiri.",
+        "Pilih <strong>Hari</strong>, <strong>Minggu</strong> atau <strong>Bulan</strong>. Tampilan bulan menunjukkan seberapa penuh setiap hari dan siapa yang tidak hadir: tekan satu hari untuk melihat jamnya. Tekan <strong>Semua orang</strong> untuk memilih orang yang ingin ditampilkan, atau tekan sebuah nama untuk melihat minggu orang tersebut.",
+        "Di bawah <strong>Atur</strong>, periksa <strong>Jam kerja Anda</strong>. Awalnya Senin sampai Jumat, 09.00 sampai 17.00: ubah jamnya, atau hapus centang pada hari yang tidak Anda kerjakan. Tambahkan hari libur di bawah <strong>Waktu libur</strong>. Jam kerja mengikuti zona waktu Anda.",
         "Pilih lama rapat, <strong>30 menit</strong>, <strong>1 jam</strong> atau <strong>2 jam</strong>, lalu tekan blok hijau di <strong>Semua bebas</strong> atau tekan <strong>Jadwalkan rapat</strong>.",
         "Beri rapat judul, periksa tamunya, lalu tekan <strong>Buat dan undang</strong>. Rapat masuk ke kalender Anda sendiri, dan kalender Anda yang mengirim undangannya."
       ],
@@ -171,13 +214,13 @@
       "title": "Simpan kalender di Nessie",
       "text": [
         "Ada hal yang tidak ada di kalender Google atau Outlook siapa pun: hari libur perusahaan, jadwal siaga, ruang rapat, atau peluncuran. Simpan hal-hal itu di kalender di Nessie. <strong>Kalender tim</strong> untuk semua orang di tim, dan <strong>Kalender proyek</strong> untuk orang-orang dalam satu proyek.",
-        "Sebuah acara hanya memakan waktu dari orang-orang yang disebutkannya. Centang <strong>Semua orang di tim</strong> untuk hari libur perusahaan, atau jangan centang siapa pun untuk tanggal yang hanya berupa pengingat. Tidak ada yang dikirimi apa pun."
+        "Sebuah acara hanya memakan waktu dari orang-orang yang disebutkannya. Centang <strong>Semua orang di tim</strong> untuk hari libur perusahaan, atau jangan sebutkan siapa pun untuk tanggal yang hanya berupa pengingat. Tidak ada yang dikirimi apa pun."
       ],
       "steps": [
-        "Pada <strong>Kalender</strong>, gulir ke <strong>Kalender yang disimpan di Nessie</strong>. Ketik nama di bawah <strong>Kalender baru</strong>, pilih <strong>Seluruh tim</strong> atau sebuah proyek, lalu tekan <strong>Buat kalender</strong>.",
-        "Kalender muncul sebagai baris di atas orang-orang. Tekan tanda plus di samping namanya untuk menambahkan acara. Kalender ini juga tercantum di bawah <strong>Kalender</strong> pada menu: tekan di sana untuk melihat kalender tersebut saja.",
-        "Beri acara judul dan waktu, centang orang-orang yang waktunya dipakai, lalu tekan <strong>Simpan acara</strong>. Centang <strong>Mereka sedang cuti karena acara ini, seperti libur</strong> untuk menampilkan orang-orang itu sebagai sedang cuti.",
-        "Tekan sebuah acara untuk mengubah atau menghapusnya. Di samping nama kalender, <strong>Ganti nama</strong> memberinya nama baru, dan <strong>Hapus</strong> menghapusnya beserta acara-acaranya."
+        "Pada <strong>Kalender</strong>, tekan <strong>Atur</strong> lalu <strong>Kalender</strong>. Ketik nama di bawah <strong>Kalender baru</strong>, pilih <strong>Seluruh tim</strong> atau sebuah proyek, lalu tekan <strong>Buat kalender</strong>.",
+        "Pada <strong>Tim</strong>, kalender muncul sebagai baris di atas orang-orang. Tekan tanda plus di samping namanya untuk menambahkan acara. Kalender ini juga tercantum di bawah <strong>Kalender</strong> pada menu: tekan di sana untuk melihat kalender itu saja.",
+        "Beri acara judul dan waktu, tambahkan orang-orang yang waktunya dipakai, lalu tekan <strong>Terbitkan</strong>. Centang <strong>Orang-orang ini sedang cuti</strong> untuk libur, agar mereka tampil sebagai sedang cuti. Tekan <strong>Ulangi</strong> untuk sesuatu yang kembali setiap minggu atau bulan.",
+        "Tekan acara untuk membukanya, lalu <strong>Ubah</strong> atau <strong>Hapus</strong>. Di bawah <strong>Atur</strong>, <strong>Ganti nama</strong> memberi kalender nama baru, <strong>Hapus</strong> menghapusnya beserta acaranya, dan <strong>Siapa yang bisa mengubahnya</strong> membatasi kalender tim hanya untuk beberapa orang."
       ],
       "after": [
         "Tidak punya kalender Google atau Outlook? Tekan <strong>Simpan kalender Anda di Nessie</strong>. Tim Anda kemudian dapat melihat kapan Anda sibuk, sejauh yang Anda pilih, dan Anda dihitung dalam <strong>Semua bebas</strong>."

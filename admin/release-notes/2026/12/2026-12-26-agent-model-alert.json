@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "You hear about it when an agent's AI model stops answering",
+  "changes": [
+    "The owner of an agent now gets one notification when the agent's AI model stops answering, for example because the provider's account is out of credit. Before, an agent that worked on a schedule or on tickets went quiet and nothing said why.",
+    "The agent's About tab says so too, next to the choice of another model. Both disappear after the agent's next run that works."
+  ]
+}

@@ -2,14 +2,15 @@ import { useCallback, useMemo } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
 import { useTabParam } from '../../../navigation/useTabParam'
+import { planStep } from '../calendar/calendar-address'
 import {
   CALENDAR_VIEWS, DEFAULT_MEETING_LENGTH, peopleOfParam, type CalendarView, type MeetingLength,
 } from './calendar-address'
-import { addDays, dayKey, dayOfKey, startOfWeek } from './days'
+import { addDays, dayKey, dayOfKey, monthDays, startOfWeek, weekDays } from './days'
 
 /**
  * What the Calendar page shows, kept in its address so a link reopens the
- * same view: `view` (day or week), `day` (a local date; absent is today),
+ * same view: `view` (day, week or month), `day` (a local date; absent is today),
  * `people` (user ids; absent is everyone) and `calendar` (one calendar kept in
  * Nessie the page is narrowed to; absent is all). Each change replaces the entry, as
  * a tab change does: it alters what the screen shows, not where the reader is.
@@ -65,17 +66,13 @@ export const useCalendarAddress = (today: Date) => {
     })
   }, [today, write])
 
-  /** The local days on screen: the day, or its Monday-to-Sunday week. */
-  const days = useMemo(() => {
-    if (view === 'day') return [day]
-    const monday = startOfWeek(day)
-    return Array.from({ length: 7 }, (_, index) => addDays(monday, index))
-  }, [day, view])
+  /** The local days on screen: the day, its Monday-to-Sunday week, or its month. */
+  const days = useMemo(() => (view === 'day' ? [day] : view === 'week' ? weekDays(startOfWeek(day)) : monthDays(day)), [day, view])
   /** The instants the read covers: local midnight to local midnight. */
   const from = days[0]!.toISOString()
   const to = addDays(days[days.length - 1]!, 1).toISOString()
   const step = useCallback((direction: 1 | -1) => {
-    setDay(addDays(day, direction * (view === 'day' ? 1 : 7)))
+    setDay(planStep(view, day, direction))
   }, [day, setDay, view])
 
   return { view, setView, day, setDay, days, from, to, step, people, setPeople, openPersonWeek, show, calendar }

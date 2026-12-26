@@ -7,6 +7,7 @@
     "inProject": "V projektu",
     "inProjects": "V projektech",
     "modelUnavailable": "Jeho model již není k dispozici, takže nemůže zahájit novou práci.",
+    "modelFailing": "Jeho AI model neodpovídá, takže jeho práce selhává. Jakmile model zase funguje, pokračuje sám.",
     "needsAttention": "Vyžaduje pozornost",
     "noChannels": "Zatím ne v žádném kanálu, který můžete vidět. Přidejte jej do kanálu od členů tohoto kanálu.",
     "oneScheduleStopped": "Spouštěč přestal běžet.",

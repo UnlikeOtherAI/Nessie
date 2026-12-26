@@ -104,7 +104,7 @@ test('regular iOS builds hand over only Clients routes on the signed-in API audi
   })
   try {
     const shell = { app: 'nessie', platform: 'ios', chatApiOrigin: 'https://app.example', formFactor: 'phone',
-      nativeClients: ['dashboard', 'inbox', 'accounts', 'connect', 'crmSettings', 'settings', 'calendar', 'mail', 'connectedMail'] }
+      nativeClients: ['dashboard', 'inbox', 'accounts', 'connect', 'crmSettings', 'settings', 'calendarPlan', 'mail', 'connectedMail'] }
     const landscape = { ...shell, formFactor: 'large-phone-landscape' }
     const landscapePreview = { ...landscape, chatPreview: 2 as const }
     assert.deepEqual(nativeClientsSections(shell), new Set(shell.nativeClients))

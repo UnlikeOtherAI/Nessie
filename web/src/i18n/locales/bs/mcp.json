@@ -389,7 +389,7 @@
         "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
         "agentsWrite": "Kreirajte i upravljajte agentima, uključujući vještine, pod-agente, kanale, okidače i alate. Uredite <code>AGENTS.md</code> i <code>personality.md</code> agenata koje trenutno smijete uređivati. Objavljivanje zahtijeva odobrenje.",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
-        "calendarWrite": "Mijenjajte dostupnost i vidljivost, zakazujte sastanke koji uključuju goste te kreirajte, uređujte ili brišite kalendare i događaje pohranjene u Nessieju.",
+        "calendarWrite": "Mijenjajte dostupnost i vidljivost, zakazujte sastanke koji uključuju goste, kreirajte, uređujte ili brišite kalendare i događaje pohranjene u Nessieju, te planirajte smjene i putovanja za ljude koji su na njima.",
         "codingSessionsRead": "Čitajte razgovore o kodiranju i dopuštene datoteke na povezanim računarima, pregledajte Dev postavke modela i čitajte sažetke inženjerskih retrospektiva zasnovanih na tragovima.",
         "codingSessionsExecute": "Pokrenite i kontrolišite rad na kodiranju, ažurirajte Dev postavke modela gdje je dopušteno, zatražite sačuvane uvoze i opozovite dopuštenja za uvoz. Rad na kodiranju može mijenjati datoteke ili pokretati naredbe. Za čitanje historije potrebna je posebna dozvola.",
         "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata. Pregledajte bankovne CSV datoteke, pronađite odgovarajuće račune i preuzmite spremljene izvještaje.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendar",
-          "covers": "Ko je zauzet, odsutan ili slobodan, vaše radno vrijeme i odsustva, sastanci i kalendari Nessieja."
+          "covers": "Ko je zauzet, odsutan ili slobodan, vaše radno vrijeme i odsustva, sastanci, smjene i kalendari Nessieja."
         },
         "clientsInbox": {
           "title": "Klijenti: Pristigle poruke",

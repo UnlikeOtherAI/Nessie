@@ -39,6 +39,15 @@ class CalendarHoursTest {
     }
 
     @Test
+    fun onlyTheReaderWithoutHoursIsGivenTheUsualOnes() {
+        fun person(self: Boolean, hours: Any) = JSONObject().put("self", self).put("workingHours", hours)
+        fun missing(vararg people: JSONObject) = hoursAreMissing(JSONObject().put("people", JSONArray(people.toList())))
+        assertTrue(missing(person(true, JSONObject.NULL)))
+        assertFalse(missing(person(true, week), person(false, JSONObject.NULL)))
+        assertFalse("a week that does not name the reader says nothing", missing(person(false, JSONObject.NULL)))
+    }
+
+    @Test
     fun listsOnlyTimeOffThatHasNotEnded() {
         val entries = listOf("1970-01-02T00:00:00Z", "1970-01-05T00:00:00Z").map { JSONObject().put("end", it) }
         assertEquals(entries.drop(1), timeOffEndingAfter(entries, Date(2 * 86_400_000L)))

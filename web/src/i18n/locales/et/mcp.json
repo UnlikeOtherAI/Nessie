@@ -389,7 +389,7 @@
         "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
         "agentsWrite": "Loo ja halda agente, sealhulgas oskusi, alagentesid, kanaleid, käivitajaid ja tööriistu. Muuda nende agentide <code>AGENTS.md</code> ja <code>personality.md</code> faile, keda sul on praegu õigus muuta. Avaldamine nõuab heakskiitu.",
         "calendarRead": "Sinu meeskonna kalender niivõrd, kui iga inimene seda näitab, ajad, mil inimesed on koos vabad, ning sinu enda tööajad ja puhkus",
-        "calendarWrite": "Muuda saadavust ja nähtavust, planeeri kohtumisi, kuhu kutsutakse külalisi, ning loo, muuda või kustuta kalendreid ja üritusi, mis on salvestatud Nessiesse.",
+        "calendarWrite": "Muuda saadavust ja nähtavust, planeeri kohtumisi, kuhu kutsutakse külalisi, loo, muuda või kustuta kalendreid ja üritusi, mis on salvestatud Nessiesse, ning planeeri vahetusi ja sõite nendes osalevatele inimestele.",
         "codingSessionsRead": "Loe programmeerimisvestlusi ja lubatud faile ühendatud arvutites, vaata Dev mudeli eelistusi ning loe jäljepõhiste arenduse retrospektiivide kokkuvõtteid.",
         "codingSessionsExecute": "Käivita ja juhi programmeerimistööd, uuenda lubatud juhtudel Dev mudeli eelistusi, taotle säilitatud importe ja tühista impordiõigused. Programmeerimistöö võib muuta faile või käivitada käske. Ajaloo lugemiseks on vaja eraldi luba.",
         "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”. Vaata panga CSV-failide eelvaadet, leia sobivaid kviitungeid ja laadi alla salvestatud aruandeid.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalender",
-          "covers": "Kes on hõivatud, eemal või vabad, sinu tööajad ja puhkus, kohtumised ja Nessie kalendrid."
+          "covers": "Kes on hõivatud, eemal või vabad, sinu tööajad ja puhkus, kohtumised, vahetused ja Nessie kalendrid."
         },
         "clientsInbox": {
           "title": "Kliendid: postkast",

@@ -19,6 +19,7 @@ Bell doorway: desktop top bar, phone home header, account menu Alerts row ([nati
 |`budget_alert`|Active owners, once per budget/period/kind ([tech-and-run-budgets.md](tech-and-run-budgets.md))|
 |`clients_attention`|Channel managers/monitor while grant + cause hold; switch `pushClientsAttention` ([capability-health-alerts.md](capability-health-alerts.md))|
 |`executor_session`|Pairing owner (wait/turn/fail/close → Dev page); switch `pushCodingSessions` ([live sessions](../executor-protocol/live-sessions.md#alerts), [Dev section](dev-section.md#the-bell-and-the-push-switch))|
+|`agent_model_health`|Agent's owner, once until a run ends well again; opens the agent's page ([capability-health-alerts.md](capability-health-alerts.md#an-agents-ai-model))|
 |`billing_attention`|Reconciled from verified UOA credits projection; typed attention kind only. Omitted field leaves rows; `[]` clears team. Per-recipient/team generation token drops stale overlapping responses; failed newest read preserves state. Requires active team membership|
 |`billing_funding_request`|Written only after UOA authorizes & names recipients mapped to active org/team members. Uses `(user_id, event_key)` dedup + `billing_team_id`; no amount/card/UOA reason text in bell (Usage & billing owns remedy)|
 
@@ -70,6 +71,15 @@ Tests: `api/test/org-wide-mentions-postgres.test.ts`, `worker/test/mention-alert
 ## SMS application decisions
 
 `sms_application_decision` (`alertSmsApplicationDecision`, in status-change tx from sweep / Check status / callback) notifies latest `submission` actor on approve/reject/expire. Key: `sms-application-decision:<application>:<status>`. Links `sms_application_id` (cascade delete). Visible to org owner/admin in any team. Bell only (no push/realtime).
+
+## Planned work
+
+`calendar_shift` tells a person that shifts were published for them, or that one of
+theirs changed its time or place or was removed, and tells the planner that somebody declined. The row
+lasts while the event does and still names the reader, or while the reader is its
+planner; a removed shift's row keeps what it was
+(`packages/db/src/user-alert-calendar.ts`). It opens the event's own page. The
+rules are in [calendars kept in Nessie](nessie-calendars.md#the-bell).
 
 ## Supervisor concerns
 

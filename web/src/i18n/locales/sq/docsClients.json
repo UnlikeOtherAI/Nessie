@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendarët pranë bisedave tuaja",
     "items": [
-      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit.",
+      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong> për <strong>Ditët tuaja</strong>, <strong>Ekipi</strong> dhe <strong>Turnet</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit.",
       "Nën kalendarin, një listë shpjegon çfarë do të thotë secila ngjyrë.",
       "Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat."
     ]

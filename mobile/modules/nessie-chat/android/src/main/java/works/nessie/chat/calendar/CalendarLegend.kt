@@ -22,14 +22,17 @@ internal fun calendarEventTone(event: JSONObject): NessieTone = when {
 
 /**
  * What each colour in the day's rows means. The marks are the grid's own tones, so the two cannot differ.
- * The row of time everyone has free is drawn only while no single calendar is open.
+ * The row of time everyone has free is drawn only while no single calendar is open. A month draws how full
+ * a day is, not what is on it.
  */
 @Composable
-internal fun CalendarLegend(session: PageSession, showsFreeTime: Boolean) {
+internal fun CalendarLegend(session: PageSession, showsFreeTime: Boolean, isMonth: Boolean = false) {
     val marks = buildList {
-        add(NessieTone.Accent to "legend.titled")
-        add(NessieTone.Info to "busy")
-        add(NessieTone.Neutral to "legend.free")
+        add(NessieTone.Accent to if (isMonth) "legend.taken" else "legend.titled")
+        if (!isMonth) {
+            add(NessieTone.Info to "busy")
+            add(NessieTone.Neutral to "legend.free")
+        }
         add(NessieTone.Warning to "away")
         if (showsFreeTime) add(NessieTone.Success to "freeTime.title")
     }

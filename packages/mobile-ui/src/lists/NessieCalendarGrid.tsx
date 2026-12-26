@@ -1,17 +1,24 @@
-import { Pressable, StyleSheet, View } from 'react-native'
+import { useState } from 'react'
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { NessieLink } from '../actions/NessieButton'
 import { NessieText } from '../theme/primitives'
-import { toneFill, useNessiePalette } from '../theme/theme'
+import { toneFill, toneSoft, toneText, useNessiePalette } from '../theme/theme'
 import type { NessieTone } from '../theme/theme'
-import { size, space } from '../theme/tokens.generated'
+import { radius, size, space } from '../theme/tokens.generated'
 import { calendarTracks, visibleCalendarSpan } from './calendarTracks'
 import type { NessieCalendarSpan } from './calendarTracks'
 
 export type { NessieCalendarSpan } from './calendarTracks'
 export type NessieCalendarTick = { position: number; label: string }
+/**
+ * `label` is what a screen reader says. A block with a `title` is a card that shows it, with its `detail`
+ * beneath, once it is as wide as a finger; one without is a plain bar.
+ */
 export type NessieCalendarBlock = {
   span: NessieCalendarSpan
   label: string
+  title?: string
+  detail?: string
   tone?: NessieTone
   onPress?: () => void
 }
@@ -71,14 +78,19 @@ function CalendarLane({ lane, marks, now }: {
   now: number | undefined
 }) {
   const palette = useNessiePalette()
+  const { fontScale } = useWindowDimensions()
+  const [width, setWidth] = useState(0)
   const tracks = calendarTracks(lane.blocks ?? [])
+  // Two lines of a card, however large the text is.
+  const cardHeight = size.touchTarget * Math.max(1, fontScale)
   return (
     <View style={styles.grid}>
       {lane.label && lane.onLabelPress
         ? <NessieLink title={lane.label} onPress={lane.onLabelPress} />
         : lane.label ? <NessieText variant="captionStrong">{lane.label}</NessieText> : null}
       {lane.detail ? <NessieText variant="caption">{lane.detail}</NessieText> : null}
-      <View style={[styles.trackDirection, { backgroundColor: palette.surfacePressed }]}>
+      <View style={[styles.trackDirection, { backgroundColor: palette.surfacePressed }]}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {lane.working?.filter(visibleCalendarSpan).map((span, index) => (
           <View key={index} style={[styles.band, strip(span), { backgroundColor: palette.surface }]} />
         ))}
@@ -91,10 +103,13 @@ function CalendarLane({ lane, marks, now }: {
           <View style={[styles.band, { left: `${now * 100}%`, width: space.s2, backgroundColor: palette.accent }]} />
         ) : null}
         {(tracks.length ? tracks : [[]]).map((track, index) => (
-          <View key={index} style={styles.track}>
+          <View key={index}
+            style={{ height: track.some(({ title }) => title !== undefined) ? cardHeight : size.touchTarget }}>
             {track.map((block, blockIndex) => {
-              const color = toneFill(palette, block.tone ?? 'info')
-              const bar = <View style={{ height: space.s16, backgroundColor: color }} />
+              const bar = (
+                <CalendarBar block={block} isNamed={(Math.min(1, block.span.end) - Math.max(0, block.span.start))
+                  * width >= size.touchTarget} />
+              )
               const style = [styles.block, strip(block.span)]
               return block.onPress ? (
                 <Pressable key={blockIndex} style={style} accessibilityRole="button"
@@ -112,12 +127,38 @@ function CalendarLane({ lane, marks, now }: {
   )
 }
 
+function CalendarBar({ block, isNamed }: { block: NessieCalendarBlock; isNamed: boolean }) {
+  const palette = useNessiePalette()
+  const tone = block.tone ?? 'info'
+  if (block.title === undefined) {
+    return <View style={{ height: space.s16, backgroundColor: toneFill(palette, tone) }} />
+  }
+  return (
+    <View style={[styles.card, { backgroundColor: toneSoft(palette, tone) }]}>
+      <View style={[styles.edge, { backgroundColor: toneFill(palette, tone) }]} />
+      {isNamed ? (
+        <View style={styles.words}>
+          <NessieText variant="captionStrong" numberOfLines={1} tint={toneText(palette, tone)}>{block.title}</NessieText>
+          {block.detail ? (
+            <NessieText variant="caption" numberOfLines={1} tint={toneText(palette, tone)}>{block.detail}</NessieText>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
   grid: { gap: space.s4 },
   header: { minHeight: space.s24, direction: 'ltr', flexDirection: 'row' },
   trackDirection: { direction: 'ltr' },
   tick: { paddingHorizontal: space.s2 },
   band: { position: 'absolute', top: 0, bottom: 0 },
-  track: { height: size.touchTarget },
   block: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  card: {
+    flex: 1, flexDirection: 'row', marginVertical: space.s2, marginEnd: space.s2, borderRadius: radius.xs,
+    overflow: 'hidden',
+  },
+  edge: { width: space.s4 },
+  words: { flex: 1, justifyContent: 'center', paddingHorizontal: space.s4 },
 })

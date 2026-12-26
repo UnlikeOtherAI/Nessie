@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendoriai šalia jūsų pokalbių",
     "items": [
-      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą. Bendrinamas kalendorius rodo dalyvius.",
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>, skirtus <strong>Jūsų dienos</strong>, <strong>Komanda</strong> ir <strong>Pamainos</strong>. Skyrius pradžioje suskleistas, o jūsų pasirinkimą šis įrenginys įsimena. Bendrinamas kalendorius rodo dalyvius.",
       "Po kalendoriumi sąraše paaiškinama, ką reiškia kiekviena spalva.",
       "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių."
     ]

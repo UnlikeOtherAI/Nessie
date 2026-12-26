@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendáre vedľa vašich konverzácií",
     "items": [
-      "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. Zdieľaný kalendár zobrazí účastníkov.",
+      "Otvorte <strong>Calendars</strong> priamo nad <strong>Outbox</strong> pre <strong>Vaše dni</strong>, <strong>Tím</strong> a <strong>Smeny</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. Zdieľaný kalendár zobrazí účastníkov.",
       "Pod kalendárom je zoznam, ktorý vysvetľuje, čo znamená každá farba.",
       "Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár."
     ]
