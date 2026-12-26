@@ -10,11 +10,13 @@ import {
 import { sendBackOutboxItems } from '@nessie/team-admin'
 
 import { clientsReplyRunHolds } from '../../src/run/execute/clients-reply-setup.js'
+import { redactMessageContent } from '../../src/run/message-redaction.js'
 import {
   runClientsMessagePrepareTool,
   runClientsMessageReviseTool,
   runClientsOutboxReadTool,
 } from '../../src/run/pa-tools/clients-outbox-tool.js'
+import { truncateToolResult } from '../../src/run/tool-util.js'
 import { withOutreachAgent, type OutreachAgentFixture } from './outreach-agent-fixture.js'
 
 /*
@@ -88,6 +90,41 @@ databaseTest('preparing adds one message per person, sends nothing and keeps eve
       { messages: MESSAGES.slice(0, 2), idempotencyKey: 'different-chunk',
       requestId: items[0]!.requestId! })).outputPreview
     assert.match(replay, /Nothing new was added/u, 'the same run adds to its own request, without repeats')
+  })
+})
+
+databaseTest('a scheduled reader follows the screened Outbox cursor through equal-time drafts exactly once', async () => {
+  await withOutreachAgent(async (fixture) => {
+    const run = await context(fixture, { userId: null })
+    await runClientsMessagePrepareTool(run, { messages: MESSAGES, request: 'Daily batch' })
+    const where = { organizationId: fixture.organizationId, endpointId: fixture.smsEndpointId }
+    await fixture.prisma.outboxItem.updateMany({ where, data: { createdAt: new Date('2026-12-23T12:00:00Z') } })
+    const saved = await fixture.prisma.outboxItem.findMany({ where, select: { id: true, requestId: true } })
+    assert.equal(saved.length, MESSAGES.length)
+    const query = { view: 'to_review', requestId: saved[0]!.requestId, limit: 2 }
+    const read = async (cursor?: string) => {
+      const result = await runClientsOutboxReadTool(run, { ...query, cursor })
+      const page = JSON.parse(truncateToolResult(result.outputPreview).split('\n')[0]!) as {
+        items: { id: string }[]; nextCursor: string | null
+      }
+      if (page.nextCursor) {
+        const short = truncateToolResult(result.outputPreview, 512)
+        assert.ok(short.slice(0, 256).includes(page.nextCursor), 'the position survives a shortened preview')
+        const call = { toolCallId: 'next-page', toolName: CLIENTS_OUTBOX_READ_TOOL_ID,
+          arguments: { ...query, cursor: page.nextCursor } }
+        const message = { role: 'assistant' as const, content: null, toolCalls: [call] }
+        assert.deepEqual(redactMessageContent(message), message, 'the next call survives transcript redaction')
+      }
+      return page
+    }
+    const first = await read()
+    assert.equal(first.items.length, 2)
+    assert.ok(first.nextCursor)
+    await assert.rejects(runClientsOutboxReadTool(run, { ...query, view: 'sent', cursor: first.nextCursor }),
+      /another list or other filters/)
+    const last = await read(first.nextCursor)
+    assert.equal(last.nextCursor, null)
+    assert.deepEqual([...first.items, ...last.items].map(item => item.id).sort(), saved.map(item => item.id).sort())
   })
 })
 

@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { channelInTeamWhere } from '@nessie/db'
+import {
+  DEFAULT_CHANNEL_DECISION_POLICY, parseAgentId, parseUserId, type OrchestrateDecideJobPayload,
+} from '@nessie/schemas'
+import { HumanAuthorityDeferredError } from './human-authority.js'
 import { localFixtureAdmission } from './local-human-authority.fixture.js'
 
 import {
@@ -28,10 +33,7 @@ test('a personal-assistant DM always answers a human turn in the main chat', () 
 })
 
 test('a personal-assistant DM does not reply to an assistant-authored turn', () => {
-  assert.deepEqual(
-    resolveSystemDmDecisions('personal_assistant', 'assistant', [personalAssistant]),
-    [],
-  )
+  assert.deepEqual(resolveSystemDmDecisions('personal_assistant', 'assistant', [personalAssistant]), [])
 })
 
 test('shared channels remain on the model-judged engagement path', () => {
@@ -322,9 +324,7 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
       projectMember: { findMany: async () => [] },
       agent: { findMany: async () => [] },
       knowledgeSpace: { findMany: async () => [] },
-      // The claim/run/task/enqueue unit is `@nessie/db`'s and has its own
-      // Postgres suite; here it only has to record that a reply decision got
-      // as far as claiming a slot.
+      // Delegated turns below replace this counter with the pending-message writer.
       $transaction: async () => {
         transactions.push(1)
         return { kind: 'pended' as const }
@@ -365,4 +365,135 @@ test('the same turn in a General thread does reach the engagement model', async 
   await executeOrchestrateDecideJob(fixture.deps, fixture.payload)
 
   assert.deepEqual(fixture.modelCalls, ['chat'])
+})
+
+const admitUoaReader = (deps: OrchestrateDecideDeps, payload: OrchestrateDecideJobPayload) => {
+  payload.actorContext.actionContext.uoaIdentity = {
+    subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 3, assuranceCredentialId: MESSAGE_ID,
+  }
+  const decision = { status: 'allowed', recheckBy: null, entitlements: {
+    kind: 'uoa', userId: STARTER_ID, organizationId: ORGANIZATION_ID, organizationRole: 'admin',
+    teamIds: [TEAM_ID], teamRoles: { [TEAM_ID]: 'admin' },
+  } }
+  deps.humanAuthorityAdmission = Object.assign(async () => decision, {
+    prepare: async () => ({ decision, receipt: {} }), consume: async () => decision,
+  }) as unknown as OrchestrateDecideDeps['humanAuthorityAdmission']
+}
+
+for (const signIn of ['local', 'uoa']) {
+  test(`queued policy and mention windows recheck the ${signIn} author's room access`, async () => {
+    for (const policy of [true, false]) {
+      const { deps, payload: queued, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+      const payload = structuredClone(queued) as OrchestrateDecideJobPayload
+      if (!policy) payload.agentMentions = [{ type: 'agent', agentId: reporter.id }] as never
+      let roomReads = 0
+      if (signIn === 'uoa') admitUoaReader(deps, payload)
+      Object.assign(deps.prisma.channel, { findUnique: async () => ({
+        organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
+        decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: policy },
+      }) })
+      Object.assign(deps.prisma.thread, { findFirst: async () => { roomReads++; return null } })
+      Object.assign(deps.prisma.message, { findMany: async () => assert.fail('history read after room revocation') })
+      await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+      assert.equal(roomReads, 1)
+      assert.deepEqual(modelCalls, [])
+    }
+  })
+}
+
+test('a queued local mention cannot read history as another author', async () => {
+  const { deps, payload: queued, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+  const payload = structuredClone(queued) as OrchestrateDecideJobPayload
+  payload.agentMentions = [{ type: 'agent', agentId: reporter.id }] as never
+  payload.actorContext.actor.actorId = OTHER_MEMBER_ID
+  Object.assign(deps.prisma.message, { findMany: async () => assert.fail('history read under the wrong author') })
+  await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+  assert.deepEqual(modelCalls, [])
+})
+
+test('a delegated mention retains the sending agent and rechecks the recorded person, parent and room', async () => {
+  const parentId = '00000000-0000-4000-8000-0000000000b0'
+  for (const state of [
+    'valid', 'uoa', 'uoa-policy', 'unbound', 'wrong-agent', 'missing-parent', 'wrong-person', 'revoked-room',
+  ]) {
+    const { deps, payload: queued, transactions, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+    const payload = structuredClone(queued) as OrchestrateDecideJobPayload
+    const source = parseAgentId(researcher.id)
+    payload.actorContext.actor = { actorId: source, actorType: 'agent', roles: ['system'] }
+    payload.actorContext.actionContext.agentId = source
+    payload.actorContext.actionContext.effectiveUserId = parseUserId(STARTER_ID)
+    const target = state === 'unbound' ? OTHER_MEMBER_ID : reporter.id
+    payload.agentMentions = [{ type: 'agent', agentId: parseAgentId(target) }]
+    if (state === 'uoa' || state === 'uoa-policy') admitUoaReader(deps, payload)
+    if (state === 'uoa-policy') {
+      Object.assign(deps.prisma.channel, { findUnique: async () => ({
+        organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
+        decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
+      }) })
+      Object.assign(deps.prisma, {
+        agentBinding: { findMany: async () => [{ agentId: reporter.id, principalUserId: null }] },
+      })
+    }
+    const original = structuredClone(payload.actorContext)
+    let reads = 0
+    Object.assign(deps.prisma, { run: { findFirst: async ({ where }: { where: unknown }) => {
+      assert.deepEqual(where, { id: parentId, agentId: source,
+        agent: { organizationId: ORGANIZATION_ID, deletedAt: null, OR: [{ teamId: TEAM_ID }, { teamId: null }] },
+        thread: { channel: { organizationId: ORGANIZATION_ID, ...channelInTeamWhere(TEAM_ID, null) } } })
+      return state === 'missing-parent' ? null : { id: parentId }
+    } } })
+    Object.assign(deps.prisma.message, {
+      findUnique: async () => ({
+        id: MESSAGE_ID, role: 'user', rootMessageId: null, threadId: THREAD_ID,
+        basisScopes: [{ scopeType: 'user', scopeId: STARTER_ID }],
+        userId: state === 'wrong-person' ? OTHER_MEMBER_ID : STARTER_ID,
+        thread: { agentId: null, startedByUserId: null },
+        metadata: { delegatedFromRunId: parentId, delegatedByAgentId: state === 'wrong-agent' ? reporter.id : source },
+      }),
+      findMany: async () => { reads++; return [] },
+    })
+    if (state === 'revoked-room') Object.assign(deps.prisma.thread, { findFirst: async () => null })
+    if (state === 'unbound') {
+      await executeOrchestrateDecideJob(deps, payload)
+      assert.equal(reads, 0)
+      assert.equal(transactions.length, 0)
+      assert.deepEqual(modelCalls, [])
+    } else if (state === 'valid' || state === 'uoa' || state === 'uoa-policy') {
+      // Exercise dispatch and serialization. An occupied slot writes exactly the
+      // actor a later run will receive, even if the caller's input is untouched.
+      const pending: { actorContext: unknown; interactive: boolean; launchParentRunId: string }[] = []
+      const tx = {
+        $executeRaw: async () => 1, taskEvent: { findFirst: async () => null },
+        message: { findUniqueOrThrow: async () => ({ role: 'user',
+          metadata: { delegatedFromRunId: parentId, delegatedByAgentId: source } }) },
+        run: { findUnique: async () => ({ id: parentId }),
+          findFirst: async ({ where }: { where: { status?: unknown } }) => where.status ? { id: 'busy' } : null },
+        runThreadPendingMessage: { findFirst: async () => null,
+          create: async ({ data }: { data: typeof pending[number] }) => pending.push(data) },
+      }
+      Object.assign(deps.prisma, { $transaction: (work: (db: typeof tx) => Promise<unknown>) => work(tx) })
+      await executeOrchestrateDecideJob(deps, payload)
+      assert.ok(reads > 0)
+      assert.equal(pending.length, 1)
+      assert.equal(pending[0]!.interactive, false)
+      assert.equal(pending[0]!.launchParentRunId, parentId)
+      assert.deepEqual(pending[0]!.actorContext, original)
+    } else {
+      await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+      assert.equal(reads, 0)
+      assert.equal(transactions.length, 0)
+    }
+  }
+})
+
+test('a removed policy trigger finishes without reading history or retrying a deleted message', async () => {
+  const { deps, payload, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+  Object.assign(deps.prisma.channel, { findUnique: async () => ({
+    organizationId: ORGANIZATION_ID, type: 'standard',
+    decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
+  }) })
+  Object.assign(deps.prisma.message, { findUnique: async () => null,
+    findMany: async () => assert.fail('history read after trigger deletion') })
+  await executeOrchestrateDecideJob(deps, payload)
+  assert.deepEqual(modelCalls, [])
 })

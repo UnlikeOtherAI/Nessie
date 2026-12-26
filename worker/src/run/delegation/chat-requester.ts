@@ -39,8 +39,11 @@ export const delegatedDraftRequester = async (
   const assignment = await prisma.agentDelegation.findFirst({
     where: {
       organizationId, rootRunId, requestingUserId: userId, outcomeJobId: current.outcomeJobId,
+      // A temporary worker can share its parent’s agent ID. It cannot carry
+      // the proof. The original coordinator can still return from that worker.
       ...(current.delegationInvocationId
-        ? { id: current.delegationInvocationId, targetRunId: runId, targetAgentId: agentId, status: 'working' }
+        ? { id: current.delegationInvocationId, targetRunId: runId, targetAgentId: agentId, status: 'working',
+          kind: 'specialist', ...(!current.outcomeJobId ? { relationship: { enabled: true, organizationId } } : {}) }
         : { continuationRunId: runId, parentRunId: current.continuationOfRunId!, coordinatorAgentId: agentId,
           deliveredAt: { not: null } }),
       rootRun: {
@@ -51,7 +54,7 @@ export const delegatedDraftRequester = async (
         thread: { channel: buildAccessibleChannelWhere({ organizationId, teamId, userId }) },
       },
     },
-    select: { kind: true, coordinatorAgentId: true,
+    select: { coordinatorAgentId: true,
       rootRun: { select: { id: true, agentId: true, threadId: true, triggerMessageId: true,
         authorizationOrigin: true, outcomeJobId: true } } },
   })
@@ -65,7 +68,7 @@ export const delegatedDraftRequester = async (
   if (current.outcomeJobId) {
     // A typed acceptance carries ordinary authorship too. The job's approved
     // audience and action must constrain every turn, including a later reopen.
-    if (assignment.kind !== 'specialist' || !current.delegationInvocationId) return null
+    if (!current.delegationInvocationId) return null
     const chain = await readTurnChain(prisma, root.id)
     if (chain.length !== 1 || chain[0]!.drainedMessageIds.some(id => id !== messageId)
       || !turnLeadsToOwnMessage(chain, { ...proof, agentId: root.agentId })

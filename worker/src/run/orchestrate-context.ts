@@ -1,5 +1,5 @@
 import {
-  partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
+  consumeActorHumanAuthority, partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
   originalHumanAuthorId, type BasisScopeRow,
 } from '@nessie/runtime'
 import type { OrchestrateDecideJobPayload } from '@nessie/schemas'
@@ -7,6 +7,9 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { describeAttachments, loadMessageAttachments } from './message-attachments.js'
 import { engagementIdFor } from './orchestrate-candidates.js'
+import {
+  createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps,
+} from './human-authority.js'
 
 /**
  * Whose eyes a decision window is read through: the triggering person's live
@@ -15,28 +18,42 @@ import { engagementIdFor } from './orchestrate-candidates.js'
  * windows cannot disagree about what exists.
  */
 export const resolveDecisionViewer = async (
-  prisma: PrismaClient,
+  deps: WorkerHumanAuthorityDeps,
   actorContext: OrchestrateDecideJobPayload['actorContext'],
   channel: { id: string; organizationId: string },
   basis: readonly BasisScopeRow[],
-) => resolveDisclosureViewer(
-  prisma,
-  channel.organizationId,
-  actorContext.actionContext.effectiveUserId
-    ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined),
-  {
+) => {
+  const { prisma } = deps
+  const userId = actorContext.actionContext.effectiveUserId
+    ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined)
+  const teamId = await resolveChannelOwningTeamId(prisma, {
+    channelId: channel.id, organizationId: channel.organizationId,
+  })
+  if (userId) {
+    // A membership list can span teams with different roles. The captured
+    // authority belongs to exactly one of them, including for an org admin.
+    const capturedTeam = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (actorContext.tenant.organizationId !== channel.organizationId
+      || (teamId ? capturedTeam !== teamId : !!actorContext.actionContext.uoaIdentity)) {
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    // Queue JSON loses its receipt. Even a legacy payload without an identity
+    // must go through admission, which can distinguish UOA from local users.
+    const carried = await consumeActorHumanAuthority(prisma, actorContext)
+    if (carried.status === 'expired') await createWorkerHumanAuthority(deps, actorContext)()
+    else if (carried.status !== 'allowed') throw new HumanAuthorityDeferredError(carried.status)
+  }
+  const viewer = await resolveDisclosureViewer(prisma, channel.organizationId, userId, {
     agentId: actorContext.actor.actorType === 'agent'
       ? actorContext.actor.actorId
       : actorContext.actionContext.agentId,
-    // Read inside the team of the room being decided about.
-    teamId: await resolveChannelOwningTeamId(prisma, {
-      channelId: channel.id,
-      organizationId: channel.organizationId,
-    }),
+    teamId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     sourceActor: actorContext, requiredScopes: basis,
-  },
-)
+  })
+  if (userId && viewer.kind === 'denied') throw new HumanAuthorityDeferredError('denied')
+  return viewer
+}
 
 /**
  * A message can be nothing but a photo. Naming its files gives a judgement
@@ -58,7 +75,7 @@ export const loadAttachmentAnnotator = async (
 
 /** Loads the decision window once, under the triggering person's live visibility. */
 export const loadOrchestrationContext = async (
-  deps: { prisma: PrismaClient },
+  deps: WorkerHumanAuthorityDeps,
   payload: OrchestrateDecideJobPayload,
   channel: { organizationId: string; visibility?: string },
   replyRootContextId?: string,
@@ -92,7 +109,7 @@ export const loadOrchestrationContext = async (
   // windows disagreeing about what exists is its own defect. Withheld turns
   // are dropped rather than placeheld: there is no reader here to show a
   // placeholder to.
-  const viewer = await resolveDecisionViewer(deps.prisma, actorContext, {
+  const viewer = await resolveDecisionViewer(deps, actorContext, {
     id: payload.channelId, organizationId: channel.organizationId,
   }, recentDbMessages.flatMap(message => message.basisScopes ?? []))
   const visible = partitionByDisclosure(recentDbMessages, viewer).visible

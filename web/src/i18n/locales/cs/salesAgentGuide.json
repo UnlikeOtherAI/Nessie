@@ -249,7 +249,7 @@
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "Příprava neodesílá nic. K odeslání může číst každý v týmu, ale zprávy z něj může odeslat jen osoba, která na tom kanálu může odpovídat.",
+      "Příprava neodesílá nic. K odeslání může číst každý v týmu, ale zprávy z něj může odeslat jen osoba, která na tom kanálu může odpovídat. I u soukromého úkolu na kartě před schválením uvidíte, že si koncepty může přečíst celý tým.",
       "Výzkum agenta běží na jeho modelu a čerpá kredity vašeho týmu, pokud jeho model neběží na vašem počítači: viz <localModels>Modely AI na vašich vlastních počítačích</localModels>.",
       "Zprávy ve frontě K odeslání jsou určeny vždy jedné osobě. Chcete-li poslat stejnou zprávu celému seznamu, použijte dávku oslovení: viz <outreach>Oslovování a fronta K odeslání</outreach>.",
       "Agent čte K odeslání svých kanálů ve všech seznamech, včetně toho, co bylo odesláno, zda to dorazilo a zda zákazník odpověděl. Pro týdenní kontrolu záznamů klientů použijte soukromý plán. Jeho vlastník musí mít přístup k záznamům a schválit úkol i místo, kam agent výsledek pošle.",
