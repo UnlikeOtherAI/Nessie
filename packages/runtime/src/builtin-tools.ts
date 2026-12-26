@@ -104,7 +104,7 @@ export {
   APP_SEARCH_TOOL_ID,
 } from './builtin-app-setup-tools.js'
 export { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
-export { LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
+export { LIVE_PROGRESS_START_TOOL_ID, LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
 export {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,

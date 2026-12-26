@@ -69,12 +69,13 @@ try {
   stub = await startCardModel()
   stack = await startSupportStack(prisma, { ...modelEnv, NESSIE_EMBEDDING_BASE_URL: stub.url + '/v1' })
   const { seed } = stack
-  // A local model answers slower than a session lasts, so everybody signs in again for each request.
+  // A local model answers slower than a session lasts, so everybody signs in again for each case.
   const signedIn = (account) => signIn(account, seed.home, seed.organizationId)
   const rows = []
   for (const entry of CASES.filter((candidate) => !wanted || wanted.includes(candidate.id))) {
     const account = await addMember(await signedIn(seed.petra), `${entry.id}@example.test`, `Case ${entry.id}`)
-    const assistant = await personalAssistant(await signedIn(account))
+    const session = await signedIn(account)
+    const assistant = await personalAssistant(session)
     const { id: userId } = await prisma.user.findFirstOrThrow({
       where: { email: account.email }, select: { id: true } })
     const names = ['Move the invoices', 'Fix the login page', 'Write the price list'].slice(0, entry.count)
@@ -85,10 +86,10 @@ try {
         projectId: seed.home.projectId, title, status: index === 0 ? 'in_progress' : 'inbox' }, select: { id: true } }))
     }
     if (!entry.noPhone) {
-      await post('/api/v1/messaging/devices', await signedIn(account),
+      await post('/api/v1/messaging/devices', session,
         { platform: 'android', token: randomUUID(), liveProgress: {} })
     }
-    const { message } = await post(`/api/v1/messaging/threads/${assistant.thread.id}/messages`, await signedIn(account),
+    const { message } = await post(`/api/v1/messaging/threads/${assistant.thread.id}/messages`, session,
       { content: entry.text(names) })
     const result = await answered(entry.id, message, assistant.thread.id, userId)
     const [live] = result.live

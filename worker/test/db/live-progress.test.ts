@@ -229,7 +229,7 @@ runDatabaseTest('tickets count by themselves, and a ticket the person cannot rea
   const ticket = (title: string, projectId = fixture.projectId) => prisma.task.create({ data: {
     organizationId: fixture.organizationId, projectId, title, status: 'in_progress' } })
   const hidden = await prisma.project.create({ data: { name: 'Hidden', organizationId: fixture.organizationId,
-    teamId: fixture.teamId, visibility: 'private' } })
+    teamId: fixture.teamId, visibility: 'protected' } })
   const [one, two, secret] = [await ticket('Fix login'), await ticket('Fix logout'), await ticket('Secret', hidden.id)]
   await start({ ticketIds: [one.id, two.id, secret.id] })
   await sweep()

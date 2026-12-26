@@ -39,10 +39,11 @@ const setup = async (t: { after(fn: () => Promise<void>): void }) => {
 
   const phone = (userId = asker.id) => prisma.deviceToken.create({ data: { organizationId, userId,
     platform: 'android', token: randomUUID(), liveProgress: true } })
+  // One made for a person belongs to their own conversation with the agent, never to this room.
   const checklist = (data: { agentId?: string; principalUserId?: string; status?: 'completed' } = {}) => (
     prisma.agentTodo.create({ data: { organizationId, teamId: team.id, agentId: agent.id, title: 'Launch',
-      status: 'running', threadId: thread.id, ...data }, select: { id: true } }))
-  const ticket = (projectId = project.id, status: 'todo' | 'done' = 'todo') => prisma.task.create({ data: {
+      status: 'running', threadId: data.principalUserId ? null : thread.id, ...data }, select: { id: true } }))
+  const ticket = (projectId = project.id, status: 'inbox' | 'done' = 'inbox') => prisma.task.create({ data: {
     organizationId, projectId, title: 'Move the invoices', status }, select: { id: true } })
   const turn = (who: { interactive?: boolean; actorType?: 'user' | 'agent'; userId?: string } = {}) => {
     const { interactive = true, actorType = 'user', userId = asker.id } = who
@@ -107,7 +108,7 @@ runDatabaseTest('a ticket the person cannot open is named, and nothing starts', 
   const { prisma, organizationId, team, phone, ticket, turn, active } = await setup(t)
   await phone()
   const hidden = await prisma.project.create({ data: { name: 'Hidden', organizationId, teamId: team.id,
-    visibility: 'private' } })
+    visibility: 'protected' } })
   const [open, secret, done] = [await ticket(), await ticket(hidden.id), await ticket(undefined, 'done')]
   await assert.rejects(runLiveProgressStartTool(turn(), { ticketIds: [open.id, secret.id] }),
     (error: Error) => error.message.includes(secret.id) && !error.message.includes(open.id))

@@ -13,6 +13,9 @@ away, and Stop on the Android notification. Programs use `nessie_live_progress_l
 
 - An agent only says *what* to follow: `live_progress_start({ todoId })`, its own checklist, or
   `({ ticketIds })`, up to 50 tickets the person asking can read. It passes no words and sends no updates.
+- That tool is loaded from the start of every turn a person is there for (`holdStartupTools`,
+  `worker/src/run/execute/startup-tools.ts`). Left for the agent to search for, a request for live progress on three
+  tickets ended in a list of tickets, and one for a single ticket in a dashboard.
 - The worker reads that work again every 5 seconds (20 once nothing moved for 10 minutes) and sends what changed
   (`worker/src/control/live-progress/`). No model call, no schedule, and it goes on across runs and hand-offs.
 - `snapshot.ts` decides how far it is. A checklist: finished steps, plus the running step's own count. One ticket: its
