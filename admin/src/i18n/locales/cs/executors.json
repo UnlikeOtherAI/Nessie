@@ -21,21 +21,6 @@
     "end": "Ukončit",
     "endFailed": "Přístup k místním aplikacím se nepodařilo ukončit. Zkuste to znovu."
   },
-  "panel": {
-    "title": "Používání místních aplikací",
-    "description": "Kdo spustí místní aplikace v konverzaci, může je používat pro své vlastní zprávy až do konce přístupu. Ukončením zabráníte dalšímu použití.",
-    "loadError": "Používání místních aplikací se nepodařilo načíst.",
-    "loading": "Načítání místních aplikací…",
-    "limit": "Zobrazuje se {{count}} naposledy použitých.",
-    "agent": "Agent",
-    "conversation": "Konverzace",
-    "conversationMissing": "Konverzace, ke které nemáte přístup",
-    "person": "Osoba",
-    "lastUsed": "Naposledy použito",
-    "empty": "Na tomto počítači nikdo nepoužívá místní aplikace.",
-    "agentMissing": "Agent, ke kterému nemáte přístup",
-    "endForPerson": "Ukončit přístup k místním aplikacím pro osobu {{person}}"
-  },
   "standing": {
     "status": {
       "preparing": "Čeká na potvrzení",

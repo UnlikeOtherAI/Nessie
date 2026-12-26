@@ -95,7 +95,11 @@ struct AdminAgentOption: Hashable {
     key = AdminAgentModelKey(value)
     name = value["displayName"].text
     providerName = value["providerDisplayName"].text
-    note = value["description"].text
+    switch value["localRuntime"].text {
+    case "nessie_computer": note = adminText("settingsConnections.localInference.runtime.computer")
+    case "nessie_desktop": note = adminText("settingsConnections.localInference.runtime.desktop")
+    default: note = value["description"].text
+    }
     account = value["accountLabel"].text
     source = value["source"].text.isEmpty ? "ledger" : value["source"].text
     cli = value["localCliEngine"].text

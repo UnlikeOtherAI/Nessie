@@ -66,6 +66,12 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   teamCodex: z.literal(true).optional(),
   /** The computer a local model runs on, as its owner named it. */
   localComputerLabel: z.string().min(1).optional(),
+  /**
+   * A local model only: the app on the owner's computer that answers with it.
+   * A code, so each client says it in its reader's language; `description`
+   * says the same in English for phone apps that predate this field.
+   */
+  localRuntime: z.enum(['nessie_computer', 'nessie_desktop']).optional(),
 }).superRefine((value, context) => {
   const personal = value.source === 'personal_plan'
   if (personal && (value.provider !== 'executor/chatgpt' || !value.inferenceSource)) {

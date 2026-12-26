@@ -104,6 +104,8 @@ dbTest('existing failed host recovers only with independent organisation authori
     const options = await listLocalInferenceModelOptions(f.prisma, { organizationId: f.orgs[index]!,
       teamId: f.teams[index]!.id, userId: f.ownerId, config })
     assert.deepEqual(options.map(option => option.model), [name])
+    assert.deepEqual(options.map(option => [option.localRuntime, option.description]),
+      [['nessie_computer', 'Runs on your Nessie Computer.']], 'each client can say where it runs in its own language')
     assert.deepEqual(options.map(option => option.localManifestDigest), ['a'.repeat(64)],
       'selection retains the observed manifest binding alongside its endpoint-scoped routing ID')
     assert.deepEqual(options.map(option => option.displayName), [label],

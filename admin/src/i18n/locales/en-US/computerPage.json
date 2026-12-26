@@ -17,7 +17,31 @@
     "handshake_failed": "{{name}} started but could not connect. Check it on the computer.",
     "unsupported_platform": "{{name}} cannot run on this computer.",
     "not_probed": "{{name}} has not been checked yet.",
-    "unavailable": "{{name}} is unavailable. Check it on the computer."
+    "unavailable": "{{name}} is unavailable. Check it on the computer.",
+    "heading": "Local apps",
+    "note": "Status when the computer last checked in; it may have changed since.",
+    "noReport": "The computer has not reported whether these apps are available yet.",
+    "codingSessions": "Coding sessions",
+    "observed": "observed {{age}}",
+    "lastSeen": "last seen {{age}}",
+    "pairFirst": "Open Kelpie on this device to pair it before an agent can use it.",
+    "devicesUnchecked": "Nearby Kelpie devices have not been checked yet.",
+    "noDevices": "No nearby browsers found. Open Kelpie on the device you want to use.",
+    "missingFromReport": "This app is permitted, but the computer did not include it in its last update.",
+    "neverReported": "This app is permitted, but the computer has not reported its status yet.",
+    "badge": {
+      "available": "available",
+      "not_installed": "not installed",
+      "launch_failed": "launch failed",
+      "handshake_failed": "connection failed",
+      "unsupported_platform": "unsupported platform",
+      "not_probed": "not checked",
+      "unavailable": "unavailable",
+      "paired": "paired",
+      "pair": "pair on the device",
+      "missingFromReport": "not in the last report",
+      "neverReported": "never reported"
+    }
   },
   "back": "Back to Computers",
   "fallbackTitle": "Computer",
@@ -377,5 +401,34 @@
       "change": "That change could not be made. Try again.",
       "stale": "This changed while you were looking. The screen now shows the latest; choose again."
     }
+  },
+  "companion": {
+    "title": "Nessie Desktop companion",
+    "workspaceOnlyTitle": "This computer can pair for file review and drafts",
+    "intro": "Changes require confirmation on this computer. Files an agent reads are sent to Nessie and its model provider.",
+    "actionFailed": "Nessie Desktop could not complete that computer action.",
+    "menuBar": {
+      "title": "Nessie Computer on this Mac",
+      "open": "Open Nessie Computer",
+      "opening": "Opening…",
+      "choose": "Choose folders and programs in Nessie Computer.",
+      "supervising": "Nessie Computer is running this Mac. Use its menu bar icon to pause or resume it."
+    },
+    "stateLabel": "Computer:",
+    "folderLabel": "Folder:",
+    "finishConnecting": "Finish connecting this computer before starting it.",
+    "start": "Start computer",
+    "starting": "Starting…",
+    "stop": "Stop computer",
+    "stopping": "Stopping…",
+    "waitingToStop": "Waiting for the computer to stop…",
+    "settings": {
+      "menuBarApp": "Folders and programs are set only in Nessie Computer on this computer. Nessie manages who may use this computer.",
+      "desktop": "Agents can use only the folder chosen when this computer was connected in Nessie Desktop. To use another folder, forget the pairing and connect again. Nessie manages who may use this computer."
+    },
+    "forget": "Forget pairing on this computer",
+    "forgetting": "Forgetting…",
+    "forgetNote": "Removes this computer’s key and folder selection and permanently deletes local draft copies. The computer and its audit history remain in Nessie for its owner to revoke or retain.",
+    "notPaired": "This computer is not paired with this Nessie Desktop device."
   }
 }

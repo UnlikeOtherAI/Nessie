@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import i18n from '../../../i18n/i18n'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
@@ -10,7 +11,7 @@ import {
 import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
-import { executorObservedAge } from './executor-presentation'
+import { formatRelativeTime } from '../../../i18n/formatters'
 
 /**
  * What the daemon last said about each local MCP server its policy names, and
@@ -38,27 +39,34 @@ export type ExecutorLocalMcpPanelProps = {
   localMcp?: ExecutorLocalMcpReport
 }
 
+const text = (key: string, values?: Record<string, string>): string =>
+  i18n.t(`localApps.${key}`, { ns: 'computerPage', ...values })
+
+const ageOf = (timestamp: string): string => formatRelativeTime(timestamp, i18n.language)
+
 export const serverDisplayName = (server: string): string =>
   server === EXECUTOR_KELPIE_MCP_SERVER_NAME
     ? 'Kelpie'
-    : server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME ? 'Coding sessions' : server
+    : server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME ? text('codingSessions') : server
 
-const availabilityPill = (status: ExecutorLocalMcpStatus) => {
-  if (status.available) return <Pill size="sm" tone="success" uppercase={false}>available</Pill>
+/** The catalog names a reason the way the report does; anything else is plain "unavailable". */
+const unavailableReason = (status: ExecutorLocalMcpStatus): string => {
   switch (status.reason) {
     case 'not_installed':
-      return <Pill size="sm" tone="warning" uppercase={false}>not installed</Pill>
     case 'launch_failed':
-      return <Pill size="sm" tone="warning" uppercase={false}>launch failed</Pill>
     case 'handshake_failed':
-      return <Pill size="sm" tone="warning" uppercase={false}>connection failed</Pill>
     case 'unsupported_platform':
-      return <Pill size="sm" tone="warning" uppercase={false}>unsupported platform</Pill>
     case 'not_probed':
-      return <Pill size="sm" tone="muted" uppercase={false}>not checked</Pill>
+      return status.reason
     default:
-      return <Pill size="sm" tone="warning" uppercase={false}>unavailable</Pill>
+      return 'unavailable'
   }
+}
+
+const AvailabilityPill = ({ status }: { status: ExecutorLocalMcpStatus }) => {
+  const reason = status.available ? 'available' : unavailableReason(status)
+  const tone = status.available ? 'success' : reason === 'not_probed' ? 'muted' : 'warning'
+  return <Pill size="sm" tone={tone} uppercase={false}>{text(`badge.${reason}`)}</Pill>
 }
 
 /**
@@ -67,19 +75,8 @@ const availabilityPill = (status: ExecutorLocalMcpStatus) => {
  * nothing answered" sends them to open a browser — rendering them alike
  * would send half of them to the wrong one.
  */
-export const unavailableCopy = (status: ExecutorLocalMcpStatus): string => {
-  const name = serverDisplayName(status.server)
-  switch (status.reason) {
-    case 'not_installed':
-    case 'launch_failed':
-    case 'handshake_failed':
-    case 'unsupported_platform':
-    case 'not_probed':
-      return i18n.t(`localApps.${status.reason}`, { ns: 'computerPage', name })
-    default:
-      return i18n.t('localApps.unavailable', { ns: 'computerPage', name })
-  }
-}
+export const unavailableCopy = (status: ExecutorLocalMcpStatus): string =>
+  text(unavailableReason(status), { name: serverDisplayName(status.server) })
 
 const KelpieDeviceRow = ({ device }: { device: KelpieDevice }) => {
   return (
@@ -88,15 +85,15 @@ const KelpieDeviceRow = ({ device }: { device: KelpieDevice }) => {
         <span className="font-medium text-[color:var(--tx)]">{device.name}</span>
         {device.model ? <span className="text-[color:var(--tx3)]">{device.model}</span> : null}
         {device.paired
-          ? <Pill size="sm" tone="success" uppercase={false}>paired</Pill>
-          : <Pill size="sm" tone="accent" uppercase={false}>pair on the device</Pill>}
+          ? <Pill size="sm" tone="success" uppercase={false}>{text('badge.paired')}</Pill>
+          : <Pill size="sm" tone="accent" uppercase={false}>{text('badge.pair')}</Pill>}
       </div>
-      <p className="mt-0.5 text-[color:var(--tx3)]">
-        last seen <span title={device.lastSeenAt}>{executorObservedAge(device.lastSeenAt)}</span>
+      <p className="mt-0.5 text-[color:var(--tx3)]" title={device.lastSeenAt}>
+        {text('lastSeen', { age: ageOf(device.lastSeenAt) })}
       </p>
       {device.paired ? null : (
         <p className="mt-0.5 text-[color:var(--tx2)]">
-          Open Kelpie on this device to pair it before an agent can use it.
+          {text('pairFirst')}
         </p>
       )}
     </li>
@@ -108,14 +105,14 @@ const KelpieInventory = ({ status }: { status: ExecutorLocalMcpStatus }) => {
   if (!status.kelpieDevices) {
     return (
       <p className="mt-1 text-[color:var(--tx3)]">
-        Nearby Kelpie devices have not been checked yet.
+        {text('devicesUnchecked')}
       </p>
     )
   }
   if (status.kelpieDevices.length === 0) {
     return (
       <p className="mt-1 text-[color:var(--tx2)]">
-        No nearby browsers found. Open Kelpie on the device you want to use.
+        {text('noDevices')}
       </p>
     )
   }
@@ -130,9 +127,9 @@ const ServerStatusBlock = ({ status }: { status: ExecutorLocalMcpStatus }) => (
   <div className="border-b border-[color:var(--sep)] py-3 text-sm">
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-medium text-[color:var(--tx)]">{serverDisplayName(status.server)}</span>
-      {availabilityPill(status)}
+      <AvailabilityPill status={status} />
       <span className="text-[color:var(--tx3)]" title={status.observedAt}>
-        observed {executorObservedAge(status.observedAt)}
+        {text('observed', { age: ageOf(status.observedAt) })}
       </span>
     </div>
     {!status.available ? <p className="mt-1 text-[color:var(--tx2)]">{unavailableCopy(status)}</p> : null}
@@ -156,19 +153,21 @@ export const localAppStatus = ({
 }
 
 export const ExecutorLocalMcpPanel = (props: ExecutorLocalMcpPanelProps) => {
+  // Draws again when the person changes language; the words come from `text`.
+  useTranslation('computerPage')
   const { namedServers, statuses, unreported, localMcp } = localAppStatus(props)
   // A policy that fronts no server and a daemon with nothing to report leave
   // no decision here, so the section stays off the page entirely.
   if (namedServers.length === 0 && statuses.length === 0) return null
   return (
     <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
-      <SectionLabel size="sm">Local apps</SectionLabel>
+      <SectionLabel size="sm">{text('heading')}</SectionLabel>
       <p className="text-xs text-[color:var(--tx3)]">
-        Status when the computer last checked in; it may have changed since.
+        {text('note')}
       </p>
       {!localMcp ? (
         <p className="text-xs text-[color:var(--tx2)]">
-          The computer has not reported whether these apps are available yet.
+          {text('noReport')}
         </p>
       ) : null}
       {statuses.map((status) => (
@@ -177,15 +176,13 @@ export const ExecutorLocalMcpPanel = (props: ExecutorLocalMcpPanelProps) => {
       {unreported.map((name) => (
         <div className="border-b border-[color:var(--sep)] py-3 text-sm" key={name}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-[color:var(--tx)]">{name}</span>
+            <span className="font-medium text-[color:var(--tx)]">{serverDisplayName(name)}</span>
             <Pill size="sm" tone="muted" uppercase={false}>
-              {localMcp ? 'not in the last report' : 'never reported'}
+              {text(localMcp ? 'badge.missingFromReport' : 'badge.neverReported')}
             </Pill>
           </div>
           <p className="mt-1 text-[color:var(--tx2)]">
-            {localMcp
-              ? 'This app is permitted, but the computer did not include it in its last update.'
-              : 'This app is permitted, but the computer has not reported its status yet.'}
+            {text(localMcp ? 'missingFromReport' : 'neverReported')}
           </p>
         </div>
       ))}

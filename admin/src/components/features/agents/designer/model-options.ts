@@ -39,6 +39,18 @@ export const modelOptionLabel = (option: AgentModelOption): string => {
   return funding ? `${model} — ${funding}` : model
 }
 
+/**
+ * The option in a sentence. The server writes catalogue descriptions itself,
+ * but a model on the person's own computer arrives as a code, said here in
+ * their language.
+ */
+export const modelOptionDescription = (
+  option: Pick<AgentModelOption, 'description' | 'localRuntime'>,
+): string | undefined => option.localRuntime
+  ? i18n.t(option.localRuntime === 'nessie_desktop'
+    ? 'localInference.runtime.desktop' : 'localInference.runtime.computer', { ns: 'settingsConnections' })
+  : option.description
+
 // The model id repeats under the display name because that is the string the
 // run actually sends to Ledger; the catalogue description follows it when the
 // provider ships one.
@@ -48,7 +60,7 @@ export const modelOptionSubtitle = (option: AgentModelOption): string =>
     vendor: LOCAL_CLI_ENGINES[option.localCliEngine].vendor }) :
   [
     option.source === 'subscription' || option.displayName !== option.model ? option.model : undefined,
-    option.description,
+    modelOptionDescription(option),
     // Only when a person has linked two accounts at one provider does the
     // server send this; otherwise it would be noise beside every row.
     option.accountLabel,
@@ -97,7 +109,7 @@ export const modelOptionSearchText = (option: AgentModelOption): string =>
     option.displayName,
     option.model,
     option.providerDisplayName,
-    option.description ?? '',
+    modelOptionDescription(option) ?? '',
     option.accountLabel ?? '',
     // "Codex on Mac mini" is found by the computer's name too.
     option.localCliEngine ? option.localComputerLabel ?? '' : '',

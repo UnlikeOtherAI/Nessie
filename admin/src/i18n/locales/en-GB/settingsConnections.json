@@ -635,6 +635,10 @@
       "disconnectBody": "Agents will stop using {{engine}} on this computer. It stays disconnected until the computer is paired again.",
       "disconnectTitle": "Disconnect {{engine}}?",
       "sharedCapacity": "How many requests {{engine}} answers at the same time on this computer."
+    },
+    "runtime": {
+      "computer": "Runs on your Nessie Computer.",
+      "desktop": "Runs on your Nessie Desktop."
     }
   },
   "accountsPresentation": {
