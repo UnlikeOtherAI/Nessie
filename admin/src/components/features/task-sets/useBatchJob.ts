@@ -38,6 +38,8 @@ export function useBatchJob(taskSetId: string) {
   }, { replace: true, state })
   const editable = Boolean(set && ['draft', 'ready', 'paused', 'blocked'].includes(set.status)
     && !set.currentItemId)
+  // A finished job whose delivery is blocked keeps one field open: its receiver.
+  const receiverOnly = set?.status === 'completed' && set.deliveryStatus === 'blocked'
   const actions: PageHeaderButtonAction[] = []
   const addAction = (value: TaskSetAction['action'], label: string, primary = false) => actions.push({
     id: value, label, primary, priority: primary ? 100 : 70, disabled: action.isPending,
@@ -59,8 +61,8 @@ export function useBatchJob(taskSetId: string) {
   const processor = processors.data?.find((candidate) =>
     candidate.localInferenceBindingId && candidate.localInferenceBindingId === set?.processor.localInferenceBindingId,
   )
-  const form = set && editable ? {
-    identity: set.id, sourceLocked: set.totalItems > 0 || set.status !== 'draft',
+  const form = set && (editable || receiverOnly) ? {
+    identity: set.id, receiverOnly, sourceLocked: set.totalItems > 0 || set.status !== 'draft',
     initial: {
       name: set.name, objective: set.objective, instructions: set.instructions,
       processor: set.processor, source: set.source, output: set.output, receiver: set.receiver,
@@ -69,10 +71,11 @@ export function useBatchJob(taskSetId: string) {
     saveAsItChanges: true,
     onSave: (input: TaskSetCreate) => {
       const changed = Object.fromEntries(Object.entries(input).filter(([key, value]) =>
-        JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
+        (!receiverOnly || key === 'receiver') && JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
       )) as TaskSetUpdate
       return Object.keys(changed).length > 0 ? update.mutateAsync(changed) : Promise.resolve(set)
     },
   } : null
-  return { t, query, action, adding, setAdding, itemId, rows, set, selectItem, editable, actions, processor, form }
+  return { t, query, action, adding, setAdding, itemId, rows, set, selectItem,
+    editable, receiverOnly, actions, processor, form }
 }

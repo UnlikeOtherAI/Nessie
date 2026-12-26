@@ -70,6 +70,10 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
     private val editable: Boolean get() =
         status in listOf("draft", "ready", "paused", "blocked") && current.isEmpty()
 
+    /** A finished job whose delivery is blocked keeps one field open: its receiver. */
+    private val receiverOnly: Boolean get() =
+        status == "completed" && job?.get("deliveryStatus")?.text == "blocked"
+
     /** Work that moves by itself is read again until it stands still. */
     private val moving: Boolean get() = status in ACTIVE || current.isNotEmpty() ||
         job?.get("deliveryStatus")?.text == "pending"
@@ -139,6 +143,7 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
         if (editable) {
             row("edit", adminText("taskSets.detail.edit")) { editing = true }
         } else {
+            if (receiverOnly) row("receiver-edit", adminText("taskSets.detail.changeReceiver")) { editing = true }
             row("configuration", adminText("taskSets.detail.configuration"),
                 job["instructions"].text.ifEmpty { adminText("taskSets.detail.noInstructions") })
         }
@@ -210,12 +215,14 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
                 session.adminText("taskSets.detail.addItemDialog"), close = { adding = false }) {
                 AutoBatchItemEditor(session, id, null, items, changed) { adding = false }
             }
-            editing && editable && job != null -> {
+            editing && (editable || receiverOnly) && job != null -> {
                 val close = {
                     form.flush()
                     editing = false
                 }
-                AutoSheet(session.adminText("taskSets.detail.edit"), close = close) {
+                val title = if (receiverOnly) session.adminText("taskSets.detail.changeReceiver") else
+                    session.adminText("taskSets.detail.edit")
+                AutoSheet(title, close = close) {
                     val fields = remember { AutoBatchForm(session, job, form, query::replace, close) }
                     fields.Load()
                     AutoItems(session.autoLines { fields.items(this) })

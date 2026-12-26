@@ -38,6 +38,9 @@ internal class AutoBatchForm(
     private val work = AutoWork()
 
     private val locked = job != null && (job["totalItems"].count > 0 || job["status"].text != "draft")
+
+    /** A finished job is only edited to replace the receiver its delivery is blocked on. */
+    private val receiverOnly = job != null && job["status"].text == "completed"
     private val sourcePage: String get() = draft.source["pageId"].text
     private val source: AutoValue? get() = page.data?.takeIf { sourcePage.isNotEmpty() && it.id == sourcePage }
     private val sourceSpace: String get() = source?.get("spaceId")?.text.orEmpty()
@@ -103,6 +106,19 @@ internal class AutoBatchForm(
     // MARK: Lines
 
     fun items(lines: AutoLines): Unit = with(lines) {
+        if (receiverOnly) notice("receiver-only", adminText("taskSets.form.receiverOnly")) else workSections()
+        receiver()
+        if (job == null) {
+            work.error?.let { notice("error", it, NessieTone.Danger) }
+            val label = if (work.busy) adminText("taskSets.form.creating") else adminText("taskSets.create.submit")
+            button("create", label, primary = true, disabled = work.busy, run = ::create)
+        } else {
+            status(saver)
+            button("done", adminText("common.close"), run = close)
+        }
+    }
+
+    private fun AutoLines.workSections() {
         text("name", adminText("taskSets.form.name"), draft.name, required = true, limit = 200) { copy(name = it) }
         text("objective", adminText("taskSets.form.objective"), draft.objective, area = true, required = true) {
             copy(objective = it)
@@ -113,15 +129,6 @@ internal class AutoBatchForm(
         limits()
         source()
         output()
-        receiver()
-        if (job == null) {
-            work.error?.let { notice("error", it, NessieTone.Danger) }
-            val label = if (work.busy) adminText("taskSets.form.creating") else adminText("taskSets.create.submit")
-            button("create", label, primary = true, disabled = work.busy, run = ::create)
-        } else {
-            status(saver)
-            button("done", adminText("common.close"), run = close)
-        }
     }
 
     private fun AutoLines.processor() {

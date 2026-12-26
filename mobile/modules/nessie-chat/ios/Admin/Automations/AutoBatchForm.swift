@@ -34,6 +34,8 @@ struct AutoBatchForm: View {
   }
 
   private var locked: Bool { job.map { $0["totalItems"].count > 0 || $0["status"].text != "draft" } ?? false }
+  /// A finished job is only edited to replace the receiver its delivery is blocked on.
+  private var receiverOnly: Bool { job?["status"].text == "completed" }
   private var sourcePage: String { draft.source["pageId"].text }
   private var outputSpace: String { draft.output["spaceId"].text }
 
@@ -117,7 +119,23 @@ struct AutoBatchForm: View {
   // MARK: Lines
 
   private var items: [AutoItem] {
-    var items = [
+    var items: [AutoItem] = receiverOnly
+      ? [.notice("receiver-only", adminText("taskSets.form.receiverOnly"))] : workItems
+    items += receiverItems
+    if job == nil {
+      if let error = work.error { items.append(.notice("error", error, .danger)) }
+      items.append(.button(
+        "create", work.busy ? adminText("taskSets.form.creating") : adminText("taskSets.create.submit"),
+        primary: true, disabled: work.busy, run: create))
+    } else {
+      items += saver.status(session)
+      items.append(.button("done", adminText("common.close"), run: close))
+    }
+    return items
+  }
+
+  private var workItems: [AutoItem] {
+    var items: [AutoItem] = [
       text("name", adminText("taskSets.form.name"), draft.name, required: true, limit: 200) { $0.name = $1 },
       text("objective", adminText("taskSets.form.objective"), draft.objective, area: true, required: true) {
         $0.objective = $1
@@ -129,16 +147,6 @@ struct AutoBatchForm: View {
     items += limitItems
     items += sourceItems
     items += outputItems
-    items += receiverItems
-    if job == nil {
-      if let error = work.error { items.append(.notice("error", error, .danger)) }
-      items.append(.button(
-        "create", work.busy ? adminText("taskSets.form.creating") : adminText("taskSets.create.submit"),
-        primary: true, disabled: work.busy, run: create))
-    } else {
-      items += saver.status(session)
-      items.append(.button("done", adminText("common.close"), run: close))
-    }
     return items
   }
 

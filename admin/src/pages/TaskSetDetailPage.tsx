@@ -22,7 +22,7 @@ export const TaskSetDetailPage = () => {
   const { taskSetId = '' } = useParams<{ taskSetId: string }>()
   const navigate = useOpenRoute()
   const { t, query, action, adding, setAdding, itemId, rows, set, selectItem,
-    editable, actions, processor, form } = useBatchJob(taskSetId)
+    editable, receiverOnly, actions, processor, form } = useBatchJob(taskSetId)
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={actions} backLabel={t('detail.back')} onBack={() => navigate(BATCH_JOBS_PATH)}
@@ -75,7 +75,9 @@ export const TaskSetDetailPage = () => {
               </QueryState>
             </Section>
             <details>
-              <summary className="cursor-pointer font-semibold">{editable ? t('detail.edit') : t('detail.configuration')}</summary>
+              <summary className="cursor-pointer font-semibold">
+                {editable ? t('detail.edit') : receiverOnly ? t('detail.changeReceiver') : t('detail.configuration')}
+              </summary>
               <div className="pt-5">
                 {form ? <TaskSetForm {...form} />
                   : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}

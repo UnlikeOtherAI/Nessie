@@ -80,6 +80,8 @@ struct AutoBatch: View {
   private var editable: Bool {
     ["draft", "ready", "paused", "blocked"].contains(status) && current.isEmpty
   }
+  /// A finished job whose delivery is blocked keeps one field open: its receiver.
+  private var receiverOnly: Bool { status == "completed" && job?["deliveryStatus"].text == "blocked" }
   /// Work that moves by itself is read again until it stands still.
   private var moving: Bool {
     ["running", "waiting", "importing"].contains(status) || !current.isEmpty
@@ -161,6 +163,9 @@ struct AutoBatch: View {
     if editable {
       lines.append(.row("edit", adminText("taskSets.detail.edit")) { editing = true })
     } else {
+      if receiverOnly {
+        lines.append(.row("receiver-edit", adminText("taskSets.detail.changeReceiver")) { editing = true })
+      }
       lines.append(.row("configuration", adminText("taskSets.detail.configuration"), detail:
         Auto.filled(job["instructions"].text) ?? adminText("taskSets.detail.noInstructions")))
     }
@@ -253,12 +258,13 @@ struct AutoBatch: View {
           session: session, jobID: id, item: nil, saver: items, changed: changed, close: { adding = false })
       })
     }
-    if editing, editable, let job {
+    if editing, editable || receiverOnly, let job {
       let close = {
         form.flush()
         editing = false
       }
-      return AutoSheet(adminText("taskSets.detail.edit"), close: close, content: {
+      let title = receiverOnly ? adminText("taskSets.detail.changeReceiver") : adminText("taskSets.detail.edit")
+      return AutoSheet(title, close: close, content: {
         AutoBatchForm(session: session, job: job, saver: form, saved: { query.replace($0) }, close: close)
       })
     }

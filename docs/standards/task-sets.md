@@ -67,11 +67,15 @@ live workbook. The output receipt and deterministic page identity make a
 finalization retry recover the same visible file. Output processing is code,
 not an agent run.
 
-A receiver names an existing agent, explicit conversation and instructions.
-One durable mailbox message carries references to paged results and the
-complete disclosure lineage. A delivery failure can be retried independently
-of finished items. Broader conversation membership is not permission to
-disclose a private dataset there.
+A receiver names an existing agent, explicit conversation and
+instructions. One durable mailbox message carries references to paged
+results and the complete disclosure lineage. A delivery failure can be
+retried independently of finished items. A finished job whose delivery is
+blocked keeps one field open to its owner, the receiver: replacing it
+retires the old handoff and **Retry delivery** sends the saved results to
+the new one, with the same disclosure checks as before. Nothing else about
+a finished job changes. Broader conversation membership is not permission
+to disclose a private dataset there.
 
 ## Authority and processors
 
