@@ -127,7 +127,8 @@ test('createLocalInferenceRelayHub keeps a withdrawn CLI socket open to drain wi
       findUnique: async () => ({ organizationId: orgId }),
     },
     localInferenceAttempt: {
-      findMany: async ({ where }: { where: { hostId: { in: string[] } } }) => {
+      findMany: async ({ where }: { where: { hostId: { in: string[] }; state?: unknown } }) => {
+        if (where.state !== 'queued') return []
         queuedQueries.push(where.hostId.in)
         return where.hostId.in.map((hostId) => ({ hostId }))
       },
@@ -210,7 +211,7 @@ test(
   const executorId = randomUUID()
   const userId = randomUUID()
   const attemptId = randomUUID()
-  const challenge = 'chal-withdrawn-cli-test'
+  const challenge = 'c'.repeat(43)
   const deadlineAt = new Date(Date.now() + 120_000)
 
   let hostRow: {
