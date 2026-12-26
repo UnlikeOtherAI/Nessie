@@ -588,16 +588,16 @@ try {
     assert.equal(await page.locator('.tcal-daystrip-day[aria-pressed="true"]').count(), 1)
     await goto(page, `/calendar?tab=team&day=${dayKey}`)
     await row(page, 'Jana').locator('.tcal-block').first().waitFor()
-    // The controls sit in even rows, each the full width of its half.
+    // The controls fill their rows: the view, then length and people side by side, then the meeting.
     const controls = await page.locator('.tcal-controls > *').evaluateAll((items) => items.map((item) => {
       const box = item.getBoundingClientRect()
       return { left: Math.round(box.left), width: Math.round(box.width), top: Math.round(box.top) }
     }))
     assert.equal(controls.length, 4)
     const even = (left, right) => Math.abs(controls[left].width - controls[right].width) <= 2
-    assert.ok(even(0, 1) && even(2, 3), 'two even columns')
-    const level = (left, right) => controls[left].top === controls[right].top
-    assert.ok(level(0, 1) && level(2, 3) && controls[2].top > controls[0].top, 'in two rows')
+    assert.ok(even(0, 3) && even(1, 2) && controls[0].width > controls[1].width * 2, 'a whole row, or an even half of one')
+    const tops = controls.map((control) => control.top)
+    assert.ok(tops[1] === tops[2] && tops[0] < tops[1] && tops[2] < tops[3], 'in three rows')
     await page.locator('.tcal-toolbar').scrollIntoViewIfNeeded()
     await page.getByRole('radio', { name: en.view.week }).click()
     await page.locator('.tcal-grid[data-view="week"]').waitFor()

@@ -53,6 +53,8 @@ export const team = async ({ check, kit, session, world }) => {
     await row(page, 'Omar Haddad').waitFor()
     await kit.fits(page, `the team's month at ${width} px`)
     await kit.pressable(page, '.tcal-month-days.tcal-lane', `a day of the month at ${width} px`)
+    const views = page.getByRole('radiogroup', { name: words.view.label })
+    assert.ok(await views.evaluate((bar) => bar.scrollWidth <= bar.clientWidth + 1), `every view is in sight at ${width} px`)
     const box = await square(page, 'Omar Haddad', MONDAY).boundingBox()
     assert.ok(box.width >= 43.5, `a day is ${box.width}px wide under a finger`)
     const grid = page.locator('.tcal-grid[data-view="month"]')
