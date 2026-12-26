@@ -18,6 +18,7 @@ import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
 import { PageBody } from '../components/shared/PageBody'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { useFirstWorkingHours } from '../facades/team-calendar/availability-settings'
 import { usePlanningSetup, type CalendarResourceKind } from '../facades/team-calendar/schedule'
 import { useRedirect } from '../navigation/redirect'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -51,6 +52,7 @@ export const CalendarPage = () => {
   const setup = usePlanningSetup(me?.context.teamId ?? null)
   const [tab, setTab] = useTabParam<CalendarTab>('tab', CALENDAR_TABS, 'mine', { clears: PART_PARAMS })
   const [part, setPart] = useTabParam<SetupPart>('part', SETUP_PARTS, 'own')
+  const firstHours = useFirstWorkingHours()
   const [creating, setCreating] = useState<EventStart | null>(null)
   const [adding, setAdding] = useState<CalendarResourceKind | null>(null)
 
@@ -91,7 +93,9 @@ export const CalendarPage = () => {
               : tab === 'mine' ? <MyCalendar onNew={begin} />
                 : tab === 'team' ? <TeamCalendarView onNew={begin} />
                   : tab === 'shifts' ? <ShiftsView onNew={begin} />
-                    : <SetUp onNew={begin} onNewResource={setAdding} onPart={setPart} part={part} />}
+                    : (
+                    <SetUp firstHours={firstHours} onNew={begin} onNewResource={setAdding} onPart={setPart} part={part} />
+                  )}
           </div>
         </div>
       </PageBody>

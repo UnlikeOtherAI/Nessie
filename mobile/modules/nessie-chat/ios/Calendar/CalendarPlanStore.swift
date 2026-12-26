@@ -45,6 +45,7 @@ final class PlanStore: ObservableObject {
   private(set) var tried = ""
   @Published var toast: NessieToast?
   @Published var revision = 0
+  private var startedHours = false
 
   private(set) var api: ChatAPI
   init(_ api: ChatAPI) { self.api = api }
@@ -83,6 +84,20 @@ final class PlanStore: ObservableObject {
       guard !Task.isCancelled, api.isActive else { return }
       failures[path] = (error as? ChatFailure)?.status ?? 0
       if gone(path) { values[path] = nil }
+    }
+  }
+
+  /// The usual hours for a reader the week shows without any, so the first days they see are working ones. Not asked
+  /// again until the page opens again, whatever came of it.
+  func startHours(_ week: String) async {
+    guard !startedHours, let read = values[week], ClientsCalendarHours.areMissing(in: read) else { return }
+    startedHours = true
+    let api = self.api
+    if let settings = try? await api.get(ClientsCalendarHours.path([ClientsCalendarHours.key]), forceNetwork: true),
+      await ClientsCalendarHours.startUsual(settings, api: api) {
+      revision += 1
+    } else if Task.isCancelled {
+      startedHours = false
     }
   }
 

@@ -37,6 +37,7 @@ internal fun CalendarMinePage(session: PageSession) {
     var starting by remember { mutableStateOf<PlanForm?>(null) }
     var connected by remember(path) { mutableStateOf<PlanEntry?>(null) }
     KeepPlanFresh(session, path, read, actions, starting != null)
+    FirstHours(session, read, actions)
 
     val week = read.value
     fun own(value: JSONObject, at: Date) =

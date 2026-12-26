@@ -97,7 +97,10 @@ struct CalendarMinePage: View {
       + (free == 0 ? planText("free.none") : planText("free.left", ["time": PlanClock.duration(free)]))
   }
 
-  @MainActor private func load() async { await store.load(week, ahead, Self.tickets) }
+  @MainActor private func load() async {
+    await store.load(week, ahead, Self.tickets)
+    await store.startHours(week)
+  }
 
   private func change(_ values: [String: String?]) {
     navigate(route.with(query: values.merging(["tab": "mine"]) { $1 }))

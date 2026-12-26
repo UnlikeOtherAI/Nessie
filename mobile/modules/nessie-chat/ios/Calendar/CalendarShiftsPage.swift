@@ -122,7 +122,10 @@ struct CalendarShiftsPage: View {
     }
   }
 
-  @MainActor private func load() async { await store.load(path, week) }
+  @MainActor private func load() async {
+    await store.load(path, week)
+    await store.startHours(week)
+  }
 
   private func change(_ values: [String: String?]) {
     navigate(route.with(query: values.merging(["tab": "shifts"]) { $1 }))

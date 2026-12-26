@@ -325,11 +325,14 @@ try {
     assert.ok(await row(page, 'Lucie').getByText(/London/u).isVisible(), 'a person in another zone says where')
     check('1280 px: each lane draws what its owner shows, and says why when it draws nothing')
 
-    // Working hours were set for the reader on this first visit, in the device's zone.
-    await page.getByText(en.hours.setForYou).waitFor()
+    // Opening the calendar set the reader's working hours, whichever part they opened. Set up says so.
     for (let attempt = 0; attempt < 40 && !(await stored(KEYS[1])); attempt += 1) await page.waitForTimeout(250)
-    assert.deepEqual(await stored(KEYS[1]), weekHours(ZONE))
-    check('1280 px: working hours are set for the reader, Monday to Friday, in the device\'s time zone')
+    assert.deepEqual(await stored(KEYS[1]), weekHours())
+    await page.getByRole('tab', { name: plan.tab.setup, exact: true }).click()
+    await page.getByText(en.hours.setForYou).waitFor()
+    await page.getByRole('tab', { name: plan.tab.team, exact: true }).click()
+    await row(page, 'Jana').locator('.tcal-block[data-titled]').first().waitFor()
+    check('1280 px: working hours are set for the reader, Monday to Friday, on their first visit, and Set up says so')
 
     // Free for all: everyone who can be checked is working and free from 11:30 to 13:00.
     const free = page.locator('.tcal-free-row .tcal-free')
@@ -834,6 +837,14 @@ try {
   const expected = ['Jana', 'Petr', 'Lucie', 'Marek', 'Eva', 'Tomas']
   assert.equal([...seen].filter((name) => !expected.includes(name)).length, 1, 'only the reader besides the six')
   check('every week read named only this team\'s people')
+} catch (error) {
+  // What was on screen when it stopped, beside the pictures of what passed.
+  const pages = browser.contexts().flatMap((context) => context.pages())
+  for (const [index, page] of pages.entries()) {
+    console.error(`  ✗ at ${page.url()}`)
+    await page.screenshot({ path: resolve(evidence, `failed-${index}.png`) }).catch(() => {})
+  }
+  throw error
 } finally {
   if (session) await cleanup(prisma, session).catch((error) => console.error('cleanup failed', error))
   await prisma.$disconnect()

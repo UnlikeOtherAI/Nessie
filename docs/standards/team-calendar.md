@@ -22,7 +22,7 @@ Personal-only settings, shown **even when calendar is hidden**; only person-scop
 | Working hours | `person.workingHours` (`working-hours.ts`) | per weekday: `{start, end}` (`end > start`) or `null`, ≥1 working day; joined by `readWorkingHours` with `clock.timeZone` ([person settings](person-settings.md#time-zone)) |
 | Time off | `person.timeOff` (`time-off.ts`) | ≤50 stretches, `{id, start, end}` (`end > start`, ≤366 days); no reason ("Away" only); `id` owner-only; `withTimeOffAdded` prunes ended >1 wk ago |
 
-- `WorkingHoursEditor` auto-saves Mon–Fri 09:00–17:00 on first open with no row; subsequent edits save live. Never opened → unset (lane unshaded; finder reports `hoursNotSet`). Zone select shares Settings › Profile's `clock.timeZone`.
+- Opening any part of the calendar with no row auto-saves Mon–Fri 09:00–17:00 (web `useFirstWorkingHours`, on the page; iOS `ClientsCalendarHours.startUsual`; Android `rememberFirstHours`); Set up says so once and later edits save live. Never opened → unset (lane unshaded; finder reports `hoursNotSet`). Zone select shares Settings › Profile's `clock.timeZone`.
 - Google OOO / MS "away" set `away: true` (including on busy blocks). Google working-location markers omitted.
 - `workingIntervals` resolves instants in owner's zone across DST (stateless); differing zones render in reader's time with offset label.
 

@@ -31,6 +31,7 @@ internal fun CalendarShiftsPage(session: PageSession) {
     var starting by remember { mutableStateOf<PlanForm?>(null) }
     var copying by remember { mutableStateOf(false) }
     KeepPlanFresh(session, path, read, actions, starting != null || copying)
+    FirstHours(session, week, actions)
 
     val schedule = read.value
     val canPlan = schedule?.optBoolean("canPlan") == true

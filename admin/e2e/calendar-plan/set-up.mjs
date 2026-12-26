@@ -77,7 +77,7 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   await planners.getByRole('radio', { name: en.planners.only }).click()
   await until('only the planner', () => prisma.nessieCalendar.findFirst({ where: { teamId: session.teamId, schedule: true } }),
     (calendar) => calendar.plannersOnly && calendar.plannerUserIds.includes(world.planner))
-  await planners.getByLabel(en.field.who).waitFor()
+  await planners.getByLabel(en.field.who, { exact: true }).waitFor()
   await kit.shot(page, '1280-setup-calendars')
   await planners.getByRole('radio', { name: en.planners.all }).click()
   await until('everyone again', () => prisma.nessieCalendar.findFirst({ where: { teamId: session.teamId, schedule: true } }),

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { FirstHours } from '../../../facades/team-calendar/availability-settings'
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
 import { usePlanningSetup, type CalendarResourceKind } from '../../../facades/team-calendar/schedule'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -22,7 +23,8 @@ import './calendar.css'
  * hours and days off; the calendars kept in Nessie and who changes them; and
  * the crews, places and vehicles shifts are planned with.
  */
-export const SetUp = ({ part, onPart, onNew, onNewResource }: {
+export const SetUp = ({ firstHours, part, onPart, onNew, onNewResource }: {
+  firstHours: FirstHours
   part: SetupPart
   onPart: (part: SetupPart) => void
   onNew: (start: EventStart) => void
@@ -48,7 +50,7 @@ export const SetUp = ({ part, onPart, onNew, onNewResource }: {
         ...(setup.data && value !== 'own' && value !== 'calendars' && setup.data[value].length > 0 ? { count: setup.data[value].length } : {}),
       }))} onChange={onPart} role="radiogroup" value={part} />
       <CalendarProblem query={part === 'own' && setup.data ? week : setup}>
-        {part === 'own' ? <OwnCalendarPanel now={now} self={self} />
+        {part === 'own' ? <OwnCalendarPanel firstHours={firstHours} now={now} self={self} />
           : !setup.data ? null
             : part === 'calendars' ? (
               <>
