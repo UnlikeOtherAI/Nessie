@@ -33,6 +33,7 @@ type ServiceEntry = { logFile: string; pid: number }
 type LocalState = {
   adminUrl: string
   apiUrl: string
+  bindHost?: string
   composeFile: string
   configPath: string
   databaseUrl: string
@@ -631,7 +632,7 @@ const printStatus = (state: LocalState): void => {
   console.log(`started: ${state.startedAt}`)
   console.log(`api: ${state.apiUrl}`)
   console.log(`admin: ${state.adminUrl}`)
-  if (bindHost === LAN_BIND_HOST) {
+  if (state.bindHost === LAN_BIND_HOST) {
     for (const address of resolveLanAddresses()) {
       console.log(`lan api: http://${address}:${API_PORT}`)
       console.log(`lan admin: http://${address}:${ADMIN_PORT}`)
@@ -828,6 +829,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
   const state: LocalState = {
     adminUrl: `http://127.0.0.1:${ADMIN_PORT}`,
     apiUrl: `http://127.0.0.1:${API_PORT}`,
+    bindHost,
     composeFile: paths.composeFile,
     configPath: paths.configPath,
     databaseUrl: config.database.url,
@@ -850,7 +852,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
 
   console.log(`api: ${state.apiUrl}`)
   console.log(`admin: ${state.adminUrl}`)
-  if (bindHost === LAN_BIND_HOST) {
+  if (state.bindHost === LAN_BIND_HOST) {
     for (const address of resolveLanAddresses()) {
       console.log(`lan api: http://${address}:${API_PORT}`)
       console.log(`lan admin: http://${address}:${ADMIN_PORT}`)

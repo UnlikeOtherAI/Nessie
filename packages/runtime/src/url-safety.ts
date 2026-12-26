@@ -58,6 +58,10 @@ export const safeFetch = async (
     return response
   } finally {
     const targetUrl = rawUrl instanceof Request ? rawUrl.url : rawUrl
-    recordOutboundCall(targetUrl, performance.now() - started, response?.status)
+    recordOutboundCall(
+      targetUrl,
+      performance.now() - started,
+      response ? { status: response.status, serverTiming: response.headers.get('server-timing') } : undefined,
+    )
   }
 }
