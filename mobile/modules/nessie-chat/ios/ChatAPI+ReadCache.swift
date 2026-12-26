@@ -77,12 +77,14 @@ extension ChatAPI {
 
   func noteMutation() {
     ChatReadCache.shared.noteMutation(generation: generation)
+    ChatInFlightReads.shared.noteMutation()
   }
 
   func noteMutationBeforeWrite(path: String, method: String) {
     let upper = method.uppercased()
     guard upper != "GET", !ChatReadCache.isReadOnlyPost(path: path, method: upper) else { return }
     ChatReadCache.shared.noteMutation(generation: generation)
+    ChatInFlightReads.shared.noteMutation()
   }
 
   func attachDeltaHeaders(
@@ -197,12 +199,14 @@ extension ChatAPI {
       } else {
         ChatReadCache.shared.retire(generation)
       }
+      ChatInFlightReads.shared.noteMutation()
     } else if status == 404 || status == 410
       || (status == 403 && (method.uppercased() == "GET" || ChatReadCache.isReadOnlyPost(path: path, method: method))) {
       // Run subtree eviction even on non-cacheable paths (e.g. /messages?updatedSince=).
       if allowsDeltaCache {
         ChatReadCache.shared.evictSubtree(scope: cacheScope, path: path, method: method, body: body)
       }
+      ChatInFlightReads.shared.noteMutation()
     }
   }
 
@@ -246,8 +250,8 @@ extension ChatAPI {
       return (resolved, recovered.syncAt)
     }
     if method.uppercased() == "GET", body == nil, headers.isEmpty {
-      let dedupeKey = "\(instanceID)|\(cacheScope)|\(generation)|\(forceNetwork ? "1" : "0")|\(ChatReadCache.normalizePath(path))"
-      return try await ChatInFlightReads.shared.run(key: dedupeKey, operation: execute)
+      let baseKey = "\(instanceID)|\(cacheScope)|\(generation)|\(forceNetwork ? "1" : "0")|\(ChatReadCache.normalizePath(path))"
+      return try await ChatInFlightReads.shared.run(baseKey: baseKey, operation: execute)
     }
     return try await execute()
   }
@@ -302,22 +306,31 @@ final class ChatSessionPool: @unchecked Sendable {
   }
 }
 
-/// Coalesces identical in-flight GET reads per `(scope, generation, path, forceNetwork)` so
-/// concurrent views requesting the same endpoint share one network round trip.
+/// Coalesces identical in-flight GET reads per `(instanceID, scope, generation, mutationVersion, path, forceNetwork)`
+/// so concurrent views on one `ChatAPI` share one network round trip without crossing mutation boundaries.
 final class ChatInFlightReads: @unchecked Sendable {
   static let shared = ChatInFlightReads()
   private let lock = NSLock()
   private var tasks: [String: Task<(ChatValue, String?), Error>] = [:]
+  private var mutationVersion: UInt64 = 0
+
+  func noteMutation() {
+    lock.withLock {
+      mutationVersion &+= 1
+      tasks.removeAll()
+    }
+  }
 
   func run(
-    key: String,
+    baseKey: String,
     operation: @escaping () async throws -> (ChatValue, String?)
   ) async throws -> (ChatValue, String?) {
-    let (task, isOwner): (Task<(ChatValue, String?), Error>, Bool) = lock.withLock {
-      if let existing = tasks[key] { return (existing, false) }
+    let (key, task, isOwner): (String, Task<(ChatValue, String?), Error>, Bool) = lock.withLock {
+      let key = "\(baseKey)|\(mutationVersion)"
+      if let existing = tasks[key] { return (key, existing, false) }
       let created = Task { try await operation() }
       tasks[key] = created
-      return (created, true)
+      return (key, created, true)
     }
     if isOwner {
       defer { lock.withLock { if tasks[key] == task { tasks.removeValue(forKey: key) } } }
