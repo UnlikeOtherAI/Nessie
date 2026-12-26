@@ -149,7 +149,7 @@ internal fun ConversationConfirmation(session: PageSession, message: JSONObject,
 internal fun ConversationAnnouncementNote(t: PageCopy, channel: JSONObject) {
     if (channel.text("type") != "standard" || !channel.optBoolean("mandatoryAnnouncements")) return
     NessiePageMargin {
-        NessieNotice(t("Admin announcements notify everyone in this channel’s team. These alerts are always on."),
+        NessieNotice(t("Admin announcements alert the team, except guests and the author. These alerts are always on."),
             tone = NessieTone.Info)
     }
 }

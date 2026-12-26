@@ -150,7 +150,7 @@ struct ChatComposerActionsSheet: View {
             Text(String(format: L("Outside #%@: %@"), context.channel.label, names))
               .font(.subheadline).foregroundStyle(palette.text)
             if held.announcement {
-              Text(L("This post also notifies the team as a channel announcement."))
+              Text(L("This post also alerts the team, except guests, as a channel announcement."))
                 .font(.footnote).foregroundStyle(palette.textMuted)
             }
             Text(L("How should this mention be delivered?")).font(.headline).foregroundStyle(palette.text)

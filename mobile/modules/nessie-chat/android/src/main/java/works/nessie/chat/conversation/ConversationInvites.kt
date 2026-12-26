@@ -83,7 +83,7 @@ internal fun ConversationAudienceSheet(
         if (pending.request.optBoolean("requiresConfirmation") ||
             channel.optBoolean("mandatoryAnnouncements") && channel.optBoolean("viewerCanConfigureAnnouncements")
         ) {
-            NessieText(copy("This post also notifies the team as a channel announcement."))
+            NessieText(copy("This post also alerts the team, except guests, as a channel announcement."))
         }
         NessieText(copy("How should this mention be delivered?"), role = NessieTextRole.LabelStrong)
         actions.error?.takeIf { it.isNotEmpty() }?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }

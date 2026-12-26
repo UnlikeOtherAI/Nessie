@@ -13140,55 +13140,25 @@
         }
       }
     },
-    "Admin announcements create in-app alerts for everyone in this channel’s team.": {
+    "Admin announcements create in-app alerts for the team, except guests and the author.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
+            "value": "Admin announcements create in-app alerts for the team, except guests and the author."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
+            "value": "Admin announcements create in-app alerts for the team, except guests and the author."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oznámení od správce vytvářejí upozornění v aplikaci pro všechny v týmu tohoto kanálu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ankündigungen von Admins erzeugen In-App-Benachrichtigungen für alle im Team dieses Kanals."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los anuncios de administración crean alertas en la app para todas las personas del equipo de este canal."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les annonces de l’administrateur créent des alertes dans l’application pour tout le monde dans l’équipe de ce canal."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli annunci dell’amministrazione creano avvisi nell’app per tutti nel team di questo canale."
+            "value": "Admin announcements create in-app alerts for the team, except guests and the author."
           }
         }
       }
@@ -101036,58 +101006,28 @@
       },
       "extractionState": "manual"
     },
-    "This post also notifies the team as a channel announcement.": {
+    "This post also alerts the team, except guests, as a channel announcement.": {
+      "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tento příspěvek také upozorní tým jako oznámení kanálu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Beitrag benachrichtigt das Team außerdem als Kanalankündigung."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This post also notifies the team as a channel announcement."
+            "value": "This post also alerts the team, except guests, as a channel announcement."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This post also notifies the team as a channel announcement."
+            "value": "This post also alerts the team, except guests, as a channel announcement."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This post also notifies the team as a channel announcement."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta publicación también se notificará al equipo como anuncio del canal."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toute l’équipe recevra aussi une notification d’annonce du canal."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il team riceverà anche una notifica perché il messaggio è un annuncio del canale."
+            "value": "This post also alerts the team, except guests, as a channel announcement."
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "This prepared change could not be loaded. It may have expired.": {
       "extractionState": "manual",
@@ -121317,55 +121257,25 @@
         }
       }
     },
-    "Admin announcements notify everyone in this channel’s team. These alerts are always on.": {
+    "Admin announcements alert the team, except guests and the author. These alerts are always on.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
+            "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
+            "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oznámení od správce upozorní všechny v týmu tohoto kanálu. Tato upozornění jsou vždy zapnutá."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ankündigungen von Admins benachrichtigen alle im Team dieses Kanals. Diese Benachrichtigungen sind immer aktiv."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los anuncios de administración avisan a todas las personas del equipo de este canal. Estas alertas están siempre activadas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les annonces de l’administrateur préviennent tout le monde dans l’équipe de ce canal. Ces alertes sont toujours activées."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli annunci dell’amministrazione avvisano tutti nel team di questo canale. Questi avvisi sono sempre attivi."
+            "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
           }
         }
       }
