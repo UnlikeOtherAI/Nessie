@@ -238,7 +238,8 @@ test('a rotated token reopens the connection', async () => {
     })
     assert.equal(sockets.length, 2)
     assert.equal(sockets[0]!.closed, true)
-    assert.match(sockets[1]!.url, /token=token-4$/)
+    assert.match(sockets[1]!.url, /\/api\/v1\/messaging\/activity$/)
+    assert.deepEqual(sockets[1]!.protocols, ['nessie.bearer', 'token-4'])
 
     first.unsubscribe()
     second.unsubscribe()

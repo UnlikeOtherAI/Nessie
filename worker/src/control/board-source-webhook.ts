@@ -214,7 +214,7 @@ const webhookSecrets = (
   job: BoardSourceWebhookJob,
 ) =>
   buildBoardSourceWebhookSecrets(
-    { encryptionSecret: deps.encryptionSecret, publicApiUrl: deps.publicApiUrl },
+    { encryptionSecret: deps.encryptionSecret, publicApiUrl: deps.publicApiUrl ?? undefined },
     source,
     { provider: job.provider, ...(job.token ? { token: job.token } : {}) },
   )

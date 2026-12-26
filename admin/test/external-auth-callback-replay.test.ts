@@ -32,7 +32,7 @@ test('callback hub serializes duplicate callbacks and exchanges once', async () 
   assert.deepEqual(outcomes, ['completed'])
 })
 
-test('a remembered state-less UOA callback cannot claim a later flow', async () => {
+test('a state-less code callback is refused and cannot claim the current or a later flow', async () => {
   let logins = 0
   const hub = createExternalAuthCallbackHub(async (callbackEnvelope) => {
     const result = await completeExternalAuthCallback({
@@ -44,8 +44,13 @@ test('a remembered state-less UOA callback cannot claim a later flow', async () 
     return result.claimed
   })
   hub.setReady(true)
-  await seedPending({})
+  const stateA = await seedPending({})
+  const flowA = readPendingExternalAuth()
   await hub.handleNativeUrl('nessie://auth/callback?code=flow-a')
+  assert.equal(logins, 0)
+  assert.deepEqual(readPendingExternalAuth(), flowA)
+
+  await hub.handleNativeUrl(`nessie://auth/callback?code=flow-a&state=${stateA}`)
   assert.equal(logins, 1)
 
   await seedPending({ targetTeam: { organizationId: 'org', teamId: 'team-b' } })
@@ -55,7 +60,7 @@ test('a remembered state-less UOA callback cannot claim a later flow', async () 
   assert.deepEqual(readPendingExternalAuth(), flowB)
 })
 
-test('lost native ack cannot let a completed state-less callback claim the next flow after remount', async () => {
+test('lost native ack cannot let a completed callback replay onto the next flow after remount', async () => {
   const sessionEntries = new Map<string, string>()
   const recreateSessionStorage = (): PkceStorage => ({
     getItem: (key) => sessionEntries.get(key) ?? null,
@@ -73,8 +78,8 @@ test('lost native ack cannot let a completed state-less callback claim the next 
     return result.claimed
   }
 
-  await seedPending({})
-  const callbackA = 'nessie://auth/callback?code=flow-a'
+  const stateA = await seedPending({})
+  const callbackA = `nessie://auth/callback?code=flow-a&state=${stateA}`
   const firstHub = createExternalAuthCallbackHub(
     completeEnvelope,
     createCompletedExternalAuthCallbackCache(recreateSessionStorage()),
@@ -85,7 +90,7 @@ test('lost native ack cannot let a completed state-less callback claim the next 
   assert.equal(readPendingExternalAuth(), null)
 
   // The native delivery ack is lost while the WebView remounts. B may now
-  // begin, but the retained state-less A callback is delivered again first.
+  // begin, but the retained A callback (and any state-less code) cannot claim it.
   const stateB = await seedPending({})
   const pendingB = readPendingExternalAuth()
   const recreatedHub = createExternalAuthCallbackHub(
@@ -94,6 +99,7 @@ test('lost native ack cannot let a completed state-less callback claim the next 
   )
   recreatedHub.setReady(true)
   await recreatedHub.handleNativeUrl(callbackA)
+  await recreatedHub.handleNativeUrl('nessie://auth/callback?code=flow-a')
   assert.equal(logins, 1)
   assert.deepEqual(readPendingExternalAuth(), pendingB)
 
