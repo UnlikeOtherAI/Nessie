@@ -17,12 +17,12 @@ public final class NessieKelpieIOSHost {
             NotificationCenter.default.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
             ) { [weak self] _ in
-                Task { @MainActor in self?.controller?.suspendForMemoryPressure(background: true) }
+                Task { @MainActor in self?.controller?.suspendForMemoryPressure() }
             },
             NotificationCenter.default.addObserver(
                 forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
             ) { [weak self] _ in
-                Task { @MainActor in self?.controller?.suspendForMemoryPressure(background: false) }
+                Task { @MainActor in self?.controller?.suspendForMemoryPressure() }
             },
         ]
     }

@@ -107,7 +107,7 @@ final class NessieKelpieController {
     func hide() { presentation.hide() }
 
     /// Releases a hidden embedded browser runtime under backgrounding or memory pressure after saving tabs.
-    func suspendForMemoryPressure(background: Bool) {
+    func suspendForMemoryPressure() {
         guard let browser, !presentation.isVisible else { return }
         #if os(iOS)
         browser.setScenePhase(.background)

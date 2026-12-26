@@ -28,6 +28,10 @@ final class CoreStack {
     return screen
   }
 
+  func remove(for key: String) -> UIViewController? {
+    shelf.removeValue(forKey: key)
+  }
+
   func keeps(_ screen: UIViewController) -> Bool { shelf.values.contains { $0 === screen } }
 
   /// Every screen that may come back, whether it is in the stack now or not.
@@ -147,7 +151,7 @@ extension PhoneStackHost {
     case "deferred":
       if let stub = core.shelf[entry.key] as? DeferredStackScreenController { return stub }
       let priorTitle = core.shelf[entry.key]?.navigationItem.title
-      if let prior = core.shelf.removeValue(forKey: entry.key) { CoreStack.dispose(prior) }
+      if let prior = core.remove(for: entry.key) { CoreStack.dispose(prior) }
       return core.keep(
         DeferredStackScreenController(key: entry.key, address: entry.address, title: priorTitle, palette: palette),
         for: entry.key)

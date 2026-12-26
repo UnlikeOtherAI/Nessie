@@ -58,13 +58,14 @@ final class ChatTranscriptStore: ObservableObject {
 
   /// Drops older off-screen scrollback rows on backgrounding or memory warning, updating the cursor so
   /// scrolling up reloads them seamlessly.
-  func trimForMemory(keeping count: Int = backgroundRetainedRows) {
+  func trimForMemory(keeping count: Int? = nil) {
+    let limit = count ?? Self.backgroundRetainedRows
     for task in cardTextRequests.values { task.cancel() }
     cardTextRequests.removeAll(keepingCapacity: false)
     cardTextRetryAfter.removeAll(keepingCapacity: false)
     cardTextOrder.removeAll(keepingCapacity: false)
-    guard rows.count > count else { return }
-    let trimmed = Array(rows.suffix(count))
+    guard rows.count > limit else { return }
+    let trimmed = Array(rows.suffix(limit))
     if let oldest = trimmed.first {
       cursor = "\(oldest["createdAt"].text)|\(oldest.id)"
     }
