@@ -415,7 +415,8 @@ try {
 
     // The page's own tools for an assistant (WebMCP), called through the registry the app publishes them in.
     // The dev server serves the registry module at its file address, so this import is the app's own instance.
-    const registryModule = `/@fs/${REPO_ROOT.split(/[\\/]/u).join('/')}/packages/site-agent-browser/src/capability-registry.ts`
+    const root = REPO_ROOT.split(/[\\/]/u).join('/').replace(/^\//u, '')
+    const registryModule = `/@fs/${root}/packages/site-agent-browser/src/capability-registry.ts`
     const published = await page.evaluate(async (module) => {
       const registry = await import(/* @vite-ignore */ module)
       const tools = Object.fromEntries(registry.siteAgentCapabilities(document)
