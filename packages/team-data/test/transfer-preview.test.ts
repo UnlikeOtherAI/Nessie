@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 
 import { TABLE_DEFAULT_LIMITS, type TableLimits } from '@nessie/schemas'
 
 import { isTeamDataRefusal, previewImport, suggestType, type TeamDataDeps } from '../src/index.js'
+import { csvWriter } from '../src/transfer/export-writers.js'
 import { csvSource, memorySource } from './support/import-source.js'
 
 // The import preview and its type suggestion: a structural check on the
@@ -105,5 +109,37 @@ describe('previewImport', () => {
     await assert.rejects(previewImport(depsWith(), csvSource([])), (error) => isTeamDataRefusal(error, 'unreadable_file'))
     await assert.rejects(previewImport(depsWith(), csvSource([['Name']], { failAfter: 0 })),
       (error) => error instanceof Error && error.message === 'worker killed', 'any other error is not the file\'s')
+  })
+})
+
+describe('csvWriter formula neutralization', () => {
+  it('prefixes spreadsheet formula triggers while preserving plain negative numbers', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'nessie-csv-formula-'))
+    try {
+      const file = join(dir, 'out.csv')
+      const writer = csvWriter(file)
+      await writer.header(['Name', '=Header'])
+      await writer.row([
+        { kind: 'text', value: '=CMD|"/C calc"!A0' },
+        { kind: 'text', value: '+1+1' },
+      ])
+      await writer.row([
+        { kind: 'text', value: '-2+3' },
+        { kind: 'text', value: '@SUM(A1)' },
+      ])
+      await writer.row([
+        { kind: 'integer', value: -42 },
+        { kind: 'decimal', value: '-12.5' },
+      ])
+      await writer.end()
+      const text = (await readFile(file, 'utf8')).replace(/^\uFEFF/, '')
+      const lines = text.trim().split('\r\n')
+      assert.equal(lines[0], "Name,'=Header")
+      assert.equal(lines[1], `"'=CMD|""/C calc""!A0",'+1+1`)
+      assert.equal(lines[2], "'-2+3,'@SUM(A1)")
+      assert.equal(lines[3], '-42,-12.5')
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })

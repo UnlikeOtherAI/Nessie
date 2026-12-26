@@ -22,6 +22,7 @@ import {
   DirectBrowserResponseSchema,
   ResumeAgentBrowserResponseSchema,
 } from '../contracts/browser-cloud.js'
+import { isGuestActor } from '../lib/guest-api-access.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import { browserTeamForThread } from './browser-cloud-access.js'
@@ -74,7 +75,7 @@ export const registerBrowserCloudDirectRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
     const selectedTeamId = actorContext.tenant.teamId ?? null
-    if (!selectedTeamId) return null
+    if (!selectedTeamId || isGuestActor(actorContext)) return null
     const thread = await findThreadForUser(
       prisma, threadId, userId, organizationId, selectedTeamId, actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,

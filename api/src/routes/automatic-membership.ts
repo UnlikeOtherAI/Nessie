@@ -104,6 +104,7 @@ export const registerAutomaticMembershipRoutes = (
   app.get('/api/v1/identity/organization/automatic-membership', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
+    reply.header('Cache-Control', 'private, no-store')
     const organizationId = context.actorContext.tenant.organizationId
     return createApiResponse(
       await buildAutomaticMembershipResponse(prisma, {

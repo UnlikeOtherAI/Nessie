@@ -27,6 +27,7 @@ import {
   UpdateAgentTodoTemplateBodySchema,
 } from '../contracts/agent-todos.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import {
   readIfMatchRevision,
   sendMalformedIfMatch,
@@ -390,6 +391,9 @@ export const registerAgentTodoRoutes = (
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
     if (!agent) return reply
+    if (await refuseAgentsNotAllowedForMember(deps.prisma, reply, actorContext, [params.agentId])) {
+      return reply
+    }
     const scope = await loadTodoRecordScope(deps, agent, 'todo', params.todoId, reply)
     if (!scope) return reply
     const body = parseInput(RunAgentTodoBodySchema, request.body, reply)
