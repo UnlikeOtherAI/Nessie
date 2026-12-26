@@ -21,6 +21,10 @@ Read [mobile design system](../../../docs/standards/mobile-design-system.md) fir
 4. Build the screen from those components only. No colour, font size, spacing or radius is written in a screen; a status is a tone; every visible word is passed in translated.
 5. The same screen on the other platform uses the same components and the same structure. An Android screen is Compose; React Native is only for the sign-in screens and notices both apps share.
 
+## Screens of Nessie Family
+
+The family app is drawn with its own library, `packages/family-ui` ([README](../../../packages/family-ui/README.md), [the family look](../../../docs/standards/family-shell.md)), in SwiftUI, Compose and React for the web. Look there first for a family screen, and take sheets, menus, form fields and dates from `packages/mobile-ui`, which its `NessieLook` dresses. The same rules hold: tokens only, every platform in the same change, a new component `proposed` in `packages/family-ui/catalogue/components.json` until the developer approves it. Check with `pnpm lint:family-ui`.
+
 ## When nothing fits
 
 Stop and ask the developer before writing a new component or a one-off view. Say what the screen needs, what you tried from the library and why it falls short, and what you propose. The developer chooses: compose it from existing parts, keep it local to the screen, or add it to the library. Do not add a component "for later".
@@ -30,7 +34,7 @@ Stop and ask the developer before writing a new component or a one-off view. Say
 - Write it for **both** platforms in the same change, and Android in both of its halves: `ios/Sources/NessieUI/<family>/` (SwiftUI), `android/nessie-ui/src/main/kotlin/works/nessie/ui/` (Compose) and `src/<family>/` (React Native), with the same name, variants and states. A SwiftUI modifier pairs with a Compose and a React Native component of the same name (`nessieSheet` and `NessieSheet`).
 - New measurements and colours go into `tokens/tokens.json`, new icons into `tokens/icons.json` (one name, an SF Symbol, a Material glyph and its codepoint). Run `pnpm --filter @nessie/mobile-ui generate` and commit the generated files.
 - Add a labelled specimen to the same gallery page in each half, and use the component in an example screen when it changes how a screen is built.
-- Add or update the entry in `catalogue/components.json` with `"status": "proposed"`. Only the developer sets `"approved"`.
+- Add or update the entry in `catalogue/components.json` with `"status": "proposed"`. A second public name one platform needs for the same component goes in the entry's `parts`. Only the developer sets `"approved"`.
 - Take the phone and tablet gallery pictures on both platforms in light and dark (the package [README](../../../packages/mobile-ui/README.md) says how), regenerate the tracked HTML catalogue with `pnpm mobile-ui:catalogue`, and embed significant changes in the pull request so the developer approves from what they see.
 - Keep files under the 500-line cap and Swift and Kotlin lines under 120 characters; the package has its own strict `.swiftlint.yml`, and the Compose half compiles with warnings as errors.
 

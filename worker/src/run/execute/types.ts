@@ -383,6 +383,8 @@ export type RunContext = {
    * (`ticket-work-standing-gate.ts`). Absent for every other run.
    */
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
+  /** Computers this run has asked to start each ticket on; none is suggested again (`dev-ticket-placement.ts`). */
+  triedTicketPlaces?: Set<string>
   run: {
     personalInferenceSnapshot?: unknown
     /** `Run.organisationModelPin`: what this run's tier resolved to, written once at admission. */

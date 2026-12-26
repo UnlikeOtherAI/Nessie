@@ -25,10 +25,11 @@ test('every family address has a native screen', () => {
   for (const [path, section] of [
     ['/family', 'home'], [`/family/chat/${id}`, 'chat'], [`/family/chat/${id}/threads/${id}/replies/${id}`, 'chat'],
     ['/family/chat/new', 'newChat'], ['/family/helpers', 'helpers'], ['/family/notes', 'notes'],
-    [`/family/notes/${id}`, 'notes'], ['/family/safe', 'safe'], ['/family/setup', 'setup'],
+    [`/family/notes/${id}`, 'note'], ['/family/more', 'more'], ['/family/safe', 'safe'], ['/family/setup', 'setup'],
     ['/family/setup/children', 'setup'], ['/family/parents', 'parents'], ['/family/parents/people', 'people'],
     ['/family/parents/plan', 'plan'], [`/family/parents/children/${id}`, 'child'],
-    [`/family/parents/children/${id}/chats/${id}`, 'child'], [`/family/parents/children/${id}/memories`, 'child'],
+    [`/family/parents/children/${id}/chats/${id}`, 'childChat'],
+    [`/family/parents/children/${id}/memories`, 'childMemories'],
     ['/family/me', 'me'], ['/family/help', 'help'],
   ] as const) assert.equal(familySectionOf(path), section, path)
 })
@@ -89,10 +90,12 @@ test('Swift and Kotlin name the same sections as the table', () => {
   const kotlin = native('android/src/main/java/works/nessie/chat/family/FamilyRoute.kt')
   assert.ok(swift, 'FamilyRoute.swift is missing')
   assert.ok(kotlin, 'FamilyRoute.kt is missing')
-  const swiftCases = [...swift.matchAll(/^\s*case (\w+)\s*$/gm)].map(match => match[1])
+  // `self` is taken in Swift, and with it `me` reads badly there, so that section is called `myself`.
+  const swiftCases = [...(/enum FamilySection[^{]*\{([\s\S]*?)\n\n/.exec(swift)?.[1] ?? '').matchAll(/^\s*case (.+)$/gm)]
+    .flatMap(match => (match[1] ?? '').split(',')).map(name => name.trim()).map(name => name === 'myself' ? 'me' : name)
   // `list` is taken in Kotlin, so its section for one list is called OneList.
   const kotlinCases = (/enum class FamilySection \{([^;]+);/.exec(kotlin)?.[1] ?? '').split(',').map(name => name.trim())
-    .map(name => name === 'OneList' ? 'list' : name.charAt(0).toLowerCase() + name.slice(1))
+    .map(name => ({ OneList: 'list', Myself: 'me' })[name] ?? name.charAt(0).toLowerCase() + name.slice(1))
   assert.deepEqual(swiftCases.sort(), [...NATIVE_FAMILY_SECTIONS].sort())
   assert.deepEqual(kotlinCases.sort(), [...NATIVE_FAMILY_SECTIONS].sort())
 })

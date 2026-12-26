@@ -1,32 +1,21 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
-/// What every family screen is given: the admitted session, its address and the way out of it.
-struct FamilyScreen {
-  let api: ChatAPI
-  let route: FamilyRoute
-  let action: ChatAction
-
-  func navigate(_ destination: String) {
-    guard api.isActive, destination.hasPrefix("/"), !destination.hasPrefix("//") else { return }
-    action("navigate", destination)
-  }
-
-  func back() { action("back", "") }
-}
-
-/// The native Nessie Family host on iOS. Routes each family address to its SwiftUI screen, built
-/// from `NessieUI` components and tied to the active family's grant.
+/// The native Nessie Family host on iOS. Routes every family address to its SwiftUI screen, built
+/// from the family's design system (`NessieFamilyUI`) and tied to the family's grant.
 struct FamilyPage: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let path: String
+  /// The first screen of its section.
+  var isRoot = false
   let action: ChatAction
 
   var body: some View {
     Group {
       if let route = FamilyRoute(path: path) {
-        page(FamilyScreen(api: api, route: route, action: action)).navigationBarTitleDisplayMode(.inline)
+        page(route).navigationBarTitleDisplayMode(.inline)
       } else {
         ClientsUnavailableView()
       }
@@ -35,55 +24,97 @@ struct FamilyPage: View {
     .id(ChatPath.pathname(path))
     .id(ObjectIdentifier(api))
     .tint(palette.link)
+    .familyAppearance(palette)
+    .environment(\.chatAPI, api)
+    .environment(\.familyRoot, isRoot)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("nessie.native.family")
   }
 
-  @ViewBuilder private func page(_ screen: FamilyScreen) -> some View {
-    switch screen.route.section {
-    case .home:
-      FamilyHomePage(screen: screen)
-    case .chats:
-      FamilyChatsPage(api: api, navigate: screen.navigate)
-    case .newChat:
-      FamilyNewChatPage(screen: screen)
+  private func navigate(_ destination: String) {
+    guard api.isActive, destination.hasPrefix("/"), !destination.hasPrefix("//") else { return }
+    action("navigate", destination)
+  }
+
+  private func replace(_ destination: String) {
+    guard api.isActive, destination.hasPrefix("/"), !destination.hasPrefix("//") else { return }
+    action("replace", destination)
+  }
+
+  private func back() { action("back", "") }
+
+  @ViewBuilder private func page(_ route: FamilyRoute) -> some View {
+    switch route.section {
+    case .home: FamilyHomePage(api: api, navigate: navigate)
+    case .more: FamilyMorePage(api: api, navigate: navigate)
+    case .chats: FamilyChatsPage(api: api, navigate: navigate)
     case .chat:
-      FamilyConversationPage(screen: screen)
-    case .lists:
-      FamilyListsPage(api: api, navigate: screen.navigate)
-    case .list:
-      FamilyListPage(api: api, boardID: screen.route.value(2), navigate: screen.navigate, back: screen.back)
+      FamilyConversationPage(
+        api: api, channelID: route.value(2), replyThread: route.replyRoot == nil ? nil : route.value(4),
+        replyRoot: route.replyRoot, navigate: navigate, replace: replace)
+    case .newChat:
+      FamilyNewChatPage(
+        api: api, people: route.askedAll("person"), helper: route.asked("helper"), opened: replace, back: back)
+    case .lists: FamilyListsPage(api: api, navigate: navigate)
+    case .list: FamilyListPage(api: api, boardID: route.value(2), navigate: navigate, back: back)
     case .calendar:
-      FamilyCalendarPage(api: api, newEntryDay: screen.route.newEntryDay, navigate: screen.navigate)
-    case .notes:
-      FamilyNotesPage(screen: screen)
-    case .helpers:
-      FamilyHelpersPage(screen: screen)
-    case .safe:
-      FamilySafePage(screen: screen)
-    case .parents:
-      FamilyParentsPage(screen: screen)
-    case .people:
-      FamilyPeoplePage(screen: screen)
-    case .child:
-      FamilyChildPage(screen: screen)
-    case .plan:
-      FamilyPlanPage(screen: screen)
-    case .me:
-      FamilyMePage(screen: screen)
-    case .help:
-      FamilyHelpPage(screen: screen)
-    case .setup:
-      FamilySetupPage(screen: screen)
+      FamilyCalendarPage(
+        api: api, newEntryDay: route.newEntryDay, navigate: navigate, openSettings: { navigate(FamilyRoute.myself) })
+    case .helpers: FamilyHelpersPage(api: api, asked: route.asked("tab"), navigate: navigate)
+    case .notes: FamilyNotesPage(api: api, navigate: navigate)
+    case .note: FamilyNotePage(api: api, noteID: route.value(2), navigate: navigate, back: back)
+    case .safe: FamilySafePage(api: api, asked: route.asked("tab"))
+    case .parents, .people, .plan, .child, .childChat, .childMemories: parents(route)
+    case .myself:
+      // The account, its language and its picture belong to the whole app: this screen asks for them.
+      FamilyMePage(api: api, navigate: navigate, app: action)
+    case .help: FamilyHelpPage(api: api)
+    case .setup: FamilySetupPage(api: api, step: route.value(2), navigate: navigate, replace: replace)
+    }
+  }
+
+  @ViewBuilder private func parents(_ route: FamilyRoute) -> some View {
+    switch route.section {
+    case .people: FamilyPeoplePage(api: api)
+    case .plan: FamilyPlanPage(api: api, navigate: navigate)
+    case .child: FamilyChildPage(api: api, userID: route.value(3), asked: route.asked("tab"), navigate: navigate)
+    case .childChat: FamilyChildChatPage(api: api, userID: route.value(3), threadID: route.value(5))
+    case .childMemories: FamilyChildMemoriesPage(api: api, userID: route.value(3))
+    default: FamilyParentsPage(api: api, navigate: navigate)
     }
   }
 }
 
-/// A plain line under a control: what was refused, in the family's words.
-struct FamilyRefusalLine: View {
+/// What was refused, in the family's words, under the control that asked.
+struct FamilyRefusal: View {
   let text: String
 
+  init(_ text: String) { self.text = text }
+
+  var body: some View { Text(text).famText(.note, \.danger).fixedSize(horizontal: false, vertical: true) }
+}
+
+/// The same as a notice of its own, among shared components.
+struct FamilyRefusalLine: View {
+  let text: String
+  /// It stands inside a section card, where a row would.
+  var inCard = false
+
   var body: some View {
-    NessieNotice(text, tone: .danger).nessiePageMargin()
+    if inCard {
+      NessieNotice(text, tone: .danger).familyCardBlock()
+    } else {
+      NessieNotice(text, tone: .danger).nessiePageMargin()
+    }
+  }
+}
+
+extension View {
+  /// Words, a field or buttons standing in a section card where a row would: set in from the
+  /// card's edges as a row is. A section sets its children flush, as rows want.
+  func familyCardBlock() -> some View {
+    frame(maxWidth: .infinity, alignment: .leading)
+      .nessiePageMargin()
+      .padding(.vertical, NessieSpace.s12)
   }
 }

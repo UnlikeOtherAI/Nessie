@@ -1,0 +1,11 @@
+// Nessie Family's pictures (helper portraits, the picture choices on Me, Nessie's mark) are the
+// files the iOS app ships (`ios/FamilyArt`, copied from the web's own by `node
+// interface/family-art.mjs`). Package them once more for Android, under `family-art/`.
+def art = new File(buildscript.sourceFile.parentFile, '../ios/FamilyArt')
+def packaged = layout.buildDirectory.dir('generated/familyArt')
+def packageFamilyArt = tasks.register('packageFamilyArt', Sync) {
+    from(art) { include '*.webp' }
+    into packaged.map { it.dir('family-art') }
+}
+android.sourceSets.main.assets.srcDir(packaged)
+tasks.named('preBuild').configure { dependsOn packageFamilyArt }

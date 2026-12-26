@@ -24,11 +24,10 @@ internal fun FamilyCalendarPage(session: PageSession) {
     val read = readPage(session.route.owner, actions.version) { session.familyViewer() }
     val viewer = read.value
     when {
-        viewer == null -> NessieScreen(
-            surface = NessieScreenSurface.Grouped, topBar = { NessieTopBar(session.fam("calendar.title")) },
-        ) {
-            if (read.failed) NessieErrorState(session.fam("calendar.weekError"), onRetry = actions::refresh)
-            else NessieSkeleton()
+        viewer == null -> FamilyScreen(session, session.fam("calendar.title")) {
+            FamilyStack {
+                FamilyLoad(session, read, session.fam("calendar.weekError"), rows = 5, retry = actions::refresh) { }
+            }
         }
         viewer.presentation == FamilyPresentation.Young -> FamilyYoungDayPage(session, viewer)
         else -> FamilyWeekPage(session, viewer)

@@ -25,3 +25,4 @@ android {
 }
 
 apply from: 'libraries.gradle'
+apply from: 'family-art.gradle'

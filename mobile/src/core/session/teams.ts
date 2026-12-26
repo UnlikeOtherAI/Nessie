@@ -4,6 +4,7 @@ export type TeamInterface = 'work' | 'family'
 
 /** A team this person can enter, with what a switch to it needs. */
 export type ReachableTeam = {
+  /** Nessie's own id, which every screen's data carries. `choice` has the identity provider's. */
   id: string
   /** Null when the server names neither the team nor its project. */
   label: string | null
@@ -35,7 +36,8 @@ export const reachableTeams = (me: MeResponse | SignedInAccount, scope: TeamInte
       (me.memberships ?? []).map(row => [row.organizationId, row.organizationName]),
     )
     return (me.uoaTeams ?? []).filter(team => interfaceOf(team.interface) === scope).map(team => ({
-      id: team.teamId, label: team.label, image: team.avatarImageUrl ?? null, active: team.active,
+      // A team that was never opened here has no id of ours yet.
+      id: team.avatarTeamId ?? team.teamId, label: team.label, image: team.avatarImageUrl ?? null, active: team.active,
       organization: team.orgName ?? names.get(team.organizationId) ?? null, organizationWide: false,
       choice: { kind: 'uoa', organizationId: team.organizationId, teamId: team.teamId },
     }))

@@ -318,8 +318,10 @@ function kotlinTokens(tokens) {
     '    fun replacing(role: NessieColorRole, color: Color): NessiePalette = when (role) {');
   for (const role of roles) lines.push(`        NessieColorRole.${pascal(role)} -> copy(${role} = color)`);
   lines.push('    }', '}', '',
-    '/** The colours of the three scopes: the work surface, the menus and the bars. */', '@Immutable',
-    'data class NessieThemeSpec(val content: NessiePalette, val navigation: NessiePalette, val bar: NessiePalette)',
+    '/** The colours of the three scopes (the work surface, the menus and the bars), and the look they are drawn in. */',
+    '@Immutable', 'data class NessieThemeSpec(', '    val content: NessiePalette,',
+    '    val navigation: NessiePalette,', '    val bar: NessiePalette,', '    val look: NessieLook = NessieLook(),',
+    ')',
     '', '/** The built-in themes, for previews and for hosts with no theme of their own. */',
     'object NessieThemes {');
   for (const [themeName, theme] of Object.entries(tokens.themes)) {

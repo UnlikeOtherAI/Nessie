@@ -190,6 +190,9 @@ importers:
       '@nessie/error-reporting':
         specifier: workspace:*
         version: link:../packages/error-reporting
+      '@nessie/family-ui':
+        specifier: workspace:*
+        version: link:../packages/family-ui
       '@nessie/newsletter-designs':
         specifier: workspace:*
         version: link:../packages/newsletter-designs
@@ -1406,6 +1409,18 @@ importers:
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
+
+  packages/family-ui:
+    devDependencies:
+      '@types/react':
+        specifier: ~19.2.18
+        version: 19.2.18
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/knowledge:
     dependencies:

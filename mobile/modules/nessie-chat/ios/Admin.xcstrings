@@ -389128,7 +389128,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato dávková úloha je dokončena, takže ji může změnit jen její přijímač. Po změně zvolte Opakovat doručení."
+            "value": "Tato dávková úloha je dokončena, takže lze změnit jen její přijímač. Po změně zvolte Opakovat doručení."
           }
         },
         "de": {
@@ -389158,13 +389158,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce traitement par lots est terminé, donc seul son destinataire peut le modifier. Choisissez Réessayer la livraison après l’avoir modifié."
+            "value": "Ce traitement par lots est terminé, donc seul son destinataire peut être changé. Choisissez Réessayer la livraison après l’avoir changé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo processo batch è terminato, quindi si può cambiare solo il suo ricevitore. Scegli «Riprovare la consegna» dopo averlo cambiato."
+            "value": "Questo processo batch è terminato, quindi si può cambiare solo il suo ricevitore. Scegli Riprovare la consegna dopo averlo cambiato."
           }
         }
       }

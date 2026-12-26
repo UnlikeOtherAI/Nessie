@@ -111,8 +111,8 @@ const BILLING_HISTORY: ReadonlySet<string> = new Set(['/admin/billing/cycles', '
 const familySections = (me: MeResponse, copy: NavigationCopy, facts: NavigationFacts): Sections => {
   const { tabs, barCount, section } = familyNavigation(me, copy, facts.keepsSafe)
   return {
-    tabs: orderedNavigation(tabs.map(tab => ({ id: tab.key as string, tab })), savedOrder(me)).map(({ tab }) => tab),
-    barCount, home: '/family', shortcuts: [],
+    // A family's sections stand in their presentation's order, as on the web: nobody arranges them.
+    tabs, barCount, home: '/family', shortcuts: [],
     // A family's own rules lead somewhere else without a word, as on the web.
     denies: () => false,
     landing: address => {

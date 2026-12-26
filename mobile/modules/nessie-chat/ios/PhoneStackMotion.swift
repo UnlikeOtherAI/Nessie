@@ -77,6 +77,7 @@ extension PhoneStackHost {
   private func settle() {
     refreshBars()
     let top = screens.last
+    if family, route != nil, navigation.transitionCoordinator == nil { dressBar(over: top, animated: false) }
     for case let chat as ChatScreenController in screens { chat.setUncovered(chat === top) }
     if let home {
       let onTop = top === home
@@ -126,6 +127,22 @@ extension PhoneStackHost {
   var isBusyForPrompt: Bool { navigation.transitionCoordinator != nil }
 
   // MARK: - UIKit
+
+  func navigationController(_ controller: UINavigationController, willShow shown: UIViewController, animated: Bool) {
+    guard family, route != nil else { return }
+    dressBar(over: shown, animated: animated)
+    // A swipe back that the person takes back leaves the screen it came from, with that screen's bar.
+    navigation.transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
+      guard context.isCancelled else { return }
+      self?.dressBar(over: context.viewController(forKey: .from), animated: true)
+    }
+  }
+
+  /// A family section's first screen draws its own title; everything else stands under the bar.
+  func dressBar(over shown: UIViewController?, animated: Bool) {
+    let hidden = (shown as? ChatScreenController)?.isFamilyRoot == true
+    if navigation.isNavigationBarHidden != hidden { navigation.setNavigationBarHidden(hidden, animated: animated) }
+  }
 
   func navigationController(_ controller: UINavigationController, didShow shown: UIViewController, animated: Bool) {
     let actual = controller.viewControllers

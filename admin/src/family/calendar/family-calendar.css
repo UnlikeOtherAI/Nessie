@@ -1,477 +1,74 @@
-/* Family Calendar's layout (docs/plans/2026-12-22-family-redesign/calendar.md).
-   Colours come only from the `--family-*` tokens and the person palette: each
-   person's colour is the shell's `--family-person`, chosen by
-   `data-person-colour` (family-shell.css), and it is drawn on faces and dots,
-   never on a row. */
+/* Where Family Calendar puts the parts of `@nessie/family-ui`; how the strip,
+   the chips and the hours look is the design system's. */
 
-.fcal { min-width: 0; container-type: inline-size; }
-.fcal-layout { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
-/* On a phone the page is one column in reading order: the days, whose week,
-   when it was checked, the list, and the settings last. */
-.fcal-main,
-.fcal-rail { display: contents; }
-.fcal-top { display: flex; min-width: 0; flex-direction: column; gap: 10px; order: 0; }
-.fcal-whose { order: 1; }
-.fcal-fresh { order: 2; }
-.fcal-added { order: 3; }
-.fcal-list { min-width: 0; order: 4; }
-.fcal-settings-button { order: 5; align-self: flex-start; }
+.fcal,
+.fcal-layout,
+.fcal-list,
+.fcal-hours { min-width: 0; }
+.fcal-layout { display: flex; flex-direction: column; gap: 16px; }
 
 /* ── Moving through the days ── */
-.fcal-toolbar { display: flex; align-items: center; gap: 8px; }
-.fcal-arrow { min-width: var(--family-press); padding: 0 12px; }
-.fcal-jump { position: relative; display: inline-flex; min-width: 0; }
-
-.fcal-range {
-  display: inline-flex;
-  min-width: 0;
-  min-height: var(--family-press);
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--family-radius-pill);
-  background: transparent;
-  color: var(--family-ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: calc(18px * var(--family-scale));
-  font-weight: 800;
-}
-
-.fcal-range:hover { background: var(--family-soft); }
-.fcal-range svg { flex: none; color: var(--family-muted); }
+.fcal-top { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+.fcal-toolbar { display: flex; align-items: center; gap: 4px; }
+.fcal-jump { position: relative; display: inline-flex; min-width: 0; margin-inline-end: auto; }
+.fcal-range { display: inline-flex; min-height: var(--fam-press); align-items: center; gap: 6px; border-radius: 8px; font: var(--fam-text-section); font-weight: 500; letter-spacing: var(--fam-track-section); }
+.fcal-range svg { flex: none; color: var(--fam-ink-muted); }
 /* The device's own month opens from the dates; the field itself is never seen. */
 .fcal-jump-input { position: absolute; bottom: 0; left: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
-.fcal-today-button { margin-left: auto; }
+.fcal-added { position: sticky; z-index: var(--layer-stack); top: 8px; border-radius: var(--fam-radius-field); background: var(--fam-page); }
 
-.fcal-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+/* ── The hours ── */
+.fcal-hours { display: flex; flex-direction: column; gap: 12px; }
+.fcal-hours-scroll { min-width: 0; padding-top: 8px; overflow-x: auto; }
 
-.fcal-strip-day {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 0 7px;
-  border: 1px solid var(--family-line);
-  border-radius: 14px;
-  background: var(--family-card);
-  color: var(--family-ink);
-  cursor: pointer;
-  font: inherit;
-}
-
-.fcal-strip-day:hover { border-color: var(--family-blue); }
-.fcal-strip-day[data-today] { border-color: var(--family-blue); background: var(--family-loch); color: var(--family-blue); }
-.fcal-strip-weekday { color: var(--family-muted); font-size: calc(11px * var(--family-scale)); font-weight: 800; text-transform: uppercase; }
-.fcal-strip-date { font-size: calc(17px * var(--family-scale)); font-weight: 800; }
-.fcal-strip-dots { display: flex; min-height: 8px; align-items: center; gap: 3px; }
-.fcal-strip-dot { width: 7px; height: 7px; border-radius: var(--family-radius-pill); background: var(--family-person); }
-.fcal-strip-more { color: var(--family-muted); font-size: 10px; font-weight: 800; line-height: 1; }
-
-/* ── Whose week ── */
-.fcal-whose { display: flex; min-width: 0; gap: 8px; margin: -3px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
-
-.fcal-whose-choice,
-.fcal-who-choice,
-.fcal-chip {
-  display: inline-flex;
-  min-height: var(--family-press);
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px 0 8px;
-  border: 2px solid var(--family-rule);
-  border-radius: var(--family-radius-pill);
-  background: var(--family-card);
-  color: var(--family-ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: calc(15px * var(--family-scale));
-  font-weight: 700;
-}
-
-.fcal-whose-choice[data-person-colour='family'],
-.fcal-chip { padding-left: 16px; }
-.fcal-who-choice[data-everyone] { padding-left: 12px; }
-
-.fcal-whose-choice[aria-checked='true'],
-.fcal-who-choice[aria-pressed='true'] {
-  border-color: var(--family-person);
-  background: color-mix(in srgb, var(--family-person) 18%, var(--family-card));
-}
-
-.fcal-whose-choice[data-person-colour='family'][aria-checked='true'],
-.fcal-who-choice[data-everyone][aria-pressed='true'],
-.fcal-chip[aria-pressed='true'] { border-color: var(--family-blue); background: var(--family-loch); color: var(--family-blue-deep); }
-.fcal-who-choice:disabled,
-.fcal-chip:disabled { cursor: default; opacity: 0.7; }
-
-.fcal-strip-day:focus-visible,
-.fcal-range:focus-visible,
-.fcal-whose-choice:focus-visible,
-.fcal-who-choice:focus-visible,
-.fcal-chip:focus-visible,
-.fcal-day:focus-visible,
-.fcal-day-add:focus-visible,
-.fcal-quiet-day:focus-visible,
-button.fcal-entry:focus-visible,
-.fcal-young-card:focus-visible,
-.fcal-young-seen:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
-
-/* ── When it was last checked, and what it covers ── */
-.fcal-fresh { margin: 0; color: var(--family-muted); font-size: calc(13.5px * var(--family-scale)); line-height: 1.45; }
-
-.fcal-fresh[data-state='warning'] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 14px;
-  border-radius: var(--family-radius-item);
-  background: color-mix(in srgb, var(--family-sun) 24%, var(--family-card));
-  color: var(--family-ink);
-  font-weight: 700;
-}
-
-.fcal-fresh[data-state='warning'] p { flex: 1 1 200px; margin: 0; }
-
-.fcal-added {
-  position: sticky;
-  z-index: var(--layer-stack);
-  top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 6px 6px 18px;
-  border: 2px solid var(--family-green);
-  border-radius: var(--family-radius-pill);
-  background: var(--family-card);
-  box-shadow: var(--family-shadow);
-  color: var(--family-ink);
-  font-size: calc(15px * var(--family-scale));
-  font-weight: 700;
-}
-
-/* ── The list of days ── */
-.fcal-agenda { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
-
-.fcal-day {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px 14px;
-  border: 1px solid var(--family-line);
-  border-radius: var(--family-radius-card);
-  background: var(--family-card);
-  /* Room for the "Added" bar that stays at the top of the list. */
-  scroll-margin: 76px 0 12px;
-}
-
-.fcal-day[data-when='today'] { border-color: var(--family-blue); box-shadow: inset 0 0 0 1px var(--family-blue); }
-.fcal-day-head { display: flex; align-items: center; gap: 8px; }
-
-.fcal-day-name {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  margin: 0;
-  font-size: calc(16px * var(--family-scale));
-  font-weight: 800;
-}
-
-/* A weekday starts the heading; only its first letter is raised (Czech month names stay lower case). */
-.fcal-day-date::first-letter { text-transform: uppercase; }
-.fcal-day-when { font-size: calc(19px * var(--family-scale)); }
-.fcal-day[data-when='today'] .fcal-day-when { color: var(--family-blue); font-size: calc(22px * var(--family-scale)); }
-.fcal-day-when + .fcal-day-date { color: var(--family-muted); font-size: calc(14.5px * var(--family-scale)); font-weight: 700; }
-
-.fcal-day-add {
-  display: grid;
-  width: var(--family-press);
-  height: var(--family-press);
-  flex: none;
-  place-items: center;
-  margin: -4px -6px -4px 0;
-  border: 0;
-  border-radius: var(--family-radius-pill);
-  background: transparent;
-  color: var(--family-muted);
-  cursor: pointer;
-}
-
-.fcal-day-add:hover { background: var(--family-soft); color: var(--family-blue); }
-.fcal-day-empty { margin: 0; color: var(--family-muted); font-size: calc(14.5px * var(--family-scale)); }
-.fcal-day-entries { display: flex; flex-direction: column; gap: 6px; }
-
-.fcal-clash-line {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: var(--family-radius-item);
-  background: color-mix(in srgb, var(--family-sun) 24%, var(--family-card));
-  color: var(--family-ink);
-  font-size: calc(14.5px * var(--family-scale));
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.fcal-clash-line svg { flex: none; margin-top: 2px; }
-
-/* Days with nothing on, as one line; each can be pressed to add to it. */
-.fcal-quiet {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 0 4px;
-  color: var(--family-muted);
-  font-size: calc(14.5px * var(--family-scale));
-  font-weight: 700;
-}
-
-.fcal-quiet-days { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.fcal-quiet-day {
-  display: inline-flex;
-  min-height: var(--family-press);
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  border: 1px dashed var(--family-rule);
-  border-radius: var(--family-radius-pill);
-  background: transparent;
-  color: var(--family-muted);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-  scroll-margin: 76px 0 12px;
-}
-
-.fcal-quiet-day:hover { border-color: var(--family-blue); border-style: solid; color: var(--family-blue); }
-
-/* ── One entry: when, what, where, and the faces it is for ── */
-.fcal-entry {
-  display: grid;
-  width: 100%;
-  grid-template-areas: 'when faces' 'text faces';
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1px 12px;
-  padding: 9px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--family-radius-item);
-  background: var(--family-soft);
-  color: var(--family-ink);
-  font: inherit;
-  text-align: left;
-}
-
-button.fcal-entry { cursor: pointer; }
-button.fcal-entry:hover { border-color: var(--family-blue); }
-/* Somebody's own calendar, read here and changed where it lives: quieter than the family's. */
-.fcal-entry[data-kind='event'] { border: 1px dashed var(--family-rule); background: transparent; }
-.fcal-entry[data-busy] .fcal-entry-title { color: var(--family-muted); }
-.fcal-entry[data-clash] { border: 1px solid var(--family-sun); background: color-mix(in srgb, var(--family-sun) 12%, var(--family-card)); }
-.fcal-entry[data-marked] { outline: 3px solid var(--family-green); outline-offset: 1px; }
-.fcal-entry[data-done] .fcal-entry-title { color: var(--family-muted); text-decoration: line-through; }
-
-.fcal-entry-when {
-  grid-area: when;
-  color: var(--family-muted);
-  font-size: calc(13px * var(--family-scale));
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-}
-
-.fcal-entry-text { display: flex; min-width: 0; flex-direction: column; grid-area: text; gap: 1px; }
-.fcal-entry-title { display: flex; align-items: center; gap: 8px; font-size: calc(16px * var(--family-scale)); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.fcal-entry-where,
-.fcal-entry-source { color: var(--family-muted); font-size: calc(13.5px * var(--family-scale)); overflow-wrap: anywhere; }
-
-.fcal-entry-tick {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  border: 2px solid var(--family-muted);
-  border-radius: 6px;
-}
-
-.fcal-entry-tick[data-done] { border-color: var(--family-green); background: var(--family-green); }
-.fcal-entry-faces { display: flex; align-items: center; align-self: center; grid-area: faces; }
-
-/* A face in its person's colour. Several on one entry overlap, first on top. */
-.fcal-face {
-  position: relative;
-  display: inline-flex;
-  padding: 2px;
-  background: var(--family-card);
-  box-shadow: 0 0 0 2.5px var(--family-person);
-}
-
-.fcal-face + .fcal-face { margin-left: -6px; }
-
-.fcal-entry-family {
-  padding: 4px 10px;
-  border-radius: var(--family-radius-pill);
-  background: var(--family-card);
-  box-shadow: inset 0 0 0 1.5px var(--family-rule);
-  color: var(--family-muted);
-  font-size: calc(12.5px * var(--family-scale));
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* ── Wider than a phone: the same seven days across the width, today first and larger ── */
-@container (min-width: 620px) {
-  .fcal-agenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); align-items: start; }
-  .fcal-day[data-when='today'] { grid-column: span 2; }
-  .fcal-quiet { grid-column: 1 / -1; }
-}
-
-/* A wide browser adds a rail: whose week, when it was checked, the settings. */
-@container (min-width: 940px) {
-  .fcal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 24px; }
-  .fcal-main,
-  .fcal-rail { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
-  .fcal-rail { position: sticky; top: 0; gap: 16px; }
-  .fcal-whose { flex-direction: column; overflow: visible; }
-  .fcal-whose-choice { flex: 0 0 auto; }
-  .fcal-settings-button { align-self: stretch; }
-}
-
-/* A child's days stand on the same soft edge as their cards, each in one of the logo's colours. */
-.fcal[data-view='child'] .fcal-day,
-.fcal-young-card { border-width: 2px; box-shadow: 0 4px 0 var(--family-line); }
-.fcal[data-view='child'] .fcal-day[data-when='today'] { box-shadow: 0 4px 0 var(--family-blue); }
-.fcal[data-view='child'] .fcal-day[data-when='tomorrow'] { border-color: var(--family-green); box-shadow: 0 4px 0 var(--family-green); }
-.fcal[data-view='child'] .fcal-day[data-when='tomorrow'] .fcal-day-when { color: var(--family-green); }
-.fcal-young-card[data-when='now'] { box-shadow: 0 4px 0 var(--family-green); }
-.fcal-young-card[data-when='next'] { box-shadow: 0 4px 0 var(--family-blue); }
-
-/* A child's own week has no rail: nobody else to choose and nothing to connect. */
-.fcal[data-view='child'] .fcal-layout { display: flex; }
-.fcal[data-view='child'] .fcal-main,
-.fcal[data-view='child'] .fcal-rail { display: contents; }
-
-.family-frame[data-navigation='single'] .fcal-toolbar { gap: 4px; }
-.family-frame[data-navigation='single'] .fcal-range { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: calc(16px * var(--family-scale)); }
-.family-frame[data-navigation='single'] .fcal-jump { flex: 1 1 auto; }
-.family-frame[data-navigation='single'] .fcal-today-button { margin-left: 0; padding: 0 12px; }
-.family-frame[data-navigation='single'] .fcal-strip { gap: 4px; }
-
-/* ── Calendar settings ── */
-.fcal-settings-button { gap: 8px; }
-.fcal-settings-button[data-attention] { border-color: var(--family-sun); }
+/* ── What the page covers, and the reader's own calendar ── */
+.fcal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.fcal-fresh { min-width: 0; margin: 0; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); }
 .fcal-yours-body { display: flex; flex-direction: column; gap: 12px; }
-.fcal-yours-line { margin: 0; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); line-height: 1.45; }
+.fcal-yours-line { margin: 0; color: var(--fam-ink-muted); font: var(--fam-text-body); }
 .fcal-yours-step { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .fcal-yours-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.fcal-yours-sharing { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--family-soft); }
-.fcal-yours-subtitle { margin: 0; font-size: calc(16px * var(--family-scale)); font-weight: 800; }
+.fcal-yours-sharing { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--fam-line); }
+.fcal-yours-subtitle { margin: 0; font: var(--fam-text-item); }
 
 /* ── Add to the family calendar ── */
 .fcal-add-form { gap: 16px; }
 /* The dialog's fields are one group, so reading an entry disables them together. */
 .fcal-entry-fields { display: grid; min-width: 0; gap: 16px; margin: 0; padding: 0; border: 0; }
 .fcal-field { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
-.fcal-field-label { font-size: calc(14px * var(--family-scale)); font-weight: 700; }
+.fcal-field-label { font: var(--fam-text-strong); }
 .fcal-when-days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fcal-when-day { width: auto; min-width: 0; flex: 1 1 150px; }
 .fcal-when-times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 8px 12px; }
-.fcal-whole-day { grid-column: 1 / -1; justify-self: start; min-height: var(--family-press); }
-.fcal-when-allday { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); font-weight: 700; }
-.fcal-who-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Nobody chosen yet when Add was pressed: the faces are what is waited for. */
-.fcal-field[data-invalid] .fcal-who-choice { border-color: var(--danger-text); }
-
-.fcal-audience {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--family-radius-item);
-  background: var(--family-loch);
-  font-size: calc(14.5px * var(--family-scale));
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.fcal-remove { align-self: flex-start; min-height: var(--family-press); color: var(--danger-text); }
-.fcal-remove-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: calc(15px * var(--family-scale)); font-weight: 700; }
+.fcal-whole-day { grid-column: 1 / -1; justify-self: start; min-height: var(--fam-press); }
+.fcal-when-allday { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--fam-ink-muted); font: var(--fam-text-body); }
+/* Nobody chosen yet when Add was pressed: the people are what is waited for. */
+.fcal-field[data-invalid] .fam-chip { box-shadow: inset 0 0 0 1px var(--fam-danger); }
+.fcal-audience { margin: 0; padding: 10px 14px; border-radius: var(--fam-radius-button); background: var(--fam-surface); font: var(--fam-text-note); }
+.fcal-remove { align-self: flex-start; }
+.fcal-remove-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: var(--fam-text-body); }
 .fcal-remove-ask > span { flex: 1 1 160px; }
 
 /* What a connected calendar's event says, read only. */
-.fcal-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0 0 12px; }
-.fcal-facts dt { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); font-weight: 700; }
-.fcal-facts dd { margin: 0; font-size: calc(15.5px * var(--family-scale)); overflow-wrap: anywhere; }
+.fcal-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0 0 12px; font: var(--fam-text-body); }
+.fcal-facts dt { color: var(--fam-ink-muted); }
+.fcal-facts dd { margin: 0; overflow-wrap: anywhere; }
 
 /* ── A young child's day: now, next, and tomorrow behind a button ── */
-.fcal-young { display: flex; width: 100%; max-width: 640px; flex-direction: column; gap: 14px; }
-.fcal-young-list { display: flex; flex-direction: column; gap: 12px; }
-
-.fcal-young-card {
-  display: grid;
-  width: 100%;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  border: 2px solid var(--family-line);
-  border-radius: var(--family-radius-card);
-  background: var(--family-card);
-  color: var(--family-ink);
-  font: inherit;
-  text-align: left;
-}
-
+.fcal-young { display: flex; width: 100%; max-width: 680px; flex-direction: column; align-items: flex-start; gap: 20px; }
+.fcal-young > .fam-empty { align-self: center; }
+.fcal-young-list { display: flex; width: 100%; flex-direction: column; gap: 6px; }
+.fcal-young-card { display: grid; width: 100%; box-sizing: border-box; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 0; border: 0; border-radius: var(--fam-radius-field); background: none; color: var(--fam-ink); font: inherit; text-align: start; }
 button.fcal-young-card { cursor: pointer; }
-.fcal-young-card[data-when='now'] { border-color: var(--family-green); background: color-mix(in srgb, var(--family-green) 12%, var(--family-card)); }
-.fcal-young-card[data-when='next'] { border-color: var(--family-blue); }
-
-.fcal-young-sky {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border-radius: var(--family-radius-pill);
-  background: color-mix(in srgb, var(--family-sun) 40%, var(--family-card));
-  color: var(--family-ink);
-}
-
-.fcal-young-sky[data-part='evening'],
-.fcal-young-sky[data-part='night'] { background: var(--family-loch); color: var(--family-blue); }
+button.fcal-young-card:focus-visible,
+.fcal-young-seen:focus-visible { outline: 2px solid var(--fam-link); outline-offset: 2px; }
+.fcal-young-card[data-when='now'] { padding: 16px; background: var(--fam-surface); }
+.fcal-young-sky { display: grid; width: 60px; height: 60px; place-items: center; border-radius: var(--fam-radius-field); background: var(--fam-wash); color: var(--fam-person); }
 .fcal-young-sky svg { width: 30px; height: 30px; }
-.fcal-young-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.fcal-young-label { color: var(--family-blue-deep); font-size: calc(13px * var(--family-scale)); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-.fcal-young-title { font-size: calc(20px * var(--family-scale)); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.fcal-young-text { display: flex; min-width: 0; flex-direction: column; }
+.fcal-young-label { color: var(--fam-link); font: var(--fam-text-strong); }
+.fcal-young-title { font: var(--fam-text-lead); letter-spacing: var(--fam-track-lead); overflow-wrap: anywhere; }
 .fcal-young-time,
-.fcal-young-where { color: var(--family-muted); font-size: calc(15px * var(--family-scale)); font-weight: 700; }
-.fcal-young-faces { display: flex; align-items: center; }
-.fcal-young-tomorrow { align-self: flex-start; gap: 8px; }
-.fcal-young-quiet { margin: 0; color: var(--family-muted); font-size: calc(16px * var(--family-scale)); font-weight: 700; }
-
-.fcal-young-seen {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 4px;
-  border: 0;
-  border-radius: var(--family-radius-item);
-  background: transparent;
-  color: var(--family-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: calc(14px * var(--family-scale));
-  font-weight: 700;
-  text-align: left;
-}
-
+.fcal-young-where { color: var(--fam-ink-muted); font: var(--fam-text-note); }
+.fcal-young-seen { display: flex; align-items: center; gap: 10px; padding: 8px 0; border: 0; border-radius: var(--fam-radius-button); background: none; color: var(--fam-ink-muted); cursor: pointer; font: var(--fam-text-note); text-align: start; }
 .fcal-young-seen:disabled { cursor: default; }
-.fcal-young-seen-faces { display: flex; flex: none; }
-.fcal-young-seen-faces > * + * { margin-left: -8px; }

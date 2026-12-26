@@ -19,7 +19,8 @@
     "safe": "Coffre",
     "parents": "Parents",
     "me": "Moi",
-    "help": "Aide"
+    "help": "Aide",
+    "more": "Plus"
   },
   "clients": {
     "title": "Clients",

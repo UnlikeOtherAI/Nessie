@@ -1,179 +1,119 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
-import UIKit
 
-/// `/family/notes` and one note at `/family/notes/:pageId`.
+/// `/family/notes` — both shelves on one screen, a search over what their rows show, and New
+/// note, which asks where the note should go.
 struct FamilyNotesPage: View {
-  let screen: FamilyScreen
+  let api: ChatAPI
+  let navigate: (String) -> Void
 
-  var body: some View {
-    let noteID = screen.route.value(2)
-    if noteID.isEmpty {
-      FamilyNotesShelves(screen: screen)
-    } else {
-      FamilyNotesView(screen: screen, noteID: noteID).id(noteID)
-    }
-  }
-}
-
-/// Family notes, then My notes, each newest first, with one search field over both.
-struct FamilyNotesShelves: View {
-  let screen: FamilyScreen
-  /// The address open beside this list, when it stands in the iPad's list column.
-  var current: String?
-  @Environment(\.nativeListColumn) private var listColumn
-
-  private struct Shelves {
-    var spaces: FamilyNotesSpaces
-    var family: [DocsPage]
-    var mine: [DocsPage]
-    func notes(_ shelf: FamilyNotesShelf) -> [DocsPage] { shelf == .family ? family : mine }
+  private struct Loaded {
+    let spaces: FamilyNotesSpaces
+    let family: [DocsPage]
+    let mine: [DocsPage]
   }
 
-  @State private var shelves: NessieLoadPhase<Shelves> = .loading
+  @State private var phase: NessieLoadPhase<Loaded> = .loading
+  @State private var revision = 0
   @State private var query = ""
   @State private var choosing = false
-  @State private var creating: FamilyNotesShelf?
-  @State private var failed = false
-  @State private var revision = 0
+  @State private var making = false
+  @State private var refusal: String?
 
-  private var api: ChatAPI { screen.api }
-  @Environment(\.horizontalSizeClass) private var sizeClass
-
-  /// The screen beside the list column has no shelves of its own to show: it asks for a note.
-  private var picksOne: Bool {
-    !listColumn && sizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad
+  private var loaded: Loaded? {
+    if case .loaded(let value) = phase { return value }
+    return nil
   }
 
   var body: some View {
-    NessieScreen(
-      surface: .grouped, width: sizeClass == .regular ? .full : .readable, onRefresh: { await load(force: true) },
-      content: {
-      if picksOne {
-        NessieEmptyState(familyHouseText("notes.title"), message: familyHouseText("notes.pick"), icon: .document)
-      } else {
-        NessieLoadState(shelves, retry: { revision += 1 }, content: { loaded in shelfList(loaded) })
-      }
-    })
-    .navigationTitle(familyHouseText("notes.title"))
-    .toolbar {
-      NessieBarItems {
-        NessieIconButton(.plus, label: familyHouseText("notes.newNote"), variant: .plain, size: .compact) {
-          choose()
+    FamilyScreen(
+      familyText("notes.title"), onRefresh: { await load() },
+      actions: {
+        FamilyHeaderAction(familyText("notes.newNote")) {
+          if loaded?.spaces.family == nil { make(.mine) } else { choosing = true }
         }
-      }
-    }
-    .nessieSheet(familyHouseText("notes.new.title"), isPresented: $choosing) { choices }
-    .modifier(ClientsInboxLive(api: api, key: "family-notes", interval: 60, events: ["directory.updated"]) {
-      await load(force: true)
-    })
-    // A note renamed or moved beside the list changes its row, so the shelves are read again.
-    .task(id: "\(revision) \(current ?? "")") {
-      if !picksOne { await load(force: revision > 0 || listColumn) }
-    }
+        .disabled(making || loaded == nil)
+        // On a tablet the question points at what asked it.
+        .nessieActions(
+          familyText("notes.new.title"), isPresented: $choosing,
+          items: [
+            NessieMenuItem(familyText("notes.shelf.family.title"), icon: .users) { make(.family) },
+            NessieMenuItem(familyText("notes.shelf.mine.title"), icon: .lock) { make(.mine) }
+          ],
+          cancelTitle: familyText("notes.new.cancel"))
+      }, content: { FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: shelves).nessiePageMargin() })
+    .task(id: revision) { await load() }
   }
 
-  @ViewBuilder private func shelfList(_ loaded: Shelves) -> some View {
-    // The column's bar is the host's, so New note is a row of the list there.
-    if listColumn {
-      NessieSection {
-        NessieListRow(familyHouseText("notes.newNote"), leading: .icon(.plus)) { choose() }
-      }
-    }
-    NessieTextField(familyHouseText("notes.search.placeholder"), text: $query, icon: .search)
-      .accessibilityLabel(familyHouseText("notes.search.label"))
-      .nessiePageMargin()
-    if listColumn {
-      ForEach(FamilyNotesShelf.allCases) { shelf in section(shelf, loaded) }
+  @ViewBuilder private func shelves(_ loaded: Loaded) -> some View {
+    FamField(
+      familyText("notes.search.placeholder"), text: $query, label: familyText("notes.search.label"), icon: .search,
+      submit: .search)
+    if let refusal { FamilyRefusal(refusal) }
+    let family = loaded.family.filter { FamilyNotes.matches($0, query) }
+    let mine = loaded.mine.filter { FamilyNotes.matches($0, query) }
+    let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
+    if searching, family.isEmpty, mine.isEmpty {
+      FamQuiet(familyText("notes.search.none"))
     } else {
-      FamilyCardGrid {
-        ForEach(FamilyNotesShelf.allCases) { shelf in section(shelf, loaded) }
-      }
+      if loaded.spaces.family != nil, !searching || !family.isEmpty { shelf(.family, family) }
+      if !searching || !mine.isEmpty { shelf(.mine, mine) }
     }
   }
 
-  private func choose() {
-    failed = false
-    choosing = true
-  }
-
-  private func isOpen(_ note: DocsPage) -> Bool {
-    current.map(ChatPath.pathname) == FamilyRoute.note(note.id)
-  }
-
-  private func section(_ shelf: FamilyNotesShelf, _ loaded: Shelves) -> some View {
-    let notes = loaded.notes(shelf).filter { FamilyNotes.matches($0, query) }
-    let searching = !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    return NessieSection(shelf.word("title"), footer: shelf.word("who")) {
-      if notes.isEmpty {
-        NessieListRow(searching ? familyHouseText("notes.search.none") : shelf.word("empty"))
-      }
-      ForEach(notes, id: \.id) { note in
-        NessieListRow(
-          note.title, subtitle: note.summary.isEmpty ? nil : note.summary, meta: FamilyNotes.changed(note),
-          accessory: .chevron, isSelected: isOpen(note)
-        ) { screen.navigate(FamilyRoute.note(note.id)) }
-      }
-    }
-  }
-
-  private var choices: some View {
-    VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      NessieSection {
-        ForEach(FamilyNotesShelf.allCases) { shelf in
-          NessieListRow(shelf.word("title"), subtitle: shelf.word("who"), accessory: .chevron) {
-            Task { await create(shelf) }
-          }
+  private func shelf(_ shelf: FamilyNotesShelf, _ notes: [DocsPage]) -> some View {
+    FamSection(shelf.word("title")) {
+      Text(shelf.word("who")).famText(.note, \.inkMuted)
+      if notes.isEmpty { FamQuiet(shelf.word("empty")).padding(.top, FamSpace.small) }
+      FamRows {
+        ForEach(notes, id: \.id) { note in
+          FamRow(
+            note.title.isEmpty ? familyText("notes.untitled") : note.title, line: note.summary,
+            action: { navigate(FamilyRoute.note(note.id)) },
+            mark: { FamRowIcon(.note) },
+            trailing: {
+              Text(FamilyNotes.changed(note)).famText(.small, \.inkMuted)
+                .multilineTextAlignment(.trailing).frame(maxWidth: 110)
+            })
         }
       }
-      .disabled(creating != nil)
-      if failed { FamilyRefusalLine(text: familyHouseText("notes.new.failed")) }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.notes." + shelf.rawValue)
+  }
+
+  private func make(_ shelf: FamilyNotesShelf) {
+    guard !making, let space = loaded?.spaces.space(shelf) else { return }
+    making = true
+    refusal = nil
+    Task { @MainActor in
+      defer { making = false }
+      let made = try? await api.get(
+        "/api/v1/knowledge/spaces/" + ClientsLink.segment(space) + "/pages", "POST",
+        ["kind": "document", "title": familyText("notes.untitled")])
+      guard api.isActive else { return }
+      if let made, !made.id.isEmpty {
+        navigate(FamilyRoute.note(made.id))
+      } else {
+        refusal = familyText("notes.new.failed")
+      }
     }
   }
 
-  @MainActor private func create(_ shelf: FamilyNotesShelf) async {
-    guard creating == nil, case .loaded(let loaded) = shelves else { return }
-    failed = false
-    guard let space = loaded.spaces.space(shelf) else {
-      failed = true
-      return
-    }
-    creating = shelf
-    defer { creating = nil }
-    do {
-      let page = try await DocsAPI.createPage(
-        api, spaceID: space, parentID: nil, kind: "document", title: familyHouseText("notes.untitled"))
-      guard api.isActive else { return }
-      choosing = false
-      screen.navigate(FamilyRoute.note(page.id))
-    } catch {
-      guard api.isActive else { return }
-      failed = true
-    }
-  }
-
-  /// The kept copy of each shelf is painted first, then the server's answer.
-  @MainActor private func load(force: Bool) async {
+  @MainActor private func load() async {
     do {
       let spaces = try await FamilyNotesSpaces.load(api)
-      let kept: (String?) -> [DocsPage]? = { space in
-        guard let space else { return [] }
-        return api.cachedGet(FamilyNotes.path(space)).map(FamilyNotes.list)
-      }
-      if case .loading = shelves, let family = kept(spaces.family), let mine = kept(spaces.mine) {
-        shelves = .loaded(Shelves(spaces: spaces, family: family, mine: mine))
-      }
+      async let mine = FamilyNotes.list(api.get(FamilyNotes.path(spaces.mine)))
       var family: [DocsPage] = []
-      if let space = spaces.family {
-        family = FamilyNotes.list(try await api.get(FamilyNotes.path(space), forceNetwork: force))
-      }
-      let mine = FamilyNotes.list(try await api.get(FamilyNotes.path(spaces.mine), forceNetwork: force))
+      if let space = spaces.family { family = FamilyNotes.list(try await api.get(FamilyNotes.path(space))) }
+      let own = try await mine
       guard !Task.isCancelled, api.isActive else { return }
-      shelves = .loaded(Shelves(spaces: spaces, family: family, mine: mine))
+      phase = .loaded(Loaded(spaces: spaces, family: family, mine: own))
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded = shelves, !DocsAPI.withdrawn(error) { return }
-      shelves = .failed(familyHouseText("notes.error"))
+      if case .loaded = phase { return }
+      phase = .failed(familyText("notes.error"))
     }
   }
 }

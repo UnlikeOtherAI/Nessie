@@ -4,6 +4,7 @@
   "myDay": "My day",
   "range": "{{start}} – {{end}}",
   "earlier": "Seven days earlier",
+  "earlierHours": "Earlier ({{number}})",
   "later": "Seven days later",
   "jump": "Go to a date",
   "jumpFrom": "{{range}}. Go to a date",
@@ -12,7 +13,6 @@
   "weekStrip": "The seven days shown",
   "today": "Today",
   "tomorrow": "Tomorrow",
-  "dayHeading": "{{when}}, {{date}}",
   "nothingOn": "Nothing on",
   "addTo": "Add to {{day}}",
   "added": "Added to {{day}}.",
@@ -23,15 +23,13 @@
   "untitled": "Untitled",
   "wholeFamily": "Whole family",
   "clash": "Clash",
+  "overlaps": "Overlaps {{title}}",
   "clashLine": "{{name}} has {{first}} and {{second}} at the same time, {{start}} to {{end}}.",
   "clashLineYou": "You have {{first}} and {{second}} at the same time, {{start}} to {{end}}.",
   "clashLineYouChild": "You have {{first}} and {{second}} at the same time, {{start}} to {{end}}.",
   "clashBusy": "{{name}} is busy during {{title}}, {{start}} to {{end}}.",
   "clashBusyYou": "You are busy during {{title}}, {{start}} to {{end}}.",
   "clashBusyYouChild": "You are busy during {{title}}, {{start}} to {{end}}.",
-  "quiet": {
-    "label": "Nothing on"
-  },
   "whose": {
     "label": "Whose week",
     "everyone": "Everyone",

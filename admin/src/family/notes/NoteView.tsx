@@ -43,6 +43,9 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
   const archive = useArchiveKnowledgePage()
   const [dialog, setDialog] = useState<Dialogs>(null)
   const [error, setError] = useState<string | null>(null)
+  // Nobody has named the note yet: "New note" stands there as a hint, and writing takes its place.
+  const [unnamed, setUnnamed] = useState(true)
+  const hint = t('untitled')
   const other: NoteShelf = shelf === 'family' ? 'mine' : 'family'
 
   const actions: PageHeaderAction[] = [{
@@ -116,7 +119,11 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
           formId={formId}
           labelsEditable={false}
           locationEditable={false}
-          onChange={editor.change}
+          onChange={(patch) => {
+            if (patch.title === undefined) return editor.change(patch)
+            setUnnamed(!patch.title)
+            editor.change({ ...patch, title: patch.title || hint })
+          }}
           onCommit={editor.flush}
           overlay={(
             <DocumentPresenceMarks
@@ -132,7 +139,8 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
           showChangeComment={false}
           spaceName={t(`shelf.${shelf}.title`)}
           titleError={editor.titleError}
-          values={editor.values}
+          titlePlaceholder={hint}
+          values={unnamed && editor.values.title === hint ? { ...editor.values, title: '' } : editor.values}
         />
       </div>
 

@@ -32,8 +32,8 @@ const CHROME: StackChrome = {
   badges: {}, offers: { agent: true, project: true, ticket: true, website: true },
 }
 
-const stack = (layout: CoreLayout, kind: 'nessie' | 'family' = 'nessie') => {
-  const app = open(layout, kind)
+const stack = (layout: CoreLayout) => {
+  const app = open(layout)
   let sent: NativeStackMessage[] = []
   const publisher = new StackPublisher(message => { sent.push(message) }, CHROME)
   const take = (): NativeStackMessage[] => {
@@ -133,34 +133,13 @@ test('an iPad gets its sections, the list of the open one and the detail beside 
   assert.deepEqual(present().find(({ t }) => t === 'list'), { t: 'list', section: 'settings', generation: 'g1' })
 })
 
-/** The family's lists that are native and mark the open row, each with an address beneath it. */
-const MARKING_LISTS = [
-  { section: 'family-chat', root: '/family/chat', opened: `/family/chat/${id(1)}` },
-  { section: 'family-notes', root: '/family/notes', opened: `/family/notes/${id(2)}` },
-]
-
-test('a family iPad keeps the chats or the notes beside the open one, and tells the list which it is', () => {
-  for (const { section, root, opened } of MARKING_LISTS) {
-    const { navigation, publisher, present } = stack(IPAD, 'family')
-    navigation.select(section)
-    assert.ok(publisher.needs(navigation.getView().state).screens
-      .some(({ key, path }) => key === LIST_SCREEN && path === root))
-    const list = { t: 'list', section, generation: 'g1', owner: `owner-of-${LIST_SCREEN}` }
-    assert.deepEqual(present().find(({ t }) => t === 'list'), { ...list, current: root })
-    navigation.open(opened)
-    assert.deepEqual(present().find(({ t }) => t === 'list'), { ...list, current: opened })
-  }
-})
-
-test('a wide family Android screen marks the open row of the same lists', () => {
-  for (const { section, opened } of MARKING_LISTS) {
-    const { navigation, present } = android(ANDROID_WIDE, 'family')
-    navigation.select(section)
-    navigation.open(opened)
-    const { list } = present()
-    assert.equal(list?.owner, `owner-of-${LIST_SCREEN}`)
-    assert.equal(list?.palette.current, opened)
-  }
+test('a family Android screen knows whether it is its section’s first, over the bar, or was opened from there', () => {
+  const { navigation, present } = android(ANDROID_PHONE, 'family')
+  navigation.select('family-chat')
+  navigation.open(`/family/chat/${id(1)}`)
+  const { list, screens } = present()
+  assert.equal(list, null)
+  assert.deepEqual(screens.map(({ palette }) => palette.familyRoot), ['true', 'false'])
 })
 
 test('a badge changes the sections column and nothing else', () => {

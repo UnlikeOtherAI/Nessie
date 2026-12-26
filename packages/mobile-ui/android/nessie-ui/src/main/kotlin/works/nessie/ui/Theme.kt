@@ -93,6 +93,10 @@ object NessieTheme {
     /** The palette of the scope this view is drawn in. */
     val palette: NessiePalette
         @Composable @ReadOnlyComposable get() = LocalNessiePalette.current
+
+    /** How the product shapes its components, for a host that lays out rows the library has no view of. */
+    val look: NessieLook
+        @Composable @ReadOnlyComposable get() = LocalNessieTheme.current.look
     val scope: NessieScopeKind
         @Composable @ReadOnlyComposable get() = LocalNessieScope.current
     val strings: NessieStrings

@@ -2,12 +2,12 @@ import NessieUI
 import QuickLook
 import SwiftUI
 
-private struct AttachmentFile: Identifiable {
+struct AttachmentFile: Identifiable {
   let id = UUID()
   /// Nil for sound and video: the player reads those itself.
   let url: URL?
 }
-private struct FilePreview: UIViewControllerRepresentable {
+struct FilePreview: UIViewControllerRepresentable {
   let url: URL
   final class Source: NSObject, QLPreviewControllerDataSource {
     let url: URL

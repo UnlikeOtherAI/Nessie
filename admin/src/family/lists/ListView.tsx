@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamLink } from '@nessie/family-ui'
 
 import { Icon } from '../../components/primitives/icons'
 
@@ -9,8 +10,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../../components/shared/page-header-action-types'
 import { useRemoveBoard, useUpdateBoard } from '../../facades/boards/hooks'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { FamilyButton, FamilyCard } from '../shell'
+import { FamilyCard } from '../shell'
 import { AddItemField } from './AddItemField'
 import { ItemRow, type DayFormats } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
@@ -36,7 +36,6 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
   projectId: string
 }) => {
   const { t, i18n } = useTranslation('family-lists')
-  const { token } = useAuthSession()
   const items = useListItems(projectId, list)
   const people = useFamilyPeople()
   const photo = usePhotoToList(list)
@@ -78,7 +77,6 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
       onOpen={() => setOpenItemId(item.task.id)}
       onToggle={() => items.toggle(item)}
       person={item.task.assigneeUserId ? people.byId.get(item.task.assigneeUserId) : undefined}
-      token={token}
     />
   )
 
@@ -110,10 +108,10 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
           }}
         >
           {() => (
-            <FamilyCard className="flist-items-card">
+            <FamilyCard>
               {items.open.length > 0
-                ? <ul aria-label={t('openLabel', { list: list.board.name })} className="flist-items">{items.open.map(row)}</ul>
-                : <p className="flist-quiet flist-empty-line">{t(items.ticked.length > 0 ? 'empty.allTicked' : `empty.${kind}`)}</p>}
+                ? <ul aria-label={t('openLabel', { list: list.board.name })} className="fam-list">{items.open.map(row)}</ul>
+                : <p className="fam-quiet">{t(items.ticked.length > 0 ? 'empty.allTicked' : `empty.${kind}`)}</p>}
             </FamilyCard>
           )}
         </QueryState>
@@ -125,9 +123,9 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
                 <Icon className="flist-ticked-chevron" name="chevronDown" size="sm" />
                 {t(kind === 'shopping' ? 'ticked.got' : 'ticked.done', { n: items.ticked.length })}
               </button>
-              <FamilyButton className="flist-clear" onClick={() => setDialog('clear')} tone="quiet">{t('ticked.clear')}</FamilyButton>
+              <FamLink onClick={() => setDialog('clear')}>{t('ticked.clear')}</FamLink>
             </div>
-            {showTicked ? <ul aria-label={t('tickedLabel')} className="flist-items">{items.ticked.map(row)}</ul> : null}
+            {showTicked ? <ul aria-label={t('tickedLabel')} className="fam-list">{items.ticked.map(row)}</ul> : null}
           </section>
         ) : null}
       </div>

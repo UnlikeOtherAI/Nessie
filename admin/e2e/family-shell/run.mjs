@@ -34,9 +34,9 @@ const SECTIONS = ids.map((id) => ({
   title: catalog('en-GB', `family-${id}`).title,
   parentsOnly: id === 'safe' || id === 'parents',
 }))
-const RAIL = ['home', 'chat', 'lists', 'calendar', 'notes', 'helpers', 'safe', 'parents']
+const RAIL = ['home', 'chat', 'lists', 'calendar', 'helpers', 'notes', 'safe', 'parents', 'help']
 const TABS = ['home', 'chat', 'lists', 'calendar']
-const MORE = ['notes', 'helpers', 'safe', 'parents', 'me']
+const MORE = ['helpers', 'notes', 'safe', 'parents', 'me', 'help']
 const words = (list, names = english) => list.map((id) => names[id])
 
 const checks = []
@@ -113,7 +113,7 @@ try {
     return Boolean(last) && last.bottom <= window.innerHeight && last.top >= 0
   })
   const labels = (locator) => locator.evaluateAll((nodes) => nodes.map((node) =>
-    node.querySelector('.family-nav-label')?.textContent?.trim() ?? ''))
+    node.querySelector('.family-nav-label, .fam-tab-word')?.textContent?.trim() ?? ''))
 
   for (const width of [1280, 390]) {
     const phone = width === 390
@@ -124,12 +124,12 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.dataset.shell), 'family')
       assert.equal(await page.locator('.admin-shell').count(), 0, 'a family gets none of the work shell')
       if (phone) {
-        assert.deepEqual(await labels(page.locator('.family-tabbar > .family-nav-item')), [...words(TABS), 'More'])
-        assert.equal(await page.locator('.family-rail').count(), 0)
+        assert.deepEqual(await labels(page.locator('.fam-tabs > .fam-tab')), [...words(TABS), 'More'])
+        assert.equal(await page.locator('.fam-sidebar').count(), 0)
       } else {
-        assert.deepEqual(await labels(page.locator('.family-rail > .family-nav-item')), words(RAIL))
-        assert.equal(await page.locator('.family-rail .family-picture-button').count(), 1)
-        assert.equal(await page.locator('.family-tabbar').count(), 0)
+        assert.deepEqual(await labels(page.locator('.fam-sidebar > .fam-tab')), words(RAIL))
+        assert.equal(await page.locator('.fam-sidebar-foot .fam-tab').count(), 1)
+        assert.equal(await page.locator('.fam-tabs').count(), 0)
       }
       // Setup has no entry of its own, so nothing is marked there.
       const current = await page.locator('[aria-current="page"][data-family-section]')
@@ -142,7 +142,7 @@ try {
 
     if (phone) {
       await goto(page, '/family')
-      await page.locator('.family-tabbar [data-family-section="more"]').click()
+      await page.locator('.fam-tabs [data-family-section="more"]').click()
       const sheet = page.locator('[data-family-more]')
       await sheet.waitFor()
       await sheetSettled(page)
@@ -151,14 +151,14 @@ try {
       await sheet.locator('[data-family-section="family-notes"]').click()
       await page.waitForURL(`${ADMIN_URL}/family/notes`)
       await expectTitle(page, SECTIONS.find((section) => section.id === 'notes').title)
-      await page.locator('.family-tabbar [data-family-section="family-chat"]').click()
+      await page.locator('.fam-tabs [data-family-section="family-chat"]').click()
       await page.waitForURL(`${ADMIN_URL}/family/chat`)
-      check('390 px: More lists Notes, Helpers, Safe, Parents and Me, and its rows and the tabs open sections')
+      check('390 px: More lists Helpers, Notes, Safe, Parents, Me and Help, and its rows and the tabs open sections')
     } else {
       await goto(page, '/family')
-      await page.locator('.family-rail [data-family-section="family-lists"]').click()
+      await page.locator('.fam-sidebar [data-family-section="family-lists"]').click()
       await page.waitForURL(`${ADMIN_URL}/family/lists`)
-      await page.locator('.family-rail .family-picture-button').click()
+      await page.locator('.fam-sidebar-foot .fam-tab').click()
       await page.waitForURL(`${ADMIN_URL}/family/me`)
       await expectTitle(page, SECTIONS.find((section) => section.id === 'me').title)
       check('1280 px: the rail and the picture open their sections')
@@ -180,15 +180,15 @@ try {
     await goto(member.page, '/family')
     await expectTitle(member.page, SECTIONS[0].title)
     if (phone) {
-      await member.page.locator('.family-tabbar [data-family-section="more"]').click()
+      await member.page.locator('.fam-tabs [data-family-section="more"]').click()
       const sheet = member.page.locator('[data-family-more]')
       await sheet.waitFor()
       await sheetSettled(member.page)
-      assert.deepEqual(await labels(sheet.locator('.family-more-row')), words(['notes', 'helpers', 'me']))
+      assert.deepEqual(await labels(sheet.locator('.family-more-row')), words(['helpers', 'notes', 'me', 'help']))
       await shot(member.page, `${width}-member-more-sheet`)
       await member.page.keyboard.press('Escape')
     } else {
-      assert.deepEqual(await labels(member.page.locator('.family-rail > .family-nav-item')),
+      assert.deepEqual(await labels(member.page.locator('.fam-sidebar > .fam-tab')),
         words(RAIL.filter((id) => id !== 'safe' && id !== 'parents')))
       await shot(member.page, `${width}-member-home`)
     }
@@ -205,7 +205,7 @@ try {
   const czechReader = await open({ width: 390, language: 'cs' })
   await goto(czechReader.page, '/family/lists')
   await expectTitle(czechReader.page, catalog('cs', 'family-lists').title)
-  assert.deepEqual(await labels(czechReader.page.locator('.family-tabbar > .family-nav-item')),
+  assert.deepEqual(await labels(czechReader.page.locator('.fam-tabs > .fam-tab')),
     [...words(TABS, czech), catalog('cs', 'family-shell').navigation.more])
   await shot(czechReader.page, '390-czech-lists')
   assert.deepEqual(czechReader.errors, [])

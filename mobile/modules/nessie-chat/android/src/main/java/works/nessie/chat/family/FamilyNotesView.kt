@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** Everything read about one note. [shelf] is null while only the kept copy is shown. */
@@ -35,6 +36,7 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
     var files by remember { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf(false) }
+    val pen = remember(editor) { DocsWriting() }
 
     fun readHeld(): DocsDraft? = try {
         drafts.read()
@@ -72,7 +74,7 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
                 val page = DocsApi.page(session, noteId)
                 val shelf = spaces.shelf(page.spaceId)
                 if (shelf == null || page.kind != "document" || page.status == "archived") {
-                    gone(session.famHouse("notes.missing"))
+                    gone(session.fam("notes.missing"))
                     return@withContext
                 }
                 val next = FamilyNote(page, parsed(page), shelf, spaces, DocsApi.canEdit(session, page))
@@ -97,9 +99,9 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
             throw error
         } catch (error: Exception) {
             if (error.accessLost && (error as? PageFailure)?.code != "HTTP_401") {
-                gone(session.famHouse("notes.missing"))
+                gone(session.fam("notes.missing"))
             } else if (note?.shelf == null) {
-                failure = session.famHouse("notes.error")
+                failure = session.fam("notes.error")
             }
         }
     }
@@ -129,6 +131,20 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
     }
     val shown = note
     val shelf = shown?.shelf
+    // What can be done with the note as a whole, behind the bar's More.
+    val pageMenu = editor?.let { docsEditorActions(it, pen) }.orEmpty()
+    val noteMenu = buildList {
+        if (shown == null || shelf == null || actions.busy != null) return@buildList
+        add(NessieMenuItem(session.fam("notes.note.files"), NessieIconName.Paperclip) { files = true })
+        if (!shown.writable) return@buildList
+        if (shown.spaces?.space(shelf.other) != null) {
+            val icon = if (shelf.other == FamilyNotesShelf.Family) NessieIconName.Users else NessieIconName.Lock
+            add(NessieMenuItem(session.fam("notes.move.to.${shelf.other.key}"), icon) { moving = true })
+        }
+        add(NessieMenuItem(session.fam("notes.note.remove"), NessieIconName.Trash, destructive = true) {
+            removing = true
+        })
+    }
 
     NessieScreen(
         onRefresh = if (writing != null) null else {
@@ -136,8 +152,9 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
         },
         topBar = {
             NessieTopBar(
-                shelf?.let { session.famShelf(it, "one") } ?: session.famHouse("notes.title"),
+                shelf?.let { session.famShelf(it, "one") } ?: session.fam("notes.title"),
                 leading = NessieBarLeading.Back { session.emit("back") },
+                overflow = listOf(pageMenu, noteMenu).filter { it.isNotEmpty() },
                 primary = writing?.let { current ->
                     NessieBarAction(NessieIconName.Check, session.docs("action.done")) {
                         scope.launch { if (current.save(seal = true)) done() }
@@ -152,38 +169,34 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
             else {
                 NessieErrorState(reason, onRetry = { actions.refresh() })
                 NessiePageMargin {
-                    NessieLink(session.famHouse("notes.backToNotes"), { session.open(FamilyPaths.NOTES) })
+                    NessieLink(session.fam("notes.backToNotes"), { session.open(FamilyPaths.NOTES) })
                 }
             }
             return@NessieScreen
         }
         if (shelf != null) {
-            NessiePageMargin { NessieNotice(session.famShelf(shelf, "whoOne"), tone = NessieTone.Info) }
-            (problem ?: actions.error)?.let { FamilyRefusalLine(it) }
             NessiePageMargin {
-                NessieButtonRow {
-                    NessieButton(
-                        session.famHouse("notes.note.files"), { files = true }, icon = NessieIconName.Paperclip,
-                        size = NessieButtonSize.Compact,
-                    )
-                    if (shown.writable) {
-                        if (shown.spaces?.space(shelf.other) != null) {
-                            NessieButton(
-                                session.famHouse("notes.move.to.${shelf.other.key}"), { moving = true },
-                                size = NessieButtonSize.Compact, enabled = actions.busy == null,
-                            )
-                        }
-                        NessieButton(
-                            session.famHouse("notes.note.remove"), { removing = true },
-                            size = NessieButtonSize.Compact, destructive = true, enabled = actions.busy == null,
-                        )
-                    }
-                }
+                FamText(session.famShelf(shelf, "whoOne"), FamType.Note, colour = LocalFamPalette.current.inkMuted)
             }
+            (problem ?: actions.error)?.let { FamilyRefusalLine(it) }
         }
         DocsPresenceSection(session, presence.peers)
         if (writing != null) {
-            key(writing) { DocsEditorContent(writing, done) }
+            key(writing) {
+                // Nobody has named the note yet: "New note" stands there as a hint, and writing takes its place.
+                val hint = session.fam("notes.untitled")
+                var unnamed by remember { mutableStateOf(true) }
+                DocsEditorContent(writing, done, pen) {
+                    FamTitleField(
+                        if (unnamed && writing.title == hint) "" else writing.title,
+                        { typed ->
+                            unnamed = typed.isEmpty()
+                            writing.rename(typed.ifEmpty { hint })
+                        },
+                        hint, label = session.docs("field.title"),
+                    )
+                }
+            }
         } else {
             held?.let { draft ->
                 DocsDraftOffer(
@@ -224,14 +237,14 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
     val title = editor?.title ?: shown?.page?.title.orEmpty()
     NessieConfirm(
         isPresented = moving,
-        title = session.famHouse("notes.move.title.${other.key}"),
-        confirmTitle = session.famHouse("notes.move.confirm.${other.key}"),
-        cancelTitle = session.famHouse("notes.move.cancel"),
-        message = session.famHouse("notes.move.body.${other.key}", "note" to title),
+        title = session.fam("notes.move.title.${other.key}"),
+        confirmTitle = session.fam("notes.move.confirm.${other.key}"),
+        cancelTitle = session.fam("notes.move.cancel"),
+        message = session.fam("notes.move.body.${other.key}", "note" to title),
         destructive = false,
         onConfirm = {
             val target = shown?.spaces?.space(other) ?: return@NessieConfirm
-            actions.submit("family-note-move", session.famHouse("notes.move.failed")) {
+            actions.submit("family-note-move", session.fam("notes.move.failed")) {
                 // Leave nothing typed behind on the shelf the note is leaving.
                 check(editor?.save(seal = true) != false)
                 DocsApi.transfer(session, "move", listOf(noteId), target, "")
@@ -242,12 +255,12 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
     )
     NessieConfirm(
         isPresented = removing,
-        title = session.famHouse("notes.remove.title", "note" to title),
-        confirmTitle = session.famHouse("notes.remove.confirm"),
-        cancelTitle = session.famHouse("notes.remove.cancel"),
-        message = session.famHouse("notes.remove.body.${(shelf ?: FamilyNotesShelf.Mine).key}"),
+        title = session.fam("notes.remove.title", "note" to title),
+        confirmTitle = session.fam("notes.remove.confirm"),
+        cancelTitle = session.fam("notes.remove.cancel"),
+        message = session.fam("notes.remove.body.${(shelf ?: FamilyNotesShelf.Mine).key}"),
         onConfirm = {
-            actions.submit("family-note-remove", session.famHouse("notes.remove.failed")) {
+            actions.submit("family-note-remove", session.fam("notes.remove.failed")) {
                 editor?.save()
                 DocsApi.delete(session, noteId)
                 session.emit("back")

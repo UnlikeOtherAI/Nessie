@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react'
 
 /**
- * One helper on a card, in the family look (`mockups/g-store.html`): its
- * portrait, its name, its job in a few words, an optional sentence and chip,
- * what it has been allowed to do (`extra`), and the card's actions at the foot.
+ * One helper on a card: its portrait, its name and its job with the one thing
+ * to do with it beside them (`action`), then an optional sentence, what it has
+ * been allowed to do (`extra`), and the quieter things at the foot.
  */
-export const HelperCard = ({ about, actions, chip, extra, job, name, portrait, testId }: {
+export const HelperCard = ({ about, action, chip, extra, foot, job, name, portrait, testId }: {
   about?: string
-  actions: ReactNode
+  action: ReactNode
   chip?: string
   extra?: ReactNode
+  foot?: ReactNode
   job: string
   name: string
   portrait: ReactNode
@@ -22,12 +23,15 @@ export const HelperCard = ({ about, actions, chip, extra, job, name, portrait, t
         <h3 className="family-helper-card-name">{name}</h3>
         <p className="family-helper-card-job">{job}</p>
       </div>
+      {action}
     </div>
     {about ? <p className="family-helper-card-about">{about}</p> : null}
     {extra}
-    <div className="family-helper-card-foot">
-      {chip ? <span className="family-helper-chip">{chip}</span> : null}
-      <div className="family-helper-card-actions">{actions}</div>
-    </div>
+    {chip || foot ? (
+      <div className="family-helper-card-foot">
+        {chip ? <span className="family-helper-chip">{chip}</span> : null}
+        {foot}
+      </div>
+    ) : null}
   </li>
 )

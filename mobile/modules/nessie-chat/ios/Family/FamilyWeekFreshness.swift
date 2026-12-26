@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -28,20 +29,17 @@ struct FamilyWeekFreshness: View {
     let coverage = FamilyWeek.coverage(week)
     if failed || !coverage.failing.isEmpty {
       let failing = familyText("calendar.freshness.failing", ["names": calendars(coverage.failing)])
-      NessieNotice(
-        failed ? familyText("calendar.freshness.failed", ["time": time]) : failing + " " + checked,
-        tone: .warning
+      FamNotice(
+        failed ? familyText("calendar.freshness.failed", ["time": time]) : failing + " " + checked, icon: .warning
       ) {
-        NessieButton(
-          familyText("calendar.freshness.retry"), icon: .refresh, variant: .plain, size: .compact,
-          isLoading: checking, action: retry)
+        FamButton(familyText("calendar.freshness.retry"), tone: .quiet, isCompact: true, action: retry)
+          .disabled(checking)
       }
-      .nessiePageMargin()
     } else {
       let covers = coverage.connected.isEmpty
         ? familyText("calendar.freshness.familyOnly")
         : familyText("calendar.freshness.covers", ["names": calendars(coverage.connected)])
-      Text(checked + " " + covers).nessieText(.caption, .inkMuted).nessiePageMargin()
+      Text(checked + " " + covers).famText(.note, \.inkMuted)
     }
   }
 }

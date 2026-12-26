@@ -14,15 +14,35 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import kotlinx.coroutines.launch
 import works.nessie.ui.*
 
-/** A document being written: the state of the save, its title and one row per line. */
+/** What can be done with the page being written as a whole. */
 @Composable
-internal fun DocsEditorContent(editor: DocsEditorSession, done: () -> Unit) {
+internal fun docsEditorActions(editor: DocsEditorSession, writing: DocsWriting): List<NessieMenuItem> {
     val session = editor.session
     val scope = rememberCoroutineScope()
+    return buildList {
+        add(NessieMenuItem(session.docs("action.details"), NessieIconName.Info) { writing.details = true })
+        add(NessieMenuItem(session.docs("action.nameVersion"), NessieIconName.History) { writing.naming = true })
+        if (editor.page.canPublish) {
+            add(NessieMenuItem(session.docs("action.publish"), NessieIconName.Rocket) {
+                scope.launch { editor.publish() }
+            })
+        }
+    }
+}
+
+/**
+ * A document being written: the state of the save, its title and one row per line.
+ *
+ * A host that draws its own [title] gets the quiet editor: it keeps [docsEditorActions] in its bar,
+ * and a line shows its menu while it is the chosen one.
+ */
+@Composable
+internal fun DocsEditorContent(
+    editor: DocsEditorSession, done: () -> Unit,
+    writing: DocsWriting = remember(editor) { DocsWriting() }, title: (@Composable () -> Unit)? = null,
+) {
+    val session = editor.session
     val view = LocalView.current
-    val writing = remember(editor) { DocsWriting() }
-    var details by remember(editor) { mutableStateOf(false) }
-    var naming by remember(editor) { mutableStateOf(false) }
     val closed by rememberUpdatedState(done)
 
     DisposableEffect(editor) {
@@ -36,24 +56,19 @@ internal fun DocsEditorContent(editor: DocsEditorSession, done: () -> Unit) {
     }
     LaunchedEffect(editor.beaten) { if (editor.beaten) closed() }
 
-    val actions = buildList {
-        add(NessieMenuItem(session.docs("action.details"), NessieIconName.Info) { details = true })
-        add(NessieMenuItem(session.docs("action.nameVersion"), NessieIconName.History) { naming = true })
-        if (editor.page.canPublish) {
-            add(NessieMenuItem(session.docs("action.publish"), NessieIconName.Rocket) {
-                scope.launch { editor.publish() }
-            })
-        }
-    }
     NessiePageMargin {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             NessieSaveStatus(editor.state, Modifier.weight(1f), onRetry = { editor.flush() })
-            NessieMoreButton(listOf(actions))
+            if (title == null) NessieMoreButton(listOf(docsEditorActions(editor, writing)))
         }
     }
     NessiePageMargin {
-        NessieFormField(session.docs("field.title"), isRequired = true) {
-            NessieTextField(editor.title, { editor.rename(it) }, session.docs("field.titlePlaceholder"))
+        if (title != null) {
+            title()
+        } else {
+            NessieFormField(session.docs("field.title"), isRequired = true) {
+                NessieTextField(editor.title, { editor.rename(it) }, session.docs("field.titlePlaceholder"))
+            }
         }
     }
     editor.message?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
@@ -70,7 +85,7 @@ internal fun DocsEditorContent(editor: DocsEditorSession, done: () -> Unit) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
                 for (line in editor.blocks.docsLines) {
                     key(line.path) {
-                        DocsEditorLineView(editor, line, writing)
+                        DocsEditorLineView(editor, line, writing, isQuiet = title != null)
                     }
                 }
                 NessieLink(
@@ -89,6 +104,6 @@ internal fun DocsEditorContent(editor: DocsEditorSession, done: () -> Unit) {
     DocsKindSheet(editor, writing.kinds, close = { writing.kinds = null }, select = { writing.selected = it })
     DocsLinkSheet(editor, writing)
     DocsInsertSheets(editor, writing)
-    DocsDetailsSheet(editor, details, close = { details = false })
-    DocsVersionSheet(editor, naming, close = { naming = false })
+    DocsDetailsSheet(editor, writing.details, close = { writing.details = false })
+    DocsVersionSheet(editor, writing.naming, close = { writing.naming = false })
 }

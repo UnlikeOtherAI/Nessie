@@ -1,157 +1,207 @@
 package works.nessie.chat
 
-import android.content.ClipData
-import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private data class FamilySafeOpen(val name: String, val path: String, val kind: PreviewKind)
+private data class FamilySafeFiles(val spaceId: String, val files: List<JSONObject>)
+
+/** The largest file the Safe takes from a phone. */
+private const val SAFE_FILE_LIMIT = 50L * 1024 * 1024
+
+private suspend fun PageSession.familySafeFiles(projectId: String): FamilySafeFiles {
+    val space = post("/api/v1/knowledge/projects/${segment(projectId)}/documents", JSONObject()).id
+    val pages = projRows("/api/v1/knowledge/spaces/${segment(space)}/page-summaries")
+    return FamilySafeFiles(space, pages.filter {
+        it.text("kind") != "folder" && it.text("status") != "archived" && it.text("deletedAt").isEmpty()
+    }.sortedByDescending { it.text("updatedAt") })
+}
 
 /**
- * The important papers: the parents' project documents. A copy made for another app to open is
- * deleted when the Safe is left.
+ * The Safe's documents: every file of the parents' project's documents space, newest first. A
+ * picture, a PDF or a document opens in the app's own viewer from a private copy
+ * (`FamilyFileOpener`); nothing of the Safe opens in a browser.
  */
 @Composable
-internal fun FamilySafeDocuments(
-    session: PageSession, actions: PageActions, projectId: String, say: (String) -> Unit,
-) {
+internal fun FamilySafeDocuments(session: PageSession, projectId: String) {
+    val actions = rememberActions()
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val files = familyUncachedRead(projectId, actions.version) {
-        session.familySafeFiles(projectId, context.cacheDir)
-    }
-    var preview by remember { mutableStateOf<FamilySafeOpen?>(null) }
-    val copies = remember { mutableListOf<java.io.File>() }
-    var renaming by remember { mutableStateOf<DocsPage?>(null) }
-    var title by remember { mutableStateOf("") }
-    var removing by remember { mutableStateOf<DocsPage?>(null) }
-    fun word(key: String, vararg values: Pair<String, Any?>) = session.famHouse("safe.documents.$key", *values)
-    fun write(id: String, failure: () -> String, run: suspend () -> Unit) {
-        actions.submitRecovering(id, { _ -> say(failure()); "" }) {
-            run()
-            actions.refresh()
+    val read = familyUncachedRead(projectId, actions.version) { session.familySafeFiles(projectId) }
+    val data = read.value
+    val opener = remember { FamilyFileOpener() }
+    var uploading by remember { mutableStateOf(false) }
+    var managing by remember { mutableStateOf<JSONObject?>(null) }
+    var renaming by remember { mutableStateOf<JSONObject?>(null) }
+    var removing by remember { mutableStateOf<JSONObject?>(null) }
+    var name by remember { mutableStateOf("") }
+    var saving by remember { mutableStateOf(false) }
+    var refusal by remember { mutableStateOf<String?>(null) }
+    fun page(id: String) = "/api/v1/knowledge/pages/${segment(id)}"
+
+    /** The newest version of a file is what opens; the page says which one that is. */
+    fun open(file: JSONObject) {
+        refusal = null
+        val address = page(file.id)
+        opener.open(
+            session, context, scope, file.id, file.text("title"), file.text("mimeType"),
+            failed = { refusal = session.fam("safe.documents.error") },
+        ) {
+            val version = session.projObj(address).obj("latestVersion").id
+            if (version.isEmpty()) throw PageFailure("FILE_UNAVAILABLE")
+            "$address/versions/${segment(version)}/download"
         }
     }
-    DisposableEffect(Unit) { onDispose { copies.forEach { it.delete() } } }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val spaceId = files.value?.spaceId
-        if (uri != null && spaceId != null && session.active()) {
-            var name = ""
-            write("family-safe-upload", { word("uploadFailed", "file" to name) }) {
-                val file = DocsPickedFile.of(context.contentResolver, uri)
-                name = file.name
-                DocsApi.uploadFile(session, spaceId, null, file)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val space = data?.spaceId
+        if (uri == null || space == null || uploading) return@rememberLauncherForActivityResult
+        uploading = true
+        refusal = null
+        scope.launch {
+            var file = ""
+            try {
+                val resolver = context.contentResolver
+                val (title, mime) = withContext(Dispatchers.IO) {
+                    val found = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    }?.takeIf { it.isNotBlank() }
+                    (found ?: uri.lastPathSegment.orEmpty()) to (resolver.getType(uri) ?: "application/octet-stream")
+                }
+                file = title
+                session.upload(
+                    uri.toString(), title, mime, "/api/v1/knowledge/spaces/${segment(space)}/files", SAFE_FILE_LIMIT)
+                actions.refresh()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                refusal = session.fam("safe.documents.uploadFailed", "file" to file)
+            } finally {
+                uploading = false
             }
         }
     }
 
-    fun open(page: DocsPage) {
-        val version = page.latestVersion ?: return
-        val path = DocsApi.downloadPath(page, version)
-        val kind = attachmentPreviewKind(page.mime, page.title)
-        if (kind != null) {
-            preview = FamilySafeOpen(page.title, path, kind)
-            return
-        }
-        actions.submitRecovering("family-safe-open", { _ -> say(word("error")); "" }) {
-            val file = pageCacheFile(session.download(path, page.title), context.cacheDir)
-            copies += file
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileSystemFileProvider", file)
-            val type = page.mime.substringBefore(';').trim().ifEmpty { "application/octet-stream" }
-            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
-            intent.clipData = ClipData.newRawUri(page.title, uri)
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            if (session.active()) context.openSystemChooser(intent, page.title)
-        }
-    }
-
-    val value = files.value
-    if (value == null) {
-        if (files.failed) NessieErrorState(word("error"), onRetry = { actions.refresh() })
-        else NessieSkeleton(variant = NessieSkeletonVariant.Detail)
-        return
-    }
-    if (value.writable) NessiePageMargin {
-        val uploading = actions.busy == "family-safe-upload"
-        NessieButton(
-            word(if (uploading) "uploading" else "upload"), { picker.launch(arrayOf("*/*")) },
-            icon = NessieIconName.Upload, variant = NessieButtonVariant.Primary, fullWidth = true,
-            isLoading = uploading, enabled = actions.busy == null,
-        )
-    }
-    if (value.pages.isEmpty()) {
-        NessieEmptyState(word("empty"), icon = NessieIconName.Document)
-    } else NessieSection(title = word("label")) {
-        value.pages.forEach { page ->
-            key(page.id) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    NessieListRow(
-                        page.title, Modifier.weight(1f), subtitle = word("open"),
-                        leading = NessieRowLeading.Icon(NessieIconName.Document),
-                        onClick = { open(page) },
-                    )
-                    if (value.writable) NessieMoreButton(
-                        listOf(
-                            listOf(
-                                NessieMenuItem(word("rename"), NessieIconName.Pencil) {
-                                    title = page.title
-                                    renaming = page
+    when {
+        data == null && read.failed -> NessieErrorState(session.fam("safe.documents.error"), onRetry = actions::refresh)
+        data == null -> NessieSkeleton()
+        else -> {
+            NessiePageMargin {
+                NessieButton(
+                    session.fam(if (uploading) "safe.documents.uploading" else "safe.documents.upload"),
+                    { picker.launch(arrayOf("*/*")) }, icon = NessieIconName.Upload,
+                    variant = NessieButtonVariant.Primary, isLoading = uploading, enabled = !uploading)
+            }
+            refusal?.let { FamilyRefusalLine(it) }
+            if (data.files.isEmpty()) {
+                NessieEmptyState(session.fam("safe.documents.empty"), icon = NessieIconName.File)
+            } else {
+                NessieSection(Modifier.testTag("family.safe.documents")) {
+                    data.files.forEach { file ->
+                        key(file.id) {
+                            val title = file.text("title")
+                            NessieRowLayout(
+                                leading = { NessieIcon(NessieIconName.File, color = NessieColorRole.InkSubtle) },
+                                trailing = {
+                                    if (opener.opening == file.id) NessieSpinner()
+                                    else NessieIconButton(
+                                        NessieIconName.Ellipsis,
+                                        familyDetails(title, session.fam("shell.navigation.more")) ?: title,
+                                        { managing = file }, size = NessieButtonSize.Compact)
                                 },
-                                NessieMenuItem(word("remove"), NessieIconName.Trash, destructive = true) {
-                                    removing = page
-                                },
-                            ),
-                        ),
-                    )
+                            ) {
+                                NessiePressable(
+                                    { open(file) }, Modifier.fillMaxWidth(), feedback = NessieFeedback.Fade,
+                                    enabled = opener.opening == null,
+                                ) {
+                                    Column {
+                                        NessieText(title)
+                                        NessieText(
+                                            session.fam("safe.documents.open"), role = NessieTextRole.Footnote,
+                                            color = NessieColorRole.InkMuted)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
+    FamilyFilePreview(session, opener)
 
-    preview?.let {
-        ScopedAttachmentPreview(session, it.name, it.path, it.kind, { preview = null })
-    }
+    val managed = managing
+    NessieActions(managed?.text("title").orEmpty(), managed != null, { managing = null }, if (managed == null) emptyList() else listOf(
+        NessieMenuItem(session.fam("safe.documents.open"), NessieIconName.Eye) {
+            managing = null
+            open(managed)
+        },
+        NessieMenuItem(session.fam("safe.documents.rename"), NessieIconName.Pencil) {
+            managing = null
+            name = managed.text("title")
+            renaming = managed
+        },
+        NessieMenuItem(session.fam("safe.documents.remove"), NessieIconName.Trash, destructive = true) {
+            managing = null
+            removing = managed
+        },
+    ))
+
     val renamed = renaming
     NessieSheet(
-        title = word("renameTitle"),
-        isPresented = renamed != null,
-        onClose = { renaming = null },
-        confirm = NessieSheetAction(word("save"), enabled = title.isNotBlank() && actions.busy == null) {
-            val page = renamed ?: return@NessieSheetAction
-            renaming = null
-            write("family-safe-rename", { word("renameFailed") }) {
-                val body = JSONObject().put("title", title.trim().take(200))
-                session.fenced("/api/v1/knowledge/pages/${segment(page.id)}", "PATCH", body, page.revision)
+        session.fam("safe.documents.renameTitle"), renamed != null, { if (!saving) renaming = null },
+        confirm = NessieSheetAction(
+            session.fam("safe.documents.save"), enabled = !saving && name.isNotBlank(), isLoading = saving,
+        ) {
+            if (renamed != null) {
+                saving = true
+                scope.launch {
+                    // The rename names the revision the list read, so a newer change is not written over.
+                    val revision = (renamed.opt("revision") as? Number)?.toLong()?.toString()
+                    val done = familyTry {
+                        session.exchange(
+                            page(renamed.id), "PATCH", JSONObject().put("title", name.trim()), ifMatch = revision)
+                    }
+                    saving = false
+                    renaming = null
+                    if (done) actions.refresh() else refusal = session.fam("safe.documents.renameFailed")
+                }
             }
         },
     ) {
         NessiePageMargin {
-            NessieFormField(word("name"), isRequired = true) {
-                NessieTextField(title, { title = it }, "", maxLength = 200)
+            NessieFormField(session.fam("safe.documents.name"), isRequired = true) {
+                NessieTextField(name, { name = it }, "")
             }
         }
     }
-    val asked = removing
+
+    val leaving = removing
     NessieConfirm(
-        isPresented = asked != null,
-        title = word("removeTitle", "file" to asked?.title.orEmpty()),
-        confirmTitle = word("remove"),
-        cancelTitle = word("keep"),
-        message = word("removeBody"),
+        leaving != null, session.fam("safe.documents.removeTitle", "file" to leaving?.text("title").orEmpty()),
+        session.fam("safe.documents.remove"), session.fam("safe.documents.keep"),
         onConfirm = {
-            val page = asked ?: return@NessieConfirm
-            write("family-safe-delete", { word("removeFailed", "file" to page.title) }) {
-                DocsApi.delete(session, page.id)
+            removing = null
+            refusal = null
+            if (leaving != null) scope.launch {
+                if (familyTry { session.exchange(page(leaving.id), "DELETE") }) actions.refresh()
+                else refusal = session.fam("safe.documents.removeFailed", "file" to leaving.text("title"))
             }
         },
         onDismiss = { removing = null },
+        message = session.fam("safe.documents.removeBody"),
     )
 }

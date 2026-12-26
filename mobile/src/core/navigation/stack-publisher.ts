@@ -23,16 +23,8 @@ export type StackChrome = {
 type Send = (message: NativeStackMessage) => void
 type StackKind = NativeStackEntry['kind']
 
-/** Nessie Family's chats and notes stand beside the open one, as on the web (`FamilySplitLayout.tsx`). */
-const FAMILY_CHATS = '/family/chat'
-const FAMILY_NOTES = '/family/notes'
-/** The native lists that mark their open row, so each is told what is open. */
-const MARKS_OPEN: ReadonlySet<string> = new Set([FAMILY_CHATS, FAMILY_NOTES])
-
 /** Sections whose iPad list is a native view with its own reads, by the address its session is for. */
-const NATIVE_LISTS: Readonly<Record<string, string>> = {
-  projects: '/projects', finance: '/finance', 'family-chat': FAMILY_CHATS, 'family-notes': FAMILY_NOTES,
-}
+const NATIVE_LISTS: Readonly<Record<string, string>> = { projects: '/projects', finance: '/finance' }
 
 const sectionOf = (tab: string): string => tab.startsWith('project:') ? 'projects' : tab
 
@@ -50,10 +42,6 @@ export const padListOf = (state: NavState): { section: string | null; slot?: Men
   const slot = menuSlotOf(`/${section}`)
   return slot ? { section, slot } : { section: null }
 }
-
-/** The address open beside a list that marks its row. */
-export const openBeside = (state: NavState, listPath: string | undefined): string | undefined =>
-  listPath && MARKS_OPEN.has(listPath) ? topOf(state)?.address : undefined
 
 /** A phone held sideways: the Clients list in a column beside its screens (`PhoneStackClientsColumn.swift`). */
 const clientsColumnOf = (state: NavState): MenuSlot | null =>
@@ -177,10 +165,8 @@ export class StackPublisher implements ScenePresenter {
     const { state, sections } = scene
     const list = padListOf(state)
     const owner = list.path ? scene.owner(LIST_SCREEN) : null
-    const current = openBeside(state, list.path)
     this.tell('list', {
       t: 'list', section: list.section, generation: state.generation, ...(owner ? { owner } : {}),
-      ...(current ? { current } : {}),
     })
     const { copy, badges, offers } = this.chrome
     this.tell('sections', nativeStackSections(sections.tabs, state.selected, badges, copy, offers))

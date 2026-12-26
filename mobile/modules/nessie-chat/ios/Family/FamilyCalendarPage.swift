@@ -24,6 +24,8 @@ struct FamilyCalendarPage: View {
   /// `?new=YYYY-MM-DD`: Home's "Add" on Today, a link, a page tool.
   let newEntryDay: String?
   let navigate: (String) -> Void
+  /// Opens Me, where a person connects their calendar and chooses what the family sees.
+  let openSettings: () -> Void
 
   @State private var phase: NessieLoadPhase<FamilyViewer> = .loading
   @State private var revision = 0
@@ -34,13 +36,13 @@ struct FamilyCalendarPage: View {
         if viewer.presentation == .young {
           FamilyYoungDayPage(api: api, viewer: viewer, navigate: navigate)
         } else {
-          FamilyWeekPage(api: api, viewer: viewer, newEntryDay: newEntryDay, navigate: navigate)
+          FamilyWeekPage(
+            api: api, viewer: viewer, newEntryDay: newEntryDay, navigate: navigate, openSettings: openSettings)
         }
       } else {
-        NessieScreen(surface: .grouped) {
-          NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { _ in EmptyView() })
+        FamilyScreen(familyText("calendar.title")) {
+          FamilyLoad(phase: phase, rows: 5, retry: { revision += 1 }, content: { _ in EmptyView() }).nessiePageMargin()
         }
-        .navigationTitle(familyText("calendar.title"))
       }
     }
     .task(id: revision) { await load() }

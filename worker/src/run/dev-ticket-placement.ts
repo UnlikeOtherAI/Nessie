@@ -5,6 +5,7 @@ import { DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { matchingProjects, providersFor, verifyChoice, type Choice, type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
+import type { RunContext } from './execute/types.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type Machine = Awaited<ReturnType<typeof readDevAgentCapacity>>[number]
@@ -21,6 +22,20 @@ export function placementOrder(a: { machine: Machine; active: number }, b: typeo
   return pressure(a.machine) - pressure(b.machine) || a.active - b.active
     || a.machine.sessions.running / a.machine.sessions.limit - b.machine.sessions.running / b.machine.sessions.limit
     || (a.machine.load?.cpu ?? 100) - (b.machine.load?.cpu ?? 100)
+}
+
+/**
+ * Less loaded Computers to suggest instead of the chosen one, best first. Never
+ * one this run already tried for the ticket: load moves between two tries, and
+ * two busy Computers would keep sending the run to each other.
+ */
+export function betterPlaces<P extends { machine: Machine; active: number; other: Pick<TicketWorkspace, 'environmentId'> }>(
+  run: Pick<RunContext, 'triedTicketPlaces'> | undefined, taskId: string, places: P[], chosen: P) {
+  const key = (place: P) => taskId + ':' + place.other.environmentId
+  const tried = run?.triedTicketPlaces ?? new Set<string>()
+  tried.add(key(chosen))
+  if (run) run.triedTicketPlaces = tried
+  return places.filter(place => !tried.has(key(place)) && placementOrder(place, chosen) < 0).sort(placementOrder)
 }
 
 export const monitorProvider = (driver: string) => driver === 'claudeAgent' ? 'claude' : driver
@@ -91,6 +106,7 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
   if (!chosen) throw new Error('No authorised Computer for the ticket workspace.')
   const remote = await connect(prisma, mcpSecrets.resolver, route.organizationId, chosen.auth.env.instanceId,
     chosen.auth.triggerId)
+  const better = betterPlaces(ctx.runContext, input.taskId, places, chosen)
   const spent = new Set<string>()
   const limited = (workspace: TicketWorkspace, driver: string, instance: string, rows: DevAllowanceObservation[]) =>
     exhausted(driver, workspace.quotaSources?.[instance] ?? instance, rows, readings)
@@ -104,7 +120,7 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       spent.add(choice.choiceId)
       continue
     }
-    for (const peer of places.filter(place => placementOrder(place, chosen) < 0).sort(placementOrder)) {
+    for (const peer of better) {
       const { other, auth } = peer
       const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
         auth.triggerId).catch(() => null)

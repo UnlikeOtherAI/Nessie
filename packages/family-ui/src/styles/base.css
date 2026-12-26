@@ -1,0 +1,114 @@
+/* Inter, SIL Open Font License 1.1 (OFL-Inter.txt). Apple's own face comes first where it exists. */
+@font-face {
+  font-family: 'Fam Inter';
+  src: url('../fonts/inter.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root[data-shell='family'] {
+  --fam-font: -apple-system, BlinkMacSystemFont, 'Fam Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* A part names a person's colour with `data-person-colour` and draws with `--fam-person`. */
+[data-person-colour] { --fam-person: var(--fam-person-family); --fam-wash: color-mix(in srgb, var(--fam-person) var(--fam-tint), var(--fam-page)); }
+[data-person-colour='orange'] { --fam-person: var(--fam-person-orange); }
+[data-person-colour='blue'] { --fam-person: var(--fam-person-blue); }
+[data-person-colour='green'] { --fam-person: var(--fam-person-green); }
+[data-person-colour='violet'] { --fam-person: var(--fam-person-violet); }
+[data-person-colour='pink'] { --fam-person: var(--fam-person-pink); }
+[data-person-colour='sun'] { --fam-person: var(--fam-person-sun); }
+
+.fam-press,
+.fam-link,
+.fam-button,
+.fam-round,
+.fam-chip,
+.fam-day,
+.fam-tab { box-sizing: border-box; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; letter-spacing: inherit; text-align: start; -webkit-tap-highlight-color: transparent; }
+
+.fam-press:disabled,
+.fam-link:disabled,
+.fam-button:disabled,
+.fam-round:disabled,
+.fam-chip:disabled { cursor: default; opacity: 0.5; }
+
+.fam-press:focus-visible,
+.fam-link:focus-visible,
+.fam-button:focus-visible,
+.fam-round:focus-visible,
+.fam-chip:focus-visible,
+.fam-day:focus-visible,
+.fam-tab:focus-visible,
+.fam-tick-press:focus-visible { outline: 2px solid var(--fam-link); outline-offset: 2px; }
+
+/* ── The top of a screen ── */
+.fam-header { display: flex; min-width: 0; align-items: center; gap: var(--fam-space-inner); }
+.fam-header-words { min-width: 0; flex: 1 1 auto; }
+.fam-eyebrow { margin: 0 0 2px; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); }
+.fam-eyebrow::first-letter { text-transform: uppercase; }
+.fam-title { margin: 0; color: var(--fam-ink); font: var(--fam-text-title); letter-spacing: var(--fam-track-title); overflow-wrap: anywhere; text-wrap: balance; }
+
+/* ── Section: a heading, what it leads to, and its content ── */
+.fam-section { min-width: 0; color: var(--fam-ink); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); }
+.fam-section-head { display: flex; min-width: 0; min-height: 32px; align-items: center; gap: var(--fam-space-inner); margin-bottom: 6px; }
+.fam-section-title { min-width: 0; flex: 1 1 auto; margin: 0; font: var(--fam-text-section); letter-spacing: var(--fam-track-section); }
+.fam-section-title::first-letter { text-transform: uppercase; }
+.fam-section-note { color: var(--fam-ink-muted); font: var(--fam-text-note); font-variant-numeric: tabular-nums; }
+
+.fam-link { position: relative; display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 0; border-radius: 6px; color: var(--fam-link); font: var(--fam-text-note); font-weight: 500; letter-spacing: var(--fam-track-note); }
+/* The words are small; what can be pressed around them is not. */
+.fam-link::after { position: absolute; inset: calc((19px - var(--fam-press)) / 2) -8px; content: ''; }
+.fam-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fam-link svg { width: 18px; height: 18px; }
+.fam-quiet { margin: 0; color: var(--fam-ink-muted); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); text-wrap: pretty; }
+
+/* ── Button ── */
+.fam-button { display: inline-flex; min-height: var(--fam-press); flex: none; align-items: center; justify-content: center; gap: 6px; padding: 0 18px; border-radius: var(--fam-radius-button); background: var(--fam-action); color: var(--fam-on-action); font: var(--fam-text-item); font-weight: 600; letter-spacing: var(--fam-track-item); transition: filter var(--fam-motion-press) ease-out, background var(--fam-motion-press) ease-out; }
+.fam-button:hover:not(:disabled) { filter: brightness(1.08); }
+.fam-button:active:not(:disabled) { filter: brightness(0.94); }
+.fam-button[data-tone='strong'] { background: var(--fam-ink); color: var(--fam-on-ink); }
+.fam-button[data-tone='quiet'] { background: var(--fam-surface); color: var(--fam-ink); }
+.fam-button[data-tone='quiet']:hover:not(:disabled) { background: var(--fam-pressed); filter: none; }
+.fam-button[data-tone='danger'] { background: var(--fam-danger-soft); color: var(--fam-danger); }
+.fam-button[data-size='compact'] { position: relative; min-height: calc(36px * var(--fam-scale)); padding: 0 14px; font: var(--fam-text-strong); }
+.fam-button[data-size='compact']::after { position: absolute; inset: calc((36px * var(--fam-scale) - var(--fam-press)) / 2) 0; content: ''; }
+.fam-button svg { width: 18px; height: 18px; }
+
+.fam-round { display: inline-grid; width: var(--fam-press); height: var(--fam-press); flex: none; place-items: center; padding: 0; border-radius: var(--fam-radius-full); }
+.fam-round:hover:not(:disabled) { background: var(--fam-pressed); }
+.fam-round svg { width: calc(22px * var(--fam-scale)); height: calc(22px * var(--fam-scale)); }
+.fam-round[data-tone='action'] { background: var(--fam-action); color: var(--fam-on-action); }
+.fam-round[data-tone='soft'] { background: var(--fam-action-soft); color: var(--fam-link); }
+
+/* ── People: initials in the person's colour, or their picture ── */
+.fam-disc { display: inline-grid; width: calc(var(--fam-disc, 28px) * var(--fam-scale)); height: calc(var(--fam-disc, 28px) * var(--fam-scale)); flex: none; overflow: hidden; place-items: center; border-radius: var(--fam-radius-full); background: color-mix(in srgb, var(--fam-person) calc(var(--fam-tint) + 4%), var(--fam-page)); color: var(--fam-person); font: 600 calc(var(--fam-disc, 28px) * 0.42 * var(--fam-scale)) / 1 var(--fam-font); letter-spacing: 0; }
+.fam-disc[data-size='small'] { --fam-disc: var(--fam-size-disc-small); }
+.fam-disc[data-size='large'] { --fam-disc: var(--fam-size-disc-large); }
+.fam-disc[data-size='hero'] { --fam-disc: var(--fam-size-disc-hero); }
+.fam-disc > svg { width: 60%; height: 60%; }
+.fam-disc > img { width: 100%; height: 100%; object-fit: cover; }
+.fam-people { display: inline-flex; flex: none; align-items: center; }
+.fam-people > * { box-shadow: 0 0 0 2px var(--fam-page); }
+.fam-people > * + * { margin-inline-start: -7px; }
+
+/* ── Something to know, with what can be done about it ── */
+.fam-notice { display: flex; min-width: 0; align-items: center; gap: var(--fam-space-inner); box-sizing: border-box; margin: 0; padding: 12px 14px; border: 1px solid var(--fam-line); border-radius: var(--fam-radius-field); color: var(--fam-ink); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); }
+.fam-notice[data-tone='alert'] { border-color: transparent; background: var(--fam-alert-soft); }
+.fam-notice[data-tone='good'] { border-color: transparent; background: var(--fam-good-soft); }
+.fam-notice[data-tone='danger'] { border-color: transparent; background: var(--fam-danger-soft); }
+.fam-notice[data-tone='info'] { border-color: transparent; background: var(--fam-surface); }
+.fam-notice > svg { width: 20px; height: 20px; flex: none; margin: 0 4px; color: var(--fam-ink-muted); }
+.fam-notice[data-tone='alert'] > svg { color: var(--fam-alert); }
+.fam-notice[data-tone='good'] > svg { color: var(--fam-good); }
+.fam-notice[data-tone='danger'] > svg { color: var(--fam-danger); }
+.fam-notice-words { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.fam-notice-words b { display: block; font-weight: 500; }
+.fam-notice-words small { display: block; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); }
+
+@media (prefers-reduced-motion: reduce) {
+  [class^='fam-'],
+  [class*=' fam-'],
+  .fam-tick svg { transition: none !important; }
+}

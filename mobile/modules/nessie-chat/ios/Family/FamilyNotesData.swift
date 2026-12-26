@@ -5,7 +5,7 @@ enum FamilyNotesShelf: String, CaseIterable, Identifiable {
   case family, mine
   var id: String { rawValue }
   var other: FamilyNotesShelf { self == .family ? .mine : .family }
-  func word(_ key: String) -> String { familyHouseText("notes.shelf." + rawValue + "." + key) }
+  func word(_ key: String) -> String { familyText("notes.shelf." + rawValue + "." + key) }
 }
 
 struct FamilyNotesSpaces: Equatable {
@@ -26,7 +26,7 @@ struct FamilyNotesSpaces: Equatable {
       family = try await api.get(path, "POST", [:]).id
     }
     let mine = try await api.get("/api/v1/knowledge/my-docs", "POST", [:])["spaceId"].text
-    guard !mine.isEmpty else { throw ChatFailure(message: familyHouseText("notes.error")) }
+    guard !mine.isEmpty else { throw ChatFailure(message: familyText("notes.error")) }
     return FamilyNotesSpaces(family: family, mine: mine)
   }
 }
@@ -59,13 +59,13 @@ enum FamilyNotes {
     let today = Calendar.current.startOfDay(for: now)
     let style = Date.FormatStyle(locale: chatLocale())
     if when >= today {
-      return familyHouseText("notes.changed.today", ["time": when.formatted(style.hour().minute())])
+      return familyText("notes.changed.today", ["time": when.formatted(style.hour().minute())])
     }
     if when >= today.addingTimeInterval(-6 * 86_400) {
-      return familyHouseText("notes.changed.day", ["day": when.formatted(style.weekday(.wide))])
+      return familyText("notes.changed.day", ["day": when.formatted(style.weekday(.wide))])
     }
     let date = when.formatted(style.day().month(.abbreviated).year())
-    return familyHouseText("notes.changed.date", ["date": date])
+    return familyText("notes.changed.date", ["date": date])
   }
 
   /// The first line of a note's text, without its markup (`noteLine`). Empty for a note with no text.

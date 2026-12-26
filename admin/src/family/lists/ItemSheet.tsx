@@ -109,7 +109,7 @@ export const ItemSheet = ({ item, onClose, people }: {
         footer={(
           <div className="flist-sheet-actions">
             <FamilyButton disabled={update.isPending} onClick={() => setRemoving(false)} tone="quiet">{t('sheet.keep')}</FamilyButton>
-            <FamilyButton className="flist-danger" disabled={update.isPending} onClick={remove}>{t('sheet.removeConfirm')}</FamilyButton>
+            <FamilyButton disabled={update.isPending} onClick={remove} tone="danger">{t('sheet.removeConfirm')}</FamilyButton>
           </div>
         )}
         onClose={onClose}

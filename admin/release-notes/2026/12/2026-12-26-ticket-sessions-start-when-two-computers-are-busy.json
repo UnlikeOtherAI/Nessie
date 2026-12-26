@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A ticket's coding session starts when two computers are equally busy",
+  "changes": [
+    "Before starting a coding session, Nessie can suggest a less busy computer. With two busy computers the suggestion could point back and forth, so the session never started. Nessie no longer suggests a computer the agent has already tried for that ticket."
+  ]
+}

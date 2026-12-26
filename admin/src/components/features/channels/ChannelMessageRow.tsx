@@ -253,6 +253,7 @@ export const ChannelMessageRow = ({
       className="admin-msg-row relative py-1"
       data-actions-fading={touchActionsOpen && actionsFading}
       data-actions-open={touchActionsOpen}
+      data-author={message.role === 'assistant' ? 'agent' : message.userId === meUserId && !webhookSender ? 'me' : 'person'}
       data-message-id={message.id}
       data-nessie-site-agent-context-only=""
       data-nessie-site-agent-gestures="context"
@@ -306,8 +307,8 @@ export const ChannelMessageRow = ({
         }}
         token={token}
       />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
+      <div className="admin-msg-main min-w-0 flex-1">
+        <div className="admin-msg-head flex items-baseline gap-2">
           {personalAssistantPresence || messageAgent || authorIdentity ? (
             <button
               className="min-w-0 text-left text-sm font-bold text-[var(--tx)] hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
@@ -325,7 +326,7 @@ export const ChannelMessageRow = ({
             </span>
           ) : null}
           {message.role === 'assistant' && !isDedicatedAgentConversation && !readOnly ? (
-            <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
+            <span className="admin-msg-agent-tag inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
               {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}
             </span>
           ) : null}

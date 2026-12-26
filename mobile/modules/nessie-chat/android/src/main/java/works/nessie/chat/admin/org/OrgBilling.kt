@@ -39,6 +39,14 @@ internal object OrgBillings {
         "sandbox" -> session.adminText("billing.overview.sandbox")
         else -> null
     }
+
+    /** What a billing history says about its mode. A family has one account, so only a trial is worth a line. */
+    fun historyMode(session: AdminSession, mode: String): String? =
+        if (session.viewer.teamInterface == "family" && mode == "live") null else mode(session, mode)
+
+    /** The sentence under a billing history, about an organisation's teams. A family has none. */
+    fun historyIntro(session: AdminSession, words: String): String? =
+        if (session.viewer.teamInterface == "family") null else words
 }
 
 /** Mounts [content] only for somebody UnlikeOtherAI says manages this organisation's billing. */

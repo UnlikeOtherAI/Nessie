@@ -1,6 +1,6 @@
 import { teamDirectoryImageUrl } from '../../../../admin/src/lib/team-avatar'
 import {
-  reduceNativeShellPresentation, type NativeShellPresentation,
+  reduceNativeShellPresentation, type FamilyLook, type NativeShellPresentation,
 } from '../../components/native-shell-presentation'
 import type { NativeShellMessage } from '../../lib/native-shell-message'
 import type { MeResponse } from '../contract'
@@ -55,7 +55,7 @@ export class ShellChrome {
       },
       textSize: me.user.preferences?.fontScale ?? 'medium',
       unreadNews: samePerson ? this.state.unreadNews : 0,
-      ...(samePerson && sameTeam ? {} : { billingReminder: '', billingHold: '', unreadAlerts: 0 }),
+      ...(samePerson && sameTeam ? {} : { billingReminder: '', billingHold: '', unreadAlerts: 0, family: null }),
       teamContextId: me.context.teamId, teamName: team?.label ?? null, teamAvatarUrl: this.openPicture(),
     }
     if (!samePerson || !sameTeam) {
@@ -90,6 +90,11 @@ export class ShellChrome {
     const { billingReminder, billingHold, unreadAlerts, unreadNews } = this.state
     if (next.billingReminder !== billingReminder || next.billingHold !== billingHold
       || next.unreadAlerts !== unreadAlerts || next.unreadNews !== unreadNews) this.move(next)
+  }
+
+  /** How Nessie Family is drawn for this person, and everybody's colour. */
+  dressFamily(family: FamilyLook): void {
+    if (JSON.stringify(family) !== JSON.stringify(this.state.family)) this.move({ ...this.state, family })
   }
 
   /** The team picture of the theme in force, or null when the theme has none. */

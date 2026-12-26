@@ -1,41 +1,29 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamJobCard, FamNotice, FamProgress } from '@nessie/family-ui'
 
+import { Icon } from '../../components/primitives/icons'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { ItemRow, type DayFormats } from '../lists/ItemRow'
 import type { FamilyList, ListItem } from '../lists/list-model'
 import { useFamilyLists } from '../lists/useFamilyLists'
 import { useListItems } from '../lists/useListItems'
-import { familyAsset } from '../shell'
 import { HomeCard } from './HomeCard'
-import { jobRows, jobsOf, type Jobs } from './home-model'
+import { jobRows, jobsOf } from './home-model'
 import '../lists/family-lists.css'
 
-/** "2 of 5" as a ring that fills, with the count said in words beside it. */
-export const JobsRing = ({ jobs, label }: { jobs: Jobs; label: string }) => {
-  const share = jobs.total === 0 ? 0 : jobs.done / jobs.total
-  return (
-    <span className="fhome-jobs-progress" data-testid="fhome-jobs-progress">
-      <svg aria-hidden="true" className="fhome-jobs-ring" viewBox="0 0 36 36">
-        <circle className="fhome-jobs-ring-track" cx="18" cy="18" fill="none" r="15" strokeWidth="5" />
-        <circle className="fhome-jobs-ring-done" cx="18" cy="18" fill="none" pathLength={100} r="15"
-          strokeDasharray={`${Math.round(share * 100)} 100`} strokeLinecap="round" strokeWidth="5"
-          transform="rotate(-90 18 18)" />
-      </svg>
-      <span>{label}</span>
-    </span>
-  )
-}
-
-const JobsList = ({ limit, list, now, projectId }: {
+const JobsList = ({ large, limit, list, now, projectId }: {
+  /** A young child's jobs: each a card with one large tick. */
+  large: boolean
   limit: number
   list: FamilyList
   now: Date
   projectId: string
 }) => {
   const { t, i18n } = useTranslation('family-home')
-  const { me, token } = useAuthSession()
+  const { t: listsT } = useTranslation('family-lists')
+  const { me } = useAuthSession()
   const openRoute = useOpenRoute()
   const items = useListItems(projectId, list)
   const [tickedHere, setTickedHere] = useState<ReadonlySet<string>>(() => new Set())
@@ -56,7 +44,11 @@ const JobsList = ({ limit, list, now, projectId }: {
   return (
     <HomeCard
       action={jobs.total > 0
-        ? <JobsRing jobs={jobs} label={t('jobs.progress', { done: jobs.done, total: jobs.total })} /> : undefined}
+        ? (
+          <span className="fam-section-note" data-testid="fhome-jobs-progress">
+            {t('jobs.progress', { done: jobs.done, total: jobs.total })}
+          </span>
+        ) : undefined}
       className="fhome-jobs"
       failed={items.isError}
       loading={items.isPending}
@@ -64,19 +56,25 @@ const JobsList = ({ limit, list, now, projectId }: {
       testId="fhome-jobs"
       title={t('jobs.title')}
     >
-      {jobs.total === 0 ? <p className="fhome-quiet" data-testid="fhome-jobs-empty">{t('jobs.empty')}</p> : null}
+      {jobs.total === 0 ? <p className="fam-quiet" data-testid="fhome-jobs-empty">{t('jobs.empty')}</p> : null}
+      {jobs.total > 0 && !large ? <FamProgress part={jobs.done / jobs.total} /> : null}
       {allDone ? (
-        <p className="fhome-jobs-done" data-testid="fhome-jobs-done">
-          <img alt="" height={56} src={familyAsset('logo/mark.webp')} width={56} />
-          <span>{t('jobs.allDone')}</span>
-        </p>
+        <div data-testid="fhome-jobs-done">
+          <FamNotice icon={<Icon name="check" />} tone="good">{t('jobs.allDone')}</FamNotice>
+        </div>
       ) : null}
       {rows.length > 0 ? (
-        <ul aria-label={t('jobs.title')} className="flist-items fhome-list-items">
-          {rows.map((item) => (
+        <ul aria-label={t('jobs.title')} className={large ? 'fhome-jobs-large' : 'fam-list'}>
+          {rows.map((item) => (large ? (
+            <li key={item.task.id}>
+              <FamJobCard label={listsT(item.state === 'ticked' ? 'item.untick' : 'item.tick',
+                { title: item.task.title ?? listsT('untitled') })}
+              on={item.state === 'ticked'} onToggle={() => toggle(item)} title={item.task.title ?? listsT('untitled')} />
+            </li>
+          ) : (
             <ItemRow formats={formats} item={item} key={item.task.id} now={now} onOpen={() => void openRoute(listPath)}
-              onToggle={() => toggle(item)} person={undefined} token={token} />
-          ))}
+              onToggle={() => toggle(item)} person={undefined} />
+          )))}
         </ul>
       ) : null}
       {items.refusal && items.refusal.kind !== 'add' ? (
@@ -95,7 +93,7 @@ const JobsList = ({ limit, list, now, projectId }: {
  * Lists section finds it and written through its own tick. A family without
  * the list has no card.
  */
-export const JobsCard = ({ limit, now }: { limit: number; now: Date }) => {
+export const JobsCard = ({ large, limit, now }: { large: boolean; limit: number; now: Date }) => {
   const { t } = useTranslation('family-home')
   const lists = useFamilyLists()
   const list = lists.lists.find((candidate) => candidate.kind === 'toDo')
@@ -106,5 +104,5 @@ export const JobsCard = ({ limit, now }: { limit: number; now: Date }) => {
     )
   }
   if (!list || !lists.projectId) return null
-  return <JobsList limit={limit} list={list} now={now} projectId={lists.projectId} />
+  return <JobsList large={large} limit={limit} list={list} now={now} projectId={lists.projectId} />
 }

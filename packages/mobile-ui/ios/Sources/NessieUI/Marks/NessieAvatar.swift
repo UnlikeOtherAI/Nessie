@@ -39,6 +39,7 @@ public enum NessiePresence: String, CaseIterable, Sendable {
 /// on a tint chosen from the name, so the same name always gets the same colour.
 public struct NessieAvatar: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   private let name: String
   private let image: Image?
   private let icon: NessieIconName?
@@ -63,7 +64,7 @@ public struct NessieAvatar: View {
   }
 
   private var initials: String {
-    let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).prefix(2)
+    let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).prefix(look.isOpen ? 1 : 2)
     return words.compactMap { $0.first.map(String.init) }.joined().uppercased()
   }
 
@@ -73,6 +74,12 @@ public struct NessieAvatar: View {
     return tones[sum % tones.count]
   }
 
+  /// The colour the person has in this product, where it gives its people one.
+  private var own: Color? { icon == nil ? look.people[name] : nil }
+
+  /// Behind an icon in the open look: the plain surface, so only people have colours.
+  private var plain: Bool { look.isOpen && own == nil }
+
   private var clip: AnyShape {
     shape == .circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle.nessie(size.points * 0.25))
   }
@@ -81,18 +88,26 @@ public struct NessieAvatar: View {
     let side = size.points
     let dot = max(NessieSize.dot, side * 0.28)
     Group {
-      if let image {
+      if let image, look.isOpen, shape == .tile {
+        // A cut-out figure stands whole on a plain tile.
+        image.resizable().scaledToFit().padding(side * 0.06)
+          .frame(width: side, height: side).background(palette.surfaceRaised)
+      } else if let image {
         image.resizable().scaledToFill()
       } else {
         ZStack {
-          tone.soft(palette)
+          if let own {
+            own.opacity(palette.scheme == .dark ? 0.21 : 0.13)
+          } else {
+            plain ? palette.surfaceRaised : tone.soft(palette)
+          }
           if let icon {
             Image(systemName: icon.symbol).font(.system(size: side * 0.48, weight: .medium))
           } else {
             Text(initials).font(.system(size: side * 0.4, weight: .semibold)).minimumScaleFactor(0.6)
           }
         }
-        .foregroundStyle(tone.text(palette))
+        .foregroundStyle(own ?? (plain ? palette.ink : tone.text(palette)))
       }
     }
     .frame(width: side, height: side)

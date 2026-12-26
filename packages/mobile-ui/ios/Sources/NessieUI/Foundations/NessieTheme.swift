@@ -10,16 +10,20 @@ public enum NessieScope: String, CaseIterable, Sendable {
   case bar
 }
 
-/// The colours of the three scopes. A host passes its own; `light` and `dark` are built in.
+/// The colours of the three scopes, and the look they are drawn in. A host passes its own; `light` and `dark` are built in.
 public struct NessieTheme: Equatable {
   public var content: NessiePalette
   public var navigation: NessiePalette
   public var bar: NessiePalette
+  public var look: NessieLook
 
-  public init(content: NessiePalette, navigation: NessiePalette, bar: NessiePalette) {
+  public init(
+    content: NessiePalette, navigation: NessiePalette, bar: NessiePalette, look: NessieLook = NessieLook()
+  ) {
     self.content = content
     self.navigation = navigation
     self.bar = bar
+    self.look = look
   }
 
   public func palette(_ scope: NessieScope) -> NessiePalette {

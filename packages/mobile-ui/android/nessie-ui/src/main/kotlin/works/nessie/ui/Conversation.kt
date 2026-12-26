@@ -85,7 +85,8 @@ sealed interface NessieMessageState {
  * One message of a conversation: who said it, when, and what. Give `text` for plain prose, or
  * content for a card or media; everything around the body is the same everywhere. `avatar` is a
  * `NessieAvatar`. `tag` marks the kind of author (“Agent”); `note` follows the time (“edited”).
- * Both arrive translated.
+ * Both arrive translated. On a `side` the menu opens with a long press, and the caller puts the words
+ * of its own content in a `NessieBubble`.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -99,6 +100,7 @@ fun NessieMessageRow(
     note: String? = null,
     state: NessieMessageState = NessieMessageState.Sent,
     isHighlighted: Boolean = false,
+    side: NessieMessageSide = NessieMessageSide.Row,
     reactions: List<NessieReaction> = emptyList(),
     menu: List<List<NessieMenuItem>> = emptyList(),
     onReact: (NessieReaction) -> Unit = {},
@@ -107,13 +109,21 @@ fun NessieMessageRow(
     trailing: (@Composable () -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
+    if (side != NessieMessageSide.Row) {
+        NessieTalkRow(side, author, time, avatar, modifier, note, state, isHighlighted, menu) {
+            if (text != null) NessieBubble(side == NessieMessageSide.Mine) { NessieText(text) }
+            content?.invoke(this)
+            MessageFooter(state, onRetry, reactions, onReact)
+        }
+        return
+    }
     val palette = LocalNessiePalette.current
     Row(
         modifier
             .fillMaxWidth()
             .background(if (isHighlighted) palette.accentSoft else Color.Transparent)
             .alpha(if (state == NessieMessageState.Sending) NessieOpacity.disabled else 1f)
-            .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
+            .padding(horizontal = look.margin, vertical = NessieSpace.s8),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         verticalAlignment = Alignment.Top,
     ) {
@@ -137,25 +147,37 @@ fun NessieMessageRow(
             }
             if (text != null) NessieText(text, selectable = true)
             content?.invoke(this)
-            if (state is NessieMessageState.Failed) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    NessieText(state.message, role = NessieTextRole.Caption, color = NessieColorRole.DangerText)
-                    if (onRetry != null) NessieLink(LocalNessieStrings.current.retry, onRetry)
-                }
-            }
-            if (reactions.isNotEmpty()) {
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6),
-                ) {
-                    for (reaction in reactions) NessieReactionChip(reaction, { onReact(reaction) })
-                }
-            }
+            MessageFooter(state, onRetry, reactions, onReact)
         }
         if (trailing != null) trailing() else if (menu.isNotEmpty()) NessieMoreButton(menu)
+    }
+}
+
+/** What went wrong on its way out, and what people answered with. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MessageFooter(
+    state: NessieMessageState,
+    onRetry: (() -> Unit)?,
+    reactions: List<NessieReaction>,
+    onReact: (NessieReaction) -> Unit,
+) {
+    if (state is NessieMessageState.Failed) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            NessieText(state.message, role = NessieTextRole.Caption, color = NessieColorRole.DangerText)
+            if (onRetry != null) NessieLink(LocalNessieStrings.current.retry, onRetry)
+        }
+    }
+    if (reactions.isNotEmpty()) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6),
+        ) {
+            for (reaction in reactions) NessieReactionChip(reaction, { onReact(reaction) })
+        }
     }
 }
 
@@ -171,11 +193,12 @@ fun NessieTranscriptDivider(
 ) {
     val palette = LocalNessiePalette.current
     val unread = mark == NessieTranscriptMark.Unread
-    val line = if (unread) palette.link else palette.divider
+    // In an open conversation a day is only named; where the reader left off is still ruled.
+    val line = if (unread) palette.link else if (look.isOpen) Color.Transparent else palette.divider
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8)
+            .padding(horizontal = look.margin, vertical = NessieSpace.s8)
             .semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
