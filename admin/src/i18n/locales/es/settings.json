@@ -924,7 +924,6 @@
     "back": "Volver a los agentes vinculados",
     "nothingPaired": "No hay agentes vinculados",
     "range": "{{start}}–{{end}} de {{count}}",
-    "description": "Claude Code, Codex y otros clientes MCP trabajan en Nessie como tú. Un agente vinculado accede exactamente a lo mismo que tú, nunca a más. No puede publicar documentos por su cuenta: te pide aprobación. Puedes retirar aquí todo acceso que concedas.",
     "empty": "Aún no hay agentes vinculados. Ningún programa tiene credenciales de tu cuenta.",
     "revokeFailed": "No se pudieron revocar las credenciales. Siguen activas.",
     "notFound": "No se encontró esta credencial. Es posible que ya se haya eliminado.",
