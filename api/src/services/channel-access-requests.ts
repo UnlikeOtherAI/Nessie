@@ -5,7 +5,7 @@ import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { ensureDefaultThread, listLiveTeamPeople } from '@nessie/team-admin'
 import { isCurrentTeamParticipant, lockParticipationChannel } from './channel-participation.js'
-import { emitAuditEvent } from './audit.js'
+import { recordAuditEventInTransaction } from './audit.js'
 
 export const pendingRequestWhere = (channelId: string, userId: string): Prisma.MessageWhereInput => ({
   thread: { channelId }, userId, role: 'system', deletedAt: null,
@@ -27,7 +27,8 @@ export const admitChannelMember = async (tx: Prisma.TransactionClient, actorCont
   if (!added.count) return null
   const request = await tx.message.findFirst({ where: pendingRequestWhere(channelId, userId),
     select: { id: true, threadId: true } })
-  await emitAuditEvent(tx, { actorContext, action: 'channel.member_added', resourceId: channelId,
+  // Admitting someone and the record of it are kept together, or neither is.
+  await recordAuditEventInTransaction(tx, { actorContext, action: 'channel.member_added', resourceId: channelId,
     resourceType: 'channel', outcome: 'success',
     metadata: { memberUserId: userId, ...(request ? { requestId: request.id } : {}) } })
   if (!request) return null

@@ -26,7 +26,7 @@ import {
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { financeBookKeyWhere } from '../services/finance-entities/scope.js'
+import { financeBookKeyWhere, financeReceiptPath, resolveFinanceEntityKey } from '../services/finance-entities/scope.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { saveFinanceCash } from '../services/finance-cash/service.js'
 import { scanCashReceipt } from '../services/finance-cash/receipt-scan.js'
@@ -235,11 +235,12 @@ export const registerConnectedMailBridgeRoutes = (
       if (attachment.content.byteLength > FINANCE_RECEIPT_MAX_BYTES) {
         return sendApiError(reply, 413, 'FINANCE_ATTACHMENT_TOO_LARGE', 'Receipt files must be 10 MiB or smaller.')
       }
+      // The receipt goes to the team's default business. It is resolved once, so the currency, the save
+      // and the link all name the same business.
+      const team = { organizationId: resolved.mailActor.organizationId, teamId: resolved.mailActor.teamId }
+      const business = await resolveFinanceEntityKey(prisma, team)
       const book = await prisma.financeCashBook.findUnique({
-        where: financeBookKeyWhere({
-          organizationId: resolved.mailActor.organizationId,
-          teamId: resolved.mailActor.teamId,
-        }),
+        where: financeBookKeyWhere({ ...team, entityKey: business.entityKey }),
         select: { currency: true },
       })
       const filename = attachment.filename.slice(0, 240)
@@ -289,11 +290,13 @@ export const registerConnectedMailBridgeRoutes = (
           original,
         },
         fileService,
+        undefined,
+        business,
       )
       return reply.code(201).send(createApiResponse({
         receiptId: saved.resultId,
         key: saved.key,
-        path: `/finance/cash/receipts/${encodeURIComponent(saved.resultId)}`,
+        path: financeReceiptPath(saved.resultId, business.entityId),
       }))
     } catch (error) {
       if (error instanceof FinanceNativeAccessError) {

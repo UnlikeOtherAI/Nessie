@@ -8,7 +8,7 @@ import { publishTaskUpdated, taskTeamScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { saveFinanceCash } from '../../services/finance-cash/service.js'
-import { financeBookKeyWhere } from '../../services/finance-entities/scope.js'
+import { financeBookKeyWhere, financeReceiptPath, resolveFinanceEntityKey } from '../../services/finance-entities/scope.js'
 import { FinanceCashError } from '../../services/finance-cash/values.js'
 import { FinanceNativeAccessError } from '../../services/finance-native-access.js'
 import { createHumanTask } from '../../services/tasks.js'
@@ -217,11 +217,12 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
         if (file.content.byteLength > FINANCE_RECEIPT_MAX_BYTES) {
           return { code: 'FINANCE_ATTACHMENT_TOO_LARGE', error: 'Receipt files must be 10 MiB or smaller.' }
         }
+        // The receipt goes to the team's default business. It is resolved once, so the currency, the save
+        // and the link all name the same business.
+        const team = { organizationId: context.actorContext.tenant.organizationId, teamId: mail.teamId }
+        const business = await resolveFinanceEntityKey(context.prisma, team)
         const book = await context.prisma.financeCashBook.findUnique({
-          where: financeBookKeyWhere({
-            organizationId: context.actorContext.tenant.organizationId,
-            teamId: mail.teamId,
-          }),
+          where: financeBookKeyWhere({ ...team, entityKey: business.entityKey }),
           select: { currency: true },
         })
         const noteText = typeof input.note === 'string' ? input.note : undefined
@@ -251,8 +252,10 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
             original: file.content.toString('base64'),
           },
           context.fileService,
+          undefined,
+          business,
         )
-        const path = `/finance/cash/receipts/${encodeURIComponent(saved.resultId)}`
+        const path = financeReceiptPath(saved.resultId, business.entityId)
         return { receiptId: saved.resultId, key: saved.key, path, reviewUrl: await mail.threadUrl(path) }
       } catch (error) {
         if (error instanceof FinanceNativeAccessError) {

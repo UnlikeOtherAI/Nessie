@@ -52,6 +52,12 @@ export function financeBookKeyWhere(scope: FinanceBookKeyScope): FinanceBookUniq
   }
 }
 
+/** Where the app shows one receipt. It names the business, so the link still opens there once another is the default. */
+export function financeReceiptPath(receiptId: string, entityId: string | null): string {
+  return `/finance/live/cash/receipts/${encodeURIComponent(receiptId)}`
+    + (entityId ? `?entityId=${encodeURIComponent(entityId)}` : '')
+}
+
 /**
  * The one resolver of a team's Finance business: the one `entityRef` names (id, book key or slug), or the
  * team's default. An archived business is not found, unless the caller only matches a record it already holds.

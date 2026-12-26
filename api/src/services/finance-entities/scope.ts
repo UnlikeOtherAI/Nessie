@@ -2,7 +2,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 // The worker resolves the same books when mail is saved to Finance, so the resolver lives in the shared package.
 import { resolveFinanceEntityKey, type FinanceBookKeyScope } from '@nessie/team-admin'
 
-export { DEFAULT_FINANCE_ENTITY_KEY, FinanceEntityError, financeBookKeyWhere, resolveFinanceEntityKey,
+export { DEFAULT_FINANCE_ENTITY_KEY, FinanceEntityError, financeBookKeyWhere, financeReceiptPath,
+  resolveFinanceEntityKey,
   type FinanceBookKeyScope, type FinanceBookUniqueWhere, type FinanceEntityErrorCode } from '@nessie/team-admin'
 
 export const FINANCE_ENTITY_HEADER = 'x-nessie-finance-entity'

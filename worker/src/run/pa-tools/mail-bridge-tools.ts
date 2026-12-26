@@ -12,6 +12,7 @@ import {
   createProjectTask,
   createProjectTaskAssignmentAttention,
   financeBookKeyWhere,
+  financeReceiptPath,
   linkTaskAttachments,
   resolveFinanceEntityKey,
 } from '@nessie/team-admin'
@@ -266,8 +267,7 @@ export const runMailSendToFinanceTool = async (
   // business so it still opens there after another one becomes the default.
   const team = { organizationId: member.organizationId, teamId: member.teamId }
   const { entityKey, entityId } = await resolveFinanceEntityKey(context.prisma, team)
-  const receiptPathFor = (receiptId: string) => `/finance/live/cash/receipts/${encodeURIComponent(receiptId)}`
-    + (entityId ? `?entityId=${encodeURIComponent(entityId)}` : '')
+  const receiptPathFor = (receiptId: string) => financeReceiptPath(receiptId, entityId)
   const book = await context.prisma.financeCashBook.upsert({
     where: financeBookKeyWhere({ ...team, entityKey }),
     create: { ...team, entityKey, entityId },

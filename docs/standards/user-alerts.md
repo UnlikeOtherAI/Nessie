@@ -60,7 +60,7 @@ Tests: `api/test/org-wide-mentions-postgres.test.ts`, `worker/test/mention-alert
 
 ## Mandatory announcements and confirmations
 
-- Public standard channel with `mandatoryAnnouncements` (org/exact-team admin) or confirmation-required read-only post: freezes active org audience (standalone) or team audience (project channel) in `AnnouncementDelivery` (author excluded). UOA keyed by subject; bell row (`announcement:<message>`) materialises on first read post-login (queries only missing rows). No channel join required.
+- Public standard channel with `mandatoryAnnouncements` (org/exact-team admin) or confirmation-required read-only post: freezes the channel's team audience in `AnnouncementDelivery` (author and guests excluded; `announcement-audience.ts`). UOA keyed by subject; bell row (`announcement:<message>`) materialises on first read post-login (queries only missing rows). No channel join required.
 - `UserAlert.isAnnouncement` marks row (wire kind stays `mention`). 1 row/message/recipient covers direct mention too. Membership rechecked on read + push. Mute & mention/message prefs do not suppress push (global off, focus, quiet hours, dead endpoint still do).
 - `AnnouncementDelivery.seenAt` = foreground viewport; `acknowledgedAt` = button press (also sets `seenAt`). Author + current admins view status and send manual DM reminder to unacknowledged eligible people (idempotent via `reminderMessageId`).
 
