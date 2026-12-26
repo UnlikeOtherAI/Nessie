@@ -109,7 +109,8 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
   assert.equal((await rules()).length, 1)
 
   // Told to the agent on every later ticket, and written into every new session's brief.
-  const later = await loadSessionEngineeringContext({ hasExecutorTools: false, isTicketWork: true, pool, prisma, scope })
+  const later = await loadSessionEngineeringContext(
+    { hasExecutorTools: false, isTicketWork: true, pool, prisma, scope })
   assert.ok(later.block?.includes(RULE), String(later.block))
   const brief = await prepareEnrichedCodingSessionStartTask(pool, scope, 'Build the stock screen.')
   assert.ok(brief.message.startsWith('Build the stock screen.') && brief.message.includes(RULE), brief.message)
