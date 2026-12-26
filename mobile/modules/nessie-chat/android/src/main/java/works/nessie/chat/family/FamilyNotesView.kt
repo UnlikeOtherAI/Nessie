@@ -183,10 +183,17 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
         DocsPresenceSection(session, presence.peers)
         if (writing != null) {
             key(writing) {
+                // Nobody has named the note yet: "New note" stands there as a hint, and writing takes its place.
+                val hint = session.fam("notes.untitled")
+                var unnamed by remember { mutableStateOf(true) }
                 DocsEditorContent(writing, done, pen) {
                     FamTitleField(
-                        writing.title, writing::rename, session.docs("field.titlePlaceholder"),
-                        label = session.docs("field.title"),
+                        if (unnamed && writing.title == hint) "" else writing.title,
+                        { typed ->
+                            unnamed = typed.isEmpty()
+                            writing.rename(typed.ifEmpty { hint })
+                        },
+                        hint, label = session.docs("field.title"),
                     )
                 }
             }

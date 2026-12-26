@@ -269,6 +269,8 @@ private struct FamilyNotesWriter: View {
   @ObservedObject var session: DocsEditorSession
   let actions: [NessieMenuItem]
   let done: () -> Void
+  /// Nobody has named the note yet: "New note" stands there as a hint, and writing takes its place.
+  @State private var unnamed = true
 
   var body: some View {
     DocsEditorView(session: session, more: actions, title: AnyView(title), done: done)
@@ -278,8 +280,15 @@ private struct FamilyNotesWriter: View {
   }
 
   private var title: some View {
-    FamTitleField(
-      docsText("field.titlePlaceholder"), text: Binding(get: { session.title }, set: { session.rename($0) }),
+    let hint = familyText("notes.untitled")
+    return FamTitleField(
+      hint,
+      text: Binding(
+        get: { unnamed && session.title == hint ? "" : session.title },
+        set: { typed in
+          unnamed = typed.isEmpty
+          session.rename(typed.isEmpty ? hint : typed)
+        }),
       label: docsText("field.title"))
   }
 }

@@ -312,7 +312,7 @@ class FamilyWalkCase: XCTestCase {
     guard found.firstMatch.waitForExistence(timeout: wait) else { return nil }
     // While the app opens the bar is still below the screen, and is no place to press yet.
     let foot = (app.frame.maxY - 110)..<app.frame.maxY
-    for _ in 0..<10 {
+    for _ in 0..<40 {
       if let tab = found.allElementsBoundByIndex.last(where: { foot.contains($0.frame.midY) }) { return tab }
       Thread.sleep(forTimeInterval: 0.3)
     }

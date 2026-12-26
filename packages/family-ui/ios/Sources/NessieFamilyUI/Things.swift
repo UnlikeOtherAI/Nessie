@@ -1,5 +1,6 @@
 import NessieUI
 import SwiftUI
+import UIKit
 
 /// A tick: an empty ring, or blue with a check drawn into it.
 public struct FamTick: View {
@@ -123,6 +124,7 @@ public struct FamTickRow<Trailing: View>: View {
 /// The title of a page that is being written, as large as it reads. It wraps, and never takes a line break.
 public struct FamTitleField: View {
   @Environment(\.famPalette) private var palette
+  @FocusState private var focused: Bool
   @Binding private var text: String
   private let placeholder: String
   private let label: String
@@ -138,9 +140,18 @@ public struct FamTitleField: View {
       label, text: Binding(get: { text }, set: { text = $0.replacingOccurrences(of: "\n", with: " ") }),
       prompt: Text(placeholder).foregroundColor(palette.inkMuted), axis: .vertical
     )
+    .focused($focused)
     .famText(.title, \.ink)
     .tint(palette.link)
     .accessibilityLabel(label)
+    .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { note in
+      guard let field = note.object as? UITextView else { return }
+      // The first press leaves the caret before the first letter: writing goes on where the title ends.
+      DispatchQueue.main.async {
+        guard focused, field.selectedRange == NSRange(location: 0, length: 0) else { return }
+        field.selectedRange = NSRange(location: field.text.utf16.count, length: 0)
+      }
+    }
   }
 }
 
