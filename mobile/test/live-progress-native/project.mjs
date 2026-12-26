@@ -28,8 +28,9 @@ writeFileSync(here('project.json'), JSON.stringify({
     },
     NessieLiveProgressWidget: {
       type: 'app-extension', platform: 'iOS',
+      // XcodeGen drops a language folder named on its own, so the words come in with the folder they live in.
       sources: [...widget.map(file => `${MODULE}/${file}`),
-        ...['en', 'cs', 'de', 'fr', 'it', 'es'].map(locale => `${MODULE}/widget-ios/${locale}.lproj`)],
+        { path: `${MODULE}/widget-ios`, excludes: ['*.swift', '*.json'] }],
       info: { path: '.artifacts/Widget.plist', properties: {
         CFBundleDisplayName: 'Nessie', NessieAppScheme: SCHEME,
         NSExtension: { NSExtensionPointIdentifier: 'com.apple.widgetkit-extension' },

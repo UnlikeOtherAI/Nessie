@@ -16,6 +16,8 @@ if ! xcodebuild -project LiveProgressProbe.xcodeproj -scheme LiveProgressProbe -
   grep -E "error:|\*\* .* FAILED" "$OUT/build.log" | sort -u | head -60
   exit 1
 fi
+WIDGET="$OUT/derived/Build/Products/Debug-iphonesimulator/LiveProgressProbe.app/PlugIns/NessieLiveProgressWidget.appex"
+test -f "$WIDGET/cs.lproj/Localizable.strings" || { echo "The widget was built without its words"; exit 1; }
 ditto -c -k --keepParent "$OUT/derived/Build/Products/Debug-iphonesimulator/LiveProgressProbe.app" \
   "$OUT/LiveProgressProbe.zip"
 rm -rf "$OUT/derived"

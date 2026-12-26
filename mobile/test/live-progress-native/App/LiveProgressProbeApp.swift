@@ -34,7 +34,8 @@ private func content(
     stepUnit: step?.2, changedAt: Int(Date().timeIntervalSince1970))
 }
 
-private let states: [(String, Content)] = [
+/// Made on each press, so a card says when it was put there.
+private func states() -> [(String, Content)] { [
   ("Working", content("working", title: "Release 2.4", detail: "Signing the installers", done: 3, of: 8)),
   ("Counted step", content(
     "working", title: "Release 2.4", detail: "Translating the guides", done: 4, of: 8, step: (17, 41, "languages"),
@@ -47,7 +48,7 @@ private let states: [(String, Content)] = [
     detail: "Checking the totals of March against the bank statement", done: 11, of: 24)),
   ("Done", content("done", title: "Release 2.4", done: 8, of: 8)),
   ("Failed", content("failed", title: "Release 2.4", detail: "Publishing", done: 6, of: 8)),
-]
+] }
 
 private struct ProbeScreen: View {
   let opened: String
@@ -55,8 +56,10 @@ private struct ProbeScreen: View {
   var body: some View {
     ScrollView {
       VStack(spacing: NessieSpace.s12) {
-        ForEach(states, id: \.0) { state in
-          NessieButton(state.0, fullWidth: true) { show(state.1) }
+        ForEach(states().map(\.0), id: \.self) { name in
+          NessieButton(name, fullWidth: true) {
+            if let content = states().first(where: { $0.0 == name })?.1 { show(content) }
+          }
         }
         NessieButton("Take away", destructive: true, fullWidth: true) {
           if #available(iOS 17.2, *) { Task { await LiveProgressCenter.shared.clear() } }
