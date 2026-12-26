@@ -16,6 +16,8 @@
     "The live site-agent check no longer waits for a retired billing route. The self-host check names the Node version it accepts.",
     "Preparing the pinned Git packages after a script-disabled install fetches every repository over HTTPS, so a machine without a GitHub key can build Nessie.",
     "Nessie Desktop compiles again: the local inference module had lost three imports and still named two removed fields since the crash-reporting change.",
+    "The Mac App Store build of Nessie Desktop is recognised by its current app identifier, so it no longer reports itself to the page as a direct download.",
+    "Approving a supplier-bill proposal passes the save its approval by name.",
     "The feedback privacy test belongs to an API test component, and the calendar schedule test passes lint."
   ]
 }

@@ -40,10 +40,14 @@ pub fn desktop_platform() -> &'static str {
 pub fn distribution(platform: &str, identifier: &str) -> &'static str {
     match (platform, identifier) {
         ("linux", _) => "linux",
-        ("macos", "com.km.nessie") => "appstore",
+        ("macos", APP_STORE_IDENTIFIER) => "appstore",
         _ => "direct",
     }
 }
+
+/// The Mac App Store build's identifier, as `tauri.appstore.conf.json` names
+/// it. A test reads that file, so the two cannot drift apart again.
+const APP_STORE_IDENTIFIER: &str = "com.unlikeotherai.nessie";
 
 pub fn desktop_init_script(platform: &str, admin_origin: &str, version: &str, identifier: &str) -> String {
     let literal = serde_json::to_string(platform)
@@ -202,7 +206,8 @@ fn set_supported_badge(window: WebviewWindow, count: Option<i64>) -> tauri::Resu
 mod tests {
     use super::{
         desktop_init_script, desktop_platform, desktop_platform_literal, parse_css_colour,
-        should_register_deep_link_schemes, window_theme, Color, Theme, SUPPORTED_PLATFORMS,
+        should_register_deep_link_schemes, window_theme, Color, Theme, APP_STORE_IDENTIFIER,
+        SUPPORTED_PLATFORMS,
     };
     use std::ffi::OsStr;
 
@@ -250,7 +255,7 @@ mod tests {
 
     #[test]
     fn publishes_whether_this_is_the_app_store_build_before_the_admin_loads() {
-        let script = desktop_init_script("macos", "https://app.nessie.works", "1.2.3", "com.km.nessie");
+        let script = desktop_init_script("macos", "https://app.nessie.works", "1.2.3", APP_STORE_IDENTIFIER);
         assert!(script.contains(&format!(
             "window.__nessieAppStore = {};",
             cfg!(feature = "app-store")
