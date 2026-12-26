@@ -8,6 +8,7 @@ import { financeAssistantGuideText, financeGuideCall, readFinanceAssistantGuide 
   from '../src/facades/finance-help/assistant-reply'
 import { financeHelpContent, financeHelpGuide, financeHelpModel, type FinanceHelpText }
   from '../src/facades/finance-help/model'
+import { financePageHelp } from '../src/facades/finance-help/page-help'
 import { FINANCE_HELP_PAGES, financeHelpPage, type FinanceHelpPageId } from '../src/facades/finance-help/pages'
 import { FINANCE_PAGE_GUIDE_DESCRIPTION, financePageGuide }
   from '../src/components/features/finance/help/useFinancePageGuide'
@@ -138,6 +139,14 @@ test('every help page is complete in every language and quotes real control name
       }
     }
   }
+})
+
+test('the guide link opens a page the website lists, not an address it only redirects', () => {
+  const pages = readFileSync(new URL('../../web/src/pages/docs-pages.ts', import.meta.url), 'utf8')
+  const { guide } = financePageHelp('home', text('en-GB'))
+  assert.ok(guide)
+  assert.match(pages, new RegExp(`docsGuide\\('${new URL(guide).pathname}'`))
+  assert.equal(new URL(guide).hash, '')
 })
 
 test('the help names the control a person sees for the common tasks', () => {
