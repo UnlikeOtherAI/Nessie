@@ -594,6 +594,10 @@
     "requestsAtOnce": "Requêtes simultanées",
     "teamShare": {
       "codex": "Codex s’exécute sur {{computer}}. Les requêtes sont facturées au projet OpenAI connecté.",
+      "own": "Codex sur {{computer}} répond à toute l’équipe avec votre propre abonnement, y compris pour le travail que cet agent commence de lui-même. Les demandes et les réponses vont à OpenAI sous votre compte.",
+      "ownTitle": "Autoriser cet agent à utiliser votre abonnement Codex ?",
+      "ownBody": "Toute l’équipe pourra alors utiliser cet agent avec votre propre abonnement, tout comme le travail qu’il commence de lui-même. Cela compte dans vos limites, et les demandes et les réponses vont à OpenAI sous votre compte. L’agent ne répond que lorsque {{computer}} est allumé.",
+      "ownConfirm": "Utiliser mon abonnement Codex",
       "warning": "Si vous retirez ou remplacez ce modèle, seul le propriétaire de l’ordinateur pourra le reconnecter.",
       "stops": "L’agent cessera de répondre jusqu’à ce que vous choisissiez un autre modèle.",
       "remove": "Retirer le modèle",

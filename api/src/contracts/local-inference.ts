@@ -58,6 +58,8 @@ export const PrepareLocalInferenceBindingBodySchema = z.object({
   hostId: z.string().uuid(),
   manifestDigest: z.string().regex(/^[a-f0-9]{64}$/),
   modelName: z.string().trim().min(1).max(200),
+  /** The agent's owner lets this one team agent answer everyone on their own Codex plan. */
+  ownPlanForTeam: z.literal(true).optional(),
 }).strict()
 
 export const LocalInferenceHeartbeatSchema = z.object({

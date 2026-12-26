@@ -54,7 +54,9 @@ struct AdminAgentLocalModel: View {
       AdminAgentNote(
         option.teamCodex
           ? adminText("settingsConnections.localInference.teamShare.codex", words)
-          : adminText("settingsConnections.localInference.cli.disclosure", words))
+          : form.teamAgent && option.ownCodex
+            ? adminText("settingsConnections.localInference.teamShare.own", words)
+            : adminText("settingsConnections.localInference.cli.disclosure", words))
     } else if form.teamAgent, !form.modelOnly, !id.isEmpty {
       let name = ["computer": host["displayLabel"].text]
       if host["sharedWithTeam"].yes {

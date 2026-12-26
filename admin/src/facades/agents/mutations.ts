@@ -61,7 +61,7 @@ export const useCreateAgent = () => {
     AgentRecord,
     AgentModelFields & {
       avatarAttachmentId?: string
-      executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string }
+      executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string; ownPlanForTeam?: true }
       name: string
       parentAgentId?: string
       role: string

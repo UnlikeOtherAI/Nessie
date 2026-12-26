@@ -343,6 +343,7 @@
       "notes": [
         "Fyrirspurnir og svör verða ekki eftir á tölvunni þinni: þau fara til OpenAI (Codex) eða Anthropic (Claude Code) samkvæmt þinni eigin áskrift. Nessie tekur ekkert ályktunargjald og notar engar einingar teymisins fyrir þau.",
         "Aðeins eigandi tölvunnar getur valið hana, fyrir sína eigin umboðsmenn.",
+        "Fyrir umboðsmann sem allt teymið notar geturðu valið þitt eigið Codex ef þú átt umboðsmanninn. Nessie spyr þig fyrst: eftir það telst vinna allra með honum, og vinna sem hann byrjar sjálfur á, til áskriftarinnar þinnar. Claude Code svarar aðeins fyrir einkaumboðsmenn. Aðeins er hægt að deila Codex svona í teymum sem UnlikeOtherAI hefur virkjað það fyrir.",
         "Forritið keyrir aldrei verkfæri sjálft. Það leggur þau til, og Nessie keyrir þau með eigin heimildum umboðsmannsins, eins og með hvaða annað líkan sem er.",
         "Þú ert ekki beðinn um samhengisglugga: forritið sér um sinn eigin."
       ]
