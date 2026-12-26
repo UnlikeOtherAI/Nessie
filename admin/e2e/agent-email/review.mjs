@@ -93,7 +93,9 @@ try {
       await card.waitFor({ state: 'detached' })
       const record = page.getByTestId('approval-gate')
       await record.getByText(send ? 'Action approved' : 'Rejected', { exact: true }).waitFor()
-      assert.equal(await record.getByRole('button').count(), 0, 'An answered card asks nothing')
+      // A link back to the conversation may stay; nothing on the card can answer it again.
+      assert.equal(await record.getByRole('button', { name: /^(Send email|Send|Cancel|Approve)$/ }).count(), 0,
+        'An answered card asks nothing')
       if (!send) {
         await page.getByTestId('hosted-review-notice').waitFor({ state: 'detached' })
         await page.screenshot({ path: resolve(output, `hosted-review-cancelled-${action}-${width}.png`),
