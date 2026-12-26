@@ -82,7 +82,7 @@ try {
     const tickets = []
     for (const [index, title] of names.entries()) {
       tickets.push(await prisma.task.create({ data: { organizationId: seed.organizationId,
-        projectId: seed.home.projectId, title, status: index === 0 ? 'in_progress' : 'todo' }, select: { id: true } }))
+        projectId: seed.home.projectId, title, status: index === 0 ? 'in_progress' : 'inbox' }, select: { id: true } }))
     }
     if (!entry.noPhone) {
       await post('/api/v1/messaging/devices', await signedIn(account),

@@ -37,7 +37,7 @@ async function exercise(prisma, model, browser, seed) {
   const tickets = []
   for (const title of TICKETS) {
     tickets.push(await prisma.task.create({ data: { organizationId: seed.organizationId,
-      projectId: seed.home.projectId, title, status: 'todo' }, select: { id: true } }))
+      projectId: seed.home.projectId, title, status: 'inbox' }, select: { id: true } }))
   }
   await post('/api/v1/messaging/devices', token, { platform: 'android', token: randomUUID(), liveProgress: {} })
 
