@@ -16,7 +16,7 @@ internal fun OrgBillingInvoices(session: AdminSession) {
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     val failure = session.adminText("billing.invoices.unavailable")
     OrgScreen(session, session.adminText("billing.invoices.title")) {
-        OrgBillings.mode(session, mode)?.let { OrgNote(it) }
+        OrgBillings.historyMode(session, mode)?.let { OrgNote(it) }
         OrgBillingGate(session, failure, session.adminText("billing.invoices.managerOnly")) {
             Months(session, month) { month = it }
             OrgFeed(session, OrgBillings.path(session, "/invoices?charge_month=$month") + orgHistoryQuery(mode),
@@ -51,7 +51,7 @@ private fun Months(session: AdminSession, month: String, choose: (String) -> Uni
 @Composable
 private fun InvoiceList(session: AdminSession, invoices: List<JSONObject>, open: (JSONObject) -> Unit) {
     if (invoices.isEmpty()) NessieEmptyState(session.adminText("billing.invoices.empty"), icon = NessieIconName.File)
-    else NessieSection(footer = session.adminText("billing.invoices.intro")) {
+    else NessieSection(footer = OrgBillings.historyIntro(session, session.adminText("billing.invoices.intro"))) {
         for (invoice in invoices) key(invoice.text("invoice_id")) {
             NessieListRow(invoiceTitle(session, invoice), subtitle = listOf(invoice.text("charged_at").take(10),
                 invoiceStatus(session, invoice), invoiceTotal(session, invoice)).filter(String::isNotEmpty)

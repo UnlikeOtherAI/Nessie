@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import {
   NessieButton, NessieErrorState, NessieFormField, NessieListRow, NessiePageHeader, NessiePageMargin, NessieSection,
   NessieSelect, NessieSpinner, space,
@@ -42,8 +42,12 @@ export function SignedOutScreen(props: Props) {
       </EntryFrame>
     )
   }
+  const languages = interfaceLanguages(interfaceOfApp(app))
+  // An interface with fewer languages shows British words in place of the ones it lacks.
+  const language = languages.some(({ code }) => code === locale) ? locale : 'en-GB'
   return (
     <EntryFrame presentation={presentation} locale={locale}>
+      {app === 'family' && <FamilyMark />}
       <NessiePageHeader eyebrow={APP_DISPLAY_NAME} title={copy.headline[app === 'family' ? 'family' : 'work']} />
       <ProviderButtons copy={copy} entrance={entrance} intent={() => entrance.intent()} notice={entrance.why(state)}
         onFirstRun={() => entrance.enter('/bootstrap')} />
@@ -51,10 +55,8 @@ export function SignedOutScreen(props: Props) {
       <NessiePageMargin>
         <View style={{ gap: space.s16, paddingTop: space.s16 }}>
           <NessieFormField label={copy.signIn.language}>
-            <NessieSelect placeholder={copy.signIn.language} value={locale} onChange={onLanguage}
-              options={interfaceLanguages(interfaceOfApp(app)).map(({ code, nativeName }) => (
-                { value: code, title: nativeName }
-              ))} />
+            <NessieSelect placeholder={copy.signIn.language} value={language} onChange={onLanguage}
+              options={languages.map(({ code, nativeName }) => ({ value: code, title: nativeName }))} />
           </NessieFormField>
           <NessieButton variant="plain" title={copy.code.title} onPress={() => entrance.openCode()} />
           {onGuides && <NessieButton variant="plain" title={copy.signIn.documentation} onPress={onGuides} />}
@@ -63,6 +65,19 @@ export function SignedOutScreen(props: Props) {
     </EntryFrame>
   )
 }
+
+/** The family's mark above the headline. The page starts lower on a tall window, so the button is near the thumb. */
+function FamilyMark() {
+  const { height } = useWindowDimensions()
+  return (
+    <NessiePageMargin>
+      <Image source={require('../../../../assets/family/mark.png')} accessible={false} resizeMode="contain"
+        style={[styles.mark, { marginTop: Math.round(height * 0.06) }]} />
+    </NessiePageMargin>
+  )
+}
+
+const styles = StyleSheet.create({ mark: { width: 69, height: 72, marginBottom: space.s8 } })
 
 /** Accounts this device still holds. The session of one can end while another one is as good as before. */
 function AccountsHere({ core, copy, report }: Pick<Props, 'core' | 'report'> & { copy: SignInCopy }) {

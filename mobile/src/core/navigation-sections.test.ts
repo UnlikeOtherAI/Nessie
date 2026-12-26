@@ -134,3 +134,10 @@ test('a parent opens the billing history from the family plan, and anybody else 
   assert.equal(landing(parent), address)
   assert.equal(landing(member), '/family')
 })
+
+test('the list behind More is a tab of its own, last, for whoever has sections in it', () => {
+  const { tabs, barCount, landing } = sectionsFor('family', meOf(), COPY)
+  assert.equal(tabs.at(-1)?.key, 'family-more')
+  assert.ok(tabs.length - 1 > barCount)
+  assert.equal(landing('/family/more'), '/family/more')
+})

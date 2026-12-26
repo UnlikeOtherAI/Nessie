@@ -31,7 +31,7 @@ export const OptimisticMessageRow = ({
 }: OptimisticMessageRowProps) => {
   const { t } = useTranslation('channels')
   return (
-    <article className="admin-msg-row relative py-1" data-testid="optimistic-message">
+    <article className="admin-msg-row relative py-1" data-author="me" data-testid="optimistic-message">
       <UserAvatar
         avatarAttachmentId={meAvatar.avatarAttachmentId}
         avatarUrl={meAvatar.avatarUrl}
@@ -40,8 +40,8 @@ export const OptimisticMessageRow = ({
         token={token}
         userId={meUserId}
       />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
+      <div className="admin-msg-main min-w-0 flex-1">
+        <div className="admin-msg-head flex items-baseline gap-2">
           <span className="text-sm font-bold text-[var(--tx)]">{meDisplayName}</span>
           <StatusBadge presence={getPresence(meUserId)} />
           {entry.status === 'failed' ? (
@@ -58,7 +58,7 @@ export const OptimisticMessageRow = ({
             </span>
           )}
         </div>
-        <div className="mt-0.5">
+        <div className="admin-msg-body mt-0.5">
           <MessageMarkdown renderInlineText={renderContent}>{entry.content}</MessageMarkdown>
         </div>
       </div>
@@ -85,10 +85,10 @@ export const StreamingMessageRow = ({
 }: StreamingMessageRowProps) => {
   const { t } = useTranslation('channels')
   return (
-    <article className="admin-msg-row relative py-1" data-testid="streaming-message">
+    <article className="admin-msg-row relative py-1" data-author="agent" data-testid="streaming-message">
       <AgentAvatar agent={agent} token={token} />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
+      <div className="admin-msg-main min-w-0 flex-1">
+        <div className="admin-msg-head flex items-baseline gap-2">
           <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>
           <span
             className={[
@@ -100,7 +100,7 @@ export const StreamingMessageRow = ({
             {isDedicatedAgentConversation ? t('messageFeed.thinking') : t('messageFeed.running')}
           </span>
         </div>
-        <div className="mt-0.5 border-l-2 border-[var(--accent)] pl-3">
+        <div className="admin-msg-body mt-0.5 border-l-2 border-[var(--accent)] pl-3">
           <MessageMarkdown renderInlineText={renderContent}>
             {entry.content
               ? entry.content

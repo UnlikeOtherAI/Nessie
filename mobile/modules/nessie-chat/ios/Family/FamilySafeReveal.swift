@@ -26,11 +26,12 @@ struct FamilySafeReveal: View {
   @State private var factor = ""
 
   private func word(_ key: String, _ values: [String: String] = [:]) -> String {
-    familyHouseText("safe.reveal." + key, values)
+    familyText("safe.reveal." + key, values)
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
+      Text(familyText("safe.login.password")).nessieText(.footnote, .inkMuted)
       if let shown {
         NessieCodeBlock(shown)
         NessieNotice(word("hidesItself", ["seconds": String(hideAfter)]))

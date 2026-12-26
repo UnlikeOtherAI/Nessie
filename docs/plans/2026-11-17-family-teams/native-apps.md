@@ -9,6 +9,10 @@ here.
 
 ## How the apps are built today
 
+Since December 2026 the family variant holds no web view: see
+[Native throughout](#native-throughout-december-2026). What follows describes
+the work app, and the family app as it was until then.
+
 `mobile/` is one Expo (SDK 55, React Native 0.83) project that wraps the hosted
 admin in one persistent WebView. Native code draws only the chrome around it:
 the screen bar from the shared `@nessie/screen-bar` descriptor, the phone tab
@@ -402,3 +406,35 @@ need to run on a test-capable host; this implementation on Minis ran only
 `node scripts/lint-translations.mjs` and `node scripts/lint-test-globs.mjs`.
 Native device and browser visual verification remain pending. Family welcome
 strings belong to N8 and are outside this product-name change.
+
+## Native throughout (December 2026)
+
+The family variant draws every family screen itself, on the app core the work
+app uses (`mobile/src/core/`). The only step on the web is the provider's
+sign-in page: the system sign-in sheet on iOS, a browser tab on Android.
+
+- **App core**: signing in, sessions, switching families, push, links and the
+  stacks of screens are the work app's. The core tells the family screens who
+  is looking and everybody's colour (`mobile/src/core/services/family-look.ts`).
+- **The way round**: the family has its own tab bar and side column
+  (`FamilyChrome.swift`, `FamilyChrome.kt`), and the core decides what stands
+  in them ([native shell](../../navigation/native-shell.md)).
+- **Design**: the screens are built from `packages/family-ui`, the family's
+  design library for the web, SwiftUI and Compose
+  ([catalogue](../../design-system/family-ui/index.html)).
+- **Screens**: every address in `admin/src/family/shell/routes.tsx` has a
+  native screen on both, built from the mobile design system only. The words
+  are the web's: `interface/family-strings.mjs` writes them from the web's
+  family locales into `ios/Family.xcstrings`, and Android's build makes its
+  pages' words from that file.
+- **Who opens what**: the menu follows the person's presentation (grown-up,
+  child, young child). An address for Parents or the Safe opens Home for
+  anyone it is not for, as the web's section gate does.
+- **Sign-in**: `GET /api/auth/providers`, PKCE (S256), the provider's page
+  with `nessie-family://auth/callback`, `POST /api/auth/session` with the
+  native client header, then `POST /api/auth/refresh` with a credential that
+  works once. Builds up to 27 keep the hand-off from the old web sign-in.
+- **Checks**: [the native family gate](../../testing/focused-gates/family-native.md)
+  walks both apps over an example family.
+
+Left out on purpose: Help opens the website in the phone's browser.

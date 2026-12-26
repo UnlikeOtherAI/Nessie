@@ -1,3 +1,4 @@
+import { FamField, FamRow, FamSection } from '@nessie/family-ui'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/primitives/icons'
@@ -49,8 +50,7 @@ export const NoteShelves = ({ activePageId, onNew, onOpen, shelves }: {
         title={t('title')}
       />
       <div className="family-page-body">
-        <label className="fnote-search">
-          <Icon name="search" />
+        <FamField icon={<Icon name="search" />} onSubmit={(event) => event.preventDefault()}>
           <input
             aria-label={t('search.label')}
             onChange={(event) => setQuery(event.target.value)}
@@ -58,36 +58,32 @@ export const NoteShelves = ({ activePageId, onNew, onOpen, shelves }: {
             type="search"
             value={query}
           />
-        </label>
+        </FamField>
         {SHELVES.map((shelf) => {
           const notes = shelves[shelf].filter((note) => matchesNoteSearch(note, query))
           return (
-            <section aria-labelledby={`fnote-shelf-${shelf}`} className="fnote-shelf" key={shelf}>
-              <h2 className="fnote-shelf-title" id={`fnote-shelf-${shelf}`}>{t(`shelf.${shelf}.title`)}</h2>
-              <p className="fnote-shelf-who">{t(`shelf.${shelf}.who`)}</p>
+            <FamSection key={shelf} title={t(`shelf.${shelf}.title`)}>
+              <p className="fam-section-note">{t(`shelf.${shelf}.who`)}</p>
               {notes.length === 0 ? (
                 <p className="fnote-shelf-empty">
                   {searching ? t('search.none') : t(`shelf.${shelf}.empty`)}
                 </p>
               ) : (
-                <ul className="fnote-cards">
+                <ul className="fam-list">
                   {notes.map((note) => (
                     <li key={note.id}>
-                      <button
-                        aria-current={note.id === activePageId ? 'page' : undefined}
-                        className="fnote-card"
-                        onClick={() => onOpen(note)}
-                        type="button"
-                      >
-                        <span className="fnote-card-title">{note.title}</span>
-                        {note.line ? <span className="fnote-card-line">{note.line}</span> : null}
-                        <span className="fnote-card-when">{changed(note.updatedAt)}</span>
-                      </button>
+                      <FamRow
+                        current={note.id === activePageId}
+                        end={<span className="fam-section-note">{changed(note.updatedAt)}</span>}
+                        line={note.line || undefined}
+                        onOpen={() => onOpen(note)}
+                        title={note.title}
+                      />
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </FamSection>
           )
         })}
       </div>

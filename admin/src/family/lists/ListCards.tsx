@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FamRow, FamRowIcon } from '@nessie/family-ui'
 
 import { Icon, type IconName } from '../../components/primitives/icons'
 import { useBoardTasks } from '../../facades/boards/hooks'
@@ -10,9 +11,9 @@ const ICONS: Record<FamilyList['kind'], IconName> = { shopping: 'shoppingBasket'
 const LeftCount = ({ list, projectId }: { list: FamilyList; projectId: string }) => {
   const { t } = useTranslation('family-lists')
   const read = useBoardTasks(projectId, list.board.id)
-  if (!read.data) return <span className="flist-card-count">{' '}</span>
+  if (!read.data) return ' '
   const left = itemsLeft(read.data.tasks, list.board)
-  return <span className="flist-card-count">{left === 0 ? t('count.none') : t('count.left', { count: left })}</span>
+  return left === 0 ? t('count.none') : t('count.left', { count: left })
 }
 
 /**
@@ -27,22 +28,18 @@ export const ListCards = ({ activeBoardId, lists, onOpen, projectId }: {
 }) => {
   const { t } = useTranslation('family-lists')
   return (
-    <ul aria-label={t('allLists')} className="flist-cards">
+    <ul aria-label={t('allLists')} className="fam-list">
       {lists.map((list) => (
         <li key={list.board.id}>
-          <button
-            aria-current={list.board.id === activeBoardId ? 'page' : undefined}
-            className="flist-card"
+          <FamRow
+            current={list.board.id === activeBoardId}
             data-kind={list.kind}
-            onClick={() => onOpen(list)}
-            type="button"
-          >
-            <span aria-hidden className="flist-card-icon"><Icon name={ICONS[list.kind]} /></span>
-            <span className="flist-card-text">
-              <b>{list.board.name}</b>
-              <LeftCount list={list} projectId={projectId} />
-            </span>
-          </button>
+            end={<Icon name="chevronRight" />}
+            line={<LeftCount list={list} projectId={projectId} />}
+            onOpen={() => onOpen(list)}
+            picture={<FamRowIcon><Icon name={ICONS[list.kind]} /></FamRowIcon>}
+            title={list.board.name}
+          />
         </li>
       ))}
     </ul>

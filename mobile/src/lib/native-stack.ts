@@ -15,7 +15,7 @@ export type NativeStackMessage =
   | { t: 'reset'; clearCached?: boolean }
   | { t: 'home'; owner: string; generation: string }
   | { t: 'menu'; owner: string; generation: string; revision: number; model: unknown; own: boolean }
-  | { t: 'list'; section: string | null; owner?: string; generation?: string; current?: string }
+  | { t: 'list'; section: string | null; owner?: string; generation?: string }
   | { t: 'sections'; selected: string | null; items: NativeStackSection[]
       creation: NativeStackCreation[]; creationLabel: string }
   /** The bar over a list column. */

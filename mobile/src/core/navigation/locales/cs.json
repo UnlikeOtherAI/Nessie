@@ -19,7 +19,8 @@
     "safe": "Trezor",
     "parents": "Rodiče",
     "me": "Já",
-    "help": "Nápověda"
+    "help": "Nápověda",
+    "more": "Více"
   },
   "clients": {
     "title": "Klienti",

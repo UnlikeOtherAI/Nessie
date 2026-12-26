@@ -338,6 +338,7 @@ public struct NessieToast: Identifiable {
 
 private struct NessieToastModifier: ViewModifier {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Binding var toast: NessieToast?
 
@@ -358,7 +359,7 @@ private struct NessieToastModifier: ViewModifier {
         .tint(palette.surface)
         .padding(.horizontal, NessieSpace.s16)
         .frame(minHeight: NessieSize.controlRegular)
-        .background(palette.ink, in: RoundedRectangle.nessie(NessieRadius.lg))
+        .background(palette.ink, in: RoundedRectangle.nessie(look.cardRadius))
         .nessieElevation(.floating)
         .padding(NessieSpace.s16)
         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))

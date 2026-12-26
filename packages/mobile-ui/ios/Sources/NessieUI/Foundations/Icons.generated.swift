@@ -179,6 +179,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case share
   case shieldAlert
   case shieldCheck
+  case shoppingBasket
   case signOut
   case sliders
   case smile
@@ -399,6 +400,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .share: return "square.and.arrow.up"
     case .shieldAlert: return "exclamationmark.shield"
     case .shieldCheck: return "checkmark.shield"
+    case .shoppingBasket: return "basket"
     case .signOut: return "rectangle.portrait.and.arrow.right"
     case .sliders: return "slider.horizontal.3"
     case .smile: return "face.smiling"

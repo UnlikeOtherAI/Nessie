@@ -90,8 +90,8 @@ test('an uploaded theme brings its own navigation, and its see-through colours s
   assert.equal(message.chatColors?.scrim, 'rgba(16,32,48,0.5)')
 })
 
-test('a child sees the light family colours at night, a parent the dark ones', () => {
+test('the family is drawn dark at night, for a child as for a parent', () => {
   const night = (family: Look['family']) => themeMessage(look({ dark: true, family }), 'android').scheme
-  assert.equal(night('young'), 'light')
+  assert.equal(night('young'), 'dark')
   assert.equal(night('grown-up'), 'dark')
 })

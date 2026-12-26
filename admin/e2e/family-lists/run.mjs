@@ -114,9 +114,10 @@ try {
     await page.waitForTimeout(400)
     await page.screenshot({ path: resolve(evidence, `${name}.png`) })
   }
-  const openList = (page) => page.locator('.flist-items-card .flist-items')
-  const openTitles = (page) => openList(page).locator('.flist-item-title').allTextContents()
-  const item = (page, title) => page.locator('.flist-item', { has: page.locator('.flist-item-title', { hasText: new RegExp(`^${title}$`) }) })
+  const openList = (page) => page.locator('.flist-list .family-card .fam-list')
+  const openTitles = (page) => openList(page).locator('.fam-tick-title').allTextContents()
+  const item = (page, title) => page.locator('.fam-tick-row', { has: page.locator('.fam-tick-title', { hasText: new RegExp(`^${title}$`) }) })
+  const listRow = (page) => page.locator('.fam-row[data-kind]')
   const addField = (page) => page.getByRole('textbox', { name: 'Add an item' })
   const listPath = (board) => `/family/lists/${board.id}`
   // The board read also returns put-away tickets; a list shows only the rest.
@@ -135,7 +136,7 @@ try {
     const { context, errors, page } = await open(1280)
     await goto(page, '/family/lists')
     await page.waitForURL(`${ADMIN_URL}${listPath(shopping)}`)
-    const cards = await page.locator('.flist-card b').allTextContents()
+    const cards = await listRow(page).locator('.fam-row-title').allTextContents()
     assert.deepEqual(cards.slice(0, 2), [shopping.name, toDo.name], 'Shopping and To do come first')
     check('1280 px: the lists open with Shopping, Shopping and To do first')
 
@@ -160,7 +161,7 @@ try {
     await item(page, 'Milk').locator('[aria-checked="true"]').waitFor()
     await shot(page, '1280-en-shopping-got')
     await item(page, 'Milk').getByRole('checkbox').click()
-    await openList(page).locator('.flist-item-title', { hasText: 'Milk' }).waitFor()
+    await openList(page).locator('.fam-tick-title', { hasText: 'Milk' }).waitFor()
     await page.getByRole('button', { name: /^Got/ }).waitFor({ state: 'detached' })
     check('ticking moves an item to Got in the list\'s done column; unticking brings it back')
 
@@ -176,7 +177,7 @@ try {
     check('a refused tick is put back with one plain line')
 
     // A person and a day: Bread is for Dan, today.
-    await item(page, 'Bread').locator('.flist-item-body').click()
+    await item(page, 'Bread').locator('.fam-tick-words').click()
     const sheet = page.getByRole('dialog')
     await sheet.getByLabel('Who it\'s for').selectOption({ label: SECOND.displayName })
     const today = new Date()
@@ -186,8 +187,8 @@ try {
     await shot(page, '1280-en-item-sheet')
     await sheet.getByRole('button', { name: 'Save' }).click()
     await sheet.waitFor({ state: 'detached' })
-    await item(page, 'Bread').locator('.flist-item-day', { hasText: 'Today' }).waitFor()
-    await item(page, 'Bread').locator('.flist-item-person').waitFor()
+    await item(page, 'Bread').locator('.fam-tick-note', { hasText: 'Today' }).waitFor()
+    await item(page, 'Bread').locator('.fam-disc').waitFor()
     await shot(page, '1280-en-shopping')
     check('an item gets a person (picture and colour) and a day')
 
@@ -218,7 +219,7 @@ try {
 
     // Bread, dated today, is on the family calendar.
     await goto(page, '/family/calendar')
-    await page.locator('.fcal-entry', { hasText: 'Bread' }).first().waitFor()
+    await page.locator('.fam-block[data-job]', { hasText: 'Bread' }).first().waitFor()
     check('a dated item is on the Calendar')
 
     // The Calendar's own Add writes to the family calendar (admin/e2e/family-calendar), not to a list.
@@ -241,13 +242,13 @@ try {
     await page.getByRole('menuitem', { name: 'Rename' }).click()
     await page.getByRole('dialog').getByLabel('Name').fill('Summer packing')
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
-    await page.locator('.flist-card b', { hasText: 'Summer packing' }).waitFor()
+    await listRow(page).filter({ hasText: 'Summer packing' }).waitFor()
     await shot(page, '1280-en-new-list')
     await page.getByRole('button', { name: 'List options' }).click()
     await page.getByRole('menuitem', { name: 'Remove the list' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Remove the list' }).click()
     await page.waitForURL(`${ADMIN_URL}${listPath(shopping)}`)
-    await page.locator('.flist-card b', { hasText: 'Summer packing' }).waitFor({ state: 'detached' })
+    await listRow(page).filter({ hasText: 'Summer packing' }).waitFor({ state: 'detached' })
     assert.equal((await readBoards()).some((board) => board.name === 'Summer packing'), false)
     check('a new list is made with a name, renamed and removed by a parent')
 
@@ -272,15 +273,15 @@ try {
   {
     const { context, errors, page } = await open(390)
     await goto(page, '/family/lists')
-    await page.locator('.flist-card').first().waitFor()
+    await listRow(page).first().waitFor()
     assert.equal(new URL(page.url()).pathname, '/family/lists', 'a phone does not open a list by itself')
     await shot(page, '390-en-lists')
-    await page.locator('.flist-card', { hasText: shopping.name }).click()
+    await listRow(page).filter({ hasText: shopping.name }).click()
     await page.waitForURL(`${ADMIN_URL}${listPath(shopping)}`)
     await item(page, 'Apples').waitFor()
     await page.waitForFunction(() => Boolean(document.elementFromPoint(8, 400)?.closest('.flist-list')))
     await shot(page, '390-en-shopping')
-    await item(page, 'Bread').locator('.flist-item-body').click()
+    await item(page, 'Bread').locator('.fam-tick-words').click()
     await page.getByRole('dialog').waitFor()
     await shot(page, '390-en-item-sheet')
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()

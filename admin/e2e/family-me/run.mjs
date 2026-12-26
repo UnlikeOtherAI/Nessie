@@ -127,8 +127,13 @@ try {
     const { context, errors, page } = await open(width)
     await goto(page, '/family/me')
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    assert.equal(await page.locator('.fme-picture-tile').count(), 13)
     await shot(page, `${width}-me-before`)
+    // A grown-up opens the pictures when they want another one.
+    const chooser = page.getByRole('button', { name: en.picture.title, exact: true })
+    assert.equal(await page.locator('.fme-picture-tile').count(), 0)
+    await chooser.click()
+    assert.equal(await page.locator('.fme-picture-tile').count(), 13)
+    await shot(page, `${width}-me-pictures`)
 
     // A portrait, saved as the person's own picture through the profile-picture path.
     const before = await avatarId()
@@ -137,11 +142,13 @@ try {
     await page.getByRole('button', { name: en.picture.portrait.replace('{{number}}', String(choice.portrait)), exact: true }).click()
     assert.equal((await saved).status(), 200)
     await until(async () => (await avatarId()) !== before, true)
-    assert.equal(await page.locator('.fme-picture-tile[aria-pressed="true"]').count(), 1)
+    await until(() => page.locator('.fme-picture-tile').count(), 0)
+    assert.equal(await chooser.evaluate((button) => button === document.activeElement), true)
     check(`${width} px: a portrait is saved as the person's own picture`)
 
     if (width === 1280) {
       const previous = await avatarId()
+      await chooser.click()
       await page.locator('.fme-pictures input[type="file"]').setInputFiles(PORTRAIT)
       const cropper = page.getByRole('dialog', { name: en.picture.cropTitle })
       await cropper.waitFor()
@@ -159,7 +166,7 @@ try {
     await page.locator('.fme-colour').getByRole('radio', { name: choice.name, exact: true }).click()
     await until(() => stored(COLOUR), choice.colour)
     // The ring follows the saved setting once its read refreshes.
-    await until(() => page.locator('.fme-identity-picture').getAttribute('data-person-colour'), choice.colour)
+    await until(() => page.locator('.fme-identity .fam-disc').getAttribute('data-person-colour'), choice.colour)
     check(`${width} px: ${choice.name} is saved as the person's colour and rings their picture`)
 
     // What helpers call you.
@@ -193,9 +200,10 @@ try {
     await page.getByTestId('fcal-whose-everyone').waitFor()
     const row = (name) => page.getByTestId('fcal-whose-person').filter({ hasText: name }).first()
     // The reader's own name is "You" (family-calendar people.you).
-    assert.equal(await row(calendar.people.you).getAttribute('data-person-colour'), choice.colour)
-    assert.ok(['blue', 'pink', 'green', 'sun'].includes(await row('Tom').getAttribute('data-person-colour')))
-    assert.notEqual(await row('Tom').getAttribute('data-person-colour'), choice.colour)
+    const colourOf = (name) => row(name).locator('[data-person-colour]').getAttribute('data-person-colour')
+    assert.equal(await colourOf(calendar.people.you), choice.colour)
+    assert.ok(['blue', 'pink', 'green', 'sun'].includes(await colourOf('Tom')))
+    assert.notEqual(await colourOf('Tom'), choice.colour)
     await shot(page, `${width}-calendar`)
     check(`${width} px: the Calendar draws the person in ${choice.name}, and Tom in a turn colour`)
 

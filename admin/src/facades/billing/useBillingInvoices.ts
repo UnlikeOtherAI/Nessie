@@ -17,7 +17,8 @@ export const useBillingInvoices = () => {
   const [month, setMonth] = useState(currentMonth)
   const [cursor, setCursor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const { capability, scopeKey, canRead, list, detail, billingMode } = useBillingInvoiceReads(month, cursor, selectedId)
+  const { capability, scopeKey, canRead, list, detail, billingMode, introduced, statedMode } =
+    useBillingInvoiceReads(month, cursor, selectedId)
   const [pages, setPages] = useState<{
     key: string; invoices: OrganisationInvoices['invoices']
   }>({ key: '', invoices: [] })
@@ -72,6 +73,6 @@ export const useBillingInvoices = () => {
   const historyPending = !selectedId && list.error instanceof ApiClientError
     && list.error.code === 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
   return { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead,
-    list, detail, billingMode,
+    list, detail, introduced, statedMode,
     invoices, downloading, downloadError, download, invoice, historyPending }
 }

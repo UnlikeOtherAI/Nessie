@@ -2,7 +2,7 @@ import type { TeamCalendarPerson } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { FamilyButton } from '../shell'
-import { firstName } from './WhoseWeek'
+import { firstName } from './names'
 
 /**
  * When the calendar was last checked, and what it covers. A family acts on

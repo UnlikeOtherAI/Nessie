@@ -1,169 +1,229 @@
 import NessieUI
 import SwiftUI
 
-/// `/family/setup` and each step: the first run. The root shows the person's next step.
-struct FamilySetupPage: View {
-  let screen: FamilyScreen
+/// The family's first run, one screen a step (`admin/src/family/setup/steps.ts`). Which steps a
+/// person gets depends only on who they are in the family; where they are is their own setting
+/// (`person.firstRun`), so they come back to the next step on any device.
+enum FamilySetup {
+  static let all = ["welcome", "email", "helpers", "people", "done"]
+  /// The steps that may wait: each offers "Do this later".
+  static let canWait: Set<String> = ["email", "helpers", "people"]
+  /// Without answers from the family's website: the three household helpers.
+  static let suggested = ["basil", "tick", "clip"]
 
-  @State private var phase: NessieLoadPhase<FamilySetupState> = .loading
-  /// The step this screen is, settled on first read so going back to it shows the same one.
-  @State private var step = ""
+  /// The parent who made the family gets all five; a grown-up who joined, their own email and
+  /// calendar; a child, a welcome.
+  static func steps(_ viewer: FamilyViewer) -> [String] {
+    if viewer.supervised { return ["welcome", "done"] }
+    if viewer.madeTheFamily && viewer.parent { return all }
+    return ["welcome", "email", "done"]
+  }
+
+  static func passed(_ progress: ChatValue) -> [String: String] {
+    guard case .object(let steps) = progress["steps"] else { return [:] }
+    return steps.compactMapValues { ["done", "later"].contains($0.text) ? $0.text : nil }
+  }
+
+  /// Whether the person has passed every step of their setup, Done included.
+  static func finished(_ progress: ChatValue, viewer: FamilyViewer) -> Bool {
+    let passed = passed(progress)
+    return steps(viewer).allSatisfy { passed[$0] != nil }
+  }
+
+  /// "Step 2 of 4": Done is the end, not a step to count, and one counted step shows no count.
+  static func count(_ steps: [String], _ step: String) -> String? {
+    let counted = steps.filter { $0 != "done" }
+    guard let index = counted.firstIndex(of: step), counted.count > 1 else { return nil }
+    return familyText("setup.count", ["number": String(index + 1), "total": String(counted.count)])
+  }
+}
+
+/// `/family/setup` and `/family/setup/:step` — the first steps. With no step named it opens on
+/// the first one the person has neither finished nor put off; when every one is passed it was
+/// reopened on purpose, from Me, and starts again at the welcome.
+struct FamilySetupPage: View {
+  let api: ChatAPI
+  let step: String
+  let navigate: (String) -> Void
+  let replace: (String) -> Void
+
+  struct Loaded {
+    let viewer: FamilyViewer
+    let steps: [String]
+    var passed: [String: String]
+    var visibility: String
+  }
+
+  @State private var phase: NessieLoadPhase<Loaded> = .loading
+  @State private var revision = 0
   @State private var busy = false
   @State private var failed = false
-  @State private var attempt = 0
-
-  private var api: ChatAPI { screen.api }
 
   var body: some View {
     NessieScreen(surface: .grouped) {
-      NessieLoadState(phase, skeleton: .detail, retry: { attempt += 1 }, content: { state in
-        content(state)
-        if failed { FamilyRefusalLine(text: familyHouseText("setup.saveFailed")) }
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { loaded in
+        let current = current(loaded)
+        if let count = FamilySetup.count(loaded.steps, current) {
+          Text(count).nessieText(.captionStrong, .inkSubtle).nessiePageMargin()
+        }
+        content(current, loaded)
+        if failed { FamilyRefusalLine(text: familyText("setup.saveFailed")) }
+        buttons(current, loaded)
       })
     }
-    .navigationTitle(familyHouseText("setup.title"))
-    .task(id: attempt) { await load() }
+    .navigationTitle(familyText("setup.title"))
+    .task(id: revision) { await load() }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.setup")
   }
 
-  @ViewBuilder private func content(_ state: FamilySetupState) -> some View {
-    switch step {
+  private func current(_ loaded: Loaded) -> String {
+    if loaded.steps.contains(step) { return step }
+    return loaded.steps.first { loaded.passed[$0] == nil } ?? loaded.steps.first ?? "welcome"
+  }
+
+  @ViewBuilder private func content(_ current: String, _ loaded: Loaded) -> some View {
+    switch current {
     case "email":
-      frame(state, title: familyHouseText("setup.email.title"), lede: familyHouseText("setup.email.lede")) {
-        FamilySetupEmail(api: api, userID: state.userID)
-      }
-    case "helpers": frame(state, title: familyHouseText("setup.helpers.title")) { FamilySetupHelpers(api: api) }
-    case "people":
-      frame(state, title: familyHouseText("setup.people.title"), lede: familyHouseText("setup.people.lede")) {
-        FamilySetupPeople(api: api)
-      }
-    case "done": done(state)
-    default: welcome(state)
+      FamilySetupEmail(
+        api: api, visibility: loaded.visibility, save: { await share($0) })
+    case "helpers": FamilySetupHelpers(api: api)
+    case "people": FamilySetupPeople(api: api)
+    case "done": done(loaded)
+    default: welcome(loaded)
     }
   }
 
-  /// One step: where the person is, its question, what it needs and the way on.
-  private func frame<Content: View>(
-    _ state: FamilySetupState, title: String, lede: String? = nil, continueLabel: String? = nil,
-    @ViewBuilder content: () -> Content
-  ) -> some View {
-    let current = step
-    return VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      VStack(alignment: .leading, spacing: NessieSpace.s4) {
-        if let count = state.count(current) { Text(count).nessieText(.footnote, .inkMuted) }
-        Text(title).nessieText(.title)
-        if let lede { Text(lede).nessieText(.body, .inkMuted) }
+  /// What each line of the welcome is about. Nothing on it is done yet, so no line has a tick.
+  private static let welcomeIcons: [String: [NessieIconName]] = [
+    "maker": [.calendar, .sparkles, .users],
+    "joined": [.calendar, .message, .person],
+    "child": [.message, .sparkles, .shieldCheck]
+  ]
+
+  private func welcome(_ loaded: Loaded) -> some View {
+    let viewer = loaded.viewer
+    let kind = viewer.supervised ? "child" : viewer.madeTheFamily && viewer.parent ? "maker" : "joined"
+    let name = loaded.viewer.teamName
+    return Group {
+      hero(name.isEmpty ? familyText("setup.welcome.titleNoName") : familyText("setup.welcome.title", ["name": name]))
+      NessieSection {
+        ForEach(Array((Self.welcomeIcons[kind] ?? []).enumerated()), id: \.offset) { index, icon in
+          NessieListRow(
+            familyText("setup.welcome." + kind + ".\(index + 1)"), leading: .icon(icon, tone: .accent),
+            titleLines: 4)
+        }
       }
-      .nessiePageMargin()
-      content()
-      VStack(spacing: NessieSpace.s8) {
+    }
+  }
+
+  private func done(_ loaded: Loaded) -> some View {
+    Group {
+      hero(familyText("setup.done.title"))
+      Text(familyText("setup.done.lede")).nessieText(.body, .ink).nessiePageMargin()
+      if loaded.passed.values.contains("later") {
+        Text(familyText("setup.done.putOff")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+      }
+    }
+  }
+
+  private func hero(_ title: String) -> some View {
+    NessieRowLayout {
+      FamilyHelpers.nessie(.xl)
+    } content: {
+      Text(title).nessieText(.title, .ink).frame(maxWidth: .infinity, alignment: .leading)
+    } trailing: {
+      EmptyView()
+    }
+  }
+
+  @ViewBuilder private func buttons(_ current: String, _ loaded: Loaded) -> some View {
+    let index = loaded.steps.firstIndex(of: current) ?? 0
+    Group {
+      if current == "done" {
         NessieButton(
-          continueLabel ?? familyHouseText("setup.continue"), variant: .primary, fullWidth: true, isLoading: busy
-        ) { pass(state, "done") }
-        .accessibilityIdentifier("nessie.family.setup.continue")
-        if let back = state.step(before: current) {
-          NessieButton(familyHouseText("setup.back"), fullWidth: true) {
-            screen.navigate(FamilySetupAPI.path(back))
+          familyText("setup.done.open"), icon: .conversations, variant: .primary, fullWidth: true, isLoading: busy
+        ) { Task { await finish(loaded) } }
+      } else {
+        NessieButton(
+          familyText(current == "welcome" ? "setup.welcome.start" : "setup.continue"), variant: .primary,
+          fullWidth: true, isLoading: busy
+        ) { Task { await pass(current, "done", loaded) } }
+        if FamilySetup.canWait.contains(current) {
+          NessieButton(familyText("setup.later"), variant: .plain, fullWidth: true) {
+            Task { await pass(current, "later", loaded) }
           }
-          .disabled(busy)
-        }
-        if ["email", "helpers", "people"].contains(current) {
-          NessieButton(familyHouseText("setup.later"), variant: .plain, fullWidth: true) { pass(state, "later") }
-            .disabled(busy)
         }
       }
-      .nessiePageMargin()
-    }
-  }
-
-  private func welcome(_ state: FamilySetupState) -> some View {
-    let kind = state.supervised ? "child" : state.madeTheFamily ? "maker" : "joined"
-    let title = state.teamName.isEmpty
-      ? familyHouseText("setup.welcome.titleNoName")
-      : familyHouseText("setup.welcome.title", ["name": state.teamName])
-    return frame(state, title: title, continueLabel: familyHouseText("setup.welcome.start")) {
-      NessieSection {
-        nessie
-        ForEach(1...3, id: \.self) { line in
-          NessieListRow(familyHouseText("setup.welcome." + kind + "." + String(line)), titleLines: 5)
+      if index > 0 {
+        NessieButton(familyText("setup.back"), variant: .plain, fullWidth: true) {
+          replace(FamilyRoute.setupStep(loaded.steps[index - 1]))
         }
       }
     }
+    .disabled(busy)
+    .nessiePageMargin()
   }
 
-  private var nessie: some View {
-    let name = familyHouseText("setup.welcome.nessie")
-    return NessieListRow(name, leading: .avatar(FamilyArt.nessieAvatar(name, size: .xl)))
-  }
-
-  /// The end: what was put off waits in Me, and the one way on opens the family chat.
-  private func done(_ state: FamilySetupState) -> some View {
-    VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      Text(familyHouseText("setup.done.title")).nessieText(.title).nessiePageMargin()
-      NessieSection {
-        nessie
-        NessieListRow(familyHouseText("setup.done.lede"), titleLines: 5)
-        if state.passed.values.contains("later") {
-          NessieListRow(familyHouseText("setup.done.putOff"), titleLines: 5)
-        }
-      }
-      NessieButton(familyHouseText("setup.done.open"), variant: .primary, fullWidth: true, isLoading: busy) {
-        finish(state)
-      }
-      .nessiePageMargin()
+  /// Records a step and moves on; every write carries all the steps recorded so far.
+  @MainActor private func record(_ step: String, _ state: String, _ loaded: Loaded) async -> Bool {
+    busy = true
+    failed = false
+    defer { busy = false }
+    var passed = loaded.passed
+    passed[step] = state
+    let saved = (try? await FamilySettings.write(api, "person.firstRun", ["steps": passed])) != nil
+    guard api.isActive else { return false }
+    failed = !saved
+    if saved, case .loaded(var now) = phase {
+      now.passed = passed
+      phase = .loaded(now)
     }
+    return saved
+  }
+
+  @MainActor private func pass(_ step: String, _ state: String, _ loaded: Loaded) async {
+    guard await record(step, state, loaded), let index = loaded.steps.firstIndex(of: step),
+      loaded.steps.indices.contains(index + 1)
+    else { return }
+    replace(FamilyRoute.setupStep(loaded.steps[index + 1]))
+  }
+
+  /// Done is the end: the setup is remembered as passed and the family chat opens.
+  @MainActor private func finish(_ loaded: Loaded) async {
+    guard await record("done", "done", loaded) else { return }
+    let rooms = (try? await api.get("/api/v1/messaging/channels").items) ?? []
+    guard api.isActive else { return }
+    replace(FamilyHousehold.mainChat(rooms).map { FamilyRoute.conversation($0.id) } ?? FamilyRoute.chats)
+  }
+
+  @MainActor private func share(_ choice: String) async {
+    guard case .loaded(var now) = phase else { return }
+    let before = now.visibility
+    now.visibility = choice
+    phase = .loaded(now)
+    failed = false
+    let saved = (try? await FamilySettings.write(api, "calendar.teamVisibility", choice)) != nil
+    guard api.isActive, !saved, case .loaded(var after) = phase else { return }
+    after.visibility = before
+    phase = .loaded(after)
+    failed = true
   }
 
   @MainActor private func load() async {
     do {
-      let state = try await FamilySetupAPI.load(api)
+      async let kept = FamilySettings.read(api, ["person.firstRun", "calendar.teamVisibility"])
+      let viewer = try await FamilyViewer.load(api)
+      let settings = try await kept
       guard !Task.isCancelled, api.isActive else { return }
-      let asked = screen.route.value(2)
-      if step.isEmpty { step = state.steps.contains(asked) ? asked : state.next }
-      phase = .loaded(state)
+      phase = .loaded(Loaded(
+        viewer: viewer, steps: FamilySetup.steps(viewer),
+        passed: FamilySetup.passed(settings["person.firstRun"] ?? .null),
+        visibility: settings["calendar.teamVisibility"]?.text ?? ""))
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded = phase, !DocsAPI.withdrawn(error) { return }
-      phase = .failed(familyHouseText("setup.loadFailed"))
-    }
-  }
-
-  /// Records the step, then runs `after`. Every write carries every step passed so far.
-  private func record(_ state: FamilySetupState, _ value: String, then after: @escaping () async -> Void) {
-    guard !busy else { return }
-    busy = true
-    failed = false
-    let current = step
-    Task { @MainActor in
-      defer { busy = false }
-      do {
-        // Read again first: another screen or device may have passed a step since.
-        var passed = try await FamilySetupAPI.load(api).passed
-        passed[current] = value
-        try await FamilySetupAPI.record(api, passed: passed)
-        guard api.isActive else { return }
-        var next = state
-        next.passed = passed
-        phase = .loaded(next)
-        await after()
-      } catch {
-        failed = api.isActive
-      }
-    }
-  }
-
-  private func pass(_ state: FamilySetupState, _ value: String) {
-    let next = state.step(after: step)
-    record(state, value) {
-      if let next { screen.navigate(FamilySetupAPI.path(next)) }
-    }
-  }
-
-  private func finish(_ state: FamilySetupState) {
-    record(state, "done") {
-      // Where there is no family chat yet, or it cannot be read, the list of chats opens.
-      let channels = try? await api.get("/api/v1/messaging/channels")
-      let chat = channels.flatMap { FamilyHousehold.mainChat($0.items) }
-      screen.navigate(chat.map { FamilyRoute.conversation($0.id) } ?? FamilyRoute.chats)
+      if case .loaded = phase { return }
+      phase = .failed(familyText("setup.loadFailed"))
     }
   }
 }

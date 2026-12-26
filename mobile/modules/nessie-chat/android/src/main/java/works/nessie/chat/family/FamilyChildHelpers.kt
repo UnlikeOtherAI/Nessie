@@ -1,237 +1,182 @@
 package works.nessie.chat
 
+import android.icu.util.TimeZone
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Date
-import java.util.TimeZone
 import works.nessie.ui.*
 
-private fun PageSession.familyRuleWord(key: String, vararg values: Pair<String, Any?>) =
-    famHome("shell.memberRules.$key", *values)
+/** What the server sent back, laid over what was known: a write answers with only what it changed. */
+internal fun JSONObject.merged(other: JSONObject): JSONObject =
+    JSONObject(toString()).also { next -> other.keys().forEach { next.put(it, other.opt(it)) } }
 
-private val familyHourDays = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-private val familyCalendarDays = listOf(
-    Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY,
-    Calendar.SATURDAY, Calendar.SUNDAY,
-)
-
-/** The helpers and hours tab: which helpers a child may use, and when they answer. */
+/**
+ * The Helpers and hours tab: which helpers this child may chat with, and the days and times their
+ * helpers answer. Each tick and each change saves as it is made.
+ */
 @Composable
-internal fun FamilyChildHelpers(session: PageSession, child: FamilyMember) {
-    FamilyAllowedHelpers(session, child)
-    FamilyHelperHours(session, child)
-}
+internal fun FamilyChildHelpers(session: PageSession, child: FamilyChild) {
+    val scope = rememberCoroutineScope()
+    var allowed by remember { mutableStateOf<JSONObject?>(null) }
+    var hours by remember { mutableStateOf<JSONObject?>(null) }
+    var helpers by remember { mutableStateOf(emptyList<NessieOption<String>>()) }
+    var failed by remember { mutableStateOf(false) }
+    var save by remember { mutableStateOf(NessieSaveState.Idle) }
 
-private class FamilyAllowed(val chosen: List<String>, val shown: Boolean, val choices: List<JSONObject>)
+    // Times typed that are not a window yet (start equal to end): shown, not saved.
+    var pending by remember { mutableStateOf(emptyMap<String, String>()) }
 
-@Composable
-private fun FamilyAllowedHelpers(session: PageSession, child: FamilyMember) {
-    val actions = rememberActions()
-    val path = "${familyPersonPath(child.userId)}/allowed-agents"
-    val read = familyUncachedRead("${session.route.owner}:$path", actions.version) {
-        val allowed = session.projObj(path)
-        // The child's own assistant is always theirs, so it is never listed.
-        // The list stands on its own: a refused helper list leaves nothing to tick.
-        val choices = familyOptional { session.familyRuleAgents() }.orEmpty()
-            .filter { it.text("agentKind") != "personal_assistant" }
-        FamilyAllowed(
-            allowed.strings("agentIds"),
-            allowed.optBoolean("supervised") && allowed.text("refusal").isEmpty(), choices,
-        )
+    LaunchedEffect(child.userId) {
+        coroutineScope {
+            val ticks = async { familyOptional { session.projObj(child.path("allowed-agents")) } }
+            val choices = async { session.familyRuleHelpers(withAssistant = false) }
+            val kept = familyOptional { session.projObj(child.path("agent-hours")) }
+            hours = kept
+            allowed = ticks.await()
+            helpers = choices.await()
+            failed = kept == null
+        }
     }
-    val value = read.value
-    if (value == null) {
-        if (read.failed) {
-            NessieErrorState(session.famHouse("parents.error"), onRetry = { actions.refresh() })
+
+    fun write(rest: String, body: JSONObject, took: (JSONObject) -> Unit) {
+        scope.launch {
+            save = NessieSaveState.Saving
+            val saved = familyOptional { session.exchange(child.path(rest), "PUT", body).obj("data") }
+            saved?.let(took)
+            save = if (saved == null) NessieSaveState.Failed else NessieSaveState.Saved
+        }
+    }
+
+    fun keep(next: JSONObject?) {
+        pending = emptyMap()
+        write("agent-hours", JSONObject().put("hours", next ?: JSONObject.NULL)) {
+            hours = (hours ?: JSONObject()).merged(it)
+        }
+    }
+
+    fun change(kept: JSONObject, vararg fields: Pair<String, Any>) {
+        keep(JSONObject(kept.toString()).also { next -> fields.forEach { (name, value) -> next.put(name, value) } })
+    }
+
+    /**
+     * Equal times are no window at all: what was picked stays on screen, unsaved, until the other
+     * time is changed too.
+     */
+    fun setTime(field: String, date: Date, kept: JSONObject) {
+        val clock = FamilyHours.clock(date)
+        val times = mutableMapOf(
+            "start" to (pending["start"] ?: kept.text("start")), "end" to (pending["end"] ?: kept.text("end")))
+        if (times[field] == clock) return
+        times[field] = clock
+        if (times["start"] == times["end"]) {
+            pending = pending + (field to clock)
         } else {
-            NessieSkeleton(variant = NessieSkeletonVariant.List)
-        }
-        return
-    }
-    if (!value.shown) return
-    // What was just pressed, shown until the server's answer replaces it.
-    var pressed by remember(value) { mutableStateOf<List<String>?>(null) }
-    val chosen = pressed ?: value.chosen
-    NessiePageMargin {
-        NessieNotice(
-            session.familyRuleWord("allowed.description", "name" to child.name),
-            title = session.familyRuleWord("allowed.title"),
-        )
-    }
-    actions.error?.let { FamilyRefusalLine(it) }
-    val summary = if (chosen.isEmpty()) session.familyRuleWord("allowed.all")
-    else session.famHomeCount("shell.memberRules.allowed.some", chosen.size)
-    NessieSection(footer = summary) {
-        if (value.choices.isEmpty()) NessieListRow(session.familyRuleWord("allowed.empty"))
-        value.choices.forEach { agent ->
-            key(agent.id) {
-                NessieChoiceRow(
-                    agent.text("name"), isSelected = agent.id in chosen, kind = NessieChoiceKind.Multiple,
-                    onClick = {
-                        if (actions.busy == null) {
-                            // Each tick saves as it is made; a refused one is put back.
-                            val next = if (agent.id in chosen) chosen - agent.id else chosen + agent.id
-                            pressed = next
-                            val failure = session.familyRuleWord("allowed.saveFailed")
-                            actions.submitRecovering("family-allowed", {
-                                pressed = null
-                                session.familyRefusalText(it, failure)
-                            }) {
-                                session.exchange(path, "PUT", JSONObject().put("agentIds", JSONArray(next)))
-                                actions.refresh()
-                            }
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
-private data class FamilyHours(val days: List<String>, val start: String, val end: String, val zone: String) {
-    fun json(): JSONObject =
-        JSONObject().put("days", JSONArray(days)).put("start", start).put("end", end).put("timeZone", zone)
-
-    companion object {
-        fun of(value: JSONObject) = FamilyHours(
-            value.strings("days"), value.text("start"), value.text("end"), value.text("timeZone"),
-        )
-
-        /** Every day 07:00 to 20:00 where the parent is, the web's starting set. */
-        fun standard() = FamilyHours(familyHourDays, "07:00", "20:00", TimeZone.getDefault().id)
-    }
-}
-
-/** [hours] is null when helpers answer at any time. */
-private data class FamilyHoursRead(val hours: FamilyHours?, val refusal: String)
-
-/** A wall-clock time as the picker holds it, and back. */
-private fun familyClock(value: String): Date {
-    val parts = value.split(':').mapNotNull(String::toIntOrNull)
-    return Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, parts.getOrElse(0) { 0 })
-        set(Calendar.MINUTE, parts.getOrElse(1) { 0 })
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.time
-}
-
-private fun familyClockText(value: Date): String = Calendar.getInstance().apply { time = value }.let {
-    "%02d:%02d".format(java.util.Locale.ROOT, it.get(Calendar.HOUR_OF_DAY), it.get(Calendar.MINUTE))
-}
-
-/** The region zones the server knows (not Java's `SystemV/…` and three-letter names), with the chosen one. */
-private fun familyZones(chosen: String): List<String> {
-    val regions = TimeZone.getAvailableIDs().filter { '/' in it && !it.startsWith("SystemV/") }.sorted()
-    return if (chosen in regions) regions else listOf(chosen) + regions
-}
-
-private fun PageSession.familyDayName(index: Int): String {
-    val names = java.text.DateFormatSymbols.getInstance(copy.locale).weekdays
-    return names.getOrNull(familyCalendarDays[index]).orEmpty().ifEmpty { familyHourDays[index] }
-}
-
-@Composable
-private fun FamilyHelperHours(session: PageSession, child: FamilyMember) {
-    val actions = rememberActions()
-    val path = "${familyPersonPath(child.userId)}/agent-hours"
-    val read = familyUncachedRead("${session.route.owner}:$path", actions.version) {
-        val answer = session.projObj(path)
-        FamilyHoursRead(answer.optJSONObject("hours")?.let(FamilyHours::of), answer.text("refusal"))
-    }
-    val value = read.value
-    if (value == null) {
-        if (read.failed) {
-            NessieErrorState(session.familyRuleWord("hours.loadFailed"), onRetry = { actions.refresh() })
-        } else {
-            NessieSkeleton(variant = NessieSkeletonVariant.List)
-        }
-        return
-    }
-    var pressed by remember(value) { mutableStateOf<FamilyHoursRead?>(null) }
-    var picking by remember { mutableStateOf(false) }
-    val hours = (pressed ?: value).hours
-    val failure = session.familyRuleWord("hours.saveFailed")
-
-    fun save(next: FamilyHours?) {
-        if (actions.busy != null) return
-        pressed = FamilyHoursRead(next, value.refusal)
-        actions.submitRecovering("family-hours", {
-            pressed = null
-            session.familyRefusalText(it, failure)
-        }) {
-            session.exchange(path, "PUT", JSONObject().put("hours", next?.json() ?: JSONObject.NULL))
-            actions.refresh()
+            pending = emptyMap()
+            change(kept, "start" to times.getValue("start"), "end" to times.getValue("end"))
         }
     }
 
-    /** Equal times are no window at all: they stay on screen, unsaved, until the other changes too. */
-    fun time(next: FamilyHours) {
-        if (next == hours) return
-        if (next.start == next.end) pressed = FamilyHoursRead(next, value.refusal) else save(next)
-    }
-
-    actions.error?.let { FamilyRefusalLine(it) }
-    val about = session.familyRuleWord("hours.description", "name" to child.name)
-    // A refused switch stays, locked, with what it is for and why it cannot be changed.
-    val refused = value.refusal.takeIf { it.isNotEmpty() }
-        ?.let { "$about\n" + session.familyRuleWord("refusal.$it", "name" to child.name) }
-    NessieSection(title = session.familyRuleWord("hours.title")) {
-        NessieSwitchRow(
-            session.familyRuleWord("hours.switch"), hours != null,
-            { on -> save(if (on) FamilyHours.standard() else null) },
-            detail = about,
-            isBusy = actions.busy != null, lockedReason = refused,
-        )
-    }
-    if (refused != null || hours == null) return
-    NessieSection(title = session.familyRuleWord("hours.days")) {
-        familyHourDays.forEachIndexed { index, day ->
-            key(day) {
-                NessieChoiceRow(
-                    session.familyDayName(index), isSelected = day in hours.days, kind = NessieChoiceKind.Multiple,
-                    onClick = {
-                        val next = familyHourDays.filter { (it == day) != (it in hours.days) }
-                        // At least one day stays chosen.
-                        if (next.isNotEmpty()) save(hours.copy(days = next))
-                    },
-                )
-            }
-        }
-    }
-    NessiePageMargin {
-        NessieFormField(session.familyRuleWord("hours.from")) {
-            NessieDateField(
-                session.familyRuleWord("hours.from"), familyClock(hours.start),
-                { time(hours.copy(start = familyClockText(it))) },
-                mode = NessieDateMode.Time, locale = session.copy.locale,
-            )
-        }
-    }
-    NessiePageMargin {
-        NessieFormField(
-            session.familyRuleWord("hours.to"),
-            help = if (hours.end < hours.start) session.familyRuleWord("hours.overnight") else null,
+    if (failed) FamilyRefusalLine(session.fam("shell.memberRules.hours.loadFailed"))
+    allowed?.takeIf { it.optBoolean("supervised") && it.text("refusal").isEmpty() }?.let { answer ->
+        val ticked = answer.strings("agentIds").toSet()
+        NessieSection(
+            Modifier.testTag("family.child.allowed"), title = session.fam("shell.memberRules.allowed.title"),
+            footer = if (ticked.isEmpty()) session.fam("shell.memberRules.allowed.all")
+                else session.famCount("shell.memberRules.allowed.some", ticked.size),
         ) {
-            NessieDateField(
-                session.familyRuleWord("hours.to"), familyClock(hours.end),
-                { time(hours.copy(end = familyClockText(it))) },
-                mode = NessieDateMode.Time, locale = session.copy.locale,
-            )
+            FamilyCardBlock {
+                NessieText(
+                    session.fam("shell.memberRules.allowed.description", "name" to child.name),
+                    role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
+                )
+                if (helpers.isEmpty()) {
+                    NessieText(session.fam("shell.memberRules.allowed.empty"), color = NessieColorRole.InkMuted)
+                }
+            }
+            helpers.forEach { helper ->
+                NessieChoiceRow(
+                    helper.title, helper.value in ticked,
+                    {
+                        val next = if (helper.value in ticked) ticked - helper.value else ticked + helper.value
+                        write(
+                            "allowed-agents",
+                            JSONObject().put("agentIds", JSONArray(helpers.map { it.value }.filter { it in next })),
+                        ) { allowed = (allowed ?: JSONObject()).merged(it) }
+                    },
+                    kind = NessieChoiceKind.Multiple,
+                )
+            }
         }
     }
-    NessieSection {
-        NessieListRow(
-            session.familyRuleWord("hours.timeZone"), subtitle = hours.zone.replace('_', ' '),
-            accessory = NessieRowAccessory.Chevron, onClick = { picking = true },
+    val kept = hours?.optJSONObject("hours")
+    val refusal = hours?.text("refusal").orEmpty().ifEmpty { null }
+        ?.let { session.fam("shell.memberRules.refusal.$it", "name" to child.name) }
+    NessieSection(Modifier.testTag("family.child.hours"), title = session.fam("shell.memberRules.hours.title")) {
+        NessieSwitchRow(
+            session.fam("shell.memberRules.hours.switch"), kept != null,
+            { keep(if (it) FamilyHours.usual() else null) },
+            detail = session.fam("shell.memberRules.hours.description", "name" to child.name),
+            icon = NessieIconName.Clock, isBusy = hours == null && !failed, lockedReason = refusal,
         )
+        if (kept != null && refusal == null) {
+            val days = kept.strings("days")
+            val start = pending["start"] ?: kept.text("start")
+            val end = pending["end"] ?: kept.text("end")
+            val zone = kept.text("timeZone")
+            FamilyCardBlock {
+                NessieFormField(session.fam("shell.memberRules.hours.days")) {
+                    NessieChipStrip(contentPadding = androidx.compose.foundation.layout.PaddingValues()) {
+                        FamilyHours.days.forEach { day ->
+                            NessieChip(
+                                FamilyHours.name(day, session.copy.locale), isSelected = day in days,
+                                onClick = {
+                                    val next = FamilyHours.days.filter { if (it == day) day !in days else it in days }
+                                    // A window needs a day: the last one stays.
+                                    if (next.isNotEmpty()) change(kept, "days" to JSONArray(next))
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            NessiePageMargin {
+                LocalDateTimeRow(
+                    session.copy, session.fam("shell.memberRules.hours.from"), FamilyHours.date(start) ?: Date(),
+                    { setTime("start", it, kept) }, mode = NessieDateMode.Time,
+                )
+            }
+            NessiePageMargin {
+                LocalDateTimeRow(
+                    session.copy, session.fam("shell.memberRules.hours.to"), FamilyHours.date(end) ?: Date(),
+                    { setTime("end", it, kept) }, mode = NessieDateMode.Time,
+                )
+            }
+            FamilyCardBlock {
+                if (end < start) {
+                    NessieText(
+                        session.fam("shell.memberRules.hours.overnight"), role = NessieTextRole.Footnote,
+                        color = NessieColorRole.InkMuted,
+                    )
+                }
+                NessieFormField(session.fam("shell.memberRules.hours.timeZone")) {
+                    val zones = remember(zone) {
+                        val all = TimeZone.getAvailableIDs(TimeZone.SystemTimeZoneType.CANONICAL_LOCATION, null, null)
+                            .sorted()
+                        if (zone in all) all else listOf(zone) + all
+                    }
+                    NessieSelect(
+                        zone, zone, { change(kept, "timeZone" to it) },
+                        zones.map { NessieOption(it, it.replace('_', ' ')) },
+                    )
+                }
+            }
+        }
     }
-    NessieSelectSheet(
-        title = session.familyRuleWord("hours.timeZone"), isPresented = picking, onClose = { picking = false },
-        options = remember(hours.zone) { familyZones(hours.zone).map { NessieOption(it, it.replace('_', ' ')) } },
-        emptyTitle = session.familyRuleWord("hours.timeZone"), value = hours.zone,
-        onChange = { zone -> if (zone != hours.zone) save(hours.copy(zone = zone)) },
-    )
+    NessiePageMargin { NessieSaveStatus(save) }
 }

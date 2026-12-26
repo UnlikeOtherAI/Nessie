@@ -27,7 +27,7 @@ internal fun ChatSupervisionNotice(
                     else session.copy("Admins of this team can read this conversation."),
                 )
                 if (rule.optBoolean("guidanceForYou")) add(
-                    if (family) session.famHome("shell.memberRules.notice")
+                    if (family) session.fam("shell.memberRules.notice")
                     else session.copy("This team’s admins wrote guidance that agents here follow when they work for you."),
                 )
             }
@@ -35,7 +35,7 @@ internal fun ChatSupervisionNotice(
             throw cancelled
         } catch (_: Exception) {
             // A supervised person is still told, when the rule itself could not be read.
-            if (supervised) listOf(session.famHome("shell.supervision.noticeFallback")) else emptyList()
+            if (supervised) listOf(session.fam("shell.supervision.noticeFallback")) else emptyList()
         }
     }
     lines.forEach { NessiePageMargin { NessieNotice(it, tone = NessieTone.Info) } }
@@ -43,11 +43,11 @@ internal fun ChatSupervisionNotice(
 
 /** Names the parents, or says "your parents" when they cannot be read. */
 private suspend fun PageSession.parentsReadableLine(): String {
-    val fallback = famHome("shell.supervision.noticeFallback")
+    val fallback = fam("shell.supervision.noticeFallback")
     val users = familyOptional { projRows("/api/v1/identity/users") } ?: return fallback
     val names = users.filter {
         it.id != route.user && it.text("deactivatedAt").isEmpty() && it.text("role") in setOf("owner", "admin")
     }.map { it.text("displayName").ifEmpty { it.text("email") } }.filter { it.isNotEmpty() }.take(3)
     return if (names.isEmpty()) fallback
-        else famHomeCount("shell.supervision.notice", names.size, "names" to famList(names))
+        else famCount("shell.supervision.notice", names.size, "names" to famList(names))
 }

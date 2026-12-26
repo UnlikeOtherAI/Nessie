@@ -46,9 +46,11 @@ struct InstalledReleasePrompt: ViewModifier {
     let notes: [ChatValue]
   }
   @State private var prompt: Prompt?
+  private static let isFamily = Bundle.main.bundleIdentifier == "works.nessie.family"
 
   func body(content: Content) -> some View {
-    let active = phase == .active ? user : nil
+    // The notes are the work app's; Nessie Family has none of its own.
+    let active = phase == .active && !Self.isFamily ? user : nil
     // Read the payload here so SwiftUI updates the sheet's content and its
     // presentation together. A separate flag can present an empty first frame.
     let current = prompt

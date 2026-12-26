@@ -22,13 +22,13 @@ struct FamilyNotesFiles: View {
       if let problem { NessieNotice(problem, tone: .danger).nessiePageMargin() }
       NessieLoadState(files, retry: { Task { await load() } }, content: { rows in
         if rows.isEmpty {
-          NessieEmptyState(familyHouseText("files.noAttachments"), icon: .paperclip)
+          NessieEmptyState(familyText("files.noAttachments"), icon: .paperclip)
         } else {
           NessieSection { ForEach(rows, id: \.id) { row($0) } }
         }
       })
       if writable {
-        NessieButton(familyHouseText("files.addAttachment"), icon: .upload, fullWidth: true, isLoading: busy) {
+        NessieButton(familyText("files.addAttachment"), icon: .upload, fullWidth: true, isLoading: busy) {
           picking = true
         }
         .disabled(busy)
@@ -43,10 +43,10 @@ struct FamilyNotesFiles: View {
     .onChange(of: preview) { _, shown in if shown == nil { discard() } }
     .onDisappear { if preview == nil { discard() } }
     .nessieConfirm(
-      familyHouseText("files.deleteAttachmentQuestion"),
+      familyText("files.deleteAttachmentQuestion"),
       isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-      message: familyHouseText("files.attachmentDeleteBody", ["filename": removing?["filename"].text ?? ""]),
-      confirmTitle: familyHouseText("files.delete"), cancelTitle: familyHouseText("files.cancel")
+      message: familyText("files.attachmentDeleteBody", ["filename": removing?["filename"].text ?? ""]),
+      confirmTitle: familyText("files.delete"), cancelTitle: familyText("files.cancel")
     ) {
       if let file = removing { Task { await remove(file) } }
     }
@@ -57,7 +57,7 @@ struct FamilyNotesFiles: View {
       NessieListRow(file["filename"].text, leading: .icon(.paperclip)) { Task { await open(file) } }
       if writable {
         NessieMoreButton(items: [
-          NessieMenuItem(familyHouseText("files.delete"), icon: .trash, destructive: true) { removing = file }
+          NessieMenuItem(familyText("files.delete"), icon: .trash, destructive: true) { removing = file }
         ])
         .padding(.trailing, NessieSpace.s8)
       }
@@ -77,7 +77,7 @@ struct FamilyNotesFiles: View {
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       if case .loaded = files, !DocsAPI.withdrawn(error) { return }
-      files = .failed(familyHouseText("files.attachmentsLoadError"))
+      files = .failed(familyText("files.attachmentsLoadError"))
     }
   }
 
@@ -101,7 +101,7 @@ struct FamilyNotesFiles: View {
       preview = url
     } catch {
       guard api.isActive else { return }
-      problem = familyHouseText("files.openFailed")
+      problem = familyText("files.openFailed")
     }
   }
 
@@ -117,7 +117,7 @@ struct FamilyNotesFiles: View {
       await load()
     } catch {
       guard api.isActive else { return }
-      problem = familyHouseText("files.addFailed")
+      problem = familyText("files.addFailed")
     }
   }
 
@@ -130,7 +130,7 @@ struct FamilyNotesFiles: View {
       await load()
     } catch {
       guard api.isActive else { return }
-      problem = familyHouseText("files.removeFailed")
+      problem = familyText("files.removeFailed")
     }
   }
 }

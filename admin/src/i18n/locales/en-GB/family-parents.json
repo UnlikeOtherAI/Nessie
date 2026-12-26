@@ -99,7 +99,7 @@
     "nameRequired": "Enter their name.",
     "emailHint": "They sign in with it. The invitation goes to this address.",
     "notice": "Children are free. From the moment {{name}} joins, parents can read their chats with helpers, and they see a note saying so.",
-    "them": "they",
+    "them": "your child",
     "send": "Send invitation",
     "missingTitle": "Child not found",
     "missing": "This person isn’t a child in the family.",

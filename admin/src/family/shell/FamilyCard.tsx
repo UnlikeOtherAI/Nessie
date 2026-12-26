@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react'
+import { FamSection } from '@nessie/family-ui'
 
-/** A white card with the family's large radius; `title` becomes its heading. */
-export const FamilyCard = ({ action, children, className, title }: {
+/** A part of a family page under its heading: the design system's section. */
+export const FamilyCard = ({ className, ...rest }: {
   action?: ReactNode
   children?: ReactNode
   className?: string
   title?: string
-}) => (
-  <section className={['family-card', className].filter(Boolean).join(' ')}>
-    {title ? <h2 className="family-card-title">{title}{action}</h2> : null}
-    {children}
-  </section>
-)
+}) => <FamSection className={['family-card', className].filter(Boolean).join(' ')} {...rest} />

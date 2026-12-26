@@ -16,7 +16,6 @@ export const FamilyMoreSheet = ({ items, onClose, onSelect, open, pathname }: {
     <Sheet onClose={onClose} open={open} side="bottom" title={t('navigation.more')}>
       <div className="family-more-sheet" data-family-more="">
         <span aria-hidden="true" className="family-more-handle" />
-        <p aria-hidden="true" className="family-more-title">{t('navigation.more')}</p>
         {items.map((item) => {
           const Icon = item.icon
           return (
@@ -28,7 +27,7 @@ export const FamilyMoreSheet = ({ items, onClose, onSelect, open, pathname }: {
               onClick={() => { onClose(); onSelect(item) }}
               type="button"
             >
-              {item.id === 'family-me' ? <FamilyPicture size={30} /> : <Icon className="family-nav-icon" />}
+              {item.id === 'family-me' ? <FamilyPicture size="regular" /> : <Icon className="family-nav-icon" />}
               <span className="family-nav-label">{item.label}</span>
             </button>
           )

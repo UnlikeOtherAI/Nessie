@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { NessieCalendarEvent } from '@nessie/schemas'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { FamNotice } from '@nessie/family-ui'
 
 import { QueryState } from '../../components/shared/QueryState'
 import {
@@ -11,19 +12,21 @@ import { useTeamCalendarWeek } from '../../facades/team-calendar/hooks'
 import { useNessieCalendarActions } from '../../facades/team-calendar/nessie-calendars'
 import { claimError } from '../../lib/claimed-errors'
 import { activeTeam } from '../../lib/teams'
+import { useMobileLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { showsOwnConnections } from '../me/viewer'
 import { FamilyButton, FamilyPage } from '../shell'
-import { Agenda, dayAnchor } from './Agenda'
 import { CalendarSettings } from './CalendarSettings'
 import { EntryDialog, type EntryTarget } from './EntryDialog'
 import { EventFactsDialog } from './EventFactsDialog'
 import { Freshness } from './Freshness'
+import { HoursView } from './HoursView'
+import { firstName } from './names'
 import { useKeepFresh } from './useKeepFresh'
 import { WeekStrip } from './WeekStrip'
-import { firstName, WhoseWeek } from './WhoseWeek'
+import { WhoseWeek } from './WhoseWeek'
 import {
-  coverageOf, dayFor, familyCalendarOf, familyPeopleOf, groupDays, layoutWeek, rangeStartFor, type WeekEntry,
+  coverageOf, dayFor, familyCalendarOf, familyPeopleOf, layoutWeek, rangeStartFor, type WeekEntry,
 } from './week'
 import './family-calendar.css'
 
@@ -32,21 +35,13 @@ const NEW_ENTRY_PARAM = 'new'
 
 const daysBetween = (from: Date, to: Date): number => Math.round((to.getTime() - from.getTime()) / DAY_MS)
 
-/** Takes the reader to a day of the list: its section, or its place in a line of empty days. */
-const showDay = (key: string): void => {
-  const target = document.getElementById(dayAnchor(key))
-    ?? document.querySelector<HTMLElement>(`.fcal-quiet-day[data-day="${key}"]`)
-  if (!target) return
-  target.scrollIntoView({ block: 'nearest' })
-  target.focus({ preventScroll: true })
-}
-
 /**
  * The family's next seven days on one page (docs/plans/2026-12-22-family-redesign/calendar.md):
  * the family's own calendar, each person's connected calendar as far as they
- * show the family, and the family's dated to-dos, from today. A strip of the
- * days, faces to choose whose week, one list, and a line that says when it
- * was last checked and what it covers. A child's page is "My week": what is
+ * show the family, and the family's dated to-dos, from today, against the
+ * clock. A phone shows one day and a strip of the seven to choose from; a
+ * larger screen shows the seven beside each other. Then whose week, and a line
+ * that says when it was last checked and what it covers. A child's page is "My week": what is
  * theirs and the whole family's, with nobody else to choose.
  */
 export const WeekPage = ({ child }: { child: boolean }) => {
@@ -55,7 +50,6 @@ export const WeekPage = ({ child }: { child: boolean }) => {
   const teamId = me?.context.teamId ?? null
   const now = useKeepFresh()
   const todayKey = dayKey(now)
-  const tomorrowKey = dayKey(addDays(now, 1))
   const [params, setParams] = useSearchParams()
   const asked = dayOfKey(params.get(NEW_ENTRY_PARAM) ?? '')
   // How far the seven days on screen start from today; 0 is "from today".
@@ -68,7 +62,9 @@ export const WeekPage = ({ child }: { child: boolean }) => {
   const [target, setTarget] = useState<EntryTarget | null>(() => (asked ? { day: dayKey(asked), kind: 'new' } : null))
   const [facts, setFacts] = useState<WeekEntry | null>(null)
   const [added, setAdded] = useState<NessieCalendarEvent | null>(null)
-  const shownAdded = useRef<string | null>(null)
+  // The day in hand, by its place among the seven: a phone shows it alone, a week draws it wider.
+  const [place, setPlace] = useState(0)
+  const oneDay = useMobileLayout()
   const { removeEvent } = useNessieCalendarActions()
 
   const start = useMemo(() => addDays(dayOfKey(todayKey)!, offset), [offset, todayKey])
@@ -82,14 +78,13 @@ export const WeekPage = ({ child }: { child: boolean }) => {
   const selfId = roster.find((person) => person.self)?.userId ?? me?.user.id ?? null
   const who = child ? selfId : chosen
   const laidOut = useMemo(() => layoutWeek(settled, days).map((day) => dayFor(day, who)), [days, settled, who])
-  const groups = useMemo(() => groupDays(laidOut, new Set([todayKey, tomorrowKey])), [laidOut, todayKey, tomorrowKey])
+  const chosenDay = laidOut[place]!
   const coverage = useMemo(() => coverageOf(settled), [settled])
 
   const locale = i18n.language
   const formats = useMemo(() => ({
     day: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
     range: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
-    short: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric' }),
     strip: {
       weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
       date: new Intl.DateTimeFormat(locale, { day: 'numeric' }),
@@ -97,14 +92,7 @@ export const WeekPage = ({ child }: { child: boolean }) => {
     time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
   }), [locale])
 
-  // A new entry: the list goes to its day once the week that holds it has been read.
   const addedKey = added ? `entry:${added.id}` : null
-  useEffect(() => {
-    if (!added || shownAdded.current === added.id) return
-    if (!laidOut.some((day) => day.entries.some((entry) => entry.key === addedKey))) return
-    shownAdded.current = added.id
-    showDay(dayKey(new Date(added.start)))
-  }, [added, addedKey, laidOut])
   // "Added" and its mark stay until the next press anywhere else.
   useEffect(() => {
     if (!added) return undefined
@@ -120,6 +108,7 @@ export const WeekPage = ({ child }: { child: boolean }) => {
     if (entry.source) setTarget({ calendar: entry.source.calendar, event: entry.source.event, kind: 'existing' })
     else setFacts(entry)
   }
+  const move = (next: number) => { setOffset(next); setPlace(0) }
   const add = (day: string) => setTarget({ day, kind: 'new', person: who })
   const close = () => {
     setTarget(null)
@@ -134,7 +123,10 @@ export const WeekPage = ({ child }: { child: boolean }) => {
     close()
     if (!isNew) return
     // The seven days move only when the new entry is outside them.
-    setOffset(daysBetween(dayOfKey(todayKey)!, rangeStartFor(start, startOfDay(new Date(event.start)))))
+    const day = startOfDay(new Date(event.start))
+    const from = rangeStartFor(start, day)
+    setOffset(daysBetween(dayOfKey(todayKey)!, from))
+    setPlace(daysBetween(from, day))
     // The chosen face stays unless it would hide what was just added.
     if (chosen && !event.everyone && !event.attendees.includes(chosen)) setChosen(null)
     setAdded(event)
@@ -159,64 +151,69 @@ export const WeekPage = ({ child }: { child: boolean }) => {
     <FamilyPage
       actions={[{
         icon: 'plus', id: 'family-calendar-add', label: t('entry.open'), primary: true, priority: 100,
-        onSelect: () => add(offset === 0 ? todayKey : dayKey(start)),
+        onSelect: () => add(chosenDay.key),
       }]}
       title={title}
     >
       <div className="fcal" data-view={child ? 'child' : 'grown-up'}>
         <div className="fcal-layout">
-          <div className="fcal-main">
-            <WeekStrip
-              dayFormat={formats.day}
-              days={laidOut}
-              onJump={(day) => setOffset(daysBetween(dayOfKey(todayKey)!, day))}
-              onMove={(by) => setOffset((current) => current + by * 7)}
-              onSelect={showDay}
-              onToday={offset === 0 ? undefined : () => setOffset(0)}
-              people={people}
-              rangeLabel={rangeLabel}
-              stripFormat={formats.strip}
-              todayKey={todayKey}
-            />
-            {added ? (
-              <div className="fcal-added" data-testid="fcal-added" role="status">
-                <span>{t('added', { day: formats.day.format(new Date(added.start)) })}</span>
+          {child || roster.length < 2 ? null : (
+            <div className="fcal-whose">
+              <WhoseWeek chosen={chosen} colours={people} onChoose={setChosen} people={roster} />
+            </div>
+          )}
+          <WeekStrip
+            chosen={oneDay ? chosenDay.key : undefined}
+            dayFormat={formats.day}
+            days={laidOut}
+            onChoose={(key) => setPlace(laidOut.findIndex((day) => day.key === key))}
+            onJump={(day) => move(daysBetween(dayOfKey(todayKey)!, day))}
+            onMove={(by) => move(offset + by * 7)}
+            onToday={offset === 0 && place === 0 ? undefined : () => move(0)}
+            people={people}
+            rangeLabel={rangeLabel}
+            stripFormat={formats.strip}
+            todayKey={todayKey}
+          />
+          {added ? (
+            <div className="fcal-added" data-testid="fcal-added">
+              <FamNotice role="status" tone="good" action={(
                 <FamilyButton data-testid="fcal-undo" disabled={removeEvent.isPending} onClick={() => void undo()}
-                  tone="quiet">
+                  size="compact" tone="quiet">
                   {t('undo')}
                 </FamilyButton>
-              </div>
-            ) : null}
-            <div className="fcal-list">
-              <QueryState
-                errorLabel={t('weekError')}
-                loadingLabel={t('weekLoading')}
-                query={{
-                  isError: week.isError && !settled, isLoading: !settled && !week.isError, refetch: week.refetch,
-                }}
-              >
-                {() => (
-                  <Agenda
-                    child={child}
-                    formats={formats}
-                    groups={groups}
-                    markedKey={addedKey}
-                    onAdd={add}
-                    onOpen={open}
-                    people={people}
-                    selfId={selfId}
-                    todayKey={todayKey}
-                    tomorrowKey={tomorrowKey}
-                    who={who}
-                  />
-                )}
-              </QueryState>
+              )}>
+                {t('added', { day: formats.day.format(new Date(added.start)) })}
+              </FamNotice>
             </div>
+          ) : null}
+          <div className="fcal-list">
+            <QueryState
+              errorLabel={t('weekError')}
+              loadingLabel={t('weekLoading')}
+              query={{
+                isError: week.isError && !settled, isLoading: !settled && !week.isError, refetch: week.refetch,
+              }}
+            >
+              {() => (
+                <HoursView
+                  child={child}
+                  days={oneDay ? [chosenDay] : laidOut}
+                  formats={formats}
+                  markedKey={addedKey}
+                  now={now}
+                  onAdd={add}
+                  onOpen={open}
+                  people={people}
+                  selfId={selfId}
+                  todayKey={todayKey}
+                  who={who}
+                  wide={chosenDay.key}
+                />
+              )}
+            </QueryState>
           </div>
-          <aside className="fcal-rail">
-            {child || roster.length < 2 ? null : (
-              <WhoseWeek chosen={chosen} colours={people} onChoose={setChosen} people={roster} />
-            )}
+          <aside className="fcal-foot">
             {settled ? (
               <Freshness
                 checkedAt={week.dataUpdatedAt}

@@ -93,9 +93,9 @@
     "calendar": {
       "title": "Kalendář",
       "text": [
-        "<strong>Kalendář</strong> ukazuje příštích sedm dní jako jeden seznam. <strong>Dnes</strong> a <strong>Zítra</strong> jsou vidět vždy. Pozdější den se objeví, když se v něm něco děje, a dny bez plánu sdílejí jeden řádek; kliknutím na některý z nich do něj něco přidáte. V řadě dní nahoře má každý, kdo ten den něco má, svou tečku. Šipky posouvají o týden a data mezi nimi otevřou měsíc, kdybyste potřebovali skočit dál.",
-        "Kliknutím na obličej uvidíte týden jednoho člověka. <strong>Všichni</strong> vrátí celou rodinu. Když se jednomu člověku dvě věci překrývají, den to řekne celou větou. Řádek <strong>Naposledy zkontrolováno</strong> říká, kdy se týden načetl a které kalendáře zahrnuje, aby klidný týden nevypadal jako úplný týden všech.",
-        "Něco přidáte přes <strong>Přidat</strong> nebo plusem u dne. Napište, co to je, vyberte den, doplňte čas, pokud nějaký má, a zvolte, pro koho to je: pro jednoho či více lidí, nebo <strong>Všichni</strong>. Nový záznam je v seznamu zvýrazněný a <strong>Vrátit zpět</strong> ho zase odebere.",
+        "<strong>Kalendář</strong> ukazuje příštích sedm dní podle hodin. Na telefonu je vidět vždy jeden den. Další vyberete v řadě dní, kde má tečku každý, kdo ten den něco má. Na větší obrazovce je všech sedm dní vedle sebe. Celodenní věci a úkoly stojí nad hodinami a dvě věci ve stejný čas vedle sebe. Šipky posouvají o týden a data vedle nich otevřou měsíc, kdybyste potřebovali skočit dál.",
+        "Kliknutím na jméno uvidíte týden jednoho člověka. <strong>Všichni</strong> vrátí celou rodinu. Když se jednomu člověku dvě věci překrývají, řekne to řádek nad dnem. Řádek <strong>Naposledy zkontrolováno</strong> říká, kdy se týden načetl a které kalendáře zahrnuje, aby klidný týden nevypadal jako úplný týden všech.",
+        "Něco přidáte přes <strong>Přidat</strong> nebo kliknutím na prázdné místo ve dni. Napište, co to je, vyberte den, doplňte čas, pokud nějaký má, a zvolte, pro koho to je: pro jednoho či více lidí, nebo <strong>Všichni</strong>. Nový záznam je ve svém dni zvýrazněný a <strong>Vrátit zpět</strong> ho zase odebere.",
         "Pokud jste si připojili vlastní kalendář, v <strong>Nastavení kalendáře</strong> zvolíte, co z něj rodina uvidí. Nikdo jiný to za vás nezmění:"
       ],
       "items": [
@@ -110,7 +110,8 @@
     "notes": {
       "title": "Poznámky",
       "text": [
-        "V <strong>Poznámkách</strong> najdete <strong>Rodinné poznámky</strong>, které může číst a měnit celá rodina, třeba název Wi-Fi nebo kdy se vyváží popelnice, a <strong>Moje poznámky</strong>, které vidíte jen vy."
+        "V <strong>Poznámkách</strong> najdete <strong>Rodinné poznámky</strong>, které může číst a měnit celá rodina, třeba název Wi-Fi nebo kdy se vyváží popelnice, a <strong>Moje poznámky</strong>, které vidíte jen vy.",
+        "V aplikacích pro telefon a tablet lze poznámku s obrázky, tabulkami nebo seznamy úkolů jen číst. Chcete-li ji změnit, otevřete ji na tomto webu."
       ]
     },
     "safe": {
@@ -137,7 +138,8 @@
     "plans": {
       "title": "Tarify",
       "text": [
-        "Každý tarif platí pro celou rodinu. Tarify a jejich ceny najdete v části <price>Cena</price>. Tarif změní nebo kredit dobije rodič v části <strong>Rodiče</strong> → <strong>Tarif a platby</strong>."
+        "Každý tarif platí pro celou rodinu. Tarify a jejich ceny najdete v části <price>Cena</price>. Tarif změní nebo kredit dobije rodič v části <strong>Rodiče</strong> → <strong>Tarif a platby</strong>.",
+        "Aplikace pro telefon a tablet ukazují váš tarif a to, co pomocníci využili. Chcete-li změnit tarif nebo dobít kredit, přihlaste se na tomto webu."
       ]
     }
   }

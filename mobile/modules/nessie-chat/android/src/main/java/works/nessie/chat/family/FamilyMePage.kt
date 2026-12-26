@@ -1,193 +1,300 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.json.JSONObject
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
-private const val COLOUR_KEY = "person.colour"
-private const val ADDRESS_KEY = "person.formOfAddress"
-private const val SETUP_KEY = "person.firstRun"
-private val FAMILY_COLOURS = listOf("orange", "blue", "green", "violet", "pink", "sun")
+/** What the Me page reads once: the account, and the person's own settings. */
+private data class FamilyMe(
+    val account: JSONObject, val viewer: FamilyViewer, val settings: Map<String, Any?>,
+    /** The one the family has given them while they have not chosen. */
+    val given: FamPersonColour,
+) {
+    val userId: String get() = account.obj("user").id
+    val name: String get() = account.obj("user").text("displayName")
+    val chosen: FamPersonColour? get() = FamPersonColour.named(text("person.colour"))
+    val families: List<JSONObject> get() = account.rows("uoaTeams").filter { it.text("interface") == "family" }
 
-private class FamilyMeData(
-    val account: JSONObject, val viewer: FamilyViewer, val colour: String, val address: String,
-    val setupFinished: Boolean,
-)
+    fun text(key: String): String = settings[key] as? String ?: ""
 
-private suspend fun PageSession.familyMe(): FamilyMeData {
-    val account = projObj("/api/auth/me")
-    val keys = listOf(COLOUR_KEY, ADDRESS_KEY, SETUP_KEY).joinToString(",")
-    val rows = projObj("/api/v1/workflows/settings/scoped?keys=$keys&scope=user").rows("settings")
-    fun value(key: String) = rows.firstOrNull { it.text("key") == key }
-    return FamilyMeData(
-        account, familyViewer(), value(COLOUR_KEY)?.text("value").orEmpty(),
-        value(ADDRESS_KEY)?.text("value").orEmpty(),
-        familySetupFinished(account, value(SETUP_KEY)?.obj("value") ?: JSONObject()),
-    )
+    companion object {
+        val keys = arrayOf("person.colour", "person.formOfAddress", "calendar.teamVisibility", "person.firstRun")
+    }
 }
 
-private suspend fun PageSession.writeFamilySetting(key: String, value: Any) {
-    exchange(
-        "/api/v1/workflows/settings/scoped/$key", "PUT",
-        JSONObject().put("locked", false).put("scope", "user").put("value", value))
-}
+/** A person's own settings as they were stored: a word, or an object. */
+internal suspend fun PageSession.familyStoredSettings(vararg keys: String): Map<String, Any?> =
+    projObj("/api/v1/workflows/settings/scoped?keys=${keys.joinToString(",")}&scope=user").rows("settings")
+        .associate { it.text("key") to it.opt("value")?.takeIf { value -> value != JSONObject.NULL } }
 
 /**
- * `/family/me` — how a person appears to the family and is spoken to, and their own email and
- * calendar (`admin/src/family/me/FamilyMePage.tsx`). Everyone has it, children included.
+ * `/family/me` — how a person appears to the family and is spoken to: their picture, colour, what
+ * helpers call them and their language; their own email and calendar; and their account. Everyone
+ * has it, children included, and it only ever changes the signed-in person's own.
  */
 @Composable
 internal fun FamilyMePage(session: PageSession) {
-    val actions = rememberActions()
-    val read = readPage(session.route.owner, actions.version) { session.familyMe() }
-    val data = read.value
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        width = familyScreenWidth(),
-        onRefresh = { actions.refresh() },
-        topBar = {
-            NessieTopBar(
-                session.famHome("me.title"), leading = NessieBarLeading.Back { session.emit("back") })
-        },
+    val scope = rememberCoroutineScope()
+    var phase by remember { mutableStateOf<NessieLoadPhase<FamilyMe>>(NessieLoadPhase.Loading) }
+    var revision by remember { mutableIntStateOf(0) }
+    var address by remember { mutableStateOf("") }
+    var addressState by remember { mutableStateOf(NessieSaveState.Idle) }
+    var refusal by remember { mutableStateOf<String?>(null) }
+    var leaving by remember { mutableStateOf(false) }
+    val mine = (phase as? NessieLoadPhase.Loaded)?.value
+
+    suspend fun load() {
+        val read = familyOptional {
+            coroutineScope {
+                val kept = async { familyOptional { session.familyStoredSettings(*FamilyMe.keys) } }
+                val users = async { familyOptional { session.familyUsers() }.orEmpty() }
+                val account = session.projObj("/api/auth/me")
+                val given = FamilyColours.of(users.await())[account.obj("user").id]
+                FamilyMe(
+                    account, session.familyViewer(account), kept.await().orEmpty(), given ?: FamPersonColour.Family)
+            }
+        }
+        if (read == null) {
+            if (phase !is NessieLoadPhase.Loaded) phase = NessieLoadPhase.Failed(session.fam("me.loadFailed"))
+            return
+        }
+        if (phase !is NessieLoadPhase.Loaded) address = read.text("person.formOfAddress")
+        phase = NessieLoadPhase.Loaded(read)
+    }
+
+    LaunchedEffect(session.route.owner, revision, LocalGrantRevision.current) { load() }
+
+    /** One of the person's own settings, saved as it is chosen; a refusal puts the page back. */
+    fun write(key: String, value: String, failed: String) {
+        val now = (phase as? NessieLoadPhase.Loaded)?.value ?: return
+        val before = now.settings[key]
+        phase = NessieLoadPhase.Loaded(now.copy(settings = now.settings + (key to value)))
+        refusal = null
+        scope.launch {
+            if (familyTry { session.familyWriteSetting(key, value) }) return@launch
+            (phase as? NessieLoadPhase.Loaded)?.value?.let {
+                phase = NessieLoadPhase.Loaded(it.copy(settings = it.settings + (key to before)))
+            }
+            refusal = session.fam(failed)
+        }
+    }
+
+    // A pause in typing saves what helpers call the person; nothing else is needed.
+    LaunchedEffect(address, mine != null) {
+        val now = (phase as? NessieLoadPhase.Loaded)?.value ?: return@LaunchedEffect
+        val wanted = address.trim()
+        if (wanted == now.text("person.formOfAddress")) return@LaunchedEffect
+        delay(900)
+        if (wanted.length > 60 || wanted.any { it == '\n' || it == '\r' }) {
+            addressState = NessieSaveState.Failed
+            return@LaunchedEffect
+        }
+        addressState = NessieSaveState.Saving
+        val saved = familyTry {
+            session.familyWriteSetting("person.formOfAddress", if (wanted.isEmpty()) JSONObject.NULL else wanted)
+        }
+        if (saved) {
+            (phase as? NessieLoadPhase.Loaded)?.value?.let {
+                phase = NessieLoadPhase.Loaded(
+                    it.copy(settings = it.settings + ("person.formOfAddress" to wanted.ifEmpty { null })))
+            }
+        }
+        addressState = if (saved) NessieSaveState.Saved else NessieSaveState.Failed
+    }
+
+    // What the app speaks now. Of the family's two languages, anything else reads as English.
+    val spoken = if (session.copy.locale.language == "cs") "cs" else "en-GB"
+
+    FamilyScreen(
+        session, session.fam("me.title"), Modifier.testTag("family.me"), note = session.fam("me.subtitle"),
+        spacing = FamSpace.pad, onRefresh = { load() },
     ) {
-        when {
-            data == null && read.failed ->
-                NessieErrorState(session.famHome("me.loadFailed"), onRetry = actions::refresh)
-            data == null -> NessieSkeleton(variant = NessieSkeletonVariant.Cards)
-            else -> {
-                NessiePageMargin {
-                    NessieText(
-                        session.famHome("me.subtitle"), role = NessieTextRole.Label,
-                        color = NessieColorRole.InkMuted)
+        if (mine == null) {
+            FamilyStack { FamilyLoad(session, phase, rows = 6, retry = { revision++ }) {} }
+        } else {
+            val me = mine
+            refusal?.let { NessiePageMargin { FamilyRefusal(it) } }
+            FamilyMePicture(session, me.userId, me.name, me.chosen ?: me.given)
+            FamilyStack(Modifier.padding(top = FamSpace.inner)) {
+                FamSection(session.fam("me.colour.title"), Modifier.testTag("family.me.colour")) {
+                    FamText(session.fam("me.colour.hint"), FamType.Note, colour = LocalFamPalette.current.inkMuted)
+                    FamColourChoice(
+                        me.chosen, { session.fam("me.colour.names.${it.name.lowercase()}") },
+                        { write("person.colour", it.name.lowercase(), "me.colour.saveFailed") },
+                    )
                 }
-                var colour by remember(data.colour) { mutableStateOf(data.colour) }
-                FamilyColumns(
-                    left = {
-                        FamilyMePicture(session, data.account, colour, actions::refresh)
-                        FamilyMeColour(session, colour) { colour = it }
-                    },
-                    right = {
-                        FamilyMeAddress(session, data.address, actions::refresh)
-                        FamilyMeLanguage(session)
-                        if (!data.viewer.supervised) FamilyMeConnections(session, actions.version)
-                        FamilyMeSetup(session, data.setupFinished)
-                        FamilyMeAccount(session, data)
-                    },
-                )
             }
-        }
-    }
-}
-
-@Composable
-private fun FamilyMeColour(session: PageSession, chosen: String, choose: (String) -> Unit) {
-    val actions = rememberActions()
-    val failure = session.famHome("me.colour.saveFailed")
-    NessieSection(title = session.famHome("me.colour.title"), footer = session.famHome("me.colour.hint")) {
-        FAMILY_COLOURS.forEach { colour ->
-            FamilyColourMarked(listOf(colour)) {
-                NessieChoiceRow(session.famHome("me.colour.names.$colour"), chosen == colour, {
-                    if (chosen != colour && actions.busy == null) actions.submit("family-colour", failure) {
-                        val before = chosen
-                        choose(colour)
-                        try {
-                            session.writeFamilySetting(COLOUR_KEY, colour)
-                        } catch (error: Exception) {
-                            choose(before)
-                            throw error
-                        }
+            NessieSection(title = session.fam("me.address.title")) {
+                FamilyCardBlock {
+                    NessieFormField(session.fam("me.address.label"), help = session.fam("me.address.hint")) {
+                        NessieTextField(
+                            address, { address = it }, session.fam("me.address.placeholder"),
+                            hasError = addressState == NessieSaveState.Failed,
+                        )
                     }
-                })
-            }
-        }
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-    }
-}
-
-@Composable
-private fun FamilyMeAddress(session: PageSession, saved: String, changed: () -> Unit) {
-    val actions = rememberActions()
-    var address by remember(saved) { mutableStateOf(saved) }
-    var done by remember { mutableStateOf(false) }
-    val failure = session.famHome("me.address.saveFailed")
-    NessieSection(title = session.famHome("me.address.title"), footer = session.famHome("me.address.hint")) {
-        NessiePageMargin {
-            NessieFormField(session.famHome("me.address.label")) {
-                NessieTextField(
-                    address, { address = it; done = false }, session.famHome("me.address.placeholder"),
-                    maxLength = 60)
-            }
-        }
-        NessiePageMargin {
-            NessieButton(
-                session.famHome("me.address.save"),
-                {
-                    actions.submit("family-address", failure) {
-                        val next = address.trim()
-                        session.writeFamilySetting(ADDRESS_KEY, next.ifEmpty { JSONObject.NULL })
-                        address = next
-                        done = true
-                        changed()
+                    if (addressState == NessieSaveState.Saved) {
+                        NessieText(
+                            session.fam("me.address.saved"), role = NessieTextRole.Footnote,
+                            color = NessieColorRole.InkMuted,
+                        )
                     }
-                },
-                variant = NessieButtonVariant.Primary, fullWidth = true, isLoading = actions.busy != null,
-                enabled = actions.busy == null && address.trim() != saved,
-            )
-        }
-        if (done) NessiePageMargin { NessieNotice(session.famHome("me.address.saved"), tone = NessieTone.Success) }
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-    }
-}
-
-/** The two languages the family speaks, each named in itself; any other reads as English. */
-@Composable
-private fun FamilyMeLanguage(session: PageSession) {
-    val czech = session.copy.locale.language == "cs"
-    NessieSection(title = session.famHome("me.language.title")) {
-        NessieChoiceRow("English", !czech, { session.emit("language", "en-GB") })
-        NessieChoiceRow("Čeština", czech, { session.emit("language", "cs") })
-    }
-}
-
-@Composable
-private fun FamilyMeSetup(session: PageSession, finished: Boolean) {
-    NessieSection(title = session.famHome("setup.me.title")) {
-        NessieListRow(
-            session.famHome(if (finished) "setup.me.finished" else "setup.me.unfinished"), titleLines = 4)
-        NessiePageMargin {
-            NessieButton(
-                session.famHome(if (finished) "setup.me.again" else "setup.me.finish"),
-                { session.open(FamilyPaths.SETUP) },
-                variant = if (finished) NessieButtonVariant.Secondary else NessieButtonVariant.Primary,
-                fullWidth = true,
-            )
-        }
-    }
-}
-
-/** Switching and signing out are the app's own: this screen only asks for them. */
-@Composable
-private fun FamilyMeAccount(session: PageSession, data: FamilyMeData) {
-    var confirming by remember { mutableStateOf(false) }
-    val invited = data.account.rows("uoaPendingInvites").any { it.text("interface") == "family" }
-    NessieSection(title = session.famHome("me.account.title")) {
-        if (session.route.teams.size > 1 || invited) {
-            NessieListRow(
-                data.viewer.teamName, leading = NessieRowLeading.Icon(NessieIconName.Team),
-                accessory = NessieRowAccessory.Chevron, onClick = { session.emit("team-picker") })
-        }
-        if (data.viewer.presentation != FamilyPresentation.Young) {
-            NessieListRow(
-                session.famHome("shell.sections.help"), accessory = NessieRowAccessory.Chevron,
-                onClick = { session.open(FamilyPaths.HELP) })
-        }
-        NessiePageMargin {
-            NessieButton(
-                session.famHome("me.account.signOut"), { confirming = true },
-                variant = NessieButtonVariant.Plain, fullWidth = true)
+                }
+                if (addressState == NessieSaveState.Failed) FamilyRefusalLine(session.fam("me.address.saveFailed"), inCard = true)
+            }
+            NessieSection(title = session.fam("me.language.title")) {
+                FamilyCardBlock {
+                    NessieSegmentedControl(
+                        // The language is the account's: the app saves it there and draws every screen in it.
+                        session.fam("me.language.title"), spoken, { if (it != spoken) session.emit("language", it) },
+                        listOf(NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")),
+                    )
+                }
+            }
+            if (!me.viewer.supervised) {
+                NessieSection(Modifier.testTag("family.me.connections"), title = session.fam("me.connections.title")) {
+                    FamilyAccounts(session)
+                }
+                FamilyCalendarSharing(session, "me.sharing", me.text("calendar.teamVisibility")) {
+                    write("calendar.teamVisibility", it, "me.sharing.saveFailed")
+                }
+            }
+            FamilyMeSetup(session, me)
+            FamilyMeAccount(session, me) { leaving = true }
         }
     }
     NessieConfirm(
-        confirming, session.copy("Sign out of this account?"), session.famHome("me.account.signOut"),
-        session.copy("Cancel"), { confirming = false; session.emit("logout") }, { confirming = false })
+        isPresented = leaving,
+        title = session.fam("me.account.signOut"),
+        confirmTitle = session.fam("me.account.signOut"),
+        cancelTitle = session.fam("parents.invite.cancel"),
+        onConfirm = {
+            leaving = false
+            session.emit("logout")
+        },
+        onDismiss = { leaving = false },
+        destructive = false,
+    )
+}
+
+/** "Setting up": the way back into the first steps, finished or not. */
+@Composable
+private fun FamilyMeSetup(session: PageSession, me: FamilyMe) {
+    val finished = FamilySetup.finished(me.settings["person.firstRun"] as? JSONObject ?: JSONObject(), me.viewer)
+    NessieSection(title = session.fam("setup.me.title")) {
+        NessieListRow(
+            session.fam(if (finished) "setup.me.again" else "setup.me.finish"),
+            subtitle = session.fam(if (finished) "setup.me.finished" else "setup.me.unfinished"),
+            leading = NessieRowLeading.Icon(
+                NessieIconName.Checklist, if (finished) NessieTone.Neutral else NessieTone.Accent),
+            accessory = NessieRowAccessory.Chevron,
+            onClick = { session.open(FamilyPaths.SETUP) },
+        )
+    }
+}
+
+/** The person's families, Help and signing out. Another family is one press away. */
+@Composable
+private fun FamilyMeAccount(session: PageSession, me: FamilyMe, leave: () -> Unit) {
+    NessieSection(Modifier.testTag("family.me.account"), title = session.fam("me.account.title")) {
+        if (me.families.size > 1) {
+            me.families.forEach { family ->
+                // The identity provider's own id stands in for a family never opened here.
+                val team = family.text("avatarTeamId").ifEmpty { family.text("teamId") }
+                val here = team == session.route.team || family.optBoolean("active")
+                NessieListRow(
+                    family.text("label"),
+                    leading = NessieRowLeading.Icon(NessieIconName.Home, if (here) NessieTone.Accent else NessieTone.Neutral),
+                    accessory = if (here) NessieRowAccessory.Check else null, isSelected = here,
+                    onClick = { if (!here) session.emit("switch-team", team) },
+                )
+            }
+        }
+        if (me.viewer.presentation != FamilyPresentation.Young) {
+            NessieListRow(
+                session.fam("shell.sections.help"), leading = NessieRowLeading.Icon(NessieIconName.CircleHelp),
+                accessory = NessieRowAccessory.Chevron, onClick = { session.open(FamilyPaths.HELP) },
+            )
+        }
+        NessieListRow(
+            session.fam("me.account.signOut"), leading = NessieRowLeading.Icon(NessieIconName.SignOut), onClick = leave,
+        )
+    }
+}
+
+/**
+ * Which chapters of the family's help a person is shown, and where each one opens
+ * (`admin/src/family/help/chapters.ts`).
+ */
+internal object FamilyHelp {
+    /**
+     * `id` is the heading on the website's help page and `key` the chapter's words in the app. A
+     * chapter with a `section` is listed only to a person who has that section in reach, and one
+     * for `grownUps` only to the grown-ups of a family.
+     */
+    class Chapter(val id: String, val key: String, val section: FamilyTab? = null, val grownUps: Boolean = false)
+
+    val chapters = listOf(
+        Chapter("starting", "starting", FamilyTab.Parents),
+        Chapter("who-is-in-a-family", "who"),
+        Chapter("what-parents-can-see", "parents"),
+        Chapter("about-helpers", "helpers", FamilyTab.Helpers),
+        Chapter("home", "home"),
+        Chapter("chat", "chat"),
+        Chapter("lists", "lists", FamilyTab.Lists),
+        Chapter("calendar", "calendar", FamilyTab.Calendar),
+        Chapter("notes", "notes", FamilyTab.Notes),
+        Chapter("the-safe", "safe", FamilyTab.Safe),
+        Chapter("keeping-children-safe", "safety", grownUps = true),
+        Chapter("me", "me"),
+        Chapter("plans", "plans", FamilyTab.Parents),
+    )
+
+    fun shown(viewer: FamilyViewer, menu: FamilyMenu): List<Chapter> = chapters.filter { chapter ->
+        (!chapter.grownUps || !viewer.supervised) && (chapter.section?.let(menu::holds) ?: true)
+    }
+
+    /** The website serves each language at its own address. */
+    fun page(chapter: Chapter, language: String): String {
+        val page = if (language.lowercase().startsWith("cs")) "/cs/napoveda" else "/help"
+        return "https://family.nessie.works$page#${chapter.id}"
+    }
+}
+
+/**
+ * `/family/help` — how Nessie Family works. Each chapter is a page of the family's website, opened
+ * in the phone's browser: the app shows none of it itself. A person is listed the chapters about
+ * what they can open.
+ */
+@Composable
+internal fun FamilyHelpPage(session: PageSession) {
+    val browser = LocalUriHandler.current
+    val chapters = readPage(session.route.owner, 0) {
+        val viewer = session.familyViewer()
+        FamilyHelp.shown(viewer, FamilyMenu.of(viewer, session.familyKeepsSafe(viewer)))
+    }.value.orEmpty()
+    val muted = LocalFamPalette.current.inkMuted
+    FamilyScreen(session, session.fam("help.title"), note = session.fam("help.subtitle")) {
+        FamilyStack {
+            FamRows(chapters, Modifier.testTag("family.help")) { chapter ->
+                FamRow(
+                    session.fam("help.chapters.${chapter.key}.title"),
+                    line = session.fam("help.chapters.${chapter.key}.line"), lines = 3,
+                    onClick = {
+                        runCatching { browser.openUri(FamilyHelp.page(chapter, session.copy.locale.toLanguageTag())) }
+                    },
+                    trailing = { NessieIcon(NessieIconName.ExternalLink, size = NessieIconSize.Sm, tint = muted) },
+                )
+            }
+            FamText(session.fam("help.opensSite"), FamType.Note, colour = muted)
+        }
+    }
 }

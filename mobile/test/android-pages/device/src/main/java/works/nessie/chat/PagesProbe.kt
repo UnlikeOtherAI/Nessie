@@ -143,7 +143,7 @@ class PagesProbe : ComponentActivity() {
                 }
             }
             val copy = words?.takeIf { it.launch == (path == "/launch") } ?: return@setContent
-            PagesTheme(copy, emptyMap()) {
+            PagesTheme(copy, family?.look.orEmpty()) {
                 Box(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface).safeDrawingPadding()) {
                     key(path) {
                         if (path == "/launch") {

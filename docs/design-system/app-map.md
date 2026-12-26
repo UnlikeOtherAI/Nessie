@@ -338,7 +338,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2354 TSX files)
+[Admin source map](admin-source-map.md) (2356 TSX files)
 
 ### web/src: 186 TSX files
 
@@ -354,22 +354,24 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 `web/src/pages/executor-sections/`: mechanism, operating, overview, parts, security
 `web/src/pages/new-business/`: coverage, funnel, handover, timeline
 `web/src/signed-in-teams/`: SignedInTeams, use-landing-teams
-### mobile/src: 37 TSX files
+### mobile/src: 38 TSX files
 
-`mobile/src/components/`: AndroidDock, AndroidPages, ComputerPairing, DictationSurface, DuoNativeTabRail, IphoneNativeTabBar, KeyboardSessionControl, NativeChannelsHome, NativeCreationMenu, NativeDictation, NativeLaunchSplash, NativeScreens, NativeShellFrame, NativeTeamPicker, PhoneKeyboard, PhoneKeyboardBluetooth, PhoneKeyboardLan
+`mobile/src/components/`: AndroidDock, AndroidPages, ComputerPairing, DictationSurface, DuoNativeTabRail, FamilyShellChrome, IphoneNativeTabBar, KeyboardSessionControl, NativeChannelsHome, NativeCreationMenu, NativeDictation, NativeLaunchSplash, NativeScreens, NativeShellFrame, NativeTeamPicker, PhoneKeyboard, PhoneKeyboardBluetooth, PhoneKeyboardLan
 `mobile/src/core/navigation/`: AndroidMoreSheet, AndroidScreenLayers, CoreShell, HoldScreen, IosScreens, ProjectTabPictures
 `mobile/src/core/services/`: AnnouncementNotice, installed
 `mobile/src/core/sign-in/screens/`: CodeScreen, CreateScreen, EntryFrame, EntryOverlay, FirstRunScreen, HomelessScreen, PasswordForm, ProviderButtons, SignedOutScreen, TeamPickerScreen
 `mobile/src/core/theme/`: ScreenTheme
 `mobile/src/i18n/`: native
-### packages: 87 TSX files
+### packages: 93 TSX files
 
 `packages/client-core/src/`: ApiClientProvider, QueryProvider
+`packages/family-ui/gallery/`: specimens
+`packages/family-ui/src/`: calendar, parts, shell, things
 `packages/mobile-ui/expo-gallery/`: App
 `packages/mobile-ui/src/actions/`: NessieButton, NessieMenu
 `packages/mobile-ui/src/charts/`: NessieArrangeGrid, NessieBarRows, NessieDonutChart, NessieGauge, NessieScatterChart, NessieSeriesChart, NessieSparkline, chartParts
 `packages/mobile-ui/src/containers/`: NessieCard, NessieDrawnPage, NessieMediaPlayer, NessieVectorImage
-`packages/mobile-ui/src/conversation/`: NessieMessage
+`packages/mobile-ui/src/conversation/`: NessieBubble, NessieMessage
 `packages/mobile-ui/src/gallery/`: Gallery, furniture
 `packages/mobile-ui/src/gallery/examples/`: AttachmentExample, ComplexExamples, ConversationExamples, DetailExamples, DiagramSpecimens, DrawnSpecimens, EmailCanvasExample, EmailExample, FormExamples, ListExamples, RecordsExample, SheetExample, VectorSpecimens, WorkflowExample
 `packages/mobile-ui/src/gallery/pages/`: ActionsPage, ChartSpecimens, ChartsPage, ContainersPage, FoundationsPage, InputsPage, ListsPage, MarkSamples, MediaSpecimens, ScreensPage, WritingSpecimens
@@ -401,4 +403,4 @@ Native source files are indexed separately. This is not a count of native screen
 `desktop/src-tauri/src/local_inference/`: direct_host.rs, identity.rs, origins.rs
 `desktop/src-tauri/src/telemetry/`: tests.rs
 
-[Mobile native source map](mobile-source-map.md) (3078 native source files)
+[Mobile native source map](mobile-source-map.md) (3047 native source files)

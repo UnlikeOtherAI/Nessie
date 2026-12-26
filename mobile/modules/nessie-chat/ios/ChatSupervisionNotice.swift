@@ -31,7 +31,7 @@ struct ChatSupervisionNotice: View {
       }
       if rule["guidanceForYou"].yes {
         found.append(family
-          ? familyHomeText("shell.memberRules.notice")
+          ? familyText("shell.memberRules.notice")
           : L("This team’s admins wrote guidance that agents here follow when they work for you."))
       }
       guard !Task.isCancelled, api.isActive else { return }
@@ -39,13 +39,13 @@ struct ChatSupervisionNotice: View {
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       // A supervised person is still told, when the rule itself could not be read.
-      lines = supervised ? [familyHomeText("shell.supervision.noticeFallback")] : []
+      lines = supervised ? [familyText("shell.supervision.noticeFallback")] : []
     }
   }
 
   /// Names the parents, or says "your parents" when they cannot be read.
   private func parentsLine() async -> String {
-    let fallback = familyHomeText("shell.supervision.noticeFallback")
+    let fallback = familyText("shell.supervision.noticeFallback")
     do {
       let users = try await api.get("/api/v1/identity/users").items
       let parents = users.filter {
@@ -56,7 +56,7 @@ struct ChatSupervisionNotice: View {
         .filter { !$0.isEmpty }.prefix(3)
       return names.isEmpty
         ? fallback
-        : familyHomeCount("shell.supervision.notice", names.count, ["names": familyList(Array(names))])
+        : familyCount("shell.supervision.notice", names.count, ["names": familyList(Array(names))])
     } catch {
       return fallback
     }

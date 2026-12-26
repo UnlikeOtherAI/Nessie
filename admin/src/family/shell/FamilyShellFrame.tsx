@@ -1,5 +1,6 @@
 import { useLayoutEffect, type ComponentType, type ReactNode } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
+import { PersonPictureContext } from '../../components/shared/person-picture'
 import { useAppViewport } from '../../navigation/app-viewport'
 import { useMobileLayout, useNavigationLayout } from '../../navigation/mobile-shell'
 import { SeededRoute, useShellRoutes } from '../../navigation/SeededRoute'
@@ -7,6 +8,7 @@ import { SHELL_MAIN_ID, SkipToContentLink } from '../../navigation/SkipToContent
 import { ToastProvider } from '../../providers/ToastProvider'
 import { PhoneNavigationViewport } from '../../layouts/admin-shell/PhoneNavigationViewport'
 import { TransientMenuProvider } from '../../layouts/admin-shell/TransientMenuContext'
+import { drawFamilyPerson } from './FamilyPersonPicture'
 import { FamilyRail } from './FamilyRail'
 import { FamilyTabBar } from './FamilyTabBar'
 import { useFamilyNavigation } from './useFamilyNavigation'
@@ -30,7 +32,7 @@ export const FamilyShellFrame = ({ layoutComponent }: { layoutComponent: Compone
   // A cold start seeds the screens beneath the landed route from the same table.
   const seed = (path: string): ReactNode => <SeededRoute pathname={path} routes={routes} />
   return (
-    <ToastProvider>
+    <PersonPictureContext.Provider value={drawFamilyPerson}><ToastProvider>
       <TransientMenuProvider>
         <SkipToContentLink />
         <div className="family-frame" data-family-shell="" data-family-view={presentation}
@@ -44,6 +46,6 @@ export const FamilyShellFrame = ({ layoutComponent }: { layoutComponent: Compone
           {mobileLayout ? <FamilyTabBar /> : null}
         </div>
       </TransientMenuProvider>
-    </ToastProvider>
+    </ToastProvider></PersonPictureContext.Provider>
   )
 }

@@ -84,7 +84,7 @@ export const DocumentsTab = ({ projectId }: { projectId: string }) => {
           ) : null}
           {error ? <p className="family-error" role="alert">{error}</p> : null}
           {documents.length === 0 ? (
-            <FamilyEmptyState body={t('documents.empty')} helper="clip" />
+            <FamilyEmptyState body={t('documents.empty')} />
           ) : (
             <ul aria-label={t('documents.label')} className="fsafe-rows">
               {documents.map((page) => (

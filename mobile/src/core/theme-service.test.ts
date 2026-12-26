@@ -39,12 +39,14 @@ const wearing = (theme?: string, focusModeEnabled = false): MeResponse => {
   return { ...me, user: { ...me.user, preferences: { ...me.user.preferences, theme, focusModeEnabled } } } as MeResponse
 }
 
-const setUp = async (me: MeResponse, { layout = IPHONE, chrome = DEFAULT_NATIVE_SHELL_PRESENTATION } = {}) => {
+const setUp = async (me: MeResponse, {
+  app = 'nessie' as 'nessie' | 'family', layout = IPHONE, chrome = DEFAULT_NATIVE_SHELL_PRESENTATION,
+} = {}) => {
   const module = new FakeSessionModule()
   const { report, messages } = faults()
   const store = new SessionStore(module, report)
   const look = new ShellChrome(chrome, DEFAULT_NATIVE_SHELL_PRESENTATION)
-  const navigation = new NavigationController({ app: 'nessie', layout, locale: 'en-GB', save: () => {} })
+  const navigation = new NavigationController({ app, layout, locale: 'en-GB', save: () => {} })
   module.prepare('restore', signedIn({ me }))
   await store.restore()
   const session = () => {
@@ -75,7 +77,7 @@ const setUp = async (me: MeResponse, { layout = IPHONE, chrome = DEFAULT_NATIVE_
     },
   }
   const watch = new ThemeWatch({
-    app: 'nessie', platform: 'ios', report, dark: () => device.dark,
+    app, platform: 'ios', report, dark: () => device.dark,
     onDark: changed => {
       device = { ...device, changed }
       return () => { device = { ...device, changed: () => {} } }
@@ -187,6 +189,16 @@ test('a picture somebody uploaded for the team stands before the one of its them
   assert.equal(second?.pathname, '/teams/team-1/avatar')
   assert.notEqual(second?.searchParams.get('v'), first?.searchParams.get('v'))
   assert.equal(read.filter(path => path.endsWith('/avatar')).length, 2)
+})
+
+test('the family app follows the device while its themes cannot be read', async () => {
+  const { answers, dark, header, rest, start } = await setUp(wearing(), { app: 'family' })
+  answers['/api/v1/identity/themes'] = () => new Response('', { status: 503 })
+  start()
+  assert.equal(header(), palettes.family.main)
+  await rest()
+  dark(true)
+  assert.equal(header(), palettes.familyDark.main)
 })
 
 test('light and dark follow the device at once', async () => {

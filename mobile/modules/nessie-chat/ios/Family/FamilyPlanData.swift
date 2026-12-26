@@ -1,16 +1,16 @@
 import Foundation
 import NessieUI
 
-/// The billing page's own words, kept under `billing.` in `FamilyHousehold.xcstrings`.
+/// The billing page's own words, kept under `billing.` in `Family.xcstrings`.
 func familyBillingText(_ key: String, _ values: [String: String] = [:]) -> String {
-  familyHouseText("billing." + key, values)
+  familyText("billing." + key, values)
 }
 
 /// A refusal the billing service names is said in its own words; anything else is the page's one line.
 func familyBillingError(_ error: Error) -> String {
   let code = (error as? ChatFailure)?.code ?? ""
   let key = "billing.errors." + code
-  let known = familyHouseText(key)
+  let known = familyText(key)
   if !code.isEmpty, known != key { return known }
   return familyRefusalText(error, familyBillingText("statement.actionError"))
 }
@@ -24,6 +24,13 @@ func familyBillingStale(_ error: Error) -> Bool {
 func familyBillingTime(_ text: String) -> String {
   guard let date = FamilyDay.instant(text) else { return text }
   return date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale()))
+}
+
+/// The wording the billing service writes its amounts in.
+func familyBillingLocale() -> String {
+  let language = chatLocale().language.languageCode?.identifier ?? "en"
+  guard language == "en" else { return ["cs", "de", "es", "fr", "it"].contains(language) ? language : "en-GB" }
+  return chatLocale().region?.identifier == "US" ? "en-US" : "en-GB"
 }
 
 enum FamilyPlanAPI {
@@ -68,7 +75,7 @@ final class FamilyPlanStore: ObservableObject {
       if case .loaded = capability, !DocsAPI.withdrawn(error) { return }
       overview = .loading
       addons = .loading
-      capability = .failed(familyHouseText("parents.plan.unavailable"))
+      capability = .failed(familyText("parents.plan.unavailable"))
     }
   }
 

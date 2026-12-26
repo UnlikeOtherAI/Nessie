@@ -17,7 +17,7 @@ internal enum class FamilyNotesShelf(val key: String) {
 }
 
 internal fun PageSession.famShelf(shelf: FamilyNotesShelf, key: String): String =
-    famHouse("notes.shelf.${shelf.key}.$key")
+    fam("notes.shelf.${shelf.key}.$key")
 
 /** A null family space: the family has no chat, and so no project, yet. */
 internal data class FamilyNotesSpaces(val family: String?, val mine: String) {
@@ -61,15 +61,15 @@ internal fun PageSession.familyNoteChanged(note: DocsPage): String {
     return when {
         !day.isBefore(today) -> {
             val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(copy.locale)
-            famHouse("notes.changed.today", "time" to time.format(whenChanged))
+            fam("notes.changed.today", "time" to time.format(whenChanged))
         }
         !day.isBefore(today.minusDays(6)) -> {
             val name = DateTimeFormatter.ofPattern("EEEE", copy.locale)
-            famHouse("notes.changed.day", "day" to name.format(whenChanged))
+            fam("notes.changed.day", "day" to name.format(whenChanged))
         }
         else -> {
             val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(copy.locale)
-            famHouse("notes.changed.date", "date" to date.format(whenChanged))
+            fam("notes.changed.date", "date" to date.format(whenChanged))
         }
     }
 }

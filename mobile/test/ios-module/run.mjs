@@ -1,7 +1,8 @@
-// Compiles every Swift file of the app's own modules for the iOS simulator against the real NessieUI,
-// without prebuilding the app. It compiles rather than type-checks: a missing `return` or a path through an
-// initialiser that sets nothing is only found after type-checking. ExpoModulesCore, WebRTC and the A2UI card
-// are stand-ins; linking, resources and those three still need the app build.
+// Compiles every Swift file of the app's own modules for the iOS simulator against the real NessieUI
+// and NessieFamilyUI, without prebuilding the app. It compiles rather than type-checks: a missing
+// `return` or a path through an initialiser that sets nothing is only found after type-checking.
+// ExpoModulesCore, WebRTC and the A2UI card are stand-ins; linking, resources and those three still
+// need the app build.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -22,6 +23,7 @@ try {
     '-emit-module-path', join(dir, name + '.swiftmodule'), ...files])
 
   emit('NessieUI', swiftIn(here('../../../packages/mobile-ui/ios/Sources/NessieUI/')))
+  emit('NessieFamilyUI', swiftIn(here('../../../packages/family-ui/ios/Sources/NessieFamilyUI/')))
   emit('ExpoModulesCore', [here('ExpoStandIn.swift')])
   emit('WebRTC', [here('WebRtcStandIn.swift')])
   emit('NessieVoiceCall', swiftIn(join(modules, 'nessie-voice-call/ios/')))

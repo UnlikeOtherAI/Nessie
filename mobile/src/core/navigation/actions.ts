@@ -70,6 +70,8 @@ export class ScreenActions {
     if (!this.touchable(key)) return
     switch (id) {
       case 'navigate': return host.navigation.open(value)
+      // The screen gives its place to another: a new chat to the chat it made.
+      case 'replace': return host.navigation.open(value, 'replace')
       case 'follow': return host.follow(value)
       case 'open-external': return (host.openExternal ?? host.follow)(value)
       case 'open-dictation': return host.openDictation?.()

@@ -6,13 +6,13 @@ import { useBillingInvoices } from '../facades/billing/useBillingInvoices'
 
 export const BillingInvoicesPage = () => {
   const { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead,
-    list, detail, billingMode,
+    list, detail, introduced, statedMode,
     invoices, downloading, downloadError, download, invoice, historyPending } = useBillingInvoices()
   return <section className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('invoices.title')} />
     <PageBody>
-        {billingMode && <p className="text-sm font-semibold">{t(`overview.${billingMode}`)}</p>}
-        <p className="text-sm text-[color:var(--tx2)]">{t('invoices.intro')}</p>
+        {statedMode && <p className="text-sm font-semibold">{t(`overview.${statedMode}`)}</p>}
+        {introduced && <p className="text-sm text-[color:var(--tx2)]">{t('invoices.intro')}</p>}
         {capability.isLoading && <Skeleton label={t('invoices.loading')} variant={selectedId ? 'detail' : 'list'} />}
         {capability.isError && <div role="alert">
           <p>{t('invoices.unavailable')}</p>

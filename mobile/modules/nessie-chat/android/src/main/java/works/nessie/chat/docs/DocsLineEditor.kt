@@ -18,6 +18,9 @@ internal class DocsWriting {
     var kinds by mutableStateOf<DocsKindChoice?>(null)
     var linking by mutableStateOf<DocsLinkTarget?>(null)
     var inserting by mutableStateOf<DocsInsertion?>(null)
+    /** The sheets about the page as a whole. */
+    var details by mutableStateOf(false)
+    var naming by mutableStateOf(false)
 
     /** Changes the runs of a line. [change] says where the caret then stands. */
     fun place(editor: DocsEditorSession, path: List<Int>, change: (MutableList<DocsInline>) -> Int) {

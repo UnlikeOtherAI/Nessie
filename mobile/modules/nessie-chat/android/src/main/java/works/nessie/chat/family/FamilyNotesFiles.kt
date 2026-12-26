@@ -18,7 +18,7 @@ internal fun FamilyNotesFiles(session: PageSession, pageId: String, writable: Bo
     val files = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.projRows(path) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && session.active()) {
-            actions.submit("family-note-file", session.famHouse("files.addFailed")) {
+            actions.submit("family-note-file", session.fam("files.addFailed")) {
                 val file = DocsPickedFile.of(context.contentResolver, uri)
                 session.upload(file.uri.toString(), file.name, file.mime, path)
                 actions.refresh()
@@ -26,18 +26,18 @@ internal fun FamilyNotesFiles(session: PageSession, pageId: String, writable: Bo
         }
     }
     NessieSheet(
-        title = session.famHouse("notes.note.files"), isPresented = true, onClose = close,
+        title = session.fam("notes.note.files"), isPresented = true, onClose = close,
         size = NessieSheetSize.Large,
     ) {
         actions.error?.let { FamilyRefusalLine(it) }
         val rows = files.value
         when {
             rows == null && files.failed -> NessieErrorState(
-                session.famHouse("files.attachmentsLoadError"), onRetry = { actions.refresh() },
+                session.fam("files.attachmentsLoadError"), onRetry = { actions.refresh() },
             )
             rows == null -> NessieSkeleton(variant = NessieSkeletonVariant.Detail)
             rows.isEmpty() -> NessieEmptyState(
-                session.famHouse("files.noAttachments"), icon = NessieIconName.Paperclip,
+                session.fam("files.noAttachments"), icon = NessieIconName.Paperclip,
             )
             else -> rows.forEach { file ->
                 key(file.id) {
@@ -49,7 +49,7 @@ internal fun FamilyNotesFiles(session: PageSession, pageId: String, writable: Bo
                         )
                         if (writable) {
                             NessieLink(
-                                session.famHouse("files.delete"), { removing = file },
+                                session.fam("files.delete"), { removing = file },
                                 icon = NessieIconName.Trash, destructive = true,
                             )
                         }
@@ -59,7 +59,7 @@ internal fun FamilyNotesFiles(session: PageSession, pageId: String, writable: Bo
         }
         if (writable) NessiePageMargin {
             NessieButton(
-                session.famHouse("files.addAttachment"), { picker.launch(arrayOf("*/*")) },
+                session.fam("files.addAttachment"), { picker.launch(arrayOf("*/*")) },
                 icon = NessieIconName.Upload, fullWidth = true,
                 isLoading = actions.busy == "family-note-file", enabled = actions.busy == null,
             )
@@ -68,13 +68,13 @@ internal fun FamilyNotesFiles(session: PageSession, pageId: String, writable: Bo
     val asked = removing
     NessieConfirm(
         isPresented = asked != null,
-        title = session.famHouse("files.deleteAttachmentQuestion"),
-        confirmTitle = session.famHouse("files.delete"),
-        cancelTitle = session.famHouse("files.cancel"),
-        message = session.famHouse("files.attachmentDeleteBody", "filename" to asked?.text("filename").orEmpty()),
+        title = session.fam("files.deleteAttachmentQuestion"),
+        confirmTitle = session.fam("files.delete"),
+        cancelTitle = session.fam("files.cancel"),
+        message = session.fam("files.attachmentDeleteBody", "filename" to asked?.text("filename").orEmpty()),
         onConfirm = {
             val file = asked ?: return@NessieConfirm
-            actions.submit("family-note-file-remove", session.famHouse("files.removeFailed")) {
+            actions.submit("family-note-file-remove", session.fam("files.removeFailed")) {
                 session.exchange("/api/v1/knowledge/attachments/${segment(file.id)}", "DELETE")
                 actions.refresh()
             }

@@ -3,8 +3,9 @@
 // capability stays shared with Nessie. See
 // docs/plans/2026-11-17-family-teams/native-apps.md for the full table and
 // what still has to be registered with Apple, Google, Firebase and UOA.
-const PAPER = '#fff7ec'
-const INK = '#0b172a'
+// The colours of `packages/family-ui/tokens/tokens.json` by day.
+const PAPER = '#ffffff'
+const INK = '#0f1217'
 
 module.exports = {
   id: 'family',
@@ -15,7 +16,7 @@ module.exports = {
   androidPackage: 'works.nessie.family',
   // The family app's own iOS build number; the shared marketing version stays
   // mobile/app.json's. Build 25 was the first device install.
-  iosBuildNumber: '27',
+  iosBuildNumber: '28',
   // EAS project @unlikeotherai/nessie-family, created by `eas init`.
   easProjectId: 'e7c17896-1da4-4af8-8f39-49ae765c63fd',
   // Recorded now, applied with the link routing in tranche N7.
@@ -26,9 +27,9 @@ module.exports = {
   chrome: {
     paper: PAPER,
     ink: INK,
-    muted: '#566074',
-    accent: '#0266fa',
-    accentStrong: '#0149b8',
+    muted: '#5b636f',
+    accent: '#0a5ef0',
+    accentStrong: '#0a5ef0',
   },
   icon: './assets/family/icon.png',
   adaptiveIcon: './assets/family/adaptive-icon.png',

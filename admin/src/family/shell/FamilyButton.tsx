@@ -1,15 +1,8 @@
 import type { ButtonHTMLAttributes } from 'react'
+import { FamButton } from '@nessie/family-ui'
 
-/**
- * The family's chunky rounded button. `primary` is the blue one with its
- * pressed edge; `quiet` is the outlined one beside it.
- */
-export const FamilyButton = ({ className, tone = 'primary', type = 'button', ...rest }:
-  ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'quiet' }) => (
-  <button
-    className={['family-button', className].filter(Boolean).join(' ')}
-    data-tone={tone}
-    type={type}
-    {...rest}
-  />
-)
+/** The family's button, as `@nessie/family-ui` draws it; `family-button` is the name the pages place it by. */
+export const FamilyButton = ({ className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  size?: 'regular' | 'compact'
+  tone?: 'primary' | 'strong' | 'quiet' | 'danger'
+}) => <FamButton className={['family-button', className].filter(Boolean).join(' ')} {...rest} />

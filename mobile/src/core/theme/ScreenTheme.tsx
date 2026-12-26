@@ -20,6 +20,7 @@ export function ScreenTheme({ palette, locale, children }: Props) {
     })
     const bar = applyPalette(builtInTheme(schemeForSurface(p.rail)).bar, {
       surface: p.rail, ink: p.railInk, inkMuted: p.railInk, link: p.railInk, surfacePressed: p.railPressed,
+      divider: p.railDivider,
     })
     return { content, bar, navigation: bar }
   }, [palette])
