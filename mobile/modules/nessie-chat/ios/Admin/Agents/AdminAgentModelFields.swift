@@ -227,6 +227,7 @@ struct AdminAgentModelPicker: View {
   @ObservedObject var form: AdminAgentForm
   let close: () -> Void
   @State private var search = ""
+  @State private var lending: AdminAgentOption?
 
   private var rows: [AdminAgentOption] { form.rows.filter { $0.matches(search) } }
 
@@ -241,10 +242,20 @@ struct AdminAgentModelPicker: View {
             option.title, detail: detail(option), isSelected: form.selected?.key == option.key,
             lockedReason: option.disabled ? "" : nil
           ) {
-            form.choose(option)
-            close()
+            if form.teamAgent, option.ownCodex { lending = option } else { pick(option) }
           }
         }
+      }
+      // Everyone's work with this agent will use the owner's own plan, so they say yes to that first.
+      .nessieConfirm(
+        adminText("settingsConnections.localInference.teamShare.ownTitle"),
+        isPresented: Binding(get: { lending != nil }, set: { if !$0 { lending = nil } }),
+        message: adminText(
+          "settingsConnections.localInference.teamShare.ownBody", ["computer": lending?.computer ?? ""]),
+        confirmTitle: adminText("settingsConnections.localInference.teamShare.ownConfirm"),
+        cancelTitle: adminText("settingsConnections.localInference.teamShare.cancel")
+      ) {
+        if let lending { pick(lending) }
       }
     }
     NessieSection {
@@ -255,6 +266,11 @@ struct AdminAgentModelPicker: View {
         session.open("/admin/personal/accounts?tab=ai")
       }
     }
+  }
+
+  private func pick(_ option: AdminAgentOption) {
+    form.choose(option)
+    close()
   }
 
   private func detail(_ option: AdminAgentOption) -> String {

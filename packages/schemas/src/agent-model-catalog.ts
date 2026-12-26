@@ -64,6 +64,11 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    */
   localCliEngine: LocalCliEngineSchema.optional(),
   teamCodex: z.literal(true).optional(),
+  /**
+   * The caller's own Codex sign-in, offered for a team agent they own. Choosing it takes their
+   * explicit yes (`ownPlanForTeam`): everyone's work with that agent then uses their plan.
+   */
+  ownCodex: z.literal(true).optional(),
   /** The computer a local model runs on, as its owner named it. */
   localComputerLabel: z.string().min(1).optional(),
 }).superRefine((value, context) => {
@@ -81,6 +86,9 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   }
   if (value.teamCodex && (value.source !== 'local' || value.localCliEngine !== 'codex')) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Team approval requires a computer Codex profile.' })
+  }
+  if (value.ownCodex && (value.teamCodex || value.source !== 'local' || value.localCliEngine !== 'codex')) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'An own Codex plan is a computer Codex sign-in.' })
   }
   if (!isLocal && (value.localInferenceHostId || value.localManifestDigest || value.localCliEngine)) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a local model may carry local host metadata.' })

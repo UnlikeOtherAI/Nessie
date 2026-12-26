@@ -196,6 +196,8 @@ export const useAgentAutosave = ({
       hostId: option.localInferenceHostId,
       manifestDigest: option.localManifestDigest,
       modelName: option.model,
+      // Only a team agent's owner is offered this, and the picker asked them first.
+      ...(option.ownCodex ? { ownPlanForTeam: true as const } : {}),
     })
     return prepared.bindingId
   }

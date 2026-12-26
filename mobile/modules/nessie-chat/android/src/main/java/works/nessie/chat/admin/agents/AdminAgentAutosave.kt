@@ -178,6 +178,8 @@ internal class AdminAgentAutosave(
             "/api/v1/inference/agents/" + segment(agent.id) + "/local-inference/prepare",
             agentBody(
                 "hostId" to option.key.host, "manifestDigest" to option.key.digest, "modelName" to option.key.model,
+                // Only a team agent's owner is offered this, and the picker asked them first.
+                *(if (option.ownCodex) arrayOf("ownPlanForTeam" to true) else emptyArray()),
             ),
         ).text("bindingId")
     }

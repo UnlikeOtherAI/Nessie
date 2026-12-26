@@ -1,14 +1,17 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-import { readTeamCodexApproval, teamCodexGrantsMatch, teamCodexPairingMatches } from './team-codex.js'
+import { ownCodexAllowsTeam, readTeamCodexApproval, teamCodexGrantsMatch,
+  teamCodexPairingMatches } from './team-codex.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
 
 /**
  * Whether a teammate's run may use the agent's local model: the agent is
  * team-visible in `teamId` and owned by the computer's custodian.
- * Local weights use the computer share. Codex instead needs two explicit
- * grants on the current binding. No computer ACL can authorize a personal plan.
+ * Local weights use the computer share. Codex instead needs the team's approval
+ * for shared inference, plus the owner's grant on the current binding: a named
+ * API profile lent on the computer, or their yes to this one agent using their
+ * own Codex plan. No computer ACL can authorize either.
  */
 export const localInferenceTeamShareAllows = async (db: Database, input: {
   agentId: string; hostId: string; organizationId: string; teamId: string
@@ -25,7 +28,7 @@ export const localInferenceTeamShareAllows = async (db: Database, input: {
   ])
   if (!agent?.ownerUserId || !host?.executorId || agent.ownerUserId !== host.custodianUserId) return false
   if (host.role === 'local_cli') {
-    if (!agent.localInferenceBindingId || host.pausedAt || host.cliWithdrawnAt
+    if (!agent.localInferenceBindingId
       || (input.bindingId && agent.localInferenceBindingId !== input.bindingId)) return false
     const binding = await db.agentLocalInferenceBinding.findFirst({ where: {
       id: agent.localInferenceBindingId, hostId: input.hostId, organizationId: input.organizationId,
@@ -34,6 +37,8 @@ export const localInferenceTeamShareAllows = async (db: Database, input: {
     if (!binding || !await teamCodexPairingMatches(db, { ...input, ownerUserId: agent.ownerUserId,
       executorId: host.executorId })) return false
     const live = input.preparedApproval === undefined ? await readTeamCodexApproval(db, input) : input.preparedApproval
+    if (ownCodexAllowsTeam(host, binding, live)) return true
+    if (host.pausedAt || host.cliWithdrawnAt) return false
     return teamCodexGrantsMatch(host, binding, live)
   }
   const executor = await db.executor.findFirst({ where: { id: host.executorId, organizationId: input.organizationId,

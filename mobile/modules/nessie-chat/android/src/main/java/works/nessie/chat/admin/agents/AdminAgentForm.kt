@@ -112,7 +112,7 @@ internal class AdminAgentForm(
         return all.filter { option ->
             when {
                 option.key.subscription.isNotEmpty() || option.source in personalSources -> false
-                option.cli.isNotEmpty() -> !modelOnly && option.teamCodex
+                option.cli.isNotEmpty() -> !modelOnly && (option.teamCodex || option.ownCodex)
                 else -> agent != null || !option.usesComputer
             }
         }
@@ -236,7 +236,8 @@ internal class AdminAgentForm(
         val chosen = selected
         if (agent == null || chosen == null || !chosen.usesComputer) return
         val reason = attempt { session.get(AdminAgentPath.agent(agent.id, "/availability")) }?.text("reason")
-        needsReselect = reason == "needs_reauthorization" || chosen.teamCodex && reason == "policy_denied"
+        needsReselect = reason == "needs_reauthorization" ||
+            (chosen.teamCodex || chosen.ownCodex) && reason == "policy_denied"
     }
 
     private fun modelWords(error: Exception): String = when (error.agentCode) {
@@ -286,11 +287,12 @@ internal class AdminAgentForm(
         if (policy.isNotEmpty()) body["toolPolicy"] = policy
         val tier = model.tier
         if (model.usesComputer) {
-            val mayHold = privateCreate || model.teamCodex
+            val lends = teamAgent && model.ownCodex
+            val mayHold = privateCreate || model.teamCodex || lends
             if (!mayHold || model.key.host.isEmpty() || model.key.digest.isEmpty()) return null
             body["executorModelSelection"] = mapOf(
                 "hostId" to model.key.host, "modelName" to model.key.model, "manifestDigest" to model.key.digest,
-            )
+            ) + if (lends) mapOf("ownPlanForTeam" to true) else emptyMap()
         } else if (tier != null) {
             val fits = thinkingOffer?.let { draft.thinking in AdminAgentThinking.offered(it) } == true
             body["modelTier"] = tier.wire

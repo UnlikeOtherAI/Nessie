@@ -160,8 +160,12 @@ extension AdminAgentForm {
       throw AdminAgentRefusal(words: adminText("settingsConnections.localInference.context.required"))
     }
     let path = "/api/v1/inference/agents/" + AdminAgentPath.part(agent.id) + "/local-inference/prepare"
-    let answer = try await session.post(
-      path, ["hostId": option.key.host, "manifestDigest": option.key.digest, "modelName": option.key.model])
+    var body: [String: Any] = [
+      "hostId": option.key.host, "manifestDigest": option.key.digest, "modelName": option.key.model,
+    ]
+    // Only a team agent's owner is offered this, and the picker asked them first.
+    if option.ownCodex { body["ownPlanForTeam"] = true }
+    let answer = try await session.post(path, body)
     return answer["bindingId"].text
   }
 

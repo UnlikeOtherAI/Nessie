@@ -13,7 +13,7 @@ export const createExecutorAgentRecord = async (
   prisma: PrismaClient,
   input: CreateAgentRecordInput,
   actor: AgentEditActor,
-  selection: Pick<PrepareLocalInferenceBindingInput, 'hostId' | 'modelName' | 'manifestDigest'>,
+  selection: Pick<PrepareLocalInferenceBindingInput, 'hostId' | 'modelName' | 'manifestDigest' | 'ownPlanForTeam'>,
   config: NessieConfig, deps: PersonalInferenceAuthorityDeps = {},
 ) => {
   if (!input.visibility || !actor.teamId || input.ownerUserId !== actor.userId

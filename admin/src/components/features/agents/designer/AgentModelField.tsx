@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +9,7 @@ import { runsOnLine } from '../../model-tiers/tier-copy'
 import { tierOfOption } from '../../model-tiers/tier-options'
 import { ModelCombobox } from './ModelCombobox'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
+import { OwnPlanDialog } from './OwnPlanDialog'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
 import { Notice } from '../../../primitives/Notice'
@@ -74,6 +76,7 @@ export const AgentModelField = ({
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
+  const [lending, setLending] = useState<AgentModelOption | null>(null)
   const unavailable = Boolean((model || provider) && !selected)
   const personalPlan = provider === 'executor/chatgpt'
   const visibleError = personalPlan ? undefined : error
@@ -89,11 +92,13 @@ export const AgentModelField = ({
         highlighted={streaming}
         id={id}
         onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
-        onSelect={onSelect}
+        onSelect={(option) => { if (teamAgent && option.ownCodex) setLending(option); else onSelect(option) }}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
         value={selected}
       />
+      <OwnPlanDialog option={lending} onCancel={() => setLending(null)}
+        onConfirm={(option) => { setLending(null); onSelect(option) }} />
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} residency={residency} /> : null}
       {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)

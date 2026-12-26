@@ -594,6 +594,10 @@
     "requestsAtOnce": "Požadavky najednou",
     "teamShare": {
       "codex": "Codex běží na počítači {{computer}}. Požadavky se účtují připojenému projektu OpenAI.",
+      "own": "Codex na počítači {{computer}} odpovídá celému týmu v rámci vašeho vlastního tarifu, včetně práce, kterou tento agent začne sám. Požadavky i odpovědi putují k OpenAI pod vaším účtem.",
+      "ownTitle": "Povolit tomuto agentovi váš tarif Codex?",
+      "ownBody": "Agenta pak může na váš vlastní tarif používat celý tým a poběží na něj i práce, kterou agent začne sám. Čerpá to vaše limity a požadavky i odpovědi putují k OpenAI pod vaším účtem. Agent odpovídá, jen když je počítač {{computer}} zapnutý.",
+      "ownConfirm": "Použít můj tarif Codex",
       "warning": "Pokud model odeberete nebo nahradíte, může ho znovu připojit jen vlastník počítače.",
       "stops": "Agent přestane odpovídat, dokud nevyberete jiný model.",
       "remove": "Odebrat model",

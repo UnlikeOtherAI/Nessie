@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Put a team agent on your own Codex",
+  "changes": [
+    "If you own a team agent, you can choose your own Codex on your computer as its model. Nessie asks you first, because everyone’s work with that agent, and the work it starts by itself, then counts towards your plan.",
+    "Your team has to be enabled for shared inference first. UnlikeOtherAI does that for each team.",
+    "It covers that one agent only. Choosing another model, removing the model or handing the agent to somebody else ends it.",
+    "Claude Code and other personal connections still answer private agents only."
+  ]
+}

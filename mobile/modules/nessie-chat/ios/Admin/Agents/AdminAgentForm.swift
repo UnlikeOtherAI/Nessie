@@ -162,7 +162,7 @@ extension AdminAgentForm {
     guard teamAgent else { return all }
     return all.filter { option in
       if !option.key.subscription.isEmpty || ["subscription", "personal_plan"].contains(option.source) { return false }
-      if !option.cli.isEmpty { return !modelOnly && option.teamCodex }
+      if !option.cli.isEmpty { return !modelOnly && (option.teamCodex || option.ownCodex) }
       return agent != nil || !option.usesComputer
     }
   }
@@ -268,7 +268,8 @@ extension AdminAgentForm {
   private func checkComputer() async {
     guard let agent, let selected, selected.usesComputer else { return }
     let reason = try? await session.get(AdminAgentPath.agent(agent.id, "/availability"))["reason"].text
-    needsReselect = reason == "needs_reauthorization" || selected.teamCodex && reason == "policy_denied"
+    needsReselect =
+      reason == "needs_reauthorization" || (selected.teamCodex || selected.ownCodex) && reason == "policy_denied"
   }
 
   private static func modelWords(_ error: Error, _ session: AdminSession) -> String {
@@ -317,12 +318,14 @@ extension AdminAgentForm {
     let policy = AdminAgentToolPolicy.build(toolCatalog?.tools ?? [], draft.tools)
     if !policy.isEmpty { body["toolPolicy"] = policy }
     if selected.usesComputer {
-      guard privateCreate || selected.teamCodex, !selected.key.host.isEmpty, !selected.key.digest.isEmpty else {
-        return nil
-      }
-      body["executorModelSelection"] = [
+      let lends = teamAgent && selected.ownCodex
+      guard privateCreate || selected.teamCodex || lends, !selected.key.host.isEmpty, !selected.key.digest.isEmpty
+      else { return nil }
+      var choice: [String: Any] = [
         "hostId": selected.key.host, "modelName": selected.key.model, "manifestDigest": selected.key.digest,
       ]
+      if lends { choice["ownPlanForTeam"] = true }
+      body["executorModelSelection"] = choice
     } else if let tier = selected.tier {
       let fits = thinkingOffer.map { AdminAgentThinking.offered(by: $0).contains(draft.thinking) } ?? false
       body["modelTier"] = tier.rawValue

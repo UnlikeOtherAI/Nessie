@@ -65,10 +65,9 @@ export async function prepareLocalInferenceSelectionAuthority(prisma: PrismaClie
     userId: input.editorUserId })).status !== 'allowed') throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
     organizationId: input.organizationId, custodianUserId: input.editorUserId, revokedAt: null },
-      select: { role: true, cliEngine: true, cliProfileId: true } })
+      select: { role: true, cliEngine: true } })
   if (!host) throw new Error('CHATGPT_HOST_UNAVAILABLE')
-  const teamApproval = host.role === 'local_cli' && host.cliEngine === 'codex' && host.cliProfileId
-    && input.teamId && source.scope
+  const teamApproval = host.role === 'local_cli' && host.cliEngine === 'codex' && input.teamId && source.scope
     ? await readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null
   const hostReceipt = host.role === 'chatgpt' ? input.config && input.teamId
     ? await preparePersonalInferenceHostPrincipal(prisma, { config: input.config, hostId: input.hostId,

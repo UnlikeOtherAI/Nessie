@@ -129,11 +129,13 @@ export const useAgentConfigForm = ({
     return choices.filter(option => {
       if (option.modelSubscriptionId || option.source === 'subscription'
         || option.source === 'personal_plan') return false
-      if (option.localCliEngine) return !modelOnly && option.teamCodex === true
+      if (option.localCliEngine) return !modelOnly && (option.teamCodex === true || option.ownCodex === true)
       return isEdit || !modelOptionUsesExecutor(option)
     })
   }, [allModelOptions, isEdit, modelOnly, agent, funding, teamAgent])
-  const choosableModels = useMemo(() => choosableModelOptions(modelOptions), [modelOptions])
+  // Lending your own plan to a team agent is a person's yes, so the assistant is never offered it.
+  const choosableModels = useMemo(() => choosableModelOptions(modelOptions)
+    .filter(option => !(teamAgent && option.ownCodex)), [modelOptions, teamAgent])
   // Simple setup's cards: the offered tiers, as the choices this person may actually make here.
   const capabilityChoices = useMemo(
     () => (modelOnly ? [] : capabilityOptions(offers ?? [], modelOptions)),
@@ -191,7 +193,7 @@ export const useAgentConfigForm = ({
   const availability = useAgentAvailability(agent?.id, isEdit && localSelection)
   // Re-enabling the team in UOA rotates its grant without changing the computer's model digest.
   const localNeedsReselect = isEdit && localSelection && (availability.data?.reason === 'needs_reauthorization'
-    || selectedModel?.teamCodex === true && availability.data?.reason === 'policy_denied')
+    || (selectedModel?.teamCodex || selectedModel?.ownCodex) && availability.data?.reason === 'policy_denied')
   // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
     ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
@@ -231,11 +233,13 @@ export const useAgentConfigForm = ({
     setSaveError(null)
     try {
       const toolPolicy = buildToolPolicy(toolCatalog.options, state.tools)
-      if (localSelection && ((!privateCreate && !selectedModel.teamCodex) || !selectedModel.localInferenceHostId
+      const lent = selectedModel.teamCodex || selectedModel.ownCodex
+      if (localSelection && ((!privateCreate && !lent) || !selectedModel.localInferenceHostId
         || !selectedModel.localManifestDigest)) return null
       const modelSelection = localSelection ? {
         executorModelSelection: { hostId: selectedModel.localInferenceHostId!,
-          modelName: selectedModel.model, manifestDigest: selectedModel.localManifestDigest! },
+          modelName: selectedModel.model, manifestDigest: selectedModel.localManifestDigest!,
+          ...(teamAgent && selectedModel.ownCodex ? { ownPlanForTeam: true as const } : {}) },
       } : selectedTier ? {
         modelTier: selectedTier,
         thinking: thinkingLevel ? storedThinking(thinkingView(thinkingLevel, state.thinking).value) : null,

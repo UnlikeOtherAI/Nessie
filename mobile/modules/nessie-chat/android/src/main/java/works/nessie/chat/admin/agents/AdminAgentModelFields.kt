@@ -251,6 +251,7 @@ private fun ConnectedAccounts(session: AdminSession, before: () -> Unit = {}) {
 private fun AdminAgentModelPicker(form: AdminAgentForm, close: () -> Unit) {
     val session = form.session
     var search by remember { mutableStateOf("") }
+    var lending by remember { mutableStateOf<AdminAgentOption?>(null) }
     val rows = form.rows.filter { it.matches(search) }
     NessiePageMargin {
         NessieSearchField(search, { search = it }, placeholder = session.adminText("agents.designer.searchModels"))
@@ -263,8 +264,10 @@ private fun AdminAgentModelPicker(form: AdminAgentForm, close: () -> Unit) {
             NessieChoiceRow(
                 option.title(session), form.selected?.key == option.key,
                 {
-                    form.save.choose(option)
-                    close()
+                    if (form.teamAgent && option.ownCodex) lending = option else {
+                        form.save.choose(option)
+                        close()
+                    }
                 },
                 detail = agentJoined(
                     option.detail(session),
@@ -275,4 +278,19 @@ private fun AdminAgentModelPicker(form: AdminAgentForm, close: () -> Unit) {
         }
     }
     NessieSection { ConnectedAccounts(session, close) }
+    // Everyone's work with this agent will use the owner's own plan, so they say yes to that first.
+    NessieConfirm(
+        isPresented = lending != null,
+        title = session.adminText("settingsConnections.localInference.teamShare.ownTitle"),
+        message = session.adminText(
+            "settingsConnections.localInference.teamShare.ownBody", "computer" to lending?.computer.orEmpty(),
+        ),
+        confirmTitle = session.adminText("settingsConnections.localInference.teamShare.ownConfirm"),
+        cancelTitle = session.adminText("settingsConnections.localInference.teamShare.cancel"),
+        onConfirm = {
+            lending?.let { form.save.choose(it) }
+            close()
+        },
+        onDismiss = { lending = null },
+    )
 }
