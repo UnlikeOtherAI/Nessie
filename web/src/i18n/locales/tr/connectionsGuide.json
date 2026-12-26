@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Yöneticiler, şirketin ajanları için neyi bağladığına, insanların hangi uygulamaları bağlayabileceğine ya da bağlamak zorunda olduğuna ve ajanların hangi bağlı araçları kullanabileceğine karar verir. Bu sayfa bu işleri anlatır. Kendiniz için bir hizmet bağlamak için bkz. <connectApp>Uygulamalarda bir hizmet bağlayın</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> → <strong>Şirket bağlantıları</strong>: paylaşılan posta kutuları, tarayıcının ana sayfası ve kilitli uygulamalar. Yalnızca kuruluş sahipleri ve yöneticileri.",
+      "<strong>Yönetici</strong> → <strong>Apps</strong>: bir uygulamayı kilitleyin ya da zorunlu kılın.",
+      "<strong>Yönetici</strong> → <strong>Gelişmiş</strong> → <strong>Araç kaydı</strong>: araçları onaylayın ya da devre dışı bırakın. Yalnızca kuruluş sahipleri ve yöneticileri."
+    ]
+  },
+  "company": {
+    "title": "Şirketin neyi bağladığını görün",
+    "text": [
+      "<strong>Hesaplar</strong> altında <strong>Şirket bağlantıları</strong>, üzerinde çalıştığınız ekibin hesaplarını ve tüm kuruluşun hesaplarını listeler. Her satır hesabın kime ait olduğunu söyler."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Şirket bağlantıları</strong> bölümünü açın.",
+      "Sayfasını açmak için bir hesap seçin.",
+      "Hangi ajanların onunla çalışabileceğini seçmek için <strong>Erişimi olan ajanlar</strong>’ı, bir ajanı adım adım test etmek için <strong>Erişimi kontrol et</strong>’i ve hesap kaldırılsaydı neyin çalışmayı durduracağını görmek için <strong>Kullanıldığı yer</strong>’i kullanın."
+    ],
+    "after": [
+      "Başka bir ekibin bağlantılarını görmek için o ekibe geçin. Bir bağlantı çalışmayı bırakırsa bkz. <repair>bir hizmeti onarın ya da bağlantısını kesin</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Paylaşılan bir posta kutusu bağlayın",
+    "text": [
+      "Paylaşılan posta kutusu, ekibin zaten kullandığı support@ ya da hello@ gibi bir adrestir. Ajanlar onu okur ve doğrudan oradan yanıt verir; hiçbir şey Nessie’ye kopyalanmaz."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Şirket bağlantıları</strong> bölümünü açın ve ekibiniz için <strong>Paylaşılan posta kutuları</strong>’nı bulun.",
+      "Posta kutusu adresini girin ve devam edin. Nessie posta sunucusu ayarlarını bulur. Sağlayıcıyla oturum açın ya da istediği parolayı ya da uygulamaya özel parolayı girin.",
+      "Listede yeni posta kutusunu açın ve onu kullanabilecek ajanları açın."
+    ],
+    "after": [
+      "Bir ajanın ayrıca kendi araç listesinde posta araçlarının açık olması gerekir. Bir posta kutusuna erişim, kullanabileceği posta kutusunu belirtir; araç anahtarı ise posta kutularını hiç kullanıp kullanamayacağını belirtir.",
+      "Nessie’nin sağladığı bir şirket e-posta adresi başka yerde ayarlanır; bkz. <emailAddresses>Şirket e-posta adresleri</emailAddresses>. Gmail ve Drive hesapları için bkz. <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Bulut tarayıcısının ana sayfasını ayarlayın",
+    "text": [
+      "Bulut tarayıcısını Nessie sağlar; bağlanacak bir hesap yoktur. <strong>Şirket bağlantıları</strong> bölümündeki <strong>Tarayıcı</strong> bölümü, bulut tarayıcılarının bağlı olup olmadığını ve fiyat belirlenmişse bir dakikanın ne kadara geldiğini söyler."
+    ],
+    "steps": [
+      "<strong>Tarayıcı</strong> bölümünde <strong>Tüm kuruluş için ana sayfa</strong> ya da ekibiniz için ana sayfayı bulun.",
+      "Herkese açık bir web adresi girin. Bir ajan başka bir yere gitmeden önce tarayıcı orada açılır. Üst düzeyi izlemek için alanı boş bırakın."
+    ],
+    "after": [
+      "Tarayıcı süresi önceden ödenmiş kredilerle ödenir; bkz. <billing>Credits and billing</billing>. Bir ajanla tarayıcı kullanmak için bkz. <browsers>Tarayıcılar</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Bir uygulamayı kilitleyin",
+    "text": [
+      "Üyeler kilitli bir uygulamayı kendileri bağlayamaz. Zaten bağlı olan hesaplar, biri onları kaldırana kadar çalışmaya devam eder."
+    ],
+    "steps": [
+      "<strong>Apps</strong> bölümünü açın, uygulamayı açın ve <strong>Yönet</strong>’e gidin.",
+      "<strong>Kuruluşum için kilitle</strong> düğmesine basın ve onaylayın."
+    ],
+    "after": [
+      "Kilitlediğiniz uygulamalar, <strong>Şirket bağlantıları</strong> üzerinde <strong>Kilitli uygulamalar</strong> altında listelenir; kilidi orada açabilirsiniz. Nessie’yi işleten kişiler de üzerindeki her kuruluş için bir uygulamayı kilitleyebilir ve kilidi yalnızca onlar kaldırabilir.",
+      "Kuruluşunuz için engellendiği yazan bir uygulama hiç bağlanamaz."
+    ]
+  },
+  "required": {
+    "title": "Bir uygulamayı zorunlu kılın",
+    "text": [
+      "Her kişiden zorunlu bir uygulamayı kendi hesabıyla bağlaması istenir. Bir ekibin sahipleri ve yöneticileri uygulamayı kendi ekipleri için zorunlu kılabilir. Kuruluş sahipleri ve yöneticileri uygulamayı tüm kuruluş ya da bir proje için de zorunlu kılabilir."
+    ],
+    "steps": [
+      "<strong>Apps</strong> bölümünü açın ve uygulamayı açın.",
+      "Uygulamanın zaten bir hesabı varsa <strong>Hesaplar</strong>’ı açın. Yoksa <strong>Connect for you</strong> düğmesine basın ve <strong>Kim kullanabilir</strong> ayarını <strong>Yalnızca siz</strong> olarak bırakın.",
+      "<strong>Tüm ekip için zorunlu</strong>, <strong>Tüm kuruluş için zorunlu</strong> ya da <strong>Bir proje için zorunlu</strong> seçeneğini açın. Proje için önce projeyi seçin.",
+      "İsterseniz <strong>Öncelik</strong>’i değiştirin. Düşük numaralar önce listelenir."
+    ],
+    "after": [
+      "Anahtar hemen kaydedilir; uygulamayı kendiniz bağlayıp bağlamamanızdan bağımsız olarak. Nessie’ye yerleşik uygulamalar zorunlu kılınamaz.",
+      "Zorunlu bir uygulamayı bağlamamış bir kişi oturum açtığında ya da sayfayı yeniden yüklediğinde, her uygulamanın yanında <strong>Bağlan</strong> düğmesi bulunan <strong>Gerekli işlemler</strong> görür. Kapatabilir, ama bunu yeniden görür. Proje gereksinimi o projenin üyelerine ulaşır. Misafirlere sorulmaz."
+    ]
+  },
+  "registry": {
+    "title": "Araç kaydına göz atın",
+    "text": [
+      "Kayıt, bir ajana verilebilecek her aracı listeler: Nessie’nin sunduklarını, bağlı uygulamalardan gelenleri ve eşleştirilmiş bir oturumdan gelenleri."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Gelişmiş</strong> → <strong>Araç kaydı</strong> bölümünü açın.",
+      "Listeyi <strong>Tümü</strong>, <strong>Yerleşik</strong>, <strong>Özel</strong>, <strong>Apps</strong> ve <strong>Oturum</strong> sekmeleriyle, durum filtresiyle ya da <strong>Araçları ara</strong> ile daraltın.",
+      "Ne yaptığını ve hangi ajanların kullanabileceğini okumak için bir araç seçin."
+    ]
+  },
+  "approve": {
+    "title": "Bağlı bir aracı onaylayın ya da devre dışı bırakın",
+    "text": [
+      "Bir ekip, proje ya da kuruluş için bağlanmış bir uygulamadan gelen araç, herhangi bir ajan onu çağırmadan önce inceleme bekler. Uygulama bir aracın yaptığını sonra değiştirirse yeniden bekler. Yerleşik araçlar burada incelenmez."
+    ],
+    "steps": [
+      "Kayıtta, durum filtresinden <strong>İnceleme bekliyor</strong> seçeneğini seçin.",
+      "Bir aracı açın, ne yaptığını okuyun ve <strong>Onayla</strong> ya da <strong>Devre dışı bırak</strong> düğmesine basın.",
+      "Birkaçına birden karar vermek için listede onlara işaret koyun, <strong>Seçili araçları incele</strong> düğmesine basın, ardından <strong>Seçilenleri onayla</strong> ya da <strong>Seçilenleri devre dışı bırak</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Onaylamadan önce her aracın ne yaptığını kontrol edin. Bazıları veri değiştirebilir ya da silebilir. Devre dışı bırakılmış bir aracı hiçbir ajan çağıramaz. Bir uygulamanın <strong>Yönet</strong> sekmesi, yeni yeteneklerini incelemeyi de önerir."
+    ]
+  },
+  "agents": {
+    "title": "Hangi ajanların bir araca sahip olacağını seçin",
+    "text": [
+      "Bir aracı onaylamak, onu her zaman bir ajana vermez. Bundan sonra ne yapacağınız, aracın sayfasında <strong>Ajan erişimi</strong> altında ne yazdığına bağlıdır."
+    ],
+    "items": [
+      "Araç varsayılan olarak kapalıysa, ona sahip olması gereken her ajanın satırını açın. Bir satırı kapatmak yalnızca o izni alır.",
+      "Aksi halde aracı, her ajanın kendi sayfasında diğer araçlarıyla birlikte seçin. Bkz. <agentAccess>Bir ajana erişim verin</agentAccess>."
+    ],
+    "after": [
+      "Bir uygulamanın sayfası, onu kimin kullanabileceğini <strong>Erişimi olan ajanlar</strong> altında gösterir. Kişisel Asistan, uygun olduğu her yerleşik aracı her zaman alır."
+    ]
+  },
+  "overrides": {
+    "title": "Bir ekibin kendisi için neyi ayarladığını görün",
+    "text": [
+      "<strong>Yönetici</strong> → <strong>Teams</strong> bölümünü açın, ekibi açın ve <strong>Overrides</strong>’ı seçin. Ekip için geçerli değerleri gösterir; buna <strong>Bağlı posta kutuları</strong>, <strong>Tarayıcı erişimi</strong> ve <strong>Ana sayfa</strong> dahildir. Her satır, ayarın değiştirildiği sayfayı açar. Sekme yalnızca çalıştığınız ekip için doldurulur. Bkz. <teams>Ekipler ve kuruluşunuz</teams>."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "İnceleme bekliyor",
+        "meaning": "Araç bir yöneticiyi bekliyor. Henüz hiçbir ajan onu çağıramaz."
+      },
+      {
+        "term": "Aktif",
+        "meaning": "Araç onaylanmıştır ya da Nessie ile birlikte gelir. Ona verilen bir ajan onu çağırabilir."
+      },
+      {
+        "term": "Devre dışı",
+        "meaning": "Hiçbir ajan aracı çağıramaz."
+      },
+      {
+        "term": "Kilitli",
+        "meaning": "Üyeler uygulamayı kendileri bağlayamaz. Mevcut hesaplar çalışmaya devam eder."
+      },
+      {
+        "term": "Zorunlu",
+        "meaning": "Gereksinimin ulaştığı her kişiden kendi hesabını bağlaması istenir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Şirket bağlantıları, şirketin oturum açtığı hesaplardır. Apps ise bağlanabilecek hizmetlerin kataloğudur.",
+      "Başka bir ekibin bağlantıları, o ekibe geçene kadar gösterilmez.",
+      "Bir uygulamayı zorunlu kılmak, onu kimse adına bağlamaz: herkes kendi hesabıyla oturum açar."
+    ]
+  }
+}

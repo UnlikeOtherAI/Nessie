@@ -120,6 +120,8 @@ test('send_message links the acting user\'s pending image upload to its new mess
     },
   }])
   assert.match(result.outputPreview, /attachmentsLinked=1/)
+  assert.match(result.outputPreview, /agentDecisionQueued=false/)
+  assert.doesNotMatch(result.outputPreview, /agentsNotified=/)
   assert.equal(published.length, 1, 'the attachment-bearing message is announced')
 })
 

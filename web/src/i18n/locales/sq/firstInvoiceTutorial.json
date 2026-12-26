@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të krijoni një biznes hidraulik, Kettle Lane Plumbing, do t’i faturoni Marigold Café £120 për zëvendësimin e një rubineti, do t’i dërgoni PDF-në me email dhe do të regjistroni pagesën. Në fund keni një faturë të lëshuar me paratë e alokuara në të.",
+      "Shembulli është një biznes i vetëpunësuar në Mbretërinë e Bashkuar, që nuk është i regjistruar për TVSH, me një klient në Mbretërinë e Bashkuar. Nëse biznesi juaj është i regjistruar për TVSH ose klienti juaj është jashtë vendit, lexoni <countryRules>çfarë mbulojnë rregullat e vendit</countryRules> para se të filloni. TVSH-ja standarde e Mbretërisë së Bashkuar kërkon një politikë të momentit tatimor që Financat ende nuk e mund ta regjistrojnë. Financat kontrollojnë atë që futni; nuk japin këshilla tatimore, prandaj përgjigjuni me atë që është e vërtetë për biznesin tuaj."
+    ],
+    "items": [
+      "Një ekip që ka Financat, por ende pa subjekt biznesi. Financat po testohen me një numër të kufizuar ekipesh.",
+      "Leje nga një administrator i platformës, e dhënë te Rregullat e qasjes, për të menaxhuar subjektet e biznesit, lëshuesit, draftet e faturave, faturat dhe pagesat e marra. Pronari ose administratori i ekipit nuk i ka këto si parazgjedhje. Shihni <access>kush mund të përdorë librat</access>.",
+      "Një <businesses>regjistrim biznesi</businesses> për Marigold Café dhe një <contacts>regjistrim personi</contacts> për kontaktin tuaj aty, me adresë email, te <strong>Klientët</strong>.",
+      "Një <mailboxes>kuti postare e ndarë me ekipin</mailboxes> te <strong>Mail</strong>.",
+      "Një klient që ka pranuar të marrë faturat me email. Financat e pyesin këtë, dhe përndryshe nuk e lëshojnë këtë faturë.",
+      "Koha për ta dërguar faturën në ditën që e datoni. Financat e numërojnë atë ditë sipas UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Konfiguroni biznesin tuaj",
+    "steps": [
+      "Hapni <strong>Financat</strong>. Lexoni <terms>Kushtet e Financave</terms> deri në fund, shenjoni të katër deklaratat dhe zgjidhni <strong>Prano & vazhdo</strong>. Nëse i keni pranuar më parë, Financat hapen menjëherë.",
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Subjektet e biznesit</strong> dhe zgjidhni <strong>Shto subjekt biznesi</strong>. Shkruani <strong>Kettle Lane Plumbing</strong> te <strong>Emri i subjektit</strong>, zgjidhni <strong>Mbretëria e Bashkuar</strong> te <strong>Shteti</strong> dhe <strong>Vetëpunësues</strong> te <strong>Lloji i subjektit</strong>, më pas zgjidhni <strong>Ruaj subjektin</strong>. Biznesi shfaqet në listë.",
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Lëshuesi dhe numërimi</strong> dhe zgjidhni <strong>Plotëso nga subjekti i biznesit</strong>. Te <strong>Detajet e biznesit</strong>, shtoni <strong>Rreshti i adresës 1</strong>, <strong>Qyteti</strong>, <strong>Kodi postar</strong> dhe <strong>Detajet e kontaktit të lëshuesit</strong>. Te <strong>Taksat dhe rregullat</strong>, kontrolloni që <strong>Regjistrimi për TVSH</strong> thotë <strong>Nuk je i regjistruar për TVSH</strong>, shkruani datën nga e cila është e vërtetë te <strong>Statusi i TVSH-së i vlefshëm nga</strong> dhe zgjidhni <strong>Pa datë mbarimi</strong>. Te <strong>Pamja & logoja</strong>, shkruani llogarinë tuaj te <strong>Detajet bankare dhe të pagesës</strong>, më pas <strong>14</strong> te <strong>Ditët e parazgjedhura të pagesës</strong> dhe <strong>Pagesa e duhur brenda 14 ditësh</strong> te <strong>Kushtet e parazgjedhura të pagesës</strong>. Zgjidhni <strong>Ruaj detajet e lëshuesit</strong>. Nessie shfaq <strong>Regjistruar nga Financat.</strong>",
+      "Te skeda <strong>Numërimi</strong>, zgjidhni <strong>Faturë</strong> si <strong>Lloji i dokumentit</strong>, shkruani <strong>INV-</strong> te <strong>Parashtesa e numrit</strong> dhe <strong>1</strong> te <strong>Numri i parë</strong>, më pas zgjidhni <strong>Krijo serinë e numërimit</strong>. Seria shfaqet në listë."
+    ]
+  },
+  "draft": {
+    "title": "2. Hartoni faturën",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Faturat</strong> dhe zgjidhni <strong>Faturë e re</strong>. Te skeda <strong>Palët</strong>, zgjidhni <strong>Zgjidh kë të faturohet</strong>, përzgjidhni Marigold Café dhe zgjidhni <strong>Kopjo emrin aktual në këtë draft</strong>. Plotësoni <strong>Rreshti i adresës 1</strong>, <strong>Qyteti</strong>, <strong>Kodi postar</strong> dhe <strong>Kodi i shtetit</strong> (<strong>GB</strong>). Pastaj zgjidhni <strong>Zgjidh kontaktin e dërgesës</strong>, përzgjidhni kontaktin tuaj dhe klikoni butonin <strong>Përdor</strong> që tregon adresën e tyre email.",
+      "Te skeda <strong>Dokumenti</strong>, kontrolloni që monedha është <strong>GBP</strong>, data e synuar e lëshimit është sot, data e skadimit është 14 ditë më vonë dhe kushtet e pagesës janë plotësuar. Te skeda <strong>Rreshtat</strong>, zgjidhni <strong>Shto rresht</strong> dhe shkruani <strong>Replace kitchen tap</strong>, sasinë <strong>1</strong>, çmimin për njësi <strong>120.00</strong> dhe zbritjen <strong>0</strong>. Zgjidhni <strong>Pa llogaritje takse</strong>."
+    ],
+    "after": [
+      "Nuk ka buton Ruaj. Draftet ruhen vetë sapo fushat e kërkuara janë të vlefshme, dhe mesazhi mbi të thotë <strong>U ruajt te Financat.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Lëshojeni dhe dërgojeni",
+    "text": [
+      "Lëshimi ka kontrollet e veta. Numri rezervohet së pari, dhe fatura konsiderohet e lëshuar pasi Financat kanë një regjistrim që e keni dërguar në datën e lëshimit."
+    ],
+    "steps": [
+      "Zgjidhni <strong>Shqyrto faturën e ruajtur</strong>. Zgjidhni <strong>Serinë e numërimit</strong> tuaj dhe përgjigjuni pyetjeve, duke lënë bosh ato opsionale: të dy shtetet <strong>Mbretëria e Bashkuar (GB)</strong>, lloji i marrësit <strong>Biznes</strong>, lloji i furnizimit <strong>Shërbime</strong>, statusi i furnizimit <strong>E përfunduar</strong>, trajtimi i zbritjes <strong>Asnjë</strong>, pagesa e kryer më parë <strong>Jo</strong> dhe sot si <strong>Data e furnizimit</strong>. Zgjidhni <strong>Tjetra</strong>: trajtimi tatimor <strong>Brenda vendit, jo i regjistruar për TVSH</strong>, statusi i identifikuesit tatimor <strong>Nuk është caktuar</strong> (kafeja në këtë shembull nuk ka), baza për datën e skadimit <strong>Data e rënë dakord</strong>, marrëveshja për dokumentin elektronik <strong>Po</strong> dhe sot si <strong>Data e planifikuar e disponueshmërisë së klientit</strong>. Zgjidhni <strong>Tjetra</strong>, shkruani <strong>Fundi i periudhës kontabël</strong> për periudhën tuaj aktuale dhe <strong>Jo</strong> për një mbajtje ligjore, më pas zgjidhni <strong>Kontrollo këto fakte</strong>.",
+      "Zgjidhni <strong>Përgatit dokumentin e numëruar</strong>, më pas <strong>Hap përgatitjen e numëruar</strong>. Zgjidhni <strong>Shkarko PDF-në e fiksuar</strong> dhe kontrolloni. Faqja thotë se numri është rezervuar dhe lëshimi është në pritje.",
+      "Zgjidhni <strong>Dërgo PDF-në me email</strong>, përzgjidhni kutinë postare të ekipit, zgjidhni <strong>Shqyrto emailin</strong> dhe më pas <strong>Dërgo email</strong>. Nessie thotë se serveri i postës e pranoi emailin dhe Financat e ruajtën dërgimin. Nëse në vend të kësaj ofron <strong>Regjistro dërgimin</strong>, zgjidheni atë.",
+      "Zgjidhni <strong>Përfundo lëshimin</strong>, më pas <strong>Konfirmo lëshimin</strong>. Zgjidhni <strong>Hap dokumentin e lëshuar</strong>. Fatura tani shfaqet te <strong>Të gjitha të lëshuara</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Regjistroni pagesën",
+    "text": [
+      "Bëjeni këtë kur £120 arrijnë në bankën tuaj. Regjistrimi nuk zhvendos asnjë para."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Pagesat e marra</strong> dhe zgjidhni <strong>Regjistro paratë e marra</strong>. Zgjidhni Marigold Café me <strong>Zgjidh debitorin</strong>, shkruani <strong>Marigold Café</strong> te <strong>Kush pagoi në të vërtetë</strong>, më pas <strong>120.00</strong>, <strong>GBP</strong> dhe datën kur mbërritën paratë. Zgjidhni <strong>Zgjidh dëshminë</strong>, shkruani referencën nga deklarata juaj bankare, zgjidhni <strong>Përdor këtë referencë</strong>, më pas <strong>Shqyrto regjistrimin</strong> dhe <strong>Konfirmo regjistrimin</strong>.",
+      "Zgjidhni <strong>Hap pagesën</strong>, më pas <strong>Alokoje te një faturë</strong>. Zgjidhni faturën tuaj, shkruani <strong>120.00</strong> dhe datën, lëshoni bosh pjesën e kontestuar, më pas zgjidhni <strong>Shqyrto regjistrimin</strong> dhe <strong>Konfirmo regjistrimin</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Pagesa nuk tregon asgjë të mbetur te <strong>Në dispozicion për alokim ose kthim</strong>, dhe fatura juaj shfaqet te <strong>Financat</strong> › <strong>Faturat</strong> › <strong>Të gjitha të lëshuara</strong>."
+    ],
+    "items": [
+      "Nëse faktet refuzohen ose lëshimi nuk është i disponueshëm, kontrolloni që data e lëshimit, data e furnizimit dhe data e planifikuar e disponueshmërisë janë sot, që të dyja adresat janë të plota dhe që datat e statusit të TVSH-së janë plotësuar. Më pas kontrolloni <access>lejet tuaja</access>. Më shumë te <issue>përgatitja dhe lëshimi</issue>.",
+      "Nëse <strong>Dërgo PDF-në me email</strong> mungon ose është bllokuar, shkarkoni fillimisht PDF-në e fiksuar, kontrolloni që drafti kishte një kontakt dërgese me adresë email dhe që ekipi ka një kutì postare të përbashkët, dhe dërgoni në datën e lëshimit. Shihni <email>dërgimin e PDF-së me email</email>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<credits>Krijoni një kredit ose anuloni një faturë</credits> nëse diçka në të ishte e gabuar.",
+      "<overdue>Shihni çfarë është për t’u paguar dhe çfarë ka vonuar</overdue>.",
+      "<booksTutorial>Mbani një libër arkë dhe kontrollojeni me bankën</booksTutorial>."
+    ]
+  }
+}

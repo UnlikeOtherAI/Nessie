@@ -226,6 +226,16 @@
         "<strong>Dijanjostika tar-retro bbażata fuq traċċi</strong><br/>Eżamina fejn l-għodod qed jfallu l-aktar, loops ta’ retry ripetuti u l-impatt qabel/wara tar-regoli",
         "<code>nessie_retro_run_traces</code>",
         "Qari<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sessjonijiet tal-kodiċi</strong><br/>Aqra sessjonijiet T3, ibda u organizza ħjut, u itlob li timporta l-istorja T3 ta' qabel. L-approvazzjoni, ir-reġistrazzjoni u l-konferma fuq il-kompjuter jibqgħu f'idejk",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Qari / Kitba<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Elenka l-builds tat-tim u aqra wieħed minnhom. Persuna b'kontroll biss tista' twaqqaf build, fuq il-paġna tiegħu f'Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Qari<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Eżempju: iċċekkja u aġġusta proġett minn Claude Code jew Codex",

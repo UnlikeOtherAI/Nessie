@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { AgentAccessScope } from '@prisma/client'
 import type { FastifyRequest } from 'fastify'
 import { ImapError, ImapSession } from '@nessie/agent-mail'
-import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
+import { AT_REST_SECRET_PURPOSE, createUoaHumanAdmission, sealSecret } from '@nessie/runtime'
 import { clearConnectors, registerConnector, type CommunicationsConnector } from '@nessie/comms-connect'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
@@ -83,7 +83,11 @@ async function pairedChannels(t: test.TestContext, f: MetaFixture, onClose: (clo
   const config = { ...original.config, api: {
     ...original.config.api, rateLimit: {}, mcpAliasOrigins: [],
   } } as typeof original.config
-  const deps = { ...original, config, requireActorContext: (request: FastifyRequest) => request.actorContext ?? null }
+  const deps = {
+    ...original, config, requireActorContext: (request: FastifyRequest) => request.actorContext ?? null,
+    // Sync now asks this for the signed-in manager's current access, as the server does.
+    humanAuthority: createUoaHumanAdmission(prisma, { settings: null, uoaConfigured: false }),
+  }
   registerGlobalAuthHook(app, {
     config, prisma,
     rateLimiter: { guard: async () => ({ allowed: true }) } as never,

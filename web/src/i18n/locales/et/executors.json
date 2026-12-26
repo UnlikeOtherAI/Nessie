@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Kirjutused lähevad koopiasse ja ainult inimene rakendab need",
       "draft": "Agent ei kirjuta kunagi sinu failidesse. <code>file.write</code> loob piiratud kopeerimisel-kirjutamise puu Nessie Computeri enda olekukataloogi alla, seotuna käitusega, ja selle käitu hilisemad lugemised ja loetelud näevad mustandit. Külalistöö, kaasa arvatud kodeerimisseansid, kasutab sama kopeerimisel-kirjutamise ajutist ala.",
-      "promote": "Mustandi rakendamine tegelikule töölauale on üks toiming — <code>workspace.promote</code> — ja see on ainus hosti kirjutamine süsteemis. Sellel ei ole mudelile suunatud skeemi üldse: ükski agent, assistent ega väljakutsuja antud tee ei saa muuta mustandit hosti kirjutamiseks. Selle asemel avab inimene <strong>Sinu üle vaadatud mustandid</strong>, vajutab <strong>Vaata rakendamine üle</strong> ja kinnitab oma praeguse parooliga. Server kontrollib siis kinnitatud ülevaatuse räsi, manifesti räsi, algset käitust, kasutajat ja agenti, autoriseerimise revisjoni, toimingu loa ja aktiivset kohalikku poliitikat enne käsu loomist. Masinas ehitab Nessie Computer manifesti ise uuesti ja keeldub räsist, mis on muutunud — nii et pärast ülevaatust tehtud muudatus ei saa ülevaatuse heakskiidu varjus sisse pääseda.",
+      "promote": "Mustandi rakendamine päris töökeskkonda on üks toiming — <code>workspace.promote</code> — ja see on süsteemis ainus hosti kirjutamine. Sellel ei ole mudelile suunatud skeemi üldse: ükski agent, assistent ega kutsuja antud tee ei saa mustandit muuta hosti kirjutamiseks. Selle asemel avab inimene <strong>Sinu üle vaadatud mustandid</strong>, vajutab <strong>Vaata üle ja rakenda</strong> ning kinnitab oma praeguse parooliga. Server kontrollib seejärel kinnitatud ülevaatuse digesti, manifesti digesti, algset käivitust, kasutajat ja agenti, volituse versiooni, toimingu luba ja aktiivset kohalikku poliitikat, enne kui käsu loob. Arvutis koostab Nessie Computer manifesti ise uuesti ja keeldub digestist, mis on muutunud — nii ei pääse ülevaatuse järel tehtud muudatus ülevaatuse kinnitusega kaasa.",
       "apply": "Rakendamine ise põhineb kirjeldajal ja logitakse. Natiivne abiline saab töölauajuure ja mustandi juba avatud kataloogi kirjeldajatena, mitte teedena; ta kontrollib iga komponenti ilma järgimata toiminguteta, keeldub sümboolsetest linkidest, kõvadest linkidest, eriliste failide ja mount-ületustest ning hoiab kõik-või-taasta päevikut, nii et krahh kas lõpetab valideeritud manifesti või taastab originaali enne, kui miski muu käivitub."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Mida operaator annab ja kuidas ta selle tagasi võtab",
       "exact": "Arvuti kasutamise luba ei ole üks lüliti. Agent saab toimingut kutsuda ainult siis, kui tal on luba <em>just selle</em> arvuti ja <em>just selle</em> toimingu jaoks, <em>ja</em> tavaline loogiline tööriistapoliitika lubab seda, <em>ja</em> käituse ulatus sobib, <em>ja</em> masina enda kohalik poliitika seda lubab. Ühele arvutile toimingu andmine ei anna seega luba teisel ja miski ei ulatu kaugemale, kui masina omanik lubab.",
       "immediate": "Agendi ligipääs ja jagamine jõustuvad mõlemad kohe lehel endal, ilma kinnitusjätkuta, parooliküsimuseta või värske autentimise sammuta. Arvuti vahekaardil <strong>Agendid</strong> lülitab haldaja agendi ligipääsu masinale sisse või välja otse; vahekaardil <strong>Inimesed</strong> annavad nad inimesele Võib kasutada või Admin või laiendavad kasutust projektile või kõigile praeguses meeskonnas samamoodi. Sinu enda isiklikus assistendi vestluses — ainult seal, mitte kunagi jagatud kanalis, ajastatud töös ega teise agendi käitusel — võib assistent selle asemel koostada agendi ligipääsu või ülesandemuudatuse, mis postitab kinnitusekaardi selles vestluses; midagi ei muutu, kuni vajutad sellel Luba ligipääs, ja vestlustekst ei ole kunagi kinnitus.",
-      "password": "Kaks muudatust nõuavad siiski, et sisestaksid oma praeguse parooli uuesti kinnituse hetkel: assistendi koostatud ülesanne, mis annab masina inimesele, mitte agendile; ja püsipoliitika, mis lubab kolleegidel selles käske alustada omaniku nimel, ilmne piletitöö poliitika. Arvuti ühendamise katkestamine või eemaldamine ei nõua kumbagi tahtlikult, sest hädapidurit ei tohi kunagi olla raskem kätte saada kui seda, mida ta peatab. Ülevaadatud mustandi rakendamine nõuab seda alati. Auditijälg salvestab tegutseva inimese ja assistendi osaluse eraldi.",
+      "password": "Kahel juhul peab kinnitamise hetkel praeguse parooli uuesti sisestama: kui assistent määrab masina inimesele (mitte agendile) ja kui ülevaadatud mustand rakendatakse. Masina ühenduse katkestamine või eemaldamine seda tahtlikult ei nõua, sest hädaseiskamise nupp ei tohi olla raskem kättesaadav kui see, mida ta peatab. Auditilogi salvestab tegutseva inimese ja assistendi osaluse eraldi.",
       "states": "Arvuti liigub läbi väikese selge olekute komplekti:",
       "lifecycle": "Ava arvuti lehel <strong>Turn off or remove</strong>. Uue töö peatamiseks kasuta <strong>Turn off for now</strong> ja jätkamiseks <strong>Turn on</strong>. <strong>Disconnect</strong> lõpetab ühendamise. <strong>Remove from Nessie</strong> eemaldab arvuti ka loendist. Kui peatasid selle arvutis, jätka seal."
     }
@@ -258,6 +258,46 @@
       "Ava rida, et näha <strong>Overview</strong>-d, arvuti ühenduse olekut ja võimalusi. Seansside leidmiseks kõigi arvutite seast kasuta päises valikut <strong>Sessions</strong>.",
       "Projekti arvutite puhul ava projekti <strong>Settings</strong> › <strong>Computers</strong>. Kui kohaliku kausta muudatus vajab heakskiitu, kasuta loendi kohal valikut <strong>Review edits</strong>.",
       "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Kontrolli ja nimeta arvuti ümber",
+    "text": [
+      "Igal arvutil on oma leht vahekaartidega <strong>Ülevaade</strong>, <strong>Agendid</strong>, <strong>Inimesed</strong>, <strong>Sessions</strong> ja <strong>Tegevus</strong> ning <strong>Sünkrooni</strong>, kui näed dokumendi sünkroonimist. Lehe ülaosas näed, kas arvuti on võrgus, selle operatsioonisüsteemi, viimast nähtud aega ja seda, kuidas seda kasutada saab."
+    ],
+    "steps": [
+      "Ava arvuti jaotisest <strong>Arvutid</strong>.",
+      "Ümbernimetamiseks vajuta lehe ülaosas nime, kirjuta uus nimi ja kinnita. Arvuti nime saavad muuta ainult selle arvuti administraatorid.",
+      "Loe vahekaardil <strong>Ülevaade</strong> jaotist <strong>Just praegu</strong>: arvuti olekut ja seda, mitu sessiooni töötab. <strong>Vaata sessioone</strong> avab need.",
+      "Loe jaotist <strong>Nessies seatud</strong>, et näha nime, <strong>Agendid, kes seda tohivad kasutada</strong> ja <strong>Kes seda kasutada saab</strong>. Administraatorid saavad neid muuta nuppudega <strong>Vali agendid</strong> ja <strong>Change</strong>.",
+      "Loe jaotist <strong>Arvutis seatud</strong> koos arvuti nimega, et näha, mis masinal endal on lubatud: <strong>Kaustad, mida agendid võivad lugeda</strong>, <strong>Programmid, mida agendid võivad käivitada (käsurea tööriistad)</strong>, <strong>Rakendused, mida agendid võivad kasutada</strong> ja <strong>Selles arvutis töötav tehisintellekt</strong>. Neid muudad Nessie Computeris sellel masinal, mitte Nessies, ja loendeid näevad ainult arvuti administraatorid."
+    ],
+    "after": [
+      "Nessie Desktopis pakub arvuti, mida kasutad, ka valikut <strong>Käivita või peata Nessie Computer sellel seadmel</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Vaata, mida arvuti on teinud",
+    "steps": [
+      "Ava arvuti ja vali <strong>Tegevus</strong>.",
+      "Jaotises <strong>Ootab teie kinnitust</strong> vali <strong>Vaata muudatused üle</strong>, et näha muudatusi, mida agent tegi ühe sinu kausta koopias. Sinu päris failid jäävad samaks, kuni need kinnitad.",
+      "Jaotises <strong>Hiljuti</strong>, mida näevad arvuti administraatorid, loe, mis on käivitatud: <strong>Brauser sinu Chrome'is</strong>, <strong>Kodeerimissessioon</strong> või <strong>Töö kaustade koopiates</strong>, ning kas see alustab, töötab, on lõpetatud, ebaõnnestunud, kaotas ühenduse või vajab vaatamist.",
+      "Vali <strong>Ava vestlus</strong>, et näha, kust töö tellimus tuli."
+    ]
+  },
+  "localApps": {
+    "title": "Kasuta arvutis kohalikke rakendusi",
+    "text": [
+      "Kohalikud rakendused on arvutis olevad muud programmid, mis pakuvad agentidele tööriistu, näiteks Kelpie, T3 Code ja tööriistaserverid, mis on Claude Codele või Codexile juba seadistatud ja töötavad masinal endal. Uuesti ühendatud meeskonnal on iga paigaldatud kohalik rakendus sisse lülitatud, kuni keegi selle välja lülitab. Varem ühendatud meeskond säilitab ainult selle, mille omanik nimetas. Arvuti pakub kuni kaheksat rakendust."
+    ],
+    "steps": [
+      "Masina Nessie Computeris ava <strong>Juurdepääs</strong> › <strong>Kohalikud rakendused</strong> ja lülita välja kõik, mida agendid ei tohiks kasutada.",
+      "Nessies näevad administraatorid arvuti vahekaardil <strong>Ülevaade</strong>, millised kohalikud rakendused on saadaval ja millised pole paigaldatud või ei käivitunud.",
+      "Vestluses vali <strong>Käivita arvutis</strong>. Vali <strong>Agent</strong>, määra <strong>Mida see tohib teha</strong> väärtuseks <strong>Kohalikud rakendused selles arvutis</strong>, vali <strong>Arvuti</strong>, kirjuta <strong>Juhis</strong> ja vali <strong>Alusta arvuti käivitust</strong>.",
+      "Kui agendil on kohalikud rakendused, näitab sõnumikast arvuti nime ja aega, millal need lõpevad. Vali <strong>Lõpeta</strong>, et peatada varem."
+    ],
+    "after": [
+      "Agent hoiab kohalikke rakendusi sinu hilisemate sõnumite jaoks selles vestluses alles. See lõpeb, kui valid <strong>Lõpeta</strong>, pärast kahte tundi kasutamata olekut või kokku kaheteistkümne tunni möödumisel, või kui arvuti lülitatakse välja, ühendus katkeb või sinu juurdepääs võetakse ära. Nuppu <strong>Lõpeta</strong> näeb ainult see, kes käivituse alustas. Programmi enda seaded jäävad arvutisse ja Nessie saab ainult rakenduse nime."
     ]
   }
 }

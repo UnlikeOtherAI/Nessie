@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Jūsu uzņēmumam var būt savi tālruņa numuri Nessie īsziņām, zvaniem vai abiem. Klientu īsziņas var nonākt Clients iesūtnē vai aģentam, un aģents var atbildēt uz zvaniem."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> › <strong>Tālruņu numuri</strong> ir trīs cilnes: <strong>Numuri</strong>, <strong>Lietojumprogrammas</strong> un <strong>Zvani</strong>, augšā ar <strong>Pievienot numuru</strong>. Tas ir paredzēts organizācijas īpašniekiem un administratoriem.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › jūsu komanda › <strong>Tālruņu numuri</strong> uzskaita izvēlētās komandas numurus un to, kas atbild uz katru no tiem.",
+      "Zvani, kuros piedalījāties, ir sadaļā <strong>Mani zvani</strong> sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>.",
+      "Lai lasītu un atbildētu uz īsziņām Clients, pievienojiet numuru kā kanālu. Skatiet <channels>Klientu kanāli</channels>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Personai, kas pievieno numuru, jābūt organizācijas īpašniekam vai administratoram.",
+      "Jūsu Nessie serverim vajag savienojumu ar SMS pakalpojumu sniedzēju. Ja tāda nav, ekrānā tas tiek pateikts, un to var iestatīt tas, kas pārvalda serveri.",
+      "Sagatavojiet uzņēmuma, kas būs numura īpašnieks, juridisko nosaukumu, reģistrācijas numuru un adresi, kā arī dokumentus, ko valsts prasa.",
+      "Komandas numura īsziņas un zvanus maksā no komandas iepriekš apmaksātajiem kredītiem. Skatiet <billing>Kredīti un norēķini</billing>."
+    ]
+  },
+  "add": {
+    "title": "Pievienot numuru",
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Tālruņu numuri</strong> un nospiediet <strong>Pievienot numuru</strong>.",
+      "Izvēlieties valsti sadaļā <strong>No kuras valsts numuram jābūt?</strong> Valstis, kurām vajadzīga vietējā adrese vai kuru noteikumi nav apstiprināti, parādās, kad ieslēdzat <strong>Rādīt visas valstis</strong>. Ja uzņēmums jau ir pieteicies, to var izvēlēties sadaļā <strong>Juridiskais uzņēmums</strong>.",
+      "Ja valsts piedāvā izvēli, izvēlieties zvanus, īsziņas vai abus, pēc tam <strong>Numura tipu</strong>: <strong>Mobilais</strong>, <strong>Vietējais</strong>, <strong>Nacionālais</strong> vai <strong>Bezmaksas</strong>. <strong>Numuru priekšskatījums</strong> rāda līdz trim piemēriem. Tie nav rezervēti. Nospiediet <strong>Nākamais</strong>.",
+      "Aizpildiet uzņēmuma datus un augšupielādējiet dokumentus, ko valsts prasa. Katrs fails ir PDF, JPEG vai PNG līdz 5 MB. Jūsu atbildes tiek saglabātas, kamēr strādājat.",
+      "Ja tiek prasīta identitātes pārbaude, pabeidziet to. Skatiet tālāk sadaļu par identitāti.",
+      "Ievadiet <strong>Pieteikuma kontakta e-pastu</strong> un nospiediet <strong>Iesniegt pieteikumu</strong>. Pakalpojumu sniedzējs sūta statusa paziņojumus uz šo adresi.",
+      "Kad pieteikums ir apstiprināts, izvēlieties savu numuru vai numurus. Katram var dot nosaukumu, ja vēlaties, izvēlieties uzņēmuma adresi, ja numuram tā ir vajadzīga, un pārbaudiet mēneša cenu.",
+      "Nospiediet pogu, kurā redzams, cik numuru pievienojat un mēneša cena, tad maksājiet. Katrs numurs ir atsevišķs mēneša maksājums."
+    ],
+    "after": [
+      "Ja cenas neparādās, izvēlieties sava organizācijas norēķinu reģionu, kad Nessie to jautā."
+    ]
+  },
+  "status": {
+    "title": "Sekojiet savam pieteikumam",
+    "text": [
+      "Atveriet <strong>Admin</strong> › <strong>Tālruņu numuri</strong> › <strong>Lietojumprogrammas</strong> un atveriet pieteikumu. Kamēr pakalpojumu sniedzējs to pārskata, varat iziet. Nospiediet <strong>Pārbaudīt statusu</strong>, lai jautātu vēlreiz. Lai pārtrauktu pieteikumu, izvēlieties <strong>Atcelt pieteikumu</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Melnraksts",
+        "meaning": "Vēl nav iesniegts. Varat turpināt, kur apstājāties."
+      },
+      {
+        "term": "Iesniegts vai Tiek pārskatīts",
+        "meaning": "Pakalpojumu sniedzējs to pārskata."
+      },
+      {
+        "term": "Provizoriski apstiprināts",
+        "meaning": "Pārskatīšana nav pabeigta. Pirms izvēlaties numuru, pagaidiet, kamēr statuss kļūst par Apstiprināts."
+      },
+      {
+        "term": "Nepieciešama rīcība",
+        "meaning": "Kaut kas jālabo. Atveriet pieteikumu, mainiet to, ko prasa, un iesniedziet vēlreiz."
+      },
+      {
+        "term": "Apstiprināts",
+        "meaning": "Varat izvēlēties numuru."
+      },
+      {
+        "term": "Beidzies",
+        "meaning": "Apstiprinājums ir beidzies. Jautājiet tam, kas pārvalda jūsu Nessie serveri."
+      },
+      {
+        "term": "Atcelts",
+        "meaning": "Slēgts. Varat sākt jaunu pieteikumu tam pašam uzņēmumam un valstij."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Pārbaudiet pārstāvja identitāti",
+    "text": [
+      "Dažos pieteikumos persona, kas pārstāv uzņēmumu, tiek lūgta pierādīt, kas viņa ir, sadaļā <strong>Pārbaudiet pārstāvja identitāti</strong>. Šī pārbaude ir atsevišķa no pieteikuma apstiprināšanas."
+    ],
+    "steps": [
+      "Sagatavojiet pieprasīto oriģinālo dokumentu un izmantojiet ierīci ar kameru.",
+      "Nospiediet <strong>Sākt identitātes pārbaudi</strong>.",
+      "Nospiediet <strong>Atvērt šajā ierīcē</strong> vai noskenējiet kodu ar citu ierīci.",
+      "Sekojiet pakalpojumu sniedzēja norādījumiem un izlasiet tā piekrišanas paziņojumu, pirms kaut ko kopīgojat.",
+      "Atgriezieties Nessie un nospiediet <strong>Pārbaudīt statusu</strong>. Pakalpojumu sniedzēja lapas aizvēršana vēl nenozīmē, ka esat pārbaudīts."
+    ],
+    "after": [
+      "Saite beidzas. Ja tā notiek, nospiediet <strong>Saņemt jaunu pārbaudes saiti</strong>. Nedalieties ar saiti ne ar vienu."
+    ]
+  },
+  "team": {
+    "title": "Piešķiriet numuru komandai un iestatiet ziņojumus",
+    "text": [
+      "Numurs pieder vienai komandai. Kad atverat numuru, kam nav komandas, kamēr ir izvēlēta komanda, Nessie to piešķir šai komandai un pēc tam pats iestata ziņojumus. Kamēr tas notiek, lapā tiek rādīts <strong>Sagatavojam jūsu numuru</strong>, un process turpinās, ja jūs aizejat.",
+      "Ja iestatīšana apstājas ar ziņojumu, nospiediet <strong>Turpināt iestatīšanu</strong>. Līdz iestatīšana ir pabeigta, numuram redzams <strong>Nepieciešama iestatīšana</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Izvēlieties, kura numurs tas ir",
+    "text": [
+      "Ar izvēlētu numura komandu atveriet numuru un izvēlieties sadaļā <strong>Kam pieder šis numurs?</strong>: <strong>Komandas numurs</strong>, <strong>Mans personīgais numurs</strong> vai <strong>Cita komandas biedra numurs</strong>. Lai personīgo numuru nodotu citam, vispirms padariet to atkal par komandas numuru."
+    ]
+  },
+  "answering": {
+    "title": "Izvēlieties, kas atbild uz īsziņām un zvaniem",
+    "steps": [
+      "Ar izvēlētu numura komandu atveriet numuru.",
+      "Sadaļā <strong>Kur jānonāk ienākošajām īsziņām?</strong> izvēlieties <strong>Klientu iesūtne</strong> vai aģentu. Personīgs numurs piedāvā šīs personas Personīgo asistentu, nevis Clients iesūtni.",
+      "Sadaļā <strong>Kuram aģentam jāatbild uz zvaniem?</strong> izvēlieties aģentu vai <strong>Tikai īsziņas</strong> (numuram, kas paredzēts tikai zvaniem, — <strong>Zvani izslēgti</strong>), lai nepieņemtu zvanus."
+    ],
+    "after": [
+      "Īsziņas uz numuru var sūtīt tikai komandas biedri, kuri ir pārbaudījuši savu tālruņa numuru.",
+      "Ja īsziņām izvēlaties aģentu, tas var atbildēt pats, un tam tiek dotas tiesības šīm atbildēm tērēt komandas iepriekš apmaksātos kredītus.",
+      "Zvani sākas izslēgti. To ieslēgšana pati par sevi nemaksā. Zvani un tiešraides audio tiek norēķināti pa minūtēm, bet modeļa lietojums tiek norēķināts pēc tokeniem."
+    ]
+  },
+  "countries": {
+    "title": "Uz kurām valstīm numurs var sūtīt īsziņas",
+    "text": [
+      "Numurs sūta īsziņas savas valsts robežās. Lai sūtītu īsziņas uz citām valstīm, rakstiet uz <email/>. Ziņas no ārvalstu numuriem joprojām var ierasties atkarībā no operatoriem, bet ziņas saņemšana neļauj uz tām atbildēt."
+    ]
+  },
+  "calls": {
+    "title": "Skatiet un veiciet zvanus",
+    "text": [
+      "Atveriet numuru no <strong>Admin</strong> › <strong>Teams</strong> › jūsu komanda › <strong>Tālruņu numuri</strong>. Cilvēki, kas pārvalda numuru, redz tā sarakstu <strong>Zvani</strong>: otrs numurs, <strong>Statuss</strong>, <strong>Laiks</strong>, <strong>Zvanītājs</strong>, <strong>Ilgums</strong> un <strong>Tālruņa kredīti</strong>."
+    ],
+    "items": [
+      "Ja zvani ir ieslēgti, ievadiet <strong>Numuru, kuram zvanīt</strong> un nospiediet <strong>Zvanīt</strong>. Numuram, kuram zvanāt, jābūt tajā pašā valstī, kur jūsējam.",
+      "Kamēr zvans zvana vai ir savienots, varat nospiest <strong>Beigt zvanu</strong>. Savienotu zvanu var nodot tālāk ar <strong>Pārsūtīt</strong>.",
+      "<strong>Zvanu vēsture</strong> rāda, ko aģents teica, cilvēkiem, kas piedalījās zvanā. Zvanītāja runa netiek ierakstīta, un atskaņošanas nav.",
+      "<strong>Mani zvani</strong> sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong> uzskaita zvanus, kuros piedalījāties."
+    ]
+  },
+  "usage": {
+    "title": "Pārbaudiet zvanu lietojumu un kredītus",
+    "text": [
+      "Sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong> › <strong>Zvani</strong> izvēlieties <strong>Mēnesis</strong>, lai redzētu zvanu skaitu, savienoto laiku, norēķinātās minūtes un tālruņa kredītus katram cilvēkam. Modeļa tokeni tiek norēķināti atsevišķi."
+    ],
+    "items": [
+      "Zvanu ierobežojumu nav ko iestatīt. Zvans ilgst tik ilgi, cik to sedz komandas iepriekš apmaksātie kredīti, bet ne ilgāk par četrām stundām.",
+      "Ja kredīti beidzas, zvanītājs aptuveni minūti pirms beigām dzird trīs īsus pīkstienus, aģents atvadās, un sarakstā parādās <strong>Beidzies: kredīti beidzās</strong>. Zvans, kas sasniedz četras stundas, rāda <strong>Beidzies: sasniegts maksimālais zvana ilgums</strong>.",
+      "Sadaļā <strong>Iepriekš apmaksātas īsziņas</strong> komandas numuram varat atlikt esošos komandas kredītus ienākošajām īsziņām: ievadiet summu sadaļā <strong>Papildu kredīti ienākošajām īsziņām</strong> un nospiediet <strong>Atlikt kredītus</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Apturiet vai atbrīvojiet numuru",
+    "steps": [
+      "Atveriet numuru no <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
+      "Sadaļā <strong>Pauzēt vai atbrīvot</strong> nospiediet <strong>Pauzēt sūtīšanu</strong> vai, numuram, kas paredzēts tikai zvaniem, <strong>Pauzēt zvanus</strong>. Mēneša noma turpinās.",
+      "Lai atteiktos no numura, nospiediet <strong>Atbrīvot numuru</strong>. Nākotnes zvani un ziņas apstājas, un iespējams, ka to pašu numuru vairs nevarēs atgūt."
+    ],
+    "after": [
+      "<strong>Rediģēt numuru</strong> sadaļā <strong>Numura informācija</strong> maina tā nosaukumu un aprakstu. Izmaiņas saglabājas automātiski."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Numurs tiek maksāts katru mēnesi. Īsziņas un zvani tiek maksāti papildus.",
+      "Garš teksts var tikt sadalīts vairākos maksājamos segmentos.",
+      "Atbrīvots numurs nevar pieņemt zvanus vai sūtīt un saņemt īsziņas.",
+      "Ārkārtas zvani un zvanītāja ID ir pakalpojumu sniedzēja iestatījumi. Nessie tos nepārvalda."
+    ]
+  }
+}

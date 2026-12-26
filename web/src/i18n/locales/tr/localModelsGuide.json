@@ -30,7 +30,7 @@
     "items": [
       "<strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong> › <strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong>: insanların kendi bilgisayarlarında hiç yapay zekâ kullanıp kullanamayacağı. Yalnızca kuruluş sahipleri ve yöneticileri.",
       "On Mac ve Windows, open Nessie Computer, choose ekip at top, then open <strong>AI</strong> tab. Bulun Claude Code ve Codex under <strong>On this computer</strong>, ve servers under <strong>Model servers</strong>.",
-      "Ajanın <strong>Ayarlar</strong> sekmesi › <strong>Model</strong>, <strong>Bilgisayarlarınız</strong> altında: onu seçtiğiniz yer.",
+      "Ajanın <strong>Hakkında</strong> sekmesi › <strong>Model</strong>, <strong>Bilgisayarlarınız</strong> altında: modeli burada seçersiniz.",
       "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ çıkarım sağlayıcısı</strong>: her bilgisayarın yerel modelleri; <strong>Yerel modelleri duraklat</strong> ve <strong>Yerel modellerin bağlantısını kes</strong> ile."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Bilgisayarda Codex ya da Claude Code’a bir kez oturum açın: bir terminalde <code>codex</code> ya da <code>claude</code> çalıştırın.",
       "Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın. <strong>Bu bilgisayarda</strong> altında program oturum açtığı hesabı gösterir ve anahtarı açıktır.",
-      "Nessie’de ajanın <strong>Ayarlar</strong> › <strong>Model</strong> bölümünü açın. <strong>Bilgisayarlarınız</strong> altında <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> ve bilgisayarın adını seçin.",
-      "Alanın altındaki notu okuyun — istemleriniz ve yanıtlarınız planınız kapsamında OpenAI ya da Anthropic’e gider — ve kaydedin."
+      "Nessie'de ajanın <strong>Hakkında</strong> sekmesini açın › <strong>Model</strong>. <strong>Bilgisayarlarınız</strong> altında <strong>Codex şu bilgisayarda</strong> veya <strong>Claude Code şu bilgisayarda</strong> seçeneğini ve bilgisayarın adını seçin.",
+      "Alanın altındaki notu okuyun: istemleriniz ve yanıtlarınız, planınız kapsamında OpenAI veya Anthropic'e gider. Seçim kendiliğinden kaydedilir."
     ],
     "after": [
       "Oturumu kapatıldığında ne yapılacağı dâhil daha fazla ayrıntı: <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Bir ajan için seçin",
     "steps": [
-      "Ajanın <strong>Ayarlar</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
+      "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
       "Model alanını açın. <strong>Bilgisayarlarınız</strong> altında modeli seçin; eklediğiniz bir sunucudan gelen model, sunucunun adıyla anılır, örneğin “Studio GPU · qwen3:8b”. Alana yazmak her iki adla da arar.",
-      "Kaydedin. Ajanın sayfası bunun nerede çalıştığını gösterir."
+      "Seçim kendiliğinden kaydedilir."
     ],
     "after": [
-      "Bilgisayarda onay yoktur: seçmek ve kaydetmek onaydır ve bunu yalnızca bilgisayarın sahibi yapabilir."
+      "Bilgisayarda onay yoktur: modeli seçmek onaydır ve bunu yalnızca bilgisayarın sahibi yapabilir."
     ]
   },
   "check": {
     "title": "Çalıştığını kontrol edin",
     "steps": [
       "Ajana sohbetinde kısa bir şey sorun.",
-      "Yanıt verdiğini ve sohbet başlığında ya da sayfasında hangi bilgisayarda çalıştığının yazdığını kontrol edin.",
+      "Yanıt verdiğini denetleyin. Sohbetteki ajanın adının yanındaki noktaya bakın: <strong>Yerel model çevrimiçi</strong> yazar.",
       "Yanıt vermezse, model alanının altındaki iletiyi, <strong>Yönetici</strong> › <strong>Bilgisayarlar</strong> altındaki bilgisayarın <strong>Bu bilgisayarda çalışan yapay zekâ</strong> bölümünü ve ayarlarınızdaki <strong>Yapay zekâ çıkarım sağlayıcısı</strong>nı okuyun. Sözcükler aşağıda açıklanmıştır."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Bilgisayarınızda çalışan bir ekip ajanı, takım arkadaşlarınıza yalnızca siz o bilgisayarı ekipteki herkesle paylaştığınızda yanıt verir: bilgisayarın Bilgisayarlar listesindeki <strong>Erişim</strong> menüsünde ya da <strong>Kişiler</strong> sekmesinde <strong>Ekibinizdeki herkes</strong>. Takım arkadaşlarınız, bilgisayarı “Şurada çalışır” olarak ve ekibinizle paylaşılmış olarak görür. Paylaşımı kapattığınızda, bir sonraki mesajları sizi bekler.",
       "Herkes bilgisayarın kapasitesini paylaşır. Bir model sunucusu, sahibi bunu artırmadıkça bir seferde bir isteğe yanıt verir. Bir bilgisayardaki Claude Code ya da Codex dört isteğe, bir ChatGPT planı ise iki isteğe aynı anda yanıt verir. Bunun ötesindeki istekler sıralarını bekler; kimse öne geçmez."
+    ]
+  },
+  "pause": {
+    "title": "Duraklatın, sürdürün veya bağlantıyı kesin",
+    "text": [
+      "Bir bilgisayarın modellerini kendi işiniz için kullanmak istediğinizde veya ajanların onları kullanmayı bırakmasını istediğinizde bunları kullanın."
+    ],
+    "steps": [
+      "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ çıkarım sağlayıcısı</strong>'nı açın ve bilgisayarı <strong>Local Ollama</strong> altında bulun. Diğer model sunucularınızın modelleri de orada listelenir.",
+      "<strong>Yerel modelleri duraklat</strong>'a basın. Siz sürdürene kadar Nessie, o bilgisayardaki her yerel modele istek göndermeyi durdurur.",
+      "Bilgisayar yeniden istek almaya hazır olduğunda <strong>Yerel modelleri sürdür</strong>'e basın."
+    ],
+    "items": [
+      "<strong>Disconnect local models</strong> onay ister. Ajanlar bundan sonra o bilgisayarın yerel modellerini kullanmayı bırakır ve bilgisayar diğer izinleriyle Nessie'ye bağlı kalır. Satır bundan sonra <strong>İptal edildi — bir ajan kullanabilmeden önce yeniden bağlayın.</strong> yazar.",
+      "<strong>Gelişmiş</strong> altında, <strong>Aynı anda istekler</strong> bilgisayarın aynı anda kaç isteğe yanıt vereceğini belirler; 1 ile 16 arasında. Tüm yerel modelleri bu sayıyı paylaşır.",
+      "Aynı denetimler bilgisayarın kendi sayfasında da bulunur: <strong>Yönetici</strong> › <strong>Computers</strong>, bilgisayarı açın, ardından <strong>Bu bilgisayarda çalışan yapay zekâ</strong> altında <strong>Kapatın veya açın</strong>. Claude Code ve Codex'in duraklatma ve bağlantı kesme düğmeleri orada bulunur.",
+      "Telefon ve tablet uygulamalarında bunları <strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong> altında bulursunuz.",
+      "ChatGPT planlarının kendi <strong>ChatGPT'yi duraklat</strong> ve <strong>ChatGPT'nin Nessie bağlantısını kes</strong> düğmeleri vardır.",
+      "<strong>Yerel modelleri sürdür</strong> soluksa ve satır <strong>Yerel modelleri sürdürmeden önce önceki Ollama isteğinin durduğunu bu bilgisayarda onaylayın.</strong> diyorsa, Nessie önceki bir isteğin bitip bitmediğini anlayamadı. Durduğundan emin olun; örneğin Ollama'yı kapatıp yeniden açarak, sonra o bilgisayarda bu komutu çalıştırın ve sürdürün."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "<strong>ChatGPT planı ekle</strong> seçeneğini seçin. Bağlantıya tanıyabileceğiniz bir ad verin, örneğin “ChatGPT OR Main” ya da “İş hesabı”.",
       "Seçiçinde <strong>Sign içinde ile ChatGPT</strong> ve follow any confirmation shown by sizin installed sürüm.",
       "Tarayıcınız OpenAI oturum açma sayfasını açar. Kullanmak istediğiniz planın bulunduğu hesabı seçin ve oturum açmayı tamamlayın.",
-      "Nessie Computer’a dönün. Plan <strong>Oturum açıldı</strong> gösterdiğinde Nessie’de <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ planları</strong> bölümünü açın.",
+      "Nessie Computer'a dönün. Plan <strong>Oturum açıldı</strong> gösterdiğinde, Nessie'nin <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ çıkarım sağlayıcısı</strong> bölümünü açın.",
       "Adını verdiğiniz ChatGPT bağlantısını bulun ve onun <strong>Model</strong> seçimini yapın. Liste, bilgisayarınızda oturum açılmış hesaptan gelir; örneğin Sol, Terra veya Luna yalnızca hesap bunları sunuyorsa görünür."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Cihazda İngilizce dikte",
     "text": [
       "In native Nessie app, open <strong>yönetici</strong> › <strong>AI models</strong> › <strong>Voice ve audio</strong>. Eğer <strong>Local English dictation</strong> olur kullanılabilir üzerinde sizin device, download its model ve allow microphone erişim when siz first record. Kullanın microphone içinde bir konuşma içiçinde dictate ve review metin before sending.",
+      "Model 663 MB'lık bir indirmedir ve yalnızca İngilizcedir. En az 2 GB boş alan ve en az 8 GB belleğe sahip 64 bitlik bir cihaz gerektirir. Bu koşulları karşılamayan bir cihazda uygulama bunu söyler ve indirmeyi sunmaz.",
       "On Mac ve Windows builds ile <strong>Nessie Dictation</strong> içinde avatar menu, choose it içiçinde open dictation window. On Mac siz ebilir also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Kullanın bir native app içiçinde set up local dictation şuradan browser.",
       "Recognition runs üzerinde sizin device. A download continues while app olur open ve resumes when siz reopen it. The app checks dosyalar before making model kullanılabilir.",
       "Yerel dikte kapalıyken ekip modeli kaydınızı ekibinizin konuşma hizmetine gönderir. Göndermeden önce metni gözden geçirin.",
-      "Telefonda veya tablette, yer açmak için indirilen modeli aynı sayfadan kaldırabilir ve daha sonra yeniden indirebilirsiniz."
+      "Telefonda veya tablette <strong>Voice ve audio</strong> altında <strong>Dikte ve geçmişi aç</strong> bulunur. Bu, <strong>Dikte</strong> ekranını açar; burada modeli indirir ve <strong>Dikteyi etkinleştir</strong> ile dikteyi açıp kapatırsınız.",
+      "Mac ve Windows'ta modeli kullanmayı durdurmak için <strong>Voice ve audio</strong> altında <strong>Yerel dikteyi kapat</strong>'ı, geri dönmek için <strong>Yerel dikteyi aç</strong>'ı seçin. İndirilmiş bir modeli silmek için Dikte penceresinde <strong>Ayarlar</strong> › <strong>Modeller</strong>'i açın ve yanındaki <strong>Kaldır</strong>'a basın."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Eğer sizin installed Nessie app offers <strong>Keyboard setup</strong> içinde Dictation, download model ve allow microphone erişim içinde Nessie first. Açın <strong>Keyboard setup</strong> içiçinde enable keyboard.",
       "On Android, enable <strong>Nessie Dictation</strong> içinde telefon’s keyboard ayarlar ve select it içinde bir metin field. Tap <strong>Dictate</strong>, speak, then tap <strong>durdur ve insert</strong>. Eğer siz gör <strong>Allow microphone</strong> veya <strong>Set up dictation</strong>, open it içiçinde finish setup içinde Nessie.",
       "On iPhone, ekle <strong>Nessie Dictation</strong> under <strong>ayarlar</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> ve turn üzerinde <strong>Allow Full erişim</strong> for dictation. Seçiçinde it ile globe key içinde bir normal metin field. Seçiçinde <strong>Dictate içinde Nessie</strong>, record içinde Nessie, then return ve tap transcript within two minutes içiçinde insert it."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Telefonunuzu bir bilgisayar için klavye olarak kullanın",
+    "text": [
+      "Telefonunuzda konuşun veya yazın; sözcükler bilgisayarda odakta olan uygulamada görünür. Bir Android telefon, Bluetooth üzerinden bir klavye gibi bağlanır. Bir iPhone veya iPad ise metni yerel ağınız üzerinden, bir Mac veya Windows PC'deki Nessie dikte penceresine gönderir.",
+      "Nessie uygulamasında dikte ekranını açın: <strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong> › <strong>Voice ve audio</strong> › <strong>Dikte ve geçmişi aç</strong>. Sonra <strong>Bilgisayar klavyesi</strong>'ne basın.",
+      "Dikte yapmak için önce telefonda <dictation>İngilizce modeli indirin</dictation>. Bu olmadan da yazabilirsiniz."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: Bluetooth üzerinden bağlanın",
+    "text": [
+      "Android 9 veya daha yeni bir sürüme ve Bluetooth'lu bir bilgisayara ihtiyacınız var. Bilgisayara hiçbir şey kurmazsınız."
+    ],
+    "steps": [
+      "Telefonda ve bilgisayarda Bluetooth'u açın.",
+      "<strong>Bilgisayar klavyesi</strong> ekranında <strong>Klavyeyi başlat</strong>'a basın ve Android'in istediği izinlere izin verin.",
+      "Daha önce eşleştirmediğiniz bir bilgisayar için <strong>2 dakika görünür yap</strong>'a basın, telefonu bilgisayarın Bluetooth ayarlarında ekleyin ve eşleştirme istemlerini onaylayın.",
+      "Nessie'ye dönün ve listeden bilgisayarınızı seçin.",
+      "Bilgisayarda ABD klavye düzenini seçin, Caps Lock'u ve giriş yöntemlerini kapatın. Sonra <strong>Bu bilgisayarda standart ABD klavye düzenini seçtim, Caps Lock'u kapattım ve giriş yöntemlerini devre dışı bıraktım.</strong> seçeneğini açın.",
+      "Bilgisayarda metin alanına tıklayın.",
+      "Konuşmak için büyük düğmeyi basılı tutun ya da başlatmak için dokunun, bitirmek için tekrar dokunun. Kutudaki metni denetleyin ve düzenleyin, ardından <strong>Bilgisayarda yaz</strong>'a basın."
+    ],
+    "items": [
+      "Yalnızca ABD düzenindeki yazdırılabilir karakterler yazılabilir. Metinde aksan, emoji, satır sonu veya sekme varsa hiçbir şey gönderilmez.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> ve ok düğmeleri, bilgisayarda o tuşlara basar.",
+      "Yazarken ekranı açık tutun. Nessie bilgisayardaki alanı göremez; bu yüzden bir şeyi ikinci kez göndermeden önce kontrol edin."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone ve iPad: ağınız üzerinden yazın",
+    "text": [
+      "Nessie'nin dikte penceresi olan bir Mac veya Windows PC'ye ihtiyacınız var; telefonla aynı Wi-Fi ağında olmalı. Bkz. <desktop>Nessie masaüstü uygulaması</desktop>."
+    ],
+    "steps": [
+      "Bilgisayarda Dikte penceresini açın ve <strong>Ayarlar</strong> › <strong>Telefon</strong>'a gidin. <strong>Klavye olarak telefon</strong>'u açın ve <strong>Eşleştirme kodunu göster</strong>'e basın.",
+      "Telefonun <strong>Bilgisayar klavyesi</strong> ekranında <strong>Eşleştirme kodunu tara</strong>'ya basın ve kamerayı koda doğrultun.",
+      "Taramak mümkün değilse <strong>Kodu elle gir</strong>'e basın ve bilgisayarı seçin. İki ekranın da aynı parmak izini gösterdiğini denetleyin, 6 haneli kodu yazın ve <strong>Eşleştir</strong>'e basın.",
+      "Bilgisayarda metin alanına tıklayın.",
+      "Konuşmak için büyük düğmeyi basılı tutun ya da başlatmak için dokunun, bitirmek için tekrar dokunun. Metin tanınır tanınmaz bilgisayarda yazılır. Kutuya da yazıp <strong>Bilgisayarda yaz</strong>'a basabilirsiniz."
+    ],
+    "items": [
+      "Her eşleştirme kodu iki dakika boyunca bir kez çalışır. Telefon sorduğunda yerel ağ erişimine izin verin.",
+      "Mac'te uygulamaya <strong>Sistem Ayarları</strong> › <strong>Gizlilik ve Güvenlik</strong> › <strong>Erişilebilirlik</strong> altından izin verin; aksi halde yazamaz.",
+      "Metin, bilgisayardaki en önde olan uygulamaya gider; asla Nessie'nin kendisine gitmez. Bilgisayarın panosundan geçer ve sonra orada kalır.",
+      "Konuşmanız telefonda metne çevrilir ve metin doğrudan ağınız üzerinden bilgisayara gider.",
+      "Eşleştirmeyi kaldırmak için telefonda <strong>Bilgisayarı unut</strong>'a basın ya da bilgisayarda <strong>Eşleşmiş telefonlar</strong> altında telefonun yanındaki <strong>Kaldır</strong>'a basın."
     ]
   },
   "dictationAppearance": "Windows ve Mac’te Ayarlarınız → Görünüm → Renkler bölümünden bir tema seçin. Dikte penceresi ve kayıt çubuğu açıkken de güncellenir. iOS veya Android’de Nessie içinden açılan dikte ekranı da aynı temayı kullanır.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Kullanın <strong>History</strong> içiçinde find ve kopya bir transcript. To change how long it’s kept, open <strong>ayarlar</strong>. On supported Apple builds, history screen shows whether metin olur syncing through iCloud. Deletions sync too. Audio stays üzerinde device.",
-      "On Mac ve Windows, compatible local apps ebilir use dictation service. In <strong>Voice ve audio</strong> › <strong>Other apps</strong>, turn erişim off veya make bir yeni key."
+      "Mac ve Windows'ta uyumlu yerel uygulamalar dikte hizmetini kullanabilir. <strong>Voice ve audio</strong>'yu açın ve <strong>Bu bilgisayardaki diğer uygulamalar</strong>'ı bulun. Paylaşımı durdurmak için <strong>Diğer uygulamalarla paylaş</strong>'ı kapatın veya mevcut anahtarı kullanan uygulamaların erişimini kesmek için <strong>Yeni anahtar oluştur</strong>'u seçin. <strong>Erişim anahtarını göster</strong> anahtarı görünür kılar."
     ],
     "text": [
       "Ne zaman siz gör <strong>Enable içinde any app</strong> üzerinde Mac veya Windows, siz ebilir set up dictation içinde app at sizin cursor."

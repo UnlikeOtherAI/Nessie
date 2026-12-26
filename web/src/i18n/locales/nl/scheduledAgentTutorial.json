@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je laat een agent elke werkdagochtend een korte samenvatting plaatsen in het kanaal #kitchen van een café. Aan het eind heb je een schema dat je één keer hebt getest, en weet je waar de runs worden getoond."
+    ],
+    "items": [
+      "Een agent die al in een kanaal zit. Deze handleiding gebruikt Menu-schrijver in #kitchen uit <firstAgent>Maak je eerste agent</firstAgent>.",
+      "Eigenaar of beheerder van de organisatie zijn. Dat heb je nodig om het schema met de hand uit te voeren vanaf de pagina van de agent. Zie <roles>toegangsniveaus</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Vraag om het schema",
+    "steps": [
+      "Open het kanaal #kitchen en stuur een gewoon bericht, bijvoorbeeld: “We hebben bijna geen basilicum meer. Wie kan meer bestellen?” De samenvatting heeft nu iets om over te melden.",
+      "Typ @, kies Menu-schrijver uit de lijst en voeg toe: “Plaats elke werkdag om 8:00 hier een korte samenvatting van wat er sinds de laatste werkdag in dit kanaal is geschreven, en noem vragen waar niemand antwoord op heeft gegeven. Noem het schema Keukensamenvatting.” Druk op <strong>Bericht versturen</strong>.",
+      "Lees het antwoord. Menu-schrijver zegt dat het schema is opgeslagen en wanneer het de volgende keer draait. Vraagt het iets, zoals je tijdzone, beantwoord dat dan."
+    ],
+    "after": [
+      "Omdat je erom hebt gevraagd, is het schema privé voor jou: het draait met jouw toegang, en alleen jij ziet het en kunt het wijzigen."
+    ]
+  },
+  "review": {
+    "title": "2. Controleer wat is opgeslagen",
+    "steps": [
+      "Open <strong>Admin</strong>, daarna <strong>Agents</strong>, kies <strong>Gedeeld</strong> en selecteer Menu-schrijver. De pagina opent.",
+      "Kies <strong>Triggers</strong>. Een trigger met de naam Keukensamenvatting staat in de lijst.",
+      "Druk op de naam. De pagina van de trigger toont wanneer hij draait en de <strong>Volgende run</strong>, die op 8:00 op de volgende werkdag moet staan."
+    ]
+  },
+  "test": {
+    "title": "3. Eén keer uitvoeren",
+    "steps": [
+      "Druk op de pagina van de trigger op <strong>Nu uitvoeren</strong>. Een regel onder <strong>Recente leveringen</strong> toont de poging, en <strong>Geleverd</strong> betekent dat Menu-schrijver met het werk is begonnen.",
+      "Ga terug naar #kitchen en wacht op de post. Die zou de basilicumvraag moeten noemen als onbeantwoord."
+    ],
+    "after": [
+      "Elke latere run wordt toegevoegd aan <strong>Recente leveringen</strong> op dezelfde pagina."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Het schema werkt wanneer <strong>Recente leveringen</strong> je testrun toont en de samenvatting in #kitchen staat. Is dat niet zo, controleer dan dit."
+    ],
+    "items": [
+      "De levering zegt <strong>Mislukt</strong> of <strong>Overgeslagen</strong>. Lees de reden ernaast. Zie <history>waarom een trigger wel of niet is gestart</history>.",
+      "Er is geen trigger Keukensamenvatting. Menu-schrijver heeft het schema niet opgeslagen. Stuur het verzoek opnieuw met de dag, het tijdstip en wat er geplaatst moet worden. Zie <conversation>schema vanuit een gesprek</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<manage>De trigger pauzeren, wijzigen of verwijderen</manage>. Pauzeer hem nu als je hem alleen hebt gemaakt om dit uit te proberen.",
+      "<types>Zie wat er nog meer een agent kan wekken</types>.",
+      "<approvals>Laat een agent vragen voordat hij handelt</approvals>."
+    ]
+  }
+}

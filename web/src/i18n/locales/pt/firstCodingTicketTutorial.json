@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai escrever um pedido para uma pequena alteração ao site de um café, pedir a um agente que inicie uma sessão de código para ele no seu computador, e rever o pull request que volta. Você inicia a sessão por si próprio a partir do canal do projeto, para ver cada parte antes de deixar um agente tratar pedidos sem supervisão."
+    ],
+    "items": [
+      "Um computador seu, ligado à equipa, com o repositório do site do café. Veja <computer>Ligar um Nessie Computer e deixar um agente usá-lo</computer>.",
+      "<t3>T3 Code</t3> em execução nesse computador, com sessão iniciada no Claude Code ou no Codex, com o repositório adicionado como projeto. O computador também tem de conseguir enviar um ramo e abrir um pull request no GitHub ou no Forgejo.",
+      "Um projeto com um quadro, do qual é membro e que pode editar. Veja <project>Planear trabalho num quadro</project>.",
+      "Um agente partilhado com a equipa, acrescentado ao <channels>canal</channels> do projeto e autorizado no seu computador no separador <computers>Agentes</computers>. Este tutorial chama-lhe <strong>CTO</strong>. Veja <agent>Criar o seu primeiro agente</agent>.",
+      "Um webhook de repositório verificado no projeto. O Nessie não inicia uma sessão do T3 Code sem ele. Configurá-lo exige um proprietário ou administrador da organização e um pull request existente ligado a um pedido: siga <repository>Enviar as revisões do GitHub ou do Forgejo de volta para uma sessão de código</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Escrever o pedido",
+    "steps": [
+      "Abra o quadro do projeto e carregue em <strong>Nova tarefa</strong>. Abre-se a janela do novo pedido.",
+      "Em <strong>Título</strong>, escreva <strong>Acrescentar o horário de domingo</strong>.",
+      "Em <strong>Descrição</strong>, escreva: “Mostrar das 10:00 às 16:00 de domingo na página de horário de abertura. Manter o horário dos dias úteis como está.”",
+      "Carregue em <strong>Criar tarefa</strong>. O pedido aparece no quadro com um número formado pela abreviatura do projeto e por um contador, como <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Iniciar o trabalho",
+    "steps": [
+      "Abra o canal do projeto e carregue no botão <strong>Executar num computador</strong> na caixa de mensagem. Abre-se uma janela com o mesmo nome.",
+      "Em <strong>Agente</strong>, escolha <strong>CTO</strong>. Em <strong>O que pode fazer</strong>, escolha <strong>Aplicações locais neste computador</strong>, e em <strong>Computador</strong>, selecione <strong>Computador privado</strong>.",
+      "Em <strong>Instrução</strong>, escreva: “Leia o pedido CAF-1. Inicie uma sessão do T3 Code no repositório do site do café para fazer a alteração, execute os testes e abra um pull request que indique CAF-1. Diga-me o endereço do pull request.” Use o número do seu próprio pedido.",
+      "Carregue em <strong>Iniciar execução no computador</strong>. A sua instrução aparece no canal, e o agente responde quando tiver iniciado a sessão."
+    ]
+  },
+  "follow": {
+    "title": "3. Acompanhar a sessão de código",
+    "steps": [
+      "Abra <strong>Dev</strong> na barra lateral e carregue em <strong>T3 Sessions</strong> no respetivo menu. A nova sessão aparece na lista, com o nome do projeto e do trabalho.",
+      "Abra a sessão. Vê as instruções que recebeu, o que o agente de código escreveu e cada ferramenta que executou. Aguarde até que indique o pull request."
+    ],
+    "after": [
+      "Se a sessão pedir uma aprovação ou um segredo, abra-a no T3 Code e responda lá. Para lhe dar mais instruções, escreva no campo de mensagem e carregue em <strong>Enviar</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Rever o pull request",
+    "steps": [
+      "Abra o pull request no endereço que o agente ou a sessão lhe deram, no GitHub ou no Forgejo. Leia os ficheiros alterados e os resultados das verificações.",
+      "Se algo precisar de mudar, envie à sessão uma mensagem a dizer o quê e depois aguarde que volte a enviar alterações. Quando estiver satisfeito, aprove o pull request e faça merge.",
+      "Abra o pedido no quadro, cole o endereço do pull request na caixa de comentários e carregue em <strong>Publicar</strong>. Depois, arraste o pedido para <strong>Concluído</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "Funcionou se o pull request integrado mostrar o horário de domingo e indicar o seu pedido, e se o pedido estiver em <strong>Concluído</strong>."
+    ],
+    "items": [
+      "O agente diz para verificar e ativar um webhook do repositório. O webhook da lista no topo está em falta ou em pausa: siga <repository>os passos do webhook</repository> e escolha <strong>Retomar</strong> no disparador.",
+      "O agente diz que o T3 Code não está em execução ou que não encontra uma cópia de trabalho. Abra o T3 Code no computador, certifique-se de que o repositório é um dos seus projetos, e carregue novamente em <strong>Executar num computador</strong>."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<devTickets>Acompanhar o trabalho dos pedidos em Dev</devTickets>.",
+      "<unattended>Deixar um agente tratar pedidos enquanto está ausente</unattended>.",
+      "<factory>Configurar um fluxo de trabalho com revisão independente</factory>."
+    ]
+  }
+}

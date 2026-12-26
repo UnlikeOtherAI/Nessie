@@ -15,24 +15,29 @@
         "Në iOS dhe Android, zgjidhni ekipin tuaj para se të hapni <strong>Admin</strong>. Nëse nuk e shihni këtë opsion, kërkojeni te <strong>Më shumë</strong>. Lejet tuaja në atë ekip përcaktojnë cilat cilësime mund të ndryshoni."
       ],
       "items": [
-        "<strong>Profili</strong> — si dukeni.",
-        "<strong>Llogaritë e lidhura</strong> → <strong>Email</strong> — llogaritë tuaja të postës dhe kalendarit, dhe çfarë sheh ekipi juaj nga kalendari juaj.",
-        "<strong>Pamja</strong> — ngjyrat, navigimi, madhësia e tekstit dhe cilësime të tjera të shfaqjes.",
-        "<strong>Njoftimet</strong> — cilat njoftime dorëzohen dhe kur.",
-        "<strong>Siguria</strong> → <strong>Çelësat e aksesit</strong> — çelësa dhe të dhëna hyrjeje të ruajtura për integrimet."
+        "<strong>Profili</strong>: fotoja juaj, statusi, si shfaqeni, numri juaj i telefonit dhe zgjedhjet për njoftimet.",
+        "<strong>Njoftimet</strong>: cilat njoftime dorëzohen dhe kur.",
+        "<strong>Pamja</strong>: temat, navigimi, madhësia e tekstit dhe portretet e agjentëve.",
+        "<strong>Statusi</strong>: çfarë po bëni, që shfaqet pranë emrit tuaj, dhe oraret e tij.",
+        "<strong>Google</strong>: llogaritë tuaja Google dhe çfarë mund të hyjë Nessie në to.",
+        "<strong>Llogaritë e lidhura</strong>: llogaritë tuaja të emailit, bisedës, veglës së projektit, shfletuesit, AI dhe aplikacioneve.",
+        "<strong>Kompjuterat tuaj</strong>: kompjuterat që keni lidhur. Shihni <computers>Nessie Computer</computers>.",
+        "<strong>Siguria</strong>: çelësat tuaj të qasjes, sesionet dhe programet e hyra me emrin tuaj."
+      ],
+      "after": [
+        "Një mysafir i ekipit nuk i sheh <strong>Google</strong>, <strong>Llogaritë e lidhura</strong> ose <strong>Kompjuterat tuaj</strong>."
       ]
     },
     "appearance": {
       "title": "Ndryshoni pamjen e Nessie",
       "items": [
-        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Ngjyrat</strong> për të zgjedhur një <strong>Temë</strong> për llogarinë tuaj.",
-        "Tema <strong>Classic</strong> ndjek cilësimin e pamjes së telefonit: sfond gri i errët në modalitetin e errët dhe i bardhë në modalitetin e çelët.",
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Ngjyrat</strong> për të zgjedhur një <strong>Temë</strong> për llogarinë tuaj. Shihni <themes>Zgjidh një temë</themes>.",
         "Te <strong>Stilet</strong>, zgjidhni <strong>Madhësia e tekstit</strong> ose <strong>Stili i navigimit</strong>. <strong>Klasik</strong> i liston bisedat e agjentit pranë bisedës. <strong>Pema</strong> i liston nën agjentin në menynë e majtë dhe i hap dokumentet si pemë.",
         "Kur aplikacioni e mbështet, ndryshoni <strong>Ikonën e aplikacionit</strong> te <strong>Stilet</strong>.",
         "Për të ndryshuar gjuhën e Nessie, hapni menynë e llogarisë dhe zgjidhni <strong>Gjuha</strong>."
       ],
       "after": [
-        "<strong>Portretet e agjentëve</strong> tregon cilësimet e portreteve të ekipit. Pronarët dhe administratorët e organizatës mund t’i ndryshojnë për ekipin."
+        "<strong>Portretet e agjentëve</strong> cakton si vizatohen agjentët e ekipit tuaj. Shihni <portraits>portretet e agjentëve</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni."
       ],
       "items": [
-        "Te <strong>Push</strong>, përdorni <strong>Push-i aktiv</strong> për të kontrolluar dërgimin. Te <strong>Njoftomë për</strong>, zgjidhni llojet që dëshironi, si <strong>Mesazhet e kanalit</strong> ose <strong>Përmendjet</strong>. Çaktivizoni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin jashtë njoftimeve push. Në njoftimet për mesazhet e drejtpërdrejta, emri i bisedës shfaqet vetëm nëse ndryshon nga emri i dërguesit.",
+        "Te <strong>Push</strong>, përdorni <strong>Push i aktivizuar</strong> për të kontrolluar dorëzimin, dhe zgjidhni llojet te <strong>Më njofto për</strong>. Shihni <kinds>çfarë dërgon çdo lloj</kinds>.",
+        "Fikni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin e mesazheve jashtë njoftimeve push. Njoftimet për mesazhet direkte e shfaqin emrin e bisedës vetëm kur ai ndryshon nga emri i dërguesit.",
         "Kur shfaqet teksti i mesazhit, njoftimet për përgjigjet me më shumë se 20 fjalë mund të shfaqin një përmbledhje me një rresht të shkruar nga agjenti. Për përgjigjet më të shkurtra shfaqet teksti i mesazhit.",
         "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari.",
         "Për një pauzë në të gjitha pajisjet tuaja Nessie, përdorni <strong>Modaliteti i fokusit</strong> → <strong>Ndalo shpërqendrimet</strong>. Ai pezullon njoftimet push, shenjat e aplikacionit dhe theksimin e të palexuarave derisa ta çaktivizoni.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Lidhni një kalendar Microsoft",
       "text": [
-        "Kalendari juaj mund të jetë Google ose Microsoft. Një kalendar Google lidhet te <strong>Kalendari dhe Meet</strong>. Për Microsoft:"
+        "Kalendari juaj mund të jetë Google ose Microsoft. Një kalendar Google lidhet te <googleGuide>Cilësimet tuaja → Google</googleGuide>. Për Microsoft:"
       ],
       "steps": [
         "Te <strong>Email</strong>, shtypni <strong>Lidh kutinë postare</strong>, zgjidhni <strong>Microsoft</strong> dhe hyni. Llogaria lidhet për email.",
@@ -150,6 +156,9 @@
       "title": "Çelësat e aksesit",
       "text": [
         "<strong>Siguria</strong> → <strong>Çelësat e aksesit</strong> liston çelësat dhe të dhënat e hyrjes të ruajtura për integrimet: tuajat dhe ato të organizatës, të ekipit ku punoni dhe të projekteve të tij. Vlerat e tyre mbeten në kasafortë."
+      ],
+      "after": [
+        "Për të shtuar, revokuar ose kufizuar një çelës, shihni <security>Siguria dhe hyrja</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Ngjyra juaj, si ju thërrasin agjentët dhe çfarë sheh ekipi juaj nga kalendari juaj vlejnë në një organizatë. Në një organizatë tjetër zgjidhni sërish.",
         "Një llogari Google ose Microsoft i përket ekipit ku e lidhët."
+      ]
+    },
+    "photo": {
+      "title": "Ndryshoni foton e profilit",
+      "steps": [
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Profili</strong>.",
+        "Te <strong>Foto e profilit</strong>, shtypni <strong>Ngarko foton</strong> ose <strong>Zëvendëso foton</strong> dhe zgjidhni një skedar PNG, JPG ose WebP deri në 5 MB.",
+        "Tërhiqeni imazhin për ta lëvizur dhe përdorni rrëshqitësin për ta zmadhuar. Shtypni <strong>Ruaj foton</strong>."
+      ],
+      "after": [
+        "Shtypni <strong>Hiq</strong> për ta hequr fotografinë tuaj.",
+        "Nëse hyni me UnlikeOtherAI, ai e mban fotografinë tuaj, kështu që një ndryshim këtu zbatohet kudo ku përdorni atë llogari."
+      ]
+    },
+    "telephone": {
+      "title": "Shtoni numrin tuaj të telefonit",
+      "text": [
+        "<strong>Numri i telefonit</strong> ndodhet te <strong>Profili</strong> kur hyni me UnlikeOtherAI. Mysafirët nuk e kanë."
+      ],
+      "steps": [
+        "Shkruani numrin tuaj me prefiksin e vendit, si +44, dhe shtypni <strong>Ruaj numrin</strong>.",
+        "Nëse ekipi juaj ka një numër për SMS në të njëjtin vend, Nessie ju dërgon një kod me SMS. Nëse nuk arrin asnjë, shtypni <strong>Verifiko numrin tim</strong>.",
+        "Shkruani <strong>Kodin gjashtëshifror</strong> dhe shtypni <strong>Konfirmo kodin</strong>. Numri shfaqet pastaj si <strong>I verifikuar</strong>."
+      ],
+      "after": [
+        "<strong>I dukshëm për kolegët</strong> vendos nëse ekipi juaj e sheh numrin. Kur ndryshoni një numër të verifikuar, i vjetri mbetet aktiv derisa të verifikoni të riun."
+      ]
+    },
+    "status": {
+      "title": "Vendosni statusin tuaj",
+      "text": [
+        "Një status tregon çfarë po bëni. Fotoja e tij shfaqet pranë emrit tuaj, dhe është e juaja në të gjithë ekipet e një organizate."
+      ],
+      "steps": [
+        "Hapni menynë e llogarisë suaj dhe zgjidhni <strong>Cakto një status</strong>, ose <strong>Redakto statuset</strong> kur të keni një. Mund të hapni edhe <strong>Cilësimet tuaja</strong> → <strong>Statusi</strong>.",
+        "Për një status të zakonshëm, shtypni <strong>Në takim</strong>, <strong>I sëmurë</strong> ose <strong>Pushim</strong> pranë <strong>Shtim i shpejtë</strong>. Krijohet dhe ndizet.",
+        "Për një status tuajin, shtypni <strong>Status i ri</strong>, zgjidhni një <strong>Ikonë</strong>, shkruani një <strong>Etiketë</strong> dhe shtypni <strong>Shto statusin</strong>.",
+        "Te faqja e statusit, zgjidhni <strong>Pastro automatikisht</strong>: <strong>Kurrë</strong>, ose një kohë nga 15 minuta deri në 24 orë. Një status i ri caktohet të pastrohet pas 1 ore.",
+        "Ndizni <strong>Aktiv</strong> për ta shfaqur."
+      ],
+      "after": [
+        "Vetëm një status mund të jetë i ndezur në çdo kohë. Statuset tuaja listohen edhe në menynë e llogarisë: zgjidhni një për ta shfaqur, ose përdorni <strong>Pastro statusin</strong> për ta hequr."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Ndizni një status sipas orarit",
+      "steps": [
+        "Hapni statusin dhe shtypni <strong>Shto orar</strong>.",
+        "Zgjidhni një <strong>Lloj</strong>. Për <strong>Javor</strong>, zgjidhni ditët, një <strong>Ora e fillimit</strong>, një <strong>Ora e mbarimit</strong> dhe një <strong>Zonë kohore</strong>. Për <strong>Interval datash</strong>, shkruani kur <strong>Fillon</strong> dhe <strong>Mbaron</strong>.",
+        "Shtypni <strong>Shto orar</strong>."
+      ],
+      "after": [
+        "Statusi ndizet vetë në orën e planifikuar. Fikja me dorë nuk e ndalon një orar që po ekzekutohet."
+      ]
+    },
+    "availability": {
+      "title": "Tregoni nëse jeni të disponueshëm",
+      "text": [
+        "Menyja e llogarisë tuaj tregon disponueshmërinë tuaj: <strong>Aktiv</strong>, <strong>Larg</strong> ose <strong>Jashtë linje</strong>. Zgjidhni një nga tre cilësimet nën të."
+      ],
+      "terms": [
+        {
+          "term": "Auto",
+          "meaning": "Nessie vendos. Shfaqeni si larg pas pesë minutash pa aktivitet ose kur Nessie është fshehur në sfond."
+        },
+        {
+          "term": "Aktiv",
+          "meaning": "Shfaqeni si aktiv ndërsa Nessie është e lidhur, pavarësisht nëse e përdorni ose jo."
+        },
+        {
+          "term": "Larg",
+          "meaning": "Shfaqeni si larg derisa të zgjidhni diçka tjetër."
+        }
+      ],
+      "after": [
+        "Kur Nessie është mbyllur ose ka humbur lidhjen, shfaqeni si jashtë linje, çfarëdo që keni zgjedhur."
+      ]
+    },
+    "themes": {
+      "title": "Zgjidhni një temë",
+      "text": [
+        "Te <strong>Pamja</strong> → <strong>Ngjyrat</strong>, zgjidhni një temë. <strong>Përdor parazgjedhjen e ekipit</strong> ndjek atë që ka caktuar ekipi ose organizata juaj; një temë që zgjidhni vetë ka përparësi mbi atë parazgjedhje."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navigim blu marine rreth një sipërfaqeje pune të bardhë."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Sipërfaqe të ngrohta rëre me kontrolle terrakotë."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Navigim ngjyrë dardhe pranë një faqeje pothuajse të bardhë. Në telefon ndjek në vend të kësaj pamjen e telefonit: sfond antracit në modalitetin e errët dhe të bardhë në modalitetin e çelët."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Sipërfaqe neutrale ardezë me theks të qartë blu."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Sipërfaqe të çelëta, tekst i errët dhe theks blu."
+        },
+        {
+          "term": "Bardhë e zezë",
+          "meaning": "Sipërfaqe të bardha me kontrolle të zeza dhe gri."
+        },
+        {
+          "term": "Pyll, Oqean, Perëndim, Trëndafil, Grafit",
+          "meaning": "Tema të errëta në jeshile, të gjelbërt deti, portokalli, dardhë dhe gri."
+        },
+        {
+          "term": "Kontrast i lartë",
+          "meaning": "Ndarje maksimale për tekstin, kontrollet dhe sipërfaqet."
+        },
+        {
+          "term": "Sistemi",
+          "meaning": "Ndjek cilësimin e pajisjes suaj për modalitetin e çelët ose të errët."
+        }
+      ],
+      "after": [
+        "Nëse organizata juaj ka ngjyrat e veta, ose dikush ka ngarkuar një temë, ato shfaqen në të njëjtën listë. Ngjyrat e organizatës caktohen te <teams>Ekipet dhe organizata juaj</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Ngarkoni temën tuaj",
+      "text": [
+        "Administratorët e ekipit mund të shtojnë tema për ekipin e tyre. Administratorët e organizatës mund t’i shtojnë për një ekip ose për gjithë organizatën."
+      ],
+      "steps": [
+        "Te <strong>Ngjyrat</strong>, shtypni <strong>Ngarko temën time</strong>.",
+        "Nëse ju duhet një pikënisje, shtypni <strong>Shkarko shembullin</strong> dhe redaktoni skedarin brenda tij.",
+        "Zgjidhni <strong>Skedarin ZIP</strong> tuaj. Mund të jetë më së shumti 128 KiB. Nessie shfaq emrin dhe ngjyrat e temës, ose thotë çfarë nuk shkon me skedarin.",
+        "Te <strong>E disponueshme për</strong>, zgjidhni <strong>Ky ekip</strong> ose <strong>Organizata</strong>. Ndizni <strong>Bëje parazgjedhje</strong> nëse njerëzit që nuk kanë zgjedhur një temë duhet ta marrin atë.",
+        "Shtypni <strong>Ngarko</strong>."
+      ],
+      "after": [
+        "Për ta ndryshuar parazgjedhjen më vonë, zgjidheni te <strong>Tema e parazgjedhur</strong>. Nëse i menaxhoni të dy nivelet, <strong>Parazgjedhja për</strong> zgjedh cilin po caktoni, dhe parazgjedhja e një ekipi ka përparësi mbi atë të organizatës.",
+        "Për të hequr një temë të ngarkuar, shtypni butonin e fshirjes te rreshti i saj dhe konfirmoni. Kushdo që e përdor merr parazgjedhjen e ekipit të tij."
+      ]
+    },
+    "portraits": {
+      "title": "Zgjidhni si duken portretet e agjentëve",
+      "text": [
+        "Te <strong>Pamja</strong> → <strong>Portretet e agjentëve</strong>, pronarët dhe administratorët e organizatës zgjedhin <strong>Stilin e portretit</strong> për një ekip. Të tjerët mund të shohin cili stil përdoret."
+      ],
+      "items": [
+        "Stilet janë <strong>Profesionistë miqësorë</strong>, <strong>Profesionistë fotorealistë</strong>, <strong>Udhërrëfyes pyjesh</strong>, <strong>Ndihmës retro</strong>, <strong>Tavolina e magjepsur</strong>, <strong>Nessie të vegjël</strong> dhe <strong>Krejt i personalizuar</strong>.",
+        "Për <strong>Krejt i personalizuar</strong>, përshkruani stilin tuaj deri në 200 karaktere.",
+        "Pronarët dhe administratorët shohin edhe një stil <strong>Për gjithë organizatën</strong>. Zgjedhja e vetë ekipit ka përparësi, përveç nëse <strong>E njëjta stil për çdo ekip</strong> është i ndezur.",
+        "Ndryshimi i stilit ofron të ri-vizatojë portretet ekzistuese. Kalimi në një portret gati është falas, çdo vizatim i ri i ngarkohet ekipit tuaj, dhe imazhet e ngarkuara mbeten ashtu si janë."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Për çfarë mund të njoftoheni",
+      "text": [
+        "Çdo lloj fillon i ndezur."
+      ],
+      "terms": [
+        {
+          "term": "Mesazhet e kanaleve",
+          "meaning": "Postime të reja në kanalet ku jeni anëtar."
+        },
+        {
+          "term": "Përmendjet",
+          "meaning": "Mesazhe që ju @përmendin."
+        },
+        {
+          "term": "Alarmet e buxhetit",
+          "meaning": "Një buxhet që arrin nivelin e paralajmërimit. Vetëm pronarët dhe administratorët e organizatës e shohin këtë çelës."
+        },
+        {
+          "term": "Dështimet e detyrave të planifikuara",
+          "meaning": "Një detyrë e planifikuar që ndaloi së ekzekutuari dhe ka nevojë për vëmendje."
+        },
+        {
+          "term": "Puna e caktuar",
+          "meaning": "Puna e projektit që një tjetër person ju ka caktuar."
+        },
+        {
+          "term": "Njohuria e publikuar",
+          "meaning": "Faqe njohurie të sapopublikuara ku keni qasje."
+        },
+        {
+          "term": "Klientët që kërkojnë vëmendje",
+          "meaning": "Një kanal Clients duhet rilidhur, një agjent ka nevojë për ndihmë me një klient, ose përgjigjet automatike janë vendosur në pauzë."
+        },
+        {
+          "term": "Sesionet e kodimit",
+          "meaning": "Një sesion kodimi në kompjuterin tuaj pret përgjigjen tuaj, përfundon kthesën, dështon ose mbyllet."
+        }
+      ],
+      "after": [
+        "Nessie e kalon një njoftim vetëm kur aplikacioni është në fokus dhe tashmë po shfaq atë bisedë ose faqe të saktë. Gjetkë në Nessie merrni një banner, dhe pajisjet tuaja të regjistruara marrin njoftimin e sistemit.",
+        "Një bisedë e heshtur nuk dërgon push, edhe kur ju përmendin. Alarmi shfaqet akoma te zilja juaj. Njoftimet që adminët i shënojnë si të detyrueshme arrijnë te ju edhe nga një bisedë e heshtur; shihni <channels>Kanalet dhe mesazhet direkte</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Alarmet për personat që mbikëqyrni",
+      "text": [
+        "Administratorët e ekipit shohin gjithashtu <strong>Anëtarët nën mbikëqyrje</strong> te <strong>Njoftimet</strong>. Zgjidhni cilat nga <strong>Ankthi</strong>, <strong>Udhëzimet tuaja</strong> dhe <strong>Anashkalimi i një rregulli</strong> ju alarmojnë. Alarmet e <strong>Sigurisë</strong> janë gjithmonë të ndezura.",
+        "Shihni <supervision>çfarë do të thotë çdo alarm</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Llogaritë tuaja të lidhura",
+      "text": [
+        "<strong>Llogaritë e lidhura</strong> liston hyrjet që keni te shërbime të tjera, me një skedë për çdo qëllim. Google ka faqen e vet, <strong>Google</strong>; shihni <googleGuide>Lidh Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Email",
+          "meaning": "Llogaritë tuaja të emailit dhe kalendarit përveç Google, dhe çfarë shikon ekipi juaj nga kalendari juaj."
+        },
+        {
+          "term": "Biseda",
+          "meaning": "Lidhja juaj me Slack."
+        },
+        {
+          "term": "Veglat e projektit",
+          "meaning": "Llogaritë me të cilat hyjnë veglat e biletave dhe të kodit të projekteve tuaja."
+        },
+        {
+          "term": "Shfletuesit",
+          "meaning": "<browsers>Shfletuesi në cloud</browsers> që përdorin agjentët tuaj dhe faqet ku i keni hyrë."
+        },
+        {
+          "term": "Ofruesi i inferencës AI",
+          "meaning": "Një plan AI që e paguani tashmë, ose një <localModels>model në kompjuterin tuaj</localModels>, që agjentët që zotëroni të ekzekutohen mbi të."
+        },
+        {
+          "term": "Aplikacionet",
+          "meaning": "Aplikacione që keni lidhur për vete, që çdo agjent me të cilin flisni mund t’i përdorë për ju."
+        }
+      ],
+      "after": [
+        "Hapni një llogari për të parë <strong>Agjentët me qasje</strong>, <strong>Kontrollo qasjen</strong> dhe <strong>Përdoret në</strong>, që tregon çfarë pushon së punuari nëse llogaria mbyllet. Për llogaritë e Slack, Microsoft dhe Google mund të zgjidhni edhe <strong>Risinkronizo</strong>, <strong>Shkëput</strong> ose <strong>Fshi të dhënat e importuara (Delete imported data)</strong>. Ajo që u importua mbetet deri sa ta fshini."
+      ]
+    },
+    "accountStatus": {
+      "title": "Çfarë do të thotë statusi i një llogarie",
+      "terms": [
+        {
+          "term": "Lidhur",
+          "meaning": "Në punë."
+        },
+        {
+          "term": "Kërkon vëmendje",
+          "meaning": "Diçka ka ndaluar, si një hyrje e skaduar ose një plan pa kuotë. Fjalia pranë saj thotë çfarë të bëni."
+        },
+        {
+          "term": "Jo e përfunduar",
+          "meaning": "Filluat të lidhnit një aplikacion dhe nuk e përfunduat hyrjen."
+        },
+        {
+          "term": "Fikur",
+          "meaning": "Shkëputur ose i fikur. Asgjë nuk e përdor derisa të ndizet ose të lidhet sërish."
+        },
+        {
+          "term": "Gabim",
+          "meaning": "Dështoi. Ndiqeni fjalinë pranë tij, zakonisht duke risinkronizuar ose duke u rilidhur."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Ndihmoni në përmirësimin e Nessie",
+      "text": [
+        "Në fund të <strong>Profilit</strong>, ku Nessie juaj mbledh numra produkti, <strong>Ndihmo në përmirësimin e Nessie</strong> ka një çelës të vetëm: <strong>Ndaj numrat e produktit</strong>. Është i ndezur si parazgjedhje dhe vlen për shfletuesin ose aplikacionin që po përdorni."
+      ],
+      "items": [
+        "Numërohet: zonat e hapura, koha aktive, dërgimet e mesazheve të përfunduara ose të dështuara, krijimi i detyrave dhe dokumenteve, platforma dhe vendi afërsisht.",
+        "Nuk përfshihet: emrat, identifikuesit e llogarisë ose të pajisjes, teksti i mesazheve, titujt e dokumenteve, adresat e faqeve ose vendndodhja e saktë.",
+        "Fikja e tij fshin numrat që nuk janë dërguar ende. Totalet ditore që janë bashkuar tashmë nuk mund të hiqen për një person të vetëm."
       ]
     }
   }

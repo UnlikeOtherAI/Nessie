@@ -9,7 +9,7 @@
     "title": "Gdzie je znaleźć",
     "items": [
       "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Tablice</strong>. Każda tablica jest wymieniona poniżej; domyślna tablica projektu otwiera się jako pierwsza.",
-      "Na telefonie otwórz projekt; tablice są paskiem u góry tablicy.",
+      "Na telefonie otwórz projekt; tablice są paskiem na górze tablicy. Zobacz <phone>Tablice i projekty na telefonie</phone>.",
       "<strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> dodaje zgłoszenie do dowolnego projektu i tablicy z dowolnego miejsca w aplikacji.",
       "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Ustawienia tablicy",
     "text": [
-      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej karty to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong> i <strong>Połączone źródła</strong>. Na karcie <strong>Ogólne</strong> zmieniasz nazwę tablicy i jej ikonę oraz wybierasz <strong>Ustaw jako domyślną</strong>, aby to ona otwierała się jako pierwsza w projekcie.",
-      "W ustawieniach tablicy otwórz udostępnianie i wybierz zespół oraz uprawnienia. Zespół może przeglądać, przeglądać i komentować, tworzyć zgłoszenia i edytować te przypisane danej osobie albo edytować wszystkie edytowalne zgłoszenia. Przy uprawnieniu do własnych zgłoszeń nowe zgłoszenie przypisywane jest twórcy. Po zmianie lub usunięciu przypisania nadal może je czytać i komentować. Zmień lub odbierz dostęp w wierszu zespołu. Udostępniona tablica jest w katalogu projektów."
+      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej zakładki to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong>, <strong>Połączone źródła</strong> i <strong>Udostępnianie</strong>. Na <strong>Ogólne</strong> zmienisz nazwę tablicy i jej ikonę, a <strong>Ustaw jako domyślną</strong> sprawi, że projekt otwiera się na tej tablicy.",
+      "Gość nie widzi zakładki <strong>Udostępnianie</strong>. Co ta zakładka robi, zobacz w <share>Udostępnij tablicę innemu zespołowi</share>."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Sprawdzenia nigdy nie przenoszą zgłoszenia: możesz przenieść je do Gotowe, mając niezaznaczone sprawdzenia. Wybór linku do dokumentu otwiera go w Dokumentach, gdzie można pobrać plik; link nikomu nie daje dostępu do dokumentu, którego wcześniej nie mógł otworzyć.",
-      "Przepływ pracy jest surowszy. Nie może przenieść zgłoszenia do Gotowe, dopóki jakieś sprawdzenie jest niezaznaczone, chyba że w przepływie pracy na to zezwolono z podaniem powodu, który zostaje zapisany w zgłoszeniu. Sprawdzenia kontrolujące działającą stronę, trzymają zgłoszenie poza Gotowe dla wszystkich, dopóki nie przejdą."
+      "Workflow jest surowszy. Nie przeniesie zgłoszenia do Done, dopóki jakaś Eval jest niezaznaczona, chyba że w workflow pozwolono na to z uzasadnieniem, które pojawia się na zgłoszeniu. Evale sprawdzające działającą stronę trzymają zgłoszenie poza Done dla wszystkich, aż przejdą. <live>Weryfikacja na żywo</live> wyjaśnia, jak je ustawić."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Karta Ogólne ustawień tablicy z nazwą tablicy, ikoną, informacją, że to tablica domyślna, sekcją Menedżer projektu z przyciskiem Ustaw z Menedżerem projektu oraz Usuń tablicę.",
       "caption": "Ustawienia tablicy → Ogólne, gdzie jest Menedżer projektu."
     }
+  },
+  "shareBoard": {
+    "title": "Udostępnij tablicę innemu zespołowi",
+    "text": [
+      "Zespoły są oddzielne: inny zespół nie widzi nic z twoich rzeczy, dopóki ktoś tego nie udostępni. Udostępniasz jedną tablicę naraz, świadomie, zespołowi innemu niż twój, do którego należysz. Ten zespół dostaje tylko tę tablicę, nie projekt ani jego pozostałe tablice."
+    ],
+    "steps": [
+      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong> → <strong>Udostępnianie</strong>. Jeśli widzisz tablicę, ale nie możesz zmienić jej ustawień, wybierz <strong>Konfiguruj</strong> → <strong>Udostępnianie</strong>.",
+      "Wybierz <strong>Udostępnij pierwszemu zespołowi</strong> albo <strong>Udostępnij tablicę</strong>, jeśli tablica jest już udostępniona.",
+      "W sekcji <strong>Zespół</strong> wybierz zespół. Lista zawiera pozostałe zespoły, do których należysz, także te w innych organizacjach.",
+      "W sekcji <strong>Dostęp</strong> wybierz, co ten zespół może robić.",
+      "Wybierz <strong>Udostępnij tablicę</strong>. Zespół pojawia się w sekcji <strong>Zespoły z dostępem</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Może wyświetlać",
+        "meaning": "Czytać tablicę, jej zgłoszenia i ich komentarze."
+      },
+      {
+        "term": "Może wyświetlać i komentować",
+        "meaning": "Dodatkowo dodawać komentarze do zgłoszeń."
+      },
+      {
+        "term": "Może tworzyć i edytować własne zgłoszenia",
+        "meaning": "Dodatkowo tworzyć zgłoszenia, które są przypisane do osoby, która je tworzy, i edytować tytuł, opis, kolumnę i priorytet zgłoszeń przypisanych jej. Przy innych zgłoszeniach, w tym takich, które zostały przypisane ponownie albo nieprzypisane, może je wyświetlać i komentować."
+      },
+      {
+        "term": "Może edytować",
+        "meaning": "Dodatkowo tworzyć zgłoszenia i edytować tytuł, opis, kolumnę i priorytet każdego zgłoszenia, które można edytować z udostępnionej tablicy."
+      }
+    ],
+    "after": [
+      "Aby zmienić dostęp albo go zakończyć, wybierz obok zespołu <strong>Edit access</strong>, wybierz inny poziom albo <strong>No access</strong> i wybierz <strong>Zapisz</strong>.",
+      "Udostępnianie może zmieniać tylko zespół, który jest właścicielem tablicy, a ty musisz być w nim pełnoprawnym członkiem, a nie gościem. Każdy, kto może otworzyć projekt, może nadać <strong>Może wyświetlać</strong>. Pozostałe trzy poziomy wymagają uprawnienia do zmiany tablic projektu."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Otwórz tablicę udostępnioną twojemu zespołowi",
+    "steps": [
+      "Przełącz się na zespół, któremu udostępniono tablicę, a potem wybierz <strong>Projekty</strong> → <strong>Przeglądaj wszystkie projekty</strong>.",
+      "W sekcji <strong>Tablice udostępnione temu zespołowi</strong> wybierz tablicę. Sekcja pojawia się tylko wtedy, gdy coś zostało udostępnione.",
+      "Sprawdź etykietę obok nazwy tablicy, to twój poziom dostępu. Mała ikona pokazuje zespół, z którego pochodzi tablica.",
+      "Wybierz zgłoszenie, aby je przeczytać. Mając odpowiedni dostęp, możesz skomentować, edytować je albo wybrać <strong>New task</strong>."
+    ],
+    "after": [
+      "Udostępniona tablica jest pokazana jako lista, łącznie z zarchiwizowanymi zgłoszeniami. Zgłoszenie pokazuje tytuł, opis, kolumnę, priorytet i komentarze. Osoby przypisane, etykiety, typy, załączniki i powiązane dokumenty nie są pokazywane.",
+      "Niektóre zgłoszenia można tylko czytać: zarchiwizowane, które też nie przyjmują komentarzy, zgłoszenia powiązane z GitHub, Jira, Linear lub Trello oraz zgłoszenia, które miały zatwierdzenie albo krok workflow. Zgłoszenia wymagającego <live>weryfikacji na żywo</live> nie da się przenieść do Done, dopóki sprawdzenie nie przejdzie.",
+      "Sam projekt pozostaje zamknięty dla twojego zespołu. Goście twojego zespołu nie dostają udostępnionych tablic."
+    ]
+  },
+  "clientTicket": {
+    "title": "Zgłoszenie z rozmowy w Clients",
+    "text": [
+      "Zgłoszenie utworzone z rozmowy z klientem ma napis <strong>Utworzone z rozmowy w Clients</strong>. Obok niego <strong>Otwórz rozmowę</strong> prowadzi do niej, jeśli możesz czytać tę rozmowę."
+    ],
+    "after": [
+      "Aby je utworzyć, zobacz <clients>Zamień rozmowę w zgłoszenie</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tablice i projekty na telefonie",
+    "text": [
+      "Aplikacje na iPhone i Android mają własne ekrany dla projektów i tablic."
+    ],
+    "items": [
+      "Wybór projektu w <strong>Projekty</strong> otwiera jego tablicę na telefonie, a jego <strong>Przegląd</strong> na tablecie. Zakładki u góry przechodzą między sekcjami projektu, w tym <strong>Przegląd</strong>, <strong>Tablice</strong>, <strong>Dokumenty</strong>, <strong>Pulpity</strong> i <strong>Ustawienia</strong>.",
+      "Gdy projekt ma więcej niż jedną tablicę, ich nazwy są nad zgłoszeniami. W widokach kart i wierszy wybierz <strong>Wszystkie</strong> albo nazwę kolumny pod nimi, by zawęzić listę do tej kolumny.",
+      "Przycisk plus dodaje zgłoszenie. Na górze tablicy możesz ją filtrować, otworzyć <strong>Ustawienia tablicy…</strong> i menu do synchronizacji połączonych źródeł, archiwizowania zakończonych zgłoszeń, członków projektu oraz <strong>Nowa tablica…</strong>. Które pozycje się pojawiają, zależy od tablicy i twojego dostępu.",
+      "Zgłoszenie otwiera się jako arkusz. Po zmianie tytułu albo opisu wybierz <strong>Zapisz</strong>.",
+      "Ustawienia tablicy mają te same zakładki co w przeglądarce. Ustawienia projektu oferują <strong>Ogólne</strong>, <strong>Osoby</strong>, <strong>Tablice</strong>, <strong>Pola</strong>, <strong>Komputery</strong> i <strong>Weryfikacja na żywo</strong>.",
+      "Tablice udostępnione twojemu zespołowi są wymienione w sekcji <strong>Tablice udostępnione temu zespołowi</strong> na ekranie <strong>Wszystkie projekty</strong>."
+    ]
   }
 }

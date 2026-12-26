@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Sinu ettevõttel võivad Nessie’s olla oma telefoninumbrid tekstisõnumite, kõnede või mõlema jaoks. Klientide tekstisõnumid võivad jõuda Clientsi postkasti või agendile ning agent võib kõnedele vastata."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefoninumbrid</strong> on kolm vahekaarti: <strong>Numbrid</strong>, <strong>Rakendused</strong> ja <strong>Kõned</strong>, ülal nupp <strong>Lisa number</strong>. See on mõeldud organisatsiooni omanikele ja administraatoritele.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › sinu meeskond › <strong>Telefoninumbrid</strong> loetleb valitud meeskonna numbrid ja selle, kes igale neist vastab.",
+      "Kõned, millest osa võtsid, on jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong> all <strong>Minu kõned</strong>.",
+      "Clientsis tekstide lugemiseks ja neile vastamiseks lisa number kanalina. Vaata <channels>Kliendikanalid</channels>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Numbri lisaja peab olema organisatsiooni omanik või administraator.",
+      "Sinu Nessie server vajab ühendust SMS-teenuse pakkujaga. Kui seda pole, ütleb ekraan seda ja serveri haldaja saab selle seadistada.",
+      "Hoia käepärast numbri omava ettevõtte juriidiline nimi, registrinumber ja aadress ning riigi nõutud dokumendid.",
+      "Meeskonna numbri tekstid ja kõned makstakse meeskonna ettemakstud krediitidest. Vaata <billing>Credits and billing</billing>."
+    ]
+  },
+  "add": {
+    "title": "Lisa number",
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja vajuta <strong>Lisa number</strong>.",
+      "Vali riik jaotises <strong>Kust number peaks olema?</strong>. Riigid, mis nõuavad kohalikku aadressi või mille reeglid pole kinnitatud, ilmuvad, kui lülitad sisse <strong>Näita kõiki riike</strong>. Kui ettevõte on varem taotlenud, saad valida selle jaotises <strong>Juriidiline ettevõte</strong>.",
+      "Kui riik pakub valikut, vali kõned, tekstid või mõlemad ning seejärel <strong>Numbri tüüp</strong>: <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> või <strong>Toll-free</strong>. <strong>Numbrite eelvaade</strong> näitab kuni kolme näidet. Need ei ole broneeritud. Vajuta <strong>Järgmine</strong>.",
+      "Täida ettevõtte andmed ja laadi üles riigi nõutud dokumendid. Iga fail on PDF, JPEG või PNG, mis on väiksem kui 5 MB. Sinu vastused salvestatakse töö käigus.",
+      "Kui küsitakse isikutuvastust, tee see ära. Vaata allpool jaotist isikutuvastuse kohta.",
+      "Sisesta <strong>Taotluse kontakt-e-post</strong> ja vajuta <strong>Esita taotlus</strong>. Teenusepakkuja saadab olekuteated sellele aadressile.",
+      "Kui taotlus on kinnitatud, vali oma number või numbrid. Anna igale nimi, kui soovid, vali ettevõtte aadress, kui number seda vajab, ja kontrolli kuutasu.",
+      "Vajuta nuppu, mis näitab, mitu numbrit lisad ja kui palju kuutasu need kokku teevad, ning maksa. Iga number on eraldi kuumakse."
+    ],
+    "after": [
+      "Kui hindu ei kuvata, vali Nessie küsimisel oma organisatsiooni arvelduspiirkond."
+    ]
+  },
+  "status": {
+    "title": "Jälgi oma taotlust",
+    "text": [
+      "Ava <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Rakendused</strong> ja vajuta taotlust. Teenusepakkuja läbivaatuse ajal võid lahkuda. Uuesti küsimiseks vajuta <strong>Kontrolli olekut</strong>. Taotluse peatamiseks vali <strong>Tühista taotlus</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Mustand",
+        "meaning": "Ei ole veel esitatud. Võid jätkata sealt, kus pooleli jäid."
+      },
+      {
+        "term": "Esitatud või Läbivaatamisel",
+        "meaning": "Teenusepakkuja vaatab seda läbi."
+      },
+      {
+        "term": "Esialgu kinnitatud",
+        "meaning": "Läbivaatus ei ole lõppenud. Oota olekut „Kinnitatud“, enne kui valid numbri."
+      },
+      {
+        "term": "Vajab tegevust",
+        "meaning": "Midagi tuleb parandada. Ava taotlus, muuda seda, mida küsitakse, ja esita uuesti."
+      },
+      {
+        "term": "Kinnitatud",
+        "meaning": "Võid valida numbri."
+      },
+      {
+        "term": "Aegunud",
+        "meaning": "Kinnitus on aegunud. Küsi seda sinu Nessie serverit haldavalt inimeselt."
+      },
+      {
+        "term": "Tühistatud",
+        "meaning": "Suletud. Sama ettevõtte ja riigi jaoks saad alustada uue taotlusega."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Kontrolli esindaja isikut",
+    "text": [
+      "Mõned taotlused nõuavad, et ettevõtet esindav inimene tõendaks, kes ta on, jaotises <strong>Kontrolli esindaja isikut</strong>. See kontroll on eraldi taotluse kinnitamisest."
+    ],
+    "steps": [
+      "Hoia nõutud originaaldokument käepärast ja kasuta seadet, millel on kaamera.",
+      "Vajuta <strong>Alusta isikutuvastust</strong>.",
+      "Vajuta <strong>Ava sellel seadmel</strong> või skaneeri kood teise seadmega.",
+      "Järgi teenusepakkuja juhiseid ja loe enne midagi jagamist nende nõusoleku teadet.",
+      "Tule tagasi Nessie’sse ja vajuta <strong>Kontrolli olekut</strong>. Teenusepakkuja lehe sulgemine ei tähenda, et oled kinnitatud."
+    ],
+    "after": [
+      "Link aegub. Kui see juhtub, vajuta <strong>Hangi uus kinnituslink</strong>. Ära jaga linki kellegagi."
+    ]
+  },
+  "team": {
+    "title": "Anna number meeskonnale ja seadista sõnumside",
+    "text": [
+      "Number kuulub ühele meeskonnale. Kui avad numbri, millel meeskonda ei ole, kui sinul on meeskond valitud, määrab Nessie selle sellele meeskonnale ja seadistab seejärel sõnumiside iseseisvalt. Leht näitab selle ajal <strong>Sinu numbrit valmistatakse ette</strong> ja seadistus jätkub, kui lahkud.",
+      "Kui seadistus peatub teatega, vajuta <strong>Jätka seadistamist</strong>. Kuni seadistus on lõppenud, näitab number <strong>Seadistamine on vajalik</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Vali, kelle number see on",
+    "text": [
+      "Kui numbri meeskond on valitud, ava number ja vali jaotises <strong>Kes omab seda numbrit?</strong>: <strong>Meeskonna number</strong>, <strong>Minu isiklik number</strong> või <strong>Teise tiimikaaslase number</strong>. Isikliku numbri teisele inimesele üleandmiseks muuda see enne uuesti meeskonna numbriks."
+    ]
+  },
+  "answering": {
+    "title": "Vali, kes vastab tekstidele ja kõnedele",
+    "steps": [
+      "Kui numbri meeskond on valitud, ava number.",
+      "Jaotises <strong>Kuhu sissetulevad tekstid peaksid minema?</strong> vali <strong>Klientide postkast</strong> või agent. Isikliku numbri puhul pakub see selle inimese isiklikku assistenti Klientide postkasti asemel.",
+      "Jaotises <strong>Milline agent peaks kõnedele vastama?</strong> vali agent või <strong>Ainult tekstid</strong> (ainult kõnedega numbril <strong>Kõned väljas</strong>), et mitte ühtegi kõnet vastu võtta."
+    ],
+    "after": [
+      "Numbrile saavad tekstisõnumeid saata ainult kolleegid, kes on oma telefoninumbri kinnitanud.",
+      "Kui valid tekstide jaoks agendi, lubab see tal vastata iseseisvalt ja kulutada meeskonna ettemakstud krediite nendele vastustele.",
+      "Kõned algavad väljalülitatuna. Nende sisselülitamine iseenesest ei maksa midagi. Kõnesid ja otsest heli arveldatakse minuti kaupa ning mudeli kasutust žetoonide kaupa."
+    ]
+  },
+  "countries": {
+    "title": "Milliste riikide numbritele number saab tekste saata",
+    "text": [
+      "Number saadab tekste oma riigi piires. Teistesse riikidesse tekstide saatmiseks kirjuta <email/>. Välismaiste numbrite sõnumid võivad siiski saabuda, sõltuvalt operaatoritest, kuid nende saamine ei luba vastata."
+    ]
+  },
+  "calls": {
+    "title": "Vaata ja tee kõnesid",
+    "text": [
+      "Ava number menüüst <strong>Admin</strong> › <strong>Teams</strong> › sinu meeskond › <strong>Telefoninumbrid</strong>. Numbri haldajad näevad selle <strong>Kõned</strong>-loendit: teine number, <strong>Olek</strong>, <strong>Aeg</strong>, <strong>Helistaja</strong>, <strong>Kestus</strong> ja <strong>Telefonikrediidid</strong>."
+    ],
+    "items": [
+      "Kui kõned on sisse lülitatud, sisesta <strong>Helistatav number</strong> ja vajuta <strong>Helista</strong>. Number, millele helistad, peab olema samas riigis kui sinu oma.",
+      "Kui kõne helisee või on ühendatud, võid vajutada <strong>Lõpeta kõne</strong>. Ühendatud kõne saab edastada nupuga <strong>Suuna ümber</strong>.",
+      "<strong>Kõnelugu</strong> näitab, mida agent ütles, kõnes osalenud inimestele. Helistaja kõnet ei salvestata ja taasesitust ei ole.",
+      "<strong>Minu kõned</strong> jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong> loetleb kõned, millest osa võtsid."
+    ]
+  },
+  "usage": {
+    "title": "Vaata kõnekasutust ja krediiti",
+    "text": [
+      "Jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Kõned</strong> vali <strong>Kuu</strong>, et näha iga inimese kõnede arvu, ühendatud aega, arveldatud minuteid ja telefonikrediite. Mudeli žetoonid arveldatakse eraldi."
+    ],
+    "items": [
+      "Kõnepiirangut ei ole vaja seada. Kõne kestab nii kaua, kui meeskonna ettemakstud krediidid seda katavad, kuni neli tundi.",
+      "Kui krediidid lõpevad, kuuleb helistaja umbes minut enne lõppu kolme lühikest piiksu, agent ütleb hüvasti ja loendis näidatakse <strong>Lõppes: krediidid said otsa</strong>. Kõne, mis jõuab neljandale tunnile, näitab <strong>Lõppes: jõudis maksimaalse kestuseni</strong>.",
+      "Meeskonna numbri jaotises <strong>Ettemakstud tekstid</strong> saad eraldada olemasolevaid meeskonna krediite sissetulevate tekstide jaoks: sisesta summa jaotisse <strong>Sissetulevate tekstide lisakrediidid</strong> ja vajuta <strong>Eralda krediidid</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Peata või vabasta number",
+    "steps": [
+      "Ava number menüüst <strong>Admin</strong> › <strong>Telefoninumbrid</strong>.",
+      "Jaotises <strong>Peata või vabasta</strong> vajuta <strong>Peata saatmine</strong> või ainult kõnedega numbril <strong>Peata kõned</strong>. Kuutasu jätkub.",
+      "Numbrist loobumiseks vajuta <strong>Vabasta number</strong>. Tulevased kõned ja sõnumid lõpevad ning sama numbri tagasisaamine ei pruugi õnnestuda."
+    ],
+    "after": [
+      "<strong>Muuda numbrit</strong> jaotises <strong>Numbri üksikasjad</strong> muudab selle nime ja kirjeldust. Muudatused salvestuvad iseenesest."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Numbri eest makstakse iga kuu. Tekstid ja kõned arveldatakse selle peale.",
+      "Pikk tekst võib jaguneda mitmeks tasuliseks osaks.",
+      "Vabastatud number ei saa võtta kõnesid ega saata ega vastu võtta tekste.",
+      "Hädaabikõned ja helistaja ID on teenusepakkuja seaded. Neid ei halda Nessie."
+    ]
+  }
+}

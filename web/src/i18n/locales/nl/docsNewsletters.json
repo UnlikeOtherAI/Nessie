@@ -21,7 +21,7 @@
       "Een teampostbus om vanuit te versturen, gekoppeld onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Antwoorden gaan daarnaartoe terug.",
       "Een contactlijst in je geselecteerde team. Zie <lists>Contacten en de CRM</lists>. Controleer of je de ontvangers kunt lezen en vanuit de mailbox kunt verzenden voordat je een campagne plant.",
       "Je postadres onder <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Verzenden</strong>. Het wordt afgedrukt in de voettekst van elke e-mail.",
-      "Je kunt afzenderadressen ook rechtstreeks beheren vanuit de instellingen van de nieuwsbrief.",
+      "Je kunt verzendadressen ook beheren in <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong>, onder <strong>Verzenden</strong>.",
       "Als er geen afzender beschikbaar is, koppel je een postvak vanuit het concept of het aanmeldformulier."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Ga naar <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Campagnes</strong> en druk op <strong>Nieuwe campagne</strong>.",
       "Geef hem een <strong>Naam</strong> voor je team, kies wie je <strong>Verstuurt aan</strong>, en kies onder <strong>Beginnen met</strong> een ontwerp, een opmaak, een van je sjablonen of een eerdere campagne. Druk op <strong>Campagne aanmaken</strong>.",
-      "De campagnepagina toont onder <strong>Controleren voor verzending</strong> wat nog nodig is. Kies het <strong>Van</strong>-adres en schrijf het <strong>Onderwerp</strong> en de <strong>Voorvertoningstekst</strong>.",
+      "De campagnepagina toont onder <strong>Controleren voor verzending</strong> wat er nog ontbreekt. Kies het <strong>Van</strong>-adres, vul ernaast de <strong>Naam</strong> van de afzender in en schrijf het <strong>Onderwerp</strong> en de <strong>Voorbeeldtekst</strong>. <strong>Verzenden…</strong> blijft niet beschikbaar tot de naam is ingevuld.",
       "Druk op <strong>De e-mail schrijven</strong>. De editor opent.",
       "Voeg blokken toe uit de lijst links en stel lettertypen en kleuren in onder <strong>E-mailstijl</strong>. Het slaat tijdens het werken op. Druk op <strong>Gereed</strong> om terug te gaan.",
       "Druk op <strong>Een testmail naar mijn inbox sturen</strong> en lees hem zoals een ontvanger dat doet.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Berichten ontvangen met een contactformulier",
-    "steps": [
-      "Ga naar <strong>Contacten</strong> › <strong>Contactformulieren</strong> en druk op <strong>Nieuw contactformulier</strong>.",
-      "Kies de lijst waarop mensen zich aanmelden en de <strong>Taal</strong>, en druk daarna op <strong>Formulier aanmaken</strong>.",
-      "Stel op het tabblad <strong>Formulier</strong> de <strong>Velden</strong> in — e-mail, naam, telefoon, bericht, keuzes, vinkjes — en kies onder <strong>Deze postbus laten weten</strong> wie voor elk bericht een e-mail krijgt.",
-      "Kopieer de code uit <strong>Aan je site toevoegen</strong>, of deel de link."
-    ],
-    "after": [
-      "Elk bericht wordt bewaard op het tabblad <strong>Berichten</strong>, en de persoon wordt gekoppeld aan een record in je CRM of als nieuw record toegevoegd. Het marketingvakje is nooit verplicht. Wie het aanvinkt, krijgt een bevestigingsmail, en campagnes bereiken hen pas nadat ze hebben bevestigd."
+    "text": [
+      "Een contactformulier komt op je website of werkt als link. Elk bericht wordt bewaard, de afzender wordt toegevoegd aan je CRM en de lijst van het formulier, en een teammailbox kan worden gewaarschuwd. Je vindt de formulieren onder <strong>Clients</strong> › <strong>Contacten</strong> › <strong>Contactformulieren</strong>. <contactForms>Contactformulieren</contactForms> legt uit hoe je er een maakt, hoe je hem op je site zet en hoe je de berichten leest."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Iedereen in het team kan schrijven en versturen naar de lijsten van het team, vanuit een postbus waarvandaan hij mag versturen.",
       "Je eigen afbeeldingen komen uit één map in Documenten, die je kiest onder <strong>Instellingen</strong> › <strong>Afbeeldingen</strong>. Stockafbeeldingen van Nessie hebben geen map nodig.",
       "Knoppen, links, de voettekst en tekst op een gekleurde band of kaart krijgen een kleur die leesbaar is tegen wat erachter zit, tenzij je zelf een kleur kiest.",
-      "Om bots van je formulieren te weren, voeg je Cloudflare Turnstile of hCaptcha toe onder <strong>Instellingen</strong> › <strong>Spambescherming</strong>."
+      "Wil je een botcontrole van je eigen aanbieder aan je formulieren toevoegen, zie dan <strong>Spambeveiliging</strong> onder <strong>Instellingen</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Nieuwsbriefinstellingen instellen",
+    "text": [
+      "Open <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong>. De instellingen gelden voor het geselecteerde team. Meldingen bij nieuwe abonnees kies je zelf."
+    ],
+    "items": [
+      "<strong>Verzenden</strong>: zie onder <strong>Verzendadressen</strong> de teammailboxen waarvandaan je kunt verzenden, of koppel er een. Vul je <strong>Postadres</strong> in. Het wordt, zoals de wet vraagt, in de voettekst van elke e-mail afgedrukt.",
+      "<strong>Afbeeldingen</strong>: druk op <strong>Map kiezen</strong>, kies een map in Documenten en druk op <strong>Deze map gebruiken</strong>. Uploads uit de editor komen daar ook terecht.",
+      "<strong>Spambeveiliging</strong>: formulieren hebben al ingebouwde bescherming. Wil je Cloudflare Turnstile of hCaptcha toevoegen, kies dan een <strong>Uitdagingsaanbieder</strong>, vul de <strong>Sitesleutel</strong> en de <strong>Geheimsleutel</strong> uit je eigen account in en druk op <strong>Bescherming opslaan</strong>. De geheime sleutel wordt nooit meer getoond. Voor Turnstile voeg je elke site waarop het formulier staat toe aan de hostnamen van de widget. Zet daarna <strong>Beheerde uitdaging</strong> aan onder <strong>Bescherming</strong> bij elk aanmeldformulier dat er een moet stellen."
+    ],
+    "after": [
+      "De afmeldlink in een e-mail opent een pagina waar de lezer <strong>Deze mailinglijst</strong> of elke nieuwsbrief van je team kiest, een reden kan opgeven en op <strong>Afmelden</strong> drukt. Het werkt meteen. De pagina biedt daarna <strong>Opnieuw abonneren</strong> aan, voor het geval het een vergissing was."
     ]
   }
 }

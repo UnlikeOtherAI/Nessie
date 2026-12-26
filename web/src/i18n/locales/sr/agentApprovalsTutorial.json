@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Pustićete agenta kafića da napiše imejl kupcu. Imejl odlazi tek kada vi to potvrdite. Odobrićete jedan, odbiti drugi i pronaći obe odluke. Nessie pita pre svakog imejla koji agent napiše sa svoje adrese. Vi uključujete tu mogućnost, a zasebno podešavanje odobrenja ne postoji."
+    ],
+    "items": [
+      "Imate agenta koga ste napravili. Ovaj vodič koristi agenta Menu writer iz <firstAgent>Napravite prvog agenta</firstAgent>.",
+      "Imejl mora biti podešen na vašem Nessie-ju. Ako nije, <email>podešavanja imejla</email> agenta kažu <strong>Imejl ovde još nije dostupan.</strong>",
+      "Morate biti vlasnik ili administrator organizacije da biste pročitali evidenciju radnji u poslednjem koraku. Pogledajte <roles>nivoe pristupa</roles>.",
+      "Imate svoju adresu imejla koja će zameniti kupca."
+    ]
+  },
+  "allow": {
+    "title": "1. Dozvolite agentu da piše imejl",
+    "steps": [
+      "Otvorite <strong>Admin</strong>, zatim <strong>Agenti</strong>, izaberite <strong>Deljeni</strong> i izaberite Menu writer. Izaberite <strong>Napredno</strong>, zatim <strong>Pristup</strong>, pa idite na <strong>Imejl</strong>. Vidite imejl adresu agenta.",
+      "Uključite <strong>Prima imejl</strong>. Ljudi u vašem timu sada mogu da pišu agentu, a sledeći prekidač postaje dostupan.",
+      "Uključite <strong>Može da piše imejlove za vas da pošaljete</strong>. Ispod toga piše <strong>Vi pritisnete Pošalji na svakom.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Zatražite imejl i odobrite ga",
+    "steps": [
+      "Na vrhu stranice agenta pritisnite <strong>Otvori razgovor</strong>. Pošaljite ovo, a na mestu gde piše [your address] stavite svoju adresu: „Pošalji imejl na [your address] sa naslovom Vaša narudžbina za ketering. Napiši da ćemo dostaviti 20 ručkova u petak u 12:00 i potpiši se u ime kafića.“",
+      "Sačekajte karticu sa naslovom <strong>Imejl za slanje</strong>. Pročitajte kome ide, naslov i poruku. Još ništa nije poslato.",
+      "Pritisnite <strong>Pošalji imejl</strong>. Kartica se zatvara, Menu writer nastavlja, a imejl ide na vašu adresu."
+    ],
+    "after": [
+      "Kartica na koju niko ne odgovori ističe posle 30 minuta, i ništa se ne šalje."
+    ]
+  },
+  "decline": {
+    "title": "3. Odbijte jedan",
+    "steps": [
+      "U istom razgovoru pošaljite: „Pošalji imejl opet na istu adresu da kažeš da je dostava od sada besplatna.“ Pojavljuje se nova kartica <strong>Imejl za slanje</strong>.",
+      "Pritisnite <strong>Otkaži</strong>. Kartica se zatvara i imejl se ne šalje. Da biste dobili drugu poruku, recite Menu writer-u šta da promeni."
+    ]
+  },
+  "history": {
+    "title": "4. Pronađite svoje odluke",
+    "text": [
+      "Kartica ne ostaje u razgovoru pošto odgovorite. Evidencija radnji čuva zapis."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong>, zatim <strong>Bezbednost</strong>, pa <strong>Evidencija radnji</strong>. Ovo zahteva vlasnika ili administratora organizacije.",
+      "Pronađite stavke <strong>Approval approved</strong> i <strong>Approval rejected</strong>. Listu možete da suzite pomoću <strong>Šta</strong>. Pritisnite stavku da vidite ko je odlučio i kada."
+    ]
+  },
+  "check": {
+    "title": "Proverite da je radilo",
+    "text": [
+      "Gotovi ste kada prvi imejl stigne u vaše sanduče, drugi nikada ne stigne i evidencija radnji pokazuje obe odluke. Ako se ne pojavi nijedna kartica, proverite ovo."
+    ],
+    "items": [
+      "Agent kaže da ne može da šalje imejl. Proverite da su <strong>Prima imejl</strong> i <strong>Može da piše imejlove za vas da pošaljete</strong> oba uključena. Pogledajte <email>njegovu imejl adresu</email>.",
+      "Vi niste napravili agenta. Karticu odgovara vlasnik agenta. Pogledajte <ownership>ko može da menja agenta</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Šta sledi",
+    "items": [
+      "<cards>Odgovorite na ono što agent traži</cards>, uključujući i druge vrste kartica.",
+      "<audit>Pretražite evidenciju radnji</audit>.",
+      "<customer>Odgovorite kupcima iz jednog sandučeta</customer>."
+    ]
+  }
+}

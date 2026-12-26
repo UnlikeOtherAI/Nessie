@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Kam paredzēta atbilstība un reģistri",
+    "text": [
+      "<strong>Atbilstība un reģistri</strong> visus jūsu uzņēmumu iesniegšanas termiņus glabā vienā sarakstā, atgādina komandai, pirms tie iestājas, un ieraksta izmaiņas oficiālajos uzņēmumu reģistros. Tā nesagatavo un nenosūta nevienu deklarāciju."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Sadaļā <strong>Finanses</strong> izvēlieties <strong>Atbilstība un reģistri</strong> Finanses izvēlnē.",
+      "No uzņēmumu saraksta sadaļā <strong>Finanšu iestatījumi</strong> › <strong>Uzņēmumu vienības</strong> un no uzņēmuma atlasītāja Finanses pārskatā varat to atvērt vienam uzņēmumam."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Vispirms pievienojiet savus uzņēmumus ar valsti, reģistrācijas numuru un PVN reģistrāciju: skatiet <finance>Finanses: sāciet šeit</finance>. Ikviens, kam ir piekļuve kases grāmatai, var lasīt šo lapu. Pievienot, ģenerēt vai mainīt jebko vajag lomu <strong>Grāmatvedis</strong> vai līdzvērtīgu atļauju."
+    ]
+  },
+  "deadlines": {
+    "title": "Ģenerējiet uzņēmuma termiņus",
+    "steps": [
+      "Cilnē <strong>Termiņi</strong> izvēlieties vienu uzņēmumu sadaļā <strong>Filtrēt pēc vienības</strong>.",
+      "Izvēlieties <strong>Taksācijas gadu</strong> (2025, 2026 vai 2027).",
+      "Izvēlieties <strong>Ģenerēt 2026. gada kalendāru</strong>, kur 2026 aizvietojiet ar savu gadu."
+    ],
+    "after": [
+      "Nessie izveido termiņus pēc uzņēmuma valsts, veida, PVN reģistrācijas un finanšu gada un sāk sekot tā galvenajam nacionālajam reģistram. Pārbaudiet datumus ar savu grāmatvedi: tie nāk no Nessie noteikumu saraksta, un jūsu gadījums var atšķirties, piemēram, ar pagarinājumu.",
+      "Ja to pašu gadu ģenerējat vēlreiz, saglabājas datumi, ko esat pielāgojis."
+    ]
+  },
+  "add": {
+    "title": "Pievienojiet savu termiņu",
+    "steps": [
+      "Izvēlieties <strong>Pievienot atgādinājumu / termiņu</strong>.",
+      "Ievadiet <strong>Uzņēmuma vienību</strong>, <strong>Nosaukumu</strong>, <strong>Iestādi</strong> un <strong>Apmaksas termiņu</strong>. Izvēlieties <strong>Kategoriju</strong>, <strong>Eksporta formātu</strong> un <strong>Biežumu</strong>, un pēc vēlēšanās pievienojiet piezīmes.",
+      "Laukā <strong>Atgādinājuma dienas pirms (atdalītas ar komatu)</strong> atstājiet 30, 14, 7, 3, 1 vai ievadiet līdz 12 skaitļiem no 0 līdz 365.",
+      "Izvēlieties <strong>Saglabāt termiņu</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Mainiet datumu vai atzīmējiet iesniegumu kā izpildītu",
+    "steps": [
+      "Lai pārvietotu datumu vai mainītu tā atgādinājumus, izvēlieties <strong>Pielāgot datumu un atgādinājumus</strong>, ievadiet jauno <strong>Apmaksas termiņu</strong> un <strong>Pielāgošanas iemeslu</strong>, pēc tam izvēlieties <strong>Saglabāt izmaiņas</strong>.",
+      "Kad iesniegums ir iesniegts, izvēlieties <strong>Atzīmēt iesniegtu</strong>."
+    ],
+    "after": [
+      "Pielāgotajam termiņam redzams gan jaunais datums, gan likumā noteiktais. <strong>Atzīmēt iesniegtu</strong> tikai ieraksta Nessie, aptur tā atgādinājumus un šajā lapā to nevar atsaukt. Lai paturētu pašu iesniegumu kā pierādījumu, saistiet to no biļetes mēneša beigu lapā: skatiet <ledger>Vispārējā virsgrāmata, pārskati un mēneša beigas</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Atgādinājumi",
+    "text": [
+      "Atgādinājuma dienās Nessie nosūta brīdinājumu komandas dalībniekiem, kas var izmantot Finanses. Izvēlieties brīdinājumu, lai atvērtu šī uzņēmuma termiņus."
+    ]
+  },
+  "registers": {
+    "title": "Sekojiet nacionālajam reģistram",
+    "steps": [
+      "Atveriet <strong>Nacionālie reģistri</strong> un izvēlieties <strong>Uzraudzīt reģistru</strong>.",
+      "Izvēlieties <strong>Uzņēmuma vienību</strong> un ievadiet tās <strong>Ārējo uzņēmuma ID</strong> — tās numuru šajā reģistrā.",
+      "Izvēlieties <strong>Uzraudzības režīmu</strong> un pēc tam <strong>Saglabāt uzraudzību</strong>."
+    ],
+    "after": [
+      "Nessie pati var pārbaudīt Čehijas ARES reģistru, Lielbritānijas Companies House, Francijas Annuaire des Entreprises un Somijas PRH (<strong>Auto API</strong>), aptuveni ik pēc sešām stundām; <strong>Pārbaudīt tagad</strong> pārbauda uzreiz. Citām valstīm izmantojiet <strong>Atvērt portālu</strong>, atrodiet uzņēmumu un izvēlieties <strong>Ierakstīt reģistra pārbaudi</strong>, lai ievadītu juridisko nosaukumu, statusu, PVN statusu un nākamos termiņus. Ja automātiskā pārbaude neizdodas, ierakstiet to ar roku tādā pašā veidā."
+    ]
+  },
+  "changes": {
+    "title": "Pārskatiet reģistra izmaiņas",
+    "text": [
+      "Ja pārbaude atšķiras no iepriekšējās, tā parādās sadaļā <strong>Nesenās reģistra izmaiņas</strong> ar atzīmi <strong>Nepieciešama pārskatīšana</strong>, ar vecajām un jaunajām vērtībām. Pirmā uzņēmuma pārbaude uzskaita katru atrasto vērtību.",
+      "Nessie piemēro izmaiņu uzreiz: tā atjauno uzņēmuma juridisko nosaukumu un PVN datus, kā arī gada pārskatu vai apliecinājuma paziņojuma termiņus. <strong>Apstiprināt saņemšanu</strong> tikai ieraksta, ka esat to redzējis, tāpēc pārbaudiet uzņēmumu un tā termiņus un izlabojiet visu, kas nav pareizi."
+    ]
+  },
+  "catalogue": {
+    "title": "Apskatiet, ko katra valsts prasa",
+    "text": [
+      "Cilnē <strong>28 valstu eksporti</strong> ir uzskaitītas 27 ES valstis un Lielbritānija: nodokļu iestāde, iesniegumi ar to formātu, biežumu un termiņa noteikumu, kā arī oficiālie reģistri ar saiti uz katru portālu. Izvēlieties valsti sadaļā <strong>Valsts</strong>, lai redzētu tikai vienu. Nosaukumi un noteikumi ir angļu valodā.",
+      "Saraksts ir atsauce. Tas neizveido un neielādē iesniegumu failus. To dara jūsu grāmatvedis vai jūsu iesniegumu programmatūra."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Nokavētie termiņi",
+        "meaning": "Neizpildīti termiņi, kuru datums ir pagājis."
+      },
+      {
+        "term": "Termiņš 30 dienu laikā",
+        "meaning": "Neizpildīti termiņi, kas tuvojas nākamajā mēnesī."
+      },
+      {
+        "term": "Neapskatītās izmaiņas",
+        "meaning": "Reģistra izmaiņas, ko neviens nav apstiprinājis."
+      },
+      {
+        "term": "Aktīvās uzraudzības",
+        "meaning": "Reģistri, kurus uzrauga."
+      },
+      {
+        "term": "Iesniegts",
+        "meaning": "Kāds ir atzīmējis iesniegumu kā veiktu."
+      },
+      {
+        "term": "Sinhronizēts no reģistra",
+        "meaning": "Datums nāca no reģistra pārbaudes."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Termiņi un reģistri pieder izvēlētajai komandai, un katrs no tiem — vienam uzņēmumam.",
+      "Nessie neiesniedz deklarācijas, un atgādinājums nav garantija, ka termiņu saraksts ir pilnīgs."
+    ]
+  }
+}

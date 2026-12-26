@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "용도",
+    "text": [
+      "대화에서 화상 통화를 시작하면 Nessie가 그 대화의 사람들에게 전화를 겁니다. 통화 자체는 팀이 사용하는 회의 서비스에서 진행됩니다. Google Meet, Jitsi 또는 Microsoft Teams입니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 곳",
+    "text": [
+      "채널이나 개인 메시지를 열고 머리글의 <strong>통화 시작</strong>을 누르세요. 통화가 진행 중이면 같은 버튼이 <strong>통화 참가</strong>로 바뀝니다. 개인 비서에게 통화를 시작해 달라고 요청할 수도 있습니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "items": [
+      "대화의 구성원이어야 하며, 다른 사람이 한 명 이상 있어야 합니다. 나에게 보내는 메모에는 통화 버튼이 없습니다.",
+      "에이전트와의 대화에서는 버튼이 <strong>비서에게 전화하기</strong>입니다. 에이전트와 하는 음성 통화입니다. <voice>음성 통화</voice>를 참고하세요.",
+      "팀에는 통화 서비스가 있어야 하며, 일부 서비스는 여러분의 계정 연결이 필요합니다. 아래 섹션을 참고하세요."
+    ]
+  },
+  "start": {
+    "title": "통화 시작하기",
+    "steps": [
+      "대화를 열고 <strong>통화 시작</strong>을 누르세요.",
+      "<strong>통화 시작됨</strong> 창에는 사용 중인 서비스가 표시되고, 다른 사람들에게 전화가 가는 동안 <strong>응답 대기 중</strong>이 표시됩니다.",
+      "회의를 열려면 <strong>통화 참가</strong>를 누르세요. <strong>링크 복사</strong>를 누르면 회의 주소가 복사됩니다."
+    ],
+    "items": [
+      "<strong>응답</strong>에는 각 사람이 <strong>응답 대기 중</strong>, <strong>수락됨</strong>, <strong>거절됨</strong>, <strong>부재중</strong> 또는 <strong>취소됨</strong>으로 표시됩니다.",
+      "<strong>통화 취소</strong>는 아무도 참가하기 전에 울리는 전화를 멈춥니다. <strong>통화 종료</strong>는 진행 중인 통화를 끝냅니다.",
+      "채널에는 한 번에 통화가 하나만 있습니다. 이미 통화가 진행 중이면 <strong>통화가 이미 진행 중입니다</strong>가 표시되고 <strong>진행 중인 통화 참가</strong>를 제안합니다."
+    ]
+  },
+  "answer": {
+    "title": "통화에 응답하거나 거절하기",
+    "text": [
+      "대화의 다른 모든 사람에게 전화가 갑니다. 열어 둔 Nessie 화면에는 벨소리와 함께 <strong>수신 통화</strong> 창이 나타나고, 휴대폰이나 브라우저에는 알림이 표시될 수 있습니다."
+    ],
+    "steps": [
+      "누가 어느 채널에서 통화를 시작했는지 확인하세요.",
+      "회의를 열려면 <strong>수락</strong>을 누르고, 참가하지 않겠다면 <strong>거절</strong>을 누르세요."
+    ],
+    "after": [
+      "집중 모드와 방해 금지 시간에는 벨소리가 울리지 않습니다. 통화가 이미 열려 있으면 창에 그렇게 표시되며, 그래도 링크로 참가할 수 있습니다."
+    ]
+  },
+  "missed": {
+    "title": "부재중 통화 찾기",
+    "text": [
+      "설치 환경에서 다르게 설정하지 않았다면 통화는 45초 동안 울립니다. 그 시간 안에 아무도 받지 않으면 통화는 부재중으로 표시됩니다. 채널에 <strong>부재중 통화</strong> 메시지가 나타나고, 응답하지 않은 사람들은 알림을 받습니다. 회의가 아직 진행 중이면 링크는 계속 사용할 수 있습니다."
+    ]
+  },
+  "provider": {
+    "title": "통화 서비스 고르기",
+    "text": [
+      "조직 소유자나 관리자가 팀마다 서비스를 고릅니다. 새 팀은 Google Meet으로 시작하므로, 누군가 바꾸기 전까지는 통화를 시작하는 사람에게 연결된 Google 계정이 필요합니다."
+    ],
+    "steps": [
+      "<strong>관리</strong>, <strong>팀</strong>을 차례로 열고 팀을 고르세요.",
+      "<strong>일반</strong>에서 <strong>통화</strong>를 찾으세요.",
+      "서비스를 고르세요. 그 팀의 새 통화는 그 서비스를 사용합니다."
+    ],
+    "after": [
+      "Jitsi는 계정이 필요하지 않습니다. Google Meet과 Microsoft Teams는 Nessie 설치 환경이 해당 서비스용으로 설정된 경우에만 제공됩니다."
+    ]
+  },
+  "connect": {
+    "title": "Google 또는 Microsoft 연결하기",
+    "text": [
+      "팀이 Google Meet 또는 Microsoft Teams를 사용하면 통화를 시작하는 사람이 자신의 계정을 연결해야 합니다. 회의가 그 계정으로 만들어지기 때문입니다. 초대만 받은 사람에게는 링크만 있으면 됩니다."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Nessie가 요청하면 <strong>Google 연결</strong>을 누르고 Google Meet 링크를 만들도록 허용하세요. <accounts>연결된 계정</accounts>을 참고하세요.",
+      "<strong>Microsoft Teams.</strong> <strong>Microsoft 연결</strong>을 누르세요. Teams 회의에는 직장 또는 학교 계정이 필요합니다. 회의는 한 시간 동안 예약되며, 그 이후에도 참가할 수 있습니다.",
+      "Microsoft 계정을 두 개 이상 연결했다면, 쓰지 않을 계정은 연결을 해제하세요."
+    ]
+  },
+  "meetings": {
+    "title": "회의 카드 읽기",
+    "text": [
+      "에이전트가 대화에 올린 회의는 <strong>온라인</strong> 또는 <strong>대면</strong>이라고 표시된 카드로 나타납니다. 카드는 응답을 <strong>수락됨</strong>, <strong>거절됨</strong>, <strong>미정</strong>, <strong>응답 없음</strong>으로 집계합니다. 직접 회의를 잡으려면 <calendar>팀 캘린더</calendar>를 사용하세요."
+    ]
+  },
+  "words": {
+    "title": "용어 뜻",
+    "terms": [
+      {
+        "term": "통화",
+        "meaning": "대화에서 시작하는 실시간 화상 회의입니다."
+      },
+      {
+        "term": "통화 서비스",
+        "meaning": "회의가 열리는 Google Meet, Jitsi 또는 Microsoft Teams입니다."
+      },
+      {
+        "term": "벨 울림",
+        "meaning": "다른 사람들에게 수락하거나 거절하라고 묻는 짧은 시간입니다."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 내용",
+    "items": [
+      "Nessie가 링크를 만들고 벨을 울립니다. 회의는 통화 서비스에서 열리므로, Nessie는 그 소리나 화면을 전달하거나 녹화하지 않습니다. 녹화가 있다면 그것은 해당 서비스의 기능입니다.",
+      "Nessie는 누가 통화에 초대되었는지, 그리고 그들이 어떻게 응답했는지 기록해 둡니다.",
+      "에이전트와 음성으로 대화하려면 <voice>음성 통화</voice>를 참고하세요."
+    ]
+  }
+}

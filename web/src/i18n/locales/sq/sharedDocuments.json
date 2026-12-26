@@ -27,7 +27,7 @@
       "items": [
         "<strong>Pyesni, dhe e gjen dokumentin.</strong> Një agjent kërkon në dokumentet që lejohet të lexojë dhe përgjigjet nga ato.",
         "<strong>Shikojeni duke shkruar.</strong> Kur një agjent shkruan një raport, e shihni tekstin duke mbërritur ndërsa shkruan. Ndaloni në çdo pikë dhe asgjë nuk ruhet.",
-        "<strong>Një asistent pranë çdo dokumenti.</strong> Shtypni <strong>Asistenti</strong> te çdo dokument i hapur dhe kërkoni një ndryshim; agjenti redakton faqen që shikoni.",
+        "<strong>Një asistent pranë çdo dokumenti.</strong> Klikoni <strong>Asistenti i faqes</strong> te çdo dokument i hapur dhe kërkoni një ndryshim; agjenti e redakton faqen që po shihni.",
         "<strong>Spreadsheet-e të gjalla.</strong> Një agjent plotëson ose rregullon një spreadsheet ndërsa ju shikoni qelizat të ndryshojnë, dhe të gjithë shohin kush është aty."
       ]
     },
@@ -61,7 +61,7 @@
         "Tërhiqni brenda disa skedarë: një listë çmimesh, një kontratë, shënimet e muajit të kaluar.",
         "Në një bisedë, kërkojini Asistentit tuaj personal t’i lexojë dhe të shkruajë një përmbledhje njëfaqëshe në të njëjtën dosje. Shikojeni duke shkruar.",
         "Hapni përmbledhjen, shtypni <strong>Redakto</strong> dhe ndryshoni një rresht. Pastaj hapni <strong>Historiku i versioneve</strong> për të parë të dy versionet.",
-        "Klikoni me butonin e djathtë mbi përmbledhjen, zgjidhni <strong>Ndarja…</strong> dhe ndajeni me një koleg."
+        "Klikoni me të djathtën mbi përmbledhjen, zgjidhni <strong>Ndaj</strong> dhe ndajeni me një koleg."
       ],
       "after": [
         "Çdo hap shpjegohet te udhëzuesit: <documents>Dokumentet</documents>, <spreadsheets>Spreadsheet-et</spreadsheets> dhe <folderSync>Sinkronizo dokumentet me kompjuterin tuaj</folderSync>."

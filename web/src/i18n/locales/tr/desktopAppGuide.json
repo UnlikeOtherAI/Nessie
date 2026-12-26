@@ -1,0 +1,179 @@
+{
+  "title": "Nessie Desktop'ı Mac ya da Windows bilgisayarınızda kullanın",
+  "summary": "Nessie masaüstü uygulamasını kurun, tarayıcıya göre neler eklediğini görün ve uygulamayı güncelleyin, dağıtın ya da kaldırın.",
+  "navLabel": "Masaüstü uygulaması",
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Nessie Desktop, Nessie'nin bilgisayarınızda kendi penceresinde çalışan hâlidir. Aynı takıma giriş yaparsınız ve tarayıcıdaki aynı sohbetleri, ajanları, belgeleri ve panoları görürsünüz.",
+      "Tarayıcı sekmesinin yapamadığı birkaç şeyi ekler ve ajanlarınızın uygulamanın kurulu olduğu bilgisayarda çalışmasına izin verebilir."
+    ]
+  },
+  "adds": {
+    "title": "Tarayıcıya göre eklediği şeyler",
+    "items": [
+      "<nessie>Nessie Computer ile birlikte gelir</nessie>, bu yüzden bu bilgisayarı bağlamak için başka bir şey indirmeniz gerekmez.",
+      "Hesap menünüzdeki <strong>Bu cihazda tarayıcıyı aç</strong>, <browser>ajanlarınızın kullanabileceği bilgisayarınızdaki bir tarayıcıyı</browser> açar.",
+      "<dictation>Nessie Dictation</dictation>, İngilizce konuşmayı bilgisayarınızda metne çevirir.",
+      "Belgeler <documents>kendi pencerelerinde açılır</documents>.",
+      "Mac'te kendi <menus>menü çubuğu komutları</menus> ve <alerts>bildirimleri</alerts> vardır."
+    ]
+  },
+  "where": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Uygulamayı <download>indirme sayfasından</download> alın. Şunlar için yapılmıştır:"
+    ],
+    "items": [
+      "macOS 15 ya da sonrasını çalıştıran, Apple silikon işlemcili Mac'ler.",
+      "64 bit Windows bilgisayarlar."
+    ],
+    "after": [
+      "Intel Mac'ler ya da Linux için masaüstü uygulaması yoktur. Orada Nessie tarayıcınızda çalışır."
+    ]
+  },
+  "mac": {
+    "title": "Mac'e kurun",
+    "steps": [
+      "<download>İndirme sayfasında</download> Mac için Nessie'yi indirin.",
+      "İndirdiğiniz dosyayı açın ve Nessie'yi Uygulamalar klasörünüze sürükleyin.",
+      "Uygulamalar'dan Nessie'yi açın ve giriş yapın. Giriş, olağan web tarayıcınızda açılır ve sizi uygulamaya geri götürür."
+    ],
+    "after": [
+      "Tarayıcıyı kapattıysanız ya da fikrinizi değiştirdiyseniz, uygulamada <strong>Girişi iptal et</strong> seçeneğini seçin ve yeniden başlayın."
+    ]
+  },
+  "windows": {
+    "title": "Windows'a kurun",
+    "steps": [
+      "<download>İndirme sayfasında</download> Windows için Nessie'yi indirin.",
+      "İndirdiğiniz dosyayı çalıştırın. Nessie'yi kendi Windows hesabınız için kurar ve yönetici izni gerektirmez.",
+      "Nessie'yi açın ve giriş yapın. Giriş, olağan web tarayıcınızda açılır ve sizi uygulamaya geri götürür."
+    ]
+  },
+  "menus": {
+    "title": "Mac'te menü çubuğu komutları",
+    "text": [
+      "Ekranınızın üstündeki menüler şu komutları içerir:"
+    ],
+    "items": [
+      "<strong>Nessie</strong> menüsünün içinde <strong>Araçlar</strong>: <strong>Sesle yazma</strong> ve <strong>Tarayıcıyı aç</strong>.",
+      "<strong>Pencere</strong>: <strong>Tarayıcıyı aç</strong>.",
+      "<strong>Mail</strong>: <strong>Yeni e-posta</strong>, <strong>Yanıtla</strong>, <strong>Tümünü yanıtla</strong>, <strong>İlet</strong>, <strong>Arşivle</strong>, <strong>Okunmadı olarak işaretle</strong> ve <strong>Bayrakla</strong>; her birinin yanında klavye kısayolu görünür. Ana Nessie penceresi önde olduğunda çalışırlar."
+    ],
+    "after": [
+      "Nessie Desktop'ın Windows saatinin yanında ya da Mac menü çubuğunun sağındaki simgeler arasında kendi simgesi yoktur. Oradaki artı işaretli simge <setup>Nessie Computer</setup>'a aittir."
+    ]
+  },
+  "companion": {
+    "title": "Ajanlarınız için bu bilgisayarı bağlayın",
+    "text": [
+      "Ajanların kendi bilgisayarı yoktur. Nessie Desktop, sizin bilgisayarınızı kullanmalarına yetecek her şeyi içerir. Hangi takımların ve kişilerin kullanabileceğine siz karar verirsiniz. Adımlar Mac ve Windows'ta farklıdır."
+    ]
+  },
+  "companionMac": {
+    "title": "Mac'te",
+    "steps": [
+      "Nessie Desktop'ta <strong>Computers</strong> bölümünü açın ve <strong>Ekleyin bir computer</strong> seçeneğini seçin.",
+      "<strong>Evet, kurulu</strong> seçeneğini seçin, ardından <strong>Bu makine ekleniyor mu? Nessie Computer'ı aç</strong>.",
+      "Nessie Computer'da <strong>Başka bir takım ekle</strong> seçeneğini seçin. Sekiz haneli bir kod gösterir.",
+      "<strong>Kopyala</strong> düğmesine basın, kodu Nessie'ye yapıştırın ve <strong>Bağlan</strong> için adımları izleyin."
+    ],
+    "after": [
+      "Nessie Computer, ajanların kullanabileceği klasörleri, programları ve web sitelerini seçtiğiniz yerdir. Bkz. <setup>takım bağlama</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Windows'ta",
+    "steps": [
+      "Nessie Desktop'ta <strong>Computers</strong> bölümünü açın ve <strong>Ekleyin bir computer</strong> seçeneğini seçin.",
+      "<strong>Connect this computer</strong> seçeneğini seçin.",
+      "Ajanların okumasına izin verilecek klasörü seçin.",
+      "Nessie <strong>Computer connected</strong> dediğinde, <strong>Devam et</strong> seçeneğini seçin ve bilgisayarı başka kimlerin kullanabileceğine karar verin."
+    ],
+    "after": [
+      "Bu yolla bağlanan bir bilgisayar yalnızca Nessie Desktop açıkken çalışır. Uygulamayı kapatıp yeniden açtıktan sonra, bilgisayarı <strong>Computers</strong> bölümünde açın, <strong>Bu cihazda Nessie Computer'ı başlat veya durdur</strong> seçeneğini, ardından <strong>Bilgisayarı başlat</strong> seçeneğini seçin.",
+      "Her zaman kullanılabilir kalması gereken bir bilgisayar için ya da daha fazla program ve klasöre izin vermek için, bunun yerine <setup>Nessie Computer</setup>'ı kurun ve onu bağlayın."
+    ]
+  },
+  "browser": {
+    "title": "Ajanlarınızın kullanabileceği bir tarayıcı açın",
+    "steps": [
+      "Hesap menüsünü açmak için fotoğrafınızı seçin.",
+      "<strong>Bu cihazda tarayıcıyı aç</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "<browser>Tarayıcılar</browser>, bir ajan için nasıl tarayıcı seçileceğini ve orada neler yapabileceğini açıklar."
+    ]
+  },
+  "dictation": {
+    "title": "Bu bilgisayarda sesle yazın",
+    "text": [
+      "Hesap menüsünü açın ve <strong>Nessie Dictation</strong> seçeneğini seçin. Mac'te ayrıca <strong>Nessie</strong> menüsündeki <strong>Araçlar</strong> bölümünden <strong>Sesle yazma</strong> seçeneğini de seçebilirsiniz. Kurulum, kısayollar ve gizlilik <dictation>bilgisayarınızda sesle yazma</dictation> bölümünde anlatılır."
+    ]
+  },
+  "documents": {
+    "title": "Belgeler kendi pencerelerinde",
+    "text": [
+      "Belge tarayıcısından bir belge açtığınızda ayrı bir pencerede açılır; böylece onu bir sohbetin ya da panonun yanında tutabilirsiniz. Klasörler yine ana pencerede açılır. Web tarayıcısında ise belge bunun yerine listenin yanında açılır."
+    ]
+  },
+  "alerts": {
+    "title": "Mac'te bildirimler",
+    "steps": [
+      "Nessie Desktop'ta <strong>Ayarlarınız</strong> bölümünü, ardından <strong>Notifications</strong> bölümünü açın.",
+      "<strong>Push enabled</strong> seçeneğini açın ve macOS'un isteğine izin verin.",
+      "Hiçbir şey gelmiyorsa, Mac'inizin <strong>Sistem Ayarları</strong> → <strong>Notifications</strong> bölümünde Nessie'nin izinli olduğunu kontrol edin."
+    ],
+    "after": [
+      "Dock'taki Nessie simgesinin üzerindeki sayı, okunmamış mesajları, size atanan işleri ve yayımlanmış bilgileri sayar. Uygulamadan çıktığınızda bildirimler ve sayı güncellenmeyi durdurur."
+    ]
+  },
+  "updates": {
+    "title": "Güncel tutun",
+    "text": [
+      "Nessie'nin kendisindeki değişiklikler, tarayıcıya ulaştıkları gibi uygulamaya da sayfa yeniden yüklendiğinde ulaşır.",
+      "Uygulamanın kendi sürümleri de vardır. Daha yeni bir sürüm bulduğunda <strong>Nessie güncellensin mi?</strong> diye sorar. <strong>Şimdi güncelle</strong>, <strong>Yarın hatırlat</strong> ya da <strong>Bu sürümü atla</strong> seçeneğini seçin. Güncelleme uygulamayı yeniden başlatır.",
+      "Son sürümü <download>indirme sayfasından</download> de indirebilir ve mevcut sürümün üzerine kurabilirsiniz. MSI dosyasıyla kurulan bir uygulama kendi kendini güncellemez."
+    ]
+  },
+  "deploy": {
+    "title": "Bir şirket genelinde kurun",
+    "text": [
+      "Windows için <download>indirme sayfası</download>, bir yöneticinin Nessie'yi birçok bilgisayara kurabilmesi için yazılım dağıtım araçlarına uygun bir MSI dosyası sunar.",
+      "Dağıtım aracınız sonraki sürümleri de iletmelidir, çünkü MSI kurulumu kendi kendini güncellemez."
+    ]
+  },
+  "remove": {
+    "title": "Kaldırın",
+    "steps": [
+      "Bu bilgisayarı bağladıysanız, önce onu <strong>Computers</strong> bölümünde açın ve <strong>kaldır şuradan Nessie</strong> seçeneğini seçin. Yalnızca uygulamayı kaldırmak bilgisayarı Nessie'den çıkarmaz.",
+      "Nessie'den çıkın.",
+      "Mac'te Nessie'yi Uygulamalar'dan Çöp Kutusu'na sürükleyin. Windows'ta Windows Ayarları'ndaki yüklü uygulamalar listesinden Nessie'yi kaldırın."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Mac ya da Windows bilgisayara kurulu, içinde çalıştığınız uygulama."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Ajanların bir bilgisayarı kullanmasını sağlayan parça. Nessie Desktop ile birlikte gelir; Nessie'nin kendisine ihtiyacı olmayan bilgisayarlar için ayrı bir uygulama olarak da vardır."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Şirket dağıtım araçlarının sizin yerinize kurabileceği bir Windows kurulum türü."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Takımınızın verileri tarayıcıdakiyle aynı şekilde çalışır. Seçili olan takım neleri göreceğinizi belirler.",
+      "Mac ve Windows indirmeleri UnlikeOtherAI s.r.o. tarafından imzalanır ve Mac uygulaması Apple tarafından denetlenir."
+    ]
+  }
+}

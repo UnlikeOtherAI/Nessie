@@ -10,17 +10,22 @@
     "access": "UOA jāspēj no publiskas adreses, izmantojot HTTPS, iegūt parakstīto API konfigurāciju un publiskās atslēgas. Ja API ir tikai privāta adrese, pārbaudi pakalpojumus atsevišķi un pasaki man, kas traucē pierakstīties."
   },
   "needs": {
-    "heading": "Darbiniet Nessie savā datorā",
-    "intro": "Lai datoru pievienotu esošai komandai, <computers>instalējiet Nessie Computer</computers>. Lai darbinātu visu platformu, izpildiet tālāk norādītos soļus.",
-    "open": "Kad pakalpojumi ir gatavi, atveriet šajā datorā <app>Nessie</app>. Lai izveidotu pirmo īpašnieka kontu, izmantojiet privāto iestatīšanas saiti no API. Nepadariet šo vietējo instalāciju pieejamu publiskajā internetā.",
+    "heading": "Instalējiet Nessie savā datorā",
+    "intro": "Tas palaiž visu platformu uz vienas mašīnas, lai jūs to izmantotu šajā mašīnā. Lai tā vietā pievienotu datoru esošai komandai, <computers>instalējiet Nessie Computer</computers>. Jums vajag:",
+    "open": "Atveriet <app>Nessie</app> šajā mašīnā. Lai izveidotu pirmo kontu, atveriet vienreizējās iestatīšanas saiti, kas ierakstīta privātajā žurnālā. Turiet šo instalāciju prom no publiskā interneta. Žurnāls atrodas šeit:",
     "production": "Izvietošana serverī",
     "items": [
       "<strong>PostgreSQL ar <code>pgvector</code>.</strong> Tas ir obligāts, un to nevar aizstāt — migrācijas izpilda <code>CREATE EXTENSION vector</code> un izveido <code>vector(1024)</code> kolonnas. Ražošanas vidē tiek izmantots <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 un pnpm.</strong> Katrs Dockerfile mapē <code>infrastructure/docker/</code> veido attēlu uz <code>node:22-slim</code> pamata, un repozitorija saknes <code>package.json</code> fiksē pakotņu pārvaldnieka versiju (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 vai 24 un pnpm.</strong> Katrs Dockerfile mapē <code>infrastructure/docker/</code> balstās uz <code>node:22-slim</code>, un repozitorijs pakotņu pārvaldnieku piesprauž saknes failā <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>Ar OpenAI saderīgs modeļa galapunkts un tā piekļuves atslēga.</strong> Gan aģenti, gan iegultie vektori to izmanto. Skatiet sadaļu “Secināšanas konfigurēšana” zemāk.",
       "<strong>S3 saderīga objektu krātuve</strong> jebkurai izvietošanai, kas nav vietējā izstrādes vide. Ārpus <code>local</code> režīma augšupielāde lokālajā diskā tiek liegta, un šis liegums aptur lietotnes startēšanu, nevis tikai pasliktina darbību — skatiet sadaļu “Viens dators vai pārvaldīts mākonis”."
     ],
-    "tooling": "Konteineru izvietošanas ceļam, kas aprakstīts tālāk, nepieciešams Docker un reversais starpniekserveris. Visam, kam var piekļūt no interneta, vajadzīgs arī domēns un TLS."
+    "tooling": "Konteineru izvietošanas ceļam, kas aprakstīts tālāk, nepieciešams Docker un reversais starpniekserveris. Visam, kam var piekļūt no interneta, vajadzīgs arī domēns un TLS.",
+    "ports": "Porti 5454 un 5455 jābūt brīviem, vai arī iestatiet <code>NESSIE_API_PORT</code> un <code>NESSIE_ADMIN_PORT</code> uz diviem citiem brīviem portiem un izmantojiet adresi, ko skripts izdrukā. Palaidiet to kā parastu lietotāju, nevis kā root, un vienmēr kā to pašu lietotāju. Izmantojiet jaunu kopiju un termināli, kurā nav akreditācijas datu no cita izvietojuma. Jums nav vajadzīgs GitHub konts vai Remember konts.",
+    "run": "Klonējiet repozitoriju un palaidiet instalēšanas skriptu. Tas instalē piesprāžotās pakotnes, izveido Nessie, palaiž PostgreSQL Docker vidē, sagatavo datubāzi un palaiž lietotni. Atstājiet termināli atvērtu:",
+    "ready": "Uzgaidiet ziņojumu, ka Nessie ir gatavs. Tad pārbaudiet to otrā terminālī. Darboša instalācija atbild ar <code>\"ready\":true</code>. Tas pārbauda Nessie un tā datubāzi, nevis kādu modeli vai citu pakalpojumu, ko savienojat:",
+    "owner": "Izveidojiet īpašnieka kontu ar savu e-pasta adresi un paroli, ko nelietojat nekur citur. Nekad nedalieties ar saiti vai žurnālu. Ja saite ir beigusies, apturiet lietotni un palaidiet to vēlreiz, lai iegūtu jaunu.",
+    "failed": "Ja skripts apstājas, pirms Nessie ir gatavs, izlasiet to pašu žurnālu."
   },
   "components": {
     "heading": "Komponenti un to sadarbība",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Secināšanas konfigurēšana",
     "chat": "Tērzēšana ir saderīga ar OpenAI. Galapunktu norāda <code>NESSIE_MODEL_BASE_URL</code>, nesēja pilnvaru — <code>NESSIE_MODEL_API_KEY</code>, bet adapteri — <code>NESSIE_MODEL_PROVIDER</code>. Nessie ir adapteri <code>openai</code>, <code>kimi</code> un <code>deepseek</code>; visus pārējos pakalpojumus var sasniegt, izmantojot vispārīgo ar OpenAI saderīgo savienotāju. <code>NESSIE_MODEL_NAME</code> iestata izvietošanas noklusējuma modeli, taču konkrēta aģenta izvēlētais modelis ir svarīgāks.",
-    "embeddings": "<strong>Iegulto vektoru pieprasījumi tiek maršrutēti atsevišķi</strong>, jo tērzēšanas pakalpojuma sniedzējs tos var neatbalstīt — piemēram, DeepSeek nav iegulšanas galapunkta. Katrs nenorādītais <code>NESSIE_EMBEDDING_*</code> lauks manto tērzēšanas pakalpojuma iestatījumus, tāpēc, ja izvietošanā nekas nav norādīts, iegulšanas pieprasījumi tiek sūtīti uz tērzēšanas galapunktu. Ja tērzēšanas pakalpojuma sniedzējs neatbalsta iegulšanu, iestatiet <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> un, ja starpniekserveris maršrutē pēc pakalpojuma, arī pakalpojuma ceļa segmentu. Nepareiza konfigurācija rada klusu kļūdu: atmiņu meklēšana un zināšanu bāzes meklēšana pāriet uz leksisku pieeju un turpina darbu, reģistrējot <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Iegulto vektoru pieprasījumi tiek maršrutēti atsevišķi</strong>, jo tērzēšanas pakalpojuma sniedzējs tos var neatbalstīt — piemēram, DeepSeek nav iegulšanas galapunkta. Katrs nenorādītais <code>NESSIE_EMBEDDING_*</code> lauks manto tērzēšanas pakalpojuma iestatījumus, tāpēc, ja izvietošanā nekas nav norādīts, iegulšanas pieprasījumi tiek sūtīti uz tērzēšanas galapunktu. Ja tērzēšanas pakalpojuma sniedzējs neatbalsta iegulšanu, iestatiet <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> un, ja starpniekserveris maršrutē pēc pakalpojuma, arī pakalpojuma ceļa segmentu. Nepareiza konfigurācija rada klusu kļūdu: atmiņu meklēšana un zināšanu bāzes meklēšana pāriet uz leksisku pieeju un turpina darbu, reģistrējot <code>kb_search: query embedding failed</code>.",
+    "local": "Instalācija vienā datorā izmanto Ollama tajā pašā mašīnā, ja vien neiestatāt šos. Skatiet <local>Piešķiriet aģentiem modeli</local>."
   },
   "signIn": {
     "mobileLaunch": "Ja jāpierakstās atkārtoti, lietotne atver pierakstīšanās ekrānu. Augšā izvēlieties komandu, lai to mainītu visā lietotnē. Ja vienā ierīcē maināt motīvu vai fokusa režīmu, izmaiņas redzamas arī citās ierīcēs, kurās esat pierakstījies.",
@@ -150,6 +156,52 @@
     "title": "Atrodiet komandu, uz kuru tikāt uzaicināts",
     "text": [
       "Ja pēc pieteikšanās komandu neredzat, pārbaudiet, vai izmantojāt uzaicināto kontu, un vēlreiz atveriet sākotnējo uzaicinājumu. Ja joprojām nevarat piekļūt, lūdziet uzaicinātājam pārbaudīt adresi un jūsu komandas piekļuvi."
+    ]
+  },
+  "choose": {
+    "title": "Izvēlieties, kā palaist Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Mēs to palaižam, un jūs pierakstāties no pārlūkprogrammas. Sāciet ar <cloud>Sākt ar Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Viens jūsu pašu dators",
+        "meaning": "Visa platforma Linux vai macOS mašīnā izmantošanai šajā mašīnā. Skatiet <local>Instalējiet Nessie savā datorā</local>."
+      },
+      {
+        "term": "Serveris jūsu komandai",
+        "meaning": "Jūs to palaižat savā infrastruktūrā ar vienoto pierakstīšanos, domēnu un objektu krātuvi. Skatiet <server>Izvietošana serverī</server>."
+      },
+      {
+        "term": "Tikai pievienot datoru",
+        "meaning": "Jūsu komandai jau ir Nessie, un vēlaties, lai tās aģenti strādā jūsu mašīnā. <computers>Instalējiet Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Ja Nessie palaižat pats, noteikumus nosaka <licence>Nessie Source License</licence>: jūs saņemat katru funkciju ar jebkuru cilvēku un aģentu skaitu, maksājat par savu hostingu un pieslēgtajiem pakalpojumiem, un dažām organizācijām vajag maksas licenci."
+    ]
+  },
+  "localModel": {
+    "title": "Piešķiriet aģentiem modeli",
+    "text": [
+      "Nessie sākas, un jūs varat izveidot īpašnieka kontu bez modeļa, bet aģentiem tas vajadzīgs, lai atbildētu. Pēc noklusējuma lokālā instalācija izmanto <ollama>Ollama</ollama> tajā pašā mašīnā šajā adresē:"
+    ],
+    "steps": [
+      "Instalējiet un palaidiet Ollama.",
+      "Citā terminālī ielādējiet tērzēšanas modeli un iegulšanas modeli. Instalēšanas skripts tos nelejupielādē."
+    ],
+    "after": [
+      "Lai izmantotu citu pakalpojumu sniedzēju, pirms Nessie palaišanas iestatiet <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> un <code>NESSIE_MODEL_API_KEY</code>. Iegulšanas modelim jāatgriež 1024 skaitļi. Skatiet <inference>Secību konfigurēšana</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Apturiet, restartējiet un dublējiet",
+    "text": [
+      "Lai apturētu Nessie, pirmajā terminālī nospiediet Ctrl+C. Lai to atkal palaistu, no kopijas mapes izpildiet šo:"
+    ],
+    "after": [
+      "Pirms atjaunināšanas dublējiet divas lietas kopā: datubāzi, kas atrodas savā Docker krātuvē, un visu mapi <code>~/.nessie/self-host</code>, kurā ir jūsu augšupielādētie faili un atslēgas, kas atver aizsargātos datus. Glabājiet dublējumus privāti. Ja noņemat krātuvi vai pazaudējat atslēgas, datus, iespējams, nevarēs atgūt."
     ]
   }
 }

@@ -6,12 +6,11 @@
       "<strong>Kérje az ügynököt a beszélgetésben.</strong> Mondja meg neki, mit és mikor csináljon — „minden hétfőn 8:00-kor foglalja össze a múlt heti jegyeket” —, és az ügynök maga menti el az ütemezést.",
       "Egy ügynök oldala → <strong>Triggerek</strong>: ami felébreszti ezt az ügynököt. A szervezet tulajdonosa vagy adminisztrátora a csapattriggereit és a saját privát triggereit látja; bárki más azokat a triggereket látja, amelyeket a saját beszélgetéseiben állított be vele. A már lefutott egyszeri ütemezések a <strong>Kész</strong> alatt láthatók. A <strong>Kérés … új ütemezésért</strong> megnyitja a beszélgetést az ügynökkel, amely maga is be tud állítani ütemezést. A szervezet tulajdonosa vagy adminisztrátora a <strong>Trigger hozzáadása saját kézzel</strong> lehetőséget is megkapja, amely bármilyen típusú trigger űrlapját megnyitja.",
       "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Ütemezések és triggerek</strong> — az Ön számára elérhető triggerek, szűrhető ügynök, projekt, típus és állapot szerint.",
-      "Telefonon vagy táblagépen nyissa meg a Munkafolyamatok lapot, majd koppintson az Importálás gombra. Válasszon egy .workflow.json fájlt, ellenőrizze a nevét, majd koppintson ismét az Importálás gombra. A munkafolyamat piszkozatként nyílik meg.",
-      "Telefonon vagy táblagépen nyisd meg a munkafolyamatot a tervezőben. Húzással mozgathatod a lépéseket. Két lépés összekötéséhez koppints az első kimenetére, majd válaszd ki a listából a következőt.",
+      "A <workflows>Munkafolyamatok</workflows> és a <batchJobs>kötegelt feladatok</batchJobs> saját fület kapnak az <strong>Automatizálás</strong> részben, a triggerek mellett.",
       "A <strong>Személyi asszisztens</strong> bármely beszélgetése a főbeszélgetésén kívül → <strong>Triggerek</strong>: az Ön által beállított triggerek, amelyek oda írnak. Csak Ön látja őket.",
       "Ha csak te és egy ügynök vagytok, nyiss meg bármelyik beszélgetést az ügynök főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd az oda író triggereket. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel.",
       "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Automatizálások</strong> menüt, hogy lásd, mi van beállítva a csatornához.",
-      "A projekttábla oszlopbeállításai, egy dokumentummappa és egy postafiók e-mail-beállításai felajánlják a hozzájuk tartozó triggereket: jegyváltozás, dokumentumváltozás és beérkező e-mail."
+      "Egy dokumentummappa és egy postafiók e-mail-beállításai kínálják a hozzájuk tartozó triggereket: dokumentumváltozás és e-mail érkezése. Egy projekttábla a <strong>Beállítás a Projektvezetővel</strong> lehetőséget kínálja a <tickets>jegyekkel kapcsolatos munkához</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Ütemezés</strong> — egyszer, egy megadott időpontban, vagy ismétlődő ütemezés szerint, például <strong>Hétköznap 9:00</strong>, az Ön által választott időzónában.",
       "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig.",
       "<strong>Esemény</strong> — ha valami történik a Nessie-ben, például egy feladat állapotot vált, egy munkafolyamat befejeződik, a csapat Facebook-oldalán vagy Instagram-fiókján új hozzászólás érkezik, vagy a címzettek megnyitnak egy hírlevelet.",
-      "<strong>Webhook</strong> — ha egy másik szolgáltatás ennek a triggernek a saját kulcsával hívja meg a Nessie-t. Válassza a nem megbízható bemenetet az adatok rendezéséhez az ügynök elindítása nélkül. A gyanús bemenetek ellenőrzésre várnak. A kategória és a hivatkozás mentése a DeepCRM-be elindíthatja az automatizálásait.",
+      "<strong>Webhook</strong>: amikor egy másik szolgáltatás a trigger saját kulcsával hív meg a Nessie-t. Nem megbízható személyektől vagy szolgáltatásoktól érkező adatokhoz lásd: <untrusted>Nem megbízható bemenet kezelése</untrusted>.",
       "<strong>Jegyváltozás</strong> — amikor valaki jegyet rendel az ügynökhöz, vagy egy munkakezdő oszlopba helyezi. Minden jegynek saját munkaszála van. A <strong>Munka elindult</strong> kártyája és a hírei a projekt beszélgetésébe kerülnek: privát ügynöknél a tulajdonoséba, megosztott ügynöknél azéba, aki a munkát elindította.",
       "<strong>Dokumentumváltozás</strong> — miután valaki elment egy olyan projektdokumentumot, amelyet az ügynök figyel. A változást szálban vizsgálja át.",
       "<strong>Beérkező e-mail</strong> — amikor levél érkezik egy postafiókba: <strong>E-mail ellenőrzése</strong>, <strong>Válasz előkészítése</strong> vagy <strong>Automatikus válasz</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Kapd meg egy ügynök frissítéseit e-mailben",
     "steps": [
-      "Egy megosztott ügynök oldalán nyisd meg a <strong>Hozzáférés</strong> menüt, és kapcsold be az <strong>E-mailben kérem az általa küldött üzeneteket</strong> lehetőséget. A kapcsoló azoknál az ügynököknél érhető el, amelyek e-mailt küldhetnek a feliratkozóknak.",
+      "Egy megosztott ügynök oldalán nyissa meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> részt, és kapcsolja be a <strong>Küldje el nekem e-mailben, amit küld</strong> kapcsolót. A kapcsoló azoknál az ügynököknél érhető el, amelyek előfizetőknek e-mailt küldhetnek.",
       "Amikor az ügynök frissítést küld a feliratkozóknak, az a saját e-mail-címéről érkezik. Ha a frissítés olyan anyagot használ, amelyet nem minden feliratkozó olvashat, az ügynök küldés előtt áttekintést kér a beszélgetésben.",
-      "A frissítések leállításához térj vissza a <strong>Hozzáférés</strong> menühöz, és kapcsold ki a kapcsolót. Minden csapattárs a saját feliratkozását kezeli."
+      "Térjen vissza a <strong>Speciális</strong> → <strong>Hozzáférés</strong> részhez, és kapcsolja ki a kapcsolót, ha le szeretné állítani a frissítéseit. Minden munkatárs maga kezeli az előfizetését."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "A Személyi asszisztensén lévő triggerek kizárólag Öné. Az Ön asszisztensével folytatott beszélgetésébe írnak, hacsak nem kéri, hogy egy feladatot vagy üzenetet ütemezzen egy olyan csatornára, amelynek tagja.",
       "A trigger oldala a <strong>Cél</strong> alatt linkeli a beszélgetést, ahová ír, kivéve, ha az az ügynök főbeszélgetése, vagy olyan, amelyet nem tudsz megnyitni. Ha ez a beszélgetés a <strong>Folyamatban</strong> alatt szerepel, használd a menüjében a <strong>Frissítések áthelyezése új beszélgetésbe</strong> lehetőséget; egyetlen rutin vagy egy egyszeri emlékeztető áthelyezéséhez szólj az ügynöknek. Lásd: <conversations>munka egy ügynökkel</conversations>.",
       "A Személyi asszisztensen kívül a beépített ügynökökhöz nem adhatsz triggert az űrlapon. Beszélgetésben viszont megkérhetsz egy beépített ügynököt, hogy ütemezzen munkát: például kérd meg az Irányítópult-tervezőt, hogy ütemezve frissítsen egy irányítópultot. Webhookhoz, eseményhez vagy más fajta triggerhez a Személyi asszisztensedet vagy valamelyik saját ügynöködet használd.",
-      "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>. Futtassa a munkafolyamatot a szerkesztőben a kiválasztott csapat lépéseihez tartozó mintakimenetek frissítéséhez. A kötegelt feladatot abban a csapatban nyissa meg, amelyben létrehozta. A munkafolyamat-katalógus a kiválasztott csapatban Ön által látható telepítéseket számolja.",
+      "Nyisson meg egy kötegelt feladatot abban a csapatban, ahol létrehozta. A munkafolyamat-lista csak azokat a telepítéseket számolja, amelyeket a kiválasztott csapatban lát.",
       "A munkafolyamat várakozik, ha zárolt lépéshez ér. Egy rendszergazda megnyithatja a futást, és feloldhatja vagy kihagyhatja a lépést. Ha a futást megszakítják, a várakozó lépések már nem indulnak el.",
       "Ha egy esemény olyan munkafolyamatot indít, amelyben egy ügynöklépést személynek kell elindítania, a futás sikertelen lesz. Nyissa meg a futást az ok megtekintéséhez. Saját jogosultságai használatához indítson új futást kézzel.",
       "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
     ]
   },
-  "repository": "Először válassz projektcsatornát. Ha lejár a beállítási idő, várj 90 másodpercet, majd kérd meg a CTO-t, hogy a javítás vagy a titkos kulcs cseréje előtt csatlakozzon újra. Az eseményindítók között válassza a GitHubot vagy a Forgejót, és indítsa el a helyi alkalmazásokat a Nessie Computerén. A CTO válasza után személyesen válaszoljon az indító üzenetre a tároló, a pull request és a jegy megadásával. A Forgejo alkalmazástokenjét helyben mentse ezzel a paranccsal fj auth add-token. Használjon olyan Nessie Computert, amelyen elérhető a tárolóalkalmazás és a webhookok kezelési joga. Az aláírt teszt után nyissa meg és indítsa újra az eseményindítót. A teszt nem indít munkát. Kérje a CTO-t a kapcsolat javítására vagy a titkos kulcs cseréjére. Bekapcsolás után a Nessie ellenőrzi a tárolót, és az ellenőrzések és kódvéleményezések frissítéseit az eredeti T3 Code-munkamenetbe küldi. A rendszeres ellenőrzések pótolják a kimaradt frissítéseket. Az eredményeket az indító előzményeiben találja. Az indító a tároló összes pull requestjének eseményeit fogadja. A kiválasztott PR csak ellenőrzésre szolgál. Az indító törlése után külön távolítsd el a megjelölt webhookot a tárolóból.",
   "sentry": {
     "title": "Sentry-hibákból hibajegyek készítése",
     "steps": [
@@ -164,7 +162,7 @@
       "Válassza ki a <strong>Nessie-projektet</strong>, a <strong>Táblát</strong> és a hiba <strong>Jegytípusát</strong>. A <strong>Sentry-projektek irányítása epicekhez</strong> alatt írja be az egyes Sentry-projektek azonosítóját, és válassza ki a hozzájuk tartozó epicet.",
       "Az <strong>Új és visszatérő hibák</strong> beállítást tartsa bekapcsolva a forgalom korlátozásához. A <strong>Minden hibaesemény</strong> lehetőséghez Sentry Business vagy Enterprise csomag és hibawebhook-előfizetés szükséges.",
       "A Sentryben hozzon létre egy belső integrációt. Illessze be a kliens titkát a <strong>Sentry kliens titka</strong> mezőbe, majd nyomja meg a <strong>Trigger létrehozása</strong> gombot. Másolja a létrejövő <strong>Webhook URL</strong>-t a Sentrybe, és iratkozzon fel a hibák webhookjaira.",
-      "A Nessie <strong>Alkalmazások</strong> részén csatlakoztasson egy projekt szintjén megosztott, csak olvasható Sentry-integrációs tokent, és adjon az ügynöknek felülvizsgált olvasási eszközöket. Az ügynök <strong>Hozzáférés</strong> fülén kapcsolja be a <strong>Jegy olvasása</strong> és a <strong>Jegy frissítése</strong> lehetőséget. A cél projekt egyik csatornáját használja, és mondja meg az ügynöknek, hogy a megállapítások hozzáfűzésekor őrizze meg a meglévő leírást."
+      "A Nessie <strong>Apps</strong> részében csatlakoztasson egy projekt szintjén megosztott, csak olvasható Sentry-integrációs tokent, és adja meg az ügynöknek a felülvizsgált olvasási eszközöket. Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében kapcsolja be a <strong>Jegy olvasása</strong> és a <strong>Jegy frissítése</strong> kapcsolót. Használjon a célprojekt egyik csatornáját, és mondja meg az ügynöknek, hogy a megállapítások hozzáfűzésekor őrizze meg a meglévő leírást."
     ],
     "limits": "Minden Sentry-hibához egy jegy és egy kezdeti elemzés tartozik. Az ismétlődő események frissítik a jegy állapotát anélkül, hogy újabb modellfuttatás indulna; a visszatérő hibák hibánként napi egy további elemzést engednek UTC szerint. Az emberi módosítások a jegyen megmaradnak. Sok különböző hiba még így is sok elemzést okozhat, ezért szükség esetén használja az ügynök- és csapatszintű költségkorlátozó beállításait.",
     "recovery": "Ha egy jegy nem jelenik meg, ellenőrizze a trigger kézbesítési előzményeit. Állítsa vissza a hozzáférést vagy javítsa ki a célt, és a mentett kézbesítés újrapróbálható. Teszteljen a Sentryből; a Futtatás most nem érhető el. A titok cseréjéhez illessze be az újat, és nyomja meg a Kliens titkának mentése gombot. A mentett titkot soha nem jelenítjük meg újra."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Szüneteltetés hibák után",
     "text": "Az ütemezett indító három egymást követő hiba után szünetel. Nézd meg a hibát az indítóknál, majd a javítás után folytasd."
+  },
+  "events": {
+    "title": "Válassza ki az eseményt",
+    "text": [
+      "Az eseményindító akkor ébreszt fel egy ügynököt, amikor valami történik. A saját vagy egy megosztott ügynök űrlapjában a <strong>Mi történik</strong> alatt válassza ki. A személyi asszisztense és a <workflows>munkafolyamatok</workflows> rövidebb űrlappal rendelkeznek."
+    ],
+    "terms": [
+      {
+        "term": "E-mail érkezett",
+        "meaning": "Levél érkezik egy postaládába. Akkor látszik, ha van Ön által használható postaláda."
+      },
+      {
+        "term": "Valaki hozzászól egy bejegyzéshez",
+        "meaning": "Egy Facebook-oldal vagy Instagram-fiók minden új nyilvános hozzászólása, abban a bejegyzés saját szálában. Csatlakoztassa a fiókot a <strong>Clients</strong> → <strong>Csatornák</strong> alatt, válassza ki a <strong>Csatornát</strong> mezőben, majd válassza a <strong>Válaszjavaslatok jóváhagyásra</strong> vagy az <strong>Automatikus válasz</strong> lehetőséget."
+      },
+      {
+        "term": "A címzettek megnyitják, rákattintanak vagy leiratkoznak egy hírlevélről",
+        "meaning": "Amit a címzettek az ügynök utolsó értesítése óta tettek, kampányonként külön szálban. A követett hírleveleket a <strong>Clients</strong> → <strong>Hírlevél</strong> részben választja ki."
+      },
+      {
+        "term": "Új GitHub-probléma",
+        "meaning": "Válassza ki a <strong>Projekt</strong> és a <strong>GitHub-forrás</strong> mezőt, és írja meg az <strong>Utasításait</strong>. A tárolónak a tábla beállításaiban a <strong>Csatlakoztatott források</strong> alatt, <strong>Olvasás és írás</strong> joggal kell kapcsolódnia, az ügynöknek pedig már a projekt egyik nyilvános csatornájában kell lennie. A meglévő problémákat kihagyja. A címkéket, hozzászólásokat és lezárásokat visszaírja a GitHubra; a prioritás a Nessie-ban marad."
+      },
+      {
+        "term": "Műszaki elemzés a Supportnak",
+        "meaning": "Az ügynök azokat a problémákat értékeli, amelyeket a Support jeggyel köt össze, miközben a Support válaszol az ügyfélnek. Válassza ki a <strong>Csatornát</strong>, a <strong>Projektet</strong> és a <strong>Táblát</strong>."
+      },
+      {
+        "term": "Egyéb esemény (haladó)",
+        "meaning": "Írja meg az <strong>Utasításait</strong>, majd nyissa meg a <strong>Speciális</strong> részt, és sorolja fel az <strong>Eseménynevek</strong> mezőben, soronként egyet. Az <strong>Eseményszűrő JSON</strong> nem kötelező."
+      }
+    ],
+    "after": [
+      "Ezek az események mindig csapatszintűek, és nincs <strong>Futtatás most</strong> gombjuk."
+    ]
+  },
+  "documentChange": {
+    "title": "Ébresszen fel egy ügynököt, ha egy dokumentum változik",
+    "steps": [
+      "A <documents>Dokumentumok</documents> részben nyissa meg egy mappa, dokumentum vagy fájl menüjét, és válassza a <strong>Szóljon egy ügynöknek, ha ez változik…</strong> lehetőséget. Az ügynök oldalán is megteheti: <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong> → <strong>Dokumentumváltozás</strong>.",
+      "Válassza ki a nyilvános projektcsatornát és a <strong>Szóköz</strong> mezőt. Szűkítse a <strong>Mappa</strong>, az <strong>Oldalak</strong> (legfeljebb 50) vagy a <strong>Címkék</strong> mezővel.",
+      "Az <strong>Ébresztés a következőkre</strong> részben válassza a <strong>Dokumentumok</strong>, a <strong>Fájlok</strong> vagy mindkettőt.",
+      "Az <strong>Ébresztés ekkor</strong> alatt válassza a <strong>Minden mentés</strong> vagy az <strong>Egy közzététel</strong> lehetőséget. Ha más ügynök mentéseire is szeretne ébresztést, kapcsolja be az <strong>Ébresztés más ügynök mentéseire is</strong> kapcsolót.",
+      "Állítsa be a <strong>Csendes időszak (másodperc)</strong> értékét. Alapértelmezés szerint 180, de 10-től 3600-ig módosíthatja. Az időszakon belüli összes mentés egyszer ébreszti fel az ügynököt.",
+      "Írja meg az <strong>Utasításait</strong>, és hozza létre a triggert."
+    ],
+    "items": [
+      "A menüpont abban a térben jelenik meg, amelyet a csatorna minden tagja olvashat, azoknak, akik triggereket hozhatnak létre.",
+      "A táblázatok soha nem ébresztik fel, és az ügynök saját mentései sem.",
+      "Az ügynök minden dokumentumot külön szálban vizsgál át. A dokumentumon látszik, hogy átvizsgálásra került, később pedig az is, hogy átvizsgálták.",
+      "Ha az ügynök elveszíti a hozzáférést, vagy a tér szűkebb lesz, mint a csatorna, a trigger leáll. Javítsa ki a hozzáférést, és válassza a <strong>Folytatás</strong> lehetőséget. Nincs <strong>Futtatás most</strong> gombja."
+    ]
+  },
+  "ticketWork": {
+    "title": "Munka indítása egy jegyből",
+    "steps": [
+      "A táblán válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> → <strong>Általános</strong> → <strong>Beállítás a Projektvezetővel</strong> lehetőséget. Ha saját kézzel szeretné kitölteni az űrlapot, nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong> → <strong>Jegyváltozás</strong>.",
+      "Válassza ki a <strong>Táblát</strong>, és ha szeretné, a <strong>Jegytípusokat</strong>.",
+      "Kapcsolja be az <strong>Indítás, ha a jegy ennek az ügynöknek van hozzárendelve</strong> kapcsolót, pipálja be az <strong>Munka indítása, ha a jegy ide kerül</strong> alatti oszlopokat, vagy mindkettőt.",
+      "A <strong>Munka véget ér, ha a jegy ide kerül</strong> alatt válassza ki azokat az oszlopokat, amelyek lezárják a munkát.",
+      "Írja meg a <strong>Munkafolyamat utasításait</strong>, és hozza létre a triggert."
+    ],
+    "items": [
+      "Csak az a személy indítja el a munkát egy jegy áthelyezésével, aki szerkesztheti a táblát. Egy ügynök, API-token vagy csatlakoztatott tábla áthelyezése nem indítja el.",
+      "A <strong>Jegy hozzárendelése az ügynökhöz, amikor a munka elindul</strong> olyan jegyet vesz át, amelyet senki nem vállalt el.",
+      "Ha csak kézzel szeretné indítani, válassza a <strong>Csak akkor, ha megerősítem a Futtatás most gombot</strong> lehetőséget. Ezután nyissa meg a jegyet, válassza a szabály melletti <strong>Futtatás most</strong> gombot, és erősítse meg a <strong>Jegy indítása</strong> gombbal.",
+      "Privát ügynöknél válasszon egy <strong>Munkaprojektet</strong>. A munka csak akkor indul el, ha valaki hozzárendeli az ügynököt egy jegyhez.",
+      "Egy szabály által használt oszlop <strong>Ügynöki munkafolyamat</strong> jelvényt mutat. Lásd: <boards>munkafolyamat beállítása a Projektvezetővel</boards>.",
+      "Az ügynöknek jegyeszközökre van szüksége ahhoz, hogy dolgozzon a jegyen, és ezek addig ki vannak kapcsolva, amíg nem engedélyezik. Nyissa meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> részt, és ellenőrizze, hogy a <strong>Jegy olvasása</strong>, a <strong>Megjegyzés fűzése a jegyhez</strong> és a <strong>Jegy áthelyezése</strong> kapcsolók be legyenek kapcsolva.",
+      "Az ügynök dokumentumokat is menthet a projektben, és kipipálhatja a jegy ellenőrzéseit és az ellenőrzőlista lépéseit. Az általa mentett dokumentumot a benne lévő szavak alapján azonnal megtalálhatja. A jelentés szerinti keresés azután találja meg, hogy legközelebb egy ember is elmenti."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Adjon a jegymunkának számítógépet",
+    "text": [
+      "A kódot vagy terminált igénylő jegymunka egy <computers>Nessie Computeren</computers> fut. Az ügynököt egy privát számítógéphez kell hozzáadni."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Számítógépek</strong> részt, és nyissa meg a számítógépet.",
+      "A számítógép <strong>Ügynökök</strong> fülén adja hozzá az ügynököt."
+    ],
+    "after": [
+      "Az ügynök eltávolítása megszünteti a további parancsokat, és lezárja az ügynök jegyhez tartozó munkameneteit azon a számítógépen. Ha a számítógép offline, a munkamenetek az újracsatlakozáskor zárulnak le. Nincs olyan óra- vagy költségkorlát, amely leállítaná a munkát."
+    ]
+  },
+  "workflowStart": {
+    "title": "Munkafolyamat indítása triggerből",
+    "steps": [
+      "Nyissa meg a <workflows>munkafolyamatot</workflows>, majd annak telepítését.",
+      "A <strong>Triggerek</strong> alatt válassza a <strong>Trigger hozzáadása</strong> lehetőséget. Máshol is létrehozhat új triggert, és a <strong>Cél típusa</strong> mezőt <strong>Munkafolyamat</strong> értékre állíthatja.",
+      "Válassza az <strong>Ütemezés</strong>, az <strong>Időköz</strong>, a <strong>Webhook</strong>, az <strong>Esemény</strong> vagy a <strong>Kézi</strong> lehetőséget, és töltse ki."
+    ],
+    "after": [
+      "A munkafolyamat-trigger csapatszintű. Az automatikusan indított futás nem hajthat végre olyan ügynöki lépést, amely személyi döntést igényel: ezt a munkafolyamatot Önnek kell elindítania."
+    ]
+  },
+  "untrusted": {
+    "title": "Nem megbízható bemenet kezelése",
+    "text": [
+      "Ezt használja olyan webhookhoz, amely ismeretlen személyektől kap szöveget, például nyilvános űrlaphoz. A Jev minden beérkező kérést ellenőriz és rendez anélkül, hogy elindítaná az ügynököt, megnyitná a linkeket vagy olvasná a fájljait."
+    ],
+    "steps": [
+      "Nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>, és válassza a <strong>Webhook</strong> lehetőséget.",
+      "A <strong>Webhook-forrás</strong> alatt válassza a <strong>Nem megbízható bemenet</strong> lehetőséget.",
+      "Adjon meg 2–8 kategóriát, vesszővel elválasztva.",
+      "Ha a tiszta bemenetről nyilvántartást szeretne vezetni, pipálja be a <strong>DeepCRM-rekord létrehozása a tiszta bemenethez</strong> lehetőséget, és töltse ki az <strong>Objektum slugja</strong>, a <strong>Cím mezőjének slugja</strong> és a <strong>Kategória mezőjének slugja</strong> mezőt. Ezután a CRM-automatizálásai futhatnak.",
+      "Hozza létre a triggert, és adja meg a címét a feladónak. A trigger kézbesítési előzményeiben olvassa el, ami megérkezett."
+    ],
+    "terms": [
+      {
+        "term": "Rendezve",
+        "meaning": "A bemenet egyértelmű volt, és van kategóriája."
+      },
+      {
+        "term": "Lehetséges manipuláció és Átnézésre szorul",
+        "meaning": "A kézbesítési előzményekben marad, hogy Ön megnézhesse."
+      },
+      {
+        "term": "Eredeti bemenet megtekintése · 7 napig megőrizve",
+        "meaning": "Megnyitja az elküldött tartalmat. Ezután az eredeti már nem érhető el."
+      }
+    ],
+    "after": [
+      "A trigger mindig privát, és soha nem indít futást. A kategóriák és a CRM-mezők létrehozás után rögzítettek.",
+      "Legfeljebb 16 KiB méretű JSON-t fogad, percenként 30 új kézbesítéssel. Az azonos kézbesítéseket egyszer számolja."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Küldje vissza a GitHub vagy Forgejo átnézéseit egy kódolási munkamenetnek",
+    "text": [
+      "Ez a trigger a pull requesten lévő átnézési és CI-frissítéseket visszaküldi annak a T3 Code munkamenetnek, amely dolgozik rajta."
+    ],
+    "steps": [
+      "Ellenőrizze, hogy Ön a Nessie Computer tulajdonosa, hozzáfér a projekthez, és szervezettulajdonos vagy rendszergazda. Az ügynöknek szüksége van a Projektüzemeltető jogosultságra és a számítógéphez való hozzáférésre, és a csatornában kell lennie.",
+      "Azon a számítógépen jelentkezzen be a GitHubra vagy Forgejóra a parancssorból, olyan fiókkal, amely kezelheti a tároló webhookjait. Forgejóhoz tároljon alkalmazástokent.",
+      "Nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>, válassza a <strong>Webhook</strong> lehetőséget, majd a <strong>Webhook-forrás</strong> alatt a <strong>GitHub / Forgejo</strong> lehetőséget.",
+      "Válasszon egy projektcsatornát, és indítsa el a <strong>Helyi alkalmazásokat</strong> a Nessie Computeren.",
+      "Amikor a CTO válaszol, válaszoljon Ön maga az indító üzenetre a tárolóval, a pull requesttel és a jeggyel.",
+      "Várja meg, amíg az aláírt teszt ellenőrzésre kerül, majd nyissa meg a triggert, és válassza a <strong>Folytatás</strong> lehetőséget. A teszt nem indít munkát."
+    ],
+    "items": [
+      "Ha a beállítás időtúllépést kap, várjon 90 másodpercet, és kérje meg a CTO-t, hogy csatlakozzon újra, mielőtt a feladó beállításait javítaná vagy a titkát cserélné.",
+      "A trigger a tárolóban lévő minden pull requesthez kap eseményeket. Az Ön által megnevezett kérés a kapcsolat ellenőrzésére szolgál.",
+      "A Nessie emellett rendszeresen ellenőrzi a tárolót, hogy pótolja a kihagyott frissítéseket.",
+      "A trigger kézbesítési előzményei megmutatják, mi érkezett meg, és hogy a számítógép ellenőrizni tudta-e.",
+      "A trigger törlése után távolítsa el a benne megnevezett webhookot a tárolóból."
+    ]
+  },
+  "takeOver": {
+    "title": "Engedélyezze újra vagy vegye át a triggert",
+    "steps": [
+      "Nyissa meg a <strong>Újra engedélyezést igényel</strong> jelöléssel ellátott triggert, és olvassa el, miért állt le.",
+      "Szüntesse meg az okot, majd válassza az <strong>Újra engedélyezés</strong> lehetőséget.",
+      "Ha valaki más engedélyezett egy csapatszintű triggert, a Nessie ezt jelzi. Válassza az <strong>Átvétel és újra engedélyezés</strong> lehetőséget, hogy az ügynök hozzáférésével újraindítsa. Sentry-webhook esetén az átvétel az Ön hozzáférését használja a célprojekthez."
+    ],
+    "after": [
+      "Ezt csak szervezettulajdonos vagy rendszergazda teheti meg, abban a csapatban, ahol a triggert beállították."
+    ]
   }
 }

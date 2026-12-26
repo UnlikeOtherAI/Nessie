@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Peněžní kniha obsahuje účty vašeho týmu, peníze, které se na ně přijaly a z nich vydaly, a účtenky k jednotlivým výdajům. Dává vám zůstatek, který můžete porovnat s bankou."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "text": [
+      "Otevřete <strong>Finance</strong> a pod <strong>Příjmy a výdaje</strong>:"
+    ],
+    "items": [
+      "<strong>Účty</strong> pro účty a zůstatky.",
+      "<strong>Transakce</strong> pro příjmy, výdaje a převody mezi účty. Jeho tlačítka <strong>Šablony transakcí</strong> a <strong>Plánované zápisy</strong> otevírají tyto seznamy.",
+      "<strong>Účtenky</strong> pro účtenky.",
+      "<strong>Moje výplaty a výdaje</strong> pro předání vlastní účtenky."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "text": [
+      "Přijměte podmínky Financí a mějte roli u peněžní knihy: viz <finance>Finance</finance>. Čtenář může jen nahlížet; účetní může zapisovat a upravovat.",
+      "Má-li váš tým více podniků, peněžní kniha ukazuje výchozí podnik."
+    ]
+  },
+  "accounts": {
+    "title": "Přidávejte a spravujte účty",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Účty</strong> a zvolte <strong>Přidat účet</strong>.",
+      "Zadejte <strong>Název</strong>, <strong>Měnu</strong>, <strong>Datum</strong> a <strong>Počáteční zůstatek</strong>. Měnu později nelze změnit.",
+      "Zvolte <strong>Přidat účet</strong>. Účet se objeví se svým zůstatkem.",
+      "Otevřete účet a uvidíte jeho <strong>Stav</strong>, <strong>Počáteční zůstatek</strong>, <strong>Zůstatek</strong> a transakce. Chcete-li vidět zůstatek k dřívějšímu dni, nastavte ve filtrech <strong>Do</strong> a použijte je. Zobrazí se jako <strong>Zůstatek k vybranému datu</strong>.",
+      "Zvolte <strong>Spravovat účet</strong> a pak <strong>Přejmenovat účet</strong>, <strong>Archivovat účet</strong> nebo <strong>Znovu aktivovat účet</strong>. Před archivací ukončete naplánované termíny účtu."
+    ],
+    "after": [
+      "Archivovaný účet si ponechá historii a zůstatek. Chcete-li na něj znovu zapisovat, znovu ho aktivujte."
+    ]
+  },
+  "record": {
+    "title": "Zapište příjem, výdaj nebo převod mezi účty",
+    "text": [
+      "Transakce zaznamenává peníze, které se už pohnuly."
+    ],
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Transakce</strong> a zvolte <strong>Zapsat transakci</strong>. Můžete začít i z účtu.",
+      "Zvolte <strong>Účet</strong> a zadejte <strong>Datum</strong>, <strong>Popis</strong> a <strong>Částku</strong>. Pro příjem použijte kladnou částku a pro výdaj zápornou.",
+      "Pokud chcete, zvolte <strong>Dodavatele</strong> nebo <strong>Výdajový doklad</strong>.",
+      "Zvolte <strong>Zapsat transakci</strong>. Finance potvrdí, že se uložila do peněžní knihy týmu."
+    ],
+    "after": [
+      "Pro peníze převedené mezi vašimi vlastními účty zvolte <strong>Zapsat převod</strong>. Zvolte <strong>Účet</strong> a <strong>Cílový účet</strong>, pak zadejte <strong>Datum</strong>, <strong>Popis</strong> a <strong>Částku</strong>. Liší-li se měny, zadejte také <strong>Přijatou částku</strong>. Volitelný <strong>Poplatek za převod</strong> se zapíše zvlášť jako výdaj. Převod jen zaznamenává pohyb; proveďte ho ve své bance."
+    ]
+  },
+  "reverse": {
+    "title": "Opravte transakci",
+    "steps": [
+      "Otevřete záznam z <strong>Transakce</strong> nebo z jeho účtu.",
+      "Zvolte <strong>Stornovat pohyb</strong> nebo <strong>Stornovat převod</strong>.",
+      "Zadejte <strong>Datum</strong> a <strong>Důvod storna</strong> a potvrďte. Finance přidá opačný záznam a původní ponechá."
+    ],
+    "after": [
+      "Storno převodu vyrovná oba účty a případný zaznamenaný poplatek.",
+      "Nejprve zrušte spárování s výpisem banky; u převodu zkontrolujte oba účty. V uzavřeném období nejdřív výpis znovu otevřete. Pokud záznam pochází z účtenky, otevřete účtenku a zneplatněte ji."
+    ]
+  },
+  "categories": {
+    "title": "Zařazení a označení transakcí",
+    "text": [
+      "Kategorie říkají, na co peníze byly. Štítky přidávají vlastní označení."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Kategorie a štítky</strong>. Zvolte <strong>Přidat kategorii</strong> a zadejte <strong>Název</strong> a <strong>Typ</strong> (<strong>Výdaj</strong>, <strong>Příjem</strong> nebo <strong>Poplatek za převod</strong>), nebo zvolte <strong>Přidat štítek</strong>.",
+      "Otevřete transakci a pod <strong>Kategorie a štítky</strong> zvolte <strong>Upravit kategorie a štítky</strong>.",
+      "Zvolte kategorii a přidejte libovolné štítky. Chcete-li částku rozdělit mezi kategorie, zvolte <strong>Přidat částku do další kategorie</strong>. Části mají stejné znaménko a v měně transakce se sčítají na její částku.",
+      "Zvolte <strong>Uložit zařazení</strong>. <strong>Historie zařazení</strong> ukazuje dřívější hodnoty a také to, kdo je změnil, je-li jeho jméno k dispozici."
+    ],
+    "after": [
+      "Převody mezi vašimi vlastními účty lze označit štítky, ale nelze je zařadit do kategorie.",
+      "V nastavení můžete kategorii nebo štítek <strong>Přejmenovat</strong>, <strong>Archivovat</strong> nebo <strong>Obnovit</strong>. Archivované zůstanou u minulých transakcí, ale nelze je znovu přiřadit. Vyberte název a uvidíte odpovídající transakce."
+    ]
+  },
+  "templates": {
+    "title": "Znovu použijte transakci pomocí šablony",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Transakce</strong>, zvolte <strong>Šablony transakcí</strong> a pak <strong>Nová šablona</strong>.",
+      "Zvolte <strong>Typ transakce</strong>: <strong>Příjem</strong>, <strong>Výdaj</strong> nebo <strong>Převod</strong>. Zadejte <strong>Název</strong>, <strong>Účet</strong> a výchozí hodnoty, které chcete znovu používat. Převod má také <strong>Cílový účet</strong>.",
+      "Uložte ji. Šablona se objeví v seznamu.",
+      "Otevřete ji a zvolte <strong>Použít šablonu</strong>. Otevře se nový záznam s těmito hodnotami. Zkontrolujte datum a částky a pak ho zaznamenejte."
+    ],
+    "after": [
+      "Otevřete šablonu a zvolte <strong>Upravit šablonu</strong> pro změnu, nebo <strong>Archivovat šablonu</strong>, aby zmizela ze seznamu. Už zaznamenané transakce zůstanou."
+    ]
+  },
+  "schedules": {
+    "title": "Naplánujte opakovaný zápis",
+    "text": [
+      "Plán vám připomene, kdy je záznam splatný. Nic se nezapíše, dokud to nepotvrdíte."
+    ],
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Transakce</strong>, zvolte <strong>Plánované zápisy</strong> a pak <strong>Nový plán</strong>.",
+      "Zvolte <strong>Typ naplánované transakce</strong> (<strong>Pohyb</strong> nebo <strong>Převod</strong>), <strong>Účet</strong>, <strong>Popis</strong> a <strong>Částku</strong>. U pohybu je záporná částka výdaj.",
+      "Nastavte první <strong>Datum</strong>, <strong>Četnost</strong> (<strong>Dny</strong>, <strong>Týdny</strong>, <strong>Měsíce</strong> nebo <strong>Roky</strong>) a <strong>Opakovat každých</strong>.",
+      "Pod <strong>Končí</strong> zvolte <strong>Bez konce</strong>, <strong>K určitému datu</strong> nebo <strong>Po určitém počtu termínů</strong>.",
+      "Zkontrolujte <strong>Nejbližší termíny</strong> a uložte.",
+      "Když je záznam splatný, otevřete plán a zvolte <strong>Zaúčtovat pohyb</strong>, pak potvrďte popis a částku. Nebo zvolte <strong>Přeskočit pohyb</strong>."
+    ],
+    "after": [
+      "U měsíčních a ročních plánů nabízí <strong>Když v měsíci tento den chybí</strong> možnosti <strong>Použít poslední den v měsíci</strong> nebo <strong>Přeskočit tento měsíc</strong>. <strong>Časové pásmo</strong> je nastaveno na UTC; zadejte své vlastní, například Europe/London.",
+      "Můžete zvolit <strong>Upravit plán</strong> pro změnu nadcházejících termínů, <strong>Pozastavit plán</strong>, <strong>Obnovit plán</strong> nebo <strong>Zrušit plán</strong>. Při obnovení zvolte <strong>Ponechat zmeškané termíny ke kontrole</strong> nebo <strong>Přeskočit dřívější termíny</strong>. <strong>Historie termínů</strong> ukazuje, co se s každým termínem stalo."
+    ]
+  },
+  "receipts": {
+    "title": "Uložte účtenku a zaúčtujte výdaj",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong> a zvolte <strong>Přidat účtenku</strong>.",
+      "Připojte <strong>Původní soubor</strong> tlačítkem <strong>Vybrat soubor</strong>: XML, PDF, JPEG nebo PNG, až 10 MiB. V telefonu můžete použít <strong>Vyfotit účtenku</strong>. Zkontrolujte, že datum a celková částka jsou čitelné.",
+      "Chcete-li, zvolte <strong>Načíst údaje z účtenky</strong>, a doplní se obchodník, datum, měna, celková částka a vytištěná DPH. Používá model vašeho týmu, může být zpoplatněn a pro XML nefunguje. Zkontrolujte každou hodnotu.",
+      "Zadejte <strong>Popis</strong>, <strong>Datum</strong>, <strong>Měnu</strong> a <strong>Částku</strong> uvedené na účtence, plus případného <strong>Uloženého dodavatele</strong> a další údaje, a uložte. Pokud je soubor už uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>.",
+      "Otevřete uloženou účtenku a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte <strong>Účet</strong> v měně účtenky a <strong>Datum platby</strong>. Výdaj se zaúčtuje a účtenka přejde do stavu <strong>Zaúčtováno</strong>."
+    ],
+    "after": [
+      "Záložky <strong>Čeká na zaúčtování</strong>, <strong>Zaúčtováno</strong>, <strong>Stornováno</strong> a <strong>Všechny pohyby</strong> filtrují seznam. Vyberte původní soubor, chcete-li ho zobrazit nebo stáhnout. <strong>Upravit doklad</strong> změní doklad, který ještě zaúčtovaný není.",
+      "Chcete-li doklad vrátit zpět, odeberte případné spárování s bankou, otevřete ho a zvolte <strong>Stornovat doklad</strong>. Zadejte <strong>Důvod</strong> a <strong>Datum opravy</strong>, pokud byl zaúčtován výdaj. Původní zůstane v <strong>Historie dokladu</strong>. Storno vyžaduje vlastní oprávnění.",
+      "Doklad připojený k dodavatelské faktuře se řeší z faktury. Viz <financeSuppliers>Dodavatelé a přijaté faktury</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Rozepište účtenku po položkách",
+    "steps": [
+      "Otevřete účtenku, která ještě není zaúčtovaná, a přejděte na <strong>Položky</strong>.",
+      "Zvolte <strong>Přidat položku účtenky</strong> nebo <strong>Upravit položky</strong>.",
+      "U každé položky zadejte množství a jednotkovou cenu, zvolte, zda je <strong>Cena na účtence</strong> <strong>Bez DPH</strong> nebo <strong>Včetně DPH</strong>, a nastavte <strong>Režim zdanění</strong> a <strong>Sazba daně (%)</strong>.",
+      "Uložte. Položky musí dohromady dát částku účtenky, než můžete výdaj zaúčtovat nebo připojit."
+    ]
+  },
+  "suggest": {
+    "title": "Vyberte kategorii výdaje",
+    "steps": [
+      "Na účtence přejděte na <strong>Kategorie výdaje</strong>.",
+      "Zvolte <strong>Navrhnout kategorii</strong>, aby se zeptal model vašeho týmu, a návrh přijměte až po kontrole s původním souborem. Nebo zvolte <strong>Vybrat kategorii</strong> a pak <strong>Uložit kategorii</strong>."
+    ],
+    "after": [
+      "Kategorie se použije na výdaj, když ho zaúčtujete nebo připojíte. Kategorie nejdřív přidejte v <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Kategorie a štítky</strong>. Pokud soubor nejde přečíst nebo model není k dispozici, zvolte kategorii sami."
+    ]
+  },
+  "matching": {
+    "title": "Připojte účtenku k výdaji, který jste už zaúčtovali",
+    "steps": [
+      "Otevřete účtenku, která není zaúčtovaná, a zvolte <strong>Najít zaúčtovaný výdaj</strong>. Nebo otevřete odchozí výdaj v <strong>Transakce</strong> a zvolte <strong>Najít účtenku</strong>.",
+      "Vyberte odpovídající záznam a zvolte <strong>Připojit účtenku</strong>. Částka a měna se musí shodovat a pokud oba údaje uvádějí dodavatele, musí jít o stejného."
+    ],
+    "after": [
+      "Položky účtenky musí dohromady dávat částku a peněžní období musí být otevřené. Připojení nemění žádný zůstatek ani spárování s bankou a původní soubor zůstane u účtenky.",
+      "Chcete-li to vrátit, otevřete účtenku, zvolte <strong>Odpojit účtenku</strong> a uveďte <strong>Důvod</strong>. U uzavřeného období nejdřív znovu otevřete výpis pod <strong>Párování výpisu</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Předejte vlastní účtenku",
+    "text": [
+      "Kdokoli s přístupem k <strong>Moje výplaty a výdaje</strong> může poslat účtenku účtárně."
+    ],
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Moje výplaty a výdaje</strong> a na kartě <strong>Účtenky</strong> zvolte <strong>Přidat účtenku</strong>.",
+      "Připojte soubor a vyplňte údaje. Pod <strong>Kdo platil?</strong> zvolte <strong>Z vlastních peněz</strong> nebo <strong>Firma (kartou nebo z účtu)</strong>.",
+      "Zvolte <strong>Odeslat do účtárny</strong>. Účtenka ukáže <strong>Odesláno do účtárny</strong>, pak <strong>Přijato</strong> nebo <strong>Vráceno k opravě</strong>.",
+      "Pokud se vrátí, opravte ji a znovu zvolte <strong>Odeslat do účtárny</strong>. <strong>Předchozí podání</strong> ukazuje dřívější údaje a důvod. Původní soubor zůstane připojen."
+    ],
+    "after": [
+      "Pokud Finance nemohou potvrdit, že se vaše účtenka uložila, zvolte před odesláním znovu <strong>Zkontrolovat</strong>.",
+      "Účetní otevře <strong>Finance</strong> › <strong>Účtenky</strong> › <strong>Účtenky ke kontrole</strong>, pak zvolí <strong>Přijmout účtenku</strong> nebo <strong>Vrátit k opravě</strong> a napíše, <strong>Co je potřeba opravit?</strong> Přijatá účtenka se objeví v <strong>Účtenky</strong>; <strong>Otevřít účtenku</strong> ji otevře.",
+      "Výplatní pásky najdete v <financePayroll>Mzdy</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Zjistěte, zda neověřené uložení proběhlo",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Měsíční uzávěrka</strong> a zvolte <strong>Vyhledat finanční operaci</strong>.",
+      "Zadejte <strong>Klíč operace</strong>, nebo zvolte jeden z uvedených klíčů neověřených uložení.",
+      "Zvolte <strong>Hledat záznamy</strong>. Finance ukáže, kdy byla operace zaznamenána, s tlačítkem <strong>Otevřít záznam</strong>, nebo uvede, že operace není dostupná."
+    ],
+    "after": [
+      "Tlačítko se zobrazí jen tehdy, máte-li oprávnění k obnově operací vašeho týmu. Potřebujete také oprávnění k zobrazení záznamu."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Spárované",
+        "meaning": "Záznam je navázán na řádek bankovního výpisu."
+      },
+      {
+        "term": "Nespárované",
+        "meaning": "Záznam zatím není navázán na řádek bankovního výpisu."
+      },
+      {
+        "term": "Čeká na zaúčtování",
+        "meaning": "Uložený doklad, který nemá zaúčtovaný ani připojený výdaj."
+      },
+      {
+        "term": "Stornováno",
+        "meaning": "Doklad, který byl zrušen. Zůstává v záznamech."
+      },
+      {
+        "term": "Splatné",
+        "meaning": "Naplánovaný zápis, který čeká, až ho zaúčtujete nebo přeskočíte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Správce může zvlášť přidělit přístup k přidávání a úpravám účtenek, zaúčtování výdajů a stornování dokladů.",
+      "Když program nebo agent žádá o změnu peněžní knihy, schválí ji člověk: viz <financeAgents>Xero, agenti a schválení</financeAgents>.",
+      "Chcete-li zkontrolovat účetní knihy proti bance, viz <financeBank>Banka a párování</financeBank>."
+    ]
+  }
+}

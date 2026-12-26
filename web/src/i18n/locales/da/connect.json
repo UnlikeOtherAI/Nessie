@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Log ind med din sædvanlige Nessie-konto, vælg et team, og gennemgå de tilladelser, du giver ChatGPT. I det team kan du bede den om at finde et projekt, opdatere en sag, vise en liste over dokumenter og læse dem, oprette eller redigere et dokumentudkast, redigere et regneark, slå en kunde op, læse kundeindbakken eller skrive et udkast til et nyhedsbrev. Du kan også forberede en opfølgende besked i udbakken eller finde en kanal eller et af teamets eksisterende telefonnumre.",
     "dev": "Hvis du giver ChatGPT læseadgang til Dev, kan du tjekke status på en programmeringssession eller spørge: »Hvilken maskine arbejder på hvilken sag?« Åbn Nessie for at starte eller ændre en session.",
-    "limits": "ChatGPT-appen kan ikke sende opsøgende beskeder, købe telefonnumre, foretage betalinger eller starte programmeringssessioner eller agenter. Tilføj en ny brugerdefineret server i ChatGPT for selv at forbinde appen.",
+    "limits": "Trinene nedenfor bruger adressen til Nessie-appen til ChatGPT, som slutter på <code>/mcp/chatgpt</code> og tilbyder et kortere sæt værktøjer: den kan ikke sende udgående beskeder, købe telefonnumre, betale eller køre kodningssessioner eller agenter. Den generelle adresse under <address>Adressen</address> er en anden, til brugerdefinerede connectorer, med alle værktøjsafsnit. For selv at forbinde ChatGPT-appen tilføjer du en ny brugerdefineret server i ChatGPT.",
     "steps": [
       "Åbn <plugins>ChatGPT-plugins</plugins>, vælg plusknappen, og derefter <strong>Tilføj brugerdefineret MCP-server</strong>.",
       "Giv den navnet <strong>Nessie</strong>, og indtast under <strong>Forbindelse</strong> <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Hvad du bestemmer, når du forbinder",
     "intro": "Vælg dit team i browseren ud fra organisationens navn og teamets billede eller initialer. På <strong>Forbind et program</strong> skal du kontrollere kontoen, teamet og returadressen. Fortsæt kun, hvis du lige har startet forbindelsen i den app.",
     "items": [
-      "<strong>Hvad den må.</strong> Alle de ønskede tilladelser er valgt. Fjern markeringen for at vælge dem enkeltvis, eller vælg alle og fjern dem, du ikke vil give. At udgive et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hvert enkelt.",
+      "<strong>Hvad den må.</strong> Hvis appen ikke beder om godkendelsestilladelser, er <strong>Alle ønskede tilladelser</strong> markeret. Fjern fluebenet for at vælge tilladelser én for én, startende fra en tom liste. Beder appen også om godkendelsestilladelser, vises den boks ikke: hver tilladelse står på listen, med godkendelsestilladelserne uden flueben og de andre med flueben. <strong>Markér alle</strong> og <strong>Ryd alle</strong> ændrer alle tilladelser undtagen godkendelsestilladelserne. Udgivelse af et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hver enkelt.",
       "<strong>Hvilke teams.</strong> For forbindelser, der giver dig et valg, skal du starte med dit aktuelle team eller vælge <strong>Alle mine teams</strong>. Det omfatter teams, du tilslutter dig senere. Appen arbejder med ét team ad gangen, og hvert teams regler gælder."
     ],
     "lifetime": "En forbindelse varer, indtil du tilbagekalder den, eller indtil appen har været 90 dage uden at bruge den. Hver gang appen bruger den, starter de 90 dage forfra."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Hvad den kan",
     "items": [
-      "<strong>Tickets:</strong> finde projekter og tavler, oprette, redigere og flytte tickets, kommentere, vedhæfte filer, linke dokumenter, du kan læse, og administrere etiketter, tickettyper og tjeklister.",
+      "<strong>Projekter og tickets:</strong> find projekter og tavler, opret, rediger og flyt tickets, kommentér, vedhæft filer, forbind dokumenter, du må læse, og administrér etiketter, tickettyper og tjeklister.",
       "<strong>Dokumenter:</strong> læse dine vidensområder, skrive og redigere dokumenter og spreadsheets og bede dig udgive et.",
-      "<strong>Kunder:</strong> læs tilladte kundesamtaler og kontakter, administrer samtaler og lister, og klargør nyhedsbreve eller outreach. Kundesvar og udsendelser kræver <strong>Skriv til kunder</strong>. Udsendelse af nyhedsbreve forbliver hos en person.",
-      "<strong>Agenter:</strong> læs de agenter du kan se, og hvordan hver enkelt er sat op. Med <strong>Opret og ændr agenter</strong> kan du også oprette agenter og ændre dem, du må redigere."
+      "<strong>Tabeller:</strong> læs og ændr dit teams tabeller, og importér eller eksportér CSV- eller Excel-filer, hvor teamdatabaser er slået til.",
+      "<strong>Mail:</strong> søg i og læs de postkasser, du sætter flueben ved, og organisér, skriv udkast til eller send kun, hvor du også tillader det.",
+      "<strong>Kanaler:</strong> læs og søg i dine ulæste beskeder, tråde og direkte beskeder, markér dem som læst og skriv beskeder i dit navn.",
+      "<strong>Kalender:</strong> se, hvornår personer er ledige, så langt de deler det, ændr dine egne arbejdstider og fravær, og planlæg møder og Nessie-kalenderbegivenheder.",
+      "<strong>Kunder:</strong> læs og administrér de samtaler, kontakter, lister og kanaler, du har adgang til, og med <strong>Skriv til kunder</strong> send svar, udgående beskeder og nyhedsbreve, herunder klargjorte udkast i Outbox, dog skal en e-mail fra en privat postkasse eller med et dokument, der ikke er delt endnu, sendes af dig selv.",
+      "<strong>Finans:</strong> læs de optegnelser og rapporter, dine finanstilladelser giver adgang til, og klargør optegnelser og fakturaudkast, mens en person stadig importerer kontoudtog og godkender økonomiske handlinger.",
+      "<strong>Godkendelser:</strong> se de anmodninger, der venter på dig, og hvis du tillader det, godkend eller afvis dem på dine vegne.",
+      "<strong>Agenter:</strong> læs de agenter, du kan se, og hvordan hver er sat op, og med <strong>Opret og ændr agenter</strong> opret også agenter og ændr dem, du må redigere.",
+      "<strong>Kodningssessioner:</strong> læs kodningssamtaler på forbundne computere, og hvis du tillader det, start og styr kodningsarbejde.",
+      "<strong>Website:</strong> brug siderne på dit teams registrerede website i en hostet browser."
     ],
     "phoneVerification": "Bekræft dit telefonnummer ved at åbne linket fra appen og indtaste sms-koden i Nessie.",
-    "start": "Start en samtale med noget som „vis mine Nessie-projekter“."
+    "start": "Start en samtale med noget som „vis mine Nessie-projekter“.",
+    "sections": "Hvad en app kan nå, afhænger også af din egen adgang og de dele af Nessie, du har i teamet. <sections>Værktøjsdomæner og -sektioner</sections> lister hver sektion og den tilladelse, den kræver."
   },
   "tools": {
     "heading": "Sådan finder en app værktøjerne",

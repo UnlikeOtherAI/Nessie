@@ -16,6 +16,7 @@
   "start": {
     "title": "Başlarken",
     "text": "Nessie Admin’de seçili ekip için Site ajanları’nı açın, sitenin tam güvenli kökenini kaydedin ve kurulum betiğini kopyalayın. Sohbeti göstermek için bu tek betiği siteye ekleyin. Nessie aynı entegrasyonu Yardım çekmecesinde kullanır; orada insanlar sayfa yardımı ile Sohbet arasında geçiş yapabilir.",
-    "setUp": "Site ajanı kurun"
+    "setUp": "Site ajanı kurun",
+    "guide": "<guide>Site ajanının nasıl kurulup çalıştırılacağını</guide> okuyun."
   }
 }

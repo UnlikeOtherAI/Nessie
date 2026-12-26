@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "O livro de caixa guarda as contas da sua equipa, o dinheiro que entra e sai delas e os recibos de cada despesa. Dá-lhe um saldo que pode confrontar com o seu banco."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "text": [
+      "Abra as <strong>Finanças</strong> e, em <strong>Entradas e saídas de dinheiro</strong>:"
+    ],
+    "items": [
+      "<strong>Contas</strong> para contas e saldos.",
+      "<strong>Transações</strong> para o dinheiro que entra, sai e passa entre contas. Os botões <strong>Modelos de transação</strong> e <strong>Lançamentos agendados</strong> abrem essas listas.",
+      "<strong>Recibos</strong> para os recibos.",
+      "<strong>O meu salário e despesas</strong> para entregar um recibo seu."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Aceite os termos das Finanças e tenha uma função no livro de caixa: veja <finance>Finanças</finance>. Quem só lê pode apenas consultar; um contabilista pode registar e editar.",
+      "Se a sua equipa tiver mais do que um negócio, o livro de caixa mostra o negócio predefinido."
+    ]
+  },
+  "accounts": {
+    "title": "Adicione e gira contas",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Contas</strong> e escolha <strong>Adicionar conta</strong>.",
+      "Escreva o <strong>Nome</strong>, a <strong>Moeda</strong>, a <strong>Data</strong> e o <strong>Saldo inicial</strong>. A moeda não pode ser mudada mais tarde.",
+      "Escolha <strong>Adicionar conta</strong>. A conta aparece com o seu saldo.",
+      "Abra uma conta para ver o seu <strong>Estado</strong>, o <strong>Saldo inicial</strong>, o <strong>Saldo</strong> e as transações. Para ver o saldo de um dia anterior, defina <strong>Até</strong> nos filtros e aplique-o. Aparece como <strong>Saldo até à data selecionada</strong>.",
+      "Escolha <strong>Gerir conta</strong> para <strong>Mudar o nome da conta</strong>, <strong>Arquivar conta</strong> ou <strong>Reativar conta</strong>. Termine os agendamentos futuros da conta antes de a arquivar."
+    ],
+    "after": [
+      "Uma conta arquivada mantém o seu histórico e o seu saldo. Reative-a para voltar a registar nela."
+    ]
+  },
+  "record": {
+    "title": "Registe dinheiro que entra, sai ou passa entre contas",
+    "text": [
+      "Uma transação regista dinheiro que já se movimentou."
+    ],
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Transações</strong> e escolha <strong>Registar transação</strong>. Também pode começar a partir de uma conta.",
+      "Escolha a <strong>Conta</strong> e escreva a <strong>Data</strong>, a <strong>Descrição</strong> e o <strong>Montante</strong>. Use um montante positivo para dinheiro que entra e um montante negativo para dinheiro que sai.",
+      "Se quiser, escolha um <strong>Fornecedor</strong> ou um <strong>Recibo de despesa</strong>.",
+      "Escolha <strong>Registar transação</strong>. As Finanças confirmam que foi guardada no livro de caixa da equipa."
+    ],
+    "after": [
+      "Para dinheiro movido entre as suas próprias contas, escolha <strong>Registar transferência</strong>. Escolha a <strong>Conta</strong> e a <strong>Conta de destino</strong>, e depois escreva a <strong>Data</strong>, a <strong>Descrição</strong> e o <strong>Montante</strong>. Se as moedas forem diferentes, escreva também o <strong>Montante recebido</strong>. Uma <strong>Comissão de transferência</strong> opcional é registada à parte como despesa. A transferência só regista o movimento; faça-o no seu banco."
+    ]
+  },
+  "reverse": {
+    "title": "Corrija uma transação",
+    "steps": [
+      "Abra o lançamento a partir de <strong>Transações</strong> ou da respetiva conta.",
+      "Escolha <strong>Anular transação</strong> ou <strong>Anular transferência</strong>.",
+      "Escreva a <strong>Data</strong> e o <strong>Motivo da anulação</strong> e confirme. As Finanças acrescentam um lançamento oposto e mantêm o original."
+    ],
+    "after": [
+      "Anular uma transferência compensa as duas contas e qualquer comissão registada.",
+      "Remova primeiro a correspondência com um extrato bancário, verificando as duas contas no caso de uma transferência. Num período fechado, reabra primeiro o extrato. Se o lançamento veio de um recibo, abra o recibo e anule-o."
+    ]
+  },
+  "categories": {
+    "title": "Categorizar e etiquetar transações",
+    "text": [
+      "As categorias dizem para que serviu o dinheiro. As etiquetas acrescentam as suas próprias marcas."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Categorias e etiquetas</strong>. Escolha <strong>Adicionar categoria</strong> e escreva um <strong>Nome</strong> e um <strong>Tipo</strong> (<strong>Despesa</strong>, <strong>Receitas</strong> ou <strong>Comissão de transferência</strong>), ou escolha <strong>Adicionar etiqueta</strong>.",
+      "Abra uma transação e, em <strong>Categorias e etiquetas</strong>, escolha <strong>Editar categorias e etiquetas</strong>.",
+      "Escolha uma categoria e acrescente as etiquetas que quiser. Para dividir o montante entre categorias, escolha <strong>Adicionar uma divisão</strong>. As partes têm o mesmo sinal e somam o montante da transação na respetiva moeda.",
+      "Escolha <strong>Guardar classificação</strong>. O <strong>Histórico de classificação</strong> mostra valores anteriores e quem os alterou, quando o nome estiver disponível."
+    ],
+    "after": [
+      "As transferências entre as suas próprias contas podem ter etiquetas, mas não podem ser categorizadas.",
+      "Nas definições pode <strong>Mudar o nome</strong>, <strong>Arquivar</strong> ou <strong>Restaurar</strong> uma categoria ou etiqueta. As arquivadas continuam nas transações passadas, mas não podem ser atribuídas de novo. Selecione um nome para ver as transações correspondentes."
+    ]
+  },
+  "templates": {
+    "title": "Reutilize uma transação com um modelo",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Transações</strong>, escolha <strong>Modelos de transação</strong> e depois <strong>Novo modelo</strong>.",
+      "Escolha o <strong>Tipo de transação</strong>: <strong>Receitas</strong>, <strong>Despesa</strong> ou <strong>Transferência</strong>. Escreva um <strong>Nome</strong>, a <strong>Conta</strong> e os valores predefinidos que quer reutilizar. Uma transferência tem também uma <strong>Conta de destino</strong>.",
+      "Guarde-o. O modelo fica na lista.",
+      "Abra-o e escolha <strong>Usar modelo</strong>. Abre-se um lançamento novo com esses valores. Verifique a data e os montantes e depois registe-o."
+    ],
+    "after": [
+      "Abra um modelo e escolha <strong>Editar modelo</strong> para o alterar, ou <strong>Arquivar modelo</strong> para o tirar da lista. As transações já registadas mantêm-se."
+    ]
+  },
+  "schedules": {
+    "title": "Agende um lançamento que se repete",
+    "text": [
+      "Um agendamento avisa-o quando um lançamento vence. Nada é registado até o confirmar."
+    ],
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Transações</strong>, escolha <strong>Lançamentos agendados</strong> e depois <strong>Novo agendamento</strong>.",
+      "Escolha o <strong>Tipo de transação agendada</strong> (<strong>Lançamento</strong> ou <strong>Transferência</strong>), a <strong>Conta</strong>, a <strong>Descrição</strong> e o <strong>Montante</strong>. Num lançamento, um montante negativo é dinheiro que sai.",
+      "Defina a primeira <strong>Data</strong>, a <strong>Frequência</strong> (<strong>Dias</strong>, <strong>Semanas</strong>, <strong>Meses</strong> ou <strong>Anos</strong>) e <strong>Repetir cada</strong>.",
+      "Em <strong>Termina</strong>, escolha <strong>Sem data de fim</strong>, <strong>Numa data de fim</strong> ou <strong>Após um número de ocorrências</strong>.",
+      "Verifique as <strong>Próximas ocorrências</strong> e guarde.",
+      "Quando um lançamento vencer, abra o agendamento e escolha <strong>Registar lançamento</strong>, depois confirme a descrição e o montante. Ou escolha <strong>Saltar lançamento</strong>."
+    ],
+    "after": [
+      "Nos agendamentos mensais e anuais, <strong>Quando o dia não existe</strong> oferece <strong>Usar o último dia do mês</strong> ou <strong>Saltar esse mês</strong>. O <strong>Fuso horário</strong> começa em UTC; escreva o seu, por exemplo Europe/Lisbon.",
+      "Pode escolher <strong>Editar agendamento</strong> para alterar as datas futuras, <strong>Pausar agendamento</strong>, <strong>Retomar agendamento</strong> ou <strong>Cancelar agendamento</strong>. Ao retomar, escolha <strong>Guardar datas perdidas para rever</strong> ou <strong>Saltar datas anteriores</strong>. O <strong>Histórico de ocorrências</strong> mostra o que aconteceu a cada data."
+    ]
+  },
+  "receipts": {
+    "title": "Arquive um recibo e registe a despesa",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Recibos</strong> e escolha <strong>Adicionar recibo</strong>.",
+      "Anexe o <strong>Ficheiro original</strong> com <strong>Escolher ficheiro</strong>: XML, PDF, JPEG ou PNG, até 10 MiB. Num telemóvel pode usar <strong>Tirar foto do recibo</strong>. Verifique se a data e o total estão legíveis.",
+      "Se quiser, escolha <strong>Ler dados do recibo</strong> para preencher o estabelecimento, a data, a moeda, o total e o IVA impresso. Usa o modelo da sua equipa, pode ter custos e não funciona com XML. Verifique cada valor.",
+      "Escreva a <strong>Descrição</strong>, a <strong>Data</strong>, a <strong>Moeda</strong> e o <strong>Montante</strong> que aparecem no recibo, mais qualquer <strong>Fornecedor guardado</strong> e outros dados, e guarde. Se o ficheiro já estiver arquivado, escolha <strong>Abrir recibo guardado</strong>.",
+      "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma <strong>Conta</strong> na moeda do recibo e a <strong>Data de pagamento</strong>. A despesa fica registada e o recibo passa para <strong>Registado</strong>."
+    ],
+    "after": [
+      "Os separadores <strong>A aguardar lançamento</strong>, <strong>Registados</strong>, <strong>Anulados</strong> e <strong>Todos os lançamentos</strong> filtram a lista. Selecione o ficheiro original para o ver ou transferir. <strong>Editar recibo</strong> altera um recibo que ainda não foi registado.",
+      "Para desfazer um recibo, remova qualquer correspondência bancária, abra-o e escolha <strong>Anular recibo</strong>. Escreva um <strong>Motivo</strong> e uma <strong>Data de correção</strong> se já tiver sido registada uma despesa. O original fica no <strong>Histórico de recibos</strong>. Anular exige uma permissão própria.",
+      "Um recibo anexado a uma fatura de fornecedor trata-se a partir da fatura. Veja <financeSuppliers>Fornecedores e faturas</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Discrimine um recibo",
+    "steps": [
+      "Abra um recibo que ainda não foi registado e vá a <strong>Linhas do artigo</strong>.",
+      "Escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>.",
+      "Em cada linha, escreva a quantidade e o preço unitário, escolha se o <strong>Preço no recibo</strong> é <strong>Sem IVA</strong> ou <strong>Com IVA incluído</strong>, e defina o <strong>Tratamento fiscal</strong> e a <strong>Taxa de imposto (%)</strong>.",
+      "Guarde. As linhas têm de somar o montante do recibo antes de poder registar ou associar a despesa."
+    ]
+  },
+  "suggest": {
+    "title": "Escolha a categoria da despesa",
+    "steps": [
+      "No recibo, vá a <strong>Categoria da despesa</strong>.",
+      "Escolha <strong>Sugerir categoria</strong> para pedir ao modelo da sua equipa e aceite a sugestão depois de a verificar com o original. Ou escolha <strong>Escolher uma categoria</strong> e depois <strong>Guardar categoria</strong>."
+    ],
+    "after": [
+      "A categoria é aplicada à despesa quando a registar ou associar. Crie primeiro as categorias em <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Categorias e etiquetas</strong>. Se o ficheiro não puder ser lido ou não houver modelo disponível, escolha a categoria você mesmo."
+    ]
+  },
+  "matching": {
+    "title": "Associe um recibo a uma despesa já registada",
+    "steps": [
+      "Abra um recibo não registado e escolha <strong>Encontrar uma despesa existente</strong>. Ou abra uma despesa de saída em <strong>Transações</strong> e escolha <strong>Encontrar um recibo</strong>.",
+      "Selecione o registo correspondente e escolha <strong>Associar recibo</strong>. O montante e a moeda têm de coincidir, e se ambos indicarem um fornecedor, tem de ser o mesmo."
+    ],
+    "after": [
+      "As linhas do recibo têm de somar, e o período de caixa tem de estar aberto. Associar não altera nenhum saldo nem nenhuma correspondência bancária, e o original fica no recibo.",
+      "Para o desfazer, abra o recibo, escolha <strong>Desassociar recibo</strong> e indique um <strong>Motivo</strong>. Para um período fechado, reabra primeiro o extrato em <strong>Reconciliação bancária</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Entregue um recibo seu",
+    "text": [
+      "Quem tem acesso a <strong>O meu salário e despesas</strong> pode enviar um recibo para a contabilidade."
+    ],
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>O meu salário e despesas</strong> e, em <strong>Recibos</strong>, escolha <strong>Adicionar recibo</strong>.",
+      "Anexe o ficheiro e preencha os dados. Em <strong>Quem pagou?</strong>, escolha <strong>Paguei eu</strong> ou <strong>A empresa (cartão ou conta)</strong>.",
+      "Escolha <strong>Enviar para contabilidade</strong>. O recibo mostra <strong>Enviado para a contabilidade</strong> e depois <strong>Aceite</strong> ou <strong>Devolvido a você</strong>.",
+      "Se for devolvido, corrija-o e escolha <strong>Enviar para contabilidade</strong> outra vez. Os <strong>Envios anteriores</strong> mostram os dados antigos e o motivo. O ficheiro original continua anexado."
+    ],
+    "after": [
+      "Se as Finanças não puderem confirmar que o seu recibo foi guardado, escolha <strong>Verificar</strong> antes de o enviar outra vez.",
+      "Um contabilista abre <strong>Finanças</strong> › <strong>Recibos</strong> › <strong>Recibos a verificar</strong>, depois escolhe <strong>Aceitar recibo</strong> ou <strong>Devolver para correção</strong> e escreve o que precisa de correção em <strong>O que precisa de correção?</strong>. Um recibo aceite aparece em <strong>Recibos</strong>; <strong>Abrir recibo</strong> abre-o.",
+      "Para os recibos de vencimento, veja <financePayroll>Processamento salarial</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Verifique se um guardar não confirmado foi concluído",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Fecho do mês</strong> e escolha <strong>Procurar uma operação das Finanças</strong>.",
+      "Escreva a <strong>Chave da operação</strong>, ou escolha uma das chaves listadas de guardares não confirmados.",
+      "Escolha <strong>Pesquisar registos</strong>. As Finanças mostram quando foi registado, com <strong>Abrir registo</strong>, ou dizem que a operação não está disponível."
+    ],
+    "after": [
+      "O botão só aparece se tiver a permissão de recuperação de operações da sua equipa. Também precisa de permissão para ver o registo."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Associado",
+        "meaning": "O lançamento está ligado a uma linha de um extrato bancário."
+      },
+      {
+        "term": "Sem correspondência",
+        "meaning": "O lançamento ainda não está ligado a uma linha de extrato bancário."
+      },
+      {
+        "term": "A aguardar lançamento",
+        "meaning": "Um recibo arquivado sem despesa registada ou associada."
+      },
+      {
+        "term": "Anulado",
+        "meaning": "Um recibo que foi cancelado. Continua no registo."
+      },
+      {
+        "term": "Vencido",
+        "meaning": "Um lançamento agendado à espera que o registe ou salte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um administrador pode dar acesso separado para adicionar e editar recibos, registar despesas e anular recibos.",
+      "Quando um programa ou agente pede para alterar o livro de caixa, uma pessoa aprova: veja <financeAgents>Xero, agentes e aprovações</financeAgents>.",
+      "Para confrontar os livros com o seu banco, veja <financeBank>Banco e reconciliação</financeBank>."
+    ]
+  }
+}

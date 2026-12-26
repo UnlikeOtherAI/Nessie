@@ -30,15 +30,44 @@
         "Biex tuża l-ispreadsheet bħala lista b’kolonni ttajpjati, agħżel <strong>Agħmel tabella minn dan</strong>. <tables>Importaha fit-Tabelli</tables> biex taħdem b’kopja separata tal-aħħar verżjoni ssejvjata tagħha."
       ]
     },
+    "openFile": {
+      "title": "Iftaħ fajl li diġà jinsab f’Dokumenti",
+      "text": [
+        "Fajl .xlsx, .csv jew .tsv jista’ jkun f’Dokumenti bħala fajl u mhux bħala spreadsheet, per eżempju wieħed salvat minn konverżazzjoni. Tista’ taqrah hemm, u tibdlu f’spreadsheet biex tibdlu."
+      ],
+      "steps": [
+        "Iftaħ il-menu tal-fajl, jew iftaħ il-fajl.",
+        "Agħżel <strong>Iftaħ bħala spreadsheet</strong>. Nessie taqra l-fajl u tiftaħ spreadsheet ġdid fl-istess folder."
+      ],
+      "after": [
+        "Il-fajl oriġinali jibqa’ fejn hu, bla bidla. Dan huwa differenti mit-tlugħ ta’ fajl mill-kompjuter tiegħek: dak jagħmel spreadsheet minnufih. Biex tagħżel fajl għal folder wieħed, ikklikkja bil-lemin fuq parti vojta tal-folder u agħżel <strong>Minn .xlsx, .csv jew .tsv</strong>.",
+        "Trid tkun tista’ teditja l-folder. Fajl .xls qadim għandu l-għażla griża: salvah bħala .xlsx u itlgħu dak."
+      ]
+    },
     "edit": {
       "title": "Ħdem fil-grilja",
       "items": [
         "<strong>Formulas u formattar.</strong> Formulas, formats tan-numri, fonts, kuluri, borders, ringieli u kolonni mdaqqsa, u diversi sheets f’spreadsheet wieħed kollha jaħdmu. <strong>Formatta</strong> juri jew jaħbi l-barra tal-formattar.",
         "<strong>Ordna.</strong> Agħżel firxa u agħfas <strong>Ordna…</strong>. Ordna skont kolonna waħda jew aktar, u agħmel tikka f’<strong>Id-dejta għandha ringiela tal-intestatura</strong> biex l-intestaturi jibqgħu fuq nett.",
-        "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru f’kull kolonna. Iffiltra skont il-valuri li tikkontrolla, jew skont kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-linja ta’ fuq il-grilja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> ineħħihom.",
+        "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru għal kull kolonna. Iffiltra bil-valuri li timmarka, jew b’kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-banda ta’ fuq il-griglja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> iħassarhom. Wara li l-valuri jinbdlu, <strong>Erġa’ applika</strong> jiċċekkja l-ringieli mill-ġdid mal-filtri.",
         "<strong>Fittex u ibdel.</strong> Ifittex f’dan is-sheet, fis-sheets kollha jew f’firxa, b’għażliet biex taqbel l-ittri kbar u ż-zgħar, taqbel iċ-ċelluli sħaħ, tfittex ġewwa formulas jew tuża regular expressions.",
         "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja.",
         "<strong>Fuq mowbajl jew tablet.</strong> Fl-apps, tektek fuq ċellula biex tagħżilha u erġa’ tektek fuqha biex teditjaha. Iġbed il-mankijiet tondi biex tagħżel firxa, jew tektek fuq intestatura għal ringiela jew kolonna sħiħa. Waqt li tkun qed tikteb formula, jekk tektek fuq ċellula jiddaħħal l-indirizz tagħha. Biex tbiddel il-wisa’ ta’ kolonna, agħżel il-kolonna u iġbed il-manku fuq l-intestatura tagħha."
+      ]
+    },
+    "formulas": {
+      "title": "Uża formuli u diversi folji",
+      "text": [
+        "Ikteb formula f’ċellola jew fil-bar tal-formuli ta’ fuq il-griglja, tibda bl-=. Tista’ tirreferi għal ċelloli f’folji oħra."
+      ],
+      "items": [
+        "<strong>F’browser.</strong> It-tabs ta’ isfel huma l-folji. Uża l-buttuna tal-+ biex iżżid wieħed, u ikklikkja darbtejn fuq tab biex tibdel ismu.",
+        "Ikklikkja bil-lemin fuq tab, jew ipprema s-sahem tiegħu, biex timxi l-folja għax-xellug jew għal-lemin, tibdel ismha, tbiddel il-kulur tagħha, tagħmel kopja, taħbiha jew thassarha. L-aħħar folja viżibbli ma tistax tinħeba jew tinħassar.",
+        "Il-buttuna tal-lista tal-folji ħdejn il-+ telenka kull folja. Agħżel folja moħbija hemm biex terġa’ turihā.",
+        "<strong>Fl-apps.</strong> <strong>Folji</strong> taħt il-griglja fiha <strong>Żid folja</strong>, <strong>Erġa’ isem</strong>…, <strong>Duplicate</strong>, <strong>Kulur tat-tab</strong>, <strong>Mexxi x-xellug</strong>, <strong>Mexxi l-lemin</strong>, <strong>Aħbi</strong>, <strong>Uri</strong> u <strong>Ħassar</strong>."
+      ],
+      "after": [
+        "L-apps ma jaħdmux il-formuli huma stess. Formula li tikteb hemm tidher kif ktibtha sakemm Nessie tibgħat lura r-riżultat, għalhekk waqt li tkun offline tibqa’ hekk."
       ]
     },
     "together": {

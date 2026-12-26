@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Összekapcsolja a saját Mac vagy Windows számítógépét a Nessie csapatával, hagyja, hogy egy ügynök használja, és kéri, hogy írjon oda egy fájlt. Az ügynök egy külön másolatba ír, így a saját fájljai addig változatlanok maradnak, amíg Ön nem hagyja jóvá őket."
+    ],
+    "items": [
+      "Apple-chipes Mac (M1 vagy újabb), amelyen macOS 15 vagy újabb fut, vagy 64 bites Windows 10 vagy 11 számítógép. A telepítési útmutató részletei: <mac>Mac</mac> és <windows>Windows</windows>.",
+      "Nessie-fiók abban a csapatban, amelynek a számítógép dolgozni fog, a webböngészőben, a csapat kiválasztásával. A saját számítógépének csatlakoztatásához nincs szükség különleges szerepkörre.",
+      "Saját, privát ügynök. Ebben a bemutatóban a neve <strong>Café segítő</strong>. Létrehozásához lásd: <agent>Hozzon létre első ügynökét</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Telepítse és csatlakoztassa a Nessie Computert",
+    "steps": [
+      "A csatlakoztatandó számítógépen nyissa meg az <strong>Admin</strong> → <strong>Számítógépek</strong> menüpontot, és nyomja meg a <strong>Letöltés Macre</strong> vagy a <strong>Letöltés Windowsra</strong> gombot. A telepítő letöltődik.",
+      "Telepítse. Macen nyissa meg a fájlt, húzza a <strong>Nessie Computer</strong> alkalmazást az Applications mappába, nyissa meg, és ha a macOS kéri, engedélyezze a háttérsegédet a Rendszerbeállításokban. Windowsnál futtassa a telepítőt, ellenőrizze, hogy a kiadó az UnlikeOtherAI s.r.o., majd a Start menüből nyissa meg a <strong>Nessie Computer</strong> alkalmazást. Az alkalmazás egy nyolcjegyű kódot mutat.",
+      "A Nessie Computerben nyomja meg a <strong>Nessie megnyitása a befejezéshez</strong> gombot. A Nessie megnyílik a böngészőben, a <strong>Számítógép hozzáadása</strong> ablakkal, amely mutatja azt a számítógépet, amelyhez a kód tartozik.",
+      "Ellenőrizze a számítógép nevét és a csapatot, majd nyomja meg a <strong>Csatlakozás</strong> gombot. A Nessie teszteli a kapcsolatot, majd megjeleníti a <strong>Számítógép csatlakoztatva</strong> üzenetet azzal a mappával, amelyet az ügynökök használhatnak: ez a Nessie nevű mappa a saját mappájában.",
+      "Nyomja meg a <strong>Folytatás</strong> gombot, ne ossza meg senkivel, és nyomja meg a <strong>Mentés és ügynökök kiválasztása</strong> gombot. A számítógép oldala az <strong>Ügynökök</strong> fülön nyílik meg."
+    ],
+    "after": [
+      "A kód egyszer használható, és tíz percig érvényes. Ha lejárt, kérjen újat a Nessie Computerben. A többi esetet a <connect>kapcsolódási lépések</connect> fedik le."
+    ]
+  },
+  "allow": {
+    "title": "2. Hagyja, hogy egy ügynök használja",
+    "steps": [
+      "Kapcsolja be a <strong>Café segítő</strong> melletti kapcsolót. A változás azonnal mentődik, és az ügynök mostantól használhatja ezt a számítógépet, amennyiben a Nessie Computer ezt ott megengedi.",
+      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Saját</strong> menüpontot, jelölje ki a <strong>Café segítő</strong> ügynököt, és nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot. Megnyílik a privát beszélgetése az ügynökkel."
+    ]
+  },
+  "ask": {
+    "title": "3. Kérje meg az ügynököt, hogy tegyen valamit",
+    "text": [
+      "A munkát a számítógépen a beszélgetésből indítja. Ehhez az egy kéréshez Ön választja ki, mit tehet ott az ügynök."
+    ],
+    "steps": [
+      "Nyomja meg az üzenetmezőben a <strong>Futtatás számítógépen</strong> gombot. Megnyílik az azonos nevű ablak, az <strong>Ügynök</strong> alatt a <strong>Café segítő</strong> nevével.",
+      "A <strong>Mit tehet</strong> alatt válassza a <strong>Piszkozat írása és átnézése</strong> lehetőséget. A számítógépe a <strong>Számítógép</strong> alatt, <strong>Privát számítógép</strong> néven jelenik meg; ha nincs kijelölve, jelölje ki.",
+      "Az <strong>Utasítás</strong> mezőbe írja be: „Írjon egy specials.txt nevű fájlt a mai ajánlatokkal: répatorta £3, paradicsomleves £4.50. Ezután sorolja fel, mit változtatott.”",
+      "Nyomja meg a <strong>Számítógépes futtatás indítása</strong> gombot. Az utasítása megjelenik a beszélgetésben, az ügynök dolgozik, és válaszol, hogy létrehozta a <code>specials.txt</code> fájlt."
+    ]
+  },
+  "see": {
+    "title": "4. Nézze meg, mit csinált",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Számítógépek</strong> menüpontot, válassza ki a számítógépét, és válassza a <strong>Tevékenység</strong> lehetőséget. A <strong>Jóváhagyásodra vár</strong> alatt látja az <strong>Egy fájl szerkesztései</strong> tételt.",
+      "Nyissa meg a Nessie mappát a saját mappájában. Nem tartalmazza a <code>specials.txt</code> fájlt, mert az ügynök egy másolatba írt, és Ön még nem hagyta jóvá."
+    ],
+    "after": [
+      "A szerkesztést egyelőre hagyja úgy, ahogy van. A jóváhagyáshoz meg kell erősítenie a személyazonosságát; a szerkesztések átnézéséről a <activity>számítógépes tevékenység része</activity> ad tájékoztatást."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "Sikeres, ha az ügynök válasza megnevezi a <code>specials.txt</code> fájlt, a számítógép <strong>Tevékenység</strong> fülén pedig az <strong>Egy fájl szerkesztései</strong> tétel áll."
+    ],
+    "items": [
+      "<strong>Nincs kész számítógép</strong>, és utána egy indok, a <strong>Futtatás számítógépen</strong> ablakban. Ha azt írja, hogy ehhez az ügynökhöz itt nincs megosztott számítógép, kapcsolja be az ügynök kapcsolóját a számítógép <strong>Ügynökök</strong> fülén. Ha azt írja, hogy a használható számítógépek offline állnak, ébressze fel a gépet, és nyissa meg a Nessie Computert: lásd <offline>Számítógép visszahozása online állapotba</offline>.",
+      "Az ügynök válaszolt, de semmi sem vár jóváhagyásra. Kérdezzen újra a <strong>Piszkozat írása és átnézése</strong> lehetőséggel, és az utasításban hagyja meg a „sorolja fel, mit változtatott” részt, hogy az ügynök átnézze a másolatát."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<whoCanUse>Döntse el, ki használhatja még a számítógépet</whoCanUse>.",
+      "<operations>Nézze meg, mit tehet még egy ügynök a számítógéppel</operations>.",
+      "<codingTicket>Kérjen meg egy ügynököt, hogy írjon kódot egy jegyhez</codingTicket>.",
+      "<ownModel>Futtasson ügynököt a saját számítógépén lévő modellen</ownModel>."
+    ]
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Agentit kirjoittavat vastauksensa tekoälymalleilla. Et valitse organisaatiosi malleja koskaan nimeltä: valitset tason, ja taso päättää mallin ja sen, kuinka paljon se pohtii. Tämä sivu kertoo, mihin kukin taso perustuu, missä pyynnöt käsitellään, kuka saa valita kunkin tason ja mitä muuta voit käyttää."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>. Kaikki voivat avata sen. Organisaation omistajat ja ylläpitäjät muuttavat siellä asetuksia, tiimin omat omistajat ja ylläpitäjät muuttavat tiimin osuutta, ja muut lukevat, mikä pätee ja keneltä kysyä.",
+      "Sivulla on kaksi välilehteä: <strong>Mallit</strong> tasoille ja paikoille sekä <strong>Ääni ja ääni</strong> sanelulle laitteella, jota käytät.",
+      "Jos haluat valita tason yhdelle agentille, avaa agentti ja siirry kohtaan <strong>Malli</strong>. Katso <agentModel>Valitse sen malli</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Mallitasot",
+    "text": [
+      "Kohdassa <strong>Tasot, joista ihmiset voivat valita</strong> jokainen rivi on yksi taso. Siinä kerrotaan, mihin taso on tarkoitettu, kuinka monta vastausta tai pidempää tehtävää määrätty määrä krediittejä ostaa sillä, ja malli, jolla se toimii tiimissä, jossa työskentelet."
+    ],
+    "terms": [
+      {
+        "term": "Matala",
+        "meaning": "Nopea, rutiininomainen työ pienimmällä kustannuksella."
+      },
+      {
+        "term": "Keskitaso",
+        "meaning": "Hyvä tasapaino kustannusten ja laadun välillä useimpiin töihin."
+      },
+      {
+        "term": "Korkea",
+        "meaning": "Vahvempi päättely vaikeampiin kysymyksiin, suuremmalla kustannuksella."
+      },
+      {
+        "term": "Erittäin korkea",
+        "meaning": "Monimutkainen työ, joka vaatii huolellista harkintaa useissa vaiheissa."
+      },
+      {
+        "term": "Max",
+        "meaning": "Vaikeimmat ongelmat. Hitaampi ja kalliimpi."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Kykenevin malli korkeimmalla panostuksella. Hitain ja kallein."
+      }
+    ],
+    "after": [
+      "Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se pohtii. Kun he vaihtavat sen, agentit käyttävät uutta mallia seuraavasta ajostaan alkaen.",
+      "Yhden agentin voi asettaa pohtimaan enemmän tai vähemmän kuin sen taso tekee. Katso <thinking>Ajattelu</thinking>.",
+      "Tasoa, jossa lukee <strong>Ei tarjolla täällä.</strong>, ei voi valita: sille ei ole määritetty mallia siellä, missä tiimisi mallit toimivat, tai ylläpitäjä on kytkenyt sen pois."
+    ]
+  },
+  "prices": {
+    "title": "Mitä taso maksaa",
+    "text": [
+      "Organisaatiosi mallien käyttö maksetaan krediiteillä. Korkeampi taso maksaa enemmän samasta työstä.",
+      "Vertaa tasoja kunkin rivin arviolla: kuinka monta vastausta tai pidempää tehtävää tietty määrä krediittejä ostaa. Arvio perustuu nykyisiin mallihintoihin, joten se on suuntaa antava eikä tarjous. Tasolla, jolla ei ole julkaistua hintaa, ei ole arviota.",
+      "Sivulla ei ole luetteloa kunkin mallin hinnoista. Jos haluat ostaa krediittejä, tarkistaa saldon tai nähdä, mitä on veloitettu, avaa <strong>Ylläpito</strong> → <strong>Hyvitykset ja laskutus</strong>; katso <billing>Hyvitykset ja laskutus</billing>."
+    ],
+    "after": [
+      "Ajo yhdessä alueessa nostaa hintaa, kuten seuraava osio selittää. Oma tekoälyjärjestelmäsi tai oma tietokoneellasi oleva malli ei käytä organisaatiosi krediittejä."
+    ]
+  },
+  "residency": {
+    "title": "Missä mallit toimivat",
+    "text": [
+      "Organisaation omistajat ja ylläpitäjät valitsevat, missä pyynnöt tekoälymalleille käsitellään. Se ei muuta sitä, minne Nessie tallentaa dokumenttisi tai keskustelusi."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>.",
+      "Kohdassa <strong>Missä mallit toimivat</strong> valitse <strong>Missä tahansa</strong>, <strong>Vain Yhdysvallat</strong> tai <strong>Vain Euroopan unioni</strong>. Jokainen kortti näyttää hintansa ja mallit, joita se ajaa.",
+      "Lue valintaikkuna, joka luettelee muuttuvat asiat, ja vahvista sitten paikan nimen sisältävällä painikkeella."
+    ],
+    "items": [
+      "<strong>Missä tahansa</strong>: jokainen palveluntarjoaja käsittelee pyynnön siellä alueellaan, jonka se valitsee, <strong>Vakiohinnalla</strong>. Se on voimassa, kunnes joku valitsee toisin. Se ei sisällä Kiinaa: Nessie ei tarjoa malleja kiinalaisilta palveluntarjoajilta.",
+      "<strong>Vain Yhdysvallat</strong> tai <strong>Vain Euroopan unioni</strong>: jokainen pyyntö käsitellään siellä. Tiimi, joka toimii yhdellä alueella, maksaa 10 % enemmän kuin kohdassa Missä tahansa. Mallien tarjoajat veloittavat tämän, ja raha menee niille, ei Nessielle.",
+      "<strong>Ei saatavilla</strong>: Nessiessäsi ei ole määritetty malleja kyseiseen paikkaan, joten sitä ei voi valita. Kysy niiltä, jotka sitä ylläpitävät."
+    ],
+    "after": [
+      "Jokainen agentti vaihtuu seuraavassa ajossaan. Käynnissä olevat ajot päättyvät siihen paikkaan, jossa ne alkoivat. Sama taso voi käyttää eri mallia eri paikoissa, koska malli on tarjolla vain siellä, missä sen tarjoaja voi käsitellä pyynnön."
+    ]
+  },
+  "require": {
+    "title": "Vaadi se jokaiselle tiimille",
+    "text": [
+      "Organisaation paikka on vain oletus, ellet vaadi sitä."
+    ],
+    "steps": [
+      "Kytke päälle <strong>Vaadi nämä asetukset jokaiselle tiimille</strong>. Valintaikkuna kertoo, kuinka monta tiimiä siirtyy.",
+      "Vahvista. Jokainen tiimi toimii nyt organisaation paikassa organisaation tasoasetuksilla, eikä yksikään tiimi voi muuttaa niitä."
+    ],
+    "after": [
+      "Kun kytkin on pois päältä, tiimi voi toimia muualla ja tehdä tasoista tiukempia. Valitaksesi yhdelle tiimille vaihda kyseiseen tiimiin ja valitse kohdasta <strong>Missä mallit toimivat kohteelle</strong> ja tiimin nimi joko <strong>Seuraa organisaatiota</strong> tai yksi kolmesta paikasta. Organisaation omistajat ja ylläpitäjät sekä tiimin omat omistajat ja ylläpitäjät voivat tehdä tämän. Kun kytket kytkimen takaisin pois, jokainen tiimi saa takaisin sen, minkä se oli valinnut aiemmin."
+    ]
+  },
+  "access": {
+    "title": "Kuka voi valita tason",
+    "text": [
+      "Jokainen taso on avoin joko <strong>Kaikille</strong>, <strong>Vain ylläpitäjille</strong> tai <strong>Ei kenellekään</strong>. Tämä päättää, kuka voi valita tason agentille, ei sitä, kuka voi puhua agentille."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong> ja siirry kohtaan <strong>Tasot, joista ihmiset voivat valita</strong>.",
+      "Valitse tason rivin lopussa, kuka sitä voi käyttää. Sarake <strong>Organisaatio</strong> kattaa jokaisen tiimin. Tiimisi nimen sarake koskee vain sitä tiimiä.",
+      "Jos agentit käyttävät jo tasoa, jonka olet asettanut arvoon <strong>Ei kenellekään</strong>, lue valintaikkuna, joka kertoo, kuinka monta agenttia ja millä tasolla ne jatkavat, ja vahvista sitten."
+    ],
+    "after": [
+      "Tiimi voi tehdä tasosta organisaatiota tiukemman, ei koskaan löysemmän. Vähintään yhden tason on pysyttävä käytettävissä. Täällä ylläpitäjiä ovat organisaation omistajat ja ylläpitäjät sekä tiimin omat omistajat ja ylläpitäjät.",
+      "Agentti tasolla, josta tulee <strong>Vain ylläpitäjille</strong>, säilyttää sen. Agentti tasolla, josta tulee <strong>Ei kenellekään</strong>, toimii seuraavana alempana tasona, joka on yhä tarjolla, tai alimpana sitä korkeampana, ja palaa tallennettuun tasoon, kun se on jälleen tarjolla."
+    ]
+  },
+  "ownComputers": {
+    "title": "Tekoäly ihmisten omilla tietokoneilla",
+    "text": [
+      "Ihmiset voivat ajaa agentteja mallilla, joka on isännöity heidän omalla tietokoneellaan, tai Codexilla tai Claude Codella, jotka on asennettu sinne. Organisaation omistajat ja ylläpitäjät päättävät, onko tämä sallittua. Asetus on kohdassa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>, osiossa <strong>Tekoäly ihmisten omilla tietokoneilla</strong>.",
+      "Sallimalla tämän ei valita tietokonetta tai mallia kenellekään. Katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>, miten se kytketään päälle, lukitaan jokaiselle tiimille ja miten tietokone yhdistetään."
+    ]
+  },
+  "personalPlan": {
+    "title": "Käytä omaa tekoälytilaustasi",
+    "steps": [
+      "Avaa <strong>Asetuksesi</strong> → <strong>Yhdistetyt tilit</strong> → <strong>Tekoälypalveluntarjoaja</strong>.",
+      "Kohdassa <strong>Omat mallitilaukset</strong> valitse palveluntarjoajasi <strong>Linkki</strong>-painike, liitä avain kenttään <strong>Tilausavain</strong> ja valitse <strong>Yhdistä tilaus</strong>.",
+      "Avaa agentti, siirry kohtaan <strong>Malli</strong> ja aja se kohdassa <strong>Lisää asetuksia</strong> omalla mallillasi."
+    ],
+    "after": [
+      "Yhteytesi pysyy yksityisenä. Muut voivat käyttää agenttia, jonka olet heille osoittanut, tai vaihtaa sen mallin, mutta he eivät voi hallita tai käyttää uudelleen yhteyttäsi. Jos irrotat tilauksen, sille asetetut agentit pysähtyvät, kunnes yhdistät sen uudelleen tai valitset toisen mallin.",
+      "ChatGPT-tilaus yhdistyy sen sijaan Nessie Computerin kautta; katso <chatgpt>ChatGPT-tilauksen yhdistäminen</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Sanele mallilla laitteellasi",
+    "text": [
+      "Välilehdellä <strong>Ääni ja ääni</strong> <strong>Paikallinen englanninkielinen sanelu</strong> muuttaa puheen tekstiksi omalla laitteellasi, ilman käyttömaksuja. Nämä asetukset koskevat sitä laitetta eivätkä muuta tiimisi malleja."
+    ],
+    "steps": [
+      "Avaa Nessien sovellus laitteella ja valitse sitten <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong> → <strong>Ääni ja ääni</strong>.",
+      "Valitse <strong>Lataa ilmainen malli</strong>. Lataus on 663 Mt ja vaatii vähintään 2 Gt vapaata tilaa.",
+      "Kun sivu kertoo, että englanninkielinen sanelu on valmis, paina keskustelussa mikrofonia, puhu ja tarkista teksti ennen lähettämistä."
+    ],
+    "after": [
+      "Paikallinen sanelu vaatii 64-bittisen laitteen, jossa on vähintään 8 Gt muistia. Selain ei voi ladata mallia. Lisää työpöytä- ja puhelinsovelluksista on kohdassa <dictation>Paikallinen englanninkielinen sanelu</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Taso",
+        "meaning": "Se, minkä valitset agentille mallin sijaan. Tasoja on enintään kuusi, Matalasta Ultraan."
+      },
+      {
+        "term": "Toimii mallilla",
+        "meaning": "Malli, joka vastaa tasolle tiimissäsi."
+      },
+      {
+        "term": "Seuraa organisaatiota",
+        "meaning": "Tiimi käyttää organisaation paikkaa ja muuttuu, kun organisaation paikka muuttuu."
+      },
+      {
+        "term": "Organisaation vaatima",
+        "meaning": "Organisaation omistaja tai ylläpitäjä on asettanut paikan jokaiselle tiimille."
+      },
+      {
+        "term": "Henkilön oma malli",
+        "meaning": "Malli jonkun tietokoneella tai tekoälytilaus, josta henkilö maksaa. Organisaatio ei valitse sitä eikä maksa siitä."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Missä mallit toimivat koskee malleja, joista organisaatiosi maksaa. Se ei estä mallia henkilön omalla tietokoneella.",
+      "Jos haluat muuttaa toisen tiimin asetuksia, vaihda ensin siihen tiimiin."
+    ]
+  }
+}

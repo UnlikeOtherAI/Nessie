@@ -3,7 +3,7 @@
     "title": "Quem pode ver o faturamento",
     "text": [
       "Abra <strong>Administração</strong> → <strong>Créditos e faturamento</strong> ou siga o link de faturamento em um alerta ou aviso de acesso.",
-      "Proprietários e administradores da organização podem ver a fatura, os créditos, as assinaturas e o histórico de pagamentos de todas as equipes da organização. Se você administrar apenas uma equipe, mude para essa equipe e abra <strong>Créditos e faturamento</strong> para ver o <strong>Uso da equipe</strong>. Somente os gerentes de faturamento da organização podem ver o saldo compartilhado ou fazer pagamentos."
+      "Os proprietários e administradores da organização podem ver a fatura, os créditos, as subscrições e o histórico de pagamentos de todas as equipas da organização. Se administra apenas uma equipa, mude para essa equipa e abra <strong>Créditos e faturamento</strong> para ver a sua <strong>Utilização da equipa</strong>. Os proprietários e administradores da organização são os gestores de faturação da organização: só eles podem ver o saldo partilhado ou fazer pagamentos."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Se você estiver usando uma versão do Nessie da App Store, abra sua equipe em um navegador para fazer pagamentos."
     ]
   },
+  "trial": {
+    "title": "Usar a avaliação gratuita",
+    "text": [
+      "Uma nova organização começa com uma avaliação gratuita para a pessoa que a cria. A avaliação cobre só o seu lugar: o trabalho pago, como a IA e os navegadores na nuvem, continua a precisar de créditos.",
+      "Um lembrete em <strong>Alertas</strong> indica o dia em que a avaliação termina e oferece <strong>Configurar a faturação</strong>. Só as pessoas que gerem a faturação o veem. Podem dispensá-lo, e volta no dia seguinte."
+    ],
+    "items": [
+      "Convidar alguém durante a avaliação termina o período gratuito. Antes de o convite funcionar, é preciso pagar por todos os lugares atuais e pelo novo. É-lhe perguntado quando envia o convite, e não quando é aceite.",
+      "Quando a avaliação termina sem pagamento, um aviso substitui as páginas da sua equipa. Os gestores de faturação podem configurar a faturação a partir dele; todos os outros são avisados para pedir a um proprietário ou administrador da organização. O trabalho da equipa fica guardado.",
+      "Os dias gratuitos não são cobrados mais tarde."
+    ]
+  },
   "seats": {
     "title": "Lugares e convites",
     "text": [
       "Os requisitos de assentos dependem do seu plano. Em um plano com número fixo de assentos, um convite pode precisar de um assento disponível. Se o Nessie disser que não há nenhum, cancele um convite não usado ou entre em contato com o suporte para obter mais assentos.",
-      "Se o envio ou reenvio exigir pagamento, siga a próxima etapa mostrada no convite. Um proprietário ou administrador da organização pode abrir <strong>Créditos e faturamento</strong>, concluir o pagamento e depois voltar para enviar o convite novamente."
+      "Se o envio ou reenvio exigir pagamento, siga a próxima etapa mostrada no convite. Um proprietário ou administrador da organização pode abrir <strong>Créditos e faturamento</strong>, concluir o pagamento e depois voltar para enviar o convite novamente.",
+      "Escolher o número de lugares depende do plano. <strong>Lugares a comprar</strong> aparece só num plano com lugares fixos. Um ciclo de faturação indica os lugares como <strong>Lugares fixos</strong> ou <strong>Lugares automáticos</strong> e mostra quantos se aplicaram em cada parte do mês. Um <guests>convidado</guests> usa um lugar pago, como qualquer membro."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Quando os créditos acabam, o trabalho que precisa deles é pausado. Use <strong>Solicitar créditos</strong>, quando disponível, para avisar um gerente de faturamento, ou entre em contato com o administrador da equipe. Quando os créditos estiverem disponíveis, tente a ação novamente você mesmo."
     ]
   },
+  "usage": {
+    "title": "Ver o que foi cobrado e usado",
+    "text": [
+      "<strong>Créditos e faturamento</strong> mostra algo diferente para as pessoas que gerem a faturação da organização e para os administradores próprios de uma equipa."
+    ],
+    "items": [
+      "Os proprietários e administradores da organização veem <strong>Faturado até agora</strong> com as suas linhas, e o <strong>Saldo de créditos</strong> com qualquer valor reservado para trabalho ainda em curso. Cada valor indica quando foi registado.",
+      "Para ver um mês em detalhe, carregue em <strong>Ver ciclos de faturamento</strong> e depois em <strong>Ver ciclo</strong>. Mostra as linhas de subscrição, os <strong>Encargos de utilização</strong> com os créditos que cada um consumiu, o saldo inicial e final, e quaisquer documentos, incluindo uma <strong>Discriminação de utilização</strong> quando existe.",
+      "Os proprietários e administradores de uma equipa que não gerem a faturação da organização veem uma página intitulada <strong>Utilização da equipa</strong> para a equipa em que estão, com <strong>Atividade registada</strong>, <strong>Utilização de créditos registada</strong> por origem e o <strong>Histórico de créditos da equipa retido</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Orçamentos de créditos",
     "text": [
-      "Os orçamentos de créditos nunca param o trabalho pago; só o fim dos créditos o para. Um objetivo de créditos definido para uma execução, ou como predefinição de um agente, é indicativo: o agente tenta ficar dentro dele e termina o trabalho mesmo assim.",
-      "Proprietários, administradores e gestores de faturação veem cada orçamento e o que foi gasto em <strong>Administração</strong> → <strong>Utilização operacional</strong>. Se um orçamento antigo indicar que para o trabalho pago no seu limite, escolha outra regra na respetiva linha ou prima <strong>Eliminar</strong>."
+      "Os orçamentos de créditos nunca param o trabalho pago; só o esgotamento dos créditos para. Um agente pode ter uma meta de créditos predefinida para cada execução. É um conselho: o agente procura ficar dentro dela e, ainda assim, termina o trabalho. A aplicação web não tem campo para isto, por isso peça ao seu Assistente Pessoal que o defina, ou use uma app ligada que tenha permissão para alterar agentes.",
+      "Os proprietários, administradores e gestores de faturação veem cada orçamento e o que gastou em <strong>Admin</strong> → <strong>Utilização operacional</strong>, numa página intitulada <strong>Utilização e limites</strong>. Se um orçamento mais antigo indicar que para o trabalho pago ao atingir o seu teto, um gestor de faturação pode escolher <strong>Herdar</strong> ou <strong>Sem limite neste âmbito</strong> na respetiva linha, ou carregar em <strong>Eliminar</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Limitar os ficheiros guardados",
+    "text": [
+      "Os ficheiros guardados têm um limite de espaço próprio, separado dos créditos. Os proprietários e administradores da organização definem-no."
+    ],
+    "steps": [
+      "Mude para a equipa que quer e depois abra <strong>Admin</strong> → <strong>Utilização operacional</strong> e encontre <strong>Quotas de armazenamento</strong>.",
+      "Cada linha mostra quanto está guardado: para a organização, para a equipa selecionada e para cada um dos projetos dessa equipa.",
+      "Escreva um limite em GB ao lado de uma linha e saia do campo. Guarda sozinho. Deixe em branco para ilimitado."
+    ],
+    "after": [
+      "Um limite aplica-se a cada ficheiro novo: o da equipa, se tiver um, senão o do projeto, senão o da organização. Um ficheiro que ultrapasse esse limite é recusado. Os orçamentos de créditos não alteram os limites de armazenamento."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Se uma oferta mudar, pressione <strong>Revisar opções atualizadas</strong> e escolha novamente. Se a recarga automática parar, confira o método de pagamento e o alerta de faturamento para ver a próxima etapa."
     ]
   },
+  "addOns": {
+    "title": "Gerencie assinaturas e complementos",
+    "text": [
+      "Quando <strong>Assinaturas e complementos</strong> aparecer em <strong>Créditos e faturamento</strong>, os proprietários e administradores da organização poderão revisar as ofertas disponíveis e as assinaturas atuais. Se você escolher cancelar um complemento, confira <strong>Termina</strong> e pressione <strong>Confirmar cancelamento</strong>."
+    ]
+  },
   "history": {
     "title": "Revise um ciclo de faturamento ou baixe uma fatura",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Se o histórico ainda estiver sendo reconciliado, pressione <strong>Atualizar histórico</strong> para verificar novamente. Se você vir os históricos separados <strong>Faturamento em produção</strong> e <strong>Sandbox · pagamentos de teste</strong>, escolha o necessário."
-    ]
-  },
-  "addOns": {
-    "title": "Gerencie assinaturas e complementos",
-    "text": [
-      "Quando <strong>Assinaturas e complementos</strong> aparecer em <strong>Créditos e faturamento</strong>, os proprietários e administradores da organização poderão revisar as ofertas disponíveis e as assinaturas atuais. Se você escolher cancelar um complemento, confira <strong>Termina</strong> e pressione <strong>Confirmar cancelamento</strong>."
     ]
   },
   "recovery": {

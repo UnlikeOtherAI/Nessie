@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Paleisite mažą modelį savo Mac ar Windows kompiuteryje su Ollama, pasirinksite jį vienam privačiam agentui ir patikrinsite, ar atsakymą parašė jūsų kompiuteris. Nessie vis tiek siunčia užklausą, todėl tai, ką agentui reikia perskaityti, keliauja į jūsų kompiuterį."
+    ],
+    "items": [
+      "Kompiuteris, jau prijungtas prie jūsų komandos per Nessie Computer ir įjungtas. Žr. <firstComputer>Prijunkite Nessie Computer</firstComputer>.",
+      "Pakankamai laisvos vietos diske ir atminties modeliui. Pavyzdinis <code>qwen3:8b</code> atsisiunčiamas apie 5 GB.",
+      "Jūsų privatus agentas. Šiame vadove jis vadinamas <strong>Kavinės pagalbininkas</strong>. Norėdami jį sukurti, žr. <firstAgent>Sukurkite pirmąjį agentą</firstAgent>.",
+      "DI žmonių kompiuteriuose leidžiamas jūsų organizacijoje. Organizacijos savininkas ar administratorius tai įjungia vieną kartą: žr. <allow>Leisti DI žmonių kompiuteriuose</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Paleiskite modelį",
+    "steps": [
+      "Prijungtame kompiuteryje įdiekite Ollama iš <ollama>Ollama atsisiuntimo puslapio</ollama> ir atidarykite ją. Tada Ollama veikia fone.",
+      "Mac kompiuteryje atidarykite Terminal, Windows – PowerShell, įrašykite <code>ollama pull qwen3:8b</code> ir paspauskite Enter. Modelis atsisiunčiamas, o baigus komanda praneša apie sėkmę."
+    ]
+  },
+  "offer": {
+    "title": "2. Patikrinkite, ar Nessie Computer jį mato",
+    "steps": [
+      "Atidarykite Nessie Computer, viršuje pasirinkite savo komandą ir atidarykite skirtuką <strong>DI</strong>.",
+      "Skiltyje <strong>Modelių serveriai</strong> ieškokite <strong>Ollama</strong>. Ten turi būti <strong>Prisijungęs</strong>, šio kompiuterio adresas ir <code>qwen3:8b</code>. Pridėti jo nereikia: Nessie Computer randa Ollama įprastame prievade."
+    ],
+    "after": [
+      "Jei modelio nėra, paspauskite <strong>Patikrinti ryšius</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Pasirinkite jį vienam agentui",
+    "steps": [
+      "Nessie atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Mano</strong> ir pasirinkite <strong>Kavinės pagalbininkas</strong>. Agento puslapis atsidaro skirtuke <strong>Apie</strong>.",
+      "Skiltyje <strong>Modelis</strong> atidarykite modelio lauką ir įrašykite <code>qwen3</code>. Modelis pasirodo skiltyje <strong>Jūsų kompiuteriai</strong>.",
+      "Pasirinkite jį. Pasirinkimas išsaugomas iš karto, ir keičiasi tik šis agentas."
+    ]
+  },
+  "talk": {
+    "title": "4. Kalbėkitės su agentu",
+    "steps": [
+      "Agento puslapyje paspauskite <strong>Atidaryti pokalbį</strong>. Žalias taškas šalia agento vardo viršuje, kai į jį užvedate pelę, rodo <strong>Vietinis modelis prisijungęs</strong>.",
+      "Įrašykite „Parašyk trumpą kreidinės lentos eilutę šios dienos morkų pyragui, 3 £ gabalas.“ ir išsiųskite. Agentas atsako. Pirmas atsakymas gali užtrukti ilgiau, kol modelis įsikels."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Iš karto po atsakymo tame pačiame terminalo lange įrašykite <code>ollama ps</code>. Jame bus <code>qwen3:8b</code> kaip įkeltas, nes jūsų kompiuteris ką tik jį paleido. Agentas, nustatytas modeliui savo kompiuteryje, niekada nepereina prie debesies modelio, todėl atsakymas atkeliavo iš ten."
+    ],
+    "items": [
+      "Modelio nėra skiltyje <strong>Jūsų kompiuteriai</strong>. Patikrinkite, ar kompiuteris įjungtas su Nessie Computer ir atidaryta Ollama, ir ar leidžiamas DI žmonių kompiuteriuose. Tada skirtuke <strong>DI</strong> paspauskite <strong>Patikrinti ryšius</strong> ir įkelkite agento puslapį iš naujo.",
+      "Atsakymas neateina, o šalia agento vardo taškas tampa raudonas, užvedus pelę rodoma <strong>Vietinis modelis neprisijungęs</strong>. Atidarykite Ollama ir Nessie Computer tame kompiuteryje ir žr. <words>Ką reiškia žodžiai</words>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<share>Leiskite komandai naudoti modelį</share>.",
+      "<server>Prijunkite kitą modelių serverį</server>.",
+      "<models>Palyginkite modelius ir stebėkite išlaidas</models>."
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "title": "Použití Nessie Desktop na Macu nebo PC s Windows",
+  "summary": "Nainstalujte aplikaci Nessie Desktop, zjistěte, co přidává oproti prohlížeči, a aplikaci aktualizujte, nasaďte nebo odstraňte.",
+  "navLabel": "Desktopová aplikace",
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Nessie Desktop je Nessie ve vlastním okně na vašem počítači. Přihlásíte se do stejného týmu a vidíte stejné konverzace, agenty, dokumenty a nástěnky jako v prohlížeči.",
+      "Přidává několik věcí, které karta prohlížeče neumí, a může nechat vaše agenty pracovat na počítači, na kterém je nainstalovaný."
+    ]
+  },
+  "adds": {
+    "title": "Co přidává oproti prohlížeči",
+    "items": [
+      "<nessie>Nessie Computer je součástí</nessie>, takže k připojení tohoto počítače nic dalšího nestahujete.",
+      "<strong>Otevřít prohlížeč na tomto zařízení</strong> v nabídce účtu otevře <browser>prohlížeč na vašem počítači, který mohou vaši agenti používat</browser>.",
+      "<dictation>Nessie Dictation</dictation> převádí anglickou řeč na text na vašem počítači.",
+      "Dokumenty se <documents>otevírají v samostatných oknech</documents>.",
+      "Na Macu má vlastní <menus>příkazy v liště nabídek</menus> a <alerts>oznámení</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Než začnete",
+    "text": [
+      "Aplikaci získáte na <download>stránce ke stažení</download>. Je určena pro:"
+    ],
+    "items": [
+      "Macy s čipem Apple silicon a macOS 15 nebo novějším.",
+      "64bitové počítače s Windows."
+    ],
+    "after": [
+      "Desktopová aplikace není pro Macy s procesorem Intel ani pro Linux. Tam Nessie funguje v prohlížeči."
+    ]
+  },
+  "mac": {
+    "title": "Instalace na Mac",
+    "steps": [
+      "Na <download>stránce ke stažení</download> stáhněte Nessie pro Mac.",
+      "Otevřete stažený soubor a přetáhněte Nessie do složky Aplikace.",
+      "Otevřete Nessie z Aplikací a přihlaste se. Přihlášení se otevře ve vašem obvyklém webovém prohlížeči a vrátí vás zpět do aplikace."
+    ],
+    "after": [
+      "Pokud jste prohlížeč zavřeli nebo jste si to rozmysleli, v aplikaci zvolte <strong>Zrušit přihlášení</strong> a začněte znovu."
+    ]
+  },
+  "windows": {
+    "title": "Instalace na Windows",
+    "steps": [
+      "Na <download>stránce ke stažení</download> stáhněte Nessie pro Windows.",
+      "Spusťte stažený soubor. Nainstaluje Nessie pro váš vlastní účet Windows a nevyžaduje správce.",
+      "Otevřete Nessie a přihlaste se. Přihlášení se otevře ve vašem obvyklém webovém prohlížeči a vrátí vás zpět do aplikace."
+    ]
+  },
+  "menus": {
+    "title": "Příkazy v liště nabídek na Macu",
+    "text": [
+      "Nabídky v horní části obrazovky obsahují tyto příkazy:"
+    ],
+    "items": [
+      "<strong>Nástroje</strong>, uvnitř nabídky <strong>Nessie</strong>: <strong>Diktát</strong> a <strong>Otevřít prohlížeč</strong>.",
+      "<strong>Okno</strong>: <strong>Otevřít prohlížeč</strong>.",
+      "<strong>Mail</strong>: <strong>Nový e-mail</strong>, <strong>Odpovědět</strong>, <strong>Odpovědět všem</strong>, <strong>Vpřed</strong>, <strong>Archivovat</strong>, <strong>Označit jako nepřečtené</strong> a <strong>Označit příznakem</strong>, každý s klávesovou zkratkou vedle. Fungují, když je hlavní okno Nessie v popředí."
+    ],
+    "after": [
+      "Nessie Desktop nemá vlastní ikonu u hodin ve Windows ani mezi ikonami vpravo v liště nabídek na Macu. Ikona s plusem tam patří <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Připojte tento počítač pro své agenty",
+    "text": [
+      "Agenti nemají vlastní počítač. Nessie Desktop obsahuje to, co je potřeba, aby mohli používat ten váš. Vy rozhodujete, které týmy a lidé ho mohou používat. Kroky se na Macu a ve Windows liší."
+    ]
+  },
+  "companionMac": {
+    "title": "Na Macu",
+    "steps": [
+      "V Nessie Desktop otevřete <strong>Počítače</strong> a zvolte <strong>Přidat počítač</strong>.",
+      "Zvolte <strong>Ano, je nainstalovaný</strong>, poté <strong>Přidáváte tento stroj? Otevřít Nessie Computer</strong>.",
+      "V Nessie Computer zvolte <strong>Přidat další tým</strong>. Zobrazí se osmimístný kód.",
+      "Stiskněte <strong>Kopírovat</strong>, vložte kód do Nessie a postupujte podle kroků k <strong>Připojit</strong>."
+    ],
+    "after": [
+      "V Nessie Computer vybíráte složky, programy a weby, které smí agenti používat. Viz <setup>připojení týmu</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Ve Windows",
+    "steps": [
+      "V Nessie Desktop otevřete <strong>Počítače</strong> a zvolte <strong>Přidat počítač</strong>.",
+      "Zvolte <strong>Připojit tento počítač</strong>.",
+      "Vyberte složku, kterou mohou agenti číst.",
+      "Až Nessie zobrazí <strong>Počítač připojen</strong>, zvolte <strong>Pokračovat</strong> a rozhodněte, kdo jiný ho může používat."
+    ],
+    "after": [
+      "Počítač připojený tímto způsobem funguje jen tehdy, když běží Nessie Desktop. Po zavření a znovu otevření aplikace otevřete počítač v <strong>Počítače</strong>, zvolte <strong>Spustit nebo zastavit Nessie Computer na tomto zařízení</strong> a poté <strong>Spustit počítač</strong>.",
+      "Pro počítač, který má být stále dostupný, nebo pro povolení programů a dalších složek nainstalujte <setup>Nessie Computer</setup> a připojte ten."
+    ]
+  },
+  "browser": {
+    "title": "Otevřete prohlížeč, který mohou agenti používat",
+    "steps": [
+      "Zvolte svou fotku a otevřete nabídku účtu.",
+      "Zvolte <strong>Otevřít prohlížeč na tomto zařízení</strong>."
+    ],
+    "after": [
+      "<browser>Prohlížeče</browser> vysvětlují, jak pro agenta zvolit prohlížeč a co v něm může dělat."
+    ]
+  },
+  "dictation": {
+    "title": "Diktujte na tomto počítači",
+    "text": [
+      "Otevřete nabídku účtu a zvolte <strong>Nessie Dictation</strong>. Na Macu můžete také zvolit <strong>Diktát</strong> z <strong>Nástroje</strong> v nabídce <strong>Nessie</strong>. Nastavení, zkratky a soukromí najdete v části <dictation>diktování na vašem počítači</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumenty v samostatných oknech",
+    "text": [
+      "Když otevřete dokument z prohlížeče dokumentů, otevře se v samostatném okně, takže ho můžete mít vedle konverzace nebo nástěnky. Složky se stále otevírají v hlavním okně. Ve webovém prohlížeči se dokument místo toho otevře vedle seznamu."
+    ]
+  },
+  "alerts": {
+    "title": "Oznámení na Macu",
+    "steps": [
+      "V Nessie Desktop otevřete <strong>Vaše nastavení</strong>, poté <strong>Oznámení</strong>.",
+      "Zapněte <strong>Push oznámení zapnuta</strong> a povolte žádost z macOS.",
+      "Pokud nic nedorazí, zkontrolujte, zda má Nessie povolení v <strong>Nastavení systému</strong> → <strong>Oznámení</strong> na vašem Macu."
+    ],
+    "after": [
+      "Číslo na ikoně Nessie v Docku počítá nepřečtené zprávy, přidělenou práci a zveřejněné znalosti. Oznámení a číslo přestanou se aktualizovat, jakmile aplikaci ukončíte."
+    ]
+  },
+  "updates": {
+    "title": "Udržujte to aktuální",
+    "text": [
+      "Změny samotného Nessie se do aplikace dostanou stejně jako do prohlížeče: když se načte znovu.",
+      "Aplikace má také vlastní verze. Když najde novější, zeptá se <strong>Aktualizovat Nessie?</strong> Zvolte <strong>Aktualizovat</strong>, <strong>Připomenout zítra</strong> nebo <strong>Přeskočit tuto verzi</strong>. Aktualizace aplikaci restartuje.",
+      "Nejnovější verzi můžete také stáhnout na <download>stránce ke stažení</download> a nainstalovat ji přes stávající. Aplikace nainstalovaná ze souboru MSI se sama neaktualizuje."
+    ]
+  },
+  "deploy": {
+    "title": "Instalace v celé firmě",
+    "text": [
+      "Pro Windows nabízí <download>stránka ke stažení</download> soubor MSI pro nástroje na nasazení softwaru, takže správce může Nessie nainstalovat na mnoho počítačů.",
+      "Váš nástroj na nasazení musí také doručit pozdější verze, protože instalace přes MSI se sama neaktualizuje."
+    ]
+  },
+  "remove": {
+    "title": "Odebrání",
+    "steps": [
+      "Pokud jste tento počítač připojili, otevřete ho v <strong>Počítače</strong> a nejdřív zvolte <strong>Odebrat z Nessie</strong>. Samotné odinstalování aplikace počítač z Nessie neodstraní.",
+      "Ukončete Nessie.",
+      "Na Macu přetáhněte Nessie z Aplikací do Koše. Ve Windows odinstalujte Nessie v seznamu nainstalovaných aplikací v Nastavení Windows."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Aplikace, ve které pracujete, nainstalovaná na Macu nebo PC s Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Část, která agentům umožňuje používat počítač. Přichází s Nessie Desktop a je také samostatnou aplikací pro počítače, kde samotné Nessie není potřeba."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Typ instalátoru pro Windows, který za vás mohou nainstalovat nástroje pro nasazení ve firmě."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Data vašeho týmu fungují stejně jako v prohlížeči. Tým, který máte vybraný, určuje, co vidíte.",
+      "Stažení pro Mac a Windows podepisuje UnlikeOtherAI s.r.o. a aplikaci pro Mac kontroluje Apple."
+    ]
+  }
+}

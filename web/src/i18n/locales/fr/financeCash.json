@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Le livre de caisse contient les comptes de votre équipe, l’argent qui y entre et en sort, et les reçus de chaque dépense. Il donne un solde que vous pouvez comparer à votre banque."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "text": [
+      "Ouvrez <strong>Finances</strong>, puis sous <strong>Recettes et dépenses</strong> :"
+    ],
+    "items": [
+      "<strong>Comptes</strong> pour les comptes et les soldes.",
+      "<strong>Transactions</strong> pour l’argent entrant, sortant et entre comptes. Ses boutons <strong>Modèles de transactions</strong> et <strong>Écritures planifiées</strong> ouvrent ces listes.",
+      "<strong>Reçus</strong> pour les reçus.",
+      "<strong>Ma paie et mes frais</strong> pour déposer un justificatif qui vous concerne."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Acceptez les conditions de Finances et disposez d’un rôle du livre de caisse : voir <finance>Finances</finance>. Un lecteur peut consulter ; un comptable peut enregistrer et modifier.",
+      "Si votre équipe a plus d’une entreprise, le livre de caisse affiche l’entreprise par défaut."
+    ]
+  },
+  "accounts": {
+    "title": "Ajouter et gérer les comptes",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Comptes</strong> et choisissez <strong>Ajouter un compte</strong>.",
+      "Saisissez le <strong>Nom</strong>, la <strong>Devise</strong>, la <strong>Date</strong> et le <strong>Solde initial</strong>. La devise ne pourra plus être modifiée ensuite.",
+      "Choisissez <strong>Ajouter un compte</strong>. Le compte apparaît avec son solde.",
+      "Ouvrez un compte pour voir son <strong>Statut</strong>, son <strong>Solde initial</strong>, son <strong>Solde</strong> et ses transactions. Pour voir le solde d’un jour antérieur, réglez <strong>Au</strong> dans les filtres et appliquez-le. Il s’affiche sous <strong>Solde à la date choisie</strong>.",
+      "Choisissez <strong>Gérer le compte</strong> pour <strong>Renommer le compte</strong>, <strong>Archiver le compte</strong> ou <strong>Réactiver le compte</strong>. Terminez les planifications à venir du compte avant de l’archiver."
+    ],
+    "after": [
+      "Un compte archivé conserve son historique et son solde. Réactivez-le pour y enregistrer à nouveau des opérations."
+    ]
+  },
+  "record": {
+    "title": "Enregistrer de l’argent entrant, sortant ou entre comptes",
+    "text": [
+      "Une transaction enregistre de l’argent qui a déjà été déplacé."
+    ],
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Transactions</strong> et choisissez <strong>Enregistrer une opération</strong>. Vous pouvez aussi partir d’un compte.",
+      "Choisissez le <strong>Compte</strong> et saisissez la <strong>Date</strong>, la <strong>Description</strong> et le <strong>Montant</strong>. Utilisez un montant positif pour l’argent entrant et un montant négatif pour l’argent sortant.",
+      "Si vous le souhaitez, choisissez un <strong>Fournisseur</strong> ou un <strong>Justificatif de dépense</strong>.",
+      "Choisissez <strong>Enregistrer une opération</strong>. Finances confirme qu’elle est enregistrée dans le livre de caisse de l’équipe."
+    ],
+    "after": [
+      "Pour de l’argent déplacé entre vos propres comptes, choisissez <strong>Enregistrer un virement</strong>. Choisissez le <strong>Compte</strong> et le <strong>Compte destinataire</strong>, puis saisissez la <strong>Date</strong>, la <strong>Description</strong> et le <strong>Montant</strong>. Si les devises diffèrent, saisissez aussi le <strong>Montant reçu</strong>. Des <strong>Frais de virement</strong> facultatifs sont enregistrés séparément comme une dépense. Le virement n’enregistre que le mouvement ; effectuez-le à votre banque."
+    ]
+  },
+  "reverse": {
+    "title": "Corriger une transaction",
+    "steps": [
+      "Ouvrez l’écriture depuis <strong>Transactions</strong> ou depuis son compte.",
+      "Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>.",
+      "Saisissez la <strong>Date</strong> et le <strong>Motif de l’annulation</strong>, puis confirmez. Finances ajoute une écriture inverse et conserve l’original."
+    ],
+    "after": [
+      "Annuler un virement compense les deux comptes et les frais enregistrés éventuels.",
+      "Retirez d’abord le rapprochement avec un relevé bancaire, en vérifiant les deux comptes pour un virement. Dans une période clôturée, rouvrez d’abord le relevé. Si l’écriture vient d’un reçu, ouvrez le reçu et annulez-le à la place."
+    ]
+  },
+  "categories": {
+    "title": "Catégoriser et étiqueter les transactions",
+    "text": [
+      "Les catégories indiquent à quoi servait l’argent. Les étiquettes ajoutent vos propres repères."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Catégories et étiquettes</strong>. Choisissez <strong>Ajouter une catégorie</strong> et saisissez un <strong>Nom</strong> et un <strong>Type</strong> (<strong>Dépense</strong>, <strong>Produits</strong> ou <strong>Frais de virement</strong>), ou choisissez <strong>Ajouter une étiquette</strong>.",
+      "Ouvrez une transaction et, sous <strong>Catégories et étiquettes</strong>, choisissez <strong>Modifier les catégories et étiquettes</strong>.",
+      "Choisissez une catégorie et ajoutez les étiquettes voulues. Pour répartir le montant entre plusieurs catégories, choisissez <strong>Ajouter un montant partiel</strong>. Les parties ont le même signe et totalisent le montant de la transaction dans sa devise.",
+      "Choisissez <strong>Enregistrer le classement</strong>. <strong>Historique du classement</strong> affiche les valeurs précédentes et, lorsque son nom est disponible, qui les a modifiées."
+    ],
+    "after": [
+      "Les virements entre vos propres comptes peuvent recevoir des étiquettes, mais pas être classés par catégorie.",
+      "Dans les réglages, vous pouvez <strong>Renommer</strong>, <strong>Archiver</strong> ou <strong>Restaurer</strong> une catégorie ou une étiquette. Les éléments archivés restent sur les anciennes transactions mais ne peuvent plus être attribués. Sélectionnez un nom pour voir les transactions correspondantes."
+    ]
+  },
+  "templates": {
+    "title": "Réutiliser une transaction avec un modèle",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Transactions</strong>, choisissez <strong>Modèles de transactions</strong>, puis <strong>Nouveau modèle</strong>.",
+      "Choisissez le <strong>Type de transaction</strong> : <strong>Produits</strong>, <strong>Dépense</strong> ou <strong>Virement</strong>. Saisissez un <strong>Nom</strong>, le <strong>Compte</strong> et les valeurs par défaut à réutiliser. Un virement a aussi un <strong>Compte destinataire</strong>.",
+      "Enregistrez-le. Le modèle apparaît dans la liste.",
+      "Ouvrez-le et choisissez <strong>Utiliser le modèle</strong>. Une nouvelle écriture s’ouvre avec ces valeurs. Vérifiez la date et les montants, puis enregistrez-la."
+    ],
+    "after": [
+      "Ouvrez un modèle et choisissez <strong>Modifier le modèle</strong> pour le changer, ou <strong>Archiver le modèle</strong> pour le retirer de la liste. Les transactions déjà enregistrées restent."
+    ]
+  },
+  "schedules": {
+    "title": "Planifier une écriture récurrente",
+    "text": [
+      "Une planification vous rappelle quand une écriture arrive à échéance. Rien n’est enregistré tant que vous ne l’avez pas confirmée."
+    ],
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Transactions</strong>, choisissez <strong>Écritures planifiées</strong>, puis <strong>Nouvelle planification</strong>.",
+      "Choisissez le <strong>Type de transaction planifiée</strong> (<strong>Écriture</strong> ou <strong>Virement</strong>), le <strong>Compte</strong>, la <strong>Description</strong> et le <strong>Montant</strong>. Pour une écriture, un montant négatif est de l’argent sortant.",
+      "Réglez la première <strong>Date</strong>, la <strong>Fréquence</strong> (<strong>Jours</strong>, <strong>Semaines</strong>, <strong>Mois</strong> ou <strong>Années</strong>) et <strong>Répéter tous les</strong>.",
+      "Sous <strong>Fin</strong>, choisissez <strong>Sans date de fin</strong>, <strong>À une date donnée</strong> ou <strong>Après un nombre d’échéances</strong>.",
+      "Vérifiez les <strong>Prochaines échéances</strong> et enregistrez.",
+      "Lorsqu’une écriture arrive à échéance, ouvrez la planification et choisissez <strong>Enregistrer l’écriture</strong>, puis confirmez la description et le montant. Ou choisissez <strong>Ignorer l’écriture</strong>."
+    ],
+    "after": [
+      "Pour les planifications mensuelles et annuelles, <strong>Si le jour n’existe pas dans le mois</strong> propose <strong>Utiliser le dernier jour du mois</strong> ou <strong>Ignorer ce mois</strong>. Le <strong>Fuseau horaire</strong> commence en UTC ; saisissez le vôtre, par exemple Europe/London.",
+      "Vous pouvez choisir <strong>Modifier la planification</strong> pour changer les dates à venir, <strong>Suspendre la planification</strong>, <strong>Reprendre la planification</strong> ou <strong>Annuler la planification</strong>. Lorsque vous reprenez, choisissez <strong>Conserver les échéances passées pour les vérifier</strong> ou <strong>Ignorer les échéances passées</strong>. <strong>Historique des échéances</strong> montre ce qui s’est passé pour chaque date."
+    ]
+  },
+  "receipts": {
+    "title": "Classer un reçu et enregistrer la dépense",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong> et choisissez <strong>Ajouter un justificatif</strong>.",
+      "Joignez le <strong>Fichier original</strong> avec <strong>Choisir un fichier</strong> : XML, PDF, JPEG ou PNG, jusqu’à 10 Mio. Sur un téléphone, vous pouvez utiliser <strong>Photographier le reçu</strong>. Vérifiez que la date et le total sont lisibles.",
+      "Si vous le souhaitez, choisissez <strong>Lire les données du reçu</strong> pour remplir le commerçant, la date, la devise, le total et la TVA imprimée. Cela utilise le modèle de votre équipe, peut entraîner des frais et ne fonctionne pas pour le XML. Vérifiez chaque valeur.",
+      "Saisissez la <strong>Description</strong>, la <strong>Date</strong>, la <strong>Devise</strong> et le <strong>Montant</strong> indiqués sur le reçu, ainsi que le <strong>Fournisseur enregistré</strong> et les autres détails, puis enregistrez. Si le fichier est déjà classé, choisissez <strong>Ouvrir le justificatif conservé</strong>.",
+      "Ouvrez le reçu enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un <strong>Compte</strong> dans la devise du reçu et la <strong>Date de paiement</strong>. La dépense est enregistrée et le reçu passe à <strong>Comptabilisé</strong>."
+    ],
+    "after": [
+      "Les onglets <strong>À comptabiliser</strong>, <strong>Comptabilisé</strong>, <strong>Annulé</strong> et <strong>Toutes les écritures</strong> filtrent la liste. Sélectionnez le fichier original pour le voir ou le télécharger. <strong>Modifier le reçu</strong> modifie un reçu qui n’est pas encore comptabilisé.",
+      "Pour annuler un reçu, retirez d’abord tout rapprochement bancaire, ouvrez-le et choisissez <strong>Annuler le reçu</strong>. Saisissez un <strong>Motif</strong>, et une <strong>Date de correction</strong> si une dépense a été enregistrée. L’original reste dans <strong>Historique du reçu</strong>. L’annulation exige sa propre autorisation.",
+      "Un reçu rattaché à une facture fournisseur se gère depuis la facture. Voir <financeSuppliers>Fournisseurs et factures</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Détailler un reçu",
+    "steps": [
+      "Ouvrez un reçu non encore comptabilisé et allez dans <strong>Lignes du justificatif</strong>.",
+      "Choisissez <strong>Ajouter une ligne</strong> ou <strong>Modifier les lignes</strong>.",
+      "Pour chaque ligne, saisissez la quantité et le prix unitaire, indiquez si le <strong>Prix sur le reçu</strong> est <strong>Hors TVA</strong> ou <strong>TVA comprise</strong>, et réglez le <strong>Traitement fiscal</strong> et le <strong>Taux de taxe (%)</strong>.",
+      "Enregistrez. Les lignes doivent totaliser le montant du reçu avant que vous puissiez comptabiliser ou associer la dépense."
+    ]
+  },
+  "suggest": {
+    "title": "Choisir la catégorie de dépense",
+    "steps": [
+      "Sur le reçu, allez dans <strong>Catégorie de dépense</strong>.",
+      "Choisissez <strong>Suggérer une catégorie</strong> pour demander le modèle de votre équipe, puis acceptez la suggestion après l’avoir comparée à l’original. Ou choisissez <strong>Choisir une catégorie</strong>, puis <strong>Enregistrer la catégorie</strong>."
+    ],
+    "after": [
+      "La catégorie est appliquée à la dépense lorsque vous la comptabilisez ou l’associez. Créez d’abord les catégories dans <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Catégories et étiquettes</strong>. Si le fichier ne peut pas être lu ou qu’aucun modèle n’est disponible, choisissez vous-même la catégorie."
+    ]
+  },
+  "matching": {
+    "title": "Associer un reçu à une dépense déjà enregistrée",
+    "steps": [
+      "Ouvrez un reçu non comptabilisé et choisissez <strong>Rechercher une dépense enregistrée</strong>. Ou ouvrez une dépense sortante dans <strong>Transactions</strong> et choisissez <strong>Rechercher un justificatif</strong>.",
+      "Sélectionnez la fiche correspondante et choisissez <strong>Associer le justificatif</strong>. Le montant et la devise doivent concorder et, si les deux indiquent un fournisseur, ce doit être le même."
+    ],
+    "after": [
+      "Les lignes du reçu doivent totaliser le montant, et la période de caisse doit être ouverte. L’association ne modifie aucun solde ni aucun rapprochement bancaire, et l’original reste sur le reçu.",
+      "Pour l’annuler, ouvrez le reçu, choisissez <strong>Dissocier le justificatif</strong> et indiquez un <strong>Motif</strong>. Pour une période clôturée, rouvrez d’abord le relevé sous <strong>Rapprochement bancaire</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Déposer un reçu qui vous concerne",
+    "text": [
+      "Toute personne qui a accès à <strong>Ma paie et mes frais</strong> peut envoyer un reçu à la comptabilité."
+    ],
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Ma paie et mes frais</strong> et, sur <strong>Reçus</strong>, choisissez <strong>Ajouter un justificatif</strong>.",
+      "Joignez le fichier et remplissez les détails. Sous <strong>Qui a payé ?</strong>, choisissez <strong>Moi, sur mes propres fonds</strong> ou <strong>L’entreprise (carte ou compte)</strong>.",
+      "Choisissez <strong>Envoyer à la comptabilité</strong>. Le reçu affiche <strong>Envoyé à la comptabilité</strong>, puis <strong>Accepté</strong> ou <strong>Renvoyé pour correction</strong>.",
+      "S’il est renvoyé, corrigez-le et choisissez de nouveau <strong>Envoyer à la comptabilité</strong>. <strong>Envois précédents</strong> affiche les anciens détails et le motif. Le fichier original reste joint."
+    ],
+    "after": [
+      "Si Finances ne peut pas confirmer que votre reçu a été enregistré, choisissez <strong>Vérifier</strong> avant de l’envoyer à nouveau.",
+      "Un comptable ouvre <strong>Finances</strong> › <strong>Reçus</strong> › <strong>Justificatifs à vérifier</strong>, puis choisit <strong>Accepter le justificatif</strong> ou <strong>Renvoyer pour correction</strong> et indique <strong>Que faut-il corriger ?</strong> Un reçu accepté apparaît dans <strong>Reçus</strong> ; <strong>Ouvrir le reçu</strong> l’ouvre.",
+      "Pour les bulletins de paie, voir <financePayroll>Paie</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Vérifier si un enregistrement non confirmé a abouti",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Clôture mensuelle</strong> et choisissez <strong>Rechercher une opération financière</strong>.",
+      "Saisissez la <strong>Clé de l’opération</strong>, ou choisissez une des clés listées des enregistrements non confirmés.",
+      "Choisissez <strong>Rechercher des fiches</strong>. Finances indique quand elle a été enregistrée, avec <strong>Ouvrir la fiche</strong>, ou indique que l’opération n’est pas disponible."
+    ],
+    "after": [
+      "Le bouton n’apparaît que si vous avez l’autorisation de récupération des opérations de votre équipe. Il vous faut aussi l’autorisation de consulter la fiche."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Rapproché",
+        "meaning": "L’écriture est liée à une ligne d’un relevé bancaire."
+      },
+      {
+        "term": "Non rapproché",
+        "meaning": "L’écriture n’est pas encore liée à une ligne de relevé bancaire."
+      },
+      {
+        "term": "À comptabiliser",
+        "meaning": "Un reçu classé pour lequel aucune dépense n’est enregistrée ni associée."
+      },
+      {
+        "term": "Annulé",
+        "meaning": "Un reçu qui a été annulé. Il reste dans l’historique."
+      },
+      {
+        "term": "Échue",
+        "meaning": "Une écriture planifiée qui attend que vous l’enregistriez ou l’ignoriez."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un administrateur peut donner séparément l’accès pour ajouter et modifier des reçus, enregistrer des dépenses et annuler des reçus.",
+      "Lorsqu’un programme ou un agent demande à modifier le livre de caisse, une personne l’approuve : voir <financeAgents>Xero, agents et approbations</financeAgents>.",
+      "Pour vérifier les comptes avec votre banque, voir <financeBank>Banque et rapprochement</financeBank>."
+    ]
+  }
+}

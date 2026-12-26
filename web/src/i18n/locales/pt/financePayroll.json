@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Para que serve o processamento salarial",
+    "text": [
+      "O processamento salarial guarda a quem paga e em que condições, prepara cada processamento, faz com que seja verificado e aprovado, e emite os recibos de vencimento. Você paga a partir do seu banco e entrega as declarações por si próprio ou através do seu fornecedor de processamento salarial; o Nessie não faz nenhuma das duas coisas."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "Na sua equipa, abra <strong>Finanças</strong>. Escolha <strong>Processamento salarial</strong> para os processamentos, <strong>Pessoas no processamento salarial</strong> para pessoas e contratos, e <strong>Tempo e ausências</strong> para horas e férias.",
+      "Os seus próprios recibos de vencimento, dados e horas estão em <strong>Finanças</strong> › <strong>O meu salário e despesas</strong>.",
+      "As entidades empregadoras, os departamentos, as regras de aprovação e as funções do processamento salarial estão em <strong>Definições de finanças</strong>, que abre a partir do menu Finanças ou em <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Aceite as condições das Finanças e verifique se as Finanças estão abertas para si: veja <finance>Finanças: comece aqui</finance>. Quem vê Finanças no menu ainda não tem acesso aos salários até ter uma função de processamento salarial."
+    ]
+  },
+  "setup": {
+    "title": "Configurar entidades empregadoras e departamentos",
+    "text": [
+      "Precisa da função <strong>Configuração do processamento salarial</strong>. Cada entidade empregadora é uma empresa que paga a pessoas."
+    ],
+    "steps": [
+      "Abra <strong>Definições de finanças</strong> › <strong>Configurar entidades empregadoras e departamentos</strong> e escolha <strong>Adicionar entidade empregadora</strong>.",
+      "Escolha o <strong>País</strong> (um dos 27 países da UE ou o Reino Unido) e, depois, <strong>Continuar</strong>. O país de uma entidade empregadora não pode ser alterado mais tarde; em vez disso, adicione outra entidade empregadora.",
+      "Introduza o <strong>Nome legal</strong>, o <strong>Registo do processamento salarial</strong> e o <strong>Fornecedor de processamento salarial</strong> e, depois, escolha <strong>Continuar</strong>.",
+      "Defina o <strong>Ciclo de pagamento</strong> (mensal ou semanal), o dia de pagamento, o que acontece <strong>Quando o dia de pagamento cai num fim de semana</strong> e a data em <strong>Aplicável a partir de</strong> e, depois, escolha <strong>Guardar</strong>.",
+      "Abra a entidade empregadora novamente para acrescentar departamentos: introduza um <strong>Nome</strong> e um <strong>Código de centro de custo</strong> e escolha <strong>Adicionar departamento</strong>. Ao remover um departamento que tenha pessoas, o Nessie pergunta para onde as deve mudar."
+    ],
+    "after": [
+      "Em <strong>Definições de finanças</strong> › <strong>Processamento salarial</strong>, ative ou desative <strong>Uma segunda pessoa tem de aprovar</strong>, defina <strong>Diferente da última vez (%)</strong> e guarde os <strong>Itens regulares</strong> (remunerações, descontos ou custos do empregador que acrescenta aos processamentos pelo nome). Cada processamento mantém a regra de aprovação com que foi iniciado."
+    ]
+  },
+  "roles": {
+    "title": "Funções",
+    "text": [
+      "As funções do processamento salarial são separadas das funções do livro de caixa. Para atribuir uma, abra <strong>Definições de finanças</strong> › <strong>Acesso</strong>, encontre <strong>Funções do processamento salarial</strong>, escolha um <strong>Membro da equipa</strong>, assinale as funções e escolha <strong>Guardar função</strong>. Para um aprovador, escolha também os departamentos que cobre, ou <strong>Todos os departamentos, incluindo pessoas sem departamento</strong>. Para remover uma função, desassinale-a e guarde.",
+      "Um administrador da equipa que tenha recebido delegação do processamento salarial, ou um administrador da plataforma, pode atribuir funções. Dar uma função de processamento pode permitir que essa pessoa veja quanto recebem outras pessoas."
+    ],
+    "terms": [
+      {
+        "term": "Gestor de processamento salarial",
+        "meaning": "Prepara o processamento salarial: pessoas, contratos e processamentos."
+      },
+      {
+        "term": "Aprovador de processamento salarial",
+        "meaning": "Revê e aprova os processamentos dos departamentos que lhe foram atribuídos."
+      },
+      {
+        "term": "Configuração do processamento salarial",
+        "meaning": "Configura entidades empregadoras, departamentos, regras de aprovação e itens regulares."
+      },
+      {
+        "term": "Contabilista (só leitura)",
+        "meaning": "Lê os registos do processamento salarial sem os alterar."
+      }
+    ],
+    "after": [
+      "Uma pessoa pode ter várias funções. Transferir papéis de trabalho precisa de uma permissão de exportação própria."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Se for o único administrador",
+    "text": [
+      "Se for o único proprietário ou administrador da equipa, pode atribuir a si próprio funções do processamento salarial."
+    ],
+    "steps": [
+      "Abra <strong>Definições de finanças</strong> › <strong>Acesso</strong> e, em <strong>Funções do processamento salarial</strong>, escolha <strong>Eu próprio</strong> como membro da equipa.",
+      "Assinale <strong>Gestor de processamento salarial</strong> para preparar processamentos e <strong>Configuração do processamento salarial</strong> para configurar entidades empregadoras. Para aprovar os seus próprios processamentos, assinale também <strong>Aprovador de processamento salarial</strong>.",
+      "Escolha <strong>Guardar função</strong>.",
+      "Antes de iniciar o primeiro processamento, abra <strong>Definições de finanças</strong> › <strong>Processamento salarial</strong> e desative <strong>Uma segunda pessoa tem de aprovar</strong>."
+    ],
+    "after": [
+      "Com essa definição ativa, a pessoa que preparou um processamento não o pode aprovar. Alterar a definição não altera os processamentos que já existem."
+    ]
+  },
+  "people": {
+    "title": "Adicionar as pessoas a quem paga",
+    "steps": [
+      "Em <strong>Finanças</strong>, abra <strong>Pessoas no processamento salarial</strong> e escolha <strong>Adicionar pessoa</strong>.",
+      "Escolha a entidade empregadora, introduza o <strong>Número de funcionário</strong> e o <strong>Nome nos recibos de vencimento</strong> e, se quiser, use <strong>Associar um membro da equipa (opcional)</strong> para que essa pessoa possa iniciar sessão e ver os seus próprios registos. Escolha <strong>Adicionar pessoa</strong>.",
+      "Na página da pessoa, escolha <strong>Alterar vencimento ou contrato</strong>. Introduza a data em que as condições entram em vigor, o cargo, o país, a moeda, a <strong>Periodicidade do pagamento</strong>, o <strong>Vencimento base por período de pagamento</strong> e um motivo e, depois, escolha <strong>Guardar condições do contrato</strong>."
+    ],
+    "after": [
+      "Para corrigir mais tarde o nome no recibo de vencimento, escolha <strong>Editar nome no recibo de vencimento</strong> e indique um motivo. Os recibos já emitidos mantêm o nome com que foram emitidos.",
+      "Um membro associado pode ver os recibos de vencimento finalizados enquanto estiver associado. <strong>Alterar membro da equipa</strong> altera a associação, e removê-la termina o seu acesso."
+    ]
+  },
+  "payRuns": {
+    "title": "Processar salários",
+    "steps": [
+      "Em <strong>Processamento salarial</strong>, escolha <strong>Iniciar um processamento salarial</strong> e selecione a entidade empregadora. Verifique as datas semanais ou mensais sugeridas, ajuste o período e o <strong>Dia de pagamento</strong> se for preciso, e escolha a moeda. Para o processamento salarial do Reino Unido, verifique também a <strong>Data de pagamento para efeitos de PAYE</strong>, que é usada para o PAYE.",
+      "Abra cada pessoa e registe o seu vencimento. Escolha <strong>Introduzir valores manualmente</strong> e indique de onde vêm os valores, use <strong>Calcular o vencimento</strong> onde o Nessie consegue calcular, ou importe valores de um ficheiro. Para usar um item regular, escolha <strong>Adicionar um item salarial regular</strong> e introduza o seu valor.",
+      "Abra <strong>O que mudou</strong> para comparar o vencimento recebido com o processamento anterior concluído para a mesma entidade empregadora e moeda, e <strong>Totais</strong> para os subtotais por departamento. Vê apenas as pessoas e os totais a que tem acesso.",
+      "Antes da aprovação, inclua todas as pessoas elegíveis ou deixe-as de fora com um motivo: <strong>Sem vencimento devido neste período</strong> ou <strong>Será pago mais tarde</strong>, mais uma nota.",
+      "Escolha <strong>Aprovar processamento salarial</strong> e confirme que verificou os valores.",
+      "Escolha <strong>Concluir e emitir recibos de vencimento</strong>. Isto bloqueia os valores e emite os recibos de vencimento."
+    ],
+    "after": [
+      "O separador <strong>Requer atenção</strong> na página do Processamento salarial lista os processamentos à espera da sua aprovação, os processamentos aprovados prontos a concluir e as pessoas que precisam de dados.",
+      "Para vencimentos adiados, abra o acompanhamento do período original a partir de <strong>Requer atenção</strong>. Se um recibo de vencimento já cobrir datas sobrepostas, reveja-o e depois escolha <strong>Introduzir o vencimento restante</strong> ou <strong>Confirmar que os recibos cobrem todo o vencimento</strong> e registe o motivo."
+    ]
+  },
+  "time": {
+    "title": "Registar horas e ausências",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Tempo e ausências</strong> e selecione o <strong>Período de pagamento</strong> e uma pessoa.",
+      "Introduza as horas normais, quaisquer horas extra ou uma ausência para cada dia e escolha <strong>Guardar dia</strong>. Defina as taxas horárias com <strong>Taxas horárias e tempo</strong> no contrato da pessoa.",
+      "Verifique os registos e escolha <strong>Aprovar horas para pagamento</strong>."
+    ],
+    "after": [
+      "Para registar o seu próprio tempo, abra <strong>Finanças</strong> › <strong>O meu salário e despesas</strong> › <strong>Tempo e ausências</strong> e escolha <strong>Confirmar as minhas horas</strong> quando estiverem completas. O separador aparece quando existe um período de pagamento para si.",
+      "Um período de pagamento que um processamento já usou fica bloqueado.",
+      "Para carregar horas de um ficheiro, escolha <strong>Importar horas</strong> e, depois, siga <import>os passos de importação abaixo</import>. Associe o número de funcionário, a data e as horas, e dê a cada coluna de horas extra o nome da taxa acordada."
+    ]
+  },
+  "import": {
+    "title": "Importar pessoas, horas ou valores de vencimento",
+    "text": [
+      "Cole células ou escolha um ficheiro CSV, TSV ou XLSX de uma só folha em UTF-8, com cabeçalhos de coluna. Um ficheiro pode ter até 200 linhas, 32 colunas e 256 KiB. Guarde primeiro as fórmulas como valores."
+    ],
+    "steps": [
+      "Para pessoas e contratos, abra <strong>Pessoas no processamento salarial</strong> e escolha <strong>Importar pessoas</strong>. Para valores do seu fornecedor de processamento salarial, abra um processamento em rascunho e escolha <strong>Importar valores</strong>.",
+      "Escolha o ficheiro ou cole as células, depois escolha <strong>Associar colunas</strong> e defina o que contém cada coluna.",
+      "Escolha <strong>Verificar</strong>, corrija ou ignore as linhas que o Nessie assinala e escolha <strong>Importar</strong>. Numa linha que cria uma pessoa nova, pode associar um membro da equipa atual."
+    ],
+    "after": [
+      "<strong>Importações anteriores</strong> guarda os ficheiros originais. Pode anular uma importação de pessoas enquanto nada usar os seus registos. O histórico de um processamento lista as suas importações de valores e horas; escolha <strong>Anular esta importação</strong> enquanto os registos importados não tiverem sido alterados e o processamento ainda for um rascunho."
+    ]
+  },
+  "corrections": {
+    "title": "Corrigir um erro",
+    "text": [
+      "Escolha conforme o que estava errado: as condições do contrato, ou os valores de um processamento concluído."
+    ],
+    "steps": [
+      "Para condições erradas, abra a pessoa em <strong>Pessoas no processamento salarial</strong> e escolha <strong>Corrigir um erro</strong>. Selecione a versão, introduza os dados corretos e indique um motivo. O Nessie lista os processamentos bloqueados que usaram as condições antigas; para um processamento concluído, escolha <strong>Preparar correção</strong>.",
+      "Para valores errados, abra o processamento concluído, escolha <strong>Corrigir este processamento</strong>, indique um motivo e escolha <strong>Criar a correção</strong>.",
+      "No rascunho da correção, introduza apenas a diferença, com um montante negativo para reduzir uma linha, e depois aprove-o e conclua-o como qualquer outro processamento."
+    ],
+    "after": [
+      "Os recibos de vencimento originais mantêm-se como foram emitidos. Escolha <strong>Mudou a partir de uma data</strong> em vez de <strong>Corrigir um erro</strong> quando as condições mudaram e não estavam erradas."
+    ]
+  },
+  "payments": {
+    "title": "Registar quem já foi pago",
+    "text": [
+      "Pague primeiro a partir do seu banco. O Nessie não envia dinheiro."
+    ],
+    "steps": [
+      "Abra o processamento concluído e o separador <strong>Pagamentos</strong>. Escolha <strong>Transferir lista de pagamentos</strong> se a quiser para o seu banco.",
+      "Escolha <strong>Marcar como pago</strong> e desassinale as pessoas que ainda não pagou.",
+      "Introduza a data, uma etiqueta para a conta que usou e uma referência de pagamento, se tiver uma, e escolha <strong>Guardar registo de pagamento</strong>. Não escreva números de conta completos nestes campos."
+    ],
+    "after": [
+      "Para anular um registo, escolha <strong>Anular “marcado como pago”</strong> e indique um motivo. O original fica em <strong>Histórico de pagamentos</strong>. A data de pagamento usa o fuso horário de reporte do livro das Finanças, que é UTC até ser definido. Os impostos e os seguros devidos às autoridades não são registados aqui."
+    ]
+  },
+  "payslips": {
+    "title": "Encontrar os seus recibos de vencimento",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>O meu salário e despesas</strong> › <strong>Recibos de vencimento</strong>.",
+      "Em <strong>Confirmar que é você</strong>, escolha <strong>Enviar um código</strong> e introduza o código de seis dígitos do seu serviço de início de sessão, mais o código do seu autenticador se for pedido.",
+      "Abra um período de pagamento para ver o recibo de vencimento, ou escolha <strong>Transferir recibo de vencimento</strong>."
+    ],
+    "after": [
+      "O separador aparece depois de terem sido emitidos recibos de vencimento associados ao seu início de sessão. O pessoal do processamento salarial pode abrir os recibos de outras pessoas a partir de um processamento concluído; os seus próprios abre aqui."
+    ]
+  },
+  "myDetails": {
+    "title": "Consulte os seus dados salariais",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>O meu salário e despesas</strong> › <strong>Os meus dados</strong> e confirme a sua identidade.",
+      "Para comunicar uma alteração, escolha <strong>Informar o processamento salarial de uma alteração</strong>, escolha <strong>Nome nos recibos de vencimento</strong>, <strong>Impostos ou seguros</strong> ou <strong>Outra coisa</strong>, indique qual deve ser o valor e acrescente uma data se a souber, e depois escolha <strong>Enviar ao processamento salarial</strong>.",
+      "Acompanhe o resultado em <strong>Pedidos de alteração</strong>. Pode <strong>Retirar</strong> um pedido enquanto estiver à espera."
+    ],
+    "after": [
+      "Só a sua equipa do processamento salarial pode ler o pedido. Para alterações de banco ou de morada, contacte o processamento salarial pelo seu canal seguro habitual. O pessoal do processamento salarial revê os pedidos em <strong>Pessoas no processamento salarial</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "O que o Nessie calcula para cada país",
+    "text": [
+      "Pode sempre introduzir os valores do seu fornecedor de processamento salarial. O Nessie também tem regras de cálculo para os 27 países da UE e para o Reino Unido, mas cada uma cobre um caso estreito e comum para 2026 (o ano fiscal de 2026–27 no Reino Unido). Um país estar na lista não significa que o seu colaborador se enquadre.",
+      "Um cálculo precisa de um mês civil completo, ou de uma semana completa no caso da Irlanda e do Reino Unido, e de um vencimento base que seja a remuneração bruta total em dinheiro desse pagamento. Vários países exigem também que o dia de pagamento caia no mês trabalhado. As regras do Reino Unido aceitam o vencimento ordinário semanal ou mensal de pessoas que não são administradores, e deixam de fora pensões, empréstimos e pagamentos irregulares. As regras da Alemanha cobrem a Baviera, a classe fiscal I e uma seguradora de saúde."
+    ],
+    "steps": [
+      "Na página da pessoa, abra <strong>Dados de impostos e seguros</strong>, responda às perguntas do seu país, indique de onde vem a informação e escolha <strong>Guardar dados</strong>.",
+      "Num processamento em rascunho, abra a pessoa e escolha <strong>Pré-visualizar cálculo</strong> em <strong>Calcular o vencimento</strong>.",
+      "Verifique os valores e escolha <strong>Usar estes valores</strong>. Se o Nessie não conseguir calcular, indica porquê ou lista o que falta; introduza manualmente os valores do fornecedor."
+    ],
+    "after": [
+      "Verifique os valores calculados antes de os aprovar. Algumas regras aplicam-se apenas a parte de 2026. O cálculo não está disponível num processamento de correção. O Nessie não entrega declarações nem paga às autoridades fiscais."
+    ]
+  },
+  "papers": {
+    "title": "Dar ao seu contabilista os papéis de trabalho",
+    "text": [
+      "Um gestor de processamento salarial ou um contabilista com permissão de exportação do processamento salarial sem restrições pode usar <strong>Transferir para o contabilista</strong> ou <strong>Transferir ZIP do processamento</strong> num processamento concluído. Se a transferência incluir o seu próprio vencimento, confirma primeiro a sua identidade. Para um mês inteiro, use <strong>Transferir papéis de trabalho do processamento salarial</strong> na página de fecho do mês: veja <ledger>Razão geral, relatórios e fecho do mês</ledger>."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Rascunho",
+        "meaning": "O processamento está a ser preparado e os seus valores podem mudar."
+      },
+      {
+        "term": "Aprovado",
+        "meaning": "Um aprovador assinou o processamento; está à espera de ser concluído."
+      },
+      {
+        "term": "Terminada",
+        "meaning": "Os recibos de vencimento estão emitidos e os valores bloqueados."
+      },
+      {
+        "term": "Precisa de dados",
+        "meaning": "A pessoa não tem condições ou valores em falta."
+      },
+      {
+        "term": "Introduzido manualmente",
+        "meaning": "Uma pessoa escreveu os valores."
+      },
+      {
+        "term": "Calculado pelo Nessie",
+        "meaning": "O Nessie calculou os valores a partir das regras do país."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "O processamento salarial pertence à equipa selecionada. Cada equipa tem as suas próprias entidades empregadoras, pessoas e processamentos.",
+      "O Nessie não move dinheiro, não envia declarações e não entrega nada a uma autoridade.",
+      "Guardar os registos do processamento salarial pelo tempo que a lei exigir é da sua responsabilidade; pergunte ao seu contabilista qual é esse tempo."
+    ]
+  }
+}

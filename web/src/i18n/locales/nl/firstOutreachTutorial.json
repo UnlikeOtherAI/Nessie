@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je stuurt één e-mail naar een korte lijst contacten, controleert wie hem krijgt voordat hij weggaat, en bekijkt wat er is verstuurd. Het voorbeeld is een café, Juniper Café, dat drie vaste gasten laat weten dat het op maandag dicht is."
+    ],
+    "items": [
+      "Een e-mailkanaal in je geselecteerde team dat kan versturen. Om er een te maken, <share>deel een e-mailadres met je team</share> of <email>koppel er een</email>.",
+      "Om een batch te maken en te versturen moet je dat kanaal beheren, of organisatie-eigenaar of -beheerder zijn.",
+      "Klantrecords die voor je team zijn ingesteld, wat automatisch gebeurt. Zie <crm>Contacten en de CRM</crm> als een pagina iets anders zegt.",
+      "Drie e-mailadressen die je kunt openen, zodat je ziet dat het bericht binnenkomt."
+    ]
+  },
+  "contacts": {
+    "title": "1. Voeg de contacten toe aan een lijst",
+    "steps": [
+      "Open <strong>Clients</strong>, druk op <strong>+</strong> naast <strong>Contacten</strong> en kies <strong>Contacten toevoegen</strong>. Kies onder <strong>Hoe</strong> <strong>Tekst plakken</strong>.",
+      "Typ bij <strong>Tekst met personen erin</strong> drie regels, elk met een naam en een van je adressen: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> en <strong>Tom Reed</strong>. Druk op <strong>Contacten zoeken</strong>. Nessie toont de personen die het heeft gelezen, met een vinkje ernaast.",
+      "Kies onder <strong>Aan lijst toevoegen</strong> <strong>Nieuwe lijst…</strong> en vul bij <strong>Lijstnaam</strong> <strong>Café-vaste gasten</strong> in. Druk op <strong>3 toevoegen aan Café-vaste gasten</strong> en daarna op <strong>Klaar</strong>."
+    ],
+    "after": [
+      "De lijst verschijnt onder <strong>Contacten</strong>. Mensen toevoegen stuurt niemand een bericht."
+    ]
+  },
+  "write": {
+    "title": "2. Schrijf het bericht",
+    "text": [
+      "Een sluiting is iets wat mensen moeten weten, daarom gebruikt deze batch het doel <strong>Service</strong>. Gebruik <strong>Marketing</strong> voor aanbiedingen en nieuws; dat bereikt alleen mensen van wie de toestemming voor marketing is bevestigd."
+    ],
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> en druk op <strong>Nieuwe batch</strong>.",
+      "Vul bij <strong>Naam</strong> <strong>Sluiting op maandag</strong> in, kies je e-mailkanaal onder <strong>Verzenden vanaf</strong>, kies <strong>Café-vaste gasten</strong> onder <strong>Aan</strong> en zet <strong>Doel</strong> op <strong>Service</strong>.",
+      "Laat <strong>Sjabloon</strong> op <strong>Mijn eigen bericht schrijven</strong> staan. Vul bij <strong>Onderwerp</strong> <strong>Op maandag gesloten</strong> in en typ in het bericht <code>Hi {{first_name}}, Juniper Café is op maandag gesloten voor reparaties. We zijn op dinsdag weer open.</code>",
+      "Druk op <strong>Concept aanmaken</strong>. De batchpagina opent en slaat je wijzigingen op zodra je ze maakt."
+    ]
+  },
+  "send": {
+    "title": "3. Controleer en verstuur",
+    "steps": [
+      "Druk op <strong>Beoordelen…</strong>. Nessie leest de lijst en toont daarna wie het bericht krijgt, wie niet en waarom, een voorbeeld met een echte voornaam erin, en de geschatte kosten.",
+      "Lees het voorbeeld en druk daarna op <strong>Verstuur naar 3 personen</strong>. Een verzonden bericht kun je niet meer terugnemen."
+    ],
+    "after": [
+      "Berichten gaan een paar per minuut weg, en je kunt de pagina verlaten."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De batchpagina telt wat er is verstuurd, en <strong>Ontvangers</strong> toont elk persoon met wat er is gebeurd. Als alle drie <strong>Verzonden</strong> zeggen, kijk je in je drie inboxen. Verzonden betekent dat het bericht aan je e-mailprovider is overgedragen; e-mail bevestigt de aflevering niet."
+    ],
+    "items": [
+      "<strong>Je kanaal staat niet onder Verzenden vanaf.</strong> Het kan nog niet versturen, of je kunt er niet op antwoorden. <channel>Koppel een e-mailadres</channel> legt uit hoe een teamadres begint met versturen.",
+      "<strong>Iemand zegt Niet verzonden.</strong> De reden staat naast zijn naam, zoals geen nummer of adres, of dat hij in de afgelopen 24 uur al een andere batch kreeg. <follow>Volg een batch terwijl hij verstuurt</follow> geeft meer uitleg."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<templates>Bewaar teksten in sjablonen</templates>",
+      "<outbox>Controleer berichten die een agent heeft voorbereid, één voor één</outbox>",
+      "<inbox>Beantwoord de reacties in de Clients-inbox</inbox>",
+      "<newsletter>Verstuur je eerste nieuwsbrief</newsletter>"
+    ]
+  }
+}

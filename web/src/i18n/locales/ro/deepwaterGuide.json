@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater cercetează o întrebare pe web-ul public și scrie un raport cu sursele sale. Folosiți-l când o întrebare cere mai multă lectură decât un răspuns rapid într-o conversație. Vă înțelegeți asupra a ce să caute înainte să înceapă cercetarea, iar raportul se salvează în Documente.",
+  "sections": {
+    "find": {
+      "title": "Unde îl găsiți",
+      "items": [
+        "Într-o conversație sau într-un fir de răspunsuri, apăsați butonul <strong>Cercetare cu DeepWater</strong> de lângă câmpul de mesaj. Orice ați scris devine întrebarea, iar rezultatul revine în acea conversație.",
+        "Deschideți <strong>Documente</strong> și alegeți <strong>Cercetare</strong> ca să vedeți fiecare cercetare pe care o puteți vedea, cele mai noi primele. <strong>Cercetare nouă</strong> de acolo trimite rezultatul în conversația dvs. cu <assistant>Asistentul personal</assistant>. Intrarea <strong>Cercetare</strong> apare cât timp DeepWater este activ pentru echipa dvs.",
+        "În aplicațiile de telefon, deschideți meniul elementelor pe care le puteți adăuga la un mesaj și alegeți <strong>Cercetare cu DeepWater</strong>, sau deschideți <strong>Documente</strong> și alegeți <strong>Cercetare</strong>."
+      ],
+      "after": [
+        "Invitații unei echipe nu au butonul Cercetare."
+      ]
+    },
+    "before": {
+      "title": "Înainte de a începe",
+      "text": [
+        "DeepWater este oprit până când un proprietar sau administrator al echipei îl pornește pentru echipă. Dacă este oprit sau trebuie actualizat, butonul Cercetare se deschide oricum și spune asta."
+      ],
+      "steps": [
+        "Deschideți <strong>Apps</strong> și alegeți <strong>Cercetare DeepWater</strong>.",
+        "Apăsați <strong>Porniți DeepWater</strong>. Dacă echipa are deja o versiune mai veche, apăsați <strong>Actualizați DeepWater</strong>."
+      ],
+      "after": [
+        "Dacă pagina spune că DeepWater nu este configurat pe acest server Nessie, persoana care administrează serverul trebuie să termine asta mai întâi. Dacă Nessie spune că autentificarea dvs. nu este legată, apăsați <strong>Conectați-vă din nou</strong> și folosiți contul organizației.",
+        "<strong>Opriți DeepWater</strong> oprește pornirea cercetărilor de către oricine din echipă și elimină uneltele de cercetare ale agenților. Rapoartele terminate rămân în Documente. Cât timp o cercetare este încă deschisă, DeepWater nu poate fi oprit sau actualizat: lăsați-o să se termine sau anulați-o."
+      ]
+    },
+    "brief": {
+      "title": "Stabiliți brieful",
+      "steps": [
+        "Apăsați butonul Cercetare sau <strong>Cercetare nouă</strong>.",
+        "Sub <strong>Ce doriți să cercetați?</strong>, scrieți întrebarea. Sub <strong>Context</strong>, puteți adăuga pentru cine este raportul, ce știți deja și ce să lăsați deoparte.",
+        "Apăsați <strong>Planificați cu DeepWater</strong>. Planificatorul de cercetare răspunde cu întrebări și un prim plan.",
+        "Răspundeți în câmpul de răspuns și apăsați <strong>Trimite</strong>, sau apăsați Ctrl+Enter (⌘+Enter pe Mac). <strong>Sugerați o altă abordare</strong> îi cere planificatorului un alt plan.",
+        "Verificați pilonii și setările, apoi porniți cercetarea."
+      ],
+      "after": [
+        "Nimic nu se cercetează până nu porniți. Un brief pe care nu l-ați pornit este privat pentru dvs. Întrebarea are între 3 și 20.000 de caractere, iar contextul până la 50.000. Dacă textul dvs. pare să conțină o parolă sau o cheie, Nessie vă cere să o eliminați."
+      ]
+    },
+    "pillars": {
+      "title": "Editați pilonii",
+      "text": [
+        "Pilonii sunt părțile întrebării pe care le acoperă cercetarea. Fiecare devine un capitol al raportului."
+      ],
+      "items": [
+        "Faceți clic pe un pilon ca să-l rescrieți.",
+        "Folosiți săgețile ca să mutați un pilon în sus sau în jos și crucea ca să-l eliminați.",
+        "Apăsați <strong>Adăugați pilon</strong> ca să scrieți unul propriu. Un brief are până la 60 de piloni, de sub 500 de caractere fiecare.",
+        "Modificările dvs. se trimit odată cu următorul răspuns sau când porniți. Până atunci sunt marcate <strong>Netrimis încă</strong>, iar <strong>Anulează</strong> le retrage."
+      ],
+      "after": [
+        "<strong>Comparați planurile de cercetare</strong> pune <strong>Planul de lucru</strong> lângă o <strong>Studiu cu o singură secțiune</strong> și un <strong>Interval de date alternativ</strong>. Alegeți unul ca să-l editați."
+      ]
+    },
+    "settings": {
+      "title": "Alegeți adâncimea, lungimea și limba",
+      "text": [
+        "Planificatorul sugerează fiecare setare. O setare pe care o schimbați este marcată <strong>Alegerea dvs.</strong>; <strong>Lăsați DeepWater să aleagă</strong> o predă înapoi. Planificatorul poate totuși să vă schimbe alegerea și explică de ce."
+      ],
+      "terms": [
+        {
+          "term": "Cât de amănunțit",
+          "meaning": "Cât de multă cercetare se face: <strong>Luminos</strong> (o orientare rapidă), <strong>Standard</strong> (acoperire echilibrată pentru majoritatea întrebărilor), <strong>Profund</strong> (lectură mai largă și mai multă verificare) sau <strong>Intensiv</strong> (cercetarea cea mai largă)."
+        },
+        {
+          "term": "Detaliul raportului",
+          "meaning": "Cât spune fiecare capitol: <strong>Sumar</strong>, <strong>Standard</strong>, <strong>Detaliat</strong>, <strong>Exhaustiv</strong> sau <strong>Disertație</strong>. Disertația adaugă o compunere mai lungă și o revizuire a dovezilor, așa că poate dura mai mult. Nu are o lungime fixă."
+        },
+        {
+          "term": "Limba raportului",
+          "meaning": "Limba în care este scris raportul."
+        },
+        {
+          "term": "Limbile surselor",
+          "meaning": "Sub <strong>Setări avansate</strong>. Sursele în engleză se caută întotdeauna; adăugați alte limbi în care să se caute și ele. Acest lucru nu schimbă limba raportului."
+        },
+        {
+          "term": "Căutarea surselor",
+          "meaning": "Sub <strong>Setări avansate</strong>. <strong>Standard</strong>, sau <strong>Premium</strong>, care citește mai multe rezultate la fiecare căutare."
+        },
+        {
+          "term": "Surse din",
+          "meaning": "Sub <strong>Setări avansate</strong>. Cât de recente trebuie să fie sursele: <strong>Oricând</strong>, sau ultima zi, săptămână, lună ori an."
+        },
+        {
+          "term": "Stilul de scriere",
+          "meaning": "Sub <strong>Setări avansate</strong>. <strong>Standard</strong>, <strong>Științific</strong>, <strong>Literar</strong>, <strong>Săptămânal de știri</strong>, <strong>Simplu</strong>, <strong>Narativ</strong>, <strong>Explicativ</strong> sau <strong>Executiv</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Porniți cercetarea",
+      "steps": [
+        "Sub <strong>Formatul raportului</strong>, alegeți <strong>Raport complet</strong> sau <strong>Doar sumar</strong>. Doar sumarul nu scrie raportul final.",
+        "Lăsați <strong>Publică pe research.deepwater.live</strong> dezactivat, dacă nu ar trebui ca oricine are linkul să poată citi raportul terminat.",
+        "Apăsați <strong>Pornește raportul complet</strong> sau <strong>Pornește sumarul</strong>."
+      ],
+      "after": [
+        "Pornirea rămâne indisponibilă cât timp planificatorul răspunde sau briefului îi lipsește un pilon; linia de sub buton spune de ce. Nessie nu afișează un preț pentru cercetare. Dacă organizația dvs. nu are suficient credit, un mesaj o spune."
+      ]
+    },
+    "follow": {
+      "title": "Urmăriți progresul",
+      "text": [
+        "O fișă de cercetare apare în conversație și se actualizează pe măsură ce lucrul avansează, ca să puteți părăsi pagina. Arată etapele, sursele găsite până acum și de cât timp rulează cercetarea. Apăsați <strong>Vizualizați brieful</strong> ca să vedeți ce s-a convenit.",
+        "Când un sumar este gata înaintea raportului complet, apăsați <strong>Deschideți sumarul</strong> cât timp restul continuă. Când cercetarea se termină, Nessie răspunde sub fișă și vă trimite o alertă."
+      ]
+    },
+    "read": {
+      "title": "Citiți raportul și verificați sursele",
+      "steps": [
+        "Apăsați <strong>Deschideți raportul complet în Documente</strong>. Pentru o cercetare cu doar sumar, deschideți sumarul.",
+        "Pe calculator, treceți cu cursorul peste un paragraf ca să vedeți sursele lui lângă raport și faceți clic ca să le păstrați acolo. Pe telefon sau pe o fereastră îngustă, atingeți un paragraf sau un număr de referință.",
+        "Deschideți adresa unei surse ca să verificați ce spune. <strong>Caută</strong>, cu un număr, deasupra raportului le listează pe toate."
+      ],
+      "after": [
+        "Un raport pornit în canalul unui proiect se salvează în <documents>Documente</documents> acelui proiect. Unul pornit într-un mesaj direct, cu Asistentul dvs. personal sau din <strong>Documente</strong> → <strong>Cercetare</strong>, se salvează în <strong>Documentele mele</strong>."
+      ]
+    },
+    "download": {
+      "title": "Descărcați sau copiați raportul",
+      "text": [
+        "Fișa de cercetare, rândul ei de sub <strong>Cercetare</strong> și răspunsul care anunță rezultatul oferă aceleași butoane."
+      ],
+      "items": [
+        "<strong>Descarcă raportul (.md)</strong> sau <strong>Descarcă sumarul (.md)</strong> salvează textul așa cum l-a scris DeepWater.",
+        "<strong>Descarcă sursele (.csv)</strong> salvează lista surselor ca fișier de foaie de calcul.",
+        "<strong>Copiați markdown</strong> copiază raportul. Dacă browserul dvs. nu permite asta, textul se arată selectat ca să-l copiați.",
+        "<strong>Deschide pe research.deepwater.live</strong> apare dacă ați publicat raportul."
+      ]
+    },
+    "retry": {
+      "title": "Când un rezultat nu se salvează sau o cercetare nu se termină",
+      "items": [
+        "Dacă raportul este gata, dar nu a putut fi salvat în Documente, fișa spune de ce. Apăsați <strong>Reîncercați importul</strong>. Salvează rezultatul existent și nu repetă cercetarea. Doar persoana care a cerut cercetarea poate face asta.",
+        "Dacă permisiunea pentru cercetare nu mai este valabilă, apăsați <strong>Cercetare nouă</strong> și stabiliți un brief nou.",
+        "Dacă o cercetare spune <strong>Nu s-a încheiat</strong>, apăsați <strong>Începeți din nou</strong> pentru a deschide un brief nou cu aceeași întrebare."
+      ]
+    },
+    "cancel": {
+      "title": "Anulați o cercetare",
+      "steps": [
+        "Deschideți cercetarea cu <strong>Vizualizați brieful</strong> sau <strong>Continuați brieful</strong>.",
+        "Apăsați <strong>Renunță la brief</strong> înainte ca el să înceapă sau <strong>Anulează cercetarea</strong> după ce rulează.",
+        "Confirmați cu <strong>Renunță</strong> sau <strong>Oprește cercetarea</strong>."
+      ],
+      "after": [
+        "Oprirea durează puțin, iar cardul afișează <strong>Cancelled</strong> când s-a produs. O cercetare oprită nu poate fi reluată. Un proprietar sau administrator al echipei poate anula și o cercetare deschisă din pagina DeepWater, de la <strong>Apps</strong>, atunci când aceasta blochează o modificare acolo."
+      ]
+    },
+    "words": {
+      "title": "Ce înseamnă cuvintele",
+      "terms": [
+        {
+          "term": "Stabilirea brief-ului",
+          "meaning": "Dvs., sau un agent, și planificatorul încă stabiliți ce se cercetează."
+        },
+        {
+          "term": "Pornire și cercetare",
+          "meaning": "Cercetarea a fost pornită și rulează. Cât timp rulează, eticheta poate arăta etapa curentă, de exemplu <strong>Căutare</strong>."
+        },
+        {
+          "term": "Configurare, Căutare, Cercetare, Compilare rezumat, Compilare raport final",
+          "meaning": "Etapele unei cercetări care rulează. Fiecare este în așteptare, în curs, finalizată, eșuată, oprită sau omisă."
+        },
+        {
+          "term": "Finished",
+          "meaning": "Rezultatul este gata."
+        },
+        {
+          "term": "Nu s-a încheiat",
+          "meaning": "Cercetarea s-a încheiat fără să fie finalizată."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Cineva a oprit-o."
+        }
+      ]
+    },
+    "good": {
+      "title": "Bine de știut",
+      "items": [
+        "Un agent căruia i s-a dat DeepWater poate stabili un brief și poate porni cercetări pentru dvs. Cercetarea lui rămâne privată pentru persoanele care pot vedea conversația și nu poate fi publicată. Puteți citi brieful și îl puteți anula.",
+        "Odată ce o cercetare a pornit, alți oameni din conversație o pot urmări doar dacă au voie să vadă ce a stat la baza ei. Cine nu are voie vede că este reținută.",
+        "Fiecare echipă are cercetările ei. Când schimbați echipa, vedeți cercetările acelei echipe.",
+        "Un raport este scris din ceea ce a găsit DeepWater. Verificați sursele înainte să acționați în baza lui."
+      ]
+    }
+  }
+}

@@ -69,7 +69,7 @@
       "Vul de <strong>Naam</strong>, <strong>Waarvoor het is</strong> en <strong>Eerst geschreven in</strong> in, en druk daarna op <strong>Sjabloon aanmaken</strong>.",
       "Schrijf de formulering voor elk kanaal. Een sms kan tot 1.600 tekens tellen; een e-mail heeft een onderwerp en een bericht.",
       "Druk op <strong>Een taal toevoegen</strong>, of gebruik <strong>Vertalen…</strong> bij de eerste taal, om de andere toe te voegen.",
-      "Voor WhatsApp open je het menu van de formulering en kies je <strong>Ter goedkeuring indienen</strong>. Meta controleert elke WhatsApp-formulering voordat die een gesprek mag openen."
+      "Een WhatsApp-tekst heeft <strong>Ter goedkeuring indienen</strong> in zijn menu. Dat werkt niet met een WhatsApp-nummer dat is gekoppeld onder <channels>Klantkanalen</channels>."
     ],
     "after": [
       "Een sjabloon kan ook in een antwoord in de Inbox worden gezet met <strong>Sjabloon invoegen</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Een batch bereikt maximaal 500 personen, en niemand krijgt meer dan één batch binnen 24 uur.",
       "Marketingsms’jes krijgen een afmeldregel en marketingmails een afmeldlink, die voor je worden toegevoegd.",
-      "Je kunt WhatsApp-batches instellen en hun sjablonen laten goedkeuren, maar WhatsApp-batches worden nog niet afgeleverd. Gebruik voorlopig sms of e-mail.",
+      "WhatsApp-batches worden nog niet afgeleverd, en een WhatsApp-nummer dat is gekoppeld onder <channels>Klantkanalen</channels> kan geen sjablonen laten goedkeuren. Gebruik voorlopig sms of e-mail.",
       "De Outbox werkt voor sms- en e-mailkanalen. De Personal Assistant bereidt geen Outbox-berichten voor; een agent op het kanaal doet dat."
     ]
   }

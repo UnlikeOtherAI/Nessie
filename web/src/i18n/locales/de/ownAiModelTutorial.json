@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie lassen ein kleines Modell mit Ollama auf Ihrem eigenen Mac oder Windows-PC laufen, wählen es für einen privaten Agenten und prüfen, dass Ihr Computer die Antwort geschrieben hat. Nessie sendet die Anfrage trotzdem. Was der Agent dafür lesen muss, wandert deshalb zu Ihrem Computer."
+    ],
+    "items": [
+      "Ein Computer, der mit Nessie Computer bereits mit Ihrem Team verbunden und eingeschaltet ist. Siehe <firstComputer>Einen Nessie Computer verbinden</firstComputer>.",
+      "Genug freier Speicherplatz und Arbeitsspeicher für das Modell. Das Beispiel <code>qwen3:8b</code> ist ein Download von etwa 5 GB.",
+      "Ein eigener privater Agent. Diese Anleitung nennt ihn <strong>Café-Helfer</strong>. Um einen anzulegen, siehe <firstAgent>Ersten Agenten anlegen</firstAgent>.",
+      "KI auf den eigenen Computern der Leute ist in Ihrer Organisation erlaubt. Ein Organisations-Eigentümer oder Admin schaltet das einmal ein. Siehe <allow>KI auf den eigenen Computern der Leute erlauben</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Das Modell zum Laufen bringen",
+    "steps": [
+      "Installieren Sie auf Ihrem verbundenen Computer Ollama von der <ollama>Download-Seite von Ollama</ollama> und öffnen Sie es. Ollama läuft dann im Hintergrund.",
+      "Öffnen Sie das Terminal auf einem Mac oder PowerShell unter Windows, tippen Sie <code>ollama pull qwen3:8b</code> und drücken Sie die Eingabetaste. Das Modell wird heruntergeladen, und der Befehl meldet Erfolg, wenn er fertig ist."
+    ]
+  },
+  "offer": {
+    "title": "2. Prüfen, ob Nessie Computer es sieht",
+    "steps": [
+      "Öffnen Sie Nessie Computer, wählen Sie oben Ihr Team und öffnen Sie den Reiter <strong>KI</strong>.",
+      "Suchen Sie unter <strong>Modellserver</strong> nach <strong>Ollama</strong>. Dort steht <strong>Online</strong>, die Adresse auf diesem Computer und <code>qwen3:8b</code>. Sie müssen es nicht hinzufügen. Nessie Computer findet Ollama auf dessen üblichem Port."
+    ],
+    "after": [
+      "Fehlt das Modell, drücken Sie <strong>Verbindungen prüfen</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Es für einen Agenten wählen",
+    "steps": [
+      "Öffnen Sie in Nessie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Meine</strong> und wählen Sie <strong>Café-Helfer</strong>. Die Seite des Agenten öffnet sich auf ihrem Reiter <strong>Über</strong>.",
+      "Öffnen Sie unter <strong>Modell</strong> das Modellfeld und tippen Sie <code>qwen3</code>. Das Modell erscheint unter <strong>Ihre Computer</strong>.",
+      "Wählen Sie es aus. Die Wahl wird sofort gespeichert, und nur dieser Agent ändert sich."
+    ]
+  },
+  "talk": {
+    "title": "4. Mit dem Agenten sprechen",
+    "steps": [
+      "Drücken Sie auf der Seite des Agenten <strong>Unterhaltung öffnen</strong>. Ein grüner Punkt neben dem Namen des Agenten oben zeigt <strong>Lokales Modell online</strong>, wenn Sie darauf zeigen.",
+      "Tippen Sie „Schreib eine kurze Kreidetafel-Zeile für die heutige Karottenkuchen, 3 £ das Stück.“ und senden Sie sie. Der Agent antwortet. Die erste Antwort kann länger dauern, weil das Modell geladen wird."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Tippen Sie gleich nach der Antwort <code>ollama ps</code> im selben Terminalfenster. Es listet <code>qwen3:8b</code> als geladen auf, weil Ihr Computer es gerade ausgeführt hat. Ein Agent, der auf ein Modell auf Ihrem Computer eingestellt ist, fällt nie auf ein Cloud-Modell zurück. Die Antwort kam also von dort."
+    ],
+    "items": [
+      "Das Modell steht nicht unter <strong>Ihre Computer</strong>. Prüfen Sie, ob der Computer mit Nessie Computer eingeschaltet ist, Ollama geöffnet ist und KI auf den eigenen Computern der Leute erlaubt ist. Drücken Sie dann auf dem Reiter <strong>KI</strong> <strong>Verbindungen prüfen</strong> und laden Sie die Seite des Agenten neu.",
+      "Es kommt keine Antwort, und der Punkt neben dem Namen des Agenten wird rot, mit <strong>Lokales Modell offline</strong>, wenn Sie darauf zeigen. Öffnen Sie Ollama und Nessie Computer auf diesem Computer und lesen Sie <words>Was die Begriffe bedeuten</words>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<share>Lassen Sie Ihr Team das Modell nutzen</share>.",
+      "<server>Einen anderen Modellserver verbinden</server>.",
+      "<models>Modelle vergleichen und die Kosten im Blick behalten</models>."
+    ]
+  }
+}

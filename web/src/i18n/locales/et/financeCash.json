@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Kassaraamat hoiab su meeskonna kontosid, nendesse ja neist välja kantud raha ning iga kulu taga olevaid kviitungeid. See annab saldo, mida saad panga vastu kontrollida."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "text": [
+      "Ava <strong>Finance</strong> ja jaotise <strong>Raha sisse ja välja</strong> all:"
+    ],
+    "items": [
+      "<strong>Kontod</strong> kontodele ja saldodele.",
+      "<strong>Tehingud</strong> sisse, välja ja kontode vahel liikuva raha jaoks. Nupud <strong>Tehingumallid</strong> ja <strong>Ajastatud kanded</strong> avavad need loendid.",
+      "<strong>Kviitungid</strong> kviitungite jaoks.",
+      "<strong>Minu palk ja kulud</strong>, et esitada oma kviitung."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Nõustu Finance'i tingimustega ja sul peab olema kassaraamatu roll: vaata <finance>Finance</finance>. Lugeja saab vaadata; raamatupidaja saab kanda ja muuta.",
+      "Kui su meeskonnal on mitu ettevõtet, näitab kassaraamat vaikimisi ettevõtet."
+    ]
+  },
+  "accounts": {
+    "title": "Lisa ja halda kontosid",
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Kontod</strong> ja vali <strong>Lisa konto</strong>.",
+      "Sisesta <strong>Nimi</strong>, <strong>Valuuta</strong>, <strong>Kuupäev</strong> ja <strong>Algsaldo</strong>. Valuutat ei saa hiljem muuta.",
+      "Vali <strong>Lisa konto</strong>. Konto ilmub koos oma saldoga.",
+      "Ava konto, et näha selle <strong>Olek</strong>, <strong>Algsaldo</strong>, <strong>Saldo</strong> ja tehinguid. Varasema päeva saldo nägemiseks sea filtrites <strong>Kuni</strong> ja rakenda see. See kuvatakse nimega <strong>Saldo valitud kuupäevani</strong>.",
+      "Vali <strong>Halda kontot</strong>, et <strong>Nimeta konto ümber</strong>, <strong>Arhiveeri konto</strong> või <strong>Aktiveeri konto uuesti</strong>. Lõpeta konto tulevased ajastused enne arhiveerimist."
+    ],
+    "after": [
+      "Arhiveeritud konto säilitab oma ajaloo ja saldo. Aktiveeri see uuesti, et sinna jälle kanda."
+    ]
+  },
+  "record": {
+    "title": "Kanna raha sisse, välja või kontode vahel",
+    "text": [
+      "Tehing kannab raha, mis on juba liikunud."
+    ],
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Tehingud</strong> ja vali <strong>Kanna tehing</strong>. Võid alustada ka kontolt.",
+      "Vali <strong>Konto</strong> ja sisesta <strong>Kuupäev</strong>, <strong>Kirjeldus</strong> ja <strong>Summa</strong>. Sisse tuleva raha puhul kasuta positiivset summat ja välja läinud raha puhul negatiivset.",
+      "Kui tahad, vali <strong>Tarnija</strong> või <strong>Kulukviitung</strong>.",
+      "Vali <strong>Kanna tehing</strong>. Finance kinnitab, et see salvestati meeskonna kassaraamatusse."
+    ],
+    "after": [
+      "Enda kontode vahel liikunud raha jaoks vali <strong>Kanna ülekanne</strong>. Vali <strong>Konto</strong> ja <strong>Sihtkonto</strong> ning sisesta <strong>Kuupäev</strong>, <strong>Kirjeldus</strong> ja <strong>Summa</strong>. Kui valuutad erinevad, sisesta ka <strong>Saadud summa</strong>. Valikuline <strong>Ülekande tasu</strong> kantakse eraldi kuluna. Ülekanne ainult kirjendab liikumise; tee see oma pangas."
+    ]
+  },
+  "reverse": {
+    "title": "Paranda tehing",
+    "steps": [
+      "Ava kanne jaotisest <strong>Tehingud</strong> või selle kontolt.",
+      "Vali <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong>.",
+      "Sisesta <strong>Kuupäev</strong> ja <strong>Stornopõhjus</strong> ning kinnita. Finance lisab vastupidise kande ja jätab originaali alles."
+    ],
+    "after": [
+      "Ülekande stornimine tühistab mõlema konto ja salvestatud tasu.",
+      "Eemalda kõigepealt panga väljavõtte seos; ülekande puhul kontrolli mõlemat kontot. Suletud perioodis ava kõigepealt väljavõte uuesti. Kui kanne tuli kviitungist, ava kviitung ja tühista see hoopis."
+    ]
+  },
+  "categories": {
+    "title": "Tehingute kategoriseerimine ja märgendamine",
+    "text": [
+      "Kategooriad ütlevad, milleks raha oli. Sildid lisavad sinu enda märgised."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Kategooriad ja sildid</strong>. Vali <strong>Lisa kategooria</strong> ja sisesta <strong>Nimi</strong> ning <strong>Tüüp</strong> (<strong>Kulu</strong>, <strong>Tulu</strong> või <strong>Ülekande tasu</strong>), või vali <strong>Lisa silt</strong>.",
+      "Ava tehing ja jaotises <strong>Kategooriad ja sildid</strong> vali <strong>Muuda kategooriaid ja silte</strong>.",
+      "Vali kategooria ja lisa vajadusel sildid. Summa jagamiseks kategooriate vahel vali <strong>Lisa jaotus</strong>. Osad on sama märgiga ja nende summa on võrdne tehingu summaga selle valuutas.",
+      "Vali <strong>Salvesta klassifikatsioon</strong>. <strong>Klassifikatsiooni ajalugu</strong> näitab varasemaid väärtusi ja seda, kes need muutis, kui nimi on teada."
+    ],
+    "after": [
+      "Oma kontode vahelisi ülekandeid saab märgistada, aga mitte kategoriseerida.",
+      "Seadetes saad kategooriat või silti <strong>Nimeta ümber</strong>, <strong>Arhiveeri</strong> või <strong>Taasta</strong>. Arhiveeritud jäävad varasematele tehingutele, aga neid ei saa uuesti määrata. Vali nimi, et näha vastavaid tehinguid."
+    ]
+  },
+  "templates": {
+    "title": "Kasuta tehingut malli abil uuesti",
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Tehingud</strong>, vali <strong>Tehingumallid</strong> ja seejärel <strong>Uus mall</strong>.",
+      "Vali <strong>Tehingu tüüp</strong>: <strong>Tulu</strong>, <strong>Kulu</strong> või <strong>Ülekanne</strong>. Sisesta <strong>Nimi</strong>, <strong>Konto</strong> ja vaikeväärtused, mida tahad uuesti kasutada. Ülekandel on ka <strong>Sihtkonto</strong>.",
+      "Salvesta. Mall ilmub loendisse.",
+      "Ava see ja vali <strong>Kasuta malli</strong>. Avaneb uus kanne nende väärtustega. Kontrolli kuupäeva ja summasid ning kanna see."
+    ],
+    "after": [
+      "Malli muutmiseks ava see ja vali <strong>Muuda malli</strong>; loendist eemaldamiseks <strong>Arhiveeri mall</strong>. Juba kantud tehingud jäävad alles."
+    ]
+  },
+  "schedules": {
+    "title": "Ajasta korduv kanne",
+    "text": [
+      "Ajastus tuletab meelde, millal kanne on tähtis. Midagi ei kanta enne, kui kinnitad."
+    ],
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Tehingud</strong>, vali <strong>Ajastatud kanded</strong> ja seejärel <strong>Uus ajastus</strong>.",
+      "Vali <strong>Ajastatud tehingu tüüp</strong> (<strong>Kanne</strong> või <strong>Ülekanne</strong>), <strong>Konto</strong>, <strong>Kirjeldus</strong> ja <strong>Summa</strong>. Kande puhul on negatiivne summa välja läinud raha.",
+      "Sea esimene <strong>Kuupäev</strong>, <strong>Sagedus</strong> (<strong>Päevad</strong>, <strong>Nädalad</strong>, <strong>Kuud</strong> või <strong>Aastad</strong>) ja <strong>Korda iga</strong>.",
+      "Jaotises <strong>Lõpeb</strong> vali <strong>Lõppkuupäev puudub</strong>, <strong>Kindlal lõppkuupäeval</strong> või <strong>Pärast mitut korda</strong>.",
+      "Kontrolli <strong>Järgmised kuupäevad</strong> ja salvesta.",
+      "Kui kanne on tähtis, ava ajastus ja vali <strong>Kanna kanne</strong>, seejärel kinnita kirjeldus ja summa. Või vali <strong>Jäta kanne vahele</strong>."
+    ],
+    "after": [
+      "Kuu- ja aastaajastuste puhul pakub <strong>Kui päev puudub</strong> valikuid <strong>Kasuta kuu viimast päeva</strong> või <strong>Jäta see kuu vahele</strong>. <strong>Ajavöönd</strong> on algselt UTC; sisesta oma, näiteks Europe/London.",
+      "Tulevaste kuupäevade muutmiseks vali <strong>Muuda ajastust</strong>, <strong>Peata ajastus</strong>, <strong>Jätka ajastust</strong> või <strong>Tühista ajastus</strong>. Jätkates vali <strong>Jäta vahelejäänud kuupäevad ülevaatuseks</strong> või <strong>Jäta varasemad kuupäevad vahele</strong>. <strong>Esinemiste ajalugu</strong> näitab, mis iga kuupäevaga juhtus."
+    ]
+  },
+  "receipts": {
+    "title": "Esita kviitung ja kanna kulu",
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Kviitungid</strong> ja vali <strong>Lisa kviitung</strong>.",
+      "Lisa <strong>Originaalfail</strong> nupuga <strong>Vali fail</strong>: XML, PDF, JPEG või PNG, kuni 10 MiB. Telefonis saad kasutada <strong>Tee kviitungist foto</strong>. Kontrolli, et kuupäev ja summa on loetavad.",
+      "Kui tahad, vali <strong>Loe kviitungi andmed</strong>, et täita kaupmees, kuupäev, valuuta, summa ja trükitud käibemaks. See kasutab su meeskonna mudelit, võib tekitada kulusid ega tööta XML-failide puhul. Kontrolli iga väärtust.",
+      "Sisesta kviitungil näidatud <strong>Kirjeldus</strong>, <strong>Kuupäev</strong>, <strong>Valuuta</strong> ja <strong>Summa</strong>, lisa vajadusel <strong>Salvestatud tarnija</strong> ja muud andmed ning salvesta. Kui fail on juba esitatud, vali <strong>Ava salvestatud kviitung</strong>.",
+      "Ava salvestatud kviitung ja vali <strong>Kanna kulu</strong>. Vali kviitungi valuutas <strong>Konto</strong> ja <strong>Maksekuupäev</strong>. Kulu kantakse ja kviitung läheb olekusse <strong>Kantud</strong>."
+    ],
+    "after": [
+      "Vahekaardid <strong>Ootab sisestamist</strong>, <strong>Kantud</strong>, <strong>Tühistatud</strong> ja <strong>Kõik kanded</strong> filtreerivad loendit. Vali algfail, et seda vaadata või alla laadida. <strong>Muuda kviitungit</strong> muudab kviitungit, mida pole veel kantud.",
+      "Kviitungi tagasivõtmiseks eemalda panga seos, ava kviitung ja vali <strong>Tühista kviitung</strong>. Sisesta <strong>Põhjus</strong> ning kui kulu on kantud, <strong>Parandamise kuupäev</strong>. Originaal jääb alles jaotisse <strong>Kviitungi ajalugu</strong>. Tühistamiseks on vaja eraldi luba.",
+      "Tarnija arvega seotud kviitungit haldatakse arve kaudu. Vaata <financeSuppliers>Tarnijad ja arved</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Jaota kviitung ridadeks",
+    "steps": [
+      "Ava kviitung, mida pole veel kantud, ja mine jaotisse <strong>Reakirjed</strong>.",
+      "Vali <strong>Lisa kviitungi rida</strong> või <strong>Muuda ridu</strong>.",
+      "Iga rea kohta sisesta kogus ja ühikhind, vali, kas <strong>Hind kviitungil</strong> on <strong>Before VAT</strong> või <strong>Including VAT</strong>, ning määra <strong>Maksukohtlemine</strong> ja <strong>Maksumäär (%)</strong>.",
+      "Salvesta. Read peavad kokku andma kviitungi summa, enne kui saad kulu kanda või seda siduda."
+    ]
+  },
+  "suggest": {
+    "title": "Vali kulukategooria",
+    "steps": [
+      "Kviitungil mine jaotisse <strong>Kulukategooria</strong>.",
+      "Vali <strong>Soovita kategooriat</strong>, et küsida su meeskonna mudelilt, ja kinnita soovitus pärast kontrollimist originaali vastu. Või vali <strong>Vali kategooria</strong> ja seejärel <strong>Salvesta kategooria</strong>."
+    ],
+    "after": [
+      "Kategooria rakendatakse kulule, kui selle kannad või seod. Lisa kategooriad kõigepealt jaotises <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Kategooriad ja sildid</strong>. Kui faili ei saa lugeda või mudelit pole saadaval, vali kategooria ise."
+    ]
+  },
+  "matching": {
+    "title": "Seo kviitung juba kantud kuluga",
+    "steps": [
+      "Ava kantud kviitung ja vali <strong>Leia olemasolev kulu</strong>. Või ava väljaminev kulu jaotises <strong>Tehingud</strong> ja vali <strong>Leia kviitung</strong>.",
+      "Vali sobiv kirje ja vali <strong>Seo kuitt</strong>. Summa ja valuuta peavad klappima ning kui mõlemad nimetavad tarnija, peab see olema sama."
+    ],
+    "after": [
+      "Kviitungi read peavad kokku andma summa ja kassaperiood peab olema avatud. Seostamine ei muuda saldot ega panga sobitust ning originaal jääb kviitungile alles.",
+      "Tagasivõtmiseks ava kviitung, vali <strong>Eemalda kviitungi seos</strong> ja anna <strong>Põhjus</strong>. Suletud perioodi puhul ava kõigepealt väljavõte jaotises <strong>Pangavõrdlus</strong> uuesti."
+    ]
+  },
+  "employee": {
+    "title": "Esita oma kviitung",
+    "text": [
+      "Igaüks, kellel on ligipääs jaotisele <strong>Minu palk ja kulud</strong>, saab saata kviitungi raamatupidamisse."
+    ],
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Minu palk ja kulud</strong> ja vali jaotises <strong>Kviitungid</strong> <strong>Lisa kviitung</strong>.",
+      "Lisa fail ja täida andmed. Jaotises <strong>Kes maksis?</strong> vali <strong>Maksin ise</strong> või <strong>Ettevõte (kaart või konto)</strong>.",
+      "Vali <strong>Saada raamatupidajale</strong>. Kviitung näitab <strong>Saadetud raamatupidajale</strong>, seejärel <strong>Vastu võetud</strong> või <strong>Tagastatud sulle</strong>.",
+      "Kui see tagastatakse, paranda see ja vali uuesti <strong>Saada raamatupidajale</strong>. <strong>Varasemad esitamised</strong> näitab eelmisi andmeid ja põhjust. Algne fail jääb külge."
+    ],
+    "after": [
+      "Kui Finance ei saa kinnitada, et su kviitung salvestati, vali enne uuesti saatmist <strong>Kontrolli</strong>.",
+      "Raamatupidaja avab <strong>Finance</strong> › <strong>Kviitungid</strong> › <strong>Kontrollitavad kviitungid</strong>, valib <strong>Võta kviitung vastu</strong> või <strong>Saada parandamiseks tagasi</strong> ja kirjutab <strong>Mida tuleb parandada?</strong> Vastuvõetud kviitung ilmub jaotisse <strong>Kviitungid</strong>; <strong>Ava kviitung</strong> avab selle.",
+      "Palgalehtede kohta vaata <financePayroll>Palgaarvestus</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Kontrolli, kas kinnitamata salvestus läks läbi",
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Kuu lõpp</strong> ja vali <strong>Otsi Finance'i toimingut</strong>.",
+      "Sisesta <strong>Toimingu võti</strong> või vali üks loetletud kinnitamata salvestuste võtmetest.",
+      "Vali <strong>Otsi kirjeid</strong>. Finance näitab, millal see salvestati, koos nupuga <strong>Ava kirje</strong>, või ütleb, et toiming pole saadaval."
+    ],
+    "after": [
+      "Nupp ilmub ainult siis, kui sul on meeskonna toimingu taastamise luba. Sul peab olema ka luba kirjet vaadata."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Sobitatud",
+        "meaning": "Kanne on seotud panga väljavõtte reaga."
+      },
+      {
+        "term": "Sobitamata",
+        "meaning": "Kanne pole veel seotud panga väljavõtte reaga."
+      },
+      {
+        "term": "Ootab sisestamist",
+        "meaning": "Kviitung on esitatud, aga kulu pole kantud ega seotud."
+      },
+      {
+        "term": "Tühistatud",
+        "meaning": "Kviitung on tühistatud. See jääb arhiivi."
+      },
+      {
+        "term": "Tähtajal",
+        "meaning": "Ajastatud kanne, mis ootab sinu kandmist või vahelejätmist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Administraator saab eraldi anda ligipääsu kviitungite lisamiseks ja muutmiseks, kulude kandmiseks ja kviitungite tühistamiseks.",
+      "Kui programm või agent soovib kassaraamatut muuta, kinnitab selle inimene: vaata <financeAgents>Xero, agendid ja kinnitused</financeAgents>.",
+      "Raamatute kontrollimiseks panga vastu vaata <financeBank>Pank ja vastavusse viimine</financeBank>."
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Toplu işler ne için kullanılır",
+    "text": [
+      "Toplu iş, bir listeyi öğe öğe baştan sona işler: bir spreadsheet'teki her şirketi araştırmak veya bir dosyadaki her kaydı özetlemek gibi. Tek bir model her öğe için aynı işi yapar ve Nessie her sonucu saklar.",
+      "Menü bu özelliğe <strong>Toplu işler</strong> adını verir. Sayfalarında her birine görev kümesi denir. Bunlar aynı şeydir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Toplu işler</strong> → <strong>Yeni görev kümesi</strong>.",
+      "Belgeler'de bir CSV, TSV, SQLite, JSON veya JSON Lines dosyasını açın, ardından <strong>Diğer dosya işlemleri</strong> → <strong>Toplu İşle ile işle</strong> seçeneğini seçin. Yüklenmiş bir Excel çalışma kitabında <strong>Satırları işle</strong> seçeneğini seçin.",
+      "İlerlemesini ve öğelerini görmek için listedeki bir görev kümesini açın.",
+      "Telefon ve tablet uygulamalarında da Otomasyonlar altında Toplu işler bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "İşi yapacak bir modele ihtiyacınız var: kuruluşunuzun modellerinden biri, kendi model planınızdaki bir model veya Nessie'ye bağlı bir bilgisayardaki yerel bir model. Bkz. <models>Yerel modeller</models>.",
+      "Girdi olarak bir dosya kullanacaksanız önce onu <documents>Belgeler</documents> bölümüne yükleyin.",
+      "Görev kümesi size aittir. Seçtiğiniz ekibe bağlıdır ve yalnızca siz görebilir ve çalıştırabilirsiniz."
+    ]
+  },
+  "create": {
+    "title": "Görev kümesi oluşturun",
+    "steps": [
+      "<strong>Yeni görev kümesi</strong> seçeneğini seçin.",
+      "Ona bir <strong>Ad</strong> ve bir <strong>Hedef</strong> verin.",
+      "<strong>Ortak talimatlar</strong> altında her öğeyle ne yapılacağını, sonucun nasıl görünmesi gerektiğini ve hiçbir şey bulunamadığında bunun nasıl kaydedileceğini yazın.",
+      "İşlemciyi, girdiyi, çıktıyı ve isterseniz sonradan devralacak bir ajanı seçin.",
+      "<strong>Görev kümesi oluştur</strong> seçeneğini seçin. <strong>Taslak</strong> olarak kaydedilir; siz başlatana kadar hiçbir şey çalışmaz."
+    ],
+    "after": [
+      "Görev kümesi tamamlanmamışken değiştirmek için sayfasındaki <strong>Görev kümesini düzenle</strong> seçeneğini açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz; küme öğe içerdikten sonra girdi dosyası değiştirilemez."
+    ]
+  },
+  "processor": {
+    "title": "Her öğeyi kimin işleyeceğini seçin",
+    "terms": [
+      {
+        "term": "İşlemci modeli",
+        "meaning": "Öğeleri tek tek işleyen model. Yerel bir model asla bulut modeline geri dönmez."
+      },
+      {
+        "term": "Araştırma araçları",
+        "meaning": "<strong>Web araştırması yok</strong> veya <strong>İşlemcinin ayarlı araması</strong>. Yerel bir model, bilgisayarında kurulu Ollama araması gerektirir; yoksa iş durur ve bunu söyler."
+      },
+      {
+        "term": "Görev kümeleri arasında paralel istekler",
+        "meaning": "Her görev kümesi bir seferde bir öğe çalıştırır. Bu, aynı işlemciyi aynı anda kaç görev kümesinin kullanabileceğini sınırlar. Varsayılan değer 1'dir."
+      },
+      {
+        "term": "Öğe başına en fazla deneme",
+        "meaning": "Başarısız olan bir öğe, küme durmadan önce kaç kez denenir. Varsayılan 3, en fazla ise 10'dur."
+      }
+    ]
+  },
+  "input": {
+    "title": "Girdiyi seçin",
+    "text": [
+      "<strong>Giriş dosyası</strong> altında bir dosya seçin ya da bunu boş bırakıp öğeleri kendiniz ekleyin. Küme, dosya sonradan değiştirilse bile seçtiğiniz sürümü kullanır."
+    ],
+    "terms": [
+      {
+        "term": "Dosya biçimi",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON veya JSON Lines. Nessie bunu dosyadan kendisi doldurur; yanlış tahmin ettiyse değiştirin."
+      },
+      {
+        "term": "Çalışma sayfası, Tablo ve Kayıt yolu",
+        "meaning": "Kayıtların nerede olduğu: bir çalışma kitabındaki <strong>Çalışma sayfası</strong>, SQLite'taki <strong>Tablo</strong> (zorunlu) veya JSON'daki <strong>Kayıt yolu</strong>. Dosya en üst düzeyde bir liste ise kayıt yolunu boş bırakın."
+      },
+      {
+        "term": "Başlık satırı, İlk satır ve Son satır",
+        "meaning": "Alan adlarının bulunduğu satır, genellikle 1, ve işlenecek aralık. Her şeyi işlemek için ilk ve son satırı boş bırakın."
+      },
+      {
+        "term": "Anahtar alan",
+        "meaning": "İsteğe bağlı. Her kaydı tanımlayan bir alan, örneğin company_id."
+      },
+      {
+        "term": "Giriş alanları",
+        "meaning": "Her öğenin hangi alanları alacağı; her satıra bir tane, <code>name = source field or column number</code> biçiminde. Hepsini eklemek için boş bırakın."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Öğeleri kendiniz ekleyin",
+    "steps": [
+      "Görev kümesini girdi dosyası olmadan oluşturun.",
+      "Sayfasında, hâlâ taslak durumdayken <strong>Öğe ekle</strong> seçeneğini seçin.",
+      "<strong>Öğe talimatları</strong> alanını yazın. <strong>Giriş türü</strong> değerini Metin veya JSON olarak ayarlayın ve öğenin ihtiyacı varsa <strong>Giriş verisi</strong> alanını doldurun.",
+      "Öğe önceki öğelere dayanıyorsa bunları <strong>Ön koşul ekle</strong> altında seçin. Onların sonuçları bu öğeye aktarılır.",
+      "<strong>Öğe ekle</strong> seçeneğini seçin. Öğeler gösterilen sırayla çalışır."
+    ]
+  },
+  "output": {
+    "title": "Sonuçların nereye gideceğini seçin",
+    "text": [
+      "Her sonuç görev kümesinde saklanır. <strong>Sonuçları şöyle kaydet</strong> ayarı, Nessie'nin ayrıca bir dosya yazıp yazmayacağını belirler."
+    ],
+    "terms": [
+      {
+        "term": "Bu görev kümesindeki sonuçlar",
+        "meaning": "Dosya yok. Sonucunu okumak için her öğeyi açın."
+      },
+      {
+        "term": "Belgeler'deki dosyalar",
+        "meaning": "Seçtiğiniz <strong>Çıktı klasörü</strong> içinde bir <strong>Metin</strong> veya <strong>JSON Lines</strong> dosyası."
+      },
+      {
+        "term": "Yeni bir Excel spreadsheet'i",
+        "meaning": "Çıktı klasöründe yeni bir çalışma kitabı. <strong>Sonuç sütunları</strong> altında her satıra bir sütun yazın, <code>column name = result field</code> biçiminde; model bu alanları döndürmelidir."
+      },
+      {
+        "term": "Özgün sütunları koru",
+        "meaning": "Bir Excel girdisinin her satırını yeni çalışma kitabına kopyalar ve bir Araştırma durumu sütunu ile sizin sonuç sütunlarınızı ekler. Bir çalışma sayfası ve başlık satırı gerektirir. Diğer sayfalar, biçimlendirme ve formüller kopyalanmaz; dosyanız değişmez."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Sonuçları bir ajana verin",
+    "steps": [
+      "<strong>Alıcı (isteğe bağlı)</strong> altında bir <strong>Alıcı ajan</strong> seçin.",
+      "İşin devam etmesi gereken <strong>Alıcı sohbet</strong> seçeneğini seçin.",
+      "<strong>Alıcı talimatları</strong> alanını yazın. Küme bittiğinde ajan sonuçları bu talimatlarla birlikte alır."
+    ],
+    "after": [
+      "Küme sayfası teslimi <strong>Gönderilmedi</strong>, <strong>Bekliyor</strong>, <strong>Teslim edildi</strong> veya <strong>Engellendi</strong> olarak gösterir. Engellendiyse sohbeti kontrol edin ve <strong>Teslimi yeniden dene</strong> seçeneğini seçin. Tamamlanan öğeler yeniden çalıştırılmaz. Bir sohbette bulunmak, bir ajanın orada diğerlerinin görmeyebileceği verileri paylaşmasına tek başına izin vermez."
+    ]
+  },
+  "run": {
+    "title": "Başlatın, duraklatın ve iptal edin",
+    "steps": [
+      "<strong>İşlemeyi başlat</strong> seçeneğini seçin. Önce bir dosya içe aktarılır, ardından öğeler tek tek çalışır.",
+      "Tamamlanan öğe sayısını izleyin. <strong>Geçerli öğeyi aç</strong> şu anda çalışanı gösterir, <strong>Yenile</strong> ise en son durumu okur.",
+      "Bir süreliğine durmak için <strong>Görev kümesini duraklat</strong> seçeneğini seçin. Geçerli öğe durur, ardından küme bekler. <strong>Görev kümesini sürdür</strong> devam eder ve tamamlanmış sonuçları korur.",
+      "Kalıcı olarak durmak için <strong>Görev kümesini iptal et</strong> seçeneğini seçin. İptal edilen bir küme sürdürülemez."
+    ],
+    "after": [
+      "Bittiğinde <strong>Kaydedilen çıktıyı aç</strong> dosyayı açar; <strong>Giriş dosyasını aç</strong> ve <strong>Alıcı sohbeti aç</strong> ise sizi diğer iki uca götürür."
+    ]
+  },
+  "items": {
+    "title": "Bir öğeyi yeniden deneyin veya atlayın",
+    "steps": [
+      "<strong>Öğeler</strong> tablosunda öğeyi açın. Durumunu, nedenini, deneme sayısını, girdisini ve varsa sonucunu gösterir.",
+      "Başarısız olduysa veya bir ön koşulu bekliyorsa <strong>Öğeyi yeniden dene</strong> veya <strong>Öğeyi atla</strong> seçeneğini seçin. Yalnızca bir sonraki tamamlanmamış öğe yeniden denenebilir ya da atlanabilir.",
+      "Bir öğe atlandıktan sonra küme duraklatılır. <strong>Görev kümesini sürdür</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Tamamlanmamış bir öğenin talimatlarını, girdisini ve ön koşullarını düzenleyebilirsiniz. Ön koşulu atlanmış bir öğe, siz ön koşullarını değiştirene kadar engelli kalır."
+    ]
+  },
+  "attention": {
+    "title": "Bir küme dikkat gerektirdiğinde",
+    "text": [
+      "Küme sayfası nedenini gösterir. Sorunu düzeltin, ardından kümeyi sürdürün veya öğeyi yeniden deneyin."
+    ],
+    "terms": [
+      {
+        "term": "İşlemci",
+        "meaning": "Çevrim dışı, duraklatılmış veya boş yuvası yok; bağlantısı veya izni değişmiş; ya da öğeyi bitiremedi. Bilgisayarı başlatın veya sürdürün, modeli veya aboneliği yeniden bağlayın ya da işlemciyi yeniden seçin. 30 dakikadan uzun süredir çevrim dışı olan yerel bir işlemci uyarı verir."
+      },
+      {
+        "term": "Cihaz üretimin durduğunu doğrulayamıyor",
+        "meaning": "Bilgisayardaki dolu yuvayı, orada başka bir şey çalışmadan önce çözün."
+      },
+      {
+        "term": "Bu öğe, seçilen modelin bağlamına sığmıyor",
+        "meaning": "Daha az alan seçin veya daha büyük bağlamı olan bir model seçin. Nessie girdiyi kısaltmaz."
+      },
+      {
+        "term": "Model aynı adımları tekrarladı veya kullanamayacağı bir araç istedi",
+        "meaning": "Talimatları ve araştırma ayarını gözden geçirin, ardından öğeyi yeniden deneyin veya atlayın."
+      },
+      {
+        "term": "Son isteğin sonucu kayboldu",
+        "meaning": "Model işi zaten yapmış olabilir. Öğeyi yeniden çalıştırmak güvenliyse yeniden deneyin."
+      },
+      {
+        "term": "Bu öğe yeniden deneme sınırına ulaştı",
+        "meaning": "Öğeyi okuyun, ardından yeniden deneyin veya atlayın."
+      },
+      {
+        "term": "Ollama araması",
+        "meaning": "Bilgisayarda kurun veya reddedilen bir kimlik bilgisini değiştirin. Kota dolduysa sıfırlanmasını bekleyin. Bir yanıt çok büyükse daha dar bir soru sorun."
+      },
+      {
+        "term": "Sonuç spreadsheet ile uyuşmuyor",
+        "meaning": "Sonuç geçerli bir JSON değil, eşlenen bir alan eksik ya da bir değer Excel hücresi için çok uzun. Talimatları veya eşlemeyi değiştirin ya da JSON Lines olarak kaydedin, ardından yeniden deneyin."
+      },
+      {
+        "term": "Girdi veya çıktı kullanılamıyor ya da değişmiş",
+        "meaning": "Erişiminizi veya dosyayı geri yükleyin. Dosyanın kendisi değiştiyse istediğiniz sürümden yeni bir küme oluşturun. Çıktı klasörü yoksa başka bir klasör seçin."
+      },
+      {
+        "term": "Alıcıya ulaşılamadı",
+        "meaning": "Sonuçlar kaydedildi. Ajanın sohbetini ve onları okuma iznini kontrol edin, ardından teslimi yeniden deneyin."
+      },
+      {
+        "term": "Erişiminizin yeniden yetkilendirilmesi gerekiyor",
+        "meaning": "Kuruluşa ve girdiye erişiminizi geri yükleyin, ardından yeniden deneyin."
+      },
+      {
+        "term": "Bu kümeyi bir yöneticiyle gözden geçirin",
+        "meaning": "Bir kayıt veya izin doğrulanamadı. Bir kuruluş yöneticisinin buna bakması gerekir."
+      }
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Küme durumu",
+        "meaning": "<strong>Taslak</strong>, <strong>İçe aktarılıyor</strong>, <strong>Hazır</strong>, <strong>İşleniyor</strong>, <strong>Bekleniyor</strong> (kapasite veya bir bilgisayar için), <strong>Duraklatıldı</strong>, <strong>Dikkat gerekiyor</strong>, <strong>Tamamlandı</strong> veya <strong>İptal edildi</strong>."
+      },
+      {
+        "term": "Öğe durumu",
+        "meaning": "<strong>Bekliyor</strong>, <strong>İşleniyor</strong>, <strong>Tamamlandı</strong>, <strong>Başarısız</strong>, <strong>Atlandı</strong> veya <strong>Bir ön koşul bekleniyor</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir bilgisayarı veya boş bir yuvayı beklemek için geçici bekleme, deneme sayısını tüketmez.",
+      "Harcama hedefleri asla bir sonraki öğeyi durdurmaz veya modeli değiştirmez. Kullanım yine de kaydedilir; kredisi kalmamış bir sağlayıcı ise yanıt veremez.",
+      "Sabit bir dizi farklı adım için bir <workflows>iş akışı</workflows> kullanın."
+    ]
+  }
+}

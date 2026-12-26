@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Čemu je obračun plač",
+    "text": [
+      "Obračun plač hrani, komu plačujete in pod kakšnimi pogoji, sestavi vsak obračun, ga preveri in odobri ter izda plačilne liste. Plačila izvedete iz svoje banke, davčne obrazce pa oddate sami ali prek svojega ponudnika obračuna plač; Nessie ne naredi ne enega ne drugega."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "V svoji ekipi odprite <strong>Finance</strong>. Izberite <strong>Obračun plač</strong> za obračune, <strong>Osebe v obračunu plač</strong> za osebe in pogodbe ter <strong>Čas in odsotnosti</strong> za ure in odsotnosti.",
+      "Vaši lastni plačilni listi, podatki in ure so pod <strong>Finance</strong> › <strong>Moja plača in stroški</strong>.",
+      "Delodajalci, oddelki, pravila odobritve in vloge za obračun plač so v <strong>Finančne nastavitve</strong>, ki jih odprete iz menija Finance ali pod <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Sprejmite pogoje za Finance in preverite, ali imate dostop do Finance: glejte <finance>Finance: začnite tukaj</finance>. Oseba, ki vidi Finance v meniju, še vedno nima dostopa do plač, dokler nima vloge za obračun plač."
+    ]
+  },
+  "setup": {
+    "title": "Nastavite delodajalce in oddelke",
+    "text": [
+      "Potrebujete vlogo <strong>Nastavitev obračuna plač</strong>. Vsak delodajalec je eno podjetje, ki izplačuje ljudi."
+    ],
+    "steps": [
+      "Odprite <strong>Finančne nastavitve</strong> › <strong>Nastavite delodajalce in oddelke</strong> in izberite <strong>Dodaj delodajalca</strong>.",
+      "Izberite <strong>Država</strong> (eno od 27 držav EU ali Združeno kraljestvo), nato <strong>Nadaljuj</strong>. Država delodajalca se pozneje ne more spremeniti; namesto tega dodajte drugega delodajalca.",
+      "Vnesite <strong>Uradno ime</strong>, <strong>Registracija obračuna plač</strong> in <strong>Ponudnik obračuna plač</strong>, nato izberite <strong>Nadaljuj</strong>.",
+      "Nastavite <strong>Cikel izplačila</strong> (mesečno ali tedensko), dan izplačila, kaj se zgodi, <strong>ko dan izplačila pade na vikend</strong>, in datum v polju <strong>Velja od</strong>, nato izberite <strong>Shrani</strong>.",
+      "Znova odprite delodajalca in dodajte oddelke: vnesite <strong>Ime</strong> in <strong>Stroškovno kodo</strong> ter izberite <strong>Dodaj oddelek</strong>. Ko odstranite oddelek, na katerem so osebe, vas Nessie vpraša, kam jih premakniti."
+    ],
+    "after": [
+      "Pod <strong>Finančne nastavitve</strong> › <strong>Obračun plač</strong> vklopite ali izklopite <strong>Odobriti mora druga oseba</strong>, nastavite <strong>Razlika od prejšnjega (%)</strong> in shranite <strong>Redne elemente</strong> (zaslužke, odbitke ali stroške delodajalca, ki jih po imenu dodajate v obračune). Vsak obračun ohrani pravilo odobritve, s katerim se je začel."
+    ]
+  },
+  "roles": {
+    "title": "Vloge",
+    "text": [
+      "Vloge za obračun plač so ločene od vlog za gotovinsko knjigo. Če jo želite dodeliti, odprite <strong>Finančne nastavitve</strong> › <strong>Dostop</strong>, poiščite <strong>Vloge za obračun plač</strong>, izberite <strong>Član ekipe</strong>, označite vloge in izberite <strong>Shrani vlogo</strong>. Za odobritelja izberite še oddelke, ki jih pokriva, ali <strong>Vsi oddelki, vključno z osebami brez oddelka</strong>. Vlogo odstranite tako, da jo odznačite in shranite.",
+      "Vloge lahko dodeljuje skrbnik ekipe, ki mu je bilo dodeljeno pooblastilo za obračun plač, ali skrbnik platforme. Dodelitev vloge za plače lahko tej osebi omogoči, da vidi, koliko plačujete drugim."
+    ],
+    "terms": [
+      {
+        "term": "Skrbnik obračuna plač",
+        "meaning": "Pripravlja obračun plač: osebe, pogodbe in obračune."
+      },
+      {
+        "term": "Odobritelj obračuna plač",
+        "meaning": "Pregleduje in odobri obračune za oddelke, ki so mu dodeljeni."
+      },
+      {
+        "term": "Nastavitev obračuna plač",
+        "meaning": "Nastavlja delodajalce, oddelke, pravila odobritve in redne elemente."
+      },
+      {
+        "term": "Računovodja (samo za branje)",
+        "meaning": "Bere zapise obračuna plač, ne da bi jih spreminjal."
+      }
+    ],
+    "after": [
+      "Ena oseba lahko ima več vlog. Za prenos delovnih listin je potrebno posebno dovoljenje za izvoz."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Če ste edini skrbnik",
+    "text": [
+      "Če ste edini lastnik ali skrbnik ekipe, si lahko dodelite vloge za obračun plač."
+    ],
+    "steps": [
+      "Odprite <strong>Finančne nastavitve</strong> › <strong>Dostop</strong> in pod <strong>Vloge za obračun plač</strong> za člana ekipe izberite <strong>Vi sami</strong>.",
+      "Označite <strong>Skrbnik obračuna plač</strong>, da pripravljate obračune, in <strong>Nastavitev obračuna plač</strong>, da nastavljate delodajalce. Če želite odobriti svoje obračune, označite še <strong>Odobritelj obračuna plač</strong>.",
+      "Izberite <strong>Shrani vlogo</strong>.",
+      "Preden začnete prvi obračun plač, odprite <strong>Finančne nastavitve</strong> › <strong>Obračun plač</strong> in izklopite <strong>Odobriti mora druga oseba</strong>."
+    ],
+    "after": [
+      "Ko je ta nastavitev vklopljena, oseba, ki je obračun pripravila, ga ne more odobriti. Sprememba nastavitve ne spremeni obstoječih obračunov."
+    ]
+  },
+  "people": {
+    "title": "Dodajte osebe, ki jim plačujete",
+    "steps": [
+      "V <strong>Finance</strong> odprite <strong>Osebe v obračunu plač</strong> in izberite <strong>Dodaj osebo</strong>.",
+      "Izberite delodajalca, vnesite <strong>Plačno številko</strong> in <strong>Ime na plačilnih listih</strong>. Če želite, uporabite <strong>Poveži člana ekipe (neobvezno)</strong>, da se lahko prijavi in vidi svoje podatke. Izberite <strong>Dodaj osebo</strong>.",
+      "Na strani osebe izberite <strong>Spremeni plačo ali pogodbo</strong>. Vnesite datum začetka veljavnosti pogojev, delovno mesto, državo, valuto, <strong>Pogostost plačila</strong>, <strong>Osnovna plača na plačno obdobje</strong> in razlog, nato izberite <strong>Shrani pogoje pogodbe</strong>."
+    ],
+    "after": [
+      "Če pozneje popravite ime na plačilnem listu, izberite <strong>Uredi ime na plačilnem listu</strong> in navedite razlog. Plačilni listi, ki so že izdani, ohranijo ime, s katerim so bili izdani.",
+      "Povezan član vidi plačilne liste, dokončane med povezavo. <strong>Spremeni člana ekipe</strong> spremeni povezavo, odstranitev povezave pa konča njegov dostop."
+    ]
+  },
+  "payRuns": {
+    "title": "Obračun plač",
+    "steps": [
+      "V <strong>Obračun plač</strong> izberite <strong>Začni obračun plač</strong> in izberite delodajalca. Preverite predlagane tedenske ali mesečne datume, po potrebi prilagodite obdobje in <strong>Dan izplačila</strong>, nato izberite valuto. Za obračun plač v Združenem kraljestvu preverite še <strong>Datum plačila za davek UK</strong>, ki se uporablja za PAYE.",
+      "Odprite vsako osebo in zabeležite njeno plačo. Izberite <strong>Vnesi zneske ročno</strong> in povejte, od kod so podatki, uporabite <strong>Izračunaj plačo</strong>, kjer lahko Nessie izračuna, ali uvozite zneske iz datoteke. Za redni element izberite <strong>Dodaj redni element plače</strong> in vnesite njegov znesek.",
+      "Odprite <strong>Kaj se je spremenilo</strong>, da primerjate izplačila s prejšnjim dokončanim obračunom za istega delodajalca in valuto, ter <strong>Skupaj</strong> za vmesne vsote po oddelkih. Vidite samo osebe in skupne vsote, do katerih imate dostop.",
+      "Pred odobritvijo vključite vse upravičence ali jih izključite z razlogom: <strong>Za to obdobje plača ni zapadla</strong> ali <strong>Bo izplačano pozneje</strong>, ter dodajte opombo.",
+      "Izberite <strong>Odobri obračun plač</strong> in potrdite, da ste preverili zneske.",
+      "Izberite <strong>Zaključi in izdaj plačilne liste</strong>. S tem se zneski zaklenejo in plačilni listi se izdajo."
+    ],
+    "after": [
+      "Zavihek <strong>Potrebuje pozornost</strong> na strani Obračun plač našteje obračune, ki čakajo na vašo odobritev, odobrene obračune, pripravljene za zaključek, in osebe, ki potrebujejo podatke.",
+      "Za odloženo plačo odprite nadaljnji korak za prvotno obdobje pod <strong>Potrebuje pozornost</strong>. Če plačilni list že pokriva prekrivajoče se datume, ga preglejte, nato izberite <strong>Vnesi preostalo plačo</strong> ali <strong>Potrdi, da plačilni listi pokrivajo vso plačo</strong> in zabeležite razlog."
+    ]
+  },
+  "time": {
+    "title": "Evidirajte ure in odsotnosti",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Čas in odsotnosti</strong> in izberite <strong>Plačno obdobje</strong> ter osebo.",
+      "Za vsak dan vnesite redne ure, dodatne ure ali odsotnost in izberite <strong>Shrani dan</strong>. Urne postavke nastavite z <strong>Urne postavke in čas</strong> v pogodbi osebe.",
+      "Preverite vnose in izberite <strong>Odobri ure za plačilo</strong>."
+    ],
+    "after": [
+      "Za evidenco lastnih ur odprite <strong>Finance</strong> › <strong>Moja plača in stroški</strong> › <strong>Čas in odsotnosti</strong> in izberite <strong>Potrdi moje ure</strong>, ko so popolne. Zavihek se prikaže, kadar zanj obstaja plačno obdobje.",
+      "Plačno obdobje, ki ga je uporabil obračun plač, je zaklenjeno.",
+      "Za nalaganje ur iz datoteke izberite <strong>Uvozi ure</strong> in nato sledite <import>koraki uvoza spodaj</import>. Ujemajte plačno številko, datum in ure ter vsak stolpec dodatnih ur poimenujte po dogovorjeni postavki."
+    ]
+  },
+  "import": {
+    "title": "Uvozite osebe, ure ali zneske plač",
+    "text": [
+      "Prilepite celice ali izberite datoteko CSV, TSV ali XLSX z enim listom v kodiranju UTF-8, s glavami stolpcev. Datoteka lahko vsebuje do 200 vrstic, 32 stolpcev in 256 KiB. Najprej shranite formule kot vrednosti."
+    ],
+    "steps": [
+      "Za osebe in pogodbe odprite <strong>Osebe v obračunu plač</strong> in izberite <strong>Uvozi osebe</strong>. Za zneske iz svojega ponudnika obračuna plač odprite osnutek obračuna plač in izberite <strong>Uvozi zneske</strong>.",
+      "Izberite datoteko ali prilepite celice, nato izberite <strong>Poveži stolpce</strong> in nastavite, kaj vsebuje posamezen stolpec.",
+      "Izberite <strong>Preveri</strong>, popravite ali preskočite vrstice, ki jih Nessie označi, in izberite <strong>Uvozi</strong>. Za vrstico, ki ustvari novo osebo, lahko povežete člana trenutne ekipe."
+    ],
+    "after": [
+      "<strong>Pretekli uvozi</strong> hranijo izvirne datoteke. Uvoz oseb lahko razveljavite, dokler ničesar ne uporablja njegovih zapisov. Zgodovina obračuna navaja njegove uvoze zneskov in ur; izberite <strong>Razveljavi ta uvoz</strong>, dokler so uvedeni vnosi nespremenjeni in je obračun še osnutek."
+    ]
+  },
+  "corrections": {
+    "title": "Popravite napako",
+    "text": [
+      "Izberite glede na to, kaj je bilo narobe: pogoji pogodbe ali zneski v dokončanem obračunu."
+    ],
+    "steps": [
+      "Pri napačnih pogojih odprite osebo pod <strong>Osebe v obračunu plač</strong> in izberite <strong>Popravi napako</strong>. Izberite različico, vnesite pravilne podatke in navedite razlog. Nessie našteje zaklenjene obračune, ki so uporabili stare pogoje; za dokončan obračun izberite <strong>Pripravi popravek</strong>.",
+      "Pri napačnih zneskih odprite dokončan obračun, izberite <strong>Popravi ta obračun</strong>, navedite razlog in izberite <strong>Ustvari popravek</strong>.",
+      "V osnutku popravka vnesite samo razliko, z negativnim zneskom za zmanjšanje postavke, nato ga odobrite in zaključite kot vsak drug obračun."
+    ],
+    "after": [
+      "Prvotni plačilni listi ostanejo, kot so bili izdani. Izberite <strong>Spremenilo se je od datuma</strong> namesto <strong>Popravi napako</strong>, kadar so se pogoji spremenili, a niso bili napačni."
+    ]
+  },
+  "payments": {
+    "title": "Zabeležite, kdo je bil plačan",
+    "text": [
+      "Najprej plačajte iz svoje banke. Nessie ne pošilja denarja."
+    ],
+    "steps": [
+      "Odprite dokončan obračun in zavihek <strong>Plačila</strong>. Če ga potrebujete za banko, izberite <strong>Prenesi seznam plačil</strong>.",
+      "Izberite <strong>Označi kot plačano</strong> in odznačite osebe, ki jim še niste plačali.",
+      "Vnesite datum, oznako računa, ki ste ga uporabili, in sklic za plačilo, če ga imate, nato izberite <strong>Shrani zapis o plačilu</strong>. V ta polja ne vpisujte celotnih številk računov."
+    ],
+    "after": [
+      "Če želite zapis razveljaviti, izberite <strong>Razveljavi „označeno kot plačano“</strong> in navedite razlog. Prvotni zapis ostane v <strong>Zgodovina plačil</strong>. Datum plačila uporablja časovni pas poročanja knjig Finance, ki je UTC, dokler ni nastavljen. Davki in zavarovanja, ki jih dolgujete državi, tukaj niso zabeleženi."
+    ]
+  },
+  "payslips": {
+    "title": "Poiščite svoje plačilne liste",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Moja plača in stroški</strong> › <strong>Plačilni listi</strong>.",
+      "Pod <strong>Potrdite, da ste to vi</strong> izberite <strong>Pošlji kodo</strong> in vnesite šestmestno kodo iz svoje storitve za prijavo, ter kodo iz aplikacije za overjanje, če jo zahteva.",
+      "Odprite obdobje plač, da si ogledate plačilni list, ali izberite <strong>Prenesi plačilni list</strong>."
+    ],
+    "after": [
+      "Zavihek se prikaže, ko so izdani plačilni listi povezani z vašo prijavo. Zaposleni za obračun plač lahko odprejo tuje plačilne liste iz dokončanega obračuna; svoje odpirajo tukaj."
+    ]
+  },
+  "myDetails": {
+    "title": "Preverite svoje podatke za obračun plače",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Moja plača in stroški</strong> › <strong>Moji podatki</strong> in potrdite svojo identiteto.",
+      "Če želite prijaviti spremembo, izberite <strong>Obračunu plač sporočite, da se je nekaj spremenilo</strong>, izberite <strong>Ime na plačilnih listih</strong>, <strong>Davek ali zavarovanje</strong> ali <strong>Nekaj drugega</strong>, zapišite, kakšno naj bo, in dodajte datum, če ga poznate, nato izberite <strong>Pošlji obračunu plač</strong>.",
+      "Izid spremljajte pod <strong>Zahteve za spremembo</strong>. Dokler je zahteva na čakanju, jo lahko <strong>Umaknete</strong>."
+    ],
+    "after": [
+      "Zahtevo lahko bere samo vaša ekipa za obračun plač. Za spremembe bančnega računa ali naslova se obrnite na obračun plač po običajnem varnem kanalu. Zaposleni za obračun plač preglejo zahteve pod <strong>Osebe v obračunu plač</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Kaj Nessie izračuna za posamezno državo",
+    "text": [
+      "Vedno lahko vnesete podatke svojega ponudnika obračuna plač. Nessie ima tudi pravila za izračun za vseh 27 držav EU in Združeno kraljestvo, vendar vsako pokriva en ozek, pogost primer za leto 2026 (davčno leto 2026–27 v Združenem kraljestvu). To, da je država na seznamu, še ne pomeni, da vaš zaposleni ustreza.",
+      "Izračun potrebuje cel koledarski mesec ali cel teden za Irsko in Združeno kraljestvo ter osnovno plačo, ki je celotna bruto gotovinska plača za to izplačilo. Več držav zahteva tudi, da dan izplačila pade v mesec, za katerega se obračunava. Pravila za Združeno kraljestvo upoštevajo redno plačo na teden ali mesec za osebe, ki niso direktorji, in izpuščajo pokojnine, posojila in nepravilna izplačila. Nemška pravila pokrivajo Bavarsko, davčni razred I in enega zdravstvenega zavarovalca."
+    ],
+    "steps": [
+      "Na strani osebe odprite <strong>Podatki o davkih in zavarovanju</strong>, odgovorite na vprašanja za njeno državo, povejte, od kod so podatki, in izberite <strong>Shrani podatke</strong>.",
+      "V osnutku obračuna odprite osebo in pod <strong>Izračunaj plačo</strong> izberite <strong>Predogled izračuna</strong>.",
+      "Preverite zneske in izberite <strong>Uporabi te zneske</strong>. Če Nessie ne more izračunati, pove, zakaj, ali našteje, kaj manjka; ponudnikove zneske vnesite ročno."
+    ],
+    "after": [
+      "Preverite izračunane zneske, preden jih odobrite. Nekatera pravila veljajo samo za del leta 2026. Izračun ni na voljo v popravnem obračunu. Nessie ne pošilja obrazcev niti ne plačuje davčnih organov."
+    ]
+  },
+  "papers": {
+    "title": "Računovodji dajte delovne listine",
+    "text": [
+      "Skrbnik obračuna plač ali računovodja z neomejenim dostopom do izvoza plač lahko na dokončanem obračunu uporabi <strong>Prenesi za računovodjo</strong> ali <strong>Prenesi ZIP obračuna</strong>. Če prenos vključuje vaša lastna izplačila, najprej potrdite svojo identiteto. Za celoten mesec uporabite <strong>Prenesi delovne listine obračuna plač</strong> na strani za konec meseca: glejte <ledger>Glavna knjiga, poročila in konec meseca</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Osnutek",
+        "meaning": "Obračun se pripravlja in njegovi zneski se lahko spremenijo."
+      },
+      {
+        "term": "Odobreno",
+        "meaning": "Odobritelj je podpisal obračun; čaka, da se zaključi."
+      },
+      {
+        "term": "Končano",
+        "meaning": "Plačilni listi so izdani in zneski so zaklenjeni."
+      },
+      {
+        "term": "Potrebuje podatke",
+        "meaning": "Osebi manjkajo pogoji ali zneski."
+      },
+      {
+        "term": "Vneseno ročno",
+        "meaning": "Oseba je vnesla zneske."
+      },
+      {
+        "term": "Izračunal Nessie",
+        "meaning": "Nessie je zneske izračunal iz pravil za državo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Obračun plač pripada izbrani ekipi. Vsaka ekipa ima svoje delodajalce, osebe in obračune.",
+      "Nessie ne premika denarja, ne pošilja obrazcev in ničesar ne vlaga pri organu.",
+      "Hramba evidenc o plačah toliko časa, kot zahteva zakon, je vaša odgovornost; koliko časa to je, vprašajte svojega računovodjo."
+    ]
+  }
+}

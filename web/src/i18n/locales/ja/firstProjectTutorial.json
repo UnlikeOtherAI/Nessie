@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "このチュートリアルでやること",
+    "text": [
+      "カフェの春のメニューを、ボード上で計画します。プロジェクトを1つ、ボードを1つ、チケットを3つ作り、そのうち1つのチケットをエージェントに完了させます。"
+    ],
+    "items": [
+      "組織のオーナーまたは管理者である必要があります（<roles>アクセスのレベル</roles>を参照）。チケットのツールと、それを開始するルールをエージェントに与えられるのは、その人たちだけだからです。",
+      "モデルを選択済みの、ご自身が所有する非公開のエージェントが必要です。<firstAgent>最初のエージェントを作る</firstAgent>を参照してください。非公開と共有の違いについては、<sharing>誰が使えて、誰が変更できるか</sharing>を参照してください。"
+    ]
+  },
+  "project": {
+    "title": "1. プロジェクトとそのボードを作る",
+    "steps": [
+      "<strong>プロジェクト</strong>で、<strong>新しいプロジェクト</strong>を選びます。<strong>プロジェクトを作成する</strong>ダイアログが開きます。",
+      "<strong>名前</strong>に<strong>春のメニュー</strong>と入力し、<strong>プロジェクトを作成</strong>を選びます。プロジェクトが開き、<strong>メインボード</strong>という1つのボードがすでに含まれています。",
+      "<strong>プロジェクト</strong>の一覧で、<strong>春のメニュー</strong>の下にある<strong>New board</strong>を選びます。これは<strong>ボード</strong>の横にあるプラスのボタンです。<strong>New board</strong>ダイアログが開きます。",
+      "<strong>名前</strong>に<strong>春メニュー発表</strong>と入力し、<strong>既定の列で始める</strong>はそのままにして、<strong>ボードを作成</strong>を選びます。新しいボードが開き、<strong>未着手</strong>、<strong>進行中</strong>、<strong>レビュー</strong>、<strong>完了</strong>の列が表示されます。"
+    ]
+  },
+  "tickets": {
+    "title": "2. チケットを3つ追加して、1つを移動する",
+    "steps": [
+      "<strong>春メニュー発表</strong>で<strong>新しいタスク</strong>を選び、<strong>タイトル</strong>に<strong>春の料理を3つ提案</strong>と入力して、<strong>タスクを作成</strong>を選びます。チケットが<strong>未着手</strong>に表示されます。",
+      "同じ方法で、タイトルを<strong>新しい料理の価格設定</strong>と<strong>メニューカードを印刷する</strong>にして、さらに2つ追加します。<strong>未着手</strong>に3枚のカードが並びます。",
+      "カード<strong>新しい料理の価格設定</strong>を<strong>進行中</strong>までドラッグします。カードはそこに残り、そのカードの状態は、その列の状態になります。"
+    ],
+    "after": [
+      "列が何を表すかは、<columns>列</columns>を参照してください。"
+    ]
+  },
+  "agent": {
+    "title": "3. チケットを扱うようエージェントを設定する",
+    "text": [
+      "エージェントは、チケットを使うためのツールと、開始する旨のルールを持つまで、チケットの作業を始めません。"
+    ],
+    "steps": [
+      "<strong>管理</strong> → <strong>エージェント</strong> → <strong>自分のもの</strong>を開き、エージェントを選んでから、<strong>詳細設定</strong> → <strong>アクセス</strong>を選びます。<strong>ツールとアプリ</strong>の、<strong>Projects & tickets</strong>にある<strong>チケットを読む</strong>、<strong>チケットにコメント</strong>、<strong>チケットを移動</strong>をオンにします。切り替えるたびに保存されます。",
+      "<strong>トリガー</strong>タブを選び、次に<strong>トリガーを自分で追加</strong>を選びます。<strong>トリガー名</strong>に<strong>春のメニューのチケット</strong>と入力し、トリガーの種類として<strong>チケットの変更</strong>を選びます。フォームにチケットの設定が表示されます。",
+      "<strong>作業プロジェクト</strong>で<strong>春のメニュー</strong>を、<strong>ボード</strong>で<strong>春メニュー発表</strong>を選びます。<strong>ワークフローの指示</strong>に、次のように書きます。<em>チケットを読んでください。春の料理案を1行ずつ3つ、コメントに書いてください。その後、チケットをレビューに移動してください。</em>次に<strong>トリガーを作成</strong>を選びます。トリガーが<strong>トリガー</strong>タブに表示されます。"
+    ]
+  },
+  "handover": {
+    "title": "4. チケットをエージェントに渡す",
+    "steps": [
+      "<strong>プロジェクト</strong> → <strong>春のメニュー</strong> → <strong>春メニュー発表</strong>に戻り、<strong>春の料理を3つ提案</strong>を開きます。<strong>担当者</strong>で、エージェントを選びます。選ぶとすぐに保存され、作業が始まります。",
+      "同じチケットで、<strong>作業スレッドを開く</strong>を選びます。エージェントが作業している様子が見られ、進捗がそこに投稿されます。"
+    ],
+    "after": [
+      "エージェントとの会話にも、<strong>進行中</strong>の下に<strong>作業開始</strong>カードが表示されます。<started>エージェントがチケットの作業を開始したとき</started>を参照してください。"
+    ]
+  },
+  "check": {
+    "title": "うまくいったか確認する",
+    "text": [
+      "チケットに、3つの料理案を書いた新しいコメントが付き、そのカードが<strong>レビュー</strong>にあれば完了です。そうでない場合は、次を確認します。"
+    ],
+    "items": [
+      "チケットに<strong>この担当割り当てにはトリガーが設定されていません。</strong>と表示される。ルールがないか、別のボードを指定しています。トリガーの<strong>作業プロジェクト</strong>と<strong>ボード</strong>を確認してから、<strong>担当者</strong>でエージェントをもう一度選びます。<trigger>チケットから作業を開始する</trigger>を参照してください。",
+      "エージェントは動いたが、コメントが追加されず、カードも移動されなかった。手順3の3つのツールのスイッチを確認します。<access>使ってよいものを選ぶ</access>を参照してください。"
+    ]
+  },
+  "next": {
+    "title": "次にすること",
+    "items": [
+      "<trigger>チケットから作業を開始する</trigger>：チケットが列に入ったときに作業を開始し、何で完了とするかを選びます。",
+      "<projectCreate>プロジェクトを作成する</projectCreate>：公開範囲、メンバー、設定。",
+      "<knowledge>文書を、チームとエージェントが使える場所に置く</knowledge>。",
+      "<coding>エージェントに、チケットのためのコードを書かせる</coding>。"
+    ]
+  }
+}

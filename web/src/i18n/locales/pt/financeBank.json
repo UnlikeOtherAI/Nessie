@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "A reconciliação mostra que o seu livro de caixa e o banco batem certo. Importa um extrato, associa cada linha a um lançamento registado e fecha o período. Também pode ligar um banco para ver os saldos e as transações recentes."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Finanças</strong> › <strong>Reconciliação bancária</strong>, com os separadores <strong>Linhas sem correspondência</strong>, <strong>Linhas associadas</strong> e <strong>Extratos</strong>.",
+      "A partir de uma conta em <strong>Finanças</strong> › <strong>Contas</strong>, escolha <strong>Reconciliação bancária</strong>.",
+      "<strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Ligações bancárias</strong>, ou o botão <strong>Ligações bancárias</strong> em <strong>Contas</strong> e <strong>Reconciliação bancária</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Adicione a conta no <financeCash>livro de caixa</financeCash>. Associar, importar e ligar um banco exigem a função <strong>Contabilista</strong>; quem só lê pode apenas consultar. Se a sua equipa tiver mais do que um negócio, estas páginas mostram o negócio predefinido."
+    ]
+  },
+  "connect": {
+    "title": "Ligue um banco para ver os saldos",
+    "text": [
+      "Uma ligação é só de leitura. Não acrescenta lançamentos ao seu livro de caixa nem linhas a um extrato, por isso continua a reconciliar com um ficheiro importado."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Ligações bancárias</strong>.",
+      "Escolha <strong>Adicione a sua primeira ligação bancária</strong> ou <strong>Adicionar ligação bancária</strong>.",
+      "Use <strong>Pesquisar países ou bancos</strong>, ou escolha um país ou <strong>Todos os bancos</strong>, e selecione o seu banco.",
+      "Aprove o acesso só de leitura no finAPI. Ao voltar, a tabela mostra o <strong>Banco</strong>, as <strong>Contas ligadas</strong> e o <strong>Estado</strong>.",
+      "Abra a ligação para ver as transações recentes, até 100 dos últimos 30 dias. Escolha <strong>Atualizar dados bancários</strong> para as atualizar."
+    ],
+    "after": [
+      "Os estados são <strong>A aguardar consentimento do banco</strong>, <strong>Ligação de consentimento expirada</strong>, <strong>A verificar o consentimento do banco</strong>, <strong>Ligada</strong> e <strong>A desligar</strong>. A pessoa que iniciou uma ligação pode usar <strong>Continuar no banco</strong> ou <strong>Verificar ligação</strong> para a concluir.",
+      "<strong>Desconectar</strong> interrompe o acesso e remove da sua equipa os saldos e as transações guardados. Exige uma permissão separada, que a função Contabilista não inclui.",
+      "Quando as ligações bancárias não estão configuradas na sua instalação, as Finanças indicam que o fornecedor não está disponível."
+    ]
+  },
+  "import": {
+    "title": "Importe um extrato",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> e escolha <strong>Importar extrato</strong>.",
+      "Escolha a <strong>Conta</strong> e escreva a <strong>Data de fim do extrato</strong> e o <strong>Saldo de fecho do banco</strong>.",
+      "Adicione o <strong>Ficheiro CSV do extrato</strong>, ou escolha <strong>Colar CSV em vez disso</strong>. O ficheiro pode ter até 512 KB e 1.000 linhas, guardado em UTF-8.",
+      "Escolha <strong>Rever importação</strong>. Cada linha fica marcada como <strong>Nova linha</strong> ou <strong>Já guardada</strong>, e os erros são listados. Corrija o ficheiro e volte a rever, se for preciso.",
+      "Escolha <strong>Importar extrato</strong>. As novas linhas aparecem em <strong>Linhas sem correspondência</strong>."
+    ],
+    "after": [
+      "As colunas são <code>reference,date,description,amount</code>, com datas em <code>YYYY-MM-DD</code> e um ponto decimal nos montantes. O dinheiro que entra é positivo e o que sai é negativo.",
+      "Para um período sem movimentos, carregue um ficheiro só com os cabeçalhos das colunas. Use uma data de fim no período aberto que ainda não tenha extrato para essa conta, e o saldo de fecho do extrato anterior, ou o saldo de abertura da conta para o primeiro extrato.",
+      "Se o mesmo ficheiro já estiver guardado, escolha <strong>Ver extrato</strong>."
+    ]
+  },
+  "match": {
+    "title": "Associe as linhas do extrato",
+    "steps": [
+      "Em <strong>Linhas sem correspondência</strong>, abra uma linha. As <strong>Transações elegíveis</strong> são lançamentos na mesma conta com o mesmo montante e sinal.",
+      "Selecione o lançamento e escolha <strong>Associar transação</strong> na janela que se abre.",
+      "Se uma linha cobrir vários lançamentos, como uma transferência e a respetiva comissão, escolha <strong>Combinar transações</strong>. Selecione duas ou mais transações sem correspondência que somem exatamente o valor da linha.",
+      "Escolha <strong>Associar transações selecionadas</strong> e confirme. A linha passa para <strong>Linhas associadas</strong>."
+    ],
+    "after": [
+      "Se nada encaixar, escolha <strong>Abrir Transações</strong> e registe primeiro o lançamento. Para desfazer uma correspondência, abra a linha e escolha <strong>Remover correspondência</strong>. Num extrato fechado, tem de o reabrir primeiro."
+    ]
+  },
+  "close": {
+    "title": "Feche um extrato",
+    "steps": [
+      "Abra o separador <strong>Extratos</strong> e selecione o extrato. Mostra o <strong>Saldo contabilístico</strong>, a <strong>Diferença</strong> e o que ainda não tem correspondência.",
+      "Use <strong>Rever linhas sem correspondência</strong> para tratar o que ficou.",
+      "Quando todas as linhas e todas as transações até à data de fim estiverem associadas e a diferença for zero, escolha <strong>Fechar extrato</strong>. Passa de <strong>Aberto</strong> para <strong>Fechado</strong>."
+    ],
+    "after": [
+      "Se a data de fim ou o saldo de fecho estiverem errados, escolha <strong>Corrigir dados do extrato</strong> e indique um <strong>Motivo</strong>. <strong>Transferir CSV original</strong> dá-lhe o ficheiro que importou."
+    ]
+  },
+  "reopen": {
+    "title": "Reabra um extrato fechado",
+    "steps": [
+      "Abra o extrato fechado mais recente da conta. Reabra primeiro os posteriores.",
+      "Escolha <strong>Reabrir extrato</strong>, escreva um <strong>Motivo</strong> e confirme. Pode agora alterar as correspondências e os lançamentos desse período.",
+      "Feche o extrato outra vez quando estiver de acordo."
+    ],
+    "after": [
+      "O <strong>Histórico do extrato</strong> guarda o que mudou."
+    ]
+  },
+  "history": {
+    "title": "Veja quem alterou uma correspondência",
+    "steps": [
+      "Abra a linha do extrato.",
+      "Abra o <strong>Histórico de correspondências</strong>. Mostra o <strong>Antes</strong> e o <strong>Depois</strong> de cada alteração, o ID do utilizador e a hora.",
+      "Escolha <strong>Ver transação</strong> para abrir um lançamento."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Linha do extrato",
+        "meaning": "Uma linha do ficheiro do banco."
+      },
+      {
+        "term": "Associada",
+        "meaning": "A linha está ligada a um ou mais lançamentos do livro de caixa."
+      },
+      {
+        "term": "Saldo contabilístico",
+        "meaning": "O saldo que o seu livro de caixa mostra na data de fim do extrato."
+      },
+      {
+        "term": "Diferença",
+        "meaning": "A distância entre o saldo de fecho do banco e o saldo contabilístico."
+      },
+      {
+        "term": "Fechado",
+        "meaning": "O período está terminado. As suas correspondências ficam bloqueadas até o extrato ser reaberto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Quando um programa ou agente pede para alterar uma correspondência ou um extrato, uma pessoa aprova: veja <financeAgents>Xero, agentes e aprovações</financeAgents>."
+    ]
+  }
+}

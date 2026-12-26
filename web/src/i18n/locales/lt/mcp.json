@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Suteikti agentui įrankį",
-      "projection": "Serverio prijungimas niekam neatiduoda savo įrankių. Įdiegus egzempliorių, „Nessie“ jį patikrina ir kiekvieną jo skelbiamą įrankį perkelia į įrankių registrą — tai, ką administratorius rodo <code>/admin/advanced/tools</code> — įmontuoti įrankiai, MCP įrankiai, paketų įrankiai ir kompiuterio įrankiai viename sąraše, kiekvienas su savo šaltiniu ir būsena.",
+      "projection": "Serverio prijungimas jo įrankių niekam neperduoda. Įdiegus egzempliorių, Nessie jį patikrina ir kiekvieną jo skelbiamą įrankį įtraukia į įrankių registrą. Savininkai ir administratoriai jį mato skiltyje <strong>Administravimas</strong>, <strong>Išplėstinė</strong>, <strong>Įrankių registras</strong>: įtaisytieji įrankiai, MCP įrankiai, paketo įrankiai ir kompiuterio įrankiai viename sąraše, kiekvienas su savo šaltiniu ir būsena.",
       "status": "Perkeltas įrankis turi vieną iš trijų būsenų: <code>active</code>, <code>pending_review</code> ar <code>disabled</code>. Įrankiai iš bendros srities įdiegimo atkeliauja kaip <code>pending_review</code> ir turi būti patvirtinti tame puslapyje, kol agentas juos pamato; įrankiai iš jūsų pačių <code>user</code> lygmens įdiegimo iš karto aktyvūs, nes vienintelis asmuo, kuriam jie atviri, esate jūs. Peržiūra kartojasi, o ne yra vienkartinė ceremonija: jei vėlesnis patikrinimas nustato, kad įrankio aprašas ar schema pakito, jis grįžta į <code>pending_review</code> ir nebesiūlomas, kol kas nors nepažiūri į pakeitimą.",
       "whoMayCall": "Kurie agentai tuomet gali kviesti aktyvų įrankį, nusprendžiama dviem būdais:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Kitu atveju įrankis pagal numatytuosius nustatymus įjungtas agentams, kurie pasiekia jo lygmenį, o atskiri agentai išjungiami įrankio detalių skydelyje."
       ],
       "grants": "Leidimas nurodo tiksliai vieną veikėją — vaidmenį ar agentą, niekada abu — o atmetimas nugali leidimą. Jungčiai su <code>user</code> lygmeniu klausimas nekyla: bet kuris agentas, su kuriuo tas asmuo kalbasi, gali ją naudoti, ir tik aiškus išjungimas tai sulaiko.",
-      "wrongPlace": "Viena, ko lengva ieškoti netinkamoje vietoje: administravimo <code>/settings/accounts</code> yra <em>prijungtos paskyros</em> — Slack, pašto dėžutės, modelių prenumeratos ir OAuth ryšiai su Linear, Jira, GitHub ir Trello, kurie palaiko išorines lentas. MCP jungtys yra <code>/admin/apps</code>, o jų sukurti įrankiai — <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Jungčių dažnai ieškoma netinkamoje vietoje. <strong>Prijungtos paskyros</strong> jūsų nustatymuose laikomi Slack, pašto dėžutės, modelių prenumeratos ir prisijungimai prie Linear, Jira, GitHub ir Trello, kuriais remiasi išorinės lentos. MCP jungtys yra skiltyje <strong>Apps</strong>, o jų sukurti įrankiai – <strong>Įrankių registre</strong>."
     },
     "approvals": {
       "heading": "Patvirtinimo vartai įrankių kvietimams",
@@ -79,9 +79,8 @@
       "intro": "Yra du skirtingi vartai, ir jie konfigūruojami skirtingai.",
       "items": [
         "<strong>Struktūriniai vartai</strong> yra tam tikrų įmontuotų įrankių savybė ir nekonfigūruojami. Siuntimas laiško iš agento pašto dėžutės ar iš prijungtos, Gmail juodraščio siuntimas, pašto paskyros atjungimas, kalendoriaus įvykio kūrimas, keitimas ar atšaukimas ir naršyklės veiksmas, kuris rašytų į svetainę, prie kurios naršyklė neprisijungusi, — visi šitaip saugomi. Jiems skiriamas 24 valandų langas atsakymui, o ne įprastos 30 minučių.",
-        "<strong>Politikos vartai</strong> ateina iš politikos taisyklių poroje <code>tool</code>/<code>invoke</code>. Taisyklė, leidžianti kvietimą, gali turėti <code>requiresApproval</code>, o be patikrinto patvirtinimo vertinimas grąžina <code>APPROVAL_REQUIRED</code>, o ne vykdo. Taisyklės vertinamos pirmiausia atmetant ir surikiuotos pagal lygmenį."
-      ],
-      "gap": "Kuris administravimo ekranas kuria <code>requiresApproval</code> politikos taisyklę įrankiui — duomenų modelis ir įgyvendinimas abu yra, bet nepavyko patvirtinti ekrano, kuris tokią taisyklę įrašo."
+        "<strong>Politikos vartai</strong> atsiranda iš politikos taisyklių, susijusių su <code>tool</code>/<code>invoke</code> pora. Taisyklė, leidžianti iškvietimą, gali turėti <code>requiresApproval</code>, ir be patvirtinto leidimo vertinimas grąžina <code>APPROVAL_REQUIRED</code>, o ne įvykdo. Taisyklės vertinamos pirmiausia draudimai ir tvarkomos pagal apimtį. Nė vienas Nessie ekranas šio nustatymo nerašo: tokią taisyklę per API prideda platformos operatorius."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra.",
       "audience": "Prijungdami programėlę pasirinkite, kas galės naudoti paskyrą. Pasirinkę tinkintą prieigą galite pridėti žmonių, projektų arba visus projektus. Vėliau prieigą galite keisti programėlės paskyrų kortelėje.",
       "accounts": "Bet kuri programa gali turėti tiek prijungtų paskyrų, kiek reikia, net ir toje pačioje auditorijoje. Prijungdami įveskite pasirenkamą paskyros pavadinimą — pavyzdžiui, Bandomoji arba Veikianti — arba pakeiskite jį vėliau per Redaguoti auditoriją. „Odoo“, „Google Analytics“, „Stripe“ ir „Fermentea“ kiekviena paskyra skiltyje <strong>Accounts</strong> taip pat turi <strong>Basic tools</strong> ir <strong>Full toolset</strong> jungiklį: Basic suteikia agentams kasdienius įrankius, o Full prideda kiekvieną paslaugos dokumentuotą operaciją.",
-      "required": "Kiekvienas narys prie kiekvienos privalomos programėlės prijungia savo paskyrą. Komandos administratoriai gali nustatyti, kad programėlė būtų privaloma komandai, o organizacijos administratoriai – ir organizacijai ar projektui. Prisijungę arba atnaujinę puslapį prie kiekvienos privalomos programėlės pasirinkite „Prijungti“. Mažesni prioriteto numeriai rodomi pirmiau."
+      "required": "Kiekvienas narys prijungia asmeninę paskyrą kiekvienai privalomai programai. Komandos administratoriai gali reikalauti programos komandai. Organizacijos administratoriai gali ją reikalauti ir visai organizacijai ar projektui. Prisijungiant arba atnaujinant pasirinkite Prijungti šalia kiekvienos privalomos programos. Mažesni prioriteto numeriai rodomi pirmi. Žr. <connections>Jungtys</connections>, ką kiekvienas asmuo prijungia ir kur."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ir Slides",
       "purpose": "Prijunkite savo Google paskyrą, kad agentai, su kuriais kalbatės, galėtų dirbti su jūsų Gmail, Google Calendar, Meet, kontaktais, Drive, Docs, Sheets ir Slides. Kiekvieną leidimą pasirenkate patys, o agentai jūsų paskyrą naudoja tik jūsų pačių pokalbiuose.",
       "where": "Nustatymuose pasirinkite <strong>Google</strong>. Skiltyje <strong>Apps</strong> ten taip pat veda Gmail, Google Drive, Google Docs, Google Sheets ir Google Slides: pasirinkite <strong>Connect</strong>, tada <strong>Manage Google services</strong>.",
-      "before": "Naudokite savo Google paskyrą. Google Workspace organizacijoje administratorius nusprendžia, kokius leidimus galima suteikti.",
-      "steps": [
-        "Skiltyje <strong>Permissions</strong> įjunkite, ką agentai gali daryti, pavyzdžiui, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> arba <strong>Add and change rows in your Google Sheets</strong>.",
-        "Pasirinkite <strong>Grant selected permissions</strong> arba <strong>Grant all permissions</strong> visam sąrašui.",
-        "Patvirtinkite leidimus Google sutikimo ekrane. Grįžtate į Nessie, kur jūsų paskyra rodoma sąraše.",
-        "Norėdami vėliau pridėti leidimą, atidarykite paskyrą ir šalia pasirinkite <strong>Grant</strong>. Norėdami sustabdyti vieną neatsijungdami, pasirinkite <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agentai veikia jūsų vardu ir mato tik tai, ką gali atidaryti jūsų Google paskyra. Prieš agentui sukuriant Google dokumentą, pridedant į jį teksto ar keičiant Google skaičiuoklę, Nessie parodo tikslų tekstą arba kiekvieną langelį ir laukia jūsų patvirtinimo. Agentai nekeičia, neperkelia, nebendrina ir netrina failų Drive. Jei agentui reikia leidimo, kurio nesuteikėte, jis įdeda mygtuką į jūsų Google nustatymus pokalbyje su asmeniniu asistentu. Leidimas, pažymėtas <strong>Not available yet</strong>, jūsų Nessie diegime dar neįjungtas; jį valdantis asmuo gali jį įjungti."
+      "more": "Kiekvieną leidimą suteikiate patys, o Nessie paklausia prieš tai, kai agentas rašo į Google Doc ar Google Sheet. Agentai nekeičia, neperkelia, nebendrina ir neištrina failų Drive. Žingsnius, leidimus ir veiksmus, kai kurio leidimo trūksta, rasite skyriuje <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Du būdai prisijungti",
-      "browser": "Programa, galinti atverti naršyklę — ChatGPT, Claude, Claude Code, Codex —, naudoja MCP autorizacijos profilį: OAuth 2.1 su PKCE (S256), dinamine kliento registracija adresu <code>POST /mcp/oauth/register</code>, atnaujinimo žetonais ir resursų nuorodomis. Programa nukreipia asmenį į <code>/settings/security</code>; jis pasirenka, ką ji gali daryti ir kurias jo komandas pasiekia, o naršyklė grįžta į programą su kodu. Jos prieigos žetonas galioja valandą, o kiekvienas atnaujinimo žetonas veikia tik vieną kartą; jungtis galioja, kol ji panaikinama arba 90 dienų nenaudojama.",
+      "browser": "Programa, galinti atverti naršyklę (ChatGPT, Claude, Claude Code, Codex), naudoja MCP autorizacijos profilį: OAuth 2.1 su PKCE (S256), dinaminę kliento registraciją adresu <code>POST /mcp/oauth/register</code>, atnaujinimo žymenis ir resursų nurodymus (resource indicators). Programa nukreipia asmenį į jo <strong>Saugos</strong> nustatymus, jis pasirenka, ką programa gali daryti ir kurias jo komandas pasiekia, ir naršyklė grįžta į programą su kodu. Jos prieigos žetonas galioja valandą, o kiekvienas atnaujinimo žymuo veikia tik kartą; jungtis galioja, kol ji panaikinama arba 90 dienų nenaudojama.",
       "device": "Komandinės eilutės agentas nevaldo naršyklės ir negali priglobti grįžtamojo URL, todėl jis susieja naudodamas įrenginio autorizacijos suteikimą (RFC 8628).",
       "steps": [
         "Agentas kviečia <code>POST /mcp/auth/device</code> su <code>clientName</code> ir <code>scopes</code>, kurių nori. Gauna <code>device_code</code>, trumpą <code>user_code</code>, <code>verification_uri</code> ir <code>verification_uri_complete</code> su kodu jau užklausoje, taip pat apklausos <code>interval</code> ir <code>expires_in</code>. Jis išspausdina URI.",
-        "Asmuo, prisijungęs, atveria tą URI <code>/settings/security</code>. Jis mato, kuris agentas klausia, kieno paskyra jis veiks, iki kada, ir tiksliai, ką jis galės daryti — ir pasirenka <strong>Leisti</strong> arba <strong>Neleisti</strong>.",
+        "Asmuo, prisijungęs prie Nessie, atveria tą URI savo <strong>Saugos</strong> nustatymuose. Jis mato, kuris agentas prašo, kieno paskyros vardu dirbtų, iki kada ir tiksliai ką galėtų daryti, ir pasirenka <strong>Leisti</strong> arba <strong>Neleisti</strong>.",
         "Agentas apklausia <code>POST /mcp/auth/token</code> su <code>deviceCode</code>, laikydamasis <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ir <code>access_denied</code>. Sėkmės atveju gauna <code>{ access_token, token_type, scope, expires_at }</code>. Agentas, pradėjęs su <code>\"refresh\": true</code>, taip pat gauna <code>refresh_token</code> ir <code>expires_in</code>, atnaujina per tą patį maršrutą ir išlaiko jungtį, kol ji naudojama."
       ],
-      "humanStep": "Iš pradžių pažymėti visi prašomi leidimai. Atžymėkite šią parinktį, jei norite juos rinktis po vieną, arba pažymėkite visus ir atžymėkite tuos, kurių nenorite suteikti. Pasirinkus leidimus po vieną, iš pradžių nepažymėtas nė vienas leidimas. Vienu ar kitu būdu yra žmogaus žingsnis, nes kredencialas perima asmens teises, todėl asmuo turi pasirinkti jas paskolinti. Čia niekas nekuria prieigos iš nieko. Prisijungimą visai organizacijai galima išjungti <code>/admin/security?tab=programs</code>, ir tas atsakymas tikrinamas, kai kas nors leidžia jungtį, o ne tada, kai agentas ją pradeda."
+      "humanStep": "Jei programa neprašo tvirtinimo leidimų, pažymėtas <strong>Visi prašomi leidimai</strong>. Atžymėkite jį, kad pasirinktumėte leidimus po vieną, pradedant nuo tuščio sąrašo. Jei programa prašo ir tvirtinimo leidimų, šio langelio nerodoma: kiekvienas leidimas išvardytas, tvirtinimo leidimai atžymėti, o kiti pažymėti. <strong>Pažymėti visus</strong> ir <strong>Išvalyti visus</strong> keičia visus leidimus, išskyrus tvirtinimo leidimus. Abiem atvejais reikalingas žmogaus veiksmas, nes prisijungimo duomenys paveldi asmens teises, todėl asmuo turi pasirinkti, ar jas suteikti. Čia niekas neatsiranda iš nieko. Jungtį visai organizacijai galima išjungti skiltyje <strong>Administravimas › Sauga › Nessie MCP</strong>, ir tas atsakymas tikrinamas, kai kas nors leidžia jungtį, o ne tada, kai agentas ją pradeda."
     },
     "discovery": {
       "heading": "Atradimas",
@@ -406,7 +398,9 @@
         "mailWrite": "Pašto tvarkymas tose dėžutėse, juodraščiai ir veiksmai su laišku",
         "mailSend": "Siuntimas iš tų dėžučių neklausiant kaskart. Kiekvieną laišką galima anuliuoti 15 sekundžių",
         "channelsRead": "Neskaitytų suvestinė, gijos, kanalai ir tiesioginės žinutės",
-        "channelsWrite": "Pokalbių žymėjimas skaitytais ir žinučių skelbimas jūsų vardu"
+        "channelsWrite": "Pokalbių žymėjimas skaitytais ir žinučių skelbimas jūsų vardu",
+        "approvalsRead": "Prašymai, laukiantys jūsų sprendimo komandoje",
+        "approvalsWrite": "Tų prašymų patvirtinimas arba atmetimas jūsų vardu"
       },
       "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
       "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."
@@ -436,6 +430,186 @@
         "Naujienlaiškių ataskaitos yra tik skaitymo. Prieš pristatymą išspręskite naują auditoriją.",
         "Patvirtinti dokumentų publikavimą Nessie. Tokius Finansų veiksmus, kaip pinigų fiksavimas, ataskaitų patvirtinimas, sąskaitų faktūrų išrašymas ar siuntimas, vis tiek reikia atlikti žmogui."
       ]
+    },
+    "sections": {
+      "heading": "Įrankių sritys ir skyriai",
+      "intro": "Nessie sugrupuoja savo MCP įrankius į sritis, o kiekvieną sritį – į skyrius, kad programa įkeltų tik tai, ko jai reikia. Programa išvardija skyrius, perskaito vieną ir paleidžia įrankį iš jo. Įrankio paleidimui reikia toliau nurodyto leidimo, atitinkamos komandos Nessie dalies, jei ji nurodyta, ir jūsų pačių prieigos prie įrašo.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> išvardija sritis, skyrius, ilgesnių darbų vadovus ir dar nesuteiktus leidimus. Ji taip pat gali ieškoti.",
+        "<code>nessie_tool_section_get</code> perskaito vieno skyriaus vadovą ir įrankių pavadinimus arba nurodytų įrankių įvesties formatus.",
+        "<code>nessie_skill_get</code> perskaito skyriaus vadovą arba ilgesnio darbo vadovą su nurodytų įrankių formatais.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> ir <code>nessie_tool_run_delete</code> paleidžia įrankį, priklausomai nuo to, ar jis skaito, keičia ar trina.",
+        "<code>nessie_team_list</code> išvardija prijungtas komandas, o <code>nessie_team_target</code> pateikia vienos iš jų adresą."
+      ],
+      "columns": {
+        "section": "Skyrius",
+        "covers": "Ką apima",
+        "read": "Skaitymui",
+        "change": "Keitimui",
+        "needs": "Reikalinga komandos dalis"
+      },
+      "none": "Nėra",
+      "areas": {
+        "projects": "Projektai",
+        "clients": "Klientus",
+        "admin": "Admin",
+        "computers": "Kompiuteriai",
+        "finance": "Finansai"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projektai ir užduotys",
+          "covers": "Projektai, lentos, užduotys, kontroliniai sąrašai, vertinimai, žymos, tipai, priklausomybės, kokybės parengtumas ir inžinerinės pataisos."
+        },
+        "documents": {
+          "title": "Dokumentai",
+          "covers": "Žinių erdvės, dokumentai, failai, maketai, viešųjų nuorodų bendrinimas ir publikavimo prašymai."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Spreadsheet lapai, intervalai, formulės, langelių paieška, eilutės, stulpeliai ir formatavimas."
+        },
+        "tables": {
+          "title": "Lentelės",
+          "covers": "Komandos lentelės: eilutės, stulpeliai, išsaugoti rodiniai ir CSV ar Excel importas bei eksportas. Rodoma tik tada, kai įjungtos komandos duomenų bazės."
+        },
+        "mail": {
+          "title": "Paštas",
+          "covers": "Prijungtos pašto dėžutės: paieška, skaitymas, tvarkymas, juodraščiai, siuntimas su atšaukimu ir laiškų įkėlimas į Nessie."
+        },
+        "channelsInbox": {
+          "title": "Kanalų gautieji",
+          "covers": "Neskaityti pranešimai, kambariai, tiesioginiai pokalbiai, temos ir paieška; pažymėjimas kaip perskaitytų ir atsakymas."
+        },
+        "calendar": {
+          "title": "Kalendorius",
+          "covers": "Kas užimtas, išvykęs ar laisvas, jūsų darbo valandos ir atostogos, susitikimai ir Nessie kalendoriai."
+        },
+        "clientsInbox": {
+          "title": "Klientai: gautieji",
+          "covers": "Klientų pokalbiai el. paštu, SMS, Facebook, Instagram ir pokalbiuose: atsakymas, vertimas ir pardavimo etapų nustatymas."
+        },
+        "clientsOutbox": {
+          "title": "Klientai: siunčiamieji",
+          "covers": "Peržiūrėkite, redaguokite, planuokite ir siųskite paruoštus el. laiškus bei SMS. Laišką su dokumentu, kuris dar nebendrintas, arba siunčiamą iš privačios pašto dėžutės, siunčia žmogus."
+        },
+        "clientsSignatures": {
+          "title": "Klientai: el. laiškų parašai",
+          "covers": "Bendrovės parašas, jo laukai, narių reikšmės ir pašto dėžučių numatytosios reikšmės."
+        },
+        "clientsContacts": {
+          "title": "Klientai: kontaktai",
+          "covers": "Klientai, kontaktų sąrašai, tapatybės susiejimai ir pasikartojančių įrašų sujungimai."
+        },
+        "clientsCrm": {
+          "title": "Klientai: CRM",
+          "covers": "CRM įrašai, laukai, ryšiai, žurnalai, profiliai, sprendimai ir pasiūlymai."
+        },
+        "clientsImports": {
+          "title": "Klientai: importas",
+          "covers": "Importo šaltiniai, taip pat kontaktų importo paruošimas, susiejimas ir vykdymas."
+        },
+        "clientsFollowups": {
+          "title": "Klientai: tolesni veiksmai",
+          "covers": "Tolesnių veiksmų užduotys klientams."
+        },
+        "clientsOutreach": {
+          "title": "Klientai: sklaida",
+          "covers": "Sklaidos paketai ir pakartotinai naudojami pranešimų šablonai, įskaitant siuntimą ir atšaukimą."
+        },
+        "clientsNewsletters": {
+          "title": "Klientai: naujienlaiškiai",
+          "covers": "Naujienlaiškių kūrimas, siuntimas ir planavimas, taip pat jų auditorija, turtas ir nustatymai."
+        },
+        "clientsForms": {
+          "title": "Klientai: formos",
+          "covers": "Naujienlaiškių prenumeratos formos, svetainės kontaktų formos, prenumeratos ir pateikimai."
+        },
+        "clientsChannels": {
+          "title": "Klientai: kanalai",
+          "covers": "Klientų el. pašto paskyros, Facebook ir Instagram, svetainės pokalbiai, prieiga, agentai ir paslaugos."
+        },
+        "clientsPhone": {
+          "title": "Klientai: telefonas",
+          "covers": "Numerių užsakymas ir pirkimas, kas į juos atsako, skambučių inicijavimas ir perjungimas."
+        },
+        "financeCash": {
+          "title": "Finansai: grynieji pinigai ir kvitai",
+          "covers": "Pinigų judėjimai, kvitai, banko išrašai ir kategorijos."
+        },
+        "financeBilling": {
+          "title": "Finansai: sąskaitos ir faktūravimas",
+          "covers": "Finansų klientai, sąskaitos faktūros, kreditai, PDF, atsiskaitymai ir ginčai. Kai kurioms detalėms taip pat reikia lentos, klientų ar pašto skaitymo leidimo."
+        },
+        "financePayables": {
+          "title": "Finansai: tiekėjų sąskaitos",
+          "covers": "Tiekėjų sąskaitos ir siūlomi jų pakeitimai."
+        },
+        "financeLedger": {
+          "title": "Finansai: pagrindinė knyga ir apskaita",
+          "covers": "Apskaitos įvykiai ir ataskaitos, taip pat siūlomi žurnalo įrašai ir uždarymai."
+        },
+        "financeReports": {
+          "title": "Finansai: ataskaitos ir valiutos kursai",
+          "covers": "Pinigų ataskaitos, eksportai, gautinų sumų grafikai, ataskaitų nustatymai ir valiutų kursai."
+        },
+        "approvals": {
+          "title": "Patvirtinimai",
+          "covers": "Prašymai, laukiantys sprendimo, įskaitant dokumentų publikavimą ir agentų instrukcijų juodraščius. Agentų juodraščiams taip pat reikia <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agentai",
+          "covers": "Agentai ir jų nustatymai, prieiga, kompiuteriai, įgūdžiai, atmintis, kambariai, paleidikliai, pavaldūs agentai ir šablonai."
+        },
+        "builds": {
+          "title": "Dev: kūrimai",
+          "covers": "Kūrimo darbuotojų pajėgumai, eilės vėlavimai ir kūrimo eiga."
+        },
+        "codingSessions": {
+          "title": "Kodavimo sesijos",
+          "covers": "Kodavimo sesijos prijungtuose kompiuteriuose, jų paleidimas ir tvarkymas, modelių nuostatos ir retro pėdsakai."
+        },
+        "website": {
+          "title": "Svetainė",
+          "covers": "Naršyklė, talpinama jūsų komandos registruotoje svetainėje."
+        },
+        "team": {
+          "title": "Komanda",
+          "covers": "Komandos avataro pakeitimas. Jokios apimties nereikia, tik žymės <strong>Pakeisti komandos avatarą</strong> patvirtinimo ekrane."
+        }
+      },
+      "filing": "Kai kurie pakeitimai liečia kitą sritį, ir jiems reikia ir tos srities leidimo: pašto įkėlimas į lentą, dokumentų erdvę ar Finansus ir užduoties sukūrimas iš klientų pokalbio.",
+      "teamAddress": "Programa, kuri turi veikti tik vienoje komandoje, gali naudoti tos komandos adresą: <code>/mcp/teams/</code> ir komandos id tame pačiame serveryje. <code>nessie_team_target</code> jį grąžina, o kitos komandos id čia atmetamas. Komanda turi būti viena iš tų, kurioms jungtis buvo suteikta.",
+      "chatgpt": "<code>/mcp/chatgpt</code> pateikia trumpesnį katalogą Nessie ChatGPT programai. Visi šie adresai priima tik <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Prijunkite programą, kurios prašo agentas",
+    "text": [
+      "Kai agentas, su kuriuo kalbatės, reikia programos, jis gali pokalbyje rodyti kortelę <strong>Prijungti programą</strong>."
+    ],
+    "steps": [
+      "Patikrinkite, kuris agentas prašo ir ką kortelė sako, kad naudos. Tada pasirinkite mygtuką <strong>Prijungti</strong> ir programos pavadinimą.",
+      "Baikite tiekėjo prisijungimą. Jei naršyklė užblokavo langą, pasirinkite <strong>Atidaryti prisijungimą ↗</strong>. Jei programai reikia rakto, įveskite jį ir pasirinkite <strong>Įrašyti ir patikrinti raktą</strong>.",
+      "Jei kortelėje rašoma <strong>Pasirinkite, ką prijungti</strong>, pasirinkite, kurioje organizacijoje agentas turi dirbti."
+    ],
+    "after": [
+      "Jungtis skirta jūsų pačių naudojimui, o kortelę gali naudoti tik tas asmuo, kuris paprašė. Prašymas nustoja galioti po 30 minučių. Norėdami gauti naują kortelę, vėl paprašykite agento. Kortelėje, kurioje rašoma <strong>Nepavyko prisijungti</strong>, siūlomas mygtukas <strong>Bandyti dar kartą</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Pridėkite programą, kurios nėra parduotuvėje",
+    "text": [
+      "Jei tiekėjas jums pateikia nuotolinio MCP serverio adresą, galite jį pridėti patys."
+    ],
+    "steps": [
+      "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Pridėti savo programą</strong>.",
+      "Įklijuokite saugų adresą į <strong>Programos adresas</strong>, jei norite, suteikite <strong>Pavadinimą</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
+      "Nessie patikrina, kaip programa jungiasi, ir prieš sukurdama paskyrą parodo prisijungimo duomenis.",
+      "Pasirinkite <strong>Prijungti sau</strong> arba <strong>Prijungti projektui ar kanalui</strong>, kad nustatytumėte programą bendrai auditorijai, ir baikite prisijungimą."
+    ],
+    "after": [
+      "Pridėkite tik patikimo tiekėjo adresus: agentai, kuriems suteikiate programą, jai gali siųsti informaciją. Bendroje jungtyje naujų galimybių negalima naudoti, kol organizacijos savininkas ar administratorius jų neperžiūrės skirtuke <strong>Tvarkyti</strong> spaudžiant <strong>Peržiūrėti naujas galimybes</strong>."
+    ]
   }
 }

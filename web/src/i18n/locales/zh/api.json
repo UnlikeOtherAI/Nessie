@@ -2,7 +2,7 @@
   "what": {
     "heading": "什么是 API",
     "oneApi": "Nessie HTTP API 返回 JSON。使用这里描述的 routes 和 request formats，用于以 person 身份 sign in 的 integrations。",
-    "versioning": "这里描述的 HTTP routes 使用 <code>/api</code>，没有 version segment。Remote MCP clients 使用 <code>POST /mcp</code> 和其 discovery documents。"
+    "versioning": "大多数路由位于 <code>/api/v1/</code> 之下，后接一个部分名称，例如 <code>tasks</code> 或 <code>knowledge</code>。登录、健康检查以及外部服务的接收端位于 <code>/api</code> 之下，不包含版本段。远程 MCP 客户端使用 <code>POST /mcp</code> 及其发现文档。"
   },
   "baseUrl": {
     "heading": "基础 URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "身份验证",
     "intro": "除一小部分有意公开的路由外，每个请求都在标准请求头中携带访问令牌：",
-    "token": "API 在 sign-in 后发出 short-lived session token。将该 token 作为你的 bearer credential，并按需 renew session。<strong>Access keys</strong> 在 Nessie 中存储 tools 和 integrations 的 secrets。对于 HTTP API access，使用下面的 sign-in flow。",
+    "token": "API 在登录后签发一个短期有效的会话令牌。将该令牌用作你的承载凭证，并按需续期你的会话。没有个人 API 密钥：以你身份行事的程序，会以你的身份登录。Nessie 中的<strong>Access keys</strong>页面保存智能体和工具用于访问其他服务的凭证。它不会为此 API 创建密钥。通过 Webhook 发送事件使用其自己的密钥，参见<hooks>向 Nessie 发送事件</hooks>。",
     "getting": {
       "heading": "获取令牌",
       "session": "<code>POST /api/auth/session</code> 签发一个会话。它会返回访问令牌和调用方的身份信息，并将续期令牌设置为单独的仅 HTTP cookie。",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "并非会话令牌的凭据",
-      "body": "还存在另外两种 Bearer 凭据，且两者都不是通用密钥。语音设备凭据只在语音通话路由上被接受；智能体访问凭据只在 MCP 端点上被接受。在其他任何地方出示这两者之一，都会返回一个点名该凭据的 <code>403</code>，而不会被降级为较弱的会话重试——智能体凭据如何签发，请参阅 <mcp>MCP 与已连接的工具</mcp>。"
+      "body": "语音设备凭证和智能体访问凭证也是承载凭证，两者都不是通用密钥。语音设备凭证只在语音通话路由上被接受；智能体访问凭证只在 MCP 端点上被接受。在其他任何地方出示这两者之一，都会被以 <code>403</code> 拒绝并注明该凭证，而不会降级为较弱的会话重试。关于智能体凭证如何签发，参见<mcp>MCP 与已连接的工具</mcp>。Webhook 有其自己的密钥，且仅可用于<hooks>其接收地址</hooks>。"
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "资源族",
       "prefix": "前缀",
-      "covers": "涵盖范围"
+      "covers": "涵盖范围",
+      "who": "谁可以调用"
     },
     "rows": {
       "agents": {
         "covers": "智能体定义、其频道绑定、对话、待办清单和状态。",
-        "family": "智能体"
+        "family": "智能体",
+        "who": "成员，针对他们可以看到的智能体。更改取决于你对该智能体的权限。"
       },
       "approvals": {
         "covers": "智能体不得单方面执行的操作队列，以及解决这些操作的唯一调用。",
-        "family": "审批"
+        "family": "审批",
+        "who": "被允许对该请求作出决定的成员。"
       },
       "audit": {
-        "covers": "组织的哈希链审计日志，并提供验证端点。仅限所有者和管理员。",
-        "family": "审计"
+        "covers": "组织的哈希链审计记录，并附有验证端点。",
+        "family": "审计",
+        "who": "组织所有者和管理员。"
       },
       "auth": {
         "covers": "登录、续期、登出、当前身份，以及个人自己的会话。",
-        "family": "身份验证"
+        "family": "身份验证",
+        "who": "登录路由是开放的。其余路由依据你自己的登录生效。"
       },
       "calls": {
         "covers": "频道内通话，以及语音助手的会话、转录和设备令牌。",
-        "family": "通话与语音"
+        "family": "通话与语音",
+        "who": "成员，针对他们所在的频道。"
       },
       "channels": {
         "covers": "对话模型：频道包含线程，线程包含消息，回复嵌套在根消息之下。",
-        "family": "频道与线程"
+        "family": "频道与线程",
+        "who": "成员，针对他们可以看到的频道。"
       },
       "connectedTools": {
         "covers": "此实例所调用的 MCP 服务器。请参阅 <mcp>MCP 与已连接的工具</mcp>。",
-        "family": "已连接的工具"
+        "family": "已连接的工具",
+        "who": "成员，在其可以管理的范围内。"
       },
       "cost": {
-        "covers": "令牌与费用核算、预算以及运行耗时；另外还有积分和充值。仅限所有者和管理员。",
-        "family": "成本与用量"
+        "covers": "令牌和费用核算、预算以及运行时长；另外还有套餐、积分和充值。",
+        "family": "成本与用量",
+        "who": "账本：仅平台运营者。计费：已登录的人员，在计费服务允许的范围内。"
       },
       "executors": {
         "covers": "智能体工作所在的电脑、它们的运行环境，以及 Nessie Computer 所连接的频道。",
-        "family": "电脑"
+        "family": "电脑",
+        "who": "与其共享某台电脑的人员。Nessie Computer 使用其自己的凭证进行连接。"
       },
       "health": {
-        "covers": "存活与就绪检查，两者均公开。<code>/api/health/ready</code> 还会检查数据库。",
-        "family": "健康检查"
+        "covers": "存活与就绪状态。<code>/api/health/ready</code> 还会检查数据库。",
+        "family": "健康检查",
+        "who": "任何人。"
       },
       "knowledge": {
         "covers": "带版本的页面与文件空间，包括评论、反向链接和搜索。",
-        "family": "知识库"
+        "family": "知识库",
+        "who": "成员，针对与他们共享的内容。"
       },
       "mail": {
         "covers": "已连接的邮箱、智能体邮箱，以及智能体为人起草、等待对方批准的草稿。",
-        "family": "邮件"
+        "family": "邮件",
+        "who": "邮箱的所有者以及与其共享该邮箱的人员。"
       },
       "organisation": {
-        "covers": "租户、团队和成员资格的管理，包括邀请。",
-        "family": "组织与团队"
+        "covers": "组织、团队和成员资格的管理，包括邀请。",
+        "family": "组织与团队",
+        "who": "成员可以读取其中的部分内容。所有者和管理员负责管理。"
       },
       "projects": {
-        "covers": "工作跟踪：项目下的看板与列、其上的任务，以及对这些任务的迭代。",
-        "family": "项目与看板"
+        "covers": "工作跟踪：项目下的看板和列，以及其中的任务。",
+        "family": "项目与看板",
+        "who": "成员，针对他们可以打开的项目。"
       },
       "runs": {
         "covers": "正在进行的智能体运行：取消、继续、重新开始、绑定到电脑。",
-        "family": "运行"
+        "family": "运行",
+        "who": "能够看到该运行的成员。停止或更改运行需要对其拥有相应权限。"
       },
       "search": {
         "covers": "在所选团队中进行一次搜索，只返回你有权阅读的内容，并说明搜索了哪些范围。",
-        "family": "搜索"
+        "family": "搜索",
+        "who": "成员。"
       },
       "secrets": {
         "covers": "仅可写入的凭据存储（需显式授权），以及分层的配置值。",
-        "family": "密钥与设置"
+        "family": "密钥与设置",
+        "who": "成员，针对其自己的条目。共享条目需要对该团队或智能体拥有相应权限。"
       },
       "triggers": {
         "covers": "用于启动智能体工作的计划和 Webhook，以及它们的触发历史。",
-        "family": "触发器"
+        "family": "触发器",
+        "who": "成员，针对他们可以看到的触发器。更改需要对该触发器拥有相应权限。"
       },
       "uploads": {
         "covers": "先上传文件，然后将返回的 ID 关联到消息。",
-        "family": "上传"
+        "family": "上传",
+        "who": "成员。"
+      },
+      "agentLibrary": {
+        "covers": "智能体商店、智能体模板以及智能体可以使用的技能。",
+        "family": "智能体库",
+        "who": "成员。部分更改需要管理员或平台运营者。"
+      },
+      "workPlanning": {
+        "covers": "已连接的外部看板、目标、批量任务集以及共享看板。",
+        "family": "工作规划",
+        "who": "成员，针对他们可以打开的项目。"
+      },
+      "workflows": {
+        "covers": "工作流定义、安装和运行。",
+        "family": "工作流",
+        "who": "成员。部分更改需要工作流管理权限。"
+      },
+      "events": {
+        "covers": "发布一个具名事件。参见<hooks>向 Nessie 发送事件</hooks>。",
+        "family": "事件",
+        "who": "组织所有者和管理员。"
+      },
+      "policy": {
+        "covers": "策略规则，以及对允许范围的检查。",
+        "family": "访问规则",
+        "who": "规则：平台运营者。检查你自己的访问权限：成员。"
+      },
+      "receivers": {
+        "covers": "接收其他系统投递内容的地址。参见<hooks>向 Nessie 发送事件</hooks>。",
+        "family": "传入的 Webhook",
+        "who": "持有该 Webhook 密钥、签名或秘密地址的任何人。"
+      },
+      "people": {
+        "covers": "个人资料、状态、监督和保护。",
+        "family": "个人",
+        "who": "成员。部分内容仅限本人、其主管或审阅者。"
+      },
+      "clientWork": {
+        "covers": "客户对话、联系人、客户、导入以及发件箱。",
+        "family": "客户",
+        "who": "拥有“客户”权限的成员，在其访问规则允许的范围内。"
+      },
+      "clientChannels": {
+        "covers": "已连接的客户渠道、网站聊天、站点智能体以及提供方设置。",
+        "family": "客户渠道",
+        "who": "对该渠道拥有权限的成员。部分设置需要所有者或管理员。"
+      },
+      "crm": {
+        "covers": "CRM 记录、档案、建议以及 HubSpot 同步。",
+        "family": "CRM 同步",
+        "who": "有权访问这些记录的成员。"
+      },
+      "calendars": {
+        "covers": "Nessie 日历以及已连接的 Google 账户。",
+        "family": "日历与 Google",
+        "who": "连接该账户的人员，以及与其共享日历的人员。"
+      },
+      "phone": {
+        "covers": "号码、短信设置和语音。",
+        "family": "电话与短信",
+        "who": "对该号码拥有权限的成员。购买和设置的权限还会进一步受限。"
+      },
+      "finance": {
+        "covers": "现金、开票、供应商账单、账本、工资和税务。",
+        "family": "财务",
+        "who": "获得财务访问权限的人员。每项操作都会根据其权限进行检查。"
+      },
+      "tables": {
+        "covers": "在已启用的情况下，团队数据库的结构、行、已保存视图和导入。",
+        "family": "团队表格",
+        "who": "成员，针对他们可以读取或更改的表格。"
+      },
+      "models": {
+        "covers": "提供方、模型、路由、级别、个人模型订阅和本地模型。",
+        "family": "AI 模型",
+        "who": "提供方、模型和路由：组织所有者和管理员。订阅：每个人管理自己的订阅。"
+      },
+      "apps": {
+        "covers": "应用商店、应用连接、产品和工具。",
+        "family": "应用和工具",
+        "who": "成员管理自己的连接。共享工具和审批需要所有者或管理员。"
+      },
+      "dashboards": {
+        "covers": "仪表板、小组件及其数据来源。",
+        "family": "仪表盘",
+        "who": "成员，针对与他们共享的仪表板。"
+      },
+      "devSessions": {
+        "covers": "在一台电脑上运行的编码会话和浏览器会话。",
+        "family": "编码与浏览器",
+        "who": "该电脑的所有者以及与其共享该电脑的人员。"
+      },
+      "platform": {
+        "covers": "全部署范围的操作、公告和推送设置。",
+        "family": "平台运营",
+        "who": "平台运营者。"
+      },
+      "publicForms": {
+        "covers": "网站智能体脚本、新闻简报订阅、联系表单和网站聊天。",
+        "family": "公开网站",
+        "who": "网站访客，受各路由自身检查的约束。"
       }
     },
-    "rights": "权限按路由而非按资源族执行。大体而言：审计日志、成本账本、策略规则以及推理控制面，都是面向组织所有者和管理员的界面；而对话、项目、知识库和审批对任何成员开放，并按该成员实际可见的范围收窄。"
+    "rights": "权限按路由执行，而非按类别执行，因此最后一列只是摘要。所选团队是数据边界：已登录的请求只在一个团队内生效，成为组织所有者并不能打开另一个团队的内容。平台运营者是运行本部署的人员，与组织所有者不是同一回事。"
   },
   "examples": {
     "heading": "示例",
@@ -208,6 +328,32 @@
       "created": "新消息返回 <code>201</code>：",
       "replay": "使用相同幂等键的重放会返回 <code>200</code>，附带原始消息以及一个空的 <code>pendingAgentInvites</code>，因为第一次尝试已经完成了该数组所描述的提醒和分发。",
       "refusals": "该路由上有两种拒绝情况值得专门处理。内容超过聊天长度上限时返回 <code>413 MESSAGE_TOO_LARGE</code>，正确的做法是改为将文本作为文件上传。内容在结构上看起来像凭据时返回 <code>422 SECRET_INTERCEPTED</code>——服务器会在消息被存储、分发或记录之前拒绝它，而凭据应当存放在 <code>/api/v1/workflows/secrets</code> 中。"
+    }
+  },
+  "webhooks": {
+    "heading": "向 Nessie 发送事件",
+    "intro": "另一个系统告诉 Nessie 某件事已发生，有三种方式。按接下来应发生的事情来选择：在频道中发布一条消息、启动一个智能体，或触发一个具名事件，任何匹配的触发器都可以对其作出反应。",
+    "channel": {
+      "heading": "发布到频道",
+      "body": "频道 Webhook 是一个秘密地址，它会把你发送的内容作为一条消息发布到某个频道中。它不会唤醒任何智能体。该地址本身就是凭证，因此请妥善保密。在频道的详情中创建它，并阅读<channelDocs>频道 Webhook</channelDocs>中的步骤。",
+      "format": "以 <code>POST</code> 发送 JSON 或纯文本正文，最大 64 KiB。在 JSON 中，消息内容读取自 <code>text</code>、<code>content</code>、<code>message</code> 或 <code>markdown</code>，并可选择附带 <code>title</code>；单条消息最多 8,000 个字符。",
+      "responses": "投递成功时返回 <code>200</code>，并包含 <code>duplicate</code>、<code>messageId</code> 和 <code>ok</code>。重复使用同一个 <code>Idempotency-Key</code>、<code>X-Nessie-Delivery-Id</code> 或 <code>X-GitHub-Delivery</code> 值时，返回 <code>duplicate: true</code>，且不会发布任何新内容。未知地址返回 <code>404</code>，已归档或已删除的频道返回 <code>410</code>，空消息返回 <code>400</code>，其他内容类型返回 <code>415</code>，请求过多返回 <code>429</code>（每个 Webhook 每分钟 60 次，每个发送地址每分钟 600 次）。"
+    },
+    "trigger": {
+      "heading": "通过触发器启动智能体",
+      "body": "智能体上的 Webhook 触发器会在收到投递时启动该智能体。按<automations>智能体自动化</automations>中所述进行设置。有两个接收地址，触发器会使用其中之一。",
+      "key": "没有签名密钥的触发器使用共享地址及其自己的密钥。打开该触发器，在<strong>Webhook 端点</strong>下选择<strong>创建密钥</strong>。密钥只显示一次。将其作为承载令牌发送，或放在 <code>X-Nessie-Trigger-Key</code> 中：",
+      "signed": "带有签名密钥的触发器拥有自己的地址，并且不接受该地址或共享地址上的任何密钥。发送 <code>X-Nessie-Signature</code>，其值为使用签名密钥对请求正文的精确字节计算出的十六进制 HMAC-SHA256。允许使用 <code>sha256=</code> 前缀。通过 API 创建触发器时，可以用 <code>webhookSigningSecret</code> 提供签名密钥，长度为 16 到 2,048 个字符。Sentry 和代码仓库触发器则改为验证其提供方自己的签名。",
+      "address": "使用此处显示的地址，它们以 <code>/api/triggers</code> 开头，位于你的 API 主机上。它们不在 <code>/api/v1</code> 之下。",
+      "accepted": "正文必须是 JSON。投递会先进入队列，并在智能体启动之前以 <code>202</code> 作答：",
+      "dedupe": "为防止重试导致触发两次，请在 <code>X-Nessie-Delivery-Id</code>、<code>X-GitHub-Delivery</code> 或 <code>X-Request-Id</code> 中发送相同的值。重复的请求会返回 <code>existing: true</code>。若不提供其中任何一个，则每个请求都会触发。",
+      "refusals": "拒绝情况：缺少密钥或签名错误返回 <code>401</code>；密钥与任何触发器都不匹配返回 <code>403</code>；带签名的地址没有对应触发器返回 <code>404</code>；触发器不可用或智能体不在任何频道中返回 <code>409</code>；正文不是 JSON 返回 <code>415</code>；请求过多时返回 <code>429</code> 并附带 <code>Retry-After</code>。",
+      "untrusted": "设置为接收来自你不信任的人员或系统输入的触发器，只接受最大 16 KiB 的 JSON 正文，并在其接收队列已满时返回 <code>429</code>。"
+    },
+    "events": {
+      "heading": "发布具名事件",
+      "body": "<code>POST /api/v1/workflows/events</code> 会触发一个事件，系统事件触发器会对其作出反应。它需要会话令牌，且只有组织所有者或管理员可以调用。发送 <code>eventType</code>，并可选择发送 <code>payload</code> 和 <code>dedupeKey</code>。",
+      "responses": "响应为 <code>202</code>，并包含 <code>accepted</code>、<code>eventType</code>、<code>existing</code> 和 <code>source</code>。对同一事件重复使用 <code>dedupeKey</code> 时，返回 <code>existing: true</code>。Nessie 自行触发的事件名称会被拒绝，返回 <code>400 EVENT_NAME_RESERVED</code>。"
     }
   }
 }

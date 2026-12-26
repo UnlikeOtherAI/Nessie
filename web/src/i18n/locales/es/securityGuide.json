@@ -1,0 +1,202 @@
+{
+  "intro": "Usa esta página para ver cómo entran en tu Nessie las personas y los programas, guardar claves secretas, cerrar una sesión que no reconoces y revisar lo que se ha hecho en un equipo.",
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "Abre <strong>Admin</strong> → <strong>Seguridad</strong>.",
+      "Para tus propias claves, programas y sesiones, abre el menú de cuenta → <strong>Tus ajustes</strong> → <strong>Seguridad</strong>."
+    ],
+    "after": [
+      "Todos ven <strong>Claves de acceso</strong>, <strong>Nessie MCP</strong> y <strong>Sesiones activas</strong>. <strong>Inicio de sesión único</strong>, <strong>Registro de auditoría</strong> y <strong>Uso compartido de documentos</strong> son para las personas que gestionan la organización."
+    ]
+  },
+  "signIn": {
+    "title": "Cómo funciona el inicio de sesión",
+    "text": [
+      "Cuando tu Nessie inicia sesión a las personas a través de UnlikeOtherAI, ese servicio gestiona tu contraseña y la verificación en dos pasos, y tú las cambias allí. Una instalación sin él conserva sus propias cuentas, con contraseñas guardadas por Nessie.",
+      "Nessie puede pedirte un código de tu aplicación de autenticación al mostrar una clave guardada. Consulta <showKey>Mostrar o copiar una clave</showKey>. Si no puedes iniciar sesión, consulta <problems>Problemas al iniciar sesión</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Revisa el inicio de sesión único",
+    "text": [
+      "Los propietarios y administradores pueden ver si tu organización inicia sesión a las personas a través de su propio proveedor de identidad. La conexión se configura y cambia en UnlikeOtherAI, no en Nessie."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Seguridad</strong> → <strong>Inicio de sesión único</strong>.",
+      "Lee el estado de cada conexión en <strong>Proveedores de identidad</strong>, y la regla en <strong>Inicio de sesión obligatorio</strong>.",
+      "Para cambiar cualquiera de las dos, el propietario de UnlikeOtherAI de la organización pulsa <strong>Gestionar en UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "El inicio de sesión obligatorio es una de tres reglas: las personas pueden seguir usando otros métodos permitidos, las personas con un dominio de correo de la organización verificado deben usar el inicio de sesión único, o lo deben usar todas las personas de la organización. Una instalación que no usa UnlikeOtherAI no tiene inicio de sesión único de organización."
+    ]
+  },
+  "sessions": {
+    "title": "Cierra la sesión de un dispositivo",
+    "steps": [
+      "Abre <strong>Seguridad</strong> y elige <strong>Sesiones activas</strong>. Enumera los dispositivos con sesión iniciada en tu cuenta y cuándo estuvo activo cada uno por última vez.",
+      "Busca un dispositivo que no uses o no reconozcas, y pulsa <strong>Cerrar sesión</strong>.",
+      "Confirma <strong>¿Cerrar sesión en este dispositivo?</strong> Ese dispositivo queda desconectado de inmediato."
+    ],
+    "after": [
+      "El dispositivo que estás usando aparece marcado como <strong>Este dispositivo</strong>. Para cerrar la sesión de este, usa <strong>Cerrar sesión</strong> en el menú de cuenta."
+    ]
+  },
+  "password": {
+    "title": "Cambia tu contraseña",
+    "text": [
+      "Esto se aplica a las instalaciones que conservan sus propias cuentas. Si la tuya inicia sesión a través de un proveedor de identidad, cambia la contraseña en ese proveedor."
+    ],
+    "steps": [
+      "Abre <strong>Seguridad</strong> → <strong>Sesiones activas</strong> y busca <strong>Contraseña</strong>.",
+      "Escribe tu <strong>Contraseña actual</strong>, después una <strong>Nueva contraseña</strong> de al menos 8 caracteres, y otra vez en <strong>Confirmar nueva contraseña</strong>.",
+      "Pulsa <strong>Cambiar contraseña</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Añade una clave",
+    "text": [
+      "Una clave de acceso es un secreto guardado, como un token para un servicio, que los agentes pueden usar sin que lo pegues en una conversación."
+    ],
+    "steps": [
+      "Abre <strong>Seguridad</strong> → <strong>Claves de acceso</strong> y pulsa <strong>Añadir clave</strong>.",
+      "Escribe una <strong>Clave secreta</strong>, el nombre del secreto: letras mayúsculas, números y guiones bajos, empezando por una letra. Después escribe su <strong>Valor</strong>.",
+      "Si ayuda, añade un <strong>Nombre de usuario</strong>, una <strong>Dirección web</strong> y una <strong>Nota</strong>.",
+      "En <strong>Disponible para</strong>, elige <strong>Solo yo</strong>, <strong>Un proyecto</strong>, <strong>Este equipo</strong> o <strong>Toda la organización</strong>.",
+      "Pulsa <strong>Guardar de forma segura</strong>."
+    ],
+    "after": [
+      "Solo un propietario o administrador de la organización puede guardar una clave para un proyecto, un equipo o la organización. La clave de cualquier otra persona se guarda como suya.",
+      "Para mostrar, copiar o editar una clave, consulta <showKey>Mostrar o copiar una clave</showKey> y <editKey>Editar una clave</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Sabe qué clave se usa",
+    "text": [
+      "La misma clave secreta se puede guardar en más de un nivel. El orden es: organización, equipo, proyecto y, por último, la propia. Gana la más específica.",
+      "Para evitarlo, un propietario o administrador activa <strong>Impedir sustituciones</strong> al guardar una clave compartida. Entonces gana la clave más general, y no se puede añadir debajo de ella una clave nueva con el mismo nombre."
+    ],
+    "items": [
+      "<strong>Origen</strong> muestra <strong>Efectivo</strong> para la clave en uso y <strong>Bloqueado</strong> para la que impide sustituciones.",
+      "Una clave atenuada no es la que está en uso. La columna indica qué la sustituye o la bloquea."
+    ]
+  },
+  "revoke": {
+    "title": "Revoca una clave",
+    "steps": [
+      "Busca la clave en <strong>Claves de acceso</strong> y pulsa <strong>Revocar</strong>.",
+      "Confirma <strong>¿Revocar esta clave?</strong> con <strong>Revocar secreto</strong>. La clave deja de funcionar en todos los lugares donde se usaba."
+    ],
+    "after": [
+      "Puedes revocar tus propias claves. Los propietarios y administradores de la organización pueden revocar las compartidas. Activa <strong>Mostrar revocadas</strong> para ver las claves revocadas y caducadas."
+    ]
+  },
+  "programs": {
+    "title": "Gestiona los programas que inician sesión como tú",
+    "text": [
+      "Un programa como ChatGPT, Claude o un agente de programación puede iniciar sesión como tú a través de Nessie MCP. Funciona con tu acceso. Consulta <connect>Conecta tu agente a Nessie</connect>."
+    ],
+    "steps": [
+      "Abre <strong>Seguridad</strong> → <strong>Nessie MCP</strong>.",
+      "Lee <strong>Programas conectados como tú</strong>: cada programa, si está <strong>Activa</strong>, <strong>Caducada</strong> o <strong>Revocado</strong>, y cuándo caduca.",
+      "Pulsa un programa para ver qué puede hacer, a qué equipos y buzones puede acceder y cuándo se usó por última vez.",
+      "Para terminar su acceso, pulsa <strong>Revocar</strong>."
+    ],
+    "after": [
+      "El acceso dura hasta la fecha indicada, o hasta que se revoque o pasen 90 días sin usarlo.",
+      "Para vincular un agente de línea de comandos, pulsa <strong>Vincular un agente</strong>, introduce el <strong>Código de vinculación</strong> que muestra la herramienta, lee lo que podrá hacer y pulsa <strong>Permitir</strong>. Permítelo solo si acabas de ejecutar esa herramienta tú mismo."
+    ]
+  },
+  "codingSessions": {
+    "title": "Deja que un programa inicie sesiones de programación",
+    "text": [
+      "Esto se ofrece para tu propio programa activo que tiene el permiso <strong>Controlar trabajos de programación</strong>."
+    ],
+    "steps": [
+      "Abre el programa desde <strong>Programas conectados como tú</strong>.",
+      "En <strong>Iniciar sesiones de programación</strong>, elige un <strong>Entorno de T3</strong> y un <strong>Agente de Nessie</strong>.",
+      "Pulsa <strong>Permitir inicios</strong>. Para retirarlo más tarde, pulsa <strong>Revocar</strong> en esa sección."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Controla los programas vinculados de la organización",
+    "text": [
+      "Los administradores de la organización ven <strong>Agentes vinculados a la organización</strong> en la pestaña <strong>Nessie MCP</strong> de Admin. Cada entrada muestra quién figura en <strong>Actúa como</strong> y puede revocarse.",
+      "Si desactivas <strong>Permitir vincular agentes</strong>, no se aprobará ningún programa nuevo. Los programas ya vinculados tampoco pueden actuar en los equipos de la organización mientras esté desactivado."
+    ]
+  },
+  "audit": {
+    "title": "Busca en el registro de auditoría",
+    "text": [
+      "Los propietarios y administradores pueden ver quién hizo qué. El registro muestra el equipo en el que trabajas, junto con las entradas sobre la organización en su conjunto. Para ver otro equipo, cámbiate a él."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Seguridad</strong> → <strong>Registro de auditoría</strong>.",
+      "Acótalo con <strong>Quién</strong>, <strong>Qué</strong>, <strong>Dónde</strong>, <strong>De</strong> y <strong>Para</strong>, y elige <strong>Todas</strong>, <strong>Correcta</strong>, <strong>Rechazado</strong> o <strong>Fallido</strong>.",
+      "Pulsa una entrada para abrirla. <strong>Borrar filtros</strong> vuelve a mostrarlo todo."
+    ],
+    "after": [
+      "<strong>Quién</strong> muestra hasta las 100 personas y programas más activos."
+    ]
+  },
+  "entry": {
+    "title": "Lee una entrada de auditoría",
+    "items": [
+      "<strong>Qué ha pasado</strong>: cuándo, quién, qué, el resultado y el motivo, y el registro, equipo, proyecto o conversación implicados.",
+      "<strong>Detalles</strong>: cualquier otra cosa registrada con la acción.",
+      "<strong>El registro</strong>: el código de la acción, el autor, la solicitud, la dirección IP, el navegador o la aplicación y el número de entrada.",
+      "<strong>Relacionados</strong>: otras entradas de la misma persona, o de la misma acción."
+    ]
+  },
+  "verify": {
+    "title": "Comprueba y exporta el registro de auditoría",
+    "steps": [
+      "Pulsa <strong>Verificar integridad</strong>. Comprueba cada entrada de la organización con la anterior.",
+      "Lee el resultado. Indica que todas las entradas están verificadas, cuántas entradas antiguas son anteriores a la verificación y no se pueden comprobar, o dónde la traza no coincide. Pulsa <strong>Abrir ese registro</strong> para verlo.",
+      "Para guardar una copia, define tus filtros y pulsa <strong>Exportar</strong>. Obtienes un archivo CSV con cada entrada que coincida, o todas si no hay ningún filtro."
+    ],
+    "after": [
+      "Una traza que no coincide significa que una entrada se ha cambiado, eliminado, añadido o movido. Cada exportación también queda registrada en el registro."
+    ]
+  },
+  "sharing": {
+    "title": "Controla el uso compartido de documentos mediante enlaces",
+    "text": [
+      "Un enlace permite a alguien abrir un documento sin iniciar sesión. Está permitido a menos que lo desactives. Para compartir un documento, consulta <shareDocument>Compartir un documento mediante un enlace</shareDocument>."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Seguridad</strong> → <strong>Uso compartido de documentos</strong>.",
+      "Para la organización, activa <strong>Permitir compartir mediante enlaces</strong>. Los equipos lo siguen salvo que elijan otra cosa. Activa <strong>La misma opción para todos los equipos</strong> para impedir que elijan.",
+      "Para el equipo en el que estás, define <strong>Permitir compartir mediante enlaces</strong> en ese equipo.",
+      "Revisa la lista de lo que se comparte mediante enlaces. Pulsa <strong>Dejar de compartir</strong> para cerrar un enlace para todos."
+    ],
+    "after": [
+      "Mientras el uso compartido esté desactivado, los enlaces existentes no se abren."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Sesión",
+        "meaning": "Un dispositivo o navegador con la sesión iniciada."
+      },
+      {
+        "term": "Clave de acceso",
+        "meaning": "Un secreto guardado que Nessie y sus agentes pueden usar."
+      },
+      {
+        "term": "Clave secreta",
+        "meaning": "El nombre de una clave de acceso, usado para decidir cuál tiene prioridad."
+      },
+      {
+        "term": "Programa vinculado",
+        "meaning": "Un programa que has permitido trabajar en Nessie como tú."
+      },
+      {
+        "term": "Rechazado",
+        "meaning": "En el registro de auditoría: alguien intentó algo y no se permitió."
+      }
+    ]
+  }
+}

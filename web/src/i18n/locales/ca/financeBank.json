@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "La conciliació mostra que el llibre de caixa i el banc coincideixen. Importes un extracte, vincules cada línia amb un apunt registrat i tanques el període. També pots connectar un banc per veure’n els saldos i les transaccions recents."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Finances</strong> › <strong>Conciliació bancària</strong>, amb les pestanyes <strong>Línies sense conciliar</strong>, <strong>Línies conciliades</strong> i <strong>Extractes</strong>.",
+      "Des d’un compte, a <strong>Finances</strong> › <strong>Comptes</strong>, tria <strong>Conciliació bancària</strong>.",
+      "<strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Connexions bancàries</strong>, o el botó <strong>Connexions bancàries</strong> a <strong>Comptes</strong> i a <strong>Conciliació bancària</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Afegeix el compte al <financeCash>llibre de caixa</financeCash>. Per conciliar, importar i connectar un banc cal el rol de <strong>Comptable</strong>; un lector només pot mirar. Si el teu equip té més d’una empresa, aquestes pàgines mostren l’empresa predeterminada."
+    ]
+  },
+  "connect": {
+    "title": "Connecta un banc per veure’n els saldos",
+    "text": [
+      "Una connexió és de només lectura. No afegeix apunts al teu llibre de caixa ni línies a un extracte, així que igualment has de conciliar amb un fitxer importat."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Connexions bancàries</strong>.",
+      "Tria <strong>Afegeix la teva primera connexió bancària</strong> o <strong>Afegeix una connexió bancària</strong>.",
+      "Fes servir <strong>Cerca països o bancs</strong>, o tria un país o <strong>Tots els bancs</strong>, i selecciona el teu banc.",
+      "Aprova l’accés de només lectura a finAPI. Quan tornis, la taula mostra el <strong>Banc</strong>, els <strong>Comptes connectats</strong> i l’<strong>Estat</strong>.",
+      "Obre la connexió per veure les transaccions recents, fins a 100 dels darrers 30 dies. Tria <strong>Actualitza les dades bancàries</strong> per actualitzar-les."
+    ],
+    "after": [
+      "Els estats són <strong>Esperant el consentiment del banc</strong>, <strong>Enllaç de consentiment caducat</strong>, <strong>Comprovant el consentiment del banc</strong>, <strong>Connected</strong> i <strong>Desconnectant</strong>. La persona que va iniciar una connexió pot usar <strong>Continua al banc</strong> o <strong>Comprova la connexió</strong> per acabar-la.",
+      "<strong>Desconnecta</strong> atura l’accés i elimina els saldos i les transaccions desats del teu equip. Cal un permís separat que el rol de Comptable no inclou.",
+      "Quan les connexions bancàries no estan configurades a la teva instal·lació, Finances indica que el proveïdor no està disponible."
+    ]
+  },
+  "import": {
+    "title": "Importa un extracte",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Conciliació bancària</strong> i tria <strong>Importa l’extracte</strong>.",
+      "Tria el <strong>Compte</strong> i escriu la <strong>Data de fi de l’extracte</strong> i el <strong>Saldo de cloenda del banc</strong>.",
+      "Afegeix el <strong>fitxer CSV de l’extracte</strong>, o tria <strong>Enganxa un CSV</strong>. El fitxer pot tenir fins a 512 KB i 1.000 files, desat en UTF-8.",
+      "Tria <strong>Revisa la importació</strong>. Cada fila es marca com a <strong>Línia nova</strong> o com a <strong>Ja desada</strong>, i els errors apareixen en una llista. Corregeix el fitxer i torna a revisar-lo si cal.",
+      "Tria <strong>Importa l’extracte</strong>. Les línies noves apareixen a <strong>Línies sense conciliar</strong>."
+    ],
+    "after": [
+      "Les columnes són <code>reference,date,description,amount</code>, amb les dates com a <code>YYYY-MM-DD</code> i un punt decimal en els imports. Els diners que entren són positius i els que surten són negatius.",
+      "Per a un període sense moviments, puja un fitxer amb només les capçaleres de columna. Fes servir una data de fi dins del període obert que encara no tingui extracte per a aquell compte, i el saldo de tancament de l’extracte anterior, o bé el saldo inicial del compte per al primer extracte.",
+      "Si el mateix fitxer ja està desat, tria <strong>Veure l’extracte</strong>."
+    ]
+  },
+  "match": {
+    "title": "Vincula les línies de l’extracte",
+    "steps": [
+      "A <strong>Línies sense conciliar</strong>, obre una línia. <strong>Transaccions elegibles</strong> són apunts del mateix compte amb el mateix import amb signe.",
+      "Selecciona l’apunt i tria <strong>Vincula la transacció</strong> a la finestra que s’obre.",
+      "Si una línia cobreix diversos apunts, com una transferència i la seva comissió, tria <strong>Combina transaccions</strong>. Selecciona dos o més apunts sense conciliar que sumin exactament la línia.",
+      "Tria <strong>Vincula les transaccions seleccionades</strong> i confirma. La línia passa a <strong>Línies conciliades</strong>."
+    ],
+    "after": [
+      "Si no encaixa res, tria <strong>Obre Transaccions</strong> i registra primer l’apunt. Per desfer una coincidència, obre la línia i tria <strong>Elimina la coincidència</strong>. En un extracte tancat l’has de reobrir primer."
+    ]
+  },
+  "close": {
+    "title": "Tanca un extracte",
+    "steps": [
+      "Obre la pestanya <strong>Extractes</strong> i selecciona l’extracte. Mostra el <strong>Saldo comptable</strong>, la <strong>Diferència</strong> i el que encara no està conciliat.",
+      "Fes servir <strong>Revisa les línies sense conciliar</strong> per resoldre el que quedi.",
+      "Quan totes les línies i totes les transaccions fins a la data de fi estiguin vinculades i la diferència sigui zero, tria <strong>Tanca l’extracte</strong>. Passa d’<strong>Obert</strong> a <strong>Tancat</strong>."
+    ],
+    "after": [
+      "Si la data de fi o el saldo de tancament són incorrectes, tria <strong>Corregeix les dades de l’extracte</strong> i indica un <strong>Motiu</strong>. <strong>Descarrega el CSV original</strong> et dona el fitxer que vas importar."
+    ]
+  },
+  "reopen": {
+    "title": "Reobre un extracte tancat",
+    "steps": [
+      "Obre l’últim extracte tancat del compte. Reobre primer els posteriors.",
+      "Tria <strong>Reobre l’extracte</strong>, escriu un <strong>Motiu</strong> i confirma. Ara pots canviar les coincidències i els apunts d’aquell període.",
+      "Torna a tancar l’extracte quan quadri."
+    ],
+    "after": [
+      "<strong>Historial de l’extracte</strong> guarda el que ha canviat."
+    ]
+  },
+  "history": {
+    "title": "Mira qui ha canviat una coincidència",
+    "steps": [
+      "Obre la línia de l’extracte.",
+      "Obre <strong>Historial de coincidències</strong>. Mostra <strong>Abans</strong> i <strong>Després</strong> per a cada canvi, l’ID d’usuari i l’hora.",
+      "Tria <strong>Mostra la transacció</strong> per obrir un apunt."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Línia de l’extracte",
+        "meaning": "Una fila del fitxer del banc."
+      },
+      {
+        "term": "Conciliada",
+        "meaning": "La línia està vinculada a un o més apunts del llibre de caixa."
+      },
+      {
+        "term": "Saldo comptable",
+        "meaning": "El saldo que mostra el teu llibre de caixa a la data de fi de l’extracte."
+      },
+      {
+        "term": "Diferència",
+        "meaning": "La diferència entre el saldo de tancament del banc i el saldo comptable."
+      },
+      {
+        "term": "Tancat",
+        "meaning": "El període ja està acabat. Les seves coincidències queden bloquejades fins que es reobri l’extracte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Quan un programa o agent demana canviar una coincidència o un extracte, una persona ho aprova: vegeu <financeAgents>Xero, agents i aprovacions</financeAgents>."
+    ]
+  }
+}

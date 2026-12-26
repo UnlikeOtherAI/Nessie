@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs savienosiet Claude ar Nessie, izvēlēsities, ko tas drīkst darīt, jautāsiet tam, kādi projekti ir jūsu komandai, un liksiet tam izveidot vienu uzdevumu. Jūs arī atradīsiet, kur to atvienot."
+    ],
+    "items": [
+      "Nessie konts komandā, kurā ir vismaz viens projekts, kura dēli jums ir atļauts mainīt. Ja tādu nav, vispirms izveidojiet <project>savu pirmo projektu</project>.",
+      "Claude konts, kas ļauj pievienot savienotāju. Team vai Enterprise plānā savienotāju visiem pievieno īpašnieks; skatiet <claude>Claude savienošana</claude>.",
+      "Organizācija, kas atļauj savienotas programmas. Tās administratori var <organisation>to izslēgt</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Pievienot Nessie Claude",
+    "steps": [
+      "Claude tīmekļa versijā vai Claude Desktop atveriet Customize › Connectors, izvēlieties Add un izvēlieties pielāgota tīmekļa savienotāja opciju. Claude parāda jaunā savienotāja veidlapu.",
+      "Nosauciet to Nessie, zem šiem soļiem redzamo adresi ievadiet kā URL un izvēlieties Continue. Claude parāda atrastos iestatījumus.",
+      "OAuth klientam izvēlieties Sign in now un Register automatically, pēc tam pabeidziet savienotāja pievienošanu. Jūsu pārlūkprogramma atver Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Atļaut savienojumu Nessie",
+    "steps": [
+      "Ja Nessie jautā, kur pārskatīt savienojumu, izvēlieties <strong>Continue in browser</strong> un, ja prasa, pierakstieties.",
+      "Ja redzat <strong>Kuru komandu vēlaties savienot?</strong>, izvēlieties komandu, kurā ir jūsu projekts. Atveras logs <strong>Connect a program</strong>.",
+      "Pārbaudiet kontu, komandu un adresi, uz kuru atgriezīsieties, un to, ka atļaujās ir <strong>Read boards</strong> un <strong>Change boards</strong>. Pārējās izvēles atstājiet tādas, kādas tās ir.",
+      "Izvēlieties <strong>Allow</strong>. Atgriezīsieties Claude, kuram tagad ir Nessie kā savienotājs."
+    ],
+    "after": [
+      "Atļaujiet savienojumu tikai tad, ja to tikko esat sācis pats. Tad Claude šajā komandā var darīt to, ko var jūsu konts, ekrānā redzamo atļauju robežās."
+    ]
+  },
+  "ask": {
+    "title": "3. Jautājiet par savas komandas darbu",
+    "steps": [
+      "Sāciet jaunu tērzēšanu Claude un nosūtiet „List my Nessie projects”. Ja Claude pirms rīka izmantošanas jautā, atļaujiet to. Atbildē tiek nosaukti projekti, ko redzat šajā komandā."
+    ]
+  },
+  "change": {
+    "title": "4. Liec Claude izveidot uzdevumu",
+    "steps": [
+      "Tajā pašā tērzēšanā nosūtiet „Create a ticket called Book the window cleaner in the Shop refit project”, izmantojot kāda jūsu projekta nosaukumu. Claude pasaka, kuru uzdevumu tas izveidoja.",
+      "Nessie atveriet šā projekta dēli. Jaunais uzdevums ir tur, un jūsu komanda to redz kā jebkuru citu."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Atrodiet, kur to atvienot",
+    "steps": [
+      "Nessie atveriet konta izvēlni, izvēlieties <strong>Jūsu iestatījumi</strong> › <strong>Drošība</strong> un izvēlieties <strong>Nessie MCP</strong>. Sarakstam virsraksts ir <strong>Programmas, pieteiktas kā jūs</strong>.",
+      "Atrodiet sarakstā Claude. <strong>Revoke</strong> tā rindā uzreiz beidz tā piekļuvi, bez jautājuma, tāpēc nospiediet to tikai tad, kad vēlaties atvienot."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai darbojas",
+    "text": [
+      "Uzdevums ir projekta dēlī, un Claude sarakstā <strong>Programmas, pieteiktas kā jūs</strong> parādās kā <strong>Aktīvs</strong>.",
+      "Ja Nessie saka <strong>Šis savienojuma pieprasījums ir beidzies vai jau ir atbildēts.</strong>, apstiprinājuma ekrāns gaidīja vairāk nekā desmit minūtes vai jau tika izmantots. Sāciet no jauna no Claude. Ja Claude saka, ka trūkst atļaujas, atsaukt savienojumu, savienot vēlreiz un atzīmēt šo atļauju. Skatiet <trouble>ja kaut kas noiet greizi</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "Skatiet <can>ko savienota lietotne var darīt</can>.",
+      "Savienojiet <chatgpt>ChatGPT</chatgpt> tā vietā vai papildus.",
+      "<teams>Pievienojiet vēl vienu komandu</teams> savienojumam."
+    ]
+  }
+}

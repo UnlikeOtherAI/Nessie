@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Halten Sie Ihre Lieferanten und ihre Rechnungen an einem Ort, sehen Sie, was fällig ist, und erfassen Sie, was bezahlt wurde. Nessie erfasst Zahlungen, schickt aber kein Geld."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "text": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten und Eingangsrechnungen</strong>. Die Seite trägt die Überschrift <strong>Lieferanten</strong> und hat die Reiter <strong>Lieferanten</strong> und <strong>Rechnungen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Lieferanten anlegen und Rechnungen erfassen braucht die Rolle <strong>Buchhaltung</strong>. Um eine Zahlung zu erfassen, brauchen Sie ein Konto in der Währung der Rechnung: siehe das <financeCash>Zahlungsbuch</financeCash>. Hat Ihr Team mehr als ein Unternehmen, sehen Sie das Standardunternehmen."
+    ]
+  },
+  "suppliers": {
+    "title": "Einen Lieferanten anlegen",
+    "steps": [
+      "Wählen Sie unter <strong>Lieferanten</strong> die Option <strong>Lieferanten hinzufügen</strong>.",
+      "Tragen Sie unter <strong>Namen</strong> einen Namen ein und, wenn Sie möchten, eine <strong>Referenz</strong>. Verwenden Sie eine eindeutige Referenz, um Lieferanten mit gleichem Namen zu unterscheiden.",
+      "Wählen Sie <strong>Lieferanten hinzufügen</strong>. Gibt es ihn schon, wählen Sie <strong>Vorhandenen Lieferanten öffnen</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Eine Rechnung erfassen",
+    "steps": [
+      "Öffnen Sie den Lieferanten.",
+      "Tragen Sie unter <strong>Rechnung speichern</strong> eine <strong>Referenz</strong> ein, die für diesen Lieferanten eindeutig ist, außerdem das <strong>Rechnungsdatum</strong>, das <strong>Fälligkeitsdatum</strong>, die <strong>Währung</strong> und den <strong>Betrag</strong>.",
+      "Um das Original dabei zu behalten, wählen Sie einen <strong>Ursprungsbeleg</strong>: einen, der noch nicht erfasst ist, mit demselben Betrag und derselben Währung, und der diesen Lieferanten oder keinen nennt.",
+      "Wählen Sie <strong>Rechnung speichern</strong>. Die Rechnung erscheint mit ihrem offenen Betrag. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen."
+    ]
+  },
+  "payments": {
+    "title": "Eine Zahlung oder eine Lieferantengutschrift erfassen",
+    "steps": [
+      "Öffnen Sie die Rechnung und wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong>.",
+      "Wählen Sie unter <strong>Zahlungsquelle</strong> die Option <strong>Neue Abbuchung erfassen</strong> und tragen Sie eine Referenz, das Datum, das Konto und den Betrag ein. Das fügt den Geldabfluss Ihrem Zahlungsbuch hinzu. Oder wählen Sie <strong>Erfasste Abbuchung verknüpfen</strong> und dann <strong>Abbuchung suchen</strong>, wenn die Zahlung bereits erfasst ist.",
+      "Speichern Sie sie. Der offene Betrag sinkt. Sie können in Teilbeträgen zahlen.",
+      "Hat Ihnen der Lieferant einen Kredit gewährt, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und tragen eine Referenz, das Datum und einen Betrag bis zum offenen Betrag ein."
+    ],
+    "after": [
+      "Um eine Zahlung zu korrigieren, die Sie hier erfasst haben, entfernen Sie zuerst jede Bankzuordnung aus ihrer Geldbewegung. Wählen Sie dann unter <strong>Rechnungsverlauf</strong> die Option <strong>Zahlungsbuchung stornieren</strong> und geben einen <strong>Stornogrund</strong> und ein Datum in einer offenen Periode an. Das Konto darf nicht archiviert sein. <strong>Lieferantengutschrift stornieren</strong> korrigiert eine Gutschrift.",
+      "<strong>Zahlungsverknüpfung lösen</strong> entfernt eine verknüpfte Abbuchung von der Rechnung. Der Rechnungssaldo steigt wieder, und die Geldbewegung bleibt bestehen. <strong>Geldbewegung öffnen</strong> führt Sie dorthin."
+    ]
+  },
+  "void": {
+    "title": "Eine Rechnung stornieren",
+    "steps": [
+      "Stornieren oder lösen Sie zuerst jede Zahlung und stornieren Sie jede Gutschrift auf der Rechnung.",
+      "Wählen Sie <strong>Lieferantenrechnung stornieren</strong>, tragen den <strong>Stornogrund</strong> und das <strong>Datum</strong> ein und bestätigen."
+    ],
+    "after": [
+      "Die Rechnung, ihr Ursprungsbeleg und ihr Verlauf bleiben erhalten."
+    ]
+  },
+  "unpaid": {
+    "title": "Sehen, was fällig ist",
+    "steps": [
+      "Öffnen Sie den Reiter <strong>Rechnungen</strong>. <strong>Offene Rechnungen</strong> sind nach Fälligkeitsdatum sortiert.",
+      "Filtern Sie nach dem <strong>Fälligkeitsdatum</strong> mit <strong>Von</strong> und <strong>Bis</strong>. <strong>Offener Betrag</strong> zeigt die Summe je Währung in diesem Zeitraum.",
+      "Wählen Sie eine Rechnung, um sie zu öffnen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Offener Betrag",
+        "meaning": "Was auf einer Rechnung noch zu zahlen ist."
+      },
+      {
+        "term": "Lieferantengutschrift",
+        "meaning": "Ein Betrag, den der Lieferant von dem abzieht, was Sie schulden."
+      },
+      {
+        "term": "Erfasste Abbuchung",
+        "meaning": "Geldabfluss, der bereits in Ihrem Zahlungsbuch steht."
+      },
+      {
+        "term": "Ursprungsbeleg",
+        "meaning": "Das abgelegte Original des Belegs zur Rechnung."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Wenn ein Programm oder ein Agent einen Lieferanten oder eine Rechnung ändern möchte, genehmigt ein Mensch das: siehe <financeAgents>Xero, Agenten und Freigaben</financeAgents>."
+    ]
+  }
+}

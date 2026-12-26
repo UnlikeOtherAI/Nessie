@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Mihin vaatimustenmukaisuutta ja rekistereitä käytetään",
+    "text": [
+      "<strong>Vaatimustenmukaisuus ja rekisterit</strong> pitää yritystesi ilmoitusajat yhdessä luettelossa, muistuttaa tiimiä ennen eräpäiviä ja kirjaa muutokset virallisiin yritysrekistereihin. Se ei valmistele tai lähetä ilmoituksia."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Valitse <strong>Talous</strong>-valikosta <strong>Vaatimustenmukaisuus ja rekisterit</strong>.",
+      "Liiketoimintayksiköiden luettelosta kohdassa <strong>Talousasetukset</strong> › <strong>Liiketoimintayksiköt</strong> sekä Talouden yleiskatsauksen yrityksen valitsimesta voit avata sivun yhdelle yritykselle."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Lisää ensin yrityksesi maan, rekisterinumeron ja ALV-rekisteröinnin kanssa: katso <finance>Talous: aloita tästä</finance>. Kuka tahansa, jolla on pääsy kassakirjaan, voi lukea tämän sivun. Lisääminen, luominen tai muuttaminen vaatii roolin <strong>Kirjanpitäjä</strong> tai vastaavan oikeuden."
+    ]
+  },
+  "deadlines": {
+    "title": "Luo yrityksen määräajat",
+    "steps": [
+      "Valitse välilehdellä <strong>Määräajat</strong> yksi yritys kohdassa <strong>Suodata liiketoimintayksiköllä</strong>.",
+      "Valitse <strong>Verovuosi</strong> (2025, 2026 tai 2027).",
+      "Valitse <strong>Luo kalenteri vuodelle 2026</strong> ja vaihda 2026 omaan vuoteesi."
+    ],
+    "after": [
+      "Nessie luo määräajat yrityksen maan, tyypin, ALV-rekisteröinnin ja tilikauden perusteella ja alkaa seurata sen pääasiallista kansallista rekisteriä. Tarkista päivämäärät kirjanpitäjäsi kanssa: ne tulevat Nessien sääntöluettelosta, ja oma tilanteesi voi poiketa, esimerkiksi jatkoajan vuoksi.",
+      "Saman vuoden luominen uudelleen säilyttää päivämäärät, jotka muokkasit."
+    ]
+  },
+  "add": {
+    "title": "Lisää oma määräaika",
+    "steps": [
+      "Valitse <strong>Lisää muistutus tai määräaika</strong>.",
+      "Kirjoita <strong>Liiketoimintayksikkö</strong>, <strong>Otsikko</strong>, <strong>Viranomainen</strong> ja <strong>Eräpäivä</strong>. Valitse <strong>Luokka</strong>, <strong>Vientimuoto</strong> ja <strong>Toistuvuus</strong>, ja lisää muistiinpanot, jos haluat.",
+      "Kohdassa <strong>Muistutus päiviä ennen (pilkulla erotettuna)</strong> säilytä 30, 14, 7, 3, 1 tai kirjoita enintään 12 lukua väliltä 0–365.",
+      "Valitse <strong>Tallenna määräaika</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Muuta päivää tai merkitse ilmoitus tehdyksi",
+    "steps": [
+      "Siirtääksesi päivän tai muuttaaksesi sen muistutuksia valitse <strong>Muuta päivää ja muistutuksia</strong>, kirjoita uusi <strong>Eräpäivä</strong> ja <strong>Muutoksen syy</strong> ja valitse sitten <strong>Tallenna muutokset</strong>.",
+      "Kun ilmoitus on tehty, valitse <strong>Merkitse lähetetyksi</strong>."
+    ],
+    "after": [
+      "Muutettu määräaika näyttää sekä uuden päivänsä että lakisääteisen päivänsä. <strong>Merkitse lähetetyksi</strong> kirjaa sen vain Nessieen, pysäyttää sen muistutukset eikä sitä voi perua tällä sivulla. Jos haluat säilyttää itse ilmoituksen todisteena, liitä se tiketistä kuukauden lopetus -sivulla: katso <ledger>Pääkirja, raportit ja kuukauden lopetus</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Muistutukset",
+    "text": [
+      "Muistutuspäivinä Nessie lähettää hälytyksen tiimin jäsenille, jotka voivat käyttää Taloutta. Valitse hälytys avataksesi kyseisen yrityksen määräajat."
+    ]
+  },
+  "registers": {
+    "title": "Seuraa kansallista rekisteriä",
+    "steps": [
+      "Avaa <strong>Kansalliset rekisterit</strong> ja valitse <strong>Seuraa rekisteriä</strong>.",
+      "Valitse <strong>Liiketoimintayksikkö</strong> ja kirjoita sen <strong>Ulkoinen yritystunnus</strong>, eli sen numero kyseisessä rekisterissä.",
+      "Valitse <strong>Seurantatila</strong> ja sitten <strong>Tallenna seuranta</strong>."
+    ],
+    "after": [
+      "Nessie voi tarkistaa itse Tšekin ARES-rekisterin, Britannian Companies House -rekisterin, Ranskan Annuaire des Entreprises -palvelun ja Suomen PRH:n (<strong>Automaattinen rajapinta</strong>) noin kuuden tunnin välein. <strong>Tarkista nyt</strong> tarkistaa heti. Muille maille käytä <strong>Avaa portaali</strong> -painiketta, hae yritys ja valitse <strong>Kirjaa rekisteritarkistus</strong>, jolla kirjaat laillisen nimen, tilan, ALV-tilan ja seuraavat eräpäivät. Jos automaattinen tarkistus epäonnistuu, kirjaa se käsin samalla tavalla."
+    ]
+  },
+  "changes": {
+    "title": "Tarkista rekisterimuutokset",
+    "text": [
+      "Kun tarkistus eroaa edellisestä, se näkyy kohdassa <strong>Viimeisimmät rekisterimuutokset</strong> merkittynä <strong>Tarvitsee tarkistusta</strong> -merkinnällä, vanhan ja uuden arvon kanssa. Yrityksen ensimmäinen tarkistus luettelee kaikki löydetyt arvot.",
+      "Nessie soveltaa muutoksen heti: se päivittää yrityksen laillisen nimen ja ALV-tiedot sekä tilinpäätösten ja vahvistusilmoitusten eräpäivät. <strong>Kuittaa</strong> vain merkitsee, että olet nähnyt muutoksen, joten tarkista yritys ja sen määräajat ja korjaa virheet."
+    ]
+  },
+  "catalogue": {
+    "title": "Katso, mitä kukin maa vaatii",
+    "text": [
+      "Välilehti <strong>28 maan vientitiedot</strong> luettelee 27 EU-maasta ja Yhdistyneestä kuningaskunnasta verohallinnon, ilmoitukset niiden muodon, tiheyden ja eräpäivä-säännön kanssa sekä viralliset rekisterit linkkeineen kuhunkin portaaliin. Valitse maa kohdasta <strong>Maa</strong> nähdäksesi vain yhden. Nimet ja säännöt ovat englanniksi.",
+      "Luettelo on vain viite. Se ei luo eikä lataa ilmoitustiedostoja. Sen tekee kirjanpitäjäsi tai ilmoitusohjelmasi."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Myöhässä olevat määräajat",
+        "meaning": "Avoimet määräajat, joiden päivä on mennyt."
+      },
+      {
+        "term": "Eräpäivä 30 päivän sisällä",
+        "meaning": "Avoimet määräajat, jotka tulevat seuraavan kuukauden aikana."
+      },
+      {
+        "term": "Tarkistamattomat muutokset",
+        "meaning": "Rekisterimuutokset, joita kukaan ei ole kuitannut."
+      },
+      {
+        "term": "Aktiiviset seurannat",
+        "meaning": "Rekisterit, joita seurataan."
+      },
+      {
+        "term": "Lähetetty",
+        "meaning": "Joku on merkinnyt ilmoituksen tehdyksi."
+      },
+      {
+        "term": "Synkronoitu rekisteristä",
+        "meaning": "Päivä tuli rekisteritarkistuksesta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Määräajat ja rekisterit kuuluvat valittuun tiimiin, ja kukin liittyy yhteen yritykseen.",
+      "Nessie ei jätä ilmoituksia, eikä muistutus takaa, että määräaikaluettelo on täydellinen."
+    ]
+  }
+}

@@ -8,17 +8,23 @@
   "where": {
     "title": "Hol található",
     "items": [
-      "Nyissa meg a <strong>Csatornák</strong> részt. A <strong>Beérkezett</strong> a menü első szakasza, a <strong>Csillagozott</strong>, <strong>Projektek</strong>, <strong>Csatornák</strong> és <strong>Közvetlen üzenetek</strong> felett.",
+      "Nyissa meg a <strong>Csatornák</strong> menüpontot. A <strong>Beérkezett</strong> a menü első része, a <strong>Csillagozott</strong>, a <strong>Projektek</strong>, a <strong>Megosztott csatornák</strong> és a <strong>Közvetlen üzenetek</strong> fölött.",
       "A <strong>Szálak</strong> és az olvasatlan üzenetek már a <strong>Beérkezett</strong> részben vannak, nem külön sorokban a menü tetején. A levelekre, szálakra és olvasatlanokra mutató régi linkek ott nyílnak meg.",
-      "A <strong>Saját beállítások</strong> → <strong>Csatlakoztatott fiókok</strong> vagy az <strong>Adminisztráció</strong> → <strong>E-mail-címek</strong> alatt válassza a <strong>Levelek megnyitása</strong> lehetőséget."
+      "A <strong>Saját beállítások</strong> → <strong>Csatlakoztatott fiókok</strong> vagy az <strong>Adminisztráció</strong> → <strong>E-mail-címek</strong> alatt válassza a <strong>Levelek megnyitása</strong> lehetőséget.",
+      "Miután egy postafiók csatlakoztatva van, ugyanez a levelezés a <clients>Clients</clients> › <strong>Postafiókok</strong> › <strong>Összes</strong> alatt is megjelenik."
     ]
   },
   "connect": {
     "title": "E-mail-fiók csatlakoztatása",
+    "text": [
+      "Indulhat az <strong>Az Ön beállításai</strong> → <strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> → <strong>Postafiók csatlakoztatása</strong> útvonalon, vagy a <strong>Clients</strong> › <strong>Postafiókok</strong> menüből a <strong>Postafiók csatlakoztatása</strong> gombbal. Amíg nincs csatlakoztatott postafiók, az <strong>E-mail csatlakoztatása</strong> a <strong>Csatornák</strong> alatti <strong>Beérkezett</strong> részben is megjelenik."
+    ],
     "steps": [
-      "A <strong>Beérkezett</strong> mellett nyomja meg a <strong>+</strong> gombot, és válassza a <strong>Postafiók csatlakoztatása</strong> lehetőséget.",
-      "Válasszon Gmailt, Microsoft 365-öt vagy más címet. A Gmail és a Microsoft 365 a szolgáltatónál kér bejelentkezést. A többi cím saját IMAP- és SMTP-kiszolgálót és jelszót használ.",
-      "A postafiók a <strong>Beérkezett</strong> alatt jelenik meg. A <strong>⋯</strong> menüjében a <strong>Postafiók beállításai</strong> és a <strong>Szinkronizálás most</strong> található."
+      "Ha a <strong>Hol van az e-mail-címe?</strong> kérdést kapja, válassza a <strong>Gmail</strong>, az <strong>iCloud Mail</strong> vagy a <strong>Másik e-mail-cím</strong> lehetőséget. Egyébként írja be az e-mail-címét, és nyomja meg a <strong>Folytatás</strong> gombot. A Nessie megkeresi a beállításokat.",
+      "Google vagy Microsoft esetén jelentkezzen be biztonságosan a szolgáltatónál. Más címeknél írja be a jelszavát. Egyes szolgáltatók, köztük az iCloud, alkalmazásspecifikus jelszót kérnek, amelyet a szolgáltatónál lévő fiókjában hozhat létre.",
+      "Ha szeretné, adjon nevet a kapcsolatnak, majd nyomja meg a <strong>Csatlakoztatás</strong> gombot.",
+      "Ha a beállításokat nem találja meg, írja be a <strong>Levelezőszerver</strong> címét, vagy válassza az <strong>Összes beállítás megadása</strong> lehetőséget, és töltse ki az <strong>E-mail</strong>, a <strong>Felhasználónév</strong>, a <strong>Jelszó</strong> mezőket, valamint a bejövő és kimenő <strong>Levelezőszerver</strong>, <strong>Port</strong> és <strong>Biztonság</strong> mezőket. A portokat és a biztonságot hagyja <strong>Automatikus</strong> értéken, így a szokásos beállításokat próbálja ki. Csak titkosított kapcsolat támogatott.",
+      "A postafiók a <strong>Beérkezett</strong> alatt jelenik meg. Hogy kiválassza, mely ügynökök használhatják, nyissa meg a fiókja oldalát az <strong>Az Ön beállításai</strong> → <strong>Csatlakoztatott fiókok</strong> menüpontból, és lépjen a <strong>Hozzáféréssel rendelkező ügynökök</strong> részre."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Az ügynök csak azután olvas egy postafiókot, hogy hozzáférést kapott hozzá.",
       "Amit egy ügynök <strong>Csak Ön</strong> postafiókból olvas, azt a kollégák nem látják.",
       "A törlés a <strong>Kuka</strong> mappából visszavonható."
+    ]
+  },
+  "manage": {
+    "title": "Postafiók szerkesztése, tesztelése vagy leválasztása",
+    "items": [
+      "Nyissa meg a postafiók fiókoldalát az <strong>Az Ön beállításai</strong> → <strong>Csatlakoztatott fiókok</strong> menüpontból. Ezek a vezérlők a jelszóval megadott levelezőszerverekhez tartoznak.",
+      "A <strong>Szerkesztés</strong> a nevet, a jelszót vagy a szervereket módosítja, és mentés előtt ellenőrzi az új bejelentkezést. A jelszó megtartásához hagyja üresen.",
+      "A <strong>Tesztelés</strong> ellenőrzi a kapcsolatot, és megmondja: <strong>A postafiók-kapcsolat működik.</strong>, vagy azt, miért nem.",
+      "A <strong>Leválasztás</strong> azonnal megszünteti az ügynökei hozzáférését. A postafiók maga nem változik.",
+      "A személyes postafiókot az kezeli, aki csatlakoztatta. Megosztott postafiók esetén a tulajdonos vagy az adminisztrátor."
+    ]
+  },
+  "problems": {
+    "title": "Amikor egy postafiók figyelmet igényel",
+    "text": [
+      "A menüben a postafiókon megjelenik egy figyelmeztető jel, amelyen ez áll: <strong>Figyelmet igényel</strong>. A <strong>Postafiókok</strong> alatt a postafiók mutathatja a <strong>Kijelentkezve</strong> állapotot a <strong>Újracsatlakozás</strong> gombbal, vagy a <strong>Postafiók beállításainak ellenőrzése</strong> üzenetet, ha a levelezés-hozzáférés ki van kapcsolva, vagy az olvasás nem engedélyezett."
+    ],
+    "items": [
+      "<strong>A szinkronizálás folytatásához jelentkezzen be újra.</strong>: csatlakoztassa újra a postafiókot.",
+      "<strong>A postafiók szinkronizálása ki van kapcsolva.</strong> vagy <strong>Ez a postafiók nem engedélyezi az olvasást.</strong>: ellenőrizze a postafiók beállításait.",
+      "A szolgáltatónál a kérésszám-korlát vagy időtúllépés: várjon egy kicsit, majd frissítsen.",
+      "Ha azt írja, hogy a mappanézet megváltozott, frissítsen. Ha a szolgáltató nem támogat egy keresőszűrőt, távolítsa el.",
+      "Elutasított jelszó vagy visszautasított biztonságos kapcsolat a csatlakoztatás vagy tesztelés közben jelenik meg. Ellenőrizze a jelszót, vagy használjon alkalmazásspecifikus jelszót.",
+      "Ha a szervezete nem engedélyezi ennek az alkalmazásnak az e-mailekhez való hozzáférést, kérdezze meg az e-mail-rendszergazdát."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-piszkozatok, amelyekhez a Gmail kell",
+    "items": [
+      "A mellékletes Gmail-piszkozatot, vagy olyan tartalommal rendelkezőt, amelyet a Nessie nem tud biztonságosan szerkeszteni, a Gmailből kell elküldeni. Használja a <strong>Gmail megnyitása a piszkozat elküldéséhez</strong> gombot.",
+      "Ha egy korábbi verzió már lehet Gmail-piszkozat, az eredeti szöveget újra megpróbálva helyreállíthatja, vagy a szerkesztései elküldése előtt válassza az <strong>Új Gmail-piszkozat létrehozása</strong> lehetőséget.",
+      "Ha a piszkozat frissítését vagy a küldést nem lehet megerősíteni, nézze meg a Gmail-piszkozatait vagy az Elküldött üzenetek mappát. A Nessie nem küldi el újra. Ezután kezdjen egy új e-mailt."
     ]
   }
 }

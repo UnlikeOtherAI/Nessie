@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie setzen eine Chat-Blase auf Ihre Website, lassen einen Agenten einem Besucher aus Ihren eigenen Notizen antworten und übernehmen danach die Unterhaltung, um selbst zu antworten. Sie erhalten einen funktionierenden Kanal, dessen Nachrichten im Posteingang von Clients ankommen. Das Beispiel ist ein Café namens Juniper Café."
+    ],
+    "items": [
+      "Eine Website, die Sie bearbeiten können, oder jemand, der eine Zeile Code darauf einfügen kann.",
+      "Ein Bereich in Dokumente mit <strong>Sichtbarkeit</strong> auf <strong>Organisation</strong>, der eine veröffentlichte Seite mit Ihren Öffnungszeiten enthält. Siehe <space>Einen Bereich anlegen</space> und <publish>Schreiben und veröffentlichen</publish>.",
+      "Jedes Teammitglied kann die übrigen Schritte ausführen."
+    ]
+  },
+  "create": {
+    "title": "1. Den Chat anlegen",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> und wählen Sie neben <strong>Posteingang</strong> das <strong>+</strong>. Der Dialog <strong>Kanal hinzufügen</strong> öffnet sich.",
+      "Wählen Sie bei <strong>Website-Chat</strong> die Option <strong>Website-Chat hinzufügen</strong>. Ein kurzes Formular ersetzt die Liste der Kanäle.",
+      "Nennen Sie ihn <strong>Juniper Café Website</strong>, tragen Sie unter <strong>Für welche Website ist er?</strong> die Adresse Ihrer Website ein und wählen Sie <strong>Erstellen</strong>. Tippen Sie die Adresse genau so, wie Besucher sie sehen, ohne https://, denn www.juniper.example und juniper.example zählen als zwei Seiten. Die Gestaltungsseite des Chats öffnet sich mit einer Vorschau."
+    ]
+  },
+  "agent": {
+    "title": "2. Einen Agenten antworten lassen",
+    "text": [
+      "Nessie hat einen eingebauten Support-Agenten. Er antwortet nur aus den Ordnern, die Sie ihm geben, und übergibt den Chat an Ihr Team, wenn die Antwort dort nicht steht."
+    ],
+    "steps": [
+      "Wählen Sie unter <strong>Wer antwortet</strong> die Option <strong>Support automatisch antworten lassen</strong>. Support erscheint unter <strong>Agenten</strong> mit der Rolle <strong>Antwortet automatisch</strong>.",
+      "Wählen Sie unter <strong>Antwortet aus diesen Ordnern</strong> unter <strong>Ordner hinzufügen</strong> Ihren Bereich. Sein Name erscheint über der Liste."
+    ]
+  },
+  "install": {
+    "title": "3. Auf Ihre Website bringen",
+    "steps": [
+      "Wählen Sie unter <strong>Auf Ihre Website bringen</strong> die Option <strong>Code kopieren</strong>, fügen die Zeile in Ihre Website direkt vor dem schließenden Body-Tag ein und veröffentlichen die Website. Wer die Website betreut, kann das für Sie übernehmen.",
+      "Öffnen Sie Ihre Website, klicken Sie auf die Chat-Blase und senden Sie <strong>Habt ihr am Sonntag geöffnet?</strong>. Die Antwort von Support erscheint im Chat, und der Status der Gestaltungsseite zeigt, dass der Chat auf Ihrer Website aktiv ist."
+    ]
+  },
+  "answer": {
+    "title": "4. Selbst antworten",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> › <strong>Posteingang</strong> › <strong>Nicht zugewiesen</strong> und öffnen Sie die Unterhaltung. Eine Zeile oben in der Unterhaltung sagt, dass automatische Antworten eingeschaltet sind.",
+      "Wählen Sie <strong>Übernehmen</strong>. Der Agent antwortet in dieser Unterhaltung nicht mehr.",
+      "Tippen Sie unter <strong>Antworten</strong> <strong>Ja, am Sonntag haben wir von neun bis zwei geöffnet.</strong> und wählen <strong>Senden</strong>. Der Besucher sieht Ihre Nachricht im Chat auf Ihrer Website."
+    ],
+    "after": [
+      "Um die Unterhaltung wieder an Support zu geben, wählen Sie <strong>Automatische Antworten fortsetzen</strong>."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Die Frage des Besuchers, die Antwort des Agenten und Ihre Antwort stehen alle in einer Unterhaltung unter <strong>Posteingang</strong>. Fehlt etwas:"
+    ],
+    "items": [
+      "<strong>Keine Blase auf Ihrer Website.</strong> Die Adresse unter <strong>Auf der sicheren Seite</strong> muss der Website genau entsprechen. Wird eine Seite abgelehnt, nennt die Gestaltungsseite sie und bietet eine Schaltfläche zum Hinzufügen. <website>Einen Chat auf Ihrer Website einrichten</website> enthält mehr.",
+      "<strong>Keine Antwort von Support.</strong> Der Status der Gestaltungsseite sagt, wenn kein Ordner gewählt ist oder kein Agent antwortet. Prüfen Sie, dass die Seite in Ihrem Bereich veröffentlicht ist, damit Nessie sie durchsuchen kann."
+    ]
+  },
+  "next": {
+    "title": "Was als Nächstes kommt",
+    "items": [
+      "<services>Wer antworten kann und was Agenten tun dürfen</services>",
+      "<inbox>Unterhaltungen zuweisen, abschließen und schreiben</inbox>",
+      "<crm>Die Personen festhalten, die schreiben</crm>",
+      "<outreach>Eine Nachricht an eine Liste von Kontakten senden</outreach>"
+    ]
+  }
+}

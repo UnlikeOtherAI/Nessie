@@ -1,0 +1,113 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Reconciliation shows that your cash book and the bank agree. You import a statement, match each line to a recorded entry and close the period. You can also connect a bank to view its balances and recent transactions."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Finance</strong> › <strong>Bank reconciliation</strong>, with the tabs <strong>Unmatched lines</strong>, <strong>Matched lines</strong> and <strong>Statements</strong>.",
+      "From an account under <strong>Finance</strong> › <strong>Accounts</strong>, choose <strong>Bank reconciliation</strong>.",
+      "<strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Bank connections</strong>, or the <strong>Bank connections</strong> button on <strong>Accounts</strong> and <strong>Bank reconciliation</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "Add the account in the <financeCash>cash book</financeCash>. Matching, importing and connecting a bank need the <strong>Bookkeeper</strong> role; a reader can only look. If your team has more than one business, these pages show the default business."
+    ]
+  },
+  "connect": {
+    "title": "Connect a bank to view its balances",
+    "text": [
+      "A connection is read-only. It does not add entries to your cash book or lines to a statement, so you still reconcile with an imported file."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Bank connections</strong>.",
+      "Choose <strong>Add your first bank connection</strong> or <strong>Add bank connection</strong>.",
+      "Use <strong>Search countries or banks</strong>, or pick a country or <strong>All banks</strong>, and select your bank.",
+      "Approve read-only access in finAPI. When you return, the table shows the <strong>Bank</strong>, <strong>Connected accounts</strong> and <strong>Status</strong>.",
+      "Open the connection to see recent transactions, up to 100 from the last 30 days. Choose <strong>Refresh bank data</strong> to update them."
+    ],
+    "after": [
+      "The statuses are <strong>Awaiting bank consent</strong>, <strong>Consent link expired</strong>, <strong>Checking bank consent</strong>, <strong>Connected</strong> and <strong>Disconnecting</strong>. The person who started a connection can use <strong>Continue at bank</strong> or <strong>Check connection</strong> to finish it.",
+      "<strong>Disconnect</strong> stops access and removes the saved balances and transactions from your team. It needs a separate permission that the Bookkeeper role does not include.",
+      "Where bank connections are not set up on your installation, Finance says the provider is unavailable."
+    ]
+  },
+  "import": {
+    "title": "Import a statement",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> and choose <strong>Import statement</strong>.",
+      "Choose the <strong>Account</strong> and enter the <strong>Statement end date</strong> and <strong>Bank closing balance</strong>.",
+      "Add the <strong>Statement CSV file</strong>, or choose <strong>Paste CSV instead</strong>. The file can be up to 512 KB and 1,000 rows, saved as UTF-8.",
+      "Choose <strong>Review import</strong>. Each row is marked <strong>New line</strong> or <strong>Already saved</strong>, and errors are listed. Correct the file and review it again if needed.",
+      "Choose <strong>Import statement</strong>. The new lines appear under <strong>Unmatched lines</strong>."
+    ],
+    "after": [
+      "The columns are <code>reference,date,description,amount</code>, with dates as <code>YYYY-MM-DD</code> and a decimal point in amounts. Money in is positive and money out is negative.",
+      "For a period with no activity, upload a file with only the column headings. Use an end date in the open period that has no statement for that account yet, and the previous statement’s closing balance, or the account’s opening balance for its first statement.",
+      "If the same file is already saved, choose <strong>View statement</strong>."
+    ]
+  },
+  "match": {
+    "title": "Match statement lines",
+    "steps": [
+      "Under <strong>Unmatched lines</strong>, open a line. <strong>Eligible transactions</strong> are entries in the same account with the same signed amount.",
+      "Select the entry and choose <strong>Match transaction</strong> in the window that opens.",
+      "If one line covers several entries, such as a transfer and its fee, choose <strong>Combine transactions</strong>. Select two or more unmatched entries that add up exactly to the line.",
+      "Choose <strong>Match selected transactions</strong> and confirm. The line moves to <strong>Matched lines</strong>."
+    ],
+    "after": [
+      "If nothing fits, choose <strong>Open Transactions</strong> and record the entry first. To undo a match, open the line and choose <strong>Remove match</strong>. In a closed statement you have to reopen it first."
+    ]
+  },
+  "close": {
+    "title": "Close a statement",
+    "steps": [
+      "Open the <strong>Statements</strong> tab and select the statement. It shows the <strong>Book balance</strong>, the <strong>Difference</strong> and what is still unmatched.",
+      "Use <strong>Review unmatched lines</strong> to deal with anything left.",
+      "When every line and every transaction up to the end date is matched and the difference is zero, choose <strong>Close statement</strong>. It changes from <strong>Open</strong> to <strong>Closed</strong>."
+    ],
+    "after": [
+      "If the end date or closing balance is wrong, choose <strong>Correct statement details</strong> and give a <strong>Reason</strong>. <strong>Download original CSV</strong> gives you the file you imported."
+    ]
+  },
+  "reopen": {
+    "title": "Reopen a closed statement",
+    "steps": [
+      "Open the latest closed statement for the account. Reopen any later ones first.",
+      "Choose <strong>Reopen statement</strong>, enter a <strong>Reason</strong> and confirm. You can now change matches and entries in that period.",
+      "Close the statement again when it agrees."
+    ],
+    "after": [
+      "<strong>Statement history</strong> keeps what changed."
+    ]
+  },
+  "history": {
+    "title": "See who changed a match",
+    "steps": [
+      "Open the statement line.",
+      "Open <strong>Match history</strong>. It shows <strong>Before</strong> and <strong>After</strong> for each change, the user ID and the time.",
+      "Choose <strong>View transaction</strong> to open an entry."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Statement line", "meaning": "One row from the bank’s file." },
+      { "term": "Matched", "meaning": "The line is tied to one or more cash book entries." },
+      { "term": "Book balance", "meaning": "The balance your cash book shows on the statement’s end date." },
+      { "term": "Difference", "meaning": "The gap between the bank closing balance and the book balance." },
+      { "term": "Closed", "meaning": "The period is finished. Its matches are locked until the statement is reopened." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "When a program or agent asks to change a match or a statement, a person approves it: see <financeAgents>Xero, agents and approvals</financeAgents>."
+    ]
+  }
+}

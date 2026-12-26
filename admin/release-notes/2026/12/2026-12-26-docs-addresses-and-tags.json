@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Docs fixes: guides start with their title on a phone, Czech Finance addresses, tags shown as text",
+  "changes": [
+    "On a phone or a narrow window, a guide now starts with its title. The list of all guides moved below the text; the way back to the docs home and the search stay on top. Before, the reader scrolled past more than a screen of navigation first.",
+    "The nine Finance guides on the Czech website had the Slovak word in their addresses (financie). They now use the Czech one (finance), for example /cs/dokumentace/finance-faktury.",
+    "The Development guide and the MCP page each printed one sentence with its formatting tags as text. Both now show the emphasis and the file names as intended, and a test checks every guide for this.",
+    "Four Finance guides repeated their page title as the first section heading. That section is now headed “What it is for”, as in the other guides."
+  ]
+}

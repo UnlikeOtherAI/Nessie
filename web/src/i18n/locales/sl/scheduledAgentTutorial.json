@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Agent bo vsak delavnik zjutraj v kanalu #kitchen kavarne objavil kratek povzetek. Na koncu boste imeli urnik, ki ste ga enkrat preizkusili, in veste, kje so navedeni njegovi zagoni."
+    ],
+    "items": [
+      "Agent, ki je že v kanalu. Ta vadnica uporablja Pisca jedilnika v #kitchen iz <firstAgent>Ustvarite prvega agenta</firstAgent>.",
+      "Biti lastnik ali skrbnik organizacije. To potrebujete, da urnik zaženete ročno na strani agenta. Glejte <roles>ravni dostopa</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Zahtevajte urnik",
+    "steps": [
+      "Odprite kanal #kitchen in pošljite običajno sporočilo, na primer: „Zmanjkuje nam bazilike. Kdo lahko naroči več?“ Povzetek zdaj ima, o čem poročati.",
+      "Vtipkajte @, izberite Pisca jedilnika s seznama in dodajte: „Vsak delavnik ob 8:00 tukaj objavi kratek povzetek tega, kar je bilo od zadnjega delovnega dne napisano v tem kanalu, in navedi vsa vprašanja, na katera nihče ni odgovoril. Urnik imenuj Kuhinjski povzetek.“ Pritisnite <strong>Pošlji sporočilo</strong>.",
+      "Preberite odgovor. Pisec jedilnika pove, da je urnik shranjen in kdaj se bo naslednjič zagnal. Če kaj vpraša, na primer vaš časovni pas, odgovorite."
+    ],
+    "after": [
+      "Ker ste ga zahtevali, je urnik zaseben: teče z vašim dostopom, vidite ga samo vi in ga lahko spreminjate samo vi."
+    ]
+  },
+  "review": {
+    "title": "2. Preverite, kaj je bilo shranjeno",
+    "steps": [
+      "Odprite <strong>Admin</strong>, nato <strong>Agenti</strong>, izberite <strong>Skupni</strong> in izberite Pisca jedilnika. Odpre se njegova stran.",
+      "Izberite <strong>Sprožilci</strong>. Naveden je sprožilec Kuhinjski povzetek.",
+      "Pritisnite njegovo ime. Stran sprožilca pokaže, kdaj se zažene, in njegov <strong>Naslednji zagon</strong>, ki bi moral biti ob 8:00 naslednji delavnik."
+    ]
+  },
+  "test": {
+    "title": "3. Zaženite ga enkrat",
+    "steps": [
+      "Na strani sprožilca pritisnite <strong>Zaženi zdaj</strong>. Vrstica pod <strong>Nedavne dostave</strong> pokaže poskus, <strong>Dostavljeno</strong> pa pomeni, da je Pisec jedilnika začel delati.",
+      "Vrnite se v #kitchen in počakajte na objavo. Omeniti bi moral vprašanje o bazilik kot neodgovorjeno."
+    ],
+    "after": [
+      "Vsak naslednji zagon se doda pod <strong>Nedavne dostave</strong> na isti strani."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Urnik deluje, ko <strong>Nedavne dostave</strong> prikažejo vaš preizkusni zagon in je povzetek v #kitchen. Če ni, preverite naslednje."
+    ],
+    "items": [
+      "Dostava piše <strong>Neuspešno</strong> ali <strong>Preskočeno</strong>. Preberite razlog ob njej. Glejte <history>zakaj se je sprožilec zagnal ali ne</history>.",
+      "Sprožilca Kuhinjski povzetek ni. Pisec jedilnika urnika ni shranil. Pošljite zahtevo znova z dnevom, uro in tem, kaj naj objavi. Glejte <conversation>urnik iz pogovora</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Kaj sledi",
+    "items": [
+      "<manage>Ustavite, spremenite ali izbrišite sprožilec</manage>. Če ste ga ustvarili samo za preizkus, ga zdaj ustavite.",
+      "<types>Oglejte si, kaj še lahko prebudi agenta</types>.",
+      "<approvals>Naredite, da agent vpraša, preden ukrepa</approvals>."
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez connecter votre propre Mac ou PC Windows à votre équipe Nessie, laisser un agent l’utiliser et lui demander d’écrire un fichier dessus. L’agent l’écrit dans une copie séparée : vos fichiers restent donc tels quels tant que vous ne les avez pas approuvés."
+    ],
+    "items": [
+      "Un Mac à puce Apple (M1 ou plus récent) sous macOS 15 ou ultérieur, ou un PC Windows 10 ou 11 en 64 bits. Le guide d’installation donne les détails pour <mac>Mac</mac> et <windows>Windows</windows>.",
+      "Un compte Nessie dans l’équipe pour laquelle l’ordinateur travaillera, ouvert dans votre navigateur avec cette équipe sélectionnée. Vous n’avez besoin d’aucun rôle particulier pour connecter votre propre ordinateur.",
+      "Un agent privé à vous. Ce tutoriel l’appelle <strong>Café helper</strong>. Pour en créer un, voir <agent>Créer votre premier agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Installer et connecter Nessie Computer",
+    "steps": [
+      "Sur l’ordinateur à connecter, ouvrez <strong>Admin</strong> → <strong>Ordinateurs</strong> et appuyez sur <strong>Télécharger pour Mac</strong> ou <strong>Télécharger pour Windows</strong>. L’installateur se télécharge.",
+      "Installez-le. Sur un Mac, ouvrez le fichier, glissez <strong>Nessie Computer</strong> vers Applications, ouvrez-le et autorisez son assistant d’arrière-plan dans Réglages Système si macOS le demande. Sur Windows, lancez l’installateur, vérifiez que l’éditeur est UnlikeOtherAI s.r.o., puis ouvrez <strong>Nessie Computer</strong> depuis le menu Démarrer. L’application affiche un code à huit chiffres.",
+      "Dans Nessie Computer, appuyez sur <strong>Ouvrir Nessie pour terminer</strong>. Nessie s’ouvre dans votre navigateur avec la fenêtre <strong>Ajouter un ordinateur</strong>, qui affiche l’ordinateur auquel appartient le code.",
+      "Vérifiez le nom de l’ordinateur et l’équipe, puis appuyez sur <strong>Connecter</strong>. Nessie teste la connexion puis affiche <strong>Ordinateur connecté</strong>, avec le dossier que les agents peuvent utiliser : un dossier nommé Nessie dans votre dossier personnel.",
+      "Appuyez sur <strong>Continuer</strong>, ne le partagez avec personne, puis appuyez sur <strong>Enregistrer et choisir les agents</strong>. La page de l’ordinateur s’ouvre sur son onglet <strong>Agents</strong>."
+    ],
+    "after": [
+      "Le code ne fonctionne qu’une fois et reste valable dix minutes. S’il a expiré, obtenez-en un nouveau dans Nessie Computer. Les <connect>étapes de connexion</connect> couvrent les autres cas."
+    ]
+  },
+  "allow": {
+    "title": "2. Laisser un agent l’utiliser",
+    "steps": [
+      "Activez le bouton à côté de <strong>Café helper</strong>. Il s’enregistre aussitôt, et l’agent peut désormais utiliser cet ordinateur dans les limites autorisées par Nessie Computer.",
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mes</strong>, sélectionnez <strong>Café helper</strong> et appuyez sur <strong>Ouvrir la conversation</strong>. Votre conversation privée avec l’agent s’ouvre."
+    ]
+  },
+  "ask": {
+    "title": "3. Demander à l’agent de faire quelque chose",
+    "text": [
+      "Vous lancez un travail sur un ordinateur depuis la conversation. Vous choisissez ce que l’agent peut y faire pour cette seule demande."
+    ],
+    "steps": [
+      "Appuyez sur le bouton <strong>Exécuter sur un ordinateur</strong> dans la zone de message. Une fenêtre du même nom s’ouvre, avec <strong>Café helper</strong> sous <strong>Agent</strong>.",
+      "Sous <strong>Ce qu’il peut faire</strong>, choisissez <strong>Écrire dans une copie de brouillon et l’examiner</strong>. Votre ordinateur apparaît sous <strong>Ordinateur</strong> comme <strong>Ordinateur privé</strong> ; sélectionnez-le s’il ne l’est pas déjà.",
+      "Dans <strong>Instruction</strong>, saisissez : « Écris un fichier nommé specials.txt avec les plats du jour : gâteau aux carottes 3 £ et soupe de tomate 4,50 £. Liste ensuite ce que tu as modifié. »",
+      "Appuyez sur <strong>Démarrer une exécution sur l’ordinateur</strong>. Votre instruction apparaît dans la conversation, et l’agent travaille puis répond qu’il a créé <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Voir ce qu’il a fait",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Ordinateurs</strong>, sélectionnez votre ordinateur et choisissez <strong>Activité</strong>. Sous <strong>En attente de votre approbation</strong>, vous voyez <strong>Modifications d’un fichier</strong>.",
+      "Ouvrez le dossier Nessie dans votre dossier personnel. Il ne contient pas <code>specials.txt</code>, car l’agent a écrit dans une copie et vous ne l’avez pas encore approuvée."
+    ],
+    "after": [
+      "Laissez la modification en place pour l’instant. L’approuver vous demande de confirmer votre identité ; la <activity>section d’activité de l’ordinateur</activity> explique comment examiner les modifications."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Cela a fonctionné si la réponse de l’agent cite <code>specials.txt</code> et si l’onglet <strong>Activité</strong> de l’ordinateur liste <strong>Modifications d’un fichier</strong>."
+    ],
+    "items": [
+      "<strong>Aucun ordinateur prêt</strong>, suivi d’une raison, dans la fenêtre <strong>Exécuter sur un ordinateur</strong>. Si elle indique qu’aucun ordinateur n’est partagé avec cet agent ici, activez le bouton de l’agent sur l’onglet <strong>Agents</strong> de l’ordinateur. Si elle indique que les ordinateurs disponibles sont hors ligne, réveillez l’ordinateur et ouvrez Nessie Computer : voir <offline>Remettre un ordinateur en ligne</offline>.",
+      "L’agent a répondu mais rien n’attend d’approbation. Redemandez avec <strong>Écrire dans une copie de brouillon et l’examiner</strong> et gardez « liste ce que tu as modifié » dans l’instruction, afin que l’agent examine sa copie."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<whoCanUse>Décider qui d’autre peut utiliser l’ordinateur</whoCanUse>.",
+      "<operations>Voir ce qu’un agent peut faire d’autre avec un ordinateur</operations>.",
+      "<codingTicket>Faire écrire du code à un agent pour un ticket</codingTicket>.",
+      "<ownModel>Faire tourner un agent sur un modèle de votre propre ordinateur</ownModel>."
+    ]
+  }
+}

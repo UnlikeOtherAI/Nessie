@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Milleks on partiitööd",
+    "text": [
+      "Partiitöö käib loendi läbi ühe kirje korraga: uurib iga ettevõtet tabelis või kokkuvõtab iga kirje faili. Üks mudel teeb kõigi kirjetega sama töö ja Nessie hoiab iga tulemuse alles.",
+      "Menüüs on funktsioon nimega <strong>Partiitööd</strong>. Selle lehtedel nimetatakse igat ühte ülesannete komplektiks. See on sama asi."
+    ]
+  },
+  "where": {
+    "title": "Kust neid leida",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Partiitööd</strong> → <strong>Uus ülesannete komplekt</strong>.",
+      "Dokumentides ava CSV, TSV, SQLite, JSON või JSON Lines fail ja vali <strong>Rohkem failitoiminguid</strong> → <strong>Töötle partiitööna</strong>. Üleslaaditud Exceli töövihikul vali <strong>Töötle read</strong>.",
+      "Ülesannete komplekti edenemise ja kirjed näed, kui avad selle loendis.",
+      "Telefoni ja tahvelarvuti rakendustes on partiitööd samuti jaotises Automaatika."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Vajad mudelit, mis teeb töö: ühte sinu organisatsiooni mudelitest, ühte oma mudelipaketi mudelitest või kohalikku mudelit arvutis, mis on Nessiega ühendatud. Vaata <models>Kohalikud mudelid</models>.",
+      "Kui sisendiks on fail, laadi see kõigepealt üles <documents>Dokumentidesse</documents>.",
+      "Ülesannete komplekt on sinu oma. See kuulub valitud meeskonda ja ainult sina näed seda ning saad seda käivitada."
+    ]
+  },
+  "create": {
+    "title": "Loo ülesannete komplekt",
+    "steps": [
+      "Vali <strong>Uus ülesannete komplekt</strong>.",
+      "Anna sellele <strong>Nimi</strong> ja <strong>Eesmärk</strong>.",
+      "Jaotises <strong>Ühised juhised</strong> kirjelda, mida iga kirjega teha, milline tulemus peab välja nägema ja kuidas märkida, et midagi ei leitud.",
+      "Vali töötleja, sisend, väljund ja soovi korral agent, kes võtab tööd hiljem üle.",
+      "Vali <strong>Loo ülesannete komplekt</strong>. See salvestatakse <strong>Mustandina</strong>; midagi ei käivitu enne, kui sina selle käivitad."
+    ],
+    "after": [
+      "Kui ülesannete komplekt on lõpetamata, ava selle lehel <strong>Muuda ülesannete komplekti</strong>, et seda muuta. Muudatused salvestatakse kohe, kui teed need. Kirje töötamise ajal muuta ei saa ning sisendfaili ei saa vahetada, kui komplektil on juba kirjeid."
+    ]
+  },
+  "processor": {
+    "title": "Vali, kes töötleb iga kirje",
+    "terms": [
+      {
+        "term": "Töötlejamudel",
+        "meaning": "Mudel, mis käib kirjed läbi. Kohalik mudel ei lange kunagi tagasi pilvemudelile."
+      },
+      {
+        "term": "Uurimistööriistad",
+        "meaning": "<strong>Ilma veebiuuringuta</strong> või <strong>Töötleja seadistatud otsing</strong>. Kohalik mudel vajab, et tema arvutis oleks seadistatud Ollama otsing; ilma selleta töö peatub ja ütleb seda."
+      },
+      {
+        "term": "Paralleelsed päringud ülesannete komplektide vahel",
+        "meaning": "Iga ülesannete komplekt töötab korraga ühe kirjega. See piirab, mitu komplekti kasutavad sama töötlejat korraga. Vaikimisi on see 1."
+      },
+      {
+        "term": "Katseid kirje kohta maksimaalselt",
+        "meaning": "Mitu korda proovitakse ebaõnnestunud kirjet, enne kui komplekt peatub. Vaikimisi on 3 ja maksimum 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Vali sisend",
+    "text": [
+      "Vali fail jaotises <strong>Sisendfail</strong> või jäta see välja ja lisa kirjed ise. Komplekt kasutab versiooni, mille valisid, isegi kui faili hiljem muudetakse."
+    ],
+    "terms": [
+      {
+        "term": "Failivorming",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON või JSON Lines. Nessie täidab selle failist; muuda, kui ta arvas valesti."
+      },
+      {
+        "term": "Tööleht, Tabel ja Kirjete tee",
+        "meaning": "Kus kirjed asuvad: <strong>Tööleht</strong> töövihikus, <strong>Tabel</strong> SQLite-is (kohustuslik) või <strong>Kirjete tee</strong> JSON-is. Jäta kirjete tee tühjaks, kui fail on loend kõige ülemisel tasemel."
+      },
+      {
+        "term": "Päisereda, Esimene rida ja Viimane rida",
+        "meaning": "Rida väljade nimedega, tavaliselt 1, ja töödeldav vahemik. Jäta esimene ja viimane rida tühjaks, et töödelda kõik."
+      },
+      {
+        "term": "Võtmeväli",
+        "meaning": "Valikuline. Väli, mis tuvastab iga kirje, näiteks company_id."
+      },
+      {
+        "term": "Sisendväljad",
+        "meaning": "Millised väljad iga kirje saab, üks rea kohta kujul <code>nimi = allikaväli või veerunumber</code>. Jäta tühjaks, et lisada kõik."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Lisa kirjed ise",
+    "steps": [
+      "Loo ülesannete komplekt ilma sisendfailita.",
+      "Vali selle lehel <strong>Lisa kirje</strong>, kuni see on veel mustand.",
+      "Kirjuta <strong>Kirje juhised</strong>. Määra <strong>Sisendi tüüp</strong> väärtuseks Tekst või JSON ja täida <strong>Sisendandmed</strong>, kui kirje seda vajab.",
+      "Kui kirje tugineb varasematele, vali need jaotises <strong>Lisa eeltingimus</strong>. Nende tulemused antakse sellele kirjele edasi.",
+      "Vali <strong>Lisa kirje</strong>. Kirjed töötavad näidatud järjekorras."
+    ]
+  },
+  "output": {
+    "title": "Vali, kuhu tulemused lähevad",
+    "text": [
+      "Iga tulemus jääb ülesannete komplekti alles. <strong>Salvesta tulemused kui</strong> otsustab, kas Nessie kirjutab ka faili."
+    ],
+    "terms": [
+      {
+        "term": "Tulemused selles ülesannete komplektis",
+        "meaning": "Faili ei looda. Iga kirje tulemuse lugemiseks ava kirje."
+      },
+      {
+        "term": "Failid dokumentides",
+        "meaning": "<strong>Teksti</strong> või <strong>JSON Lines</strong> fail sinu valitud <strong>Väljundkaustas</strong>."
+      },
+      {
+        "term": "Uus Exceli tabel",
+        "meaning": "Uus töövihik väljundkaustas. Jaotises <strong>Tulemuste veerud</strong> kirjuta üks veerg rea kohta kujul <code>veeru nimi = tulemuse väli</code>; mudel peab need väljad tagastama."
+      },
+      {
+        "term": "Säilita algsed veerud",
+        "meaning": "Kopeerib Exceli sisendi iga rea uude töövihikusse ja lisab veeru Uuringu olek ning sinu tulemuste veerud. Vajab tööletti ja päisrida. Teisi lehti, vormingut ja valemeid ei kopeerita ning sinu faili ei muudeta."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Anna tulemused agendile",
+    "steps": [
+      "Jaotises <strong>Vastuvõtja (valikuline)</strong> vali <strong>Vastuvõtja agent</strong>.",
+      "Vali <strong>Vastuvõtja vestlus</strong>, kus see peaks edasi minema.",
+      "Kirjuta <strong>Vastuvõtja juhised</strong>. Kui komplekt lõpeb, saab agent tulemused koos nende juhistega."
+    ],
+    "after": [
+      "Komplekti lehel näidatakse edastust kui <strong>Ei saadetud</strong>, <strong>Ootel</strong>, <strong>Edastatud</strong> või <strong>Blokeeritud</strong>. Kui see on blokeeritud, vaata vestlust üle ja vali <strong>Proovi edastust uuesti</strong>. Valmis kirjeid ei käivitata uuesti. Vestluses olemine ei luba agendil iseenesest seal jagada andmeid, mida teised ei pruugi näha."
+    ]
+  },
+  "run": {
+    "title": "Käivita, peata ja tühista",
+    "steps": [
+      "Vali <strong>Alusta töötlemist</strong>. Enne imporditakse fail ja seejärel käivitatakse kirjed ükshaaval.",
+      "Jälgi valminud kirjete arvu. <strong>Ava praegune kirje</strong> näitab praegu töötavat kirjet ja <strong>Värskenda</strong> loeb viimase oleku.",
+      "Et mõneks ajaks peatada, vali <strong>Peata ülesannete komplekt</strong>. Praegune kirje peatub, seejärel komplekt ootab. <strong>Jätka ülesannete komplekti</strong> jätkab ja säilitab valmis tulemused.",
+      "Et lõplikult peatada, vali <strong>Tühista ülesannete komplekt</strong>. Tühistatud komplekti ei saa jätkata."
+    ],
+    "after": [
+      "Kui komplekt lõpeb, avab <strong>Ava salvestatud väljund</strong> faili ning <strong>Ava sisendfail</strong> ja <strong>Ava vastuvõtja vestlus</strong> viivad sind kahe teise otsa juurde."
+    ]
+  },
+  "items": {
+    "title": "Proovi kirjet uuesti või jäta vahele",
+    "steps": [
+      "Ava kirje tabelis <strong>Kirjed</strong>. Seal on näha olek, põhjus, katsete arv, sisend ja tulemus.",
+      "Kui kirje ebaõnnestus või ootab eeltingimust, vali <strong>Proovi kirjet uuesti</strong> või <strong>Jäta kirje vahele</strong>. Uuesti proovida või vahele jätta saab ainult järgmist lõpetamata kirjet.",
+      "Pärast vahelejätmist komplekt peatub. Vali <strong>Jätka ülesannete komplekti</strong>."
+    ],
+    "after": [
+      "Lõpetamata kirje juhiseid, sisendit ja eeltingimusi saab muuta. Kirje, mille eeltingimus jäeti vahele, jääb blokeerituks, kuni muudad selle eeltingimusi."
+    ]
+  },
+  "attention": {
+    "title": "Millal komplekt vajab tähelepanu",
+    "text": [
+      "Komplekti lehel on näidatud põhjus. Paranda see ja seejärel jätka komplekti või proovi kirjet uuesti."
+    ],
+    "terms": [
+      {
+        "term": "Töötleja",
+        "meaning": "See on võrguühenduseta, peatatud või vabu kohti pole; selle ühendus või luba on muutunud; või ta ei suutnud kirjet lõpetada. Käivita või jätka arvutit, ühenda mudel või tellimus uuesti või vali töötleja uuesti. Kohalik töötleja, mis on olnud võrguühenduseta üle 30 minuti, annab hoiatuse."
+      },
+      {
+        "term": "Seade ei saa kinnitada, et genereerimine peatus",
+        "meaning": "Lahenda selles arvutis hõivatud koht enne, kui seal midagi muud käivitub."
+      },
+      {
+        "term": "See kirje ei mahu valitud mudeli kontekstiaknasse",
+        "meaning": "Vali vähem välju või mudel suurema kontekstiga. Nessie ei lühenda sisendit."
+      },
+      {
+        "term": "Mudel kordas samu samme või küsis tööriista, mida ei saa kasutada",
+        "meaning": "Vaata üle juhised ja uuringu seadistus, seejärel proovi kirjet uuesti või jäta see vahele."
+      },
+      {
+        "term": "Viimase päringu tulemus kadus",
+        "meaning": "Mudel on töö võib-olla juba ära teinud. Proovi uuesti ainult siis, kui kirje uuesti käivitamine on ohutu."
+      },
+      {
+        "term": "See kirje jõudis katsete piirini",
+        "meaning": "Loe kirje läbi ja proovi seejärel uuesti või jäta vahele."
+      },
+      {
+        "term": "Ollama otsing",
+        "meaning": "Seadista see arvutis või asenda tagasilükatud mandaat. Kui limiit on otsas, oota, kuni see taastub. Kui vastus on liiga suur, küsi kitsamalt."
+      },
+      {
+        "term": "Tulemus ei klapi tabeliga",
+        "meaning": "Tulemus ei ole korrektne JSON, seostatud väli puudub või väärtus on Exceli lahtri jaoks liiga pikk. Muuda juhiseid või seostamist või salvesta JSON Lines-ina ja proovi uuesti."
+      },
+      {
+        "term": "Sisend või väljund on kättesaamatu või muutunud",
+        "meaning": "Taasta oma juurdepääs või fail. Kui fail ise muutus, loo uus komplekt soovitud versioonist. Kui väljundkaust on kadunud, vali teine."
+      },
+      {
+        "term": "Vastuvõtjani ei saadud ühendust",
+        "meaning": "Tulemused on salvestatud. Vaata agendi vestlust ja tema luba neid lugeda ning proovi edastust uuesti."
+      },
+      {
+        "term": "Sinu juurdepääs vajab uuesti volitamist",
+        "meaning": "Taasta oma juurdepääs organisatsioonile ja sisendile ning proovi uuesti."
+      },
+      {
+        "term": "Palu administraatoril see komplekt üle vaadata",
+        "meaning": "Kirjet või luba ei saanud kontrollida. Organisatsiooni administraator peab selle üle vaatama."
+      }
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Komplekti olek",
+        "meaning": "<strong>Mustand</strong>, <strong>Importimine</strong>, <strong>Valmis</strong>, <strong>Töötlemisel</strong>, <strong>Ootel</strong> (vabade kohtade või arvuti jaoks), <strong>Peatatud</strong>, <strong>Vajab tähelepanu</strong>, <strong>Lõpetatud</strong> või <strong>Tühistatud</strong>."
+      },
+      {
+        "term": "Kirje olek",
+        "meaning": "<strong>Ootel</strong>, <strong>Töötlemisel</strong>, <strong>Lõpetatud</strong>, <strong>Ebaõnnestus</strong>, <strong>Vahele jäetud</strong> või <strong>Ootab eeltingimust</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ajutine ootamine arvuti või vaba koha järele katseid ei kasuta ära.",
+      "Kulueesmärgid ei peata kunagi järgmist kirjet ega vaheta mudelit. Kasutust salvestatakse ikka, ja teenusepakkuja, kellel krediiti ei ole, ei saa vastata.",
+      "Kindla rea erinevate sammude jaoks kasuta <workflows>töövoogu</workflows>."
+    ]
+  }
+}

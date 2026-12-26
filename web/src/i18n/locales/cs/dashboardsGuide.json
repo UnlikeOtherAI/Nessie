@@ -173,5 +173,30 @@
     "after": [
       "Tuto akci uvidí jen lidé s oprávněním panel smazat. Smazáním se trvale odstraní panel, jeho sdílená konverzace i naplánované aktualizace."
     ]
+  },
+  "dataSources": {
+    "title": "Odkud pocházejí data dashboardu",
+    "text": [
+      "Widget čte ze zdroje. Dashboard může používat tři druhy dat."
+    ],
+    "items": [
+      "Vlastní úkoly projektu. Požádejte Designéra dashboardů; není potřeba žádné připojení ani token.",
+      "Připojená služba, čtená přes HTTPS. Lze ji obnovovat podle plánu.",
+      "Soubor, který přiložíte v konverzaci. Je to statický import: zobrazuje soubor tak, jak byl, a neobnovuje se."
+    ],
+    "after": [
+      "Pokud widget přidáváte sami a není z čeho vybírat, panel řekne <strong>Zatím nejsou připojené žádné zdroje dat</strong>. Požádejte Designéra dashboardů, aby zdroj vytvořil, nebo zvolte <strong>Otevřít Aplikace a připojení</strong> a nejdřív <connections>připojte aplikaci</connections>.",
+      "Když je dashboard otevřený vedle konverzace, <strong>Poznámky ke zdrojům</strong> pod ním vypíše každý zdroj, který smíte vidět, a označí jej jako <strong>zdroj HTTPS</strong> nebo <strong>statický import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Přejmenování dashboardu",
+    "steps": [
+      "Otevřete dashboard a zvolte jeho název nahoře.",
+      "Napište nový název a stiskněte Enter. Escape ponechá starý název. V aplikacích pro telefon a tablet zvolte v nabídce vpravo nahoře <strong>Přejmenovat dashboard</strong>."
+    ],
+    "after": [
+      "Přejmenovat může člověk, který dashboard vytvořil, a vlastníci a správci organizace. Dashboardy archivovaného projektu přejmenovat nelze."
+    ]
   }
 }

@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater raziskuje vprašanje na javnem spletu in napiše poročilo z viri. Uporabite ga, kadar vprašanje zahteva več branja, kot je hiter odgovor v pogovoru. Pred začetkom raziskave se dogovorite, kaj naj preuči, poročilo pa se shrani v Dokumente.",
+  "sections": {
+    "find": {
+      "title": "Kje ga najdete",
+      "items": [
+        "V pogovoru ali niti odgovorov pritisnite gumb <strong>Raziskovanje z DeepWater</strong> ob polju za sporočilo. Vse, kar ste vpisali, postane vprašanje, rezultat pa se vrne v ta pogovor.",
+        "Odprite <strong>Dokumenti</strong> in izberite <strong>Raziskava</strong>, da vidite vsako raziskavo, ki jo smete videti, najnovejšo najprej. <strong>Nova raziskava</strong> tam pošlje njen rezultat v vaš pogovor z <assistant>osebnim pomočnikom</assistant>. Vnos <strong>Raziskava</strong> se prikaže, medtem ko je DeepWater za vašo ekipo vklopljen.",
+        "V aplikacijah za telefon odprite meni stvari, ki jih lahko dodate sporočilu, in izberite <strong>Raziskovanje z DeepWater</strong>, ali odprite <strong>Dokumenti</strong> in izberite <strong>Raziskava</strong>."
+      ],
+      "after": [
+        "Gostje ekipe nimajo gumba za raziskavo."
+      ]
+    },
+    "before": {
+      "title": "Preden začnete",
+      "text": [
+        "DeepWater je izklopljen, dokler lastnik ali skrbnik ekipe ga ne vklopi za ekipo. Če je izklopljen ali ga je treba posodobiti, se gumb za raziskavo vseeno odpre in to pove."
+      ],
+      "steps": [
+        "Odprite <strong>Apps</strong> in izberite <strong>Raziskava DeepWater</strong>.",
+        "Pritisnite <strong>Vklopi DeepWater</strong>. Če ima ekipa že starejšo različico, pritisnite <strong>Posodobi DeepWater</strong>."
+      ],
+      "after": [
+        "Če stran pravi, da DeepWater na tem strežniku Nessie ni nastavljen, mora to najprej dokončati oseba, ki vodi strežnik. Če Nessie pove, da vaša prijava ni povezana, pritisnite <strong>Znova se prijavi</strong> in uporabite račun svoje organizacije.",
+        "<strong>Izklopi DeepWater</strong> ustavi vsakogar v ekipi, ki začenja raziskave, in odstrani orodja za raziskave pri agentih. Končna poročila ostanejo v Dokumentih. Dokler je raziskava še odprta, DeepWater ni mogoče izklopiti ali posodobiti: naj jo konča ali jo prekličete."
+      ]
+    },
+    "brief": {
+      "title": "Dogovorite se o naročilu",
+      "steps": [
+        "Pritisnite gumb Raziskava ali <strong>Nova raziskava</strong>.",
+        "Pod <strong>Kaj želite raziskati?</strong> napišite vprašanje. Pod <strong>Ozadje</strong> lahko dodate, za koga je poročilo, kaj že veste in kaj naj izpusti.",
+        "Pritisnite <strong>Načrtuj z DeepWater</strong>. Načrtovalec raziskave odgovori z vprašanji in prvim načrtom.",
+        "Odgovorite v polju za odgovor in pritisnite <strong>Pošlji</strong> ali pritisnite Ctrl+Enter (⌘+Enter na Macu). <strong>Predlagaj drugačen pristop</strong> zaprosi načrtovalca za drug načrt.",
+        "Preverite stebre in nastavitve, nato začnite raziskavo."
+      ],
+      "after": [
+        "Nič se ne raziskuje, dokler ne začnete. Naročilo, ki ga niste začeli, je zasebno za vas. Vprašanje ima od 3 do 20.000 znakov, ozadje pa do 50.000. Če se zdi, da vaše besedilo vsebuje geslo ali ključ, vas Nessie prosi, naj ga odstranite."
+      ]
+    },
+    "pillars": {
+      "title": "Uredite stebre",
+      "text": [
+        "Stebri so deli vprašanja, ki jih raziskava pokriva. Vsak postane poglavje poročila."
+      ],
+      "items": [
+        "Kliknite steber, da ga prepišete.",
+        "S puščicama premaknete steber gor ali dol, s križcem pa ga odstranite.",
+        "Pritisnite <strong>Dodaj steber</strong>, da napišete svojega. Naročilo ima lahko do 60 stebrov, vsak do 500 znakov.",
+        "Vaše spremembe se pošljejo z vašim naslednjim odgovorom ali ob začetku. Do takrat so označene z <strong>Še ni poslano</strong>, <strong>Razveljavi</strong> pa jih povrne."
+      ],
+      "after": [
+        "<strong>Primerjaj raziskovalne načrte</strong> postavi <strong>Delovni načrt</strong> ob <strong>Študijo z enim razdelkom</strong> in <strong>Alternativno časovno obdobje</strong>. Izberite enega, da ga uredite."
+      ]
+    },
+    "settings": {
+      "title": "Izberite globino, dolžino in jezik",
+      "text": [
+        "Načrtovalec predlaga vsako nastavitev. Nastavitev, ki jo spremenite, je označena z <strong>Vaša izbira</strong>; <strong>Naj DeepWater izbere</strong> jo vrne nazaj. Načrtovalec lahko še vedno spremeni vašo izbiro in pojasni, zakaj."
+      ],
+      "terms": [
+        {
+          "term": "Kako temeljito",
+          "meaning": "Koliko raziskave se opravi: <strong>Svetla</strong> (hitra orientacija), <strong>Standardno</strong> (uravnoteženo pokrivanje za večino vprašanj), <strong>Globoko</strong> (širše branje in več preverjanj) ali <strong>Obsežna</strong> (najširša raziskava)."
+        },
+        {
+          "term": "Podrobnost poročila",
+          "meaning": "Koliko pove vsako poglavje: <strong>Kratko</strong>, <strong>Standardno</strong>, <strong>Podrobno</strong>, <strong>Izčrpno</strong> ali <strong>Disertacija</strong>. Disertacija doda daljše sestavljanje in pregled dokazov, zato lahko traja dlje. Nima določene dolžine."
+        },
+        {
+          "term": "Jezik poročila",
+          "meaning": "Jezik, v katerem je napisano poročilo."
+        },
+        {
+          "term": "Jeziki virov",
+          "meaning": "Pod <strong>Napredne nastavitve</strong>. Angleški viri se vedno iščejo; dodajte druge jezike, v katerih naj se išče tudi. To ne spremeni jezika poročila."
+        },
+        {
+          "term": "Iskanje virov",
+          "meaning": "Pod <strong>Napredne nastavitve</strong>. <strong>Standardno</strong> ali <strong>Premium</strong>, ki prebere več rezultatov pri vsakem iskanju."
+        },
+        {
+          "term": "Viri iz",
+          "meaning": "Pod <strong>Napredne nastavitve</strong>. Kako nedavni morajo biti viri: <strong>Kadarkoli</strong> ali zadnji dan, teden, mesec ali leto."
+        },
+        {
+          "term": "Slog pisanja",
+          "meaning": "Pod <strong>Napredne nastavitve</strong>. <strong>Standardno</strong>, <strong>Znanstveno</strong>, <strong>Literarno</strong>, <strong>Tedenske novice</strong>, <strong>Navadno besedilo</strong>, <strong>Pripovedno</strong>, <strong>Pojasnjevalno</strong> ali <strong>Poslovni</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Začnite raziskavo",
+      "steps": [
+        "Pod <strong>Oblika poročila</strong> izberite <strong>Celotno poročilo</strong> ali <strong>Samo povzetek</strong>. Samo povzetek ne napiše končnega poročila.",
+        "Pustite <strong>Objavi na research.deepwater.live</strong> izklopljeno, razen če naj lahko kdorkoli s povezavo bere končano poročilo.",
+        "Pritisnite <strong>Začni celotno poročilo</strong> ali <strong>Začni povzetek</strong>."
+      ],
+      "after": [
+        "Začetek ostane nedosegljiv, medtem ko načrtovalec odgovarja ali naročilo nima nobenega stebra; vrstica pod gumbom pove zakaj. Nessie ne prikazuje cene raziskave. Če vaša organizacija nima dovolj kredita, sporočilo to pove."
+      ]
+    },
+    "follow": {
+      "title": "Spremljajte napredek",
+      "text": [
+        "Kartica raziskave se pojavi v pogovoru in se posodablja, medtem ko delo teče, zato lahko zapustite stran. Prikazuje faze, do zdaj najdene vire in koliko časa raziskava teče. Pritisnite <strong>Poglej povzetek</strong>, da vidite, kaj je bilo dogovorjeno.",
+        "Ko je povzetek pripravljen pred celotnim poročilom, pritisnite <strong>Odpri povzetek</strong>, medtem ko se preostalo nadaljuje. Ko se raziskava konča, Nessie odgovori pod kartico in vas opozori."
+      ]
+    },
+    "read": {
+      "title": "Preberite poročilo in preverite njegove vire",
+      "steps": [
+        "Pritisnite <strong>Odpri celotno poročilo v Dokumentih</strong>. Pri raziskavi samo s povzetkom odprite povzetek.",
+        "Na računalniku se z miško pomaknite nad odstavek, da vidite njegove vire ob poročilu, in kliknite, da jih obdržite tam. Na telefonu ali ožjem oknu se dotaknite odstavka ali številke sklica.",
+        "Odprite naslov vira, da preverite, kaj trdi. <strong>Iskanje</strong> s številom nad poročilom jih vse navede."
+      ],
+      "after": [
+        "Poročilo, začeto v kanalu projekta, se shrani v <documents>Dokumente</documents> tega projekta. Tisto, začeto v neposrednem sporočilu, z osebnim pomočnikom ali iz <strong>Dokumenti</strong> → <strong>Raziskava</strong>, se shrani v <strong>Moji dokumenti</strong>."
+      ]
+    },
+    "download": {
+      "title": "Prenesite ali kopirajte poročilo",
+      "text": [
+        "Kartica raziskave, njena vrstica pod <strong>Raziskava</strong> in odgovor, ki objavi rezultat, ponujajo enake gumbe."
+      ],
+      "items": [
+        "<strong>Prenesi poročilo (.md)</strong> ali <strong>Prenesi povzetek (.md)</strong> shrani besedilo tako, kot ga je napisal DeepWater.",
+        "<strong>Prenesi vire (.csv)</strong> shrani seznam virov kot datoteko preglednice.",
+        "<strong>Kopiraj markdown</strong> kopira poročilo. Če vaš brskalnik tega ne dovoli, je besedilo prikazano izbrano, da ga kopirate.",
+        "<strong>Odpri na research.deepwater.live</strong> se prikaže, če ste poročilo objavili."
+      ]
+    },
+    "retry": {
+      "title": "Ko rezultat ni shranjen ali raziskava ni končana",
+      "items": [
+        "Če je poročilo končano, vendar ga ni bilo mogoče shraniti v Dokumente, kartica pove zakaj. Pritisnite <strong>Ponovi uvoz</strong>. Shrani obstoječi rezultat in raziskave ne ponovi. To lahko stori samo oseba, ki je zahtevala raziskavo.",
+        "Če dovoljenje za raziskavo ni več veljavno, pritisnite <strong>Nova raziskava</strong> in se dogovorite o novem povzetku.",
+        "Če raziskava pravi <strong>Ni dokončano</strong>, pritisnite <strong>Začni znova</strong>, da odprete nov povzetek z istim vprašanjem."
+      ]
+    },
+    "cancel": {
+      "title": "Preklic raziskave",
+      "steps": [
+        "Odprite raziskavo z <strong>Poglej povzetek</strong> ali <strong>Nadaljuj povzetek</strong>.",
+        "Pritisnite <strong>Zavrzi povzetek</strong>, preden se začne, ali <strong>Prekliči raziskavo</strong>, ko teče.",
+        "Potrdite z <strong>Zavrzi</strong> ali <strong>Ustavi raziskavo</strong>."
+      ],
+      "after": [
+        "Ustavljanje traja trenutek, kartica pa pokaže <strong>Preklicana</strong>, ko se to zgodi. Ustavljene raziskave ni mogoče nadaljevati. Lastnik ali skrbnik ekipe lahko odprto raziskavo prekliče tudi s strani DeepWater pod <strong>Apps</strong>, če ta blokira spremembo tam."
+      ]
+    },
+    "words": {
+      "title": "Kaj pomenijo besede",
+      "terms": [
+        {
+          "term": "Dogovarjanje o povzetku",
+          "meaning": "Vi ali agent in načrtovalec se še dogovarjata, kaj naj se raziskuje."
+        },
+        {
+          "term": "Začenjanje in Raziskovanje",
+          "meaning": "Raziskava se je začela in teče. Med delom oznaka lahko pokaže trenutno fazo, na primer <strong>Iskanje</strong>."
+        },
+        {
+          "term": "Priprava, Iskanje, Raziskovanje, Sestavljanje povzetka, Sestavljanje končnega poročila",
+          "meaning": "Faze teče raziskave. Vsaka je čakajoča, v teku, dokončana, neuspešna, ustavljena ali preskočena."
+        },
+        {
+          "term": "Končano",
+          "meaning": "Rezultat je pripravljen."
+        },
+        {
+          "term": "Ni dokončano",
+          "meaning": "Raziskava se je končala, ne da bi bila dokončana."
+        },
+        {
+          "term": "Preklicana",
+          "meaning": "Nekdo jo je ustavil."
+        }
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Agent, ki ima dostop do DeepWater, se lahko z vami dogovori o povzetku in za vas začne raziskavo. Njegova raziskava ostane zasebna za ljudi, ki lahko vidijo pogovor, in je ni mogoče objaviti. Povzetek lahko preberete in raziskavo prekličete.",
+        "Ko se raziskava začne, lahko drugi ljudje v pogovoru spremljajo, kaj se dogaja, le če smejo videti, na čem temelji. Kdor ne sme, vidi, da je vsebina skrita.",
+        "Vsaka ekipa ima svoje raziskave. Ko preklopite ekipo, se prikažejo raziskave te ekipe.",
+        "Poročilo je napisano iz tistega, kar je DeepWater našel. Preden ukrepate, preverite vire."
+      ]
+    }
+  }
+}

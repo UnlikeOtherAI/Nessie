@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "从源码构建命令行工具",
     "heading": "macOS",
-    "body": "需要 Apple silicon 和 macOS 15 或更高版本。打开 DMG，将 Nessie Computer 拖入“应用程序”，然后打开。出现提示时，请在系统设置中允许后台辅助服务。"
+    "body": "需要 Apple 芯片和 macOS 15 或更高版本。打开 DMG，将 Nessie Computer 拖入“应用程序”，然后打开它。出现提示时，请在“系统设置”中允许其后台辅助程序。本应用不支持 Intel Mac。在运行 macOS 12 或更高版本的 Intel Mac 上，你可以使用下方链接从源代码构建命令行工具；需要沙盒虚拟机的工作必须在另一台计算机上运行。"
   },
   "windows": {
     "heading": "适用于 Windows 的 Nessie Computer",
@@ -27,7 +27,7 @@
       "输入代码并选择 <strong>Continue</strong>。检查计算机名称和所选团队，然后选择 <strong>Connect</strong>。代码只能使用一次，十分钟后过期。过期后，在 Nessie Computer 中选择 <strong>Get a new code</strong>。",
       "在 Nessie 测试连接时保持 Nessie Computer 打开并让计算机保持唤醒。看到 <strong>Computer connected</strong> 后，检查显示的文件夹和程序。"
     ],
-    "desktop": "在 Windows 或 Linux 的 Nessie Desktop 中，如果安装选项卡提供 <strong>Connect this computer</strong>，请选择它来连接当前使用的计算机。"
+    "desktop": "在 Windows 上的 Nessie Desktop 中，如果安装标签页提供<strong>Connect this computer</strong>，请选择它来连接你正在使用的这台计算机。"
   },
   "startupHeading": "启动、状态与更新",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "问题",
         "meaning": "在受影响的计算机上打开 Nessie Computer，阅读该团队的消息。如果本地设置更改失败，请在出现提示时使用 <strong>Try again</strong>。"
+      },
+      {
+        "term": "正在完成",
+        "meaning": "它正在完成手头的工作，不接受新任务。"
+      },
+      {
+        "term": "未完成",
+        "meaning": "自添加以来，该计算机上的 Nessie Computer 一直没有联系过 Nessie。请在那台计算机上保持应用打开；本页面会自动更新。"
       }
     ],
     "after": [
       "如果添加的团队已经连接，Nessie Computer 会打开现有连接并保留其权限。如果离线时取消配对，可以关闭对话框；连接恢复后取消操作会完成。"
     ]
   },
-  "startup": "在 Mac 和 Windows 上，如果希望登录时启动 Nessie Computer，请使用 <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>。<strong>Restart a team if it stops</strong> 会重启中断的连接。暂停的团队会保持暂停，直到你恢复它。"
+  "startup": "在 Mac 和 Windows 上，如果希望登录时启动 Nessie Computer，请使用 <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>。<strong>Restart a team if it stops</strong> 会重启中断的连接。暂停的团队会保持暂停，直到你恢复它。",
+  "share": {
+    "title": "连接计算机时共享它",
+    "text": [
+      "出现<strong>Computer connected</strong>后，选择<strong>继续</strong>。下一步会询问是否与团队共享该计算机。目前只有你可以使用它。"
+    ],
+    "steps": [
+      "要让全体团队成员都能使用，请打开<strong>团队中所有人</strong>，并选择你的团队名称。",
+      "或者，在<strong>或指定人员</strong>下，添加应当使用它的人员。他们每人都会获得<strong>可使用</strong>权限。",
+      "选择<strong>保存并选择智能体</strong>。Nessie 会保存共享设置，并打开该计算机的<strong>智能体</strong>标签页，你可以在那里选择哪些智能体可以使用它。",
+      "如果只想自己使用，请选择<strong>暂时仅限我</strong>。随后会打开该计算机的页面。"
+    ],
+    "after": [
+      "之后可以在该计算机的<strong>人员</strong>标签页中更改此设置。如果共享无法保存，此步骤会给出提示，你可以重试，也可以之后在该计算机的页面中共享。"
+    ]
+  }
 }

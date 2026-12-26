@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je plant het lentemenu van een café op een bord: een project, een bord, drie tickets, en een van die tickets wordt door een agent afgerond."
+    ],
+    "items": [
+      "Je moet organisatie-eigenaar of -beheerder zijn (zie <roles>Toegangsniveaus</roles>), want alleen zij kunnen een agent de ticket-tools en de regel geven die hem start.",
+      "Je hebt een privéagent nodig die van jou is, met een gekozen model. Zie <firstAgent>Maak je eerste agent</firstAgent> en voor het verschil tussen privé en gedeeld <sharing>Wie hem kan gebruiken en wie hem kan wijzigen</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Maak het project en het bord",
+    "steps": [
+      "Kies bij <strong>Projecten</strong> <strong>Nieuw project</strong>. Het dialoogvenster <strong>Een project aanmaken</strong> opent.",
+      "Typ <strong>Lentemenu</strong> bij <strong>Naam</strong> en kies <strong>Project aanmaken</strong>. Het project opent met al één bord erop, <strong>Hoofdbord</strong>.",
+      "Kies in de lijst <strong>Projecten</strong>, onder <strong>Lentemenu</strong>, <strong>Nieuw bord</strong>, de plusknop naast <strong>Borden</strong>. Het dialoogvenster <strong>Nieuw bord</strong> opent.",
+      "Typ <strong>Menu-lancering</strong> bij <strong>Naam</strong>, laat <strong>Start met de standaardkolommen</strong> staan en kies <strong>Bord aanmaken</strong>. Het nieuwe bord opent met de kolommen <strong>Te doen</strong>, <strong>In progress</strong>, <strong>Controleren</strong> en <strong>Klaar</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Voeg drie tickets toe en verplaats er één",
+    "steps": [
+      "Kies op <strong>Menu-lancering</strong> <strong>Nieuwe taak</strong>, typ <strong>Stel drie lentegerechten voor</strong> bij <strong>Titel</strong> en kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in <strong>Te doen</strong>.",
+      "Voeg op dezelfde manier er twee toe, met de titels <strong>Nieuwe gerechten prijzen</strong> en <strong>Menukaarten printen</strong>. <strong>Te doen</strong> bevat nu drie kaarten.",
+      "Sleep de kaart <strong>Nieuwe gerechten prijzen</strong> naar <strong>In progress</strong>. Ze blijft daar staan, en haar status is nu die van die kolom."
+    ],
+    "after": [
+      "Zie <columns>Kolommen</columns> voor wat een kolom betekent."
+    ]
+  },
+  "agent": {
+    "title": "3. Stel de agent in om tickets te werken",
+    "text": [
+      "Een agent begint pas aan een ticket als hij de tools heeft om het te gebruiken en een regel die zegt dat hij moet starten."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mijn</strong>, kies je agent en dan <strong>Geavanceerd</strong> → <strong>Toegang</strong>. Schakel onder <strong>Tools en apps</strong>, bij <strong>Projecten en tickets</strong>, <strong>Ticket lezen</strong>, <strong>Reageren op ticket</strong> en <strong>Ticket verplaatsen</strong> in. Elke schakelaar wordt opgeslagen zodra je hem aanzet.",
+      "Kies het tabblad <strong>Triggers</strong>, dan <strong>Zelf een trigger toevoegen</strong>. Typ bij <strong>Triggernaam</strong> <strong>Lentemenu-tickets</strong> en kies het triggertype <strong>Ticketwijziging</strong>. Het formulier toont de ticketinstellingen.",
+      "Kies <strong>Lentemenu</strong> onder <strong>Werkproject</strong> en <strong>Menu-lancering</strong> onder <strong>Bord</strong>. Schrijf bij <strong>Workflowinstructies</strong>: <em>Lees het ticket. Voeg een reactie toe met drie ideeën voor lentegerechten, één regel per gerecht. Verplaats het ticket daarna naar Controleren.</em> Kies <strong>Trigger aanmaken</strong>. De trigger staat in de lijst op het tabblad <strong>Triggers</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Geef het ticket aan de agent",
+    "steps": [
+      "Ga terug naar <strong>Projecten</strong> → <strong>Lentemenu</strong> → <strong>Menu-lancering</strong> en open <strong>Stel drie lentegerechten voor</strong>. Kies onder <strong>Toegewezen aan</strong> je agent. De keuze wordt meteen opgeslagen en start het werk.",
+      "Kies in hetzelfde ticket <strong>Werkthread openen</strong>. Je ziet de agent werken, en hij plaatst zijn voortgang daar."
+    ],
+    "after": [
+      "Een kaart <strong>Werk gestart</strong> verschijnt ook in je gesprek met de agent, onder <strong>Doorlopend</strong>. Zie <started>Wanneer een agent aan je ticket begint</started>."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Het ticket heeft een nieuwe reactie met drie gerechtideeën, en de kaart staat in <strong>Controleren</strong>. Als dat niet zo is:"
+    ],
+    "items": [
+      "Het ticket zegt <strong>Er is geen trigger ingesteld voor deze toewijzing.</strong> De regel ontbreekt, of hij noemt een ander bord. Controleer <strong>Werkproject</strong> en <strong>Bord</strong> op de trigger en kies daarna de agent opnieuw onder <strong>Toegewezen aan</strong>. Zie <trigger>Werk starten vanuit een ticket</trigger>.",
+      "De agent heeft gewerkt maar geen reactie toegevoegd, of de kaart niet verplaatst. Controleer de drie toolschakelaars uit stap 3; zie <access>Kies wat hij mag gebruiken</access>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<trigger>Werk starten vanuit een ticket</trigger>: start het werk wanneer een ticket in een kolom komt, en kies wat het afrondt.",
+      "<projectCreate>Een project aanmaken</projectCreate>: zichtbaarheid, leden en instellingen.",
+      "<knowledge>Zet je documenten waar het team en de agents ze kunnen gebruiken</knowledge>.",
+      "<coding>Laat een agent code schrijven voor een ticket</coding>."
+    ]
+  }
+}

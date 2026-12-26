@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se tibni workflow ta’ żewġ passi għal kafè: Nessie jaqra paġna pubblika ta’ fornitur, imbagħad aġent ipoġġi sommarju qasir tagħha f’kanal. Ittestjah, tmexxih darba u taqra t-tmexxija."
+    ],
+    "items": [
+      "Trid tkun sid jew amministratur tal-organizzazzjoni, għax huma biss joħolqu u jmexxu workflows. Ara <roles>Livelli ta’ aċċess</roles>.",
+      "Aġent kondiviż, mhux privat, li ġie miżjud ma’ kanal. Ara <firstAgent>Oħloq l-ewwel aġent tiegħek</firstAgent> u <sharing>Min jista’ juża u min jista’ jbiddel</sharing>.",
+      "Kanal għas-sommarju. Ara <firstChannel>Ibda kanal u tkellem mat-tim tiegħek</firstChannel>.",
+      "L-indirizz ta’ paġna pubblika tal-web biex tarah, bħal paġna tal-aħbarijiet ta’ fornitur."
+    ]
+  },
+  "draw": {
+    "title": "1. Iddisinja l-workflow",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Workflows</strong> u agħżel <strong>Workflow ġdid</strong>. Id-disinjatur jinfetaħ b’kanvas vojt.",
+      "Fil-qasam tal-isem fuq nett, ikteb <strong>Aħbarijiet tal-fornituri</strong>.",
+      "Fuq ix-xellug tal-kanvas agħżel <strong>Għodod</strong>, imbagħad <strong>Web Fetch</strong>. Agħżel il-pass il-ġdid, u fi <strong>Impostazzjonijiet tal-pass</strong> ikteb l-indirizz tal-paġna tiegħek, li jibda b’https://, fi <strong>URL</strong>.",
+      "Agħżel il-<strong>+</strong> fuq l-output tal-pass Web Fetch, imbagħad <strong>Aġenti</strong> u l-aġent tiegħek. Il-pass tal-aġent jidher wara dak, diġà konness.",
+      "Agħżel il-pass tal-aġent. Agħżel il-kanal tiegħek taħt <strong>Kanal</strong>. Fi <strong>Istruzzjoni</strong>, ikteb <em>Ittella’ din il-paġna f’tliet linji qosra għat-tim tal-kafè:</em> u mbagħad ikopja fuq tmiemu t-token li jidher taħt <strong>Uża l-output tal-pass ta’ qabel</strong> għal Web Fetch.",
+      "Agħżel <strong>Oħloq workflow</strong>. Il-buttuna titlef, u minn issa l-workflow jiffranka waħdu."
+    ],
+    "after": [
+      "It-token huwa dak li jgħaddi t-test tal-paġna lill-aġent. Ara <draw>Iddisinja workflow</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Ittestjaha",
+    "text": [
+      "Test run huwa run reali: l-aġent tiegħek jaħdem u jikteb fil-kanal."
+    ],
+    "steps": [
+      "Agħżel <strong>Test run</strong>. Nessie jiffranka l-workflow, jinstallah u jibda run.",
+      "Meta jispiċċa r-run, agħżel kull pass u ara taħt <strong>L-aħħar test run</strong>. It-tnejn juru <strong>Lestut</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Mexxih u aqra t-tmexxija",
+    "text": [
+      "It-test run diġà installa l-workflow, mela m’hemm xejn x’tinstalla b’idejk. Installazzjoni hija l-kopja li tmexxi."
+    ],
+    "steps": [
+      "Ilqa’ lura għal <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Workflows</strong>, iftaħ <strong>Aħbarijiet tal-fornituri</strong> u mbagħad l-installazzjoni tiegħu. Agħżel <strong>Ibda run</strong>.",
+      "Taħt <strong>Tmexxijiet</strong>, iftaħ l-aħħar run. Tara l-<strong>Output tat-run</strong> tiegħu u dak li għamel kull pass."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Ir-run jkun <strong>Lestut</strong>, u t-tliet linji tal-aġent dwar il-paġna jidhru fil-kanal tiegħek. Jekk ir-run falla:"
+    ],
+    "items": [
+      "Jekk il-pass tal-aġent jgħid <strong>Il-mira tal-kompitu tal-aġent mhijiex disponibbli għal dan it-tmexxija tal-workflow.</strong>, l-aġent mhuwiex f’dak il-kanal. Żidu mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal, imbagħad erġa’ mmexxi.",
+      "Jekk il-pass Web Fetch falla, iċċekkja li l-indirizz fi <strong>URL</strong> jinfetaħ mingħajr login. L-iżball jidher fuq il-pass; ara <failed>Ikkoreġi run li falla jew ġie mblukkat</failed>."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<triggers>Ibdih awtomatikament</triggers>: żid skeda biex jaħdem kull filgħodu.",
+      "<install>Installah u mmexxih</install>: waqqaf jew ikkwieta installazzjoni.",
+      "<batch>Xogħlijiet f’batch</batch> biex taħdem lista oġġett b’oġġett.",
+      "<scheduled>Ħalli aġent jagħmel xi ħaġa fuq skeda</scheduled>."
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Settu spjallbólu á vefsíðuna þína, láttu fulltrúa svara gesti úr þínum eigin minnispunktum, og taktu síðan samtalið yfir og svaraðu sjálf/ur. Þú færð eina virka rás þar sem skilaboðin berast í innhólfið í Viðskiptavinum. Dæmið er kaffihúsið Juniper Café."
+    ],
+    "items": [
+      "Vefsíðu sem þú getur breytt, eða einhvern sem getur límt eina línu af kóða inn í hana.",
+      "Svæði í Skjölum með <strong>Sýnileika</strong> stillt á <strong>Fyrirtæki</strong>, sem geymir birta síðu með opnunartímum þínum. Sjá <space>Búðu til svæði</space> og <publish>Skrifaðu og birtu</publish>.",
+      "Hver meðlimur teymisins getur gert hin skrefin."
+    ]
+  },
+  "create": {
+    "title": "1. Búðu til spjallið",
+    "steps": [
+      "Opnaðu <strong>Viðskiptavinir</strong> og ýttu á <strong>+</strong> við hliðina á <strong>Innhólf</strong>. Glugginn <strong>Bæta við rás</strong> opnast.",
+      "Undir <strong>Vefspjall</strong> skaltu ýta á <strong>Bæta við vefspjalli</strong>. Stutt eyðublað kemur í stað listans yfir rásir.",
+      "Gefðu því heitið <strong>Juniper Café website</strong>, sláðu inn vefslóð vefsíðunnar þinnar undir <strong>Fyrir hvaða vefsíðu er það?</strong> og ýttu á <strong>Búa til</strong>. Sláðu inn vefslóðina nákvæmlega eins og gestir sjá hana, án https://, því www.juniper.example og juniper.example teljast sem tvær síður. Hönnunarsíða spjallsins opnast með forskoðun."
+    ]
+  },
+  "agent": {
+    "title": "2. Láttu fulltrúa svara",
+    "text": [
+      "Nessie er með innbyggðan Support-fulltrúa. Hann svarar aðeins úr möppunum sem þú gefur honum og afhendir teyminu spjallið þegar svarið er ekki þar."
+    ],
+    "steps": [
+      "Undir <strong>Hver svarar</strong> skaltu ýta á <strong>Láta Support svara sjálfkrafa</strong>. Support birtist undir <strong>Umboðsmenn</strong> með hlutverkinu <strong>Svarar sjálfkrafa</strong>.",
+      "Undir <strong>Svör úr þessum möppum</strong> skaltu velja svæðið þitt undir <strong>Bæta við möppu</strong>. Heiti þess birtist fyrir ofan listann."
+    ]
+  },
+  "install": {
+    "title": "3. Settu það á vefsíðuna þína",
+    "steps": [
+      "Undir <strong>Settu það á vefsíðuna þína</strong> skaltu ýta á <strong>Afrita kóða</strong> og líma línuna inn í síðuna þína rétt fyrir lokamerki body-hlutans, og birta síðan vefinn. Sá sem heldur utan um vefinn getur gert þetta fyrir þig.",
+      "Opnaðu vefsíðuna þína, smelltu á spjallbóluna og sendu <strong>Ertu opin á sunnudögum?</strong>. Svarið frá Support birtist í spjallinu, og staða hönnunarsíðunnar breytist þannig að hún segi að spjallið sé í loftinu á vefsíðunni þinni."
+    ]
+  },
+  "answer": {
+    "title": "4. Svaraðu sjálf/ur",
+    "steps": [
+      "Opnaðu <strong>Viðskiptavinir</strong> › <strong>Innhólf</strong> › <strong>Úthlutað ekki</strong> og opnaðu samtalið. Lína efst í samtalinu segir að sjálfvirk svör séu kveikt.",
+      "Ýttu á <strong>Take over</strong>. Fulltrúinn hættir að svara í þessu samtali.",
+      "Undir <strong>Svar</strong> skaltu skrifa <strong>Já, við erum opin á sunnudögum frá níu til tvö.</strong> og ýta á <strong>Senda</strong>. Gesturinn sér skilaboðin þín í spjallinu á vefsíðunni þinni."
+    ],
+    "after": [
+      "Til að skila samtalinu aftur til Support skaltu ýta á <strong>Hefja sjálfvirk svör aftur</strong>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virkaði",
+    "text": [
+      "Spurning gestsins, svar fulltrúans og svar þitt eru öll í einu samtali undir <strong>Innhólf</strong>. Ef eitthvað vantar:"
+    ],
+    "items": [
+      "<strong>Engin bóla á vefsíðunni þinni.</strong> Vefslóðin undir <strong>Geymdu það vel</strong> verður að passa nákvæmlega við síðuna. Þegar síða er hafnað nefnir hönnunarsíðan hana og býður hnapp til að bæta henni við. <website>Settu spjall á vefsíðuna þína</website> hefur meira.",
+      "<strong>Ekkert svar frá Support.</strong> Staða hönnunarsíðunnar segir til um hvort engin mappa sé valin eða enginn fulltrúi svari. Athugaðu að síðan í svæðinu þínu sé birt, svo að Nessie geti leitað í henni."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<services>Hverjir geta svarað og hvað fulltrúar mega gera</services>",
+      "<inbox>Úthlutaðu, leystu og skrifaðu samtöl</inbox>",
+      "<crm>Haltu skrá yfir fólkið sem skrifar</crm>",
+      "<outreach>Sendu ein skilaboð á lista yfir tengiliði</outreach>"
+    ]
+  }
+}

@@ -40,7 +40,7 @@ export async function checkBuilderella(browser) {
       await page.getByTestId('dev-builderella').click()
       const frame = page.frameLocator('iframe[title="Builderella"]')
       await signIn(frame)
-      await frame.getByText('Cache coverage').waitFor()
+      await frame.getByRole('link', { name: /Cache coverage/ }).waitFor()
       await frame.getByText('1 uncached').waitFor()
 
       await section(frame, /^Jobs/)
@@ -58,7 +58,7 @@ export async function checkBuilderella(browser) {
       await frame.getByText('3 queued builds for atlas / ci').waitFor()
 
       await section(frame, /^Machines/)
-      const machine = frame.getByRole('link', { name: 'builder-1', exact: true })
+      const machine = frame.locator('.machines-wrap').getByRole('link', { name: 'builder-1', exact: true })
       await machine.waitFor()
       const cpu = frame.locator('td[data-label="CPU"]')
       assert.match(await cpu.nth(0).innerText(), /Live avg 77%\s*Adaptive cap 80%/)

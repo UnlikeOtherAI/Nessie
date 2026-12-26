@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Suderinimas parodo, kad jūsų kasos knyga ir bankas sutampa. Importuojate išrašą, kiekvieną eilutę susiejate su įrašyta operacija ir uždarote laikotarpį. Taip pat galite prijungti banką, kad matytumėte jo likučius ir naujausias operacijas."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong>, su skirtukais <strong>Nesuderintos eilutės</strong>, <strong>Susietos eilutės</strong> ir <strong>Išrašai</strong>.",
+      "Iš sąskaitos, esančios <strong>Finansai</strong> › <strong>Sąskaitos</strong>, pasirinkite <strong>Banko išrašo suderinimas</strong>.",
+      "<strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Banko jungtys</strong>, arba mygtukas <strong>Banko jungtys</strong> puslapiuose <strong>Sąskaitos</strong> ir <strong>Banko išrašo suderinimas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Pridėkite sąskaitą prie <financeCash>kasos knygos</financeCash>. Susiejimui, importavimui ir banko prijungimui reikia vaidmens <strong>Buhalteris</strong>; skaitytojas gali tik žiūrėti. Jei jūsų komandai priklauso daugiau nei vienas verslas, šiuose puslapiuose rodomas numatytasis verslas."
+    ]
+  },
+  "connect": {
+    "title": "Prijunkite banką, kad matytumėte jo likučius",
+    "text": [
+      "Jungtis yra tik skaitymui. Ji nepridės įrašų prie jūsų kasos knygos ar eilučių prie išrašo, todėl vis tiek suderinate su importuotu failu."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Banko jungtys</strong>.",
+      "Pasirinkite <strong>Pridėkite pirmą banko jungtį</strong> arba <strong>Pridėti banko jungtį</strong>.",
+      "Naudokite <strong>Ieškoti šalių ar bankų</strong>, arba pasirinkite šalį ar <strong>Visi bankai</strong>, ir pasirinkite savo banką.",
+      "Finapi patvirtinkite tik skaitymo prieigą. Grįžus lentelėje rodoma <strong>Bankas</strong>, <strong>Prijungtos paskyros</strong> ir <strong>Būsena</strong>.",
+      "Atidarykite jungtį, kad pamatytumėte naujausias operacijas: iki 100 per paskutines 30 dienų. Pasirinkite <strong>Atnaujinti banko duomenis</strong>, kad jas atnaujintumėte."
+    ],
+    "after": [
+      "Būsenos yra <strong>Laukiama banko sutikimo</strong>, <strong>Sutikimo nuoroda nebegalioja</strong>, <strong>Tikrinamas banko sutikimas</strong>, <strong>Prijungta</strong> ir <strong>Atjungiama</strong>. Asmuo, kuris pradėjo jungtį, gali pasirinkti <strong>Tęsti banke</strong> arba <strong>Patikrinti ryšį</strong>, kad ją baigtų.",
+      "<strong>Atjungti</strong> nutraukia prieigą ir pašalina išsaugotus likučius bei operacijas iš jūsų komandos. Tam reikia atskiro leidimo, kurio vaidmuo Buhalteris neapima.",
+      "Jei bankų jungtys jūsų diegime nesukonfigūruotos, Finansai praneša, kad teikėjas nepasiekiamas."
+    ]
+  },
+  "import": {
+    "title": "Importuokite išrašą",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> ir pasirinkite <strong>Importuoti išrašą</strong>.",
+      "Pasirinkite <strong>Sąskaita</strong> ir įveskite <strong>Išrašo pabaigos data</strong> bei <strong>Banko uždarymo likutis</strong>.",
+      "Pridėkite <strong>Išrašo CSV failą</strong> arba pasirinkite <strong>Įklijuoti CSV</strong>. Failas gali būti iki 512 KB ir 1 000 eilučių, išsaugotas UTF-8 koduote.",
+      "Pasirinkite <strong>Peržiūrėti importą</strong>. Kiekviena eilutė pažymėta <strong>Nauja eilutė</strong> arba <strong>Jau išsaugota</strong>, o klaidos išvardytos. Jei reikia, ištaisykite failą ir vėl peržiūrėkite.",
+      "Pasirinkite <strong>Importuoti išrašą</strong>. Naujos eilutės atsiranda skyriuje <strong>Nesuderintos eilutės</strong>."
+    ],
+    "after": [
+      "Stulpeliai yra <code>reference,date,description,amount</code>, datos rašomos kaip <code>YYYY-MM-DD</code>, o sumose dešimtainis skyriklis — taškas. Pinigai, įplaukiantys, yra teigiami, o išeinantys — neigiami.",
+      "Laikotarpiui be jokios veiklos įkelkite failą tik su stulpelių antraštėmis. Naudokite pabaigos datą atviame laikotarpyje, kuriam dar nėra to sąskaitos išrašo, ir ankstesnio išrašo uždarymo likutį arba sąskaitos pradinį likutį pirmam išrašui.",
+      "Jei tas pats failas jau išsaugotas, pasirinkite <strong>Peržiūrėti išrašą</strong>."
+    ]
+  },
+  "match": {
+    "title": "Susiekite išrašo eilutes",
+    "steps": [
+      "Skyriuje <strong>Nesuderintos eilutės</strong> atidarykite eilutę. <strong>Tinkamos operacijos</strong> — tai tos pačios sąskaitos įrašai su tokia pačia suma su ženklu.",
+      "Pasirinkite įrašą ir atsidariusiame lange pasirinkite <strong>Susieti operaciją</strong>.",
+      "Jei viena eilutė apima kelis įrašus, pavyzdžiui pavedimą ir jo mokestį, pasirinkite <strong>Sujungti operacijas</strong>. Pasirinkite dvi ar daugiau nesuderintų įrašų, kurie tiksliai sudaro eilutę.",
+      "Pasirinkite <strong>Susieti pasirinktas operacijas</strong> ir patvirtinkite. Eilutė persikelia į <strong>Susietos eilutės</strong>."
+    ],
+    "after": [
+      "Jei nieko netinka, pasirinkite <strong>Atidaryti Operacijas</strong> ir pirmiausia įrašykite įrašą. Susiejimui atšaukti atidarykite eilutę ir pasirinkite <strong>Pašalinti susiejimą</strong>. Uždarame išraše pirma reikia jį iš naujo atidaryti."
+    ]
+  },
+  "close": {
+    "title": "Uždarykite išrašą",
+    "steps": [
+      "Atidarykite skirtuką <strong>Išrašai</strong> ir pasirinkite išrašą. Rodomas <strong>Knygos likutis</strong>, <strong>Skirtumas</strong> ir tai, kas dar nesuderinta.",
+      "Su tuo, kas liko, tvarkykitės per <strong>Peržiūrėti nesuderintas eilutes</strong>.",
+      "Kai kiekviena eilutė ir kiekviena operacija iki pabaigos datos yra susieta ir skirtumas lygus nuliui, pasirinkite <strong>Uždaryti išrašą</strong>. Būsena pasikeičia iš <strong>Atvira</strong> į <strong>Uždaryta</strong>."
+    ],
+    "after": [
+      "Jei pabaigos data ar uždarymo likutis neteisingi, pasirinkite <strong>Ištaisyti išrašo duomenis</strong> ir nurodykite <strong>Priežastis</strong>. <strong>Atsisiųsti originalų CSV</strong> duoda failą, kurį importavote."
+    ]
+  },
+  "reopen": {
+    "title": "Iš naujo atidarykite uždarytą išrašą",
+    "steps": [
+      "Atidarykite naujausią uždarytą sąskaitos išrašą. Pirmiau iš naujo atidarykite vėlesnius.",
+      "Pasirinkite <strong>Iš naujo atidaryti išrašą</strong>, įveskite <strong>Priežastis</strong> ir patvirtinkite. Dabar galite keisti tame laikotarpyje esančius susiejimus ir įrašus.",
+      "Uždarykite išrašą dar kartą, kai sutaps."
+    ],
+    "after": [
+      "<strong>Išrašo istorija</strong> saugo, kas pasikeitė."
+    ]
+  },
+  "history": {
+    "title": "Pažiūrėkite, kas pakeitė susiejimą",
+    "steps": [
+      "Atidarykite išrašo eilutę.",
+      "Atidarykite <strong>Susiejimų istorija</strong>. Kiekvienam pakeitimui rodomi <strong>Prieš</strong> ir <strong>Po</strong>, naudotojo ID ir laikas.",
+      "Pasirinkite <strong>Peržiūrėti operaciją</strong>, kad atidarytumėte įrašą."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Išrašo eilutė",
+        "meaning": "Viena eilutė iš banko failo."
+      },
+      {
+        "term": "Susieta",
+        "meaning": "Eilutė susieta su vienu ar keliais kasos knygos įrašais."
+      },
+      {
+        "term": "Knygos likutis",
+        "meaning": "Likutis, kurį jūsų kasos knyga rodo išrašo pabaigos dieną."
+      },
+      {
+        "term": "Skirtumas",
+        "meaning": "Tarpas tarp banko uždarymo likučio ir knygos likučio."
+      },
+      {
+        "term": "Uždaryta",
+        "meaning": "Laikotarpis baigtas. Jo susiejimai užrakinti, kol išrašas iš naujo neatidarytas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Kai programa ar agentas prašo pakeisti susiejimą ar išrašą, jį patvirtina asmuo: žr. <financeAgents>Xero, agentai ir patvirtinimai</financeAgents>."
+    ]
+  }
+}

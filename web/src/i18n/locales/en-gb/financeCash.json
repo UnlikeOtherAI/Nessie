@@ -1,0 +1,204 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "The cash book holds your team’s accounts, the money recorded in and out of them, and the receipts behind each expense. It gives you a balance you can check against your bank."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "text": [
+      "Open <strong>Finance</strong>, then under <strong>Money in and out</strong>:"
+    ],
+    "items": [
+      "<strong>Accounts</strong> for accounts and balances.",
+      "<strong>Transactions</strong> for money in, out and between accounts. Its buttons <strong>Transaction templates</strong> and <strong>Scheduled entries</strong> open those lists.",
+      "<strong>Receipts</strong> for receipts.",
+      "<strong>My pay and expenses</strong> to hand in a receipt of your own."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "Accept the Finance terms and have a cash book role: see <finance>Finance</finance>. A reader can look; a bookkeeper can record and edit.",
+      "If your team has more than one business, the cash book shows the default business."
+    ]
+  },
+  "accounts": {
+    "title": "Add and manage accounts",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Accounts</strong> and choose <strong>Add account</strong>.",
+      "Enter <strong>Name</strong>, <strong>Currency</strong>, <strong>Date</strong> and <strong>Opening balance</strong>. The currency cannot be changed later.",
+      "Choose <strong>Add account</strong>. The account appears with its balance.",
+      "Open an account to see its <strong>Status</strong>, <strong>Opening balance</strong>, <strong>Balance</strong> and transactions. To see the balance on an earlier day, set <strong>Through</strong> in the filters and apply it. It shows as <strong>Balance through selected date</strong>.",
+      "Choose <strong>Manage account</strong> to <strong>Rename account</strong>, <strong>Archive account</strong> or <strong>Reactivate account</strong>. End the account’s upcoming schedules before archiving it."
+    ],
+    "after": [
+      "An archived account keeps its history and balance. Reactivate it to record on it again."
+    ]
+  },
+  "record": {
+    "title": "Record money in, out or between accounts",
+    "text": [
+      "A transaction records money that has already moved."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Transactions</strong> and choose <strong>Record transaction</strong>. You can also start from an account.",
+      "Choose the <strong>Account</strong> and enter <strong>Date</strong>, <strong>Description</strong> and <strong>Amount</strong>. Use a positive amount for money in and a negative amount for money out.",
+      "If you like, choose a <strong>Supplier</strong> or an <strong>Expense receipt</strong>.",
+      "Choose <strong>Record transaction</strong>. Finance confirms that it is saved to the team cash book."
+    ],
+    "after": [
+      "For money moved between your own accounts, choose <strong>Record transfer</strong>. Choose <strong>Account</strong> and <strong>Destination account</strong>, then enter <strong>Date</strong>, <strong>Description</strong> and <strong>Amount</strong>. If the currencies differ, also enter <strong>Amount received</strong>. An optional <strong>Transfer fee</strong> is recorded separately as an expense. The transfer only records the movement; make it at your bank."
+    ]
+  },
+  "reverse": {
+    "title": "Correct a transaction",
+    "steps": [
+      "Open the entry from <strong>Transactions</strong> or from its account.",
+      "Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong>.",
+      "Enter <strong>Date</strong> and <strong>Reason for reversal</strong> and confirm. Finance adds an opposite entry and keeps the original."
+    ],
+    "after": [
+      "Reversing a transfer offsets both accounts and any recorded fee.",
+      "Remove a bank statement match first, checking both accounts for a transfer. In a closed period, reopen the statement first. If the entry came from a receipt, open the receipt and void it instead."
+    ]
+  },
+  "categories": {
+    "title": "Categorise and tag transactions",
+    "text": [
+      "Categories say what money was for. Tags add your own labels."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Categories and tags</strong>. Choose <strong>Add category</strong> and enter a <strong>Name</strong> and a <strong>Type</strong> (<strong>Expense</strong>, <strong>Income</strong> or <strong>Transfer fee</strong>), or choose <strong>Add tag</strong>.",
+      "Open a transaction and, under <strong>Categories and tags</strong>, choose <strong>Edit categories and tags</strong>.",
+      "Choose a category and add any tags. To split the amount between categories, choose <strong>Add a split</strong>. The parts have the same sign and add up to the transaction amount in its currency.",
+      "Choose <strong>Save classification</strong>. <strong>Classification history</strong> shows earlier values, and who changed them when their name is available."
+    ],
+    "after": [
+      "Transfers between your own accounts can be tagged but not categorised.",
+      "In settings you can <strong>Rename</strong>, <strong>Archive</strong> or <strong>Restore</strong> a category or tag. Archived ones stay on past transactions but cannot be assigned again. Select a name to see the matching transactions."
+    ]
+  },
+  "templates": {
+    "title": "Reuse a transaction with a template",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Transactions</strong>, choose <strong>Transaction templates</strong>, then <strong>New template</strong>.",
+      "Choose the <strong>Transaction type</strong>: <strong>Income</strong>, <strong>Expense</strong> or <strong>Transfer</strong>. Enter a <strong>Name</strong>, the <strong>Account</strong> and the defaults you want to reuse. A transfer also has a <strong>Destination account</strong>.",
+      "Save it. The template is listed.",
+      "Open it and choose <strong>Use template</strong>. A new entry opens with those values. Check the date and amounts, then record it."
+    ],
+    "after": [
+      "Open a template and choose <strong>Edit template</strong> to change it, or <strong>Archive template</strong> to take it off the list. Transactions already recorded stay."
+    ]
+  },
+  "schedules": {
+    "title": "Schedule a repeating entry",
+    "text": [
+      "A schedule reminds you when an entry is due. Nothing is recorded until you confirm it."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Transactions</strong>, choose <strong>Scheduled entries</strong>, then <strong>New schedule</strong>.",
+      "Choose the <strong>Scheduled transaction type</strong> (<strong>Entry</strong> or <strong>Transfer</strong>), the <strong>Account</strong>, <strong>Description</strong> and <strong>Amount</strong>. For an entry, a negative amount is money out.",
+      "Set the first <strong>Date</strong>, the <strong>Frequency</strong> (<strong>Days</strong>, <strong>Weeks</strong>, <strong>Months</strong> or <strong>Years</strong>) and <strong>Repeat every</strong>.",
+      "Under <strong>Ends</strong>, choose <strong>No end date</strong>, <strong>On an end date</strong> or <strong>After a number of occurrences</strong>.",
+      "Check <strong>Next occurrences</strong> and save.",
+      "When an entry is due, open the schedule and choose <strong>Record entry</strong>, then confirm the description and amount. Or choose <strong>Skip entry</strong>."
+    ],
+    "after": [
+      "For monthly and yearly schedules, <strong>When the day is missing</strong> offers <strong>Use the last day of the month</strong> or <strong>Skip that month</strong>. The <strong>Time zone</strong> starts as UTC; enter your own, such as Europe/London.",
+      "You can choose <strong>Edit schedule</strong> to change upcoming dates, <strong>Pause schedule</strong>, <strong>Resume schedule</strong> or <strong>Cancel schedule</strong>. When you resume, choose <strong>Keep missed dates for review</strong> or <strong>Skip earlier dates</strong>. <strong>Occurrence history</strong> shows what happened to each date."
+    ]
+  },
+  "receipts": {
+    "title": "File a receipt and record the expense",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Receipts</strong> and choose <strong>Add receipt</strong>.",
+      "Attach the <strong>Original file</strong> with <strong>Choose file</strong>: XML, PDF, JPEG or PNG, up to 10 MiB. On a phone you can use <strong>Take a receipt photo</strong>. Check that the date and total are legible.",
+      "If you like, choose <strong>Read receipt details</strong> to fill in the merchant, date, currency, total and printed VAT. It uses your team’s model, may incur charges and does not work for XML. Check each value.",
+      "Enter the <strong>Description</strong>, <strong>Date</strong>, <strong>Currency</strong> and <strong>Amount</strong> shown on the receipt, plus any <strong>Saved supplier</strong> and other details, then save. If the file is already filed, choose <strong>Open kept receipt</strong>.",
+      "Open the saved receipt and choose <strong>Record expense</strong>. Select an <strong>Account</strong> in the receipt’s currency and the <strong>Payment date</strong>. The expense is recorded and the receipt moves to <strong>Recorded</strong>."
+    ],
+    "after": [
+      "The tabs <strong>Awaiting entry</strong>, <strong>Recorded</strong>, <strong>Voided</strong> and <strong>All entries</strong> filter the list. Select the original file to view or download it. <strong>Edit receipt</strong> changes a receipt that is not yet recorded.",
+      "To undo a receipt, remove any bank match, open it and choose <strong>Void receipt</strong>. Enter a <strong>Reason</strong>, and a <strong>Correction date</strong> if an expense was recorded. The original stays in <strong>Receipt history</strong>. Voiding needs its own permission.",
+      "A receipt that is attached to a supplier bill is handled from the bill. See <financeSuppliers>Suppliers and bills</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Itemise a receipt",
+    "steps": [
+      "Open a receipt that is not yet recorded and go to <strong>Line items</strong>.",
+      "Choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>.",
+      "For each line, enter the quantity and unit price, choose whether the <strong>Price on receipt</strong> is <strong>Before VAT</strong> or <strong>Including VAT</strong>, and set the <strong>Tax treatment</strong> and <strong>Tax rate (%)</strong>.",
+      "Save. The lines must add up to the receipt amount before you can record or link the expense."
+    ]
+  },
+  "suggest": {
+    "title": "Choose the expense category",
+    "steps": [
+      "On the receipt, go to <strong>Expense category</strong>.",
+      "Choose <strong>Suggest category</strong> to ask your team’s model, then accept the suggestion after checking it against the original. Or choose <strong>Choose a category</strong> and then <strong>Save category</strong>."
+    ],
+    "after": [
+      "The category is applied to the expense when you record or link it. Add categories first in <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Categories and tags</strong>. If the file cannot be read or no model is available, choose the category yourself."
+    ]
+  },
+  "matching": {
+    "title": "Link a receipt to an expense you already recorded",
+    "steps": [
+      "Open an unrecorded receipt and choose <strong>Find an existing expense</strong>. Or open an outgoing expense in <strong>Transactions</strong> and choose <strong>Find a receipt</strong>.",
+      "Select the matching record and choose <strong>Link receipt</strong>. The amount and currency must agree, and if both name a supplier it must be the same one."
+    ],
+    "after": [
+      "The receipt lines must add up, and the cash period must be open. Linking changes no balance or bank match, and the original stays on the receipt.",
+      "To undo it, open the receipt, choose <strong>Unlink receipt</strong> and give a <strong>Reason</strong>. For a closed period, first reopen the statement under <strong>Bank reconciliation</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Hand in a receipt of your own",
+    "text": [
+      "Anyone with access to <strong>My pay and expenses</strong> can send a receipt to bookkeeping."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>My pay and expenses</strong> and, on <strong>Receipts</strong>, choose <strong>Add receipt</strong>.",
+      "Attach the file and fill in the details. Under <strong>Who paid?</strong> choose <strong>I paid myself</strong> or <strong>The company (card or account)</strong>.",
+      "Choose <strong>Send to bookkeeping</strong>. The receipt shows <strong>Sent to bookkeeping</strong>, then <strong>Accepted</strong> or <strong>Returned to you</strong>.",
+      "If it is returned, correct it and choose <strong>Send to bookkeeping</strong> again. <strong>Previous submissions</strong> shows the earlier details and the reason. The original file stays attached."
+    ],
+    "after": [
+      "If Finance cannot confirm that your receipt was saved, choose <strong>Check</strong> before sending it again.",
+      "A bookkeeper opens <strong>Finance</strong> › <strong>Receipts</strong> › <strong>Receipts to check</strong>, then chooses <strong>Accept receipt</strong> or <strong>Return for correction</strong> and says <strong>What needs correcting?</strong> An accepted receipt appears in <strong>Receipts</strong>; <strong>Open receipt</strong> opens it.",
+      "For payslips, see <financePayroll>Payroll</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Check whether an unconfirmed save went through",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Month end</strong> and choose <strong>Look up a Finance operation</strong>.",
+      "Enter the <strong>Operation key</strong>, or choose one of the listed keys of unconfirmed saves.",
+      "Choose <strong>Search records</strong>. Finance shows when it was recorded, with <strong>Open record</strong>, or says the operation is unavailable."
+    ],
+    "after": [
+      "The button appears only if you have your team’s operation recovery permission. You also need permission to view the record."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Matched", "meaning": "The entry is tied to a line on a bank statement." },
+      { "term": "Unmatched", "meaning": "The entry is not yet tied to a bank statement line." },
+      { "term": "Awaiting entry", "meaning": "A receipt that is filed but has no expense recorded or linked." },
+      { "term": "Voided", "meaning": "A receipt that was cancelled. It stays on record." },
+      { "term": "Due", "meaning": "A scheduled entry waiting for you to record or skip it." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "An administrator can give separate access to add and edit receipts, record expenses and void receipts.",
+      "When a program or agent asks to change the cash book, a person approves it: see <financeAgents>Xero, agents and approvals</financeAgents>.",
+      "To check the books against your bank, see <financeBank>Bank and reconciliation</financeBank>."
+    ]
+  }
+}

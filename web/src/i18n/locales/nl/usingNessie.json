@@ -59,6 +59,96 @@
         "Beheer en Je instellingen hebben dezelfde pagina’s als de webapp; wat je ziet, hangt af van je rol. Links naar Nessie-pagina’s in het antwoord van een agent of op een kaart openen in de app. Gedeelde links en openbare formulieren openen in een browser.",
         "Schud de telefoon of tablet om een probleem te melden. Feedback opent met een afbeelding van het scherm als bijlage, die je vóór het versturen kunt verwijderen. Er gebeurt niets zolang er een wachtwoord of sleutel op het scherm staat."
       ]
+    },
+    "searchCovers": {
+      "title": "Wat zoeken omvat",
+      "text": [
+        "De volledige zoekpagina zoekt in deze groepen, en toont alleen wat je mag openen: Agents, Apps, Borden, Kanalen, Computers, Gekoppelde accounts, Gesprekken, Klantgegevens, Dashboards, Documenten, Agentmail, Gekoppelde mail, Geheugen, Berichten, Personen, Projecten, Documentruimten, Batchtaken, Computersessies, Tickets en Triggers.",
+        "<strong>Volledige tekst</strong> vindt de woorden die je typte. <strong>Semantisch</strong> houdt die treffers en voegt treffers op betekenis toe onder berichten, tickets, documenten en geheugen."
+      ],
+      "after": [
+        "Een regel boven de resultaten zegt wanneer een groep maar een deel van de resultaten gaf, te lang duurde, niet kon worden bereikt, nog niet is gekoppeld, of niet wordt doorzocht omdat het onderdeel voor jou is uitgeschakeld."
+      ]
+    },
+    "alertKinds": {
+      "title": "Wat in Meldingen terechtkomt",
+      "text": [
+        "Welke hiervan je ziet, hangt af van je rol en van wat je meedoet."
+      ],
+      "terms": [
+        {
+          "term": "Gesprekken",
+          "meaning": "Iemand noemt je, plaatst een aankondiging, of belt je en je mist het. Zie <calls>Oproepen</calls>."
+        },
+        {
+          "term": "Uitnodigingen",
+          "meaning": "Je wordt uitgenodigd voor een team. Tik op <strong>Accepteren</strong> in de rij."
+        },
+        {
+          "term": "Goedkeuringen",
+          "meaning": "Een persoon of een agent heeft je goedkeuring nodig."
+        },
+        {
+          "term": "Werk",
+          "meaning": "Er wordt werk aan je toegewezen, een herinnering voor een taak is verlopen, of een ticket dat je volgt verandert."
+        },
+        {
+          "term": "Documenten",
+          "meaning": "Kennis wordt voor je gepubliceerd, een document wordt met je gedeeld, of een gesynchroniseerd bestand heeft je beslissing nodig."
+        },
+        {
+          "term": "Automatiseringen",
+          "meaning": "Een geplande taak stopt, een workflowrun mislukt, een batchtaak heeft aandacht nodig, een bron van een bord stopt met synchroniseren, of een tickettrigger heeft toegang tot de machine nodig."
+        },
+        {
+          "term": "Computers en coderen",
+          "meaning": "Een codeersessie heeft jou nodig of is klaar, of de synchronisatie van documenten of een lokaal model op je computer heeft aandacht nodig."
+        },
+        {
+          "term": "Verbindingen",
+          "meaning": "Een e-mail- of agendaaccount van jou werkt niet meer, of een Clients-kanaal heeft aandacht nodig."
+        },
+        {
+          "term": "Beheer",
+          "meaning": "Budgetten, teamfacturering, automatische teamtoegang, aanvragen voor telefoonnummers en zorgen over iemand die je begeleidt, voor de mensen die daarvoor verantwoordelijk zijn."
+        }
+      ],
+      "after": [
+        "Een gesprek dempen stopt de pushmeldingen ervan, niet de meldingen. Om te kiezen wat je apparaten bereikt, zie <kinds>waarover je een melding kunt krijgen</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Feedback sturen",
+      "steps": [
+        "Open je accountmenu en kies <strong>Feedback sturen</strong>. De pagina <strong>Feedback</strong> opent.",
+        "Tik op <strong>Feedback sturen</strong>.",
+        "Vul <strong>Titel</strong> en <strong>Details</strong> in. Zeg wat er gebeurde en wat je had verwacht.",
+        "Om een schermafbeelding of ander bestand toe te voegen, tik je op <strong>Bestand bijvoegen</strong>.",
+        "Tik op <strong>Feedback sturen</strong>."
+      ],
+      "text": [
+        "Feedback wordt ingediend als GitHub-issue met je naam en e-mailadres. Standaard gaat het naar de openbare repository van Nessie, dus schrijf er niets privés in. Het bijgevoegde bestand zelf wordt daar niet gekopieerd, alleen de naam ervan."
+      ],
+      "after": [
+        "<strong>Je feedback</strong> toont wat je hebt verstuurd. <strong>Naar GitHub verstuurd</strong> heeft een link <strong>Issue bekijken</strong>. <strong>Vastgelegd</strong> betekent dat Nessie het heeft opgeslagen zonder een issue aan te maken, en <strong>Verzenden mislukt</strong> betekent dat het aanmaken is mislukt, hoewel Nessie je tekst heeft bewaard."
+      ]
+    },
+    "strip": {
+      "title": "Het bericht boven de app",
+      "text": [
+        "De mensen die Nessie beheren, kunnen een kort bericht tonen in een balk boven de app. Heeft het een link, selecteer dan de balk om die te openen. Tik op × om het op dat apparaat te sluiten. Een nieuwe versie van het bericht verschijnt weer."
+      ]
+    },
+    "accounts": {
+      "title": "Meerdere accounts gebruiken",
+      "steps": [
+        "Open je accountmenu.",
+        "Tik op de <strong>+</strong> naast je naam (<strong>Een ander account toevoegen</strong>) en meld je aan.",
+        "Om van account te wisselen, open je het menu opnieuw en kies je het andere."
+      ],
+      "after": [
+        "Eén apparaat houdt maximaal zes accounts. Om daarna nog een toe te voegen, meld je er een af. Met meer dan één aangemeld account noemt de afmeldoptie het account dat wordt afgemeld."
+      ]
     }
   }
 }

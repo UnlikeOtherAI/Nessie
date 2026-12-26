@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A főkönyv tartja csapata könyveit: a számlatükröt, az abba könyvelt naplókat és a lezárt időszakokat. A jelentések megmutatják a pénzkészletét és a számviteli helyzetét, a hónap végén pedig letölthet egy nyilvántartáscsomagot a könyvelőjének.",
+      "A pénztári tételek, a kiállított számlák és a szállítói számlák csak akkor jelennek meg a számviteli kimutatásokban, ha a főkönyvbe könyvelte őket."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Főkönyv beállítása</strong>, a könyvek és a számlák beállításához.",
+      "<strong>Pénzügyek</strong> › <strong>Főkönyv</strong>, a <strong>Számlatükör</strong>, a <strong>Naplók és tevékenység</strong>, a <strong>Forrás-áttekintés</strong> és az <strong>Időszak lezárása</strong> menüpontokkal.",
+      "<strong>Pénzügyek</strong> › <strong>Jelentések</strong>, a <strong>Pénztárjelentések</strong> és a <strong>Számviteli kimutatások</strong> menüpontokkal. A Pénzügyi áttekintésen is van egy <strong>Jelentések</strong> gomb.",
+      "<strong>Pénzügyek</strong> › <strong>Hónap vége</strong>.",
+      "<strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Jelentések</strong>, a jelentési pénznemhez és az árfolyamokhoz."
+    ],
+    "after": [
+      "Az iPhone, iPad és Android Nessie-alkalmazásokban saját főkönyv-, kimutatás- és hónap végi képernyő van."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "Fogadja el a Pénzügyi feltételeket, és ellenőrizze a hozzáférését a <finance>Pénzügyek: kezdje itt</finance> oldalon. Hogy mit láthat és tehet a főkönyvben, az a kiválasztott csapatban lévő pénzügyi hozzáférésétől függ.",
+      "Előbb rögzítse a pénzmozgásokat: lásd a <financeCash>pénztárkönyvet</financeCash>, a <financeInvoicing>számlázást</financeInvoicing> és a <financeSuppliers>szállítókat és számlákat</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Könyvek beállítása",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Főkönyv beállítása</strong> menüpontot.",
+      "Válassza ki a <strong>Könyv pénzneme</strong> és az <strong>Első könyvelési dátum</strong> mezőt, majd válassza a <strong>Könyvek beállítása</strong> lehetőséget. Ezek egyikét sem módosíthatja később.",
+      "Adja hozzá a számláit, majd könyvelje a nyitóegyenlegeket az első könyvelési dátummal."
+    ]
+  },
+  "accounts": {
+    "title": "Számlatükör felépítése",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Főkönyv</strong> › <strong>Számlatükör</strong> menüpontot, és válassza a <strong>Számla hozzáadása</strong> lehetőséget.",
+      "Adja meg a <strong>Számlakód</strong> és a <strong>Számla neve</strong> mezőt, és a <strong>Számla típusa</strong> mezőben válassza ezek egyikét: <strong>Eszköz</strong>, <strong>Kötelezettség</strong>, <strong>Saját tőke</strong>, <strong>Bevétel</strong> vagy <strong>Kiadás</strong>.",
+      "Válasszon ki egy számlasort, hogy lássa, mely naplók használják."
+    ]
+  },
+  "journals": {
+    "title": "Naplók könyvelése és visszafordítása",
+    "steps": [
+      "Nyissa meg a <strong>Főkönyv</strong> › <strong>Naplók és tevékenység</strong> menüpontot, és válassza az <strong>Új napló</strong> lehetőséget. Legalább két számlára van szüksége.",
+      "A <strong>Naplótípus</strong> mezőben válassza ezek egyikét: <strong>Nyitóegyenlegek</strong>, <strong>Kézi napló</strong>, <strong>Halmozott</strong> vagy <strong>Korrekció</strong>. A nyitóegyenlegeket az első könyvelési dátummal kell datálni.",
+      "Adja meg a <strong>Könyvelési dátum</strong> mezőt és a leírást, majd töltse ki az egyes tételeket: számla, terhelés vagy jóváírás, és összeg. További tételhez használja a <strong>Tétel hozzáadása</strong> lehetőséget. A terhelés és a jóváírás összegének egyeznie kell.",
+      "Válassza a <strong>Napló könyvelése</strong> lehetőséget."
+    ],
+    "after": [
+      "Egy könyvelt napló javításához nyissa meg, és válassza a <strong>Napló visszafordítása</strong> lehetőséget. Adjon meg egy nyitott időszakbeli dátumot és az okot. A visszafordítás minden tételt az ellenkező oldalra könyvel, az eredeti pedig megmarad az előzményekben."
+    ]
+  },
+  "sources": {
+    "title": "Mentett rekordok könyvelése a főkönyvbe",
+    "text": [
+      "A Forrás-áttekintés felsorolja az Ön által mentett pénzügyi rekordokat: <strong>Pénztári tétel</strong>, <strong>Kiállított számla vagy helyesbítő számla</strong>, <strong>Vevői fizetés</strong>, <strong>Vevői visszatérítés</strong>, <strong>Szállítói számla</strong> és <strong>Szállítói számla módosítása</strong>. A szűrőkben a <strong>Rekord típusa</strong> módosításával láthatja az egyes fajtákat."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Főkönyv</strong> › <strong>Forrás-áttekintés</strong> menüpontot.",
+      "Az <strong>Áttekintésre kész</strong> jelölésű rekordnál válassza az <strong>Áttekintés könyveléshez</strong> lehetőséget.",
+      "Ellenőrizze a leírást, minden tételhez válasszon számlát és oldalt, és egyeztesse a terhelések és jóváírások összegét a rekord összegével.",
+      "Válassza a <strong>Napló könyvelése</strong> lehetőséget."
+    ],
+    "after": [
+      "Más pénznemű rekord a <strong>Pontos árfolyam szükséges</strong> jelzést kapja, amíg a <strong>Pénzügyi beállítások</strong> › <strong>Jelentések</strong> menüpontban nem ment árfolyamot a dátumához.",
+      "Készpénzes tranzakció, vevői fizetés vagy visszatérítés esetén a Nessie egyező rekordokat ajánlhat fel. Ha két rekord ugyanazt a pénzt írja le, a <strong>Ugyanaz a fizetés vagy visszatérítés</strong> alatt válassza ki az egyezést, hogy egyszer könyvelődjön. Ha a rekordot külön szeretné könyvelni, válassza a <strong>Ezt a rekordot külön könyvelje</strong> lehetőséget, és adjon meg egy okot.",
+      "Ha a rekord dátuma lezárt időszakba esik, adjon meg egy nyitott időszakbeli könyvelési dátumot és a <strong>A korrekció oka</strong> mezőt. A napló megtartja az eredeti dátumot és okot.",
+      "Az ügynök vagy csatlakoztatott program által javasolt főkönyvi változások a <strong>Főkönyvi jóváhagyások</strong> alatt várnak. Lásd: <financeAgents>Xero, a CFO-ügynök és a pénzügyi jóváhagyások</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Számviteli időszak lezárása",
+    "text": [
+      "A lezárás véglegesen zárolja a kiválasztott dátumot és az összes korábbi dátumot. Előbb tekintse át a jelentéseket és a nem könyvelt rekordokat."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Főkönyv</strong> › <strong>Időszak lezárása</strong> menüpontot.",
+      "Adja meg a <strong>Lezárás eddig (beleértve)</strong> mezőt. A Nessie megmutatja, hány forrásrekord nincs még könyvelve eddig a dátumig.",
+      "Az ellenőrzéshez válassza a <strong>Forrás-áttekintés</strong> lehetőséget. Ha maradnak nem könyvelt rekordok, és mégis lezárja, jelölje be: <strong>Átnéztem a lezáráshoz tartozó nem könyvelt forrásrekordokat.</strong>",
+      "Adja meg az okot, és válassza az <strong>Időszak lezárása</strong> lehetőséget."
+    ],
+    "after": [
+      "Ha később talál egy rekordot, nyitott időszakbeli dátummal, korrekcióként könyvelje."
+    ]
+  },
+  "cashReports": {
+    "title": "Pénztári egyenlegek és pénzforgalom áttekintése",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Jelentések</strong> › <strong>Pénztárjelentések</strong> menüpontot.",
+      "A szűrőkben állítsa be a <strong>Feladó</strong> és az <strong>Eddig</strong> mezőt. Ha átszámolt összegeket szeretne, válasszon jelentési pénznemet, majd válassza az <strong>Időszak alkalmazása</strong> lehetőséget.",
+      "Ellenőrizze az egyenlegeket a záró dátumig, az archivált számlákat is beleértve.",
+      "A <strong>Pénzforgalom</strong> alatt válasszon pénznemet a <strong>Forrástételek</strong> szűréséhez, majd nyisson meg egy tételt, hogy lássa a hozzá tartozó rekordot."
+    ],
+    "after": [
+      "A <strong>Pénzforgalom</strong> minden eredeti pénznemben mutatja a bevételeket, a kifizetéseket és a nettó mozgást. Az átvezetések a forrástételek között jelennek meg, de nem számítanak bele a pénzforgalmi összegekbe. A helyesbítések a helyesbítés dátumán számítanak.",
+      "Az átszámolt összegek minden tétel könyvelési dátumához mentett árfolyamot használnak, és megmondják, hány tételt hagytak ki. Az üzenet melletti <strong>Beállítások</strong> gomb megnyitja a <strong>Pénzügyi beállítások</strong> › <strong>Jelentések</strong> menüpontot, ahol pótolhatja a hiányzó árfolyamokat."
+    ]
+  },
+  "statements": {
+    "title": "Számviteli kimutatások olvasása",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Jelentések</strong> › <strong>Számviteli kimutatások</strong> menüpontot, és a szűrőkben állítsa be az időszakot.",
+      "Válassza a <strong>Főkönyvi kivonat</strong>, az <strong>Eredménykimutatás</strong> vagy a <strong>Mérleg</strong> lehetőséget.",
+      "Nyisson meg egy számlasort, hogy lássa a könyveléseit, majd nyisson meg egy könyvelést, hogy megtekintse a naplóját. A visszatéréshez válassza a <strong>Vissza a kimutatásokhoz</strong> lehetőséget.",
+      "A dátumok és a naplóállás rögzítéséhez válassza a <strong>Változat rögzítése a hivatkozásban</strong> lehetőséget. Így a későbbi könyvelések nem változtatják meg az adott hivatkozás számait.",
+      "Töltse le a képernyőn látott változatot <strong>CSV</strong> vagy <strong>JSON</strong> formátumban."
+    ],
+    "after": [
+      "A kimutatások csak a könyvelt naplókat tartalmazzák, a megjelenített naplóállásig. A <strong>Forrásrekordok áttekintése</strong> ugyanazon dátumok rekordjaihoz visz."
+    ]
+  },
+  "monthEnd": {
+    "title": "Hónap lezárása és a rekordok küldése a könyvelőnek",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Hónap vége</strong> menüpontot, és a <strong>Hónap</strong> mezőben válassza ki a hónapot. Kezdetben az előző hónap van kiválasztva.",
+      "Végezze el az ellenőrzéseket: <strong>Rögzítésre váró bizonylatok</strong>, <strong>Párosítatlan banki tételek</strong> és <strong>A hónap végéig nem könyvelt források</strong>. Válasszon egy sort, hogy megnyissa a még hátralévő tételeket.",
+      "Ha a hónapot a főkönyvben is le szeretné zárni, válassza az <strong>Időszak lezárása</strong> lehetőséget.",
+      "Ha egy beadási visszaigazolást vagy más bizonyítékot szeretne mellékelni, csatolja egy tickethez ebben a csapatban, válassza a <strong>Beadási bizonyíték csatolása ticketből</strong> lehetőséget, és válassza ki a fájlt.",
+      "Ha a <strong>Csomag ehhez</strong> alatt országválasztás jelenik meg, válasszon egy országot vagy a <strong>Belső átnézés</strong> lehetőséget. Az országcsomagok 2026-os hónapokat fednek le.",
+      "Ha bérszámfejtést is exportálhat, jelölje be a <strong>Véglegesített bérszámfejtés hozzáadása</strong> mezőt, hogy ugyanabba a ZIP-be kerüljön.",
+      "Válassza a <strong>Havi ZIP letöltése</strong> lehetőséget."
+    ],
+    "after": [
+      "A megosztás előtt nyissa meg a ZIP-ben lévő <code>manifest.json</code> fájlt. Ez felsorolja, mi került bele, és az ismert hiányosságokat, például a hiányzó értékeket vagy az eredeti fájlokat. A nagy csomag számozott fájlokként érkezik, egy indexszel: tartsa őket egy mappában, és a .001 fájlt a 7-Zip-pel nyissa meg.",
+      "A csomag ezen csapat rekordjaiból készült munkapapírokat tartalmaz. A könyvelő intézi a szükséges bevallásokat, a Nessie nem nyújt be semmit. A jogosult bérszámfejtők a bérszámfejtési munkapapírokat is letölthetik: lásd <financePayroll>Bérszámfejtés</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Pénztári export lefagyasztása a könyvelőnek",
+    "steps": [
+      "A <strong>Pénzügyek</strong> › <strong>Jelentések</strong> › <strong>Pénztárjelentések</strong> menüpontban állítsa be az időszakot.",
+      "A <strong>Könyvelői export</strong> alatt válassza az <strong>Export lefagyasztása</strong> lehetőséget.",
+      "A mentett idő mellett válassza a <strong>CSV</strong> vagy a <strong>JSON</strong> lehetőséget. Ugyanezen adatok későbbi letöltéséhez állítsa be ugyanazt az időszakot, és használja a mentett exportot."
+    ],
+    "after": [
+      "A lefagyasztott export megőrzi a nyitó- és záróegyenlegeket, a pénztári tételeket, az árfolyamokat, a banki kivonat adatait és az eredeti bizonylatokra mutató hivatkozásokat. A záró dátumig szóló vevői követelések és szállítói számlák szerepelnek, ha ezeket olvashatja, a fájl pedig felsorolja azokat a részeket, amelyeket kihagyott. Vevői követeléseket tartalmazó exportot letölteni csak akkor lehet, ha hozzáférése van ezekhez.",
+      "Az a csapat, amely rögzített vevői követeléseket, exportot fagyaszthat le még azelőtt, hogy pénztári számlát adna hozzá, ha megtekintheti és létrehozhatja a pénztári rekordokat, és olvashatja a vevői követeléseket."
+    ]
+  },
+  "reporting": {
+    "title": "Jelentési beállítások és árfolyamok megadása",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Jelentések</strong> menüpontot.",
+      "Állítsa be a <strong>Jelentési pénznem</strong>, a <strong>Jelentési időzóna</strong> mezőt, valamint a pénzügyi év kezdő hónapját és napját, majd válassza a <strong>Jelentési beállítások mentése</strong> lehetőséget.",
+      "Átváltási árfolyam mentéséhez válassza az <strong>Árfolyam hozzáadása</strong> lehetőséget. Adja meg a két pénznemet, az árfolyam dátumát, az árfolyamot és a forrását, majd válassza az <strong>Árfolyam mentése</strong> lehetőséget.",
+      "A mentett árfolyam cseréjéhez nyissa meg, és válassza az <strong>Árfolyam javítása</strong> lehetőséget. A korábbi változatok megmaradnak az előzményekben.",
+      "Egy pénznempár, dátum és összeg ellenőrzéséhez használja az <strong>Átváltás előnézete</strong> lehetőséget."
+    ],
+    "after": [
+      "A Nessie csak akkor vált át, ha a mentett árfolyam iránya és pontos dátuma egyezik. Az eredeti összeg és pénznem a rögzített módon marad. A pénzügyi év nem kezdődhet február 29-én."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "A könyvekben",
+        "meaning": "A rekordnak van naplója a főkönyvben."
+      },
+      {
+        "term": "Áttekintésre kész",
+        "meaning": "A rekord mentve van, és arra vár, hogy könyvelje."
+      },
+      {
+        "term": "Pontos árfolyam szükséges",
+        "meaning": "Nincs mentett árfolyam, amely a rekord pénznemével és dátumával egyezne."
+      },
+      {
+        "term": "Első könyvelési dátum előtt",
+        "meaning": "A rekord dátuma az első könyvelési dátum előtti."
+      },
+      {
+        "term": "Lezárt időszakban",
+        "meaning": "A rekord dátuma zárolt, ezért korrekcióként könyvelődik."
+      },
+      {
+        "term": "A jelentés után könyvelve",
+        "meaning": "A naplót azután könyvelték, hogy a most olvasott jelentés változata készült."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A könyvek a kiválasztott csapathoz tartoznak. Semmi sincs megosztva másik csapattal.",
+      "A pénztárjelentések a pénztári tételekből, a számviteli kimutatások pedig a könyvelt naplókból készülnek, ezért az összegeik eltérhetnek.",
+      "A pénztárjelentés nem helyettesíti a törvényes eredménykimutatást vagy a fizetendő adó kimutatását."
+    ]
+  }
+}

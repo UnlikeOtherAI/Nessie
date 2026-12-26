@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Leisite kavinės agentui parašyti laišką klientui. Laiškas išsiunčiamas tik tada, kai jūs tai patvirtinate. Vieną laišką patvirtinsite, kitą atmesite ir abu sprendimus rasite. Nessie klausia prieš kiekvieną laišką, kurį agentas parašo iš savo adreso. Įjungiate šią galimybę, atskiro patvirtinimo nustatymo pasirinkti nereikia."
+    ],
+    "items": [
+      "Turite agentą, kurį sukūrėte. Šioje pamokoje naudojamas Menu writer iš <firstAgent>Sukurkite pirmąjį agentą</firstAgent>.",
+      "Jūsų Nessie turi būti nustatytas el. paštas. Jei ne, agento <email>el. pašto nustatymuose</email> rašoma: <strong>El. paštas čia dar nepasiekiamas.</strong>",
+      "Turite būti organizacijos savininkas arba administratorius, kad galėtumėte peržiūrėti veiksmų žurnalą paskutiniame žingsnyje. Žr. <roles>prieigos lygius</roles>.",
+      "Turite savo el. pašto adresą, kuris vaidins klientą."
+    ]
+  },
+  "allow": {
+    "title": "1. Leiskite agentui rašyti laiškus",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong>, tada <strong>Agentai</strong>, pasirinkite <strong>Bendri</strong> ir pažymėkite Menu writer. Spustelėkite <strong>Išplėstinė</strong>, tada <strong>Prieiga</strong> ir eikite į <strong>El. paštas</strong>. Pamatysite agento el. pašto adresą.",
+      "Įjunkite <strong>Gauti el. laiškus</strong>. Dabar jūsų komandos nariai gali rašyti agentui ir atsiranda kitas jungiklis.",
+      "Įjunkite <strong>Gali rašyti laiškus, kuriuos jūs išsiųsite</strong>. Po juo matote: <strong>Kiekvieną laišką siunčiate patys.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Paprašykite laiško ir patvirtinkite jį",
+    "steps": [
+      "Viršuje agento puslapio spustelėkite <strong>Atidaryti pokalbį</strong>. Išsiųskite šį tekstą, o vietoj [jūsų adresas] įrašykite savo adresą: „Išsiųsk laišką adresu [jūsų adresas] su tema Jūsų maitinimo užsakymas. Parašyk, kad penktadienį 12:00 pristatysime 20 pietų, ir pasirašyk kavinės vardu.“",
+      "Palaukite kortelės su antrašte <strong>Laiškas siuntimui</strong>. Perskaitykite, kam laiškas skirtas, temą ir tekstą. Dar nieko neišsiųsta.",
+      "Spustelėkite <strong>Siųsti el. laišką</strong>. Kortelė užsidaro, Menu writer tęsia darbą ir laiškas nukeliauja į jūsų adresą."
+    ],
+    "after": [
+      "Kortelė, į kurią niekas neatsako, po 30 minučių pasibaigia, ir laiškas nesiunčiamas."
+    ]
+  },
+  "decline": {
+    "title": "3. Atmeskite vieną",
+    "steps": [
+      "Tame pačiame pokalbyje išsiųskite: „Parašyk tam pačiam adresui, kad nuo šiol pristatymas nemokamas.“ Pasirodo nauja kortelė <strong>Laiškas siuntimui</strong>.",
+      "Spustelėkite <strong>Atšaukti</strong>. Kortelė užsidaro ir laiškas nesiunčiamas. Jei norite kitos žinutės, pasakykite Menu writer, ką pakeisti."
+    ]
+  },
+  "history": {
+    "title": "4. Raskite savo sprendimus",
+    "text": [
+      "Kortelė pokalbyje nelieka, kai į ją atsakote. Veiksmų žurnale įrašas išlieka."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong>, tada <strong>Sauga</strong>, tada <strong>Veiksmų žurnalas</strong>. Tam reikia organizacijos savininko arba administratoriaus teisių.",
+      "Raskite įrašus <strong>Approval approved</strong> ir <strong>Approval rejected</strong>. Sąrašą galite susiaurinti naudodami <strong>Kas</strong>. Spustelėkite įrašą, kad pamatytumėte, kas sprendė ir kada."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar veikia",
+    "text": [
+      "Viskas baigta, kai pirmasis laiškas atkeliauja į jūsų gautuosius, antrasis niekada neatkeliauja ir veiksmų žurnale matote abu sprendimus. Jei kortelė nepasirodo, patikrinkite šiuos dalykus."
+    ],
+    "items": [
+      "Agentas sako, kad negali siųsti laiškų. Patikrinkite, ar įjungti <strong>Gauti el. laiškus</strong> ir <strong>Gali rašyti laiškus, kuriuos jūs išsiųsite</strong>. Žr. <email>agento el. pašto adresą</email>.",
+      "Agento nesukūrėte jūs. Kortelę turi patvirtinti agento savininkas. Žr. <ownership>kas gali keisti agentą</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<cards>Atsakykite į tai, ko klausia agentai</cards>, įskaitant kitų tipų korteles.",
+      "<audit>Ieškokite veiksmų žurnale</audit>.",
+      "<customer>Atsakykite klientams iš vienos gautųjų</customer>."
+    ]
+  }
+}

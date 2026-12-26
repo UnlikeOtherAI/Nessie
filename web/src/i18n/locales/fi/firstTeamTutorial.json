@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Perustat keksityn suunnittelustudion, Juniper Studion, tiimin. Lopuksi tiimillä on oma nimi ja kuva, kaksi työtoveria on kutsuttu, yksi heistä on ylläpitäjä, ja profiilisi näyttää valokuvasi ja nimen, jolla agentit puhuttelevat sinua."
+    ],
+    "items": [
+      "Nessie Cloud -tili, joka omistaa organisaation, esimerkiksi se, jolla juuri rekisteröidyit. Katso <signUp>Aloita Nessie Cloudin kanssa</signUp>.",
+      "Kahden työtoverin sähköpostiosoitteet.",
+      "Neliönmuotoinen kuva tiimille ja valokuva itsestäsi PNG- tai JPEG-tiedostoina. Tiimin kuvan on oltava enintään 1 Mt."
+    ]
+  },
+  "name": {
+    "title": "1. Nimeä tiimi",
+    "text": [
+      "Nimesi ja kuvasi kertovat työtovereille, mihin tiimiin he ovat liittyneet. Vain organisaation omistajat ja ylläpitäjät voivat muuttaa niitä."
+    ],
+    "steps": [
+      "Valitse vasemmasta reunapalkista <strong>Ylläpito</strong> ja sitten <strong>Ihmiset</strong>. Valitse kohdasta <strong>Ihmiset ja organisaatio</strong> <strong>Teamsit</strong> ja paina tiimiäsi. Välilehti <strong>Yleiset</strong> avautuu.",
+      "Kirjoita kohtaan <strong>Tiimin nimi</strong> <strong>Juniper Studio</strong> ja paina Enter. Sivu kertoo <strong>Tallennettu</strong>.",
+      "Paina kohdassa <strong>Tiimin kuva</strong> <strong>Lataa kuva</strong> ja valitse tiimisi kuva. Uusi kuva näkyy painikkeen vieressä."
+    ],
+    "after": [
+      "Tiimin vaihtaja näyttää nyt Juniper Studion ja sen kuvan."
+    ]
+  },
+  "invite": {
+    "title": "2. Kutsu kaksi työtoveria",
+    "text": [
+      "Määritä, mitä uudet jäsenet voivat avata, ennen kuin kutsut ketään. Jäsenet voivat aina käyttää Dokumentteja ja Kanavia."
+    ],
+    "steps": [
+      "Valitse <strong>Ylläpito</strong> ja sitten <strong>Ihmiset</strong>. Avaa <strong>Jäsenet</strong>-välilehdellä <strong>Tiimin osioiden oletukset</strong> ja aseta <strong>Dev</strong> arvoon <strong>Estä</strong>, koska kukaan studiossa ei kirjoita ohjelmistoa. Jätä muut osiot ennalleen.",
+      "Paina <strong>Kutsu ihmisiä</strong> ja valitse <strong>Kutsu sähköpostilla</strong>. Kirjoita kenttään <strong>Sähköposti</strong> <strong>sam@example.com</strong> käyttäen työtoverisi oikeaa osoitetta, kirjoita sitten kenttään <strong>Nimi (valinnainen)</strong> <strong>Sam</strong> ja paina <strong>Lähetä kutsu</strong>. Viesti kertoo <strong>Kutsu lähetetty</strong>.",
+      "Kutsu toinen työtoverisi samalla tavalla, hänen osoitteellaan ja nimellä <strong>Priya</strong>.",
+      "Avaa <strong>Odottavat kutsut</strong>-välilehti. Molemmat kutsut näkyvät listassa, kunnes työtoverisi hyväksyvät ne sähköpostitse."
+    ]
+  },
+  "admin": {
+    "title": "3. Tee yhdestä työtoverista ylläpitäjä",
+    "text": [
+      "Kutsumasi ihmiset liittyvät jäseninä. Sam auttaa sinua tiimin johtamisessa, joten Samista tulee ylläpitäjä. Tee tämä, kun Sam on hyväksynyt kutsun."
+    ],
+    "steps": [
+      "Paina <strong>Jäsenet</strong>-välilehdellä Samia.",
+      "Valitse kohdasta <strong>Rooli</strong> <strong>Ylläpitäjä</strong>. Muutos tallentuu, kun valitset sen."
+    ],
+    "after": [
+      "Samin rivi kohdassa <strong>Jäsenet</strong> näyttää nyt <strong>Ylläpitäjä</strong>. Priya on edelleen <strong>Jäsen</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Määritä profiilisi",
+    "steps": [
+      "Avaa tilivalikkosi ja valitse <strong>Asetuksesi</strong> ja sitten <strong>Profiili</strong>, jos se ei ole jo auki.",
+      "Paina valokuvasi alla <strong>Vaihda kuva</strong> (lukee <strong>Lataa kuva</strong>, jos kuvaa ei ole), valitse tiedostosi, sijoita se ja paina <strong>Tallenna kuva</strong>. Uusi valokuvasi näkyy.",
+      "Kirjoita kohdassa <strong>Miltä näytät</strong> kenttään <strong>Nimi tai puhuttelumuoto</strong> nimi, jolla agentit sinua puhuttelevat, esimerkiksi <strong>Alex</strong>, ja paina <strong>Tallenna</strong>. Sivu kertoo <strong>Tallennettu.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Tiimin vaihtaja näyttää <strong>Juniper Studio</strong> ja kuvasi. <strong>Ylläpito</strong> → <strong>Ihmiset</strong> listaa sinut ja listaa Samin ja Priyan, kun he ovat hyväksyneet kutsun."
+    ],
+    "items": [
+      "Kutsua ei lähetetty, koska Nessie pyytää maksua tai sanoo, että kaikki paikat ovat käytössä: katso <seats>Paikat ja kutsut</seats>.",
+      "Kutsussa lukee <strong>Odottaa organisaation ylläpitäjän hyväksyntää.</strong>: kirjautumispalvelusi täytyy hyväksyä se ensin. Katso <approval>Hyväksyntää odottavat kutsut</approval>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<firstChannel>Aloita kanava, keskustele, vastaa ketjussa ja soita</firstChannel>.",
+      "<roles>Valitse oikea käyttöoikeustaso</roles> selittää jokaisen roolin ja osion asetuksen.",
+      "<teams>Tiimit ja organisaatiosi</teams> kertoo organisaation nimestä, logosta, väreistä ja lisää tiimejä.",
+      "<yourSettings>Asetuksesi</yourSettings> kertoo ilmoituksista, ulkoasusta ja yhdistetyistä tileistä."
+    ]
+  }
+}

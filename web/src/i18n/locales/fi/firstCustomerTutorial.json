@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Asetat verkkosivullesi chat-kuplan, annat agentin vastata kävijälle omien muistiinpanojesi perusteella ja otat keskustelun sitten itse haltuun ja vastaat itse. Sinulla on yksi toimiva kanava, jonka viestit saapuvat Clientsin saapuneisiin. Esimerkkinä on kahvila nimeltä Juniper Café."
+    ],
+    "items": [
+      "Verkkosivu, jota voit muokata, tai joku, joka voi liittää siihen yhden koodirivin.",
+      "Tila kohdassa Dokumentit, jonka <strong>Näkyvyys</strong> on asetettu arvoon <strong>Organisaatio</strong> ja jossa on julkaistu sivu aukioloajoillasi. Katso <space>Luo tila</space> ja <publish>Kirjoita ja julkaise</publish>.",
+      "Mikä tahansa tiimin jäsen voi tehdä loput näistä vaiheista."
+    ]
+  },
+  "create": {
+    "title": "1. Luo chat",
+    "steps": [
+      "Avaa <strong>Clients</strong> ja valitse <strong>Saapuneet</strong>-kohdan vieressä <strong>+</strong>. Valintaikkuna <strong>Lisää kanava</strong> avautuu.",
+      "Valitse kohdasta <strong>Verkkosivun chat</strong> <strong>Lisää verkkosivun chat</strong>. Lyhyt lomake korvaa kanavaluettelon.",
+      "Nimeä se <strong>Juniper Café -verkkosivut</strong>, kirjoita verkkosivusi osoite kohtaan <strong>Mille verkkosivustolle tämä on?</strong> ja valitse <strong>Luo</strong>. Kirjoita osoite täsmälleen niin kuin kävijät sen näkevät, ilman https://-alkua, koska www.juniper.example ja juniper.example lasketaan kahdeksi sivustoksi. Chatin suunnittelusivu avautuu esikatselun kanssa."
+    ]
+  },
+  "agent": {
+    "title": "2. Anna agentin vastata",
+    "text": [
+      "Nessiessä on sisäänrakennettu Support-agentti. Se vastaa vain niistä kansioista, jotka annat sille, ja siirtää chatin tiimillesi, kun vastausta ei löydy."
+    ],
+    "steps": [
+      "Valitse kohdasta <strong>Kuka vastaa</strong> <strong>Anna Supportin vastata automaattisesti</strong>. Support näkyy kohdassa <strong>Agentit</strong> roolilla <strong>Vastaa automaattisesti</strong>.",
+      "Valitse kohdasta <strong>Vastaukset näistä kansioista</strong> tilasi kohdassa <strong>Lisää kansio</strong>. Sen nimi näkyy luettelon yläpuolella."
+    ]
+  },
+  "install": {
+    "title": "3. Aseta se verkkosivullesi",
+    "steps": [
+      "Valitse kohdasta <strong>Aseta se verkkosivullesi</strong> <strong>Kopioi koodi</strong> ja liitä rivi sivustollesi juuri ennen sulkevaa body-tagia. Julkaise sen jälkeen sivusto. Sivustoa ylläpitävä henkilö voi tehdä tämän puolestasi.",
+      "Avaa verkkosivusi, napsauta chat-kuplaa ja lähetä <strong>Oletteko auki sunnuntaisin?</strong>. Supportin vastaus ilmestyy chatiin, ja suunnittelusivun tila kertoo, että chat on käytössä sivustollasi."
+    ]
+  },
+  "answer": {
+    "title": "4. Vastaa itse",
+    "steps": [
+      "Avaa <strong>Clients</strong> › <strong>Saapuneet</strong> › <strong>Kohdistamattomat</strong> ja avaa keskustelu. Keskustelun yläreunassa oleva rivi kertoo, että automaattiset vastaukset ovat päällä.",
+      "Valitse <strong>Ota haltuun</strong>. Agentti lopettaa vastaamisen tässä keskustelussa.",
+      "Kirjoita kohtaan <strong>Vastaus</strong> <strong>Kyllä, olemme auki sunnuntaisin yhdeksästä kahteen.</strong> ja valitse <strong>Lähetä</strong>. Kävijä näkee viestisi chatissa verkkosivullasi."
+    ],
+    "after": [
+      "Jos haluat palauttaa keskustelun Supportille, valitse <strong>Jatka automaattisia vastauksia</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Kävijän kysymys, agentin vastaus ja oma vastauksesi ovat kaikki yhdessä keskustelussa kohdassa <strong>Saapuneet</strong>. Jos jokin puuttuu:"
+    ],
+    "items": [
+      "<strong>Verkkosivullasi ei näy kuplaa.</strong> Kohdassa <strong>Pidä tallessa</strong> oleva osoite on täsmättävä sivuston kanssa. Kun sivu hylätään, suunnittelusivu nimeää sen ja tarjoaa painikkeen sen lisäämiseen. <website>Aseta chat verkkosivullesi</website> kertoo lisää.",
+      "<strong>Support ei vastaa.</strong> Suunnittelusivun tila kertoo, jos kansiota ei ole valittu tai jos mikään agentti ei vastaa. Tarkista, että tilasi sivu on julkaistu, jotta Nessie voi hakea siitä."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<services>Kuka voi vastata ja mitä agentit saavat tehdä</services>",
+      "<inbox>Kohdista, ratkaise ja kirjoita keskusteluja</inbox>",
+      "<crm>Pidä kirjaa ihmisistä, jotka kirjoittavat</crm>",
+      "<outreach>Lähetä yksi viesti yhteystietoluettelolle</outreach>"
+    ]
+  }
+}

@@ -226,6 +226,16 @@
         "<strong>Diagnostică retro din trasee</strong><br/>Inspectează zonele cu cele mai multe erori, buclele de reîncercare și impactul înainte/după al regulilor",
         "<code>nessie_retro_run_traces</code>",
         "Citire<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sesiuni de cod</strong><br/>Citiți sesiunile T3, porniți și organizați firele și cereți să importați istoricul T3 anterior. Aprobarea, înscrierea și confirmarea pe calculator rămân la dvs.",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Citire / Scriere<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Listați build-urile echipei și citiți unul. Doar cine are control poate opri un build, pe pagina lui din Nessie.",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Citire<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Exemplu: verifică și reglează un proiect din Claude Code sau Codex",

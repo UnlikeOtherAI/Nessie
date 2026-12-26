@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Connectez votre compte Google, et les agents avec lesquels vous discutez peuvent travailler avec Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets et Slides en votre nom : trouver un e-mail et rédiger une réponse, vérifier quand vous êtes libre, lire un fichier dans Drive ou ajouter des lignes à un spreadsheet. Vous choisissez chaque autorisation. L’envoi d’un e-mail, et la modification d’un document ou d’un spreadsheet, attendent votre approbation."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Vos paramètres</strong> → <strong>Google</strong> : connecter un compte, choisir ce que les agents peuvent faire et ouvrir chaque compte.",
+      "<strong>Applications</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> ou <strong>Google Slides</strong> → <strong>Connecter</strong>, puis <strong>Gérer les services Google</strong>. Cela ouvre la même page.",
+      "Dans une conversation : quand un agent a besoin d’un compte ou d’une autorisation que vous n’avez pas accordée, une carte intitulée <strong>Compte Google requis</strong> ou <strong>Autorisation requise</strong> vous y conduit avec <strong>Connecter Google</strong> ou <strong>Gérer les services Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "La connexion Google doit être configurée sur votre Nessie. Si la page indique que Google n’est pas disponible, demandez à la personne qui gère Nessie.",
+      "Utilisez votre propre compte Google. Dans une organisation Google Workspace, votre administrateur peut limiter les autorisations que vous pouvez accorder.",
+      "Une autorisation marquée <strong>Pas encore disponible</strong> n’a pas été activée sur votre Nessie. La personne qui gère Nessie doit l’activer avant que quiconque puisse l’accorder. Drive, Docs, Sheets et Slides ne sont pas activés par défaut.",
+      "Votre assistant personnel peut utiliser Google dès que vous avez accordé une autorisation. Tout autre agent a aussi besoin que ses outils Google soient activés, sous <strong>Accès</strong> sur sa page."
+    ]
+  },
+  "connect": {
+    "title": "Connecter votre compte",
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong> → <strong>Google</strong>. Si un compte figure déjà dans la liste et que vous en voulez un autre, choisissez <strong>Connecter Google</strong>.",
+      "Chaque autorisation commence activée. Désactivez celles que vous ne voulez pas.",
+      "Choisissez <strong>Accorder les autorisations sélectionnées</strong>, ou <strong>Accorder toutes les autorisations</strong> pour toutes celles qui sont disponibles.",
+      "Acceptez sur l’écran de consentement de Google. Vous revenez dans Nessie, et votre compte figure dans la liste."
+    ],
+    "after": [
+      "Pour modifier l’accès plus tard, ouvrez le compte. Sous <strong>Autorisations</strong>, choisissez <strong>Autoriser</strong> pour demander une autorisation à Google, ou <strong>Bloquer</strong> pour en désactiver une dans Nessie sans déconnecter le compte."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Choisir les agents qui peuvent utiliser votre Gmail",
+    "text": [
+      "Gmail a sa propre liste d’agents, en plus de vos autorisations. Votre assistant personnel est autorisé dès que vous vous connectez."
+    ],
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong> → <strong>Google</strong>, puis ouvrez votre compte.",
+      "Sous <strong>Agents autorisés</strong>, activez chaque agent qui peut utiliser cette boîte mail. L’agent doit aussi avoir ses outils Gmail activés."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets et Slides n’ont pas de liste : un agent dont les outils Google sont activés peut les utiliser dans vos conversations."
+    ]
+  },
+  "products": {
+    "title": "Ce que les agents peuvent faire dans chaque produit",
+    "items": [
+      "<strong>Gmail</strong> : rechercher dans vos e-mails, lire les messages, les fils et les pièces jointes, enregistrer une pièce jointe dans Nessie, rédiger et corriger des brouillons, les envoyer une fois que vous les avez approuvés, et étiqueter, archiver, marquer comme lu ou déplacer un fil vers la corbeille.",
+      "<strong>Google Calendar</strong> : lister vos agendas, lire les événements, voir quand vous êtes occupé, créer, modifier et annuler des événements, et répondre aux invitations.",
+      "<strong>Google Meet</strong> : créer un lien Meet, pour un appel ou pour un événement du calendrier. Voir <calls>Appels</calls>.",
+      "<strong>Contacts</strong> : rechercher un nom que vous mentionnez, dans vos contacts et dans l’annuaire de votre organisation, pour obtenir l’adresse e-mail.",
+      "<strong>Google Drive</strong> : rechercher vos fichiers, voir leurs détails, lire leur texte et enregistrer une copie d’un fichier dans Nessie. Rien dans Drive n’est modifié, déplacé, partagé ni supprimé.",
+      "<strong>Google Docs</strong> : lire un document, en créer un et y ajouter du texte.",
+      "<strong>Google Sheets</strong> : lire des cellules et des onglets, ajouter des lignes et remplacer les valeurs d’une plage.",
+      "<strong>Google Slides</strong> : lire le texte et les notes de l’orateur d’une présentation."
+    ],
+    "after": [
+      "Avec <strong>Lire vos e-mails</strong> accordé, vous pouvez aussi lire votre Gmail vous-même dans Nessie : sélectionnez <strong>Ouvrir le courrier</strong> sur la page du compte."
+    ]
+  },
+  "approvals": {
+    "title": "Ce qui attend votre approbation",
+    "items": [
+      "L’envoi d’un e-mail attend toujours votre approbation. Aucun réglage ne la désactive.",
+      "La création d’un document, l’ajout de texte à un document, l’ajout de lignes et le remplacement de cellules attendent chacun votre approbation. La carte affiche le texte ou les cellules exacts, et l’approbation écrit exactement cela.",
+      "La création d’un événement de calendrier avec des invités, la modification de la liste des invités d’un événement et l’annulation d’un événement attendent votre approbation.",
+      "Un événement sans invités, une modification d’événement qui ne touche pas à sa liste d’invités, et votre réponse à une invitation n’attendent pas. Google peut tout de même informer les invités du changement.",
+      "La rédaction et l’organisation d’e-mails, la création d’un lien Meet et l’enregistrement d’un fichier dans Nessie n’attendent pas."
+    ],
+    "after": [
+      "Pour laisser un agent modifier le calendrier à votre place sans demander, ouvrez votre compte et utilisez <strong>Assistance calendrier</strong> → <strong>Autoriser un agent à gérer le calendrier…</strong>. Choisissez <strong>Agir à ma demande sans confirmer</strong>, ou <strong>Décider selon la consigne que je rédige</strong> et décrivez ce qu’il peut décider. Cela concerne les demandes que vous faites, jamais les calendriers planifiés ni les automatisations, et jamais l’envoi d’e-mails."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Accordé",
+        "meaning": "Google l’autorise, et les agents peuvent l’utiliser."
+      },
+      {
+        "term": "Bloqué ici",
+        "meaning": "Google l’autorise, mais vous l’avez désactivée dans Nessie. Google ne peut pas retirer une seule autorisation : déconnectez le compte pour la supprimer chez Google."
+      },
+      {
+        "term": "Refusé chez Google",
+        "meaning": "Nessie l’a demandée et vous ne l’avez pas autorisée sur l’écran de Google. Choisissez <strong>Demander à nouveau</strong>."
+      },
+      {
+        "term": "Pas encore disponible",
+        "meaning": "La personne qui gère votre Nessie ne l’a pas activée, donc elle ne peut pas être accordée."
+      },
+      {
+        "term": "Nécessite une nouvelle autorisation",
+        "meaning": "Google n’accepte plus la connexion enregistrée. Reconnectez-vous."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Rétablir l’accès ou changer de compte Google",
+    "items": [
+      "Si votre compte indique <strong>Nécessite une nouvelle autorisation</strong>, ouvrez-le et choisissez <strong>Se reconnecter à Google</strong> sous <strong>État et données</strong>.",
+      "Une autorisation marquée <strong>Bloqué ici</strong> reste bloquée après une nouvelle connexion Google. Choisissez <strong>Débloquer</strong> pour que les agents puissent de nouveau l’utiliser.",
+      "Pour ajouter un autre compte, ouvrez <strong>Vos paramètres</strong> → <strong>Google</strong> et choisissez <strong>Connecter Google</strong>. Si vous en avez plusieurs, indiquez à l’agent quelle adresse utiliser s’il le demande.",
+      "Pour que Nessie n’utilise plus un compte, ouvrez-le et choisissez <strong>Déconnecter</strong> sous <strong>État et données</strong>. <strong>Supprimer les données importées</strong> est une action distincte qui supprime ce qui a été importé."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les agents ne voient que ce que votre compte Google peut ouvrir. Ils l’utilisent quand vous le demandez, ou selon un calendrier que vous configurez vous-même, et ce qu’ils lisent n’est montré qu’à vous.",
+      "La connexion vous appartient dans l’équipe où vous l’avez créée. Dans une autre équipe, reconnectez-vous.",
+      "Un agent lit les fichiers allant jusqu’à 20 Mo en texte. Un fichier plus volumineux, ou une image, ne donne que ses détails. Une copie enregistrée dans Nessie peut aller jusqu’à 25 Mo, et c’est aussi le cas d’une pièce jointe d’e-mail enregistrée.",
+      "Une modification d’un spreadsheet est limitée à 500 lignes, 2 000 cellules et 20 000 caractères. Un ajout à un document est limité à 20 000 caractères.",
+      "Les agents qui travaillent sur un ticket ne peuvent pas utiliser votre Drive, Docs, Sheets ou Slides."
+    ]
+  }
+}

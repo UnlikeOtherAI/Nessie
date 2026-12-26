@@ -11,7 +11,17 @@ import * as sample from './api-samples'
 
 const mcpLink = (children: ReactNode) => <LocalLink to="/docs/mcp">{children}</LocalLink>
 
-const tags = { mcp: mcpLink }
+const tags = {
+  mcp: mcpLink,
+  hooks: (children: ReactNode) => <a href="#webhooks">{children}</a>,
+}
+
+const webhookTags = {
+  channelDocs: (children: ReactNode) => (
+    <LocalLink to="/docs/agent-conversations#channel-webhooks">{children}</LocalLink>
+  ),
+  automations: (children: ReactNode) => <LocalLink to="/docs/agent-automations">{children}</LocalLink>,
+}
 
 const Sample = ({ children }: { children: string }) => <pre><code>{children}</code></pre>
 
@@ -34,21 +44,105 @@ const familyRows: { key: Family; prefixes: string[] }[] = [
   { key: 'auth', prefixes: ['/api/auth'] },
   { key: 'channels', prefixes: ['/api/v1/messaging/channels', '/api/v1/messaging/threads'] },
   { key: 'agents', prefixes: ['/api/v1/agents'] },
-  { key: 'projects', prefixes: ['/api/v1/tasks/projects', '/api/v1/tasks', '/api/v1/tasks/iterations'] },
+  {
+    key: 'agentLibrary',
+    prefixes: ['/api/v1/agents/agent-store', '/api/v1/agents/agent-templates', '/api/v1/agents/platform-skills'],
+  },
+  { key: 'projects', prefixes: ['/api/v1/tasks/projects', '/api/v1/tasks'] },
+  {
+    key: 'workPlanning',
+    prefixes: [
+      '/api/v1/tasks/board-sources', '/api/v1/tasks/goals', '/api/v1/tasks/task-sets', '/api/v1/tasks/shared-boards',
+    ],
+  },
   { key: 'knowledge', prefixes: ['/api/v1/knowledge'] },
   { key: 'mail', prefixes: ['/api/v1/comms/mail', '/api/v1/comms/mailbox-connections'] },
   { key: 'approvals', prefixes: ['/api/v1/workflows/approvals'] },
   { key: 'audit', prefixes: ['/api/v1/workflows/audit-log'] },
   { key: 'cost', prefixes: ['/api/v1/billing-platform/ledger', '/api/v1/billing-platform/billing'] },
-  { key: 'organisation', prefixes: ['/api/v1/identity/organizations', '/api/v1/identity/teams', '/api/v1/identity/users'] },
+  {
+    key: 'organisation',
+    prefixes: [
+      '/api/v1/identity/organization', '/api/v1/identity/organizations', '/api/v1/identity/team',
+      '/api/v1/identity/teams', '/api/v1/identity/users',
+    ],
+  },
+  {
+    key: 'people',
+    prefixes: [
+      '/api/v1/identity/people', '/api/v1/identity/statuses', '/api/v1/identity/supervision',
+      '/api/v1/identity/safeguarding',
+    ],
+  },
   { key: 'triggers', prefixes: ['/api/v1/workflows/triggers'] },
+  { key: 'events', prefixes: ['/api/v1/workflows/events'] },
+  { key: 'receivers', prefixes: ['/api/triggers', '/api/channel-webhooks', '/api/comms/webhooks', '/api/board-sources'] },
+  {
+    key: 'workflows',
+    prefixes: ['/api/v1/workflows/v2', '/api/v1/workflows/workflow-installations', '/api/v1/workflows/workflow-runs'],
+  },
+  { key: 'policy', prefixes: ['/api/v1/workflows/policy'] },
+  {
+    key: 'clientWork',
+    prefixes: [
+      '/api/v1/comms/conversations', '/api/v1/comms/contacts', '/api/v1/comms/customers',
+      '/api/v1/comms/customer-imports', '/api/v1/comms/outbox',
+    ],
+  },
+  {
+    key: 'clientChannels',
+    prefixes: [
+      '/api/v1/comms/endpoints', '/api/v1/comms/website-chat', '/api/v1/comms/site-agents',
+      '/api/v1/comms/whatsapp', '/api/v1/comms/meta',
+    ],
+  },
+  { key: 'crm', prefixes: ['/api/v1/comms/crm-records', '/api/v1/comms/crm-profiles', '/api/v1/comms/hubspot-sync'] },
+  {
+    key: 'calendars',
+    prefixes: ['/api/v1/comms/calendars', '/api/v1/comms/google', '/api/v1/comms/gmail', '/api/v1/comms/connections'],
+  },
+  { key: 'phone', prefixes: ['/api/v1/comms/sms-administration', '/api/v1/comms/sms', '/api/v1/comms/voice'] },
+  { key: 'finance', prefixes: ['/api/v1/finance'] },
+  { key: 'tables', prefixes: ['/api/v1/tables'] },
+  { key: 'models', prefixes: ['/api/v1/inference', '/api/local-inference'] },
+  {
+    key: 'apps',
+    prefixes: [
+      '/api/v1/integrations/apps', '/api/v1/integrations/app-connections', '/api/v1/integrations/tools',
+      '/api/v1/integrations/products', '/api/v1/integrations/capabilities',
+    ],
+  },
+  {
+    key: 'dashboards',
+    prefixes: [
+      '/api/v1/integrations/dashboards', '/api/v1/integrations/dashboard-widgets',
+      '/api/v1/integrations/dashboard-sources',
+    ],
+  },
   { key: 'calls', prefixes: ['/api/v1/messaging/calls', '/api/v1/messaging/voice'] },
-  { key: 'executors', prefixes: ['/api/v1/executors', '/api/v1/executors/execution-environment-templates'] },
+  {
+    key: 'executors',
+    prefixes: [
+      '/api/v1/executors', '/api/v1/executors/execution-environment-templates', '/api/executor-daemon',
+      '/api/executor-enrollments', '/api/executor-pairing',
+    ],
+  },
+  {
+    key: 'devSessions',
+    prefixes: ['/api/v1/executors/dev', '/api/v1/executors/t3', '/api/v1/executors/browser-sessions'],
+  },
   { key: 'runs', prefixes: ['/api/v1/agents/runs'] },
   { key: 'uploads', prefixes: ['/api/v1/knowledge/uploads', '/api/attachments'] },
   { key: 'search', prefixes: ['/api/v1/messaging/search'] },
   { key: 'secrets', prefixes: ['/api/v1/workflows/secrets', '/api/v1/workflows/settings/scoped'] },
   { key: 'connectedTools', prefixes: ['/api/v1/integrations/mcp'] },
+  {
+    key: 'platform',
+    prefixes: [
+      '/api/v1/billing-platform/platform', '/api/v1/billing-platform/ops', '/api/v1/billing-platform/announcements',
+    ],
+  },
+  { key: 'publicForms', prefixes: ['/api/site-agent', '/api/newsletter', '/api/contact', '/api/widget'] },
   { key: 'health', prefixes: ['/api/health'] },
 ]
 
@@ -67,7 +161,7 @@ export const ApiPage = () => {
       <h2 id="authentication">{copy.auth.heading}</h2>
       <p>{copy.auth.intro}</p>
       <Sample>{sample.bearerHeader}</Sample>
-      <p><Rich text={copy.auth.token} /></p>
+      <p><Rich tags={tags} text={copy.auth.token} /></p>
 
       <h3 id="getting-a-token">{copy.auth.getting.heading}</h3>
       <p><Rich text={copy.auth.getting.session} /></p>
@@ -158,6 +252,33 @@ export const ApiPage = () => {
       </ul>
       <p><Rich text={copy.realtime.token} /></p>
 
+      <h2 id="webhooks">{copy.webhooks.heading}</h2>
+      <p>{copy.webhooks.intro}</p>
+
+      <h3 id="channel-webhook">{copy.webhooks.channel.heading}</h3>
+      <p><Rich tags={webhookTags} text={copy.webhooks.channel.body} /></p>
+      <p><Rich text={copy.webhooks.channel.format} /></p>
+      <Sample>{sample.channelWebhookRequest}</Sample>
+      <p><Rich text={copy.webhooks.channel.responses} /></p>
+
+      <h3 id="trigger-webhook">{copy.webhooks.trigger.heading}</h3>
+      <p><Rich tags={webhookTags} text={copy.webhooks.trigger.body} /></p>
+      <p><Rich text={copy.webhooks.trigger.key} /></p>
+      <Sample>{sample.triggerKeyRequest}</Sample>
+      <p><Rich text={copy.webhooks.trigger.signed} /></p>
+      <Sample>{sample.triggerSignedRequest}</Sample>
+      <p><Rich text={copy.webhooks.trigger.address} /></p>
+      <p><Rich text={copy.webhooks.trigger.accepted} /></p>
+      <Sample>{sample.triggerAccepted}</Sample>
+      <p><Rich text={copy.webhooks.trigger.dedupe} /></p>
+      <p><Rich text={copy.webhooks.trigger.refusals} /></p>
+      <p><Rich text={copy.webhooks.trigger.untrusted} /></p>
+
+      <h3 id="publish-an-event">{copy.webhooks.events.heading}</h3>
+      <p><Rich text={copy.webhooks.events.body} /></p>
+      <Sample>{sample.eventRequest}</Sample>
+      <p><Rich text={copy.webhooks.events.responses} /></p>
+
       <h2 id="resource-families">{copy.families.heading}</h2>
       <p><Rich text={copy.families.intro} /></p>
       <table>
@@ -166,6 +287,7 @@ export const ApiPage = () => {
             <th>{copy.families.columns.family}</th>
             <th>{copy.families.columns.prefix}</th>
             <th>{copy.families.columns.covers}</th>
+            <th>{copy.families.columns.who}</th>
           </tr>
         </thead>
         <tbody>
@@ -181,6 +303,7 @@ export const ApiPage = () => {
                 ))}
               </td>
               <td><Rich tags={tags} text={copy.families.rows[row.key].covers} /></td>
+              <td>{copy.families.rows[row.key].who}</td>
             </tr>
           ))}
         </tbody>

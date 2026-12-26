@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Legg en chatboble på nettsiden din, la en agent svare en besøkende ut fra dine egne notater, og ta deretter over samtalen og svar selv. Du får én fungerende kanal der meldingene havner i innboksen for Clients. Eksempelet er en kafé som heter Juniper Café."
+    ],
+    "items": [
+      "En nettside du kan redigere, eller noen som kan lime inn én linje med kode i den.",
+      "Et område i Dokumenter med <strong>Synlighet</strong> satt til <strong>Organisasjon</strong>, med en publisert side med åpningstidene dine. Se <space>Opprett et område</space> og <publish>Skriv og publiser</publish>.",
+      "Alle i teamet kan gjøre resten av disse trinnene."
+    ]
+  },
+  "create": {
+    "title": "1. Opprett chatten",
+    "steps": [
+      "Åpne <strong>Clients</strong> og trykk <strong>+</strong> ved siden av <strong>Innboks</strong>. Dialogen <strong>Legg til en kanal</strong> åpnes.",
+      "Under <strong>Chat på nettsiden</strong> trykker du <strong>Legg til chat på nettsiden</strong>. Et kort skjema erstatter listen over kanaler.",
+      "Gi den navnet <strong>Juniper Café website</strong>, skriv inn adressen til nettsiden din under <strong>Hvilken nettside gjelder det for?</strong> og trykk <strong>Opprett</strong>. Skriv adressen nøyaktig slik besøkende ser den, uten https://, fordi www.juniper.example og juniper.example telles som to nettsteder. Designsiden for chatten åpnes med en forhåndsvisning."
+    ]
+  },
+  "agent": {
+    "title": "2. La en agent svare",
+    "text": [
+      "Nessie har en innebygd Support-agent. Den svarer bare ut fra mappene du gir den, og overlater chatten til teamet ditt når svaret ikke finnes der."
+    ],
+    "steps": [
+      "Under <strong>Hvem svarer</strong> trykker du <strong>La Support svare automatisk</strong>. Support vises under <strong>Agenter</strong> med rollen <strong>Svarer automatisk</strong>.",
+      "Under <strong>Svarer fra disse mappene</strong> velger du området ditt under <strong>Legg til mappe</strong>. Navnet vises over listen."
+    ]
+  },
+  "install": {
+    "title": "3. Legg den på nettsiden din",
+    "steps": [
+      "Under <strong>Legg den på nettsiden din</strong> trykker du <strong>Kopier kode</strong> og limer linjen inn i siden din like før den avsluttende body-taggen, og publiserer deretter siden. Den som driver nettsiden, kan gjøre dette for deg.",
+      "Åpne nettsiden din, klikk på chatboblen og send <strong>Har dere åpent på søndag?</strong>. Svaret fra Support vises i chatten, og statusen på designsiden endres til at chatten er aktiv på nettstedet ditt."
+    ]
+  },
+  "answer": {
+    "title": "4. Svar selv",
+    "steps": [
+      "Åpne <strong>Clients</strong> › <strong>Innboks</strong> › <strong>Ikke tildelt</strong> og åpne samtalen. En linje øverst i samtalen sier at automatiske svar er på.",
+      "Trykk <strong>Ta over</strong>. Agenten slutter å svare i denne samtalen.",
+      "Under <strong>Svar</strong> skriver du <strong>Ja, vi har åpent på søndag fra ni til to.</strong> og trykker <strong>Send</strong>. Den besøkende ser meldingen din i chatten på nettsiden din."
+    ],
+    "after": [
+      "For å gi samtalen tilbake til Support, trykker du <strong>Gjenoppta automatiske svar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det fungerte",
+    "text": [
+      "Den besøkendes spørsmål, agentens svar og ditt svar ligger alle i én samtale under <strong>Innboks</strong>. Hvis noe mangler:"
+    ],
+    "items": [
+      "<strong>Ingen boble på nettsiden din.</strong> Adressen under <strong>Oppbevar den trygt</strong> må stemme helt med nettstedet. Når en side blir avvist, nevner designsiden den og tilbyr en knapp for å legge den til. <website>Legg en chat på nettsiden din</website> har mer.",
+      "<strong>Ingen svar fra Support.</strong> Statusen på designsiden sier når ingen mappe er valgt eller ingen agent svarer. Kontroller at siden i området ditt er publisert, slik at Nessie kan søke i den."
+    ]
+  },
+  "next": {
+    "title": "Hva kan du gjøre videre",
+    "items": [
+      "<services>Hvem som kan svare, og hva agenter har lov til å gjøre</services>",
+      "<inbox>Tildel, løs og skriv samtaler</inbox>",
+      "<crm>Før oversikt over personene som skriver</crm>",
+      "<outreach>Send én melding til en liste med kontakter</outreach>"
+    ]
+  }
+}

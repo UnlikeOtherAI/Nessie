@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs iestatīsiet izdomātas dizaina studijas, Juniper Studio, komandu. Beigās jūsu komandai ir savs nosaukums un attēls, divi kolēģi ir uzaicināti, viens no viņiem ir administrators, un jūsu profilā ir redzama jūsu fotogrāfija un vārds, ko aģenti jūs sauc."
+    ],
+    "items": [
+      "Nessie Cloud konts, kas pieder organizācijai, piemēram, tas, ar ko tikko reģistrējāties. Skatiet <signUp>Sākt ar Nessie Cloud</signUp>.",
+      "Divu kolēģu e-pasta adreses.",
+      "Kvadrātveida attēls komandai un jūsu fotogrāfija PNG vai JPEG failos. Komandas attēls nedrīkst pārsniegt 1 MB."
+    ]
+  },
+  "name": {
+    "title": "1. Nosauciet komandu",
+    "text": [
+      "Jūsu nosaukums un attēls pasaka kolēģiem, kurai komandai viņi ir pievienojušies. Mainīt tos var tikai organizācijas īpašnieki un administratori."
+    ],
+    "steps": [
+      "Kreisajā joslā izvēlieties <strong>Admin</strong>, tad <strong>Cilvēki</strong>. Zem <strong>Cilvēki un organizācija</strong> izvēlieties <strong>Teams</strong> un nospiediet savu komandu. Atveras cilne <strong>Vispārīgi</strong>.",
+      "Laukā <strong>Komandas nosaukums</strong> ierakstiet <strong>Juniper Studio</strong> un nospiediet Enter. Lapā rakstīts <strong>Saglabāts</strong>.",
+      "Zem <strong>Komandas avatārs</strong> nospiediet <strong>Augšupielādēt attēlu</strong> un izvēlieties savu komandas attēlu. Jaunais attēls parādās blakus pogai."
+    ],
+    "after": [
+      "Komandas pārslēdzējs tagad rāda Juniper Studio un tās attēlu."
+    ]
+  },
+  "invite": {
+    "title": "2. Uzaiciniet divus kolēģus",
+    "text": [
+      "Pirms kāda uzaicināšanas iestatiet, ko jaunie dalībnieki var atvērt. Dalībnieki vienmēr var izmantot Dokumenti un Kanāli."
+    ],
+    "steps": [
+      "Izvēlieties <strong>Admin</strong>, tad <strong>Cilvēki</strong>. Cilnē <strong>Dalībnieki</strong> atveriet <strong>Komandas sadaļu noklusējumi</strong> un iestatiet <strong>Dev</strong> uz <strong>Aizliegt</strong>, jo neviens studijā nerakstīt programmatūru. Pārējās sadaļas atstājiet, kā tās ir.",
+      "Nospiediet <strong>Uzaicināt cilvēkus</strong> un izvēlieties <strong>Uzaicināt pa e-pastu</strong>. Laukā <strong>E-pasts</strong> ievadiet <strong>sam@example.com</strong>, izmantojot sava kolēģa īsto adresi, tad laukā <strong>Vārds (nav obligāts)</strong> ierakstiet <strong>Sam</strong> un nospiediet <strong>Sūtīt uzaicinājumu</strong>. Ziņojums rāda <strong>Uzaicinājums nosūtīts</strong>.",
+      "Otru kolēģi uzaiciniet tāpat, ar viņa adresi un vārdu <strong>Priya</strong>.",
+      "Atveriet cilni <strong>Gaidošie uzaicinājumi</strong>. Abi uzaicinājumi ir uzskaitīti, līdz kolēģi tos pieņem pa e-pastu."
+    ]
+  },
+  "admin": {
+    "title": "3. Padariet vienu kolēģi par administratoru",
+    "text": [
+      "Cilvēki, kurus uzaicināt, kļūst par dalībniekiem. Sam palīdzēs vadīt komandu, tāpēc Sam kļūst par administratoru. To darāt, kad Sam ir pieņēmis uzaicinājumu."
+    ],
+    "steps": [
+      "Cilnē <strong>Dalībnieki</strong> nospiediet Sam.",
+      "Zem <strong>Role</strong> izvēlieties <strong>Admin</strong>. Izmaiņa saglabājas, tiklīdz to izvēlaties."
+    ],
+    "after": [
+      "Sam rinda cilnē <strong>Dalībnieki</strong> tagad rāda <strong>Admin</strong>. Priya paliek <strong>Dalībnieks</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Iestatiet savu profilu",
+    "steps": [
+      "Atveriet sava konta izvēlni un izvēlieties <strong>Jūsu iestatījumi</strong>, pēc tam <strong>Profils</strong>, ja tas vēl nav atvērts.",
+      "Zem jūsu fotogrāfijas nospiediet <strong>Aizstāt foto</strong> (ja fotogrāfijas nav, rakstīts <strong>Augšupielādēt foto</strong>), izvēlieties savu failu, novietojiet to un nospiediet <strong>Saglabāt foto</strong>. Parādās jūsu jaunā fotogrāfija.",
+      "Zem <strong>Kā jūs izskatāties</strong> laukā <strong>Vārds vai uzrunas forma</strong> ierakstiet, ko aģentiem vajadzētu jūs saukt, piemēram, <strong>Alex</strong>, un nospiediet <strong>Save</strong>. Lapā rakstīts <strong>Saglabāts.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Komandas pārslēdzējs rāda <strong>Juniper Studio</strong> ar jūsu attēlu. <strong>Admin</strong> → <strong>Cilvēki</strong> uzskaita jūs, un uzskaita Sam un Priya, kad viņi būs pieņēmuši uzaicinājumu."
+    ],
+    "items": [
+      "Uzaicinājums netika nosūtīts, jo Nessie prasa maksu vai saka, ka visas vietas ir aizņemtas: skatiet <seats>Vietas un uzaicinājumi</seats>.",
+      "Uzaicinājumam rakstīts <strong>Gaida organizācijas administratora apstiprinājumu.</strong> Vispirms jūsu pierakstīšanās pakalpojumu sniedzējam tas jāapstiprina. Skatiet <approval>Uzaicinājumi, kas gaida apstiprinājumu</approval>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<firstChannel>Sāciet kanālu, runājiet, atbildiet pavedienā un zvaniet</firstChannel>.",
+      "<roles>Izvēlieties pareizo piekļuves līmeni</roles> izskaidro katru lomu un sadaļas iestatījumu.",
+      "<teams>Komandas un jūsu organizācija</teams> aptver organizācijas nosaukumu, logotipu, krāsas un citas komandas.",
+      "<yourSettings>Jūsu iestatījumi</yourSettings> aptver paziņojumus, izskatu un pieslēgtos kontus."
+    ]
+  }
+}

@@ -127,5 +127,29 @@
     "after": [
       "Estos movimientos necesitan <strong>Lectura y escritura</strong>. Cuando alguien cierra un problema en GitHub, aparece en <strong>Cerrado</strong>, independientemente de cómo se cerró o de si aún conserva la etiqueta de progreso."
     ]
+  },
+  "providers": {
+    "title": "Lo que necesita cada proveedor",
+    "text": [
+      "Los botones que ves en <strong>Cuenta</strong> dependen de cómo se haya configurado tu Nessie. Jira y Trello aparecen solo cuando se ha configurado el inicio de sesión para ellos."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Inicia sesión, o pega un token de acceso personal con los permisos indicados en <before>Antes de empezar</before>. En <strong>Qué importar</strong>, elige un repositorio o un proyecto."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Inicia sesión en Jira. En <strong>Qué importar</strong>, elige un proyecto; la lista muestra el sitio y la clave del proyecto junto a cada nombre."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Inicia sesión en Trello. En <strong>Qué importar</strong>, elige uno de tus tableros abiertos."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Pega una <strong>Clave de API personal</strong>, o inicia sesión donde se ofrezca. Crea la clave en Linear en Ajustes → Seguridad y acceso. Dale permiso de Lectura para copiar un equipo a un tablero, o de Lectura y escritura si mover una tarjeta aquí debe mover también la incidencia. En <strong>Qué importar</strong>, elige un equipo."
+      }
+    ]
   }
 }

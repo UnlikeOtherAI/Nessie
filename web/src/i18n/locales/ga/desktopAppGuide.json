@@ -1,0 +1,179 @@
+{
+  "title": "Úsáid Nessie Desktop ar Mac nó PC Windows",
+  "summary": "Suiteáil an aip deisce Nessie, féach cad a chuireann sé leis thar an mbrabhsálaí, agus nuashonraigh, imscaoil nó bain í.",
+  "navLabel": "Aip deisce",
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is é Nessie Desktop Nessie i bhfuinneog dá chuid féin ar do ríomhaire. Logálann tú isteach sa fhoireann chéanna agus feiceann tú na comhráite, na gníomhairí, na doiciméid agus na clair chéanna is a fheiceann tú sa bhrabhsálaí.",
+      "Cuireann sé roinnt rudaí leis nach féidir le cluaisín brabhsálaí iad a dhéanamh, agus is féidir leis ligean dod’ ghníomhairí oibriú ar an ríomhaire ar a bhfuil sé suiteáilte."
+    ]
+  },
+  "adds": {
+    "title": "Cad a chuireann sé leis thar an mbrabhsálaí",
+    "items": [
+      "<nessie>Tagann Nessie Computer leis</nessie>, mar sin ní gá aon rud eile a íoslódáil chun an ríomhaire seo a nascadh.",
+      "Osclaíonn <strong>Oscail brabhsálaí ar an ngléas seo</strong> i do roghchlár cuntais <browser>brabhsálaí ar do ríomhaire ar féidir le do ghníomhairí úsáid</browser>.",
+      "Athraíonn <dictation>Nessie Dictation</dictation> focal Béarla ina théacs ar do ríomhaire.",
+      "Osclaíonn doiciméid <documents>i bhfuinneoga dá gcuid féin</documents>.",
+      "Ar Mac, tá <menus>orduithe barra roghchlár</menus> agus <alerts>fógraí</alerts> dá chuid féin aige."
+    ]
+  },
+  "where": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Faigh an aip ón <download>leathanach íoslódála</download>. Tá sí déanta do:"
+    ],
+    "items": [
+      "Mac-anna le sileicon Apple, ag rith macOS 15 nó níos déanaí.",
+      "PCanna Windows 64-bit."
+    ],
+    "after": [
+      "Níl aip deisce ann do Mac-anna Intel ná do Linux. Oibríonn Nessie sa bhrabhsálaí ansin."
+    ]
+  },
+  "mac": {
+    "title": "Suiteáil ar Mac",
+    "steps": [
+      "Ar an <download>leathanach íoslódála</download>, íoslódáil Nessie do Mac.",
+      "Oscail an comhad a íoslódáil tú agus tarraing Nessie isteach i bhfillteán na bhFeidhmchlár.",
+      "Oscail Nessie ó Applications agus logáil isteach. Osclaíonn logáil isteach i do bhrabhsálaí gréasáin de ghnáth agus tugann sé ar ais thú chuig an aip."
+    ],
+    "after": [
+      "Mura ndúnann tú an brabhsálaí nó mura n-athraíonn tú d’intinn, roghnaigh <strong>Cealaigh logáil isteach</strong> san aip agus tosaigh arís."
+    ]
+  },
+  "windows": {
+    "title": "Suiteáil ar Windows",
+    "steps": [
+      "Ar an <download>leathanach íoslódála</download>, íoslódáil Nessie do Windows.",
+      "Rith an comhad a íoslódáil tú. Suiteálann sé Nessie do do chuntas Windows féin agus ní gá riarthóir a bheith ann.",
+      "Oscail Nessie agus logáil isteach. Osclaíonn logáil isteach i do bhrabhsálaí gréasáin de ghnáth agus tugann sé ar ais thú chuig an aip."
+    ]
+  },
+  "menus": {
+    "title": "Orduithe barra roghchlár ar Mac",
+    "text": [
+      "Tá na horduithe seo sna roghchláir ag barr do scáileáin:"
+    ],
+    "items": [
+      "<strong>Tools</strong>, laistigh den roghchlár <strong>Nessie</strong>: <strong>Dictation</strong> agus <strong>Oscail Brabhsálaí</strong>.",
+      "<strong>Fuinneog</strong>: <strong>Oscail Brabhsálaí</strong>.",
+      "<strong>Mail</strong>: <strong>New Email</strong>, <strong>Reply</strong>, <strong>Reply All</strong>, <strong>Forward</strong>, <strong>Archive</strong>, <strong>Mark Unread</strong> agus <strong>Flag</strong>, gach ceann acu le gearrbhealach méarchláir taispeánta ina dhiaidh. Oibríonn siad agus fuinneog phríomh Nessie os a comhair."
+    ],
+    "after": [
+      "Níl deilbhín dá chuid féin ag Nessie Desktop in aice le cloig Windows ná i measc na ndeilbhíní ar dheis de bharra roghchláir Mac. Baineann deilbhín le comhartha móide thall ansin le <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Nasc an ríomhaire seo do do ghníomhairí",
+    "text": [
+      "Níl ríomhaire dá gcuid féin ag gníomhairí. Cuimsíonn Nessie Desktop an méid is gá chun ligean dóibh do cheannsa a úsáid. Tú féin a chinneann cé na foirne agus na daoine a fhéadfaidh é a úsáid. Tá na céimeanna difriúil ar Mac agus ar Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Ar Mac",
+    "steps": [
+      "In Nessie Desktop, oscail <strong>Computers</strong> agus roghnaigh <strong>Add a computer</strong>.",
+      "Roghnaigh <strong>Yes, it is installed</strong>, ansin <strong>Ag cur an ríomhaire seo leis? Oscail Nessie Computer</strong>.",
+      "In Nessie Computer, roghnaigh <strong>Add another team</strong>. Taispeánann sé cód ocht ndigit.",
+      "Brúigh <strong>Copy</strong>, greamaigh an cód isteach i Nessie agus lean na céimeanna le <strong>Connect</strong>."
+    ],
+    "after": [
+      "Is in Nessie Computer a roghnaíonn tú na fillteáin, na cláir agus na suíomhanna gréasáin a fhéadfaidh gníomhairí a úsáid. Féach <setup>foireann a nascadh</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Ar Windows",
+    "steps": [
+      "In Nessie Desktop, oscail <strong>Computers</strong> agus roghnaigh <strong>Add a computer</strong>.",
+      "Roghnaigh <strong>Connect this computer</strong>.",
+      "Roghnaigh an fillteán ar féidir le gníomhairí é a léamh.",
+      "Nuair a deir Nessie <strong>Computer connected</strong>, roghnaigh <strong>Lean ar aghaidh</strong> agus socraigh cé eile a fhéadfaidh é a úsáid."
+    ],
+    "after": [
+      "Oibríonn ríomhaire a nasctar sa dóigh seo ach amháin fad is atá Nessie Desktop ag rith. Tar éis duit an aip a dhúnadh agus a athoscailt, oscail an ríomhaire i <strong>Computers</strong>, roghnaigh <strong>Tosaigh nó stad de Nessie Computer ar an ngléas seo</strong>, ansin <strong>Start computer</strong>.",
+      "Le haghaidh ríomhaire ba cheart a bheith ar fáil i gcónaí, nó chun cláir agus fillteáin eile a cheadú, suiteáil <setup>Nessie Computer</setup> agus nasc é sin ina ionad."
+    ]
+  },
+  "browser": {
+    "title": "Oscail brabhsálaí ar féidir le do ghníomhairí úsáid",
+    "steps": [
+      "Roghnaigh do phictiúr chun roghchlár an chuntais a oscailt.",
+      "Roghnaigh <strong>Oscail brabhsálaí ar an ngléas seo</strong>."
+    ],
+    "after": [
+      "Míníonn <browser>Brabhsálaithe</browser> conas brabhsálaí a roghnú do ghníomhaire agus cad is féidir leis a dhéanamh ann."
+    ]
+  },
+  "dictation": {
+    "title": "Dictéigh ar an ríomhaire seo",
+    "text": [
+      "Oscail roghchlár do chuntais agus roghnaigh <strong>Nessie Dictation</strong>. Ar Mac is féidir leat <strong>Dictation</strong> a roghnú ó <strong>Tools</strong> sa roghchlár <strong>Nessie</strong> freisin. Tá an socrú, na gearrbhealaí agus an príobháideachas i <dictation>dictéiseáil ar do ríomhaire</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Doiciméid ina bhfuinneoga féin",
+    "text": [
+      "Nuair a oscailtear doiciméad ón mbrabhsálaí doiciméad, osclaítear é i bhfuinneog ar leith, ionas gur féidir leat é a choinneáil in aice le comhrá nó le clár. Osclaíonn fillteáin sa phríomhfhuinneog fós. I mbrabhsálaí gréasáin, osclaítear an doiciméad in aice leis an liosta ina ionad."
+    ]
+  },
+  "alerts": {
+    "title": "Fógraí ar Mac",
+    "steps": [
+      "In Nessie Desktop, oscail <strong>Do shocruithe</strong>, ansin <strong>Notifications</strong>.",
+      "Cas ar <strong>Push enabled</strong> agus ceadaigh an iarratas ó macOS.",
+      "Mura dtagann aon rud, seiceáil go bhfuil cead ag Nessie faoi <strong>Socruithe an Chórais</strong> → <strong>Notifications</strong> ar do Mac."
+    ],
+    "after": [
+      "Comhaireann an uimhir ar dheilbhín Nessie sa Dock na teachtaireachtaí neamhléite, an obair a sannadh agus an eolas foilsithe. Stopann na fógraí agus an uimhir ag athrú nuair a scoireann tú den aip."
+    ]
+  },
+  "updates": {
+    "title": "Coinnigh go hathnuaite í",
+    "text": [
+      "Léiríonn an aip athruithe ar Nessie féin ar an dóigh chéanna leis an mbrabhsálaí: nuair a athlódálann an aip.",
+      "Tá leaganacha dá chuid féin ag an aip freisin. Nuair a fhaigheann sí leagan níos nuaí, fiafraíonn sí <strong>Update Nessie?</strong> Roghnaigh <strong>Update now</strong>, <strong>Remind me tomorrow</strong> nó <strong>Skip this version</strong>. Atosaíonn an aip nuair a nuashonraítear í.",
+      "Is féidir leat an leagan is nuaí a íoslódáil ón <download>leathanach íoslódála</download> freisin agus é a shuiteáil thar an leagan atá agat. Ní nuashonraíonn aip a suiteáladh ó chomhad MSI í féin."
+    ]
+  },
+  "deploy": {
+    "title": "Suiteáil ar fud comhlachta",
+    "text": [
+      "Do Windows, tairgeann an <download>leathanach íoslódála</download> comhad MSI do uirlisí imscaoilte bogearraí, ionas gur féidir le riarthóir Nessie a shuiteáil ar go leor PCanna.",
+      "Ní mór d’uirlis imscaoilte leaganacha níos déanaí a sheachadadh freisin, mar nuashonraíonn suiteáil MSI í féin."
+    ]
+  },
+  "remove": {
+    "title": "Bain é",
+    "steps": [
+      "Más nasc tú an ríomhaire seo, oscail é i <strong>Computers</strong> agus roghnaigh <strong>Remove from Nessie</strong> ar dtús. Ní bhainfidh an aip a dhíshuiteáil amháin an ríomhaire as Nessie.",
+      "Scoir de Nessie.",
+      "Ar Mac, tarraing Nessie ó Applications go dtí an Bruscar. Ar Windows, díshuiteáil Nessie ón liosta de na haipeanna suiteáilte i Socruithe Windows."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "An aip a oibríonn tú inti, suiteáilte ar Mac nó PC Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "An chuid a ligeann do ghníomhairí ríomhaire a úsáid. Tagann sí le Nessie Desktop, agus is aip ar leith í freisin do ríomhairí nach gá duit Nessie féin a bheith acu."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Cineál suiteálaí Windows is féidir le huirlisí imscaoilte comhlachta é a shuiteáil duit."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Oibríonn sonraí do fhoirne ar an dóigh chéanna is sa bhrabhsálaí. Cinneann an fhoireann a roghnaigh tú cad a fheiceann tú.",
+      "Tá na híoslódálacha do Mac agus do Windows sínithe ag UnlikeOtherAI s.r.o., agus seiceálann Apple an aip do Mac."
+    ]
+  }
+}

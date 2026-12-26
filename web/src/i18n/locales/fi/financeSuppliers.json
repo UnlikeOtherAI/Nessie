@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Pidä toimittajasi ja heidän laskunsa yhdessä paikassa, näe, mitä on erääntymässä, ja kirjaa, mitä on maksettu. Nessie kirjaa maksut, mutta ei lähetä rahaa."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "text": [
+      "Avaa <strong>Talous</strong> › <strong>Toimittajat ja laskut</strong>. Sivun otsikko on <strong>Toimittajat</strong>, ja sillä on välilehdet <strong>Toimittajat</strong> ja <strong>Laskut</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Toimittajien lisääminen ja laskujen kirjaaminen vaativat roolin <strong>Kirjanpitäjä</strong>. Maksun kirjaamiseen tarvitset tilin laskun valuutassa: katso <financeCash>kassakirja</financeCash>. Jos tiimilläsi on useampi yritys, näet oletusyrityksen."
+    ]
+  },
+  "suppliers": {
+    "title": "Lisää toimittaja",
+    "steps": [
+      "Valitse välilehdellä <strong>Toimittajat</strong> <strong>Lisää toimittaja</strong>.",
+      "Kirjoita <strong>Nimi</strong> ja halutessasi <strong>Viite</strong>. Käytä erillistä viitettä erottaaksesi toimittajat, joilla on sama nimi.",
+      "Valitse <strong>Lisää toimittaja</strong>. Jos se on jo olemassa, valitse <strong>Avaa olemassa oleva toimittaja</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Kirjaa lasku",
+    "steps": [
+      "Avaa toimittaja.",
+      "Kohdassa <strong>Tallenna lasku</strong> kirjoita toimittajalle ainutlaatuinen <strong>Viite</strong>, <strong>Laskun päivämäärä</strong>, <strong>Eräpäivä</strong>, <strong>Valuutta</strong> ja <strong>Summa</strong>.",
+      "Säilyttääksesi alkuperäisen laskun sen mukana valitse <strong>Lähdekuitti</strong>: sellainen, jota ei ole vielä kirjattu, jolla on sama summa ja valuutta ja joka mainitsee kyseisen toimittajan tai ei ketään.",
+      "Valitse <strong>Tallenna lasku</strong>. Lasku näkyy maksamattomalla summallaan. Avaa lähdekuitti ladataksesi alkuperäisen."
+    ]
+  },
+  "payments": {
+    "title": "Kirjaa maksu tai toimittajan hyvitys",
+    "steps": [
+      "Avaa lasku ja valitse <strong>Kirjaa jo tehty maksu</strong>.",
+      "Kohdassa <strong>Maksun lähde</strong> valitse <strong>Kirjaa uusi veloitus</strong> ja syötä viite, päivämäärä, tili ja summa. Tämä lisää rahan ulosmenon kassakirjaasi. Tai jos maksu on jo kirjattu, valitse <strong>Linkitä kirjattu veloitus</strong> ja sitten <strong>Etsi veloitus</strong>.",
+      "Tallenna. Maksamaton summa pienenee. Voit maksaa osissa.",
+      "Jos toimittaja antoi sinulle luottoa, valitse <strong>Kirjaa toimittajan hyvitys</strong> ja syötä viite, päivämäärä ja summa enintään maksamattomaan määrään asti."
+    ],
+    "after": [
+      "Oikaistaksesi täällä kirjaamasi maksun poista ensin kassamerkinnästä mahdollinen pankkivastaavuus, valitse sitten kohdassa <strong>Laskun tapahtumat</strong> <strong>Kirjaa maksun peruutus</strong>, anna <strong>Peruutuksen syy</strong> ja päivämäärä avoimelta kaudelta. Tilin ei saa olla arkistoitu. <strong>Peru toimittajan hyvitys</strong> oikaisee hyvityksen.",
+      "<strong>Irrota maksulinkki</strong> poistaa linkitetyn veloituksen laskusta. Laskun saldo palautuu, ja kassamerkintä säilyy. <strong>Avaa kassamerkintä</strong> vie siihen."
+    ]
+  },
+  "void": {
+    "title": "Peruuta lasku",
+    "steps": [
+      "Peruuta ensin tai irrota jokainen laskun maksu ja peruuta jokainen hyvitys.",
+      "Valitse <strong>Mitätöi lasku</strong>, syötä <strong>Mitätöinnin syy</strong> ja <strong>Päivämäärä</strong> ja vahvista."
+    ],
+    "after": [
+      "Lasku, sen lähdekuitti ja historia säilyvät tallenteina."
+    ]
+  },
+  "unpaid": {
+    "title": "Katso, mitä on erääntymässä",
+    "steps": [
+      "Avaa välilehti <strong>Laskut</strong>. <strong>Maksamattomat laskut</strong> on listattu eräpäivän mukaan.",
+      "Suodata <strong>Eräpäivän</strong> mukaan kentillä <strong>Alkaen</strong> ja <strong>Asti</strong>. <strong>Avoin</strong> näyttää kunkin valuutan yhteissumman kyseiseltä jaksolta.",
+      "Valitse lasku avataksesi sen."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Avoin",
+        "meaning": "Se, mitä laskusta on vielä maksettavana."
+      },
+      {
+        "term": "Toimittajan hyvitys",
+        "meaning": "Summa, jonka toimittaja vähentää siitä, mitä olet velkaa."
+      },
+      {
+        "term": "Kirjattu veloitus",
+        "meaning": "Rahan ulosmeno, joka on jo kassakirjassasi."
+      },
+      {
+        "term": "Lähdekuitti",
+        "meaning": "Laskun arkistoitu alkuperäinen asiakirja."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Kun ohjelma tai agentti pyytää muuttamaan toimittajaa tai laskua, henkilö hyväksyy muutoksen: katso <financeAgents>Xero, agentit ja hyväksynnät</financeAgents>."
+    ]
+  }
+}

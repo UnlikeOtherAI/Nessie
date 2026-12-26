@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Waarvoor batchtaken dienen",
+    "text": [
+      "Een batchtaak werkt een lijst één item tegelijk af: onderzoek elk bedrijf in een spreadsheet, of vat elk record in een bestand samen. Eén model doet hetzelfde werk voor elk item en Nessie bewaart elk resultaat.",
+      "Het menu noemt de functie <strong>Batchtaken</strong>. De pagina's noemen elk ervan een taakset. Het is hetzelfde."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Batchtaken</strong> → <strong>Nieuwe taakset</strong>.",
+      "Open in Documenten een CSV-, TSV-, SQLite-, JSON- of JSON Lines-bestand en kies daarna <strong>Meer bestandsacties</strong> → <strong>Verwerken met batchtaak</strong>. Bij een geüpload Excel-werkboek kies je <strong>Rijen verwerken</strong>.",
+      "Open een taakset in de lijst om de voortgang en de items te zien.",
+      "De apps voor telefoon en tablet hebben ook Batchtaken onder Automatiseringen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je hebt een model nodig dat het werk doet: een van de modellen van je organisatie, een van je eigen modelabonnement, of een lokaal model op een computer die met Nessie is verbonden. Zie <models>Lokale modellen</models>.",
+      "Voor een bestand als invoer upload je het eerst naar <documents>Documenten</documents>.",
+      "Een taakset is van jou. Hij hoort bij het team dat je hebt gekozen, en alleen jij kunt hem zien en uitvoeren."
+    ]
+  },
+  "create": {
+    "title": "Een taakset maken",
+    "steps": [
+      "Kies <strong>Nieuwe taakset</strong>.",
+      "Geef hem een <strong>Naam</strong> en een <strong>Doel</strong>.",
+      "Zeg onder <strong>Gedeelde instructies</strong> wat er met elk item moet gebeuren, hoe het resultaat eruit moet zien en hoe wordt vastgelegd dat er niets is gevonden.",
+      "Kies de verwerker, de invoer, de uitvoer en, als je wilt, een agent die daarna het werk overneemt.",
+      "Kies <strong>Taakset maken</strong>. Hij wordt opgeslagen als <strong>Concept</strong>; er draait niets totdat je hem start."
+    ],
+    "after": [
+      "Zolang een taakset niet af is, open je <strong>Taakset bewerken</strong> op zijn pagina om hem te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de set items heeft."
+    ]
+  },
+  "processor": {
+    "title": "Kies wie elk item verwerkt",
+    "terms": [
+      {
+        "term": "Verwerkingsmodel",
+        "meaning": "Het model dat de items afwerkt. Een lokaal model valt nooit terug op een cloudmodel."
+      },
+      {
+        "term": "Onderzoekstools",
+        "meaning": "<strong>Geen webonderzoek</strong>, of <strong>Ingestelde zoekfunctie van de verwerker</strong>. Een lokaal model heeft Ollama-zoeken nodig, ingesteld op zijn computer; zonder dat stopt de taak en zegt dat ook."
+      },
+      {
+        "term": "Parallelle verzoeken over taaksets heen",
+        "meaning": "Elke taakset draait één item tegelijk. Dit beperkt hoeveel taaksets tegelijk dezelfde verwerker gebruiken. De standaard is 1."
+      },
+      {
+        "term": "Maximaal aantal pogingen per item",
+        "meaning": "Hoe vaak een mislukt item wordt geprobeerd voordat de set stopt. De standaard is 3 en het maximum is 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Kies de invoer",
+    "text": [
+      "Kies een bestand onder <strong>Invoerbestand</strong>, of laat het weg en voeg zelf items toe. De set gebruikt de versie die je hebt gekozen, ook als het bestand later wordt gewijzigd."
+    ],
+    "terms": [
+      {
+        "term": "Bestandsindeling",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON of JSON Lines. Nessie vult dit in op basis van het bestand; wijzig het als het verkeerd is geraden."
+      },
+      {
+        "term": "Werkblad, Tabel en Recordpad",
+        "meaning": "Waar de records staan: het <strong>Werkblad</strong> in een werkboek, de <strong>Tabel</strong> in SQLite (verplicht), of het <strong>Recordpad</strong> in JSON. Laat het recordpad leeg als het bestand op het hoogste niveau een lijst is."
+      },
+      {
+        "term": "Kopregel, Eerste rij en Laatste rij",
+        "meaning": "De rij met de veldnamen, meestal 1, en het bereik dat wordt verwerkt. Laat de eerste en laatste rij leeg om alles te verwerken."
+      },
+      {
+        "term": "Sleutelveld",
+        "meaning": "Optioneel. Een veld dat elk record aanduidt, zoals company_id."
+      },
+      {
+        "term": "Invoervelden",
+        "meaning": "Welke velden elk item krijgt, één per regel als <code>naam = bronveld of kolomnummer</code>. Laat leeg om alles mee te nemen."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Zelf items toevoegen",
+    "steps": [
+      "Maak de taakset zonder invoerbestand.",
+      "Kies op de pagina <strong>Item toevoegen</strong> zolang het nog een concept is.",
+      "Schrijf de <strong>Iteminstructies</strong>. Zet het <strong>Invoertype</strong> op Tekst of JSON en vul de <strong>Invoergegevens</strong> in als het item die nodig heeft.",
+      "Als het item op eerdere items voortbouwt, kies die dan onder <strong>Een voorwaarde toevoegen</strong>. Hun resultaten worden aan dit item doorgegeven.",
+      "Kies <strong>Item toevoegen</strong>. Items draaien in de getoonde volgorde."
+    ]
+  },
+  "output": {
+    "title": "Kies waar de resultaten naartoe gaan",
+    "text": [
+      "Elk resultaat wordt bij de taakset bewaard. <strong>Resultaten opslaan als</strong> bepaalt of Nessie ook een bestand schrijft."
+    ],
+    "terms": [
+      {
+        "term": "Resultaten in deze taakset",
+        "meaning": "Geen bestand. Open elk item om het resultaat te lezen."
+      },
+      {
+        "term": "Bestanden in Documenten",
+        "meaning": "Een <strong>Tekst</strong>- of <strong>JSON Lines</strong>-bestand in de <strong>Uitvoermap</strong> die je kiest."
+      },
+      {
+        "term": "Een nieuwe Excel-spreadsheet",
+        "meaning": "Een nieuw werkboek in de uitvoermap. Schrijf onder <strong>Resultaatkolommen</strong> per regel één kolom als <code>kolomnaam = resultaatveld</code>; het model moet die velden teruggeven."
+      },
+      {
+        "term": "Oorspronkelijke kolommen behouden",
+        "meaning": "Kopieert elke rij van een Excel-invoer naar het nieuwe werkboek en voegt een kolom Onderzoeksstatus toe, plus je resultaatkolommen. Dit heeft een werkblad en een kopregel nodig. Andere bladen, opmaak en formules worden niet gekopieerd, en je bestand wordt niet gewijzigd."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "De resultaten aan een agent overdragen",
+    "steps": [
+      "Kies onder <strong>Ontvanger (optioneel)</strong> een <strong>Ontvangende agent</strong>.",
+      "Kies het <strong>Ontvangend gesprek</strong> waarin het werk moet doorgaan.",
+      "Schrijf de <strong>Instructies voor de ontvanger</strong>. Wanneer de set klaar is, krijgt de agent de resultaten samen met deze instructies."
+    ],
+    "after": [
+      "De pagina van de set toont de levering als <strong>Niet verstuurd</strong>, <strong>In behandeling</strong>, <strong>Afgeleverd</strong> of <strong>Geblokkeerd</strong>. Als die geblokkeerd is, controleer je het gesprek en kies je <strong>Levering opnieuw proberen</strong>. De afgeronde items worden niet opnieuw uitgevoerd. Dat een agent in een gesprek zit, betekent niet automatisch dat hij daar gegevens mag delen die de anderen niet zien."
+    ]
+  },
+  "run": {
+    "title": "Starten, pauzeren en annuleren",
+    "steps": [
+      "Kies <strong>Verwerking starten</strong>. Eerst wordt een bestand geïmporteerd, daarna draaien de items één voor één.",
+      "Volg het aantal afgeronde items. <strong>Huidig item openen</strong> toont het item dat nu loopt, en <strong>Vernieuwen</strong> leest de laatste status.",
+      "Om even te stoppen, kies je <strong>Taakset pauzeren</strong>. Het huidige item stopt, daarna wacht de set. <strong>Taakset hervatten</strong> gaat verder en bewaart de afgeronde resultaten.",
+      "Om definitief te stoppen, kies je <strong>Taakset annuleren</strong>. Een geannuleerde set kan niet worden hervat."
+    ],
+    "after": [
+      "Als hij klaar is, opent <strong>Opgeslagen uitvoer openen</strong> het bestand, en <strong>Invoerbestand openen</strong> en <strong>Ontvangend gesprek openen</strong> brengen je naar de andere twee kanten."
+    ]
+  },
+  "items": {
+    "title": "Een item opnieuw proberen of overslaan",
+    "steps": [
+      "Open het item in de tabel <strong>Items</strong>. Die toont de status, de reden, het aantal pogingen, de invoer en eventuele resultaten.",
+      "Als het is mislukt of op een voorwaarde wacht, kies je <strong>Item opnieuw proberen</strong> of <strong>Item overslaan</strong>. Alleen het eerstvolgende onafgeronde item kan opnieuw worden geprobeerd of overgeslagen.",
+      "Na een overslag is de set gepauzeerd. Kies <strong>Taakset hervatten</strong>."
+    ],
+    "after": [
+      "Je kunt de instructies, invoer en voorwaarden wijzigen van een item dat nog niet is afgerond. Een item waarvan de voorwaarde is overgeslagen, blijft geblokkeerd totdat je zijn voorwaarden wijzigt."
+    ]
+  },
+  "attention": {
+    "title": "Wanneer een set aandacht nodig heeft",
+    "text": [
+      "De pagina van de set toont de reden. Los die op, en hervat dan de set of probeer het item opnieuw."
+    ],
+    "terms": [
+      {
+        "term": "De verwerker",
+        "meaning": "Hij is offline, gepauzeerd of heeft geen plekken meer vrij; zijn verbinding of toestemming is veranderd; of hij kon het item niet afmaken. Start of hervat de computer, verbind het model of abonnement opnieuw, of selecteer de verwerker opnieuw. Een lokale verwerker die langer dan 30 minuten offline is, geeft een melding."
+      },
+      {
+        "term": "Het apparaat kan niet bevestigen dat het genereren is gestopt",
+        "meaning": "Los de bezette plek op die computer op voordat er iets anders daar draait."
+      },
+      {
+        "term": "Dit item past niet in de context van het gekozen model",
+        "meaning": "Kies minder velden of een model met een grotere context. Nessie knipt de invoer niet af."
+      },
+      {
+        "term": "Het model herhaalde dezelfde stappen, of vroeg om een hulpmiddel dat het niet kan gebruiken",
+        "meaning": "Controleer de instructies en de onderzoeksinstelling, en probeer het item daarna opnieuw of sla het over."
+      },
+      {
+        "term": "Het resultaat van het laatste verzoek is verloren gegaan",
+        "meaning": "Het model heeft het werk misschien al gedaan. Probeer opnieuw alleen als het item opnieuw uitvoeren veilig is."
+      },
+      {
+        "term": "Dit item heeft de limiet voor nieuwe pogingen bereikt",
+        "meaning": "Lees het item en probeer het daarna opnieuw of sla het over."
+      },
+      {
+        "term": "Ollama-zoeken",
+        "meaning": "Stel het in op de computer, of vervang een afgewezen inloggegeven. Is het quotum op, wacht dan tot het is hersteld. Is een antwoord te groot, stel dan een specifiekere vraag."
+      },
+      {
+        "term": "Het resultaat past niet bij de spreadsheet",
+        "meaning": "Het resultaat is geen geldige JSON, een gekoppeld veld ontbreekt of een waarde is te lang voor een Excel-cel. Wijzig de instructies of de koppeling, of sla op als JSON Lines, en probeer daarna opnieuw."
+      },
+      {
+        "term": "Invoer of uitvoer is niet beschikbaar of gewijzigd",
+        "meaning": "Herstel je toegang of het bestand. Als het bestand zelf is gewijzigd, maak dan een nieuwe set van de versie die je wilt. Als de uitvoermap weg is, kies er een andere."
+      },
+      {
+        "term": "De ontvanger kon niet worden bereikt",
+        "meaning": "De resultaten zijn opgeslagen. Controleer het gesprek van de agent en zijn toestemming om ze te lezen, en probeer de levering daarna opnieuw."
+      },
+      {
+        "term": "Je toegang moet opnieuw worden geautoriseerd",
+        "meaning": "Herstel je toegang tot de organisatie en tot de invoer, en probeer het daarna opnieuw."
+      },
+      {
+        "term": "Vraag een beheerder deze set te controleren",
+        "meaning": "Een record of toestemming kon niet worden geverifieerd. Een beheerder van de organisatie moet ernaar kijken."
+      }
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Status van de set",
+        "meaning": "<strong>Concept</strong>, <strong>Importeren</strong>, <strong>Gereed</strong>, <strong>Verwerken</strong>, <strong>In afwachting</strong> (van capaciteit of een computer), <strong>Gepauzeerd</strong>, <strong>Aandacht nodig</strong>, <strong>Afgerond</strong> of <strong>Geannuleerd</strong>."
+      },
+      {
+        "term": "Status van het item",
+        "meaning": "<strong>In behandeling</strong>, <strong>Verwerken</strong>, <strong>Afgerond</strong>, <strong>Mislukt</strong>, <strong>Overgeslagen</strong> of <strong>Wachten op een voorwaarde</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Tijdelijk wachten op een computer of een vrije plek kost geen pogingen.",
+      "Doelen voor uitgaven stoppen het volgende item nooit en wisselen het model niet om. Het gebruik wordt nog steeds geregistreerd, en een aanbieder zonder tegoed kan niet antwoorden.",
+      "Voor een vaste reeks van verschillende stappen gebruik je een <workflows>workflow</workflows>."
+    ]
+  }
+}

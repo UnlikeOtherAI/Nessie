@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "このチュートリアルでやること",
+    "text": [
+      "配管業の企業「Kettle Lane Plumbing」を設定し、蛇口の交換費用120ポンドを「Marigold Café」に請求し、PDFをメールで送信して、入金を記録します。最後に、入金が割り当てられた発行済みの請求書が残ります。",
+      "この例は、英国で個人事業主として営み、付加価値税（VAT）の登録をしておらず、取引先も英国にある場合を想定しています。お店や取引先がVATに登録している場合や、取引先が海外にある場合は、始める前に<countryRules>国ごとのルールの対象範囲</countryRules>をお読みください。英国の標準税率のVATには、Financeがまだ記録できない課税時期のルールが必要です。Financeは入力内容を確認しますが、税務上の助言はしません。ご自身の事業にとって正しい内容を入力してください。"
+    ],
+    "items": [
+      "Financeを使えるチームで、まだ企業がないこと。Financeは、限られた数のチームで試験的に提供されています。",
+      "プラットフォーム管理者の許可（アクセスルールで付与されたもの）があること。許可によって、企業、発行者、請求書の下書き、請求書、受領した支払を管理できます。チームのオーナーや管理者には、初期状態でこれらの権限はありません。<access>誰が帳簿を使えるか</access>を参照してください。",
+      "<strong>Clients</strong>に、Marigold Caféの<businesses>企業の記録</businesses>と、そこにいる担当者の<contacts>人の記録</contacts>（メールアドレス付き）があること。",
+      "<strong>Mail</strong>に、<mailboxes>チームと共有しているメールボックス</mailboxes>があること。",
+      "請求書をメールで受け取ることに同意している取引先がいること。Financeが確認し、同意がなければこの請求書は発行されません。",
+      "請求書の日付と同じ日に送信すること。Financeはその日をUTCで数えます。"
+    ]
+  },
+  "setUp": {
+    "title": "1. 企業を設定する",
+    "steps": [
+      "<strong>財務</strong>を開きます。<terms>Financeの利用規約</terms>を最後まで読み、4つの項目すべてにチェックを入れて、<strong>同意して続行</strong>を選びます。以前に同意している場合は、Financeがすぐに開きます。",
+      "<strong>管理</strong> › <strong>財務設定</strong> › <strong>企業</strong>を開き、<strong>企業を追加</strong>を選びます。<strong>企業名</strong>に<strong>Kettle Lane Plumbing</strong>と入力し、<strong>国</strong>で<strong>United Kingdom</strong>、<strong>企業の種類</strong>で<strong>Sole trader</strong>を選び、<strong>企業を保存</strong>を選びます。一覧に企業が表示されます。",
+      "<strong>管理</strong> › <strong>財務設定</strong> › <strong>Issuer and numbering</strong>を開き、<strong>企業から入力</strong>を選びます。<strong>企業の詳細</strong>で、<strong>住所1</strong>、<strong>市区町村</strong>、<strong>郵便番号</strong>と<strong>Issuer contact details</strong>を入力します。<strong>税金とルール</strong>で、<strong>VAT registration</strong>に<strong>Not VAT registered</strong>と表示されていることを確認し、<strong>VAT status valid from</strong>にその状態が有効になった日付を入力して、<strong>終了日なし</strong>を選びます。<strong>外観とロゴ</strong>で、<strong>銀行と支払いの詳細</strong>に口座を入力し、<strong>Default due days</strong>に<strong>14</strong>、<strong>Default payment terms</strong>に<strong>Payment due within 14 days</strong>と入力します。<strong>発行者の詳細を保存</strong>を選びます。Nessieに<strong>Recorded by Finance.</strong>と表示されます。",
+      "<strong>採番</strong>タブで、<strong>Document type</strong>に<strong>Invoice</strong>を選び、<strong>Number prefix</strong>に<strong>INV-</strong>、<strong>First number</strong>に<strong>1</strong>と入力して、<strong>採番シリーズを作成</strong>を選びます。一覧にそのシリーズが表示されます。"
+    ]
+  },
+  "draft": {
+    "title": "2. 請求書の下書きを作る",
+    "steps": [
+      "<strong>財務</strong> › <strong>Invoices</strong>を開き、<strong>新規請求書</strong>を選びます。<strong>当事者</strong>タブで<strong>請求先を選ぶ</strong>を選び、Marigold Caféを選んで、<strong>現在の名前をこの下書きにコピー</strong>を選びます。<strong>住所1</strong>、<strong>市区町村</strong>、<strong>郵便番号</strong>、<strong>Country code</strong>（<strong>GB</strong>）を入力します。次に<strong>Choose delivery contact</strong>を選び、担当者を選んで、メールアドレスが表示されている<strong>使用</strong>ボタンを選びます。",
+      "<strong>ドキュメント</strong>タブで、通貨が<strong>GBP</strong>であること、発行日が今日であること、支払期日が14日後であること、支払条件が入力されていることを確認します。<strong>Lines</strong>タブで<strong>明細を追加</strong>を選び、<strong>Replace kitchen tap</strong>、数量<strong>1</strong>、単価<strong>120.00</strong>、割引<strong>0</strong>と入力します。<strong>税計算なし</strong>を選びます。"
+    ],
+    "after": [
+      "保存ボタンはありません。必須項目が正しく入力されると、下書きは自動的に保存されます。その上に表示されるメッセージに<strong>Saved to Finance.</strong>と出れば完了です。"
+    ]
+  },
+  "issue": {
+    "title": "3. 発行して送信する",
+    "text": [
+      "発行には独自のチェックがあります。最初に番号が予約されます。請求書は、発行日に送付したという記録がFinanceに残った時点で、発行済みになります。"
+    ],
+    "steps": [
+      "<strong>保存済みの請求書を確認</strong>を選びます。<strong>Numbering series</strong>を選び、質問に答えます。任意の項目は空欄のままにします。両方の国は<strong>United Kingdom (GB)</strong>、取引相手の種類は<strong>企業</strong>、取引の種類は<strong>サービス</strong>、取引の状態は<strong>完了</strong>、割引の扱いは<strong>None</strong>、前払いは<strong>いいえ</strong>、<strong>Supply date</strong>は今日にします。<strong>Next</strong>を選びます。税区分は<strong>Domestic, not VAT registered</strong>、税務識別番号の状態は<strong>Not allocated</strong>（この例のカフェには番号がありません）、支払期日の根拠は<strong>Agreed date</strong>、電子文書の合意は<strong>はい</strong>、<strong>Planned customer availability date</strong>は今日にします。<strong>Next</strong>を選び、現在の会計期間の<strong>Accounting period end</strong>を入力し、法的保全には<strong>いいえ</strong>を選んで、<strong>この事実を確認</strong>を選びます。",
+      "<strong>番号付き書類を準備</strong>を選び、次に<strong>番号付き準備を開く</strong>を選びます。<strong>固定PDFをダウンロード</strong>を選んで内容を確認します。ページには番号が予約済みで、発行は保留中と表示されます。",
+      "<strong>PDFをメールで送信</strong>を選び、チームのメールボックスを選んで、<strong>メールを確認</strong>を選び、次に<strong>メールを送信</strong>を選びます。Nessieにメールサーバーが受け付けたこと、Financeが送信を保存したことが表示されます。代わりに<strong>送信を記録</strong>が表示された場合は、それを選びます。",
+      "<strong>発行を確定</strong>を選び、次に<strong>発行を確認</strong>を選びます。<strong>発行済み書類を開く</strong>を選びます。請求書が<strong>発行済みすべて</strong>の下に表示されます。"
+    ]
+  },
+  "payment": {
+    "title": "4. 入金を記録する",
+    "text": [
+      "£120が銀行口座に入金されたときに行います。記録しても、お金は動きません。"
+    ],
+    "steps": [
+      "<strong>財務</strong> › <strong>受領した支払</strong>を開き、<strong>受領金を記録</strong>を選びます。<strong>Choose debtor</strong>でMarigold Caféを選び、<strong>Who actually paid</strong>に<strong>Marigold Café</strong>と入力します。次に<strong>120.00</strong>、<strong>GBP</strong>、お金が届いた日付を入力します。<strong>証跡を選ぶ</strong>を選び、銀行明細の参照番号を入力して、<strong>この参照を使う</strong>を選びます。次に<strong>記録を確認</strong>、<strong>記録を確定</strong>の順に選びます。",
+      "<strong>Open payment</strong>を選び、次に<strong>請求書に充当</strong>を選びます。請求書を選び、<strong>120.00</strong>と日付を入力します。争いのある部分は空欄のままにして、<strong>記録を確認</strong>、<strong>記録を確定</strong>の順に選びます。"
+    ]
+  },
+  "check": {
+    "title": "うまくいったか確認する",
+    "text": [
+      "<strong>割り当てまたは返金可能な金額</strong>の下に残りがなく、請求書が<strong>財務</strong> › <strong>Invoices</strong> › <strong>発行済みすべて</strong>に表示されていれば完了です。"
+    ],
+    "items": [
+      "事実が拒否された場合や、発行できない場合は、発行日、取引日、提供予定日が今日であること、両方の住所が完全であること、VAT状態の日付が入力されていることを確認します。その後、<access>権限</access>を確認します。詳しくは<issue>準備と発行</issue>を参照してください。",
+      "<strong>PDFをメールで送信</strong>が表示されない場合や使えない場合は、まず固定PDFをダウンロードします。下書きに、メールアドレスのある送付先担当者があったか、チームに共有メールボックスがあるかを確認し、発行日に送信します。<email>PDFをメールで送る</email>を参照してください。"
+    ]
+  },
+  "next": {
+    "title": "次にすること",
+    "items": [
+      "請求書に誤りがあった場合は、<credits>貸方票を発行するか、請求書を取り消します</credits>。",
+      "<overdue>支払期日が来ているものと、遅延しているものを確認します</overdue>。",
+      "<booksTutorial>現金出納帳をつけ、銀行の残高と照合します</booksTutorial>。"
+    ]
+  }
+}

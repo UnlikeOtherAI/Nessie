@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se tgħaqqad Claude ma' Nessie, tagħżel x'jista' jagħmel, tistaqsih liema proġetti għandu t-tim tiegħek, u tagħmlu joħloq ticket wieħed. Se ssib ukoll fejn tiskonnettjah."
+    ],
+    "items": [
+      "Kont ta' Nessie f'tim li għandu mill-inqas proġett wieħed li tista' tibdel il-board tiegħu. Jekk ma jkollokx, ara l-<project>l-ewwel proġett tiegħek</project> qabel.",
+      "Kont ta' Claude li jħallik iżżid connector. Fuq pjan ta' Team jew Enterprise, Sid iżidu għal kulħadd; ara <claude>tqabbad Claude</claude>.",
+      "Organizzazzjoni li tippermetti programmi konnessi. L-amministraturi tagħha jistgħu <organisation>jitfu dan</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Żid Nessie ma' Claude",
+    "steps": [
+      "Fi Claude fuq il-web jew fi Claude Desktop, iftaħ Customize › Connectors, agħżel Add u agħżel l-għażla custom web connector. Claude juri formola għall-connector il-ġdid.",
+      "Semmih Nessie, daħħal l-indirizz li jidher taħt dawn il-passi bħala l-URL tiegħu u agħżel Continue. Claude juri s-settings li sab.",
+      "Agħżel Sign in now u Register automatically għall-OAuth client, imbagħad lesti li tiżied il-connector. Il-browser tiegħek jiftaħ Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Ħalli l-konnessjoni f'Nessie",
+    "steps": [
+      "Jekk Nessie jistaqsi fejn tirrevedi l-konnessjoni, agħżel <strong>Kompli fil-browser</strong>, u sinjat jekk tiġi mitlub.",
+      "Jekk tara <strong>Liema tim trid tikkonnetti?</strong>, agħżel it-tim li fih hemm il-proġett tiegħek. Tinfetaħ it-tieqa <strong>Qabbad programm</strong>.",
+      "Iċċekkja l-kont, it-tim u l-indirizz li se terġa' lura għalih, u li l-permessi jinkludu <strong>Ara l-boards</strong> u <strong>Ibdel il-boards</strong>. Ħalli l-għażliet l-oħra kif inhuma.",
+      "Agħżel <strong>Ħalli</strong>. Terġa' lura għal Claude, li issa jkollu Nessie bħala connector."
+    ],
+    "after": [
+      "Ħalli konnessjoni biss meta tkun bdejtha int stess. Claude jista' mbagħad jagħmel f'dan it-tim dak li jista' jagħmel il-kont tiegħek stess, fil-limiti tal-permessi f'dik it-tieqa."
+    ]
+  },
+  "ask": {
+    "title": "3. Staqsi dwar ix-xogħol tat-tim tiegħek",
+    "steps": [
+      "Ibda chat ġdida f'Claude u ibgħat “Ilista l-proġetti tiegħi f'Nessie”. Jekk Claude jistaqsi qabel ma juża għodda, ippermettilu. It-tweġiba ssemmi l-proġetti li tara f'dak it-tim."
+    ]
+  },
+  "change": {
+    "title": "4. Ħalli lil Claude joħloq ticket",
+    "steps": [
+      "Fl-istess chat, ibgħat “Oħloq ticket imsejjaħ Ibbukkja t-tindif tat-tieqa fil-proġett Shop refit”, billi tuża l-isem ta' wieħed mill-proġetti tiegħek stess. Claude jgħid liema ticket ħoloq.",
+      "F'Nessie, iftaħ il-board ta' dak il-proġett. It-ticket il-ġdid hemm, u t-tim tiegħek jarah bħal kull ieħor."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Sib fejn tiskonnettjah",
+    "steps": [
+      "F'Nessie, iftaħ il-menu tal-kont, agħżel <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Sigurtà</strong> u agħżel <strong>Nessie MCP</strong>. Il-lista tibda b'<strong>Programmi ffirmati bħalek</strong>.",
+      "Sib Claude fil-lista. <strong>Revoke</strong> fuq ir-ringiela tiegħu ntemm l-aċċess tiegħu minnufih, mingħajr ma jistaqsi mill-ġdid, għalhekk agħfas dan biss meta trid tiskonnettjah."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "It-ticket jinsab fuq il-board tal-proġett, u Claude jidher taħt <strong>Programmi ffirmati bħalek</strong> bħala <strong>Attiva</strong>.",
+      "Jekk Nessie jgħid <strong>Din it-talba għall-konnessjoni skadiet jew diġà twieġbet.</strong>, is-screen tal-approvazzjoni stenna aktar minn għaxar minuti jew diġà intuża. Erġa' ibda minn Claude. Jekk Claude jgħid li permess qed jonqos, irrevoka l-konnessjoni, erġa' tgħaqqad u immarka dak il-permess. Ara <trouble>jekk xi ħaġa tmur ħażin</trouble>."
+    ]
+  },
+  "next": {
+    "title": "X'jiġi wara",
+    "items": [
+      "Ara <can>x'jista' jagħmel app konnessa</can>.",
+      "Għaqqad <chatgpt>ChatGPT</chatgpt> minflok, jew flimkien ma' Claude.",
+      "<teams>Żid tim ieħor</teams> mal-konnessjoni."
+    ]
+  }
+}

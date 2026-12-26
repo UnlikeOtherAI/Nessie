@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Ühenda oma Google'i konto ja agendid, kellega vestled, saavad sinu nimel töötada rakendustega Gmail, Google Calendar, Meet, Kontaktid, Drive, Docs, Sheets ja Slides: leida e-kiri ja koostada vastuse mustand, kontrollida, millal oled vaba, lugeda faili Drive'is või lisada spreadsheet'i ridu. Iga loa valid ise. E-kirja saatmine ning dokumendi või spreadsheet'i muutmine ootavad sinu kinnitust."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Sinu seaded</strong> → <strong>Google</strong>: ühenda konto, vali, mida agendid tohivad teha, ja ava iga konto.",
+      "<strong>Rakendused</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> või <strong>Google Slides</strong> → <strong>Ühenda</strong>, seejärel <strong>Halda Google'i teenuseid</strong>. See avab sama lehe.",
+      "Vestluses: kui agent vajab kontot või luba, mida pole andnud, viib sind kaart pealkirjaga <strong>Google'i konto on vaja</strong> või <strong>Luba on vaja</strong> sinna, kus on nupp <strong>Ühenda Google</strong> või <strong>Halda Google'i teenuseid</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Google'i sisselogimine peab olema seadistatud sinu Nessie'is. Kui leht ütleb, et Google pole saadaval, küsi seda haldavalt inimeselt.",
+      "Kasuta oma Google'i kontot. Google Workspace'i organisatsioonis võib administraator piirata, milliseid lube sa anda saad.",
+      "Luba, mille märgiks on <strong>Veel pole saadaval</strong>, ei ole sinu Nessie'is lubatud. Seda haldav inimene peab selle lubama, enne kui keegi seda anda saab. Drive, Docs, Sheets ja Slides ei ole vaikimisi lubatud.",
+      "Sinu isiklik assistent saab Google'it kasutada kohe, kui oled loa andnud. Iga muu agent vajab veel, et tema Google'i tööriistad oleksid sisse lülitatud, jaotises <strong>Juurdepääs</strong> tema lehel."
+    ]
+  },
+  "connect": {
+    "title": "Ühenda oma konto",
+    "steps": [
+      "Ava <strong>Sinu seaded</strong> → <strong>Google</strong>. Kui sul on juba konto loetletud ja tahad veel ühte, vali <strong>Ühenda Google</strong>.",
+      "Iga luba on algselt sisse lülitatud. Lülita välja need, mida ei soovi.",
+      "Vali <strong>Anna valitud load</strong> või <strong>Anna kõik load</strong>, et anda kõik saadaolevad load.",
+      "Nõustu Google'i nõusolekuekraanil. Tuled tagasi Nessie'sse ja sinu konto on loetletud."
+    ],
+    "after": [
+      "Juurdepääsu hiljem muutmiseks ava konto. Jaotises <strong>Õigused</strong> vali <strong>Anna luba</strong>, et paluda Google'ilt luba, või <strong>Blokeeri</strong>, et lülitada üks luba Nessie'is välja, ilma kontot lahti ühendamata."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Vali, millised agendid võivad kasutada sinu Gmaili",
+    "text": [
+      "Gmailil on oma agentide loend, lisaks sinu lubadele. Sinu isiklik assistent on lubatud, kui konto ühendad."
+    ],
+    "steps": [
+      "Ava <strong>Sinu seaded</strong> → <strong>Google</strong>, seejärel ava oma konto.",
+      "Jaotises <strong>Juurdepääsuga agendid</strong> lülita sisse iga agent, kes võib seda postkasti kasutada. Agendil peavad sisse olema lülitatud ka tema Gmaili tööriistad."
+    ],
+    "after": [
+      "Google Calendaril, Meetil, Kontaktidel, Drive'il, Docsil, Sheetsil ja Slidesil loendit pole: agent, kellel on Google'i tööriistad sisse lülitatud, saab neid sinu vestlustes kasutada."
+    ]
+  },
+  "products": {
+    "title": "Mida agendid igas rakenduses teha saavad",
+    "items": [
+      "<strong>Gmail</strong>: otsida sinu e-kirju, lugeda kirju, lõimi ja manuseid, salvestada manus Nessie'sse, kirjutada ja muuta mustandeid, saata need pärast sinu kinnitust ning märgistada, arhiveerida, märkida loetuks või teisaldada lõim prügikasti.",
+      "<strong>Google Calendar</strong>: loetleda sinu kalendreid, lugeda sündmusi, näha, millal oled hõivatud, luua, muuta ja tühistada sündmusi ning vastata kutsetele.",
+      "<strong>Google Meet</strong>: teha Meeti link kõnele või kalendrisündmusele. Vaata <calls>Kõned</calls>.",
+      "<strong>Kontaktid</strong>: otsida üles nimi, mille mainid, sinu kontaktide ja organisatsiooni kataloogist, et saada e-posti aadress.",
+      "<strong>Google Drive</strong>: otsida sinu faile, vaadata nende üksikasju, lugeda nende teksti ning salvestada faili koopia Nessie'sse. Drive'is ei muudeta, ei teisaldata, ei jagata ega kustutata midagi.",
+      "<strong>Google Docs</strong>: lugeda dokumenti, luua uus ja lisada sellesse teksti.",
+      "<strong>Google Sheets</strong>: lugeda lahtreid ja lehti, lisada ridu ning asendada vahemikus olevad väärtused.",
+      "<strong>Google Slides</strong>: lugeda esitluse teksti ja kõneleja märkmeid."
+    ],
+    "after": [
+      "Kui oled andnud loa <strong>Loe oma e-kirju</strong>, saad oma Gmaili lugeda ka ise Nessie'es: vali konto lehel <strong>Ava postkast</strong>."
+    ]
+  },
+  "approvals": {
+    "title": "Mis ootab sinu kinnitust",
+    "items": [
+      "E-kirja saatmine ootab alati sinu kinnitust. Ükski seade seda ei lülita välja.",
+      "Dokumendi loomine, tekstilisamine, ridade lisamine ja lahtrite asendamine ootavad igaüks sinu kinnitust. Kaart näitab täpset teksti või lahtreid ja kinnitamine kirjutab just selle.",
+      "Kalendrisündmuse loomine külalistega, sündmuse külaliste nimekirja muutmine ja sündmuse tühistamine ootavad sinu kinnitust.",
+      "Sündmus ilma külalisteta, muudatus sündmusesse, mis ei puuduta selle külaliste nimekirja, ja sinu vastus kutsele ei oota kinnitust. Google võib külalisi muudatusest siiski teavitada.",
+      "E-kirjade mustandite koostamine ja korrastamine, Meeti lingi loomine ning faili salvestamine Nessie'sse ei oota kinnitust."
+    ],
+    "after": [
+      "Kui soovid, et agent teeks sinu eest kalendrimuudatusi küsimata, ava oma konto ja kasuta <strong>Kalendri abi</strong> → <strong>Luba agendil käsitleda kalendritoiminguid…</strong>. Vali <strong>Tegutse alati, kui palun, kinnitamata</strong> või <strong>Otsusta kirjutatud märkme piires</strong> ja kirjelda, mida ta tohib otsustada. See kehtib sinu taotlustele, mitte kunagi ajakavadele ega automatiseeringutele, ning mitte kunagi e-kirjade saatmisele."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Antud",
+        "meaning": "Google lubab seda ja agendid saavad seda kasutada."
+      },
+      {
+        "term": "Siin blokeeritud",
+        "meaning": "Google lubab seda, aga sina lülitasid selle Nessie'is välja. Google ei saa ühte luba tagasi võtta, seega ühenda konto lahti, et luba Google'ist eemaldada."
+      },
+      {
+        "term": "Google'is keeldutud",
+        "meaning": "Nessie palus seda ja sina ei lubanud seda Google'i ekraanil. Vali <strong>Küsi uuesti</strong>."
+      },
+      {
+        "term": "Veel pole saadaval",
+        "meaning": "Seda haldav inimene pole seda sinu Nessie'is lubanud, seega seda ei saa anda."
+      },
+      {
+        "term": "Vajab uut volitust",
+        "meaning": "Google ei aktsepteeri enam salvestatud sisselogimist. Logi uuesti sisse."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Taasta juurdepääs või muuda Google'i kontosid",
+    "items": [
+      "Kui sinu konto ütleb <strong>Vajab uut volitust</strong>, ava see ja vali jaotises <strong>Staatus ja andmed</strong> <strong>Logi uuesti Google'i sisse</strong>.",
+      "Luba, mille märgiks on <strong>Siin blokeeritud</strong>, jääb pärast uut Google'i sisselogimist blokeerituks. Vali <strong>Tühista blokeering</strong>, et lasta agentidel seda uuesti kasutada.",
+      "Teise konto lisamiseks ava <strong>Sinu seaded</strong> → <strong>Google</strong> ja vali <strong>Ühenda Google</strong>. Kui kontosid on rohkem kui üks, ütle agendile, millist aadressi kasutada, kui ta seda küsib.",
+      "Nessie'i kontost kasutamise lõpetamiseks ava konto ja vali jaotises <strong>Staatus ja andmed</strong> <strong>Ühenda lahti</strong>. <strong>Kustuta imporditud andmed</strong> on eraldi toiming, mis eemaldab sealt imporditud andmed."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Agendid näevad ainult seda, mida su Google'i konto saab avada. Nad kasutavad seda, kui palud neil, või ajakava järgi, mille ise seadistad, ja nad loetu näidatakse ainult sulle.",
+      "Ühendus kuulub sulle selles meeskonnas, kus selle tegid. Teises meeskonnas ühenda uuesti.",
+      "Agent loeb kuni 20 MB suuruseid faile tekstina. Suurem fail või pilt annab ainult oma üksikasjad. Nessie'sse salvestatud koopia võib olla kuni 25 MB ja nii võib olla ka salvestatud e-kirja manus.",
+      "Üks muudatus spreadsheet'is on piiratud 500 rea, 2000 lahtri ja 20 000 märgiga. Üks lisand dokumenti on piiratud 20 000 märgiga.",
+      "Pileti kallal töötavad agendid ei saa kasutada sinu Drive'i, Docsi, Sheetsi ega Slidesi."
+    ]
+  }
+}

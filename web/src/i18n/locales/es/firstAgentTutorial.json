@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Vas a crear un agente que escribe las descripciones de la pizarra de una pequeña cafetería, lo añadirás a un canal y recibirás su primera respuesta. Al final tendrás un agente compartido que tu equipo podrá volver a consultar mañana."
+    ],
+    "items": [
+      "Inicia sesión en tu equipo. Consulta <signIn>iniciar sesión en tu equipo</signIn>.",
+      "Ser propietario o administrador de la organización, porque solo ellos pueden añadir un agente a un canal. Consulta <roles>niveles de acceso</roles>.",
+      "Tener créditos o un modelo propio para que los agentes funcionen. Crear el agente con el Diseñador de agentes gasta créditos. Consulta <billing>facturación</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Crea el agente",
+    "steps": [
+      "Pulsa <strong>Crear</strong> y elige <strong>Agente</strong>. La nueva página del agente se abre en la pestaña <strong>Crear</strong>, con el chat del Diseñador de agentes junto a un <strong>Borrador</strong> vacío.",
+      "En el chat, escribe lo siguiente y pulsa <strong>Enviar</strong>: «Llámalo Menu writer. Escribe descripciones para la pizarra con la comida de nuestra cafetería. Dos frases amables como máximo, y nunca inventa ingredientes. Compártelo con el equipo.» El Diseñador de agentes rellena el <strong>Borrador</strong>. Si te hace una pregunta, respóndela.",
+      "Lee el <strong>Borrador</strong>. Debe mostrar el nombre Menu writer y <strong>Compartidos con el equipo</strong>. Si muestra <strong>Solo tú</strong>, pide al Diseñador de agentes que comparta el agente con el equipo.",
+      "Pulsa <strong>Crear agente</strong>. Se abre tu conversación propia con Menu writer."
+    ]
+  },
+  "add": {
+    "title": "2. Ponlo en un canal",
+    "steps": [
+      "Pulsa <strong>Crear</strong> y elige <strong>Canal</strong>. En <strong>Nombre</strong>, escribe <code>kitchen</code>, deja <strong>Visibilidad</strong> en <strong>Público</strong> y pulsa <strong>Crear canal</strong>. Se abre el nuevo canal.",
+      "Pulsa <strong>Detalles</strong> en la cabecera del canal y elige <strong>Agentes</strong>. En <strong>Añadir a este canal</strong>, pulsa <strong>Añadir</strong> junto a Menu writer. Esto requiere ser propietario o administrador de la organización. Menu writer ya aparece entre los agentes del canal."
+    ]
+  },
+  "ask": {
+    "title": "3. Pídele algo",
+    "steps": [
+      "Vuelve a la conversación #kitchen. En el cuadro de mensaje, escribe @, elige Menu writer de la lista y añade: «La sopa de hoy es de tomate asado con albahaca. Escribe la línea de la pizarra, por favor.» Pulsa <strong>Enviar mensaje</strong>. Tu mensaje aparece con el nombre de Menu writer.",
+      "Espera la respuesta. Aparece debajo de tu mensaje, en el canal o como hilo. Si es un hilo, abre las respuestas bajo tu mensaje. Deberías ver una o dos frases sobre la sopa."
+    ],
+    "after": [
+      "Para cambiar la redacción, responde bajo la respuesta y menciona de nuevo a Menu writer, por ejemplo: «@Menu writer, más corto, por favor.»"
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funcionó",
+    "text": [
+      "Has terminado cuando Menu writer ha respondido en #kitchen. Si no llega nada, revisa estas dos cosas."
+    ],
+    "items": [
+      "Menu writer no está en el canal. Abre <strong>Detalles</strong>, después <strong>Agentes</strong>, y añádelo. Si no se puede pulsar el botón <strong>Añadir</strong>, pide ayuda a un propietario o administrador de la organización. Consulta <settings>los ajustes de un canal</settings>.",
+      "El nombre se escribió a mano y no se eligió de la lista, así que es texto normal. Escribe @ otra vez, elige Menu writer y envía el mensaje de nuevo. Consulta <respond>cómo responden los agentes</respond>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<scheduled>Haz que un agente haga algo según un horario</scheduled>.",
+      "<instructions>Cambia lo que se le indica que haga</instructions>.",
+      "<access>Elige lo que puede usar</access>, como la búsqueda web o tus documentos.",
+      "<conversations>Trabaja con agentes en conversaciones y canales</conversations>."
+    ]
+  }
+}

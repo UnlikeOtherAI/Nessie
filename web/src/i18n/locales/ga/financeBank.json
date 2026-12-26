@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Taispeánann comhthreomhairiú go n-aontaíonn do leabhar airgid agus an banc. Iompórtálann tú ráiteas, meaitseálann tú gach líne le hiontráil taifeadta agus dúnann tú an tréimhse. Is féidir leat banc a nascadh freisin chun a iarmhéideanna agus na hidirbhearta is déanaí a fheiceáil."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong>, leis na cluaisíní <strong>Línte gan meaitseáil</strong>, <strong>Línte meaitseáilte</strong> agus <strong>Ráitis</strong>.",
+      "Ó chuntas faoi <strong>Airgeadas</strong> › <strong>Cuntais</strong>, roghnaigh <strong>Comhthreomhairiú bainc</strong>.",
+      "<strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Naisc bhainc</strong>, nó cnaipe <strong>Naisc bhainc</strong> ar <strong>Cuntais</strong> agus <strong>Comhthreomhairiú bainc</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Cuir an cuntas leis sa <financeCash>leabhar airgid</financeCash>. Teastaíonn ról <strong>Cuntasóir</strong> le meaitseáil, iompórtáil agus banc a nascadh; ní féidir le léitheoir ach breathnú. Má tá níos mó ná gnó amháin ag do fhoireann, taispeánann na leathanaigh seo an príomhghnó."
+    ]
+  },
+  "connect": {
+    "title": "Nasc banc chun a iarmhéideanna a fheiceáil",
+    "text": [
+      "Is léamh amháin a bhíonn i nasc. Ní chuireann sé iontrálacha le do leabhar airgid ná línte le ráiteas, mar sin fós comhthreomhairíonn tú le comhad iompórtáilte."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Naisc bhainc</strong>.",
+      "Roghnaigh <strong>Cuir do chéad nasc bainc leis</strong> nó <strong>Cuir nasc bainc leis</strong>.",
+      "Úsáid <strong>Cuardaigh tíortha nó bainc</strong>, nó roghnaigh tír nó <strong>Gach banc</strong>, agus roghnaigh do bhanc.",
+      "Ceadaigh rochtain léamh amháin in finAPI. Nuair a thiocfaidh tú ar ais, taispeánann an tábla an <strong>Banc</strong>, <strong>Cuntais nasctha</strong> agus <strong>Stádas</strong>.",
+      "Oscail an nasc chun na hidirbhearta is déanaí a fheiceáil, suas le 100 ón 30 lá deiridh. Roghnaigh <strong>Athnuaigh sonraí bainc</strong> chun iad a nuashonrú."
+    ],
+    "after": [
+      "Is iad na stádais <strong>Ag fanacht le toiliú bainc</strong>, <strong>Nasc toiliúcháin imithe in éag</strong>, <strong>Ag seiceáil toiliú bainc</strong>, <strong>Connected</strong> agus <strong>Disconnecting</strong>. Is féidir leis an duine a thosaigh nasc <strong>Lean ar aghaidh ag an mbanc</strong> nó <strong>Seiceáil nasc</strong> a úsáid chun é a chríochnú.",
+      "Stopann <strong>Disconnect</strong> rochtain agus baintear na hiarmhéideanna sábháilte agus na hidirbhearta as do fhoireann. Teastaíonn cead ar leith uait nach bhfuil san ról Cuntasóir.",
+      "Nuair nach bhfuil naisc bhainc socraithe ar do shuiteáil, deir Airgeadas nach bhfuil an soláthraí ar fáil."
+    ]
+  },
+  "import": {
+    "title": "Iompórtáil ráiteas",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> agus roghnaigh <strong>Iompórtáil ráiteas</strong>.",
+      "Roghnaigh an <strong>Cuntas</strong> agus cuir isteach an <strong>Dáta deiridh an ráitis</strong> agus an <strong>Iarmhéid dúnta bainc</strong>.",
+      "Cuir leis an <strong>Comhad CSV ráitis</strong>, nó roghnaigh <strong>Greamaigh CSV ina ionad</strong>. Is féidir leis an gcomhad a bheith suas le 512 KB agus 1,000 sraith, sábháilte mar UTF-8.",
+      "Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong>. Marcáiltear gach sraith <strong>Líne nua</strong> nó <strong>Sábháilte cheana</strong>, agus liostáiltear earráidí. Ceartaigh an comhad agus athbhreithnigh arís é más gá.",
+      "Roghnaigh <strong>Iompórtáil ráiteas</strong>. Léirítear na línte nua faoi <strong>Línte gan meaitseáil</strong>."
+    ],
+    "after": [
+      "Is iad na colúin <code>reference,date,description,amount</code>, le dátaí mar <code>YYYY-MM-DD</code> agus pointe deachúil i suimeanna. Is dearfach an t-airgead isteach agus diúltach an t-airgead amach.",
+      "Le tréimhse gan aon ghníomhaíocht, uaslódáil comhad nach bhfuil ann ach ceannteidil na gcolún. Úsáid dáta deiridh sa tréimhse oscailte nach bhfuil ráiteas ag an gcuntas sin dó fós, agus iarmhéid dúnta an ráitis roimhe, nó iarmhéid oscailte an chuntais dá chéad ráiteas.",
+      "Má tá an comhad céanna sábháilte cheana, roghnaigh <strong>Féach ar an ráiteas</strong>."
+    ]
+  },
+  "match": {
+    "title": "Meaitseáil línte ráitis",
+    "steps": [
+      "Faoi <strong>Línte gan meaitseáil</strong>, oscail líne. Is iontrálacha sa chuntas céanna leis an tsuim shíniúil chéanna iad <strong>Idirbhearta incháilithe</strong>.",
+      "Roghnaigh an iontráil agus roghnaigh <strong>Meaitseáil idirbheart</strong> sa fhuinneog a osclaíonn.",
+      "Má chlúdaíonn líne iontrálacha iomadúla, mar aistriú agus a táille, roghnaigh <strong>Comhcheangail idirbhearta</strong>. Roghnaigh dhá iontráil gan meaitseáil nó níos mó a shuimíonn go beacht suas le suim na línte.",
+      "Roghnaigh <strong>Meaitseáil na hidirbhearta roghnaithe</strong> agus deimhnigh. Bogann an líne go <strong>Línte meaitseáilte</strong>."
+    ],
+    "after": [
+      "Mura bhfuil rud ar bith ag feiceáil, roghnaigh <strong>Oscail Idirbhearta</strong> agus taifead an iontráil ar dtús. Chun meaitseáil a aisghairm, oscail an líne agus roghnaigh <strong>Bain an meaitseáil</strong>. I ráiteas dúnta caithfidh tú é a athoscailt ar dtús."
+    ]
+  },
+  "close": {
+    "title": "Dún ráiteas",
+    "steps": [
+      "Oscail an cluaisín <strong>Ráitis</strong> agus roghnaigh an ráiteas. Taispeánann sé an <strong>Iarmhéid leabhair</strong>, an <strong>Difríocht</strong> agus cad atá fós gan meaitseáil.",
+      "Úsáid <strong>Athbhreithnigh línte gan meaitseáil</strong> chun aon rud fágtha a láimhseáil.",
+      "Nuair a bheidh gach líne agus gach idirbheart go dtí an dáta deiridh meaitseáilte agus an difríocht nialas, roghnaigh <strong>Dún an ráiteas</strong>. Athraíonn sé ó <strong>Open</strong> go <strong>Closed</strong>."
+    ],
+    "after": [
+      "Má tá an dáta deiridh nó an t-iarmhéid dúnta mícheart, roghnaigh <strong>Ceartaigh sonraí an ráitis</strong> agus tabhair <strong>Cúis</strong>. Tugann <strong>Íoslódáil CSV bunaidh</strong> an comhad a d’iompórtáil tú."
+    ]
+  },
+  "reopen": {
+    "title": "Athoscail ráiteas dúnta",
+    "steps": [
+      "Oscail an ráiteas dúnta is déanaí don chuntas. Athoscail aon cheann níos déanaí ar dtús.",
+      "Roghnaigh <strong>Athoscail ráiteas</strong>, cuir isteach <strong>Cúis</strong> agus deimhnigh. Is féidir leat anois meaitseálacha agus iontrálacha sa tréimhse sin a athrú.",
+      "Dún an ráiteas arís nuair a aontaíonn sé."
+    ],
+    "after": [
+      "Coinníonn <strong>Stair an ráitis</strong> an méid a athraíodh."
+    ]
+  },
+  "history": {
+    "title": "Féach cé a athraigh meaitseáil",
+    "steps": [
+      "Oscail líne an ráitis.",
+      "Oscail <strong>Stair meaitseála</strong>. Do gach athrú taispeánann sé <strong>Roimh</strong> agus <strong>Tar éis</strong>, ID an úsáideora agus an t-am.",
+      "Roghnaigh <strong>Féach ar an idirbheart</strong> chun iontráil a oscailt."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Líne ráitis",
+        "meaning": "Sraith amháin ó chomhad an bhainc."
+      },
+      {
+        "term": "Meaitseáilte",
+        "meaning": "Tá an líne nasctha le hiontráil amháin nó níos mó sa leabhar airgid."
+      },
+      {
+        "term": "Iarmhéid leabhair",
+        "meaning": "An t-iarmhéid a thaispeánann do leabhar airgid ar dháta deiridh an ráitis."
+      },
+      {
+        "term": "Difríocht",
+        "meaning": "An bhearna idir iarmhéid dúnta an bhainc agus iarmhéid an leabhair."
+      },
+      {
+        "term": "Closed",
+        "meaning": "Tá an tréimhse críochnaithe. Tá a meaitseálacha faoi ghlas go dtí go n-athoscailtear an ráiteas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Nuair a iarrann clár nó gníomhaire athrú ar mheaitseáil nó ar ráiteas, ceadaíonn duine é: féach <financeAgents>Xero, gníomhairí agus ceadanna</financeAgents>."
+    ]
+  }
+}

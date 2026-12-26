@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents link a newly pushed commit to its ticket in one step less",
+  "changes": [
+    "When an agent links a pull request to its ticket with an older commit, the answer now names the commit that the coding session has pushed. Before, it only said that something had changed, and the agent had to ask the session."
+  ]
+}

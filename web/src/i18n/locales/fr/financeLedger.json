@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Le grand livre contient les livres comptables de votre équipe : le plan comptable, les écritures qui y sont comptabilisées et les périodes que vous avez clôturées. Les rapports montrent votre trésorerie et votre situation comptable, et en fin de mois vous pouvez télécharger un ensemble de documents pour votre comptable.",
+      "Les mouvements de trésorerie, les factures et les factures fournisseurs n’apparaissent dans les états comptables qu’après leur comptabilisation dans le grand livre."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Configuration du grand livre</strong>, pour configurer les livres et les comptes.",
+      "<strong>Finances</strong> › <strong>Grand livre</strong>, avec <strong>Plan comptable</strong>, <strong>Écritures et activité</strong>, <strong>Contrôle des pièces</strong> et <strong>Clôture de période</strong>.",
+      "<strong>Finances</strong> › <strong>Rapports</strong>, avec <strong>Rapports de trésorerie</strong> et <strong>États comptables</strong>. La vue d’ensemble des Finances comporte aussi un bouton <strong>Rapports</strong>.",
+      "<strong>Finances</strong> › <strong>Clôture mensuelle</strong>.",
+      "<strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Rapports</strong>, pour la devise de présentation et les taux de change."
+    ],
+    "after": [
+      "Les applications Nessie pour iPhone, iPad et Android ont leurs propres écrans de grand livre, de relevés et de clôture mensuelle."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Acceptez les conditions Finances et vérifiez votre accès dans <finance>Finances : pour commencer</finance>. Ce que vous pouvez voir et faire dans le grand livre dépend de votre accès Finances dans l’équipe sélectionnée.",
+      "Enregistrez d’abord l’argent : voir la <financeCash>trésorerie</financeCash>, la <financeInvoicing>facturation</financeInvoicing> et les <financeSuppliers>fournisseurs et factures fournisseurs</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Configurer les livres",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Configuration du grand livre</strong>.",
+      "Choisissez la <strong>Monnaie comptable</strong> et la <strong>Première date comptable</strong>, puis choisissez <strong>Configurer la comptabilité</strong>. Vous ne pourrez plus modifier ni l’un ni l’autre ensuite.",
+      "Ajoutez vos comptes, puis comptabilisez les soldes d’ouverture datés de la première date comptable."
+    ]
+  },
+  "accounts": {
+    "title": "Construire le plan comptable",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Grand livre</strong> › <strong>Plan comptable</strong> et choisissez <strong>Ajouter un compte</strong>.",
+      "Saisissez le <strong>Numéro de compte</strong> et le <strong>Nom du compte</strong>, puis choisissez le <strong>Type de compte</strong> : <strong>Actif</strong>, <strong>Passif</strong>, <strong>Capitaux propres</strong>, <strong>Produit</strong> ou <strong>Charge</strong>.",
+      "Choisissez la ligne d’un compte pour voir les écritures qui l’utilisent."
+    ]
+  },
+  "journals": {
+    "title": "Comptabiliser et contrepasser des écritures",
+    "steps": [
+      "Ouvrez <strong>Grand livre</strong> › <strong>Écritures et activité</strong> et choisissez <strong>Nouvelle écriture</strong>. Il vous faut au moins deux comptes.",
+      "Choisissez le <strong>Type d’écriture</strong> : <strong>Soldes d’ouverture</strong>, <strong>Écriture manuelle</strong>, <strong>Écriture de régularisation</strong> ou <strong>Ajustement</strong>. Les soldes d’ouverture doivent être datés de la première date comptable.",
+      "Saisissez la <strong>Date comptable</strong> et un libellé, puis renseignez chaque ligne avec un compte, un débit ou un crédit et un montant. Utilisez <strong>Ajouter une ligne</strong> pour en ajouter d’autres. Les totaux du débit et du crédit doivent être égaux.",
+      "Choisissez <strong>Comptabiliser l’écriture</strong>."
+    ],
+    "after": [
+      "Pour corriger une écriture comptabilisée, ouvrez-la et choisissez <strong>Contrepasser l’écriture</strong>. Indiquez une date dans une période ouverte et le motif. La contrepassation comptabilise chaque ligne du côté opposé, et l’écriture d’origine reste dans l’historique."
+    ]
+  },
+  "sources": {
+    "title": "Comptabiliser dans le grand livre les enregistrements sauvegardés",
+    "text": [
+      "Le Contrôle des pièces liste les enregistrements Finances que vous avez sauvegardés : <strong>Mouvement de trésorerie</strong>, <strong>Facture ou avoir émis</strong>, <strong>Règlement client</strong>, <strong>Remboursement client</strong>, <strong>Facture fournisseur</strong> et <strong>Ajustement de facture fournisseur</strong>. Changez le <strong>Type de fiche</strong> dans les filtres pour voir chaque type."
+    ],
+    "steps": [
+      "Ouvrez <strong>Grand livre</strong> › <strong>Contrôle des pièces</strong>.",
+      "Sur un enregistrement marqué <strong>À vérifier</strong>, choisissez <strong>Vérifier avant de comptabiliser</strong>.",
+      "Vérifiez le libellé, choisissez un compte et un sens pour chaque ligne, et faites en sorte que les débits et les crédits correspondent au montant de l’enregistrement.",
+      "Choisissez <strong>Comptabiliser l’écriture</strong>."
+    ],
+    "after": [
+      "Un enregistrement dans une autre devise affiche <strong>Taux de change exact manquant</strong> tant que vous n’avez pas enregistré un taux pour sa date dans <strong>Paramètres financiers</strong> › <strong>Rapports</strong>.",
+      "Pour une opération de trésorerie, un règlement client ou un remboursement, Nessie peut proposer des enregistrements correspondants. Si deux enregistrements décrivent le même argent, choisissez la correspondance sous <strong>Même règlement ou remboursement</strong> afin qu’il ne soit comptabilisé qu’une fois. Pour comptabiliser l’enregistrement séparément, choisissez <strong>Comptabiliser cette pièce séparément</strong> et indiquez un motif.",
+      "Si la date de l’enregistrement se trouve dans une période clôturée, indiquez une date comptable dans une période ouverte ainsi que le <strong>Motif de l’ajustement</strong>. L’écriture conserve la date et le motif d’origine.",
+      "Les modifications du grand livre proposées par un agent ou un programme connecté attendent sous <strong>Approbations du grand livre</strong>. Voir <financeAgents>Xero, l’agent DAF et les approbations financières</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Clôturer une période comptable",
+    "text": [
+      "La clôture verrouille de façon définitive la date que vous choisissez et toutes les dates antérieures. Vérifiez d’abord les rapports et les enregistrements non comptabilisés."
+    ],
+    "steps": [
+      "Ouvrez <strong>Grand livre</strong> › <strong>Clôture de période</strong>.",
+      "Saisissez <strong>Clôturer jusqu’au (inclus)</strong>. Nessie indique combien de pièces sources restent non comptabilisées jusqu’à cette date.",
+      "Choisissez <strong>Contrôle des pièces</strong> pour les vérifier. Si certaines restent non comptabilisées et que vous clôturez malgré tout, cochez <strong>J’ai vérifié les pièces non comptabilisées pour cette clôture.</strong>",
+      "Saisissez le motif et choisissez <strong>Clôturer la période</strong>."
+    ],
+    "after": [
+      "Comptabilisez plus tard un enregistrement que vous retrouvez avec une date dans une période ouverte, comme ajustement."
+    ]
+  },
+  "cashReports": {
+    "title": "Vérifier les soldes de trésorerie et les flux de trésorerie",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Rapports</strong> › <strong>Rapports de trésorerie</strong>.",
+      "Dans les filtres, renseignez <strong>De</strong> et <strong>Au</strong>, choisissez une devise de présentation si vous voulez des totaux convertis, puis choisissez <strong>Appliquer la période</strong>.",
+      "Vérifiez les soldes jusqu’à la date de fin, y compris les comptes archivés.",
+      "Choisissez une devise sous <strong>Flux de trésorerie</strong> pour filtrer les <strong>Écritures sources</strong>, puis ouvrez une écriture pour voir son enregistrement."
+    ],
+    "after": [
+      "Le <strong>Flux de trésorerie</strong> affiche les encaissements, les décaissements et le mouvement net dans chaque devise d’origine. Les virements apparaissent dans les écritures sources et restent en dehors des totaux des flux. Les corrections comptent à la date de la correction.",
+      "Les totaux convertis utilisent le taux enregistré pour la date de comptabilisation de chaque écriture et indiquent combien d’écritures ont été exclues. Le bouton <strong>Préférences</strong> à côté de ce message ouvre <strong>Paramètres financiers</strong> › <strong>Rapports</strong>, où vous pouvez ajouter les taux manquants."
+    ]
+  },
+  "statements": {
+    "title": "Lire les états comptables",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Rapports</strong> › <strong>États comptables</strong> et définissez la période dans les filtres.",
+      "Choisissez <strong>Balance générale</strong>, <strong>Compte de résultat</strong> ou <strong>Bilan</strong>.",
+      "Ouvrez la ligne d’un compte pour voir ses écritures, puis ouvrez une écriture pour voir son journal. Choisissez <strong>Retour aux états</strong> pour revenir.",
+      "Choisissez <strong>Conserver cette version dans le lien</strong> pour figer les dates et la position du journal, afin que les écritures ultérieures ne modifient pas les chiffres de ce lien.",
+      "Téléchargez la version affichée au format <strong>CSV</strong> ou <strong>JSON</strong>."
+    ],
+    "after": [
+      "Les états ne comprennent que les journaux comptabilisés, jusqu’à la position du journal affichée. <strong>Vérifier les écritures sources</strong> vous mène aux enregistrements des mêmes dates."
+    ]
+  },
+  "monthEnd": {
+    "title": "Clôturer le mois et envoyer les documents à votre comptable",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Clôture mensuelle</strong> et choisissez le <strong>Mois</strong>. Le mois précédent est sélectionné au départ.",
+      "Effectuez les contrôles : <strong>Reçus à saisir</strong>, <strong>Lignes bancaires non rapprochées</strong> et <strong>Pièces non comptabilisées à la fin du mois</strong>. Choisissez une ligne pour ouvrir ce qui reste.",
+      "Choisissez <strong>Clôture de période</strong> si vous voulez verrouiller le mois dans le grand livre.",
+      "Pour inclure un accusé de dépôt ou une autre preuve, joignez-le à un ticket de cette équipe, choisissez <strong>Lier un justificatif de dépôt depuis un ticket</strong>, puis sélectionnez le fichier.",
+      "Si un choix de pays apparaît sous <strong>Dossier pour</strong>, choisissez un pays ou <strong>Contrôle interne</strong>. Les dossiers par pays couvrent les mois de 2026.",
+      "Si vous pouvez exporter la paie, cochez <strong>Inclure les paies clôturées</strong> pour la placer dans le même ZIP.",
+      "Choisissez <strong>Télécharger le dossier mensuel (ZIP)</strong>."
+    ],
+    "after": [
+      "Ouvrez <code>manifest.json</code> dans le ZIP avant de le partager. Il liste ce qui est inclus et les lacunes connues, comme des valeurs manquantes ou des fichiers d’origine absents. Un gros dossier arrive sous forme de fichiers numérotés avec un index : gardez-les dans un même dossier et ouvrez le fichier .001 avec 7-Zip.",
+      "Le dossier contient les documents de travail tirés des enregistrements de cette équipe. Votre comptable dépose à part les déclarations requises, et Nessie ne dépose rien. Le personnel autorisé pour la paie peut aussi télécharger seul les documents de travail de paie : voir <financePayroll>Paie</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Figer un export de trésorerie pour votre comptable",
+    "steps": [
+      "Dans <strong>Finances</strong> › <strong>Rapports</strong> › <strong>Rapports de trésorerie</strong>, appliquez la période.",
+      "Sous <strong>Export pour la comptabilité</strong>, choisissez <strong>Enregistrer une copie figée</strong>.",
+      "Choisissez <strong>CSV</strong> ou <strong>JSON</strong> à côté de l’heure enregistrée. Pour télécharger plus tard les mêmes données, appliquez la même période et utilisez l’export enregistré."
+    ],
+    "after": [
+      "Un export figé conserve les soldes d’ouverture et de clôture, les écritures de trésorerie, les taux, le détail des relevés bancaires et les liens vers les originaux. Les créances et les factures fournisseurs jusqu’à la date de fin sont incluses lorsque vous pouvez les lire, et le fichier indique toute section omise. Pour télécharger un export qui contient des créances, vous devez y avoir accès.",
+      "Une équipe qui a enregistré des créances peut figer un export avant d’ajouter un compte de trésorerie, si vous pouvez consulter et créer des enregistrements de trésorerie et lire les créances."
+    ]
+  },
+  "reporting": {
+    "title": "Définir les préférences de reporting et les taux de change",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Rapports</strong>.",
+      "Choisissez la <strong>Devise du rapport</strong>, le <strong>Fuseau horaire des rapports</strong> et le mois et le jour où commence votre exercice financier, puis choisissez <strong>Enregistrer les préférences des rapports</strong>.",
+      "Pour enregistrer un taux de conversion, choisissez <strong>Ajouter un taux de change</strong>. Saisissez les deux devises, la date du taux, le taux et sa source, puis choisissez <strong>Enregistrer le taux de change</strong>.",
+      "Pour remplacer un taux enregistré, ouvrez-le et choisissez <strong>Corriger le taux</strong>. Les versions précédentes restent dans l’historique.",
+      "Utilisez <strong>Afficher la conversion</strong> pour vérifier une paire de devises, une date et un montant."
+    ],
+    "after": [
+      "Nessie ne convertit que lorsqu’un taux enregistré correspond au sens et à la date exacte. Le montant et la devise d’origine restent tels qu’enregistrés. Un exercice financier ne peut pas commencer le 29 février."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Dans les livres",
+        "meaning": "L’enregistrement a une écriture dans le grand livre."
+      },
+      {
+        "term": "À vérifier",
+        "meaning": "L’enregistrement est sauvegardé et attend que vous le compatibilisiez."
+      },
+      {
+        "term": "Taux de change exact manquant",
+        "meaning": "Aucun taux de change enregistré ne correspond à la devise et à la date de l’enregistrement."
+      },
+      {
+        "term": "Avant la date d’ouverture",
+        "meaning": "L’enregistrement est daté avant votre première date comptable."
+      },
+      {
+        "term": "Dans une période clôturée",
+        "meaning": "La date de l’enregistrement est verrouillée ; il est donc comptabilisé comme ajustement."
+      },
+      {
+        "term": "Comptabilisé après ce rapport",
+        "meaning": "L’écriture a été comptabilisée après la version du rapport que vous lisez."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les livres appartiennent à l’équipe sélectionnée. Rien n’est partagé avec une autre équipe.",
+      "Les rapports de trésorerie sont établis à partir des écritures de trésorerie, et les états comptables à partir des journaux comptabilisés ; leurs chiffres peuvent donc différer.",
+      "Les rapports de trésorerie ne constituent pas un état du bénéfice légal ni un calcul de l’impôt dû."
+    ]
+  }
+}

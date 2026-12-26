@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Agent će svaki radni dan ujutro objavljivati kratak sažetak u kanalu #kuhinja jednog kafića. Na kraju imate raspored koji ste jednom testirali, i znate gdje su navedena njegova pokretanja."
+    ],
+    "items": [
+      "Agent koji je već u kanalu. Ovaj vodič koristi Pisca jelovnika u #kuhinja iz <firstAgent>Napravite prvog agenta</firstAgent>.",
+      "Budite vlasnik ili administrator organizacije. Potrebno vam je da rasporedu pokrenete ručno sa stranice agenta. Pogledajte <roles>nivoe pristupa</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Zamolite za raspored",
+    "steps": [
+      "Otvorite kanal #kuhinja i pošaljite obične poruke, na primjer: „Bosiljka nam je pri kraju. Ko može naručiti još?“ Sažetak sada ima šta da prijavi.",
+      "Upišite @, izaberite Pisca jelovnika s liste i dodajte: „Svakog radnog dana u 8:00 objavi ovdje kratak sažetak onoga što je napisano u ovom kanalu od posljednjeg radnog dana, i navedi pitanja na koja niko nije odgovorio. Neka se raspored zove Sažetak kuhinje.“ Pritisnite <strong>Pošalji poruku</strong>.",
+      "Pročitajte odgovor. Pisac jelovnika kaže da je raspored sačuvan i kada se sljedeći put pokreće. Ako pita nešto, na primjer vašu vremensku zonu, odgovorite."
+    ],
+    "after": [
+      "Pošto ste ga tražili, raspored je privatan za vas: radi s vašim pristupom, i samo vi ga vidite i možete mijenjati."
+    ]
+  },
+  "review": {
+    "title": "2. Provjerite šta je sačuvano",
+    "steps": [
+      "Otvorite <strong>Admin</strong>, zatim <strong>Agenti</strong>, izaberite <strong>Dijeljeno</strong> i izaberite Pisca jelovnika. Otvara se njegova stranica.",
+      "Izaberite <strong>Okidači</strong>. Navodi se okidač pod nazivom Sažetak kuhinje.",
+      "Pritisnite njegov naziv. Stranica okidača pokazuje kada se pokreće i njegovo <strong>Sljedeće pokretanje</strong>, što bi trebalo biti 8:00 sljedećeg radnog dana."
+    ]
+  },
+  "test": {
+    "title": "3. Pokrenite ga jednom",
+    "steps": [
+      "Na stranici okidača pritisnite <strong>Pokreni sada</strong>. Red ispod <strong>Nedavne isporuke</strong> pokazuje pokušaj, a <strong>Isporučeno</strong> znači da je Pisac jelovnika počeo raditi.",
+      "Vratite se u #kuhinja i sačekajte objavu. Trebalo bi da pomene pitanje o bosiljku kao bez odgovora."
+    ],
+    "after": [
+      "Svako sljedeće pokretanje dodaje se u <strong>Nedavne isporuke</strong> na istoj stranici."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Raspored radi kad <strong>Nedavne isporuke</strong> pokazuje vaše probno pokretanje i sažetak je u #kuhinja. Ako nije, provjerite ovo."
+    ],
+    "items": [
+      "Isporuka kaže <strong>Neuspjelo</strong> ili <strong>Preskočeno</strong>. Pročitajte razlog pored nje. Pogledajte <history>zašto okidač jeste ili nije pokrenut</history>.",
+      "Nema okidača Sažetak kuhinje. Pisac jelovnika nije sačuvao raspored. Pošaljite zahtjev ponovo, s danom, vremenom i onim što treba objaviti. Pogledajte <conversation>raspored iz razgovora</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<manage>Pauzirajte, promijenite ili obrišite okidač</manage>. Pauzirajte ga sada ako ste ga napravili samo za probu.",
+      "<types>Pogledajte šta još može probuditi agenta</types>.",
+      "<approvals>Neka agent pita prije nego što djeluje</approvals>."
+    ]
+  }
+}

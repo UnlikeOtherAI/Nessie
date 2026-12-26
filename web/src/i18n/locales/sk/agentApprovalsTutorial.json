@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Necháte agenta kaviarne napísať e-mail zákazníkovi, ktorý odíde až po vašom súhlase. Jeden schválite, druhý odmietnete a nájdete obe rozhodnutia. Nessie sa opýta pred každým e-mailom, ktorý agent napíše zo svojej adresy. Túto schopnosť zapnete a nemusíte nastavovať žiadne samostatné schválenie."
+    ],
+    "items": [
+      "Mať agenta, ktorého ste vytvorili. Tento návod používa agenta Menu writer z <firstAgent>Vytvorte svojho prvého agenta</firstAgent>.",
+      "E-mail musí byť na vašom Nessie nastavený. Ak nie je, v <email>nastaveniach e-mailu</email> agenta sa zobrazí <strong>E-mail tu zatiaľ nie je k dispozícii.</strong>",
+      "Byť vlastníkom alebo správcom organizácie, aby ste mohli prečítať záznam auditu v poslednom kroku. Pozrite si <roles>úrovne prístupu</roles>.",
+      "Mať vlastnú e-mailovú adresu, ktorá zastúpi zákazníka."
+    ]
+  },
+  "allow": {
+    "title": "1. Povoľte agentovi písať e-maily",
+    "steps": [
+      "Otvorte <strong>Admin</strong>, potom <strong>Agenti</strong>, vyberte <strong>Zdieľané</strong> a vyberte Menu writer. Zvoľte <strong>Rozšírené</strong>, potom <strong>Prístup</strong> a prejdite na <strong>E-mail</strong>. Uvidíte e-mailovú adresu agenta.",
+      "Zapnite <strong>Prijímať e-maily</strong>. Ľudia vo vašom tíme môžu teraz písať agentovi a ďalší prepínač sa sprístupní.",
+      "Zapnite <strong>Môže písať e-maily na odoslanie</strong>. Pod ním uvidíte <strong>Každý odošlete sami tlačidlom Odoslať.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Požiadajte o e-mail a schváľte ho",
+    "steps": [
+      "Na vrchu stránky agenta stlačte <strong>Otvoriť konverzáciu</strong>. Pošlite toto a na miesto [your address] napíšte vlastnú adresu: „Pošli e-mail na [your address] s predmetom Objednávka na catering. Napíš, že doručíme 20 obedov v piatok o 12:00, a podpíš ho za kaviareň.“",
+      "Počkajte na kartu s nadpisom <strong>E-mail na odoslanie</strong>. Prečítajte si, komu smeruje, predmet a správu. Zatiaľ nič nebolo odoslané.",
+      "Stlačte <strong>Odoslať e-mail</strong>. Karta sa zavrie, Menu writer pokračuje a e-mail príde na vašu adresu."
+    ],
+    "after": [
+      "Karta, na ktorú nikto neodpovie, vyprší po 30 minútach a nič sa neodošle."
+    ]
+  },
+  "decline": {
+    "title": "3. Jeden odmietnite",
+    "steps": [
+      "V tej istej konverzácii pošlite: „Pošli e-mail znova na tú istú adresu a napíš, že doručenie je od teraz zadarmo.“ Objaví sa nová karta <strong>E-mail na odoslanie</strong>.",
+      "Stlačte <strong>Zrušiť</strong>. Karta sa zavrie a e-mail sa neodošle. Ak chcete iný text, povedzte agentovi Menu writer, čo má zmeniť."
+    ]
+  },
+  "history": {
+    "title": "4. Nájdite svoje rozhodnutia",
+    "text": [
+      "Karta po vašej odpovedi v konverzácii nezostane. Záznam auditu si ju uchová."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong>, potom <strong>Zabezpečenie</strong>, potom <strong>Záznam auditu</strong>. Na to potrebujete vlastníka alebo správcu organizácie.",
+      "Nájdite položky <strong>Schválenie schválené</strong> a <strong>Schválenie odmietnuté</strong>. Zoznam môžete zúžiť pomocou <strong>Čo</strong>. Stlačte položku a uvidíte, kto rozhodol a kedy."
+    ]
+  },
+  "check": {
+    "title": "Overte, že to funguje",
+    "text": [
+      "Hotovo, keď je prvý e-mail vo vašej schránke, druhý nikdy nedorazí a záznam auditu ukazuje obe rozhodnutia. Ak sa karta neobjaví, skontrolujte toto."
+    ],
+    "items": [
+      "Agent hovorí, že nemôže odoslať e-mail. Skontrolujte, či sú zapnuté <strong>Prijímať e-maily</strong> aj <strong>Môže písať e-maily na odoslanie</strong>. Pozrite si <email>jeho e-mailovú adresu</email>.",
+      "Agenta ste nevytvorili vy. Kartu má odpovedať vlastník agenta. Pozrite si <ownership>kto môže meniť agenta</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<cards>Odpovedajte na to, čo agent žiada</cards>, vrátane iných druhov kariet.",
+      "<audit>Hľadajte v zázname auditu</audit>.",
+      "<customer>Odpovedajte zákazníkom z jednej schránky</customer>."
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir kafe için iki adımlı bir iş akışı kuracaksınız: Nessie bir tedarikçinin herkese açık web sayfasını okur, ardından bir ajan bir kanala kısa bir özetini yazar. Bunu test edecek, bir kez çalıştıracak ve çalıştırmayı okuyacaksınız."
+    ],
+    "items": [
+      "Kuruluş sahibi veya yöneticisi olmanız gerekir, çünkü iş akışlarını yalnızca onlar oluşturur ve çalıştırır. Bkz. <roles>Erişim düzeyleri</roles>.",
+      "Özel olmayan, paylaşılmış bir ajan; bir kanala eklenmiş olmalı. Bkz. <firstAgent>İlk ajanınızı oluşturun</firstAgent> ve <sharing>Kim kullanabilir ve kim değiştirebilir</sharing>.",
+      "Özet için bir kanal. Bkz. <firstChannel>Bir kanal başlatın ve takımınızla konuşun</firstChannel>.",
+      "İzlenecek herkese açık bir web sayfasının adresi; örneğin bir tedarikçinin haberler sayfası."
+    ]
+  },
+  "draw": {
+    "title": "1. İş akışını çizin",
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Workflows</strong>'u açın ve <strong>Yeni iş akışı</strong>'nı seçin. Tasarımcı boş bir tuvalle açılır.",
+      "Üstteki ad alanına <strong>Tedarikçi haberleri</strong> yazın.",
+      "Tuvalin solunda <strong>Araçlar</strong>'ı, ardından <strong>Web Fetch</strong>'i seçin. Yeni adımı seçin ve <strong>Adım ayarları</strong> altında, <strong>URL</strong> alanına sayfanızın adresini https:// ile başlayarak yazın.",
+      "Web Fetch adımının çıktısındaki <strong>+</strong>'ya basın, ardından <strong>Ajanlar</strong>'ı ve ajanınızı seçin. Ajan adımı ondan sonra görünür ve zaten bağlıdır.",
+      "Ajan adımını seçin. <strong>Kanal</strong> altında kanalınızı seçin. <strong>Talimat</strong> alanına şunu yazın: <em>Bu sayfayı café takımı için üç kısa satırda özetle:</em> ve ardından <strong>Önceki adımın çıktısını kullan</strong> altında Web Fetch için gösterilen belirteci cümlenin sonuna kopyalayın.",
+      "<strong>İş akışı oluştur</strong>'u seçin. Düğme kaybolur ve bundan sonra iş akışı kendiliğinden kaydedilir."
+    ],
+    "after": [
+      "Belirteç, sayfanın metnini ajana veren şeydir. Bkz. <draw>İş akışı çizme</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Test edin",
+    "text": [
+      "Test çalıştırması gerçek bir çalıştırmadır: ajanınız çalışır ve kanala yazar."
+    ],
+    "steps": [
+      "<strong>Test çalıştırması</strong>'nı seçin. Nessie iş akışını kaydeder, kurar ve bir çalıştırma başlatır.",
+      "Çalıştırma bittiğinde her adımı seçin ve <strong>Son test çalıştırması</strong> altına bakın. İkisi de <strong>Tamamlandı</strong> gösterir."
+    ]
+  },
+  "run": {
+    "title": "3. Çalıştırın ve çalıştırmayı okuyun",
+    "text": [
+      "Test çalıştırması iş akışını zaten kurdu, bu yüzden elle kurulacak bir şey yok. Kurulum, çalışan kopyadır."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Workflows</strong>'a geri dönün, <strong>Tedarikçi haberleri</strong>'ni ve ardından kurulumunu açın. <strong>Çalıştırmayı başlat</strong>'ı seçin.",
+      "<strong>Çalıştırmalar</strong> altında en yeni çalıştırmayı açın. <strong>Çalıştırma çıktısı</strong>'nı ve her adımın ne yaptığını görürsünüz."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Çalıştırma <strong>Tamamlandı</strong> olur ve ajanın sayfa hakkındaki üç satırı kanalınızda görünür. Çalıştırma başarısız olduysa:"
+    ],
+    "items": [
+      "Ajan adımı <strong>Bu iş akışı çalıştırması için ajan görev hedefi kullanılamıyor.</strong> diyorsa, ajan o kanalda değildir. Kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin, ardından yeniden çalıştırın.",
+      "Web Fetch adımı başarısız olduysa, <strong>URL</strong> alanındaki adresin oturum açmadan açıldığını denetleyin. Hata adımda yazılıdır; bkz. <failed>Başarısız veya engellenen bir çalıştırmayı düzeltin</failed>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<triggers>Otomatik başlatın</triggers>: her sabah çalışması için bir program ekleyin.",
+      "<install>Kurun ve çalıştırın</install>: bir kurulumu duraklatın veya devre dışı bırakın.",
+      "<batch>Toplu işler</batch>: bir listeyi her seferinde bir öğe işlemek için.",
+      "<scheduled>Bir ajanın bir işi bir programa göre yapmasını sağlayın</scheduled>."
+    ]
+  }
+}

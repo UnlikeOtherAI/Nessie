@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Ce pot face agenții și programele conectate cu Finance",
+    "text": [
+      "Agenții din Nessie pot pregăti lucrări financiare din e-mailurile, fișierele și sistemul dvs. de contabilitate. Un program pe care îl conectați, cum ar fi Claude sau ChatGPT, poate citi înregistrările dvs. din Finance și poate pregăti modificări. Orice care angajează bani așteaptă o persoană, decât dacă ați dat unui program permisiunea de a decide aprobările în locul dvs."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Cererile de aprobare se află pe pagina Finance a înregistrării pe care ar modifica-o: vezi <approvals>Revizuiți și aprobați o cerere</approvals>.",
+      "Agentul <strong>CFO</strong> se găsește la <strong>Admin</strong> › <strong>Agenți</strong> › <strong>Încorporați</strong>.",
+      "Xero se găsește la <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Acceptați termenii Finance și verificați accesul dvs. la Finance: vezi <finance>Finance: începeți aici</finance>. Un agent sau un program nu primește niciodată mai mult acces decât persoana pentru care acționează."
+    ]
+  },
+  "approvals": {
+    "title": "Revizuiți și aprobați o cerere",
+    "text": [
+      "Când un program conectat pregătește o intrare de bani, o aprobare sau un document emis, nimic nu se schimbă până când o persoană nu aprobă. Programul vă dă de obicei un link către cerere."
+    ],
+    "items": [
+      "<strong>Aprobări pentru registrul de casă</strong>: la <cash>Conturi, Tranzacții, tranzacția, chitanța sau intrarea programată</cash>, și la <bank>reconcilierea bancară</bank> pentru cererile de extras și de potrivire.",
+      "<strong>Aprobări pentru plăți</strong>: la <suppliers>furnizor sau factură</suppliers>.",
+      "<strong>Aprobări din registru</strong>: la <ledger>Registrul general</ledger>.",
+      "Facturi, note de credit, dovezi, trimiterea unui PDF pe e-mail, plăți primite, alocări, rambursări, dispute, emitentul și seriile de numerotare: la <invoicing>pagina ciornei, documentului, plății sau configurării emitentului respectiv</invoicing>.",
+      "Proprietatea registrelor Xero: sub <strong>Cereri de proprietate</strong> din <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong>."
+    ],
+    "after": [
+      "Deschideți cererea și verificați sumele, conturile, datele, furnizorul sau clientul și fișierele pe care le arată. Alegeți <strong>Aprobă</strong> ca s-o duceți la îndeplinire, sau <strong>Refuză</strong>. Cererea apoi arată <strong>Aprobat</strong> sau <strong>Respins</strong>; una care a fost retrasă sau a stat prea mult arată <strong>Cancelled</strong> ori <strong>Expirat</strong>.",
+      "Aprobarea necesită aceeași permisiune Finance ca și efectuarea acțiunii în persoană. Aprobarea unui transfer actualizează doar registrul de casă și nu trimite niciun ban."
+    ]
+  },
+  "connectXero": {
+    "title": "Conectați Xero",
+    "text": [
+      "Xero este opțional: Finance din Nessie funcționează fără el. Conectați-l atunci când vreți ca un agent să lucreze în registrele dvs. Xero."
+    ],
+    "steps": [
+      "Deschideți <strong>Apps</strong> › <strong>Xero</strong> și alegeți <strong>Conectați</strong>.",
+      "Autentificați-vă singur în Xero și alegeți organizația.",
+      "Deschideți agentul care ar trebui să folosească Xero și, pe fila lui <strong>Instrumente</strong>, permiteți instrumentele Xero de care are nevoie."
+    ],
+    "after": [
+      "Instrumentele Xero citesc organizația, planul de conturi, cotele de impozitare, contactele și facturile furnizorilor. Pot crea contacte, crea și edita ciorne de facturi ale furnizorilor și atașa un fișier de până la 10 MB la o factură. Aceste instrumente nu aprobă și nu plătesc facturi. Pe o conexiune partajată, fiecare persoană se autentifică cu propriul cont Xero."
+    ]
+  },
+  "books": {
+    "title": "Spuneți ce echipă deține registrele Xero",
+    "text": [
+      "O declarație de proprietate rezervă înregistrările de vânzări ale unei organizații Xero pentru o singură echipă Nessie. Nu permite nimănui să citească sau să modifice acele înregistrări, iar agenții nu au nevoie de ea ca să folosească instrumentele Xero. Aveți nevoie de permisiunile Vizualizare și Admin pentru registrele Finance ale echipei; dacă nu le aveți, pagina oferă <strong>Reguli de acces</strong>."
+    ],
+    "steps": [
+      "Deschideți <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong> și, sub <strong>Proprietatea registrelor</strong>, alegeți <strong>Conexiunea</strong>.",
+      "Alegeți <strong>Revizuiți proprietatea</strong> și verificați echipa, registrele Xero și conexiunea.",
+      "Bifați <strong>Confirm că toate înregistrările de vânzări relevante din aceste registre Xero aparțin acestei echipe Nessie.</strong> Alegeți <strong>Salvați declarația</strong>, apoi <strong>Confirmați proprietatea</strong>."
+    ],
+    "after": [
+      "Doar o echipă Nessie dintr-o instalare poate deține aceleași registre Xero. <strong>Retrageți declarația</strong> o încheie; istoricul se păstrează."
+    ]
+  },
+  "cfo": {
+    "title": "Puneți agentul CFO la lucru",
+    "text": [
+      "<strong>CFO</strong> este un agent încorporat pentru contabilitate. Reconstruiește și ține la zi registrele unei companii pe baza unor înregistrări reale, cum ar fi e-mailurile, istoricul comenzilor din magazin și sistemul de contabilitate pe care îl conectați. Nu este contabil și nici consilier fiscal."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Agenți</strong> › <strong>Încorporați</strong>, alegeți <strong>CFO</strong> și <strong>Deschide conversația</strong>.",
+      "Spuneți pentru ce companie, perioadă, sistem de contabilitate și ce țări acoperă lucrarea.",
+      "Răspundeți dacă vreți doar ciorne, care pregătesc înregistrările ca să le verificați, sau pregătirea completă a înregistrărilor, care efectuează și pașii contabili pe care îi acceptați.",
+      "Răspundeți la întrebările sale pe măsură ce apar. Își trece deciziile într-un regulament, ca să nu întrebe de două ori, și ține un registru al fiecărei achiziții."
+    ],
+    "after": [
+      "CFO caută regulile actuale pentru țara dvs. înainte să înceapă și își notează sursele. Are un al doilea agent care își recalculează cifrele înainte să le folosească. Înainte de orice plată, vă arată beneficiarul, suma, moneda, contul și scopul și așteaptă răspunsul dvs.; aceasta este o instrucțiune pe care o urmează, nu o blocare în program, așa că verificați la ce are acces. Nu se autentifică în locul dvs. și nu depune declarații fiscale: asta faceți dvs. sau contabilul dvs.",
+      "Ca să-i dați reguli permanente, publicați un document numit <strong>finance.md</strong> într-un spațiu de documente pe care îl vede echipa dvs. Un <strong>finance.md</strong> dintr-un proiect îl înlocuiește pe cel al echipei. Păstrați-l scurt: se încarcă doar începutul unuia lung."
+    ]
+  },
+  "files": {
+    "title": "Întrebați un agent despre cifrele dvs. Finance",
+    "text": [
+      "Agenții din Nessie, inclusiv CFO, nu pot citi sau modifica înregistrările de pe paginile Finance. Dați-le un fișier."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Rapoarte</strong>, alegeți perioada și <strong>Aplicați perioada</strong>.",
+      "Sub <strong>Export pentru contabil</strong>, alegeți <strong>Înghețați exportul</strong>, apoi descărcați <strong>CSV</strong>.",
+      "Atașați fișierul într-o conversație privată cu agentul și puneți-i întrebarea, de exemplu ce facturi sunt restante sau un rezumat pe furnizori."
+    ],
+    "after": [
+      "Exportul acoperă perioada aleasă și enumeră secțiunile pe care le-a lăsat deoparte, așa că spuneți ce perioadă aveți în vedere. Oricine poate citi conversația poate deschide fișierul."
+    ]
+  },
+  "programs": {
+    "title": "Folosiți Finance dintr-un program conectat",
+    "text": [
+      "Conectați Claude, ChatGPT sau alt program, așa cum se descrie în <connect>Conectați o aplicație la Nessie</connect>. Funcționează într-o singură echipă o dată, în numele dvs."
+    ],
+    "terms": [
+      {
+        "term": "Citește Finance",
+        "meaning": "Programul poate citi registrul de casă, chitanțele, extrasele bancare, rapoartele, ciornele de facturi, facturile, notele de credit și plățile pe care le permit permisiunile dvs. Detaliile clienților necesită și <strong>Citește Clients</strong>."
+      },
+      {
+        "term": "Pregătește înregistrări Finance",
+        "meaning": "Poate salva chitanțe, furnizori, categorii, intrări programate, asocieri, setările rapoartelor, exporturi și ciorne de facturi și poate pregăti cereri pe care le aprobați dvs."
+      },
+      {
+        "term": "Decide aprobările în locul dvs.",
+        "meaning": "Poate aproba sau refuza cereri în numele dvs., inclusiv cererile Finance. Lăsați-o dezactivată dacă vreți ca fiecare înregistrare de bani să fie aprobată de dvs."
+      }
+    ],
+    "after": [
+      "Cu doar Citește Finance și Pregătește înregistrări Finance, următoarele rămân în sarcina unei persoane: înregistrarea banilor, postarea sau anularea unei chitanțe, aprobarea unui extras, facturile furnizorilor și plățile lor, intrările din registru și închiderea perioadei, precum și emiterea și trimiterea pe e-mail a facturilor. Programul deschide o cerere pentru ele.",
+      "Un asistent din browser de pe o pagină Finance poate vedea doar titlul paginii și navigarea Finance, nu înregistrările dvs."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "În așteptare",
+        "meaning": "Se așteaptă decizia unei persoane."
+      },
+      {
+        "term": "Aprobat",
+        "meaning": "O persoană a fost de acord, iar modificarea a fost făcută."
+      },
+      {
+        "term": "Respins",
+        "meaning": "Cererea a fost refuzată; nimic nu s-a schimbat."
+      },
+      {
+        "term": "Expirat",
+        "meaning": "Nimeni nu a decis la timp."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Înregistrările Finance aparțin echipei selectate, iar nicio cerere nu trece într-o altă echipă.",
+      "Nessie nu mută bani. Înregistrarea unei plăți sau aprobarea unui transfer modifică doar registrele.",
+      "Verificați cifrele pe care le produce un agent înainte să vă bazați pe ele sau să le trimiteți mai departe."
+    ]
+  }
+}

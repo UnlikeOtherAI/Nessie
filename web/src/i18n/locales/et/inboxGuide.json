@@ -8,17 +8,23 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Ava <strong>Kanalid</strong>. <strong>Postkast</strong> on menüü esimene jaotis, jaotiste <strong>Tärniga</strong>, <strong>Projektid</strong>, <strong>Kanalid</strong> ja <strong>Otsesõnumid</strong> kohal.",
+      "Ava <strong>Kanalid</strong>. <strong>Postkast</strong> on menüü esimene jaotis, <strong>Tähistatud</strong>, <strong>Projektid</strong>, <strong>Jagatud kanalid</strong> ja <strong>Otsesõnumid</strong> kohal.",
       "<strong>Lõimed</strong> ja lugemata sõnumid on nüüd <strong>Postkastis</strong>, mitte eraldi ridadel menüü ülaosas. Vanad lingid postile, lõimedele ja lugemata sõnumitele avanevad seal.",
-      "Vali <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> või <strong>Haldus</strong> → <strong>E-posti aadressid</strong> all <strong>Ava post</strong>."
+      "Vali <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> või <strong>Haldus</strong> → <strong>E-posti aadressid</strong> all <strong>Ava post</strong>.",
+      "Kui postkast on ühendatud, on sama kiri ka jaotises <clients>Kliendid</clients> › <strong>Postkastid</strong> › <strong>Kõik</strong>."
     ]
   },
   "connect": {
     "title": "E-posti konto ühendamine",
+    "text": [
+      "Võid alustada jaotisest <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> → <strong>E-post</strong> → <strong>Ühenda postkast</strong> või jaotisest <strong>Kliendid</strong> › <strong>Postkastid</strong> nupuga <strong>Ühenda postkast</strong>. Kuni ühtegi postkasti pole ühendatud, ilmub <strong>Ühenda e-post</strong> ka jaotisse <strong>Postkast</strong> jaotises <strong>Kanalid</strong>."
+    ],
     "steps": [
-      "Vajuta <strong>Postkasti</strong> kõrval <strong>+</strong> ja vali <strong>Ühenda postkast</strong>.",
-      "Vali Gmail, Microsoft 365 või muu aadress. Gmaili ja Microsoft 365 puhul logid sisse teenusepakkuja juures. Muud aadressid kasutavad oma IMAP- ja SMTP-servereid ning parooli.",
-      "Postkast ilmub jaotise <strong>Postkast</strong> alla. Selle <strong>⋯</strong> menüüs on <strong>Postkasti seaded</strong> ja <strong>Sünkrooni kohe</strong>."
+      "Kui sinult küsitakse <strong>Kust on sinu e-post?</strong>, vali <strong>Gmail</strong>, <strong>iCloud Mail</strong> või <strong>Muu e-posti aadress</strong>. Muidu sisesta oma e-posti aadress ja vajuta <strong>Jätka</strong>. Nessie otsib seaded üles.",
+      "Google'i või Microsofti puhul logi teenusepakkujaga turvaliselt sisse. Muude aadresside puhul sisesta oma parool. Mõned teenusepakkujad, sealhulgas iCloud, vajavad rakenduse parooli, mille loed selle teenusepakkuja juures oma kontol.",
+      "Anna ühendusele soovi korral nimi ja vajuta seejärel <strong>Ühenda</strong>.",
+      "Kui seadeid ei leita, sisesta <strong>Postiserver</strong> või vali <strong>Sisesta kõik seaded</strong> ja täida <strong>E-post</strong>, <strong>Kasutajanimi</strong>, <strong>Parool</strong> ning sissetuleva ja väljuva kirja <strong>Postiserver</strong>, <strong>Port</strong> ja <strong>Turvalisus</strong>. Pordid ja turvalisus jäta valikule <strong>Automaatne</strong>, et proovitaks tavalisi. Toetatud on ainult krüpteeritud ühendused.",
+      "Postkast ilmub jaotisesse <strong>Postkast</strong>. Millised agendid seda kasutada tohivad, valid selle konto lehel: ava <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> ja mine jaotisesse <strong>Juurdepääsuga agendid</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agent loeb postkasti alles pärast seda, kui talle on sellele ligipääs antud.",
       "Seda, mida agent loeb <strong>Ainult sina</strong> postkastist, kolleegidele ei näidata.",
       "Kustutamise saab tagasi võtta <strong>Prügikastist</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Muuda, testi või ühenda postkast lahti",
+    "items": [
+      "Ava postkasti konto leht menüüst <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong>. Need juhtnupud on mõeldud postiserveritele, mille sisestasid parooliga.",
+      "<strong>Muuda</strong> muudab nime, parooli või servereid ning kontrollib uut sisselogimist enne salvestamist. Parooli säilitamiseks jäta väli tühjaks.",
+      "<strong>Testi</strong> kontrollib ühendust ja ütleb <strong>Postkasti ühendus töötab.</strong> või selgitab, miks mitte.",
+      "<strong>Ühenda lahti</strong> eemaldab agentide juurdepääsu kohe. Postkastis endas ei muudeta midagi.",
+      "Isikliku postkasti haldab inimene, kes selle ühendas. Jagatud postkasti haldab omanik või administraator."
+    ]
+  },
+  "problems": {
+    "title": "Kui postkast vajab tähelepanu",
+    "text": [
+      "Menüüs ilmub postkastile hoiatusmärk <strong>Vajab tähelepanu</strong>. Jaotises <strong>Postkastid</strong> võib postkast näidata <strong>Välja logitud</strong> koos nupuga <strong>Ühenda uuesti</strong>, või <strong>Kontrolli postkasti seadeid</strong>, kui postipääs on välja lülitatud või lugemine ei ole lubatud."
+    ],
+    "items": [
+      "<strong>Logi uuesti sisse, et sünkroonimine jätkuks.</strong>: ühenda postkast uuesti.",
+      "<strong>Postkasti sünkroonimine on välja lülitatud.</strong> või <strong>See postkast ei luba lugemist.</strong>: kontrolli postkasti seadeid.",
+      "Teenusepakkuja juures päringupiirang või ajalõpp: oota natuke ja värskenda.",
+      "Kui teatatakse, et kaustavaade on muutunud, värskenda. Kui teenusepakkuja ei toeta otsingufiltrit, eemalda see.",
+      "Tagasilükatud parool või keeldutud turvaline ühendus ilmub ühendamise või testimise ajal. Kontrolli parooli või kasuta rakenduse parooli.",
+      "Kui sinu organisatsioon ei luba sel rakendusel e-posti kasutada, küsi e-posti administraatorilt."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmaili mustandid, mis vajavad Gmaili",
+    "items": [
+      "Gmaili mustand, millel on manused või sisu, mida Nessie ei saa turvaliselt muuta, tuleb saata Gmailist. Kasuta <strong>Ava Gmail, et see mustand saata</strong>.",
+      "Kui eelmine versioon võib juba olla Gmaili mustand, proovi algset teksti uuesti, et see taastada, või vali <strong>Loo uus Gmaili mustand</strong> enne oma muudatuste saatmist.",
+      "Kui mustandi uuendamist või saatmist ei saa kinnitada, vaata oma Gmaili mustandeid või saadetud kirju. Nessie ei saada seda uuesti. Seejärel alusta uut e-kirja."
     ]
   }
 }

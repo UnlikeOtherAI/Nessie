@@ -48,7 +48,7 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "L-aġent: <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> › <strong>Kondiviż</strong>, imbagħad it-tabs <strong>Aċċess</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
+      "L-aġent: <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> › <strong>Kondiviż</strong>, imbagħad it-tab tiegħu <strong>Dwar</strong>, u <strong>Avvanzat</strong> → <strong>Aċċess</strong>.",
       "Is-sors: <strong>Dokumenti</strong>, il-folder bil-lista tiegħek, imbagħad <strong>Kondiviżjoni u impostazzjonijiet</strong>.",
       "Il-kanal: <strong>Amministrazzjoni</strong> › <strong>Clients</strong>, imbagħad il-paġna tal-kanal.",
       "Ir-riżultat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Biex tirrevedi</strong>, u r-rekords fi <strong>Clients</strong> › <strong>Kuntatti</strong> u <strong>Negozji</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Iftaħ <strong>Dokumenti</strong> u l-folder li fih il-lista tiegħek u d-dokument tal-offerta tiegħek.",
       "Iftaħ <strong>Kondiviżjoni u impostazzjonijiet</strong>. Taħt <strong>Aġenti b’aċċess</strong>, agħżel l-aġent u stenna sakemm <strong>Qed jiġi ssejvjat…</strong> jisparixxi.",
-      "Fit-tab <strong>Aċċess</strong> tal-aġent, iċċekkja li l-għodod <strong>Bażi tal-għarfien</strong> u <strong>Spreadsheets</strong> huma mixgħula. Mingħajrhom l-aġent ma jistax jiftaħ il-folder li ngħata."
+      "Taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, iċċekkja li l-għodod <strong>Bażi tal-għarfien</strong> u <strong>Spreadsheets</strong> huma mixgħula. Mingħajrhom l-aġent ma jistax jiftaħ il-folder li ngħata."
     ],
     "after": [
       "Aqsam il-folder wieħed li jeħtieġ ix-xogħol, mhux spazju sħiħ. L-aġent jara biss dak li taqsam miegħu."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Ħalli jirriċerka",
     "text": [
-      "Fit-tab <strong>Aċċess</strong> tal-aġent, fittex l-għodod għal <strong>web</strong> u ixgħel <strong>Web Search</strong> u <strong>Web Fetch</strong>. Dan huwa biżżejjed biex jaqra websajts ta’ kumpaniji, direttorji u reġistri pubbliċi tan-negozju."
+      "Taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, fittex fl-għodod għal <strong>web</strong> u ixgħel <strong>Web Search</strong> u <strong>Web Fetch</strong>. Dan huwa biżżejjed biex jaqra websajts ta’ kumpaniji, direttorji u reġistri pubbliċi tan-negozji."
     ],
     "after": [
       "Websajt li jitlob login jew ma juriex il-kontenut tiegħu għal fetch sempliċi jeħtieġ browser. Dan huwa permess separat minn sid jew amministratur; ara <browsers>Aġenti bil-browsers</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Ħalliex iżomm dak li jsib",
     "steps": [
-      "Fit-tab <strong>Aċċess</strong> tal-aġent, sib it-taqsima <strong>DeepCRM</strong>.",
+      "Taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, sib it-taqsima <strong>DeepCRM</strong>.",
       "Ixgħel il-gruppi għall-qari tar-rekords u għall-ħolqien u t-tibdil ta’ rekords u noti. Ħalli t-tħassir mitfi.",
       "Għodda mmarkata <strong>Mitfija sakemm sid jew amministratur jagħtiha</strong> teħtieġ li wieħed minnhom jixgħelha."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "Il-preparazzjoni ma tibgħat xejn. Kulħadd fit-tim jista’ jaqra l-Outbox, imma persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat il-messaġġi tiegħu.",
+      "Il-preparazzjoni ma tibgħat xejn. Kulħadd fit-tim jista’ jaqra l-Outbox, imma persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat il-messaġġi tiegħu. Anke jekk il-kompitu jkun privat, il-karta tal-approvazzjoni turi li t-tim kollu jista’ jaqra l-abbozzi.",
       "Ir-riċerka tal-aġent taħdem fuq il-mudell tiegħu u tuża l-krediti tat-tim tiegħek, sakemm il-mudell tiegħu ma jaħdimx fuq kompjuter tiegħek: ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach u l-Outbox</outreach>.",
       "L-aġent jaqra l-Outbox tal-kanali tiegħu f’kull lista, inkluż dak li ntbagħat, jekk wasalx u jekk il-klijent weġibx. Għal rieżami ta’ kull ġimgħa tar-rekords tal-klijenti, uża skeda privata. Sid l-iskeda jrid ikollu aċċess għar-rekords u japprova l-kompitu u fejn l-aġent jippubblika r-riżultati.",

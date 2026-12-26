@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Mire való a DeepTest",
+    "text": [
+      "A DeepTest egy tárolóban lévő kódot vizsgál biztonsági gyengeségek után, és megmutatja minden egyes gyengeség mögötti kódot. Csatlakoztat egy tárolót, a DeepTest mesterséges intelligencia-modelljei átolvassák, és egy második, független MI-vizsgáló megvizsgálja a komoly megállapításokat, mielőtt Ön látná őket. A DeepTest soha nem módosítja a kódját."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Válassza a <strong>Dev</strong> menüpontot, majd a <strong>DeepTest</strong> menüpontot.",
+      "A biztonsági projektek a <strong>Projektek</strong> menüben is szerepelnek, figyelmeztető háromszöggel jelölve. Lakat jelzi, ha az azonosítása még nincs ellenőrizve.",
+      "iPhone-on és Androidon a DeepTest a <strong>Továbbiak</strong>, majd a <strong>Dev</strong> alatt található."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "A szoftvere gyengeségeinek listája rossz kezekben veszélyes. Ezért a DeepTest ellenőrzi, ki használja, és a szervezete megállapodik abban, mire használható. Be kell jelentkeznie a UnlikeOtherAI Authenticatorral, és a DeepTestet be kell állítani a Nessie-kiszolgálóján.",
+      "Amíg nincs hozzáférése, az oldal megmutatja a <strong>Példajelentés megnyitása</strong> lehetőséget: egy kitalált fizetési szolgáltatás elkészült átnézése hét megállapítással, hogy lássa, hogyan néz ki egy átnézés."
+    ],
+    "steps": [
+      "Válassza a <strong>Ellenőrzés a Stripe-pal</strong> lehetőséget, és adjon a Stripe-nak egy fényképet az útlevelé, a jogosítványa vagy a személyi igazolványa, valamint egy szelfit. Ezt egyszer kell megtennie. Az oldal jelzi, hogy a Stripe ellenőrzi a dokumentumait, és az ellenőrzés befejezésekor magától frissül.",
+      "Ha az ellenőrzés sikertelen, az oldal megmondja az okot (a fényképet nem lehetett beolvasni, a szelfi nem egyezett, a dokumentum lejárt, vagy az ellenőrzés a befejezés előtt megszakadt). Válassza a <strong>Újrapróbálkozás a Stripe-pal</strong> lehetőséget.",
+      "A megállapodás megnyitásához válassza a <strong>Olvasás és aláírás</strong> lehetőséget. A szervezet egészére egyszer egy, erre jogosult személy ír alá. A megállapodás kimondja, hogy a szervezet a DeepTestet csak olyan szoftveren használja, amely a tulajdonában van, vagy amelyek tesztelésére írásos engedélye van.",
+      "Írja be a <strong>Az Ön szerepköre itt</strong> mezőt a szervezetében, jelölje be mindkét négyzetet, és nyomja meg a <strong>Aláírás</strong> gombot, amely a szervezete nevével végződik.",
+      "Ha valaki más is aláírná, válassza az <strong>Kérjen valakit az aláírásra</strong> lehetőséget, válassza ki a személyt, és nyomja meg a <strong>Kérés küldése</strong> gombot. A Nessie egy hivatkozást tartalmazó üzenetet küld neki. Azonosítja magát, majd elolvassa és aláírja."
+    ],
+    "after": [
+      "A <strong>Megállapodás olvasása</strong> bármikor megnyitja. Ha az azonosítása ellenőrzött, és a megállapodás alá van írva, elindíthat egy biztonsági projektet."
+    ]
+  },
+  "create": {
+    "title": "Biztonsági projekt létrehozása",
+    "text": [
+      "Minden biztonsági projekt egy tárolót vizsgál át. A projekt létrehozásának négy lépése van: tároló, engedély, személyek és kész."
+    ],
+    "steps": [
+      "Válassza az <strong>Új projekt</strong> lehetőséget. Az új projekt ablaka a <strong>Hol van a kód?</strong> lépéssel nyílik meg.",
+      "Hagyja kiválasztva a <strong>Másik Git-kiszolgáló</strong> lehetőséget. Bármely olyan tárolóval működik, amelyet címmel és tokennel elér, beleértve a GitHubon és a GitLabon lévő tárolókat is. A GitHub és a GitLab lehetőségek jelzik, hogy nincs fiók csatlakoztatva.",
+      "Adja meg a <strong>Tároló címe</strong> mezőt (azt a címet, ahonnan klónozna), egy <strong>Csak olvasási hozzáférésű tokent</strong>, amely csak azt a egy tárolót olvashatja, valamint az <strong>Ág</strong> mezőt. Válassza a <strong>Folytatás</strong> lehetőséget.",
+      "Jelölje be azt a kijelentést, hogy a szervezete birtokolja a tárolót, vagy hogy a tulajdonosától írásos engedélyt kapott a tesztelésére. Az ellenőrzött neve és a dátum ezzel együtt rögzítésre kerül. Válassza a <strong>Folytatás</strong> lehetőséget.",
+      "Adjon a projektnek <strong>Projektnevet</strong>, vegye fel az <strong>Akik megnyithatják</strong> személyeket, és válassza a <strong>Projekt létrehozása</strong> lehetőséget.",
+      "Válassza az <strong>Projekt megnyitása</strong> lehetőséget."
+    ],
+    "after": [
+      "A projekt létrehozása egyben megpróbálja elindítani az első átnézést is. Ha a projekt még mindig a <strong>Még nincs átnézve</strong> állapotot mutatja, válassza a <strong>Átnézés indítása</strong> lehetőséget."
+    ]
+  },
+  "review": {
+    "title": "Átnézés követése",
+    "steps": [
+      "Nyissa meg a projektet. A tetején lévő állapot megmutatja, hol tart az átnézés.",
+      "Amíg az átnézés fut, kövesse a <strong>Elvégzett ellenőrzések</strong> számlálót, hogy lássa, meddig jutott. A megállapítások lent jelennek meg, ahogy a DeepTest megerősíti őket.",
+      "Ha szeretné, elhagyhatja az oldalt. Az átnézés tovább fut, és egy nagy tároló átnézése órákig tarthat.",
+      "Ha az átnézés befejeződött, válassza az <strong>Újra átnézés</strong> lehetőséget egy újabb futtatáshoz. Válassza a <strong>Vélemények</strong> lehetőséget, hogy lássa a tároló összes átnézését, a kezdési idejét, az eredményét és a megállapításai számát."
+    ],
+    "after": [
+      "A DeepTest kezdőlapján van egy <strong>Projektek</strong> fül, amely felsorolja az egyes biztonsági projekteket a legutóbbi átnézésükkel, azzal, hogy a tárolónak mekkora részét ellenőrizték, és a nyitott megállapításokkal."
+    ]
+  },
+  "findings": {
+    "title": "Megállapítások olvasása",
+    "steps": [
+      "Nyissa meg a projektet, és válassza a <strong>Megállapítások</strong> lehetőséget. Minden sorban látható a súlyosság, a megállapítás, az, mennyire biztos benne a DeepTest, és a jegye.",
+      "Válasszon egy megállapítást. Az oldal azzal kezdi, mi a hiba, majd a <strong>Hol</strong>, a <strong>Találva</strong> és a <strong>Megsértett szabály</strong> következik.",
+      "Olvassa el a <strong>Amit a DeepTest talált</strong> és a <strong>Bizonyíték</strong> részt, vagyis azt a kódot, amelyre a megállapítás épül. Megmondja, hogy a kód egyezik-e az átnézett commit-tal, vagy nem lehetett összehasonlítani.",
+      "Olvassa el a <strong>Miért számít</strong> és a <strong>Hogyan javítsa</strong> részt.",
+      "Nézze meg a <strong>Második vélemény</strong> részt. A Magas szint alatti megállapításokat nem küldik második vizsgálónak."
+    ],
+    "terms": [
+      {
+        "term": "Kritikus",
+        "meaning": "Bárki most is használhatja adatokhoz vagy pénzhez való hozzáféréshez."
+      },
+      {
+        "term": "Magas",
+        "meaning": "Komoly gyengeség, amelynek kihasználásához bizonyos hozzáférés vagy tudás kell."
+      },
+      {
+        "term": "Közepes",
+        "meaning": "Korlátozott kár, vagy nehezen elérhető."
+      },
+      {
+        "term": "Alacsony",
+        "meaning": "Gyengíti a védelmet anélkül, hogy bejáratot nyitna."
+      },
+      {
+        "term": "Megerősítve",
+        "meaning": "A kód bizonyítja. Kritikus és magas megállapítások esetén egy második vizsgáló is egyetértett."
+      },
+      {
+        "term": "Valószínű",
+        "meaning": "A kód erre mutat, de egy lépést nem lehetett csak a kódból bizonyítani."
+      },
+      {
+        "term": "Az Ön átnézést igényel",
+        "meaning": "A DeepTest nem tudott dönteni. Egy, a rendszert ismerő személynek kell megnéznie."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Megállapításból jegy készítése",
+    "text": [
+      "Egy megállapításból nem lesz jegy, amíg valaki nem kér egyet."
+    ],
+    "steps": [
+      "Nyissa meg a megállapítást.",
+      "Válassza a fejlécben a <strong>Jegy</strong> lehetőséget. A Nessie jegyet hoz létre a biztonsági projekt tábláján, és megnyitja a táblát az adott jegynél.",
+      "Később ugyanazon a megállapításon válassza az <strong>Jegy megnyitása</strong> lehetőséget, hogy visszatérjen hozzá."
+    ],
+    "after": [
+      "A jegyoszlop a következőket mutatja: <strong>Teendő</strong>, <strong>Folyamatban</strong> vagy <strong>Javítva, nincs újraellenőrizve</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Lássa, mit vizsgáltak meg",
+    "steps": [
+      "Nyissa meg a projektet, és válassza a <strong>Mit vizsgáltak meg</strong> lehetőséget.",
+      "Olvassa el a <strong>Fájlok</strong> részt. A <strong>Ellenőrzött</strong> fájlok azok a forrásfájlok, amelyekre minden szabályt alkalmaztak, a <strong>Kontextusként olvasva</strong> rész a konfigurációt, a dokumentációt és a teszteket fedi le, a <strong>Kimaradt</strong> rész pedig a függőségeket, a generált kódot, a képeket és az egyéb, átnézni nem valót fájlokat.",
+      "Olvassa el a <strong>Szabályok</strong> részt. Szabályonként megmutatja az ellenőrzött, megfelelt, megbukott és eldöntetlen helyeket.",
+      "Olvassa el a <strong>Amit ez az átnézés nem mondhat meg</strong> részt, mielőtt tiszta eredményt bizonyítéknak tekintene."
+    ]
+  },
+  "people": {
+    "title": "Válassza ki, ki nyithat meg egy projektet",
+    "steps": [
+      "Nyissa meg a projektet, és nyomja meg a <strong>Tagok</strong> gombot, amely megmutatja, hányan vannak.",
+      "Valaki hozzáadásához keresse meg a személyt az <strong>Akik megnyithatják</strong> alatt, és válassza az <strong>Hozzáadás a projekthez</strong> lehetőséget.",
+      "Valaki eltávolításához válassza a nevük melletti <strong>Eltávolítás a projektből</strong> lehetőséget. Egy projektben legalább egy személynek maradnia kell."
+    ],
+    "after": [
+      "Minden hozzáadott személy az azonosítását ellenőrzi, mielőtt a projekt megnyílik számára. A projektbe felvett, de nem ellenőrzött személy csak egy olyan oldalt lát, amely arra kéri, hogy ellenőrizze az azonosítását.",
+      "A DeepTest kezdőlapján lévő <strong>Hozzáférés</strong> fül mutatja az aláírt megállapodást, az Ön saját azonosítását, valamint minden személyt egy biztonsági projektben, azzal együtt, hogy ellenőrzött-e."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Még nincs átnézve",
+        "meaning": "A projekt tárolójára még nem futott átnézés."
+      },
+      {
+        "term": "Előkészítés",
+        "meaning": "A DeepTest letölti a tárolót, és kitalálja, mit kell ellenőrizni."
+      },
+      {
+        "term": "Átnézés",
+        "meaning": "Átnézés fut."
+      },
+      {
+        "term": "Befejezett",
+        "meaning": "A legutóbbi átnézés befejeződött."
+      },
+      {
+        "term": "Önre vár",
+        "meaning": "Az átnézés megállt, és Öntől valamit igényel, például új hozzáférést a tárolóhoz."
+      },
+      {
+        "term": "Leállítva",
+        "meaning": "Az átnézés le lett állítva."
+      },
+      {
+        "term": "Sikertelen",
+        "meaning": "Az átnézés nem fejeződött be."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A DeepTest csak olvassa a tárolót. Soha nem tölt fel, nem nyit pull requestet, és nem módosít beállításokat. Az általa olvasott kódot a megállapodásban megnevezett MI-szolgáltatóknak küldi el, és a szervereinek semmit nem küld, hacsak a szervezete nem ír alá külön tesztelési engedélyt.",
+      "A Nessie titkosítva tárolja a hozzáférési tokent, és csak arra használja, hogy lekérje a kódot az átnézésekhez.",
+      "Egy biztonsági projekt megállapításait csak a projekt tagjai látják, és mindegyiküket ellenőrizni kell. A projekten kívüli csapat- és szervezeti rendszergazdák nem látják. A megállapítások soha nem jelennek meg a keresésben, a <strong>Csatornák</strong> alatt vagy más projektekben.",
+      "A Stripe őrzi az azonosító-ellenőrzés fényképeit. A Nessie csak az eredményt kapja meg: az ellenőrzött nevét és a dátumot.",
+      "A biztonsági projektek a kiválasztott csapathoz tartoznak. Az ön ellenőrzött azonosítása és az aláírt megállapodás az egész szervezetre érvényes."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs izveidosiet aģentu, kas raksta krīta dēļa aprakstus nelielai kafejnīcai, ievietosiet to kanālā un saņemsiet tā pirmo atbildi. Beigās jums būs koplietots aģents, ko jūsu komanda var pajautāt arī rīt."
+    ],
+    "items": [
+      "Esiet pieteicies savā komandā. Skatiet <signIn>pieteikšanās komandā</signIn>.",
+      "Esiet organizācijas īpašnieks vai administrators, jo tikai viņi var pievienot aģentu kanālam. Skatiet <roles>piekļuves līmeņus</roles>.",
+      "Jums jābūt kredītiem vai savam modelim, uz kura aģenti darbosies. Aģenta izveide ar Aģentu projektētāju izmanto kredītus. Skatiet <billing>norēķinus</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Izveidojiet aģentu",
+    "steps": [
+      "Nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Aģents</strong>. Jaunā aģenta lapa atveras cilnē <strong>Izveidot</strong>, blakus tukšam <strong>Melnrakstam</strong> ir Aģentu projektētāja tērzēšana.",
+      "Tērzēšanā ierakstiet šo un nospiediet <strong>Sūtīt</strong>: “Nosauc to par Menu writer. Tas raksta krīta dēļa aprakstus mūsu kafejnīcas ēdieniem. Ne vairāk kā divi draudzīgi teikumi, un tas nekad neizdomā sastāvdaļas. Kopīgo to ar komandu.” Aģentu projektētājs aizpilda <strong>Melnrakstu</strong>. Ja tas uzdod jautājumu, atbildiet uz to.",
+      "Pārskatiet <strong>Melnrakstu</strong>. Tajā jābūt nosaukumam Menu writer un <strong>Koplietots ar komandu</strong>. Ja tur ir <strong>Tikai jums</strong>, lūdziet Aģentu projektētājam kopīgot aģentu ar komandu.",
+      "Nospiediet <strong>Izveidot aģentu</strong>. Atveras jūsu pašu saruna ar Menu writer."
+    ]
+  },
+  "add": {
+    "title": "2. Ievietojiet to kanālā",
+    "steps": [
+      "Nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Kanālu</strong>. Laukā <strong>Nosaukumu</strong> ierakstiet <code>kitchen</code>, atstājiet <strong>Redzamību</strong> uz <strong>Publisks</strong> un nospiediet <strong>Izveidot kanālu</strong>. Atveras jaunais kanāls.",
+      "Kanāla galvenē nospiediet <strong>Informācija</strong> un izvēlieties <strong>Aģenti</strong>. Sadaļā <strong>Pievienot šim kanālam</strong> blakus Menu writer nospiediet <strong>Pievienot</strong>. Šim nepieciešams organizācijas īpašnieks vai administrators. Menu writer tagad parādās kanāla aģentu vidū."
+    ]
+  },
+  "ask": {
+    "title": "3. Pajautājiet tam kaut ko",
+    "steps": [
+      "Atgriezieties sarunā #kitchen. Ziņojuma laukā ierakstiet @, no saraksta izvēlieties Menu writer un pievienojiet: “Šodienas zupa ir cepts tomāts ar baziliku. Lūdzu, uzrakstiet krīta dēļa rindiņu.” Nospiediet <strong>Nosūtīt ziņojumu</strong>. Jūsu ziņojums parādās ar Menu writer vārdu tajā.",
+      "Pagaidiet atbildi. Tā parādās zem jūsu ziņojuma, vai nu kanālā, vai kā pavediens. Ja tā ir pavediens, atveriet atbildes zem sava ziņojuma. Jums vajadzētu redzēt vienu vai divus teikumus par zupu."
+    ],
+    "after": [
+      "Lai mainītu formulējumu, atbildiet zem atbildes un vēlreiz pieminiet Menu writer, piemēram: “@Menu writer, lūdzu, īsāk.”"
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādāja",
+    "text": [
+      "Jūs esat pabeidzis, kad Menu writer ir atbildējis kanālā #kitchen. Ja nekas neparādās, pārbaudiet šos divus punktus."
+    ],
+    "items": [
+      "Menu writer nav kanālā. Atveriet <strong>Informācija</strong>, pēc tam <strong>Aģenti</strong> un pievienojiet to. Ja pogu <strong>Pievienot</strong> nevar nospiest, lūdziet organizācijas īpašniekam vai administratoram. Skatiet <settings>kanāla iestatījumus</settings>.",
+      "Vārds tika ierakstīts ar rokām, nevis izvēlēts no saraksta, tāpēc tas ir vienkāršs teksts. Ierakstiet @ vēlreiz, izvēlieties Menu writer un nosūtiet ziņojumu atkal. Skatiet <respond>kā aģenti atbild</respond>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<scheduled>Liekt aģentam kaut ko darīt pēc grafika</scheduled>.",
+      "<instructions>Mainīt to, ko tam uzdots darīt</instructions>.",
+      "<access>Izvēlēties, ko tas drīkst izmantot</access>, piemēram, tīmekļa meklēšanu vai jūsu dokumentus.",
+      "<conversations>Strādāt ar aģentiem sarunās un kanālos</conversations>."
+    ]
+  }
+}

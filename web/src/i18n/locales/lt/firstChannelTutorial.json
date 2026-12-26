@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Pradėsite kanalą vienam darbui įmonėje Juniper Studio – išgalvotoje dizaino studijoje, pakviesite į jį du kolegas, ten trumpai pasikalbėsite ir paskambinsite jiems. Pabaigoje kanale bus jūsų žinutė su atsakymu gijoje, jūs būsite išsiuntę tiesioginę žinutę ir pradėję skambutį."
+    ],
+    "items": [
+      "Komanda su dviem kolegomis, čia – Sam ir Priya, kurie priėmė kvietimus. Žr. <firstTeam>Nustatykite komandą ir pakvieskite žmonių</firstTeam>.",
+      "Komanda, kurios skambučiams naudojamas Jitsi, nereikalaujantis paskyros. Organizacijos savininkas ar administratorius jį pasirenka skiltyje <strong>Skambučiai</strong> komandos puslapyje. Žr. <callService>Pasirinkite skambučių paslaugą</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Sukurkite kanalą",
+    "steps": [
+      "Kairiajame stulpelyje atidarykite <strong>Kanalai</strong>. Šalia <strong>Bendri kanalai</strong> paspauskite pliusą, <strong>Sukurti kanalą</strong>. Atsidaro langas <strong>Sukurti kanalą</strong>.",
+      "Lauke <strong>Pavadinimą</strong> įveskite <strong>client-website</strong>, <strong>Matomumą</strong> palikite <strong>Viešas</strong> ir paspauskite <strong>Sukurti kanalą</strong>. Kanalas atsidaro, o jūs esate pirmas jo narys."
+    ]
+  },
+  "people": {
+    "title": "2. Pridėkite kolegas",
+    "steps": [
+      "Kanalo antraštėje paspauskite <strong>Nariai (1)</strong>. Atsidaro <strong>Išsami informacija</strong> skirtuke <strong>Žmonės</strong>.",
+      "Paspauskite <strong>Pridėti žmonių</strong>, tada – <strong>Pridėti</strong> šalia Sam ir šalia Priya."
+    ],
+    "after": [
+      "Uždarykite <strong>Išsami informacija</strong>. Antraštėje dabar nurodyti trys nariai, o kanalas atsiranda Sam ir Priya sąraše skiltyje <strong>Bendri kanalai</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Parašykite žinutę ir atsakykite gijoje",
+    "steps": [
+      "Žinučių lauke įveskite <strong>@</strong> ir pasirinkite Sam, tada įveskite <strong>ar galite atsiųsti naujas nuotraukas pagrindiniam puslapiui?</strong> ir paspauskite Enter. Jūsų žinutė atsiranda kanale, o paminėjimas atkreipia Sam dėmesį.",
+      "Užveskite pelę ant savo žinutės ir paspauskite <strong>Atsakyti gijoje</strong>. Šalia kanalo atsidaro langas <strong>Gija</strong>.",
+      "Lange įveskite <strong>Man jų reikia iki penktadienio.</strong> ir paspauskite Enter. Juosta po pirmąja jūsų žinute praneša, kad yra vienas atsakymas."
+    ],
+    "after": [
+      "Gija palaiko klausimą ir tolesnį pokalbį, todėl kanalas lieka skaitomas."
+    ]
+  },
+  "direct": {
+    "title": "4. Išsiųskite tiesioginę žinutę",
+    "steps": [
+      "Šalia <strong>Tiesioginės žinutės</strong> paspauskite pliusą, <strong>Pradėti naują pokalbį</strong>. Atsidaro puslapis <strong>Nauja žinutė</strong>.",
+      "Lauke <strong>Kam</strong> ieškokite Priya ir ją pasirinkite. Įveskite <strong>Ar galėtumėte pažiūrėti spalvas, kol Sam siunčia nuotraukas?</strong> ir paspauskite Enter. Pokalbis atsiranda skiltyje <strong>Tiesioginės žinutės</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Pradėkite skambutį",
+    "steps": [
+      "Vėl atidarykite <strong>client-website</strong> ir antraštėje paspauskite <strong>Pradėti skambutį</strong>. Atsidaro langas <strong>Skambutis pradėtas</strong>, o Sam ir Priya gauna skambutį.",
+      "Paspauskite <strong>Prisijungti prie skambučio</strong>, kad atidarytumėte susitikimą."
+    ],
+    "after": [
+      "Kiekvienas kolega bet kuriame Nessie ekrane, kurį turi atidarytą, mato langą <strong>Gaunamas skambutis</strong> ir gali paspausti <strong>Priimti</strong>, kad prisijungtų, arba <strong>Atmesti</strong>. Langas <strong>Skambutis pradėtas</strong> skiltyje <strong>Atsakymai</strong> rodo kiekvieno atsakymą."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "<strong>client-website</strong> kanale yra trys nariai, o jūsų žinutė rodoma kartu su gija, o žinutė Priya – skiltyje <strong>Tiesioginės žinutės</strong>."
+    ],
+    "items": [
+      "Pridedant žmones Sam ar Priya nesiūlomi: jie dar nepriėmė kvietimo. Žr. <pending>Žiūrėkite, kas yra jūsų komandoje</pending>.",
+      "<strong>Pradėti skambutį</strong> rodo <strong>Pridėkite dar vieną asmenį, kad pradėtumėte skambutį</strong>: pirmiausia pridėkite ką nors į kanalą.",
+      "Skambutis nepasileidžia ir prašo prijungti paskyrą: jūsų komanda naudoja Google Meet arba Microsoft Teams. Pasirinkite Jitsi arba <callAccount>prijunkite paskyrą</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<firstAgent>Sukurkite pirmą agentą ir duokite jam darbą</firstAgent>.",
+      "<settings>Pakeiskite kanalo nustatymus</settings>, pavyzdžiui, temą, kas jį mato ir kas jame yra.",
+      "<respond>Kaip atsako agentai</respond> paaiškina, kas nutinka, kai agentas yra kanale.",
+      "<calls>Skambučiai</calls> aprašo praleistus skambučius ir kitas skambučių paslaugas."
+    ]
+  }
+}

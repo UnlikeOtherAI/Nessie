@@ -43,20 +43,76 @@
       "useWhen": "तब उपयोग करें जब आप चाहते हों कि एजेंट"
     },
     "rows": [
-      ["<strong>CTO ऑनबोर्डिंग</strong><br/><code>cto-onboarding</code>", "सेटअप", "प्रोजेक्ट के रिपॉजिटरी, बोर्ड और दस्तावेज़ एक्सप्लोर करे, केवल गायब सवाल पूछे, और टीम तथा प्रोजेक्ट की <code>development.md</code> प्लेबुक बनाए या अपडेट करे।"],
-      ["<strong>मुझसे सवाल दागिए</strong><br/><code>grill-me</code>", "योजना", "कार्ड पर सवालों के ज़रिए पूरे नए प्रोजेक्ट का इंटरव्यू लेता है, फिर उसके Docs में प्रोजेक्ट ब्रीफ़, निर्णय-लॉग और आर्किटेक्चर लिखता है।"],
-      ["<strong>दस्तावेज़ों के साथ सवाल-जवाब</strong><br/><code>grill-with-docs</code>", "योजना", "कोडिंग से पहले आपके मौजूदा दस्तावेज़ों और कोडबेस के आधार पर डिज़ाइन की अस्पष्टता दूर करने के लिए आपका गहन साक्षात्कार ले।"],
-      ["<strong>स्पेक बनाएँ</strong><br/><code>to-spec</code>", "योजना", "सहमत चर्चा को स्पष्ट सीमाओं और उदाहरणों के साथ एक संक्षिप्त, परीक्षण योग्य उत्पाद विनिर्देश में बदले।"],
-      ["<strong>टिकट बनाएँ</strong><br/><code>to-tickets</code>", "योजना", "स्वीकृत स्पेक को प्रोजेक्ट बोर्ड पर छोटे, स्वतंत्र रूप से सत्यापित किए जा सकने वाले वर्टिकल-स्लाइस टिकटों में बाँटे।"],
-      ["<strong>कोडबेस डिज़ाइन</strong><br/><code>codebase-design</code>", "आर्किटेक्चर", "नया कोड लिखने से पहले साफ मॉड्यूल सीमाएँ डिज़ाइन करे और मौजूदा स्क्रीन व हेल्पर का पुनः उपयोग करे।"],
-      ["<strong>कार्यान्वयन</strong><br/><code>implement</code>", "निर्माण", "Nessie Computer या T3 Code पर टेस्ट-ड्रिवन डेवलपमेंट, वास्तविक सत्यापन और साफ पुल रिक्वेस्ट के साथ सहमत टिकट को शुरुआत से अंत तक पूरा करे।"],
-      ["<strong>बग का निदान</strong><br/><code>diagnosing-bugs</code>", "डीबगिंग", "पहले एक विफल होने वाले टेस्ट से क्रैश या रिग्रेशन को दोहराए, मूल कारण की पहचान करे और उसे स्थायी रूप से ठीक करे।"],
-      ["<strong>कोड समीक्षा</strong><br/><code>code-review</code>", "समीक्षा", "मर्ज से पहले कॉन्फ़िगर किए गए समीक्षकों, अलग मॉडल परिवारों और सहेजे गए नियमों का उपयोग करके उच्च-सिग्नल आलोचनात्मक समीक्षा चलाए।"],
-      ["<strong>इंजीनियरिंग रेट्रो</strong><br/><code>retro</code>", "सीखना", "रुकावटें हटाने, पिछले पाठों की पुष्टि करने और पुराने नियम हटाने के लिए हाल के रन ट्रेस, PR फ़ीडबैक और सहेजे गए नियमों की जाँच करे।"],
-      ["<strong>Sentry कनेक्ट करें</strong><br/><code>connect-sentry</code>", "ऑब्ज़र्वेबिलिटी", "Sentry क्रैश वेबहुक और रीड-ओनली समस्या लुकअप को सीधे प्रोजेक्ट से जोड़ने में आपका मार्गदर्शन करे।"],
-      ["<strong>Clients को उत्पाद से जोड़ें</strong><br/><code>connect-clients-to-product</code>", "फ़ीडबैक", "ग्राहक गोपनीयता सीमाओं को सुरक्षित रखते हुए Nessie Clients की ग्राहक बातचीत को आपके इंजीनियरिंग बैकलॉग से जोड़े।"],
-      ["<strong>सिग्नल कनेक्ट करें</strong><br/><code>connect-signals</code>", "ऑब्ज़र्वेबिलिटी", "ओवरव्यू ट्रैकिंग की कमियाँ दूर करने के लिए बग ट्रैकिंग, क्रैश रिपोर्टिंग, सर्वर मॉनिटरिंग, प्रोडक्ट एनालिटिक्स और लाइव सत्यापन को जोड़े।"],
-      ["<strong>वादा रक्षक</strong><br/><code>promise-keeper</code>", "गुणवत्ता", "वस्तुनिष्ठ जाँच के साथ मापने योग्य विश्वसनीयता, गति या लागत के वादे परिभाषित करे और उन्हें बनाए रखने के लिए आवर्ती जाँच जोड़े।"]
+      [
+        "<strong>CTO ऑनबोर्डिंग</strong><br/><code>cto-onboarding</code>",
+        "सेटअप",
+        "प्रोजेक्ट के रिपॉजिटरी, बोर्ड और दस्तावेज़ एक्सप्लोर करे, केवल गायब सवाल पूछे, और टीम तथा प्रोजेक्ट की <code>development.md</code> प्लेबुक बनाए या अपडेट करे।"
+      ],
+      [
+        "<strong>मुझसे सवाल दागिए</strong><br/><code>grill-me</code>",
+        "योजना",
+        "कार्ड पर सवालों के ज़रिए पूरे नए प्रोजेक्ट का इंटरव्यू लेता है, फिर उसके Docs में प्रोजेक्ट ब्रीफ़, निर्णय-लॉग और आर्किटेक्चर लिखता है।"
+      ],
+      [
+        "<strong>दस्तावेज़ों के साथ सवाल-जवाब</strong><br/><code>grill-with-docs</code>",
+        "योजना",
+        "कोडिंग से पहले आपके मौजूदा दस्तावेज़ों और कोडबेस के आधार पर डिज़ाइन की अस्पष्टता दूर करने के लिए आपका गहन साक्षात्कार ले।"
+      ],
+      [
+        "<strong>स्पेक बनाएँ</strong><br/><code>to-spec</code>",
+        "योजना",
+        "सहमत चर्चा को स्पष्ट सीमाओं और उदाहरणों के साथ एक संक्षिप्त, परीक्षण योग्य उत्पाद विनिर्देश में बदले।"
+      ],
+      [
+        "<strong>टिकट बनाएँ</strong><br/><code>to-tickets</code>",
+        "योजना",
+        "स्वीकृत स्पेक को प्रोजेक्ट बोर्ड पर छोटे, स्वतंत्र रूप से सत्यापित किए जा सकने वाले वर्टिकल-स्लाइस टिकटों में बाँटे।"
+      ],
+      [
+        "<strong>कोडबेस डिज़ाइन</strong><br/><code>codebase-design</code>",
+        "आर्किटेक्चर",
+        "नया कोड लिखने से पहले साफ मॉड्यूल सीमाएँ डिज़ाइन करे और मौजूदा स्क्रीन व हेल्पर का पुनः उपयोग करे।"
+      ],
+      [
+        "<strong>कार्यान्वयन</strong><br/><code>implement</code>",
+        "निर्माण",
+        "Nessie Computer या T3 Code पर टेस्ट-ड्रिवन डेवलपमेंट, वास्तविक सत्यापन और साफ पुल रिक्वेस्ट के साथ सहमत टिकट को शुरुआत से अंत तक पूरा करे।"
+      ],
+      [
+        "<strong>बग का निदान</strong><br/><code>diagnosing-bugs</code>",
+        "डीबगिंग",
+        "पहले एक विफल होने वाले टेस्ट से क्रैश या रिग्रेशन को दोहराए, मूल कारण की पहचान करे और उसे स्थायी रूप से ठीक करे।"
+      ],
+      [
+        "<strong>कोड समीक्षा</strong><br/><code>code-review</code>",
+        "समीक्षा",
+        "मर्ज से पहले कॉन्फ़िगर किए गए समीक्षकों, अलग मॉडल परिवारों और सहेजे गए नियमों का उपयोग करके उच्च-सिग्नल आलोचनात्मक समीक्षा चलाए।"
+      ],
+      [
+        "<strong>इंजीनियरिंग रेट्रो</strong><br/><code>retro</code>",
+        "सीखना",
+        "रुकावटें हटाने, पिछले पाठों की पुष्टि करने और पुराने नियम हटाने के लिए हाल के रन ट्रेस, PR फ़ीडबैक और सहेजे गए नियमों की जाँच करे।"
+      ],
+      [
+        "<strong>Sentry कनेक्ट करें</strong><br/><code>connect-sentry</code>",
+        "ऑब्ज़र्वेबिलिटी",
+        "Sentry क्रैश वेबहुक और रीड-ओनली समस्या लुकअप को सीधे प्रोजेक्ट से जोड़ने में आपका मार्गदर्शन करे।"
+      ],
+      [
+        "<strong>Clients को उत्पाद से जोड़ें</strong><br/><code>connect-clients-to-product</code>",
+        "फ़ीडबैक",
+        "ग्राहक गोपनीयता सीमाओं को सुरक्षित रखते हुए Nessie Clients की ग्राहक बातचीत को आपके इंजीनियरिंग बैकलॉग से जोड़े।"
+      ],
+      [
+        "<strong>सिग्नल कनेक्ट करें</strong><br/><code>connect-signals</code>",
+        "ऑब्ज़र्वेबिलिटी",
+        "ओवरव्यू ट्रैकिंग की कमियाँ दूर करने के लिए बग ट्रैकिंग, क्रैश रिपोर्टिंग, सर्वर मॉनिटरिंग, प्रोडक्ट एनालिटिक्स और लाइव सत्यापन को जोड़े।"
+      ],
+      [
+        "<strong>वादा रक्षक</strong><br/><code>promise-keeper</code>",
+        "गुणवत्ता",
+        "वस्तुनिष्ठ जाँच के साथ मापने योग्य विश्वसनीयता, गति या लागत के वादे परिभाषित करे और उन्हें बनाए रखने के लिए आवर्ती जाँच जोड़े।"
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "प्रभाव और स्कोप"
     },
     "rows": [
-      ["<strong>एजेंट कौशल</strong><br/>कैटलॉग देखें और हर कौशल के लिए उपलब्ध, हमेशा या बहिष्कृत सेट करें", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "पढ़ना / लिखना<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>इंजीनियरिंग प्लेबुक</strong><br/>टीम या प्रोजेक्ट की <code>development.md</code> पढ़ें, ड्राफ़्ट करें और प्रकाशन का अनुरोध करें", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "पढ़ना / लिखना<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev मॉडल प्राथमिकताएँ</strong><br/>खोजे गए मॉडल पढ़ें और डिफ़ॉल्ट कोडिंग व समीक्षा मॉडल अपडेट करें", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "पढ़ना / लिखना<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>प्रोजेक्ट ओवरव्यू स्वास्थ्य और जाँच</strong><br/>सभी 4 परिचालन सिग्नल कार्ड व ट्रैकिंग कमियाँ पढ़ें, जाँच छिपाएँ/पुनर्स्थापित करें, पुनरावर्ती नियम हल करें", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "पढ़ना / लिखना<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>याद रखे गए इंजीनियरिंग नियम</strong><br/>प्रोजेक्ट या टीम नियमों को सूचीबद्ध करें, दर्ज करें, सत्यापित करें (पालन हुआ या दोहराया) और हटाएँ", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "पढ़ना / लिखना / हटाना<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>ट्रेस-आधारित रेट्रो निदान</strong><br/>हाल के टूल त्रुटि हॉटस्पॉट, दोहराए गए रीट्राई लूप और नियम के पहले/बाद का प्रभाव देखें", "<code>nessie_retro_run_traces</code>", "पढ़ना<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>एजेंट कौशल</strong><br/>कैटलॉग देखें और हर कौशल के लिए उपलब्ध, हमेशा या बहिष्कृत सेट करें",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "पढ़ना / लिखना<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>इंजीनियरिंग प्लेबुक</strong><br/>टीम या प्रोजेक्ट की <code>development.md</code> पढ़ें, ड्राफ़्ट करें और प्रकाशन का अनुरोध करें",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "पढ़ना / लिखना<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev मॉडल प्राथमिकताएँ</strong><br/>खोजे गए मॉडल पढ़ें और डिफ़ॉल्ट कोडिंग व समीक्षा मॉडल अपडेट करें",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "पढ़ना / लिखना<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>प्रोजेक्ट ओवरव्यू स्वास्थ्य और जाँच</strong><br/>सभी 4 परिचालन सिग्नल कार्ड व ट्रैकिंग कमियाँ पढ़ें, जाँच छिपाएँ/पुनर्स्थापित करें, पुनरावर्ती नियम हल करें",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "पढ़ना / लिखना<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>याद रखे गए इंजीनियरिंग नियम</strong><br/>प्रोजेक्ट या टीम नियमों को सूचीबद्ध करें, दर्ज करें, सत्यापित करें (पालन हुआ या दोहराया) और हटाएँ",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "पढ़ना / लिखना / हटाना<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>ट्रेस-आधारित रेट्रो निदान</strong><br/>हाल के टूल त्रुटि हॉटस्पॉट, दोहराए गए रीट्राई लूप और नियम के पहले/बाद का प्रभाव देखें",
+        "<code>nessie_retro_run_traces</code>",
+        "पढ़ना<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>कोडिंग सेशन</strong><br/>T3 सेशन पढ़ें, थ्रेड शुरू करें और व्यवस्थित करें, और पहले के T3 इतिहास को आयात करने की माँग करें। कंप्यूटर पर मंज़ूरी, नामांकन और पुष्टि आपके पास रहती है",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "पढ़ना / लिखना<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>टीम के builds की सूची देखें और कोई एक पढ़ें। किसी build को रोकने का अधिकार सिर्फ़ उसी के पास है जिसके पास नियंत्रण है, Nessie में उसके पेज पर",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "पढ़ना<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "उदाहरण: Claude Code या Codex से प्रोजेक्ट का ऑडिट और ट्यूनिंग करें",
     "recipeSteps": [

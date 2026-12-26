@@ -48,7 +48,7 @@
       "title": "Hol találja",
       "items": [
         "<strong>Admin</strong> a bal oldali sávban → <strong>Személyek</strong>.",
-        "<strong>Admin</strong> → <strong>Áttekintés</strong>: ha függőben lévő meghívók vannak, a sorukra kattintva a Személyek oldal a <strong>Függőben lévő meghívók</strong> fülön nyílik meg."
+        "<strong>Admin</strong> → <strong>Személyek</strong> → <strong>Áttekintés</strong> a <strong>Személyek és szervezet</strong> alatt: ha meghívók várnak, a sorukra kattintva a Személyek nyílik meg a <strong>Függőben lévő meghívók</strong> résznél."
       ],
       "after": [
         "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt."
@@ -134,6 +134,8 @@
       "items": [
         "A <strong>Tulajdonos</strong> és az <strong>Adminisztrátor</strong> kezelői szerepek. A szervezet tulajdonosai és adminisztrátorai kezelhetik a szervezetet, és hosztolt számlázásnál a fizetéseit is. A csapatkezelői szerep az adott csapatra vonatkozik.",
         "A <strong>Tag</strong> az adott csapatban dolgozók szokásos szerepe. A <strong>Megtekintő</strong>, ahol felajánlja a rendszer, korlátozottabb hozzáférést ad.",
+        "A szervezet tulajdonosai és rendszergazdái ugyanazokat a kezelési jogosultságokat kapják. Csak a tulajdonos <handOver>adhatja át a tulajdonjogot</handOver>. A tulajdonost a szokásos módon nem lehet eltávolítani, letiltani, vagy más szerepkört adni neki.",
+        "A <strong>Vendég</strong> olyan személy, aki a csapaton kívülről érkezik, és csak kiválasztott projektekben dolgozik. Lásd: <guests>Vendég meghívása</guests>.",
         "A <strong>Szervezetszintű</strong> csapatok minden szervezeti tagot tartalmaznak, a jövőbeli tagokat is. Tulajdonosaik és adminisztrátoraik a szervezetből származnak, ezért a Személyek résznek nincs külön tagsági listája ehhez a csapathoz."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Saját csapatcím használata",
+      "text": [
+        "A szervezet tulajdonosai és rendszergazdái a saját tartományukat egy csapathoz rendelhetik, olyan Nessie-n, amely az emberek bejelentkezését a UnlikeOtherAI-val végzi. Lásd: <ownAddress>Saját csapatcím használata</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Bejelentkezési problémák",
+      "text": [
+        "Ha a Nessie kijelentkezteti, vagy nem engedi be, az üzenet megmondja, miért."
+      ],
+      "terms": [
+        {
+          "term": "Ezen az eszközön kijelentkeztek",
+          "meaning": "Valaki megszüntette ezt a munkamenetet, lehet, hogy Ön egy másik eszközről. Jelentkezzen be újra. Lásd: <sessions>Eszköz kijelentkeztetése</sessions>."
+        },
+        {
+          "term": "Nem sikerült megerősíteni a hozzáférését ehhez a csapathoz",
+          "meaning": "A bejelentkezési szolgáltatás nem tudta megerősíteni a hozzáférését. Jelentkezzen be újra."
+        },
+        {
+          "term": "A szervezethez való hozzáférését kikapcsolták",
+          "meaning": "Kérje meg valamelyik tulajdonosát vagy rendszergazdáját, hogy kapcsolja vissza, vagy jelentkezzen be egy másik fiókkal."
+        },
+        {
+          "term": "Már nem tagja ennek a szervezetnek",
+          "meaning": "A bejelentkezési szolgáltatás már nem tünteti fel tagként. Kérdezze meg a szervezet tulajdonosát vagy rendszergazdáját."
+        },
+        {
+          "term": "A bejelentkezést megszakították, vagy a bejelentkezés lejárt",
+          "meaning": "Kezdje újra a bejelentkezést."
+        },
+        {
+          "term": "A csapathoz való hozzáférést nem adták meg",
+          "meaning": "Kérdezze meg a csapat rendszergazdáját."
+        },
+        {
+          "term": "Most nem tudjuk ellenőrizni a csapathoz való hozzáférést, vagy a bejelentkezési szolgáltatás nem válaszolt",
+          "meaning": "Várjon egy kicsit, és próbálja újra."
+        },
+        {
+          "term": "Ez a csapat újabb bejelentkezési ellenőrzést igényel",
+          "meaning": "Jelentkezzen be újra ehhez a csapathoz."
+        },
+        {
+          "term": "Már nincs bejelentkezve ezen az eszközön",
+          "meaning": "Adja hozzá újra a fiókot a <strong>+</strong> jellel."
+        }
+      ],
+      "after": [
+        "Ha az üzenet szerint az alkalmazás nem tudja befejezni a szervezete bejelentkezését, nyissa meg a szervezete bejelentkezési linkjét webböngészőben."
+      ]
+    },
+    "approval": {
+      "title": "Jóváhagyásra váró meghívók",
+      "text": [
+        "Egyes szervezetek megkövetelik, hogy egy rendszergazda jóváhagyja a meghívót. Ilyenkor ez jelenik meg: <strong>A szervezet adminisztrátorának jóváhagyására vár.</strong>, és a Nessie-ból nem lehet újraküldeni vagy visszavonni.",
+        "A jóváhagyást a bejelentkezési szolgáltatóban adják meg, nem a Nessie-ban. Az <strong>Áttekintés</strong> oldal mutatja, hány meghívó vár rá."
+      ]
+    },
+    "handOver": {
+      "title": "Tulajdonjog átadása",
+      "text": [
+        "Ezt csak a tulajdonos teheti meg, és csak aktív személynek."
+      ],
       "steps": [
-        "Az Admin → Enterprise oldalon mentse a domaint, adja hozzá a megjelenő DNS-rekordokat, majd ellenőrizze a DNS-t. A csapat eredeti címe továbbra is működik."
+        "Nyissa meg az <strong>Admin</strong> → <strong>Személyek</strong> → <strong>A szervezet összes tagja</strong> részt.",
+        "Nyissa meg azt a személyt, aki a tulajdonos lesz, és nyomja meg a <strong>Tulajdonjog átadása</strong> gombot.",
+        "Olvassa el a kérdést, és nyomja meg újra a <strong>Tulajdonjog átadása</strong> gombot."
+      ],
+      "after": [
+        "Az a személy lesz a szervezet tulajdonosa. Ön <strong>Adminisztrátor</strong> lesz, és ugyanazokat a kezelési jogosultságokat tartja meg."
+      ]
+    },
+    "notConnected": {
+      "title": "Nem csatlakoztatott csapat",
+      "text": [
+        "Ha egy csapat már nincs összekapcsolva a bejelentkezési szolgáltatójával, a tagjait nem lehet listázni, és a csapatot sem lehet megnyitni. Újra bejelentkezni nem segít.",
+        "A Nessie-ban nincs gomb az újrakapcsoláshoz. Egy rendszergazdának kell újra létrehoznia a csapatot a bejelentkezési szolgáltatójában."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Automatikus hozzáférés kezelése",
+      "items": [
+        "Kapcsolja ki a <strong>Személyek automatikus hozzáadása</strong> lehetőséget, hogy minden tartományt egyszerre szüneteltessen. Erősítse meg a <strong>Hozzáadás szüneteltetése</strong> gombbal.",
+        "A tartomány állapota <strong>DNS-re várakozás</strong>, <strong>Ellenőrizve — még nincs bekapcsolva</strong>, <strong>Be</strong>, <strong>Szüneteltetve</strong> vagy <strong>Felszabadítva</strong>. Személyes e-mail-szolgáltatók nem használhatók, és minden aldomént külön ellenőriznek.",
+        "Ha egy DNS-rekord már nem működik, nyomja meg az <strong>Új rekord kiadása</strong> gombot.",
+        "Nyomja meg az <strong>Az itt lévő személyek hozzáadása</strong> gombot, hogy hozzáadja a korábban csatlakozott, egyező személyeket. A futás megmutatja, hány személyt ellenőriztek, egyeztettek, adtak hozzá, akiknek már volt hozzáférésük, vagy hány hibázott. A <strong>Hozzáadás leállítása</strong> befejezi, az <strong>Újrafuttatás</strong> pedig megismétli.",
+        "Ha a bejelentkezési szolgáltatója már nem fogadja el a tartományt beállító rendszergazdát, nyomja meg az <strong>Újra engedélyezés</strong> gombot, majd a csapat nevét.",
+        "A <strong>Tartomány eltávolítása</strong> leállítja a szabályt. Az emberek megtartják hozzáférésüket, és a tartományt később újra hozzáadhatja.",
+        "Egy csapat rendszergazdája bekapcsolhatja a <strong>Személyek hozzáadása ebből a tartományból ehhez a csapathoz</strong> lehetőséget."
       ]
     }
   }

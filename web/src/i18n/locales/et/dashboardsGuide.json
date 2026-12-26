@@ -173,5 +173,30 @@
     "after": [
       "Seda toimingut näevad ainult need, kellel on armatuurlaua kustutamise õigus. Kustutamine eemaldab jäädavalt armatuurlaua, selle jagatud vestluse ja ajastatud uuendused."
     ]
+  },
+  "dataSources": {
+    "title": "Kust armatuurlaua andmed tulevad",
+    "text": [
+      "Vidin loeb andmeid allikast. Armatuurlaud saab kasutada kolme liiki andmeid."
+    ],
+    "items": [
+      "Projekti enda tööpiletid. Küsi Dashboard Designerilt; ühendust ega tokenit pole vaja.",
+      "Ühendatud teenus, mida loetakse HTTPS-i kaudu. Seda saab värskendada ajastatult.",
+      "Fail, mille lisad vestlusesse. See on staatiline import: näitab faili sellisena, nagu see oli, ega värskendu."
+    ],
+    "after": [
+      "Kui lisad vidina ise ja valida pole midagi, ütleb paneel <strong>Andmeallikaid pole veel ühendatud</strong>. Palu Dashboard Designeril luua allikas või vali enne <strong>Ava rakendused ja ühendused</strong>, et <connections>ühendada rakendus</connections>.",
+      "Kui armatuurlaud on avatud vestluse kõrval, loetleb selle all olev <strong>Allikate märkmed</strong> iga allika, mida näed, ja märgib selle <strong>HTTPS-allikaks</strong> või <strong>staatiliseks impordiks</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Muuda armatuurlaua nime",
+    "steps": [
+      "Ava armatuurlaud ja vali ülal selle nimi.",
+      "Kirjuta uus nimi ja vajuta Enter. Escape jätab vana nime alles. Telefoni ja tahvelarvuti rakendustes vali paremal üleval menüüst <strong>Muuda armatuurlaua nime</strong>."
+    ],
+    "after": [
+      "Nime muutmine on lubatud armatuurlaua loojale ning organisatsiooni omanikele ja administraatoritele. Arhiveeritud projekti armatuurlaudade nime ei saa muuta."
+    ]
   }
 }

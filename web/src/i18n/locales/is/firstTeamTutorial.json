@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú setur upp teymið í uppspunnu hönnunarstúdíói, Juniper Studio. Í lokin er teymið þitt með eigið heiti og mynd, tveir samstarfsmenn hafa verið boðnir, annar þeirra er stjórnandi, og prófíllinn þinn sýnir mynd þína og nafnið sem umboðsmenn kalla þig."
+    ],
+    "items": [
+      "Nessie Cloud aðgangur sem á stofnunina, eins og sá sem þú varst nýbúin/n að skrá þig með. Sjá <signUp>Byrjaðu með Nessie Cloud</signUp>.",
+      "Netföng tveggja samstarfsmanna.",
+      "Ferningslaga mynd fyrir teymið og mynd af þér, sem PNG- eða JPEG-skrár. Mynd teymisins má vera 1 MB eða minni."
+    ]
+  },
+  "name": {
+    "title": "1. Nefndu teymið",
+    "text": [
+      "Nafn og mynd segja samstarfsfólki hvaða teymi það hefur gengið í. Aðeins eigendur og stjórnendur stofnunar geta breytt þeim."
+    ],
+    "steps": [
+      "Í vinstri valmyndinni velurðu <strong>Stjórnun</strong>, síðan <strong>Fólk</strong>. Undir <strong>Fólk og stofnun</strong> velurðu <strong>Teams</strong> og ýtir á teymið þitt. Flipinn <strong>General</strong> opnast.",
+      "Í <strong>Heiti teymis</strong> skrifarðu <strong>Juniper Studio</strong> og ýtir á Enter. Síðan segir <strong>Vistað</strong>.",
+      "Undir <strong>Auðkennismynd teymis</strong> ýtirðu á <strong>Hlaða upp mynd</strong> og velur mynd teymisins. Nýja myndin birtist við hliðina á hnappnum."
+    ],
+    "after": [
+      "Teymisvalinn sýnir nú Juniper Studio og myndina þess."
+    ]
+  },
+  "invite": {
+    "title": "2. Bjóddu tveimur samstarfsmönnum",
+    "text": [
+      "Stilltu hvað nýir meðlimir mega opna áður en þú býður einhverjum. Meðlimir geta alltaf notað Skjöl og Rásir."
+    ],
+    "steps": [
+      "Veldu <strong>Stjórnun</strong>, síðan <strong>Fólk</strong>. Á flipanum <strong>Meðlimir</strong> opnarðu <strong>Team section defaults</strong> og stillir <strong>Dev</strong> á <strong>Deny</strong>, því enginn á stúdíóinu skrifar hugbúnað. Láttu aðra hluta vera eins og þeir eru.",
+      "Ýttu á <strong>Bjóða fólki</strong> og veldu <strong>Bjóða með tölvupósti</strong>. Skrifaðu <strong>sam@example.com</strong> í <strong>Tölvupóstur</strong>, með raunverulegu netfangi samstarfsmannsins þíns, skrifaðu síðan <strong>Sam</strong> í <strong>Name (optional)</strong> og ýttu á <strong>Senda boð</strong>. Skilaboð segja <strong>Invitation sent</strong>.",
+      "Bjóddu öðrum samstarfsmanninum þínum á sama hátt, með netfangi hans eða hennar og nafninu <strong>Priya</strong>.",
+      "Opnaðu flipann <strong>Boð í bið</strong>. Bæði boðin eru á listanum þangað til samstarfsmenn þínir samþykkja þau í tölvupósti."
+    ]
+  },
+  "admin": {
+    "title": "3. Gerðu einn samstarfsmann að stjórnanda",
+    "text": [
+      "Fólk sem þú býður gengur í teymið sem meðlimir. Sam mun hjálpa þér að reka teymið, svo Sam verður stjórnandi. Gerðu þetta þegar Sam hefur samþykkt boðið."
+    ],
+    "steps": [
+      "Á flipanum <strong>Meðlimir</strong> ýtirðu á Sam.",
+      "Undir <strong>Role</strong> velurðu <strong>Stjórnandi</strong>. Breytingin vistast um leið og þú velur hana."
+    ],
+    "after": [
+      "Röð Sam á <strong>Meðlimir</strong> sýnir nú <strong>Stjórnandi</strong>. Priya er áfram <strong>Meðlimur</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Stilltu prófílinn þinn",
+    "steps": [
+      "Opnaðu aðgangsvalmyndina þína og veldu <strong>Stillingarnar þínar</strong>, síðan <strong>Prófíll</strong> ef hann er ekki þegar opinn.",
+      "Undir myndinni þinni ýtirðu á <strong>Skipta um mynd</strong> (það stendur <strong>Hlaða upp mynd</strong> ef engin er), velur skrána þína, staðsetur hana og ýtir á <strong>Vista mynd</strong>. Nýja myndin þín birtist.",
+      "Undir <strong>Hvernig þú birtist</strong> skrifarðu hvað umboðsmenn eiga að kalla þig í <strong>Nafn eða ávarp</strong>, til dæmis <strong>Alex</strong>, og ýtir á <strong>Save</strong>. Síðan segir <strong>Vistað.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Teymisvalinn sýnir <strong>Juniper Studio</strong> með myndinni þinni. <strong>Stjórnun</strong> → <strong>Fólk</strong> sýnir þig, og sýnir Sam og Priya þegar þau hafa samþykkt."
+    ],
+    "items": [
+      "Boð var ekki sent því Nessie biður um greiðslu eða segir að öll sæti séu í notkun: sjá <seats>Sæti og boð</seats>.",
+      "Boð sýnir <strong>Bíður eftir samþykki stjórnanda fyrirtækis.</strong>: innskráningaraðilinn þinn þarf fyrst að samþykkja það. Sjá <approval>Boð sem bíða samþykkis</approval>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<firstChannel>Stofnaðu rás, talaðu, svaraðu í þræði og hringdu</firstChannel>.",
+      "<roles>Veldu rétt aðgangsstig</roles> útskýrir öll hlutverk og stillingar hvers hluta.",
+      "<teams>Teymi og stofnunin þín</teams> fjallar um heiti stofnunarinnar, merki, liti og fleiri teymi.",
+      "<yourSettings>Stillingarnar þínar</yourSettings> fjallar um tilkynningar, útlit og tengda aðganga."
+    ]
+  }
+}

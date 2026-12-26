@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Configurez les adresses e-mail depuis lesquelles votre entreprise écrit, par exemple une adresse commerciale ou d’assistance, choisissez quels agents peuvent les utiliser et donnez à l’e-mail sortant une signature d’entreprise."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Admin</strong> › <strong>Adresses e-mail</strong> liste vos propres comptes connectés et, pour les propriétaires et administrateurs de l’organisation, les adresses partagées de l’équipe sélectionnée. Appuyez sur une adresse pour ouvrir sa page.",
+      "L’onglet <strong>Signatures d’e-mail</strong> de la même page contient les signatures. Il apparaît pour les propriétaires et administrateurs de l’organisation et pour les personnes qui gèrent les signatures de l’équipe.",
+      "Vos propres informations de signature et votre choix se trouvent sous <strong>Vos paramètres</strong> › <strong>Profil</strong>.",
+      "Pour répondre aux clients depuis une adresse, ajoutez-la à Clients. Voir <channels>Canaux clients</channels>. Pour lire votre propre courrier, voir <inbox>Boîte de réception e-mail</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Connecter votre propre adresse",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Adresses e-mail</strong> et appuyez sur <strong>Connecter une boîte mail personnelle</strong>.",
+      "Saisissez votre adresse e-mail et appuyez sur <strong>Continuer</strong>. Nessie recherche les paramètres du serveur et demande ce dont il a besoin pour se connecter."
+    ],
+    "after": [
+      "Une adresse personnelle reste privée, sauf si vous la partagez avec votre équipe."
+    ]
+  },
+  "team": {
+    "title": "Ajouter une adresse d’équipe",
+    "text": [
+      "Vous devez être propriétaire ou administrateur de l’organisation, avec l’équipe sélectionnée."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Adresses e-mail</strong> et appuyez sur <strong>Ajouter une adresse</strong>.",
+      "Saisissez l’adresse, appuyez sur <strong>Continuer</strong> et connectez-vous comme demandé.",
+      "Sous <strong>Quels agents peuvent l’utiliser ?</strong>, activez les agents autorisés à y travailler, puis appuyez sur <strong>Continuer</strong>. Chaque e-mail qu’un agent envoie depuis cette adresse attend votre approbation.",
+      "Sous <strong>Répondre aux clients depuis cette adresse ?</strong>, appuyez sur <strong>Ajouter à Clients</strong> pour la placer dans la boîte de réception partagée de l’équipe, ou sur <strong>Pas maintenant</strong>."
+    ],
+    "after": [
+      "Une fois l’adresse connectée, fermer la fenêtre la conserve. Vous pouvez répondre aux deux questions plus tard, sur la page de l’adresse et dans Clients.",
+      "Répondre depuis la boîte de réception Clients est désactivé au départ. Activez-le avec <strong>Activer l’envoi</strong> sur la page du canal."
+    ]
+  },
+  "share": {
+    "title": "Partager une adresse avec votre équipe",
+    "text": [
+      "Pour qu’une adresse que vous avez connectée vous-même devienne celle de l’équipe, ouvrez sa page et appuyez sur <strong>Partager avec</strong>, puis sur le nom de votre équipe. Le partage ne fonctionne que dans un sens. <share>Partager un canal avec votre équipe</share> explique ce que l’équipe reçoit et ce qui reste privé."
+    ]
+  },
+  "page": {
+    "title": "Gérer une adresse",
+    "text": [
+      "La page d’une adresse affiche son état et, selon le compte, ces parties :"
+    ],
+    "items": [
+      "<strong>Actions sur le courrier entrant</strong> : quels agents lisent les nouveaux e-mails, sous <strong>Agents pour la boîte de réception</strong>.",
+      "Les réglages de signature de cette adresse.",
+      "Les agents qui y ont accès.",
+      "Les endroits où l’adresse est utilisée.",
+      "Les commandes pour modifier ou déconnecter une boîte mail, pour les personnes autorisées à les utiliser."
+    ]
+  },
+  "signature": {
+    "title": "Rédiger la signature d’entreprise",
+    "text": [
+      "L’organisation a une signature d’entreprise par défaut. Les propriétaires et administrateurs de l’organisation la rédigent. Une modification s’applique à chaque adresse qui l’utilise, à partir du prochain e-mail envoyé."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Adresses e-mail</strong> › <strong>Signatures d’e-mail</strong>.",
+      "Sous <strong>Partir d’un modèle</strong>, choisissez <strong>Simple</strong>, <strong>Logo à gauche</strong>, <strong>Avec une bannière</strong> ou <strong>Compact</strong>. <strong>Changer de modèle</strong> les propose à nouveau.",
+      "Rédigez la formule de politesse. Utilisez <strong>Insérer un champ</strong> pour les informations qui varient d’une personne à l’autre.",
+      "Ajoutez un logo, une bannière, des liens, une couleur d’accent, un séparateur ou des mentions en petits caractères. Une image peut peser jusqu’à 500 Ko.",
+      "Vérifiez l’aperçu, activez ou désactivez <strong>Utiliser pour toutes les adresses e-mail</strong>, puis appuyez sur <strong>Enregistrer la signature</strong>."
+    ],
+    "after": [
+      "Sous l’interrupteur, Nessie indique sur combien d’adresses la signature est utilisée."
+    ]
+  },
+  "fields": {
+    "title": "Décider quelles informations les gens remplissent",
+    "text": [
+      "Sous <strong>Champs de la signature</strong>, sur le même onglet, ajoutez un champ, par exemple un numéro de portable, avec <strong>Ajouter un champ</strong>. <strong>Ordre</strong> et <strong>Téléphone</strong> sont là pour commencer. Nommez le champ comme la question à laquelle les gens répondront.",
+      "Nessie remplit <code>{EMAIL}</code> avec l’adresse depuis laquelle l’e-mail est envoyé. Chaque personne saisit les autres champs sous <strong>Vos paramètres</strong> › <strong>Profil</strong>. Une ligne dont les champs sont tous vides est omise.",
+      "Pour l’instant, <code>{FULL_NAME}</code> reste vide lorsqu’une personne signe son propre e-mail dans une organisation qui se connecte par authentification unique ; ajoutez donc un champ à vous pour le nom."
+    ],
+    "after": [
+      "Supprimer un champ efface aussi les réponses de tout le monde à ce champ. Cette action est irréversible."
+    ]
+  },
+  "library": {
+    "title": "Garder plusieurs signatures",
+    "text": [
+      "La liste <strong>Signatures d’e-mail</strong>, en haut de l’onglet, contient la <strong>Signature par défaut de l’entreprise</strong>, les <strong>Signatures de l’organisation</strong> et les <strong>Signatures de l’équipe</strong>. Choisissez <strong>Ajouter une signature</strong> sous le groupe voulu, donnez-lui un nom et enregistrez. Supprimer une signature renvoie les personnes qui l’utilisaient à la signature par défaut de l’entreprise."
+    ]
+  },
+  "mine": {
+    "title": "Choisir votre propre signature",
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong> › <strong>Profil</strong> et trouvez la section des signatures.",
+      "Sous <strong>Ma signature pour cette équipe</strong>, choisissez une signature. Elle apparaît lorsqu’il existe d’autres signatures que la signature par défaut de l’entreprise.",
+      "Remplissez <strong>Vos informations</strong> et appuyez sur <strong>Enregistrer les informations</strong>."
+    ],
+    "after": [
+      "Lorsque vous rédigez un e-mail, la commande <strong>Signature d'entreprise</strong> décide si cet e-mail porte la signature."
+    ]
+  },
+  "address": {
+    "title": "Définir la signature d’une adresse",
+    "text": [
+      "Sur la page de l’adresse, activez ou désactivez <strong>Utiliser la signature d'entreprise</strong>. <strong>Suivre le réglage de l’entreprise</strong> revient au choix de l’entreprise.",
+      "Sous <strong>Quand un agent répond seul</strong>, choisissez <strong>Signer comme une personne</strong> et sélectionnez <strong>Les coordonnées de qui</strong>, ou <strong>Signer comme l'agent</strong> et rédigez la <strong>Ligne sous le nom de l’agent</strong>."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Seuls les propriétaires et administrateurs de l’organisation peuvent ajouter des adresses d’équipe.",
+      "Une adresse d’équipe appartient à l’équipe sélectionnée lors de son ajout. Elle n’apparaît pas dans les autres équipes.",
+      "Une modification ultérieure d’une signature ne change pas les e-mails déjà envoyés."
+    ]
+  }
+}

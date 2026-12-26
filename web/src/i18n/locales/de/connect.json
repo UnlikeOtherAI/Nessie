@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Melden Sie sich mit Ihrem gewohnten Nessie-Konto an, wählen Sie ein Team und prüfen Sie die Berechtigungen, die Sie ChatGPT erteilen. In diesem Team kann die App Projekte finden, Tickets aktualisieren, Dokumente auflisten und lesen, Dokumententwürfe erstellen oder bearbeiten, Tabellen bearbeiten, Kundendatensätze suchen, den Kundenposteingang lesen und Newsletter entwerfen. Sie können auch eine Nachricht zum Nachfassen im Postausgang vorbereiten oder einen Kanal oder eine vorhandene Telefonnummer des Teams suchen.",
     "dev": "Wenn Sie ChatGPT Lesezugriff auf Dev gewähren, können Sie den Status einer Programmiersitzung abrufen oder fragen: „Welcher Rechner arbeitet an welchem Ticket?“ Um eine Sitzung zu starten oder zu ändern, öffnen Sie Nessie.",
-    "limits": "Die ChatGPT-App kann keine Akquisenachrichten versenden, Telefonnummern kaufen, Zahlungen auslösen oder Programmiersitzungen und Agenten starten. Um die App selbst zu verbinden, fügen Sie in ChatGPT einen neuen benutzerdefinierten Server hinzu.",
+    "limits": "Die folgenden Schritte verwenden die Adresse der Nessie-App für ChatGPT. Sie endet auf <code>/mcp/chatgpt</code> und bietet eine kürzere Auswahl an Werkzeugen: Sie kann keine Outreach-Nachrichten senden, keine Telefonnummern kaufen, keine Zahlungen ausführen und keine Coding-Sitzungen oder Agenten starten. Die allgemeine Adresse unter <address>Die Adresse</address> ist eine andere; sie gilt für eigene Connectoren und enthält jeden Werkzeugbereich. Um die ChatGPT-App selbst zu verbinden, fügen Sie in ChatGPT einen neuen eigenen Server hinzu.",
     "steps": [
       "Öffnen Sie <plugins>ChatGPT-Plugins</plugins>, wählen Sie die Plus-Schaltfläche und dann <strong>Benutzerdefinierten MCP-Server hinzufügen</strong>.",
       "Nennen Sie ihn <strong>Nessie</strong> und tragen Sie unter <strong>Verbindung</strong> <code>{{endpoint}}</code> ein.",
@@ -44,7 +44,7 @@
     "heading": "Was Sie beim Verbinden entscheiden",
     "intro": "Wählen Sie im Browser Ihr Team anhand des Organisationsnamens und des Teambilds oder der Initialen aus. Prüfen Sie unter <strong>Programm verbinden</strong> das Konto, das Team und die Rücksprungadresse. Fahren Sie nur fort, wenn Sie die Verbindung gerade in dieser App gestartet haben.",
     "items": [
-      "<strong>Was sie tun darf.</strong> Alle angeforderten Berechtigungen sind vorausgewählt. Entfernen Sie das Häkchen, um einzelne Berechtigungen zu wählen. Sie können auch alle auswählen und einzelne abwählen. Ein Dokument zu veröffentlichen ist nie eine Berechtigung: Die App kann nur fragen, und Sie genehmigen jedes Mal.",
+      "<strong>Was sie tun darf.</strong> Wenn die App keine Genehmigungsberechtigungen verlangt, ist <strong>Alle angeforderten Berechtigungen</strong> angehakt. Entfernen Sie den Haken, um Berechtigungen einzeln auszuwählen, beginnend mit einer leeren Liste. Verlangt die App auch Genehmigungsberechtigungen, wird dieses Kästchen nicht angezeigt: Jede Berechtigung ist aufgelistet, die Genehmigungsberechtigungen sind nicht angehakt, die übrigen sind angehakt. <strong>Alle auswählen</strong> und <strong>Alle löschen</strong> ändern jede Berechtigung außer den Genehmigungsberechtigungen. Ein Dokument zu veröffentlichen ist nie eine Berechtigung: Die App kann nur fragen, und Sie genehmigen jede Anfrage einzeln.",
       "<strong>Welche Teams?</strong> Wenn die Verbindung eine Auswahl anbietet, beginnen Sie mit Ihrem aktuellen Team oder wählen Sie <strong>Alle meine Teams</strong>. Das umfasst auch Teams, denen Sie später beitreten. Die App arbeitet jeweils in einem Team; für jedes Team gelten dessen eigene Regeln."
     ],
     "lifetime": "Eine Verbindung besteht, bis Sie sie widerrufen oder die App 90 Tage lang nicht genutzt wird. Jede Nutzung durch die App beginnt die 90 Tage von vorn."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Was sie tun kann",
     "items": [
-      "<strong>Tickets:</strong> Projekte und Boards finden, Tickets anlegen, bearbeiten und verschieben, kommentieren, Dateien anhängen, Dokumente verknüpfen, die Sie lesen können, sowie Labels, Ticket-Typen und Checklisten verwalten.",
+      "<strong>Projekte und Tickets:</strong> Projekte und Boards finden, Tickets erstellen, bearbeiten und verschieben, kommentieren, Dateien anhängen, Dokumente verlinken, die Sie lesen dürfen, sowie Labels, Tickettypen und Checklisten verwalten.",
       "<strong>Dokumente:</strong> Ihre Wissensbereiche lesen, Dokumente und Spreadsheets entwerfen und bearbeiten und Sie bitten, eines zu veröffentlichen.",
-      "<strong>Kunden:</strong> Erlaubte Kundengespräche und Kontakte lesen, Unterhaltungen und Listen verwalten sowie Newsletter oder Kontaktaufnahmen vorbereiten. Für Kundenantworten und das Versenden von Nachrichten ist <strong>Kunden kontaktieren</strong> erforderlich. Newsletter werden weiterhin von einer Person versendet.",
-      "<strong>Agenten:</strong> die Agenten lesen, die Sie sehen, und wie jeder eingerichtet ist. Mit <strong>Agenten erstellen und ändern</strong> außerdem Agenten erstellen und diejenigen ändern, die Sie bearbeiten dürfen."
+      "<strong>Tabellen:</strong> die Tabellen Ihres Teams lesen und ändern sowie CSV- oder Excel-Dateien importieren oder exportieren, wo Teamdatenbanken eingeschaltet sind.",
+      "<strong>E-Mail:</strong> die Postfächer durchsuchen und lesen, die Sie anhaken, und sortieren, entwerfen oder senden, aber nur dort, wo Sie es ebenfalls erlauben.",
+      "<strong>Kanäle:</strong> Ihre ungelesenen Nachrichten, Threads und Direktnachrichten lesen und durchsuchen, als gelesen markieren und in Ihrem Namen Nachrichten posten.",
+      "<strong>Kalender:</strong> sehen, wann Personen frei sind, soweit sie es teilen, Ihre eigenen Arbeitszeiten und Ihren Urlaub ändern sowie Meetings und Nessie-Kalendertermine planen.",
+      "<strong>Kunden:</strong> erlaubte Unterhaltungen, Kontakte, Listen und Kanäle lesen und verwalten. Mit <strong>Kunden schreiben</strong> senden Sie Antworten, Outreach und Newsletter, auch vorbereitete Outbox-Entwürfe. Eine E-Mail aus einem privaten Postfach oder mit einem noch nicht geteilten Dokument senden Sie allerdings selbst.",
+      "<strong>Finanzen:</strong> die Datensätze und Berichte lesen, die Ihre Finanzberechtigungen erlauben, und Datensätze sowie Rechnungsentwürfe vorbereiten. Kontoauszüge importieren und finanzielle Aktionen genehmigen weiterhin Personen selbst.",
+      "<strong>Genehmigungen:</strong> die Anfragen sehen, die auf Sie warten, und sie, wenn Sie es erlauben, in Ihrem Namen genehmigen oder ablehnen.",
+      "<strong>Agenten:</strong> die Agenten lesen, die Sie sehen können, und wie jeder eingerichtet ist. Mit <strong>Agenten erstellen und ändern</strong> erstellen Sie außerdem Agenten und ändern die, die Sie bearbeiten dürfen.",
+      "<strong>Coding-Sitzungen:</strong> Coding-Unterhaltungen auf verbundenen Computern lesen und, wenn Sie es erlauben, Coding-Arbeit starten und steuern.",
+      "<strong>Website:</strong> die Seiten der registrierten Website Ihres Teams in einem gehosteten Browser verwenden."
     ],
     "phoneVerification": "Öffne den Link aus der App und gib den SMS-Code in Nessie ein, um deine Telefonnummer zu bestätigen.",
-    "start": "Beginnen Sie eine Unterhaltung mit etwas wie „Liste meine Nessie-Projekte auf“."
+    "start": "Beginnen Sie eine Unterhaltung mit etwas wie „Liste meine Nessie-Projekte auf“.",
+    "sections": "Worauf eine App zugreifen kann, hängt auch von Ihrem eigenen Zugriff und den Teilen von Nessie ab, die Sie im Team haben. <sections>Werkzeugbereiche und Abschnitte</sections> listet jeden Abschnitt und die Berechtigung auf, die er braucht."
   },
   "tools": {
     "heading": "Wie eine App die Werkzeuge findet",

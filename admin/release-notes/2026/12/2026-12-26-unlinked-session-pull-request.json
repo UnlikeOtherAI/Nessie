@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents link a coding session's pull request to its ticket sooner",
+  "changes": [
+    "When a coding session opens its own pull request, the agent that runs the ticket is now told about it each time it reads the session, until the pull request is linked to the ticket. It could miss the pull request before, and Nessie then followed neither its checks nor its comments.",
+    "Reviews and tests that a coding session starts are now titled like the session itself, with the project and what they do.",
+    "The note an agent leaves for its next check of a ticket can now have 600 characters instead of 280. One check in three was refused once because its note was too long."
+  ]
+}

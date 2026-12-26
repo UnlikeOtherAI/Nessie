@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Nastavíte sdílenou složku pro dokumenty provozu kavárny, vložíte do ní napsanou stránku a nahraný soubor, přizvete jednoho kolegu a jednoho agenta a nechte agenta odpovědět na otázku podle nich."
+    ],
+    "items": [
+      "Kolega, který je už ve vašem týmu. Viz <firstTeam>Nastavte tým a pozvěte lidi</firstTeam>.",
+      "Váš vlastní agent, se kterým můžete mluvit, s vybraným modelem. Viz <firstAgent>Vytvořte prvního agenta</firstAgent>.",
+      "Krátký textový soubor v počítači s názvem <strong>price-list.txt</strong> se dvěma řádky: <em>Flat white 3.20</em> a <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Vytvořte prostor",
+    "text": [
+      "Prostor je sdílená složka s vlastním přístupem. Vytvoříte ho proto, aby dokumenty patřily skupině a ne jen vám."
+    ],
+    "steps": [
+      "V levém panelu zvolte <strong>Dokumenty</strong>. Dokumenty se otevřou pro tým, ve kterém jste.",
+      "Zvolte <strong>Nový</strong> → <strong>Prostor…</strong>. Otevře se dialog <strong>Vytvořit prostor</strong>.",
+      "Do pole <strong>Název</strong> napište <strong>Provoz restaurace</strong>, pole <strong>Viditelnost</strong> nechte na <strong>Soukromý</strong>, u <strong>Agenti</strong> zaškrtněte svého agenta a zvolte <strong>Vytvořit prostor</strong>. <strong>Provoz restaurace</strong> se objeví pod <strong>Prostory</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Přidejte dokumenty",
+    "steps": [
+      "Otevřete <strong>Provoz restaurace</strong> a zvolte <strong>Nový</strong> → <strong>Dokument</strong>. Otevře se editor.",
+      "Jako název napište <strong>Otevírací doba</strong> a do textu <em>Otevíráme každý den od 8 do 17. Ve čtvrtek a v pátek zůstáváme otevřeni do 21.</em> Pak zvolte <strong>Publikovat</strong>. Stránka se zobrazí ve složce; koncept by vyhledávání nenašlo.",
+      "Vraťte se do složky, zvolte <strong>Nový</strong> → <strong>Nahrát…</strong> a vyberte <strong>price-list.txt</strong>. Průběh se ukáže dole ve složce a pak se soubor objeví vedle vaší stránky."
+    ]
+  },
+  "share": {
+    "title": "3. Pusťte dovnitř svého kolegu",
+    "steps": [
+      "Když máte otevřený <strong>Provoz restaurace</strong>, zvolte <strong>Sdílení a nastavení</strong>, tlačítko s posuvníky v nástrojové liště. Otevře se dialog <strong>Nastavení prostoru</strong>. Váš agent už je zaškrtnutý u <strong>Agenti s přístupem</strong>.",
+      "U <strong>Lidé s přístupem</strong> zaškrtněte svého kolegu a zvolte <strong>Zavřít</strong>. Změna se uloží hned, jak ji uděláte, a váš kolega najde <strong>Provoz restaurace</strong> ve svých vlastních <strong>Dokumentech</strong>."
+    ],
+    "after": [
+      "Prostor se <strong>Soukromým</strong> je otevřený vám a lidem a agentům, které přidáte. Viz <spaceSettings>Změna toho, kdo je v prostoru</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Zeptejte se svého agenta",
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Agenti</strong>, zvolte svého agenta a pak <strong>Otevřít konverzaci</strong>.",
+      "Odešlete: <em>Podle dokumentů Provozu restaurace, v kolik zavíráme v pátek a kolik stojí flat white s ovesným mlékem?</em> Agent prohledá prostor a odpoví."
+    ],
+    "after": [
+      "Odpověď by měla být <strong>21:00</strong> a <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Agent uvede obě čísla ze dvou vašich dokumentů. Pokud píše, že je nenajde:"
+    ],
+    "items": [
+      "Otevřete <strong>Provoz restaurace</strong> → <strong>Sdílení a nastavení</strong> a zkontrolujte, že je váš agent zaškrtnutý u <strong>Agenti s přístupem</strong>.",
+      "Pokud je stránka označená jako <strong>Koncept</strong>, otevřete ji a zvolte <strong>Publikovat</strong>. Soubor, který jste právě nahráli, může chvíli trvat, než jde vyhledat, takže se zeptejte znovu. Viz <files>Nahrání souborů a jejich otevření</files>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<write>Napište a publikujte dokument</write>: koncepty, štítky a odkazy mezi stránkami.",
+      "<visibility>Kdo co vidí</visibility> a <ask>Požádejte agenta, aby četl nebo psal</ask>.",
+      "<channel>Založte kanál a domluvte se se svým týmem</channel>.",
+      "<scheduled>Nechte agenta něco dělat podle plánu</scheduled>."
+    ]
+  }
+}

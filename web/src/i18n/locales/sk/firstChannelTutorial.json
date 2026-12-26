@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Čo urobíte",
+    "text": [
+      "Založíte kanál pre jednu prácu vo firme Juniper Studio, vymyslenom dizajnérskom štúdiu, pridáte do neho dvoch kolegov, krátko si tam popíšete a zavoláte im. Na konci má kanál vašu správu s odpoveďou vo vlákne, poslali ste priamu správu a spustili ste hovor."
+    ],
+    "items": [
+      "Tím s dvoma kolegami, tu Sam a Priya, ktorí prijali pozvánky. Pozrite si <firstTeam>Nastavte tím a pozvite ľudí</firstTeam>.",
+      "Tím, v ktorom hovory používajú Jitsi, to nevyžaduje účet. Vlastník alebo správca organizácie ho vyberie v <strong>Hovory</strong> na stránke tímu. Pozrite si <callService>Výber služby pre hovory</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Vytvorte kanál",
+    "steps": [
+      "V ľavom paneli otvorte <strong>Kanály</strong>. Vedľa <strong>Zdieľané kanály</strong> stlačte plus, <strong>Vytvoriť kanál</strong>. Otvorí sa okno <strong>Vytvoriť kanál</strong>.",
+      "Do poľa <strong>Názov</strong> napíšte <strong>client-website</strong>, nechajte <strong>Viditeľnosť</strong> na <strong>Verejné</strong> a stlačte <strong>Vytvoriť kanál</strong>. Kanál sa otvorí a vy ste jeho prvým členom."
+    ]
+  },
+  "people": {
+    "title": "2. Pridajte svojich kolegov",
+    "steps": [
+      "V hlavičke kanála stlačte <strong>Členovia (1)</strong>. Otvorí sa <strong>Podrobnosti</strong> na karte <strong>Ľudia</strong>.",
+      "Stlačte <strong>Pridať ľudí</strong> a potom <strong>Pridať</strong> pri Sam a pri Priya."
+    ],
+    "after": [
+      "Zatvorte <strong>Podrobnosti</strong>. Hlavička teraz ukazuje tri členov a kanál sa objaví v zozname Sam a Priya pod <strong>Zdieľané kanály</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Napíšte správu a odpovedzte vo vlákne",
+    "steps": [
+      "Do poľa správy napíšte <strong>@</strong> a vyberte Sam, potom napíšte <strong>môžeš poslať nové fotky pre domovskú stránku?</strong> a stlačte Enter. Vaša správa sa zobrazí v kanáli a označenie upozorní Sam.",
+      "Ukážte na svoju správu a stlačte <strong>Odpovedať vo vlákne</strong>. Vedľa kanála sa otvorí panel <strong>Vlákno</strong>.",
+      "Do panela napíšte <strong>Potrebujem ich do piatku.</strong> a stlačte Enter. Pod vašou prvou správou sa zobrazí lišta, že je jedna odpoveď."
+    ],
+    "after": [
+      "Vlákno drží nadväzujúcu správu spolu s otázkou, takže kanál zostáva prehľadný."
+    ]
+  },
+  "direct": {
+    "title": "4. Pošlite priamu správu",
+    "steps": [
+      "Vedľa <strong>Priame správy</strong> stlačte plus, <strong>Začať nový chat</strong>. Otvorí sa stránka <strong>Nová správa</strong>.",
+      "Do poľa <strong>Komu</strong> vyhľadajte Priyu a vyberte ju. Napíšte <strong>Pozrieš sa na farby skôr, ako Sam pošle fotky?</strong> a stlačte Enter. Rozhovor sa zobrazí pod <strong>Priame správy</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Spustite hovor",
+    "steps": [
+      "Znova otvorte <strong>client-website</strong> a v hlavičke stlačte <strong>Spustiť hovor</strong>. Otvorí sa okno <strong>Hovor začatý</strong> a Sam a Priya dostanú volanie.",
+      "Stlačte <strong>Pripojiť sa k hovoru</strong> a otvorte stretnutie."
+    ],
+    "after": [
+      "Každý kolega vidí okno <strong>Prichádzajúci hovor</strong> na ktorejkoľvek obrazovke Nessie, ktorú má otvorenú, a stlačí <strong>Prijať</strong>, aby sa pripojil, alebo <strong>Odmietnuť</strong>. Okno <strong>Hovor začatý</strong> ukazuje každú odpoveď pod <strong>Odpovede</strong>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "<strong>client-website</strong> uvádza tri členov a zobrazuje vašu správu s jej vláknom a vaša správa pre Priyu je pod <strong>Priame správy</strong>."
+    ],
+    "items": [
+      "Pri pridávaní ľudí sa neponúka Sam alebo Priya: ešte neprijali pozvánku. Pozrite si <pending>Pozrite si, kto je vo vašom tíme</pending>.",
+      "<strong>Spustiť hovor</strong> hovorí <strong>Pridajte ďalšiu osobu na spustenie hovoru</strong>: najprv pridajte niekoho do kanála.",
+      "Hovor sa nespustí a žiada pripojiť účet: váš tím používa Google Meet alebo Microsoft Teams. Vyberte Jitsi alebo <callAccount>pripojte účet</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<firstAgent>Vytvorte prvého agenta a zadajte mu úlohu</firstAgent>.",
+      "<settings>Zmeňte nastavenia kanála</settings>, napríklad tému, kto ho môže vidieť a kto je v ňom.",
+      "<respond>Ako agenti odpovedajú</respond> vysvetľuje, čo sa stane, keď je agent v kanáli.",
+      "<calls>Hovory</calls> popisujú zmeškané hovory a ďalšie služby pre hovory."
+    ]
+  }
+}

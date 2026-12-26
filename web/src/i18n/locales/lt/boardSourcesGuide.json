@@ -127,5 +127,29 @@
     "after": [
       "Šiems perkėlimams reikia <strong>Skaityti ir rašyti</strong>. Kai kas nors uždaro problemą GitHub, ji rodoma skiltyje <strong>Uždaryta</strong>, nesvarbu, kaip buvo uždaryta ir ar vis dar turi eigos etiketę."
     ]
+  },
+  "providers": {
+    "title": "Ko reikia kiekvienam teikėjui",
+    "text": [
+      "Kokius mygtukus matote skiltyje <strong>Paskyra</strong>, priklauso nuo to, kaip nustatytas jūsų Nessie. Jira ir Trello rodomi tik tada, kai jiems nustatytas prisijungimas."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Prisijunkite arba įklijuokite asmeninį prieigos žetoną su sąrašo leidimais, nurodytais skyriuje <before>Prieš pradedant</before>. Skiltyje <strong>Ką įtraukti</strong> pasirinkite saugyklą ar projektą."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Prisijunkite prie Jira. Skiltyje <strong>Ką įtraukti</strong> pasirinkite projektą; sąraše šalia kiekvieno pavadinimo rodoma svetainė ir projekto raktas."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Prisijunkite prie Trello. Skiltyje <strong>Ką įtraukti</strong> pasirinkite vieną iš savo atvirų lentų."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Įklijuokite <strong>Asmeninis API raktas</strong> arba prisijunkite, kur tai siūloma. Raktą sukurkite Linear skiltyje Settings → Security & access. Suteikite Read, kad komandą nukopijuotumėte į lentą, arba Read ir Write, jei kortelės perkėlimas čia turi perkelti ir problemą. Skiltyje <strong>Ką įtraukti</strong> pasirinkite komandą."
+      }
+    ]
   }
 }

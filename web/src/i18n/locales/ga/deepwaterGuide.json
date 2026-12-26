@@ -1,0 +1,192 @@
+{
+  "intro": "Déanann DeepWater taighde ar cheist ar an ngréasán poiblí agus scríobhann sé tuarascáil lena fhoinsí. Úsáid é nuair a theastaíonn níos mó léitheoireachta ná freagra tapa i gcomhrá. Aontaíonn tú cad ba cheart dó a scrúdú sula dtosaíonn an taighde, agus sábhálfar an tuarascáil i Doiciméid.",
+  "sections": {
+    "find": {
+      "title": "Cá bhfaighear é",
+      "items": [
+        "I gcomhrá nó i snáithe freagartha, brúigh an cnaipe <strong>Taighde le DeepWater</strong> in aice le bosca na teachtaireachta. Is é an rud a scríobh tú an cheist, agus tagann an toradh ar ais chuig an gcomhrá sin.",
+        "Oscail <strong>Docs</strong> agus roghnaigh <strong>Taighde</strong> chun gach taighde is féidir leat a fheiceáil a fheiceáil, is nuaí ar dtús. Seolann <strong>Taighde nua</strong> ansin a thoradh chuig do chomhrá le do <assistant>Chúntóir Pearsanta</assistant>. Tá an iontráil <strong>Taighde</strong> le feiceáil fad a bhíonn DeepWater ar siúl do d’fhoireann.",
+        "In aipeanna guthán, oscail roghchlár na rudaí is féidir leat a chur le teachtaireacht agus roghnaigh <strong>Taighde le DeepWater</strong>, nó oscail <strong>Docs</strong> agus roghnaigh <strong>Taighde</strong>."
+      ],
+      "after": [
+        "Níl cnaipe Taighde ag aíonna foirne."
+      ]
+    },
+    "before": {
+      "title": "Sula dtosaíonn tú",
+      "text": [
+        "Tá DeepWater as feidhm go dtí go gcasann úinéir nó riarthóir na foirne air do na foirne. Mura bhfuil sé ar siúl nó go bhfuil nuashonrú ag teastáil, osclaíonn an cnaipe Taighde fós agus insíonn sé sin."
+      ],
+      "steps": [
+        "Oscail <strong>Apps</strong> agus roghnaigh <strong>Taighde DeepWater</strong>.",
+        "Brúigh <strong>Cas air DeepWater</strong>. Má tá leagan níos sine ag an bhfoireann cheana, brúigh <strong>Nuashonraigh DeepWater</strong>."
+      ],
+      "after": [
+        "Má deir an leathanach nach bhfuil DeepWater socraithe ar fhreastalaí Nessie seo, caithfidh an duine a reáchtálann an freastalaí é sin a chríochnú ar dtús. Má deir Nessie nach bhfuil do shíniú isteach nasctha, brúigh <strong>Sínigh isteach arís</strong> agus bain úsáid as cuntas d’eagraíochta.",
+        "Stopann <strong>Cas as DeepWater</strong> aon duine sa fhoireann ó thaighde a thosú, agus baintear uirlisí taighde na ngníomhaithe. Fanann tuarascálacha críochnaithe i Doiciméid. Fad a bhíonn taighde fós oscailte, ní féidir DeepWater a mhúchadh ná a nuashonrú: lig dó críochnú nó cealaigh é."
+      ]
+    },
+    "brief": {
+      "title": "Aontaigh an breife",
+      "steps": [
+        "Brúigh cnaipe an Taighde, nó <strong>Taighde nua</strong>.",
+        "Faoi <strong>Cad ba mhaith leat a thaighde?</strong>, scríobh do cheist. Faoi <strong>Cúlra</strong>, is féidir leat a scríobh cé dó a bhfuil an tuarascáil, cad atá ar eolas agat cheana agus cad le fágáil ar lár.",
+        "Brúigh <strong>Pleanáil le DeepWater</strong>. Freagraíonn an pleanálaí taighde le ceisteanna agus chéad phlean.",
+        "Freagair sa bhosca freagartha agus brúigh <strong>Seol</strong>, nó brúigh Ctrl+Enter (⌘+Enter ar Mac). Iarrann <strong>Mol cur chuige eile</strong> plean eile ar an bpleanálaí.",
+        "Seiceáil na colúin agus na socruithe, agus ansin tosaigh an taighde."
+      ],
+      "after": [
+        "Ní dhéantar taighde ar aon rud go dtosaíonn tú. Tá breif nach dtosaíonn tú príobháideach duitse. Is idir 3 agus 20,000 carachtar a bhíonn ceist, agus suas le 50,000 do chúlra. Má tá an chuma ar do théacs go bhfuil pasfhocal nó eochair ann, iarrann Nessie ort é a bhaint."
+      ]
+    },
+    "pillars": {
+      "title": "Cuir colúin in eagar",
+      "text": [
+        "Is iad na colúin na codanna den cheist a chlúdaíonn an taighde. Bíonn gach ceann acu ina chaibidil sa tuarascáil."
+      ],
+      "items": [
+        "Cliceáil colún chun é a athscríobh.",
+        "Úsáid na saigheada chun colún a bhogadh suas nó síos, agus an crosaire chun é a bhaint.",
+        "Brúigh <strong>Cuir colún leis</strong> chun ceann duit féin a scríobh. Coinníonn breif suas le 60 colún, gach ceann acu faoi 500 carachtar.",
+        "Seoltar d’athruithe leis an gcéad fhreagra eile, nó nuair a thosaíonn tú. Go dtí sin, marcáiltear iad <strong>Gan seoladh fós</strong>, agus tógann <strong>Cealaigh</strong> ar ais iad."
+      ],
+      "after": [
+        "Socraíonn <strong>Cuir pleananna taighde i gcomparáid</strong> an <strong>Plean oibre</strong> in aice le <strong>Staidéar aon-roinne</strong> agus <strong>Raon dátaí eile</strong>. Roghnaigh ceann chun é a chur in eagar."
+      ]
+    },
+    "settings": {
+      "title": "Roghnaigh doimhneacht, fad agus teanga",
+      "text": [
+        "Molann an pleanálaí gach socrú. Marcáiltear socrú a athraíonn tú mar <strong>Do rogha</strong>; cuireann <strong>Lig do DeepWater roghnú</strong> ar ais chuige é. Is féidir leis an bpleanálaí d’athrú a athrú fós, agus míníonn sé cén fáth."
+      ],
+      "terms": [
+        {
+          "term": "Cé chomh críochnúil",
+          "meaning": "Cé chomh mór is a dhéantar taighde: <strong>Solas</strong> (treoshuíomh tapa), <strong>Caighdeánach</strong> (clúdach cothrom do formhór na gceisteanna), <strong>Domhain</strong> (léamh níos leithne agus seiceáil níos mó) nó <strong>Trom</strong> (an taighde is leithne)."
+        },
+        {
+          "term": "Mionsonraí na tuarascála",
+          "meaning": "Cé mhéad a deir gach caibidil: <strong>Gearr</strong>, <strong>Caighdeánach</strong>, <strong>Mionsonraithe</strong>, <strong>Iomlánach</strong> nó <strong>Tráchtas</strong>. Cuireann Tráchtas cumadóireacht níos faide agus athbhreithniú ar an bhfianaise leis, mar sin d’fhéadfadh sé níos faide a thógáil. Níl fad seasta aige."
+        },
+        {
+          "term": "Teanga na tuarascála",
+          "meaning": "An teanga ina scríobhtar an tuarascáil."
+        },
+        {
+          "term": "Teangacha foinse",
+          "meaning": "Faoi <strong>Socruithe ardchéimnithe</strong>. Cuardaítear foinsí Béarla i gcónaí; cuir teangacha eile leis chun cuardach a dhéanamh iontu freisin. Ní athraíonn sé seo teanga na tuarascála."
+        },
+        {
+          "term": "Cuardach foinse",
+          "meaning": "Faoi <strong>Socruithe ardchéimnithe</strong>. <strong>Caighdeánach</strong>, nó <strong>Premium</strong>, a léann níos mó torthaí do gach cuardach."
+        },
+        {
+          "term": "Foinsí ó",
+          "meaning": "Faoi <strong>Socruithe ardchéimnithe</strong>. Cé chomh nua agus a chaithfidh foinsí a bheith: <strong>Am ar bith</strong>, nó an lá, an tseachtain, an mhí nó an bhliain atá caite."
+        },
+        {
+          "term": "Stíl scríbhneoireachta",
+          "meaning": "Faoi <strong>Socruithe ardchéimnithe</strong>. <strong>Caighdeánach</strong>, <strong>Eolaíoch</strong>, <strong>Liteartha</strong>, <strong>Nuacht sheachtainiúil</strong>, <strong>Gnáth-théacs</strong>, <strong>Insint</strong>, <strong>Mínitheach</strong> nó <strong>Feidhmeannach</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Tosaigh an taighde",
+      "steps": [
+        "Faoi <strong>Formáid na tuarascála</strong>, roghnaigh <strong>Tuarascáil iomlán</strong> nó <strong>Achoimre amháin</strong>. Ní scríobhann Achoimre amháin an tuarascáil dheiridh.",
+        "Fág <strong>Foilsigh ar research.deepwater.live</strong> as cás, mura mian leat gur féidir le duine ar bith an nasc a léamh an tuarascáil chríochnaithe.",
+        "Brúigh <strong>Tosaigh an tuarascáil iomlán</strong> nó <strong>Tosaigh an achoimre</strong>."
+      ],
+      "after": [
+        "Fanann Tosaigh ar fáil ar bith nuair a bhíonn an pleanálaí ag freagairt nó nach bhfuil colún sa bhreif; deir an líne faoin gcnaipe cén fáth. Ní thaispeánann Nessie praghas do thaighde. Mura bhfuil creidiúint go leor ag d’eagraíocht, deir teachtaireacht sin."
+      ]
+    },
+    "follow": {
+      "title": "Lean an dul chun cinn",
+      "text": [
+        "Nochtann cárta taighde sa chomhrá agus nuashonraítear é de réir mar a théann an obair ar aghaidh, ionas gur féidir leat an leathanach a fhágáil. Taispeánann sé na céimeanna, na foinsí a aimsíodh go dtí seo agus cé chomh fada is atá an taighde ag rith. Brúigh <strong>Féach ar an mbreif</strong> chun a fheiceáil cad a aontaíodh.",
+        "Nuair a bheidh achoimre réidh sula bhfuil an tuarascáil iomlán críochnaithe, brúigh <strong>Oscail an achoimre</strong> fad a leanann an chuid eile ar aghaidh. Nuair a chríochnaíonn an taighde, freagraíonn Nessie faoin gcárta agus cuireann sé foláireamh chugat."
+      ]
+    },
+    "read": {
+      "title": "Léigh an tuarascáil agus seiceáil a foinsí",
+      "steps": [
+        "Brúigh <strong>Oscail an tuarascáil iomlán i Doiciméid</strong>. Maidir le taighde nach bhfuil ann ach achoimre, oscail an achoimre.",
+        "Ar ríomhaire, bog do luch os cionn míre chun a foinsí a fheiceáil in aice leis an tuarascáil, agus cliceáil chun iad a choinneáil ansin. Ar ghuthán nó ar fhuinneog chaol, tapáil mír nó uimhir thagartha.",
+        "Oscail seoladh foinse chun a fhíorú cad a deir sí. Liostaíonn <strong>Foinsí</strong>, le líon, os cionn na tuarascála iad uile."
+      ],
+      "after": [
+        "Sábháiltear tuarascáil a cuireadh tús léi i gcainéal tionscadail i <documents>Docs</documents> an tionscadail sin. Sábháiltear ceann a cuireadh tús leis i dteachtaireacht dhíreach, le do Chúntóir Pearsanta nó ó <strong>Docs</strong> → <strong>Taighde</strong>, i <strong>Mo Dhoiciméid</strong>."
+      ]
+    },
+    "download": {
+      "title": "Íosluchtaigh nó cóipeáil an tuarascáil",
+      "text": [
+        "Tairgeann cárta an taighde, a líne faoi <strong>Taighde</strong> agus an freagra a fhógraíonn an toradh na cnaipí céanna."
+      ],
+      "items": [
+        "<strong>Íosluchtaigh tuarascáil (.md)</strong>, nó <strong>Íosluchtaigh achoimre (.md)</strong>, sábhálann sé an téacs mar a scríobh DeepWater é.",
+        "<strong>Íosluchtaigh foinsí (.csv)</strong> sábháilteann liosta na bhfoinsí mar chomhad spreadsheet.",
+        "<strong>Cóipeáil markdown</strong> cóipeálann an tuarascáil. Mura ligeann do bhrabhsálaí é, taispeántar an téacs roghnaithe duit chun é a chóipeáil.",
+        "<strong>Oscail ar research.deepwater.live</strong> le feiceáil más rud é gur foilsíodh an tuarascáil."
+      ]
+    },
+    "retry": {
+      "title": "Nuair nach sábhálfar toradh nó nach gcríochnaíonn taighde",
+      "items": [
+        "Má tá an tuarascáil críochnaithe ach nár sábhadh i Doiciméid í, deir an cárta cén fáth. Brúigh <strong>Bain triail as an iompórtáil arís</strong>. Sábhálann sé an toradh atá ann cheana agus ní athdhéanann sé an taighde. Ní féidir ach leis an duine a d’iarr an taighde é seo a dhéanamh.",
+        "Mura bhfuil an cead don taighde vailí a thuilleadh, brúigh <strong>Taighde nua</strong> agus aontaigh briefe nua.",
+        "Mura ndeir taighde <strong>Níor chríochnaigh</strong>, brúigh <strong>Tosaigh arís</strong> chun briefe nua a oscailt leis an gceist chéanna."
+      ]
+    },
+    "cancel": {
+      "title": "Cealaigh taighde",
+      "steps": [
+        "Oscail an taighde le <strong>Féach ar an mbriefe</strong> nó <strong>Lean ar aghaidh leis an mbriefe</strong>.",
+        "Brúigh <strong>Scrios an bhriefe</strong> sula dtosaíonn sé, nó <strong>Cealaigh taighde</strong> nuair atá sé ag rith.",
+        "Deimhnigh le <strong>Scrios</strong> nó <strong>Stop an taighde</strong>."
+      ],
+      "after": [
+        "Tógann sé nóiméad an taighde a stopadh, agus deir an cárta <strong>Cancelled</strong> nuair a bhíonn sé déanta. Ní féidir taighde stoptha a atosú. Is féidir le húinéir nó riarthóir foirne taighde oscailte a chealú freisin ón leathanach DeepWater faoi <strong>Apps</strong>, nuair a chuireann sé athrú ar an leathanach sin ina luí."
+      ]
+    },
+    "words": {
+      "title": "Cad atá i gciall na bhfocal",
+      "terms": [
+        {
+          "term": "Briefe a aontú",
+          "meaning": "Tú, nó gníomhaire, agus an pleanálaí fós ag socrú cad a dhéanfar taighde air."
+        },
+        {
+          "term": "Ag tosú agus Ag taighde",
+          "meaning": "Tosaíodh an taighde agus tá sé ag rith. Agus é ag rith, is féidir leis an lipéad an chéim reatha a ainmniú, mar shampla <strong>Ag cuardach</strong>."
+        },
+        {
+          "term": "Socrú, Cuardach, Taighde, Achoimre a thiomsú, Tuarascáil dheiridh a thiomsú",
+          "meaning": "Céimeanna taighde atá ag rith. Tá gach ceann acu ar feitheamh, ar siúl, críochnaithe, teipthe, stoptha nó scipeáilte."
+        },
+        {
+          "term": "Críochnaithe",
+          "meaning": "Tá an toradh réidh."
+        },
+        {
+          "term": "Níor chríochnaigh",
+          "meaning": "Chríochnaigh an taighde gan a bheith críochnaithe."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Stop duine éigin é."
+        }
+      ]
+    },
+    "good": {
+      "title": "Go maith le fios",
+      "items": [
+        "Is féidir le gníomhaire a bhfuil DeepWater tugtha dó briefe a aontú agus taighde a thosú duit. Fanann a thaighde príobháideach do na daoine a fheiceann an comhrá, agus ní féidir é a fhoilsiú. Is féidir leat a briefe a léamh agus an taighde a chealú.",
+        "Nuair a bhíonn taighde tosaithe, ní féidir le daoine eile sa chomhrá é a leanúint ach amháin má tá cead acu an rud a bhfuil sé bunaithe air a fheiceáil. Níl an taighde le feiceáil do dhuine nach bhfuil cead aige, agus feiceann sé go bhfuil sé coinnithe siar.",
+        "Tá a thaighde féin ag gach foireann. Nuair a athraíonn tú foireann, feiceann tú taighde na foirne sin.",
+        "Scríobhtar tuarascáil as an méid a fuair DeepWater. Seiceáil na foinsí sula ngníomhaíonn tú ar bhonn na tuarascála."
+      ]
+    }
+  }
+}

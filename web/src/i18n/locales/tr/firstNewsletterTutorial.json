@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir kayıt formu kuracak, listesine kendiniz katılacak, bir e-posta tasarlayacak, test edecek, gönderecek ve sonuçları okuyacaksınız. Örnek, ilkbahar menüsüyle ilgili haberleri gönderen Juniper Café. İlk okuyucunuz siz olacaksınız, bu yüzden hiçbir şey başkasına ulaşmaz."
+    ],
+    "items": [
+      "Göndermek için bir takım posta kutusu. Kuruluş sahibi veya yöneticisi bir tane ekler; bkz. <mailbox>Takım adresi ekleyin</mailbox>.",
+      "Takımınız için kurulmuş müşteri kayıtları; bu otomatik olur. Bir sayfa aksini söylerse <crm>Kişiler ve CRM</crm> bölümüne bakın.",
+      "Kayıt olmak için kendi e-posta adresiniz."
+    ]
+  },
+  "sender": {
+    "title": "1. Göndereni kurun",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Ayarlar</strong>'ı açın ve <strong>Gönderiliyor</strong> bölümünü bulun. Takım posta kutunuz <strong>Gönderen adresler</strong> altında listelenir.",
+      "<strong>Posta adresi</strong> alanına kafenin posta adresini girin ve kutunun dışında bir yere tıklayın. Nessie bunu her e-postanın altbilgisine yazar ve <strong>Kaydedildi.</strong> görünür."
+    ]
+  },
+  "signup": {
+    "title": "2. Bir kayıt formu yapın ve ona katılın",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Kayıt formları</strong>'nı açın ve <strong>Yeni kayıt formu</strong>'na basın. <strong>Ad</strong> alanına <strong>Juniper haberleri</strong> yazın, <strong>Kişiler katılır</strong> ayarını kendi yeni listesinde bırakın ve <strong>Form oluştur</strong>'a basın.",
+      "<strong>Form</strong> sekmesinde, <strong>Onay e-postasının göndereni</strong> alanının takım posta kutunuzu gösterdiğini denetleyin; göstermiyorsa onu seçin.",
+      "<strong>Sitenize ekleyin</strong>'i açın ve <strong>Forma bağlantı</strong> altında <strong>Açın</strong>'a basın. Sayfaya kendi e-posta adresinizi girin ve gönderin, ardından gelen e-postadaki düğmeye basın. Artık listedesiniz; kısa bir süre sonra formun <strong>Kayıtlar</strong> sekmesi sizi <strong>Listede</strong> olarak gösterir."
+    ]
+  },
+  "design": {
+    "title": "3. E-postayı tasarlayın",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Kampanyalar</strong>'ı açın ve <strong>Yeni kampanya</strong>'ya basın. <strong>Ad</strong> alanına <strong>İlkbahar menüsü</strong> yazın ve <strong>Alıcı</strong> altında yeni listenizi seçin.",
+      "<strong>Başlangıç noktası</strong> altında <strong>Tasarımlar</strong>'ı seçin ve <strong>51 tasarıma göz at</strong>'a basın. <strong>Yiyecek ve içecek</strong>'i seçin, beğendiğiniz bir tasarımı açın, <strong>Bu tasarımı kullan</strong>'a basın, ardından <strong>Kampanya oluştur</strong>'u seçin.",
+      "Kampanya sayfasında, <strong>Göndermeden önce denetle</strong> altında <strong>Kimden</strong> alanını bulun: <strong>Address</strong> altında takım posta kutunuzu seçin ve <strong>Ad</strong> alanına <strong>Juniper Café</strong> yazın. Ardından <strong>Konu satırı</strong>nı <strong>İlkbahar menümüz burada</strong> olarak ayarlayın.",
+      "<strong>E-postayı düzenle</strong>'ye basın. Tasarımın başlığını seçin, <strong>İlkbahar masada</strong> gibi kendi metninizi yazın ve <strong>Tamamlandı</strong>'ya basın. Düzenleyici siz ilerledikçe kaydeder."
+    ],
+    "after": [
+      "Gerçek okuyuculara göndermeden önce tasarımdaki diğer örnek kelimelerin hepsini değiştirin."
+    ]
+  },
+  "send": {
+    "title": "4. Test edin, gönderin ve sonuçları okuyun",
+    "steps": [
+      "<strong>Gelen kutuma test gönder</strong>'e basın. Nessie testin hangi adrese gittiğini söyler. E-postayı açın ve bir okuyucu gibi okuyun.",
+      "<strong>Gönder…</strong>'e basın. Nessie kimin alacağını hesaplar, ardından <strong>1 kişiye gönder</strong>'e basın. Gönderilmiş bir e-posta geri alınamaz.",
+      "Kayıt olduğunuz adrese gelen e-postayı açın ve içindeki bir bağlantıya tıklayın. Sonra kampanyayı <strong>Kampanyalar</strong> altında yeniden açın ve açılmaları, tıklamaları, abonelikten çıkmaları ve geri dönen e-postaları gösteren <strong>Genel bakış</strong>'u okuyun."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Kampanya <strong>Gönderildi</strong> olarak işaretlenir ve <strong>Alıcılar</strong> adresinizi ve yaptığınız işlemi listeler. Açılmaların ve tıklamaların görünmesi biraz zaman alabilir."
+    ],
+    "items": [
+      "<strong>Onay e-postası yok.</strong> Spam klasörünüze bakın ve <strong>Onay e-postasının göndereni</strong> altında seçilen posta kutusunu denetleyin. <strong>Kayıtlar</strong> sekmesi onay e-postasını yeniden gönderebilir. Bkz. <signups>Web sitenizde kayıtları toplayın</signups>.",
+      "<strong>Gönder'e basamazsınız.</strong> Sayfa <strong>Hâlâ gerekli</strong> yazar ve eksik olanı söyler: bir liste, bir gönderen, bir konu veya e-posta."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<site>Kayıt formunu web sitenize koyun</site>",
+      "<builder>Tasarımcının daha fazla bloğunu kullanın</builder>",
+      "<contact>Bir iletişim formuyla mesaj alın</contact>",
+      "<workflow>Bir iş akışıyla rutin bir işi otomatikleştirin</workflow>"
+    ]
+  }
+}

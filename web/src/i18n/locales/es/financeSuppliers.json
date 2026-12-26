@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Guarda a tus proveedores y sus facturas en un solo lugar, consulta lo que vence y registra lo que has pagado. Nessie registra los pagos; no envía dinero."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "text": [
+      "Abre <strong>Finanzas</strong> › <strong>Proveedores y facturas pendientes</strong>. La página se titula <strong>Proveedores</strong> y tiene las pestañas <strong>Proveedores</strong> y <strong>Facturas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Añadir proveedores y registrar facturas requiere el rol <strong>Contable</strong>. Para registrar un pago necesitas una cuenta en la moneda de la factura: consulta el <financeCash>libro de caja</financeCash>. Si tu equipo tiene más de una empresa, verás la empresa predeterminada."
+    ]
+  },
+  "suppliers": {
+    "title": "Añadir un proveedor",
+    "steps": [
+      "En <strong>Proveedores</strong>, elige <strong>Añadir proveedor</strong>.",
+      "Introduce un <strong>Nombre</strong> y, si quieres, una <strong>Referencia</strong>. Usa una referencia distinta para diferenciar a proveedores con el mismo nombre.",
+      "Elige <strong>Añadir proveedor</strong>. Si ya existe, elige <strong>Abrir proveedor existente</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registrar una factura",
+    "steps": [
+      "Abre el proveedor.",
+      "En <strong>Guardar factura</strong>, introduce una <strong>Referencia</strong> que sea única para ese proveedor, la <strong>Fecha de emisión</strong>, la <strong>Fecha de vencimiento</strong>, la <strong>Moneda</strong> y el <strong>Importe</strong>.",
+      "Para guardar el original junto a la factura, elige un <strong>Justificante original</strong>: uno que todavía no esté registrado, con el mismo importe y moneda, y que nombre a ese proveedor o ninguno.",
+      "Elige <strong>Guardar factura</strong>. La factura aparece con su importe pendiente. Abre el justificante original para descargarlo."
+    ]
+  },
+  "payments": {
+    "title": "Registrar un pago o un abono del proveedor",
+    "steps": [
+      "Abre la factura y elige <strong>Registrar un pago ya realizado</strong>.",
+      "En <strong>Origen del pago</strong>, elige <strong>Registrar un nuevo cargo</strong> e introduce una referencia, la fecha, la cuenta y el importe. Esto añade la salida de dinero a tu libro de caja. O elige <strong>Vincular un cargo registrado</strong> y después <strong>Buscar un cargo</strong>, si el pago ya está registrado.",
+      "Guárdalo. El importe pendiente baja. Puedes pagar por partes.",
+      "Si el proveedor te ha concedido un abono, elige <strong>Registrar un abono del proveedor</strong> e introduce una referencia, la fecha y un importe hasta el pendiente."
+    ],
+    "after": [
+      "Para corregir un pago que registraste aquí, quita cualquier conciliación bancaria de su movimiento de tesorería y, después, elige <strong>Revertir el registro del pago</strong> en el <strong>Historial de la factura</strong>, e indica un <strong>Motivo de la reversión</strong> y una fecha en un período abierto. La cuenta no puede estar archivada. <strong>Revertir abono de proveedor</strong> corrige un abono.",
+      "<strong>Desvincular el pago</strong> quita de la factura un cargo vinculado. El saldo de la factura vuelve a aparecer y el movimiento de tesorería se mantiene. <strong>Abrir el movimiento de tesorería</strong> te lleva a él."
+    ]
+  },
+  "void": {
+    "title": "Anular una factura",
+    "steps": [
+      "Primero revierte o desvincula todos los pagos y revierte todos los abonos de la factura.",
+      "Elige <strong>Anular factura de proveedor</strong>, introduce el <strong>Motivo de la anulación</strong> y la <strong>Fecha</strong>, y confirma."
+    ],
+    "after": [
+      "La factura, su justificante original y su historial se mantienen registrados."
+    ]
+  },
+  "unpaid": {
+    "title": "Ver lo que vence",
+    "steps": [
+      "Abre la pestaña <strong>Facturas</strong>. Las <strong>Facturas pendientes</strong> aparecen ordenadas por fecha de vencimiento.",
+      "Filtra por <strong>Fecha de vencimiento</strong> con <strong>De</strong> y <strong>Hasta</strong>. <strong>Pendiente</strong> muestra el total de cada moneda en ese periodo.",
+      "Selecciona una factura para abrirla."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Pendiente de pago",
+        "meaning": "Lo que queda por pagar de una factura."
+      },
+      {
+        "term": "Abono del proveedor",
+        "meaning": "Un importe que el proveedor descuenta de lo que debes."
+      },
+      {
+        "term": "Cargo registrado",
+        "meaning": "Dinero que sale y que ya está en tu libro de caja."
+      },
+      {
+        "term": "Justificante original",
+        "meaning": "El documento original archivado de la factura."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Cuando un programa o un agente pide cambiar un proveedor o una factura, una persona lo aprueba: consulta <financeAgents>Xero, agentes y aprobaciones</financeAgents>."
+    ]
+  }
+}

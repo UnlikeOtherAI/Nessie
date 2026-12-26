@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Claude’u Nessie’ye bağlayacak, neler yapabileceğini seçecek, ona ekibinizin hangi projelere sahip olduğunu soracak ve bir bilet oluşturtacaksınız. Bağlantıyı nerede keseceğinizi de bulacaksınız."
+    ],
+    "items": [
+      "Panosunu değiştirebileceğiniz en az bir projesi olan bir ekipte Nessie hesabı. Hiç yoksa önce <project>ilk projenizi</project> oluşturun.",
+      "Bağlayıcı eklemenize izin veren bir Claude hesabı. Team ya da Enterprise planında bir Owner bunu herkes için ekler; bkz. <claude>Claude’u bağlamak</claude>.",
+      "Bağlı programlara izin veren bir kuruluş. Yöneticileri bunu <organisation>kapatabilir</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Nessie’yi Claude’a ekleyin",
+    "steps": [
+      "Claude’da web üzerinden ya da Claude Desktop’ta Customize › Connectors bölümünü açın, Add seçeneğini seçin ve custom web connector seçeneğini belirleyin. Claude yeni bağlayıcı için bir form gösterir.",
+      "Adını Nessie koyun, bu adımların altında gösterilen adresi URL olarak girin ve Continue seçin. Claude bulduğu ayarları gösterir.",
+      "OAuth client için Sign in now ve Register automatically seçeneklerini seçin, sonra bağlayıcıyı eklemeyi bitirin. Tarayıcınız Nessie’yi açar."
+    ]
+  },
+  "allow": {
+    "title": "2. Nessie’de bağlantıya izin verin",
+    "steps": [
+      "Nessie bağlantıyı nerede inceleyeceğinizi sorarsa <strong>Continue içinde browser</strong> seçeneğini seçin ve istenirse oturum açın.",
+      "<strong>Hangi ekibi bağlamak istiyorsunuz?</strong> sorusunu görürseniz, projenizin bulunduğu ekibi seçin. <strong>Connect bir program</strong> penceresi açılır.",
+      "Hesabı, ekibi ve geri döneceğiniz adresi kontrol edin; izinlerde <strong>Read boards</strong> ve <strong>Change boards</strong> bulunmalı. Diğer seçenekleri olduğu gibi bırakın.",
+      "<strong>Allow</strong> seçeneğini seçin. Claude’a geri dönersiniz; artık Nessie bir bağlayıcı olarak orada yer alır."
+    ],
+    "after": [
+      "Bağlantıya yalnızca kendiniz başlattığınız anda izin verin. Claude böylece bu ekipte, o ekrandaki izinler dahilinde kendi hesabınızın yapabildiği her şeyi yapabilir."
+    ]
+  },
+  "ask": {
+    "title": "3. Ekibinizin işini sorun",
+    "steps": [
+      "Claude’da yeni bir sohbet başlatın ve “List my Nessie projects” yazın. Claude bir aracı kullanmadan önce sorarsa izin verin. Yanıt, o ekipte görebildiğiniz projeleri listeler."
+    ]
+  },
+  "change": {
+    "title": "4. Claude’a bir bilet oluşturtun",
+    "steps": [
+      "Aynı sohbette, kendi projelerinizden birinin adını kullanarak “Create a ticket called Book the window cleaner in the Shop refit project” yazın. Claude hangi bileti oluşturduğunu söyler.",
+      "Nessie’de o projenin panosunu açın. Yeni bilet orada olur ve ekibiniz onu diğer biletler gibi görür."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Bağlantıyı nerede keseceğinizi bulun",
+    "steps": [
+      "Nessie’de hesap menüsünü açın, <strong>Ayarlarınız</strong> › <strong>Güvenlik</strong> seçeneğini seçin ve <strong>Nessie MCP</strong>’yi seçin. Listenin başlığı <strong>Sizin adınıza oturum açmış programlar</strong>’dır.",
+      "Listede Claude’u bulun. Satırındaki <strong>İptal et</strong> erişimini hemen, yeniden sormadan sonlandırır; bu yüzden yalnızca bağlantıyı kesmek istediğinizde basın."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "Bilet projenin panosunda olur ve Claude, <strong>Sizin adınıza oturum açmış programlar</strong> altında <strong>Aktif</strong> olarak görünür.",
+      "Nessie <strong>Bu bağlantı isteğinin süresi doldu ya da zaten yanıtlandı.</strong> derse, onay ekranı on dakikadan fazla bekledi ya da zaten kullanıldı. Claude’dan yeniden başlatın. Claude bir iznin eksik olduğunu söylerse bağlantıyı iptal edin, yeniden bağlanın ve o izni işaretleyin. Bkz. <trouble>bir şey ters giderse</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Sonra ne yapılır",
+    "items": [
+      "Bağlı bir uygulamanın neler yapabildiğini görmek için bkz. <can>bağlı bir uygulama neler yapabilir</can>.",
+      "Bunun yerine ya da bunun yanında <chatgpt>ChatGPT</chatgpt> bağlayın.",
+      "Bağlantıya <teams>başka bir ekip ekleyin</teams>."
+    ]
+  }
+}

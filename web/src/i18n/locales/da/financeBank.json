@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Afstemning viser, at din kassebog og banken stemmer overens. Du importerer et kontoudtog, matcher hver linje med en registreret post og afslutter perioden. Du kan også tilslutte en bank for at se dens saldi og seneste transaktioner."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Økonomi</strong> › <strong>Bankafstemning</strong>, med fanerne <strong>Ikke-matchede linjer</strong>, <strong>Matchede linjer</strong> og <strong>Kontoudtog</strong>.",
+      "Fra en konto under <strong>Økonomi</strong> › <strong>Konti</strong> vælger du <strong>Bankafstemning</strong>.",
+      "<strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Bankforbindelser</strong>, eller knappen <strong>Bankforbindelser</strong> på <strong>Konti</strong> og <strong>Bankafstemning</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "text": [
+      "Tilføj kontoen i <financeCash>kassebogen</financeCash>. Matching, import og tilslutning af en bank kræver rollen <strong>Bogholder</strong>; en læser kan kun kigge. Hvis dit team har mere end én virksomhed, viser siderne standardvirksomheden."
+    ]
+  },
+  "connect": {
+    "title": "Tilslut en bank for at se dens saldi",
+    "text": [
+      "En forbindelse er skrivebeskyttet. Den tilføjer ikke poster til din kassebog eller linjer til et kontoudtog, så du afstemmer stadig med en importeret fil."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Bankforbindelser</strong>.",
+      "Vælg <strong>Tilføj din første bankforbindelse</strong> eller <strong>Tilføj bankforbindelse</strong>.",
+      "Brug <strong>Søg lande eller banker</strong>, eller vælg et land eller <strong>Alle banker</strong>, og vælg din bank.",
+      "Godkend skrivebeskyttet adgang i finAPI. Når du vender tilbage, viser tabellen <strong>Bank</strong>, <strong>Forbundne konti</strong> og <strong>Status</strong>.",
+      "Åbn forbindelsen for at se de seneste transaktioner, op til 100 fra de sidste 30 dage. Vælg <strong>Opdater bankdata</strong> for at hente nye."
+    ],
+    "after": [
+      "Statusserne er <strong>Venter på bankens samtykke</strong>, <strong>Samtykkelink udløbet</strong>, <strong>Kontrollerer bankens samtykke</strong>, <strong>Forbundet</strong> og <strong>Afbryder</strong>. Personen, der startede en forbindelse, kan bruge <strong>Fortsæt hos banken</strong> eller <strong>Kontrollér forbindelse</strong> for at afslutte den.",
+      "<strong>Afbryd</strong> stopper adgangen og fjerner de gemte saldi og transaktioner fra dit team. Det kræver en særskilt tilladelse, som rollen Bogholder ikke indeholder.",
+      "Hvor bankforbindelser ikke er opsat på din installation, siger Økonomi, at udbyderen ikke er tilgængelig."
+    ]
+  },
+  "import": {
+    "title": "Importer et kontoudtog",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong>, og vælg <strong>Importér kontoudtog</strong>.",
+      "Vælg <strong>Konto</strong>, og angiv <strong>Kontoudtogets slutdato</strong> og <strong>Bankens slutsaldo</strong>.",
+      "Tilføj <strong>CSV-fil for kontoudtoget</strong>, eller vælg <strong>Indsæt CSV i stedet</strong>. Filen må være op til 512 KB og 1.000 rækker og gemt som UTF-8.",
+      "Vælg <strong>Gennemgå import</strong>. Hver række markeres med <strong>Ny linje</strong> eller <strong>Allerede gemt</strong>, og fejl vises i en liste. Ret filen, og gennemgå den igen, hvis det er nødvendigt.",
+      "Vælg <strong>Importér kontoudtog</strong>. De nye linjer vises under <strong>Ikke-matchede linjer</strong>."
+    ],
+    "after": [
+      "Kolonnerne er <code>reference,date,description,amount</code>, med datoer som <code>YYYY-MM-DD</code> og et decimalpunktum i beløbene. Penge ind er positive, og penge ud er negative.",
+      "For en periode uden aktivitet uploader du en fil med kun kolonneoverskrifterne. Brug en slutdato i den åbne periode, der endnu ikke har et kontoudtog for kontoen, og det forrige kontoudtogs slutsaldo, eller kontoens åbningssaldo for dens første kontoudtog.",
+      "Hvis den samme fil allerede er gemt, vælger du <strong>Vis kontoudtog</strong>."
+    ]
+  },
+  "match": {
+    "title": "Match kontoudtogslinjer",
+    "steps": [
+      "Under <strong>Ikke-matchede linjer</strong> åbner du en linje. <strong>Berettigede transaktioner</strong> er poster på samme konto med samme fortegnede beløb.",
+      "Vælg posten, og vælg <strong>Match transaktion</strong> i vinduet, der åbner.",
+      "Hvis én linje dækker flere poster, fx en overførsel og dens gebyr, vælger du <strong>Kombiner transaktioner</strong>. Vælg to eller flere ikke-matchede poster, der præcis lægger sig sammen til linjen.",
+      "Vælg <strong>Match valgte transaktioner</strong>, og bekræft. Linjen flyttes til <strong>Matchede linjer</strong>."
+    ],
+    "after": [
+      "Hvis intet passer, vælger du <strong>Åbn Transaktioner</strong> og registrerer posten først. Hvis du vil fortryde en matching, åbner du linjen og vælger <strong>Fjern match</strong>. I et lukket kontoudtog skal du åbne det igen først."
+    ]
+  },
+  "close": {
+    "title": "Luk et kontoudtog",
+    "steps": [
+      "Åbn fanen <strong>Kontoudtog</strong>, og vælg kontoudtoget. Den viser <strong>Bogført saldo</strong>, <strong>Difference</strong> og det, der stadig ikke er matchet.",
+      "Brug <strong>Gennemgå ikke-matchede linjer</strong> til at håndtere det, der er tilbage.",
+      "Når alle linjer og alle transaktioner op til slutdatoen er matchet, og differencen er nul, vælger du <strong>Luk kontoudtog</strong>. Det skifter fra <strong>Åben</strong> til <strong>Lukket</strong>."
+    ],
+    "after": [
+      "Hvis slutdatoen eller slutsaldoen er forkert, vælger du <strong>Ret kontoudtogets oplysninger</strong> og angiver en <strong>Begrundelse</strong>. <strong>Download original CSV</strong> giver dig den fil, du importerede."
+    ]
+  },
+  "reopen": {
+    "title": "Genåbn et lukket kontoudtog",
+    "steps": [
+      "Åbn det seneste lukkede kontoudtog for kontoen. Genåbn eventuelle senere først.",
+      "Vælg <strong>Genåbn kontoudtog</strong>, angiv en <strong>Begrundelse</strong> og bekræft. Du kan nu ændre matcher og poster i den periode.",
+      "Luk kontoudtoget igen, når det stemmer."
+    ],
+    "after": [
+      "<strong>Kontoudtogets historik</strong> gemmer, hvad der er ændret."
+    ]
+  },
+  "history": {
+    "title": "Se, hvem der ændrede en matching",
+    "steps": [
+      "Åbn kontoudtogslinjen.",
+      "Åbn <strong>Match-historik</strong>. Den viser <strong>Før</strong> og <strong>Efter</strong> for hver ændring, bruger-ID'et og tidspunktet.",
+      "Vælg <strong>Vis transaktion</strong> for at åbne en post."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kontoudtogslinje",
+        "meaning": "Én række fra bankens fil."
+      },
+      {
+        "term": "Matchet",
+        "meaning": "Linjen er knyttet til en eller flere poster i kassebogen."
+      },
+      {
+        "term": "Bogført saldo",
+        "meaning": "Det saldo, din kassebog viser på kontoudtogets slutdato."
+      },
+      {
+        "term": "Difference",
+        "meaning": "Forskellen mellem bankens slutsaldo og den bogførte saldo."
+      },
+      {
+        "term": "Lukket",
+        "meaning": "Perioden er afsluttet. Dens matcher er låst, indtil kontoudtoget genåbnes."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Når et program eller en agent beder om at ændre en matching eller et kontoudtog, godkender en person det: se <financeAgents>Xero, agenter og godkendelser</financeAgents>."
+    ]
+  }
+}

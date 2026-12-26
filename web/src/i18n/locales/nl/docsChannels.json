@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Waarvoor het dient",
     "text": [
-      "Een kanaal is een adres waarnaar je klanten schrijven: een chatbubbel op je website, je Facebook-pagina of Instagram-account, een e-mailadres, een mobiel nummer of een WhatsApp Business-nummer. Koppel het één keer, voor jezelf of voor je team, en de berichten komen in de Clients-inbox terecht, waar jij, je team en de agents die je op het kanaal zet, ze beantwoorden."
+      "Een kanaal is een adres waarnaar je klanten schrijven: een chatbubbel op je website, je Facebook-pagina of Instagram-account, een e-mailadres, een mobiel nummer, een WhatsApp Business-nummer of, op een server die daarvoor is ingesteld, Apple Messages for Business. Koppel het één keer, en de berichten komen in het Clients-postvak IN, waar jij, je team en de agents die je op het kanaal zet, ze beantwoorden."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanalen</strong> toont elk kanaal, met <strong>Kanaal toevoegen</strong> bovenaan.",
       "In het menu Clients heeft elk kanaal een eigen rij onder <strong>Inbox</strong> › <strong>Accounts</strong>, en je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>. De + naast <strong>Inbox</strong> opent ook <strong>Kanaal toevoegen</strong>.",
-      "Mobiele nummers staan onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>, en gedeelde e-mailadressen onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Open je eigen adres in de lijst met e-mailadressen om de instellingen te beheren. Alleen eigenaren en beheerders van de organisatie kunnen e-mailadressen van het team en telefoonnummers beheren."
+      "Mobiele nummers staan onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>, en gedeelde e-mailadressen onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Open je eigen adres onder E-mailadressen om de instellingen te beheren. Alleen eigenaren en beheerders van de organisatie kunnen teamadressen en telefoonnummers beheren. Zie <phoneNumbers>Telefoonnummers</phoneNumbers> en <emailAddresses>E-mailadressen en handtekeningen</emailAddresses>."
     ]
   },
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "Iedereen in het team kan een websitechat, een e-mailadres, een mobiel nummer of een WhatsApp-nummer toevoegen. Facebook en Instagram vereisen een eigenaar of beheerder van de organisatie.",
+      "Iedereen in het team kan een websitechat, een e-mailadres of een WhatsApp-nummer toevoegen. Facebook, Instagram en Apple Messages for Business vereisen een eigenaar of beheerder van de organisatie.",
       "Voor Facebook en Instagram: een Facebook-pagina die je beheert met de taak Berichten, en voor Instagram een professioneel account dat aan die pagina is gekoppeld.",
       "Voor e-mail: een adres waarmee je kunt inloggen. Eigenaren en beheerders van de organisatie kunnen ook een teampostbus toevoegen, gekoppeld onder <strong>Admin</strong> › <strong>E-mailadressen</strong>.",
-      "Voor een mobiel nummer: een nummer dat een eigenaar of beheerder van de organisatie heeft toegevoegd onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>, voor jou of voor je team.",
-      "Voor WhatsApp: een WhatsApp Business-nummer dat je kunt verifiëren wanneer je inlogt met Meta."
+      "Voor een mobiel nummer: een eigenaar of beheerder van de organisatie voegt het eerst toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>. Je kunt je eigen persoonlijke nummer toevoegen. Een teamnummer kan worden toegevoegd door iemand die het team of het kanaal van dat nummer beheert.",
+      "Voor WhatsApp: een WhatsApp Business-nummer dat je kunt verifiëren wanneer je inlogt met Meta.",
+      "Voor Apple Messages for Business: een door Apple goedgekeurd merk dat degene die je Nessie-server beheert voor je team heeft ingesteld."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Een telefoonnummer toevoegen",
     "text": [
-      "Een eigenaar of beheerder van de organisatie voegt een nummer toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Nummer toevoegen</strong>. Kies het land waar je een nummer wilt en het bedrijf dat de aanvraag doet.",
-      "Zoek het land op naam. Elk resultaat toont de vlag, de aangeboden nummertypen en pictogrammen met labels voor bellen of sms. Standaard zie je landen waar je huidige bedrijfsadres voor minstens één nummertype wordt geaccepteerd. Zet <strong>Alle landen tonen</strong> boven de lijst aan om ook landen te zien die een lokaal adres vereisen of waarvan de regels nog niet zijn bevestigd.",
-      "Als er nummers voor bellen én sms zijn, staat die optie al geselecteerd. Afhankelijk van het aanbod kun je ook alleen bellen of alleen sms kiezen. Kies vervolgens uit de beschikbare mobiele, lokale, landelijke of gratis nummers.",
-      "Controleer welk bedrijfsadres en welke documenten het land voor dit type nummer vereist. Vul het fysieke vestigingsadres in. Als een adresbewijs nodig is, voeg je dat als apart bestand toe. Een bestaand registratiedocument van hetzelfde bedrijf kun je opnieuw gebruiken als het gekozen land het accepteert.",
-      "Vóór de goedkeuring zie je onder <strong>Nummervoorbeeld</strong> maximaal drie voorbeelden. Dit reserveert geen nummers. Na eventuele goedkeuring kies je bij aankoop uit alle passende nummers die op dat moment beschikbaar zijn. Controleer het maandbedrag voordat je bevestigt.",
-      "Bellen staat in het begin uit. Om te bellen kies je afzonderlijk wie opneemt en geef je toestemming voor de gesprekskosten. Als het nummer sms kan ontvangen, kies je het team en selecteer je bij <strong>Waar moeten inkomende sms’jes naartoe?</strong> de <strong>Clients-inbox</strong> of een agent."
+      "Een eigenaar of beheerder van de organisatie voegt nummers toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Nummer toevoegen</strong>. <phoneNumbers>Telefoonnummers</phoneNumbers> legt uit hoe de aanvraag werkt, de identiteitscontrole, wie oproepen beantwoordt en wat bellen kost. Om de sms’jes van een nummer in Clients te lezen en te beantwoorden, voeg je het toe als kanaal:"
     ],
     "steps": [
       "Druk bij <strong>Kanaal toevoegen</strong> op <strong>Koppelen</strong> bij <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "De agent krijgt ze telkens als er een bericht van een klant op dit kanaal binnenkomt, gescheiden van wat de klant schreef. Nergens anders bereiken ze hem.",
       "Ze mogen maximaal 4.000 tekens lang zijn. Maak het vak leeg om ze te verwijderen.",
-      "Onder <strong>Toegang</strong> van de agent toont <strong>Clients-kanalen</strong> elk kanaal waarop hij zit en of hij daar instructies heeft."
+      "Onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent, onder <strong>Clients-kanalen</strong>, staat elk kanaal waarop hij zit en of hij daar instructies heeft."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "Een WhatsApp-nummer dat je hier koppelt, is voor gesprekken. Het wordt niet aangeboden voor Outreach-sjablonen onder <strong>Ter goedkeuring indienen</strong>.",
+      "Een WhatsApp-nummer dat je hier koppelt, is voor gesprekken. Je kunt er geen Outreach-teksten mee ter goedkeuring indienen of WhatsApp-batches mee versturen.",
       "WhatsApp-antwoorden zijn 24 uur beschikbaar na het laatste bericht van de klant. Controleer op Facebook en Instagram <strong>Antwoorden</strong> op de kanaalpagina. Daar staat wanneer mensen in je team maximaal zeven dagen kunnen antwoorden.",
       "Een agent van de websitechat leest alleen de mappen die jij hebt gekozen, wat hij elders ook mag zien.",
       "Een agent verstuurt hooguit 8 automatische antwoorden per uur en 30 per dag naar één gesprek.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Is de configuratie onderbroken, open dan het nummer en selecteer <strong>Configuratie voltooien</strong>. Zegt een bestaand kanaal <strong>Opnieuw verbinden nodig</strong>, selecteer dan <strong>Opnieuw verbinden</strong> en kies in Meta hetzelfde nummer om de geschiedenis van het kanaal te behouden.",
       "<strong>SMS.</strong> Open in <strong>Admin</strong> › <strong>Telefoonnummers</strong> het nummer en controleer de <strong>Details</strong>. Is de berichtenconfiguratie onderbroken, gebruik dan waar aangeboden <strong>Configuratie voortzetten</strong>. Heeft de provider het resultaat nog niet bevestigd, gebruik dan <strong>Status controleren</strong> voordat je opnieuw probeert. Mislukt een team-sms door onvoldoende prepaidtegoed, voeg dan tegoed toe aan het toegewezen team voordat je het opnieuw probeert.",
       "<strong>Websitechat.</strong> Open de ontwerppagina van de chat en controleer <strong>Op je website tonen</strong> onder <strong>Op je website plaatsen</strong>. Staat die aan maar kunnen bezoekers de chat nog steeds niet zien, gebruik dan <strong>Code kopiëren</strong> om te controleren of de site de insluitcode voor deze chat heeft. Open de gepubliceerde pagina en verstuur een testbericht. Controleer of het in <strong>Clients</strong> › <strong>Inbox</strong> onder het account van die chat verschijnt."
+    ]
+  },
+  "apple": {
+    "title": "Apple Messages for Business koppelen",
+    "text": [
+      "Beantwoord klanten die naar je merk schrijven in de Berichten-app van Apple. Een kaart daarvoor verschijnt onder <strong>Kanaal toevoegen</strong> voor eigenaren en beheerders van de organisatie, en alleen wanneer je Nessie-server is ingesteld voor je merk."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanalen</strong> en druk op <strong>Kanaal toevoegen</strong>.",
+      "Druk bij <strong>Apple Messages for Business</strong> op <strong>Koppelen</strong>."
+    ],
+    "after": [
+      "De klant moet eerst schrijven, vanaf je website, je app of je vermelding in Apple Kaarten. Antwoorden zijn tekst. Sluit de klant het gesprek, dan kun je pas antwoorden als hij weer schrijft. Stuur een test vanaf een echt Apple-apparaat voordat je klanten erover vertelt."
+    ]
+  },
+  "manage": {
+    "title": "Kanalen opnieuw ordenen, hernoemen en ontkoppelen",
+    "items": [
+      "<strong>Opnieuw ordenen.</strong> Sleep onder <strong>Postvak IN</strong> › <strong>Accounts</strong> in het Clients-menu een gekoppelde mailbox naar een nieuwe plek. Met het toetsenbord druk je op Spatie om hem op te pakken, verplaats je hem met de pijltjestoetsen en druk je op Spatie om hem los te laten, of op Escape om te annuleren. Dit verschijnt als je er meer dan één hebt.",
+      "<strong>Hernoemen.</strong> Open een e-mailkanaal en druk op <strong>Bewerken</strong>. De naam is wat je team in Clients ziet. Het adres verandert niet.",
+      "<strong>Ontkoppelen.</strong> Open het kanaal, druk op <strong>Kanaal ontkoppelen</strong> en bevestig. Nessie stopt met het ontvangen en versturen van berichten ervoor. Gesprekken die al in het Postvak IN staan, blijven er. De knop wordt aangeboden aan mensen die het kanaal mogen ontkoppelen.",
+      "Om een websitechat niet meer te tonen, zet je <strong>Tonen op je website</strong> uit op de ontwerppagina ervan."
     ]
   }
 }

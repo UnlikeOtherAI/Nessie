@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs izlemsiet, ko AI maksā uzņēmumā Juniper Studio, izdomātā dizaina studijā. Beigās divi dārgākie modeļu līmeņi būs pieejami tikai administratoriem, viens aģents strādās ar līmeni, ko izvēlējāties, jūs zināsiet, kas ierobežo izdevumus, un zināsiet, kur redzēt, ko izmantoja.",
+      "Nessie nav budžeta, kas aptur darbu pie jūsu iestatītās summas. Kredīti tiek apmaksāti iepriekš, un darbs, kam tie vajadzīgi, apstājas, kad tie beidzas."
+    ],
+    "items": [
+      "Jūs esat organizācijas īpašnieks vai viens no tās administratoriem un pārvaldāt tās norēķinus. Skatiet <whoBills>Kurš var redzēt norēķinus</whoBills>.",
+      "Norēķini organizācijai ir iestatīti. Skatiet <setUp>Norēķinu iestatīšana</setUp>.",
+      "Viens aģents, lai izmēģinātu līmeni. Skatiet <firstAgent>Izveidojiet pirmo aģentu un dodiet tam darbu</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Salīdziniet, cik maksā līmeņi",
+    "steps": [
+      "Kreisajā joslā izvēlieties <strong>Admin</strong>, tad <strong>AI modeļi</strong>. Atrodiet <strong>Līmeņi, no kuriem cilvēki izvēlas</strong>, kur uzskaitīti līmeņi no <strong>Zema</strong> līdz <strong>Ultra</strong>.",
+      "Izlasiet katras rindas rindiņu, kurā parādīts, cik atbilžu vai garāku darbu nodrošina noteikts kredītu skaits. Augstāks līmenis nodrošina mazāk tādu."
+    ],
+    "after": [
+      "Skaitļi ir aplēses, kas balstītas uz pašreizējām modeļu cenām, nevis piedāvājums. Līmenis, kas rāda <strong>Šeit nav piedāvāts.</strong>, nav izvēlams, un to var ignorēt tālāk."
+    ]
+  },
+  "limit": {
+    "title": "2. Dārgākos līmeņus atstājiet administratoriem",
+    "steps": [
+      "<strong>Max</strong> rindas beigās, zem <strong>Organizācija</strong>, izvēlieties <strong>Tikai administratori</strong>.",
+      "Tāpat rīkojieties rindā <strong>Ultra</strong>. Katra izmaiņa saglabājas, tiklīdz to izvēlaties."
+    ],
+    "after": [
+      "Tagad tikai administratori var aģentam izvēlēties <strong>Max</strong> vai <strong>Ultra</strong>. Ikviens, kas jau varēja sarunāties ar aģentu, joprojām var."
+    ]
+  },
+  "agent": {
+    "title": "3. Izvēlieties līmeni vienam aģentam",
+    "steps": [
+      "Izvēlieties <strong>Admin</strong>, tad <strong>Aģenti</strong>, un uzspiediet savam aģentam. Tas atveras cilnē <strong>Par</strong>.",
+      "Sadaļā <strong>Modelis</strong> izvēlieties <strong>Vidēja</strong>, kas der vairumam darbu. Izvēle saglabājas, un aģents to izmanto no nākamās darbības."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Iestatiet, kas ierobežo izdevumus",
+    "steps": [
+      "Izvēlieties <strong>Admin</strong>, tad <strong>Lietojums un norēķini</strong>. Atveras <strong>Kredīti un norēķini</strong>. Izlasiet <strong>Kredītu atlikums</strong>: tas ir, ko darbs var izmantot, pirms tas apstājas.",
+      "Izlasiet rindiņu zem <strong>Iegādāties kredītus</strong> un <strong>Automātiska papildināšana</strong>, kurā teikts, vai automātiskā papildināšana ir ieslēgta. Atstājiet to izslēgtu, lai nekas nepievienotu kredītus bez jums."
+    ],
+    "after": [
+      "Ja vēlāk ieslēgsiet automātisko papildināšanu, katrā izvēles variantā būs norādīts, cik daudz tas var pievienot mēnesī maksimāli."
+    ]
+  },
+  "usage": {
+    "title": "5. Atrodiet, ko izmantoja",
+    "steps": [
+      "Lapā <strong>Kredīti un norēķini</strong> izlasiet <strong>Līdz šim rēķins</strong>, lai redzētu šā perioda maksas.",
+      "Nospiediet <strong>Skatīt norēķinu ciklus</strong>, tad mēnesim <strong>Skatīt ciklu</strong>. <strong>Lietojuma maksas</strong> uzskaita, kas patērēja kredītus."
+    ],
+    "after": [
+      "Jaunai organizācijai vēl var nebūt cikla. Lapā tad būs rakstīts <strong>Norēķinu cikli vēl nav pieejami.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādā",
+    "text": [
+      "Lapā <strong>AI modeļi</strong> rindas <strong>Max</strong> un <strong>Ultra</strong> rāda <strong>Tikai administratori</strong>, bet jūsu aģenta <strong>Modelis</strong> rāda <strong>Vidēja</strong>."
+    ],
+    "items": [
+      "Jūs nevarat mainīt to, kurš drīkst izvēlēties līmeni: tikai organizācijas īpašnieki un administratori var iestatīt kolonnu <strong>Organizācija</strong>. Skatiet <access>Kurš var izvēlēties līmeni</access>.",
+      "<strong>Iegādāties kredītus</strong> un <strong>Automātiska papildināšana</strong> nevar nospiest, vai arī lapa jums nav redzama: jautājiet personai, kas pārvalda norēķinus. Skatiet <whoBills>Kurš var redzēt norēķinus</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<budgets>Kredītu budžeti</budgets> izskaidro, ko rāda vecāks budžets un kāpēc tas darbu neaptur.",
+      "<topUp>Iegādājieties kredītus vai iestatiet automātisko papildināšanu</topUp>.",
+      "<levels>Modeļu līmeņi</levels> un <thinking>Domāšana</thinking> izskaidro, ko maina katra izvēle.",
+      "<ownModel>Palaidiet aģentu modelim savā datorā</ownModel>, kas neizmanto organizācijas kredītus."
+    ]
+  }
+}

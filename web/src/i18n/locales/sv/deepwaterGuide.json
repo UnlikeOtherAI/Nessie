@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater undersöker en fråga på det öppna webben och skriver en rapport med sina källor. Använd det när en fråga kräver mer läsning än ett snabbt svar i en konversation. Du godkänner vad det ska undersöka innan researchen startar, och rapporten sparas i Dokument.",
+  "sections": {
+    "find": {
+      "title": "Så hittar du det",
+      "items": [
+        "I en konversation eller en svarstråd, tryck på knappen <strong>Research med DeepWater</strong> bredvid meddelanderutan. Allt du har skrivit blir frågan, och resultatet kommer tillbaka till den konversationen.",
+        "Öppna <strong>Dokument</strong> och välj <strong>Research</strong> för att se all research du får se, nyast först. <strong>Ny research</strong> där skickar resultatet till din konversation med din <assistant>personliga assistent</assistant>. Posten <strong>Research</strong> visas medan DeepWater är på för ditt team.",
+        "I appar för telefon, öppna menyn över sådant du kan lägga till i ett meddelande och välj <strong>Research med DeepWater</strong>, eller öppna <strong>Dokument</strong> och välj <strong>Research</strong>."
+      ],
+      "after": [
+        "Gäster i ett team har inte knappen Research."
+      ]
+    },
+    "before": {
+      "title": "Innan du börjar",
+      "text": [
+        "DeepWater är avstängt tills en teamägare eller administratör slår på det för teamet. Om det är avstängt eller behöver uppdateras öppnas knappen Research ändå och säger det."
+      ],
+      "steps": [
+        "Öppna <strong>Apps</strong> och välj <strong>DeepWater-research</strong>.",
+        "Tryck på <strong>Slå på DeepWater</strong>. Om teamet redan har en äldre version, tryck på <strong>Uppdatera DeepWater</strong>."
+      ],
+      "after": [
+        "Om sidan säger att DeepWater inte är inställt på den här Nessie-servern, måste den som driver servern slutföra det först. Om Nessie säger att din inloggning inte är kopplad, tryck på <strong>Logga in igen</strong> och använd ditt organisationskonto.",
+        "<strong>Slå av DeepWater</strong> stoppar alla i teamet från att starta research och tar bort agenternas researchverktyg. Färdiga rapporter finns kvar i Dokument. Medan en research fortfarande är öppen kan DeepWater inte stängas av eller uppdateras: låt den bli klar eller avbryt den."
+      ]
+    },
+    "brief": {
+      "title": "Godkänn underlaget",
+      "steps": [
+        "Tryck på knappen Research, eller <strong>Ny research</strong>.",
+        "Under <strong>Vad vill du researcha?</strong>, skriv din fråga. Under <strong>Bakgrund</strong> kan du lägga till vem rapporten är till för, vad du redan vet och vad som ska utelämnas.",
+        "Tryck på <strong>Planera med DeepWater</strong>. Forskningsplaneraren svarar med frågor och en första plan.",
+        "Svara i svarsrutan och tryck på <strong>Skicka</strong>, eller tryck på Ctrl+Enter (⌘+Enter på en Mac). <strong>Föreslå ett annat upplägg</strong> ber planeraren om en annan plan.",
+        "Kontrollera pelarna och inställningarna, och starta sedan researchen."
+      ],
+      "after": [
+        "Ingenting researchas förrän du startar. Ett underlag du inte har startat är privat för dig. En fråga är från 3 till 20 000 tecken och bakgrunden upp till 50 000. Om din text verkar innehålla ett lösenord eller en nyckel, ber Nessie dig ta bort det."
+      ]
+    },
+    "pillars": {
+      "title": "Redigera pelarna",
+      "text": [
+        "Pelarna är de delar av frågan som researchen täcker. Varje pelare blir ett kapitel i rapporten."
+      ],
+      "items": [
+        "Klicka på en pelare för att skriva om den.",
+        "Använd pilarna för att flytta en pelare upp eller ned, och krysset för att ta bort den.",
+        "Tryck på <strong>Lägg till pelare</strong> för att skriva din egen. Ett underlag rymmer upp till 60 pelare på under 500 tecken vardera.",
+        "Dina ändringar skickas med ditt nästa svar, eller när du startar. Tills dess är de markerade <strong>Ej skickat ännu</strong>, och <strong>Ångra</strong> tar tillbaka dem."
+      ],
+      "after": [
+        "<strong>Jämför forskningsplaner</strong> visar <strong>Arbetsplanen</strong> bredvid en <strong>Studie med ett enda avsnitt</strong> och ett <strong>Alternativt datumintervall</strong>. Välj en för att redigera den."
+      ]
+    },
+    "settings": {
+      "title": "Välj djup, längd och språk",
+      "text": [
+        "Planeraren föreslår varje inställning. En inställning du ändrar markeras <strong>Ditt val</strong>; <strong>Låt DeepWater välja</strong> ger tillbaka den. Planeraren kan fortfarande ändra ditt val och förklarar varför."
+      ],
+      "terms": [
+        {
+          "term": "Hur grundlig",
+          "meaning": "Hur mycket research som görs: <strong>Ljus</strong> (en snabb orientering), <strong>Standard</strong> (balanserad täckning för de flesta frågor), <strong>Djup</strong> (bredare läsning och mer kontroll) eller <strong>Tung</strong> (den bredaste researchen)."
+        },
+        {
+          "term": "Rapportens detaljnivå",
+          "meaning": "Hur mycket varje kapitel säger: <strong>Kort</strong>, <strong>Standard</strong>, <strong>Detaljerad</strong>, <strong>Uttömmande</strong> eller <strong>Avhandling</strong>. Avhandling lägger till längre sammanställning och en genomgång av underlaget, så det kan ta längre tid. Den har ingen fast längd."
+        },
+        {
+          "term": "Rapportens språk",
+          "meaning": "Språket rapporten skrivs på."
+        },
+        {
+          "term": "Källspråk",
+          "meaning": "Under <strong>Avancerade inställningar</strong>. Engelska källor söks alltid; lägg till andra språk för att söka där också. Detta ändrar inte rapportens språk."
+        },
+        {
+          "term": "Källsökning",
+          "meaning": "Under <strong>Avancerade inställningar</strong>. <strong>Standard</strong>, eller <strong>Premium</strong>, som läser fler resultat för varje sökning."
+        },
+        {
+          "term": "Källor från",
+          "meaning": "Under <strong>Avancerade inställningar</strong>. Hur nya källorna måste vara: <strong>Vilken tid som helst</strong>, eller det senaste dygnet, veckan, månaden eller året."
+        },
+        {
+          "term": "Skrivstil",
+          "meaning": "Under <strong>Avancerade inställningar</strong>. <strong>Standard</strong>, <strong>Vetenskaplig</strong>, <strong>Litterär</strong>, <strong>Nyhetsveckan</strong>, <strong>Oformaterat</strong>, <strong>Berättande</strong>, <strong>Förklarande</strong> eller <strong>Executive</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Starta researchen",
+      "steps": [
+        "Under <strong>Rapportformat</strong>, välj <strong>Fullständig rapport</strong> eller <strong>Bara sammanfattning</strong>. Bara sammanfattning skriver inte den slutliga rapporten.",
+        "Låt <strong>Publicera på research.deepwater.live</strong> vara av om inte vem som helst med länken ska kunna läsa den färdiga rapporten.",
+        "Tryck på <strong>Starta fullständig rapport</strong> eller <strong>Starta sammanfattning</strong>."
+      ],
+      "after": [
+        "Start är otillgänglig medan planeraren svarar eller om underlaget saknar pelare; raden under knappen säger varför. Nessie visar inget pris för research. Om din organisation inte har tillräckligt med poäng, säger ett meddelande det."
+      ]
+    },
+    "follow": {
+      "title": "Följ framstegen",
+      "text": [
+        "Ett researchkort visas i konversationen och uppdateras allt eftersom arbetet fortskrider, så att du kan lämna sidan. Det visar stegen, källorna som hittats hittills och hur länge researchen har pågått. Tryck på <strong>Visa underlag</strong> för att se vad som överenskommits.",
+        "När en sammanfattning är klar före den fullständiga rapporten, tryck på <strong>Öppna sammanfattning</strong> medan resten fortsätter. När researchen är klar svarar Nessie under kortet och skickar en avisering."
+      ]
+    },
+    "read": {
+      "title": "Läs rapporten och kontrollera dess källor",
+      "steps": [
+        "Tryck på <strong>Öppna den fullständiga rapporten i Dokument</strong>. För en research med bara sammanfattning, öppna sammanfattningen.",
+        "På en dator, håll muspekaren över ett stycke för att se dess källor bredvid rapporten, och klicka för att behålla dem där. På en telefon eller ett smalt fönster, tryck på ett stycke eller ett referensnummer.",
+        "Öppna en källas adress för att kontrollera vad den säger. <strong>Söker</strong>, med ett antal, ovanför rapporten listar alla."
+      ],
+      "after": [
+        "En rapport som startats i en projektkanal sparas i projektets <documents>Dokument</documents>. En som startats i ett direktmeddelande, med din personliga assistent eller från <strong>Dokument</strong> → <strong>Research</strong> sparas i <strong>Mina dokument</strong>."
+      ]
+    },
+    "download": {
+      "title": "Ladda ner eller kopiera rapporten",
+      "text": [
+        "Researchkortet, dess rad under <strong>Research</strong> och svaret som meddelar resultatet erbjuder samma knappar."
+      ],
+      "items": [
+        "<strong>Ladda ner rapport (.md)</strong>, eller <strong>Ladda ner sammanfattning (.md)</strong>, sparar texten precis som DeepWater skrev den.",
+        "<strong>Ladda ner källor (.csv)</strong> sparar listan över källor som en kalkylfil.",
+        "<strong>Kopiera markdown</strong> kopierar rapporten. Om din webbläsare inte tillåter det visas texten markerad för dig att kopiera.",
+        "<strong>Öppna på research.deepwater.live</strong> visas om du publicerade rapporten."
+      ]
+    },
+    "retry": {
+      "title": "När ett resultat inte sparas eller en research inte blir klar",
+      "items": [
+        "Om rapporten är klar men inte kunde sparas i Dokument, säger kortet varför. Tryck på <strong>Försök importera igen</strong>. Det sparar det befintliga resultatet och upprepar inte researchen. Endast personen som begärde researchen kan göra detta.",
+        "Om behörigheten för researchen inte längre gäller, tryck på <strong>Ny research</strong> och godkänn ett nytt underlag.",
+        "Om en research visar <strong>Avslutades inte</strong>, tryck på <strong>Börja om</strong> för att öppna ett nytt underlag med samma fråga."
+      ]
+    },
+    "cancel": {
+      "title": "Avbryt en research",
+      "steps": [
+        "Öppna researchen med <strong>Visa underlag</strong> eller <strong>Fortsätt underlaget</strong>.",
+        "Tryck på <strong>Ta bort underlag</strong> innan den har startat, eller på <strong>Avbryt research</strong> när den körs.",
+        "Bekräfta med <strong>Ta bort</strong> eller <strong>Stoppa research</strong>."
+      ],
+      "after": [
+        "Det tar en stund att stoppa, och kortet visar <strong>Avbrutet</strong> när det har skett. En stoppad research kan inte återupptas. En teamägare eller administratör kan också avbryta en öppen research från DeepWater-sidan under <strong>Apps</strong> när den blockerar en ändring där."
+      ]
+    },
+    "words": {
+      "title": "Vad orden betyder",
+      "terms": [
+        {
+          "term": "Godkänna underlaget",
+          "meaning": "Du, eller en agent, och planeraren bestämmer fortfarande vad som ska undersökas."
+        },
+        {
+          "term": "Startar och Pågår",
+          "meaning": "Researchen har startat och körs. Medan den körs kan etiketten visa vilket steg den är på, till exempel <strong>Söker</strong>."
+        },
+        {
+          "term": "Förberedelse, Sök, Research, Sammanställ sammanfattning, Sammanställ slutrapport",
+          "meaning": "Stegen i en pågående research. Varje steg är väntande, pågår, klart, misslyckat, stoppat eller hoppat över."
+        },
+        {
+          "term": "Avslutad",
+          "meaning": "Resultatet är klart."
+        },
+        {
+          "term": "Avslutades inte",
+          "meaning": "Researchen avslutades utan att bli klar."
+        },
+        {
+          "term": "Avbrutet",
+          "meaning": "Någon stoppade den."
+        }
+      ]
+    },
+    "good": {
+      "title": "Bra att veta",
+      "items": [
+        "En agent som har fått tillgång till DeepWater kan godkänna ett underlag och starta research åt dig. Dess research är privat för de personer som kan se konversationen och kan inte publiceras. Du kan läsa dess underlag och avbryta den.",
+        "När en research har startat kan andra i konversationen följa den bara om de får se det som den byggdes på. Den som inte får det ser att den är dold.",
+        "Varje team har sin egen research. När du byter team visas teamets research.",
+        "En rapport skrivs utifrån det DeepWater hittade. Kontrollera källorna innan du agerar på den."
+      ]
+    }
+  }
+}

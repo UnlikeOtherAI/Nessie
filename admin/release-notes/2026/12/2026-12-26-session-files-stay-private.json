@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents wait for a coding session's tests instead of searching the computer",
+  "changes": [
+    "When a coding session is waiting for its own tests, the agent that runs the ticket now reads the session again later. It used to look for the test output in the files of the computer the session runs on."
+  ]
+}

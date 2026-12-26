@@ -8,7 +8,7 @@
     "items": [
       "Åbn Arbejde under Dev, og vælg Arbejdsgange. Start med en skabelon eller et tomt lærred. Tryk på et trin for at redigere det. Gem kladden, og udgiv en version. Rediger sagens plan under dens afhængigheder.",
       "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
-      "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Dine T3 Code-sessioner står under <strong>T3 Sessions</strong> efter dem; tryk på den for at åbne eller lukke listen.",
+      "Dev-menuen har seks sider, <strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter <strong>Kræver dig</strong> og <strong>Tickets i gang</strong> med én række pr. ticket. Dine T3 Code-sessioner står under <strong>T3 Sessions</strong> efter dem; tryk på den for at åbne eller lukke listen.",
       "På en telefon åbner Dev på sin menu. Vælg <strong>Arbejde</strong> eller et ticket derfra.",
       "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst. <strong>Overvågning</strong> viser en graf over brugen af processor og grafikkort de seneste 60 sekunder; i telefon- og tabletapps kan du røre ved grafen for at aflæse et bestemt tidspunkt."
     ]
@@ -89,7 +89,7 @@
       "<strong>Dine computere:</strong> dit eget arbejde kommer først. De tager kun teamets tickets, når du låner dem ud.",
       "<strong>Delt med dig:</strong> andres computere, du må bruge."
     ],
-    "columns": "Et grønt ikon viser, at computeren er online. Hver række viser, hvor mange <strong>Kodesessioner</strong> der kører ud af, hvor mange maskinen tillader (<strong>4 af 6 i brug</strong>), og derunder <strong>Tager arbejde</strong> eller hvorfor ikke; om <strong>Builds</strong> må køre; og dens <strong>Belastning</strong>, CPU og hukommelse. Belastningen aflæses, mens siden er åben; <strong>Ingen aflæsning</strong> betyder, at maskinen ikke har rapporteret de sidste 30 sekunder, ofte fordi den er offline. Vælg <strong>Live-belastning</strong> for live-aflæsninger af alle maskiner.",
+    "columns": "Et grønt ikon betyder, at computeren er online. Hver række viser, hvor mange <strong>Kodesessioner</strong> der kører ud af det antal, maskinen tillader (<strong>4 af 6 i brug</strong>), og under det <strong>Tager arbejde</strong> eller hvorfor ikke; om <strong>Builds</strong> må køre; og dens <strong>Belastning</strong>, CPU og hukommelse. Belastningen læses, mens siden er åben; <strong>Ingen aflæsning</strong> betyder, at maskinen ikke har meldt sig inden for de sidste 30 sekunder, ofte fordi den er offline. Vælg <strong>Live-belastning</strong> for de levende aflæsninger af alle maskiner, eller <strong>Builds</strong> for teamets builds.",
     "t3": "Afsnittet <strong>T3 Code</strong> nederst viser de T3 Code-forbindelser, Dev bruger, om hver er <strong>Forbundet</strong>, og den computer, den <strong>Kører på</strong>.",
     "figure": {
       "alt": "Devs side Maskiner: teammaskiner, dine computere og computere delt med dig, hver med kodesessioner i brug, builds og belastning, og derefter T3 Code-forbindelserne.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i telefonapps",
-    "intro": "I telefonapps skal du åbne <strong>Mere</strong> og vælge <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, derefter tickets, der har brug for dig, og tickets i gang), og du kan trække ned på en hvilken som helst skærm for at læse den igen.",
+    "intro": "I telefonappene åbner du <strong>Mere</strong> og vælger <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter tickets der kræver dig og tickets i gang), og du kan trække ned på en vilkårlig skærm for at læse den igen.",
     "items": [
       "<strong>Arbejde</strong>: skift mellem <strong>I gang</strong> og <strong>Færdig</strong>, og åbn et ticket.",
       "Et ticket: læs dets fase, dets kodesessioner og <strong>Hvad der skete</strong>, og vælg platformen eller maskinen under <strong>Hvor det kører</strong>. Når en session venter på dig, så tryk på <strong>Svar i T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Åbn <strong>Dev → DeepTest</strong> for at læse en eksempelrapport og afprøve identitetskontrollen og aftalen med eksempeldata.",
-    "access": "Åbn derefter <strong>Adgang</strong> for at se eksempelaftalen og din simulerede identitetsstatus. Listen over personer vises, når der er et sikkerhedsprojekt på denne fane."
+    "preview": "Åbn <strong>Dev → DeepTest</strong> for at få koden i et repository gennemgået for sikkerhedssvagheder. Før din første gennemgang bekræfter du din identitet, og din organisation underskriver DeepTest-aftalen.",
+    "access": "<deepTest>Kør en sikkerhedsgennemgang af et repository</deepTest> forklarer hvert trin, hvordan man læser resultaterne, og hvem der kan se dem."
+  },
+  "dashboard": {
+    "title": "Følg en computers belastning og kontokvoter",
+    "steps": [
+      "Åbn <strong>Dev → Maskiner</strong>, og vælg <strong>Live-belastning</strong> for alle maskiner, eller åbn én maskine og vælg <strong>Overvågning</strong>.",
+      "Vælg en layout: <strong>Målere</strong>, <strong>Søjler</strong> eller <strong>Historik</strong>. Dit valg huskes på enheden.",
+      "Læs <strong>CPU</strong>, <strong>GPU</strong>, <strong>Hukommelse</strong>, <strong>Disk</strong> og <strong>VRAM</strong> med de seneste 60 sekunders historik. <strong>Top-processer</strong> viser, hvad der bruger maskinen, med den fulde tabel på maskinens egen side.",
+      "Læs <strong>Kontokvoter</strong> for abonnementsgrænserne i de kodeapps, der er logget ind på dine computere, herunder Claude Code, Codex, Kimi, Grok-webstedet, Grok Build, Cursor, Antigravity og OpenCode Go. Den ugentlige kvote vises først, med tidspunktet for nulstilling."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Aflæsninger kommer ind."
+      },
+      {
+        "term": "Forbinder …",
+        "meaning": "Nessie henter aflæsningerne."
+      },
+      {
+        "term": "Svarer ikke",
+        "meaning": "Computeren svarer ikke."
+      },
+      {
+        "term": "Venter på systemaflæsninger",
+        "meaning": "Computeren er forbundet, men har ikke sendt aflæsninger endnu."
+      },
+      {
+        "term": "Seneste aflæsning",
+        "meaning": "Tallene er gamle. De stammer fra den sidste rapport, der blev modtaget."
+      },
+      {
+        "term": "Kunne ikke hente aflæsninger",
+        "meaning": "Nessie kunne ikke hente aflæsningerne."
+      }
+    ],
+    "after": [
+      "Kun den person, der forbandt en computer, kan se dens kontokvoter. En konto, der er logget ind på flere computere, vises én gang og lægges ikke sammen. Aflæsninger indsamles kun, mens nogen ser på dem. For Grok-webstedets grænser åbnes SysMon-appen på den computer, og du logger ind på Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Læs, hvad et build laver",
+    "text": [
+      "Hvert build viser <strong>Forløbet</strong>, <strong>Reserveret</strong>, <strong>Trin</strong> og <strong>Seneste aktivitet</strong> med et af disse ord. <strong>Spørg din assistent</strong> åbner en samtale med din personlige assistent om buildet og lader den køre videre."
+    ],
+    "terms": [
+      {
+        "term": "Venter",
+        "meaning": "Buildet er ikke startet."
+      },
+      {
+        "term": "Kan ikke starte",
+        "meaning": "Alle forhindringer, der er meldt for det, er varige, så det hjælper ikke at vente."
+      },
+      {
+        "term": "Kører",
+        "meaning": "Buildet arbejder."
+      },
+      {
+        "term": "Stille",
+        "meaning": "Buildet kører og har ikke skrevet noget i et stykke tid."
+      },
+      {
+        "term": "Ser ud til at være gået i stå",
+        "meaning": "Builderella melder ingen output, og i mindst et minut har processoren og hukommelsen næsten ikke ændret sig."
+      },
+      {
+        "term": "Forbrug ukendt",
+        "meaning": "Der findes ingen aflæsning af, hvor meget buildet bruger."
+      },
+      {
+        "term": "Over sin andel",
+        "meaning": "Buildet bruger mere, end det reserverede. Grænser er vejledende, så builds kan gøre det."
+      },
+      {
+        "term": "Ingen rapport",
+        "meaning": "Maskinen, der kører det, er holdt op med at rapportere. Buildet kan stadig køre."
+      },
+      {
+        "term": "Stopper",
+        "meaning": "Nessie venter på, at Builderella bekræfter oprydningen og frigiver det, buildet havde."
+      },
+      {
+        "term": "Stoppet",
+        "meaning": "Buildet blev stoppet."
+      },
+      {
+        "term": "Færdig",
+        "meaning": "Buildet er afsluttet."
+      },
+      {
+        "term": "Kontrollerer oprydning",
+        "meaning": "Buildet er afsluttet, og dets oprydning kontrolleres."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Stop et build, eller forlad et delt build",
+    "text": [
+      "Knapperne vises kun, når du har kontrollen over buildet."
+    ],
+    "steps": [
+      "Åbn buildet.",
+      "Vælg <strong>Stop build</strong> for et kørende build, <strong>Fjern fra kø</strong> for et der venter, eller <strong>Forlad delt build</strong> for et, som andre også venter på.",
+      "Læs bekræftelsen. For et build, der er startet, sæt flueben ved <strong>Jeg forstår, at arbejde stadig kan være i gang.</strong>",
+      "Bekræft, eller vælg <strong>Lad det køre</strong>, hvis du ombestemmer dig."
+    ],
+    "after": [
+      "Ressourcer forbliver reserveret, indtil oprydningen er bekræftet. Hvis du forlader et delt build, kan det fortsætte med at køre: andre kan stadig bruge det, og Builderella stopper det kun, hvis du var den sidste. Hvis Nessie siger, at stoppet ikke er bekræftet, så tjek Builderella, før du prøver igen."
+    ]
+  },
+  "failingCi": {
+    "title": "Følg fejlende tjek på dine repositories",
+    "text": [
+      "<strong>Fejlende CI</strong> viser pull requests med fejlende tjek i de repositories, du vælger. Den læser dem gennem teamets GitHub-forbindelse, ikke gennem dine computere."
+    ],
+    "steps": [
+      "Åbn <strong>Dev → Fejlende CI</strong>. Hvis GitHub ikke er forbundet, vælg <strong>Administrer GitHub-forbindelse</strong>.",
+      "Vælg <strong>Vælg repositories</strong>, find hvert med <strong>Søg i GitHub-repositories</strong>, vælg det, og vælg <strong>Færdig</strong>. Kun valgte repositories tjekkes.",
+      "Sæt <strong>Pull requests pr. repository</strong> (3 til at begynde med, fra 1 til 20).",
+      "Vælg <strong>Sortér efter</strong>: <strong>Senest opdateret først</strong>, <strong>Ældste opdatering først</strong> eller <strong>Repositorynavn</strong>.",
+      "Vælg <strong>Opdater</strong> for at læse tjekkene igen."
+    ],
+    "after": [
+      "Valget af repositories, grænsen og sorteringen gemmes på den enhed, du bruger. Hvis nogle resultater ikke kunne læses, siger siden, at listen måske er ufuldstændig, og rapporterer dem ikke som bestået."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Godkend, at T3 må køre på en computer, og importér T3-historik",
+    "text": [
+      "Disse trin gælder for Windows-computere, fra en computers fane <strong>Sessioner</strong>. Anmodningerne kommer fra Nessie Computer på maskinen, så intet vises, før den tilbyder en."
+    ],
+    "steps": [
+      "Åbn computeren, vælg <strong>Sessioner</strong>, og vælg <strong>T3-kørselstilladelse</strong>.",
+      "Under <strong>Tillad T3 at køre på denne computer</strong> vælges <strong>Gennemgå anmodning</strong> ved en tilgængelig anmodning.",
+      "Bekræft anmodningen i den beskyttede Nessie Computer-dialog på computeren, og opdater derefter siden.",
+      "Indtast login-koden, og vælg <strong>Godkend for dette team</strong>. Tilladelsen gælder op til 24 timer. <strong>Tilbagekald tilladelse</strong> afslutter den og fortryder ikke arbejde, der allerede er kørt.",
+      "For at hente tidligere T3-sessioner vælger computerens ejer <strong>Importér T3-historik</strong>, derefter <strong>Anmod om tilladelse</strong> for en kilde, computeren tilbyder, derefter <strong>Gennemgå tilladelse</strong> og godkender med login-koden. Derefter sendes anmodningen <strong>Importér gemt T3-historik</strong>, og den bekræftes i Nessie Computer."
+    ],
+    "after": [
+      "Hvis siden siger, at ingen aktuel anmodning er tilgængelig, så åbn Nessie Computer på computeren og tjek, at dens beskyttede tjeneste er forbundet. Hvis den siger, at computeren ikke har tilbudt en gemt T3-kilde, er der ingen historik at importere. Tilbagekaldelse af en importtilladelse sletter ikke historik, der allerede er kopieret."
+    ]
   }
 }

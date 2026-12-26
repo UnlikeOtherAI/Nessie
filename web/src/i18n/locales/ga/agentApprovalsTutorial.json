@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Ceadóidh tú do ghníomhaire caife ríomhphost a scríobh chuig custaiméir nach seolfar ach nuair a deir tú go bhfuil sé ceart. Ceadóidh tú ceann amháin agus diúltóidh tú do cheann eile, agus gheobhaidh tú an dá chinneadh sa loga iniúchta. Iarrann Nessie ceadú roimh gach ríomhphost a scríobhann gníomhaire ón seoladh féin. Cumasaíonn tú an cumas sin, agus níl aon socrú ceadaithe ar leith le roghnú."
+    ],
+    "items": [
+      "Bí agat gníomhaire a chruthaigh tú. Úsáideann an tutorial seo Menu writer ó <firstAgent>Cruthaigh do chéad ghníomhaire</firstAgent>.",
+      "Ní mór ríomhphost a bheith socraithe ar do Nessie. Mura bhfuil, deir <email>socruithe ríomhphoist</email> an ghníomhaire <strong>Níl ríomhphost ar fáil anseo go fóill.</strong>",
+      "Ní mór duit a bheith ina úinéir nó ina riarthóir eagraíochta chun an loga iniúchta sa chéim dheireanach a léamh. Féach <roles>leibhéil rochtana</roles>.",
+      "Bí agat seoladh ríomhphoist pearsanta le seasamh don custaiméir."
+    ]
+  },
+  "allow": {
+    "title": "1. Ceadaigh don ghníomhaire ríomhphost a scríobh",
+    "steps": [
+      "Oscail <strong>Admin</strong>, ansin <strong>Gníomhairí</strong>, roghnaigh <strong>Comhroinnte</strong> agus roghnaigh Menu writer. Roghnaigh <strong>Ardchéimnithe</strong>, ansin <strong>Rochtain</strong>, agus téigh go <strong>Ríomhphost</strong>. Feiceann tú seoladh ríomhphoist an ghníomhaire.",
+      "Cas <strong>Glac ríomhphost</strong> ar. Is féidir le baill do fhoirne scríobh chuig an ngníomhaire anois, agus beidh an lasc eile ar fáil.",
+      "Cas <strong>Is féidir ríomhphoist a scríobh duit le seoladh</strong> ar. Faoi, léann tú <strong>Brúann tú Seol ar gach ceann.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Iarr ríomhphost agus ceadaigh é",
+    "steps": [
+      "Ag barr leathanach an ghníomhaire, brúigh <strong>Oscail comhrá</strong>. Seol seo, ag cur do sheoladh féin in ionad [your address]: “Seol ríomhphost chuig [your address] leis an ábhar Do ord cátaráth. Abair go seachadfaimid 20 lón Dé hAoine ag 12:00, agus sínigh é ón gcaife.”",
+      "Fan leis an gcárta dar teideal <strong>Ríomhphost le seoladh</strong>. Léigh cé chuige a théann sé, an t-ábhar agus an teachtaireacht. Níl aon rud seolta fós.",
+      "Brúigh <strong>Seol ríomhphost</strong>. Dúnann an cárta, leanann Menu writer ar aghaidh agus téann an ríomhphost chuig do sheoladh."
+    ],
+    "after": [
+      "Imíonn cárta nach bhfreagraíonn duine ar bith tar éis 30 nóiméad, agus ní sheoltar aon rud."
+    ]
+  },
+  "decline": {
+    "title": "3. Diúltaigh do cheann amháin",
+    "steps": [
+      "Sa chomhrá céanna, seol: “Seol ríomhphost arís chuig an seoladh céanna chun a rá go bhfuil seachadadh saor in aisce as seo amach.” Tagann cárta nua <strong>Ríomhphost le seoladh</strong> chun cinn.",
+      "Brúigh <strong>Cealaigh</strong>. Dúnann an cárta agus ní sheoltar an ríomhphost. Chun teachtaireacht eile a fháil, inis do Menu writer cad is gá a athrú."
+    ]
+  },
+  "history": {
+    "title": "4. Faigh do chinntí",
+    "text": [
+      "Ní fhanann an cárta sa chomhrá tar éis duit freagra a thabhairt air. Coinníonn an loga iniúchta an taifead."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong>, ansin <strong>Slándáil</strong>, ansin <strong>Loga iniúchta</strong>. Ní mór duit a bheith ina úinéir nó ina riarthóir eagraíochta chuige seo.",
+      "Aimsigh na hiontrálacha <strong>Ceadú faofa</strong> agus <strong>Ceadú diúltaithe</strong>. Is féidir an liosta a chúngú le <strong>Cad é</strong>. Brúigh iontráil chun a fheiceáil cé a rinne an cinneadh agus cathain."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tá tú críochnaithe nuair a bhíonn an chéad ríomhphost i do bhosca isteach, nuair nach dtagann an dara ceann riamh agus nuair a thaispeánann an loga iniúchta an dá chinneadh. Mura dtagann aon chárta, seiceáil na nithe seo."
+    ],
+    "items": [
+      "Deir an gníomhaire nach féidir leis ríomhphost a sheoladh. Seiceáil go bhfuil <strong>Glac ríomhphost</strong> agus <strong>Is féidir ríomhphoist a scríobh duit le seoladh</strong> ar siúl araon. Féach <email>a sheoladh ríomhphoist</email>.",
+      "Níor chruthaigh tú an gníomhaire. Is don úinéir a bhaineann an cárta le freagairt. Féach <ownership>cé atá in ann gníomhaire a athrú</ownership>."
+    ]
+  },
+  "next": {
+    "title": "An chéad rud eile",
+    "items": [
+      "<cards>Freagair an rud a iarrann gníomhaire</cards>, lena n-áirítear cineálacha eile cártaí.",
+      "<audit>Cuardaigh sa loga iniúchta</audit>.",
+      "<customer>Freagair custaiméirí ó bhosca isteach amháin</customer>."
+    ]
+  }
+}

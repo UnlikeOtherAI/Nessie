@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Kanal je adresa na koju vam pišu kupci: balončić za chat na vašoj web stranici, vaša Facebook stranica ili Instagram nalog, adresa e-pošte, broj mobilnog telefona ili broj WhatsApp Business. Povežete ga jednom, za sebe ili za svoj tim, i njegove poruke stižu u sanduče Klijenata, gdje na njih odgovaraju vi, vaš tim i agenti koje postavite na kanal."
+      "Kanal je adresa na koju vam pišu kupci: oblačić za chat na vašoj web stranici, vaša Facebook stranica ili Instagram nalog, adresa e-pošte, broj mobilnog telefona, WhatsApp Business broj ili, na serveru pripremljenom za to, Apple Messages for Business. Povežete ga jednom, a njegove poruke stižu u primljenu poštu Klijenata, gdje im vi, vaš tim i agenti koje dodate na kanal odgovarate."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> navodi svaki kanal, s <strong>Dodaj kanal</strong> pri vrhu.",
       "U meniju Klijenti, svaki kanal ima svoj red pod <strong>Sanduče</strong> › <strong>Nalozi</strong>, a vaši lični kanali označeni su sa <strong>Samo vi</strong>. Znak + pored <strong>Sanduče</strong> otvara i <strong>Dodaj kanal</strong>.",
-      "Brojevi mobilnih telefona nalaze se pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>, a zajedničke adrese e-pošte pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>. Otvorite svoju adresu na popisu adresa e-pošte da biste uredili njene postavke. Samo vlasnici i administratori organizacije mogu upravljati adresama e-pošte tima i brojevima telefona."
+      "Brojevi mobilnih telefona nalaze se pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>, a zajedničke adrese e-pošte pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>. Otvorite svoju adresu pod Adrese e-pošte da upravljate njenim postavkama. Samo vlasnici organizacije i administratori mogu upravljati adresama e-pošte i telefonskim brojevima tima. Pogledajte <phoneNumbers>Telefonske brojeve</phoneNumbers> i <emailAddresses>Adrese e-pošte i potpise</emailAddresses>."
     ]
   },
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Svako u timu može dodati chat za web stranicu, adresu e-pošte, broj mobilnog telefona ili broj WhatsApp. Facebook i Instagram zahtijevaju vlasnika ili administratora organizacije.",
+      "Svako u timu može dodati web chat, adresu e-pošte ili WhatsApp broj. Facebook, Instagram i Apple Messages for Business zahtijevaju vlasnika organizacije ili administratora.",
       "Za Facebook i Instagram: Facebook stranica kojom upravljate uz zadatak Poruke, i, za Instagram, profesionalni nalog povezan s tom stranicom.",
       "Za e-poštu: adresa na koju se možete prijaviti. Vlasnici i administratori organizacije mogu dodatno povezati zajedničko sanduče tima pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>.",
-      "Za broj mobilnog telefona: broj koji je vlasnik ili administrator organizacije dodao pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>, za vas ili za vaš tim.",
-      "Za WhatsApp: broj WhatsApp Business koji možete potvrditi kad se prijavite preko Meta."
+      "Za mobilni broj: vlasnik organizacije ili administrator prvo ga dodaje pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>. Možete dodati svoj lični broj. Broj tima može dodati osoba koja upravlja timom ili kanalom tog broja.",
+      "Za WhatsApp: broj WhatsApp Business koji možete potvrditi kad se prijavite preko Meta.",
+      "Za Apple Messages for Business: brend koji je odobrio Apple, a koji je za vaš tim postavio onaj ko vodi vaš Nessie server."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Dodavanje telefonskog broja",
     "text": [
-      "Vlasnik ili administrator organizacije dodaje broj pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong> › <strong>Dodaj broj</strong>. Izaberite državu u kojoj želite broj i firmu koja podnosi zahtjev.",
-      "Potražite državu po nazivu. Uz svaku se prikazuju zastava, ponuđene vrste brojeva i ikone s oznakama za pozive ili SMS. Početna lista sadrži države koje prihvataju trenutnu adresu firme za barem jednu vrstu broja. Uključite <strong>Prikaži sve države</strong> iznad liste da biste vidjeli i države koje traže lokalnu adresu ili čija pravila još nisu potvrđena.",
-      "Ako je dostupna, unaprijed je odabrana opcija za pozive i SMS. U zavisnosti od ponude možete izabrati i samo pozive ili samo SMS. Zatim izaberite ponuđenu vrstu broja — mobilni, lokalni, nacionalni ili besplatni za pozivaoca.",
-      "Provjerite koju poslovnu adresu i dokumente država traži za tu vrstu broja. Navedite fizičku adresu firme. Ako se traži dokaz o adresi, priložite ga kao zasebnu datoteku. Postojeći dokument o registraciji iste firme možete ponovo koristiti ako ga odabrana država prihvata.",
-      "Prije odobrenja <strong>Pregled brojeva</strong> prikazuje do tri primjera. Pregled ne rezerviše broj. Nakon odobrenja, ako je potrebno, izaberite među svim odgovarajućim brojevima dostupnim pri kupovini i provjerite mjesečnu cijenu prije potvrde.",
-      "Pozivi su u početku isključeni. Za pozive posebno izaberite ko odgovara i odobrite naplatu poziva. Ako broj prima SMS, izaberite tim i pod <strong>Kuda treba da idu dolazne poruke?</strong> odaberite <strong>Sanduče Klijenata</strong> ili agenta."
+      "Vlasnik organizacije ili administrator dodaje brojeve pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong> › <strong>Dodaj broj</strong>. <phoneNumbers>Telefonski brojevi</phoneNumbers> objašnjavaju prijavu, provjeru identiteta, ko odgovara na pozive i koliko koštaju pozivi. Da čitate i odgovarate na SMS poruke broja u Klijentima, dodajte ga kao kanal:"
     ],
     "steps": [
       "U <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pod <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agent ih dobija svaki put kad na ovaj kanal stigne poruka kupca, odvojeno od onoga što je kupac napisao. Nigdje drugdje ih ne dobija.",
       "Mogu imati do 4000 znakova. Očistite polje da ih uklonite.",
-      "<strong>Pristup</strong> agenta, pod <strong>Kanali u Klijentima</strong>, navodi sve kanale na kojima jeste i ima li tamo upute."
+      "Pod <strong>Napredno</strong> → <strong>Pristup</strong> agenta, u odjeljku <strong>Kanali u Klijentima</strong>, prikazan je svaki kanal na kojem je i je li tamo dobio uputstva."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Broj WhatsApp koji ovdje povežete služi za razgovore. Ne nudi se za Outreach šablone pod <strong>Pošalji na odobrenje</strong>.",
+      "WhatsApp broj koji ovdje povežete služi za razgovore. Ne može slati tekstove kontaktiranja na odobrenje niti slati WhatsApp serije.",
       "Odgovori na WhatsAppu dostupni su 24 sata nakon posljednje poruke korisnika. Na Facebooku i Instagramu provjerite <strong>Odgovori</strong> na stranici kanala. Prikazuje koliko dugo ljudi u vašem timu mogu odgovarati, do sedam dana.",
       "Agent za chat na web stranici čita samo fascikle koje ste izabrali, bez obzira na to šta drugdje može vidjeti.",
       "Agent šalje najviše 8 automatskih odgovora po satu i 30 dnevno jednom razgovoru.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Ako je postavljanje prekinuto, otvorite broj i izaberite <strong>Dovrši postavljanje</strong>. Ako postojeći kanal kaže <strong>Potrebno ponovno povezivanje</strong>, izaberite <strong>Poveži ponovo</strong> i odaberite isti broj u Meti da zadržite historiju kanala.",
       "<strong>SMS.</strong> U <strong>Admin</strong> › <strong>Telefonski brojevi</strong> otvorite broj i provjerite njegove <strong>Detalje</strong>. Ako je postavljanje poruka prekinuto, upotrijebite <strong>Nastavi postavljanje</strong> kada je ponuđeno. Ako pružalac nije potvrdio ishod, upotrijebite <strong>Provjeri status</strong> prije novog pokušaja. Ako timska poruka ne uspije zbog nedostatka prepaid kredita, dodajte kredit dodijeljenom timu prije ponovnog pokušaja.",
       "<strong>Razgovor na web stranici.</strong> Otvorite stranicu dizajna razgovora i provjerite <strong>Prikaži na svojoj web stranici</strong> pod <strong>Postavi na svoju web stranicu</strong>. Ako je uključeno, a posjetioci i dalje ne vide razgovor, upotrijebite <strong>Kopiraj kod</strong> da provjerite ima li stranica ugrađeni kod za ovaj razgovor. Otvorite objavljenu stranicu i pošaljite probnu poruku. Provjerite da se pojavljuje u <strong>Klijenti</strong> › <strong>Ulazno</strong> pod nalogom tog razgovora."
+    ]
+  },
+  "apple": {
+    "title": "Povežite Apple Messages for Business",
+    "text": [
+      "Odgovarajte kupcima koji pišu vašem brendu u Apple-ovoj aplikaciji Poruke. Kartica za to pojavljuje se pod <strong>Dodaj kanal</strong> za vlasnike organizacije i administratore, i samo kad je vaš Nessie server postavljen za vaš brend."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> i pritisnite <strong>Dodaj kanal</strong>.",
+      "Pod <strong>Apple Messages for Business</strong> pritisnite <strong>Poveži</strong>."
+    ],
+    "after": [
+      "Kupac mora prvi napisati, iz vaše web stranice, vaše aplikacije ili vašeg unosa u Apple Maps. Odgovori su tekstualni. Ako kupac zatvori razgovor, ne možete odgovoriti dok ponovo ne napiše. Pošaljite probnu poruku s pravog Apple uređaja prije nego što o tome obavijestite kupce."
+    ]
+  },
+  "manage": {
+    "title": "Promijenite redoslijed, preimenujte i odspojite kanale",
+    "items": [
+      "<strong>Promijenite redoslijed.</strong> Pod <strong>Primljena pošta</strong> › <strong>Računi</strong> u meniju Klijenti, prevucite povezano sandučić na novo mjesto. Tastaturom pritisnite razmaknicu da ga uzmete, pomjerite ga strelicama i pritisnite razmaknicu da ga spustite, ili pritisnite Esc da otkažete. Ovo se pojavljuje kad imate više od jednog.",
+      "<strong>Preimenujte.</strong> Otvorite kanal e-pošte i pritisnite <strong>Uredi</strong>. Naziv je ono što vaš tim vidi u Klijentima. Adresa se ne mijenja.",
+      "<strong>Odspojite.</strong> Otvorite kanal, pritisnite <strong>Odspoji kanal</strong> i potvrdite. Nessie prestaje primati i slati poruke za njega. Razgovori koji su već u primljenoj pošti ostaju. Dugme se nudi osobama koje smiju odspojiti kanal.",
+      "Da prestanete prikazivati web chat, isključite <strong>Prikaži na svojoj web stranici</strong> na njegovoj stranici dizajna."
     ]
   }
 }

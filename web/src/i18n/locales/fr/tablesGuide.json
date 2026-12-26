@@ -63,6 +63,22 @@
         "<strong>Quelqu’un d’autre a modifié la ligne en premier.</strong> La cellule affiche la dernière valeur et un message indique qui l’a changée. <strong>Garder la mienne</strong> remet votre valeur."
       ]
     },
+    "column": {
+      "title": "Configurer une colonne",
+      "steps": [
+        "Appuyez sur <strong>+</strong> à la fin de l’en-tête pour ajouter une colonne. Pour en modifier une, ouvrez son menu et choisissez <strong>Modifier la colonne</strong>. <strong>Insérer une colonne à gauche</strong> et <strong>Insérer une colonne à droite</strong> en ajoutent une à côté.",
+        "Saisissez le <strong>Nom</strong> et choisissez le <strong>Type</strong>.",
+        "Pour un Nombre ou un Nombre entier, vous pouvez indiquer une <strong>Unité</strong>, comme £ ou kg, et pour un Nombre les <strong>Décimales</strong>, de 0 à 10. Pour un Choix, listez les <strong>Choix</strong> avec <strong>Ajouter un choix</strong>, et utilisez les flèches pour les classer.",
+        "Sous <strong>Ce qu’elle contient</strong>, indiquez ce qui doit figurer dans la colonne.",
+        "Activez <strong>Ne peut pas être vide</strong> ou <strong>Pas de doublons</strong> si vous en avez besoin.",
+        "Appuyez sur <strong>Ajouter une colonne</strong> ou <strong>Enregistrer</strong>."
+      ],
+      "after": [
+        "Si des lignes existantes posent problème, Nessie indique combien il y en a et propose <strong>Afficher ces lignes</strong>. Un changement de type qui viderait des valeurs le signale sur le bouton avant que vous appuyiez. Un choix encore utilisé par des lignes ne peut pas être supprimé tant que vous n’avez pas modifié ces lignes.",
+        "<strong>Pour les agents</strong>, lorsque vous modifiez une colonne, affiche la clé par laquelle les agents l’appellent.",
+        "<strong>Masquer</strong> dans le menu de la colonne la retire de la grille sans la supprimer ; le bouton <strong>Colonnes</strong> la fait revenir."
+      ]
+    },
     "filter": {
       "title": "Filtrer, trier et résumer",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Colonnes</strong> affiche et masque des colonnes.",
         "<strong>Résumer</strong> regroupe les lignes selon une à trois colonnes et affiche, pour chaque groupe, le <strong>Nombre de lignes</strong> et, si vous le voulez, des totaux, des moyennes, la valeur la plus basse ou la plus haute, ou le nombre de valeurs différentes d’une colonne. Cliquez sur un groupe pour voir ses lignes.",
         "<strong>Rechercher dans ce tableau</strong> trouve les lignes dont une colonne de texte contient ce que vous saisissez.",
-        "La ligne sous la grille peut afficher un total pour chaque colonne : <strong>Ajouter un total</strong>, puis choisissez Rempli, Vide, Valeurs différentes, Total, Moyenne, Le plus bas ou Le plus haut. Elle compte les lignes que montrent le filtre et la recherche."
+        "La ligne sous la grille peut afficher un total pour chaque colonne : <strong>Ajouter un total</strong>, puis choisissez Rempli, Vide, Valeurs différentes, Total, Moyenne, Le plus bas ou Le plus haut. Elle compte les lignes que montrent le filtre et la recherche.",
+        "<strong>Dates dans un filtre.</strong> Une colonne de dates peut aussi être <strong>cette semaine</strong>, <strong>ce mois-ci</strong>, <strong>le mois dernier</strong> ou <strong>dans les derniers… jours</strong>.",
+        "<strong>Dates dans une synthèse.</strong> Lorsque vous regroupez par une colonne de dates, choisissez <strong>par jour</strong>, <strong>par semaine</strong>, <strong>par mois</strong> ou <strong>par année</strong>. Le réglage de départ est par mois."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Si la phrase ne correspond pas à ce que vous vouliez, appuyez sur <strong>Modifier</strong> et ajustez les conditions en cliquant. <strong>Construire à la main</strong> ouvre le même éditeur sans rien demander. Une question ne fait que lire le tableau : elle ne modifie jamais une ligne.",
         "Nessie utilise le modèle d’IA de votre équipe pour transformer la question en requête. Il envoie au modèle les colonnes de ce tableau et de vos autres tableaux, jamais les lignes."
+      ]
+    },
+    "askCode": {
+      "title": "Modifier une question sous forme de code",
+      "text": [
+        "L’éditeur de code écrit la question en entier. Il peut exprimer des conditions que le constructeur ne sait pas dessiner, comme un groupe à l’intérieur d’un groupe."
+      ],
+      "steps": [
+        "Dans <strong>Poser une question</strong>, appuyez sur le bouton ⋯ en haut du panneau et choisissez <strong>Modifier en code (avancé)</strong>.",
+        "Modifiez le texte sous <strong>En code</strong>. Les colonnes sont nommées par les clés que les agents utilisent, affichées sous <strong>Pour les agents</strong> lorsque vous modifiez une colonne.",
+        "Appuyez sur <strong>Appliquer</strong>. Si quelque chose ne va pas, les phrases sous l’éditeur indiquent quoi et où, et rien ne change.",
+        "Appuyez sur <strong>Lancer</strong>."
+      ],
+      "after": [
+        "Si le constructeur peut afficher votre question, il s’ouvre avec elle. Sinon, la question reste en code et <strong>Lancer</strong> l’utilise telle qu’elle est écrite. <strong>Fermer le code</strong> ferme l’éditeur, et <strong>Construire à la main</strong> ouvre le constructeur à la place."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Quiconque peut voir un tableau peut aussi modifier ses lignes et ses colonnes. L’historique et l’annulation sont le filet de sécurité.",
         "Pour changer qui peut voir un tableau, ouvrez son menu <strong>Plus</strong>, choisissez <strong>Paramètres du tableau</strong> et modifiez <strong>Qui peut le voir et le modifier</strong>. Ouvrir à toute l’équipe le tableau d’un projet n’est proposé qu’à une personne pouvant modifier ce projet, et seule une personne peut le faire, jamais un agent.",
         "Un tableau que quelqu’un ne peut pas voir n’apparaît pas dans sa liste. Les équipes ne voient jamais les tableaux des autres équipes."
+      ]
+    },
+    "manage": {
+      "title": "Trouver, renommer, relier ou supprimer un tableau",
+      "steps": [
+        "Dans <strong>Docs</strong>, ouvrez <strong>Tableaux</strong>, saisissez dans <strong>Trouver un tableau par son nom</strong>, puis ouvrez le tableau.",
+        "Pour le renommer, appuyez sur son nom en haut, saisissez le nouveau nom et appuyez sur Entrée. Le nom peut aussi être modifié dans <strong>Plus</strong> → <strong>Paramètres du tableau</strong>.",
+        "Pour envoyer quelqu’un vers le tableau, choisissez <strong>Plus</strong> → <strong>Copier le lien</strong>. Il lui faut tout de même l’accès au tableau pour l’ouvrir.",
+        "Pour le supprimer, choisissez <strong>Plus</strong> → <strong>Supprimer le tableau</strong> et confirmez."
+      ],
+      "after": [
+        "Un tableau supprimé peut être restauré pendant 30 jours depuis <strong>Supprimés récemment</strong>."
       ]
     },
     "agents": {

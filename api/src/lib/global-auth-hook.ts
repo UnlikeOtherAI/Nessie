@@ -193,7 +193,8 @@ export const registerGlobalAuthHook = (
         return sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the MCP endpoint authorized for this credential.')
       }
       request.actorContext = verified.actorContext
-      request.agentCredential = { ...verified.credential, scopes: verified.scopes }
+      request.agentCredential = { ...verified.credential, scopes: verified.scopes,
+        hasAdditionalTeams: verified.hasAdditionalTeams }
       request.mcpAccessInheritanceEnabled = verified.inheritanceEnabled
       // Best-effort: an operator looking at the credential list wants to know
       // which agents are actually live, and a failed bookkeeping write must

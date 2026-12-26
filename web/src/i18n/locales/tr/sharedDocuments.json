@@ -27,7 +27,7 @@
       "items": [
         "<strong>Sorun, belgeyi bulsun.</strong> Bir ajan, okumasına izin verilen belgelerde arama yapar ve onlardan yanıtlar.",
         "<strong>Yazışını izleyin.</strong> Bir ajan bir rapor yazdığında, metnin yazdıkça geldiğini görürsünüz. İstediğiniz an durdurun; hiçbir şey kaydedilmez.",
-        "<strong>Her belgenin yanında bir asistan.</strong> Açık herhangi bir belgede <strong>Asistan</strong>’a basın ve bir değişiklik isteyin; ajan baktığınız sayfayı düzenler.",
+        "<strong>Her belgenin yanında bir asistan.</strong> Açık olan her belgede <strong>Sayfa asistanı</strong> düğmesine basın ve değişiklik isteyin; ajan baktığınız sayfayı düzenler.",
         "<strong>Canlı spreadsheet’ler.</strong> Bir ajan, siz hücrelerin değiştiğini izlerken bir spreadsheet’i doldurur ya da düzenler ve herkes kimin orada olduğunu görür."
       ]
     },
@@ -61,7 +61,7 @@
         "İçine birkaç dosya sürükleyin: bir fiyat listesi, bir sözleşme, geçen ayın notları.",
         "Bir sohbette Kişisel Asistanınızdan bunları okumasını ve aynı klasöre tek sayfalık bir özet yazmasını isteyin. Yazışını izleyin.",
         "Özeti açın, <strong>Düzenle</strong>’ye basın ve bir satırı değiştirin. Sonra iki sürümü görmek için <strong>Sürüm geçmişi</strong>’ni açın.",
-        "Özete sağ tıklayın, <strong>Paylaşım…</strong>’ı seçin ve bir meslektaşınızla paylaşın."
+        "Özete sağ tıklayın, <strong>Paylaş</strong> seçeneğini seçin ve bir meslektaşınızla paylaşın."
       ],
       "after": [
         "Her adım rehberlerde açıklanmıştır: <documents>Belgeler</documents>, <spreadsheets>Spreadsheet’ler</spreadsheets> ve <folderSync>Belgeleri bilgisayarınıza eşitleyin</folderSync>."

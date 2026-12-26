@@ -15,24 +15,29 @@
         "在 iOS 和 Android 上，先选择团队，再打开<strong>管理后台</strong>。如果找不到该选项，请在<strong>更多</strong>中查找。你在该团队中的权限决定了你可以更改哪些设置。"
       ],
       "items": [
-        "<strong>个人资料</strong> — 你的显示方式。",
-        "<strong>已连接的账户</strong> → <strong>邮件</strong> — 你的邮件和日历账户，以及团队能看到你日历的哪些内容。",
-        "<strong>Appearance</strong> — 颜色、导航、文字大小和其他显示设置。",
-        "<strong>Notifications</strong> — 发送哪些通知以及何时发送。",
-        "<strong>安全</strong> → <strong>访问密钥</strong> — 为集成保存的密钥和登录信息。"
+        "<strong>个人资料</strong>：你的照片、状态、你的显示方式、你的电话号码，以及你的通知选择。",
+        "<strong>Notifications</strong>：哪些通知会被送达，以及何时送达。",
+        "<strong>Appearance</strong>：主题、导航、文字大小和智能体头像。",
+        "<strong>状态</strong>：你正在做什么（显示在你的名字旁），以及相关计划。",
+        "<strong>Google</strong>：你的 Google 账户，以及 Nessie 可以访问其中哪些内容。",
+        "<strong>已连接的账户</strong>：你的电子邮件、聊天、项目工具、浏览器、AI 和应用账户。",
+        "<strong>你的电脑</strong>：你已连接的电脑。参见<computers>Nessie Computer</computers>。",
+        "<strong>安全</strong>：你的访问密钥、会话，以及以你身份登录的程序。"
+      ],
+      "after": [
+        "团队的访客看不到<strong>Google</strong>、<strong>已连接的账户</strong>和<strong>你的电脑</strong>。"
       ]
     },
     "appearance": {
       "title": "更改 Nessie 的外观",
       "items": [
-        "打开 <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>，为账户选择 <strong>Theme</strong>。",
-        "<strong>Classic</strong>主题会跟随手机的显示设置：深色模式下背景为炭灰色，浅色模式下为白色。",
+        "打开<strong>你的设置</strong> → <strong>Appearance</strong> → <strong>颜色</strong>，为你的账户选择<strong>主题</strong>。参见<themes>选择主题</themes>。",
         "在 <strong>Styles</strong> 下选择 <strong>Text size</strong> 或 <strong>Navigation style</strong>。<strong>Classic</strong> 将代理对话列在聊天旁边。<strong>Tree</strong> 将对话列在左侧菜单的代理下，并以树状打开文档。",
         "应用支持时，在 <strong>Styles</strong> 下更改 <strong>App icon</strong>。",
         "要更改 Nessie 的语言，请打开账户菜单并选择 <strong>Language</strong>。"
       ],
       "after": [
-        "<strong>Agent portraits</strong> 显示团队的头像设置。组织所有者和管理员可以为团队更改这些设置。"
+        "<strong>Agent portraits</strong>用于设置你团队中智能体的绘制方式。参见<portraits>agent portraits</portraits>。"
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "打开 <strong>Your settings</strong> → <strong>Notifications</strong>。<strong>Profile</strong> 中也有相同控件。更改会在操作时保存。"
       ],
       "items": [
-        "在 <strong>Push</strong> 下使用 <strong>Push enabled</strong> 控制发送。在 <strong>Notify me about</strong> 下选择需要的类型，例如 <strong>Channel messages</strong> 或 <strong>Mentions</strong>。关闭 <strong>Show message text</strong>，可避免推送通知显示消息文字。 私信通知仅在会话名称与发送者姓名不同时显示会话名称。",
+        "在<strong>推送</strong>下，使用<strong>已启用推送</strong>控制送达，并在<strong>通知我以下内容</strong>下选择类型。参见<kinds>每种类型会发送什么</kinds>。",
+        "关闭<strong>显示消息文本</strong>，可使消息内容不出现在推送通知中。私信通知仅在对话名称与发送者名称不同时才显示对话名称。",
         "开启消息正文预览后，超过 20 个词的回复可在通知中显示由智能体撰写的一行摘要。较短的回复会显示消息正文。",
         "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。",
         "要在所有 Nessie 设备上暂停通知，请使用 <strong>Focus mode</strong> → <strong>Pause distractions</strong>。它会暂停推送通知、应用徽章和未读强调，直到你关闭它。",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "连接 Microsoft 日历",
       "text": [
-        "你的日历可以来自 Google 或 Microsoft。Google 日历在 <strong>日历和 Meet</strong> 中连接。如果是 Microsoft："
+        "你的日历可以是 Google 或 Microsoft。Google 日历在<googleGuide>你的设置 → Google</googleGuide>中连接。Microsoft 日历请按以下方式操作："
       ],
       "steps": [
         "在 <strong>邮件</strong> 中点按 <strong>连接邮箱</strong>，选择 <strong>Microsoft</strong> 并登录。账户会以邮件用途连接。",
@@ -150,6 +156,9 @@
       "title": "访问密钥",
       "text": [
         "<strong>安全</strong> → <strong>访问密钥</strong> 列出为集成保存的密钥和登录信息：你自己的，以及组织、你所在团队和其项目的。它们的值保存在保险库中。"
+      ],
+      "after": [
+        "要添加、撤销或限制密钥，请参见<security>安全与登录</security>。"
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "你的颜色、智能体对你的称呼以及团队能看到你日历的哪些内容，只在一个组织内生效。在另一个组织中需要重新选择。",
         "Google 或 Microsoft 账户属于你连接它时所在的团队。"
+      ]
+    },
+    "photo": {
+      "title": "更改个人头像照片",
+      "steps": [
+        "打开<strong>你的设置</strong> → <strong>个人资料</strong>。",
+        "在<strong>个人资料照片</strong>下，点按<strong>上传照片</strong>或<strong>更换照片</strong>，然后选择不超过 5 MB 的 PNG、JPG 或 WebP 文件。",
+        "拖动图片以移动位置，使用滑块进行缩放。点按<strong>保存照片</strong>。"
+      ],
+      "after": [
+        "点按<strong>移除</strong>即可删除你的照片。",
+        "如果你使用 UnlikeOtherAI 登录，照片由它保存，因此此处的更改会应用于你使用该账户的所有地方。"
+      ]
+    },
+    "telephone": {
+      "title": "添加你的电话号码",
+      "text": [
+        "当你使用 UnlikeOtherAI 登录时，<strong>电话号码</strong>位于<strong>个人资料</strong>中。访客没有此项。"
+      ],
+      "steps": [
+        "输入带国家代码的号码，例如 +44，然后点按<strong>保存号码</strong>。",
+        "如果你的团队在同一国家有短信号码，Nessie 会向你发送一条验证码短信。如果未收到，请点按<strong>验证我的号码</strong>。",
+        "输入<strong>六位数验证码</strong>，然后点按<strong>确认验证码</strong>。此时号码会显示为<strong>已验证</strong>。"
+      ],
+      "after": [
+        "<strong>同事可见</strong>决定你的团队是否能看到该号码。更改已验证的号码时，旧号码会一直有效，直到你验证新号码为止。"
+      ]
+    },
+    "status": {
+      "title": "设置你的状态",
+      "text": [
+        "状态用于说明你正在做什么。它的图标会显示在你的名字旁，并且在同一组织的各团队中都属于你。"
+      ],
+      "steps": [
+        "打开你的账户菜单，选择<strong>设置状态</strong>；有了状态后，则选择<strong>编辑状态</strong>。你也可以打开<strong>你的设置</strong> → <strong>状态</strong>。",
+        "如需常用状态，请在<strong>快速添加</strong>旁点按<strong>开会中</strong>、<strong>病假</strong>或<strong>休假</strong>。它会被创建并随即开启。",
+        "如需自定义状态，请点按<strong>新建状态</strong>，选择<strong>图标</strong>，输入<strong>标签</strong>，然后点按<strong>添加状态</strong>。",
+        "在该状态的页面上，选择<strong>自动清除</strong>：<strong>从不</strong>，或 15 分钟至 24 小时之间的某个时间。新状态默认设为 1 小时后自动清除。",
+        "开启<strong>生效中</strong>即可显示该状态。"
+      ],
+      "after": [
+        "同一时间只能开启一个状态。你的状态也会列在账户菜单中：选择某个状态即可显示它，或使用<strong>清除状态</strong>将其移除。"
+      ]
+    },
+    "statusSchedule": {
+      "title": "按计划开启状态",
+      "steps": [
+        "打开该状态，然后点按<strong>添加计划</strong>。",
+        "选择<strong>类型</strong>。对于<strong>每周</strong>，请选择星期几、<strong>开始时间</strong>、<strong>结束时间</strong>和<strong>时区</strong>。对于<strong>日期范围</strong>，请输入其<strong>开始</strong>和<strong>结束</strong>的时间。",
+        "点按<strong>添加计划</strong>。"
+      ],
+      "after": [
+        "状态会在计划时间自动开启。手动关闭它并不会停止正在运行的计划。"
+      ]
+    },
+    "availability": {
+      "title": "显示你是否可用",
+      "text": [
+        "你的账户菜单会显示你的可用状态：<strong>生效中</strong>、<strong>离开</strong>或<strong>离线</strong>。在其下方可在三种设置中选择一种。"
+      ],
+      "terms": [
+        {
+          "term": "自动",
+          "meaning": "由 Nessie 决定。若五分钟内没有任何活动，或 Nessie 在后台隐藏时，你会显示为离开。"
+        },
+        {
+          "term": "生效中",
+          "meaning": "只要 Nessie 处于连接状态，你就会显示为生效中，无论你是否在使用它。"
+        },
+        {
+          "term": "离开",
+          "meaning": "在你选择其他设置之前，你会一直显示为离开。"
+        }
+      ],
+      "after": [
+        "当 Nessie 关闭或失去连接时，无论你选择了什么，你都会显示为离线。"
+      ]
+    },
+    "themes": {
+      "title": "选择主题",
+      "text": [
+        "在<strong>Appearance</strong> → <strong>颜色</strong>下，选择一个主题。<strong>使用团队默认</strong>会跟随你的团队或组织设置的任何主题；你自己选择的主题优先于该默认值。"
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "深蓝色导航栏，环绕着白色的工作区。"
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "暖沙色表面，配以赤陶色控件。"
+        },
+        {
+          "term": "Classic",
+          "meaning": "李子色导航栏，旁边是近白色的页面。在手机上，它会改为跟随手机的外观：深色模式下为炭灰色背景，浅色模式下为白色背景。"
+        },
+        {
+          "term": "Midnight",
+          "meaning": "中性石板色表面，配以醒目的蓝色强调色。"
+        },
+        {
+          "term": "Daylight",
+          "meaning": "浅色表面、深色文字和蓝色强调色。"
+        },
+        {
+          "term": "Black & White",
+          "meaning": "白色表面，配以黑色和灰色控件。"
+        },
+        {
+          "term": "Forest、Ocean、Sunset、Rose、Graphite",
+          "meaning": "深色主题，分别为绿色、青色、橙色、李子色和灰色。"
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "文字、控件和表面之间的区分度达到最大。"
+        },
+        {
+          "term": "System",
+          "meaning": "跟随你设备的浅色或深色设置。"
+        }
+      ],
+      "after": [
+        "如果你的组织有自己的颜色，或有人上传了主题，这些也会出现在同一列表中。组织颜色在<teams>团队与你的组织</teams>中设置。"
+      ]
+    },
+    "customTheme": {
+      "title": "上传你自己的主题",
+      "text": [
+        "团队管理员可以为其团队添加主题。组织管理员可以为某个团队或整个组织添加主题。"
+      ],
+      "steps": [
+        "在<strong>颜色</strong>中，点按<strong>上传自定义主题</strong>。",
+        "如果需要起点，请点按<strong>下载示例</strong>，然后编辑其中的文件。",
+        "选择你的 <strong>ZIP 文件</strong>。文件最大为 128 KiB。Nessie 会显示该主题的名称和颜色，或说明文件有什么问题。",
+        "在<strong>可见范围</strong>下，选择<strong>本团队</strong>或<strong>组织</strong>。如果希望未选择主题的人获得该主题，请开启<strong>设为默认</strong>。",
+        "点按<strong>上传</strong>。"
+      ],
+      "after": [
+        "以后要更改默认值，请在<strong>默认主题</strong>中选择。如果你同时管理两个层级，<strong>默认适用于</strong>会决定你正在设置哪一个层级；团队的默认值优先于组织的默认值。",
+        "要移除已上传的主题，请点按其所在行上的删除按钮并确认。正在使用该主题的人会改用其团队的默认值。"
+      ]
+    },
+    "portraits": {
+      "title": "选择智能体头像的外观",
+      "text": [
+        "在<strong>Appearance</strong> → <strong>Agent portraits</strong>下，组织所有者和管理员为某个团队选择<strong>头像风格</strong>。其他人都可以看到正在使用哪种风格。"
+      ],
+      "items": [
+        "可选风格有：<strong>Friendly Professionals</strong>、<strong>Photorealistic Professionals</strong>、<strong>Woodland Guides</strong>、<strong>Retro Helpers</strong>、<strong>Enchanted Desk</strong>、<strong>Little Nessies</strong>和<strong>Completely Custom</strong>。",
+        "选择<strong>Completely Custom</strong>时，请用不超过 200 个字符描述你的风格。",
+        "所有者和管理员还可以看到一个<strong>适用于整个组织</strong>的风格。团队自己的选择优先，除非开启了<strong>所有团队使用相同风格</strong>。",
+        "更改风格时，系统会提议重新绘制现有头像。切换为现成的头像是免费的；每次新绘制都会计入你的团队费用；已上传的图片保持不变。"
+      ]
+    },
+    "notificationKinds": {
+      "title": "你可以接收哪些通知",
+      "text": [
+        "每一类通知默认都是开启的。"
+      ],
+      "terms": [
+        {
+          "term": "频道消息",
+          "meaning": "你所属频道中的新帖子。"
+        },
+        {
+          "term": "提及",
+          "meaning": "@提及你的消息。"
+        },
+        {
+          "term": "预算提醒",
+          "meaning": "某项预算达到警告级别。只有组织所有者和管理员才能看到此开关。"
+        },
+        {
+          "term": "计划任务失败",
+          "meaning": "某个已停止运行且需要处理的计划任务。"
+        },
+        {
+          "term": "分配的工作",
+          "meaning": "其他人分配给你的项目工作。"
+        },
+        {
+          "term": "已发布的知识",
+          "meaning": "在你有权访问的地方新发布的知识页面。"
+        },
+        {
+          "term": "需要处理的客户",
+          "meaning": "某个客户端频道需要重新连接、某个智能体需要协助处理客户问题，或自动回复已暂停。"
+        },
+        {
+          "term": "编码会话",
+          "meaning": "你自己电脑上的某个编码会话正在等待你的回答、完成了本轮操作、失败或已关闭。"
+        }
+      ],
+      "after": [
+        "只有当应用处于焦点状态，并且已经显示该确切的对话或页面时，Nessie 才会跳过通知。在 Nessie 的其他位置，你会看到横幅，而已注册的设备则会收到系统通知。",
+        "静音的对话不会发送推送，即使你被提及也是如此。提醒仍会出现在你的铃铛中。管理员标记为必读的公告即使来自已静音的对话，也会送达你；参见<channels>频道与私信</channels>。"
+      ]
+    },
+    "supervisionChoices": {
+      "title": "关于你所监督人员的提醒",
+      "text": [
+        "团队管理员还会在<strong>Notifications</strong>中看到<strong>受监护的成员</strong>。请选择哪些情况会提醒你：<strong>痛苦</strong>、<strong>你的指导</strong>和<strong>绕过规则</strong>。<strong>安全</strong>提醒始终开启。",
+        "参见<supervision>每种提醒的含义</supervision>。"
+      ]
+    },
+    "accounts": {
+      "title": "你已连接的账户",
+      "text": [
+        "<strong>已连接的账户</strong>列出你在其他服务中持有的登录信息，每种用途各一个标签页。Google 有自己的页面，即<strong>Google</strong>；参见<googleGuide>连接 Google Workspace</googleGuide>。"
+      ],
+      "terms": [
+        {
+          "term": "电子邮件",
+          "meaning": "你的电子邮件和日历账户（Google 除外），以及你的团队能看到你日历的哪些内容。"
+        },
+        {
+          "term": "聊天",
+          "meaning": "你的 Slack 连接。"
+        },
+        {
+          "term": "项目工具",
+          "meaning": "你项目中的工单和代码工具所用于登录的账户。"
+        },
+        {
+          "term": "浏览器",
+          "meaning": "你的智能体所使用的<browsers>云端浏览器</browsers>，以及你为它们登录过的网站。"
+        },
+        {
+          "term": "AI 推理提供方",
+          "meaning": "你已经付费的 AI 方案，或<localModels>你自己电脑上的模型</localModels>，供你拥有的智能体运行。"
+        },
+        {
+          "term": "应用",
+          "meaning": "你为自己连接的应用，你交谈过的任何智能体都可以代你使用。"
+        }
+      ],
+      "after": [
+        "打开某个账户，即可查看<strong>Agents with access</strong>、<strong>Check access</strong>和<strong>用于</strong>，其中会显示该账户失效后哪些内容会停止工作。对于 Slack、Microsoft 和 Google 账户，你还可以使用<strong>Resync</strong>、<strong>Disconnect</strong>或<strong>删除已导入的数据（Delete imported data）</strong>。已导入的内容会一直保留，直到你将其删除。"
+      ]
+    },
+    "accountStatus": {
+      "title": "账户状态的含义",
+      "terms": [
+        {
+          "term": "已连接",
+          "meaning": "正常运行。"
+        },
+        {
+          "term": "需要处理",
+          "meaning": "某项服务已停止，例如登录已过期或方案配额已用完。其旁边的句子会说明该怎么做。"
+        },
+        {
+          "term": "未完成",
+          "meaning": "你已开始连接某个应用，但未完成登录。"
+        },
+        {
+          "term": "已关闭",
+          "meaning": "已断开连接或已关闭。在重新开启或重新连接之前，它不会被任何内容使用。"
+        },
+        {
+          "term": "错误",
+          "meaning": "操作失败。请按照其旁边的句子处理，通常是重新同步或重新连接。"
+        }
+      ]
+    },
+    "usage": {
+      "title": "帮助改进 Nessie",
+      "text": [
+        "在<strong>个人资料</strong>底部，即你的 Nessie 收集产品计数的地方，<strong>帮助改进 Nessie</strong>只有一个开关：<strong>分享产品计数</strong>。它默认开启，适用于你正在使用的浏览器或应用。"
+      ],
+      "items": [
+        "计入的内容：打开过的区域、活跃时间、已完成或失败的消息发送、任务和文档的创建，以及平台和大致国家/地区。",
+        "不包括：姓名、账户或设备标识符、消息文本、文档标题、页面地址或精确位置。",
+        "关闭后会清除尚未发送的计数。已合并的每日总计无法为某个人单独删除。"
       ]
     }
   }

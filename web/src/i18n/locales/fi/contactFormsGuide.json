@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Yhteydenottolomakkeen avulla ihmiset voivat kirjoittaa tiimillesi verkkosivultasi, sovelluksesta tai linkistä. Jokainen viesti säilytetään Nessiessä, lähettäjä lisätään CRM:ääsi ja lomakkeen omaan listaan, ja tiimin postilaatikkoon voidaan ilmoittaa siitä."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> listaa tiimin lomakkeet, ja <strong>Uusi yhteydenottolomake</strong> on ylhäällä.",
+      "Jokaisella lomakkeella on kolme välilehteä: <strong>Lomake</strong>, <strong>Lisää sivustollesi</strong> ja <strong>Viestit</strong>.",
+      "Verkkosivulla julkaistu lomake näkyy myös kohdassa <strong>Kanavat</strong>, kun <strong>Näytä kohdassa Kanavat</strong> on päällä."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Kaikki tiimissä voivat luoda ja muuttaa tiimin lomakkeita.",
+      "Jotta sinulle ilmoitetaan viesteistä sähköpostilla ja markkinointivahvistus lähetetään, yhdistä tiimin postilaatikko. Katso <email>Yrityksen sähköpostiosoitteet</email>.",
+      "Jotta lähettäjät lisätään CRM:ääsi, tiimilläsi täytyy olla CRM. Ilman sitä viesti säilytetään silti. Katso <crm>Yhteystiedot ja CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Rakenna lomake",
+    "steps": [
+      "Paina <strong>Uusi yhteydenottolomake</strong>.",
+      "Anna sille tiimillesi <strong>Nimi</strong>, valitse <strong>Liittyvät ihmiset</strong> (oma uusi lista tai toisen yhteydenottolomakkeen lista) ja <strong>Kieli</strong>, ja paina sitten <strong>Luo lomake</strong>.",
+      "Kirjoita <strong>Lomake</strong>-välilehdelle, mitä lomake sanoo: otsikko, otsikon alla oleva rivi, painike ja sanat, jotka näkyvät lähetyksen jälkeen. Tyhjä asetus käyttää harmaalla näkyviä sanoja.",
+      "Aseta <strong>Kentät</strong>. Valitse <strong>Lisää kenttä…</strong>, anna jokaiselle kentälle <strong>Otsikko</strong> ja <strong>Tyyppi</strong>, merkitse se <strong>Pakolliseksi</strong>, jos siihen on vastattava, ja siirrä kenttiä ylös tai alas.",
+      "Kohdassa <strong>Ilmoita tälle postilaatikolle</strong> valitse, kuka saa sähköpostin jokaisesta viestistä, tai jätä <strong>Kukaan ei saa sähköpostia</strong>.",
+      "Kohdassa <strong>Vastaanottaja siirtyy sivulle</strong> valitse Nessien kiitossivu tai sivu sivustoltasi. Tämä koskee tilannetta, jossa sivustosi lähettää lomakkeen suoraan.",
+      "Tarkista <strong>Esikatselu</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Valitse kentät",
+    "text": [
+      "Nämä ovat kenttätyypit:"
+    ],
+    "items": [
+      "<strong>Sähköposti</strong>, lähettäjän sähköpostiosoite.",
+      "<strong>Teksti</strong> ja <strong>Viesti</strong>, yksi rivi tai pidempi muistiinpano.",
+      "<strong>Puhelin</strong>.",
+      "<strong>Pudotusvalikko</strong> ja <strong>Valintanapit</strong>, yksi valinta vaihtoehdoistasi. Kirjoita yksi vaihtoehto riviä kohden.",
+      "<strong>Valintaruutu</strong> ja <strong>Useita valintaruutuja</strong>.",
+      "<strong>Markkinointivalintaruutu</strong>, joka pyytää suostumusta markkinointiin."
+    ],
+    "after": [
+      "<strong>Tallennetaan kenttään</strong> nimeää CRM-kentän, johon vastaus kirjoitetaan. Kenttä voi myös olla <strong>Säilytetään vain viestin yhteydessä</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Pyydä markkinointisuostumus",
+    "text": [
+      "Markkinointivalintaruutu ei ole koskaan pakollinen. Viestin kirjoittaminen ei ole suostumus markkinointiin, joten lomake täyttää vain listoja, jotka vaativat suostumuksen.",
+      "Ruudun valinnut saa vahvistussähköpostin. Listalle suunnatut kampanjat tavoittavat hänet vasta, kun hän painaa sen linkkiä. Jos hän ei paina sitä 30 päivän kuluessa, viestin kohdalla näkyy <strong>Ei koskaan vahvistettu</strong>."
+    ]
+  },
+  "install": {
+    "title": "Lisää lomake verkkosivullesi",
+    "steps": [
+      "Avaa lomake ja valitse <strong>Lisää sivustollesi</strong>.",
+      "Kohdassa <strong>Upotuskoodi</strong> paina <strong>Kopioi koodi</strong> ja liitä se sivustollesi kohtaan, johon lomakkeen pitäisi tulla.",
+      "Tai jaa <strong>Linkki lomakkeeseen</strong>, joka avaa lomakkeen omalle sivulleen. Se sopii sovellukseen, viestiin tai QR-koodiin.",
+      "Jos kehittäjä tai koodausavustaja tekee työn, paina <strong>Kopioi ohje</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Mitä vierailija näkee",
+    "text": [
+      "Vierailija täyttää kenttäsi ja painaa painiketta. Lomake näyttää sitten lähettämisen jälkeiset sanasi kenttien sijaan. Pelkkä lomake, joka lähetetään omalta sivustoltasi, vie Nessien kiitossivulle tai valitsemasi sivulle.",
+      "Jos pakollinen kenttä on tyhjä tai sähköpostiosoite ei ole kelvollinen, lomake kertoo siitä. Jos yhdeltä osoitteelta tulee liian monta viestiä, se pyytää yrittämään myöhemmin.",
+      "Robotteja vastaan jokaisessa lomakkeessa on piilotettu ansakenttä, selaimen itse tekemä tarkistus ja rajoitukset siitä, kuinka usein yhdestä paikasta voi lähettää."
+    ]
+  },
+  "messages": {
+    "title": "Lue viestit",
+    "steps": [
+      "Avaa lomake ja valitse <strong>Viestit</strong>.",
+      "Hae tai käytä <strong>Näytä</strong>-valintaa listataksesi <strong>Kaikki</strong>, <strong>Lukemattomat</strong> tai <strong>Pyytänyt markkinointia</strong>.",
+      "Paina viestiä. Siitä voit painaa <strong>Vastaa sähköpostilla</strong>, <strong>Avaa tietue</strong> CRM:ssä tai <strong>Poista viesti</strong>."
+    ],
+    "after": [
+      "Viestin poistaminen poistaa sen kaikilta. CRM-tietue ja sen paikka listalla jäävät.",
+      "Tiimisi postilaatikkoon lähetettävä sähköposti luettelee jokaisen vastauksen, ja siihen vastaaminen kirjoittaa henkilölle."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Vastaanottaa viestejä",
+        "meaning": "Lomake toimii."
+      },
+      {
+        "term": "Ei vastaanota viestejä",
+        "meaning": "Lomakkeen lista poistettiin. Valitse toinen lista välilehdeltä <strong>Lomake</strong>."
+      },
+      {
+        "term": "Vahvistus lähetetty",
+        "meaning": "Henkilö on ruksannut markkinointiruudun eikä ole vielä vahvistanut."
+      },
+      {
+        "term": "Markkinointi vahvistettu",
+        "meaning": "Henkilö vahvisti sähköpostilla."
+      },
+      {
+        "term": "Ei koskaan vahvistettu",
+        "meaning": "Vahvistusta ei painettu ajoissa."
+      },
+      {
+        "term": "Väliaikainen osoite",
+        "meaning": "Osoite on tilapäisestä sähköpostipalvelusta."
+      },
+      {
+        "term": "Lähetetty epätavallisen nopeasti",
+        "meaning": "Lomake täytettiin nopeammin kuin ihminen yleensä täyttää."
+      },
+      {
+        "term": "Lähetetty monta kertaa",
+        "meaning": "Sama osoite on kirjoittanut tiimin yhteydenottolomakkeisiin aiemmin viimeisen päivän aikana."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Tiimillä voi olla enintään 50 yhteydenottolomaketta.",
+      "Yhden rivin vastaus voi olla enintään 500 merkkiä ja viesti enintään 5,000.",
+      "Viestit poistetaan vuoden kuluttua. CRM-tietueet jäävät.",
+      "Lomakkeen poistaminen lopettaa sen verkkosivullasi ja linkissään ja poistaa sen viestit. Listalla jo olevat ihmiset jäävät sinne.",
+      "Uutiskirjeiden tilauksia varten käytä sen sijaan tilauslomaketta. Katso <newsletters>Uutiskirjeet</newsletters>."
+    ]
+  }
+}

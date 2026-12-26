@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Coloque um balão de chat no seu site, deixe um agente responder a um visitante com as suas próprias notas e, depois, assuma a conversa e responda você mesmo. Terá um canal a funcionar cujas mensagens chegam à caixa de entrada dos Clientes. O exemplo é um café chamado Juniper Café."
+    ],
+    "items": [
+      "Um site que possa editar, ou alguém que possa colar uma linha de código nele.",
+      "Um espaço nos Documentos com a <strong>Visibilidade</strong> definida como <strong>Organização</strong>, com uma página publicada com o seu horário de abertura. Veja <space>Criar um espaço</space> e <publish>Escrever e publicar</publish>.",
+      "Qualquer membro da equipa pode fazer os restantes passos."
+    ]
+  },
+  "create": {
+    "title": "1. Criar o chat",
+    "steps": [
+      "Abra <strong>Clientes</strong> e carregue em <strong>+</strong> ao lado de <strong>Caixa de entrada</strong>. Abre-se a janela <strong>Adicionar um canal</strong>.",
+      "Em <strong>Chat do site</strong>, carregue em <strong>Adicionar chat do site</strong>. Um formulário curto substitui a lista de canais.",
+      "Dê-lhe o nome <strong>Juniper Café website</strong>, escreva o endereço do seu site em <strong>Para que site é?</strong> e carregue em <strong>Criar</strong>. Escreva o endereço exatamente como os visitantes o veem, sem https://, porque www.juniper.example e juniper.example contam como dois sites. Abre-se a página de design do chat com uma pré-visualização."
+    ]
+  },
+  "agent": {
+    "title": "2. Deixar um agente responder",
+    "text": [
+      "O Nessie tem um agente de Suporte incorporado. Responde apenas a partir das pastas que lhe der e passa o chat à sua equipa quando a resposta não estiver lá."
+    ],
+    "steps": [
+      "Em <strong>Quem responde</strong>, carregue em <strong>Deixar o Suporte responder automaticamente</strong>. O Suporte aparece em <strong>Agentes</strong> com a função <strong>Responde automaticamente</strong>.",
+      "Em <strong>Respostas destas pastas</strong>, escolha o seu espaço em <strong>Adicionar pasta</strong>. O nome dele aparece por cima da lista."
+    ]
+  },
+  "install": {
+    "title": "3. Colocá-lo no seu site",
+    "steps": [
+      "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, logo antes da etiqueta de fecho do body, e depois publique o site. Quem gere o site pode fazer isto por si.",
+      "Abra o seu site, clique no balão de chat e envie <strong>Estão abertos no domingo?</strong>. A resposta do Suporte aparece no chat, e o estado da página de design muda para indicar que o chat está ativo no seu site."
+    ]
+  },
+  "answer": {
+    "title": "4. Responder você mesmo",
+    "steps": [
+      "Abra <strong>Clientes</strong> › <strong>Caixa de entrada</strong> › <strong>Não atribuídas</strong> e abra a conversa. Uma linha no topo da conversa diz que as respostas automáticas estão ativas.",
+      "Carregue em <strong>Assumir</strong>. O agente deixa de responder nesta conversa.",
+      "Em <strong>Responder</strong>, escreva <strong>Sim, estamos abertos no domingo das nove às duas.</strong> e carregue em <strong>Enviar</strong>. O visitante vê a sua mensagem no chat do seu site."
+    ],
+    "after": [
+      "Para devolver a conversa ao Suporte, carregue em <strong>Retomar respostas automáticas</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "A pergunta do visitante, a resposta do agente e a sua resposta estão todas numa só conversa em <strong>Caixa de entrada</strong>. Se faltar algo:"
+    ],
+    "items": [
+      "<strong>Sem balão no seu site.</strong> O endereço em <strong>Guarde-o em segurança</strong> tem de corresponder exatamente ao site. Quando uma página é recusada, a página de design indica qual e oferece um botão para a acrescentar. <website>Colocar um chat no seu site</website> tem mais informação.",
+      "<strong>Sem resposta do Suporte.</strong> O estado da página de design indica quando não há pasta escolhida ou nenhum agente responde. Verifique se a página no seu espaço está publicada, para que o Nessie a possa pesquisar."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<services>Quem pode responder e o que os agentes podem fazer</services>",
+      "<inbox>Atribuir, resolver e escrever conversas</inbox>",
+      "<crm>Manter um registo das pessoas que escrevem</crm>",
+      "<outreach>Enviar uma mensagem a uma lista de contactos</outreach>"
+    ]
+  }
+}

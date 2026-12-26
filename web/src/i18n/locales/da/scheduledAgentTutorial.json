@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du får en agent til at poste et kort resumé i caféens kanal #kitchen hver hverdagsmorgen. Til sidst har du en plan, du har testet én gang, og du ved, hvor dens kørsler står."
+    ],
+    "items": [
+      "En agent, der allerede er i en kanal. Denne vejledning bruger Menu writer i #kitchen fra <firstAgent>Opret din første agent</firstAgent>.",
+      "Du er organisationsejer eller administrator. Du skal bruge det for at køre planen manuelt fra agentens side. Se <roles>adgangsniveauer</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Bed om planen",
+    "steps": [
+      "Åbn kanalen #kitchen, og send en almindelig besked, fx: »Vi er ved at løbe tør for basilikum. Hvem kan bestille mere?« Resuméet har nu noget at rapportere.",
+      "Skriv @, vælg Menu writer på listen, og tilføj: »Hver hverdag kl. 8:00 skal du poste et kort resumé her af, hvad der er skrevet i denne kanal siden sidste arbejdsdag, og liste de spørgsmål, ingen har svaret på. Kald planen Køkkenresumé.« Tryk på <strong>Send besked</strong>.",
+      "Læs svaret. Menu writer siger, at planen er gemt, og hvornår den kører næste gang. Hvis den spørger om noget, fx din tidszone, så svar på det."
+    ],
+    "after": [
+      "Fordi du bad om den, er planen privat for dig: den kører med din adgang, og kun du ser den og kan ændre den."
+    ]
+  },
+  "review": {
+    "title": "2. Kontrollér, hvad der blev gemt",
+    "steps": [
+      "Åbn <strong>Admin</strong>, derefter <strong>Agenter</strong>, vælg <strong>Delt</strong>, og vælg Menu writer. Dens side åbner.",
+      "Vælg <strong>Triggere</strong>. En trigger med navnet Køkkenresumé vises.",
+      "Tryk på dens navn. Triggerens side viser, hvornår den kører, og dens <strong>Næste kørsel</strong>, som skal være kl. 8:00 på næste hverdag."
+    ]
+  },
+  "test": {
+    "title": "3. Kør den én gang",
+    "steps": [
+      "På triggerens side tryk på <strong>Kør nu</strong>. En linje under <strong>Seneste leveringer</strong> viser forsøget, og <strong>Leveret</strong> betyder, at Menu writer er gået i gang.",
+      "Gå tilbage til #kitchen, og vent på opslaget. Det skal nævne basilikum-spørgsmålet som ubesvaret."
+    ],
+    "after": [
+      "Hver senere kørsel føjes til <strong>Seneste leveringer</strong> på samme side."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Planen virker, når <strong>Seneste leveringer</strong> viser din testkørsel, og resuméet står i #kitchen. Hvis ikke, tjek disse."
+    ],
+    "items": [
+      "Leveringen siger <strong>Mislykkedes</strong> eller <strong>Sprunget over</strong>. Læs årsagen ved siden af. Se <history>hvorfor en trigger kørte eller ikke kørte</history>.",
+      "Der er ingen trigger Køkkenresumé. Menu writer gemte ikke planen. Send anmodningen igen med dagen, tidspunktet og hvad der skal postes. Se <conversation>plan fra en samtale</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Hvad er det næste",
+    "items": [
+      "<manage>Sæt på pause, ændr eller slet triggeren</manage>. Sæt den på pause nu, hvis du kun lavede den for at prøve.",
+      "<types>Se, hvad andet der kan vække en agent</types>.",
+      "<approvals>Sæt en agent til at spørge, før den handler</approvals>."
+    ]
+  }
+}

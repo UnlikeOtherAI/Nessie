@@ -2,7 +2,7 @@
   "what": {
     "heading": "Cad is an API ann",
     "oneApi": "Filleann API HTTP Nessie JSON. Úsáid na bealaí agus na formáidí iarratais a thuairiscítear anseo le haghaidh comhtháthuithe a shíníonn isteach mar dhuine.",
-    "versioning": "Úsáideann na bealaí HTTP a thuairiscítear anseo <code>/api</code> gan deighleog leagain. Úsáideann cliaint MCP chianda <code>POST /mcp</code> agus a ndoiciméid fionnachtana."
+    "versioning": "Tá an chuid is mó de na conairí faoi <code>/api/v1/</code> agus ansin ainm rannáin mar <code>tasks</code> nó <code>knowledge</code>. Tá logáil isteach, seiceálacha sláinte agus na glacadóirí do sheirbhísí seachtracha faoi <code>/api</code> gan aon chuid leagan. Úsáideann cliaint MCP iargúlta <code>POST /mcp</code> agus a cháipéisí fionnachtana."
   },
   "baseUrl": {
     "heading": "BunURL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Fíordheimhniú",
     "intro": "Tá comhartha rochtana i gceannlíne chaighdeánach ag gach iarratas lasmuigh de thacar beag bealaí atá poiblí d’aon ghnó:",
-    "token": "Eisíonn an API comhartha seisiúin gearrshaolach tar éis síniú isteach. Úsáid an comhartha sin mar do dhintiúr bearer agus athnuaigh do sheisiún de réir mar is gá. Stórálann <strong>Access keys</strong> i Nessie rúin le haghaidh uirlisí agus comhtháthuithe. Le haghaidh rochtain API HTTP, úsáid an sreabhadh sínithe isteach thíos.",
+    "token": "Eisíonn an API comhartha seisiúin gearrshaolach tar éis logáil isteach. Úsáid an comhartha sin mar do dhintiúr iompróra agus athnuaigh do sheisiún de réir mar is gá. Níl aon eochair API pearsanta ann: logálann clár a ghníomhaíonn duitse isteach mar tusa. Ní chruthaíonn an scáileán <strong>Access keys</strong> in Nessie eochracha don API seo. Coinníonn sé dintiúirí a úsáideann gníomhairí agus uirlisí chun dul chuig seirbhísí eile. Úsáideann eochracha webhook a sheoltar isteach trí webhook a gcuid eochracha féin, mar a thuairiscítear faoi <hooks>Imeachtaí a sheoladh isteach i Nessie</hooks>.",
     "getting": {
       "heading": "Comhartha a fháil",
       "session": "Cruthaíonn <code>POST /api/auth/session</code> seisiún. Freagraíonn sé leis an gcomhartha rochtana agus féiniúlacht an ghlaoiteora, agus socraíonn sé an comhartha athnuachana mar fhianán ar leith HTTP-only.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Dintiúir nach comharthaí seisiúin iad",
-      "body": "Tá dhá dhintiúr breise iompróra ann, agus ní heochair ghinearálta ceachtar acu. Ní ghlactar le dintiúr gléas gutha ach ar bhealaí glao gutha; ní ghlactar le dintiúr rochtana gníomhaire ach ar an gcríochphointe MCP. Diúltaítear do cheachtar acu in áit ar bith eile le <code>403</code> a ainmníonn an dintiúr, agus ní athraítear go seisiún níos laige é — féach <mcp>MCP agus uirlisí ceangailte</mcp> chun a fháil amach conas a eisítear dintiúr an ghníomhaire."
+      "body": "Is dintiúir iompróra iad dintiúirí feiste gutha agus dintiúirí rochtana gníomhaire freisin, agus ní eochair ilúsáide ceachtar acu. Glactar le dintiúir feiste gutha ar na conairí glaonna gutha amháin; glactar le dintiúir rochtana gníomhaire ar an gcríochphointe MCP amháin. Diúltaítear do cheachtar a chur i láthair in áit ar bith eile le <code>403</code> a ainmníonn an dintiúir, agus ní thriailtear arís é mar sheisiún níos laige. Féach <mcp>MCP agus uirlisí nasctha</mcp> maidir le conas a eisítear dintiúir an ghníomhaire. Tá eochracha ag webhooks féin, agus ní oibríonn siad ach ar <hooks>a seoltaí glactha</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Teaghlach",
       "prefix": "Réimír",
-      "covers": "Cad a chlúdaíonn sé"
+      "covers": "Cad a chlúdaíonn sé",
+      "who": "Cé a fhéadfaidh glaoch air"
     },
     "rows": {
       "agents": {
         "covers": "Sainmhínithe gníomhaire, a gceangail le cainéal, a gcomhráite, a ndéanta agus a stádas.",
-        "family": "Gníomhairí"
+        "family": "Gníomhairí",
+        "who": "Baill, do ghníomhaithe a fheiceann siad. Braitheann athruithe ar do cheart thar an ngníomhaire."
       },
       "approvals": {
         "covers": "An scuaine de ghníomhartha nach féidir le gníomhaire iad a dhéanamh ina n-aonar, agus an t-aon ghlao amháin a réitíonn iad.",
-        "family": "Ceaduithe"
+        "family": "Ceaduithe",
+        "who": "Baill atá ceadaithe an iarratas a chinneadh."
       },
       "audit": {
-        "covers": "Rian iniúchta slabhraithe haisheanna na heagraíochta, le críochphointe fíorúcháin. Úinéirí agus riarthóirí.",
-        "family": "Iniúchadh"
+        "covers": "Lorg iniúchta slabhraithe haisiú na heagraíochta, le críochphointe fíoraithe.",
+        "family": "Iniúchadh",
+        "who": "Úinéirí agus riarthóirí eagraíochta."
       },
       "auth": {
         "covers": "Logáil isteach, athnuachan, logáil amach, an fhéiniúlacht reatha, seisiúin an duine féin.",
-        "family": "Fíordheimhniú"
+        "family": "Fíordheimhniú",
+        "who": "Tá conairí logáil isteach oscailte. Gníomhaíonn an chuid eile ar do logáil isteach féin."
       },
       "calls": {
         "covers": "Glaonna laistigh de chainéal, agus seisiún, tras-scríbhinn agus comharthaí gléis an chúntóra ghutha.",
-        "family": "Glaonna agus guth"
+        "family": "Glaonna agus guth",
+        "who": "Baill, do chainéil ina bhfuil siad."
       },
       "channels": {
         "covers": "Múnla na comhrá: coinníonn cainéil snáitheanna, coinníonn snáitheanna teachtaireachtaí, agus neadaíonn freagraí faoi fhréamh.",
-        "family": "Cainéil agus snáitheanna"
+        "family": "Cainéil agus snáitheanna",
+        "who": "Baill, do na cainéil a fheiceann siad."
       },
       "connectedTools": {
         "covers": "Freastalaithe MCP a nglaonn an cás seo amach orthu. Féach <mcp>MCP agus uirlisí ceangailte</mcp>.",
-        "family": "Uirlisí ceangailte"
+        "family": "Uirlisí ceangailte",
+        "who": "Baill, laistigh de na rudaí is féidir leo a bhainistiú."
       },
       "cost": {
-        "covers": "Cuntasaíocht comharthaí agus costais, buiséid agus amanna rithe; ar leith, creidmheasanna agus athlódáil. Úinéirí agus riarthóirí.",
-        "family": "Costas agus úsáid"
+        "covers": "Cuntasaíocht token agus costais, buiséid agus amanna rite; ar leithligh, pleananna, creidmheasa agus barrmhaithe.",
+        "family": "Costas agus úsáid",
+        "who": "An leabhar: oibreoirí ardáin amháin. Bille: daoine logáilte isteach, laistigh de na rudaí a cheadaíonn an tseirbhís bille dóibh."
       },
       "executors": {
         "covers": "Na ríomhairí a oibríonn gníomhairí orthu, a dtimpeallachtaí, agus an cainéal a nascann Nessie Computer tríd.",
-        "family": "Ríomhairí"
+        "family": "Ríomhairí",
+        "who": "Daoine a roinntear ríomhaire leo. Nascann Nessie Computer lena dhintiúr féin."
       },
       "health": {
-        "covers": "Bheith beo agus réidh, araon poiblí. Seiceálann <code>/api/health/ready</code> an bunachar sonraí freisin.",
-        "family": "Sláinte"
+        "covers": "Beo-chomhartha agus réidheacht. Seiceálann <code>/api/health/ready</code> an bunachar sonraí freisin.",
+        "family": "Sláinte",
+        "who": "Duine ar bith."
       },
       "knowledge": {
         "covers": "Spásanna de leathanaigh agus comhaid leagan-rianaithe, le tuairimí, nascanna siar agus cuardach.",
-        "family": "Eolas"
+        "family": "Eolas",
+        "who": "Baill, do rud a roinntear leo."
       },
       "mail": {
         "covers": "Bosca poist nasctha, boscaí poist gníomhaire, agus dréachtaí a scríobh gníomhaire do dhuine a cheadú.",
-        "family": "Post"
+        "family": "Post",
+        "who": "Úinéir an bhosca poist agus na daoine a roinntear leo é."
       },
       "organisation": {
-        "covers": "Riarachán an tionanta, na foirne agus na ballraíochta, lena n-áirítear cuireadh.",
-        "family": "Eagraíocht agus foirne"
+        "covers": "Riarachán na heagraíochta, na foirne agus na ballraíochta, lena n-áirítear cuireadh.",
+        "family": "Eagraíocht agus foirne",
+        "who": "Is féidir le baill codanna de a léamh. Bainistíonn úinéirí agus riarthóirí é."
       },
       "projects": {
-        "covers": "Rianú oibre: clár agus colúin faoi thionscadal, tascanna orthu, agus itearóganna thar iad sin.",
-        "family": "Tionscadail agus clár"
+        "covers": "Rianú oibre: clair agus colúin faoi thionscadal, agus na tascanna orthu.",
+        "family": "Tionscadail agus clár",
+        "who": "Baill, do thionscadail a fhéadfaidh siad a oscailt."
       },
       "runs": {
         "covers": "Rití gníomhaire beo: cealú, leanúint ar aghaidh, atosú, ceangal le ríomhaire.",
-        "family": "Rití"
+        "family": "Rití",
+        "who": "Baill a fheiceann an rith. Teastaíonn cearta thar an rith chun é a stopadh nó a athrú."
       },
       "search": {
         "covers": "Cuardach amháin ar fud na foirne roghnaithe, nach dtugann ar ais ach a bhfuil cead agat a léamh agus a deir cad a cuardaíodh.",
-        "family": "Cuardach"
+        "family": "Cuardach",
+        "who": "Baill."
       },
       "secrets": {
         "covers": "Stóráil dintiúr scríobh-amháin le deonuithe follasacha, agus luachanna cumraíochta ilchiseal.",
-        "family": "Rúin agus socruithe"
+        "family": "Rúin agus socruithe",
+        "who": "Baill dá gcuid iontrálacha féin. Teastaíonn cearta thar an bhfoireann nó an ghníomhaire le haghaidh iontrálacha roinnte."
       },
       "triggers": {
         "covers": "Sceidil agus webhooks a thosaíonn obair gníomhaire, lena stair lámhaigh.",
-        "family": "Spreagthaí"
+        "family": "Spreagthaí",
+        "who": "Baill, do spreagthaí a fheiceann siad. Teastaíonn cearta thar an spreagthóir le haghaidh athruithe."
       },
       "uploads": {
         "covers": "Uaslódáil comhad ar dtús, ansin nasc an t-aitheantas a thugtar ar ais le teachtaireacht.",
-        "family": "Uaslódálacha"
+        "family": "Uaslódálacha",
+        "who": "Baill."
+      },
+      "agentLibrary": {
+        "covers": "An Agent Store, teimpléid ghníomhaire agus scileanna a fhéadfaidh gníomhaithe a úsáid.",
+        "family": "Leabharlann gníomhairí",
+        "who": "Baill. Teastaíonn riarthóirí nó oibreoirí ardáin le haghaidh roinnt athruithe."
+      },
+      "workPlanning": {
+        "covers": "Clair sheachtracha nasctha, spriocanna, tacair tascanna baisc agus clair roinnte.",
+        "family": "Pleanáil oibre",
+        "who": "Baill, do thionscadail a fhéadfaidh siad a oscailt."
+      },
+      "workflows": {
+        "covers": "Sainmhínithe sreafa oibre, suiteálacha agus rithe.",
+        "family": "Sreabhadh oibre",
+        "who": "Baill. Teastaíonn cearta riaracháin sreafa oibre le haghaidh roinnt athruithe."
+      },
+      "events": {
+        "covers": "Imeacht ainmnithe a fhoilsiú. Féach <hooks>Imeachtaí a sheoladh isteach i Nessie</hooks>.",
+        "family": "Imeachtaí",
+        "who": "Úinéirí agus riarthóirí eagraíochta."
+      },
+      "policy": {
+        "covers": "Rialacha beartais agus seiceálacha de na rudaí atá ceadaithe.",
+        "family": "Rialacha rochtana",
+        "who": "Rialacha: oibreoirí ardáin. Do rochtain féin a sheiceáil: baill."
+      },
+      "receivers": {
+        "covers": "Seoltaí a fhaigheann seachadtaí ó chórais eile. Féach <hooks>Imeachtaí a sheoladh isteach i Nessie</hooks>.",
+        "family": "Webhooks isteacha",
+        "who": "Aon duine a bhfuil eochair, síniú nó seoladh rúnda an webhook aige."
+      },
+      "people": {
+        "covers": "Próifílí, stádais, maoirseacht agus cosaint.",
+        "family": "Daoine",
+        "who": "Baill. Tá cuid acu teoranta don duine, dá maoirseoir nó dá athbhreithneoir."
+      },
+      "clientWork": {
+        "covers": "Comhráite custaiméirí, teagmhálacha, custaiméirí, allmhairiú agus an Outbox.",
+        "family": "Custaiméirí",
+        "who": "Baill le Clients, do rud a cheadaíonn a rialacha rochtana dóibh."
+      },
+      "clientChannels": {
+        "covers": "Cainéil nasctha custaiméirí, comhrá gréasáin, gníomhairí suímh agus socrú an tsoláthraí.",
+        "family": "Cainéil Clients",
+        "who": "Baill a bhfuil cearta acu thar an gcainéal. Teastaíonn úinéirí nó riarthóirí le haghaidh roinnt socruithe."
+      },
+      "crm": {
+        "covers": "Taifid CRM, próifílí, moltaí agus sioncronú HubSpot.",
+        "family": "Sioncronú CRM",
+        "who": "Baill a bhfuil rochtain acu ar na taifid."
+      },
+      "calendars": {
+        "covers": "Féilirí Nessie agus cuntais Google nasctha.",
+        "family": "Féilirí agus Google",
+        "who": "An duine a nasc an cuntas, agus daoine a roinntear féilire leo."
+      },
+      "phone": {
+        "covers": "Uimhreacha, socrú teachtaireachtaí téacs agus guth.",
+        "family": "Guthán agus téacsanna",
+        "who": "Baill a bhfuil cearta acu thar an uimhir. Tá ceannach agus socrú teoranta breis."
+      },
+      "finance": {
+        "covers": "Airgead tirim, sonrasc, billí soláthraithe, leabhar, pá agus cáin.",
+        "family": "Airgeadas",
+        "who": "Daoine a fuair rochtain Finance. Seiceáiltear gach gníomh ar a gcearta."
+      },
+      "tables": {
+        "covers": "Scéimeanna, sraitheanna, radharcanna sábháilte agus allmhairiú do bhunachair shonraí foirne, nuair a bhíonn siad cumasaithe.",
+        "family": "Tablaí foirne",
+        "who": "Baill, do thablaí a fhéadfaidh siad a léamh nó a athrú."
+      },
+      "models": {
+        "covers": "Soláthraithe, samhlacha, dírithe, leibhéil, síntiúis samhlacha phearsanta agus samhlacha áitiúla.",
+        "family": "Samhlacha AI",
+        "who": "Soláthraithe, samhlacha agus dírithe: úinéirí agus riarthóirí eagraíochta. Síntiúis: gach duine dá gcuid féin."
+      },
+      "apps": {
+        "covers": "Siopa na n-aipeanna, naisc aipeanna, táirgí agus uirlisí.",
+        "family": "Aipeanna agus uirlisí",
+        "who": "Baill dá naisc féin. Teastaíonn úinéirí nó riarthóirí le haghaidh uirlisí roinnte agus ceadaithe."
+      },
+      "dashboards": {
+        "covers": "Deais, giuirléidí agus a bhfoinsí sonraí.",
+        "family": "Painéil",
+        "who": "Baill, do dheaiseanna roinnte leo."
+      },
+      "devSessions": {
+        "covers": "Seisiúin códaithe agus seisiúin bhrabhsálaí a ritheann ar ríomhaire.",
+        "family": "Códú agus brabhsálaithe",
+        "who": "Úinéir an ríomhaire agus na daoine a roinntear leo é."
+      },
+      "platform": {
+        "covers": "Oibríochtaí ar fud na suiteála, fógraí agus socrú brú.",
+        "family": "Oibriú an ardáin",
+        "who": "Oibreoirí an ardáin."
+      },
+      "publicForms": {
+        "covers": "Script ghníomhaire an tsuímh, clárú nuachlitreach, foirmeacha teagmhála agus comhrá gréasáin.",
+        "family": "Suíomh poiblí",
+        "who": "Cuairteoirí ar an suíomh, laistigh de sheiceálacha féin gach conair."
       }
     },
-    "rights": "Cuirtear cearta i bhfeidhm de réir bhealach, ní de réir teaghlaigh. Go ginearálta: is dromchlaí d’úinéirí agus do riarthóirí na heagraíochta iad an log iniúchta, an leabhar costais, rialacha polasaí agus an plean rialaithe tátail, agus tá comhráite, tionscadail, eolas agus ceaduithe oscailte do gach ball, agus cúngaítear iad de réir an méid is féidir leis an mball sin a fheiceáil i ndáiríre."
+    "rights": "Cuirtear cearta i bhfeidhm ar gach conair, ní ar gach teaghlach, mar sin is achoimre é an colún deireanach. Is é an fhoireann roghnaithe an teorainn sonraí: oibríonn iarratas logáilte isteach laistigh de fhoireann amháin, agus ní osclaíonn bheith ina úinéir eagraíochta ábhar foirne eile. Is duine é oibreoir ardáin a reáchtálann an tsuiteáil, rud nach bhfuil mar an gcéanna le húinéir eagraíochta."
   },
   "examples": {
     "heading": "Samplaí oibre",
@@ -208,6 +328,32 @@
       "created": "Is <code>201</code> teachtaireacht nua:",
       "replay": "Freagraíonn athchur den eochair chéanna idempotency le <code>200</code> leis an teachtaireacht bhunaidh agus <code>pendingAgentInvites</code> folamh, mar rinne an chéad iarracht an fógairt agus an seoladh a chuireann an t-eagar síos cheana.",
       "refusals": "Tá dhá dhiúltú ar an mbealach seo a fiú iad a láimhseáil go sonrach. Is <code>413 MESSAGE_TOO_LARGE</code> ábhar atá níos faide ná teorainn fad na comhrá, agus is é an freagra ceart an téacs a uaslódáil mar chomhad. Is <code>422 SECRET_INTERCEPTED</code> ábhar a bhfuil cuma dintiúir struchtúrtha air — diúltaíonn an freastalaí sula stórálfar, seolfar nó logálfar an teachtaireacht, agus baineann an dintiúr le <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Imeachtaí a sheoladh isteach i Nessie",
+    "intro": "Tá trí bhealach ann chun córas eile a rá le Nessie go bhfuil rud éigin tarlaithe. Roghnaigh de réir cad ba cheart a tharlú ansin: teachtaireacht a chur i gcainéal, gníomhaire a thosú, nó imeacht ainmnithe a ardú ar féidir le haon spreagthóir comhoiriúnach freagairt dó.",
+    "channel": {
+      "heading": "Postáil i gcainéal",
+      "body": "Is seoladh rúnda é webhook cainéil a phostálann an rud a sheolann tú mar theachtaireacht i gcainéal amháin. Ní dhúisíonn sé aon ghníomhaire. Is é an seoladh an dintiúr, mar sin coinnigh príobháideach é. Cruthaigh é i mionsonraí an chainéil agus léigh <channelDocs>Webhooks cainéil</channelDocs> le haghaidh na gcéimeanna.",
+      "format": "Seol <code>POST</code> le corp JSON nó téacs simplí suas le 64 KiB. I JSON, léitear an teachtaireacht ó <code>text</code>, <code>content</code>, <code>message</code> nó <code>markdown</code>, le <code>title</code> roghnach; is féidir le teachtaireacht a bheith suas le 8,000 carachtar.",
+      "responses": "Freagraíonn seachadadh le <code>200</code> le <code>duplicate</code>, <code>messageId</code> agus <code>ok</code>. Freagraíonn athrá ar luach <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> nó <code>X-GitHub-Delivery</code> le <code>duplicate: true</code> agus ní phostálann sé aon rud nua. Is é <code>404</code> an freagra ar sheoladh anaithnid, <code>410</code> ar chainéal cartlannaithe nó scriosta, <code>400</code> ar theachtaireacht folamh, <code>415</code> ar chineál ábhair eile, agus <code>429</code> ar an iomarca iarrataisí (60 sa nóiméad do gach webhook, 600 sa nóiméad do gach seoladh seolta)."
+    },
+    "trigger": {
+      "heading": "Tosaigh gníomhaire trína spreagthóir",
+      "body": "Tosaíonn spreagthóir webhook ar ghníomhaire an gníomhaire sin nuair a thagann seachadadh. Socraigh suas é mar atá tuairiscithe faoi <automations>Uathoibriúcháin gníomhairí</automations>. Tá dhá sheoladh glactha ann, agus úsáideann spreagthóir ceann acu.",
+      "key": "Úsáideann spreagthóir gan rún síniúcháin an seoladh comhroinnte agus a eochair féin. Oscail an spreagthóir agus, faoi <strong>Críochphointe webhook</strong>, roghnaigh <strong>Cruthaigh rún</strong>. Taispeántar an eochair aon uair amháin. Seol mar chomhartha iompróra é, nó i <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Tá a seoladh féin ag spreagthóir a bhfuil rún síniúcháin aige agus ní ghlacann sé le heochair ann ná ar an seoladh comhroinnte. Seol <code>X-Nessie-Signature</code> leis an HMAC-SHA256 heicseadamhúil de bhaitsí cruaithe an chorp, ag baint úsáide as an rún síniúcháin. Ceadaítear réimír <code>sha256=</code>. Is féidir leat rún síniúcháin, 16 go 2,048 carachtar, a thabhairt mar <code>webhookSigningSecret</code> nuair a chruthaíonn tú an spreagthóir tríd an API. Seiceálann spreagthóirí Sentry agus stór a sínithe féin ina ionad sin.",
+      "address": "Úsáid na seoltaí a taispeántar anseo, a thosaíonn le <code>/api/triggers</code>, ar d'óstach API. Ní faoi <code>/api/v1</code> atá siad.",
+      "accepted": "Ní mór don chorp a bheith JSON. Cuirtear seachadadh i scuaine agus freagraítear é le <code>202</code> sula dtosaíonn an gníomhaire:",
+      "dedupe": "Chun nach ritheann athiarracht faoi dhó, seol an luach céanna i <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> nó <code>X-Request-Id</code>. Freagraíonn athrá <code>existing: true</code>. Gan ceann acu seo, ritheann gach iarratas.",
+      "refusals": "Diúltuithe: <code>401</code> d'eochair atá ar iarraidh nó síniú mícheart, <code>403</code> d'eochair nach meaitseálann aon spreagthóir, <code>404</code> do sheoladh sínithe nach bhfuil aon spreagthóir ann dó, <code>409</code> nuair nach bhfuil an spreagthóir ar fáil nó nach bhfuil an gníomhaire i gcainéal ar bith, <code>415</code> do chorp nach JSON é, agus <code>429</code> le <code>Retry-After</code> nuair a bhíonn an iomarca iarrataisí ann.",
+      "untrusted": "Glacann spreagthóir atá socraithe le hionchur ó dhaoine nó ó chórais nach bhfuil muinín agat astu le corp JSON amháin suas le 16 KiB, agus freagraíonn sé <code>429</code> nuair a bhíonn a ionghabháil lán."
+    },
+    "events": {
+      "heading": "Foilsigh imeacht ainmnithe",
+      "body": "<code>POST /api/v1/workflows/events</code> ardaíonn imeacht a bhfreagraíonn spreagthóirí imeachtaí córais dó. Glacann sé le comhartha seisiúin, agus ní féidir ach le húinéir nó riarthóir eagraíochta glaoch air. Seol <code>eventType</code>, agus roghnach <code>payload</code> agus <code>dedupeKey</code>.",
+      "responses": "Is é an freagra <code>202</code> le <code>accepted</code>, <code>eventType</code>, <code>existing</code> agus <code>source</code>. Freagraíonn athrá ar <code>dedupeKey</code> don imeacht chéanna <code>existing: true</code>. Diúltaítear d'ainmneacha a ardaíonn Nessie féin le <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

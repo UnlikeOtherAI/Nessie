@@ -6,12 +6,11 @@
       "<strong>Chiedilo nella conversazione.</strong> Di’ a un agente cosa fare e quando — «ogni lunedì alle 8:00, riassumi i ticket della settimana scorsa» — e sarà lui a salvare la pianificazione.",
       "La pagina di un agente → <strong>Trigger</strong>: ciò che sveglia questo agente. Un proprietario o amministratore dell’organizzazione ne vede i trigger del team e i propri trigger privati; chiunque altro vede i trigger che ha impostato nelle proprie conversazioni con l’agente. Le pianificazioni una tantum già eseguite sono elencate sotto <strong>Completate</strong>. <strong>Chiedi a … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione. Un proprietario o amministratore dell’organizzazione ha anche <strong>Aggiungi un trigger manualmente</strong>, che apre il modulo per qualsiasi tipo di trigger.",
       "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong> — i trigger a cui hai accesso, con filtri per agente, progetto, tipo e stato.",
-      "Sul telefono o sul tablet, apri Workflow e tocca Importa. Scegli un file .workflow.json, controlla il nome e tocca di nuovo Importa. Il workflow si apre come bozza.",
-      "Sul telefono o sul tablet, apri un flusso di lavoro nell’editor. Trascina un passaggio per spostarlo. Per collegare due passaggi, tocca l’uscita del primo e scegli il successivo dall’elenco.",
+      "<workflows>I flussi di lavoro</workflows> e i <batchJobs>lavori in serie</batchJobs> hanno schede proprie accanto ai trigger in <strong>Automazioni</strong>.",
       "Una conversazione con il tuo <strong>Assistente personale</strong> diversa da quella principale → <strong>Trigger</strong>: i trigger che hai impostato che vi pubblicano. Li vedi solo tu.",
       "Quando ci siete solo tu e un agente, apri una qualsiasi conversazione diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere i trigger che vi pubblicano. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>.",
       "In un canale, apri <strong>Dettagli</strong> → <strong>Automazioni</strong> per vedere cosa è configurato per quel canale.",
-      "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che appartengono a quel punto: modifica del ticket, modifica del documento ed email ricevuta."
+      "Una cartella di documenti e le impostazioni email di una casella offrono i trigger che le riguardano: modifica di un documento ed email ricevuta. Una bacheca di progetto offre <strong>Configura con il responsabile di progetto</strong> per il <tickets>lavoro sui ticket</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Pianificazione</strong> — una volta, a un orario stabilito, oppure con una ripetizione come <strong>Nei giorni feriali alle 9:00</strong>, nel fuso orario che scegli.",
       "<strong>Intervallo</strong> — ogni tot minuti, da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>.",
       "<strong>Evento</strong> — quando succede qualcosa in Nessie, come il cambio di stato di un’attività, il completamento di un flusso di lavoro, un nuovo commento sulla pagina Facebook o sull’account Instagram del team, oppure l’apertura di una newsletter da parte dei destinatari.",
-      "<strong>Webhook</strong> — quando un altro servizio chiama Nessie con la chiave propria di questo trigger. Scegli Input non attendibile e inserisci da 2 a 8 categorie. Jev classifica i dati senza avviare l’agente. Gli input sospetti o dubbi restano nella cronologia per la verifica. L’originale è disponibile per 7 giorni. Salvare la categoria e il riferimento in DeepCRM può avviare le tue automazioni.",
+      "<strong>Webhook</strong>: quando un altro servizio chiama Nessie con la chiave propria di questo trigger. Per i dati di persone o servizi di cui non ti fidi, vedi <untrusted>Ordina gli input non affidabili</untrusted>.",
       "<strong>Modifica ticket</strong> — quando una persona assegna un ticket all’agente o lo sposta in una colonna di inizio lavoro. Ogni ticket ha il proprio thread di lavoro. La sua scheda <strong>Lavoro avviato</strong> e le sue novità vanno in una conversazione del progetto: quella del proprietario, per un agente privato, o quella della persona che ha avviato il lavoro, per un agente condiviso.",
       "<strong>Modifica documento</strong> — dopo che una persona salva un documento di progetto che l’agente osserva. L’agente esamina la modifica in una discussione.",
       "<strong>E-mail ricevuta</strong> — quando arriva posta in una casella: <strong>Esaminare l’e-mail</strong>, <strong>Preparare una risposta</strong> o <strong>Rispondere automaticamente</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Ricevi gli aggiornamenti di un agente per email",
     "steps": [
-      "Nella pagina di un agente condiviso, apri <strong>Accesso</strong> e attiva <strong>Inviami le sue email</strong>. L'interruttore è disponibile per gli agenti autorizzati a inviare email ai sottoscrittori.",
+      "Nella pagina di un agente condiviso apri <strong>Avanzate</strong> → <strong>Accesso</strong> e attiva <strong>Inviami le sue email</strong>. L’opzione è disponibile per gli agenti autorizzati a scrivere agli iscritti.",
       "Quando l'agente invia un aggiornamento ai sottoscrittori, proviene dall'indirizzo email dell'agente. Se l'aggiornamento usa materiale che non tutti i sottoscrittori possono leggere, l'agente chiede una revisione nella conversazione prima di inviare.",
-      "Torna a <strong>Accesso</strong> e disattiva l'interruttore per interrompere i tuoi aggiornamenti. Ogni membro del team gestisce la propria sottoscrizione."
+      "Torna su <strong>Avanzate</strong> → <strong>Accesso</strong> e disattiva l’opzione per smettere di ricevere i tuoi aggiornamenti. Ogni collega gestisce il proprio abbonamento."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "I trigger del tuo Assistente personale sono solo tuoi. Pubblicano nella tua conversazione con lui, a meno che tu non gli chieda di pianificare un lavoro o un messaggio per un canale di cui fai parte.",
       "La pagina di un trigger collega in <strong>Destinazione</strong> la conversazione in cui pubblica, a meno che non sia la conversazione principale dell’agente o una che non puoi aprire. Se quella conversazione è elencata in <strong>In corso</strong>, usa <strong>Sposta gli aggiornamenti in una nuova conversazione</strong> nel suo menu; per spostare una sola routine, o un promemoria singolo, dillo all’agente. Vedi <conversations>lavorare con un agente</conversations>.",
       "A parte il tuo Assistente personale, gli agenti integrati non accettano trigger dal modulo. Puoi comunque chiedere a un agente integrato, in conversazione, di pianificare del lavoro: per esempio, chiedi al Progettista di dashboard di aggiornare una dashboard secondo una pianificazione. Per un webhook, un evento o un altro tipo di trigger, usa il tuo Assistente personale o uno dei tuoi agenti.",
-      "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>. Esegui il flusso di lavoro nell’editor per aggiornare gli esempi dei risultati dei passaggi per il team selezionato. Apri il processo batch nel team in cui lo hai creato. Il catalogo dei flussi di lavoro conta le installazioni che puoi vedere nel team selezionato.",
+      "Apri un lavoro in serie nel team in cui l’hai creato. L’elenco dei flussi di lavoro conta solo le installazioni che vedi nel team selezionato.",
       "Quando arriva a un passaggio bloccato, il flusso di lavoro resta in attesa. Un amministratore può aprire l’esecuzione e sbloccare o saltare il passaggio. Se si annulla l’esecuzione, i passaggi in attesa non vengono avviati.",
       "Se un evento avvia un flusso di lavoro con un passaggio dell’agente che deve essere avviato da una persona, l’esecuzione non riesce. Aprila per conoscerne il motivo. Avvia manualmente una nuova esecuzione con le tue autorizzazioni.",
       "Per conversazioni, approvazioni e l’interruzione di un’esecuzione, vedi <conversations>lavorare con un agente</conversations>."
     ]
   },
-  "repository": "Scegli prima un canale di progetto. Se la configurazione scade, attendi 90 secondi e chiedi al CTO di riconnettere il repository prima di riparare l’invio o cambiare la chiave segreta. In Attivatori, scegli GitHub o Forgejo e avvia le app locali sul tuo Nessie Computer. Quando il CTO risponde, rispondi personalmente al messaggio iniziale indicando il repository, la pull request e il ticket. Per Forgejo, salva un token dell’applicazione in locale con fj auth add-token. Usa un Nessie Computer con l’app per i repository e i permessi per gestire i webhook. Apri il trigger e riattivalo dopo il test firmato. Il test non avvia il lavoro. Chiedi al CTO di ripristinare la connessione o cambiare la chiave segreta. Dopo l’attivazione, Nessie controlla il repository e invia gli aggiornamenti delle revisioni e delle verifiche alla sessione T3 Code originale. Le verifiche periodiche recuperano gli aggiornamenti persi. Consulta i risultati nella cronologia del trigger. Il trigger riceve gli eventi di tutte le pull request del repository. La PR selezionata serve solo per la verifica. Dopo aver eliminato il trigger, rimuovi separatamente il webhook indicato nel repository.",
   "sentry": {
     "title": "Trasformare i problemi di Sentry in ticket di bug",
     "steps": [
@@ -164,7 +162,7 @@
       "Scegli il <strong>Progetto Nessie</strong>, la <strong>Bacheca</strong> e il <strong>Tipo di ticket</strong> Bug. In <strong>Assegna i progetti Sentry alle epic</strong>, inserisci lo slug di ogni progetto Sentry e scegli il suo epic.",
       "Mantieni <strong>Errori nuovi e ricomparsi</strong> per limitare il traffico. <strong>Ogni evento di errore</strong> richiede Sentry Business o Enterprise e una sottoscrizione al webhook degli errori.",
       "In Sentry, crea un’integrazione interna. Incolla il suo client secret in <strong>Segreto client di Sentry</strong>, poi premi <strong>Crea trigger</strong>. Copia l’<strong>URL del webhook</strong> ottenuto in Sentry e sottoscrivi i webhook dei problemi.",
-      "In Nessie <strong>App</strong>, collega un token Sentry di sola lettura condiviso a livello di progetto e concedi all’agente gli strumenti di lettura approvati. Nella scheda <strong>Accesso</strong> dell’agente, attiva <strong>Leggi ticket</strong> e <strong>Aggiorna ticket</strong>. Usa un canale del progetto di destinazione e chiedi all’agente di conservare la descrizione esistente quando aggiunge le conclusioni."
+      "In <strong>App</strong> di Nessie collega un token Sentry di sola lettura condiviso a livello di progetto e concedi all’agente gli strumenti di lettura verificati. Nella pagina dell’agente, sotto <strong>Avanzate</strong> → <strong>Accesso</strong>, attiva <strong>Leggi ticket</strong> e <strong>Aggiorna ticket</strong>. Usa un canale del progetto di destinazione e chiedi all’agente di conservare la descrizione esistente quando aggiunge i risultati."
     ],
     "limits": "Ogni problema di Sentry genera un solo ticket e un’analisi iniziale. Gli eventi ripetuti aggiornano la sua ricevuta senza una nuova esecuzione del modello; le regressioni consentono un solo approfondimento per problema al giorno UTC. Le modifiche manuali al ticket restano al loro posto. Molti problemi distinti possono comunque generare molte analisi, quindi usa, dove serve, i controlli di spesa del tuo agente e del team.",
     "recovery": "Se un ticket non compare, controlla la cronologia delle consegne del trigger. Ripristina l’accesso o correggi la destinazione e la consegna salvata potrà essere ritentata. Prova da Sentry; «Esegui ora» non è disponibile. Per cambiare il segreto, incolla quello nuovo e premi «Salva client secret». Il segreto salvato non viene mostrato di nuovo."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Pausa dopo gli errori",
     "text": "Un trigger pianificato si mette in pausa dopo tre errori consecutivi. Aprilo dal suo avviso, leggi l’errore e scegli Riprendi dopo averlo corretto. Un’esecuzione riuscita o Riprendi azzerano il conteggio."
+  },
+  "events": {
+    "title": "Scegli l’evento",
+    "text": [
+      "Un trigger di evento sveglia un agente quando succede qualcosa. Nel modulo del tuo agente o di un agente condiviso, sceglilo sotto <strong>Che cosa succede</strong>. Il tuo Assistente personale e i <workflows>flussi di lavoro</workflows> hanno moduli più brevi."
+    ],
+    "terms": [
+      {
+        "term": "Email ricevuta",
+        "meaning": "Arriva posta in una casella. Compare quando c’è una casella che puoi usare."
+      },
+      {
+        "term": "Qualcuno commenta un post",
+        "meaning": "Ogni nuovo commento pubblico a una Pagina Facebook o a un account Instagram, nel thread di quel post. Collega l’account in <strong>Clienti</strong> → <strong>Canali</strong>, scegline uno sotto <strong>Canale</strong>, poi scegli <strong>Proporre risposte da approvare</strong> o <strong>Rispondere automaticamente</strong>."
+      },
+      {
+        "term": "Destinatari che aprono, cliccano o annullano l’iscrizione a una newsletter",
+        "meaning": "Che cosa hanno fatto i destinatari dall’ultima volta che l’agente è stato informato, con un thread per ogni campagna. Le newsletter seguite si scelgono in <strong>Clienti</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "Nuovo problema su GitHub",
+        "meaning": "Scegli il <strong>Progetto</strong> e la <strong>Fonte GitHub</strong> e scrivi le <strong>Istruzioni</strong>. Il repository deve essere collegato in <strong>Fonti collegate</strong> nelle impostazioni della bacheca con <strong>Lettura e scrittura</strong>, e l’agente deve già essere in un canale pubblico di quel progetto. I problemi già esistenti vengono saltati. Etichette, commenti e chiusura vengono riportati su GitHub; la priorità resta in Nessie."
+      },
+      {
+        "term": "Triage tecnico per l’assistenza",
+        "meaning": "L’agente valuta i problemi che l’assistenza collega a un ticket, mentre l’assistenza risponde al cliente. Scegli il <strong>Canale</strong>, il <strong>Progetto</strong> e la <strong>Bacheca</strong>."
+      },
+      {
+        "term": "Altro evento (avanzato)",
+        "meaning": "Scrivi le <strong>Istruzioni</strong>, poi apri <strong>Avanzate</strong> ed elenca i <strong>Nomi degli eventi</strong>, uno per riga. Il <strong>Filtro eventi JSON</strong> è facoltativo."
+      }
+    ],
+    "after": [
+      "Questi eventi riguardano sempre tutto il team e non hanno <strong>Esegui ora</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Attiva un agente quando cambia un documento",
+    "steps": [
+      "In <documents>Documenti</documents>, apri il menu di una cartella, di un documento o di un file e scegli <strong>Avvisa un agente quando cambia…</strong>. Puoi anche aprire la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong> → <strong>Modifica documento</strong>.",
+      "Scegli il canale pubblico del progetto e lo <strong>Spazio</strong>. Restringi con <strong>Cartella</strong>, <strong>Pagine</strong> (fino a 50) o <strong>Etichette</strong>.",
+      "Sotto <strong>Attiva l’agente quando</strong>, scegli <strong>Documenti</strong>, <strong>File</strong> o entrambi.",
+      "Sotto <strong>Attiva quando</strong>, scegli <strong>Ogni salvataggio</strong> o <strong>Una pubblicazione</strong>. Attiva <strong>Attiva anche ai salvataggi di un altro agente</strong> se vuoi anche quelli.",
+      "Imposta la <strong>Finestra di quiete (secondi)</strong>. Se non la cambi, è 180, e puoi scegliere da 10 a 3600. Tutti i salvataggi entro la finestra svegliano l’agente una sola volta.",
+      "Scrivi le <strong>Istruzioni</strong> e crea il trigger."
+    ],
+    "items": [
+      "La voce del menu compare in uno spazio che tutti nel canale possono leggere, per le persone che possono creare trigger.",
+      "I fogli di calcolo non lo attivano mai, e nemmeno i salvataggi dell’agente stesso.",
+      "L’agente esamina ogni documento in un thread proprio. Il documento mostra che è stato inviato per la revisione e, più tardi, che è stato revisionato.",
+      "Se l’agente perde l’accesso, o lo spazio diventa più ristretto del canale, il trigger si ferma. Correggi l’accesso e scegli <strong>Riprendi</strong>. Non ha <strong>Esegui ora</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Avvia il lavoro da un ticket",
+    "steps": [
+      "Sulla bacheca scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong> → <strong>Generale</strong> → <strong>Configura con il responsabile di progetto</strong>. Per compilare il modulo da solo, apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong> → <strong>Modifica ticket</strong>.",
+      "Scegli la <strong>Bacheca</strong> e, se vuoi, i <strong>Tipi di ticket</strong>.",
+      "Attiva <strong>Avvia quando un ticket viene assegnato a questo agente</strong>, spunta le colonne sotto <strong>Avvia il lavoro quando un ticket entra in</strong>, oppure entrambe.",
+      "Sotto <strong>Termina il lavoro quando un ticket entra in</strong>, scegli le colonne che concludono il lavoro.",
+      "Scrivi le <strong>Istruzioni di lavoro</strong> e crea il trigger."
+    ],
+    "items": [
+      "Solo una persona che può modificare la bacheca avvia il lavoro spostando un ticket. Non lo avviano lo spostamento di un agente, di un token API o di una bacheca collegata.",
+      "<strong>Assegna il ticket all’agente quando inizia il lavoro</strong> prende un ticket che nessuno ha.",
+      "Per avviarlo solo a mano, scegli <strong>Solo quando confermo «Esegui ora»</strong>. Poi apri il ticket, scegli <strong>Esegui ora</strong> accanto alla regola e conferma con <strong>Avvia questo ticket</strong>.",
+      "Per un agente privato scegli un <strong>Progetto di lavoro</strong>, e il lavoro parte solo quando una persona assegna l’agente a un ticket.",
+      "Una colonna usata da una regola mostra un badge <strong>Flusso di lavoro agente</strong>. Vedi <boards>configurare un flusso di lavoro con il Project Manager</boards>.",
+      "L’agente ha bisogno degli strumenti per i ticket per lavorare sul ticket, e sono disattivati finché non vengono concessi. Apri le sue <strong>Avanzate</strong> → <strong>Accesso</strong> e controlla che <strong>Leggi ticket</strong>, <strong>Commenta ticket</strong> e <strong>Sposta ticket</strong> siano attivi.",
+      "L’agente può anche salvare documenti nel progetto e spuntare le verifiche e i passaggi della lista di controllo del ticket. Un documento che ha salvato si trova subito con le parole che contiene. La ricerca per significato lo trova dopo che una persona lo salva di nuovo."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Assegna un computer al lavoro sui ticket",
+    "text": [
+      "Il lavoro sui ticket che richiede codice o un terminale viene eseguito su un <computers>Nessie Computer</computers>. L’agente deve essere aggiunto a un computer privato."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Computer</strong> e apri il computer.",
+      "Nella scheda <strong>Agenti</strong>, aggiungi l’agente."
+    ],
+    "after": [
+      "Rimuovere l’agente interrompe i comandi successivi e chiude le sue sessioni sui ticket su quel computer. Se il computer è offline, le sessioni si chiudono quando si riconnette. Nessun limite di ore o di spesa interrompe il lavoro."
+    ]
+  },
+  "workflowStart": {
+    "title": "Avvia un flusso di lavoro da un trigger",
+    "steps": [
+      "Apri il <workflows>flusso di lavoro</workflows> e poi la sua installazione.",
+      "Sotto <strong>Trigger</strong>, scegli <strong>Aggiungi trigger</strong>. Puoi anche creare un nuovo trigger altrove e impostare <strong>Tipo di destinazione</strong> su <strong>Flusso di lavoro</strong>.",
+      "Scegli <strong>Programma</strong>, <strong>Intervallo</strong>, <strong>Webhook</strong>, <strong>Evento</strong> o <strong>Manuale</strong> e compilalo."
+    ],
+    "after": [
+      "Un trigger di flusso di lavoro vale per tutto il team. Un’esecuzione avviata automaticamente non può eseguire un passaggio dell’agente che richiede una persona: avvia tu quel flusso di lavoro."
+    ]
+  },
+  "untrusted": {
+    "title": "Smista gli input non attendibili",
+    "text": [
+      "Usalo per un webhook che riceve testo da sconosciuti, per esempio un modulo pubblico. Jev controlla e smista ogni consegna senza avviare l’agente, aprire link o leggere i tuoi file."
+    ],
+    "steps": [
+      "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong> e scegli <strong>Webhook</strong>.",
+      "Sotto <strong>Origine del webhook</strong>, scegli <strong>Input non attendibile</strong>.",
+      "Inserisci da 2 a 8 categorie, separate da virgole.",
+      "Per conservare un record degli input senza rischi, spunta <strong>Crea un record DeepCRM per gli input senza rischi rilevati</strong> e compila <strong>Identificatore dell’oggetto</strong>, <strong>Identificatore del campo titolo</strong> e <strong>Identificatore del campo categoria</strong>. Le tue automazioni CRM potranno poi essere eseguite.",
+      "Crea il trigger e dai il suo indirizzo al mittente. Leggi ciò che arriva nella cronologia delle consegne del trigger."
+    ],
+    "terms": [
+      {
+        "term": "Smistato",
+        "meaning": "L’input era chiaro e ha una categoria."
+      },
+      {
+        "term": "Possibile manipolazione e Da controllare",
+        "meaning": "Resta nella cronologia delle consegne perché tu possa controllarlo."
+      },
+      {
+        "term": "Visualizza input originale · conservato per 7 giorni",
+        "meaning": "Apre ciò che è stato inviato. Dopo, l’originale non è più disponibile."
+      }
+    ],
+    "after": [
+      "Il trigger è sempre privato e non avvia mai un’esecuzione. Le categorie e i campi CRM sono fissi una volta creato il trigger.",
+      "Accetta JSON fino a 16 KiB e 30 nuove consegne al minuto. Le consegne identiche vengono contate una sola volta."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Invia le revisioni di GitHub o Forgejo a una sessione di programmazione",
+    "text": [
+      "Questo trigger rimanda alla sessione T3 Code che lavora su una pull request gli aggiornamenti su revisioni e CI."
+    ],
+    "steps": [
+      "Verifica di possedere il Nessie Computer, di avere accesso al progetto e di essere proprietario o amministratore dell’organizzazione. L’agente ha bisogno del permesso Project operator e dell’accesso al computer, e deve essere nel canale.",
+      "Su quel computer, accedi a GitHub o Forgejo dalla riga di comando, con un account che può gestire i webhook del repository. Per Forgejo, salva un token dell’applicazione.",
+      "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong>, scegli <strong>Webhook</strong>, poi <strong>GitHub / Forgejo</strong> sotto <strong>Origine del webhook</strong>.",
+      "Scegli un canale di progetto e avvia <strong>App locali</strong> sul tuo Nessie Computer.",
+      "Quando il CTO risponde, rispondi tu al messaggio di avvio indicando il repository, la pull request e il ticket.",
+      "Attendi che il test firmato sia verificato, poi apri il trigger e scegli <strong>Riprendi</strong>. Il test non avvia alcun lavoro."
+    ],
+    "items": [
+      "Se la configurazione va in timeout, attendi 90 secondi e chiedi al CTO di riconnettersi prima di correggere il mittente o cambiarne il segreto.",
+      "Il trigger riceve eventi di ogni pull request del repository. Quella che hai indicato serve a verificare la connessione.",
+      "Nessie controlla anche il repository regolarmente, per recuperare gli aggiornamenti che ha perso.",
+      "La cronologia delle consegne del trigger mostra cosa è arrivato e se il computer è riuscito a verificarlo.",
+      "Dopo aver eliminato il trigger, rimuovi tu dal repository il webhook che indica."
+    ]
+  },
+  "takeOver": {
+    "title": "Autorizza di nuovo o prendi il controllo di un trigger",
+    "steps": [
+      "Apri un trigger contrassegnato come <strong>Nuova autorizzazione necessaria</strong> e leggi perché si è fermato.",
+      "Correggi la causa, poi scegli <strong>Autorizza di nuovo</strong>.",
+      "Se un’altra persona ha autorizzato un trigger valido per tutto il team, Nessie lo indica. Scegli <strong>Prendi il controllo e autorizza di nuovo</strong> per riavviarlo con l’accesso dell’agente. Per un webhook Sentry, prendere il controllo usa il tuo accesso al progetto di destinazione."
+    ],
+    "after": [
+      "Solo un proprietario o un amministratore dell’organizzazione può farlo, nel team in cui è stato impostato il trigger."
+    ]
   }
 }

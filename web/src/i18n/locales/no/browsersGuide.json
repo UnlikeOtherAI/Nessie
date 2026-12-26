@@ -11,21 +11,54 @@
       "Hvis du vil bytte datamaskin, åpner du velgeren på nytt og velger en annen. <strong>Fjern nettleservalg</strong> fjerner valget for fremtidige meldinger. Bruk <strong>Aktivitet i denne samtalen</strong> for å kontrollere en nettleserjobb, eller trykk på <strong>Stopp</strong> mens den arbeider."
     ]
   },
+  "manage": {
+    "title": "Administrer de tilkoblede nettleserne dine",
+    "text": [
+      "Hver Mac eller Windows-PC der du er logget inn i Nessie, og hver Kelpie-nettleser som er logget inn med kontoen din, står på listen. Bare du kan se listen."
+    ],
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong>. Under <strong>Velg en nettleser</strong> kan du også trykke på <strong>Administrer nettleserne dine</strong>.",
+      "Under <strong>Dine nettlesere</strong> trykker du på <strong>Koble fra</strong> ved siden av en nettleser du ikke lenger vil at Nessie skal bruke, og bekrefter. Den slutter å ta imot oppdrag fra Nessie, og arbeid som allerede kjører der, blir stoppet.",
+      "For å la den jobbe igjen, trykk på <strong>Tillat tilkobling</strong>. Den vises som frakoblet til datamaskinen kobler til igjen.",
+      "Under <strong>Din nettleseraktivitet</strong> ser du hva nettleserne dine har gjort i teamet du er i, og du kan trykke på <strong>Stopp</strong> ved siden av arbeid som fortsatt pågår."
+    ],
+    "terms": [
+      {
+        "term": "Klar",
+        "meaning": "Nettleseren er tilkoblet og kan ta imot oppdrag."
+      },
+      {
+        "term": "Klar til å åpne",
+        "meaning": "Datamaskinen er logget inn, og Nessie kan åpne nettleservinduet på den når det trengs."
+      },
+      {
+        "term": "Pauset, Logget ut, Frakoblet",
+        "meaning": "Nettleseren kan ikke ta imot oppdrag nå. Fortsett den, logg inn, eller åpne appen på den datamaskinen."
+      },
+      {
+        "term": "Frakoblet",
+        "meaning": "Du koblet den fra. Trykk på <strong>Tillat tilkobling</strong> for å bruke den igjen."
+      }
+    ],
+    "after": [
+      "Å stoppe arbeidet angrer ikke det som allerede har skjedd på en nettside."
+    ]
+  },
   "where": {
     "title": "Slik finner du den",
     "items": [
       "<strong>I samtalen.</strong> Mens agenten bruker sin nettleser, sitter et levende bilde av den nederst til høyre i samtalen, over meldingsboksen.",
       "<strong>Nettleser-kolonnen.</strong> Trykk på <strong>Nettleser</strong> i menyen til høyre i en samtale med agenten. På en telefon ligger <strong>Nettleser</strong> i samtalens topptekst.",
       "<strong>Din egen nettleser.</strong> Åpne samtalen din med deg selv og trykk på <strong>Nettleser</strong>. Det er her du logger inn på kontoene agentene dine bruker.",
-      "<strong>Hvem som kan bruke en nettleser.</strong> Åpne agenten, deretter <strong>Tilgang</strong>, og finn bryteren <strong>Nettleser</strong> under <strong>Skynettleser</strong>."
+      "<strong>Hvem som får bruke en nettleser.</strong> Åpne agenten, og deretter <strong>Avansert</strong> → <strong>Tilgang</strong>, og finn bryteren <strong>Nettleser</strong> under <strong>Skybrowser</strong>."
     ]
   },
   "before": {
     "title": "Før du bruker nettleseren i skyen",
     "steps": [
-      "En superbruker for hele Nessie-instansen setter opp den felles Browserbase-kontoen under <strong>Superbrukere → Nettlesere i skyen</strong>. Du trenger ingen API-nøkkel. Se den forhåndsbetalte saldoen under <strong>Fakturering</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedsabonnementet.",
+      "En superbruker i Nessie-installasjonen setter opp den delte Browserbase-kontoen under <strong>Superbrukere → Skybrowsere</strong>. Nessie står for den kontoen, så du trenger ikke koble til en egen og trenger ingen API-nøkkel. Sjekk forhåndsbetalt saldo under <strong>Kreditter og betaling</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedlige abonnementet.",
       "Hvis nettleseren sier at faktureringen krever oppfølging, velger du <strong>Åpne fakturering</strong> eller kontakter administratoren i organisasjonen din.",
-      "Slå på <strong>Nettleser</strong> på agentens fane <strong>Tilgang</strong>. En agent uten den åpner aldri en nettleser.",
+      "Slå på <strong>Nettleser</strong> under agentens <strong>Avansert</strong> → <strong>Tilgang</strong> for å tillate betalt surfing i skynettleser.",
       "Logg inn én gang på kontoene agenten skal bruke, slik som beskrevet under <signIn>Innlogginger og passord</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Hvis kontrollen utløp, trykker du på <strong>Ta kontroll</strong> igjen. Hvis et annet vindu du eier, har kontrollen, trykker du på <strong>Ta kontroll her</strong> for å flytte den."
     ]
   },
+  "controls": {
+    "title": "Bruk kontrollene i nettleseren",
+    "text": [
+      "Kolonnen Nettleser viser fanene nettleseren ble liggende med, og når de sist ble sett. Trykk på <strong>Åpne nettleser</strong> for å hente dem tilbake. For å styre siden trykker du på <strong>Fullskjerm</strong> og tar kontroll. Linjen der har:"
+    ],
+    "items": [
+      "<strong>Tilbake</strong>, <strong>Frem</strong> og <strong>Last inn på nytt</strong>.",
+      "En liste over faner, når mer enn én er åpen.",
+      "Adressefeltet. Det tar bare <code>https</code>-adresser; trykk Enter for å gå dit.",
+      "<strong>Vindusstørrelse</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Bred</strong>, <strong>Nettbrett</strong> eller <strong>Telefon</strong>. Hvis noen andre bruker nettleseren, kan størrelsen endre seg når du er den eneste i den.",
+      "<strong>Hjem</strong>, som går til startsiden."
+    ],
+    "after": [
+      "En ny nettleser åpner på startsiden. For å velge din egen, åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong> og fyll inn <strong>Startside</strong>. Eiere og administratorer i organisasjonen setter startsidene for organisasjonen og teamet under <strong>Selskapstilkoblinger</strong>, og kan låse dem. La feltet stå tomt for å bruke nivået over."
+    ]
+  },
   "handoff": {
     "title": "Logg inn når agenten overleverer nettleseren til deg",
     "steps": [
@@ -85,12 +134,52 @@
       "Velg knappen <strong>Gi tilbake til</strong> med agentens navn. Dette svarer på kortet, slik at agenten kan fortsette."
     ]
   },
+  "reset": {
+    "title": "Logg ut og tilbakestill en nettleser",
+    "text": [
+      "En tilbakestilling fjerner alle innloggingene i nettleseren og starter den på nytt uten lagrede faner. Du kan ikke fjerne ett nettsted alene."
+    ],
+    "steps": [
+      "For din personlige nettleser eller teamnettleseren åpner du samtalen med deg selv, trykker på <strong>Nettleser</strong> og velger <strong>Personlig</strong> eller <strong>Team</strong>. For en agents nettleser kan du også åpne agenten og deretter <strong>Avansert</strong> → <strong>Tilgang</strong>.",
+      "Lukk nettleseren hvis den er åpen.",
+      "Trykk på <strong>Logg ut og tilbakestill</strong> og bekreft."
+    ],
+    "items": [
+      "Bare du kan tilbakestille din personlige nettleser.",
+      "Teamnettleseren kan tilbakestilles av alle som har logget inn på et nettsted i den, eller av en eier eller administrator i organisasjonen. Tilbakestillingen gjelder alle agentene i teamet.",
+      "En tilbakestilling logger deg ikke ut av selve tjenestene. For det må du bruke hver tjenestes egen sikkerhetsside.",
+      "<strong>Dine innlogginger i nettleseren</strong>, under <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong>, viser tjenestene du har logget inn på, og hvilken nettleser som holder hver av dem."
+    ]
+  },
   "signIn": {
     "title": "Innlogginger og passord",
     "items": [
       "<strong>Logg inn én gang.</strong> Åpne samtalen din med deg selv, trykk på <strong>Nettleser</strong>, velg <strong>Team</strong> og logg inn på kontoen slik du alltid gjør. Nessie ber deg bekrefte at innloggingen deles med hele teamet. Fra da av jobber agenter med nettlesertilgang i den kontoen.",
       "<strong>Privat forblir privat.</strong> Velg <strong>Personlig</strong> for dine egne kontoer. De brukes bare i dine private samtaler med dine egne agenter.",
       "<strong>Passord forblir hos folk.</strong> Når en side trenger et passord eller en kode, ber agenten deg om det med et kort i samtalen. Det du skriver, går rett inn i feltet på siden; agenten ser det aldri, og det lagres ikke i samtalen."
+    ]
+  },
+  "which": {
+    "title": "Velg din personlige nettleser, teamnettleseren eller et privat vindu",
+    "text": [
+      "I samtalen med deg selv trykker du på <strong>Nettleser</strong> og velger en før du trykker på <strong>Åpne nettleser</strong>. <strong>Personlig</strong> er valgt fra start."
+    ],
+    "terms": [
+      {
+        "term": "Personlig",
+        "meaning": "Din egen nettleser i dette teamet. Nettsteder du logger inn på, forblir innlogget for personlig assistent og dine personlige agenter i private samtaler, og for ingen andre."
+      },
+      {
+        "term": "Team",
+        "meaning": "Teamnettleseren. Alle agentene i dette teamet kan bruke nettstedene du logger inn på. Før du tar kontroll, spør Nessie <strong>Vil du dele innloggingene dine med hele teamet?</strong> Trykk på <strong>Del med teamet</strong> for å fortsette."
+      },
+      {
+        "term": "Privat",
+        "meaning": "Et vindu for et nettsted du ikke stoler på. Ingenting lagres: ingen innlogginger og ingen faner."
+      }
+    ],
+    "after": [
+      "Når du er ferdig i en nettleser du åpnet selv, trykker du på <strong>Ferdig</strong>."
     ]
   },
   "words": {

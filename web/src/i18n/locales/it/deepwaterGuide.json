@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater fa ricerche su una domanda nel web pubblico e scrive un rapporto con le sue fonti. Usalo quando una domanda richiede più lettura di una risposta rapida in una conversazione. Concordi che cosa deve esaminare prima che la ricerca inizi, e il rapporto viene salvato in Documenti.",
+  "sections": {
+    "find": {
+      "title": "Dove trovarlo",
+      "items": [
+        "In una conversazione o in un thread di risposte, premi il pulsante <strong>Ricerca con DeepWater</strong> accanto alla casella del messaggio. Tutto ciò che hai scritto diventa la domanda, e il risultato torna in quella conversazione.",
+        "Apri <strong>Docs</strong> e scegli <strong>Ricerca</strong> per vedere ogni ricerca che puoi vedere, dalla più recente. <strong>Nuova ricerca</strong> lì invia il suo risultato alla conversazione con il tuo <assistant>Assistente personale</assistant>. La voce <strong>Ricerca</strong> compare finché DeepWater è attivo per il tuo team.",
+        "Nelle app per telefono, apri il menu degli elementi che puoi aggiungere a un messaggio e scegli <strong>Ricerca con DeepWater</strong>, oppure apri <strong>Docs</strong> e scegli <strong>Ricerca</strong>."
+      ],
+      "after": [
+        "Gli ospiti di un team non hanno il pulsante Ricerca."
+      ]
+    },
+    "before": {
+      "title": "Prima di iniziare",
+      "text": [
+        "DeepWater è disattivato finché un proprietario o amministratore del team non lo attiva per il team. Se è disattivato o richiede un aggiornamento, il pulsante Ricerca si apre comunque e lo dice."
+      ],
+      "steps": [
+        "Apri <strong>App</strong> e scegli <strong>Ricerca DeepWater</strong>.",
+        "Premi <strong>Attiva DeepWater</strong>. Se il team ha già una versione precedente, premi <strong>Aggiorna DeepWater</strong>."
+      ],
+      "after": [
+        "Se la pagina dice che DeepWater non è configurato su questo server Nessie, la persona che gestisce il server deve completarlo prima. Se Nessie dice che il tuo accesso non è collegato, premi <strong>Accedi di nuovo</strong> e usa l’account della tua organizzazione.",
+        "<strong>Disattiva DeepWater</strong> impedisce a chiunque nel team di avviare ricerche e rimuove gli strumenti di ricerca degli agenti. I rapporti completati restano in Documenti. Mentre una ricerca è ancora aperta, DeepWater non può essere disattivato né aggiornato: lascia che finisca o annullala."
+      ]
+    },
+    "brief": {
+      "title": "Concorda il brief",
+      "steps": [
+        "Premi il pulsante Ricerca, o <strong>Nuova ricerca</strong>.",
+        "Sotto <strong>Cosa vuoi ricercare?</strong>, scrivi la tua domanda. Sotto <strong>Sfondo</strong>, puoi aggiungere per chi è il rapporto, che cosa sai già e che cosa escludere.",
+        "Premi <strong>Pianifica con DeepWater</strong>. Il pianificatore della ricerca risponde con domande e un primo piano.",
+        "Rispondi nella casella di risposta e premi <strong>Invia</strong>, oppure premi Ctrl+Invio (⌘+Invio su Mac). <strong>Suggerisci un approccio diverso</strong> chiede al pianificatore un altro piano.",
+        "Controlla i temi e le impostazioni, poi avvia la ricerca."
+      ],
+      "after": [
+        "Non si ricerca nulla finché non avvii. Un brief che non hai avviato è privato per te. Una domanda va da 3 a 20.000 caratteri e lo sfondo fino a 50.000. Se il tuo testo sembra contenere una password o una chiave, Nessie ti chiede di rimuoverla."
+      ]
+    },
+    "pillars": {
+      "title": "Modifica i temi",
+      "text": [
+        "I temi sono le parti della domanda che la ricerca copre. Ognuno diventa un capitolo del rapporto."
+      ],
+      "items": [
+        "Clicca un tema per riscriverlo.",
+        "Usa le frecce per spostare un tema su o giù, e la croce per rimuoverlo.",
+        "Premi <strong>Aggiungi tema</strong> per scriverne uno tuo. Un brief contiene fino a 60 temi di meno di 500 caratteri ciascuno.",
+        "Le tue modifiche vengono inviate con la prossima risposta, oppure quando avvii. Fino ad allora sono contrassegnate come <strong>Non ancora inviati</strong>, e <strong>Annulla</strong> le ripristina."
+      ],
+      "after": [
+        "<strong>Confronta i piani di ricerca</strong> affianca il <strong>Piano di lavoro</strong> a uno <strong>Studio di un capitolo</strong> e a un <strong>Altro intervallo di date</strong>. Scegline uno per modificarlo."
+      ]
+    },
+    "settings": {
+      "title": "Scegli profondità, lunghezza e lingua",
+      "text": [
+        "Il pianificatore suggerisce ogni impostazione. Un’impostazione che cambi viene contrassegnata come <strong>La tua scelta</strong>; <strong>Lascia scegliere DeepWater</strong> la restituisce. Il pianificatore può comunque modificare la tua scelta e spiega perché."
+      ],
+      "terms": [
+        {
+          "term": "Quanto approfondito",
+          "meaning": "Quanta ricerca viene svolta: <strong>Leggero</strong> (un rapido orientamento), <strong>Standard</strong> (copertura equilibrata per la maggior parte delle domande), <strong>Approfondito</strong> (letture più ampie e più controlli) o <strong>Molto approfondito</strong> (la ricerca più ampia)."
+        },
+        {
+          "term": "Dettaglio del rapporto",
+          "meaning": "Quanto dice ogni capitolo: <strong>Breve</strong>, <strong>Standard</strong>, <strong>Dettagliato</strong>, <strong>Esaustivo</strong> o <strong>Dissertazione</strong>. La dissertazione aggiunge una stesura più lunga e una revisione delle prove, quindi può richiedere più tempo. Non ha una lunghezza fissa."
+        },
+        {
+          "term": "Lingua del rapporto",
+          "meaning": "La lingua in cui è scritto il rapporto."
+        },
+        {
+          "term": "Lingue delle fonti",
+          "meaning": "In <strong>Impostazioni avanzate</strong>. Le fonti in inglese vengono sempre cercate; aggiungi altre lingue in cui cercare. Questo non cambia la lingua del rapporto."
+        },
+        {
+          "term": "Ricerca delle fonti",
+          "meaning": "In <strong>Impostazioni avanzate</strong>. <strong>Standard</strong>, oppure <strong>Premium</strong>, che legge più risultati per ogni ricerca."
+        },
+        {
+          "term": "Fonti dal",
+          "meaning": "In <strong>Impostazioni avanzate</strong>. Quanto recenti devono essere le fonti: <strong>Qualsiasi periodo</strong>, oppure l’ultimo giorno, settimana, mese o anno."
+        },
+        {
+          "term": "Stile di scrittura",
+          "meaning": "In <strong>Impostazioni avanzate</strong>. <strong>Standard</strong>, <strong>Scientific</strong>, <strong>Letterario</strong>, <strong>Rassegna settimanale</strong>, <strong>Testo semplice</strong>, <strong>Narrativo</strong>, <strong>Esplicativo</strong> o <strong>Per dirigenti</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Avvia la ricerca",
+      "steps": [
+        "Sotto <strong>Formato del rapporto</strong>, scegli <strong>Rapporto completo</strong> o <strong>Solo riepilogo</strong>. Solo riepilogo non scrive il rapporto finale.",
+        "Lascia disattivato <strong>Pubblica su research.deepwater.live</strong>, a meno che chiunque abbia il link debba poter leggere il rapporto finito.",
+        "Premi <strong>Avvia rapporto completo</strong> o <strong>Avvia sintesi</strong>."
+      ],
+      "after": [
+        "Avvia resta non disponibile mentre il pianificatore risponde o il brief non ha temi; la riga sotto il pulsante spiega perché. Nessie non mostra un prezzo per la ricerca. Se la tua organizzazione non ha abbastanza crediti, un messaggio lo indica."
+      ]
+    },
+    "follow": {
+      "title": "Segui l’avanzamento",
+      "text": [
+        "Una scheda di ricerca compare nella conversazione e si aggiorna man mano che il lavoro procede, così puoi lasciare la pagina. Mostra le fasi, le fonti trovate finora e da quanto tempo la ricerca è in corso. Premi <strong>Visualizza il brief</strong> per vedere ciò che è stato concordato.",
+        "Quando un riepilogo è pronto prima del rapporto completo, premi <strong>Apri riepilogo</strong> mentre il resto continua. Quando la ricerca finisce, Nessie risponde sotto la scheda e ti avvisa."
+      ]
+    },
+    "read": {
+      "title": "Leggi il rapporto e controlla le sue fonti",
+      "steps": [
+        "Premi <strong>Apri il rapporto completo in Documenti</strong>. Per una ricerca con solo riepilogo, apri il riepilogo.",
+        "Su un computer, passa sopra un paragrafo per vedere le sue fonti accanto al rapporto, e clicca per tenerle lì. Su un telefono o in una finestra stretta, tocca un paragrafo o un numero di riferimento.",
+        "Apri l’indirizzo di una fonte per verificare che cosa dice. <strong>Fonti</strong>, con un conteggio, sopra il rapporto le elenca tutte."
+      ],
+      "after": [
+        "Un rapporto avviato nel canale di un progetto viene salvato nei <documents>Docs</documents> di quel progetto. Uno avviato in un messaggio diretto, con il tuo Assistente personale o da <strong>Docs</strong> → <strong>Ricerca</strong>, viene salvato in <strong>I miei documenti</strong>."
+      ]
+    },
+    "download": {
+      "title": "Scarica o copia il rapporto",
+      "text": [
+        "La scheda di ricerca, la sua riga sotto <strong>Ricerca</strong> e la risposta che annuncia il risultato offrono gli stessi pulsanti."
+      ],
+      "items": [
+        "<strong>Scarica il rapporto (.md)</strong>, oppure <strong>Scarica il riepilogo (.md)</strong>, salva il testo così come l’ha scritto DeepWater.",
+        "<strong>Scarica le fonti (.csv)</strong> salva l’elenco delle fonti come file spreadsheet.",
+        "<strong>Copia Markdown</strong> copia il rapporto. Se il browser non lo consente, il testo viene mostrato selezionato perché tu lo copi.",
+        "<strong>Apri su research.deepwater.live</strong> compare se hai pubblicato il rapporto."
+      ]
+    },
+    "retry": {
+      "title": "Quando un risultato non viene salvato o una ricerca non termina",
+      "items": [
+        "Se il rapporto è finito ma non è stato possibile salvarlo in Documenti, la scheda dice perché. Premi <strong>Riprova importazione</strong>. Salva il risultato esistente e non ripete la ricerca. Solo chi ha chiesto la ricerca può farlo.",
+        "Se l’autorizzazione per la ricerca non è più valida, premi <strong>Nuova ricerca</strong> e concorda un nuovo brief.",
+        "Se una ricerca indica <strong>Non completata</strong>, premi <strong>Ricomincia</strong> per aprire un nuovo brief con la stessa domanda."
+      ]
+    },
+    "cancel": {
+      "title": "Annullare una ricerca",
+      "steps": [
+        "Apri la ricerca con <strong>Visualizza il brief</strong> o <strong>Continua il brief</strong>.",
+        "Premi <strong>Scarta il brief</strong> prima che sia partita, oppure <strong>Annulla la ricerca</strong> quando è in corso.",
+        "Conferma con <strong>Scarta</strong> o <strong>Interrompi ricerca</strong>."
+      ],
+      "after": [
+        "L’interruzione richiede un momento, e la scheda indica <strong>Annullato</strong> quando è avvenuta. Una ricerca interrotta non può essere ripresa. Un proprietario o un amministratore del team può anche annullare una ricerca aperta dalla pagina DeepWater, alla voce <strong>App</strong>, quando blocca una modifica lì."
+      ]
+    },
+    "words": {
+      "title": "Il significato dei termini",
+      "terms": [
+        {
+          "term": "Concordare il brief",
+          "meaning": "Tu, o un agente, e il pianificatore state ancora decidendo cosa ricercare."
+        },
+        {
+          "term": "Avvio e Ricerca in corso",
+          "meaning": "La ricerca è stata avviata ed è in corso. Mentre è in corso, l’etichetta può indicare la fase attuale, come <strong>Ricerca delle fonti</strong>."
+        },
+        {
+          "term": "Preparazione, Ricerca, Approfondimento, Compilazione del riepilogo, Compilazione del rapporto finale",
+          "meaning": "Le fasi di una ricerca in corso. Ciascuna è in attesa, in corso, completata, non riuscita, interrotta o saltata."
+        },
+        {
+          "term": "Conclusa",
+          "meaning": "Il risultato è pronto."
+        },
+        {
+          "term": "Non completata",
+          "meaning": "La ricerca si è conclusa senza completarsi."
+        },
+        {
+          "term": "Annullato",
+          "meaning": "Qualcuno l’ha interrotta."
+        }
+      ]
+    },
+    "good": {
+      "title": "Da sapere",
+      "items": [
+        "Un agente a cui è stato dato DeepWater può concordare un brief e avviare ricerche per te. Le sue ricerche restano private per le persone che possono vedere la conversazione e non possono essere pubblicate. Puoi leggere il suo brief e annullarlo.",
+        "Una volta avviata una ricerca, le altre persone nella conversazione possono seguirla solo se sono autorizzate a vedere ciò da cui è stata costruita. Chi non lo è vede che è nascosta.",
+        "Ogni team ha le proprie ricerche. Cambiando team si vedono quelle di quel team.",
+        "Un rapporto è scritto da ciò che DeepWater ha trovato. Controlla le fonti prima di agire in base ad esso."
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez ouvrir un canal pour un chantier chez Juniper Studio, un studio de design fictif, y faire entrer deux collègues, y tenir une courte conversation puis les appeler. À la fin, le canal contient votre message avec une réponse dans un fil, vous avez envoyé un message direct et vous avez lancé un appel."
+    ],
+    "items": [
+      "Une équipe avec deux collègues, ici Sam et Priya, qui ont accepté leur invitation. Voir <firstTeam>Configurer votre équipe et inviter des personnes</firstTeam>.",
+      "Une équipe dont les appels utilisent Jitsi, qui ne nécessite aucun compte. Un propriétaire ou un administrateur de l’organisation le choisit sous <strong>Appels</strong> sur la page de l’équipe. Voir <callService>Choisir le service d’appel</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Créer le canal",
+    "steps": [
+      "Ouvrez <strong>Canaux</strong> dans la barre de gauche. À côté de <strong>Canaux partagés</strong>, appuyez sur le bouton +, puis sur <strong>Créer le canal</strong>. La fenêtre <strong>Créer un canal</strong> s’ouvre.",
+      "Dans <strong>Nom</strong>, saisissez <strong>client-website</strong>, laissez <strong>Visibilité</strong> sur <strong>Public</strong> et appuyez sur <strong>Créer le canal</strong>. Le canal s’ouvre et vous en êtes le premier membre."
+    ]
+  },
+  "people": {
+    "title": "2. Ajouter vos collègues",
+    "steps": [
+      "Dans l’en-tête du canal, appuyez sur <strong>Membres (1)</strong>. <strong>Détails</strong> s’ouvre sur <strong>Personnes</strong>.",
+      "Appuyez sur <strong>Ajouter des personnes</strong>, puis sur <strong>Ajouter</strong> à côté de Sam, puis à côté de Priya."
+    ],
+    "after": [
+      "Fermez <strong>Détails</strong>. L’en-tête indique maintenant trois membres, et le canal apparaît dans la liste de Sam et de Priya sous <strong>Canaux partagés</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Écrire un message et répondre dans un fil",
+    "steps": [
+      "Dans la zone de message, tapez <strong>@</strong> et choisissez Sam, puis tapez <strong>pouvez-vous envoyer les nouvelles photos de la page d’accueil ?</strong> et appuyez sur Entrée. Votre message apparaît dans le canal, et la mention attire l’attention de Sam dessus.",
+      "Placez le pointeur sur votre message et appuyez sur <strong>Répondre dans le fil</strong>. Le panneau <strong>Fil</strong> s’ouvre à côté du canal.",
+      "Tapez <strong>J’en ai besoin pour vendredi.</strong> dans le panneau et appuyez sur Entrée. Une barre sous votre premier message indique qu’il y a une réponse."
+    ],
+    "after": [
+      "Un fil regroupe le suivi avec la question, afin que le canal reste lisible."
+    ]
+  },
+  "direct": {
+    "title": "4. Envoyer un message direct",
+    "steps": [
+      "À côté de <strong>Messages directs</strong>, appuyez sur le bouton +, puis sur <strong>Démarrer une nouvelle discussion</strong>. La page <strong>Nouveau message</strong> s’ouvre.",
+      "Dans <strong>À</strong>, recherchez Priya et choisissez-la. Tapez <strong>Pourriez-vous regarder les couleurs avant que Sam envoie les photos ?</strong> et appuyez sur Entrée. La conversation apparaît sous <strong>Messages directs</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Lancer un appel",
+    "steps": [
+      "Ouvrez de nouveau <strong>client-website</strong> et appuyez sur <strong>Démarrer un appel</strong> dans l’en-tête. La fenêtre <strong>Appel lancé</strong> s’ouvre, et Sam et Priya sont appelés.",
+      "Appuyez sur <strong>Rejoindre l’appel</strong> pour ouvrir la réunion."
+    ],
+    "after": [
+      "Chaque collègue voit une fenêtre <strong>Appel entrant</strong> sur tout écran de Nessie ouvert, et appuie sur <strong>Accepter</strong> pour rejoindre ou sur <strong>Refuser</strong>. La fenêtre <strong>Appel lancé</strong> affiche chaque réponse sous <strong>Réponses</strong>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "<strong>client-website</strong> compte trois membres et affiche votre message avec son fil, et votre message à Priya figure sous <strong>Messages directs</strong>."
+    ],
+    "items": [
+      "Sam ou Priya n’est pas proposé lorsque vous ajoutez des personnes : ils n’ont pas encore accepté leur invitation. Voir <pending>Voir qui fait partie de votre équipe</pending>.",
+      "<strong>Démarrer un appel</strong> affiche <strong>Ajoutez une autre personne pour lancer un appel</strong> : ajoutez d’abord quelqu’un au canal.",
+      "L’appel ne démarre pas et vous demande de connecter un compte : votre équipe utilise Google Meet ou Microsoft Teams. Choisissez Jitsi, ou <callAccount>connectez le compte</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<firstAgent>Créer votre premier agent et lui confier une mission</firstAgent>.",
+      "<settings>Modifier les paramètres d’un canal</settings>, comme son sujet, qui peut le voir et qui en fait partie.",
+      "<respond>Comment les agents répondent</respond> explique ce qui se passe une fois qu’un agent est dans le canal.",
+      "<calls>Appels</calls> traite des appels manqués et des autres services d’appel."
+    ]
+  }
+}

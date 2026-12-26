@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Koble til Google-kontoen din, så kan agentene du snakker med arbeide med Gmail, Google Kalender, Meet, Kontakter, Disk, Docs, Sheets og Slides som deg: finne en e-post og lage et utkast til svar, sjekke når du er ledig, lese en fil på Disk eller legge til rader i et regneark. Du velger hver tillatelse. Å sende en e-post, og å endre et dokument eller et regneark, venter på din godkjenning."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Dine innstillinger</strong> → <strong>Google</strong>: koble til en konto, velg hva agentene får gjøre, og åpne hver konto.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Kalender</strong>, <strong>Google Meet</strong>, <strong>Google Disk</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> eller <strong>Google Slides</strong> → <strong>Koble til</strong>, deretter <strong>Administrer Google-tjenester</strong>. Den åpner samme side.",
+      "I en samtale: når en agent trenger en konto eller en tillatelse du ikke har gitt, tar et kort med overskriften <strong>Google-konto kreves</strong> eller <strong>Tillatelse kreves</strong> deg dit med <strong>Koble til Google</strong> eller <strong>Administrer Google-tjenester</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Google-innlogging må være satt opp på Nessie-en din. Hvis siden sier at Google ikke er tilgjengelig, spør den som driver den.",
+      "Bruk din egen Google-konto. I en Google Workspace-organisasjon kan administratoren din begrense hvilke tillatelser du kan gi.",
+      "En tillatelse merket <strong>Not available yet</strong> er ikke slått på i Nessie-en din. Den som driver den må slå den på før noen kan gi den. Disk, Docs, Sheets og Slides er ikke slått på som standard.",
+      "Din personlige assistent kan bruke Google så snart du har gitt en tillatelse. Enhver annen agent må også ha sine Google-verktøy slått på, under <strong>Tilgang</strong> på siden sin."
+    ]
+  },
+  "connect": {
+    "title": "Koble til kontoen din",
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> → <strong>Google</strong>. Hvis du allerede har en konto i listen og vil ha en til, velger du <strong>Koble til Google</strong>.",
+      "Hver tillatelse starter slått på. Slå av dem du ikke vil ha.",
+      "Velg <strong>Gi valgte tillatelser</strong>, eller <strong>Gi alle tillatelser</strong> for alle de som er tilgjengelige.",
+      "Godta på Googles samtykkeskjerm. Du kommer tilbake til Nessie, og kontoen din står i listen."
+    ],
+    "after": [
+      "For å endre tilgangen senere, åpne kontoen. Under <strong>Tillatelser</strong> velger du <strong>Gi</strong> for å be Google om en tillatelse, eller <strong>Blokker</strong> for å slå av en i Nessie uten å koble fra."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Velg hvilke agenter som kan bruke Gmail-en din",
+    "text": [
+      "Gmail har sin egen liste over agenter, i tillegg til tillatelsene dine. Din personlige assistent er tillatt når du kobler til."
+    ],
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> → <strong>Google</strong>, og åpne deretter kontoen din.",
+      "Under <strong>Agenter med tilgang</strong> slår du på hver agent som kan bruke denne postkassen. Agenten trenger også Gmail-verktøyene sine på."
+    ],
+    "after": [
+      "Kalender, Meet, Kontakter, Disk, Docs, Sheets og Slides har ingen liste: en agent med Google-verktøyene sine på kan bruke dem i samtalene dine."
+    ]
+  },
+  "products": {
+    "title": "Hva agenter kan gjøre i hvert produkt",
+    "items": [
+      "<strong>Gmail</strong>: søke i e-posten din, lese meldinger, tråder og vedlegg, lagre et vedlegg i Nessie, skrive og endre utkast, sende dem når du har godkjent, og sette etiketter, arkivere, merke som lest eller flytte en tråd til søppelkassen.",
+      "<strong>Google Kalender</strong>: liste opp kalenderne dine, lese hendelser, se når du er opptatt, opprette, endre og avlyse hendelser, og svare på invitasjoner.",
+      "<strong>Google Meet</strong>: lage en Meet-lenke, for en samtale eller for en kalenderhendelse. Se <calls>Samtaler</calls>.",
+      "<strong>Kontakter</strong>: slå opp et navn du nevner, i kontaktene dine og organisasjonens katalog, for å få e-postadressen.",
+      "<strong>Google Disk</strong>: søke i filene dine, se detaljene deres, lese teksten deres, og lagre en kopi av en fil i Nessie. Ingenting på Disk endres, flyttes, deles eller slettes.",
+      "<strong>Google Docs</strong>: lese et dokument, opprette et, og legge til tekst i det.",
+      "<strong>Google Sheets</strong>: lese celler og faner, legge til rader og erstatte verdiene i et område.",
+      "<strong>Google Slides</strong>: lese teksten og talernotatene i en presentasjon."
+    ],
+    "after": [
+      "Når <strong>Les e-posten din</strong> er gitt, kan du også lese Gmail-en din selv i Nessie: velg <strong>Åpne e-post</strong> på kontoens side."
+    ]
+  },
+  "approvals": {
+    "title": "Hva som venter på din godkjenning",
+    "items": [
+      "Å sende en e-post venter alltid på deg. Ingen innstilling slår dette av.",
+      "Å opprette et dokument, legge til tekst i et, legge til rader og erstatte celler venter hver på deg. Kortet viser den nøyaktige teksten eller cellene, og godkjenning skriver akkurat det.",
+      "Å opprette en kalenderhendelse med gjester, endre gjesteliste for en hendelse og avlyse en hendelse venter på deg.",
+      "En hendelse uten gjester, en endring i en hendelse som ikke berører gjestelisten, og ditt svar på en invitasjon venter ikke. Google kan likevel informere gjestene om endringen.",
+      "Å skrive utkast til og ordne e-post, opprette en Meet-lenke og lagre en fil i Nessie venter ikke."
+    ],
+    "after": [
+      "For å la en agent gjøre kalenderendringer for deg uten å spørre, åpne kontoen din og bruk <strong>Kalenderhjelp</strong> → <strong>La en agent håndtere kalenderhandlinger…</strong>. Velg <strong>Handle når jeg spør, uten bekreftelse</strong>, eller <strong>Avgjør innenfor et notat jeg skriver</strong> og beskriv hva den får bestemme. Dette gjelder forespørsler du gjør, aldri planer eller automatiseringer, og aldri sending av e-post."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Gitt",
+        "meaning": "Google tillater det, og agenter kan bruke det."
+      },
+      {
+        "term": "Blokkert her",
+        "meaning": "Google tillater det, men du slo det av i Nessie. Google kan ikke ta tilbake én enkelt tillatelse, så koble fra kontoen for å fjerne den hos Google."
+      },
+      {
+        "term": "Avslått hos Google",
+        "meaning": "Nessie ba om den, og du tillot den ikke på Googles skjerm. Velg <strong>Spør på nytt</strong>."
+      },
+      {
+        "term": "Ikke tilgjengelig ennå",
+        "meaning": "Den som driver Nessie-en din har ikke slått den på, så den kan ikke gis."
+      },
+      {
+        "term": "Må autoriseres på nytt",
+        "meaning": "Google godtar ikke den lagrede innloggingen lenger. Logg inn igjen."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Gjenopprett tilgang eller bytt Google-kontoer",
+    "items": [
+      "Hvis kontoen din sier <strong>Må autoriseres på nytt</strong>, åpne den og velg <strong>Logg inn på Google igjen</strong> under <strong>Status og data</strong>.",
+      "En tillatelse merket <strong>Blokkert her</strong> forblir blokkert etter en ny Google-innlogging. Velg <strong>Fjern blokkering</strong> for å la agentene bruke den igjen.",
+      "For å legge til en annen konto, åpne <strong>Dine innstillinger</strong> → <strong>Google</strong> og velg <strong>Koble til Google</strong>. Med mer enn én, si til agenten hvilken adresse den skal bruke hvis den spør.",
+      "For å stanse at Nessie bruker en konto, åpne den og velg <strong>Koble fra</strong> under <strong>Status og data</strong>. <strong>Slett importerte data (Delete imported data)</strong> er en egen handling som fjerner det som ble importert."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Agenter ser bare det Google-kontoen din kan åpne. De bruker den når du ber dem om det, eller etter en plan du selv setter opp, og det de leser vises bare for deg.",
+      "Tilkoblingen tilhører deg i teamet du laget den i. I et annet team kobler du til på nytt.",
+      "En agent leser filer opptil 20 MB som tekst. En større fil, eller et bilde, gir bare detaljene sine. En kopi lagret i Nessie kan være opptil 25 MB, og det samme gjelder et lagret e-postvedlegg.",
+      "Én endring i et regneark er begrenset til 500 rader, 2 000 celler og 20 000 tegn. Ett tillegg i et dokument er begrenset til 20 000 tegn.",
+      "Agenter som jobber med en sak, kan ikke bruke Disk, Docs, Sheets eller Slides."
+    ]
+  }
+}

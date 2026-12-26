@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Writes go to a copy, and only a person promotes them",
       "draft": "An agent never writes to your files. <code>file.write</code> creates a bounded copy-on-write tree under Nessie Computer’s own state directory, keyed to the run, and later reads and listings for that run see the draft. Guest work, including coding sessions, uses the same copy-on-write scratch.",
-      "promote": "Applying a draft to the real workspace is a single operation — <code>workspace.promote</code> — and it is the only host write in the system. It has no model-facing schema at all: no agent, no assistant and no caller-supplied path can turn a draft into a host write. Instead a person opens <strong>Your reviewed drafts</strong>, presses <strong>Review promotion</strong>, and confirms with their current password. The server then rechecks the acknowledged review digest, the manifest digest, the originating run, user and agent, the authorisation revision, the operation grant and the active local policy before it creates the command. On the machine, Nessie Computer rebuilds the manifest itself and refuses a digest that has changed — so an edit made after the review cannot ride in on the review’s approval.",
+      "promote": "Applying a draft to the real workspace is a single operation — <code>workspace.promote</code> — and it is the only host write in the system. It has no model-facing schema at all: no agent, no assistant and no caller-supplied path can turn a draft into a host write. Instead a person opens <strong>Your reviewed drafts</strong>, presses <strong>Review and apply</strong>, and confirms with their current password. The server then rechecks the acknowledged review digest, the manifest digest, the originating run, user and agent, the authorisation revision, the operation grant and the active local policy before it creates the command. On the machine, Nessie Computer rebuilds the manifest itself and refuses a digest that has changed — so an edit made after the review cannot ride in on the review’s approval.",
       "apply": "The apply itself is descriptor-based and journalled. The native helper receives the workspace root and the draft as already-open directory descriptors, never as paths; it validates every component with no-follow operations, refuses symbolic links, hard links, special files and mount crossings, and keeps an all-or-recover journal so that a crash either finishes the validated manifest or restores the original before anything else runs."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "What an operator grants, and how they take it back",
       "exact": "Permission to use a computer is not one switch. An agent can invoke an operation only when it holds a grant for that <em>exact</em> computer and that <em>exact</em> operation, <em>and</em> the ordinary logical tool policy allows it, <em>and</em> the run’s scope matches, <em>and</em> the machine’s own local policy permits it. Granting one computer an operation therefore authorises nothing on another, and nothing reaches further than what the machine’s owner allows on it.",
       "immediate": "Agent access and sharing both take effect at once on the page itself, with no approval continuation, password prompt or fresh-authentication step. On the computer’s <strong>Agents</strong> tab a manager turns an agent’s access to the machine on or off directly; on <strong>People</strong> they give a person Can use or Admin, or extend use to a project or to everyone on the current team, the same way. In your own assistant conversation — only there, never in a shared channel, a scheduled job or another agent’s run — the assistant can prepare an agent-access or assignment change instead, which posts a confirmation card in that conversation; nothing changes until you press Allow access on it, and chat text is never a confirmation.",
-      "password": "Two changes still require you to re-enter your current password at the moment of confirmation: an assistant-prepared assignment that gives a person, rather than an agent, the machine; and a standing policy that lets colleagues start commands on it as its owner, the unattended ticket-work policy. Disconnecting or removing a machine deliberately asks for neither, since a kill switch must never be harder to reach than what it stops. Promotion of a reviewed draft always does. The audit trail records the acting person and the assistant’s involvement separately.",
+      "password": "Two changes still require you to re-enter your current password at the moment of confirmation: an assistant-prepared assignment that gives a person, rather than an agent, the machine; and the promotion of a reviewed draft. Disconnecting or removing a machine deliberately asks for neither, since a kill switch must never be harder to reach than what it stops. The audit trail records the acting person and the assistant’s involvement separately.",
       "states": "A computer moves through a small, explicit set of states:",
       "lifecycle": "Open <strong>Turn off or remove</strong> on the computer’s page. Use <strong>Turn off for now</strong> to stop new work and <strong>Turn on</strong> to resume. <strong>Disconnect</strong> ends the pairing. <strong>Remove from Nessie</strong> also removes the computer from the list. If you paused it on the computer, resume it there."
     }
@@ -258,6 +258,46 @@
       "Open a row for <strong>Overview</strong>, the computer’s connection status and what it can do. Use <strong>Sessions</strong> in the header to find sessions across your computers.",
       "For a project’s computers, open that project’s <strong>Settings</strong> › <strong>Computers</strong>. If a local folder change needs your approval, use <strong>Review edits</strong> above the list.",
       "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Check and rename a computer",
+    "text": [
+      "Each computer has its own page with the tabs <strong>Overview</strong>, <strong>Agents</strong>, <strong>People</strong>, <strong>Sessions</strong> and <strong>Activity</strong>, and <strong>Sync</strong> when you can see document sync. The top of the page shows whether it is online, its operating system, when it was last seen and how you can use it."
+    ],
+    "steps": [
+      "Open the computer from <strong>Computers</strong>.",
+      "To rename it, press the name at the top of the page, type the new name and confirm. Only the computer’s administrators can rename it.",
+      "Read <strong>Right now</strong> on the <strong>Overview</strong> tab: the computer’s status and how many sessions are running. <strong>See sessions</strong> opens them.",
+      "Read <strong>Set in Nessie</strong> to see the name, <strong>Agents that may use it</strong> and <strong>Who can use it</strong>. Administrators can change them with <strong>Choose agents</strong> and <strong>Change</strong>.",
+      "Read the part headed <strong>Set on</strong> followed by the computer’s name for what was allowed on the machine itself: <strong>Folders agents may read</strong>, <strong>Programs agents may run (command-line tools)</strong>, <strong>Apps agents may use</strong> and <strong>AI that runs on this computer</strong>. You change these in Nessie Computer on that machine, not in Nessie, and only the computer’s administrators see the lists."
+    ],
+    "after": [
+      "In Nessie Desktop, the computer you are using also offers <strong>Start or stop Nessie Computer on this device</strong>."
+    ]
+  },
+  "activity": {
+    "title": "See what a computer has done",
+    "steps": [
+      "Open the computer and choose <strong>Activity</strong>.",
+      "Under <strong>Waiting for your approval</strong>, choose <strong>Review edits</strong> to look at changes an agent made to a copy of one of your folders. Your real files stay as they are until you approve them.",
+      "Under <strong>Recently</strong>, which the computer’s administrators see, read what has run: <strong>Browser in your Chrome</strong>, <strong>Coding session</strong> or <strong>Work in folder copies</strong>, and whether it is starting, running, finished, failed, lost its connection or needs a look.",
+      "Choose <strong>Open the conversation</strong> to see where the work was asked for."
+    ]
+  },
+  "localApps": {
+    "title": "Use local apps on a computer",
+    "text": [
+      "Local apps are other programs on the computer that offer tools to agents, such as Kelpie, T3 Code and tool servers already set up for Claude Code or Codex that run on the machine itself. On a newly connected team every installed local app is on until somebody switches it off. A team connected earlier keeps only what its owner named. A computer offers at most eight."
+    ],
+    "steps": [
+      "In Nessie Computer on the machine, open <strong>Access</strong> › <strong>Local apps</strong> and switch off anything agents should not use.",
+      "In Nessie, administrators see on the computer’s <strong>Overview</strong> which local apps are available and which are not installed or failed to start.",
+      "In a conversation, choose <strong>Run on a computer</strong>. Choose an <strong>Agent</strong>, set <strong>What it may do</strong> to <strong>Local apps on this computer</strong>, choose a <strong>Computer</strong>, write an <strong>Instruction</strong> and choose <strong>Start computer run</strong>.",
+      "While the agent has the local apps, the message box shows the computer’s name and the time they end. Choose <strong>End</strong> to stop sooner."
+    ],
+    "after": [
+      "The agent keeps the local apps for your later messages in that conversation. That stops when you choose <strong>End</strong>, after two hours without use or twelve hours in all, or when the computer is turned off or disconnected or your access is withdrawn. Only the person who started it sees <strong>End</strong>. The program’s own settings stay on the computer, and Nessie receives only the app’s name."
     ]
   }
 }

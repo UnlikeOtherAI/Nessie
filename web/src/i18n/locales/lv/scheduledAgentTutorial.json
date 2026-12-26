@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Aģents katru darbdienas rītu ievietos īsu kopsavilkumu kafejnīcas kanālā #kitchen. Beigās jums būs grafiks, ko esat vienreiz pārbaudījis, un zināsiet, kur uzskaitītas tā palaišanas."
+    ],
+    "items": [
+      "Aģents, kas jau ir kanālā. Šajā pamācībā tas ir Menu writer kanālā #kitchen no <firstAgent>Izveidojiet pirmo aģentu</firstAgent>.",
+      "Esiet organizācijas īpašnieks vai administrators. Tas vajadzīgs, lai grafiku palaistu ar roku no aģenta lapas. Skatiet <roles>piekļuves līmeņi</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Lūdziet grafiku",
+    "steps": [
+      "Atveriet kanālu #kitchen un nosūtiet parastu ziņu, piemēram: “Mums trūkst bazilika. Kas var pasūtīt vairāk?” Kopsavilkumam tagad ir, ko ziņot.",
+      "Ierakstiet @, sarakstā izvēlieties Menu writer un pievienojiet: “Katru darbdienu plkst. 8:00 ievietojiet šeit īsu kopsavilkumu par to, kas šajā kanālā uzrakstīts kopš pēdējās darbdienas, un uzskaitiet visus jautājumus, uz kuriem neviens neatbildēja. Nosauciet grafiku Kitchen summary.” Nospiediet <strong>Nosūtīt ziņojumu</strong>.",
+      "Izlasiet atbildi. Menu writer saka, ka grafiks ir saglabāts un kad tas palaidīsies nākamreiz. Ja tas kaut ko jautā, piemēram, jūsu laika joslu, atbildiet."
+    ],
+    "after": [
+      "Tā kā jūs to pieprasījāt, grafiks ir privāts: tas darbojas ar jūsu piekļuvi, un tikai jūs to redzat un varat mainīt."
+    ]
+  },
+  "review": {
+    "title": "2. Pārbaudiet, kas tika saglabāts",
+    "steps": [
+      "Atveriet <strong>Admin</strong>, tad <strong>Aģenti</strong>, izvēlieties <strong>Koplietots</strong> un atlasiet Menu writer. Atveras tā lapa.",
+      "Izvēlieties <strong>Trigeri</strong>. Ir uzskaitīts trigeris Kitchen summary.",
+      "Nospiediet tā nosaukumu. Trigera lapā redzams, kad tas palaižas, un tā <strong>Nākamā palaišana</strong>, kam vajadzētu būt plkst. 8:00 nākamajā darbdienā."
+    ]
+  },
+  "test": {
+    "title": "3. Palaidiet to vienreiz",
+    "steps": [
+      "Trigera lapā nospiediet <strong>Palaist tagad</strong>. Rinda zem <strong>Pēdējās piegādes</strong> rāda mēģinājumu, un <strong>Piegādāts</strong> nozīmē, ka Menu writer sāka darbu.",
+      "Atgriezieties kanālā #kitchen un pagaidiet ziņu. Tajā vajadzētu pieminēt bazilika jautājumu kā neatbildētu."
+    ],
+    "after": [
+      "Katra vēlākā palaišana tiek pievienota sarakstam <strong>Pēdējās piegādes</strong> tajā pašā lapā."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādā",
+    "text": [
+      "Grafiks strādā, kad <strong>Pēdējās piegādes</strong> rāda jūsu testa palaišanu un kopsavilkums ir kanālā #kitchen. Ja nav, pārbaudiet šo."
+    ],
+    "items": [
+      "Piegādei ir <strong>Neizdevās</strong> vai <strong>Izlaists</strong>. Izlasiet blakus esošo iemeslu. Skatiet <history>kāpēc trigeris palaidās vai nepalaidās</history>.",
+      "Nav trigera Kitchen summary. Menu writer grafiku nesaglabāja. Nosūtiet pieprasījumu vēlreiz ar dienu, laiku un to, ko ievietot. Skatiet <conversation>grafiks no sarunas</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<manage>Apturiet, mainiet vai dzēsiet trigeri</manage>. Ja to izveidojāt tikai izmēģināšanai, tagad apturiet to.",
+      "<types>Skatiet, kas vēl var pamodināt aģentu</types>.",
+      "<approvals>Liekiet aģentam jautāt, pirms tas rīkojas</approvals>."
+    ]
+  }
+}

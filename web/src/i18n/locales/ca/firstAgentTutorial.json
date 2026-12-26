@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Crearàs un agent que escriu les descripcions de la pissarra d’una petita cafeteria, el posaràs en un canal i rebràs la seva primera resposta. Al final tindràs un agent compartit que el teu equip podrà tornar a consultar demà."
+    ],
+    "items": [
+      "Inicia la sessió al teu equip. Consulta <signIn>inicia la sessió al teu equip</signIn>.",
+      "Ser propietari o administrador de l’organització, perquè només ells poden afegir un agent a un canal. Consulta <roles>nivells d’accés</roles>.",
+      "Tenir crèdits o un model propi on puguin executar-se els agents. Crear l’agent amb el Dissenyador d’agents gasta crèdits. Consulta <billing>facturació</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Crea l’agent",
+    "steps": [
+      "Prem <strong>Crea</strong> i tria <strong>Agent</strong>. La nova pàgina de l’agent s’obre a la pestanya <strong>Crea</strong>, amb el xat del Dissenyador d’agents al costat d’un <strong>Esborrany</strong> buit.",
+      "Al xat, escriu el següent i prem <strong>Envia</strong>: «Anomena’l Redactor del menú. Escriu les descripcions de la pissarra per al menjar de la nostra cafeteria. Com a molt dues frases amables, i mai no inventa ingredients. Comparteix-lo amb l’equip.» El Dissenyador d’agents omple l’<strong>Esborrany</strong>. Si et fa una pregunta, respon-la.",
+      "Llegeix l’<strong>Esborrany</strong>. Ha de mostrar el nom Redactor del menú i <strong>Compartides amb l'equip</strong>. Si mostra <strong>Només tu</strong>, demana al Dissenyador d’agents que comparteixi l’agent amb l’equip.",
+      "Prem <strong>Crea l’agent</strong>. S’obre la teva conversa amb el Redactor del menú."
+    ]
+  },
+  "add": {
+    "title": "2. Posa’l en un canal",
+    "steps": [
+      "Prem <strong>Crea</strong> i tria <strong>Canal</strong>. A <strong>Nom</strong>, escriu <code>kitchen</code>, deixa <strong>Visibilitat</strong> a <strong>Públic</strong> i prem <strong>Crea un canal</strong>. S’obre el canal nou.",
+      "Prem <strong>Detalls</strong> a la capçalera del canal i tria <strong>Agents</strong>. Sota <strong>Afegeix a aquest canal</strong>, prem <strong>Afegeix</strong> al costat de Redactor del menú. Això requereix un propietari o administrador de l’organització. El Redactor del menú ja apareix entre els agents del canal."
+    ]
+  },
+  "ask": {
+    "title": "3. Demana-li alguna cosa",
+    "steps": [
+      "Torna a la conversa #kitchen. A la caixa de missatges, escriu @, tria Redactor del menú de la llista i afegeix: «Avui la sopa és de tomàquet torrat amb alfàbrega. Escriu-me la línia de la pissarra, si us plau.» Prem <strong>Envia el missatge</strong>. El teu missatge apareix amb el nom del Redactor del menú.",
+      "Espera la resposta. Apareix sota el teu missatge, al canal o com a fil. Si és un fil, obre les respostes sota el teu missatge. Hauries de veure una o dues frases sobre la sopa."
+    ],
+    "after": [
+      "Per canviar la redacció, respon sota la resposta i menciona de nou el Redactor del menú, per exemple: «@Redactor del menú, més curt, si us plau.»"
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "Has acabat quan el Redactor del menú ha respost a #kitchen. Si no arriba res, comprova aquestes dues coses."
+    ],
+    "items": [
+      "El Redactor del menú no és al canal. Obre <strong>Detalls</strong>, després <strong>Agents</strong>, i afegeix-lo. Si no pots prémer el botó <strong>Afegeix</strong>, demana-ho a un propietari o administrador de l’organització. Consulta <settings>la configuració d’un canal</settings>.",
+      "El nom s’ha escrit a mà i no s’ha triat de la llista, així que és text normal. Torna a escriure @, tria Redactor del menú i envia el missatge de nou. Consulta <respond>com responen els agents</respond>."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<scheduled>Fes que un agent faci alguna cosa segons un calendari</scheduled>.",
+      "<instructions>Canvia el que se li diu que faci</instructions>.",
+      "<access>Tria què pot fer servir</access>, com la cerca web o els teus documents.",
+      "<conversations>Treballa amb agents en converses i canals</conversations>."
+    ]
+  }
+}

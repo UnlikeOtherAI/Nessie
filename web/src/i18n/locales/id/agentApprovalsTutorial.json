@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan membiarkan agen sebuah kafe menulis email kepada pelanggan. Email itu hanya terkirim setelah Anda setujui. Anda akan menyetujui satu, menolak yang lain, lalu menemukan kedua keputusan itu. Nessie bertanya sebelum setiap email yang ditulis agen dari alamatnya sendiri. Anda cukup menyalakan kemampuan itu, dan tidak ada pengaturan persetujuan terpisah yang perlu dipilih."
+    ],
+    "items": [
+      "Punya agen yang Anda buat. Tutorial ini memakai Penulis menu dari <firstAgent>Buat agen pertama Anda</firstAgent>.",
+      "Email harus sudah disiapkan di Nessie Anda. Jika belum, <email>pengaturan email</email> agen menampilkan <strong>Email belum tersedia di sini.</strong>",
+      "Jadilah pemilik atau admin organisasi untuk membaca log audit di langkah terakhir. Lihat <roles>tingkat akses</roles>.",
+      "Punya alamat email sendiri untuk mewakili pelanggan."
+    ]
+  },
+  "allow": {
+    "title": "1. Izinkan agen menulis email",
+    "steps": [
+      "Buka <strong>Admin</strong>, lalu <strong>Agen</strong>, pilih <strong>Bersama</strong> dan pilih Penulis menu. Pilih <strong>Lanjutan</strong>, lalu <strong>Akses</strong>, dan buka <strong>Email</strong>. Anda melihat alamat email agen.",
+      "Nyalakan <strong>Terima email</strong>. Orang di tim Anda sekarang dapat menulis kepada agen, dan sakelar berikutnya menjadi tersedia.",
+      "Nyalakan <strong>Dapat menulis email untuk Anda kirim</strong>. Di bawahnya Anda membaca <strong>Anda menekan Kirim pada setiap email.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Minta email dan setujui",
+    "steps": [
+      "Di bagian atas halaman agen, tekan <strong>Buka percakapan</strong>. Kirim pesan ini, dengan mengganti [your address] dengan alamat Anda sendiri: “Kirim email ke [your address] dengan subjek Pesanan katering Anda. Tulis bahwa kami akan mengantar 20 makan siang pada Jumat pukul 12.00, dan tanda tangani dari kafe.”",
+      "Tunggu kartu berjudul <strong>Email yang akan dikirim</strong>. Baca tujuannya, subjeknya, dan pesannya. Belum ada yang terkirim.",
+      "Tekan <strong>Kirim email</strong>. Kartu tertutup, Penulis menu melanjutkan kerjanya, dan email terkirim ke alamat Anda."
+    ],
+    "after": [
+      "Kartu yang tidak dijawab akan kedaluwarsa setelah 30 menit, dan tidak ada yang terkirim."
+    ]
+  },
+  "decline": {
+    "title": "3. Tolak salah satu",
+    "steps": [
+      "Dalam percakapan yang sama, kirim: “Kirim email ke alamat yang sama lagi untuk memberi tahu bahwa pengantaran sekarang gratis.” Kartu <strong>Email yang akan dikirim</strong> yang baru muncul.",
+      "Tekan <strong>Batal</strong>. Kartu tertutup dan email tidak terkirim. Untuk mendapat pesan yang berbeda, beri tahu Penulis menu apa yang harus diubah."
+    ]
+  },
+  "history": {
+    "title": "4. Temukan keputusan Anda",
+    "text": [
+      "Kartu tidak tetap ada di percakapan setelah Anda menjawabnya. Log audit menyimpan catatannya."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong>, lalu <strong>Keamanan</strong>, lalu <strong>Log audit</strong>. Langkah ini memerlukan pemilik atau admin organisasi.",
+      "Cari entri <strong>Persetujuan disetujui</strong> dan <strong>Persetujuan ditolak</strong>. Anda dapat mempersempit daftar dengan <strong>Apa</strong>. Tekan sebuah entri untuk melihat siapa yang memutuskan dan kapan."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Anda sudah selesai ketika email pertama ada di kotak masuk Anda, email kedua tidak pernah datang, dan log audit menampilkan kedua keputusan. Jika tidak ada kartu yang muncul, periksa hal berikut."
+    ],
+    "items": [
+      "Agen mengatakan tidak bisa mengirim email. Periksa bahwa <strong>Terima email</strong> dan <strong>Dapat menulis email untuk Anda kirim</strong> sama-sama menyala. Lihat <email>alamat emailnya</email>.",
+      "Anda bukan yang membuat agen. Kartu itu untuk pemilik agen menjawab. Lihat <ownership>siapa yang dapat mengubah agen</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<cards>Jawab apa yang diminta agen</cards>, termasuk jenis kartu lainnya.",
+      "<audit>Cari di log audit</audit>.",
+      "<customer>Jawab pelanggan dari satu kotak masuk</customer>."
+    ]
+  }
+}

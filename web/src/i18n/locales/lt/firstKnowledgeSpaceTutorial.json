@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Nustatysite bendrą aplanką kavinės salės dokumentams, įdėsite į jį parašytą puslapį ir įkeltą failą, įleisite vieną kolegą ir vieną agentą, o agentas atsakys į klausimą remdamasis šiais dokumentais."
+    ],
+    "items": [
+      "Kolega, kuris jau yra jūsų komandoje. Žr. <firstTeam>Nustatykite komandą ir pakvieskite žmones</firstTeam>.",
+      "Jūsų pačių agentas, su kuriuo galite kalbėtis, pasirinktu modeliu. Žr. <firstAgent>Sukurkite savo pirmąjį agentą</firstAgent>.",
+      "Trumpas teksto failas jūsų kompiuteryje, pavadintas <strong>price-list.txt</strong>, su dviem eilutėmis: <em>Flat white 3.20</em> ir <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Sukurkite erdvę",
+    "text": [
+      "Erdvė – tai bendras aplankas su savo prieiga. Ją kuriate tam, kad šie dokumentai priklausytų grupei, o ne vien jums."
+    ],
+    "steps": [
+      "Kairiajame šone pasirinkite <strong>Docs</strong>. Dokumentai atsidaro komandai, kurioje esate.",
+      "Pasirinkite <strong>Naujas</strong> → <strong>Erdvė…</strong>. Atsidaro langas <strong>Sukurkite erdvę</strong>.",
+      "Įveskite <strong>Salė</strong> lauke <strong>Pavadinimą</strong>, palikite <strong>Matomumą</strong> su <strong>Privatus</strong>, pažymėkite savo agentą skiltyje <strong>Agentai</strong> ir pasirinkite <strong>Sukurti erdvę</strong>. <strong>Salė</strong> atsiranda skiltyje <strong>Erdvės</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Pridėkite dokumentus",
+    "steps": [
+      "Atidarykite <strong>Salė</strong> ir pasirinkite <strong>Naujas</strong> → <strong>Dokumentas</strong>. Atsidaro redaktorius.",
+      "Kaip pavadinimą įveskite <strong>Darbo laikas</strong>, o tekste – <em>Kasdien dirbame nuo 8 iki 17. Ketvirtadieniais ir penktadieniais dirbame iki 21.</em> Tada pasirinkite <strong>Paskelbti</strong>. Puslapis aplanke matomas; juodraštis paieškoje nebūtų rastas.",
+      "Grįžę į aplanką pasirinkite <strong>Naujas</strong> → <strong>Įkelti…</strong> ir išrinkite <strong>price-list.txt</strong>. Eigą matote aplanko apačioje, tada failas atsiranda šalia jūsų puslapio."
+    ]
+  },
+  "share": {
+    "title": "3. Įleiskite kolegą",
+    "steps": [
+      "Kai <strong>Salė</strong> atidaryta, pasirinkite <strong>Bendrinimas ir nustatymai</strong> – įrankių juostos mygtuką su slankikliais. Atsidaro langas <strong>Erdvės nustatymai</strong>. Jūsų agentas jau pažymėtas skiltyje <strong>Agentai su prieiga</strong>.",
+      "Skiltyje <strong>Žmonės su prieiga</strong> pažymėkite savo kolegą ir pasirinkite <strong>Uždaryti</strong>. Pakeitimas išsaugomas iš karto, kai jį atliekate, ir jūsų kolega savo <strong>Docs</strong> dalyje randa <strong>Salė</strong>."
+    ],
+    "after": [
+      "<strong>Privati</strong> erdvė prieinama jums ir žmonėms bei agentams, kuriuos pridedate. Žr. <spaceSettings>Pakeiskite, kas yra erdvėje</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Paklauskite savo agento",
+    "steps": [
+      "Pasirinkite <strong>Administravimas</strong> → <strong>Agentai</strong>, išrinkite savo agentą ir pasirinkite <strong>Atidaryti pokalbį</strong>.",
+      "Išsiųskite: <em>Remdamiesi salės dokumentais, kiek laiko penktadienį dirbame ir kiek kainuoja flat white su avižų pienu?</em> Agentas ieško erdvėje ir atsako."
+    ],
+    "after": [
+      "Atsakymas turėtų būti <strong>21:00</strong> ir <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Agentas pateikia abu skaičius iš jūsų dviejų dokumentų. Jei jis sako, kad negali jų rasti:"
+    ],
+    "items": [
+      "Atidarykite <strong>Salė</strong> → <strong>Bendrinimas ir nustatymai</strong> ir patikrinkite, ar jūsų agentas pažymėtas skiltyje <strong>Agentai su prieiga</strong>.",
+      "Jei puslapis pažymėtas <strong>Juodraštis</strong>, atidarykite jį ir pasirinkite <strong>Paskelbti</strong>. Failas, ką tik įkeltas, gali šiek tiek palaukti, kol bus galima ieškoti, todėl klauskite dar kartą. Žr. <files>Įkelkite failus ir atidarykite juos</files>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<write>Parašykite ir paskelbkite dokumentą</write>: juodraščius, žymas ir nuorodas tarp puslapių.",
+      "<visibility>Kas ką mato</visibility> ir <ask>Paprašykite agento skaityti arba rašyti</ask>.",
+      "<channel>Pradėkite kanalą ir kalbėkitės su komanda</channel>.",
+      "<scheduled>Leiskite agentui atlikti veiksmą pagal tvarkaraštį</scheduled>."
+    ]
+  }
+}

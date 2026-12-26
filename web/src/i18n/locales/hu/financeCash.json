@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A pénztárkönyv tartalmazza a csapata számláit, a be- és kiment pénzt, valamint minden kiadás mögötti bizonylatot. Olyan egyenleget ad, amelyet a banknál ellenőrizhet."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "text": [
+      "Nyissa meg a <strong>Pénzügyek</strong> részt, majd a <strong>Pénz be és ki</strong> alatt:"
+    ],
+    "items": [
+      "<strong>Számlák</strong> a fiókokhoz és egyenlegekhez.",
+      "<strong>Tranzakciók</strong> a be-, kimenő és fiókok közötti pénzhez. A <strong>Tranzakciósablonok</strong> és az <strong>Ütemezett tételek</strong> gombjai ezeket a listákat nyitják meg.",
+      "<strong>Bizonylatok</strong> a bizonylatokhoz.",
+      "<strong>Saját bér és költségek</strong>, ha saját bizonylatot kell beadnia."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Fogadja el a Pénzügyek feltételeit, és legyen pénztárkönyvi szerepköre: lásd <finance>Pénzügyek</finance>. Az olvasó nézhet; a könyvelő rögzíthet és szerkeszthet.",
+      "Ha a csapatának több vállalkozása van, a pénztárkönyv az alapértelmezett vállalkozást mutatja."
+    ]
+  },
+  "accounts": {
+    "title": "Számlák hozzáadása és kezelése",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> részt, és válassza az <strong>Számla hozzáadása</strong> lehetőséget.",
+      "Adja meg a <strong>Nevet</strong>, a <strong>Pénznemet</strong>, a <strong>Dátumot</strong> és a <strong>Nyitó egyenleget</strong>. A pénznemet később nem lehet módosítani.",
+      "Válassza az <strong>Számla hozzáadása</strong> lehetőséget. A számla az egyenlegével együtt megjelenik.",
+      "Egy számla megnyitásával lát egy <strong>Állapot</strong>ot, a <strong>Nyitó egyenleg</strong>ot, az <strong>Egyenleg</strong>et és a tranzakciókat. Egy korábbi nap egyenlegének megtekintéséhez állítsa be a <strong>Eddig</strong> szűrőt, és alkalmazza. Ez <strong>Egyenleg a kiválasztott dátumig</strong> néven jelenik meg.",
+      "Válassza a <strong>Számla kezelése</strong> lehetőséget, majd a <strong>Számla átnevezése</strong>, az <strong>Számla archiválása</strong> vagy az <strong>Számla újraaktiválása</strong> lehetőséget. Az archiválás előtt fejezze be a számla közelgő ütemezéseit."
+    ],
+    "after": [
+      "Az archivált számla megtartja az előzményeit és egyenlegét. Újraaktiválva ismét rögzíthet rá."
+    ]
+  },
+  "record": {
+    "title": "Pénz rögzítése be, ki vagy fiókok között",
+    "text": [
+      "A tranzakció olyan pénzt rögzít, amely már mozgott."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Tranzakciók</strong> részt, és válassza a <strong>Tranzakció rögzítése</strong> lehetőséget. Egy számlából is indíthatja.",
+      "Válassza ki a <strong>Számlát</strong>, és adja meg a <strong>Dátumot</strong>, a <strong>Leírást</strong> és az <strong>Összeget</strong>. Bejövő pénznél pozitív, kimenőnél negatív összeget adjon meg.",
+      "Ha szeretné, válasszon <strong>Szállítót</strong> vagy <strong>Kiadási bizonylatot</strong>.",
+      "Válassza a <strong>Tranzakció rögzítése</strong> lehetőséget. A Pénzügyek megerősíti, hogy a csapat pénztárkönyvébe mentette."
+    ],
+    "after": [
+      "Saját számlái között mozgatott pénznél válassza a <strong>Átutalás rögzítése</strong> lehetőséget. Válassza ki a <strong>Számlát</strong> és a <strong>Célszámlát</strong>, majd adja meg a <strong>Dátumot</strong>, a <strong>Leírást</strong> és az <strong>Összeget</strong>. Ha a pénznemek eltérnek, adja meg a <strong>Kapott összeget</strong> is. Az opcionális <strong>Átutalási díj</strong> külön kiadásként kerül rögzítésre. Az átutalás csak a mozgást rögzíti; magát a banknál kell elvégezni."
+    ]
+  },
+  "reverse": {
+    "title": "Tranzakció javítása",
+    "steps": [
+      "Nyissa meg a tételt a <strong>Tranzakciók</strong> listából vagy a számlájából.",
+      "Válassza a <strong>Tranzakció sztornózása</strong> vagy az <strong>Átutalás sztornózása</strong> lehetőséget.",
+      "Adja meg a <strong>Dátumot</strong> és a <strong>Sztornó indoka</strong>t, majd erősítse meg. A Pénzügyek ellentétes tételt ad hozzá, és megtartja az eredetit."
+    ],
+    "after": [
+      "Átutalás sztornózása mindkét számlát és a rögzített díjat is ellensúlyozza.",
+      "Előbb távolítsa el a banki kivonat párosítását; átutalásnál mindkét számlát ellenőrizze. Lezárt időszakban előbb nyissa újra a kivonatot. Ha a tétel bizonylatból származik, nyissa meg a bizonylatot, és inkább érvénytelenítse."
+    ]
+  },
+  "categories": {
+    "title": "Tranzakciók kategorizálása és címkézése",
+    "text": [
+      "A kategóriák megmondják, mire ment a pénz. A címkékkel saját megjelöléseket adhat hozzá."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Kategóriák és címkék</strong> részt. Válassza az <strong>Kategória hozzáadása</strong> lehetőséget, és adja meg a <strong>Nevet</strong> és a <strong>Típust</strong> (<strong>Kiadás</strong>, <strong>Bevétel</strong> vagy <strong>Átutalási díj</strong>), vagy válassza az <strong>Címke hozzáadása</strong> lehetőséget.",
+      "Nyisson meg egy tranzakciót, és a <strong>Kategóriák és címkék</strong> alatt válassza a <strong>Kategóriák és címkék szerkesztése</strong> lehetőséget.",
+      "Válasszon kategóriát, és adjon hozzá címkéket. Az összeg kategóriák közötti felosztásához válassza az <strong>Felosztás hozzáadása</strong> lehetőséget. A részek előjele azonos, és pénznemükben a tranzakció összegét adják ki.",
+      "Válassza a <strong>Besorolás mentése</strong> lehetőséget. A <strong>Besorolási előzmények</strong> mutatja a korábbi értékeket, és azt, ki módosította őket, ha a nevük elérhető."
+    ],
+    "after": [
+      "Saját számlái közötti átutalásokat lehet címkézni, kategorizálni viszont nem.",
+      "A beállításokban át tudja nevezni, archiválni vagy visszaállítani a kategóriát vagy címkét (<strong>Átnevezés</strong>, <strong>Archiválás</strong>, <strong>Visszaállítás</strong>). Az archivált elemek megmaradnak a korábbi tranzakciókon, de újra nem rendelhetők hozzá. Egy név kiválasztásával láthatja a hozzá tartozó tranzakciókat."
+    ]
+  },
+  "templates": {
+    "title": "Tranzakció újrahasználata sablonnal",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Tranzakciók</strong> részt, válassza a <strong>Tranzakciósablonok</strong> lehetőséget, majd az <strong>Új sablon</strong> gombot.",
+      "Válassza ki a <strong>Tranzakció típusát</strong>: <strong>Bevétel</strong>, <strong>Kiadás</strong> vagy <strong>Átutalás</strong>. Adja meg a <strong>Nevet</strong>, a <strong>Számlát</strong> és azokat az alapértékeket, amelyeket újra használni szeretne. Az átutalásnak van <strong>Célszámlá</strong>ja is.",
+      "Mentse el. A sablon megjelenik a listában.",
+      "Nyissa meg, és válassza a <strong>Sablon használata</strong> lehetőséget. Az új tétel ezekkel az értékekkel nyílik meg. Ellenőrizze a dátumot és az összegeket, majd rögzítse."
+    ],
+    "after": [
+      "Egy sablon szerkesztéséhez nyissa meg, és válassza a <strong>Sablon szerkesztése</strong> lehetőséget, a listából való eltávolításhoz pedig az <strong>Sablon archiválása</strong> lehetőséget. A már rögzített tranzakciók megmaradnak."
+    ]
+  },
+  "schedules": {
+    "title": "Ismétlődő tétel ütemezése",
+    "text": [
+      "Az ütemezés emlékezteti, mikor esedékes egy tétel. Addig semmi nem kerül rögzítésre, amíg Ön meg nem erősíti."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Tranzakciók</strong> részt, válassza az <strong>Ütemezett tételek</strong> lehetőséget, majd az <strong>Új ütemezés</strong> gombot.",
+      "Válassza ki az <strong>Ütemezett tranzakció típusát</strong> (<strong>Tétel</strong> vagy <strong>Átutalás</strong>), a <strong>Számlát</strong>, a <strong>Leírást</strong> és az <strong>Összeget</strong>. Tételnél a negatív összeg kimenő pénzt jelent.",
+      "Állítsa be az első <strong>Dátumot</strong>, a <strong>Gyakoriságot</strong> (<strong>Napok</strong>, <strong>Hetek</strong>, <strong>Hónapok</strong> vagy <strong>Évek</strong>) és az <strong>Ismétlés gyakorisága</strong> mezőt.",
+      "Az <strong>Befejezés</strong> alatt válassza a <strong>Nincs lejárati dátum</strong>, a <strong>Adott lejárati dátumon</strong> vagy a <strong>Megadott számú előfordulás után</strong> lehetőséget.",
+      "Ellenőrizze a <strong>Következő előfordulások</strong> részt, és mentse.",
+      "Amikor egy tétel esedékes, nyissa meg az ütemezést, válassza a <strong>Tétel rögzítése</strong> lehetőséget, majd erősítse meg a leírást és az összeget. Vagy válassza a <strong>Tétel kihagyása</strong> lehetőséget."
+    ],
+    "after": [
+      "Havi és éves ütemezéseknél a <strong>Ha a nap hiányzik</strong> alatt az <strong>A hónap utolsó napjának használata</strong> vagy a <strong>Ez a hónap kihagyása</strong> közül választhat. Az <strong>Időzóna</strong> UTC-ről indul; adja meg a sajátját, például Europe/London.",
+      "Válassza a <strong>Ütemezés szerkesztése</strong> lehetőséget a közelgő dátumok módosításához, vagy a <strong>Ütemezés szüneteltetése</strong>, <strong>Ütemezés folytatása</strong> vagy <strong>Ütemezés törlése</strong> lehetőséget. Folytatáskor válassza a <strong>Kihagyott dátumok megtartása átnézésre</strong> vagy a <strong>Korábbi dátumok kihagyása</strong> lehetőséget. Az <strong>Előfordulási előzmények</strong> megmutatja, mi történt minden dátummal."
+    ]
+  },
+  "receipts": {
+    "title": "Bizonylat iktatása és a kiadás rögzítése",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> részt, és válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget.",
+      "Csatolja az <strong>Eredeti fájl</strong>t a <strong>Fájl kiválasztása</strong> gombbal: XML, PDF, JPEG vagy PNG, legfeljebb 10 MiB. Telefonon használhatja a <strong>Bizonylat fotózása</strong> lehetőséget. Ellenőrizze, hogy a dátum és a végösszeg olvasható-e.",
+      "Ha szeretné, válassza a <strong>Bizonylat adatainak felolvasása</strong> lehetőséget, hogy kitöltse a kereskedőt, a dátumot, a pénznemet, a végösszeget és a nyomtatott ÁFA-t. Ehhez a csapata modelljét használja, díj merülhet fel, és XML-nél nem működik. Minden értéket ellenőrizzen.",
+      "Adja meg a bizonylaton szereplő <strong>Leírást</strong>, <strong>Dátumot</strong>, <strong>Pénznemet</strong> és <strong>Összeget</strong>, valamint a <strong>Mentett szállító</strong>t és az egyéb adatokat, majd mentse. Ha a fájl már iktatva van, válassza a <strong>Megőrzött bizonylat megnyitása</strong> lehetőséget.",
+      "Nyissa meg a mentett bizonylatot, és válassza a <strong>Kiadás rögzítése</strong> lehetőséget. Válasszon a bizonylat pénznemében <strong>Számlát</strong>, és adja meg a <strong>Fizetés dátumát</strong>. A kiadás rögzítésre kerül, a bizonylat pedig a <strong>Rögzítve</strong> állapotba kerül."
+    ],
+    "after": [
+      "A <strong>Rögzítésre vár</strong>, <strong>Rögzítve</strong>, <strong>Érvénytelenítve</strong> és <strong>Minden tétel</strong> fülek szűrik a listát. Válassza ki az eredeti fájlt a megtekintéséhez vagy letöltéséhez. A <strong>Bizonylat szerkesztése</strong> azt a bizonylatot módosítja, amely még nincs rögzítve.",
+      "Bizonylat visszavonásához távolítsa el a banki párosítást, nyissa meg a bizonylatot, és válassza a <strong>Bizonylat érvénytelenítése</strong> lehetőséget. Adja meg az <strong>Indoklást</strong>, és ha kiadás már rögzítve lett, a <strong>Javítás dátumát</strong>. Az eredeti a <strong>Bizonylat előzményei</strong> között marad. Az érvénytelenítéshez külön jogosultság kell.",
+      "A szállítói számlához csatolt bizonylatot a számláról kezelik. Lásd <financeSuppliers>Szállítók és számlák</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Bizonylat tételekre bontása",
+    "steps": [
+      "Nyisson meg egy még nem rögzített bizonylatot, és menjen a <strong>Tételsorok</strong> részhez.",
+      "Válassza a <strong>Bizonylattétel hozzáadása</strong> vagy a <strong>Tételsorok szerkesztése</strong> lehetőséget.",
+      "Minden tételnél adja meg a mennyiséget és az egységárat, válassza ki, hogy a bizonylaton szereplő <strong>Ár</strong> <strong>ÁFA nélkül</strong> vagy <strong>ÁFÁ-val együtt</strong> értendő-e, és állítsa be az <strong>Adókezelést</strong> és az <strong>Adókulcsot (%)</strong>.",
+      "Mentse. A tételeknek ki kell adniuk a bizonylat összegét, mielőtt rögzítheti vagy összekapcsolhatja a kiadást."
+    ]
+  },
+  "suggest": {
+    "title": "Válassza ki a kiadás kategóriáját",
+    "steps": [
+      "A bizonylaton lépjen a <strong>Kiadási kategória</strong> részhez.",
+      "Válassza a <strong>Kategória javaslata</strong> lehetőséget, hogy a csapata modelljétől kérjen javaslatot, majd az eredetivel való összevetés után fogadja el. Vagy válassza a <strong>Kategória kiválasztása</strong> lehetőséget, majd a <strong>Kategória mentése</strong> gombot."
+    ],
+    "after": [
+      "A kategória a kiadásra akkor kerül, amikor rögzíti vagy összekapcsolja. A kategóriákat előbb az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Kategóriák és címkék</strong> részben adja hozzá. Ha a fájl nem olvasható, vagy nincs elérhető modell, válassza ki a kategóriát maga."
+    ]
+  },
+  "matching": {
+    "title": "Bizonylat összekapcsolása egy már rögzített kiadással",
+    "steps": [
+      "Nyisson meg egy nem rögzített bizonylatot, és válassza a <strong>Meglévő kiadás keresése</strong> lehetőséget. Vagy nyisson meg egy kimenő kiadást a <strong>Tranzakciók</strong> részben, és válassza a <strong>Bizonylat keresése</strong> lehetőséget.",
+      "Jelölje ki a megfelelő tételt, majd válassza a <strong>Bizonylat összekapcsolása</strong> lehetőséget. Az összegnek és a pénznemnek egyeznie kell, és ha mindkét oldalon szerepel szállító, ugyanannak kell lennie."
+    ],
+    "after": [
+      "A bizonylat tételeinek ki kell adniuk az összeget, és a pénztári időszaknak nyitottnak kell lennie. Az összekapcsolás nem változtat egyenleget és banki párosítást, az eredeti pedig a bizonylaton marad.",
+      "Visszavonáshoz nyissa meg a bizonylatot, válassza a <strong>Bizonylat leválasztása</strong> lehetőséget, és adjon meg egy <strong>Indoklást</strong>. Lezárt időszaknál előbb nyissa újra a kivonatot a <strong>Banki egyeztetés</strong> alatt."
+    ]
+  },
+  "employee": {
+    "title": "Saját bizonylat beadása",
+    "text": [
+      "A <strong>Saját bér és költségek</strong> részhez hozzáféréssel rendelkező bárki elküldhet egy bizonylatot a könyvelésnek."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> részt, és a <strong>Bizonylatok</strong> alatt válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget.",
+      "Csatolja a fájlt, és töltse ki az adatokat. A <strong>Ki fizetett?</strong> alatt válassza az <strong>Saját magam fizettem</strong> vagy a <strong>A cég (kártya vagy számla)</strong> lehetőséget.",
+      "Válassza a <strong>Küldés a könyvelőnek</strong> lehetőséget. A bizonylat <strong>Elküldve a könyvelőnek</strong> állapotot mutat, majd <strong>Elfogadva</strong> vagy <strong>Visszaküldve Önnek</strong> állapotot.",
+      "Ha visszaküldték, javítsa, és válassza újra a <strong>Küldés a könyvelőnek</strong> lehetőséget. A <strong>Korábbi beküldések</strong> mutatja a korábbi adatokat és az indoklást. Az eredeti fájl csatolva marad."
+    ],
+    "after": [
+      "Ha a Pénzügyek nem tudja megerősíteni, hogy a bizonylata mentésre került, az újraküldés előtt válassza az <strong>Ellenőrzés</strong> lehetőséget.",
+      "A könyvelő megnyitja a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> › <strong>Ellenőrzendő bizonylatok</strong> részt, majd a <strong>Bizonylat elfogadása</strong> vagy a <strong>Visszaküldés javításra</strong> lehetőséget választja, és megadja, <strong>Mit kell javítani?</strong>. Az elfogadott bizonylat a <strong>Bizonylatok</strong> között jelenik meg; a <strong>Bizonylat megnyitása</strong> megnyitja.",
+      "A fizetési jegyzékekhez lásd <financePayroll>Bérszámfejtés</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Ellenőrizze, sikeres volt-e a nem megerősített mentés",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Hónapzárás</strong> részt, és válassza a <strong>Pénzügyi művelet keresése</strong> lehetőséget.",
+      "Adja meg a <strong>Művelet kulcsát</strong>, vagy válasszon a felsorolt, nem megerősített mentések kulcsai közül.",
+      "Válassza a <strong>Rekordok keresése</strong> lehetőséget. A Pénzügyek megmutatja, mikor került rögzítésre, a <strong>Rekord megnyitása</strong> gombbal, vagy jelzi, hogy a művelet nem elérhető."
+    ],
+    "after": [
+      "A gomb csak akkor jelenik meg, ha rendelkezik a csapata műveletvisszaállítási jogosultságával. A rekord megtekintéséhez szintén jogosultság kell."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Párosítva",
+        "meaning": "A tétel egy banki kivonat sorához kapcsolódik."
+      },
+      {
+        "term": "Párosítatlan",
+        "meaning": "A tétel még nem kapcsolódik banki kivonat sorához."
+      },
+      {
+        "term": "Rögzítésre vár",
+        "meaning": "Olyan bizonylat, amely iktatva van, de nincs hozzá rögzített vagy összekapcsolt kiadás."
+      },
+      {
+        "term": "Érvénytelenítve",
+        "meaning": "Visszavont bizonylat. A nyilvántartásban marad."
+      },
+      {
+        "term": "Esedékes",
+        "meaning": "Ütemezett tétel, amely arra vár, hogy Ön rögzítse vagy kihagyja."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy rendszergazda külön hozzáférést adhat a bizonylatok hozzáadásához és szerkesztéséhez, a kiadások rögzítéséhez és a bizonylatok érvénytelenítéséhez.",
+      "Ha egy program vagy ügynök a pénztárkönyv módosítását kéri, egy személy hagyja jóvá: lásd <financeAgents>Xero, ügynökök és jóváhagyások</financeAgents>.",
+      "A könyvek banki ellenőrzéséhez lásd <financeBank>Bank és egyeztetés</financeBank>."
+    ]
+  }
+}

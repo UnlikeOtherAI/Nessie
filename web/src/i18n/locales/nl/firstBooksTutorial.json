@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je houdt een klein kasboek bij voor Juniper Corner Café: één bankrekening, £240,00 in, £86,40 uit met de bon, en een bankafschrift dat is gekoppeld en afgesloten. Aan het eind zijn het boeksaldo en het banksaldo gelijk, op £653,60.",
+      "Dit zijn echte vastleggingen in de boeken van je team. Oefen daarom in een team dat je gebruikt om dingen uit te proberen."
+    ],
+    "items": [
+      "Een team dat Financiën heeft. Financiën wordt uitgeprobeerd met een beperkt aantal teams.",
+      "De rol <strong>Boekhouder</strong>. Zie <access>wie de boeken kan gebruiken</access>.",
+      "Een bonbestand van de aankoop van £86,40: PDF, JPEG of PNG, tot 10 MiB. Voor oefening is elk duidelijk beeld goed genoeg.",
+      "Heeft het team al een kasboek, gebruik dan alleen de nieuwe rekening en laat de andere met rust."
+    ]
+  },
+  "record": {
+    "title": "1. Voeg een rekening toe en leg twee transacties vast",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Accounts</strong>. Verschijnen de voorwaarden voor Financiën, lees ze dan, vink de vier verklaringen aan en kies <strong>Accepteren en doorgaan</strong>. Kies <strong>Account toevoegen</strong>, vul bij <strong>Naam</strong> <strong>Lopende rekening</strong> in, kies bij <strong>Valuta</strong> <strong>GBP</strong>, laat de <strong>Datum</strong> van vandaag staan, vul bij <strong>Beginsaldo</strong> <strong>500.00</strong> in en kies <strong>Account toevoegen</strong>. De rekening verschijnt met het saldo.",
+      "Open <strong>Financiën</strong> › <strong>Transacties</strong> en kies <strong>Transactie vastleggen</strong>. Kies onder <strong>Account</strong> <strong>Lopende rekening</strong>, laat de <strong>Datum</strong> van vandaag staan, vul bij <strong>Beschrijving</strong> <strong>Cateringbestelling</strong> in en bij <strong>Bedrag</strong> <strong>240.00</strong>, en kies daarna <strong>Transactie vastleggen</strong>. Nessie meldt dat hij is opgeslagen in het kasboek van het team.",
+      "Leg een tweede transactie op dezelfde manier vast: <strong>Koffiebonen</strong>, bedrag <strong>-86.40</strong>. Het minteken maakt het uitgaand geld."
+    ],
+    "after": [
+      "De rekening bevat nu £653,60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Voeg de bon toe",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Bonnen</strong> en kies <strong>Bon toevoegen</strong>. Kies onder <strong>Origineel bestand</strong> <strong>Bestand kiezen</strong> en selecteer je bon. Vul bij <strong>Beschrijving</strong> <strong>Koffiebonen</strong> in, bij <strong>Datum</strong> vandaag, <strong>GBP</strong> en <strong>86.40</strong>, en kies daarna <strong>Bon toevoegen</strong>. De bon wordt opgeslagen als <strong>Wacht op invoer</strong>.",
+      "Open de bon, kies <strong>Een bestaande uitgave zoeken</strong>, selecteer de post <strong>Koffiebonen</strong> en kies <strong>Bon koppelen</strong>. De bon gaat naar <strong>Vastgelegd</strong>. Er verandert geen saldo."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importeer het bankafschrift",
+    "text": [
+      "Normaal download je dit bestand bij je bank. Voor de tutorial gebruik je de twee regels hieronder en vervang je <code>YYYY-MM-DD</code> door de datum van vandaag."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> en kies <strong>Afschrift importeren</strong>. Kies <strong>Lopende rekening</strong>, vul bij <strong>Einddatum afschrift</strong> vandaag in en bij <strong>Bankeindsaldo</strong> <strong>653.60</strong>. Kies <strong>CSV in plaats daarvan plakken</strong>, plak de regels in <strong>CSV-tekst</strong> en kies <strong>Import controleren</strong>. Beide regels zijn gemarkeerd als <strong>Nieuwe regel</strong>. Kies <strong>Afschrift importeren</strong>. Het afschrift opent."
+    ]
+  },
+  "close": {
+    "title": "4. Koppel de regels en sluit het afschrift af",
+    "steps": [
+      "Kies op het afschrift <strong>Niet-gekoppelde regels controleren</strong>. Open de regel <strong>Cateringbestelling</strong>, selecteer de post onder <strong>In aanmerking komende transacties</strong> en kies <strong>Transactie koppelen</strong>. De regel is nu gekoppeld.",
+      "Ga terug en doe hetzelfde voor <strong>Koffiebonen</strong>. <strong>Niet-gekoppelde regels</strong> is leeg.",
+      "Open het tabblad <strong>Afschriften</strong> en selecteer het afschrift. Het <strong>Verschil</strong> is nul. Kies <strong>Afschrift afsluiten</strong> en bevestig. Het afschrift verandert van <strong>Open</strong> naar <strong>Gesloten</strong>."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Het afschrift toont <strong>Gesloten</strong>, het <strong>Boekensaldo</strong> is £653,60 en het <strong>Verschil</strong> is nul."
+    ],
+    "items": [
+      "Meldt <strong>Import controleren</strong> een regel, controleer dan of elke datum die van vandaag is, geschreven als jaar, maand, dag met streepjes, en of de bedragen een decimaalpunt gebruiken. Zie <statements>een afschrift importeren</statements>.",
+      "Ontbreekt <strong>Afschrift afsluiten</strong>, dan is er nog iets tot de einddatum niet gekoppeld, of is het verschil niet nul. Elke transactie die tot die datum op deze rekening is vastgelegd, heeft ook een regel op het afschrift nodig. Zie <closing>een afschrift afsluiten</closing>."
+    ]
+  },
+  "next": {
+    "title": "Wat hierna",
+    "items": [
+      "<categories>Categoriseer en label transacties</categories>.",
+      "<receipts>Archiveer een bon en leg de uitgave daaruit vast</receipts>, wanneer het geld nog niet is ingevoerd.",
+      "<schedules>Plan een terugkerende post in</schedules>, of <reopen>open een afschrift opnieuw</reopen> om het te corrigeren.",
+      "<invoiceTutorial>Verstuur je eerste factuur en leg de betaling ervan vast</invoiceTutorial>."
+    ]
+  }
+}

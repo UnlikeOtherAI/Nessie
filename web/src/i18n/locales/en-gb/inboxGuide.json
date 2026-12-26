@@ -8,17 +8,23 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "Open <strong>Channels</strong>. <strong>Inbox</strong> is the first section of the menu, above <strong>Starred</strong>, <strong>Projects</strong>, <strong>Channels</strong> and <strong>Direct messages</strong>.",
+      "Open <strong>Channels</strong>. <strong>Inbox</strong> is the first section of the menu, above <strong>Starred</strong>, <strong>Projects</strong>, <strong>Shared channels</strong> and <strong>Direct messages</strong>.",
       "<strong>Threads</strong> and unread messages are now inside <strong>Inbox</strong>, not in separate rows at the top of the menu. Old links to mail, threads and unread messages still open there.",
-      "In <strong>Your settings</strong> → <strong>Connected accounts</strong>, or <strong>Admin</strong> → <strong>Email addresses</strong>, choose <strong>Open mail</strong>."
+      "In <strong>Your settings</strong> → <strong>Connected accounts</strong>, or <strong>Admin</strong> → <strong>Email addresses</strong>, choose <strong>Open mail</strong>.",
+      "Once a mailbox is connected, the same mail is also under <clients>Clients</clients> › <strong>Mailboxes</strong> › <strong>All</strong>."
     ]
   },
   "connect": {
     "title": "Connect an email account",
+    "text": [
+      "You can start from <strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>Email</strong> → <strong>Connect mailbox</strong>, or from <strong>Clients</strong> › <strong>Mailboxes</strong> with <strong>Connect a mailbox</strong>. While no mailbox is connected, <strong>Connect email</strong> also appears under <strong>Inbox</strong> in <strong>Channels</strong>."
+    ],
     "steps": [
-      "Next to <strong>Inbox</strong>, press <strong>+</strong> and choose <strong>Connect mailbox</strong>.",
-      "Choose Gmail, Microsoft 365 or another address. Gmail and Microsoft 365 ask you to sign in with the provider. Other addresses use their IMAP and SMTP servers and password.",
-      "The mailbox appears under <strong>Inbox</strong>. Open its <strong>⋯</strong> menu for <strong>Mailbox settings</strong> or <strong>Sync now</strong>."
+      "If you are asked <strong>Where is your email?</strong>, choose <strong>Gmail</strong>, <strong>iCloud Mail</strong> or <strong>Other email address</strong>. Otherwise enter your email address and press <strong>Continue</strong>. Nessie looks up the settings.",
+      "For Google or Microsoft, sign in securely with the provider. For other addresses, enter your password. Some providers, including iCloud, need an app-specific password, which you create in your account with that provider.",
+      "Give the connection a name if you like, then press <strong>Connect</strong>.",
+      "If the settings cannot be found, enter the <strong>Mail server</strong>, or choose <strong>Enter all settings</strong> and fill in your <strong>Email</strong>, <strong>Username</strong>, <strong>Password</strong> and the incoming and outgoing <strong>Mail server</strong>, <strong>Port</strong> and <strong>Security</strong>. Leave ports and security on <strong>Automatic</strong> to have the standard ones tried. Only encrypted connections are supported.",
+      "The mailbox appears under <strong>Inbox</strong>. To choose which agents may use it, open its account page from <strong>Your settings</strong> → <strong>Connected accounts</strong> and go to <strong>Agents with access</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "An agent reads a mailbox only after it has been given access to that mailbox.",
       "What an agent reads from an <strong>Only you</strong> mailbox is not shown to your teammates.",
       "Moving mail to the bin can be undone from <strong>Trash</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Edit, test or disconnect a mailbox",
+    "items": [
+      "Open the mailbox’s account page from <strong>Your settings</strong> → <strong>Connected accounts</strong>. These controls are for mail servers you entered with a password.",
+      "<strong>Edit</strong> changes the name, password or servers, and checks the new sign-in before saving. Leave the password empty to keep it.",
+      "<strong>Test</strong> checks the connection and says <strong>The mailbox connection works.</strong> or why not.",
+      "<strong>Disconnect</strong> removes your agents’ access at once. Nothing in the mailbox itself is touched.",
+      "The person who connected a personal mailbox manages it. For a shared mailbox, an owner or admin does."
+    ]
+  },
+  "problems": {
+    "title": "When a mailbox needs attention",
+    "text": [
+      "A warning mark reading <strong>Needs attention</strong> appears on the mailbox in the menu. In <strong>Mailboxes</strong>, the mailbox may show <strong>Signed out</strong> with <strong>Reconnect</strong>, or <strong>Check mailbox settings</strong> when mail access is switched off or reading is not allowed."
+    ],
+    "items": [
+      "<strong>Sign in again to resume syncing.</strong>: reconnect the mailbox.",
+      "<strong>Mailbox syncing is switched off.</strong> or <strong>This mailbox does not allow reading.</strong>: check the mailbox settings.",
+      "A rate limit or a time out at the provider: wait a little and refresh.",
+      "If it says the folder view has changed, refresh. If the provider does not support a search filter, remove it.",
+      "A rejected password or a refused secure connection appears while you connect or test. Check the password, or use an app-specific one.",
+      "If your organisation does not allow this app to access email, ask your email administrator."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail drafts that need Gmail",
+    "items": [
+      "A Gmail draft with attachments, or with content Nessie cannot safely edit, has to be sent from Gmail. Use <strong>Open Gmail to send this draft</strong>.",
+      "If an earlier version may already be a Gmail draft, retry the original text to recover it, or choose <strong>Create a new Gmail draft</strong> before sending your edits.",
+      "If a draft update or a send cannot be confirmed, look in your Gmail drafts or Sent mail. Nessie does not send it again. Then start a new email."
     ]
   }
 }

@@ -59,6 +59,96 @@
         "Verwaltung und Deine Einstellungen haben dieselben Seiten wie die Web-App; was du siehst, hängt von deiner Rolle ab. Links zu Nessie-Seiten in der Antwort eines Agenten oder auf einer Karte öffnen sich in der App. Geteilte Links und öffentliche Formulare öffnen sich im Browser.",
         "Um ein Problem zu melden, schüttle das Telefon oder Tablet. Das Feedback öffnet sich mit einem Bild des Bildschirms, das du vor dem Senden entfernen kannst. Solange ein Passwort oder Schlüssel zu sehen ist, passiert nichts."
       ]
+    },
+    "searchCovers": {
+      "title": "Was die Suche abdeckt",
+      "text": [
+        "Die vollständige Suchseite durchsucht diese Gruppen und zeigt nur, was Sie öffnen dürfen: Agenten, Apps, Boards, Kanäle, Computer, Verbundene Konten, Unterhaltungen, Kundendatensätze, Dashboards, Dokumente, Agenten-E-Mail, Verbundene E-Mail, Gedächtnis, Nachrichten, Personen, Projekte, Dokumentbereiche, Stapelaufgaben, Computersitzungen, Tickets und Trigger.",
+        "<strong>Volltext</strong> findet die Wörter, die Sie eingegeben haben. <strong>Semantisch</strong> behält diese Treffer und ergänzt Treffer nach Bedeutung unter Nachrichten, Tickets, Dokumenten und Gedächtnis."
+      ],
+      "after": [
+        "Eine Zeile über den Ergebnissen sagt Ihnen, wenn eine Gruppe nur einen Teil ihrer Ergebnisse geliefert hat, zu lange gebraucht hat, nicht erreichbar war, noch nicht verbunden ist oder nicht durchsucht wird, weil ihr Bereich für Sie ausgeschaltet ist."
+      ]
+    },
+    "alertKinds": {
+      "title": "Was in Warnungen landet",
+      "text": [
+        "Welche davon Sie sehen, hängt von Ihrer Rolle und davon ab, woran Sie teilnehmen."
+      ],
+      "terms": [
+        {
+          "term": "Unterhaltungen",
+          "meaning": "Jemand erwähnt Sie, veröffentlicht eine Ankündigung, oder jemand ruft Sie an und Sie verpassen den Anruf. Siehe <calls>Anrufe</calls>."
+        },
+        {
+          "term": "Einladungen",
+          "meaning": "Sie sind zu einem Team eingeladen. Wählen Sie in der Zeile <strong>Annehmen</strong>."
+        },
+        {
+          "term": "Freigaben",
+          "meaning": "Eine Person oder ein Agent braucht Ihre Genehmigung."
+        },
+        {
+          "term": "Arbeit",
+          "meaning": "Arbeit wird Ihnen zugewiesen, eine Aufgabenerinnerung ist fällig oder ein Ticket, das Sie beobachten, ändert sich."
+        },
+        {
+          "term": "Dokumente",
+          "meaning": "Wissen wird für Sie veröffentlicht, ein Dokument wird mit Ihnen geteilt oder eine synchronisierte Datei braucht Ihre Entscheidung."
+        },
+        {
+          "term": "Automatisierungen",
+          "meaning": "Eine geplante Aufgabe hört auf zu laufen, ein Workflow-Lauf schlägt fehl, ein Stapelauftrag braucht Aufmerksamkeit, eine Board-Quelle hört auf zu synchronisieren oder ein Ticket-Trigger braucht Maschinenzugriff."
+        },
+        {
+          "term": "Computer und Programmieren",
+          "meaning": "Eine Programmiersitzung braucht Sie oder ist fertig, oder die Dokumentsynchronisierung oder ein lokales Modell auf Ihrem Computer braucht Aufmerksamkeit."
+        },
+        {
+          "term": "Verbindungen",
+          "meaning": "Ein E-Mail- oder Kalenderkonto von Ihnen funktioniert nicht mehr, oder ein Clients-Kanal braucht Aufmerksamkeit."
+        },
+        {
+          "term": "Verwaltung",
+          "meaning": "Budgets, Teamabrechnung, automatischer Teamzugriff, Anträge für Telefonnummern und Bedenken zu einer Person, die Sie beaufsichtigen, für die Personen, die dafür verantwortlich sind."
+        }
+      ],
+      "after": [
+        "Eine Unterhaltung stummzuschalten beendet ihre Push-Mitteilungen, nicht ihre Warnungen. Welche Mitteilungen Ihre Geräte erreichen, legen Sie unter <kinds>worüber Sie benachrichtigt werden können</kinds> fest."
+      ]
+    },
+    "feedback": {
+      "title": "Feedback senden",
+      "steps": [
+        "Öffnen Sie Ihr Kontomenü und wählen Sie <strong>Feedback senden</strong>. Die Seite <strong>Feedback</strong> öffnet sich.",
+        "Wählen Sie <strong>Feedback senden</strong>.",
+        "Füllen Sie <strong>Titel</strong> und <strong>Details</strong> aus. Schreiben Sie, was passiert ist und was Sie erwartet haben.",
+        "Um einen Screenshot oder eine andere Datei hinzuzufügen, wählen Sie <strong>Datei anhängen</strong>.",
+        "Wählen Sie <strong>Feedback senden</strong>."
+      ],
+      "text": [
+        "Feedback wird als GitHub-Issue abgelegt, das Ihren Namen und Ihre E-Mail-Adresse enthält. Standardmäßig geht es an das öffentliche Repository von Nessie, daher schreiben Sie dort nichts Privates hinein. Die angehängte Datei selbst wird nicht dorthin kopiert, nur ihr Name."
+      ],
+      "after": [
+        "<strong>Dein Feedback</strong> listet auf, was Sie gesendet haben. <strong>An GitHub gesendet</strong> hat einen Link <strong>Issue ansehen</strong>. <strong>Erfasst</strong> bedeutet, dass Nessie es gespeichert hat, ohne ein Issue anzulegen. <strong>Senden fehlgeschlagen</strong> bedeutet, dass das Anlegen fehlgeschlagen ist, Nessie aber Ihren Text behalten hat."
+      ]
+    },
+    "strip": {
+      "title": "Die Nachricht über der App",
+      "text": [
+        "Die Betreiber von Nessie können eine kurze Nachricht in einer Leiste über der App anzeigen. Hat sie einen Link, wählen Sie die Leiste aus, um ihn zu öffnen. Mit × blenden Sie sie auf diesem Gerät aus. Eine neue Version der Nachricht erscheint wieder."
+      ]
+    },
+    "accounts": {
+      "title": "Mehrere Konten verwenden",
+      "steps": [
+        "Öffnen Sie Ihr Kontomenü.",
+        "Wählen Sie das <strong>+</strong> neben Ihrem Namen (<strong>Weiteres Konto hinzufügen</strong>) und melden Sie sich an.",
+        "Um das Konto zu wechseln, öffnen Sie das Menü erneut und wählen Sie das andere."
+      ],
+      "after": [
+        "Ein Gerät hält bis zu sechs Konten. Um danach ein weiteres hinzuzufügen, melden Sie sich von einem ab. Sind mehr als eines angemeldet, nennt der Abmeldeeintrag das Konto, das er abmeldet."
+      ]
     }
   }
 }

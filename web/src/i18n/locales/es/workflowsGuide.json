@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los flujos de trabajo",
+    "text": [
+      "Un flujo de trabajo es una serie fija de pasos que Nessie ejecuta en el orden que dibujas: obtener una página, comprobar si ha cambiado, pedir a un agente que la revise, publicar un mensaje. Úsalo cuando el mismo trabajo deba hacerse siempre igual.",
+      "Para que un agente haga un trabajo con un temporizador o tras un evento, basta con un <automations>disparador</automations>."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Flujos de trabajo</strong> enumera los flujos de trabajo. <strong>Nuevo workflow</strong> abre el diseñador.",
+      "Abre un flujo de trabajo de la lista para ver sus pasos e instalaciones, y luego abre una instalación para ver sus disparadores y ejecuciones.",
+      "<strong>¿Qué ha fallado?</strong>, en la parte superior de la lista, muestra las ejecuciones fallidas de cada instalación que puedes ver.",
+      "Para la entrega de software hay un segundo diseñador, en <strong>Dev</strong> → <strong>Trabajo</strong> → <strong>Flujos de trabajo</strong>, con <strong>Publicar</strong> y las dependencias de tickets. Consulta <factory>Software Factory</factory>. Esta página trata de los flujos de trabajo de Automatizaciones.",
+      "Las aplicaciones de teléfono y tableta tienen la misma pestaña Flujos de trabajo, con <strong>Nuevo workflow</strong>, <strong>Importar</strong> y el diseñador."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Un propietario o administrador de la organización crea, cambia, instala y elimina flujos de trabajo y les añade disparadores. Los demás miembros pueden abrir las ejecuciones fallidas a las que tengan acceso.",
+      "Un paso de agente necesita un agente y un canal en el que trabajar. Consulta <agents>Agentes</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Dibuja un flujo de trabajo",
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Flujos de trabajo</strong> y elige <strong>Nuevo workflow</strong>.",
+      "Ponle un nombre en el campo de arriba.",
+      "Añade el primer paso desde las fichas de la izquierda del lienzo, o haz clic derecho en el lienzo. En una pantalla táctil, mantén pulsado. Un flujo de trabajo normalmente empieza con un paso de disparador.",
+      "Añade el siguiente paso con el <strong>+</strong> de la salida del paso anterior. El nuevo paso se coloca después y queda conectado.",
+      "Selecciona un paso para abrir <strong>Ajustes del paso</strong>. Ponle un <strong>Nombre</strong> y rellena los campos de su tipo.",
+      "Elige <strong>Crear workflow</strong>. A partir de entonces, el flujo de trabajo se guarda solo a medida que lo cambias."
+    ],
+    "items": [
+      "<strong>Conexiones:</strong> arrastra desde la salida de un paso hasta el siguiente. Cada paso debe formar parte de una sola cadena. Un paso tiene una conexión de salida, salvo un clasificador, que tiene una por cada resultado. Las ramas no pueden volver a unirse y la cadena no puede hacer bucles.",
+      "<strong>Moverse por el lienzo:</strong> <strong>Seleccionar (V)</strong> arrastra los pasos y <strong>Mover (H)</strong> arrastra el lienzo. <strong>Mostrar todos los pasos</strong> ajusta todo el flujo de trabajo a la pantalla.",
+      "<strong>Quitar un paso:</strong> selecciónalo y elige <strong>Quitar paso</strong>, o pulsa Supr. Nessie pregunta antes, porque no hay forma de deshacerlo.",
+      "<strong>En las aplicaciones de teléfono:</strong> arrastra un paso para moverlo. Para conectar dos pasos, toca la salida del primero y elige el siguiente de la lista."
+    ],
+    "after": [
+      "Si otra persona guarda el mismo flujo de trabajo mientras editas, el encabezado dice <strong>Otra persona guardó este workflow. Se conserva tu lienzo.</strong> Elige <strong>Quedarme con la mía</strong> para guardar la tuya, o <strong>Usar su versión</strong> para cargar la suya.",
+      "También puedes pedir a tu Asistente personal que redacte un flujo de trabajo y luego abrirlo aquí."
+    ]
+  },
+  "kinds": {
+    "title": "Los tipos de paso",
+    "terms": [
+      {
+        "term": "Activador",
+        "meaning": "Marca dónde empieza el flujo de trabajo: evento, intervalo, manual, programado o webhook. No inicia nada por sí solo. Añade la programación, el webhook o el evento reales a la <triggers>instalación</triggers>."
+      },
+      {
+        "term": "Paso de agente",
+        "meaning": "Un agente realiza una parte del trabajo. Elige el agente y el <strong>Canal</strong>, escribe la <strong>Instrucción</strong> y, si quieres, un <strong>Asunto (opcional)</strong>, un nombre corto para el trabajo. El asunto no inicia un hilo nuevo: el agente responde en el canal."
+      },
+      {
+        "term": "Búsqueda web y Lectura web",
+        "meaning": "Busca en la web con una <strong>Consulta de búsqueda</strong>, o lee una página en una <strong>URL</strong>. No interviene ningún agente."
+      },
+      {
+        "term": "Obtener estado, Guardar estado y Detectar cambios",
+        "meaning": "Guarda un valor entre ejecuciones bajo una <strong>Clave de estado</strong>. Obtener estado lo lee, Guardar estado lo almacena, y Detectar cambios compara un <strong>Valor para comparar</strong> con lo guardado la última vez."
+      },
+      {
+        "term": "Enviar mensaje",
+        "meaning": "Publica un mensaje fijo sin ejecutar un agente. Todavía no tiene campos propios: añade <code>body</code> y <code>channelId</code> en <strong>JSON avanzado</strong>. El id del canal es la última parte de su dirección."
+      },
+      {
+        "term": "Transformar",
+        "meaning": "Reestructura la salida de un paso anterior con una expresión JMESPath. Ejecuta primero una prueba y el panel muestra la salida de cada paso anterior, para que elijas campos de ella."
+      },
+      {
+        "term": "Clasificador",
+        "meaning": "Hace a un modelo una pregunta y envía la ejecución por un camino según la respuesta. Consulta <classify>Haz una pregunta y bifurca</classify>."
+      }
+    ],
+    "after": [
+      "Para pasar un resultado de un paso al siguiente, usa <strong>Usar la salida de un paso anterior</strong> o pega en un campo un token como <code>steps.STEP.output.result</code> entre dobles llaves. Nessie lo rellena cuando se ejecuta la ejecución.",
+      "Los flujos de trabajo importados también pueden contener un paso <strong>Iniciar entorno</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Haz una pregunta y bifurca",
+    "steps": [
+      "Añade un paso <strong>Clasificador</strong> y elige el tipo de respuesta: <strong>Elegir una opción</strong>, <strong>Sí o no</strong> o <strong>Puntuación</strong>.",
+      "Escribe la <strong>Pregunta</strong>. Deja vacío <strong>Qué se lee (opcional)</strong> para darle la entrada de la ejecución y la salida de cada paso anterior.",
+      "En <strong>Elegir una opción</strong>, indica de dos a 16 resultados y di cuándo elegir cada uno. Define la <strong>Confianza mínima (%)</strong> para enviar las respuestas dudosas a <strong>No está claro</strong>. Con 0, siempre se toma la mejor suposición.",
+      "En <strong>Sí o no</strong>, define <strong>Sí a partir de (%)</strong> y, si ayuda, describe qué cuenta como sí y qué como no.",
+      "En <strong>Puntuación</strong>, describe la <strong>Escala</strong> en de dos a diez niveles, del más bajo al más alto, y luego divide de 0 a 100 en hasta ocho <strong>Rangos</strong>.",
+      "Para cada resultado, elige <strong>Continuar por su propio camino</strong> o <strong>Detenerse aquí</strong>. Al menos uno debe continuar.",
+      "Añade pasos después de cada resultado con su propio <strong>+</strong>."
+    ],
+    "after": [
+      "Solo se ejecutan los pasos del camino elegido. Los demás se marcan como <strong>Omitido</strong> y la ejecución continúa."
+    ]
+  },
+  "test": {
+    "title": "Prueba un flujo de trabajo",
+    "steps": [
+      "En el diseñador, elige <strong>Prueba</strong>. Nessie guarda el flujo de trabajo, lo instala si aún no está instalado y empieza una ejecución.",
+      "Sigue los pasos en el lienzo. Selecciona un paso para ver su <strong>Última ejecución de prueba</strong>, con el resultado, el error y la salida."
+    ],
+    "after": [
+      "Una prueba es una ejecución real. Se envían mensajes, los agentes trabajan y los valores guardados cambian. Dirígela a un canal de prueba si eso importa."
+    ]
+  },
+  "install": {
+    "title": "Instálalo y ejecútalo",
+    "text": [
+      "Un flujo de trabajo guardado no hace nada por sí solo. Una instalación es la copia que puede ejecutarse y a la que se conectan los activadores."
+    ],
+    "steps": [
+      "Abre el flujo de trabajo en la lista. Muestra <strong>Borrador</strong> hasta que tenga una instalación.",
+      "Elige <strong>Instalar</strong>.",
+      "En la instalación, elige <strong>Iniciar ejecución</strong>.",
+      "Abre una ejecución en <strong>Ejecuciones</strong> para ver la <strong>Entrada de ejecución</strong>, la <strong>Salida de ejecución</strong> y lo que hizo cada paso."
+    ],
+    "after": [
+      "Una instalación puede estar <strong>Activa</strong>, <strong>En pausa</strong> o <strong>Desactivado</strong>. Mientras no esté activa, sus ejecuciones y activadores no se inician."
+    ]
+  },
+  "triggers": {
+    "title": "Inícialo automáticamente",
+    "steps": [
+      "Abre la instalación y, en <strong>Activadores</strong>, elige <strong>Añadir activador</strong>.",
+      "Elige un activador de programación, de intervalo, de webhook, de evento o manual, y rellénalo.",
+      "Elige <strong>Crear activador</strong>. Ahora aparece en la instalación; ábrelo para ver su historial."
+    ],
+    "after": [
+      "Los ajustes de cada tipo están en <automations>Activadores y automatizaciones</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Corrige una ejecución fallida o bloqueada",
+    "steps": [
+      "Elige <strong>¿Qué ha fallado?</strong> en la lista de flujos de trabajo, o abre la ejecución desde su instalación.",
+      "Lee el error de la ejecución y del paso que falló. <strong>Entrada</strong> y <strong>Salida</strong> muestran lo que recibió y devolvió el paso.",
+      "Corrige la causa y elige <strong>Reintentar</strong>. Nessie inicia una ejecución nueva y muestra de cuál es un reintento."
+    ],
+    "items": [
+      "<strong>Cancelar</strong> detiene una ejecución pendiente o en curso. Los pasos que no han empezado no se inician.",
+      "<strong>Bloquear</strong> retiene un paso que aún está pendiente. La ejecución espera cuando llega a él.",
+      "<strong>Desbloquear</strong> permite que un paso bloqueado se ejecute.",
+      "<strong>Omitir</strong> salta un paso pendiente o bloqueado."
+    ],
+    "after": [
+      "Estos controles son para propietarios y administradores de la organización. Una ejecución que falla con <strong>Este flujo de trabajo se ejecuta como servicio. Para ejecutar este paso del agente, una persona debe iniciar el flujo de trabajo.</strong> se inició automáticamente: elige <strong>Iniciar ejecución</strong> para ejecutarla con tus propios permisos."
+    ]
+  },
+  "transfer": {
+    "title": "Exporta, importa y elimina",
+    "steps": [
+      "Para guardar una copia o mover un flujo de trabajo, ábrelo y elige <strong>Exportar</strong>. Obtendrás un archivo <code>.workflow.json</code>.",
+      "Para traer uno, elige <strong>Importar</strong> junto al campo de búsqueda de la lista de flujos de trabajo y selecciona el archivo. Llega como borrador.",
+      "Para quitar un borrador, ábrelo y elige <strong>Eliminar</strong>. Un flujo de trabajo que ya se ha instalado no se puede eliminar."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Borrador",
+        "meaning": "Guardado, sin instalación todavía."
+      },
+      {
+        "term": "Activa",
+        "meaning": "Instalado y listo para ejecutarse. La lista también puede indicar cuántas instalaciones están activas."
+      },
+      {
+        "term": "Estado de la ejecución",
+        "meaning": "<strong>Pendiente</strong>, <strong>En curso</strong>, <strong>Completado</strong>, <strong>Fallido</strong> o <strong>Cancelado</strong>."
+      },
+      {
+        "term": "Estado del paso",
+        "meaning": "Los mismos, sin Cancelado, más <strong>Bloqueado</strong>, que espera a alguien, y <strong>Omitido</strong>, que no se ejecutó."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Los flujos de trabajo pertenecen al equipo que has seleccionado.",
+      "Los pasos de agente de una ejecución que inició una persona usan los permisos de esa persona.",
+      "Para trabajar con una lista de muchos registros, uno a uno, usa <taskSets>trabajos por lotes</taskSets>."
+    ]
+  }
+}

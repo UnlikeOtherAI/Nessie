@@ -150,5 +150,89 @@
     "text": [
       "If a create dialog says the request is awaiting a result, use <strong>Retry</strong> in that dialog. Nessie checks the same request and keeps its details locked until it knows the result. Wait for the original result before starting a new record."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Import contacts from a spreadsheet",
+    "text": [
+      "Use this for a list you already keep in a spreadsheet. It needs customer records set up for the selected team."
+    ],
+    "steps": [
+      "Open <strong>Add contacts</strong>, choose <strong>Import</strong> and then <strong>File</strong>. Upload a CSV, XLSX, XLS or ODS file with a header row, or choose <strong>Use a spreadsheet saved in Documents</strong>, find it and pick it. A saved spreadsheet is read as it was when saved; later edits are not included.",
+      "If Nessie cannot tell what the columns hold, it asks you to <strong>Say what each column holds.</strong> Choose a field, <strong>Leave out</strong> or <strong>A new detail…</strong> for each column. One column must hold the name. Use <strong>Change worksheet or header row</strong> if it read the wrong one.",
+      "Review the people found. Untick anyone you do not want, search with <strong>Find in these people</strong>, and open <strong>Show them</strong> to see rows that cannot be added, such as a bad email address or a phone number without its country code. <strong>Change</strong> beside the columns goes back to the mapping.",
+      "Choose a list under <strong>Add to list</strong> if you like, then press <strong>Add … contacts</strong>. People already in your contacts are not added twice, and still join the list.",
+      "When it finishes, <strong>See which</strong> lists what happened to each row. <strong>Open person</strong> shows the record, <strong>Replay this row</strong> tries an uncertain one again, and <strong>Download issues CSV</strong> saves the rows that had problems."
+    ],
+    "after": [
+      "One import takes a file of up to 8 MB, 10,000 rows, 100 columns and 20 worksheets.",
+      "Closing the dialog while it adds pauses the import. Open <strong>Add contacts</strong> again to <strong>Resume import</strong> or <strong>Leave the rest out</strong>. Rows you have staged are erased when the import ends or is cancelled, or after 24 hours.",
+      "An uncertain row may already have a record. Check your CRM before you import it again.",
+      "If the CRM has to approve a new detail first, nothing is written until you approve it there and retry.",
+      "Imports can also be sent through the <api>API</api>, which works as you, with your permissions and the same steps and limits. A <connect>connected AI app</connect> can run one too."
+    ]
+  },
+  "peopleList": {
+    "title": "Find people in the list",
+    "text": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> shows each person’s <strong>Name</strong>, <strong>Channels</strong>, <strong>Lifecycle stage</strong>, <strong>Email</strong>, <strong>Phone</strong> and how many conversations are <strong>Open</strong>."
+    ],
+    "items": [
+      "<strong>Search people</strong> looks at names, email addresses and phone numbers. It is hidden while you filter by stage.",
+      "With more than one team, choose a team or <strong>All teams</strong>. In one team, <strong>All lifecycle stages</strong> narrows the list to a stage.",
+      "Contacts who are not in your CRM yet are listed first, then those <strong>In your CRM</strong>. <strong>Show all</strong> opens the rest.",
+      "When the list shows one account only, a <strong>Reached through</strong> chip names it.",
+      "Each row has <strong>Add to list</strong>. The page has <strong>Add contacts</strong> and <strong>Deleted</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Add custom fields",
+    "text": [
+      "Custom fields hold what the standard record does not, such as a membership number or a contract date. Open <strong>Fields</strong> at the top of <strong>People</strong>, <strong>Businesses</strong> or <strong>Locations</strong>. Only team owners and admins can add or change them."
+    ],
+    "steps": [
+      "Press <strong>Add field</strong>, give it a <strong>Name</strong> and choose a <strong>Type</strong>, for example <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Yes / no</strong>, <strong>Choice from a list</strong> or <strong>Link to a record</strong>.",
+      "For a list of choices, add them with <strong>Add choice</strong>. Turn on <strong>Can hold more than one value</strong> if one record may need several.",
+      "Add <strong>Help text</strong> to explain the field to whoever fills it in, then press <strong>Save</strong>."
+    ],
+    "after": [
+      "A field’s type cannot change after it is created, and existing choices cannot be removed. <strong>Archive</strong> hides a field; its values stay in the CRM’s history. Some fields are managed by the CRM and are read only."
+    ]
+  },
+  "crmStages": {
+    "title": "Change the lifecycle stages on records",
+    "text": [
+      "The stages on a person’s record are your CRM’s own. They are separate from the sales stages used by the Inbox and Outbox, described in <clients>the Clients guide</clients>."
+    ],
+    "steps": [
+      "Open the <strong>Lifecycle stage</strong> choice on a record and choose <strong>Edit those lifecycle stages</strong>, if you are offered it.",
+      "Rename a stage, choose its icon and colour, remove it, or press <strong>Add stage</strong>. There can be up to 30.",
+      "Your changes are saved as you make them. Removed stages stay on historical records."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Merge a contact that is not in the CRM yet",
+    "text": [
+      "When someone wrote from a new address or number, you can join that contact to the one you already have, before or without creating a record."
+    ],
+    "steps": [
+      "Open <strong>Not in your CRM yet</strong> and press <strong>Link</strong> to open the contact. You can also <strong>Link to a person</strong> or <strong>Create a person</strong> there.",
+      "Under <strong>Emails and numbers</strong>, press <strong>Merge into…</strong> and search by name, address or number for the contact that is the same person.",
+      "Choose <strong>Keep this contact</strong> or <strong>Keep this record</strong>. Tick <strong>Also merge the records in DeepCRM</strong> if both have a record you want joined, then press <strong>Merge</strong>."
+    ],
+    "after": [
+      "<strong>Unmerge</strong> undoes a merge. The contact’s history shows what was merged. Only a manager of every channel the contacts came through can merge them.",
+      "To split off one address or number, open its menu and choose <strong>Move to a new contact</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Browse other record types",
+    "text": [
+      "Your CRM may keep other kinds of record besides people, businesses and locations. Which types exist depends on your team’s CRM."
+    ],
+    "steps": [
+      "Open a record, go to <strong>Details</strong> and press <strong>Open record directory</strong>. Admins can also open <strong>Fields</strong>, then <strong>Custom data</strong> and <strong>Record types</strong>, and choose a type.",
+      "Use <strong>Search records</strong> to find one, or <strong>Create record</strong> to add one.",
+      "Under <strong>Show records</strong>, switch between <strong>Active</strong> and <strong>Deleted</strong> records."
+    ]
   }
 }

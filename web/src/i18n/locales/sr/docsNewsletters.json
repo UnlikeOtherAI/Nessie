@@ -21,7 +21,7 @@
       "Sanduče tima za slanje, povezano pod <strong>Admin</strong> › <strong>Imejl adrese</strong>. Odgovori se vraćaju na njega.",
       "Popis kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Prije zakazivanja kampanje proverite možete li čitati primatelje i slati iz sandučića.",
       "Vaša poštanska adresa pod <strong>Bilten</strong> › <strong>Podešavanja</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog imejla.",
-      "Адресама пошиљалаца можете управљати и директно из подешавања билтена.",
+      "Adrese pošiljaoca možete upravljati i u <strong>Bilten</strong> › <strong>Podešavanja</strong>, pod <strong>Šalje se</strong>.",
       "Ako nema dostupnog pošiljaoca, povežite poštansko sanduče iz nacrta ili obrasca za prijavu."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Idite na <strong>Klijenti</strong> › <strong>Bilten</strong> › <strong>Kampanje</strong> i pritisnite <strong>Nova kampanja</strong>.",
       "Dajte joj <strong>Naziv</strong> za vaš tim, izaberite kome se <strong>Šalje</strong>, i pod <strong>Počni od</strong> izaberite dizajn, raspored, jedan od vaših šablona ili prethodnu kampanju. Pritisnite <strong>Napravi kampanju</strong>.",
-      "Stranica kampanje navodi šta još nedostaje pod <strong>Proveri pre slanja</strong>. Izaberite adresu <strong>Od</strong> i napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>.",
+      "Strana kampanje navodi šta još nedostaje pod <strong>Proveri pre slanja</strong>. Izaberite adresu <strong>Od</strong>, popunite <strong>Naziv</strong> pošiljaoca pored nje, i napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>. <strong>Pošalji…</strong> ostaje nedostupno dok se naziv ne popuni.",
       "Pritisnite <strong>Napiši imejl</strong>. Otvara se alat za izradu.",
       "Dodajte blokove sa liste levo i podesite fontove i boje pod <strong>Stil imejla</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite.",
       "Pritisnite <strong>Pošalji probu u moj inbox</strong> i pročitajte je kao što će je primalac pročitati.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Primajte poruke preko obrasca za kontakt",
-    "steps": [
-      "Idite na <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong> i pritisnite <strong>Novi obrazac za kontakt</strong>.",
-      "Izaberite listu u koju se ljudi pridružuju i <strong>Jezik</strong>, pa pritisnite <strong>Napravi obrazac</strong>.",
-      "Na kartici <strong>Obrazac</strong>, podesite <strong>Polja</strong> — imejl, ime, telefon, poruku, izbore, polja za štikliranje — i pod <strong>Obavesti ovo sanduče</strong>, izaberite ko dobija imejl za svaku poruku.",
-      "Kopirajte kod iz <strong>Dodajte na svoj sajt</strong>, ili podelite link."
-    ],
-    "after": [
-      "Svaka poruka čuva se na kartici <strong>Poruke</strong>, a osoba se poklapa sa zapisom u vašem CRM-u ili se dodaje kao nova. Polje za marketing nikada nije obavezno. Ko ga štikira dobija imejl za potvrdu, a kampanje do njega dopiru tek kada potvrdi."
+    "text": [
+      "Obrazac za kontakt ide na vaš sajt ili radi kao link. Svaka poruka se čuva, njen pošiljalac se dodaje u vaš CRM i listu obrasca, a poštanski sandučić tima može biti obavešten. Obrasce pronađite pod <strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong>. <contactForms>Obrasci za kontakt</contactForms> objašnjavaju kako se pravi jedan, kako se dodaje na sajt i kako se čitaju poruke."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Svako u timu može da piše i šalje listama tima, sa sandučeta sa kog sme da šalje.",
       "Vaše slike dolaze iz jedne fascikle u Dokumentima, koju birate pod <strong>Podešavanja</strong> › <strong>Slike</strong>. Nessie stok slike ne traže fasciklu.",
       "Dugmad, linkovi, podnožje i tekst na obojenoj traci ili kartici dobijaju boju koja se čita na onome što je iza njih, osim ako sami izaberete boju.",
-      "Da zaustavite botove na obrascima, dodajte Cloudflare Turnstile ili hCaptcha pod <strong>Podešavanja</strong> › <strong>Zaštita od neželjene pošte</strong>."
+      "Da dodate proveru protiv robota iz sopstvenog servisa u svoje obrasce, pogledajte <strong>Zaštita od spama</strong> pod <strong>Podešavanja</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Podesite podešavanja biltena",
+    "text": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Bilten</strong> › <strong>Podešavanja</strong>. Podešavanja važe za izabrani tim. Upozorenja o novim pretplatnicima birate sami."
+    ],
+    "items": [
+      "<strong>Slanje</strong>: pod <strong>Adrese sa kojih se šalje</strong> pogledajte poštanske sandučiće tima sa kojih možete slati, ili povežite jedan. Unesite svoju <strong>Poštansku adresu</strong>. Ona se štampa u podnožju svakog imejla, kako zakon zahteva.",
+      "<strong>Slike</strong>: pritisnite <strong>Izaberi fasciklu</strong>, izaberite fasciklu u Documents i pritisnite <strong>Koristi ovu fasciklu</strong>. Otpremanja iz alatke za pravljenje takođe idu tamo.",
+      "<strong>Zaštita od spama</strong>: obrasci već imaju ugrađenu zaštitu. Da dodate Cloudflare Turnstile ili hCaptcha, izaberite <strong>Provajder provere</strong>, unesite <strong>Javni ključ</strong> i <strong>Ključ tajne</strong> iz sopstvenog naloga i pritisnite <strong>Sačuvaj zaštitu</strong>. Ključ tajne se nikad više ne prikazuje. Za Turnstile dodajte svaki sajt na kome je obrazac u nazive hostova vidžeta. Zatim uključite <strong>Upravljana provera</strong> pod <strong>Zaštita</strong> na svakom obrascu za prijavu koji treba da je traži."
+    ],
+    "after": [
+      "Link za odjavu u imejlu otvara stranu na kojoj čitalac bira <strong>Ova lista za slanje</strong> ili svaki bilten vašeg tima, može da napiše razlog i pritisne <strong>Odjavi se</strong>. Odmah stupa na snagu. Strana zatim nudi <strong>Ponovo se prijavi</strong> za slučaj greške."
     ]
   }
 }

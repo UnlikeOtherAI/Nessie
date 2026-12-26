@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du bygger en arbeidsflyt i to steg for en kafé: Nessie leser en leverandørs offentlige nettside, og så legger en agent inn et kort sammendrag av den i en kanal. Du tester den, kjører den én gang og leser kjøringen."
+    ],
+    "items": [
+      "Du må være eier eller administrator i organisasjonen, fordi bare de oppretter og kjører arbeidsflyter. Se <roles>Tilgangsnivåer</roles>.",
+      "En delt agent, ikke en privat, som er lagt til i en kanal. Se <firstAgent>Opprett din første agent</firstAgent> og <sharing>Hvem som kan bruke den og hvem som kan endre den</sharing>.",
+      "En kanal for sammendraget. Se <firstChannel>Start en kanal og snakk med teamet ditt</firstChannel>.",
+      "Adressen til en offentlig nettside å følge, for eksempel en leverandørs nyhetsside."
+    ]
+  },
+  "draw": {
+    "title": "1. Tegn arbeidsflyten",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Arbeidsflyter</strong> og velg <strong>Ny arbeidsflyt</strong>. Tegneverktøyet åpnes med et tomt lerret.",
+      "Skriv <strong>Leverandørnytt</strong> i navnefeltet øverst.",
+      "På venstre side av lerretet velger du <strong>Verktøy</strong>, deretter <strong>Web Fetch</strong>. Velg det nye steget, og skriv adressen til siden din, som begynner med https://, i <strong>URL</strong> under <strong>Trinninnstillinger</strong>.",
+      "Velg <strong>+</strong> på utgangen av Web Fetch-steget, deretter <strong>Agenter</strong> og agenten din. Agentsteget vises etter det, allerede koblet til.",
+      "Velg agentsteget. Velg kanalen din under <strong>Kanal</strong>. Under <strong>Instruks</strong> skriver du <em>Oppsummer denne siden i tre korte linjer for kafeteamet:</em> og kopierer deretter symbolet som vises under <strong>Bruk utdata fra tidligere steg</strong> for Web Fetch, og legger det på slutten.",
+      "Velg <strong>Opprett arbeidsflyt</strong>. Knappen forsvinner, og arbeidsflyten lagrer seg selv fra nå av."
+    ],
+    "after": [
+      "Symbolet er det som gir teksten fra siden til agenten. Se <draw>Tegn en arbeidsflyt</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Test den",
+    "text": [
+      "En testkjøring er en ekte kjøring: agenten din jobber og legger inn i kanalen."
+    ],
+    "steps": [
+      "Velg <strong>Testkjøring</strong>. Nessie lagrer arbeidsflyten, installerer den og starter en kjøring.",
+      "Når kjøringen er ferdig, velger du hvert steg og ser under <strong>Siste testkjøring</strong>. Begge viser <strong>Fullført</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Kjør den og les kjøringen",
+    "text": [
+      "Testkjøringen installerte arbeidsflyten allerede, så det er ingenting å installere for hånd. En installasjon er kopien som kjører."
+    ],
+    "steps": [
+      "Gå tilbake til <strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Arbeidsflyter</strong>, åpne <strong>Leverandørnytt</strong> og deretter installasjonen. Velg <strong>Start kjøring</strong>.",
+      "Under <strong>Kjøringer</strong> åpner du den nyeste kjøringen. Du ser <strong>Kjøringsresultat</strong> og hva hvert steg gjorde."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Kjøringen er <strong>Fullført</strong>, og agentens tre linjer om siden vises i kanalen din. Hvis kjøringen feilet:"
+    ],
+    "items": [
+      "Hvis agentsteget sier <strong>Agentoppgavens mål er ikke tilgjengelig for denne arbeidsflytkjøringen.</strong>, er ikke agenten i den kanalen. Legg den til fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>, og kjør på nytt.",
+      "Hvis Web Fetch-steget feilet, kontroller at adressen i <strong>URL</strong> åpnes uten innlogging. Feilen står på steget; se <failed>Rett en mislykket eller blokkert kjøring</failed>."
+    ]
+  },
+  "next": {
+    "title": "Det neste",
+    "items": [
+      "<triggers>Start den automatisk</triggers>: legg til en plan slik at den kjører hver morgen.",
+      "<install>Installer og kjør den</install>: sett en installasjon på pause eller deaktiver den.",
+      "<batch>Batchjobber</batch> for å gå gjennom en liste ett element om gangen.",
+      "<scheduled>La en agent gjøre noe etter en plan</scheduled>."
+    ]
+  }
+}

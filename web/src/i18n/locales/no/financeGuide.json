@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Økonomi er der et team fører regnskapet sitt: kontoer, kvitteringer, kontoutskrifter, leverandørfakturaer, fakturaer og lønn. Hvert team har sine egne poster, og ingenting deles mellom team.",
+      "Økonomi registrerer penger. Å registrere en transaksjon eller en betaling flytter ingen penger i banken din."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "text": [
+      "Velg teamet ditt, og åpne deretter <strong>Økonomi</strong> i hovednavigasjonen. Du ser bare menypunktene du har tilgang til."
+    ],
+    "items": [
+      "<strong>Økonomi</strong> (oversikten) og <strong>Min lønn og utlegg</strong>.",
+      "<strong>Inn- og utbetalinger</strong>: <strong>Kvitteringer</strong>, <strong>Transaksjoner</strong>, <strong>Kontoer</strong>, <strong>Leverandører og regninger</strong> og <strong>Bankavstemming</strong>.",
+      "<strong>Salg</strong>: <strong>Fakturaer</strong>, <strong>Kreditnotaer</strong>, <strong>Mottatte betalinger</strong> og <strong>Clients</strong>.",
+      "<strong>Personer og lønn</strong> og <strong>Booking</strong>: lønn, månedsavslutning, samsvar, rapporter og hovedboken.",
+      "<strong>Økonomiinnstillinger</strong>: også under <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Godta vilkårene for Økonomi",
+    "text": [
+      "Hver person godtar vilkårene én gang før du bruker Økonomi, inkludert <strong>Min lønn og utlegg</strong>, <strong>Økonomiinnstillinger</strong> og de Økonomi-verktøyene en agent bruker for deg."
+    ],
+    "steps": [
+      "Åpne <strong>Økonomi</strong>. Vinduet <strong>Vilkår og juridisk ansvarsfraskrivelse for Økonomi og CFO-agenten</strong> åpnes.",
+      "Les vilkårene og scroll til bunnen. De fire erklæringene under dem blir tilgjengelige.",
+      "Kryss av for alle fire erklæringene. <strong>Godta og fortsett</strong> blir tilgjengelig.",
+      "Velg <strong>Godta og fortsett</strong>. Økonomi åpnes. Hvis du velger <strong>Avslå og gå ut</strong>, går du tilbake til Kanaler."
+    ],
+    "after": [
+      "De fire erklæringene sier at Nessie er et programvare- og KI-verktøy og ikke et autorisert firma, skatterådgiver, revisor eller regnskapsbyrå; at du og virksomheten din kontrollerer tallene og er ansvarlige for innlevering og betaling; at KI, beregninger og data fra tredjeparter kan være feil, så en kompetent person må gjennomgå dem; og at du godtar ansvarsbegrensningen i punkt 1.",
+      "Den engelske og den tsjekkiske teksten er de gjeldende. Når en ny versjon av vilkårene publiseres, blir du bedt om å godta den på nytt."
+    ]
+  },
+  "access": {
+    "title": "Velg hvem som kan bruke regnskapet",
+    "text": [
+      "Å være eier eller administrator i teamet åpner ikke i seg selv for Økonomi-postene. Tilgang til kassaboken og tilgang til lønn gis hver for seg."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Tilgang</strong>.",
+      "Velg en person under <strong>Teammedlem</strong>.",
+      "Under <strong>Rolle for kassaboken</strong> velger du <strong>Kasseboklesere</strong> eller <strong>Regnskapsfører</strong>. Velg <strong>Ingen tildelt rolle</strong> for å fjerne rollen.",
+      "Velg <strong>Lagre rolle</strong>."
+    ],
+    "after": [
+      "En <strong>Kasseboklesere</strong> kan se kassaboken. En <strong>Regnskapsfører</strong> kan også registrere transaksjoner, redigere kvitteringer og avstemme banklinjer. Å annullere en kvittering og koble fra en bank krever en egen tillatelse som rollen Regnskapsfører ikke har; en plattformadministrator legger den til under Tilgangsregler.",
+      "Skjemaet for roller vises bare for en eier eller administrator i teamet som en plattformadministrator har tillatt å videreføre disse tillatelsene. Du kan ikke tildele deg selv en rolle for kassaboken, og gjester vises ikke i listen.",
+      "<strong>Lønnsroller</strong> ligger på samme skjerm: <strong>Lønnsadministrator</strong>, <strong>Lønnsgodkjenner</strong>, <strong>Lønnsoppsett</strong> og <strong>Revisor (bare lesing)</strong>. Teamets eneste aktive eier eller administrator kan velge <strong>Deg selv</strong> for rollene som administrator, godkjenner og oppsett. Se <financePayroll>Lønn</financePayroll>.",
+      "En plattformadministrator administrerer tillatelsene for fakturaer, kreditnotaer, utkast, utstedere og oppgjør under Tilgangsregler. Å registrere en betaling og bruke den på en faktura krever tillatelser for oppgjør."
+    ]
+  },
+  "overview": {
+    "title": "Les oversikten i Økonomi",
+    "text": [
+      "<strong>Økonomi</strong> › <strong>Økonomi</strong> viser hva som venter og hva du har. Den har knapper for å <strong>Legg til kvittering</strong> og, hvis du kan opprette fakturaer, <strong>Ny faktura</strong>."
+    ],
+    "items": [
+      "<strong>Å gjøre</strong> lister <strong>Kvitteringer som venter på registrering</strong> og <strong>Ikke-matchede banklinjer</strong>, hver med et antall. Når ingenting venter, står det at kvitteringene og banklinjene dine er oppdatert.",
+      "<strong>Kontosaldoer</strong> viser saldoer til og med datoen som står over dem, med en knapp for <strong>Rapporter</strong>.",
+      "Hvis du kan se fakturaer, oppsummerer oversikten også saldoene på fakturaene og <strong>Avtalte forfallsdatoer</strong>. Se <financeInvoicing>Fakturering</financeInvoicing>."
+    ],
+    "after": [
+      "Et nytt team ser i stedet de første stegene: <strong>Legg til kontoen du betaler fra</strong>, <strong>Registrer den første kvitteringen din eller importer en kontoutskrift</strong>, og <strong>Sett opp fakturering når du er klar til å fakturere en kunde</strong>.",
+      "Uten tilgang til regnskapet kan du fortsatt levere inn kvitteringer og se din egen lønn under <strong>Min lønn og utlegg</strong>. Økonomi prøves også ut med et begrenset antall team, og der den ikke er åpen for ditt team, sier oversikten det."
+    ]
+  },
+  "entities": {
+    "title": "Sett opp de juridiske enhetene dine",
+    "text": [
+      "En juridisk enhet er et selskap, en enkeltpersonforetaker, et partnerskap eller et eget sett med regnskap. Legg til én for hver virksomhet teamet ditt fører regnskap for."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Juridiske enheter</strong>.",
+      "Velg <strong>Legg til juridisk enhet</strong>. Skjemaet åpnes.",
+      "Skriv inn <strong>Navn på enhet</strong>, <strong>Land</strong> (et EU-land eller Storbritannia), <strong>Enhetstype</strong> og <strong>Valuta</strong>. Valutaen fylles inn ut fra landet.",
+      "Legg til registrerings- og skattoplysningene som gjelder. Kryss av for <strong>Angi som standardenhet</strong> hvis dette er hovedvirksomheten.",
+      "Velg <strong>Lagre enhet</strong>. Virksomheten vises i listen."
+    ],
+    "after": [
+      "I listen kan du åpne <strong>Fakturainnstillinger</strong>, åpne virksomhetens kalender for samsvar, og velge <strong>Angi som standard</strong> eller <strong>Arkiver</strong>. Det finnes ingen måte å redigere en lagret virksomhet på denne skjermen. Den første virksomheten du legger til, overtar postene som ble ført før den.",
+      "<strong>Kontoer</strong>, <strong>Transaksjoner</strong>, <strong>Kvitteringer</strong>, leverandører og bankavstemming viser regnskapet til standardvirksomheten. Å velge en annen virksomhet på oversikten endrer fakturainnstillingene og visningene for fakturaer og samsvar, ikke kassaboken. <strong>Angi som standard</strong> endrer hvilken kassabok hele teamet ser."
+    ]
+  },
+  "phone": {
+    "title": "Bruk Økonomi på telefonen",
+    "text": [
+      "På telefonen åpner du Økonomi fra fanelinjen eller fra Clients."
+    ],
+    "items": [
+      "Åpne <strong>Filtre</strong> ved siden av tittelen på en liste for å søke eller snevre inn resultatene. Tallet på ikonet viser hvor mange filtre som er aktive.",
+      "Når du legger til en kvittering på en iPhone eller Android-telefon, bruker <strong>Ta bilde av kvittering</strong> kameraet.",
+      "Virksomhetene dine ligger under <strong>Juridiske enheter</strong> på oversikten."
+    ]
+  },
+  "assistant": {
+    "title": "Få hjelp på en Økonomi-side",
+    "text": [
+      "Hver Økonomi-side har et <strong>Hjelp</strong>-panel som forklarer siden. Du kan vise eller skjule det. Der assistentchatten er slått på, kan den forklare stegene og hjelpe deg å finne en side. Den kan ikke lese navnene, beløpene eller filene som vises på skjermen din."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Kassabok",
+        "meaning": "Teamets kontoer og pengene som er registrert inn og ut av dem."
+      },
+      {
+        "term": "Juridisk enhet",
+        "meaning": "Én virksomhet som teamet ditt fører regnskap for."
+      },
+      {
+        "term": "Standardvirksomhet",
+        "meaning": "Virksomheten hvis kassabok teamet ser."
+      },
+      {
+        "term": "Avstemme",
+        "meaning": "Sjekke at bankens kontoutskrift og postene dine stemmer overens."
+      },
+      {
+        "term": "Bokført",
+        "meaning": "Registrert i regnskapet. En bokført post rettes med en motsatt post, ikke slettes."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Veiledningene for Økonomi",
+    "items": [
+      "<financeCash>Kassabok</financeCash>: kontoer, transaksjoner og kvitteringer.",
+      "<financeBank>Bank og avstemming</financeBank>: bankforbindelser og kontoutskrifter.",
+      "<financeSuppliers>Leverandører og regninger</financeSuppliers>: det du skylder.",
+      "<financeInvoicing>Fakturering</financeInvoicing>: fakturaer, kreditnotaer og mottatte betalinger.",
+      "<financeLedger>Hovedbok og rapporter</financeLedger>: journaler, oppstillinger og månedsavslutning.",
+      "<financePayroll>Lønn</financePayroll>: personer, lønnskjøringer og lønnsslipper.",
+      "<financeCompliance>Samsvar</financeCompliance>: frister og registre.",
+      "<financeAgents>Xero, agenter og godkjenninger</financeAgents>: gjennomgang av hva agenter og tilkoblede programmer ber om å gjøre."
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Configura las direcciones de correo desde las que escribe tu empresa, como una de ventas o de atención al cliente, elige qué agentes pueden usarlas y añade una firma de empresa al correo saliente."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Direcciones de correo</strong> muestra tus cuentas conectadas y, para los propietarios y administradores de la organización, las direcciones compartidas del equipo seleccionado. Pulsa una dirección para abrir su página.",
+      "La pestaña <strong>Firmas de correo</strong> de la misma página contiene las firmas. Aparece para los propietarios y administradores de la organización y para las personas que gestionan las firmas del equipo.",
+      "Tus datos de firma y tu elección están en <strong>Tus ajustes</strong> › <strong>Perfil</strong>.",
+      "Para responder a clientes desde una dirección, añádela a Clientes. Consulta <channels>Canales de clientes</channels>. Para leer tu propio correo, consulta <inbox>Bandeja de entrada de correo</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Conecta tu propia dirección",
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Direcciones de correo</strong> y pulsa <strong>Conectar correo personal</strong>.",
+      "Escribe tu dirección de correo y pulsa <strong>Continuar</strong>. Nessie busca los ajustes del servidor y te pide lo necesario para iniciar sesión."
+    ],
+    "after": [
+      "Una dirección personal sigue siendo privada a menos que la compartas con tu equipo."
+    ]
+  },
+  "team": {
+    "title": "Añade una dirección del equipo",
+    "text": [
+      "Debes ser propietario o administrador de la organización, con el equipo seleccionado."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Direcciones de correo</strong> y pulsa <strong>Añadir dirección</strong>.",
+      "Escribe la dirección, pulsa <strong>Continuar</strong> e inicia sesión cuando se te pida.",
+      "En <strong>¿Qué agentes pueden usarla?</strong>, activa los agentes que pueden trabajar con ella y pulsa <strong>Continuar</strong>. Cada correo que un agente envíe desde ella espera tu aprobación.",
+      "En <strong>¿Responder a clientes desde ella?</strong>, pulsa <strong>Añadir a Clientes</strong> para ponerla en la bandeja compartida del equipo, o <strong>Ahora no</strong>."
+    ],
+    "after": [
+      "Una vez conectada la dirección, cerrar el diálogo la mantiene. Puedes responder las dos preguntas más tarde, en la página de la dirección y en Clientes.",
+      "Responder desde la bandeja de Clientes empieza desactivado. Actívalo con <strong>Activar envío</strong> en la página del canal."
+    ]
+  },
+  "share": {
+    "title": "Comparte una dirección con tu equipo",
+    "text": [
+      "Para que una dirección que conectaste tú sea del equipo, abre su página, pulsa <strong>Compartir con</strong> y elige el nombre de tu equipo. Compartir funciona en un solo sentido. <share>Comparte un canal con tu equipo</share> explica qué obtiene el equipo y qué sigue privado."
+    ]
+  },
+  "page": {
+    "title": "Gestiona una dirección",
+    "text": [
+      "La página de una dirección muestra su estado y, según la cuenta, estas partes:"
+    ],
+    "items": [
+      "<strong>Acciones del correo entrante</strong>: qué agentes leen el correo nuevo, en <strong>Agentes para la bandeja de entrada</strong>.",
+      "Los ajustes de firma de esta dirección.",
+      "Los agentes con acceso a ella.",
+      "Dónde se usa la dirección.",
+      "Controles para editar o desconectar un buzón, para las personas autorizadas a usarlos."
+    ]
+  },
+  "signature": {
+    "title": "Escribe la firma de la empresa",
+    "text": [
+      "La organización tiene una firma predeterminada de la empresa. La escriben los propietarios y administradores de la organización. Un cambio llega a cada dirección que la use, desde el siguiente correo enviado."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firmas de correo</strong>.",
+      "En <strong>Empezar con un diseño</strong>, elige <strong>Sencilla</strong>, <strong>Logotipo a la izquierda</strong>, <strong>Con un banner</strong> o <strong>Compacto</strong>. <strong>Cambiar el diseño</strong> vuelve a mostrarlos.",
+      "Escribe la despedida. Usa <strong>Insertar campo</strong> para los datos que cambian de una persona a otra.",
+      "Añade un logotipo, un banner, enlaces, un color de acento, un separador o texto legal breve. Una imagen puede tener hasta 500 KB.",
+      "Revisa la vista previa, activa o desactiva <strong>Usar en todas las direcciones de correo</strong> y pulsa <strong>Guardar firma</strong>."
+    ],
+    "after": [
+      "Debajo del interruptor, Nessie indica en cuántas direcciones está la firma."
+    ]
+  },
+  "fields": {
+    "title": "Decide qué datos rellena cada persona",
+    "text": [
+      "Debajo de <strong>Campos de la firma</strong> en la misma pestaña, añade un campo, como un número de móvil, con <strong>Añadir campo</strong>. <strong>Orden</strong> y <strong>Teléfono</strong> ya están para empezar. Pon al campo el nombre de la pregunta que contestará cada persona.",
+      "Nessie rellena <code>{EMAIL}</code> con la dirección desde la que se envía el correo. Cada persona escribe los demás campos en <strong>Tus ajustes</strong> › <strong>Perfil</strong>. Una línea cuyos campos están vacíos se omite.",
+      "Por ahora, <code>{FULL_NAME}</code> queda vacío cuando una persona firma su propio correo en una organización que inicia sesión con inicio de sesión único, así que añade un campo propio para el nombre."
+    ],
+    "after": [
+      "Eliminar un campo también borra las respuestas de todos a ese campo. No se puede deshacer."
+    ]
+  },
+  "library": {
+    "title": "Guarda más de una firma",
+    "text": [
+      "La lista <strong>Firmas de correo</strong> de la parte superior de la pestaña contiene la <strong>Firma predeterminada de la empresa</strong>, las <strong>Firmas de la organización</strong> y las <strong>Firmas del equipo</strong>. Elige <strong>Añadir una firma</strong> debajo del grupo que quieras, ponle un nombre y guárdala. Al eliminar una, las personas que la usaban vuelven a la firma predeterminada de la empresa."
+    ]
+  },
+  "mine": {
+    "title": "Elige tu propia firma",
+    "steps": [
+      "Abre <strong>Tus ajustes</strong> › <strong>Perfil</strong> y busca la sección de firma.",
+      "En <strong>Mi firma para este equipo</strong>, elige una firma. Esto aparece cuando hay firmas además de la predeterminada de la empresa.",
+      "Rellena <strong>Sus datos</strong> y pulsa <strong>Guardar datos</strong>."
+    ],
+    "after": [
+      "Al escribir un correo, el control <strong>Firma de la empresa</strong> decide si ese correo lleva la firma."
+    ]
+  },
+  "address": {
+    "title": "Define la firma de una sola dirección",
+    "text": [
+      "En la página de la dirección, activa o desactiva <strong>Usar la firma de la empresa</strong>. <strong>Usar el ajuste de la empresa</strong> vuelve a la elección de la empresa.",
+      "En <strong>Cuando un agente responde solo</strong>, elige <strong>Firmar como una persona</strong> y selecciona <strong>De quién son los datos de contacto</strong>, o <strong>Firmar como el agente</strong> y escribe la <strong>Línea bajo el nombre del agente</strong>."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Solo los propietarios y administradores de la organización pueden añadir direcciones del equipo.",
+      "Una dirección del equipo pertenece al equipo que tenías seleccionado al añadirla. No aparece en otros equipos.",
+      "Un cambio posterior en una firma no altera los correos ya enviados."
+    ]
+  }
+}

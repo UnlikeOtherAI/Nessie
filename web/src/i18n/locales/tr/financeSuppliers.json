@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Tedarikçilerinizi ve faturalarını tek bir yerde tutun, neyin vadesinin geldiğini görün ve neyin ödendiğini kaydedin. Nessie ödemeleri kaydeder; para göndermez."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "text": [
+      "<strong>Finans</strong> › <strong>Tedarikçiler ve faturalar</strong> bölümünü açın. Sayfanın başlığı <strong>Tedarikçiler</strong> olur ve <strong>Tedarikçiler</strong> ile <strong>Gider faturaları</strong> sekmeleri bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Tedarikçi eklemek ve fatura kaydetmek <strong>Muhasebeci</strong> rolünü gerektirir. Bir ödeme kaydetmek için faturanın para biriminde bir hesabınız olmalıdır: bkz. <financeCash>kasa defteri</financeCash>. Ekibinizde birden fazla iş varsa, varsayılan işi görürsünüz."
+    ]
+  },
+  "suppliers": {
+    "title": "Tedarikçi ekleyin",
+    "steps": [
+      "<strong>Tedarikçiler</strong> bölümünde <strong>Tedarikçi ekle</strong> seçeneğini seçin.",
+      "Bir <strong>Ad</strong> ve isterseniz bir <strong>Referans</strong> girin. Aynı adlı tedarikçileri ayırt etmek için farklı bir referans kullanın.",
+      "<strong>Tedarikçi ekle</strong> seçeneğini seçin. Tedarikçi zaten varsa <strong>Mevcut tedarikçiyi aç</strong> seçeneğini seçin."
+    ]
+  },
+  "bills": {
+    "title": "Bir fatura kaydedin",
+    "steps": [
+      "Tedarikçiyi açın.",
+      "<strong>Faturayı kaydet</strong> altında, o tedarikçi için benzersiz bir <strong>Referans</strong>, <strong>Fatura tarihi</strong>, <strong>Vade tarihi</strong>, <strong>Para birimi</strong> ve <strong>Tutar</strong> girin.",
+      "Özgün belgeyi faturayla birlikte tutmak için, henüz kaydedilmemiş, aynı tutar ve para birimine sahip ve o tedarikçiyi ya da hiçbirini gösteren bir <strong>Kaynak makbuzu</strong> seçin.",
+      "<strong>Faturayı kaydet</strong> seçeneğini seçin. Fatura, ödenmemiş tutarıyla görünür. Özgün dosyayı indirmek için kaynak makbuzu açın."
+    ]
+  },
+  "payments": {
+    "title": "Bir ödeme ya da tedarikçi kredisi kaydedin",
+    "steps": [
+      "Faturayı açın ve <strong>Yapılmış ödemeyi kaydet</strong> seçeneğini seçin.",
+      "<strong>Ödeme kaynağı</strong> altında <strong>Yeni bir borç kaydet</strong> seçeneğini seçin ve bir referans, tarih, hesap ve tutar girin. Bu, kasa defterinize çıkan bir para ekler. Ödeme zaten kayıtlıysa, <strong>Kayıtlı bir borcu bağla</strong> ve ardından <strong>Bir borç bul</strong> seçeneğini seçin.",
+      "Kaydedin. Ödenmemiş tutar azalır. Parça parça ödeme yapabilirsiniz.",
+      "Tedarikçi size kredi verdiyse, <strong>Tedarikçi kredisi kaydet</strong> seçeneğini seçin ve ödenmemiş tutara kadar bir referans, tarih ve tutar girin."
+    ],
+    "after": [
+      "Burada kaydettiğiniz bir ödemeyi düzeltmek için, kasa girişindeki banka eşleşmesini kaldırın, ardından <strong>Fatura hareketi</strong> altında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin ve <strong>Ters kayıt gerekçesi</strong> girin ve açık bir dönemde bir tarih girin. Hesap arşivlenmiş olmamalıdır. <strong>Tedarikçi kredisini ters çevir</strong> bir krediyi düzeltir.",
+      "<strong>Ödeme bağlantısını ayır</strong>, bağlı bir borcu faturadan kaldırır. Fatura bakiyesi geri gelir ve kasa girişi kalır. <strong>Kasa girişini aç</strong> sizi ona götürür."
+    ]
+  },
+  "void": {
+    "title": "Bir faturayı iptal edin",
+    "steps": [
+      "Önce faturadaki her ödemeyi ters çevirin ya da ayırın ve her krediyi ters çevirin.",
+      "<strong>Faturayı geçersiz kıl</strong> seçeneğini seçin, <strong>İptal nedeni</strong> ve <strong>Tarih</strong> girin ve onaylayın."
+    ],
+    "after": [
+      "Fatura, kaynak makbuzu ve geçmişi kayıtlarda kalır."
+    ]
+  },
+  "unpaid": {
+    "title": "Neyin vadesinin geldiğini görün",
+    "steps": [
+      "<strong>Gider faturaları</strong> sekmesini açın. <strong>Ödenmemiş faturalar</strong> vade tarihi sırasına göre listelenir.",
+      "<strong>Vade tarihi</strong>ne göre filtreleyin, <strong>Başlangıç</strong> ve <strong>Bitiş</strong> alanlarını kullanın. <strong>Ödenmemiş</strong> tutar, o dönemde her para birimi için toplamı gösterir.",
+      "Açmak için bir fatura seçin."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Ödenmemiş",
+        "meaning": "Bir faturada ödenmesi kalan tutar."
+      },
+      {
+        "term": "Tedarikçi kredisi",
+        "meaning": "Tedarikçinin borcunuzdan düştüğü tutar."
+      },
+      {
+        "term": "Kayıtlı borç",
+        "meaning": "Kasa defterinizde zaten bulunan çıkan para."
+      },
+      {
+        "term": "Kaynak makbuzu",
+        "meaning": "Fatura için dosyaya alınmış özgün belge."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir program ya da ajan bir tedarikçiyi ya da faturayı değiştirmek istediğinde, bir kişi bunu onaylar: bkz. <financeAgents>Xero, ajanlar ve onaylar</financeAgents>."
+    ]
+  }
+}

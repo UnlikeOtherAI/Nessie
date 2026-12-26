@@ -1,0 +1,207 @@
+{
+  "intro": "Je organisatie bevat je teams, en elk team bevat zijn eigen werk. Eigenaren en beheerders van de organisatie gebruiken deze pagina om teams te maken, ze namen en adressen te geven, het uiterlijk van de organisatie in te stellen en een team dat niet meer nodig is te archiveren.",
+  "how": {
+    "title": "Hoe de organisatie, teams en projecten bij elkaar passen",
+    "text": [
+      "Je organisatie heeft een of meer teams. Elk team heeft eigen projecten, gesprekken, agents, documenten en koppelingen. Een project hoort bij één team.",
+      "Teams zijn gescheiden. Wat het ene team maakt, is niet zichtbaar in een ander team, ook niet voor een eigenaar of beheerder van de organisatie. Om in een ander team te werken, wissel je ernaartoe. De organisatie deelt haar mensen, haar eigenaren en beheerders, haar instellingen en haar facturering."
+    ],
+    "items": [
+      "Een <strong>eigenaar</strong> of <strong>beheerder</strong> van de organisatie beheert de organisatie en haar teams. Beide hebben dezelfde beheerrechten. Alleen de eigenaar kan het eigenaarschap overdragen.",
+      "Een eigenaar of beheerder van één team beheert de mensen van dat team: de leden, gasten en begeleide leden. Zie <people>Mensen en inloggen</people>.",
+      "Een <strong>factureringsbeheerder</strong> kan het gedeelde tegoed van de organisatie zien en betalingen doen. Zie <billing>Facturering</billing>."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Open <strong>Admin</strong> → <strong>Mensen</strong>, en daarna <strong>Overzicht</strong>, <strong>Teams</strong> of <strong>Organisatie</strong> onder <strong>Personen en organisatie</strong>.",
+      "Om een team te maken, open je de naam of afbeelding van het huidige team om <strong>Teams</strong> te openen, en kies je daarna <strong>Een team of familie toevoegen</strong>."
+    ],
+    "after": [
+      "<strong>Overzicht</strong> en <strong>Organisatie</strong> zijn voor eigenaren en beheerders van de organisatie. Andere mensen zien de lijst met teams maar kunnen die niet wijzigen."
+    ]
+  },
+  "overview": {
+    "title": "Controleer wat om een beslissing vraagt",
+    "text": [
+      "<strong>Overzicht</strong> toont alleen wat op een beslissing wacht. Tik op een rij om de pagina te openen waar je erover beslist."
+    ],
+    "items": [
+      "Uitnodigingen die niemand heeft geaccepteerd, ook die in afwachting van goedkeuring bij je aanbieder van inloggen.",
+      "Schema's die zijn gestopt met draaien.",
+      "Tickets die wachten op een computer die offline is.",
+      "Bedrijfs- of teamaccounts die aandacht nodig hebben.",
+      "Automatische toegangsregels voor teams die opnieuw moeten worden geautoriseerd.",
+      "DeepCRM houdt de hulpmiddelen van de agents van een team niet meer up-to-date.",
+      "Agents die nog een model gebruiken dat is uitgeschakeld.",
+      "Tegoeden die op zijn, of een automatische opwaardering die aandacht nodig heeft."
+    ],
+    "after": [
+      "Als niets wacht, toont de pagina <strong>Niets vraagt om een beslissing</strong>. Kan ze iets niet controleren, dan zegt ze dat, zodat een lege lijst niet voor alles-in-orde wordt aangezien."
+    ]
+  },
+  "create": {
+    "title": "Een team maken",
+    "text": [
+      "Eigenaren en beheerders van de organisatie kunnen een team toevoegen aan de organisatie waarin ze zitten. Hiervoor is een Nessie nodig dat mensen aanmeldt met UnlikeOtherAI."
+    ],
+    "steps": [
+      "Open de naam of afbeelding van het huidige team en kies daarna <strong>Een team of familie toevoegen</strong>.",
+      "Kies het tabblad <strong>In</strong> de naam van je organisatie.",
+      "Vul een <strong>Naam</strong> in. Controleer het <strong>Adres</strong>, of typ je eigen adres.",
+      "Tik op <strong>Team maken</strong>."
+    ],
+    "after": [
+      "Nessie opent het nieuwe team. Om in plaats daarvan een aparte organisatie te maken, zie <install>Aan de slag met Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Een team hernoemen en zijn adres wijzigen",
+    "text": [
+      "Open <strong>Teams</strong> in Admin en tik op het team. Het tabblad <strong>Algemeen</strong> bevat zijn naam, adres, afbeelding en oproepaanbieder."
+    ],
+    "steps": [
+      "Wissel naar het team dat je wilt wijzigen. Met UnlikeOtherAI kan een team alleen van binnenuit worden hernoemd.",
+      "Typ de nieuwe <strong>Teamnaam</strong> en druk op Enter of ga naar een ander veld. De naam wordt opgeslagen.",
+      "Om het adres te wijzigen, typ je een nieuw <strong>Teamadres</strong>. Lees de regel met het oude en het nieuwe adres en tik daarna op <strong>Adres wijzigen</strong>."
+    ],
+    "items": [
+      "Het oude adres werkt niet meer zodra je het wijzigt.",
+      "Een adres heeft 2 tot 63 tekens: letters, cijfers en koppeltekens. Het begint en eindigt met een letter of cijfer, bevat niet twee koppeltekens achter elkaar en bestaat niet alleen uit cijfers. Sommige woorden zijn gereserveerd.",
+      "De naam hoort bij je UnlikeOtherAI-team, dus hernoemen hier betekent hernoemen in andere UnlikeOtherAI-producten."
+    ]
+  },
+  "picture": {
+    "title": "Een teamafbeelding instellen",
+    "steps": [
+      "Wissel naar het team, open het via <strong>Teams</strong> in Admin en zoek <strong>Teamavatar</strong> op het tabblad <strong>Algemeen</strong>.",
+      "Tik op <strong>Afbeelding uploaden</strong> en kies een PNG-, JPEG- of WebP-afbeelding van maximaal 1 MB. Vierkante afbeeldingen werken het best.",
+      "Om terug te gaan naar een gegenereerde afbeelding, tik je op <strong>Verwijderen</strong>."
+    ],
+    "after": [
+      "Alleen eigenaren en beheerders van de organisatie kunnen het wijzigen. UnlikeOtherAI bewaart de afbeelding, dus ze verschijnt ook voor dit team in andere UnlikeOtherAI-producten. Ze staat los van het logo van de organisatie."
+    ]
+  },
+  "calls": {
+    "title": "Kies waar de oproepen van een team openen",
+    "text": [
+      "Kies onder <strong>Oproepen</strong> op het tabblad <strong>Algemeen</strong> van het team <strong>Google Meet</strong>, <strong>Jitsi</strong> of <strong>Microsoft Teams</strong>. Een aanbieder die niet voor jouw Nessie is ingesteld, kan niet worden gekozen. Zie <calls>Oproepen</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Controleer wat een team overschrijft",
+    "text": [
+      "Het tabblad <strong>Overschrijvingen</strong> toont de instellingen die gelden voor één team, waar elke instelling vandaan komt en of ze is vergrendeld. Tik op een rij om de pagina te openen waar die instelling wordt gewijzigd."
+    ],
+    "steps": [
+      "Wissel naar het team. Het tabblad van een ander team vraagt je eerst om ernaar te wisselen.",
+      "Open het team via <strong>Teams</strong> en kies <strong>Overschrijvingen</strong>."
+    ],
+    "items": [
+      "<strong>Modellen</strong>: <strong>Waar modellen draaien</strong> en <strong>Lokale computers</strong>.",
+      "<strong>Agents</strong>: <strong>Stijl van de agentportretten</strong> en <strong>Tijdzone</strong>.",
+      "<strong>Koppelingen</strong>: <strong>Gekoppelde mailboxen</strong>, <strong>Browsertoegang</strong> en <strong>Startpagina</strong>.",
+      "<strong>Documenten</strong>: <strong>Documenten delen</strong>.",
+      "<strong>Geheimen</strong>: <strong>Beschikbare sleutels</strong>."
+    ],
+    "after": [
+      "Een grijze rij zegt wie die instelling kan openen."
+    ]
+  },
+  "profile": {
+    "title": "De naam, het logo en de tijdzone van de organisatie instellen",
+    "steps": [
+      "Open <strong>Organisatie</strong> in Admin. Je staat op het tabblad <strong>Profiel</strong>.",
+      "Wijzig de <strong>Naam van de organisatie</strong> en druk daarna op Enter of ga naar een ander veld.",
+      "Tik onder <strong>Logo</strong> op <strong>Logo uploaden</strong> of <strong>Logo vervangen</strong>, plaats de afbeelding en tik op <strong>Logo opslaan</strong>. Een vierkante PNG of JPG werkt het best.",
+      "Kies onder <strong>Tijdzone</strong> een standaard voor de organisatie, en als je wilt ook een voor het team waarin je zit."
+    ],
+    "after": [
+      "Het logo wordt getoond in de zijbalk en op het inlogscherm. Met UnlikeOtherAI betekent het hier hernoemen van de organisatie dat ze overal wordt hernoemd waar dat account wordt gebruikt.",
+      "De standaardtijdzone geldt voor mensen die er geen eigen hebben ingesteld en voor agentwerk dat niemand heeft gestart, zoals een schema. Ze verandert de tijdzone van niemand."
+    ]
+  },
+  "theme": {
+    "title": "Geef je organisatie eigen kleuren",
+    "text": [
+      "Een thema van de organisatie wordt aan iedereen in de organisatie aangeboden en is de standaard voor wie geen thema heeft gekozen. Mensen kunnen nog steeds een ander thema kiezen in <yourSettings>Je instellingen</yourSettings>."
+    ],
+    "steps": [
+      "Open <strong>Organisatie</strong> in Admin en kies het tabblad <strong>Uiterlijk</strong>.",
+      "Kies onder <strong>Uiterlijk</strong> <strong>Licht</strong> of <strong>Donker</strong>.",
+      "Kies de kleur voor <strong>Accent</strong> en daarna de <strong>Achtergrond</strong>. Zet <strong>Afleiden van het accent</strong> uit als je de kleur van de <strong>Zijbalk</strong> zelf wilt kiezen.",
+      "Lees <strong>Controles</strong> naast de velden."
+    ],
+    "after": [
+      "De app toont jouw kleuren zolang je op deze pagina bent, en je eigen thema komt terug wanneer je weggaat. Om het thema van de organisatie te houden, kies je het onder Uiterlijk in <yourSettings>Je instellingen</yourSettings>.",
+      "Wijzigingen worden opgeslagen terwijl je ze maakt. Een combinatie die een blokkerende controle niet haalt, zoals een accent dat niet opvalt op de achtergrond, wordt pas opgeslagen als je die oplost. <strong>Controles</strong> waarschuwt ook voor dingen die zijn toegestaan maar moeilijk te lezen zijn.",
+      "Om terug te gaan naar de standaardthema's, tik je op <strong>Thema verwijderen</strong>. Iedereen die geen thema heeft gekozen, keert terug naar Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Een eigen teamadres gebruiken",
+    "text": [
+      "Je kunt een domein dat je bezit naar één team laten verwijzen. Wie het opent, wordt doorgestuurd naar het gebruikelijke adres van het team, dat blijft werken."
+    ],
+    "steps": [
+      "Wissel naar het team. Open <strong>Admin</strong> → <strong>Enterprise</strong>, of <strong>Organisatie</strong> → <strong>Profiel</strong> → <strong>Eigen domein voor dit team</strong>.",
+      "Vul het domein in zonder protocol, poort of pad, en tik op <strong>Domein opslaan</strong>.",
+      "Voeg bij je domeinaanbieder de CNAME- en TXT-records toe die Nessie toont. Gebruik de modus alleen DNS. Voor een hoofddomein gebruik je een flattened CNAME of ALIAS.",
+      "Tik op <strong>DNS testen</strong>. Als beide records kloppen, zegt de pagina <strong>Beide DNS-records zijn correct.</strong> en toont ze het verbonden adres."
+    ],
+    "after": [
+      "DNS-wijzigingen kunnen even duren voordat ze bij elke resolver zijn. Als een test mislukt, zegt de pagina welk record je moet repareren. Om je domein niet meer te gebruiken, tik je op <strong>Domein loskoppelen</strong>.",
+      "Alleen eigenaren en beheerders van de organisatie die aanmelden met UnlikeOtherAI, zien deze pagina. Als er staat dat eigen domeinen niet zijn ingesteld, biedt jouw Nessie ze niet aan."
+    ]
+  },
+  "delete": {
+    "title": "Een team verwijderen",
+    "text": [
+      "Het verwijderen van een team archiveert het en stopt de facturering. Iedereen verliest de toegang, ook verbonden computers en programma's die als mensen zijn aangemeld. Het archiveert het team ook in UnlikeOtherAI en in elk product dat daarop is aangesloten.",
+      "Er wordt niets gewist. Het team is gemarkeerd voor definitief verwijderen, en die verwijdering staat in de wacht."
+    ],
+    "steps": [
+      "Wissel naar het team dat je wilt verwijderen.",
+      "Open <strong>Admin</strong> → <strong>Geavanceerd</strong> en kies <strong>Gevaar</strong>.",
+      "Tik op <strong>Team verwijderen</strong>, en daarna op <strong>Ja, doorgaan</strong>.",
+      "Lees de tweede vraag en tik op <strong>Ja, team verwijderen</strong>. Om bij een van beide vragen te stoppen, tik je op <strong>Team behouden</strong>."
+    ],
+    "after": [
+      "Alleen een eigenaar of beheerder van de organisatie die met UnlikeOtherAI is aangemeld, kan dit doen. De eigen beheerders van het team kunnen <strong>Gevaar</strong> openen, maar kunnen het team niet verwijderen."
+    ]
+  },
+  "archived": {
+    "title": "Nadat een team is gearchiveerd",
+    "text": [
+      "Nessie toont <strong>Archiveren</strong> gevolgd door de naam van het team terwijl de facturering wordt gestopt. Dit kan enkele minuten duren. Daarna bevestigt het dat het team is gearchiveerd, dat iedereen is afgemeld en dat de facturering is gestopt. Tik op <strong>Doorgaan naar inloggen</strong>.",
+      "Als je <strong>Archivering niet bevestigd</strong> ziet, kunnen facturering en toegang nog actief zijn. Controleer je verbinding en tik op <strong>Opnieuw proberen</strong>. Met <strong>Verlaten zonder te bevestigen</strong> ga je naar inloggen zonder die bevestiging.",
+      "Andere teams en abonnementen voor de hele organisatie worden niet geraakt. Betalingen die al zijn gedaan, saldi en juridische gegevens blijven bewaard."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Organisatie",
+        "meaning": "Je bedrijf of groep. Het bevat de teams, de mensen en de facturering."
+      },
+      {
+        "term": "Team",
+        "meaning": "Een aparte ruimte voor werk, met eigen projecten, gesprekken en agents."
+      },
+      {
+        "term": "Project",
+        "meaning": "Een stuk werk binnen één team."
+      },
+      {
+        "term": "Voor de hele organisatie",
+        "meaning": "Een team waar iedereen in de organisatie in zit, ook mensen die later aansluiten."
+      },
+      {
+        "term": "Ingesteld door organisatie, Vergrendeld door organisatie",
+        "meaning": "Op <strong>Overschrijvingen</strong>: waar een waarde vandaan komt, en of het team die kan wijzigen."
+      }
+    ]
+  }
+}

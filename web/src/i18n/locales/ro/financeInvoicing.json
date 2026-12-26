@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Finance păstrează facturile și notele de credit și înregistrează ce au plătit clienții. Scrieți o ciornă, rezervați un număr cu un PDF fix, o trimiteți, confirmați că a fost emisă, apoi aplicați fiecare plată la facturile pe care le acoperă. Ce datorează fiecare client rezultă din aceste înregistrări.",
+      "Finance înregistrează bani care s-au mutat deja. Nu taxează un client și nu ia bani dintr-un cont bancar."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Finanțe</strong> › <strong>Facturi</strong>, cu vederile <strong>Toate emise</strong>, <strong>Ciorne</strong> și <strong>Pregătite pentru emitere</strong>.",
+      "<strong>Finanțe</strong> › <strong>Note de credit</strong> și <strong>Finanțe</strong> › <strong>Plăți primite</strong>.",
+      "<strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Emitent și numerotare</strong>, pentru datele afacerii dvs. și seriile de numere.",
+      "Fișa unui client din <strong>Clienți</strong> › <strong>Finanțe</strong>, pentru ce datorează clientul respectiv."
+    ],
+    "after": [
+      "Aplicațiile Nessie pentru iPhone, iPad și Android au ecrane proprii pentru facturi, note de credit și plăți primite."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Acceptați termenii Finance și verificați-vă accesul. <finance>Finanțe: începeți aici</finance> explică ambele.",
+      "Adăugați fiecare companie, comerciant persoană fizică sau altă afacere pentru care emiteți facturi ca <finance>entitate de afaceri</finance>.",
+      "Configurați <crm>fișele clienților</crm> ale echipei. O factură se emite unui client din aceste fișe."
+    ]
+  },
+  "issuer": {
+    "title": "Configurați emitentul, logoul și seriile de numerotare",
+    "text": [
+      "Fiecare entitate de afaceri își ține propriile date de afacere, logo, aspect, date bancare, serii de numerotare, ciorne și facturi emise. Ca să deschideți configurarea unei entități, alegeți <strong>Setările facturii</strong> din prezentarea generală Finance sau din <strong>Setările financiare</strong> › <strong>Entități de afaceri</strong>."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Emitent și numerotare</strong>. Dacă echipa are mai multe afaceri, alegeți cea pe care o configurați sub <strong>Entitate de afaceri</strong>.",
+      "Dacă nimic nu este salvat încă, puteți alege <strong>Completați din entitatea de afaceri</strong> ca să porniți de la fișa entității.",
+      "La <strong>Detalii despre afacere</strong>, introduceți denumirea legală, forma juridică, adresa, înregistrările și datele de contact și de registru care trebuie să apară pe documentele dvs.",
+      "La <strong>Taxe și reguli</strong>, verificați țara, alegeți moneda și înregistrați înregistrarea TVA cu datele la care este valabilă. Introduceți doar date pe care le puteți dovedi. O dată de sfârșit necunoscută și lipsa unei date de sfârșit sunt răspunsuri diferite.",
+      "La <strong>Aspect și logo</strong>, încărcați un logo PNG sau JPEG de până la 2 MiB, între 16 și 4.096 de pixeli pe latură. Alegeți poziționarea și dimensiunea lui, <strong>Șablonul facturii</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> sau <strong>Executiv</strong>), dimensiunea hârtiei, culoarea de accent, limba facturii și coloanele de afișat.",
+      "Sub <strong>Detalii bancare și de plată</strong>, introduceți contul, instrucțiunile de plată, numărul implicit de zile până la scadență și termenii de plată impliciți.",
+      "Alegeți <strong>Descărcați PDF-ul de probă</strong> ca să verificați aspectul, apoi <strong>Salvați datele emitentului</strong>.",
+      "La <strong>Numerotare</strong>, alegeți tipul de document, un prefix format din litere de la A la Z, cifre de la 0 la 9, / sau -, și primul număr nefolosit. Alegeți <strong>Creați seria de numerotare</strong>. Facturile și notele de credit au nevoie de serii separate."
+    ],
+    "after": [
+      "Puteți salva detalii incomplete, dar salvarea lor nu vă permite să emiteți un document. Modificările logoului și ale aspectului se aplică facturilor emise ulterior. Documentele deja emise rămân cum erau. Numerele nu se folosesc niciodată de două ori.",
+      "Editarea acestor detalii și crearea unei serii necesită fiecare permisiune. Întrebați un administrator al echipei despre <strong>Setările financiare</strong> › <strong>Acces</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ce acoperă regulile țărilor",
+    "text": [
+      "Țara emiterii urmează entitatea de afaceri. Nessie are reguli de facturare pentru cele 27 de țări din UE și pentru Regatul Unit. Datele de emitere și de livrare ale unui document trebuie să cadă în 2026 sau 2027, sau în 2026 dacă folosiți unul dintre cele două seturi mai vechi de reguli pentru Regatul Unit sau Cehia, marcate 2026. Când alegeți o țară, un card din <strong>Taxe și reguli</strong> arată moneda ei, cotele standard și reduse de TVA, formatul numărului de TVA, registrul firmelor, cât timp trebuie păstrate evidențele și situația ei de facturare electronică din 2026."
+    ],
+    "items": [
+      "Regulile acoperă facturile cu cotă standard, redusă, cu cotă zero și scutite, facturile de la o afacere care nu este înregistrată în scopuri de TVA, taxarea inversă între afaceri din UE, exporturile în afara sferei TVA și conversia locală a TVA-ului la o factură în altă monedă.",
+      "Opțiunile marcate <strong>(nesuportat)</strong>, cum ar fi contabilitatea de casă, regimul forfetar, regimurile pe marjă, grupurile de TVA, autofacturarea și Irlanda de Nord, nu pot fi folosite pentru emiterea unui document.",
+      "Regatul Unit: TVA-ul cu cotă standard cere și o politică datată a momentului fiscal, cu dovezi. Această pagină arată dacă există una înregistrată și nu o poate adăuga. Fără ea, nu puteți emite o factură britanică cu cotă standard.",
+      "Cehia: persoanele responsabile de tranzacție și de înregistrarea contabilă declară fiecare o declarație înainte ca un document să poată fi emis.",
+      "Acolo unde o țară cere facturi electronice structurate, cardul o spune. Verificați acest lucru înainte să vă bazați pe un PDF acolo."
+    ]
+  },
+  "drafts": {
+    "title": "Scrieți o ciornă de factură",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Facturi</strong> și alegeți <strong>Factură nouă</strong>. Același buton se află pe prezentarea generală Finance. Valorile implicite ale emitentului pot completa moneda, data emiterii, data scadenței și termenii de plată.",
+      "La <strong>Părți</strong>, alegeți <strong>Alegeți cui se facturează</strong>. Adăugați un plătitor dacă altcineva plătește și un contact pentru livrare dacă veți trimite PDF-ul pe e-mail. Contactul pentru livrare are nevoie de o adresă de e-mail.",
+      "Pentru numele de pe document, introduceți-l sau alegeți <strong>Copiați numele actual în această ciornă</strong>.",
+      "La <strong>Document</strong>, verificați moneda, datele intenționate de emitere și de scadență, termenii de plată și datele emitentului.",
+      "La <strong>Lines</strong>, alegeți <strong>Adăugați linie</strong>. Dați fiecărei linii o descriere, cantitatea, prețul unitar, reducerea (0 dacă nu există) și calculul taxei: <strong>Fără calcul de taxă</strong>, <strong>Taxa adăugată la net</strong> sau <strong>Taxa inclusă în preț</strong>.",
+      "Ca să păstrați un fișier justificativ cu ciorna, deschideți <strong>Dovezi legate</strong>, alegeți un fișier existent pe care îl puteți citi, previzualizați-l și alegeți <strong>Legați acest fișier</strong>."
+    ],
+    "after": [
+      "Nu există buton de salvare. Modificările se salvează odată ce toate câmpurile obligatorii sunt valide, iar mesajul de deasupra ciornei spune dacă sunt salvate. Dacă o salvare anterioară are un rezultat necunoscut, alegeți <strong>Verificați starea salvării</strong>. Dacă altcineva a salvat o altă versiune, alegeți <strong>Continuați din versiunea salvată</strong> și copiați înapoi modificările pe care le mai vreți din cele păstrate mai jos.",
+      "O ciornă nu creează nicio factură și nicio sumă datorată. Ca s-o ștergeți, alegeți <strong>Ștergeți ciorna</strong> din <strong>Acțiuni</strong>. O ciornă ștearsă nu poate fi restaurată.",
+      "Agenții și programele conectate pot pregăti lucrări Finance pe care le verificați dvs. Vezi <financeAgents>Xero, agentul CFO și aprobările Finance</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Pregătiți o factură numerotată și confirmați emiterea",
+    "steps": [
+      "Deschideți ciorna salvată și alegeți <strong>Verificați factura salvată</strong>. Răspundeți la întrebările despre destinatar, livrare, taxe și date și alegeți seria de numerotare. Alegeți <strong>Verificați aceste fapte</strong>.",
+      "Alegeți <strong>Pregătiți documentul numerotat</strong>. Aceasta rezervă numărul și fixează detaliile pe care le-ați verificat. Factura nu este încă emisă.",
+      "Alegeți <strong>Deschideți pregătirea numerotată</strong> sau găsiți-o mai târziu la <strong>Pregătite pentru emitere</strong>. Alegeți <strong>Descărcați PDF-ul fix</strong>.",
+      "Trimiteți PDF-ul sau dați clientului acces la el, în data emiterii tipărită pe el (UTC). Îl puteți trimite pe e-mail din Nessie, așa cum se descrie mai jos.",
+      "Dacă l-ați trimis altfel, alegeți <strong>Legați dovada originală</strong> și alegeți o declarație JSON atașată unui tichet din această echipă. Ea înregistrează când și cum i-a fost trimis destinatarului PDF-ul exact sau când a putut să-l acceseze. <strong>Descărcați șablonul gol al dovezii</strong> vă dă forma de completat. Apoi alegeți <strong>Înregistrați această dovadă</strong>.",
+      "Pentru un document ceh care cere declarații, fiecare persoană responsabilă folosește <strong>Descarcă declarația mea</strong>, atașează fișierul JSON la un tichet al echipei și își înregistrează propria acceptare.",
+      "Alegeți <strong>Finalizați emiterea</strong>, apoi <strong>Confirmați emiterea</strong>. Folosiți <strong>Deschideți documentul emis</strong> ca să verificați rezultatul."
+    ],
+    "after": [
+      "Finance consideră factura emisă doar după ce confirmați. Confirmarea nu trimite nimic. Emiterea cere o transmitere înregistrată sau acces al destinatarului în data emiterii, așa că planificați să trimiteți PDF-ul în ziua aceea.",
+      "O factură emisă apare sub <strong>Toate emise</strong>. Deschideți-o ca să vedeți sumele, contestațiile ei și <strong>Descărcați PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Trimiteți PDF-ul prin e-mail",
+    "text": [
+      "Aveți nevoie de o căsuță poștală în <strong>Mail</strong>, partajată cu echipa, de un contact pentru livrare cu o adresă de e-mail trecută pe ciornă, iar data de azi trebuie să fie data emiterii de pe PDF (UTC)."
+    ],
+    "steps": [
+      "În pregătirea numerotată, descărcați PDF-ul fixat, apoi alegeți <strong>Trimiteți PDF-ul prin e-mail</strong>.",
+      "Alegeți o căsuță poștală a echipei și verificați destinatarul, subiectul, atașamentul și mesajul.",
+      "Alegeți <strong>Verificați e-mailul</strong>, apoi <strong>Trimite e-mail</strong>.",
+      "Dacă serverul de e-mail a acceptat mesajul, dar Finanțe nu l-a salvat încă, alegeți <strong>Înregistrați transmiterea</strong>. Apoi reveniți la pregătire și confirmați emiterea."
+    ],
+    "after": [
+      "Dacă rezultatul nu este clar, alegeți <strong>Verificați starea trimiterii</strong> înainte de a trimite o altă copie. Serverul de e-mail poate să fi acceptat deja mesajul."
+    ]
+  },
+  "credits": {
+    "title": "Notă de credit sau anularea unei facturi",
+    "text": [
+      "O factură emisă se corectează cu o notă de credit. Pentru a anula o factură, creditați întreaga sumă rămasă. Factura originală și orice plăți rămân în istoric."
+    ],
+    "steps": [
+      "Deschideți factura emisă și alegeți <strong>Verificați nota de credit</strong>.",
+      "Scrieți motivul, selectați liniile pe care le reduceți și introduceți fiecare reducere. Alegeți <strong>Verificați aceste fapte</strong>.",
+      "Alegeți <strong>Pregătiți documentul numerotat</strong>, apoi descărcați, trimiteți și finalizați documentul în același mod ca o factură.",
+      "Deschideți nota de credit emisă din <strong>Finanțe</strong> › <strong>Note de credit</strong>. Alegeți <strong>Alocați unei facturi</strong> ca să folosiți creditul sau <strong>Înregistrați o rambursare observată</strong> pentru banii pe care i-ați returnat deja."
+    ],
+    "after": [
+      "Emiterea unei note de credit, aplicarea ei și returnarea banilor sunt pași separați. Creditul nealocat nu plătește o factură, iar o înregistrare de rambursare nu trimite niciun ban."
+    ]
+  },
+  "payments": {
+    "title": "Înregistrați o plată și aplicați-o la facturi",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Plăți primite</strong> și alegeți <strong>Înregistrați banii primiți</strong>.",
+      "Alegeți debitorul inițial, adică clientul care datorează banii. Dacă a plătit altcineva, introduceți cine a plătit efectiv.",
+      "Introduceți suma, moneda și data tranzacției. Alegeți <strong>Alegeți dovada</strong>, scrieți referința din extrasul bancar sau din chitanța de numerar și alegeți <strong>Folosiți această referință</strong>.",
+      "Alegeți <strong>Verificați înregistrarea</strong>, apoi <strong>Confirmați înregistrarea</strong>.",
+      "Deschideți plata și alegeți <strong>Alocați unei facturi</strong>. Alegeți factura, introduceți toată suma sau o parte din ea și data, apoi verificați și confirmați. Dacă știți cât din această alocare este contestat, introduceți suma. Lăsați câmpul gol dacă nu știți."
+    ],
+    "after": [
+      "Nimic nu se alocă automat. Banii nealocați rămân disponibili, iar îi puteți aplica doar la facturi cu același debitor, emitent și aceeași monedă.",
+      "Pentru a corecta o alocare, alegeți <strong>Anulați alocarea completă</strong>, scrieți motivul și alocați din nou. Pentru a înregistra banii deja returnați din suma nefolosită, alegeți <strong>Înregistrați o rambursare observată</strong>.",
+      "Dacă Nessie nu poate confirma rezultatul unei înregistrări, alegeți <strong>Verificați rezultatul original</strong> înainte de a încerca din nou, ca să nu se înregistreze ceva de două ori."
+    ]
+  },
+  "disputes": {
+    "title": "Înregistrați și rezolvați o contestație",
+    "steps": [
+      "Deschideți factura emisă din <strong>Finanțe</strong> › <strong>Facturi</strong> și alegeți <strong>Înregistrați contestația</strong>.",
+      "Introduceți sumele contestate pe linii, data de la care se aplică, motivul și unde a fost raportată, de exemplu într-un e-mail sau un apel.",
+      "Când este rezolvată, alegeți <strong>Rezolvați contestația</strong> și înregistrați data, motivul și sursa."
+    ]
+  },
+  "balance": {
+    "title": "Verifică soldul unui client",
+    "text": [
+      "Deschideți clientul din <strong>Clienți</strong> și alegeți <strong>Finanțe</strong>.",
+      "<strong>Soldul facturilor</strong> este suma care mai este datorată pentru facturile emise. <strong>Poziția netă</strong> scade plățile și creditele înregistrate pentru același debitor pe care nu le-ați aplicat încă. O poziție netă negativă înseamnă că clientul are credit. Fiecare monedă apare pe un rând separat. Dacă nu sunt disponibile toate datele necesare, Nessie arată că poziția netă nu este disponibilă.",
+      "De exemplu, o factură deschisă de £120 și o plată de £50 încă neaplicată dau un sold al facturilor de £120 și o poziție netă de £70."
+    ]
+  },
+  "schedule": {
+    "title": "Vedeți ce este scadent și restant",
+    "text": [
+      "<strong>Scadențe contractuale</strong>, pe prezentarea generală a Finanțelor și pe vizualizarea Finanțe a unui client, grupează ce se datorează după datele convenite în facturile dumneavoastră. Folosește datele scadente înregistrate, alocările și contestațiile. Sumele sunt marcate <strong>Restant</strong>, <strong>Contestat</strong> sau <strong>Fără dată scadentă</strong>.",
+      "O sumă necontestată care a trecut de data scadentă devine restantă atunci când datele permit o singură împărțire a soldului între contestat și necontestat. Dacă sunt posibile mai multe împărțiri, împărțirea rămâne nerezolvată."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Ciornă",
+        "meaning": "O factură pe care o scrieți. Nu are număr și nu se datorează nimic."
+      },
+      {
+        "term": "În așteptarea emiterii",
+        "meaning": "Numărul este rezervat și PDF-ul este fixat, dar emiterea nu este înregistrată încă."
+      },
+      {
+        "term": "Emisă",
+        "meaning": "Finanțe a înregistrat documentul ca emis."
+      },
+      {
+        "term": "Rest de plată",
+        "meaning": "Ce rămâne dintr-o factură după plățile și creditele alocate ei."
+      },
+      {
+        "term": "Disponibil pentru alocare sau rambursare",
+        "meaning": "Partea unei plăți sau a unui credit pe care nu ați aplicat-o sau returnat-o încă."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Finanțe nu creează linkuri de plată și nu trimite automat memento-uri de plată.",
+      "Soldurile acoperă ce este înregistrat în Nessie. Cărțile ținute în altă parte și plățile pe care nimeni nu le-a înregistrat nu sunt incluse.",
+      "O pagină de listă este o pagină cu înregistrări, deci nu o citiți ca pe un total.",
+      "Finanțe arată doar înregistrările echipei selectate la care vă permite accesul. Înregistrările fiecărei entități de afaceri sunt păstrate separat."
+    ]
+  }
+}

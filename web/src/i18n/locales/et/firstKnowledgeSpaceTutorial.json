@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Seadistad jagatud kausta kohviku saalitöö dokumentidele, lisad sinna kirjutatud lehe ja üleslaaditud faili, lubad sisse ühe kolleegi ja ühe agendi ning lased agendil nende põhjal ühele küsimusele vastata."
+    ],
+    "items": [
+      "Kolleeg, kes on juba sinu meeskonnas. Vaata <firstTeam>Seadista oma meeskond ja kutsu inimesi</firstTeam>.",
+      "Sinu enda agent, kellega saad vestelda ja kellele on valitud mudel. Vaata <firstAgent>Loo oma esimene agent</firstAgent>.",
+      "Lühike tekstifail sinu arvutis nimega <strong>price-list.txt</strong> kahe reaga: <em>Flat white 3.20</em> ja <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Loo ruum",
+    "text": [
+      "Ruum on jagatud kaust oma juurdepääsuga. Loo see, et need dokumendid kuuluksid rühmale, mitte ainult sulle."
+    ],
+    "steps": [
+      "Vali vasakpoolsel ribal <strong>Dokumendid</strong>. Dokumendid avaneb meeskonnale, kus oled.",
+      "Vali <strong>Uus</strong> → <strong>Ruum…</strong>. Avaneb dialoog <strong>Loo ruum</strong>.",
+      "Sisesta väljale <strong>Nimi</strong> <strong>Saalitöö</strong>, jäta väli <strong>Nähtavus</strong> valikule <strong>Privaatne</strong>, märgi jaotises <strong>Agendid</strong> ära oma agent ja vali <strong>Loo ruum</strong>. <strong>Saalitöö</strong> ilmub jaotisse <strong>Ruumid</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Lisa dokumendid",
+    "steps": [
+      "Ava <strong>Saalitöö</strong> ja vali <strong>Uus</strong> → <strong>Dokument</strong>. Avaneb redaktor.",
+      "Sisesta pealkirjaks <strong>Lahtiolekuajad</strong> ja tekstiks <em>Avame iga päev kell 8–17. Neljapäeviti ja reedeti jääme avatuks kuni 21.</em> Seejärel vali <strong>Avalda</strong>. Leht ilmub kausta; mustandit otsing ei leia.",
+      "Tagasi kaustas vali <strong>Uus</strong> → <strong>Laadi üles…</strong> ja vali <strong>price-list.txt</strong>. Edenemine kuvatakse kausta allservas, seejärel ilmub fail sinu lehe kõrvale."
+    ]
+  },
+  "share": {
+    "title": "3. Lase kolleeg sisse",
+    "steps": [
+      "Kui <strong>Saalitöö</strong> on avatud, vali tööriistaribal liuguritega nupp <strong>Jagamine ja seaded</strong>. Avaneb dialoog <strong>Ruumi seaded</strong>. Sinu agent on jaotises <strong>Juurdepääsuga agendid</strong> juba märgitud.",
+      "Märgi jaotises <strong>Juurdepääsuga inimesed</strong> ära oma kolleeg ja vali <strong>Sulge</strong>. Muudatus salvestub kohe, kui teed selle, ning su kolleeg leiab nüüd oma jaotisest <strong>Dokumendid</strong> kausta <strong>Saalitöö</strong>."
+    ],
+    "after": [
+      "<strong>Privaatne</strong> ruum on avatud sulle ning inimestele ja agentidele, keda lisad. Vaata <spaceSettings>Muuda, kes ruumis on</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Küsi oma agendilt",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong>, vali oma agent ja seejärel <strong>Ava vestlus</strong>.",
+      "Saada: <em>Kasutades saalitöö dokumente, mis kell me reedel sulgeme ja kui palju maksab flat white kaerapiimaga?</em> Agent otsib ruumist ja vastab."
+    ],
+    "after": [
+      "Vastus peaks olema <strong>21:00</strong> ja <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Agent annab mõlemad arvud sinu kahest dokumendist. Kui ta ütleb, et ei leia neid:"
+    ],
+    "items": [
+      "Ava <strong>Saalitöö</strong> → <strong>Jagamine ja seaded</strong> ja kontrolli, et sinu agent on jaotises <strong>Juurdepääsuga agendid</strong> märgitud.",
+      "Kui lehel on märge <strong>Mustand</strong>, ava see ja vali <strong>Avalda</strong>. Just üleslaaditud fail võib enne otsitavaks muutumist natuke aega võtta, seega küsi uuesti. Vaata <files>Failide üleslaadimine ja avamine</files>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<write>Kirjuta dokument ja avalda see</write>: mustandid, sildid ja lehtede vahelised lingid.",
+      "<visibility>Kes mida näeb</visibility> ja <ask>Palu agendil lugeda või kirjutada</ask>.",
+      "<channel>Alusta kanalit ja vestle oma meeskonnaga</channel>.",
+      "<scheduled>Lase agendil teha midagi ajakava järgi</scheduled>."
+    ]
+  }
+}

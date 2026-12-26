@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Ühendad oma Maci või Windowsi arvuti oma Nessie meeskonnaga, lased ühel agendil seda kasutada ja palud agendil sinna fail kirjutada. Agent kirjutab selle eraldi koopiasse, nii et sinu enda failid jäävad samaks, kuni sa need kinnitad."
+    ],
+    "items": [
+      "Mac Apple'i kiibiga (M1 või uuem), milles töötab macOS 15 või hilisem, või 64-bitine Windows 10 või 11 arvuti. Paigaldusjuhend sisaldab üksikasju kohta <mac>Mac</mac> ja <windows>Windows</windows>.",
+      "Nessie konto meeskonnas, kelle heaks arvuti töötab, avatud veebibrauseris koos valitud meeskonnaga. Oma arvuti ühendamiseks pole vaja erilist rolli.",
+      "Oma privaatne agent. Selles õpetuses nimetatakse teda <strong>Kohviku abiline</strong>. Selle loomiseks vaata <agent>Loo oma esimene agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Paigalda ja ühenda Nessie Computer",
+    "steps": [
+      "Arvutis, mida ühendad, ava <strong>Admin</strong> → <strong>Arvutid</strong> ja vajuta <strong>Download for Mac</strong> või <strong>Download for Windows</strong>. Paigaldaja laaditakse alla.",
+      "Paigalda see. Macis ava fail, lohista <strong>Nessie Computer</strong> rakendustesse, ava see ja luba süsteemiseadetes taustaabiline, kui macOS seda küsib. Windowsis käivita paigaldaja, kontrolli, et väljaandja on UnlikeOtherAI s.r.o., ning ava seejärel <strong>Nessie Computer</strong> menüüst Start. Rakendus näitab kaheksakohalist koodi.",
+      "Nessie Computeris vajuta <strong>Open Nessie to finish</strong>. Nessie avaneb sinu brauseris aknaga <strong>Add a computer</strong>, mis näitab arvutit, millele kood kuulub.",
+      "Kontrolli arvuti nime ja meeskonda ning vajuta <strong>Connect</strong>. Nessie testib ühendust ja näitab seejärel <strong>Computer connected</strong>, koos kaustaga, mida agendid tohivad kasutada: kaust nimega Nessie sinu kodukaustas.",
+      "Vajuta <strong>Jätka</strong>, ära jaga seda kellegagi ja vajuta <strong>Salvesta ja vali agendid</strong>. Arvuti leht avaneb vahekaardil <strong>Agendid</strong>."
+    ],
+    "after": [
+      "Kood töötab üks kord ja kehtib kümme minutit. Kui see on aegunud, hangi uus Nessie Computeris. <connect>Ühendamise sammud</connect> käsitlevad teisi juhtumeid."
+    ]
+  },
+  "allow": {
+    "title": "2. Lase ühel agendil seda kasutada",
+    "steps": [
+      "Lülita sisse lüliti <strong>Kohviku abiline</strong> kõrval. See salvestub kohe ja agent võib nüüd seda arvutit kasutada seal, mida Nessie Computer lubab.",
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Minu</strong>, vali <strong>Kohviku abiline</strong> ja vajuta <strong>Ava vestlus</strong>. Avaneb sinu privaatne vestlus agendiga."
+    ]
+  },
+  "ask": {
+    "title": "3. Palu agendil midagi teha",
+    "text": [
+      "Töö arvutis alustad vestlusest. Valid selle ühe päringu jaoks, mida agent seal tohib teha."
+    ],
+    "steps": [
+      "Vajuta sõnumikastis nuppu <strong>Käivita arvutis</strong>. Avaneb sama nimega aken, kus jaotises <strong>Agent</strong> on <strong>Kohviku abiline</strong>.",
+      "Jaotises <strong>Mida see tohib teha</strong> vali <strong>Kirjuta ja vaata mustand üle</strong>. Sinu arvuti ilmub jaotises <strong>Arvuti</strong> nimega <strong>Privaatne arvuti</strong>; vali see, kui see pole veel valitud.",
+      "Väljale <strong>Juhis</strong> kirjuta: „Kirjuta fail nimega specials.txt tänaste pakkumistega: porgandikook 3 naela ja tomatisupp 4,50 naela. Seejärel loetle, mida muutsid.”",
+      "Vajuta <strong>Alusta arvuti käivitust</strong>. Sinu juhis ilmub vestlusesse, agent töötab ja vastab, et lõi faili <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Vaata, mida ta tegi",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Arvutid</strong>, vali oma arvuti ja vali <strong>Tegevus</strong>. Jaotises <strong>Ootab teie kinnitust</strong> näed <strong>Muudatused ühes failis</strong>.",
+      "Ava Nessie kaust oma kodukaustas. Seal ei ole <code>specials.txt</code>, sest agent kirjutas koopiasse ja sina pole seda veel kinnitanud."
+    ],
+    "after": [
+      "Jäta muudatus praegu sinna, kuhu see jäi. Selle kinnitamine palub sul tuvastada oma isik; <activity>arvuti tegevuse jaotis</activity> selgitab muudatuste ülevaatamist."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, kas see töötas",
+    "text": [
+      "See töötas, kui agendi vastuses on nimetatud <code>specials.txt</code> ja arvuti vahekaart <strong>Tegevus</strong> loetleb <strong>Muudatused ühes failis</strong>."
+    ],
+    "items": [
+      "<strong>No computer ready</strong> koos põhjusega aknas <strong>Käivita arvutis</strong>. Kui seal öeldakse, et siin pole sellele agendile jagatud ühtegi arvutit, lülita sisse agendi lüliti arvuti vahekaardil <strong>Agendid</strong>. Kui seal öeldakse, et arvutid, mida ta võiks kasutada, on võrgust väljas, ärata arvuti ja ava Nessie Computer: vaata <offline>Too arvuti tagasi võrku</offline>.",
+      "Agent vastas, kuid ükski muudatus ei oota kinnitust. Küsi uuesti valikuga <strong>Kirjuta ja vaata mustand üle</strong> ja jäta juhisesse „loetle, mida muutsid”, et agent vaataks üle oma koopia."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<whoCanUse>Otsusta, kes veel arvutit tohib kasutada</whoCanUse>.",
+      "<operations>Vaata, mida muud agent arvutiga teha saab</operations>.",
+      "<codingTicket>Lase agendil kirjutada kood pileti jaoks</codingTicket>.",
+      "<ownModel>Käivita agent oma arvutis oma mudelil</ownModel>."
+    ]
+  }
+}

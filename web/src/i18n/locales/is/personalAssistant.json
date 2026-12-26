@@ -1,0 +1,87 @@
+{
+  "intro": "Allir hafa Einkaaðstoðarmann. Það er umboðsmaður sem vinnur eingöngu fyrir þig, með þínar heimildir, svo þú getur beðið hann um að finna, skrifa, tímasetja eða fylgja eftir hlutum án þess að setja upp umboðsmann fyrst.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Personal Assistant</strong> í vinstri valmyndinni opnar samtal þitt við hann.",
+      "Símtalshnappurinn í því samtali hefur raddsímtal við hann.",
+      "<strong>Admin</strong> → <strong>Umboðsmenn</strong> → <strong>Mine</strong> opnar síðuna hans. Nessie heldur henni við, svo ekki er hægt að breyta uppsetningunni þar. Þú getur valið líkanið sem hann notar í þínum eigin samtölum."
+    ]
+  },
+  "holds": {
+    "title": "Það sem það getur gert",
+    "items": [
+      "Hann hefur alltaf öll innbyggð verkfæri, líka þau sem bætast við síðar, svo ekkert þarf að kveikja á. Hann les og skrifar skjöl, vinnur með verkmiða og verkefni, flettir upp fólki og býr til rásir.",
+      "Hann getur tímasett verk síðar, búið til fundarhlekk og hafið símtal.",
+      "Hann vinnur með þínar heimildir. Hann getur lesið það sem þú mátt lesa, og ekkert meira.",
+      "Hann hannar ekki og eyðir ekki umboðsmönnum. Biddu um einn og hann vísar þér á Agent Designer með hlekknum <strong>Continue there</strong>.",
+      "Til að nota eina af tölvunum þínum, bættu henni við á flipanum <strong>Umboðsmenn</strong> á þeirri tölvu."
+    ],
+    "after": [
+      "Aðgerðir sem þurfa manneskju, eins og að senda tölvupóst, bíða enn eftir samþykki þínu á spjaldi. Sjá <conversations>vinna með umboðsmanni</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Þitt einkasamtal",
+    "items": [
+      "Aðeins þú getur lesið það. Þar getur aðstoðarmaðurinn notað allt sem þú mátt lesa, og það sem hann skrifar er þitt þar til þú deilir því.",
+      "Hlutir sem halda áfram, eins og endurtekin áætlun, fá sitt eigið samtal undir <strong>Í gangi</strong>.",
+      "Ef þú ert sú manneskja sem þarf að samþykkja eitthvað en sérð ekki það samtal, kemur spjaldið líka hingað.",
+      "Til að breyta myndinni hans, biddu hann um það. Aðeins þú sérð mynd hans."
+    ]
+  },
+  "later": {
+    "title": "Áætlanir, kveikjur og vöktun",
+    "items": [
+      "Biddu hann um að gera eitthvað síðar eða endurtekið. Spurðu hvað þú hefur tímasett, eða biddu hann um að breyta eða stöðva áætlun. Sjá <schedules>tímasetja úr samtali</schedules>.",
+      "Kveikjur hans eru alltaf einkamál. Opnaðu samtal við hann annað en aðalsamtalið og veldu <strong>Kveikjur</strong> til að sjá hvað birtist þar.",
+      "Biddu hann um að láta þig vita þegar eitthvað berst, eins og tölvupóst eða svar í Slack sem þú bíður eftir. Hann fylgist með og lætur aðeins vita þegar skilaboð sem passa berast. Sjá <watches>fá vita þegar eitthvað berst</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Bættu aðstoðarmanninum þínum í rás",
+    "steps": [
+      "Opnaðu rás sem þú ert í og veldu <strong>Details</strong> → <strong>Umboðsmenn</strong>.",
+      "Ýttu á <strong>Add my assistant</strong>. Fólk í rásinni getur nú falið honum verk.",
+      "Til að taka hann út ýtirðu á <strong>Remove from channel</strong> við hliðina á honum."
+    ],
+    "after": [
+      "Aðrir geta spurt hann um sameiginlega samtalið. Einkaskjölin þín eru áfram einkamál og hann getur gert minna þar en í þínu eigin samtali við hann. Ef hann þarf nýja heimild skaltu fjarlægja hann og bæta honum við aftur."
+    ]
+  },
+  "accounts": {
+    "title": "Tengdir reikningar og innskráningar",
+    "text": [
+      "Opnaðu reikningsvalmyndina þína → <strong>Stillingarnar þínar</strong> → <strong>Tengdir reikningar</strong> til að tengja póstinn þinn, dagatalið, Slack og gervigreindaráskriftir. Pósthólf sem þú tengir er aðgengilegt aðstoðarmanninum þínum nema þú slökkvir á því undir <strong>Agents with access</strong>."
+    ],
+    "items": [
+      "<strong>Vistaðar innskráningar í vafra.</strong> Síður sem þú skráir þig inn á í <strong>Persónulegt</strong>-vafranum þínum haldast innskráðar fyrir aðstoðarmanninn þinn og þína eigin umboðsmenn í einkasamtölum. Sjá <signIns>innskráningar og lykilorð</signIns>.",
+      "<strong>Örugg innsláttur.</strong> Þegar síða þarf lykilorð eða kóða birtir hún spjald. Það sem þú slærð inn fer á síðuna; aðstoðarmaðurinn sér það aldrei og það er ekki geymt í samtalinu.",
+      "Spurðu hann hvaða vafraaðganga og gervigreindaráskriftir þú hefur tengt. Hann getur sagt þér hverjir eru til, aldrei lyklana þeirra."
+    ]
+  },
+  "people": {
+    "title": "Finndu einhvern",
+    "text": [
+      "Biddu aðstoðarmanninn þinn um að finna einhvern á núverandi meðlimalista teymisins þíns, til dæmis hver nafn tilheyrir áður en þú sendir þeim skilaboð. Hann skoðar aðeins teymið sem þú vinnur í."
+    ]
+  },
+  "supervised": {
+    "title": "Ef þú ert undir eftirliti",
+    "items": [
+      "Þinn eigin aðstoðarmaður er alltaf tiltækur þér og stjórnendur teymisins þíns geta ekki lesið samtölin þín við hann.",
+      "Hann fylgir leiðbeiningunum og vinnutímanum sem stjórnendur þínir setja.",
+      "Hann getur ekki notað tölvupóst, símtöl, samfélagsmiðla, Clients, fréttabréf, vafra eða tengd öpp og getur ekki hannað umboðsmenn. Hann getur samt lesið þitt eigið dagatal og viku teymisins."
+    ],
+    "after": [
+      "Sjá <supervision>meðlimi undir eftirliti</supervision>. Stjórnandi teymis getur líka beðið eigin aðstoðarmann meðlims um að bæta við leiðbeiningu fyrir hann."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Aðstoðarmaður tilheyrir þér í teyminu sem þú vinnur í. Annað teymi hefur sitt eigið samtal við hann.",
+      "Til að búa til umboðsmann sem aðrir nota, sjá <agents>umboðsmenn</agents>."
+    ]
+  }
+}

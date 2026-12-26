@@ -63,6 +63,22 @@
         "<strong>Dikush tjetër e ndryshoi rreshtin më parë.</strong> Qeliza shfaq vlerën më të fundit dhe një mesazh tregon kush e ndryshoi. <strong>Përdor timen</strong> e kthen vlerën tuaj."
       ]
     },
+    "column": {
+      "title": "Konfiguroni një kolonë",
+      "steps": [
+        "Shtypni <strong>+</strong> në fund të titullit për të shtuar një kolonë. Për ta ndryshuar një, hapni menynë e saj dhe zgjidhni <strong>Redakto kolonën</strong>. <strong>Fut një kolonë majtas</strong> dhe <strong>Fut një kolonë djathtas</strong> shtojnë një kolonë pranë saj.",
+        "Shkruani <strong>Emër</strong> dhe zgjidhni <strong>Lloji</strong>.",
+        "Për një Numër ose Numër i plotë mund të jepni një <strong>Njësi</strong>, si £ ose kg, dhe për një Numër <strong>Numri i shifrave dhjetore</strong>, nga 0 deri në 10. Për një Zgjedhje, listoni <strong>Zgjedhjet</strong> me <strong>Shto një zgjedhje</strong>, dhe përdorni shigjetat për t’i renditur.",
+        "Te <strong>Çfarë mban</strong>, thoni çfarë shkon në kolonë.",
+        "Ndizni <strong>Nuk mund të jetë bosh</strong> ose <strong>Pa përsëritje</strong> nëse ju duhen.",
+        "Shtypni <strong>Shto kolonë</strong> ose <strong>Ruaj</strong>."
+      ],
+      "after": [
+        "Nëse rreshtat ekzistues pengojnë, Nessie thotë sa janë dhe ofron <strong>Shfaq këta rreshta</strong>. Një ndryshim i tipit që do të zbrazte vlerat e thotë këtë te butoni para se ta shtypni. Një zgjedhje që rreshtat e përdorin ende nuk mund të hiqet derisa t’i ndryshoni ato rreshta.",
+        "<strong>Për agjentët</strong>, kur redaktoni një kolonë, shfaq çelësin me të cilin agjentët e thërrasin.",
+        "<strong>Fshih</strong> te menyja e kolonës e heq atë nga rrjeta pa e fshirë; butoni <strong>Kolonat</strong> e kthen."
+      ]
+    },
     "filter": {
       "title": "Filtro, rendit dhe përmblidh",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolonat</strong> shfaq dhe fsheh kolonat.",
         "<strong>Përmblidh</strong> grupon rreshtat sipas një deri në tre kolonave dhe shfaq për çdo grup <strong>Numrin e rreshtave</strong> dhe, nëse dëshironi, totale, mesatare, vlerën më të ulët ose më të lartë, ose sa vlera të ndryshme ka një kolonë. Klikoni një grup për të parë rreshtat e tij.",
         "<strong>Kërko në këtë tabelë</strong> gjen rreshtat ku çdo kolonë tekstuale përmban atë që shkruani.",
-        "Vija nën rrjetë mund të shfaqë një total për çdo kolonë: <strong>Shto një total</strong>, pastaj zgjidhni Të plotësuara, Bosh, Vlera të ndryshme, Totali, Mesatarja, Më e ulëta ose Më e larta. Numëron rreshtat që shfaq filtri dhe kërkimi."
+        "Vija nën rrjetë mund të shfaqë një total për çdo kolonë: <strong>Shto një total</strong>, pastaj zgjidhni Të plotësuara, Bosh, Vlera të ndryshme, Totali, Mesatarja, Më e ulëta ose Më e larta. Numëron rreshtat që shfaq filtri dhe kërkimi.",
+        "<strong>Datat në një filtër.</strong> Një kolonë datash mund të jetë gjithashtu <strong>këtë javë</strong>, <strong>këtë muaj</strong>, <strong>muajin e kaluar</strong> ose <strong>në ditët e fundit…</strong>.",
+        "<strong>Datat në një përmbledhje.</strong> Kur gruponi sipas një kolone date, zgjidhni <strong>sipas ditës</strong>, <strong>sipas javës</strong>, <strong>sipas muajit</strong> ose <strong>sipas vitit</strong>. Fillon me muajin."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Nëse fjalia nuk është ajo që kishit parasysh, shtypni <strong>Ndrysho</strong> dhe rregulloni kushtet me klikime. <strong>Ndërtoje me dorë</strong> hap të njëjtin ndërtues pa pyetur asgjë. Një pyetje vetëm lexon tabelën, prandaj nuk ndryshon kurrë një rresht.",
         "Nessie përdor modelin e AI-së të ekipit tuaj për ta kthyer pyetjen në një kërkesë. I dërgon modelit kolonat e kësaj tabele dhe të tabelave të tjera, kurrë rreshtat."
+      ]
+    },
+    "askCode": {
+      "title": "Redakto një pyetje si kod",
+      "text": [
+        "Redaktori i kodit e shkruan pyetjen në tërësi. Mund të shprehë kushte që ndërtuesi nuk i vizaton dot, si një grup brenda një grupi."
+      ],
+      "steps": [
+        "Te <strong>Bëj një pyetje</strong>, shtypni butonin ⋯ në krye të panelit dhe zgjidhni <strong>Redakto si kod (e avancuar)</strong>.",
+        "Ndryshoni tekstin nën <strong>Si kod</strong>. Kolonat emërohen me çelësat që përdorin agjentët, të shfaqur nën <strong>Për agjentët</strong> kur redaktoni një kolonë.",
+        "Shtypni <strong>Zbato</strong>. Nëse diçka është gabim, fjalitë nën redaktor thonë çfarë dhe ku, dhe asgjë nuk ndryshon.",
+        "Shtypni <strong>Ekzekuto</strong>."
+      ],
+      "after": [
+        "Nëse ndërtuesi mund ta shfaqë pyetjen tuaj, hapet me të. Nëse jo, pyetja mbetet si kod dhe <strong>Ekzekuto</strong> e përdor ashtu si është shkruar. <strong>Mbyll kodin</strong> e mbyll redaktorin, dhe <strong>Ndërtoje me dorë</strong> hap në vend të tij ndërtuesin."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Kushdo që mund ta shohë një tabelë mund t’i ndryshojë rreshtat dhe kolonat e saj. Historiku dhe zhbërja janë rrjeta sigurie.",
         "Për të ndryshuar kush mund ta shohë një tabelë, hapni menunë e saj <strong>Më shumë</strong>, zgjidhni <strong>Cilësimet e tabelës</strong> dhe ndryshoni <strong>Kush e sheh dhe e ndryshon</strong>. Hapja e tabelës së një projekti për gjithë ekipin i ofrohet vetëm atij që mund ta ndryshojë atë projekt, dhe vetëm një personi, kurrë një agjenti.",
         "Një tabelë që dikush nuk mund ta shohë nuk shfaqet në listën e tij. Ekipet kurrë nuk shohin tabelat e njëri-tjetrit."
+      ]
+    },
+    "manage": {
+      "title": "Gjej, riemëro, lidh ose fshi një tabelë",
+      "steps": [
+        "Te <strong>Dokumentet</strong>, hapni <strong>Tabelat</strong> dhe shkruani te <strong>Gjej një tabelë sipas emrit</strong>, pastaj hapni tabelën.",
+        "Për ta riemëruar, klikoni emrin e saj lart, shkruani të ri dhe shtypni Enter. Emri mund të ndryshohet edhe te <strong>Më shumë</strong> → <strong>Cilësimet e tabelës</strong>.",
+        "Për ta dërguar dikë te ajo, zgjidhni <strong>Më shumë</strong> → <strong>Kopjo lidhjen</strong>. Ai ende ka nevojë për qasje në tabelë për ta hapur.",
+        "Për ta fshirë, zgjidhni <strong>Më shumë</strong> → <strong>Fshi tabelën</strong> dhe konfirmoni."
+      ],
+      "after": [
+        "Një tabelë e fshirë mund të rikthehet për 30 ditë nga <strong>Të fshira së fundmi</strong>."
       ]
     },
     "agents": {

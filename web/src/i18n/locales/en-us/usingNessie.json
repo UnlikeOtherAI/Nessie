@@ -59,6 +59,96 @@
         "Admin and Your settings have the same pages as in the web app; what you see depends on your role. Links to Nessie pages in an agent's reply or on a card open in the app. Shared links and public forms open in a browser.",
         "To report a problem, shake the phone or tablet. Feedback opens with a picture of the screen attached, which you can remove before sending. Nothing happens while a password or key is on the screen."
       ]
+    },
+    "searchCovers": {
+      "title": "What search covers",
+      "text": [
+        "The full search page looks through these groups, and shows only what you are allowed to open: Agents, Apps, Boards, Channels, Computers, Connected accounts, Conversations, Customer records, Dashboards, Documents, Agent mail, Connected mail, Memory, Messages, People, Projects, Document spaces, Batch jobs, Computer sessions, Tickets, and Triggers.",
+        "<strong>Full text</strong> finds the words you typed. <strong>Semantic</strong> keeps those matches and adds matches by meaning among messages, tickets, documents, and memories."
+      ],
+      "after": [
+        "A line above the results tells you when a group gave only part of its results, took too long, could not be reached, is not connected yet, or is not searched because its section is turned off for you."
+      ]
+    },
+    "alertKinds": {
+      "title": "What lands in Alerts",
+      "text": [
+        "Which of these you see depends on your role and on what you take part in."
+      ],
+      "terms": [
+        {
+          "term": "Conversations",
+          "meaning": "Someone mentions you, posts an announcement, or calls you and you miss it. See <calls>Calls</calls>."
+        },
+        {
+          "term": "Invitations",
+          "meaning": "You are invited to a team. Press <strong>Accept</strong> on the row."
+        },
+        {
+          "term": "Approvals",
+          "meaning": "A person or an agent needs your approval."
+        },
+        {
+          "term": "Work",
+          "meaning": "Work is assigned to you, a task reminder is due, or a ticket you watch changes."
+        },
+        {
+          "term": "Documents",
+          "meaning": "Knowledge is published for you, a document is shared with you, or a synced file needs your decision."
+        },
+        {
+          "term": "Automations",
+          "meaning": "A scheduled task stops, a workflow run fails, a batch job needs attention, a board source stops syncing, or a ticket trigger needs machine access."
+        },
+        {
+          "term": "Computers and coding",
+          "meaning": "A coding session needs you or has finished, or document sync or a local model on your computer needs attention."
+        },
+        {
+          "term": "Connections",
+          "meaning": "An email or calendar account of yours stops working, or a Clients channel needs attention."
+        },
+        {
+          "term": "Administration",
+          "meaning": "Budgets, team billing, automatic team access, phone number applications, and concerns about someone you supervise, for the people responsible for them."
+        }
+      ],
+      "after": [
+        "Muting a conversation stops its push notifications, not its alerts. To choose what reaches your devices, see <kinds>what you can be notified about</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Send feedback",
+      "steps": [
+        "Open your account menu and choose <strong>Send feedback</strong>. The <strong>Feedback</strong> page opens.",
+        "Press <strong>Send feedback</strong>.",
+        "Fill in <strong>Title</strong> and <strong>Details</strong>. Say what happened and what you expected.",
+        "To add a screenshot or another file, press <strong>Attach file</strong>.",
+        "Press <strong>Send feedback</strong>."
+      ],
+      "text": [
+        "Feedback is filed as a GitHub issue that carries your name and email address. By default it goes to Nessie’s public repository, so do not write anything private in it. The attached file itself is not copied there, only its name."
+      ],
+      "after": [
+        "<strong>Your feedback</strong> lists what you have sent. <strong>Sent to GitHub</strong> has a <strong>View issue</strong> link. <strong>Recorded</strong> means Nessie saved it without filing an issue, and <strong>Send failed</strong> means filing failed, although Nessie kept your text."
+      ]
+    },
+    "strip": {
+      "title": "The message above the app",
+      "text": [
+        "The people who run Nessie can show a short message in a strip above the app. If it has a link, select the strip to open it. Press × to dismiss it on that device. A new version of the message appears again."
+      ]
+    },
+    "accounts": {
+      "title": "Use several accounts",
+      "steps": [
+        "Open your account menu.",
+        "Press the <strong>+</strong> beside your name (<strong>Add another account</strong>) and sign in.",
+        "To change account, open the menu again and select the other one."
+      ],
+      "after": [
+        "One device holds up to six accounts. To add another after that, sign out of one. With more than one signed in, the sign-out entry names the account it signs out."
+      ]
     }
   }
 }

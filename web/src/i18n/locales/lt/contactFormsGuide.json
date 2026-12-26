@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Kontaktų forma leidžia žmonėms rašyti jūsų komandai iš jūsų svetainės, programos ar nuorodos. Kiekviena žinutė saugoma Nessie, siuntėjas pridedamas prie jūsų CRM ir prie pačios formos sąrašo, o apie žinutę galima informuoti komandos pašto dėžutę."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong> išvardija komandos formas, o viršuje yra <strong>Nauja kontaktų forma</strong>.",
+      "Kiekviena forma turi tris skirtukus: <strong>Forma</strong>, <strong>Pridėti į savo svetainę</strong> ir <strong>Žinutės</strong>.",
+      "Forma, kuri veikia svetainėje, taip pat išvardijama skiltyje <strong>Kanalai</strong>, kol įjungtas <strong>Rodyti kanaluose</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Visi komandos žmonės gali kurti ir keisti komandos formas.",
+      "Norėdami gauti pranešimus el. paštu ir siųsti rinkodaros patvirtinimą, prijunkite komandos pašto dėžutę. Žr. <email>Įmonės el. pašto adresai</email>.",
+      "Norėdami, kad siuntėjai būtų pridedami prie jūsų CRM, jūsų komandai reikia jos CRM. Be jo žinutė vis tiek išsaugoma. Žr. <crm>Kontaktai ir CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Sukurkite formą",
+    "steps": [
+      "Paspauskite <strong>Nauja kontaktų forma</strong>.",
+      "Suteikite jai <strong>Pavadinimą</strong>, skirtą jūsų komandai, pasirinkite <strong>Žmonės prisijungia</strong> (nauja savo sąrašą arba kitos kontaktų formos sąrašą) ir <strong>Kalbą</strong>, tada paspauskite <strong>Sukurti formą</strong>.",
+      "Skirtuke <strong>Forma</strong> parašykite, ką forma sako: antraštę, eilutę po antraštės, mygtuką ir žodžius, rodomus po išsiuntimo. Tuščias nustatymas naudoja pilkai rodomus žodžius.",
+      "Nustatykite <strong>Laukus</strong>. Pasirinkite <strong>Pridėti lauką…</strong>, kiekvienam laukui suteikite <strong>Etiketę</strong> ir <strong>Tipą</strong>, pažymėkite <strong>Privalomas</strong>, jei į jį būtina atsakyti, ir perkelkite laukus aukštyn ar žemyn.",
+      "Skiltyje <strong>Pranešti šiam pašto dėžutei</strong> pasirinkite, kas kiekvienai žinutei gauna laišką, arba palikite <strong>Niekam nesiunčiamas laiškas</strong>.",
+      "Skiltyje <strong>Atsidaro</strong> pasirinkite Nessie padėkos puslapį arba puslapį savo svetainėje. Tai taikoma, kai svetainė siunčia formą tiesiogiai.",
+      "Patikrinkite <strong>Peržiūrą</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Pasirinkite laukus",
+    "text": [
+      "Tai laukų tipai:"
+    ],
+    "items": [
+      "<strong>El. paštas</strong>, siuntėjo el. pašto adresas.",
+      "<strong>Tekstas</strong> ir <strong>Žinutė</strong>, viena eilutė arba ilgesnė pastaba.",
+      "<strong>Telefonas</strong>.",
+      "<strong>Išskleidžiamasis sąrašas</strong> ir <strong>Pasirinkimo mygtukai</strong>, vienas pasirinkimas iš jūsų variantų. Kiekvieną variantą rašykite atskiroje eilutėje.",
+      "<strong>Varnelės langelis</strong> ir <strong>Kelios varnelės langeliai</strong>.",
+      "<strong>Rinkodaros varnelės langelis</strong>, kuris prašo sutikimo siųsti rinkodaros pranešimus."
+    ],
+    "after": [
+      "<strong>Įrašoma į</strong> nurodo CRM lauką, į kurį įrašomas atsakymas. Lauką taip pat galima nustatyti kaip <strong>Saugoma tik su žinute</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Prašykite sutikimo gauti rinkodarą",
+    "text": [
+      "Rinkodaros varnelės langelis niekada nėra privalomas. Parašymas jums nereiškia sutikimo gauti rinkodarą, todėl forma užpildo tik sąrašus, kuriems reikia sutikimo.",
+      "Kas pažymi langelį, gauna patvirtinimo laišką. Kampanijos į sąrašą pasiekia juos tik tada, kai jie paspaudžia jo nuorodą. Jei per 30 dienų nepaspaudžia, žinutėje rodoma <strong>Niekada nepatvirtinta</strong>."
+    ]
+  },
+  "install": {
+    "title": "Pridėkite formą prie savo svetainės",
+    "steps": [
+      "Atidarykite formą ir pasirinkite <strong>Pridėti į savo svetainę</strong>.",
+      "Skiltyje <strong>Įterpimo kodas</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite jį į savo svetainę, kur forma turi atsirasti.",
+      "Arba bendrinkite <strong>Formos nuorodą</strong>, kuri atveria formą atskirame puslapyje. Tai tinka programai, žinutei ar QR kodui.",
+      "Jei darbą atlieka kūrėjas ar kodavimo asistentas, paspauskite <strong>Kopijuoti užduotį</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Ką mato lankytojas",
+    "text": [
+      "Lankytojas užpildo jūsų laukus ir paspaudžia jūsų mygtuką. Tada forma vietoj laukų rodo jūsų žodžius po išsiuntimo. Paprasta forma, išsiųsta iš jūsų svetainės, nukreipia į Nessie padėkos puslapį arba į jūsų pasirinktą puslapį.",
+      "Jei privalomas laukas tuščias arba el. pašto adresas neteisingas, forma tai nurodo. Jei iš vieno adreso ateina per daug žinučių, ji prašo bandyti vėliau.",
+      "Norėdama sustabdyti robotus, kiekviena forma turi paslėptą spąstų lauką, naršyklės atliekamą patikrą ir ribas, kaip dažnai viena vieta gali siųsti."
+    ]
+  },
+  "messages": {
+    "title": "Skaitykite žinutes",
+    "steps": [
+      "Atidarykite formą ir pasirinkite <strong>Žinutės</strong>.",
+      "Ieškokite arba naudokite <strong>Rodyti</strong>, kad išvardytumėte <strong>Visos</strong>, <strong>Neperskaitytos</strong> ar <strong>Prašė rinkodaros</strong>.",
+      "Paspauskite žinutę. Iš jos galite <strong>Atsakyti el. paštu</strong>, <strong>Atidaryti įrašą</strong> CRM arba <strong>Ištrinti žinutę</strong>."
+    ],
+    "after": [
+      "Ištrinus žinutę, ji pašalinama visiems. CRM įrašas ir jo vieta sąraše lieka.",
+      "Laiške komandos pašto dėžutei išvardijami visi atsakymai, o atsakius į jį, rašoma žmogui."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Priima žinutes",
+        "meaning": "Forma veikia."
+      },
+      {
+        "term": "Nepriima žinučių",
+        "meaning": "Formos sąrašas buvo ištrintas. Pasirinkite kitą sąrašą skirtuke <strong>Forma</strong>."
+      },
+      {
+        "term": "Patvirtinimas išsiųstas",
+        "meaning": "Žmogus pažymėjo rinkodaros langelį ir dar nepatvirtino."
+      },
+      {
+        "term": "Rinkodara patvirtinta",
+        "meaning": "Žmogus patvirtino el. paštu."
+      },
+      {
+        "term": "Niekada nepatvirtinta",
+        "meaning": "Patvirtinimo nuoroda nebuvo paspausta laiku."
+      },
+      {
+        "term": "Vienkartinis adresas",
+        "meaning": "Adresas gaunamas iš laikinojo el. pašto paslaugos."
+      },
+      {
+        "term": "Išsiųsta neįprastai greitai",
+        "meaning": "Forma užpildyta greičiau, nei paprastai užpildo žmogus."
+      },
+      {
+        "term": "Išsiųsta daug kartų",
+        "meaning": "Tas pats adresas per paskutinę dieną jau rašė į komandos kontaktų formas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Komanda gali turėti iki 50 kontaktų formų.",
+      "Atsakymas vienoje eilutėje gali turėti iki 500 simbolių, o žinutė — iki 5 000.",
+      "Žinutės ištrinamos po metų. CRM įrašai lieka.",
+      "Ištrynus formą, ji nustoja veikti jūsų svetainėje ir jos nuoroda, o jos žinutės ištrinamos. Žmonės, jau esantys jos sąraše, lieka ten.",
+      "Norėdami rinkti naujienlaiškių prenumeratas, naudokite prenumeratos formą. Žr. <newsletters>Naujienlaiškiai</newsletters>."
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Co agenci i połączone programy mogą robić w Finance",
+    "text": [
+      "Agenci w Nessie mogą przygotowywać pracę finansową z twojej poczty, plików i systemu księgowego. Połączony program, na przykład Claude albo ChatGPT, może czytać twoje rekordy Finance i przygotowywać zmiany. Wszystko, co zatwierdza pieniądze, czeka na osobę, chyba że dałeś programowi uprawnienie do rozstrzygania zatwierdzeń za ciebie."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Wnioski do zatwierdzenia leżą na stronie Finance rekordu, który miałyby zmienić: zobacz <approvals>Sprawdź i zatwierdź wniosek</approvals>.",
+      "Agent <strong>CFO</strong> jest w <strong>Administracja</strong> › <strong>Agenci</strong> › <strong>Wbudowane</strong>.",
+      "Xero jest w <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Zaakceptuj warunki Finance i sprawdź swój dostęp do Finance: zobacz <finance>Finance: zacznij tutaj</finance>. Agent ani program nigdy nie dostaje więcej dostępu niż osoba, w czyim imieniu działa."
+    ]
+  },
+  "approvals": {
+    "title": "Sprawdź i zatwierdź wniosek",
+    "text": [
+      "Gdy połączony program przygotowuje wpis pieniężny, zatwierdzenie albo wystawiony dokument, nic się nie zmienia, dopóki osoba tego nie zatwierdzi. Program zwykle daje ci link do wniosku."
+    ],
+    "items": [
+      "<strong>Zatwierdzenia księgi kasowej</strong>: na <cash>Kontach, Transakcjach, konkretnej transakcji, paragonie lub zaplanowanym wpisie</cash> oraz w <bank>uzgadnianiu banku</bank> dla wniosków o wyciąg i dopasowania.",
+      "<strong>Zatwierdzenia zobowiązań</strong>: na <suppliers>dostawcy albo rachunku</suppliers>.",
+      "<strong>Zatwierdzenia księgi głównej</strong>: w <ledger>Księdze głównej</ledger>.",
+      "Faktury, noty kredytowe, dowody, wysyłka PDF e-mailem, otrzymane płatności, alokacje, zwroty, spory, wystawca i serie numeracji: na <invoicing>stronie tego szkicu, dokumentu, płatności albo ustawienia wystawcy</invoicing>.",
+      "Własność ksiąg Xero: w sekcji <strong>Wnioski o własność</strong> w <strong>Apps</strong> › <strong>Xero</strong> › <strong>Przegląd</strong>."
+    ],
+    "after": [
+      "Otwórz wniosek i sprawdź kwoty, konta, daty, dostawcę lub klienta oraz pliki, które pokazuje. Wybierz <strong>Zatwierdź</strong>, aby go wykonać, albo <strong>Odrzuć</strong>. Wniosek pokazuje potem <strong>Zatwierdzone</strong> albo <strong>Odrzucone</strong>; wycofany lub zbyt długo czekający pokazuje <strong>Cancelled</strong> albo <strong>Wygasłe</strong>.",
+      "Zatwierdzenie wymaga tego samego uprawnienia do Finance, co samodzielne wykonanie tej czynności. Zatwierdzenie przelewu aktualizuje tylko księgę kasową i nie wysyła pieniędzy."
+    ]
+  },
+  "connectXero": {
+    "title": "Połącz Xero",
+    "text": [
+      "Xero jest opcjonalne: Finance w Nessie działa bez niego. Połącz je, gdy chcesz, aby agent pracował w twoich księgach Xero."
+    ],
+    "steps": [
+      "Otwórz <strong>Apps</strong> › <strong>Xero</strong> i wybierz <strong>Połącz</strong>.",
+      "Zaloguj się do Xero samodzielnie i wybierz organizację.",
+      "Otwórz agenta, który ma używać Xero, i w jego zakładce <strong>Narzędzia</strong> zezwól na narzędzia Xero, których potrzebuje."
+    ],
+    "after": [
+      "Narzędzia Xero czytają organizację, plan kont, stawki podatkowe, kontakty i rachunki dostawców. Mogą tworzyć kontakty, tworzyć i edytować szkice rachunków dostawców oraz dołączać plik do 10 MB do rachunku. Te narzędzia nie zatwierdzają ani nie płacą rachunków. Przy wspólnym połączeniu każda osoba loguje się własnym kontem Xero."
+    ]
+  },
+  "books": {
+    "title": "Wskaż, który zespół jest właścicielem ksiąg Xero",
+    "text": [
+      "Deklaracja własności rezerwuje dane sprzedażowe organizacji Xero dla jednego zespołu Nessie. Nie pozwala nikomu czytać ani zmieniać tych danych, a agenci nie potrzebują jej, by używać narzędzi Xero. Musisz mieć dla zespołu uprawnienia Finance books View i Admin; jeśli ich nie masz, strona oferuje <strong>Zasady dostępu</strong>."
+    ],
+    "steps": [
+      "Otwórz <strong>Apps</strong> › <strong>Xero</strong> › <strong>Przegląd</strong> i pod <strong>Własność ksiąg</strong> wybierz <strong>Połączenie</strong>.",
+      "Wybierz <strong>Sprawdź własność</strong> i sprawdź zespół, księgi Xero i połączenie.",
+      "Zaznacz <strong>Potwierdzam, że wszystkie istotne dane sprzedażowe w tych księgach Xero należą do tego zespołu Nessie.</strong> Wybierz <strong>Zapisz deklarację</strong>, a potem <strong>Potwierdź własność</strong>."
+    ],
+    "after": [
+      "Tylko jeden zespół Nessie w instalacji może mieć te same księgi Xero. <strong>Wycofaj deklarację</strong> ją kończy; historia zostaje zachowana."
+    ]
+  },
+  "cfo": {
+    "title": "Zajmij agenta CFO pracą",
+    "text": [
+      "<strong>CFO</strong> to wbudowany agent do księgowania. Odtwarza i prowadzi księgi firmy na podstawie prawdziwych zapisów, takich jak poczta, historia zamówień ze sklepu i system księgowy, który podłączysz. Nie jest księgowym ani doradcą podatkowym."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Agenci</strong> › <strong>Wbudowane</strong>, wybierz <strong>CFO</strong> i <strong>Otwórz rozmowę</strong>.",
+      "Napisz, której firmy, okresu, systemu księgowego i krajów dotyczy praca.",
+      "Odpowiedz, czy chcesz tylko szkice, które agent przygotuje do sprawdzenia, czy pełne przygotowanie zapisów, które dodatkowo wykona uzgodnione czynności księgowe.",
+      "Odpowiadaj na jego pytania na bieżąco. Zapisuje twoje decyzje w zbiorze zasad, żeby nie pytał dwa razy, i prowadzi rejestr każdego zakupu."
+    ],
+    "after": [
+      "CFO przed startem sprawdza aktualne przepisy dla twojego kraju i zapisuje swoje źródła. Przed użyciem swoich wyliczeń każe je przeliczyć drugiemu agentowi. Przed każdą płatnością pokazuje ci odbiorcę, kwotę, walutę, konto i cel, i czeka na twoją odpowiedź. To instrukcja, którą agent wykonuje, a nie blokada w oprogramowaniu, dlatego sprawdź, do czego ma dostęp. Nie loguje się jako ty i nie składa zeznań podatkowych: robisz to ty lub twój księgowy.",
+      "Aby dać mu stałe zasady, opublikuj dokument o nazwie <strong>finance.md</strong> w przestrzeni dokumentów, którą widzi twój zespół. <strong>finance.md</strong> w projekcie zastępuje ten z zespołu. Trzymaj go krótkim: ładowany jest tylko początek długiego pliku."
+    ]
+  },
+  "files": {
+    "title": "Zapytaj agenta o dane finansowe",
+    "text": [
+      "Agenci w Nessie, także CFO, nie mogą czytać ani zmieniać zapisów na stronach Finanse. Daj im plik."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Raporty</strong>, wybierz okres i kliknij <strong>Zastosuj okres</strong>.",
+      "W sekcji <strong>Eksport dla księgowego</strong> wybierz <strong>Zamroź eksport</strong>, a potem pobierz <strong>CSV</strong>.",
+      "Załącz plik w prywatnej rozmowie z agentem i zadaj pytanie, na przykład które rachunki są przeterminowane albo podsumowanie według dostawcy."
+    ],
+    "after": [
+      "Eksport obejmuje wybrany okres i wymienia sekcje, które pominął, więc napisz, o który okres ci chodzi. Każdy, kto może czytać rozmowę, może otworzyć plik."
+    ]
+  },
+  "programs": {
+    "title": "Używaj Finansów z podłączonego programu",
+    "text": [
+      "Połącz Claude, ChatGPT lub inny program tak, jak opisano w <connect>Podłączanie aplikacji do Nessie</connect>. Działa w jednym zespole naraz, jako ty."
+    ],
+    "terms": [
+      {
+        "term": "Czytanie Finanse",
+        "meaning": "Program może czytać księgę kasową, paragony, wyciągi bankowe, raporty, szkice faktur, faktury, noty korygujące i płatności, na które pozwalają twoje uprawnienia. Dane klientów wymagają też <strong>Czytanie Clients</strong>."
+      },
+      {
+        "term": "Przygotowywanie zapisów Finansów",
+        "meaning": "Może zapisywać paragony, dostawców, kategorie, zaplanowane wpisy, dopasowania, ustawienia raportów, eksporty i szkice faktur oraz przygotowywać prośby do twojego zatwierdzenia."
+      },
+      {
+        "term": "Zatwierdzanie za ciebie",
+        "meaning": "Może zatwierdzać lub odrzucać prośby w twoim imieniu, także prośby z Finansów. Wyłącz to, jeśli chcesz, by każdy zapis pieniężny zatwierdzał ty."
+      }
+    ],
+    "after": [
+      "Przy samych uprawnieniach Czytanie Finanse i Przygotowywanie zapisów Finansów następujące czynności zostają przy człowieku: rejestrowanie pieniędzy, księgowanie lub anulowanie paragonu, zatwierdzanie wyciągu, rachunki dostawców i ich płatności, wpisy w księdze głównej i zamknięcie okresu oraz wystawianie i wysyłanie faktur e-mailem. Program otwiera dla nich prośbę.",
+      "Asystent przeglądarki na stronie Finansów widzi tylko tytuł strony i nawigację Finansów, nie twoje zapisy."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Oczekuje",
+        "meaning": "Czeka na decyzję osoby."
+      },
+      {
+        "term": "Zatwierdzone",
+        "meaning": "Osoba się zgodziła i zmiana została wprowadzona."
+      },
+      {
+        "term": "Odrzucone",
+        "meaning": "Prośba została odrzucona; nic się nie zmieniło."
+      },
+      {
+        "term": "Wygasło",
+        "meaning": "Nikt nie podjął decyzji na czas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Zapisy finansowe należą do wybranego zespołu, a żadna prośba nie przechodzi do innego zespołu.",
+      "Nessie nie przenosi pieniędzy. Zapisanie płatności lub zatwierdzenie przelewu zmienia tylko księgi.",
+      "Sprawdź liczby, które wytworzy agent, zanim na nich polegasz lub je przekażesz dalej."
+    ]
+  }
+}

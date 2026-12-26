@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Kanalas — tai bendras kambarys temai, darbo daliai ar žmonių grupei. Tiesioginė žinutė — tai privatus pokalbis su vienu ar keliais žmonėmis. Agentai gali dalyvauti abiejuose, todėl atsakymas į klausimą lieka ten, kur jį mato jūsų komanda.",
+      "Šis puslapis aprašo komandos pokalbius. Darbas su agentu turi <agentChat>savo vadovą</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "text": [
+      "Atidarykite <strong>Kanalai</strong>. Šalia esantis meniu išvardija jūsų kambarius skiltyse <strong>Projektai</strong>, <strong>Bendri kanalai</strong> ir <strong>Tiesioginės žinutės</strong>. Kambariai, kuriuos pažymėjote žvaigždute, yra skiltyje <strong>Pažymėtas žvaigždute</strong>, o <strong>Gautieji</strong> talpina <strong>Gijas</strong> ir <strong>Neperskaitytus pranešimus</strong>."
+    ],
+    "items": [
+      "Norėdami pradėti kanalą, paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Kanalą</strong>, arba paspauskite <strong>Sukurti kanalą</strong> šalia <strong>Bendri kanalai</strong>.",
+      "Norėdami pradėti kanalą projekte, po tuo projektu pasirinkite <strong>Pridėti kanalą prie projekto</strong>.",
+      "Norėdami kam nors parašyti, paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Žinutė</strong>, arba paspauskite <strong>Pradėti naują pokalbį</strong> šalia <strong>Tiesioginės žinutės</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Turite būti prisijungę prie komandos, kurioje norite kalbėtis. Kanalai priklauso vienai komandai, todėl pakeitus komandą pasikeičia ir sąrašas.",
+      "<guests>Svečiai</guests> mato tik tuos kanalus, kurių projektams buvo pakviesti, ir savo tiesiogines žinutes. Svečias gali sukurti kanalą tik vienam iš savo projektų viduje."
+    ]
+  },
+  "createChannel": {
+    "title": "Sukurkite kanalą",
+    "steps": [
+      "Paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Kanalą</strong>. Atsidaro langas <strong>Sukurti kanalą</strong>.",
+      "Įveskite <strong>Pavadinimą</strong>. Naudokite mažąsias raides, skaičius ir brūkšnelius. Tarpai pakeičiami brūkšneliais.",
+      "Skiltyje <strong>Matomumą</strong> pasirinkite <strong>Viešas</strong> arba <strong>Apsaugotas</strong>.",
+      "Paspauskite <strong>Sukurti kanalą</strong>. Kanalas atsidaro, o jūs tampate jo pirmuoju nariu."
+    ],
+    "items": [
+      "<strong>Viešas.</strong> Visi jūsų komandos žmonės gali rasti kanalą, jį skaityti ir prie jo prisijungti.",
+      "<strong>Apsaugotas.</strong> Žmonės už kanalo ribų gali matyti jo pavadinimą ir paprašyti prisijungti. Jie negali skaityti jo žinučių, matyti aprašymo ar sužinoti, kas jame yra."
+    ],
+    "after": [
+      "Kanalo pavadinimas bendrų kanalų tarpe gali būti naudojamas tik vieną kartą, o kiekviename projekte — taip pat vieną kartą. Kiekvienoje komandoje jau yra #general ir #random."
+    ]
+  },
+  "join": {
+    "title": "Prisijunkite prie kanalo arba prašykite prieigos",
+    "text": [
+      "Kiekvienas viešas jūsų komandos kanalas išvardytas skiltyje <strong>Bendri kanalai</strong> arba savo projekte, nepriklausomai nuo to, ar prie jo prisijungėte. Pirmiausia galite jį paskaityti."
+    ],
+    "steps": [
+      "Atidarykite viešą kanalą.",
+      "Antraštėje paspauskite <strong>Prisijungti</strong>. Dabar galite rašyti kanale."
+    ],
+    "after": [
+      "Apsaugotas kanalas, į kurį neesate įtrauktas, rodo spynelę. Atidarykite jį ir paspauskite <strong>Prašyti prieigos</strong>. Bet kuris to kanalo narys gali paspausti <strong>Suteikti prieigą</strong>, o prašymas ir atsakymas įrašomi pokalbyje. Narys taip pat gali jus pridėti tiesiogiai."
+    ]
+  },
+  "write": {
+    "title": "Rašykite žinutes ir reaguokite į jas",
+    "steps": [
+      "Atidarykite kanalą ir rašykite žinutės lauke.",
+      "Norėdami siųsti, paspauskite Enter arba <strong>Siųsti žinutę</strong>. Shift ir Enter kartu pradeda naują eilutę."
+    ],
+    "items": [
+      "<strong>Paminėkite kitą žmogų.</strong> Įveskite @ ir pasirinkite žmogų ar agentą. Sąraše judėkite rodyklėmis aukštyn ir žemyn, pasirinkite Enter arba Tab, o uždarykite Escape. Žr. <mention>kas nutinka, kai jų nėra kanale</mention>.",
+      "<strong>Paminėkite kanalą.</strong> Įveskite # ir pasirinkite kanalą.",
+      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką.",
+      "<strong>Reaguokite.</strong> Ant žinutės paspauskite <strong>Pridėti emoji reakciją</strong>. Paspauskite reakciją po žinute, kad pridėtumėte savo arba ją atšauktumėte."
+    ],
+    "after": [
+      "Jei paminėtas agentas nėra kanale, jis neatsakys, kol nebus pridėtas. Nessie siūlo jį pridėti ir atsakyti."
+    ]
+  },
+  "change": {
+    "title": "Redaguokite arba ištrinkite žinutę",
+    "text": [
+      "Užveskite pelę ant žinutės, kad pamatytumėte jos veiksmus, arba jutiklinio ekrano atveju atidarykite jos meniu. Taip pat galite <strong>Kopijuoti žinutę</strong>, <strong>Kopijuoti nuorodą į žinutę</strong> ir, jei esate narys, <strong>Pažymėti kaip neperskaitytą</strong>."
+    ],
+    "steps": [
+      "Savo žinutėje paspauskite <strong>Redaguoti žinutę</strong>.",
+      "Pakeiskite tekstą ir paspauskite <strong>Išsaugoti</strong>. Žinutė pažymima kaip redaguota."
+    ],
+    "after": [
+      "Norėdami pašalinti savo žinutę, paspauskite <strong>Ištrinti žinutę</strong> ir patvirtinkite <strong>Ištrinti</strong>. Tai neatšaukiama, o pokalbyje matyti, kad žinutė ištrinta.",
+      "Pranešimų, kurie reikalauja patvirtinimo, atsakymų agentų kortelėse ir tyrimų kortelėse redaguoti negalima. Kanale, kuriame galima tik skaityti, redaguoti ar ištrinti pranešimus gali tik tie, kas gali skelbti pranešimus."
+    ]
+  },
+  "threads": {
+    "title": "Atsakykite gijoje",
+    "steps": [
+      "Ant žinutės paspauskite <strong>Atsakyti gijoje</strong>. Atsidaro skydelis <strong>Gija</strong>.",
+      "Parašykite atsakymą. Jei norite, kad jis matytųsi ir kanale, pažymėkite <strong>Taip pat siųsti į</strong> ir kanalo pavadinimą.",
+      "Išsiųskite atsakymą. Juosta po pirmąja žinute rodo, kiek yra atsakymų ir kada atėjo paskutinis."
+    ],
+    "items": [
+      "Giją sekate, kai joje parašėte pirmą žinutę, atsakėte ar buvote paminėti.",
+      "Norėdami matyti savo gijas kartu, atidarykite <strong>Gautieji</strong>, tada <strong>Gijos</strong>. Galite rodyti tik <strong>Tik neperskaitytas</strong>, paspausti <strong>Pažymėti viską kaip perskaityta</strong> arba <strong>Pažymėti kaip perskaitytą</strong> ir paspausti <strong>Atidaryti giją</strong>.",
+      "Gijos turi tik vieną lygį. Jei pirmoji žinutė ištrinama, atsakymai lieka, bet niekas nebegali pridėti naujų."
+    ]
+  },
+  "direct": {
+    "title": "Siųskite tiesioginę žinutę",
+    "steps": [
+      "Paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Žinutė</strong>. Atsidaro puslapis <strong>Nauja žinutė</strong>.",
+      "Lauke <strong>Kam</strong> ieškokite žmonių ar agentų ir pasirinkite juos.",
+      "Parašykite žinutę ir išsiųskite ją. Pokalbis atsiranda skiltyje <strong>Tiesioginės žinutės</strong>."
+    ],
+    "items": [
+      "Pasirinkite vieną žmogų pokalbiui dviese, kelis žmones grupei arba nieko pastabai sau.",
+      "Tiesioginės žinutės dalyviai lieka tie patys. Norėdami įtraukti daugiau žmonių, pradėkite kanalą.",
+      "Organizacijos savininkas ar administratorius gali pradėti pokalbį, į kurį sujungiami agentai ir kiti žmonės. Bet kas gali rašyti dviese bendrinamam agentui, kurį gali naudoti, arba savo asistentui.",
+      "Tiesioginės žinutės <strong>Išsami informacija</strong> turi <strong>Bendra</strong>, <strong>Žmonės</strong> ir <strong>Pranešimai</strong>. Norėdami jai duoti kitą pavadinimą, žr. <agentChat>darbas su agentais</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Pakeiskite kanalo nustatymus",
+    "text": [
+      "Paspauskite <strong>Išsami informacija</strong> kanalo antraštėje. Bet kuris kanalo narys gali keisti jo nustatymus, taip pat organizacijos savininkas ar administratorius. Visi kiti gali juos peržiūrėti. Pakeitimai išsaugomi iš karto."
+    ],
+    "steps": [
+      "Atidarykite <strong>Išsami informacija</strong> ir likite skirtuke <strong>Bendra</strong>.",
+      "Pakeiskite <strong>Pavadinimą</strong>, <strong>Temą</strong> ar <strong>Aprašymą</strong>, arba skiltyje <strong>Kas gali matyti</strong> pasirinkite, kas gali matyti kanalą."
+    ],
+    "items": [
+      "<strong>Žmonės.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą.",
+      "<strong>Agentai.</strong> Agentus prideda ir pašalina organizacijos savininkas ar administratorius. Nariai gali naudoti <strong>Pridėti mano asistentą</strong>. Privatus agentas negali prisijungti prie bendro kanalo, o kanale, kuriame galima tik skaityti, agentų nėra.",
+      "<strong>Pranešimai.</strong> Nariai gali paspausti <strong>Nutildyti šį pokalbį</strong>. Tada jūsų įrenginiai nebepraneša apie naujas žinutes, bet paminėjimai jūsų pranešimuose vis tiek pasirodo. Žr. <mute>nutildyti pokalbį</mute>.",
+      "<strong>Webhook.</strong> Leidžia kitai sistemai rašyti į kanalą. Žr. <webhooks>kanalo webhook</webhooks>."
+    ],
+    "after": [
+      "Skiltyje <strong>Archyvuoti arba ištrinti</strong> <strong>Archyvuoti</strong> paslepia kanalą sąraše, o <strong>Išarchyvuoti</strong> jį grąžina. Kol kanalas archyvuotas, kitas kanalas gali gauti tą patį pavadinimą, ir tada jo po tuo pavadinimu nebegalima atkurti. <strong>Ištrinti</strong> pašalina kanalą visiems jo nariams ir to atšaukti negalima."
+    ]
+  },
+  "announcements": {
+    "title": "Paskelbkite pranešimą, kurį žmonės turi patvirtinti",
+    "text": [
+      "Tai nustato organizacijos savininkas ar administratorius arba kanalo komandos savininkas ar administratorius skiltyje <strong>Išsami informacija</strong>, <strong>Bendra</strong>, <strong>Pranešimai</strong>."
+    ],
+    "steps": [
+      "Padarykite kanalą <strong>Viešas</strong> ir pašalinkite visus agentus, automatizavimus bei darbo eigas, kurie jį naudoja.",
+      "Įjunkite <strong>Narams tik skaitymui</strong>. Tik organizacijos ir komandos administratoriai dabar gali rašyti, prisijungę prie kanalo.",
+      "Parašykite pranešimą, pažymėkite <strong>Reikalauja patvirtinimo</strong> ir išsiųskite."
+    ],
+    "items": [
+      "<strong>Privalomi administratoriaus pranešimai</strong> išsiunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos ar organizacijos žmogui. Kanalo nutildymas jų neišjungia, o kanalas turi likti viešas.",
+      "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti.",
+      "Autorius ir kiti pranešimų administratoriai paspaudžia <strong>Peržiūrėti patvirtinimus</strong>, kad pamatytų, kas patvirtino, kas peržiūrėjo nepatvirtindamas ir kas dar nėra peržiūrėjęs.",
+      "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>."
+    ],
+    "after": [
+      "Žmonių, kurių prašoma patvirtinti, sąrašas fiksuojamas, kai skelbiate pranešimą, ir jūsų į jį neįtraukiama. Bendram kanalui tai yra organizacija, o projekto kanalui — komanda. Jiems nereikia prisijungti prie kanalo."
+    ]
+  },
+  "respond": {
+    "title": "Kaip agentai reaguoja",
+    "text": [
+      "Be jokių savų nustatymų kanalas veikia taip. Agentas, kurį paminėjate vardu, visada atsako. Žinutė, kurioje paminėti tik žmonės, agento atsakymo negauna. Kitoms žinutėms Nessie įvertina, ar agentas turi atsakyti, reaguoti ar likti nuošalyje. Agentų parašytos žinutės niekada nepradeda atsakymo. Kanale su keliais žmonėmis agentas atsako gijoje po jūsų žinute.",
+      "Tai galite pakeisti vienam kanalui. Kanalo nariai ir organizacijos savininkai bei administratoriai gali redaguoti šiuos nustatymus."
+    ],
+    "steps": [
+      "Atidarykite kanalą ir paspauskite <strong>Išsami informacija</strong>.",
+      "Pasirinkite <strong>Kaip agentai reaguoja</strong>.",
+      "Įjunkite <strong>Naudoti Jev šiame kanale</strong>. Jev padeda agentams nuspręsti, kada atsakyti, patvirtinti žinutę ar atlikti tolesnį darbą.",
+      "Įrašykite, kas svarbu, į <strong>Kanalo nurodymus</strong>.",
+      "Nustatykite <strong>Mažiausias patikimumas (%)</strong>. Žemiau šios ribos Nessie automatiškai nieko nedaro, nors agentas, kuriam kreipiatės, vis tiek gali atsakyti."
+    ],
+    "items": [
+      "<strong>Patvirtinimai.</strong> Pasirinkite <strong>Reakciją</strong> ir aprašykite <strong>Kada ją naudoti</strong>. <strong>Pridėti reakciją</strong> prideda dar vieną, iki 16.",
+      "<strong>Sprendimai ir tolesnis darbas.</strong> Paspauskite <strong>Pridėti sprendimą</strong>, iki 8. Suteikite jam <strong>Sprendimo pavadinimą</strong>, įrašykite <strong>Ką reikia nuspręsti?</strong> ir išvardykite nuo 2 iki 16 baigčių, kiekvienai — taisyklę <strong>Kada rinktis šią baigtį</strong>.",
+      "Kiekvienai baigčiai nustatykite <strong>Kitas veiksmas</strong> į <strong>Jokio tolesnio darbo</strong> arba paprašykite agento, ir aprašykite <strong>Darbą agentui</strong>. Bent viena kiekvieno sprendimo baigtis turi nieko nedaryti. Prieš prašydami agento, kanale jis turi būti."
+    ],
+    "after": [
+      "Nustatymai išsaugomi, kai juos keičiate. Išjungus Jev, jūsų pasirinkimai išsaugomi vėlesniam laikui. Tolesnis darbas vykdomas su prieiga žmogaus, kuris paskutinis išsaugojo nustatymus, patvirtinimai vis tiek galioja, o jam netekus prieigos darbas sustoja. Jūsų Asmeninis asistentas taip pat gali skaityti ir keisti šiuos nustatymus jūsų vardu."
+    ]
+  },
+  "automations": {
+    "title": "Peržiūrėkite kanalo automatizavimus",
+    "steps": [
+      "Atidarykite kanalą ir paspauskite <strong>Išsami informacija</strong>.",
+      "Pasirinkite <strong>Automatizavimas</strong>. Kiekvienas kanale įdiegtas darbo eigos automatizavimas išvardytas su savo būsena ir paskutiniu paleidimu."
+    ],
+    "items": [
+      "<strong>Paleisti dabar</strong> pradeda darbo eigą, kuri yra <strong>Aktyvi</strong>.",
+      "Organizacijos savininkai ir administratoriai gali paspausti <strong>Pristabdyti</strong> arba <strong>Tęsti</strong>.",
+      "<strong>Atvira</strong> parodo darbo eigą. Žr. <workflows>darbo eigos</workflows>, kad sukurtumėte vieną."
+    ]
+  },
+  "search": {
+    "title": "Ieškokite kanale",
+    "steps": [
+      "Kanalo antraštėje paspauskite <strong>Ieškoti žinučių</strong>.",
+      "Rašykite lauke <strong>Ieškoti žinučių šiame kanale</strong>. Kiekviename rezultate matote autorių, laiką ir žinutės dalį.",
+      "Paspauskite rezultatą, kad pereitumėte prie jo. Paspauskite Escape, kad uždarytumėte paiešką."
+    ]
+  },
+  "star": {
+    "title": "Laikykite kanalą po ranka",
+    "steps": [
+      "Atidarykite kanalą ir antraštėje paspauskite <strong>Pridėti į mėgstamus</strong>. Jis perkeliamas į <strong>Pažymėtas žvaigždute</strong> meniu.",
+      "Norėdami jį vėl pašalinti, paspauskite <strong>Pašalinti iš mėgstamų</strong>."
+    ],
+    "after": [
+      "Žvaigždutės priklauso jums ir komandai, kurioje esate."
+    ]
+  },
+  "reminders": {
+    "title": "Patikrinkite agento tolesnių veiksmų priminimus",
+    "text": [
+      "Agentas gali planuoti grįžti prie pokalbio. Kai tiesioginėje žinutėje arba kanale, prie kurio prisijungėte, laukia priminimas, antraštėje rodomi <strong>Tolesnių veiksmų priminimai</strong>."
+    ],
+    "steps": [
+      "Paspauskite <strong>Tolesnių veiksmų priminimai</strong>. Atsidaro <strong>Išsami informacija</strong> su sąrašu.",
+      "Perskaitykite pastabą ir laiką, kada ji turi būti įvykdyta.",
+      "Priminimui, kurio nebenorite, paspauskite <strong>Atšaukti</strong>. Priminimas, kuris jau prasidėjo, gali nesustoti."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Kanalas",
+        "meaning": "Pavadintas kambarys, kurį bendrai naudoja žmonės ir agentai."
+      },
+      {
+        "term": "Projekto kanalas",
+        "meaning": "Kanalas, priklausantis vienam projektui."
+      },
+      {
+        "term": "Viešas",
+        "meaning": "Bet kas jūsų komandoje gali jį rasti, skaityti ir prie jo prisijungti."
+      },
+      {
+        "term": "Apsaugotas",
+        "meaning": "Skaityti gali tik nariai. Kiti komandos žmonės gali matyti jo pavadinimą ir prašyti prisijungti."
+      },
+      {
+        "term": "Gija",
+        "meaning": "Vienos žinutės atsakymai, laikomi šalia jos."
+      },
+      {
+        "term": "Tiesioginė žinutė",
+        "meaning": "Privatus pokalbis tarp nustatyto žmonių ir agentų rinkinio."
+      },
+      {
+        "term": "Paminėjimas",
+        "meaning": "Vardas su @ žinutėje, kuris atkreipia to žmogaus ar agento dėmesį."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Žiniatinklio programoje nėra mygtuko, kuriuo patys galėtumėte palikti kanalą. Paprašykite nario, organizacijos savininko ar administratoriaus jus pašalinti. iPhone ir Android programėlės siūlo <strong>Palikti kanalą</strong>.",
+      "Kanalai, kuriuose galima tik skaityti, tai nurodo virš žinutės lauko. Prisijungus prie tokio kanalo, narys juose vis tiek negali rašyti.",
+      "Norėdami paskambinti žmonėms pokalbyje, žr. <calls>skambučiai</calls>.",
+      "Norėdami pasirinkti, kaip apie žinutes jums pranešama, žr. <notifications>pranešimų nuostatos</notifications>."
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Avstämningen visar att din kassabok och banken stämmer överens. Du importerar ett kontoutdrag, matchar varje rad mot en registrerad post och stänger perioden. Du kan också ansluta en bank för att se dess saldon och senaste transaktioner."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Ekonomi</strong> › <strong>Bankavstämning</strong>, med flikarna <strong>Omatchade rader</strong>, <strong>Matchade rader</strong> och <strong>Kontoutdrag</strong>.",
+      "Från ett konto under <strong>Ekonomi</strong> › <strong>Konton</strong> väljer du <strong>Bankavstämning</strong>.",
+      "<strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Bankanslutningar</strong>, eller knappen <strong>Bankanslutningar</strong> under <strong>Konton</strong> och <strong>Bankavstämning</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Lägg till kontot i <financeCash>kassaboken</financeCash>. Matchning, import och bankanslutning kräver rollen <strong>Bokförare</strong>. En läsare kan bara titta. Har ditt team fler än ett företag visar sidorna standardföretaget."
+    ]
+  },
+  "connect": {
+    "title": "Anslut en bank för att se dess saldon",
+    "text": [
+      "En anslutning är skrivskyddad. Den lägger inte till poster i din kassabok eller rader i ett kontoutdrag, så du stämmer ändå av med en importerad fil."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Bankanslutningar</strong>.",
+      "Välj <strong>Lägg till din första bankanslutning</strong> eller <strong>Lägg till bankanslutning</strong>.",
+      "Använd <strong>Sök länder eller banker</strong>, eller välj ett land eller <strong>Alla banker</strong>, och välj din bank.",
+      "Godkänn skrivskyddad åtkomst i finAPI. När du kommer tillbaka visar tabellen <strong>Bank</strong>, <strong>Anslutna konton</strong> och <strong>Status</strong>.",
+      "Öppna anslutningen för att se senaste transaktioner, upp till 100 från de senaste 30 dagarna. Välj <strong>Uppdatera bankdata</strong> för att hämta nya."
+    ],
+    "after": [
+      "Statusarna är <strong>Väntar på bankens samtycke</strong>, <strong>Samtyckeslänken har gått ut</strong>, <strong>Kontrollerar bankens samtycke</strong>, <strong>Ansluten</strong> och <strong>Kopplar från</strong>. Personen som startade en anslutning kan använda <strong>Fortsätt hos banken</strong> eller <strong>Kontrollera anslutningen</strong> för att slutföra den.",
+      "<strong>Koppla från</strong> stoppar åtkomsten och tar bort de sparade saldona och transaktionerna från ditt team. Det kräver en separat behörighet som rollen Bokförare inte har.",
+      "Där bankanslutningar inte är inställda på din installation säger Ekonomi att leverantören inte är tillgänglig."
+    ]
+  },
+  "import": {
+    "title": "Importera ett kontoutdrag",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> och välj <strong>Importera kontoutdrag</strong>.",
+      "Välj <strong>Konto</strong> och skriv in <strong>Kontoutdragets slutdatum</strong> och <strong>Bankens utgående saldo</strong>.",
+      "Lägg till <strong>CSV-fil för kontoutdraget</strong>, eller välj <strong>Klistra in CSV i stället</strong>. Filen får vara upp till 512 KB och 1 000 rader, sparad som UTF-8.",
+      "Välj <strong>Granska import</strong>. Varje rad markeras <strong>Ny rad</strong> eller <strong>Redan sparad</strong>, och fel listas. Rätta filen och granska igen vid behov.",
+      "Välj <strong>Importera kontoutdrag</strong>. De nya raderna visas under <strong>Omatchade rader</strong>."
+    ],
+    "after": [
+      "Kolumnerna är <code>reference,date,description,amount</code>, med datum som <code>YYYY-MM-DD</code> och decimalpunkt i beloppen. Pengar in är positiva och pengar ut är negativa.",
+      "För en period utan aktivitet laddar du upp en fil med bara kolumnrubrikerna. Använd ett slutdatum i den öppna period som ännu inte har ett kontoutdrag för kontot, och det föregående kontoutdragets utgående saldo, eller kontots ingående saldo för det första kontoutdraget.",
+      "Om samma fil redan är sparad väljer du <strong>Visa kontoutdrag</strong>."
+    ]
+  },
+  "match": {
+    "title": "Matcha kontoutdragets rader",
+    "steps": [
+      "Öppna en rad under <strong>Omatchade rader</strong>. <strong>Berättigade transaktioner</strong> är poster på samma konto med samma belopp med tecken.",
+      "Välj posten och välj <strong>Matcha transaktion</strong> i fönstret som öppnas.",
+      "Om en rad täcker flera poster, till exempel en överföring och dess avgift, väljer du <strong>Kombinera transaktioner</strong>. Välj två eller fler omatchade poster som summerar exakt till raden.",
+      "Välj <strong>Matcha valda transaktioner</strong> och bekräfta. Raden flyttas till <strong>Matchade rader</strong>."
+    ],
+    "after": [
+      "Om ingenting passar väljer du <strong>Öppna Transaktioner</strong> och registrerar posten först. För att ångra en matchning öppnar du raden och väljer <strong>Ta bort matchning</strong>. I ett stängt kontoutdrag måste du öppna det igen först."
+    ]
+  },
+  "close": {
+    "title": "Stäng ett kontoutdrag",
+    "steps": [
+      "Öppna fliken <strong>Kontoutdrag</strong> och välj kontoutdraget. Det visar <strong>Bokfört saldo</strong>, <strong>Differens</strong> och vad som fortfarande är omatchat.",
+      "Använd <strong>Granska omatchade rader</strong> för att ta hand om det som återstår.",
+      "När varje rad och varje transaktion fram till slutdatumet är matchad och differensen är noll väljer du <strong>Stäng kontoutdrag</strong>. Statusen ändras från <strong>Öppen</strong> till <strong>Stängd</strong>."
+    ],
+    "after": [
+      "Om slutdatumet eller utgående saldo är fel väljer du <strong>Rätta kontoutdragets uppgifter</strong> och anger en <strong>Orsak</strong>. <strong>Ladda ned originalets CSV</strong> ger dig filen du importerade."
+    ]
+  },
+  "reopen": {
+    "title": "Öppna ett stängt kontoutdrag igen",
+    "steps": [
+      "Öppna det senaste stängda kontoutdraget för kontot. Öppna eventuella senare först.",
+      "Välj <strong>Öppna kontoutdraget igen</strong>, skriv in en <strong>Orsak</strong> och bekräfta. Du kan nu ändra matchningar och poster i den perioden.",
+      "Stäng kontoutdraget igen när det stämmer."
+    ],
+    "after": [
+      "<strong>Kontoutdragets historik</strong> sparar vad som ändrades."
+    ]
+  },
+  "history": {
+    "title": "Se vem som ändrade en matchning",
+    "steps": [
+      "Öppna raden på kontoutdraget.",
+      "Öppna <strong>Matchningshistorik</strong>. Den visar <strong>Före</strong> och <strong>Efter</strong> för varje ändring, användar-ID och tidpunkten.",
+      "Välj <strong>Visa transaktion</strong> för att öppna en post."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Kontoutdragsrad",
+        "meaning": "En rad från bankens fil."
+      },
+      {
+        "term": "Matchad",
+        "meaning": "Raden är kopplad till en eller flera poster i kassaboken."
+      },
+      {
+        "term": "Bokfört saldo",
+        "meaning": "Saldot din kassabok visar på kontoutdragets slutdatum."
+      },
+      {
+        "term": "Differens",
+        "meaning": "Skillnaden mellan bankens utgående saldo och det bokförda saldot."
+      },
+      {
+        "term": "Stängd",
+        "meaning": "Perioden är klar. Dess matchningar är låsta tills kontoutdraget öppnas igen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "När ett program eller en agent begär en ändring av en matchning eller ett kontoutdrag godkänner en person den. Se <financeAgents>Xero, agenter och godkännanden</financeAgents>."
+    ]
+  }
+}

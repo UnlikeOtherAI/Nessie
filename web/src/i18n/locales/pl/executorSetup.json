@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Wersja wiersza poleceń z kodu źródłowego",
     "heading": "macOS",
-    "body": "Wymaga Apple silicon i macOS 15 lub nowszego. Otwórz DMG, przeciągnij Nessie Computer do Aplikacji i uruchom. Gdy pojawi się prośba, zezwól na usługę pomocniczą w tle w Ustawieniach systemowych."
+    "body": "Wymaga Apple silicon i macOS 15 lub nowszego. Otwórz plik DMG, przeciągnij Nessie Computer do Applications, a potem go otwórz. Gdy system o to poprosi, zezwól jego pomocniczemu procesowi w tle w Ustawieniach systemowych. Aplikacja nie obsługuje Maców z procesorem Intel. Na Macu z Intelem i macOS 12 lub nowszym możesz zbudować wiersz poleceń ze źródeł, korzystając z linku poniżej; praca wymagająca maszyny wirtualnej z piaskownicą musi działać na innym komputerze."
   },
   "windows": {
     "heading": "Nessie Computer dla Windows",
@@ -27,7 +27,7 @@
       "Wprowadź kod i wybierz <strong>Kontynuuj</strong>. Sprawdź nazwę komputera i wybraną drużynę, a następnie wybierz <strong>Połącz</strong>. Kod działa raz i wygasa po dziesięciu minutach. Jeśli wyga, wybierz <strong>Uzyskaj nowy kod</strong> w Nessie Computer.",
       "Zostaw Nessie Computer otwarte i urządzenie aktywne, podczas gdy Nessie testuje połączenie. Gdy zobaczysz <strong>Komputer połączony</strong>, przejrzyj pokazane foldery i programy."
     ],
-    "desktop": "W Nessie Desktop na Windows lub Linux, jeśli zakładka instalacji oferuje <strong>Połącz ten komputer</strong>, wybierz ją, aby połączyć urządzenie, którego używasz."
+    "desktop": "W Nessie Desktop na Windowsie, jeśli karta instalacji pokazuje <strong>Połącz ten komputer</strong>, wybierz ją, aby połączyć komputer, z którego korzystasz."
   },
   "startupHeading": "Uruchamianie, status i aktualizacje",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problem",
         "meaning": "Otwórz Nessie Computer na dotkniętej maszynie i przeczytaj wiadomość dla tego zespołu. Jeśli lokalna zmiana ustawień nie powiodła się, użyj <strong>Try again</strong>, gdy zostanie wyświetlone."
+      },
+      {
+        "term": "Kończenie",
+        "meaning": "Kończy pracę, którą ma, i nie przyjmuje nic nowego."
+      },
+      {
+        "term": "Jeszcze nie połączony",
+        "meaning": "Nessie Computer na nim nie kontaktował się od chwili dodania. Zostaw tam aplikację otwartą; ta strona aktualizuje się sama."
       }
     ],
     "after": [
       "Jeśli dodasz zespół, który jest już połączony, Nessie Computer otwiera jego istniejące połączenie i zachowuje jego uprawnienia. Jeśli anulujesz parowanie podczas offline, możesz zamknąć dialog. Anulowanie kończy się, gdy połączenie powróci."
     ]
   },
-  "startup": "Na Macu i Windows używaj <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, jeśli chcesz, aby uruchamiał się przy logowaniu. <strong>Restart a team if it stops</strong> restartuje przerwane połączenie. Zespół, który wstrzymujesz, pozostaje wstrzymany do momentu wznowienia."
+  "startup": "Na Macu i Windows używaj <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, jeśli chcesz, aby uruchamiał się przy logowaniu. <strong>Restart a team if it stops</strong> restartuje przerwane połączenie. Zespół, który wstrzymujesz, pozostaje wstrzymany do momentu wznowienia.",
+  "share": {
+    "title": "Udostępnij komputer podczas podłączania",
+    "text": [
+      "Po <strong>Komputer połączony</strong> wybierz <strong>Kontynuuj</strong>. Kolejny krok pyta, czy udostępnić komputer zespołowi. Na razie może z niego korzystać tylko ty."
+    ],
+    "steps": [
+      "Aby cały zespół mógł z niego korzystać, włącz <strong>Wszyscy w</strong> i nazwę swojego zespołu.",
+      "Albo w sekcji <strong>Albo wskaż osoby</strong> dodaj osoby, które mają z niego korzystać. Każda z nich dostaje <strong>Może używać</strong>.",
+      "Wybierz <strong>Zapisz i wybierz agentów</strong>. Nessie zapisuje udostępnienie i otwiera zakładkę <strong>Agenci</strong> komputera, gdzie wybierasz, którzy agenci mogą z niego korzystać.",
+      "Aby zachować go dla siebie, wybierz <strong>Tylko ja na razie</strong>. Otwiera się strona komputera."
+    ],
+    "after": [
+      "Możesz to zmienić później w zakładce <strong>Osoby</strong> komputera. Jeśli udostępnienia nie da się zapisać, krok o tym informuje i możesz spróbować ponownie albo udostępnić go później ze strony komputera."
+    ]
+  }
 }

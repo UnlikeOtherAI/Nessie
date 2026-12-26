@@ -1,0 +1,192 @@
+{
+  "intro": "A DeepWater egy kérdést kutat a nyilvános weben, és forrásaival együtt jelentést ír. Akkor használja, ha egy kérdés több olvasást igényel, mint egy gyors válasz egy beszélgetésben. A kutatás megkezdése előtt megegyezik abban, mit vizsgáljon, a jelentés pedig a Dokumentumokban mentődik.",
+  "sections": {
+    "find": {
+      "title": "Hol találja",
+      "items": [
+        "Egy beszélgetésben vagy egy válaszszálban nyomja meg az üzenetmező mellett lévő <strong>Kutatás a DeepWaterrel</strong> gombot. Amit beírt, az lesz a kérdés, az eredmény pedig visszakerül abba a beszélgetésbe.",
+        "Nyissa meg a <strong>Dokumentumok</strong> menüpontot, és válassza a <strong>Kutatás</strong> lehetőséget, hogy lássa az összes kutatást, amelyet láthat, a legújabbal kezdve. Itt az <strong>Új kutatás</strong> az eredményt a <assistant>személyi asszisztens</assistant> beszélgetésébe küldi. A <strong>Kutatás</strong> bejegyzés akkor jelenik meg, ha a DeepWater be van kapcsolva a csapatához.",
+        "A telefonos alkalmazásokban nyissa meg az üzenethez adható dolgok menüjét, és válassza a <strong>Kutatás a DeepWaterrel</strong> lehetőséget, vagy nyissa meg a <strong>Dokumentumok</strong> menüt, és válassza a <strong>Kutatás</strong> lehetőséget."
+      ],
+      "after": [
+        "Egy csapat vendégeinek nincs Kutatás gombjuk."
+      ]
+    },
+    "before": {
+      "title": "Mielőtt elkezdené",
+      "text": [
+        "A DeepWater ki van kapcsolva, amíg a csapat tulajdonosa vagy rendszergazdája be nem kapcsolja a csapatnak. Ha ki van kapcsolva vagy frissítésre szorul, a Kutatás gomb attól még megnyílik, és ezt jelzi."
+      ],
+      "steps": [
+        "Nyissa meg az <strong>Apps</strong> menüpontot, és válassza a <strong>DeepWater-kutatás</strong> lehetőséget.",
+        "Nyomja meg a <strong>DeepWater bekapcsolása</strong> gombot. Ha a csapatnak már van régebbi verziója, nyomja meg a <strong>DeepWater frissítése</strong> gombot."
+      ],
+      "after": [
+        "Ha az oldal azt írja, hogy a DeepWater nincs beállítva ezen a Nessie-kiszolgálón, azt a személynek kell befejeznie, aki a kiszolgálót üzemelteti. Ha a Nessie azt írja, hogy a bejelentkezése nincs összekapcsolva, nyomja meg a <strong>Jelentkezzen be újra</strong> gombot, és használja a szervezeti fiókját.",
+        "A <strong>DeepWater kikapcsolása</strong> megakadályozza, hogy a csapat bárki kutatást indítson, és eltávolítja az ügynökök kutatási eszközeit. A kész jelentések a Dokumentumokban maradnak. Amíg egy kutatás még nyitott, a DeepWater nem kapcsolható ki és nem frissíthető: hagyja befejeződni, vagy szakítsa meg."
+      ]
+    },
+    "brief": {
+      "title": "A feladat egyeztetése",
+      "steps": [
+        "Nyomja meg a Kutatás gombot, vagy az <strong>Új kutatás</strong> gombot.",
+        "A <strong>Mit szeretne kutatni?</strong> alatt írja le a kérdését. A <strong>Háttér</strong> alatt megadhatja, kinek szól a jelentés, mit tud már, és mit hagyjon ki.",
+        "Nyomja meg a <strong>Tervezés a DeepWaterrel</strong> gombot. A kutatástervező kérdésekkel és egy első tervvel válaszol.",
+        "Válaszoljon a válaszmezőben, és nyomja meg a <strong>Küldés</strong> gombot, vagy a Ctrl+Enter billentyűket (⌘+Enter Macen). A <strong>Más megközelítés javaslata</strong> lehetőséggel másik tervet kérhet a tervezőtől.",
+        "Ellenőrizze a pilléreket és a beállításokat, majd indítsa el a kutatást."
+      ],
+      "after": [
+        "Addig nem kutat semmit, amíg el nem indítja. Egy el nem indított feladat csak az Ön számára látható. A kérdés 3 és 20 000 karakter közötti lehet, a háttér pedig legfeljebb 50 000 karakter. Ha a szövege jelszót vagy kulcsot tartalmaz, a Nessie kéri, hogy távolítsa el."
+      ]
+    },
+    "pillars": {
+      "title": "Pillérek szerkesztése",
+      "text": [
+        "A pillérek azok a részek, amelyeket a kutatás lefed a kérdésből. Mindegyikből a jelentés egy fejezete lesz."
+      ],
+      "items": [
+        "Kattintson egy pillérre, hogy átírja.",
+        "A nyilakkal mozgathatja a pillért felfelé vagy lefelé, a kereszttel pedig eltávolíthatja.",
+        "Az <strong>Pillér hozzáadása</strong> gombbal írhat sajátot. Egy feladat legfeljebb 60 pillért tartalmazhat, mindegyik 500 karakter alatt.",
+        "A módosításai a következő válaszával vagy az indításkor kerülnek el. Addig <strong>Még nincs elküldve</strong> jelölést kapnak, az <strong>Visszavonás</strong> gomb pedig visszavonja őket."
+      ],
+      "after": [
+        "A <strong>Kutatási tervek összehasonlítása</strong> az <strong>Egyetlen fejezetes tanulmány</strong> és egy <strong>Alternatív dátumtartomány</strong> mellé a <strong>Munkaterv</strong> lapot állítja. Válasszon egyet a szerkesztéséhez."
+      ]
+    },
+    "settings": {
+      "title": "Mélység, hossz és nyelv kiválasztása",
+      "text": [
+        "A tervező javasolja az egyes beállításokat. Ha Ön módosít egy beállítást, az <strong>A te döntésed</strong> jelölést kap; a <strong>Hagyja, hogy a DeepWater válasszon</strong> visszaadja neki. A tervező még módosíthatja az Ön választását, és megmagyarázza, miért."
+      ],
+      "terms": [
+        {
+          "term": "Mennyire alapos",
+          "meaning": "Mennyi kutatás történik: <strong>Világos</strong> (gyors tájékozódás), <strong>Standard</strong> (kiegyensúlyozott lefedettség a legtöbb kérdéshez), <strong>Mély</strong> (szélesebb olvasás és több ellenőrzés) vagy <strong>Nehéz</strong> (a legszélesebb kutatás)."
+        },
+        {
+          "term": "Jelentés részletessége",
+          "meaning": "Mennyit mond el minden fejezet: <strong>Rövid</strong>, <strong>Standard</strong>, <strong>Részletes</strong>, <strong>Kimerítő</strong> vagy <strong>Értekezés</strong>. Az értekezés hosszabb szerkesztést és a bizonyítékok átnézését adja hozzá, ezért tovább tarthat. Nincs rögzített hossza."
+        },
+        {
+          "term": "Jelentés nyelve",
+          "meaning": "Az a nyelv, amelyen a jelentés íródik."
+        },
+        {
+          "term": "Forrásnyelvek",
+          "meaning": "A <strong>Speciális beállítások</strong> alatt. Az angol forrásokban mindig keresnek; adjon hozzá más nyelveket is, amelyeken szintén keressen. Ez nem változtatja meg a jelentés nyelvét."
+        },
+        {
+          "term": "Forráskeresés",
+          "meaning": "A <strong>Speciális beállítások</strong> alatt. <strong>Standard</strong>, vagy <strong>Prémium</strong>, amely minden keresésnél több találatot olvas el."
+        },
+        {
+          "term": "Forrásokból",
+          "meaning": "A <strong>Speciális beállítások</strong> alatt. Mennyire frissek legyenek a források: <strong>Bármikor</strong>, vagy az elmúlt nap, hét, hónap vagy év."
+        },
+        {
+          "term": "Írási stílus",
+          "meaning": "A <strong>Speciális beállítások</strong> alatt. <strong>Standard</strong>, <strong>Tudományos</strong>, <strong>Irodalmi</strong>, <strong>Heti hírek</strong>, <strong>Egyszerű</strong>, <strong>Elbeszélő</strong>, <strong>Magyarázó</strong> vagy <strong>Vezetői</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "A kutatás indítása",
+      "steps": [
+        "A <strong>Jelentés formátuma</strong> alatt válassza a <strong>Teljes jelentés</strong> vagy a <strong>Csak összefoglaló</strong> lehetőséget. A csak összefoglaló nem írja meg a végleges jelentést.",
+        "Hagyja kikapcsolva a <strong>Közzététel a research.deepwater.live oldalon</strong> beállítást, hacsak nem szeretné, hogy a hivatkozással rendelkező bárki olvashassa a kész jelentést.",
+        "Nyomja meg a <strong>Teljes jelentés indítása</strong> vagy az <strong>Összefoglaló indítása</strong> gombot."
+      ],
+      "after": [
+        "Az indítás addig nem elérhető, amíg a tervező válaszol, vagy a feladatnak nincs pillére; a gomb alatti sor megmondja, miért. A Nessie nem mutat árat a kutatásra. Ha a szervezetének nincs elég kerete, ezt egy üzenet jelzi."
+      ]
+    },
+    "follow": {
+      "title": "A haladás követése",
+      "text": [
+        "A beszélgetésben megjelenik egy kutatási kártya, amely a munka előrehaladtával frissül, így elhagyhatja az oldalt. Megmutatja a szakaszokat, az eddig talált forrásokat és azt, mióta fut a kutatás. A <strong>Feladat megtekintése</strong> gombbal megnézheti, mi lett megegyezve.",
+        "Ha az összefoglaló a teljes jelentés előtt elkészül, nyomja meg az <strong>Összefoglaló megnyitása</strong> gombot, miközben a többi folytatódik. Amikor a kutatás befejeződik, a Nessie a kártya alatt válaszol, és értesítést küld."
+      ]
+    },
+    "read": {
+      "title": "A jelentés olvasása és a források ellenőrzése",
+      "steps": [
+        "Nyomja meg a <strong>Teljes jelentés megnyitása a Dokumentumokban</strong> gombot. Csak összefoglalót tartalmazó kutatásnál nyissa meg az összefoglalót.",
+        "Számítógépen vigye az egeret egy bekezdés fölé, hogy lássa a forrásait a jelentés mellett, és kattintson, hogy ott tartsa azokat. Telefonon vagy keskeny ablakban koppintson egy bekezdésre vagy egy hivatkozási számra.",
+        "Nyissa meg a forrás címét, hogy ellenőrizze, mit mond. A jelentés fölött lévő <strong>Keres</strong> számmal együtt mindet felsorolja."
+      ],
+      "after": [
+        "Egy projekt csatornájában indított jelentés a projekt <documents>Dokumentumai</documents> között mentődik. Egy közvetlen üzenetben, a személyi asszisztenssel vagy a <strong>Dokumentumok</strong> → <strong>Kutatás</strong> menüből indított jelentés a <strong>Saját dokumentumok</strong> közé kerül."
+      ]
+    },
+    "download": {
+      "title": "A jelentés letöltése vagy másolása",
+      "text": [
+        "A kutatási kártya, a <strong>Kutatás</strong> alatti sora és az eredményt bejelentő válasz ugyanazokat a gombokat kínálja."
+      ],
+      "items": [
+        "A <strong>Jelentés letöltése (.md)</strong> vagy az <strong>Összefoglaló letöltése (.md)</strong> úgy menti a szöveget, ahogy a DeepWater írta.",
+        "A <strong>Források letöltése (.csv)</strong> a források listáját táblázatfájlként menti.",
+        "A <strong>Markdown másolása</strong> a jelentést másolja. Ha a böngészője nem engedi, a szöveg kijelölve jelenik meg, hogy Ön másolhassa.",
+        "A <strong>Megnyitás a research.deepwater.live oldalon</strong> akkor jelenik meg, ha közzétette a jelentést."
+      ]
+    },
+    "retry": {
+      "title": "Ha egy eredmény nincs mentve, vagy egy kutatás nem fejeződik be",
+      "items": [
+        "Ha a jelentés elkészült, de nem sikerült a Dokumentumokba menteni, a kártya megmondja, miért. Nyomja meg az <strong>Importálás újrapróbálása</strong> gombot. Ez a meglévő eredményt menti, és nem ismétli meg a kutatást. Ezt csak az tudja megtenni, aki a kutatást kérte.",
+        "Ha a kutatáshoz adott engedély már nem érvényes, nyomja meg a <strong>Új kutatás</strong> gombot, és egyezzen meg egy új összefoglalóban.",
+        "Ha egy kutatásnál a <strong>Didn’t finish</strong> felirat látszik, nyomja meg a <strong>Start again</strong> gombot, hogy ugyanazzal a kérdéssel új összefoglalót nyisson."
+      ]
+    },
+    "cancel": {
+      "title": "Kutatás visszavonása",
+      "steps": [
+        "Nyissa meg a kutatást a <strong>Összefoglaló megtekintése</strong> vagy a <strong>Continue the brief</strong> gombbal.",
+        "Ha még nem indult el, nyomja meg a <strong>Discard brief</strong> gombot. Ha már fut, nyomja meg a <strong>Cancel research</strong> gombot.",
+        "Erősítse meg a <strong>Discard</strong> vagy a <strong>Stop research</strong> gombbal."
+      ],
+      "after": [
+        "A leállítás eltart egy kis ideig, a kártya pedig a <strong>Cancelled</strong> feliratot mutatja, amint megtörtént. A leállított kutatást nem lehet folytatni. Egy csapattulajdonos vagy adminisztrátor is visszavonhat egy nyitott kutatást a DeepWater oldalon, a <strong>Apps</strong> alatt, ha az akadályoz ott egy módosítást."
+      ]
+    },
+    "words": {
+      "title": "A szavak jelentése",
+      "terms": [
+        {
+          "term": "Összefoglaló egyeztetése",
+          "meaning": "Ön vagy egy ügynök, valamint a tervező még egyeztetik, mit kell kutatni."
+        },
+        {
+          "term": "Indítás és kutatás",
+          "meaning": "A kutatás elindult és fut. Futás közben a címke megnevezheti az aktuális szakaszt, például a <strong>Searching</strong> feliratot."
+        },
+        {
+          "term": "Beállítás, Keresés, Kutatás, Összefoglaló összeállítása, Végleges jelentés összeállítása",
+          "meaning": "A futó kutatás szakaszai. Mindegyik lehet várakozó, folyamatban lévő, befejezett, sikertelen, leállított vagy kihagyott."
+        },
+        {
+          "term": "Befejezett",
+          "meaning": "Az eredmény kész."
+        },
+        {
+          "term": "Didn’t finish",
+          "meaning": "A kutatás befejezés nélkül ért véget."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Valaki leállította."
+        }
+      ]
+    },
+    "good": {
+      "title": "Jó tudni",
+      "items": [
+        "Az ügynök, amelynek megadta a DeepWater-t, egyeztetheti Önnel az összefoglalót, és elindíthatja a kutatást. A kutatás csak azoknak látható, akik a beszélgetést is látják, és nem tehető közzé. Megtekintheti az összefoglalót, és visszavonhatja a kutatást.",
+        "Miután a kutatás elindult, a beszélgetés többi résztvevője csak akkor követheti, ha láthatja azokat az anyagokat, amelyekből készült. Aki nem láthatja, azt látja, hogy a kutatás el van rejtve.",
+        "Minden csapatnak saját kutatásai vannak. Csapatváltáskor az adott csapat kutatásai jelennek meg.",
+        "A jelentés abból készül, amit a DeepWater talált. Mielőtt bármit tesz a jelentés alapján, ellenőrizze a forrásokat."
+      ]
+    }
+  }
+}

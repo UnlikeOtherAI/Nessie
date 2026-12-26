@@ -1,10 +1,12 @@
 import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { EmailMediaError, hasEmailBodyMedia } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate,
   OutboxListQuery, OutboxSendAllInput, OutboxSendAllResult } from '@nessie/schemas'
 import {
+  admitOutboxMediaPublication,
+  admitOutboxScheduleMediaPublication,
   claimOutboxItemForSend,
   loadOutboxItem,
   outboxAnswerableItems,
@@ -138,7 +140,8 @@ const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, s
  * answer is a refusal naming it.
  */
 const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,
-  id: string, input: OutboxItemUpdate, person?: EmailMediaPerson): Promise<void> => {
+  id: string, input: OutboxItemUpdate, person?: EmailMediaPerson,
+  schedule?: { now: Date; sendAt: Date }): Promise<void> => {
   const row = await loadOutboxItem(deps.prisma, scope, id)
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
@@ -147,7 +150,13 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
   }
   await requireSender(deps, actor, scope, row, input.message)
   if (row.channel !== 'email') return
-  await prepareActorEmailMedia(deps, actor, outboxMessageFor('email', input.message).body, person)
+  const body = outboxMessageFor('email', input.message).body
+  const beforePublish = hasEmailBodyMedia(body)
+    ? () => deps.prisma.$transaction(tx => schedule
+      ? admitOutboxScheduleMediaPublication(tx, scope, id, { ...input, actor, ...schedule })
+      : admitOutboxMediaPublication(tx, scope, id, input))
+    : undefined
+  await prepareActorEmailMedia(deps, actor, body, person, beforePublish)
     .catch((error: unknown) => {
       if (!(error instanceof EmailMediaError)) throw error
       throw new OutboxError('OUTBOX_SEND_FAILED', error.message, { failure: 'media', refusals: error.refusals })
@@ -185,9 +194,9 @@ export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
   now: Date = new Date(), person?: EmailMediaPerson,
 ): Promise<OutboxItem> => {
-  await admitOutboxSend(deps, actor, scope, id, input, person)
-  await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
-    expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
+  const schedule = { now, sendAt: new Date(input.sendAt) }
+  await admitOutboxSend(deps, actor, scope, id, input, person, schedule)
+  await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { ...input, actor, ...schedule }))
   return readOutboxItem(deps, actor, scope, id)
 }
 

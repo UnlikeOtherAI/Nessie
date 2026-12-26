@@ -43,20 +43,76 @@
       "useWhen": "Izmantojiet, kad vēlaties, lai aģents"
     },
     "rows": [
-      ["<strong>CTO ievadīšana</strong><br/><code>cto-onboarding</code>", "Iestatīšana", "Izpētītu projekta repozitorijus, dēļus un dokumentus, uzdotu tikai trūkstošos jautājumus un sagatavotu vai atjauninātu komandas un projekta <code>development.md</code> rokasgrāmatas."],
-      ["<strong>Izjautājiet mani</strong><br/><code>grill-me</code>", "Plānošana", "Izjautā jūs par visu jaunu projektu ar jautājumu kartītēm un pēc tam pieraksta projekta kopsavilkumu, lēmumu žurnālu un arhitektūru tā Docs."],
-      ["<strong>Izjautāšana ar dokumentiem</strong><br/><code>grill-with-docs</code>", "Plānošana", "Rūpīgi intervētu jūs, lai pirms kodēšanas novērstu dizaina neskaidrības, balstoties uz esošajiem dokumentiem un koda bāzi."],
-      ["<strong>Uz specifikāciju</strong><br/><code>to-spec</code>", "Plānošana", "Pārvērstu saskaņotu diskusiju īsā, testējamā produkta specifikācijā ar skaidrām robežām un piemēriem."],
-      ["<strong>Uz uzdevumiem</strong><br/><code>to-tickets</code>", "Plānošana", "Sadalītu apstiprināto specifikāciju mazos, neatkarīgi pārbaudāmos vertikālā griezuma uzdevumos projekta dēlī."],
-      ["<strong>Koda bāzes dizains</strong><br/><code>codebase-design</code>", "Arhitektūra", "Izstrādātu skaidras moduļu robežas un pirms jauna koda rakstīšanas atkārtoti izmantotu esošos ekrānus un palīgfunkcijas."],
-      ["<strong>Ieviešana</strong><br/><code>implement</code>", "Izstrāde", "Pilnībā izstrādātu saskaņotu uzdevumu ar testos balstītu izstrādi, reālu pārbaudi un tīru pull request uz Nessie Computer vai T3 Code."],
-      ["<strong>Kļūdu diagnostika</strong><br/><code>diagnosing-bugs</code>", "Atkļūdošana", "Vispirms reproducētu avāriju vai regresiju ar testu, kas neizdodas, izolētu pamatcēloni un novērstu to pavisam."],
-      ["<strong>Koda pārskats</strong><br/><code>code-review</code>", "Pārskats", "Pirms apvienošanas veiktu augstas kvalitātes kritisku pārskatu, izmantojot konfigurētos recenzentus, dažādu saimju modeļus un saglabātos noteikumus."],
-      ["<strong>Inženierijas retrospektīva</strong><br/><code>retro</code>", "Mācīšanās", "Pārbaudītu nesenos izpildes ierakstus, PR atsauksmes un saglabātos noteikumus, lai novērstu šķēršļus, pārbaudītu iepriekšējās mācības un atceltu novecojušus noteikumus."],
-      ["<strong>Pievienot Sentry</strong><br/><code>connect-sentry</code>", "Novērojamība", "Palīdzētu tieši pievienot projektam Sentry avāriju tīmekļa aizķeres un tikai lasāmu problēmu uzmeklēšanu."],
-      ["<strong>Savienot Klientus ar produktu</strong><br/><code>connect-clients-to-product</code>", "Atsauksmes", "Sasaistītu klientu sarunas no Nessie Clients ar inženierijas darbu sarakstu, saglabājot klientu privātuma robežas."],
-      ["<strong>Pievienot signālus</strong><br/><code>connect-signals</code>", "Novērojamība", "Savienotu kļūdu izsekošanu, avāriju ziņojumus, serveru uzraudzību, produkta analītiku un tiešo pārbaudi, lai novērstu Pārskata izsekojamības trūkumus."],
-      ["<strong>Solījumu sargs</strong><br/><code>promise-keeper</code>", "Kvalitāte", "Definētu izmērāmus uzticamības, ātruma vai izmaksu solījumus ar objektīvām pārbaudēm un iestatītu regulāras pārbaudes to uzturēšanai."]
+      [
+        "<strong>CTO ievadīšana</strong><br/><code>cto-onboarding</code>",
+        "Iestatīšana",
+        "Izpētītu projekta repozitorijus, dēļus un dokumentus, uzdotu tikai trūkstošos jautājumus un sagatavotu vai atjauninātu komandas un projekta <code>development.md</code> rokasgrāmatas."
+      ],
+      [
+        "<strong>Izjautājiet mani</strong><br/><code>grill-me</code>",
+        "Plānošana",
+        "Izjautā jūs par visu jaunu projektu ar jautājumu kartītēm un pēc tam pieraksta projekta kopsavilkumu, lēmumu žurnālu un arhitektūru tā Docs."
+      ],
+      [
+        "<strong>Izjautāšana ar dokumentiem</strong><br/><code>grill-with-docs</code>",
+        "Plānošana",
+        "Rūpīgi intervētu jūs, lai pirms kodēšanas novērstu dizaina neskaidrības, balstoties uz esošajiem dokumentiem un koda bāzi."
+      ],
+      [
+        "<strong>Uz specifikāciju</strong><br/><code>to-spec</code>",
+        "Plānošana",
+        "Pārvērstu saskaņotu diskusiju īsā, testējamā produkta specifikācijā ar skaidrām robežām un piemēriem."
+      ],
+      [
+        "<strong>Uz uzdevumiem</strong><br/><code>to-tickets</code>",
+        "Plānošana",
+        "Sadalītu apstiprināto specifikāciju mazos, neatkarīgi pārbaudāmos vertikālā griezuma uzdevumos projekta dēlī."
+      ],
+      [
+        "<strong>Koda bāzes dizains</strong><br/><code>codebase-design</code>",
+        "Arhitektūra",
+        "Izstrādātu skaidras moduļu robežas un pirms jauna koda rakstīšanas atkārtoti izmantotu esošos ekrānus un palīgfunkcijas."
+      ],
+      [
+        "<strong>Ieviešana</strong><br/><code>implement</code>",
+        "Izstrāde",
+        "Pilnībā izstrādātu saskaņotu uzdevumu ar testos balstītu izstrādi, reālu pārbaudi un tīru pull request uz Nessie Computer vai T3 Code."
+      ],
+      [
+        "<strong>Kļūdu diagnostika</strong><br/><code>diagnosing-bugs</code>",
+        "Atkļūdošana",
+        "Vispirms reproducētu avāriju vai regresiju ar testu, kas neizdodas, izolētu pamatcēloni un novērstu to pavisam."
+      ],
+      [
+        "<strong>Koda pārskats</strong><br/><code>code-review</code>",
+        "Pārskats",
+        "Pirms apvienošanas veiktu augstas kvalitātes kritisku pārskatu, izmantojot konfigurētos recenzentus, dažādu saimju modeļus un saglabātos noteikumus."
+      ],
+      [
+        "<strong>Inženierijas retrospektīva</strong><br/><code>retro</code>",
+        "Mācīšanās",
+        "Pārbaudītu nesenos izpildes ierakstus, PR atsauksmes un saglabātos noteikumus, lai novērstu šķēršļus, pārbaudītu iepriekšējās mācības un atceltu novecojušus noteikumus."
+      ],
+      [
+        "<strong>Pievienot Sentry</strong><br/><code>connect-sentry</code>",
+        "Novērojamība",
+        "Palīdzētu tieši pievienot projektam Sentry avāriju tīmekļa aizķeres un tikai lasāmu problēmu uzmeklēšanu."
+      ],
+      [
+        "<strong>Savienot Klientus ar produktu</strong><br/><code>connect-clients-to-product</code>",
+        "Atsauksmes",
+        "Sasaistītu klientu sarunas no Nessie Clients ar inženierijas darbu sarakstu, saglabājot klientu privātuma robežas."
+      ],
+      [
+        "<strong>Pievienot signālus</strong><br/><code>connect-signals</code>",
+        "Novērojamība",
+        "Savienotu kļūdu izsekošanu, avāriju ziņojumus, serveru uzraudzību, produkta analītiku un tiešo pārbaudi, lai novērstu Pārskata izsekojamības trūkumus."
+      ],
+      [
+        "<strong>Solījumu sargs</strong><br/><code>promise-keeper</code>",
+        "Kvalitāte",
+        "Definētu izmērāmus uzticamības, ātruma vai izmaksu solījumus ar objektīvām pārbaudēm un iestatītu regulāras pārbaudes to uzturēšanai."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Ietekme un tvērums"
     },
     "rows": [
-      ["<strong>Aģenta prasmes</strong><br/>Pārlūkojiet katalogu un katrai prasmei iestatiet Pieejama, Vienmēr vai Izslēgta", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lasīšana / Rakstīšana<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Inženierijas rokasgrāmatas</strong><br/>Lasiet, veidojiet melnrakstus un pieprasiet komandas vai projekta <code>development.md</code> publicēšanu", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lasīšana / Rakstīšana<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev modeļu preferences</strong><br/>Skatiet atklātos modeļus un atjauniniet noklusējuma kodēšanas un pārskata modeļus", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lasīšana / Rakstīšana<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Projekta pārskata veselība un pārbaudes</strong><br/>Lasiet visas 4 darbības signālu kartītes, izsekojamības trūkumus, paslēpiet/atjaunojiet pārbaudes, atrisiniet atkārtotos noteikumus", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lasīšana / Rakstīšana<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Atcerētie inženierijas noteikumi</strong><br/>Uzskaitiet, ierakstiet, pārbaudiet (ievērots vai atkārtojies) un atceliet projekta vai komandas noteikumus", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lasīšana / Rakstīšana / Dzēšana<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Ierakstos balstīta retrospektīvas diagnostika</strong><br/>Pārbaudiet nesenos rīku kļūdu perēkļus, atkārtotos mēģinājumu ciklus un noteikumu ietekmi pirms/pēc", "<code>nessie_retro_run_traces</code>", "Lasīšana<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Aģenta prasmes</strong><br/>Pārlūkojiet katalogu un katrai prasmei iestatiet Pieejama, Vienmēr vai Izslēgta",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lasīšana / Rakstīšana<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Inženierijas rokasgrāmatas</strong><br/>Lasiet, veidojiet melnrakstus un pieprasiet komandas vai projekta <code>development.md</code> publicēšanu",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lasīšana / Rakstīšana<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev modeļu preferences</strong><br/>Skatiet atklātos modeļus un atjauniniet noklusējuma kodēšanas un pārskata modeļus",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lasīšana / Rakstīšana<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Projekta pārskata veselība un pārbaudes</strong><br/>Lasiet visas 4 darbības signālu kartītes, izsekojamības trūkumus, paslēpiet/atjaunojiet pārbaudes, atrisiniet atkārtotos noteikumus",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lasīšana / Rakstīšana<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Atcerētie inženierijas noteikumi</strong><br/>Uzskaitiet, ierakstiet, pārbaudiet (ievērots vai atkārtojies) un atceliet projekta vai komandas noteikumus",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lasīšana / Rakstīšana / Dzēšana<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Ierakstos balstīta retrospektīvas diagnostika</strong><br/>Pārbaudiet nesenos rīku kļūdu perēkļus, atkārtotos mēģinājumu ciklus un noteikumu ietekmi pirms/pēc",
+        "<code>nessie_retro_run_traces</code>",
+        "Lasīšana<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kodēšanas sesijas</strong><br/>Lasīt T3 sesijas, palaist un kārtot pavedienus un lūgt importēt agrāku T3 vēsturi. Apstiprināšana, reģistrēšana un apstiprināšana datorā paliek jūsu ziņā",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lasīšana / Rakstīšana<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Uzskaitīt komandas buildus un lasīt vienu no tiem. Tikai tas, kam ir kontrole, var apturēt buildu, tā lapā Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Lasīšana<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Piemērs: pārbaudiet un pielāgojiet projektu no Claude Code vai Codex",
     "recipeSteps": [

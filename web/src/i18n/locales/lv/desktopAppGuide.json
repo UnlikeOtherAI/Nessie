@@ -1,0 +1,179 @@
+{
+  "title": "Nessie Desktop lietošana Mac vai Windows datorā",
+  "summary": "Instalējiet Nessie darbvirsmas lietotni, skatiet, ko tā pievieno pārlūkprogrammai, un atjauniniet, izvietojiet vai noņemiet to.",
+  "navLabel": "Darbvirsmas lietotne",
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Nessie Desktop ir Nessie savā logā jūsu datorā. Jūs pierakstāties tajā pašā komandā un redzat tās pašas sarunas, aģentus, dokumentus un dēļus kā pārlūkprogrammā.",
+      "Tā pievieno dažas lietas, ko pārlūkprogrammas cilne nevar, un var ļaut jūsu aģentiem strādāt datorā, kurā tā ir instalēta."
+    ]
+  },
+  "adds": {
+    "title": "Ko tā pievieno pārlūkprogrammai",
+    "items": [
+      "<nessie>Nessie Computer nāk līdzi</nessie>, tāpēc šo datoru savienot nav jālejupielādē nekas cits.",
+      "<strong>Atvērt pārlūkprogrammu šajā ierīcē</strong> konta izvēlnē atver <browser>pārlūkprogrammu jūsu datorā, ko var izmantot jūsu aģenti</browser>.",
+      "<dictation>Nessie Dictation</dictation> pārvērš angļu valodas runu tekstā jūsu datorā.",
+      "Dokumenti <documents>atveras savos logos</documents>.",
+      "Mac datorā tai ir savas <menus>izvēlnes komandas</menus> un <alerts>paziņojumi</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Pirms sākat",
+    "text": [
+      "Lietotni iegūstiet no <download>lejupielādes lapas</download>. Tā ir paredzēta:"
+    ],
+    "items": [
+      "Mac datoriem ar Apple silicon, kuros darbojas macOS 15 vai jaunāka versija.",
+      "64 bitu Windows datoriem."
+    ],
+    "after": [
+      "Intel Mac datoriem vai Linux nav darbvirsmas lietotnes. Tur Nessie darbojas pārlūkprogrammā."
+    ]
+  },
+  "mac": {
+    "title": "Instalēšana Mac datorā",
+    "steps": [
+      "<download>Lejupielādes lapā</download> lejupielādējiet Nessie Mac datoram.",
+      "Atveriet lejupielādēto failu un ievelciet Nessie mapē Applications.",
+      "Atveriet Nessie no mapes Applications un pierakstieties. Pierakstīšanās atveras jūsu parasto tīmekļa pārlūkprogrammu un atgriež jūs lietotnē."
+    ],
+    "after": [
+      "Ja aizvērāt pārlūkprogrammu vai esat pārdomājis, lietotnē izvēlieties <strong>Atcelt pierakstīšanos</strong> un sāciet vēlreiz."
+    ]
+  },
+  "windows": {
+    "title": "Instalēšana Windows datorā",
+    "steps": [
+      "<download>Lejupielādes lapā</download> lejupielādējiet Nessie Windows datoram.",
+      "Palaidiet lejupielādēto failu. Tas instalē Nessie jūsu pašam Windows kontam, un nav vajadzīgas administratora tiesības.",
+      "Atveriet Nessie un pierakstieties. Pierakstīšanās atveras jūsu parasto tīmekļa pārlūkprogrammu un atgriež jūs lietotnē."
+    ]
+  },
+  "menus": {
+    "title": "Izvēlnes komandas Mac datorā",
+    "text": [
+      "Izvēlnēs ekrāna augšdaļā ir šādas komandas:"
+    ],
+    "items": [
+      "<strong>Tools</strong> izvēlnē <strong>Nessie</strong>: <strong>Dictation</strong> un <strong>Atvērt pārlūkprogrammu</strong>.",
+      "<strong>Window</strong>: <strong>Atvērt pārlūkprogrammu</strong>.",
+      "<strong>Mail</strong>: <strong>New Email</strong>, <strong>Reply</strong>, <strong>Reply All</strong>, <strong>Forward</strong>, <strong>Archive</strong>, <strong>Mark Unread</strong> un <strong>Flag</strong>, katrai blakus redzams tastatūras saīsnis. Tās darbojas, kamēr galvenais Nessie logs ir priekšplānā."
+    ],
+    "after": [
+      "Nessie Desktop Windows pulksteņa tuvumā vai Mac izvēlnes joslas labajā pusē nav savas ikonas. Ikona ar plusu tur pieder <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Šī datora savienošana jūsu aģentiem",
+    "text": [
+      "Aģentiem nav sava datora. Nessie Desktop ietver visu, kas vajadzīgs, lai tie varētu izmantot jūsējo. Jūs izlemjat, kuras komandas un cilvēki to var izmantot. Soļi Mac un Windows datoriem atšķiras."
+    ]
+  },
+  "companionMac": {
+    "title": "Mac datorā",
+    "steps": [
+      "Nessie Desktop atveriet <strong>Computers</strong> un izvēlieties <strong>Add a computer</strong>.",
+      "Izvēlieties <strong>Yes, it is installed</strong>, tad <strong>Pievienot šo ierīci? Atvērt Nessie Computer</strong>.",
+      "Nessie Computer izvēlieties <strong>Add another team</strong>. Tiks parādīts astoņu ciparu kods.",
+      "Nospiediet <strong>Copy</strong>, ielīmējiet kodu Nessie un izpildiet soļus, lai <strong>Savienot</strong>."
+    ],
+    "after": [
+      "Nessie Computer jūs izvēlaties mapes, programmas un vietnes, ko aģenti drīkst izmantot. Skatiet <setup>komandas savienošana</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Windows datorā",
+    "steps": [
+      "Nessie Desktop atveriet <strong>Computers</strong> un izvēlieties <strong>Add a computer</strong>.",
+      "Izvēlieties <strong>Connect this computer</strong>.",
+      "Izvēlieties mapi, ko aģenti drīkst lasīt.",
+      "Kad Nessie parāda <strong>Computer connected</strong>, izvēlieties <strong>Turpināt</strong> un izlemiet, kas vēl var to izmantot."
+    ],
+    "after": [
+      "Datorš, kas savienots šādi, darbojas tikai tad, kad Nessie Desktop ir palaists. Pēc lietotnes aizvēršanas un atkārtotas atvēršanas atveriet datoru sadaļā <strong>Computers</strong>, izvēlieties <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>, tad <strong>Start computer</strong>.",
+      "Datoram, kam jābūt pieejamam pastāvīgi, vai lai atļautu programmas un vairāk mapju, instalējiet <setup>Nessie Computer</setup> un savienojiet to."
+    ]
+  },
+  "browser": {
+    "title": "Pārlūkprogrammas atvēršana, ko aģenti var izmantot",
+    "steps": [
+      "Izvēlieties savu attēlu, lai atvērtu konta izvēlni.",
+      "Izvēlieties <strong>Atvērt pārlūkprogrammu šajā ierīcē</strong>."
+    ],
+    "after": [
+      "<browser>Pārlūkprogrammas</browser> skaidro, kā aģentam izvēlēties pārlūkprogrammu un ko tā tur var darīt."
+    ]
+  },
+  "dictation": {
+    "title": "Diktēšana šajā datorā",
+    "text": [
+      "Atveriet konta izvēlni un izvēlieties <strong>Nessie Dictation</strong>. Mac datorā varat izvēlēties arī <strong>Dictation</strong> no <strong>Tools</strong> izvēlnē <strong>Nessie</strong>. Iestatījumi, saīsnes un privātums ir aprakstīti sadaļā <dictation>diktēšana datorā</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumenti savos logos",
+    "text": [
+      "Kad no dokumentu pārlūka atverat dokumentu, tas atveras atsevišķā logā, lai to varētu turēt blakus sarunai vai dēlim. Mapes joprojām atveras galvenajā logā. Tīmekļa pārlūkprogrammā dokuments atveras blakus sarakstam."
+    ]
+  },
+  "alerts": {
+    "title": "Paziņojumi Mac datorā",
+    "steps": [
+      "Nessie Desktop atveriet <strong>Jūsu iestatījumi</strong>, tad <strong>Notifications</strong>.",
+      "Ieslēdziet <strong>Push enabled</strong> un atļaujiet pieprasījumu no macOS.",
+      "Ja nekas nenāk, pārbaudiet, vai Nessie ir atļauts sadaļā <strong>Sistēmas iestatījumi</strong> → <strong>Notifications</strong> jūsu Mac datorā."
+    ],
+    "after": [
+      "Skaitlis uz Nessie ikonas Dock joslā skaita neizlasītas ziņas, piešķirtos darbus un publicētās zināšanas. Paziņojumi un skaitlis pārstāj atjaunoties, kad izejat no lietotnes."
+    ]
+  },
+  "updates": {
+    "title": "Turiet to atjaunotu",
+    "text": [
+      "Izmaiņas pašā Nessie nonāk lietotnē tādā pašā veidā kā pārlūkprogrammā: kad lietotne tiek pārlādēta.",
+      "Lietotnei ir arī savas versijas. Kad tā atrod jaunāku, tā jautā <strong>Update Nessie?</strong> Izvēlieties <strong>Update now</strong>, <strong>Remind me tomorrow</strong> vai <strong>Skip this version</strong>. Atjaunināšana restartē lietotni.",
+      "Jaunāko versiju varat lejupielādēt arī no <download>lejupielādes lapas</download> un instalēt pāri esošajai. Lietotne, kas instalēta no MSI faila, sevi neatjaunina."
+    ]
+  },
+  "deploy": {
+    "title": "Instalēšana visā uzņēmumā",
+    "text": [
+      "Windows datoriem <download>lejupielādes lapa</download> piedāvā MSI failu programmatūras izvietošanas rīkiem, lai administrators varētu instalēt Nessie daudzos datoros.",
+      "Jūsu izvietošanas rīkam jānodrošina arī vēlākās versijas, jo MSI instalācija sevi neatjaunina."
+    ]
+  },
+  "remove": {
+    "title": "Noņemšana",
+    "steps": [
+      "Ja šo datoru esat savienojis, vispirms atveriet to sadaļā <strong>Computers</strong> un izvēlieties <strong>Remove from Nessie</strong>. Vien lietotnes atinstalēšana datoru no Nessie neizņem.",
+      "Izejiet no Nessie.",
+      "Mac datorā ievelciet Nessie no mapes Applications uz Trash. Windows datorā atinstalējiet Nessie no instalēto lietotņu saraksta Windows iestatījumos."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Lietotne, kurā strādājat, instalēta Mac vai Windows datorā."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Daļa, kas ļauj aģentiem izmantot datoru. Tā nāk kopā ar Nessie Desktop un ir arī atsevišķa lietotne datoriem, kuros pašam Nessie nav vajadzīgs."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Windows instalētāja veids, ko uzņēmumu izvietošanas rīki var instalēt jūsu vietā."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Jūsu komandas dati darbojas tāpat kā pārlūkprogrammā. Komanda, ko esat izvēlējies, nosaka, ko redzat.",
+      "Mac un Windows lejupielādes paraksta UnlikeOtherAI s.r.o., un Mac lietotni pārbauda Apple."
+    ]
+  }
+}

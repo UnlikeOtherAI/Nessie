@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater investiga una pregunta en la web pública y escribe un informe con sus fuentes. Úsalo cuando una pregunta necesite más lectura que una respuesta rápida en una conversación. Acuerdas qué debe investigar antes de que empiece la investigación, y el informe se guarda en Documentos.",
+  "sections": {
+    "find": {
+      "title": "Dónde encontrarlo",
+      "items": [
+        "En una conversación o en un hilo de respuestas, pulsa el botón <strong>Investigar con DeepWater</strong> junto al cuadro de mensaje. Lo que hayas escrito se convierte en la pregunta, y el resultado vuelve a esa conversación.",
+        "Abre <strong>Documentos</strong> y elige <strong>Investigación</strong> para ver todas las investigaciones que puedes ver, de la más reciente a la más antigua. <strong>Nueva investigación</strong> allí envía su resultado a tu conversación con tu <assistant>asistente personal</assistant>. La entrada <strong>Investigación</strong> aparece mientras DeepWater esté activado para tu equipo.",
+        "En las aplicaciones para teléfono, abre el menú de cosas que puedes añadir a un mensaje y elige <strong>Investigar con DeepWater</strong>, o abre <strong>Documentos</strong> y elige <strong>Investigación</strong>."
+      ],
+      "after": [
+        "Los invitados de un equipo no tienen el botón Investigar."
+      ]
+    },
+    "before": {
+      "title": "Antes de empezar",
+      "text": [
+        "DeepWater está desactivado hasta que un propietario o administrador del equipo lo active para el equipo. Si está desactivado o necesita actualizarse, el botón Investigar se abre igualmente y lo indica."
+      ],
+      "steps": [
+        "Abre <strong>Aplicaciones</strong> y elige <strong>Investigación de DeepWater</strong>.",
+        "Pulsa <strong>Activar DeepWater</strong>. Si el equipo ya tiene una versión anterior, pulsa <strong>Actualizar DeepWater</strong>."
+      ],
+      "after": [
+        "Si la página dice que DeepWater no está configurado en este servidor de Nessie, la persona que administra el servidor debe terminarlo antes. Si Nessie dice que tu inicio de sesión no está vinculado, pulsa <strong>Vuelve a iniciar sesión</strong> y usa la cuenta de tu organización.",
+        "<strong>Desactivar DeepWater</strong> impide que cualquiera del equipo inicie investigaciones y quita las herramientas de investigación de los agentes. Los informes terminados se mantienen en Documentos. Mientras una investigación siga abierta, DeepWater no se puede desactivar ni actualizar: déjala terminar o cancélala."
+      ]
+    },
+    "brief": {
+      "title": "Acordar el encargo",
+      "steps": [
+        "Pulsa el botón Investigar, o <strong>Nueva investigación</strong>.",
+        "En <strong>¿Qué quieres investigar?</strong>, escribe tu pregunta. En <strong>Contexto</strong>, puedes añadir para quién es el informe, qué ya sabes y qué dejar fuera.",
+        "Pulsa <strong>Planificar con DeepWater</strong>. El planificador de investigación responde con preguntas y un primer plan.",
+        "Responde en el cuadro de respuesta y pulsa <strong>Enviar</strong>, o pulsa Ctrl+Intro (⌘+Intro en un Mac). <strong>Sugiere otro enfoque</strong> pide al planificador otro plan.",
+        "Revisa los ejes de investigación y los ajustes, y luego inicia la investigación."
+      ],
+      "after": [
+        "No se investiga nada hasta que la inicias. Un encargo que no has iniciado es privado para ti. Una pregunta tiene entre 3 y 20.000 caracteres, y el contexto hasta 50.000. Si tu texto parece contener una contraseña o una clave, Nessie te pide que la quites."
+      ]
+    },
+    "pillars": {
+      "title": "Editar los ejes de investigación",
+      "text": [
+        "Los ejes de investigación son las partes de la pregunta que cubre la investigación. Cada uno se convierte en un capítulo del informe."
+      ],
+      "items": [
+        "Haz clic en un eje para reescribirlo.",
+        "Usa las flechas para subir o bajar un eje, y la cruz para quitarlo.",
+        "Pulsa <strong>Añadir eje de investigación</strong> para escribir el tuyo. Un encargo admite hasta 60 ejes de menos de 500 caracteres cada uno.",
+        "Tus cambios se envían con tu siguiente respuesta, o cuando inicies. Hasta entonces aparecen marcados como <strong>Aún no enviado</strong>, y <strong>Deshacer</strong> los revierte."
+      ],
+      "after": [
+        "<strong>Comparar planes de investigación</strong> coloca el <strong>Plan de trabajo</strong> junto a un <strong>Estudio de un capítulo</strong> y un <strong>Otro intervalo de fechas</strong>. Elige uno para editarlo."
+      ]
+    },
+    "settings": {
+      "title": "Elegir la profundidad, la extensión y el idioma",
+      "text": [
+        "El planificador sugiere cada ajuste. Un ajuste que cambias se marca como <strong>Tu elección</strong>; <strong>Dejar que DeepWater elija</strong> lo devuelve. El planificador puede seguir cambiar tu elección y explica por qué."
+      ],
+      "terms": [
+        {
+          "term": "Nivel de detalle de la investigación",
+          "meaning": "Cuánta investigación se hace: <strong>Claro</strong> (una orientación rápida), <strong>Estándar</strong> (cobertura equilibrada para la mayoría de preguntas), <strong>Profundo</strong> (lectura más amplia y más comprobaciones) o <strong>Muy exhaustivo</strong> (la investigación más amplia)."
+        },
+        {
+          "term": "Detalle del informe",
+          "meaning": "Cuánto dice cada capítulo: <strong>Breve</strong>, <strong>Estándar</strong>, <strong>Detallado</strong>, <strong>Exhaustivo</strong> o <strong>Disertación</strong>. Disertación añade una redacción más larga y una revisión de las pruebas, así que puede tardar más. No tiene una extensión fija."
+        },
+        {
+          "term": "Idioma del informe",
+          "meaning": "El idioma en el que se escribe el informe."
+        },
+        {
+          "term": "Idiomas de las fuentes",
+          "meaning": "En <strong>Ajustes avanzados</strong>. Las fuentes en inglés siempre se buscan; añade otros idiomas para buscar también en ellos. Esto no cambia el idioma del informe."
+        },
+        {
+          "term": "Búsqueda de fuentes",
+          "meaning": "En <strong>Ajustes avanzados</strong>. <strong>Estándar</strong>, o <strong>Premium</strong>, que lee más resultados en cada búsqueda."
+        },
+        {
+          "term": "Fuentes de",
+          "meaning": "En <strong>Ajustes avanzados</strong>. Lo recientes que deben ser las fuentes: <strong>En cualquier momento</strong>, o del último día, semana, mes o año."
+        },
+        {
+          "term": "Estilo de redacción",
+          "meaning": "En <strong>Ajustes avanzados</strong>. <strong>Estándar</strong>, <strong>Científico</strong>, <strong>Literario</strong>, <strong>Noticias semanales</strong>, <strong>Sin formato</strong>, <strong>Narrativo</strong>, <strong>Explicativo</strong> o <strong>Ejecutivo</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Iniciar la investigación",
+      "steps": [
+        "En <strong>Formato del informe</strong>, elige <strong>Informe completo</strong> o <strong>Solo resumen</strong>. Solo resumen no escribe el informe final.",
+        "Deja <strong>Publicar en research.deepwater.live</strong> desactivado, salvo que cualquier persona con el enlace deba poder leer el informe terminado.",
+        "Pulsa <strong>Iniciar informe completo</strong> o <strong>Iniciar resumen</strong>."
+      ],
+      "after": [
+        "Iniciar sigue no disponible mientras el planificador responde o el encargo no tiene ningún eje; la línea debajo del botón indica por qué. Nessie no muestra un precio para la investigación. Si tu organización no tiene crédito suficiente, un mensaje lo indica."
+      ]
+    },
+    "follow": {
+      "title": "Seguir el progreso",
+      "text": [
+        "Aparece una tarjeta de investigación en la conversación y se actualiza a medida que avanza el trabajo, así que puedes salir de la página. Muestra las etapas, las fuentes encontradas hasta ahora y cuánto tiempo lleva en marcha la investigación. Pulsa <strong>Ver el encargo</strong> para ver lo que se acordó.",
+        "Cuando un resumen está listo antes que el informe completo, pulsa <strong>Abrir resumen</strong> mientras el resto sigue. Cuando la investigación termina, Nessie responde debajo de la tarjeta y te avisa."
+      ]
+    },
+    "read": {
+      "title": "Leer el informe y comprobar sus fuentes",
+      "steps": [
+        "Pulsa <strong>Abrir el informe completo en Documentos</strong>. En una investigación de solo resumen, abre el resumen.",
+        "En un ordenador, pasa el puntero sobre un párrafo para ver sus fuentes junto al informe, y haz clic para mantenerlas visibles. En un teléfono o una ventana estrecha, toca un párrafo o un número de referencia.",
+        "Abre la dirección de una fuente para comprobar lo que dice. <strong>Fuentes</strong>, con un recuento, encima del informe las enumera todas."
+      ],
+      "after": [
+        "Un informe iniciado en el canal de un proyecto se guarda en los <documents>Documentos</documents> de ese proyecto. Uno iniciado en un mensaje directo, con tu asistente personal o desde <strong>Documentos</strong> → <strong>Investigación</strong>, se guarda en <strong>Mis documentos</strong>."
+      ]
+    },
+    "download": {
+      "title": "Descargar o copiar el informe",
+      "text": [
+        "La tarjeta de investigación, su fila debajo de <strong>Investigación</strong> y la respuesta que anuncia el resultado ofrecen los mismos botones."
+      ],
+      "items": [
+        "<strong>Descargar el informe (.md)</strong>, o <strong>Descargar el resumen (.md)</strong>, guarda el texto tal como lo escribió DeepWater.",
+        "<strong>Descargar fuentes (.csv)</strong> guarda la lista de fuentes como archivo de hoja de cálculo.",
+        "<strong>Copiar Markdown</strong> copia el informe. Si tu navegador no lo permite, el texto aparece seleccionado para que lo copies.",
+        "<strong>Abrir en research.deepwater.live</strong> aparece si publicaste el informe."
+      ]
+    },
+    "retry": {
+      "title": "Cuando un resultado no se guarda o una investigación no termina",
+      "items": [
+        "Si el informe está terminado pero no se pudo guardar en Documentos, la tarjeta indica por qué. Pulsa <strong>Reintentar importación</strong>. Guarda el resultado existente y no repite la investigación. Solo puede hacerlo la persona que pidió la investigación.",
+        "Si el permiso para la investigación ya no es válido, pulsa <strong>Nueva investigación</strong> y acuerda un encargo nuevo.",
+        "Si una investigación indica <strong>No finalizada</strong>, pulsa <strong>Empezar de nuevo</strong> para abrir un encargo nuevo con la misma pregunta."
+      ]
+    },
+    "cancel": {
+      "title": "Cancelar una investigación",
+      "steps": [
+        "Abre la investigación con <strong>Ver el encargo</strong> o <strong>Continuar el encargo</strong>.",
+        "Pulsa <strong>Descartar el encargo</strong> antes de que empiece, o <strong>Cancelar investigación</strong> cuando ya esté en marcha.",
+        "Confirma con <strong>Descartar</strong> o <strong>Detener investigación</strong>."
+      ],
+      "after": [
+        "Detenerla tarda un momento, y la tarjeta muestra <strong>Cancelado</strong> cuando ya se ha detenido. Una investigación detenida no se puede reanudar. Un propietario o administrador del equipo también puede cancelar una investigación abierta desde la página de DeepWater, en <strong>Aplicaciones</strong>, cuando bloquea un cambio allí."
+      ]
+    },
+    "words": {
+      "title": "Qué significan las palabras",
+      "terms": [
+        {
+          "term": "Acordar el encargo",
+          "meaning": "Tú, o un agente, y el planificador todavía estáis decidiendo qué investigar."
+        },
+        {
+          "term": "Iniciando e investigando",
+          "meaning": "La investigación se ha iniciado y está en marcha. Mientras se ejecuta, la etiqueta puede indicar la fase actual, como <strong>Buscando</strong>."
+        },
+        {
+          "term": "Configuración, Búsqueda, Investigación, Redactar resumen, Redactar informe final",
+          "meaning": "Las fases de una investigación en marcha. Cada una está pendiente, en curso, completada, fallida, detenida u omitida."
+        },
+        {
+          "term": "Terminada",
+          "meaning": "El resultado está listo."
+        },
+        {
+          "term": "No finalizada",
+          "meaning": "La investigación terminó sin completarse."
+        },
+        {
+          "term": "Cancelado",
+          "meaning": "Alguien la detuvo."
+        }
+      ]
+    },
+    "good": {
+      "title": "Conviene saber",
+      "items": [
+        "Un agente al que se le ha dado DeepWater puede acordar un encargo y empezar una investigación por ti. Su investigación sigue siendo privada para las personas que pueden ver la conversación y no se puede publicar. Puedes leer su encargo y cancelarla.",
+        "Cuando una investigación ha empezado, las demás personas de la conversación solo pueden seguirla si tienen permiso para ver aquello en lo que se basa. Quien no lo tenga verá que está oculta.",
+        "Cada equipo tiene sus propias investigaciones. Al cambiar de equipo se muestran las de ese equipo.",
+        "Un informe se redacta a partir de lo que DeepWater encontró. Comprueba las fuentes antes de actuar según él."
+      ]
+    }
+  }
+}

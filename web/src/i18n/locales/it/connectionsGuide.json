@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Gli amministratori decidono che cosa ha collegato l’azienda per i suoi agenti, quali app le persone possono o devono collegare, e quali strumenti collegati possono usare gli agenti. Questa pagina riguarda questi compiti. Per collegare un servizio per te stesso, vedi <connectApp>Collegare un servizio in App</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Admin</strong> → <strong>Connessioni aziendali</strong>: caselle di posta condivise, pagina iniziale del browser e app bloccate. Solo proprietari e amministratori dell’organizzazione.",
+      "<strong>Admin</strong> → <strong>App</strong>: blocca un’app o rendila obbligatoria.",
+      "<strong>Admin</strong> → <strong>Avanzate</strong> → <strong>Registro degli strumenti</strong>: approva o disattiva strumenti. Solo proprietari e amministratori dell’organizzazione."
+    ]
+  },
+  "company": {
+    "title": "Vedi che cosa ha collegato l’azienda",
+    "text": [
+      "Sotto <strong>Account</strong>, <strong>Connessioni aziendali</strong> elenca gli account del team in cui lavori e quelli dell’intera organizzazione. Ogni riga indica a chi appartengono."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Connessioni aziendali</strong>.",
+      "Seleziona un account per aprirne la pagina.",
+      "Usa <strong>Agenti con accesso</strong> per scegliere quali agenti possono lavorarci, <strong>Verifica accesso</strong> per provare un agente passo dopo passo, e <strong>Usato in</strong> per vedere che cosa smetterebbe di funzionare se l’account fosse rimosso."
+    ],
+    "after": [
+      "Per vedere le connessioni di un altro team, passa a quel team. Se una connessione smette di funzionare, vedi <repair>Ripara o scollega un servizio</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Collega una casella di posta condivisa",
+    "text": [
+      "Una casella condivisa è una come support@ o hello@ che il team usa già. Gli agenti la leggono e rispondono direttamente da essa; nulla viene copiato in Nessie."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Connessioni aziendali</strong> e trova <strong>Caselle condivise per</strong> il tuo team.",
+      "Inserisci l’indirizzo della casella e continua. Nessie cerca le impostazioni del server di posta. Accedi con il fornitore, oppure inserisci la password o la password specifica per l’app che ti viene chiesta.",
+      "Apri la nuova casella nell’elenco e attiva gli agenti che possono usarla."
+    ],
+    "after": [
+      "Un agente ha bisogno anche degli strumenti di posta attivi nel proprio elenco di strumenti. L’accesso a una casella indica quale casella può usare; l’interruttore dello strumento indica se può usare le caselle in generale.",
+      "Un indirizzo email aziendale fornito da Nessie si configura altrove; vedi <emailAddresses>Indirizzi email aziendali</emailAddresses>. Per gli account Gmail e Drive, vedi <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Imposta la pagina iniziale del browser nel cloud",
+    "text": [
+      "Nessie fornisce il browser nel cloud; non c’è nessun account da collegare. La sezione <strong>Browser</strong> di <strong>Connessioni aziendali</strong> indica se i browser nel cloud sono collegati e, se è impostato un prezzo, quanto costa un minuto."
+    ],
+    "steps": [
+      "Nella sezione <strong>Browser</strong>, trova <strong>Pagina iniziale per tutta l’organizzazione</strong> oppure la pagina iniziale del tuo team.",
+      "Inserisci un indirizzo web pubblico. Un browser si apre lì prima che un agente vada altrove. Lascia il campo vuoto per seguire il livello superiore."
+    ],
+    "after": [
+      "Il tempo del browser si paga con crediti prepagati; vedi <billing>Crediti e fatturazione</billing>. Per usare un browser con un agente, vedi <browsers>Browser</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Blocca un’app",
+    "text": [
+      "I membri non possono collegare da soli un’app bloccata. Gli account già collegati continuano a funzionare finché qualcuno non li rimuove."
+    ],
+    "steps": [
+      "Apri <strong>App</strong>, apri l’app e vai su <strong>Gestisci</strong>.",
+      "Premi <strong>Blocca per la tua organizzazione</strong> e conferma."
+    ],
+    "after": [
+      "Le app che hai bloccato sono elencate sotto <strong>App bloccate</strong> in <strong>Connessioni aziendali</strong>, dove puoi sbloccarle. Chi gestisce una Nessie può anche bloccare un’app per ogni organizzazione presente, e solo loro possono rimuovere quel blocco.",
+      "Un’app che dice di essere bloccata per la tua organizzazione non può essere collegata affatto."
+    ]
+  },
+  "required": {
+    "title": "Rendi obbligatoria un’app",
+    "text": [
+      "Ogni persona è invitata a collegare un’app obbligatoria con il proprio account. I proprietari e gli amministratori di un team possono rendere obbligatoria un’app per il loro team. I proprietari e gli amministratori dell’organizzazione possono anche renderla obbligatoria per tutta l’organizzazione o per un progetto."
+    ],
+    "steps": [
+      "Apri <strong>App</strong> e apri l’app.",
+      "Se l’app ha già un account, apri <strong>Account</strong>. Altrimenti premi <strong>Connetti per te</strong> e lascia <strong>Chi può usarla</strong> su <strong>Solo tu</strong>.",
+      "Attiva <strong>Obbligatoria per tutto il team</strong>, <strong>Obbligatoria per tutta l’organizzazione</strong> o <strong>Obbligatoria per un progetto</strong>. Per un progetto, scegli prima il progetto.",
+      "Se vuoi, cambia la <strong>Priorità</strong>. I numeri più bassi sono elencati per primi."
+    ],
+    "after": [
+      "L’interruttore viene salvato subito, che tu poi colleghi o no l’app personalmente. Le app integrate in Nessie non possono essere rese obbligatorie.",
+      "Una persona che non ha collegato un’app obbligatoria vede <strong>Azioni richieste</strong> quando accede o ricarica la pagina, con <strong>Collega</strong> accanto a ogni app. Può chiuderla, e la rivedrà. Un obbligo di progetto raggiunge i membri di quel progetto. Gli ospiti non vengono interpellati."
+    ]
+  },
+  "registry": {
+    "title": "Esamina il registro degli strumenti",
+    "text": [
+      "Il registro elenca ogni strumento che un agente può ricevere: quelli forniti da Nessie, quelli provenienti da app collegate e quelli di una sessione associata."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Avanzate</strong> → <strong>Registro degli strumenti</strong>.",
+      "Restringi l’elenco con le schede <strong>Tutte</strong>, <strong>Built-in</strong>, <strong>Personalizzato</strong>, <strong>App</strong> e <strong>Sessione</strong>, il filtro di stato o <strong>Cerca strumenti</strong>.",
+      "Seleziona uno strumento per leggere che cosa fa e quali agenti possono usarlo."
+    ]
+  },
+  "approve": {
+    "title": "Approva o disattiva uno strumento collegato",
+    "text": [
+      "Uno strumento proveniente da un’app collegata per un team, un progetto o un’organizzazione attende la revisione prima che un agente possa chiamarlo. Se in seguito l’app cambia ciò che fa uno strumento, torna in attesa. Gli strumenti integrati non vengono revisionati qui."
+    ],
+    "steps": [
+      "Nel registro, scegli <strong>In attesa di revisione</strong> nel filtro di stato.",
+      "Apri uno strumento, leggi che cosa fa e premi <strong>Approva</strong> o <strong>Disattiva</strong>.",
+      "Per decidere più strumenti insieme, selezionali nell’elenco, premi <strong>Esamina gli strumenti selezionati</strong>, poi <strong>Approva selezionati</strong> o <strong>Disattiva selezionati</strong>."
+    ],
+    "after": [
+      "Controlla che cosa fa ogni strumento prima di approvarlo. Alcuni possono modificare o eliminare dati. Nessun agente può chiamare uno strumento disattivato. La scheda <strong>Gestisci</strong> di un’app propone anche di esaminare le sue nuove funzioni."
+    ]
+  },
+  "agents": {
+    "title": "Scegli quali agenti ricevono uno strumento",
+    "text": [
+      "Approvare uno strumento non sempre lo assegna a un agente. Che cosa fare dopo dipende da ciò che la pagina dello strumento dice sotto <strong>Accesso degli agenti</strong>."
+    ],
+    "items": [
+      "Se lo strumento è disattivato per impostazione predefinita, attiva la riga di ogni agente che deve averlo. Disattivare una riga toglie solo quel permesso.",
+      "Altrimenti, scegli lo strumento nella pagina di ciascun agente insieme agli altri strumenti. Vedi <agentAccess>Dare accesso a un agente</agentAccess>."
+    ],
+    "after": [
+      "La pagina di un’app mostra chi può usarla sotto <strong>Agenti con accesso</strong>. L’Assistente personale ha sempre ogni strumento integrato per cui è idoneo."
+    ]
+  },
+  "overrides": {
+    "title": "Vedi che cosa un team imposta per sé",
+    "text": [
+      "Apri <strong>Admin</strong> → <strong>Team</strong>, apri il team e scegli <strong>Personalizzazioni</strong>. Mostra i valori in vigore per il team, incluse <strong>Caselle collegate</strong>, <strong>Accesso browser</strong> e <strong>Pagina iniziale</strong>. Ogni riga apre la pagina in cui l’impostazione si cambia. La scheda è compilata solo per il team in cui lavori. Vedi <teams>Team e la tua organizzazione</teams>."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "In attesa di revisione",
+        "meaning": "Lo strumento aspetta un amministratore. Nessun agente può ancora chiamarlo."
+      },
+      {
+        "term": "Attivo",
+        "meaning": "Lo strumento è approvato o è fornito con Nessie. Un agente a cui è stato assegnato può chiamarlo."
+      },
+      {
+        "term": "Disattivato",
+        "meaning": "Nessun agente può chiamare lo strumento."
+      },
+      {
+        "term": "Bloccata",
+        "meaning": "I membri non possono collegare l’app da soli. Gli account esistenti continuano a funzionare."
+      },
+      {
+        "term": "Obbligatoria",
+        "meaning": "Ogni persona a cui arriva l’obbligo è invitata a collegare il proprio account."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Le connessioni aziendali sono ciò a cui l’azienda ha effettuato l’accesso. App è il catalogo dei servizi che si possono collegare.",
+      "Le connessioni di un altro team non vengono mostrate finché non passi a quel team.",
+      "Rendere obbligatoria un’app non la collega per nessuno: ogni persona accede con il proprio account."
+    ]
+  }
+}

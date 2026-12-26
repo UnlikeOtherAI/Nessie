@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Coinnigh do sholáthraithe agus a mbillí in aon áit amháin, féach cad atá dlite agus taifead cad a íocadh. Taifeadann Nessie íocaíochtaí; ní sheolann sé airgead."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "text": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Soláthraithe agus billí</strong>. Tá an leathanach ceannteideal <strong>Soláthraithe</strong> agus na cluaisíní <strong>Soláthraithe</strong> agus <strong>Billí</strong> aige."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Chun soláthraithe a chur leis agus billí a thaifeadadh, teastaíonn ról <strong>Cuntasóir</strong>. Chun íocaíocht a thaifeadadh, teastaíonn cuntas uait san airgeadra céanna leis an mbille: féach an <financeCash>leabhar airgid</financeCash>. Má tá níos mó ná gnó amháin ag do fhoireann, feiceann tú an gnó réamhshocraithe."
+    ]
+  },
+  "suppliers": {
+    "title": "Cuir soláthraí leis",
+    "steps": [
+      "Ar <strong>Soláthraithe</strong>, roghnaigh <strong>Cuir soláthraí leis</strong>.",
+      "Cuir isteach <strong>Ainm</strong> agus, más mian leat, <strong>Tagairt</strong>. Úsáid tagairt ar leith chun soláthraithe a bhfuil an t-ainm céanna acu a dhealú ó chéile.",
+      "Roghnaigh <strong>Cuir soláthraí leis</strong>. Má tá sé ann cheana, roghnaigh <strong>Oscail soláthraí atá ann</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Taifead bille",
+    "steps": [
+      "Oscail an soláthraí.",
+      "Faoi <strong>Sábháil bille</strong>, cuir isteach <strong>Tagairt</strong> atá uathúil don soláthraí sin, an <strong>Dáta an bhille</strong>, <strong>Dáta dlite</strong>, <strong>Airgeadra</strong> agus <strong>Méid</strong>.",
+      "Chun an bunaidh a choinneáil leis, roghnaigh <strong>Admháil foinse</strong>: ceann nach bhfuil taifeadta go fóill, leis an méid céanna agus an t-airgeadra céanna, agus a ainmníonn an soláthraí sin nó gan soláthraí.",
+      "Roghnaigh <strong>Sábháil bille</strong>. Taispeánann an bille leis an méid atá fágtha dlite. Oscail an admháil foinse chun an bunaidh a íosluchtú."
+    ]
+  },
+  "payments": {
+    "title": "Taifead íocaíocht nó creidmheas soláthraí",
+    "steps": [
+      "Oscail an bille agus roghnaigh <strong>Taifead íocaíocht déanta cheana</strong>.",
+      "Faoi <strong>Foinse na híocaíochta</strong>, roghnaigh <strong>Taifead débhit nua</strong> agus cuir isteach tagairt, dáta, cuntas agus méid. Cuireann sé seo airgead amach le do leabhar airgid. Nó roghnaigh <strong>Nasc débhit taifeadta</strong>, ansin <strong>Aimsigh débhit</strong>, má tá an íocaíocht ann cheana.",
+      "Sábháil é. Laghdaíonn an méid atá fágtha. Is féidir leat íocaíochtaí a dhéanamh i gcodanna.",
+      "Má thug an soláthraí creidmheas duit, roghnaigh <strong>Taifead creidmheas soláthraí</strong> agus cuir isteach tagairt, dáta agus méid suas go dtí an méid atá fágtha."
+    ],
+    "after": [
+      "Chun íocaíocht a thaifead tú anseo a cheartú, bain aon mheaitseáil bainc óna hiontráil airgid, ansin roghnaigh <strong>Cúlaigh taifead íocaíochta</strong> faoi <strong>Gníomhaíocht bille</strong> agus tabhair <strong>Cúis an aisiompaithe</strong> agus dáta i dtréimhse oscailte. Ní mór nach mbeadh an cuntas cartlannaithe. Ceartaíonn <strong>Cúlaigh creidmheas soláthraí</strong> creidmheas.",
+      "Scaoileann <strong>Scaoil nasc íocaíochta</strong> débhit nasctha ón mbille. Tagann iarmhéid an bhille ar ais agus fanann an iontráil airgid. Osclaíonn <strong>Oscail iontráil airgid</strong> í."
+    ]
+  },
+  "void": {
+    "title": "Cealaigh bille",
+    "steps": [
+      "Ar dtús, cúlaigh nó scaoil gach íocaíocht agus cúlaigh gach creidmheas ar an mbille.",
+      "Roghnaigh <strong>Folmhaigh bille</strong>, cuir isteach an <strong>Cúis an fholmhaithe</strong> agus an <strong>Dáta</strong>, agus deimhnigh."
+    ],
+    "after": [
+      "Fanann an bille, an admháil foinse agus a stair ar taifead."
+    ]
+  },
+  "unpaid": {
+    "title": "Féach cad atá dlite",
+    "steps": [
+      "Oscail an cluaisín <strong>Billí</strong>. Liostálann <strong>Billí neamhíoctha</strong> de réir dáta dlite.",
+      "Scag de réir <strong>Dáta dlite</strong> le <strong>Ó</strong> agus <strong>Go dtí</strong>. Taispeánann <strong>Fágtha</strong> an t-iomlán do gach airgeadra sa tréimhse sin.",
+      "Roghnaigh bille chun é a oscailt."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Fágtha",
+        "meaning": "An méid atá fós le híoc ar bhille."
+      },
+      {
+        "term": "Creidmheas soláthraí",
+        "meaning": "Méid a bhaineann an soláthraí de na fiacha atá ort."
+      },
+      {
+        "term": "Débhit taifeadta",
+        "meaning": "Airgead amach atá cheana i do leabhar airgid."
+      },
+      {
+        "term": "Admháil foinse",
+        "meaning": "An bunadoiciméad comhdaithe don bhille."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Nuair a iarrann clár nó gníomhaire athrú ar sholáthraí nó ar bhille, ceadaíonn duine é: féach <financeAgents>Xero, gníomhairí agus ceadanna</financeAgents>."
+    ]
+  }
+}

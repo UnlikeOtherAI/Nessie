@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Księga kasowa zawiera konta twojego zespołu, pieniądze wpływające na nie i z nich wychodzące oraz rachunki stojące za każdym wydatkiem. Daje saldo, które możesz sprawdzić z bankiem."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "text": [
+      "Otwórz <strong>Finanse</strong>, a potem w sekcji <strong>Wpływy i wydatki</strong>:"
+    ],
+    "items": [
+      "<strong>Konta</strong> dla kont i sald.",
+      "<strong>Transakcje</strong> dla pieniędzy wpływających, wychodzących i przelewanych między kontami. Przyciski <strong>Szablony transakcji</strong> i <strong>Zaplanowane wpisy</strong> otwierają te listy.",
+      "<strong>Rachunki</strong> dla rachunków.",
+      "<strong>Moje wynagrodzenie i wydatki</strong>, aby złożyć własny rachunek."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Zaakceptuj warunki Finansów i miej rolę w księdze kasowej: zobacz <finance>Finanse</finance>. Czytelnik może przeglądać; księgowy może zapisywać i edytować.",
+      "Jeśli twój zespół ma więcej niż jedną firmę, księga kasowa pokazuje domyślną firmę."
+    ]
+  },
+  "accounts": {
+    "title": "Dodawaj i zarządzaj kontami",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>.",
+      "Wpisz <strong>Nazwę</strong>, <strong>Walutę</strong>, <strong>Datę</strong> i <strong>Saldo otwarcia</strong>. Waluty nie da się zmienić później.",
+      "Wybierz <strong>Dodaj konto</strong>. Konto pojawi się wraz ze swoim saldem.",
+      "Otwórz konto, aby zobaczyć jego <strong>Status</strong>, <strong>Saldo otwarcia</strong>, <strong>Saldo</strong> i transakcje. Aby zobaczyć saldo z wcześniejszego dnia, ustaw <strong>Do dnia</strong> w filtrach i zastosuj. Pokaże się jako <strong>Saldo na wybrany dzień</strong>.",
+      "Wybierz <strong>Zarządzaj kontem</strong>, a potem <strong>Zmień nazwę konta</strong>, <strong>Archiwizuj konto</strong> albo <strong>Aktywuj konto ponownie</strong>. Przed archiwizacją zakończ nadchodzące harmonogramy konta."
+    ],
+    "after": [
+      "Zarchiwizowane konto zachowuje swoją historię i saldo. Aktywuj je ponownie, aby znów rejestrować na nim operacje."
+    ]
+  },
+  "record": {
+    "title": "Zarejestruj pieniądze wpływające, wychodzące lub przelewane między kontami",
+    "text": [
+      "Transakcja rejestruje pieniądze, które już się przesunęły."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Transakcje</strong> i wybierz <strong>Zarejestruj transakcję</strong>. Możesz też zacząć od konta.",
+      "Wybierz <strong>Konto</strong> i wpisz <strong>Datę</strong>, <strong>Opis</strong> i <strong>Kwotę</strong>. Dla pieniędzy wpływających użyj kwoty dodatniej, a dla wychodzących ujemnej.",
+      "Jeśli chcesz, wybierz <strong>Dostawcę</strong> albo <strong>Rachunek za wydatek</strong>.",
+      "Wybierz <strong>Zarejestruj transakcję</strong>. Finanse potwierdzą, że zapisano ją w księdze kasowej zespołu."
+    ],
+    "after": [
+      "Dla pieniędzy przelewanych między własnymi kontami wybierz <strong>Zarejestruj przelew</strong>. Wybierz <strong>Konto</strong> i <strong>Konto docelowe</strong>, a potem wpisz <strong>Datę</strong>, <strong>Opis</strong> i <strong>Kwotę</strong>. Jeśli waluty są różne, wpisz też <strong>Otrzymaną kwotę</strong>. Opcjonalna <strong>Prowizja za przelew</strong> jest zapisywana osobno jako wydatek. Przelew tylko rejestruje ruch; wykonaj go w banku."
+    ]
+  },
+  "reverse": {
+    "title": "Popraw transakcję",
+    "steps": [
+      "Otwórz zapis z <strong>Transakcje</strong> albo z jego konta.",
+      "Wybierz <strong>Storno transakcji</strong> albo <strong>Storno przelewu</strong>.",
+      "Wpisz <strong>Datę</strong> i <strong>Powód storno</strong>, a potem potwierdź. Finanse dodadzą zapis przeciwny i zachowają oryginał."
+    ],
+    "after": [
+      "Storno przelewu równoważy oba konta i każdą zapisaną prowizję.",
+      "Najpierw usuń dopasowanie do wyciągu bankowego, sprawdzając obydwa konta w przypadku przelewu. W zamkniętym okresie najpierw otwórz wyciąg ponownie. Jeśli zapis pochodzi z rachunku, otwórz rachunek i zamiast tego go unieważnij."
+    ]
+  },
+  "categories": {
+    "title": "Kategoryzuj i oznaczaj transakcje",
+    "text": [
+      "Kategorie mówią, na co były pieniądze. Tagi dodają twoje własne etykiety."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Kategorie i tagi</strong>. Wybierz <strong>Dodaj kategorię</strong> i wpisz <strong>Nazwę</strong> oraz <strong>Typ</strong> (<strong>Wydatek</strong>, <strong>Przychód</strong> lub <strong>Prowizja za przelew</strong>), albo wybierz <strong>Dodaj tag</strong>.",
+      "Otwórz transakcję i w sekcji <strong>Kategorie i tagi</strong> wybierz <strong>Edytuj kategorie i tagi</strong>.",
+      "Wybierz kategorię i dodaj tagi. Aby podzielić kwotę między kategorie, wybierz <strong>Dodaj podział</strong>. Części mają ten sam znak i sumują się do kwoty transakcji w jej walucie.",
+      "Wybierz <strong>Zapisz klasyfikację</strong>. <strong>Historia klasyfikacji</strong> pokazuje wcześniejsze wartości oraz to, kto je zmienił, gdy znana jest jego nazwa."
+    ],
+    "after": [
+      "Przelewy między własnymi kontami można oznaczać tagami, ale nie kategoryzować.",
+      "W ustawieniach możesz <strong>Zmień nazwę</strong>, <strong>Archiwum</strong> lub <strong>Przywróć</strong> kategorię albo tag. Zarchiwizowane zostają przy dawnych transakcjach, ale nie da się ich przypisać ponownie. Wybierz nazwę, aby zobaczyć pasujące transakcje."
+    ]
+  },
+  "templates": {
+    "title": "Użyj ponownie transakcji dzięki szablonowi",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Transakcje</strong>, wybierz <strong>Szablony transakcji</strong>, a potem <strong>Nowy szablon</strong>.",
+      "Wybierz <strong>Typ transakcji</strong>: <strong>Przychód</strong>, <strong>Wydatek</strong> albo <strong>Przelew</strong>. Wpisz <strong>Nazwę</strong>, <strong>Konto</strong> i wartości domyślne, które chcesz używać ponownie. Przelew ma też <strong>Konto docelowe</strong>.",
+      "Zapisz go. Szablon pojawi się na liście.",
+      "Otwórz go i wybierz <strong>Użyj szablonu</strong>. Otworzy się nowy wpis z tymi wartościami. Sprawdź datę i kwoty, a potem zarejestruj go."
+    ],
+    "after": [
+      "Otwórz szablon i wybierz <strong>Edytuj szablon</strong>, aby go zmienić, albo <strong>Zarchiwizuj szablon</strong>, aby usunąć go z listy. Już zarejestrowane transakcje zostają."
+    ]
+  },
+  "schedules": {
+    "title": "Zaplanuj powtarzający się wpis",
+    "text": [
+      "Harmonogram przypomina, kiedy wpis jest należny. Nic nie zostaje zarejestrowane, dopóki go nie potwierdzisz."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Transakcje</strong>, wybierz <strong>Zaplanowane wpisy</strong>, a potem <strong>Nowy harmonogram</strong>.",
+      "Wybierz <strong>Typ zaplanowanej transakcji</strong> (<strong>Wpis</strong> albo <strong>Przelew</strong>), <strong>Konto</strong>, <strong>Opis</strong> i <strong>Kwotę</strong>. Dla wpisu ujemna kwota oznacza pieniądze wychodzące.",
+      "Ustaw pierwszą <strong>Datę</strong>, <strong>Częstotliwość</strong> (<strong>Dni</strong>, <strong>Tygodnie</strong>, <strong>Miesiące</strong> albo <strong>Lata</strong>) i <strong>Powtarzaj co</strong>.",
+      "W sekcji <strong>Koniec</strong> wybierz <strong>Bez daty końcowej</strong>, <strong>Z datą końcową</strong> albo <strong>Po określonej liczbie wystąpień</strong>.",
+      "Sprawdź <strong>Najbliższe wystąpienia</strong> i zapisz.",
+      "Gdy wpis jest należny, otwórz harmonogram i wybierz <strong>Zarejestruj wpis</strong>, a potem potwierdź opis i kwotę. Albo wybierz <strong>Pomiń wpis</strong>."
+    ],
+    "after": [
+      "W harmonogramach miesięcznych i rocznych, gdy dnia brakuje, <strong>Gdy dnia brakuje</strong> oferuje <strong>Użyj ostatniego dnia miesiąca</strong> albo <strong>Pomiń ten miesiąc</strong>. <strong>Time zone</strong> startuje jako UTC; wpisz własną, na przykład Europe/London.",
+      "Możesz wybrać <strong>Edytuj harmonogram</strong>, aby zmienić nadchodzące daty, <strong>Wstrzymaj harmonogram</strong>, <strong>Wznów harmonogram</strong> albo <strong>Anuluj harmonogram</strong>. Gdy wznawiasz, wybierz <strong>Zachowaj pominięte daty do sprawdzenia</strong> albo <strong>Pomiń wcześniejsze daty</strong>. <strong>Historia wystąpień</strong> pokazuje, co stało się z każdą datą."
+    ]
+  },
+  "receipts": {
+    "title": "Zapisz rachunek i zaksięguj wydatek",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong> i wybierz <strong>Dodaj rachunek</strong>.",
+      "Dołącz <strong>Oryginalny plik</strong> przyciskiem <strong>Wybierz plik</strong>: XML, PDF, JPEG lub PNG, do 10 MiB. Na telefonie możesz użyć <strong>Zrób zdjęcie rachunku</strong>. Sprawdź, czy data i suma są czytelne.",
+      "Jeśli chcesz, wybierz <strong>Odczytaj dane rachunku</strong>, aby uzupełnić sprzedawcę, datę, walutę, sumę i wydrukowany VAT. Używa modelu twojego zespołu, może wiązać się z opłatami i nie działa dla XML. Sprawdź każdą wartość.",
+      "Wpisz <strong>Opis</strong>, <strong>Datę</strong>, <strong>Walutę</strong> i <strong>Kwotę</strong> z rachunku, a także <strong>Zapisanego dostawcę</strong> i inne szczegóły, a potem zapisz. Jeśli plik jest już zapisany, wybierz <strong>Otwórz zachowany rachunek</strong>.",
+      "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz <strong>Konto</strong> w walucie rachunku oraz <strong>Datę płatności</strong>. Wydatek zostanie zarejestrowany, a rachunek przejdzie do <strong>Zarejestrowane</strong>."
+    ],
+    "after": [
+      "Karty <strong>Oczekuje na wpis</strong>, <strong>Zarejestrowane</strong>, <strong>Unieważnione</strong> i <strong>Wszystkie wpisy</strong> filtrują listę. Wybierz oryginalny plik, aby go obejrzeć lub pobrać. <strong>Edytuj rachunek</strong> zmienia rachunek, który nie jest jeszcze zarejestrowany.",
+      "Aby cofnąć rachunek, usuń dopasowanie w banku, otwórz go i wybierz <strong>Unieważnij rachunek</strong>. Wpisz <strong>Powód</strong> i <strong>Datę korekty</strong>, jeśli wydatek został zarejestrowany. Oryginał zostaje w <strong>Historia rachunków</strong>. Unieważnianie wymaga osobnego uprawnienia.",
+      "Rachunkiem dołączonym do faktury dostawcy zarządza się z poziomu faktury. Zobacz <financeSuppliers>Dostawcy i faktury</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Rozbij rachunek na pozycje",
+    "steps": [
+      "Otwórz rachunek, który nie jest jeszcze zarejestrowany, i przejdź do <strong>Pozycje</strong>.",
+      "Wybierz <strong>Dodaj pozycję rachunku</strong> albo <strong>Edytuj pozycje</strong>.",
+      "Dla każdej pozycji wpisz ilość i cenę jednostkową, wybierz, czy <strong>Cena na rachunku</strong> jest <strong>Przed VAT</strong>, czy <strong>Z VAT</strong>, a potem ustaw <strong>Traktowanie podatkowe</strong> i <strong>Stawkę podatku (%)</strong>.",
+      "Zapisz. Pozycje muszą sumować się do kwoty rachunku, zanim zarejestrujesz wydatek lub go połączysz."
+    ]
+  },
+  "suggest": {
+    "title": "Wybierz kategorię wydatku",
+    "steps": [
+      "Na rachunku przejdź do <strong>Kategoria wydatku</strong>.",
+      "Wybierz <strong>Zaproponuj kategorię</strong>, aby zapytać model twojego zespołu, a potem przyjmij propozycję po sprawdzeniu jej z oryginałem. Albo wybierz <strong>Wybierz kategorię</strong>, a potem <strong>Zapisz kategorię</strong>."
+    ],
+    "after": [
+      "Kategoria trafia do wydatku, gdy go zarejestrujesz lub połączysz. Najpierw dodaj kategorie w <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Kategorie i tagi</strong>. Jeśli pliku nie da się odczytać albo nie ma dostępnego modelu, wybierz kategorię sam."
+    ]
+  },
+  "matching": {
+    "title": "Połącz rachunek z wydatkiem, który już zarejestrowano",
+    "steps": [
+      "Otwórz niezarejestrowany rachunek i wybierz <strong>Znajdź istniejący wydatek</strong>. Albo otwórz wychodzący wydatek w <strong>Transakcje</strong> i wybierz <strong>Znajdź rachunek</strong>.",
+      "Zaznacz pasujący rekord i wybierz <strong>Połącz rachunek</strong>. Kwota i waluta muszą się zgadzać, a jeśli obie strony wskazują dostawcę, musi to być ten sam dostawca."
+    ],
+    "after": [
+      "Pozycje rachunku muszą się sumować, a okres kasowy musi być otwarty. Połączenie nie zmienia salda ani dopasowania w banku, a oryginał zostaje na rachunku.",
+      "Aby to cofnąć, otwórz rachunek, wybierz <strong>Odłącz rachunek</strong> i podaj <strong>Powód</strong>. Dla zamkniętego okresu najpierw otwórz ponownie wyciąg w sekcji <strong>Uzgadnianie bankowe</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Złóż własny rachunek",
+    "text": [
+      "Każdy, kto ma dostęp do <strong>Moje wynagrodzenie i wydatki</strong>, może wysłać rachunek do księgowości."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong> i na <strong>Rachunki</strong> wybierz <strong>Dodaj rachunek</strong>.",
+      "Dołącz plik i wypełnij szczegóły. W polu <strong>Kto zapłacił?</strong> wybierz <strong>Zapłaciłem sam</strong> albo <strong>Firma (karta lub konto)</strong>.",
+      "Wybierz <strong>Wyślij do księgowości</strong>. Rachunek pokaże <strong>Wysłano do księgowości</strong>, a potem <strong>Zaakceptowano</strong> albo <strong>Zwrócono do ciebie</strong>.",
+      "Jeśli zostanie zwrócony, popraw go i ponownie wybierz <strong>Wyślij do księgowości</strong>. <strong>Poprzednie zgłoszenia</strong> pokazują wcześniejsze dane i powód. Oryginalny plik pozostaje dołączony."
+    ],
+    "after": [
+      "Jeśli Finanse nie mogą potwierdzić, że rachunek został zapisany, wybierz <strong>Sprawdź</strong>, zanim wyślesz go ponownie.",
+      "Księgowy otwiera <strong>Finanse</strong> › <strong>Rachunki</strong> › <strong>Rachunki do sprawdzenia</strong>, a potem wybiera <strong>Zaakceptuj rachunek</strong> albo <strong>Zwróć do poprawy</strong> i wpisuje <strong>Co wymaga poprawy?</strong>. Zaakceptowany rachunek pojawia się w <strong>Rachunki</strong>; <strong>Otwórz rachunek</strong> go otwiera.",
+      "Informacje o pasach płacowych znajdziesz w <financePayroll>Płace</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Sprawdź, czy zapis bez potwierdzenia się udał",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Zamknięcie miesiąca</strong> i wybierz <strong>Wyszukaj operację finansową</strong>.",
+      "Wpisz <strong>Klucz operacji</strong> albo wybierz jeden z wypisanych kluczy zapisów bez potwierdzenia.",
+      "Wybierz <strong>Szukaj rekordów</strong>. Finanse pokażą, kiedy został zarejestrowany, wraz z <strong>Otwórz rekord</strong>, albo napiszą, że operacja jest niedostępna."
+    ],
+    "after": [
+      "Przycisk pojawia się tylko wtedy, gdy masz uprawnienie zespołu do odzyskiwania operacji. Potrzebujesz też uprawnienia do wyświetlania rekordu."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Dopasowane",
+        "meaning": "Zapis jest powiązany z pozycją wyciągu bankowego."
+      },
+      {
+        "term": "Niedopasowane",
+        "meaning": "Zapis nie jest jeszcze powiązany z pozycją wyciągu bankowego."
+      },
+      {
+        "term": "Oczekuje na wpis",
+        "meaning": "Rachunek jest zapisany, ale nie ma zarejestrowanego ani połączonego wydatku."
+      },
+      {
+        "term": "Unieważniony",
+        "meaning": "Rachunek został anulowany. Pozostaje w zapisach."
+      },
+      {
+        "term": "Należne",
+        "meaning": "Wpis z harmonogramu czekający, aż go zarejestrujesz lub pominiesz."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Administrator może osobno przydzielić dostęp do dodawania i edytowania rachunków, rejestrowania wydatków i unieważniania rachunków.",
+      "Gdy program lub agent prosi o zmianę księgi kasowej, zatwierdza ją osoba: zobacz <financeAgents>Xero, agenci i zatwierdzenia</financeAgents>.",
+      "Aby sprawdzić księgi z bankiem, zobacz <financeBank>Bank i uzgadnianie</financeBank>."
+    ]
+  }
+}

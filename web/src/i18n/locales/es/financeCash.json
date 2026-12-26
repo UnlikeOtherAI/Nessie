@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "El libro de caja guarda las cuentas de tu equipo, el dinero que entra y sale de ellas y los recibos de cada gasto. Te da un saldo que puedes comparar con tu banco."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "text": [
+      "Abre <strong>Finanzas</strong> y, debajo de <strong>Ingresos y gastos</strong>:"
+    ],
+    "items": [
+      "<strong>Cuentas</strong> para cuentas y saldos.",
+      "<strong>Transacciones</strong> para el dinero que entra, sale y pasa entre cuentas. Sus botones <strong>Plantillas de transacciones</strong> y <strong>Asientos programados</strong> abren esas listas.",
+      "<strong>Recibos</strong> para los recibos.",
+      "<strong>Mi nómina y mis gastos</strong> para entregar un recibo propio."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Acepta las condiciones de Finanzas y ten un rol del libro de caja: consulta <finance>Finanzas</finance>. Un lector puede mirar; un contable puede registrar y editar.",
+      "Si tu equipo tiene más de un negocio, el libro de caja muestra el negocio predeterminado."
+    ]
+  },
+  "accounts": {
+    "title": "Añade y gestiona cuentas",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Cuentas</strong> y elige <strong>Añadir cuenta</strong>.",
+      "Introduce <strong>Nombre</strong>, <strong>Moneda</strong>, <strong>Fecha</strong> y <strong>Saldo inicial</strong>. La moneda no se puede cambiar después.",
+      "Elige <strong>Añadir cuenta</strong>. La cuenta aparece con su saldo.",
+      "Abre una cuenta para ver su <strong>Estado</strong>, su <strong>Saldo inicial</strong>, su <strong>Saldo</strong> y sus movimientos. Para ver el saldo de un día anterior, pon <strong>Hasta</strong> en los filtros y aplícalo. Aparece como <strong>Saldo a la fecha seleccionada</strong>.",
+      "Elige <strong>Gestionar cuenta</strong> para <strong>Cambiar nombre de la cuenta</strong>, <strong>Archivar cuenta</strong> o <strong>Reactivar cuenta</strong>. Termina las programaciones próximas de la cuenta antes de archivarla."
+    ],
+    "after": [
+      "Una cuenta archivada conserva su historial y su saldo. Reactívala para volver a registrar en ella."
+    ]
+  },
+  "record": {
+    "title": "Registra dinero que entra, sale o pasa entre cuentas",
+    "text": [
+      "Un movimiento registra dinero que ya se ha movido."
+    ],
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Transacciones</strong> y elige <strong>Registrar transacción</strong>. También puedes empezar desde una cuenta.",
+      "Elige la <strong>Cuenta</strong> e introduce <strong>Fecha</strong>, <strong>Descripción</strong> e <strong>Importe</strong>. Usa un importe positivo para el dinero que entra y uno negativo para el que sale.",
+      "Si quieres, elige un <strong>Proveedor</strong> o un <strong>Justificante de gasto</strong>.",
+      "Elige <strong>Registrar transacción</strong>. Finanzas confirma que se ha guardado en el libro de caja del equipo."
+    ],
+    "after": [
+      "Para dinero movido entre tus propias cuentas, elige <strong>Registrar traspaso</strong>. Elige la <strong>Cuenta</strong> y la <strong>Cuenta de destino</strong>, y después introduce <strong>Fecha</strong>, <strong>Descripción</strong> e <strong>Importe</strong>. Si las monedas son distintas, introduce también el <strong>Importe recibido</strong>. La <strong>Comisión de transferencia</strong>, que es opcional, se registra aparte como gasto. El traspaso solo registra el movimiento; hazlo en tu banco."
+    ]
+  },
+  "reverse": {
+    "title": "Corrige una transacción",
+    "steps": [
+      "Abre el asiento desde <strong>Transacciones</strong> o desde su cuenta.",
+      "Elige <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong>.",
+      "Introduce <strong>Fecha</strong> y <strong>Motivo de la anulación</strong> y confirma. Finanzas añade un asiento contrario y conserva el original."
+    ],
+    "after": [
+      "Anular una transferencia compensa ambas cuentas y cualquier comisión registrada.",
+      "Quita antes la conciliación con un extracto bancario, comprobando ambas cuentas si es una transferencia. En un periodo cerrado, reabre primero el extracto. Si el asiento viene de un recibo, abre el recibo y anúlalo en su lugar."
+    ]
+  },
+  "categories": {
+    "title": "Clasificar y etiquetar transacciones",
+    "text": [
+      "Las categorías indican para qué fue el dinero. Las etiquetas añaden tus propias marcas."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Categorías y etiquetas</strong>. Elige <strong>Añadir categoría</strong> e introduce un <strong>Nombre</strong> y un <strong>Tipo</strong> (<strong>Gasto</strong>, <strong>Ingresos</strong> o <strong>Comisión de transferencia</strong>), o elige <strong>Añadir etiqueta</strong>.",
+      "Abre un movimiento y, en <strong>Categorías y etiquetas</strong>, elige <strong>Editar categorías y etiquetas</strong>.",
+      "Elige una categoría y añade las etiquetas que quieras. Para repartir el importe entre categorías, elige <strong>Añadir un importe parcial</strong>. Las partes tienen el mismo signo y suman el importe del movimiento en su moneda.",
+      "Elige <strong>Guardar clasificación</strong>. <strong>Historial de clasificación</strong> muestra los valores anteriores y quién los cambió, cuando se conoce su nombre."
+    ],
+    "after": [
+      "Los traspasos entre tus propias cuentas pueden tener etiquetas, pero no categoría.",
+      "En los ajustes puedes <strong>Cambiar nombre</strong>, <strong>Archivar</strong> o <strong>Restaurar</strong> una categoría o etiqueta. Las archivadas siguen en los movimientos pasados, pero no se pueden asignar otra vez. Selecciona un nombre para ver los movimientos que coinciden."
+    ]
+  },
+  "templates": {
+    "title": "Reutiliza una transacción con una plantilla",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Transacciones</strong>, elige <strong>Plantillas de transacciones</strong> y después <strong>Nueva plantilla</strong>.",
+      "Elige el <strong>Tipo de transacción</strong>: <strong>Ingresos</strong>, <strong>Gasto</strong> o <strong>Transferencia</strong>. Introduce un <strong>Nombre</strong>, la <strong>Cuenta</strong> y los valores predeterminados que quieras reutilizar. Un traspaso también tiene una <strong>Cuenta de destino</strong>.",
+      "Guárdala. La plantilla aparece en la lista.",
+      "Ábrela y elige <strong>Usar plantilla</strong>. Se abre un asiento nuevo con esos valores. Comprueba la fecha y los importes y, después, regístralo."
+    ],
+    "after": [
+      "Abre una plantilla y elige <strong>Editar plantilla</strong> para cambiarla, o <strong>Archivar plantilla</strong> para quitarla de la lista. Las transacciones ya registradas se conservan."
+    ]
+  },
+  "schedules": {
+    "title": "Programa un asiento que se repite",
+    "text": [
+      "Una programación te recuerda cuándo vence un asiento. No se registra nada hasta que lo confirmes."
+    ],
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Transacciones</strong>, elige <strong>Asientos programados</strong> y después <strong>Nueva programación</strong>.",
+      "Elige el <strong>Tipo de transacción programada</strong> (<strong>Movimiento</strong> o <strong>Transferencia</strong>), la <strong>Cuenta</strong>, la <strong>Descripción</strong> y el <strong>Importe</strong>. En un movimiento, un importe negativo es dinero que sale.",
+      "Pon la primera <strong>Fecha</strong>, la <strong>Frecuencia</strong> (<strong>Días</strong>, <strong>Semanas</strong>, <strong>Meses</strong> o <strong>Años</strong>) y <strong>Repetir cada</strong>.",
+      "En <strong>Termina</strong>, elige <strong>Sin fecha de fin</strong>, <strong>En una fecha concreta</strong> o <strong>Después de un número de fechas</strong>.",
+      "Revisa las <strong>Próximas fechas</strong> y guarda.",
+      "Cuando un asiento venza, abre la programación, elige <strong>Registrar asiento</strong> y confirma la descripción y el importe. O elige <strong>Omitir asiento</strong>."
+    ],
+    "after": [
+      "En las programaciones mensuales y anuales, <strong>Si el día no existe en el mes</strong> ofrece <strong>Usar el último día del mes</strong> u <strong>Omitir ese mes</strong>. La <strong>Zona horaria</strong> empieza en UTC; introduce la tuya, por ejemplo Europe/London.",
+      "Puedes elegir <strong>Editar programación</strong> para cambiar las fechas próximas, <strong>Pausar programación</strong>, <strong>Reanudar programación</strong> o <strong>Cancelar programación</strong>. Al reanudar, elige <strong>Conservar las fechas pasadas para revisarlas</strong> u <strong>Omitir las fechas anteriores</strong>. <strong>Historial de fechas</strong> muestra lo que pasó con cada fecha."
+    ]
+  },
+  "receipts": {
+    "title": "Archiva un recibo y registra el gasto",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Recibos</strong> y elige <strong>Añadir recibo</strong>.",
+      "Adjunta el <strong>Archivo original</strong> con <strong>Elegir archivo</strong>: XML, PDF, JPEG o PNG, de hasta 10 MiB. En un teléfono puedes usar <strong>Fotografiar el recibo</strong>. Comprueba que la fecha y el total se lean bien.",
+      "Si quieres, elige <strong>Leer los datos del recibo</strong> para rellenar el comercio, la fecha, la moneda, el total y el IVA impreso. Usa el modelo de tu equipo, puede tener costes y no funciona con XML. Revisa cada valor.",
+      "Introduce la <strong>Descripción</strong>, la <strong>Fecha</strong>, la <strong>Moneda</strong> y el <strong>Importe</strong> que aparecen en el recibo, además de cualquier <strong>Proveedor guardado</strong> y otros datos, y guarda. Si el archivo ya está archivado, elige <strong>Abrir el recibo conservado</strong>.",
+      "Abre el recibo guardado y elige <strong>Registrar gasto</strong>. Selecciona una <strong>Cuenta</strong> en la moneda del recibo y la <strong>Fecha de pago</strong>. El gasto se registra y el recibo pasa a <strong>Registrado</strong>."
+    ],
+    "after": [
+      "Las pestañas <strong>Pendiente de registro</strong>, <strong>Registrado</strong>, <strong>Anulado</strong> y <strong>Todos los movimientos</strong> filtran la lista. Selecciona el archivo original para verlo o descargarlo. <strong>Editar recibo</strong> cambia un recibo que todavía no está registrado.",
+      "Para deshacer un recibo, quita cualquier conciliación bancaria, ábrelo y elige <strong>Anular recibo</strong>. Escribe un <strong>Motivo</strong> y una <strong>Fecha de corrección</strong> si se registró un gasto. El original se conserva en el <strong>Historial del recibo</strong>. Anular necesita un permiso propio.",
+      "Un recibo adjunto a una factura de proveedor se gestiona desde la factura. Consulta <financeSuppliers>Proveedores y facturas pendientes</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Desglosa un recibo en partidas",
+    "steps": [
+      "Abre un recibo que todavía no esté registrado y ve a <strong>Partidas</strong>.",
+      "Elige <strong>Añadir partida al recibo</strong> o <strong>Editar partidas</strong>.",
+      "En cada partida, introduce la cantidad y el precio unitario, elige si el <strong>Precio en el recibo</strong> es <strong>Sin IVA</strong> o <strong>Con IVA</strong>, y define el <strong>Tratamiento fiscal</strong> y el <strong>Tipo impositivo (%)</strong>.",
+      "Guarda. Las partidas deben sumar el importe del recibo antes de que puedas registrar o vincular el gasto."
+    ]
+  },
+  "suggest": {
+    "title": "Elige la categoría del gasto",
+    "steps": [
+      "En el recibo, ve a <strong>Categoría del gasto</strong>.",
+      "Elige <strong>Sugerir categoría</strong> para pedírselo al modelo de tu equipo, y acepta la sugerencia después de comprobarla con el original. O elige <strong>Elegir categoría</strong> y después <strong>Guardar categoría</strong>."
+    ],
+    "after": [
+      "La categoría se aplica al gasto cuando lo registras o lo vinculas. Añade antes las categorías en <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Categorías y etiquetas</strong>. Si el archivo no se puede leer o no hay ningún modelo disponible, elige tú la categoría."
+    ]
+  },
+  "matching": {
+    "title": "Vincula un recibo a un gasto que ya registraste",
+    "steps": [
+      "Abre un recibo sin registrar y elige <strong>Buscar un gasto registrado</strong>. O abre un gasto saliente en <strong>Transacciones</strong> y elige <strong>Buscar un recibo</strong>.",
+      "Selecciona el registro que coincida y elige <strong>Vincular recibo</strong>. El importe y la moneda deben coincidir, y si ambos indican un proveedor, debe ser el mismo."
+    ],
+    "after": [
+      "Las partidas del recibo deben sumar, y el periodo de caja debe estar abierto. Vincular no cambia ningún saldo ni ninguna conciliación bancaria, y el original se queda en el recibo.",
+      "Para deshacerlo, abre el recibo, elige <strong>Desvincular recibo</strong> e indica un <strong>Motivo</strong>. En un periodo cerrado, reabre primero el extracto en <strong>Conciliación bancaria</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Entrega un recibo propio",
+    "text": [
+      "Cualquiera con acceso a <strong>Mi nómina y mis gastos</strong> puede enviar un recibo a contabilidad."
+    ],
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong> y, en <strong>Recibos</strong>, elige <strong>Añadir recibo</strong>.",
+      "Adjunta el archivo y rellena los datos. En <strong>¿Quién pagó?</strong>, elige <strong>Yo, de mi bolsillo</strong> o <strong>La empresa (tarjeta o cuenta)</strong>.",
+      "Elige <strong>Enviar a contabilidad</strong>. El recibo muestra <strong>Enviado a contabilidad</strong> y después <strong>Aceptado</strong> o <strong>Devuelto para que lo corrijas</strong>.",
+      "Si te lo devuelven, corrígelo y elige <strong>Enviar a contabilidad</strong> otra vez. <strong>Envíos anteriores</strong> muestra los datos anteriores y el motivo. El archivo original se mantiene adjunto."
+    ],
+    "after": [
+      "Si Finanzas no puede confirmar que tu recibo se guardó, elige <strong>Comprobar</strong> antes de enviarlo de nuevo.",
+      "Un contable abre <strong>Finanzas</strong> › <strong>Recibos</strong> › <strong>Recibos por revisar</strong>, y después elige <strong>Aceptar recibo</strong> o <strong>Devolver para corregir</strong>, y escribe en <strong>¿Qué hay que corregir?</strong>. Un recibo aceptado aparece en <strong>Recibos</strong>; <strong>Abrir recibo</strong> lo abre.",
+      "Para las nóminas, consulta <financePayroll>Nóminas</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Comprueba si un guardado no confirmado llegó a completarse",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Cierre mensual</strong> y elige <strong>Consultar una operación de Finanzas</strong>.",
+      "Introduce la <strong>Clave de la operación</strong> o elige una de las claves de guardados no confirmados que aparecen en la lista.",
+      "Elige <strong>Buscar registros</strong>. Finanzas muestra cuándo se registró, con <strong>Abrir registro</strong>, o indica que la operación no está disponible."
+    ],
+    "after": [
+      "El botón aparece solo si tienes el permiso de recuperación de operaciones de tu equipo. También necesitas permiso para ver el registro."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Conciliada",
+        "meaning": "El asiento está vinculado a una línea de un extracto bancario."
+      },
+      {
+        "term": "Sin conciliar",
+        "meaning": "El asiento todavía no está vinculado a una línea de un extracto bancario."
+      },
+      {
+        "term": "Pendiente de registro",
+        "meaning": "Un recibo archivado que no tiene ningún gasto registrado ni vinculado."
+      },
+      {
+        "term": "Anulado",
+        "meaning": "Un recibo que se canceló. Queda en el registro."
+      },
+      {
+        "term": "Pendiente",
+        "meaning": "Una programación que espera a que la registres u omitas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un administrador puede dar acceso por separado para añadir y editar recibos, registrar gastos y anular recibos.",
+      "Cuando un programa o un agente pide cambiar el libro de caja, una persona lo aprueba: consulta <financeAgents>Xero, agentes y aprobaciones</financeAgents>.",
+      "Para comprobar los libros con tu banco, consulta <financeBank>Banco y conciliación</financeBank>."
+    ]
+  }
+}

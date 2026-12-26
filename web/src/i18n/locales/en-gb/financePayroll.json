@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "What payroll is for",
+    "text": [
+      "Payroll keeps who you pay and on what terms, puts together each pay run, has it checked and approved, and issues payslips. You pay from your bank and file your returns yourself or through your payroll provider; Nessie does neither."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "In your team, open <strong>Finance</strong>. Choose <strong>Payroll</strong> for pay runs, <strong>People on payroll</strong> for people and contracts, and <strong>Time and absences</strong> for hours and leave.",
+      "Your own payslips, details and hours are in <strong>Finance</strong> › <strong>My pay and expenses</strong>.",
+      "Employers, departments, approval rules and payroll roles are in <strong>Finance settings</strong>, which you open from the Finance menu or under <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "Accept the Finance terms and check that Finance is open to you: see <finance>Finance: start here</finance>. A person who sees Finance in the menu still has no access to salaries until they hold a payroll role."
+    ]
+  },
+  "setup": {
+    "title": "Employers and departments",
+    "text": [
+      "You need the <strong>Payroll setup</strong> role. Each employer is one business that pays people."
+    ],
+    "steps": [
+      "Open <strong>Finance settings</strong> › <strong>Employers and departments</strong> and choose <strong>Add an employer</strong>.",
+      "Choose the <strong>Country</strong> (one of the 27 EU countries or the United Kingdom), then <strong>Continue</strong>. An employer’s country cannot change later; add another employer instead.",
+      "Enter the <strong>Legal name</strong>, <strong>Payroll registration</strong> and <strong>Payroll provider</strong>, then choose <strong>Continue</strong>.",
+      "Set the <strong>Pay cycle</strong> (monthly or weekly), the pay day, what happens <strong>When pay day falls on a weekend</strong> and the date in <strong>Applies from</strong>, then choose <strong>Save</strong>.",
+      "Open the employer again to add departments: enter a <strong>Name</strong> and a <strong>Cost code</strong> and choose <strong>Add department</strong>. Removing a department that has people asks you where to move them."
+    ],
+    "after": [
+      "Under <strong>Finance settings</strong> › <strong>Payroll</strong>, turn <strong>A second person must approve</strong> on or off, set <strong>Different from last time (%)</strong>, and save <strong>Regular items</strong> (earnings, deductions or employer costs that you add to pay runs by name). Each pay run keeps the approval rule it started with."
+    ]
+  },
+  "roles": {
+    "title": "Roles",
+    "text": [
+      "Payroll roles are separate from cash book roles. To give one, open <strong>Finance settings</strong> › <strong>Access</strong>, find <strong>Payroll roles</strong>, choose a <strong>Team member</strong>, tick the roles and choose <strong>Save role</strong>. For an approver, also choose the departments they cover, or <strong>All departments, including people without a department</strong>. To remove a role, untick it and save.",
+      "A team administrator who has been given payroll delegation, or a platform administrator, can assign roles. Giving a pay role can let that person see what other people are paid."
+    ],
+    "terms": [
+      {
+        "term": "Payroll manager",
+        "meaning": "Prepares payroll: people, contracts and pay runs."
+      },
+      {
+        "term": "Payroll approver",
+        "meaning": "Reviews and approves pay runs for the departments assigned to them."
+      },
+      {
+        "term": "Payroll setup",
+        "meaning": "Sets up employers, departments, approval rules and regular items."
+      },
+      {
+        "term": "Accountant (read only)",
+        "meaning": "Reads payroll records without changing them."
+      }
+    ],
+    "after": [
+      "One person can hold several roles. Downloading working papers needs its own export permission."
+    ]
+  },
+  "singleAdmin": {
+    "title": "If you are the only administrator",
+    "text": [
+      "If you are the team’s only owner or administrator, you can give yourself payroll roles."
+    ],
+    "steps": [
+      "Open <strong>Finance settings</strong> › <strong>Access</strong> and, under <strong>Payroll roles</strong>, choose <strong>Yourself</strong> as the team member.",
+      "Tick <strong>Payroll manager</strong> to prepare pay runs and <strong>Payroll setup</strong> to configure employers. To approve your own runs, also tick <strong>Payroll approver</strong>.",
+      "Choose <strong>Save role</strong>.",
+      "Before you start your first pay run, open <strong>Finance settings</strong> › <strong>Payroll</strong> and turn off <strong>A second person must approve</strong>."
+    ],
+    "after": [
+      "With that setting on, the person who prepared a run cannot approve it. Changing the setting does not change runs that already exist."
+    ]
+  },
+  "people": {
+    "title": "Add the people you pay",
+    "steps": [
+      "In <strong>Finance</strong>, open <strong>People on payroll</strong> and choose <strong>Add a person</strong>.",
+      "Choose the employer, enter the <strong>Pay number</strong> and the <strong>Name on payslips</strong>, and if you like use <strong>Link a team member (optional)</strong> so they can sign in and see their own records. Choose <strong>Add a person</strong>.",
+      "On the person’s page, choose <strong>Change pay or contract</strong>. Enter the date the terms take effect, the job title, country, currency, <strong>Pay frequency</strong>, <strong>Base pay per pay period</strong> and a reason, then choose <strong>Save contract terms</strong>."
+    ],
+    "after": [
+      "To correct the payslip name later, choose <strong>Edit payslip name</strong> and give a reason. Payslips already issued keep the name they were issued with.",
+      "A linked member can see payslips finalised while they are linked. <strong>Change team member</strong> changes the link, and removing it ends their access."
+    ]
+  },
+  "payRuns": {
+    "title": "Run payroll",
+    "steps": [
+      "In <strong>Payroll</strong>, choose <strong>Start a pay run</strong> and select the employer. Check the suggested weekly or monthly dates, adjust the period and <strong>Pay day</strong> if needed, and choose the currency. For UK payroll, also check the <strong>Pay date for UK tax</strong>, which is used for PAYE.",
+      "Open each person and record their pay. Choose <strong>Enter amounts by hand</strong> and say where the figures came from, use <strong>Work out pay</strong> where Nessie can calculate, or bring in amounts from a file. To use a regular item, choose <strong>Add a regular pay item</strong> and enter its amount.",
+      "Open <strong>What changed</strong> to compare pay received with the previous finished run for the same employer and currency, and <strong>Totals</strong> for department subtotals. You see only the people and totals you have access to.",
+      "Before approval, include everyone eligible or leave them out with a reason: <strong>Not owed pay for this period</strong> or <strong>Will be paid later</strong>, plus a note.",
+      "Choose <strong>Approve pay run</strong> and confirm that you checked the amounts.",
+      "Choose <strong>Finish and issue payslips</strong>. This locks the figures and issues the payslips."
+    ],
+    "after": [
+      "The <strong>Needs attention</strong> tab on the Payroll page lists runs waiting for your approval, approved runs ready to finish and people who need details.",
+      "For deferred pay, open the follow-up for the original period from <strong>Needs attention</strong>. If a payslip already covers overlapping dates, review it and then choose <strong>Enter remaining pay</strong> or <strong>Confirm payslips cover all pay</strong> and record the reason."
+    ]
+  },
+  "time": {
+    "title": "Record hours and absences",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Time and absences</strong> and select the <strong>Pay period</strong> and a person.",
+      "Enter the normal hours, any extra hours or an absence for each day and choose <strong>Save day</strong>. Set hourly rates with <strong>Hourly rates and time</strong> on the person’s contract.",
+      "Check the entries and choose <strong>Approve hours for pay</strong>."
+    ],
+    "after": [
+      "To record your own time, open <strong>Finance</strong> › <strong>My pay and expenses</strong> › <strong>Time and absences</strong> and choose <strong>Confirm my hours</strong> when they are complete. The tab appears when there is a pay period for you.",
+      "A pay period that a pay run has used is locked.",
+      "To load hours from a file, choose <strong>Bring in hours</strong>, then follow <import>the import steps below</import>. Match the pay number, date and hours, and name each extra-hours column after the agreed rate."
+    ]
+  },
+  "import": {
+    "title": "Import people, hours or pay amounts",
+    "text": [
+      "Paste cells or choose a UTF-8 CSV, TSV or single-sheet XLSX file with column headings. A file can hold up to 200 rows, 32 columns and 256 KiB. Save formulas as values first."
+    ],
+    "steps": [
+      "For people and contracts, open <strong>People on payroll</strong> and choose <strong>Import people</strong>. For figures from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>.",
+      "Choose the file or paste the cells, then choose <strong>Match columns</strong> and set what each column holds.",
+      "Choose <strong>Check</strong>, correct or skip the rows Nessie flags, and choose <strong>Import</strong>. For a row that creates a new person, you can link a member of the current team."
+    ],
+    "after": [
+      "<strong>Past imports</strong> keeps the original files. You can undo a people import while nothing uses its records. A run’s history lists its amount and hour imports; choose <strong>Undo this import</strong> while the imported entries are unchanged and the run is still a draft."
+    ]
+  },
+  "corrections": {
+    "title": "Correct a mistake",
+    "text": [
+      "Choose by what was wrong: the contract terms, or the figures in a finished run."
+    ],
+    "steps": [
+      "For wrong terms, open the person under <strong>People on payroll</strong> and choose <strong>Fix a mistake</strong>. Select the version, enter the correct details and give a reason. Nessie lists the locked pay runs that used the old terms; for a finished run, choose <strong>Prepare correction</strong>.",
+      "For wrong figures, open the finished run, choose <strong>Correct this run</strong>, give a reason and choose <strong>Create the correction</strong>.",
+      "In the correction draft, enter only the difference, with a negative amount to reduce a line, then approve and finish it like any run."
+    ],
+    "after": [
+      "The original payslips stay as issued. Choose <strong>It changed from a date</strong> instead of <strong>Fix a mistake</strong> when the terms changed and were not wrong."
+    ]
+  },
+  "payments": {
+    "title": "Record who has been paid",
+    "text": [
+      "Pay from your bank first. Nessie does not send money."
+    ],
+    "steps": [
+      "Open the finished run and the <strong>Payments</strong> tab. <strong>Download payment list</strong> if you want it for your bank.",
+      "Choose <strong>Mark as paid</strong> and untick anyone you have yet to pay.",
+      "Enter the date, a label for the account you used and a payment reference if you have one, then choose <strong>Save payment record</strong>. Do not put full account numbers in these fields."
+    ],
+    "after": [
+      "To undo a record, choose <strong>Undo “marked paid”</strong> and give a reason. The original stays in <strong>Payment history</strong>. The payment date uses the Finance book’s reporting time zone, which is UTC until it is set. Tax and insurance owed to the authorities are not recorded here."
+    ]
+  },
+  "payslips": {
+    "title": "Find your payslips",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>My pay and expenses</strong> › <strong>Payslips</strong>.",
+      "Under <strong>Confirm it’s you</strong>, choose <strong>Send a code</strong> and enter the six-digit code from your sign-in service, plus your authenticator code if asked.",
+      "Open a pay period to view the payslip, or choose <strong>Download payslip</strong>."
+    ],
+    "after": [
+      "The tab appears once you have issued payslips linked to your sign-in. Payroll staff can open other people’s payslips from a finished run; their own they open here."
+    ]
+  },
+  "myDetails": {
+    "title": "Check your payroll details",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>My pay and expenses</strong> › <strong>My details</strong> and confirm your identity.",
+      "To report a change, choose <strong>Tell payroll something changed</strong>, pick <strong>Name on payslips</strong>, <strong>Tax or insurance</strong> or <strong>Something else</strong>, say what it should be and add a date if you know it, then choose <strong>Send to payroll</strong>.",
+      "Follow the outcome under <strong>Change requests</strong>. You can <strong>Withdraw</strong> a request while it is waiting."
+    ],
+    "after": [
+      "Only your payroll team can read the request. For bank or address changes, contact payroll through your usual secure channel. Payroll staff review requests under <strong>People on payroll</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "What Nessie calculates for each country",
+    "text": [
+      "You can always enter your payroll provider’s figures. Nessie also has calculation rules for all 27 EU countries and the United Kingdom, but each covers one narrow, common case for 2026 (the 2026–27 tax year in the UK). A country being listed does not mean your employee fits.",
+      "A calculation needs a full calendar month, or a full week for Ireland and the United Kingdom, and base pay that is the whole gross cash pay for that payment. Several countries also need the pay day to fall in the month worked. The United Kingdom rules take weekly or monthly ordinary pay for people who are not directors, and leave out pensions, loans and irregular payments. Germany’s cover Bavaria, tax class I and one health insurer."
+    ],
+    "steps": [
+      "On the person’s page, open <strong>Tax and insurance details</strong>, answer the questions for their country, say where the information came from and choose <strong>Save details</strong>.",
+      "In a draft run, open the person and choose <strong>Preview calculation</strong> under <strong>Work out pay</strong>.",
+      "Check the figures and choose <strong>Use these amounts</strong>. If Nessie cannot calculate, it says why or lists what is missing; enter the provider’s figures by hand."
+    ],
+    "after": [
+      "Check calculated figures before you approve them. Some rules apply only to part of 2026. Calculation is not offered in a correction run. Nessie does not send returns or pay tax authorities."
+    ]
+  },
+  "papers": {
+    "title": "Give your accountant the working papers",
+    "text": [
+      "A payroll manager or accountant with unrestricted payroll export access can use <strong>Download for accountant</strong> or <strong>Download run ZIP</strong> on a finished run. If the download includes your own pay, you confirm your identity first. For a whole month, use <strong>Download payroll working papers</strong> on the month end page: see <ledger>General ledger, reports and month end</ledger>."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "The run is being prepared and its figures can change."
+      },
+      {
+        "term": "Approved",
+        "meaning": "An approver has signed the run; it is waiting to be finished."
+      },
+      {
+        "term": "Finished",
+        "meaning": "Payslips are issued and the figures are locked."
+      },
+      {
+        "term": "Needs details",
+        "meaning": "The person is missing terms or amounts."
+      },
+      {
+        "term": "Entered by hand",
+        "meaning": "A person typed the figures."
+      },
+      {
+        "term": "Worked out by Nessie",
+        "meaning": "Nessie calculated the figures from the country rules."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Payroll belongs to the selected team. Each team has its own employers, people and runs.",
+      "Nessie does not move money, send returns or file anything with an authority.",
+      "Keeping payroll records for as long as the law requires is your responsibility; ask your accountant how long that is."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Što ćete raditi",
+    "text": [
+      "Napisat ćete zadatak za malu promjenu na web-mjestu kafića, dati agentu da za njega pokrene sesiju kodiranja na vašem računalu i pregledati zahtjev za spajanje koji se vrati. Sesiju sami pokrećete iz kanala projekta, pa vidite svaki dio prije nego što pustite agenta da radi zadatke bez nadzora."
+    ],
+    "items": [
+      "Vlastito računalo, povezano s timom, s repozitorijem web-mjesta kafića na njemu. Pogledajte <computer>Povežite Nessie Computer i dopustite agentu da ga koristi</computer>.",
+      "<t3>T3 Code</t3> pokrenut na tom računalu, prijavljen u Claude Code ili Codex, s repozitorijem dodanim kao projekt. Računalo također mora moći poslati granu i otvoriti zahtjev za spajanje na GitHubu ili Forgejou.",
+      "Projekt s pločom, čiji ste član i u kojem možete uređivati. Pogledajte <project>Planirajte posao na ploči</project>.",
+      "Agent podijeljen s timom, dodan u <channels>kanal</channels> projekta i dopušten na vašem računalu na svojoj kartici <computers>Agenti</computers>. Ovaj vodič ga naziva <strong>CTO</strong>. Pogledajte <agent>Stvorite prvog agenta</agent>.",
+      "Provjereni webhook repozitorija u projektu. Nessie neće pokrenuti sesiju T3 Code bez njega. Postavljanje zahtijeva vlasnika ili administratora organizacije i postojeći zahtjev za spajanje povezan sa zadatkom: slijedite <repository>Vratite preglede s GitHuba ili Forgejoa u sesiju kodiranja</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Napišite zadatak",
+    "steps": [
+      "Otvorite ploču projekta i odaberite <strong>Novi zadatak</strong>. Otvara se prozor novog zadatka.",
+      "U polje <strong>Naslov</strong> upišite <strong>Dodaj radno vrijeme za nedjelju</strong>.",
+      "U polje <strong>Opis</strong> upišite: „Prikaži od 10:00 do 16:00 za nedjelju na stranici radnog vremena. Radno vrijeme za radne dane ostavi kakvo jest.”",
+      "Odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje na ploči s brojem sastavljenim od kratice vašeg projekta i brojača, primjerice <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Pokrenite rad",
+    "steps": [
+      "Otvorite kanal projekta i u polju za poruku odaberite gumb <strong>Pokreni na računalu</strong>. Otvara se prozor s istim nazivom.",
+      "Pod <strong>Agent</strong> odaberite <strong>CTO</strong>. Pod <strong>Što smije raditi</strong> odaberite <strong>Lokalne aplikacije na ovom računalu</strong>, a pod <strong>Računalo</strong> odaberite <strong>Privatno računalo</strong>.",
+      "U polje <strong>Upute</strong> upišite: „Pročitaj zadatak CAF-1. Pokreni sesiju T3 Code u repozitoriju web-mjesta kafića, napravi promjenu, pokreni testove i otvori zahtjev za spajanje koji navodi CAF-1. Reci mi adresu zahtjeva za spajanje.” Upotrijebite svoj broj zadatka.",
+      "Odaberite <strong>Pokreni rad na računalu</strong>. Vaša uputa pojavljuje se u kanalu, a agent odgovara kad pokrene sesiju."
+    ]
+  },
+  "follow": {
+    "title": "3. Pratite sesiju kodiranja",
+    "steps": [
+      "Na bočnoj traci otvorite <strong>Dev</strong> i u njegovu izborniku odaberite <strong>T3 Sessions</strong>. Nova sesija je na popisu, nazvana prema projektu i poslu.",
+      "Otvorite sesiju. Vidite upute koje je primila, što je agent za kodiranje napisao i svaki alat koji je pokrenuo. Pričekajte dok ne javi zahtjev za spajanje."
+    ],
+    "after": [
+      "Ako sesija traži odobrenje ili tajnu, otvorite je u T3 Code i odgovorite tamo. Za dodatne upute upišite u polje za poruku i odaberite <strong>Pošalji</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Pregledajte zahtjev za spajanje",
+    "steps": [
+      "Otvorite zahtjev za spajanje na adresi koju su vam dali agent ili sesija, na GitHubu ili Forgejou. Pročitajte promijenjene datoteke i rezultate njegovih provjera.",
+      "Ako nešto treba promijeniti, pošaljite sesiji poruku što točno, zatim pričekajte da ponovno pošalje promjene. Kad ste zadovoljni, odobrite i spojite zahtjev za spajanje.",
+      "Otvorite zadatak na ploči, zalijepite adresu zahtjeva za spajanje u polje za komentar i odaberite <strong>Objavi</strong>. Zatim povucite zadatak u <strong>Gotovo</strong>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite je li radilo",
+    "text": [
+      "Radilo je ako spojeni zahtjev za spajanje prikazuje nedjeljno radno vrijeme i navodi vaš zadatak te je zadatak u <strong>Gotovo</strong>."
+    ],
+    "items": [
+      "Agent kaže da treba provjeriti i uključiti webhook repozitorija. Webhook s popisa na vrhu nedostaje ili je pauziran: slijedite <repository>korake za webhook</repository> i na okidaču odaberite <strong>Nastavi</strong>.",
+      "Agent kaže da T3 Code nije pokrenut ili ne može pronaći kopiju repozitorija. Otvorite T3 Code na računalu, provjerite da je repozitorij jedan od njegovih projekata i ponovno odaberite <strong>Pokreni na računalu</strong>."
+    ]
+  },
+  "next": {
+    "title": "Što slijedi",
+    "items": [
+      "<devTickets>Pratite rad na zadacima u Devu</devTickets>.",
+      "<unattended>Neka agent radi zadatke dok vas nema</unattended>.",
+      "<factory>Postavite tijek rada s neovisnim pregledom</factory>."
+    ]
+  }
+}

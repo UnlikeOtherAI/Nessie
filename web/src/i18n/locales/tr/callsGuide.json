@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bir sohbetten görüntülü arama başlatın, Nessie oradaki kişileri arar. Aramanın kendisi ekibinizin kullandığı toplantı hizmetinde yürür: Google Meet, Jitsi veya Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "text": [
+      "Bir kanal ya da doğrudan mesaj açın ve üstteki <strong>Arama başlat</strong> düğmesine basın. Arama sürerken aynı düğme <strong>Aramaya katıl</strong> yazar. Kişisel Asistanınızdan da arama başlatmasını isteyebilirsiniz."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Sohbetin üyesi olmalısınız ve en az bir başka kişi olmalı. Kendinize not olan sohbette arama düğmesi yoktur.",
+      "Bir ajanla olan sohbette düğme <strong>Asistanını ara</strong> olur; bu, ajanla yapılan sesli bir aramadır. Bkz. <voice>sesli aramalar</voice>.",
+      "Ekibinizin bir arama hizmeti olmalı ve bazı hizmetler hesabınızın bağlı olmasını gerektirir. Aşağıdaki bölümlere bakın."
+    ]
+  },
+  "start": {
+    "title": "Arama başlatın",
+    "steps": [
+      "Sohbeti açın ve <strong>Arama başlat</strong> düğmesine basın.",
+      "<strong>Arama başladı</strong> penceresi kullanılan hizmeti gösterir; diğerleri aranırken <strong>Yanıt bekleniyor</strong> yazar.",
+      "Toplantıyı açmak için <strong>Aramaya katıl</strong> düğmesine basın. <strong>Bağlantıyı kopyala</strong> adresini kopyalar."
+    ],
+    "items": [
+      "<strong>Yanıtlar</strong> her kişiyi <strong>Yanıt bekleniyor</strong>, <strong>Kabul edildi</strong>, <strong>Reddedildi</strong>, <strong>Cevapsız</strong> veya <strong>İptal edildi</strong> olarak gösterir.",
+      "<strong>Aramayı iptal et</strong>, kimse katılmadan çalmayı durdurur. <strong>Aramayı bitir</strong>, süren bir aramayı sonlandırır.",
+      "Bir kanalda aynı anda tek arama olur. Zaten biri sürüyorsa <strong>Arama zaten sürüyor</strong> uyarısı <strong>Var olan aramaya katıl</strong> seçeneğini sunar."
+    ]
+  },
+  "answer": {
+    "title": "Aramayı yanıtlayın veya reddedin",
+    "text": [
+      "Sohbetteki diğer herkes aranır. Açık olan her Nessie ekranında zil sesiyle birlikte bir <strong>Gelen arama</strong> penceresi görünür ve telefonları ya da tarayıcıları bir uyarı gösterebilir."
+    ],
+    "steps": [
+      "Aramayı kimin ve hangi kanalda başlattığını okuyun.",
+      "Toplantıyı açmak için <strong>Kabul et</strong> düğmesine, katılmayacağınızı bildirmek için <strong>Reddet</strong> düğmesine basın."
+    ],
+    "after": [
+      "Odak modu ve sessiz saatlerde zil sessiz kalır. Arama zaten açıksa pencere bunu söyler ve yine de bağlantıdan katılabilirsiniz."
+    ]
+  },
+  "missed": {
+    "title": "Cevapsız aramayı bulun",
+    "text": [
+      "Kurulumunuz farklı ayarlanmamışsa bir arama 45 saniye çalar. Bu sürede kimse kabul etmezse arama cevapsız olarak işaretlenir: sohbette bir <strong>Cevapsız arama</strong> mesajı görünür ve yanıt vermeyen kişiler bir uyarı alır. Toplantı hâlâ sürüyorsa bağlantı açık kalır."
+    ]
+  },
+  "provider": {
+    "title": "Arama hizmetini seçin",
+    "text": [
+      "Bir kuruluş sahibi veya yöneticisi her ekip için hizmeti seçer. Yeni bir ekip Google Meet ile başlar; biri değiştirene kadar aramayı başlatan kişinin bağlı bir Google hesabı olması gerekir."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> bölümünü, sonra <strong>Teams</strong> bölümünü açın ve ekibi seçin.",
+      "<strong>Genel</strong> bölümünde <strong>Aramalar</strong> ayarını bulun.",
+      "Hizmeti seçin. O ekipteki yeni aramalar onu kullanır."
+    ],
+    "after": [
+      "Jitsi hesap gerektirmez. Google Meet ve Microsoft Teams yalnızca Nessie kurulumunuz onlar için ayarlandıysa sunulur."
+    ]
+  },
+  "connect": {
+    "title": "Google veya Microsoft’u bağlayın",
+    "text": [
+      "Ekibiniz Google Meet veya Microsoft Teams kullandığında, aramayı başlatan kişinin kendi hesabı bağlı olmalıdır, çünkü toplantı o hesapta oluşturulur. Yalnızca davet edilen kişilerin bağlantıya ihtiyacı vardır."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Nessie sorarsa <strong>Google’ı bağla</strong> düğmesine basın ve Google Meet bağlantıları oluşturmasına izin verin. Bkz. <accounts>bağlı hesaplar</accounts>.",
+      "<strong>Microsoft Teams.</strong> <strong>Microsoft’u bağla</strong> düğmesine basın. Teams toplantıları iş veya okul hesabı gerektirir. Her toplantı bir saat için ayrılır ve bundan sonra da katılınabilir.",
+      "Birden fazla Microsoft hesabı bağladıysanız, kullanılmasını istemediğiniz hesabın bağlantısını kesin."
+    ]
+  },
+  "meetings": {
+    "title": "Bir toplantı kartını okuyun",
+    "text": [
+      "Bir ajanın bir sohbette paylaştığı toplantı, <strong>Çevrimiçi</strong> veya <strong>Yüz yüze</strong> olarak işaretlenmiş bir kart olarak görünür. Yanıtları <strong>Kabul edildi</strong>, <strong>Reddedildi</strong>, <strong>Belki</strong> ve <strong>Yanıtlanmadı</strong> olarak sayar. Bir toplantıyı kendiniz ayarlamak için <calendar>ekip takvimini</calendar> kullanın."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Arama",
+        "meaning": "Bir sohbetten başlatılan canlı bir görüntülü toplantı."
+      },
+      {
+        "term": "Arama hizmeti",
+        "meaning": "Toplantının yapıldığı Google Meet, Jitsi veya Microsoft Teams."
+      },
+      {
+        "term": "Çalma",
+        "meaning": "Diğer kişilerden aramayı kabul etmeleri ya da reddetmeleri istenen kısa süre."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Nessie bağlantıyı oluşturur ve çalmayı yönetir. Toplantı arama hizmetinde açılır, bu yüzden Nessie onun sesini ya da görüntüsünü taşımaz veya kaydetmez. Kayıt varsa, bu o hizmetin bir özelliğidir.",
+      "Nessie, bir aramaya kimin davet edildiğini ve nasıl yanıt verdiklerini not eder.",
+      "Bir ajanla sesli konuşmak için bkz. <voice>sesli aramalar</voice>."
+    ]
+  }
+}

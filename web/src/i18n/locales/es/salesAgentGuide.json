@@ -48,7 +48,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "El agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Compartidos</strong>, y luego sus pestañas <strong>Acceso</strong> y <strong>Ajustes</strong>.",
+      "El agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Compartidos</strong>, después su pestaña <strong>Acerca de</strong>, y <strong>Avanzado</strong> → <strong>Acceso</strong>.",
       "La fuente: <strong>Documentos</strong>, la carpeta con tu lista, y luego <strong>Compartir y ajustes</strong>.",
       "El canal: <strong>Admin</strong> › <strong>Clientes</strong>, y después la página del canal.",
       "El resultado: <strong>Clientes</strong> › <strong>Bandeja de salida</strong> › <strong>Por revisar</strong>, y los registros en <strong>Clientes</strong> › <strong>Contactos</strong> y <strong>Empresas</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Abre <strong>Documentos</strong> y la carpeta que contiene la lista y tu documento de oferta.",
       "Abre <strong>Compartir y ajustes</strong>. Bajo <strong>Agentes con acceso</strong>, selecciona el agente y espera hasta que desaparezca <strong>Guardando…</strong>.",
-      "En la pestaña <strong>Acceso</strong> del agente, comprueba que las herramientas <strong>Base de conocimiento</strong> y <strong>Spreadsheets</strong> están activadas. Sin ellas, el agente no puede abrir la carpeta que se le dio."
+      "En <strong>Avanzado</strong> → <strong>Acceso</strong> del agente, comprueba que las herramientas <strong>Base de conocimiento</strong> y <strong>Spreadsheets</strong> estén activadas. Sin ellas, el agente no puede abrir la carpeta que se le asignó."
     ],
     "after": [
       "Comparte solo la carpeta que necesita el trabajo, no un espacio entero. El agente solo ve lo que compartes con él."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Deja que investigue",
     "text": [
-      "En la pestaña <strong>Acceso</strong> del agente, busca en las herramientas <strong>web</strong> y activa <strong>Búsqueda web</strong> y <strong>Obtener web</strong>. Con eso basta para leer webs de empresas, directorios y registros mercantiles públicos."
+      "En <strong>Avanzado</strong> → <strong>Acceso</strong> del agente, busca en las herramientas <strong>web</strong> y activa <strong>Búsqueda web</strong> y <strong>Obtener web</strong>. Basta para leer sitios web de empresas, directorios y registros públicos de empresas."
     ],
     "after": [
       "Una web que requiere inicio de sesión o que no muestra su contenido a una simple descarga necesita un navegador. Eso es una concesión aparte de un propietario o administrador: consulta <browsers>Agentes con navegadores</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Deja que guarde lo que encuentra",
     "steps": [
-      "En la pestaña <strong>Acceso</strong> del agente, busca la sección <strong>DeepCRM</strong>.",
+      "En <strong>Avanzado</strong> → <strong>Acceso</strong> del agente, busca la sección <strong>DeepCRM</strong>.",
       "Activa los grupos para leer registros y para crear y actualizar registros y notas. Deja desactivada la eliminación.",
       "Una herramienta marcada como <strong>Desactivada hasta que un propietario o administrador la conceda</strong> necesita que uno de ellos la active."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Conviene saber",
     "items": [
-      "Preparar no envía nada. Todo el equipo puede leer la Bandeja de salida, pero solo una persona que puede responder en ese canal puede enviar sus mensajes.",
+      "Preparar no envía nada. Todo el equipo puede leer la Bandeja de salida, pero solo una persona que puede responder en ese canal puede enviar sus mensajes. Aunque la tarea sea privada, la tarjeta de aprobación indica que todo el equipo puede leer los borradores.",
       "La investigación del agente se ejecuta en su modelo y usa los créditos de tu equipo, salvo que su modelo se ejecute en un ordenador tuyo: consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
       "Los mensajes de la Bandeja de salida son para una persona cada uno. Para enviar el mismo mensaje a una lista entera, usa un lote de envío masivo: consulta <outreach>Envíos masivos y la bandeja de salida</outreach>.",
       "El agente lee la Bandeja de salida de sus canales en cada lista, incluido lo enviado, si llegó y si el cliente respondió. Para revisar los registros de clientes cada semana, usa una programación privada. Su propietario debe tener acceso a los registros y aprobar la tarea y el lugar donde el agente publicará los resultados.",

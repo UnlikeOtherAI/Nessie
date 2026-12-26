@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Model AI</strong> › <strong>AI di komputer milik orang</strong>: apakah orang boleh menggunakan AI di komputer mereka sama sekali. Hanya pemilik dan admin organisasi.",
       "Di Mac dan Windows, buka Nessie Computer, pilih tim di bagian atas, lalu buka tab <strong>AI</strong>. Temukan Claude Code dan Codex di bawah <strong>Di komputer ini</strong>, serta server di bawah <strong>Server model</strong>.",
-      "Tab <strong>Pengaturan</strong> agen › <strong>Model</strong>, di bawah <strong>Komputer Anda</strong>: tempat Anda memilihnya.",
+      "Tab <strong>Tentang</strong> agen › <strong>Model</strong>, di bawah <strong>Komputer Anda</strong>: tempat Anda memilihnya.",
       "<strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Penyedia inferensi AI</strong>: model lokal setiap komputer, dengan <strong>Jeda model lokal</strong> dan <strong>Putuskan model lokal</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Di komputer, masuk ke Codex atau Claude Code sekali: jalankan <code>codex</code> atau <code>claude</code> di terminal.",
       "Buka Nessie Computer, pilih tim, dan buka <strong>AI</strong>. Di bawah <strong>Di komputer ini</strong>, program menampilkan akun tempat ia masuk, dan sakelarnya aktif.",
-      "Di Nessie, buka <strong>Pengaturan</strong> › <strong>Model</strong> agen. Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> dan nama komputernya.",
-      "Baca catatan di bawah kolom — prompt dan balasan Anda dikirim ke OpenAI atau Anthropic sesuai paket Anda — lalu simpan."
+      "Di Nessie, buka tab <strong>Tentang</strong> agen › <strong>Model</strong>. Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> dan nama komputernya.",
+      "Baca catatan di bawah kolom: perintah dan balasan Anda dikirim ke OpenAI atau Anthropic sesuai paket Anda. Pilihan tersimpan dengan sendirinya."
     ],
     "after": [
       "Detail lebih lanjut, termasuk apa yang harus dilakukan saat keluar dari akun: <agents>Jalankan di Codex atau Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Pilih untuk sebuah agen",
     "steps": [
-      "Buka tab <strong>Pengaturan</strong> agen dan buka <strong>Model</strong>.",
+      "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
       "Buka kolom model. Di bawah <strong>Komputer Anda</strong>, pilih modelnya; model dari server yang Anda tambahkan dinamai sesuai server, seperti “Studio GPU · qwen3:8b”. Mengetik di kolom mencari berdasarkan salah satu nama.",
-      "Simpan. Halaman agen kemudian menyebutkan tempat ia berjalan."
+      "Pilihan tersimpan dengan sendirinya."
     ],
     "after": [
-      "Tidak ada persetujuan di komputer: memilih dan menyimpan adalah persetujuannya, dan hanya pemilik komputer yang dapat melakukannya."
+      "Tidak ada persetujuan di komputer: memilih model adalah persetujuannya, dan hanya pemilik komputer yang bisa melakukannya."
     ]
   },
   "check": {
     "title": "Periksa bahwa ini berfungsi",
     "steps": [
       "Tanyakan sesuatu yang singkat kepada agen dalam percakapannya.",
-      "Periksa bahwa ia menjawab, dan bahwa header percakapan atau halamannya menyebutkan komputer tempat ia berjalan.",
+      "Pastikan model itu menjawab. Arahkan ke titik di samping nama agen dalam percakapan: tertulis <strong>Model lokal daring</strong>.",
       "Jika ia tidak menjawab, baca pesan di bawah kolom modelnya, <strong>AI yang berjalan di komputer ini</strong> pada komputer di <strong>Admin</strong> › <strong>Komputer</strong>, dan <strong>Penyedia inferensi AI</strong> di pengaturan Anda. Kata-katanya dijelaskan di bawah."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Agen tim yang berjalan di komputer Anda hanya menjawab rekan kerja Anda selama Anda membagikan komputer itu kepada semua orang di tim: <strong>Semua orang di</strong> tim Anda, di menu <strong>Akses</strong> komputer dalam daftar Komputer atau pada tab <strong>Orang</strong>-nya. Rekan kerja Anda kemudian melihat “Berjalan di” komputer itu, dibagikan kepada tim Anda. Matikan pembagian dan pesan berikutnya mereka menunggu Anda.",
       "Semua orang berbagi kapasitas komputer. Server model menjawab satu permintaan dalam satu waktu, kecuali pemiliknya menaikkan batas itu. Claude Code atau Codex di komputer menjawab empat sekaligus, dan paket ChatGPT dua. Permintaan di luar itu menunggu gilirannya; tidak ada yang didahulukan."
+    ]
+  },
+  "pause": {
+    "title": "Jeda, lanjutkan, atau putuskan",
+    "text": [
+      "Gunakan ini saat Anda ingin model sebuah komputer untuk pekerjaan Anda sendiri, atau saat agen seharusnya berhenti memakainya."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Penyedia inferensi AI</strong> dan cari komputer di bawah <strong>Ollama lokal</strong>. Model dari server model Anda yang lain juga tercantum di sana.",
+      "Tekan <strong>Jeda model lokal</strong>. Nessie berhenti mengirim permintaan ke setiap model lokal di komputer itu sampai Anda melanjutkannya.",
+      "Tekan <strong>Lanjutkan model lokal</strong> saat komputer siap menerima permintaan lagi."
+    ],
+    "items": [
+      "<strong>Putuskan model lokal</strong> meminta Anda mengonfirmasi. Agen kemudian berhenti memakai model lokal komputer itu, dan komputer tetap terhubung ke Nessie dengan izin lainnya. Barisnya lalu menampilkan <strong>Dicabut — hubungkan lagi sebelum agen dapat memakainya.</strong>",
+      "Di bawah <strong>Lanjutan</strong>, <strong>Permintaan sekaligus</strong> mengatur berapa banyak permintaan yang dijawab komputer pada saat yang sama, dari 1 sampai 16. Semua model lokalnya memakai angka itu bersama.",
+      "Kontrol yang sama ada di halaman komputer itu sendiri: <strong>Admin</strong> › <strong>Komputer</strong>, buka komputernya, lalu <strong>Matikan atau nyalakan</strong> di bawah <strong>AI yang berjalan di komputer ini</strong>. Claude Code dan Codex punya tombol jeda dan putus di sana.",
+      "Di aplikasi ponsel dan tablet, Anda menemukannya di <strong>Admin</strong> › <strong>Model AI</strong>.",
+      "Paket ChatGPT punya tombol <strong>Jeda ChatGPT</strong> dan <strong>Putuskan ChatGPT dari Nessie</strong> sendiri.",
+      "Jika <strong>Lanjutkan model lokal</strong> berwarna abu-abu dan barisnya menampilkan <strong>Konfirmasi di komputer ini bahwa permintaan Ollama sebelumnya sudah berhenti sebelum melanjutkan model lokal.</strong>, Nessie tidak bisa memastikan apakah permintaan sebelumnya sudah selesai. Pastikan permintaan itu sudah berhenti, misalnya dengan keluar dari Ollama lalu membukanya lagi, lalu jalankan perintah ini di komputer itu dan lanjutkan."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Pilih <strong>Tambahkan paket ChatGPT</strong>. Beri koneksi itu nama yang Anda kenali, misalnya “ChatGPT OR Main” atau “Akun kerja”.",
       "Pilih <strong>Masuk dengan ChatGPT</strong> lalu ikuti konfirmasi yang ditampilkan oleh versi terinstal Anda.",
       "Peramban Anda membuka halaman masuk OpenAI. Pilih akun dengan paket yang ingin Anda gunakan, lalu selesaikan proses masuk.",
-      "Kembali ke Nessie Computer. Saat paket menampilkan <strong>Sudah masuk</strong>, buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Paket AI</strong> di Nessie.",
+      "Kembali ke Nessie Computer. Saat paket menampilkan <strong>Sudah masuk</strong>, buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Penyedia inferensi AI</strong> di Nessie.",
       "Temukan koneksi ChatGPT yang sudah Anda beri nama dan pilih <strong>Model</strong>-nya. Daftar ini berasal dari akun yang masuk di komputer Anda; misalnya, Sol, Terra, atau Luna hanya muncul jika akun itu menawarkannya."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Dikte bahasa Inggris lokal",
     "text": [
       "Di aplikasi Nessie asli, buka <strong>Admin</strong> › <strong>Model AI</strong> › <strong>Suara dan audio</strong>. Jika <strong>Dikte bahasa Inggris lokal</strong> tersedia di perangkat Anda, unduh modelnya dan izinkan akses mikrofon saat pertama kali merekam. Gunakan mikrofon dalam percakapan untuk mendikte lalu tinjau teks sebelum mengirim.",
+      "Model ini berukuran unduhan 663 MB dan hanya bahasa Inggris. Model ini memerlukan sedikitnya 2 GB ruang kosong dan perangkat 64-bit dengan memori sedikitnya 8 GB. Pada perangkat yang tidak memenuhi ini, aplikasi akan memberi tahu dan tidak menawarkan unduhan.",
       "Pada build Mac dan Windows dengan <strong>Nessie Dictation</strong> di menu avatar, pilih untuk membuka jendela dikte. Di Mac Anda juga dapat membuka <strong>Nessie</strong> › <strong>Alat</strong> lalu mencari <strong>Dikte</strong>. Gunakan aplikasi asli untuk menyiapkan dikte lokal dari browser.",
       "Pengenalan berjalan di perangkat Anda. Pengunduhan berlanjut saat aplikasi terbuka dan dilanjutkan saat Anda membukanya kembali. Aplikasi memeriksa file sebelum menyediakan model.",
       "Saat dikte lokal mati, model tim mengirim rekaman Anda ke layanan suara tim Anda. Periksa teks sebelum mengirimnya.",
-      "Di ponsel atau tablet, Anda dapat menghapus model yang diunduh di halaman yang sama untuk mengosongkan ruang, lalu mengunduhnya lagi nanti."
+      "Di ponsel atau tablet, <strong>Suara dan audio</strong> memiliki <strong>Buka dikte dan riwayat</strong>. Tombol ini membuka layar <strong>Dikte</strong>, tempat Anda mengunduh model dan menyalakan atau mematikan dikte dengan <strong>Aktifkan dikte</strong>.",
+      "Di Mac dan Windows, pilih <strong>Matikan dikte lokal</strong> di bawah <strong>Suara dan audio</strong> untuk berhenti memakai model, dan <strong>Nyalakan dikte lokal</strong> untuk kembali. Untuk menghapus model yang sudah diunduh, buka <strong>Pengaturan</strong> › <strong>Model</strong> di jendela Dikte dan tekan <strong>Hapus</strong> di sampingnya."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Jika aplikasi Nessie yang terinstal menawarkan <strong>Penyiapan keyboard</strong> di Dikte, unduh model dan izinkan akses mikrofon di Nessie terlebih dahulu. Buka <strong>Penyiapan keyboard</strong> untuk mengaktifkan keyboard.",
       "Di Android, aktifkan <strong>Nessie Dictation</strong> di pengaturan keyboard ponsel lalu pilih di bidang teks. Ketuk <strong>Dikte</strong>, bicara, lalu ketuk <strong>Hentikan dan sisipkan</strong>. Jika melihat <strong>Izinkan mikrofon</strong> atau <strong>Siapkan dikte</strong>, buka untuk menyelesaikan penyiapan di Nessie.",
       "Di iPhone, tambahkan <strong>Nessie Dictation</strong> melalui <strong>Pengaturan</strong> › <strong>Umum</strong> › <strong>Keyboard</strong> › <strong>Keyboard</strong> lalu aktifkan <strong>Izinkan Akses Penuh</strong> untuk dikte. Pilih dengan tombol globe di bidang teks biasa. Pilih <strong>Dikte di Nessie</strong>, rekam di Nessie, lalu kembali dan ketuk transkrip dalam dua menit untuk menyisipkannya."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Gunakan ponsel Anda sebagai keyboard untuk komputer",
+    "text": [
+      "Bicara atau ketik di ponsel, dan katanya muncul di aplikasi mana pun yang sedang aktif di komputer. Ponsel Android terhubung lewat Bluetooth seperti keyboard. iPhone atau iPad mengirim teks melalui jaringan lokal Anda ke jendela dikte Nessie di Mac atau PC Windows.",
+      "Buka layar dikte di aplikasi Nessie: <strong>Admin</strong> › <strong>Model AI</strong> › <strong>Suara dan audio</strong> › <strong>Buka dikte dan riwayat</strong>. Lalu tekan <strong>Keyboard komputer</strong>.",
+      "Untuk mendikte, <dictation>unduh model bahasa Inggris</dictation> di ponsel terlebih dahulu. Anda bisa mengetik tanpanya."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: hubungkan lewat Bluetooth",
+    "text": [
+      "Anda memerlukan Android 9 atau yang lebih baru dan komputer dengan Bluetooth. Anda tidak memasang apa pun di komputer."
+    ],
+    "steps": [
+      "Nyalakan Bluetooth di ponsel dan di komputer.",
+      "Di layar <strong>Keyboard komputer</strong>, tekan <strong>Mulai keyboard</strong> dan izinkan izin yang diminta Android.",
+      "Untuk komputer yang belum Anda pasangkan, tekan <strong>Buat terlihat selama 2 menit</strong>, tambahkan ponsel di pengaturan Bluetooth komputer, dan setujui permintaan pemasangan.",
+      "Kembali ke Nessie, pilih komputer Anda dari daftar.",
+      "Di komputer, pilih tata letak keyboard US dan matikan Caps Lock serta metode input. Lalu nyalakan <strong>Saya memilih tata letak keyboard US standar, mematikan Caps Lock, dan menonaktifkan metode input di komputer ini.</strong>",
+      "Klik kolom teks di komputer.",
+      "Tahan tombol besar untuk bicara, atau ketuk untuk mulai dan ketuk lagi untuk selesai. Periksa dan sunting teks di kotak, lalu tekan <strong>Ketik di komputer</strong>."
+    ],
+    "items": [
+      "Hanya karakter yang bisa dicetak dari tata letak US yang bisa diketik. Jika teks berisi aksen, emoji, pemisah baris, atau tab, tidak ada yang dikirim.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong>, dan tombol panah menekan tombol-tombol itu di komputer.",
+      "Biarkan layar tetap terbuka saat mengetik. Nessie tidak bisa melihat kolom di komputer, jadi periksa dulu sebelum mengirim sesuatu untuk kedua kalinya."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone dan iPad: ketik lewat jaringan Anda",
+    "text": [
+      "Anda memerlukan Mac atau PC Windows dengan jendela dikte Nessie, di jaringan Wi-Fi yang sama dengan ponsel. Lihat <desktop>Aplikasi desktop Nessie</desktop>."
+    ],
+    "steps": [
+      "Di komputer, buka jendela Dikte dan pergi ke <strong>Pengaturan</strong> › <strong>Ponsel</strong>. Nyalakan <strong>Ponsel sebagai keyboard</strong> dan tekan <strong>Tampilkan kode pemasangan</strong>.",
+      "Di layar <strong>Keyboard komputer</strong> pada ponsel, tekan <strong>Pindai kode pemasangan</strong> dan arahkan kamera ke kode.",
+      "Jika tidak bisa memindainya, tekan <strong>Masukkan kode secara manual</strong> dan pilih komputer. Periksa bahwa kedua layar menampilkan sidik jari yang sama, ketik kode 6 digit, dan tekan <strong>Pasangkan</strong>.",
+      "Klik kolom teks di komputer.",
+      "Tahan tombol besar untuk bicara, atau ketuk untuk mulai dan ketuk lagi untuk selesai. Teks langsung diketik di komputer begitu dikenali. Anda juga bisa mengetik di kotak dan menekan <strong>Ketik di komputer</strong>."
+    ],
+    "items": [
+      "Setiap kode pemasangan hanya berlaku sekali, selama dua menit. Izinkan akses jaringan lokal di ponsel saat diminta.",
+      "Di Mac, izinkan aplikasi di <strong>Pengaturan Sistem</strong> › <strong>Privasi & Keamanan</strong> › <strong>Aksesibilitas</strong>, atau aplikasi tidak bisa mengetik.",
+      "Teks dikirim ke aplikasi yang ada di depan di komputer, tidak pernah ke Nessie itu sendiri. Teks melewati papan klip komputer, yang menyimpannya setelahnya.",
+      "Ucapan Anda diubah menjadi teks di ponsel, dan teks langsung dikirim ke komputer melalui jaringan Anda.",
+      "Untuk membatalkan pemasangan, tekan <strong>Lupakan komputer</strong> di ponsel, atau <strong>Hapus</strong> di samping ponsel di bawah <strong>Ponsel yang dipasangkan</strong> di komputer."
     ]
   },
   "dictationAppearance": "Di Windows dan Mac, pilih tema di Pengaturan Anda → Tampilan → Warna. Jendela dikte dan bilah rekaman langsung berubah meskipun sedang terbuka. Dikte yang dibuka dari Nessie di iOS atau Android juga menggunakan tema yang sama.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Gunakan <strong>Riwayat</strong> untuk menemukan dan menyalin transkrip. Untuk mengubah lama penyimpanannya, buka <strong>Pengaturan</strong>. Pada build Apple yang didukung, layar riwayat menunjukkan apakah teks disinkronkan melalui iCloud. Penghapusan juga disinkronkan. Audio tetap di perangkat.",
-      "Di Mac dan Windows, aplikasi lokal yang kompatibel dapat menggunakan layanan dikte. Di <strong>Suara dan audio</strong> › <strong>Aplikasi lain</strong>, matikan akses atau buat kunci baru."
+      "Di Mac dan Windows, aplikasi lokal yang kompatibel bisa memakai layanan dikte. Buka <strong>Suara dan audio</strong> dan cari <strong>Aplikasi lain di komputer ini</strong>. Matikan <strong>Bagikan dengan aplikasi lain</strong> untuk berhenti berbagi, atau pilih <strong>Buat kunci baru</strong> untuk memutus aplikasi yang memakai kunci saat ini. <strong>Tampilkan kunci akses</strong> menampilkan kuncinya."
     ],
     "text": [
       "Saat melihat <strong>Aktifkan di aplikasi apa pun</strong> di Mac atau Windows, Anda dapat menyiapkan dikte dalam aplikasi di posisi kursor Anda."

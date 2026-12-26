@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du låter ett kafés agent skriva ett e-postmeddelande till en kund som bara skickas när du säger till. Du godkänner ett, nekar ett annat och hittar båda besluten. Nessie frågar innan varje e-post som en agent skriver från sin egen adress. Du slår på den förmågan, och det finns ingen separat godkännandeinställning att välja."
+    ],
+    "items": [
+      "Ha en agent som du skapat. Den här guiden använder Menu writer från <firstAgent>Skapa din första agent</firstAgent>.",
+      "E-post måste vara inställd i ditt Nessie. Om den inte är det står det i agentens <email>e-postinställningar</email>: <strong>E-post är inte tillgänglig här ännu.</strong>",
+      "Du måste vara ägare eller administratör för organisationen för att läsa granskningsloggen i sista steget. Se <roles>åtkomstnivåer</roles>.",
+      "Ha en egen e-postadress som står in för kunden."
+    ]
+  },
+  "allow": {
+    "title": "1. Låt agenten skriva e-post",
+    "steps": [
+      "Öppna <strong>Admin</strong>, sedan <strong>Agenter</strong>, välj <strong>Delade</strong> och markera Menu writer. Välj <strong>Avancerat</strong> och sedan <strong>Åtkomst</strong>, och gå till <strong>E-post</strong>. Där ser du agentens e-postadress.",
+      "Slå på <strong>Ta emot e-post</strong>. Personer i ditt team kan nu skriva till agenten, och nästa reglage blir tillgängligt.",
+      "Slå på <strong>Kan skriva e-post som du ska skicka</strong>. Under det läser du <strong>Du trycker på Skicka för varje ett.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Be om ett e-postmeddelande och godkänn det",
+    "steps": [
+      "Högst upp på agentens sida trycker du på <strong>Öppna konversation</strong>. Skicka detta och skriv din egen adress där det står [your address]: ”Skicka ett e-postmeddelande till [your address] med ämnet Din cateringbeställning. Skriv att vi levererar 20 luncher på fredag kl. 12:00, och signera det från kaféet.”",
+      "Vänta på kortet med rubriken <strong>E-post att skicka</strong>. Läs vem det går till, ämnet och meddelandet. Ingenting har skickats än.",
+      "Tryck på <strong>Skicka e-post</strong>. Kortet stängs, Menu writer fortsätter och e-posten går till din adress."
+    ],
+    "after": [
+      "Ett kort som ingen svarar på löper ut efter 30 minuter, och ingenting skickas."
+    ]
+  },
+  "decline": {
+    "title": "3. Neka ett",
+    "steps": [
+      "Skicka i samma konversation: ”Skicka e-post till samma adress igen och säg att leveransen är gratis från och med nu.” Ett nytt kort <strong>E-post att skicka</strong> visas.",
+      "Tryck på <strong>Avbryt</strong>. Kortet stängs och e-posten skickas inte. Vill du ha ett annat meddelande säger du till Menu writer vad som ska ändras."
+    ]
+  },
+  "history": {
+    "title": "4. Hitta dina beslut",
+    "text": [
+      "Kortet finns inte kvar i konversationen när du har svarat. Granskningsloggen sparar uppgifterna."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong>, sedan <strong>Säkerhet</strong> och sedan <strong>Granskningslogg</strong>. Det kräver en ägare eller administratör för organisationen.",
+      "Hitta posterna <strong>Godkännande godkänt</strong> och <strong>Godkännande avvisat</strong>. Du kan smalna av listan med <strong>Vad</strong>. Tryck på en post för att se vem som beslutade och när."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Du är klar när det första e-postmeddelandet finns i din inkorg, det andra aldrig kommer fram och granskningsloggen visar båda besluten. Om inget kort visas, kontrollera följande."
+    ],
+    "items": [
+      "Agenten säger att den inte kan skicka e-post. Kontrollera att <strong>Ta emot e-post</strong> och <strong>Kan skriva e-post som du ska skicka</strong> båda är på. Se <email>agentens e-postadress</email>.",
+      "Du skapade inte agenten. Kortet är till för agentens ägare att svara på. Se <ownership>vem som kan ändra en agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<cards>Svara på det en agent frågar efter</cards>, inklusive andra typer av kort.",
+      "<audit>Sök i granskningsloggen</audit>.",
+      "<customer>Svara kunder från en inkorg</customer>."
+    ]
+  }
+}

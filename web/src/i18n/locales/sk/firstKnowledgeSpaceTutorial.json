@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Nastavíte zdieľaný priečinok pre dokumenty obsluhy kaviarne, vložíte do neho písomnú stránku a nahraný súbor, pridáte jedného kolegu a jedného agenta a necháte agenta odpovedať na otázku podľa týchto dokumentov."
+    ],
+    "items": [
+      "Kolega, ktorý je už vo vašom tíme. Pozri <firstTeam>Nastavte tím a pozvite ľudí</firstTeam>.",
+      "Vlastný agent, s ktorým môžete hovoriť, s vybraným modelom. Pozri <firstAgent>Vytvorte svojho prvého agenta</firstAgent>.",
+      "Krátky textový súbor na vašom počítači s názvom <strong>price-list.txt</strong> a dvoma riadkami: <em>Flat white 3.20</em> a <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Vytvorte priestor",
+    "text": [
+      "Priestor je zdieľaný priečinok s vlastným prístupom. Vytvoríte ho, aby tieto dokumenty patrili skupine a nie len vám."
+    ],
+    "steps": [
+      "V ľavom paneli vyberte <strong>Dokumenty</strong>. Otvoria sa Dokumenty pre tím, v ktorom ste.",
+      "Vyberte <strong>Nové</strong> → <strong>Priestor…</strong>. Otvorí sa dialóg <strong>Vytvorte priestor</strong>.",
+      "Do poľa <strong>Názov</strong> napíšte <strong>Obsluha hostí</strong>, nechajte <strong>Viditeľnosť</strong> na <strong>Súkromný</strong>, zaškrtnite svojho agenta pod <strong>Agenti</strong> a vyberte <strong>Vytvoriť priestor</strong>. <strong>Obsluha hostí</strong> sa objaví pod <strong>Priestory</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Pridajte dokumenty",
+    "steps": [
+      "Otvorte <strong>Obsluha hostí</strong> a vyberte <strong>Nové</strong> → <strong>Dokument</strong>. Otvorí sa editor.",
+      "Ako nadpis napíšte <strong>Otváracie hodiny</strong> a do textu <em>Otvárame každý deň od 8 do 17. Vo štvrtok a v piatok máme otvorené do 21.</em> Potom vyberte <strong>Zverejniť</strong>. Stránka sa zobrazí v priečinku; koncept by vyhľadávanie nenašlo.",
+      "Späť v priečinku vyberte <strong>Nové</strong> → <strong>Nahrať…</strong> a vyberte <strong>price-list.txt</strong>. Priebeh sa zobrazí dole v priečinku a potom sa súbor objaví vedľa vašej stránky."
+    ]
+  },
+  "share": {
+    "title": "3. Pustite kolegu dnu",
+    "steps": [
+      "Keď je <strong>Obsluha hostí</strong> otvorená, vyberte <strong>Zdieľanie a nastavenia</strong>, tlačidlo s posuvníkmi na paneli nástrojov. Otvorí sa dialóg <strong>Nastavenia priestoru</strong>. Váš agent je už zaškrtnutý pod <strong>Agenti s prístupom</strong>.",
+      "Zaškrtnite svojho kolegu pod <strong>Ľudia s prístupom</strong> a vyberte <strong>Zavrieť</strong>. Zmena sa uloží hneď, ako ju urobíte, a váš kolega teraz nájde <strong>Obsluha hostí</strong> vo svojich <strong>Dokumenty</strong>."
+    ],
+    "after": [
+      "Priestor <strong>Súkromný</strong> je otvorený vám a ľuďom a agentom, ktorých pridáte. Pozri <spaceSettings>Zmena toho, kto je v priestore</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Opýtajte sa svojho agenta",
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Agenti</strong>, vyberte svojho agenta a potom <strong>Otvoriť konverzáciu</strong>.",
+      "Odošlite: <em>Podľa dokumentov Obsluhy hostí, kedy zatvárame v piatok a koľko stojí flat white s ovseným mliekom?</em> Agent prehľadá priestor a odpovie."
+    ],
+    "after": [
+      "Odpoveď by mala byť <strong>21:00</strong> a <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Agent uvedie obe čísla z vašich dvoch dokumentov. Ak napíše, že ich nevie nájsť:"
+    ],
+    "items": [
+      "Otvorte <strong>Obsluha hostí</strong> → <strong>Zdieľanie a nastavenia</strong> a skontrolujte, že váš agent je zaškrtnutý pod <strong>Agenti s prístupom</strong>.",
+      "Ak je stránka označená ako <strong>Koncept</strong>, otvorte ju a vyberte <strong>Zverejniť</strong>. Súbor, ktorý ste práve nahrali, môže byť chvíľu nevyhľadateľný, takže sa opýtajte znova. Pozri <files>Nahrávanie súborov a ich otváranie</files>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<write>Napíšte a zverejnite dokument</write>: koncepty, štítky a odkazy medzi stránkami.",
+      "<visibility>Kto môže čo vidieť</visibility> a <ask>Požiadajte agenta, aby čítal alebo písal</ask>.",
+      "<channel>Začnite kanál a rozprávajte sa s tímom</channel>.",
+      "<scheduled>Nechajte agenta robiť niečo podľa plánu</scheduled>."
+    ]
+  }
+}

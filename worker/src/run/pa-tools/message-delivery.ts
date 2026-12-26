@@ -327,7 +327,7 @@ const deliverToolMessage = async (
     )
   }
 
-  let queuedReplyCount = 0
+  let agentDecisionQueued = false
   // A work thread's message starts no ordinary run: the job enqueued above is
   // the agent's only way to hear it.
   if (delegatedUser && destination.channelAgents.length > 0 && !workThread) {
@@ -336,7 +336,7 @@ const deliverToolMessage = async (
     // path used to stamp `effectiveUserId` unconditionally with the *current*
     // run's acting user, which is a different rule from the one the three API
     // wake paths follow.
-    const enqueued = await enqueueOrchestrateDecide(
+    agentDecisionQueued = await enqueueOrchestrateDecide(
       context.prisma,
       {
         actorContext: withActionContext(context.actorContext, {
@@ -352,7 +352,6 @@ const deliverToolMessage = async (
       },
       `orchestrate:${message.id}`,
     )
-    queuedReplyCount = enqueued ? destination.channelAgents.length : 0
   }
 
   const destinationSummary =
@@ -368,11 +367,12 @@ const deliverToolMessage = async (
     inputSummary: truncate(content, 200),
     outputPreview: [
       destinationSummary,
-      `channelId=${destination.channelId} | channel="${destination.channelLabel}" | scope="${destination.channelScope}"`,
+      `channelId=${destination.channelId} | channel="${destination.channelLabel}"`
+        + ` | scope="${destination.channelScope}"`,
       `threadId=${destination.threadId}${destination.threadLabel ? ` | thread="${destination.threadLabel}"` : ''}`,
       `messageId=${message.id}`,
       `attachmentsLinked=${attachmentIds.length}`,
-      `agentsNotified=${queuedReplyCount}`,
+      `agentDecisionQueued=${agentDecisionQueued}`,
     ].join('\n'),
     toolName: 'send_message',
   }

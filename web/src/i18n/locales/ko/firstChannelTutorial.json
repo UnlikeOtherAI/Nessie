@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "여러분이 할 일",
+    "text": [
+      "가상의 디자인 스튜디오 Juniper Studio에서 작업 하나를 위한 채널을 시작하고, 동료 두 명을 참여시키고, 그곳에서 짧게 대화한 뒤 전화를 겁니다. 끝나면 채널에는 스레드 답장이 달린 여러분의 메시지가 있고, 다이렉트 메시지를 보냈고, 통화를 시작한 상태가 됩니다."
+    ],
+    "items": [
+      "동료 두 명(여기서는 Sam과 Priya)이 초대를 수락한 팀. <firstTeam>팀을 설정하고 사람 초대하기</firstTeam>를 참고하세요.",
+      "통화에 Jitsi를 쓰는 팀. Jitsi는 계정이 필요 없습니다. 조직 소유자 또는 관리자가 팀 페이지의 <strong>통화</strong>에서 고릅니다. <callService>통화 서비스 고르기</callService>를 참고하세요."
+    ]
+  },
+  "create": {
+    "title": "1. 채널 만들기",
+    "steps": [
+      "왼쪽 막대에서 <strong>채널</strong>을 여세요. <strong>공유 채널</strong> 옆의 더하기 기호, <strong>채널 만들기</strong>를 누르세요. <strong>채널 만들기</strong> 창이 열립니다.",
+      "<strong>이름</strong>에 <strong>client-website</strong>를 입력하고, <strong>공개 범위</strong>는 <strong>공개</strong>로 두고 <strong>채널 만들기</strong>를 누르세요. 채널이 열리고 여러분이 첫 구성원이 됩니다."
+    ]
+  },
+  "people": {
+    "title": "2. 동료 추가하기",
+    "steps": [
+      "채널 머리글에서 <strong>구성원 (1)</strong>을 누르세요. <strong>세부 정보</strong>가 <strong>사람</strong> 탭에서 열립니다.",
+      "<strong>사람 추가</strong>를 누른 다음, Sam 옆과 Priya 옆의 <strong>추가</strong>를 누르세요."
+    ],
+    "after": [
+      "<strong>세부 정보</strong>를 닫으세요. 머리글에 이제 구성원이 셋으로 표시되고, 채널은 Sam과 Priya의 목록에서 <strong>공유 채널</strong> 아래에 나타납니다."
+    ]
+  },
+  "talk": {
+    "title": "3. 메시지를 쓰고 스레드에서 답장하기",
+    "steps": [
+      "메시지 입력창에 <strong>@</strong>를 입력하고 Sam을 고른 다음, <strong>집 페이지에 쓸 새 사진을 보내 줄 수 있나요?</strong>를 입력하고 Enter를 누르세요. 여러분의 메시지가 채널에 나타나며, 멘션이 Sam의 주의를 끕니다.",
+      "메시지 위에 포인터를 올리고 <strong>스레드에 답장</strong>을 누르세요. <strong>스레드</strong> 패널이 채널 옆에 열립니다.",
+      "패널에 <strong>금요일까지 필요해요.</strong>를 입력하고 Enter를 누르세요. 첫 메시지 아래 띠에 답장이 하나 있다고 표시됩니다."
+    ],
+    "after": [
+      "스레드는 후속 대화를 질문과 함께 보관하므로, 채널은 읽기 쉽게 유지됩니다."
+    ]
+  },
+  "direct": {
+    "title": "4. 다이렉트 메시지 보내기",
+    "steps": [
+      "<strong>다이렉트 메시지</strong> 옆의 더하기 기호, <strong>새 채팅 시작</strong>을 누르세요. <strong>새 메시지</strong> 페이지가 열립니다.",
+      "<strong>받는 사람</strong>에서 Priya를 검색해 고르세요. <strong>Sam이 사진을 보내기 전에 색상을 봐 줄 수 있나요?</strong>를 입력하고 Enter를 누르세요. 대화가 <strong>다이렉트 메시지</strong> 아래에 나타납니다."
+    ]
+  },
+  "call": {
+    "title": "5. 통화 시작하기",
+    "steps": [
+      "헤더에서 <strong>client-website</strong>를 다시 열고 <strong>통화 시작</strong>을 누르세요. <strong>통화 시작됨</strong> 창이 열리고, Sam과 Priya에게 전화가 갑니다.",
+      "<strong>통화 참가</strong>를 누르면 회의가 열립니다."
+    ],
+    "after": [
+      "동료는 각자 열어 둔 Nessie 화면 어디에서든 <strong>수신 통화</strong> 창을 보고, 참가하려면 <strong>수락</strong>, 거절하려면 <strong>거절</strong>을 누릅니다. <strong>통화 시작됨</strong> 창에는 각 응답이 <strong>응답</strong> 아래에 나타납니다."
+    ]
+  },
+  "check": {
+    "title": "제대로 되었는지 확인",
+    "text": [
+      "<strong>client-website</strong>에는 구성원이 세 명으로 표시되고, 여러분의 메시지와 그 스레드가 보입니다. Priya에게 보낸 메시지는 <strong>다이렉트 메시지</strong> 아래에 있습니다."
+    ],
+    "items": [
+      "사람을 추가할 때 Sam이나 Priya가 제안되지 않으면 아직 초대를 수락하지 않은 것입니다. <pending>팀에 누가 있는지 보기</pending>를 참고하세요.",
+      "<strong>통화 시작</strong>에 <strong>통화를 시작하려면 다른 사람을 추가하세요</strong>라고 나오면 먼저 채널에 누군가를 추가하세요.",
+      "통화가 시작되지 않고 계정을 연결하라고 하면 팀이 Google Meet 또는 Microsoft Teams를 쓰는 것입니다. Jitsi를 고르거나 <callAccount>계정 연결</callAccount>을 하세요."
+    ]
+  },
+  "next": {
+    "title": "다음 단계",
+    "items": [
+      "<firstAgent>첫 에이전트를 만들고 일을 맡기기</firstAgent>.",
+      "<settings>채널 설정 바꾸기</settings>. 주제, 누가 볼 수 있는지, 누가 구성원인지 포함합니다.",
+      "<respond>에이전트의 응답 방식</respond>에서 에이전트가 채널에 들어오면 무슨 일이 일어나는지 설명합니다.",
+      "<calls>통화</calls>에서 부재중 통화와 다른 통화 서비스를 다룹니다."
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Formulir kontak memungkinkan orang menulis kepada tim Anda dari situs web, aplikasi, atau tautan. Setiap pesan disimpan di Nessie, pengirimnya ditambahkan ke CRM Anda dan ke daftar milik formulir, dan kotak surat tim dapat diberi tahu tentangnya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Formulir kontak</strong> mencantumkan formulir tim, dengan <strong>Formulir kontak baru</strong> di bagian atas.",
+      "Setiap formulir memiliki tiga tab: <strong>Formulir</strong>, <strong>Tambahkan ke situs Anda</strong> dan <strong>Pesan</strong>.",
+      "Formulir yang aktif di situs web juga tercantum di bawah <strong>Kanal</strong> selama <strong>Tampilkan di bawah Kanal</strong> dinyalakan."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Setiap orang di tim dapat membuat dan mengubah formulir tim.",
+      "Untuk diberi tahu tentang pesan lewat email, dan untuk mengirim konfirmasi pemasaran, hubungkan kotak surat tim. Lihat <email>Alamat email perusahaan</email>.",
+      "Agar pengirim ditambahkan ke CRM Anda, tim Anda memerlukan CRM-nya. Tanpa itu, pesan tetap disimpan. Lihat <crm>Kontak dan CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Membuat formulir",
+    "steps": [
+      "Tekan <strong>Formulir kontak baru</strong>.",
+      "Beri <strong>Nama</strong> untuk tim Anda, pilih <strong>Orang bergabung</strong> (daftar baru miliknya sendiri, atau daftar formulir kontak lain) dan <strong>Bahasa</strong>, lalu tekan <strong>Buat formulir</strong>.",
+      "Pada tab <strong>Formulir</strong>, tulis apa yang dikatakan formulir: judul, baris di bawah judul, tombol, dan kata-kata yang ditampilkan setelah pengiriman. Pengaturan yang dibiarkan kosong memakai kata-kata yang ditampilkan dengan warna abu-abu.",
+      "Atur <strong>Bidang</strong>. Pilih <strong>Tambahkan bidang…</strong>, beri setiap bidang <strong>Label</strong> dan <strong>Jenis</strong>, tandai <strong>Wajib diisi</strong> jika harus dijawab, dan pindahkan bidang ke atas atau ke bawah.",
+      "Di bawah <strong>Beri tahu kotak surat ini</strong>, pilih siapa yang menerima email untuk setiap pesan, atau biarkan <strong>Tidak ada yang diberi email</strong>.",
+      "Di bawah <strong>Mereka mendarat di</strong>, pilih halaman terima kasih Nessie atau halaman di situs Anda. Ini berlaku ketika situs Anda mengirim formulir secara langsung.",
+      "Periksa <strong>Pratinjau</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Memilih bidang",
+    "text": [
+      "Berikut jenis-jenis bidang:"
+    ],
+    "items": [
+      "<strong>Email</strong>, alamat email pengirim.",
+      "<strong>Teks</strong> dan <strong>Pesan</strong>, satu baris atau catatan yang lebih panjang.",
+      "<strong>Telepon</strong>.",
+      "<strong>Daftar tarik-turun</strong> dan <strong>Tombol pilihan</strong>, satu pilihan dari opsi Anda. Tulis satu opsi per baris.",
+      "<strong>Kotak centang</strong> dan <strong>Beberapa kotak centang</strong>.",
+      "<strong>Kotak centang pemasaran</strong>, yang meminta persetujuan untuk mengirim pemasaran."
+    ],
+    "after": [
+      "<strong>Disimpan ke</strong> menyebutkan bidang CRM tempat sebuah jawaban ditulis. Sebuah bidang juga dapat <strong>Hanya disimpan bersama pesan</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Meminta persetujuan pemasaran",
+    "text": [
+      "Kotak centang pemasaran tidak pernah wajib diisi. Menulis kepada Anda bukan berarti setuju menerima pemasaran, jadi formulir hanya mengisi daftar yang memerlukan persetujuan.",
+      "Orang yang mencentang kotak itu mendapat email konfirmasi. Kampanye ke daftar hanya sampai kepada mereka setelah mereka menekan tautannya. Jika mereka tidak menekannya dalam 30 hari, pesan menampilkan <strong>Tidak pernah dikonfirmasi</strong>."
+    ]
+  },
+  "install": {
+    "title": "Tambahkan formulir ke situs web Anda",
+    "steps": [
+      "Buka formulir dan pilih <strong>Tambahkan ke situs Anda</strong>.",
+      "Di bawah <strong>Kode embed</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda di tempat formulir seharusnya muncul.",
+      "Atau bagikan <strong>Tautan ke formulir</strong>, yang membuka formulir di halamannya sendiri. Ini cocok untuk aplikasi, pesan, atau kode QR.",
+      "Jika pengembang atau asisten pengodean yang mengerjakannya, tekan <strong>Salin brief</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Yang dilihat pengunjung",
+    "text": [
+      "Pengunjung mengisi bidang Anda dan menekan tombol Anda. Formulir kemudian menampilkan kata-kata Anda setelah pengiriman sebagai pengganti bidang. Formulir biasa yang dikirim dari situs Anda sendiri membawanya ke halaman terima kasih Nessie atau halaman yang Anda pilih.",
+      "Jika bidang wajib kosong atau alamat email tidak valid, formulir akan menyatakannya. Jika terlalu banyak pesan datang dari satu alamat, formulir meminta mereka mencoba lagi nanti.",
+      "Untuk menghentikan bot, setiap formulir memiliki bidang jebakan tersembunyi, pemeriksaan yang dilakukan browser dengan sendirinya, dan batas seberapa sering satu tempat dapat mengirim."
+    ]
+  },
+  "messages": {
+    "title": "Membaca pesan",
+    "steps": [
+      "Buka formulir dan pilih <strong>Pesan</strong>.",
+      "Cari, atau gunakan <strong>Tampilkan</strong> untuk mencantumkan <strong>Semua</strong>, <strong>Belum dibaca</strong> atau <strong>Meminta pemasaran</strong>.",
+      "Tekan sebuah pesan. Dari situ Anda dapat <strong>Balas lewat email</strong>, <strong>Buka catatan</strong> di CRM, atau <strong>Hapus pesan</strong>."
+    ],
+    "after": [
+      "Menghapus pesan menghapusnya untuk semua orang. Catatan CRM dan tempatnya dalam daftar tetap ada.",
+      "Email ke kotak surat tim mencantumkan setiap jawaban, dan membalasnya menulis kepada orang tersebut."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Menerima pesan",
+        "meaning": "Formulir berfungsi."
+      },
+      {
+        "term": "Tidak menerima pesan",
+        "meaning": "Daftar milik formulir telah dihapus. Pilih daftar lain di tab <strong>Formulir</strong>."
+      },
+      {
+        "term": "Konfirmasi dikirim",
+        "meaning": "Orang tersebut mencentang kotak pemasaran dan belum mengonfirmasi."
+      },
+      {
+        "term": "Pemasaran dikonfirmasi",
+        "meaning": "Orang tersebut mengonfirmasi lewat email."
+      },
+      {
+        "term": "Tidak pernah dikonfirmasi",
+        "meaning": "Konfirmasi tidak ditekan tepat waktu."
+      },
+      {
+        "term": "Alamat sekali pakai",
+        "meaning": "Alamat itu berasal dari layanan email sementara."
+      },
+      {
+        "term": "Dikirim terlalu cepat",
+        "meaning": "Formulir diisi lebih cepat daripada yang biasanya dilakukan orang."
+      },
+      {
+        "term": "Dikirim berkali-kali",
+        "meaning": "Alamat yang sama sudah pernah menulis ke formulir kontak tim dalam satu hari terakhir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Satu tim dapat memiliki hingga 50 formulir kontak.",
+      "Jawaban satu baris dapat berisi hingga 500 karakter dan pesan hingga 5.000 karakter.",
+      "Pesan dihapus setelah satu tahun. Catatan CRM tetap ada.",
+      "Menghapus formulir menghentikannya di situs web Anda dan tautannya, serta menghapus pesannya. Orang yang sudah ada di daftarnya tetap di sana.",
+      "Untuk mengumpulkan pendaftaran newsletter, gunakan formulir pendaftaran. Lihat <newsletters>Newsletter</newsletters>."
+    ]
+  }
+}

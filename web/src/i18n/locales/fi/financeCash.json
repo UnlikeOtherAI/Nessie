@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Kassakirjaan kuuluvat tiimisi tilit, niihin sisään ja niistä ulos kirjatut rahat sekä jokaisen menon takana olevat kuitit. Se antaa saldon, jonka voit tarkistaa pankkia vastaan."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "text": [
+      "Avaa <strong>Talous</strong> ja valitse kohdasta <strong>Rahaa sisään ja ulos</strong>:"
+    ],
+    "items": [
+      "<strong>Tilit</strong> tileille ja saldoille.",
+      "<strong>Tapahtumat</strong> rahalle, joka tulee sisään, menee ulos tai siirtyy tilien välillä. Painikkeet <strong>Tapahtumamallit</strong> ja <strong>Ajastetut kirjaukset</strong> avaavat nämä luettelot.",
+      "<strong>Kuitit</strong> kuiteille.",
+      "<strong>Oma palkka ja kulut</strong>, kun haluat toimittaa oman kuittisi."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Hyväksy Talouden ehdot ja sinulla on oltava kassakirjan rooli: katso <finance>Talous</finance>. Lukija voi katsella; kirjanpitäjä voi kirjata ja muokata.",
+      "Jos tiimilläsi on useampi yritys, kassakirja näyttää oletusyrityksen."
+    ]
+  },
+  "accounts": {
+    "title": "Lisää tilejä ja hallinnoi niitä",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Tilit</strong> ja valitse <strong>Lisää tili</strong>.",
+      "Kirjoita <strong>Nimi</strong>, <strong>Valuutta</strong>, <strong>Päivämäärä</strong> ja <strong>Alkusaldo</strong>. Valuuttaa ei voi myöhemmin vaihtaa.",
+      "Valitse <strong>Lisää tili</strong>. Tili näkyy saldonsa kanssa.",
+      "Avaa tili nähdäksesi sen <strong>Tila</strong>, <strong>Alkusaldo</strong>, <strong>Saldo</strong> ja tapahtumat. Nähdäksesi saldon aiemmalta päivältä aseta suodattimiin <strong>Päivään asti</strong> ja käytä sitä. Se näkyy nimellä <strong>Saldo valittuun päivään asti</strong>.",
+      "Valitse <strong>Hallinnoi tiliä</strong>, jolloin voit valita <strong>Nimeä tili uudelleen</strong>, <strong>Arkistoi tili</strong> tai <strong>Aktivoi tili uudelleen</strong>. Lopeta tilin tulevat aikataulut ennen arkistointia."
+    ],
+    "after": [
+      "Arkistoitu tili säilyttää historiansa ja saldonsa. Aktivoi se uudelleen, jos haluat kirjata siihen taas."
+    ]
+  },
+  "record": {
+    "title": "Kirjaa rahaa sisään, ulos tai tilien välillä",
+    "text": [
+      "Tapahtuma kirjaa rahan, joka on jo liikkunut."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Tapahtumat</strong> ja valitse <strong>Kirjaa tapahtuma</strong>. Voit aloittaa myös tililtä.",
+      "Valitse <strong>Tili</strong> ja kirjoita <strong>Päivämäärä</strong>, <strong>Kuvaus</strong> ja <strong>Summa</strong>. Käytä positiivista summaa rahalle, joka tulee sisään, ja negatiivista summaa rahalle, joka menee ulos.",
+      "Jos haluat, valitse <strong>Toimittaja</strong> tai <strong>Menokuitti</strong>.",
+      "Valitse <strong>Kirjaa tapahtuma</strong>. Talous vahvistaa, että se on tallennettu tiimin kassakirjaan."
+    ],
+    "after": [
+      "Omien tilien välillä siirrettävälle rahalle valitse <strong>Kirjaa siirto</strong>. Valitse <strong>Tili</strong> ja <strong>Kohdetili</strong> ja kirjoita sitten <strong>Päivämäärä</strong>, <strong>Kuvaus</strong> ja <strong>Summa</strong>. Jos valuutat eroavat, kirjoita myös <strong>Vastaanotettu summa</strong>. Valinnainen <strong>Siirtomaksu</strong> kirjataan erikseen menona. Siirto kirjaa vain liikkeen; tee itse siirto pankissasi."
+    ]
+  },
+  "reverse": {
+    "title": "Korjaa tapahtuma",
+    "steps": [
+      "Avaa kirjaus kohdasta <strong>Tapahtumat</strong> tai sen tililtä.",
+      "Valitse <strong>Peruuta tapahtuma</strong> tai <strong>Peruuta siirto</strong>.",
+      "Kirjoita <strong>Päivämäärä</strong> ja <strong>Peruutuksen syy</strong> ja vahvista. Talous lisää vastakkaisen kirjauksen ja säilyttää alkuperäisen."
+    ],
+    "after": [
+      "Siirron peruuttaminen kumoaa molemmat tilit ja kirjatun siirtomaksun.",
+      "Poista ensin pankkitiliotteen kohdistus; siirron kohdalla tarkista molemmat tilit. Suljetussa jaksossa avaa tiliote ensin uudelleen. Jos kirjaus tuli kuitista, avaa kuitti ja mitätöi se sen sijaan."
+    ]
+  },
+  "categories": {
+    "title": "Tapahtumien luokittelu ja tunnisteet",
+    "text": [
+      "Luokat kertovat, mihin rahaa käytettiin. Tunnisteilla lisäät omia nimiä."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Luokat ja tunnisteet</strong>. Valitse <strong>Lisää luokka</strong> ja kirjoita <strong>Nimi</strong> ja <strong>Tyyppi</strong> (<strong>Meno</strong>, <strong>Tulo</strong> tai <strong>Siirtomaksu</strong>), tai valitse <strong>Lisää tunniste</strong>.",
+      "Avaa tapahtuma ja valitse kohdasta <strong>Luokat ja tunnisteet</strong> <strong>Muokkaa luokkia ja tunnisteita</strong>.",
+      "Valitse luokka ja lisää tarvittaessa tunnisteet. Jos haluat jakaa summan luokkien kesken, valitse <strong>Lisää jako</strong>. Osilla on sama etumerkki, ja ne summautuvat tapahtuman summaksi sen valuutassa.",
+      "Valitse <strong>Tallenna luokitus</strong>. <strong>Luokituksen historia</strong> näyttää aiemmat arvot ja sen, kuka ne muutti, kun nimi on tiedossa."
+    ],
+    "after": [
+      "Omien tilien välisiin siirtoihin voi lisätä tunnisteita, mutta niitä ei voi luokitella.",
+      "Asetuksissa voit <strong>Nimeä uudelleen</strong>, <strong>Arkistoi</strong> tai <strong>Palauta</strong> luokan tai tunnisteen. Arkistoidut säilyvät vanhoissa tapahtumissa, mutta niitä ei voi enää antaa. Valitse nimi nähdäksesi siihen kuuluvat tapahtumat."
+    ]
+  },
+  "templates": {
+    "title": "Käytä tapahtumamallia uudelleen",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Tapahtumat</strong>, valitse <strong>Tapahtumamallit</strong> ja sitten <strong>Uusi malli</strong>.",
+      "Valitse <strong>Tapahtumatyyppi</strong>: <strong>Tulo</strong>, <strong>Meno</strong> tai <strong>Siirto</strong>. Kirjoita <strong>Nimi</strong>, <strong>Tili</strong> ja oletukset, jotka haluat käyttää uudelleen. Siirrolla on myös <strong>Kohdetili</strong>.",
+      "Tallenna malli. Se näkyy luettelossa.",
+      "Avaa malli ja valitse <strong>Käytä mallia</strong>. Uusi kirjaus avautuu näillä arvoilla. Tarkista päivämäärä ja summat ja kirjaa se."
+    ],
+    "after": [
+      "Avaa malli ja valitse <strong>Muokkaa mallia</strong> muuttaaksesi sitä tai <strong>Arkistoi malli</strong> poistaaksesi sen luettelosta. Jo kirjatut tapahtumat säilyvät."
+    ]
+  },
+  "schedules": {
+    "title": "Ajasta toistuva kirjaus",
+    "text": [
+      "Aikataulu muistuttaa, milloin kirjaus erääntyy. Mitään ei kirjata, ennen kuin vahvistat sen."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Tapahtumat</strong>, valitse <strong>Ajastetut kirjaukset</strong> ja sitten <strong>Uusi aikataulu</strong>.",
+      "Valitse <strong>Ajastetun tapahtuman tyyppi</strong> (<strong>Kirjaus</strong> tai <strong>Siirto</strong>), <strong>Tili</strong>, <strong>Kuvaus</strong> ja <strong>Summa</strong>. Kirjauksessa negatiivinen summa tarkoittaa rahaa, joka menee ulos.",
+      "Aseta ensimmäinen <strong>Päivämäärä</strong>, <strong>Toistuvuus</strong> (<strong>Päivät</strong>, <strong>Viikot</strong>, <strong>Kuukaudet</strong> tai <strong>Vuodet</strong>) ja <strong>Toista joka</strong>.",
+      "Kohdassa <strong>Päättyy</strong> valitse <strong>Ei päättymispäivää</strong>, <strong>Päättymispäivänä</strong> tai <strong>Tietyn määrän jälkeen</strong>.",
+      "Tarkista <strong>Seuraavat toistot</strong> ja tallenna.",
+      "Kun kirjaus erääntyy, avaa aikataulu ja valitse <strong>Kirjaa kirjaus</strong>, vahvista kuvaus ja summa. Tai valitse <strong>Ohita kirjaus</strong>."
+    ],
+    "after": [
+      "Kuukausittaisissa ja vuosittaisissa aikatauluissa <strong>Kun päivää ei ole</strong> tarjoaa vaihtoehdot <strong>Käytä kuukauden viimeistä päivää</strong> tai <strong>Ohita kyseinen kuukausi</strong>. <strong>Aikavyöhyke</strong> on aluksi UTC; kirjoita oma, kuten Europe/London.",
+      "Voit valita <strong>Muokkaa aikataulua</strong> muuttaaksesi tulevia päivämääriä, <strong>Keskeytä aikataulu</strong>, <strong>Jatka aikataulua</strong> tai <strong>Peruuta aikataulu</strong>. Kun jatkat, valitse <strong>Säilytä väliin jääneet päivät tarkistettaviksi</strong> tai <strong>Ohita aiemmat päivät</strong>. <strong>Toistojen historia</strong> näyttää, mitä kullekin päivälle tapahtui."
+    ]
+  },
+  "receipts": {
+    "title": "Arkistoi kuitti ja kirjaa meno",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Kuitit</strong> ja valitse <strong>Lisää kuitti</strong>.",
+      "Liitä <strong>Alkuperäinen tiedosto</strong> painikkeella <strong>Valitse tiedosto</strong>: XML, PDF, JPEG tai PNG, enintään 10 MiB. Puhelimella voit käyttää <strong>Ota kuitista kuva</strong> -toimintoa. Tarkista, että päivämäärä ja loppusumma ovat luettavissa.",
+      "Jos haluat, valitse <strong>Lue kuitin tiedot</strong>, jolloin kauppias, päivämäärä, valuutta, loppusumma ja painettu ALV täyttyvät. Se käyttää tiimisi mallia, voi aiheuttaa maksuja, eikä se toimi XML-tiedostoille. Tarkista jokainen arvo.",
+      "Kirjoita kuitista näkyvät <strong>Kuvaus</strong>, <strong>Päivämäärä</strong>, <strong>Valuutta</strong> ja <strong>Summa</strong> sekä mahdollinen <strong>Tallennettu toimittaja</strong> ja muut tiedot, ja tallenna. Jos tiedosto on jo arkistoitu, valitse <strong>Avaa tallennettu kuitti</strong>.",
+      "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse kuitin valuutassa oleva <strong>Tili</strong> ja <strong>Maksupäivä</strong>. Meno kirjataan, ja kuitti siirtyy tilaan <strong>Kirjattu</strong>."
+    ],
+    "after": [
+      "Välilehdet <strong>Odottaa kirjausta</strong>, <strong>Kirjattu</strong>, <strong>Mitätöity</strong> ja <strong>Kaikki kirjaukset</strong> suodattavat luettelon. Valitse alkuperäinen tiedosto nähdäksesi tai ladataksesi sen. <strong>Muokkaa kuittia</strong> muuttaa kuittia, jota ei ole vielä kirjattu.",
+      "Kuitin peruuttamiseksi poista pankkikohdistus, avaa kuitti ja valitse <strong>Mitätöi kuitti</strong>. Kirjoita <strong>Syy</strong> ja <strong>Oikaisupäivä</strong>, jos meno on kirjattu. Alkuperäinen säilyy kohdassa <strong>Kuittien historia</strong>. Mitätöinti vaatii oman oikeutensa.",
+      "Toimittajalaskuun liitettyä kuittia käsitellään laskusta käsin. Katso <financeSuppliers>Toimittajat ja laskut</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Erittele kuitti",
+    "steps": [
+      "Avaa kuitti, jota ei ole vielä kirjattu, ja siirry kohtaan <strong>Rivit</strong>.",
+      "Valitse <strong>Lisää kuittirivi</strong> tai <strong>Muokkaa rivejä</strong>.",
+      "Kirjoita kullekin riville määrä ja yksikköhinta, valitse onko <strong>Hinta kuitilla</strong> <strong>Ilman ALV:tä</strong> vai <strong>ALV sisältää</strong>, ja aseta <strong>Verokohtelu</strong> ja <strong>Veroprosentti (%)</strong>.",
+      "Tallenna. Rivien on oltava yhteensä kuitin summa, ennen kuin voit kirjata tai liittää menon."
+    ]
+  },
+  "suggest": {
+    "title": "Valitse menon luokka",
+    "steps": [
+      "Avaa kuitti ja siirry kohtaan <strong>Menoluokka</strong>.",
+      "Valitse <strong>Ehdota luokka</strong> pyytääksesi tiimisi mallia, ja hyväksy ehdotus, kun olet tarkistanut sen alkuperäistä vasten. Tai valitse <strong>Valitse luokka</strong> ja sitten <strong>Tallenna luokka</strong>."
+    ],
+    "after": [
+      "Luokka liitetään menoon, kun kirjaat tai liität sen. Lisää luokat ensin kohdassa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Luokat ja tunnisteet</strong>. Jos tiedostoa ei voi lukea tai mallia ei ole saatavilla, valitse luokka itse."
+    ]
+  },
+  "matching": {
+    "title": "Liitä kuitti menoon, jonka olet jo kirjannut",
+    "steps": [
+      "Avaa kuitti, jota ei ole vielä kirjattu, ja valitse <strong>Etsi olemassa oleva meno</strong>. Tai avaa lähtevä meno kohdasta <strong>Tapahtumat</strong> ja valitse <strong>Etsi kuitti</strong>.",
+      "Valitse vastaava tietue ja valitse <strong>Liitä kuitti</strong>. Summan ja valuutan on täsmättävä, ja jos molemmissa on toimittaja, sen on oltava sama."
+    ],
+    "after": [
+      "Kuittirivien on summautua, ja kassajakson on oltava auki. Liittäminen ei muuta saldoa eikä pankkikohdistusta, ja alkuperäinen säilyy kuitilla.",
+      "Peruaksesi liittämisen avaa kuitti, valitse <strong>Irrota kuitti</strong> ja anna <strong>Syy</strong>. Suljetussa jaksossa avaa ensin tiliote kohdassa <strong>Pankkitäsmäytys</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Toimita oma kuitti",
+    "text": [
+      "Jokainen, jolla on pääsy kohtaan <strong>Oma palkka ja kulut</strong>, voi lähettää kuitin kirjanpitoon."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong> ja valitse kohdasta <strong>Kuitit</strong> <strong>Lisää kuitti</strong>.",
+      "Liitä tiedosto ja täytä tiedot. Kohdassa <strong>Kuka maksoi?</strong> valitse <strong>Maksoin itse</strong> tai <strong>Yritys (kortti tai tili)</strong>.",
+      "Valitse <strong>Lähetä kirjanpitoon</strong>. Kuitti näyttää tilan <strong>Lähetetty kirjanpitoon</strong> ja sitten <strong>Hyväksytty</strong> tai <strong>Palautettu sinulle</strong>.",
+      "Jos kuitti palautetaan, korjaa se ja valitse <strong>Lähetä kirjanpitoon</strong> uudelleen. <strong>Aiemmat lähetykset</strong> näyttää aiemmat tiedot ja syyn. Alkuperäinen tiedosto pysyy liitettynä."
+    ],
+    "after": [
+      "Jos Talous ei voi vahvistaa, että kuitti tallennettiin, valitse <strong>Tarkista</strong> ennen kuin lähetät sen uudelleen.",
+      "Kirjanpitäjä avaa kohdat <strong>Talous</strong> › <strong>Kuitit</strong> › <strong>Tarkistettavat kuitit</strong> ja valitsee <strong>Hyväksy kuitti</strong> tai <strong>Palauta korjattavaksi</strong> ja kirjoittaa kohtaan <strong>Mikä pitää korjata?</strong> Hyväksytty kuitti näkyy kohdassa <strong>Kuitit</strong>; <strong>Avaa kuitti</strong> avaa sen.",
+      "Palkkakuitit: katso <financePayroll>Palkanlaskenta</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Tarkista, menikö tallennus läpi, kun sitä ei vahvistettu",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Kuukauden lopetus</strong> ja valitse <strong>Hae Talouden toiminto</strong>.",
+      "Kirjoita <strong>Toiminnon tunnus</strong>, tai valitse yksi luetelluista vahvistamattomien tallennusten tunnuksista.",
+      "Valitse <strong>Hae tietueita</strong>. Talous näyttää, milloin se kirjattiin, painikkeella <strong>Avaa tietue</strong>, tai kertoo, että toiminto ei ole käytettävissä."
+    ],
+    "after": [
+      "Painike näkyy vain, jos sinulla on tiimisi toiminnon palautusoikeus. Tarvitset myös oikeuden nähdä tietueen."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Kohdistettu",
+        "meaning": "Kirjaus on sidottu tiliotteen riviin."
+      },
+      {
+        "term": "Kohdistamaton",
+        "meaning": "Kirjaus ei ole vielä sidottu tiliotteen riviin."
+      },
+      {
+        "term": "Odottaa kirjausta",
+        "meaning": "Kuitti on arkistoitu, mutta siihen ei ole kirjattu tai liitetty menoa."
+      },
+      {
+        "term": "Mitätöity",
+        "meaning": "Kuitti on peruutettu. Se säilyy tietueissa."
+      },
+      {
+        "term": "Erääntynyt",
+        "meaning": "Ajastettu kirjaus odottaa, että kirjaat tai ohitat sen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Ylläpitäjä voi antaa erikseen oikeuden lisätä ja muokata kuitteja, kirjata menoja ja mitätöidä kuitteja.",
+      "Kun ohjelma tai agentti pyytää muuttamaan kassakirjaa, henkilö hyväksyy sen: katso <financeAgents>Xero, agentit ja hyväksynnät</financeAgents>.",
+      "Tarkistaaksesi kirjanpidon pankkia vastaan katso <financeBank>Pankki ja täsmäytys</financeBank>."
+    ]
+  }
+}

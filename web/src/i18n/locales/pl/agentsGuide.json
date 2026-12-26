@@ -3,7 +3,6 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "Link do przekazania otwiera rozmowę, do której trafiła prośba.",
       "Wybierz zespół, a następnie otwórz <strong>Admin</strong> → <strong>Agenci</strong>. Użyj opcji <strong>Moje</strong> dla swoich prywatnych agentów, <strong>Udostępnione</strong> dla widocznych agentów zespołu oraz <strong>Wbudowane</strong> dla agentów dołączonych do Nessie.",
       "<strong>Nowy agent</strong> na górze tej listy albo menu <strong>Utwórz</strong> → <strong>Agent</strong> rozpoczyna nowego.",
       "Wybierz agenta z listy, aby otworzyć jego stronę. Jeśli widoczna jest opcja <strong>Otwórz rozmowę</strong>, użyj jej, aby z nim porozmawiać. Z tego samego ekranu przejdź do <strong>Sklepu agentów</strong>, aby znaleźć agentów, których możesz dodać do zespołu.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Trzy rodzaje agentów",
     "items": [
-      "<strong>Twój Osobisty asystent.</strong> Każdy go ma. Jego rozmowa jest prywatna i dostępna tylko dla ciebie; tam pracuje z twoimi uprawnieniami: twoimi dokumentami, twoimi kontami, twoimi projektami.",
+      "<strong>Twój Osobisty asystent.</strong> Każdy ma własnego. Jego rozmowa jest prywatna i działa z twoimi uprawnieniami: twoimi dokumentami, twoimi kontami, twoimi projektami. Zobacz <assistant>twojego Osobistego asystenta</assistant>.",
       "<strong>Wbudowani agenci.</strong> Oznaczeni jako <strong>Dostarczony przez Nessie</strong> i tacy sami w każdym zespole. Każdy z nich ma z tobą prywatną rozmowę, pracuje tam z twoimi uprawnieniami i zmienia się tylko wtedy, gdy Nessie zostanie zaktualizowane.",
       "<strong>Twoi własni agenci.</strong> Ci, których tworzy twój zespół. Prywatny agent pojawia się w sekcji <strong>Moje</strong>, a wspólny w sekcji <strong>Wspólne</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone."
   },
   "hire": {
-    "advertising": "Zatrudnij agenta reklamowego w sklepie z agentami i otwórz rozmowę. Zapytaj, do których klientów zespół ma dostęp po zalogowaniu przez UnlikeOtherAI. Wybierz klienta, zanim zapytasz o kampanię. Przed zatwierdzeniem zmiany sprawdź konto, kwotę i daty. Jeśli wynik jest niejasny, poproś o sprawdzenie kampanii przed ponowną próbą. Przed publikacją sprawdź treść reklamy i faktyczne kierowanie. W Amazon sprawdź też produkt i stawkę. W Amazon i Microsoft kwota na okres kampanii jest rezerwowana lokalnie. Dzienne wydatki mogą przekroczyć średnią, a dostawca nie potwierdził całkowitego limitu. Aby przesłać obraz lub film, otwórz materiały klienta z poziomu zatwierdzonego wniosku. Poproś o alerty zespołu i decyzje zapisane w jego dzienniku audytu. Wniosek o zatwierdzenie zawiera link do oficjalnych zasad budżetowych platformy. Jeśli kampania zmieni się w trakcie przeglądu, poproś agenta o pokazanie aktualnej wersji i przygotowanie nowej propozycji. Poproś agenta o wyszukanie kraju lub języka dla szkicu, zmianę danych lub obrazu okładki kampanii albo aktualizację tekstu dla wybranego języka i platformy.",
+    "advertising": "<strong>Agent reklamowy</strong> zarządza kampaniami klientów, których masz w AdGoes.live. Czyta twoje dane twoim logowaniem UnlikeOtherAI, więc nie podajesz mu żadnego tokenu ani hasła do dostawcy, a przed każdą zmianą prosi cię o zatwierdzenie.",
     "title": "Zatrudnij agenta od Nessie",
     "intro": "Nessie dostarcza agentów stworzonych do jednej pracy. Pierwszy to <strong>Dyrektor sprzedaży</strong>: szuka dla firmy pracy i pomaga ją zdobyć, zgodnie z metodą sprzedaży Nessie. Po zatrudnieniu trafia do twojego zespołu jako wspólny agent, którego posiadasz. Jego instrukcje, model i narzędzia zmieniasz tak samo jak u agenta, którego sam stworzyłeś.",
     "steps": [
@@ -93,7 +92,31 @@
         "Każde z nich ma własny przełącznik w <strong>Pierwszych krokach</strong> dla tego, kto może je przyznać lub odebrać."
       ],
       "note": "Dyrektor sprzedaży nie prosi o nic z tego."
-    }
+    },
+    "advertisingSteps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Sklepu agentów</strong>. Na karcie <strong>Agent reklamowy</strong> naciśnij <strong>Zatrudnij</strong>, a potem otwórz jego rozmowę.",
+      "Zapytaj, do których klientów twój zespół ma dostęp. Wybierz jednego, zanim zapytasz o kampanię.",
+      "Zacznij od pytania albo szkicu, na przykład od kampanii tego klienta i tego, jak wypadają.",
+      "Gdy agent zaproponuje zmianę, przeczytaj kartę. Sprawdź klienta i dokładną zmianę. Jeśli zmiana może wydać pieniądze, sprawdź konto reklamowe, dzienny budżet, walutę i strefę czasową.",
+      "Naciśnij <strong>Zatwierdź</strong>, aby dopuścić tę jedną zmianę, albo <strong>Anuluj</strong>, aby ją odrzucić. Każda zmiana wymaga własnego zatwierdzenia.",
+      "Jeśli wynik jest niejasny albo się przeterminował, poproś agenta, żeby sprawdził kampanię, zanim spróbujesz ponownie."
+    ],
+    "advertisingTermsIntro": "Co pokazuje karta zatwierdzenia:",
+    "advertisingTerms": [
+      "<strong>Client</strong> i <strong>Ad account</strong>: czyja to kampania i które konto za nią płaci.",
+      "<strong>Daily budget</strong> i <strong>Lifetime maximum</strong>: kwota dzienna i, jeśli dostawca ją podaje, najwyższa łączna kwota wydatków.",
+      "<strong>Time zone</strong>, <strong>Start</strong>, <strong>End</strong> albo <strong>Delivery dates (inclusive)</strong>: kiedy kampania działa, w strefie czasowej harmonogramu konta reklamowego. <strong>End (exclusive)</strong> oznacza, że emisja zatrzymuje się w tym momencie.",
+      "<strong>Local reservation</strong>: kwota, którą Nessie rezerwuje na cały harmonogram tam, gdzie dostawca ustawia średni budżet dzienny, tak jak Amazon i Microsoft. To nie jest łączny limit, a dzienne wydatki mogą przekraczać średnią.",
+      "<strong>Creative for review</strong> i <strong>Effective targeting</strong>: zapisana reklama i odbiorcy do sprawdzenia, zanim wstrzymana reklama zostanie wdrożona. W przypadku Amazon sprawdź też ofertę i stawkę.",
+      "<strong>Provider budget terms</strong>: zasady dostawcy, z linkiem do jego oficjalnych zasad budżetowych."
+    ],
+    "advertisingNotes": [
+      "Aby wgrać zdjęcie lub wideo, użyj <strong>Open client assets</strong> na zatwierdzanym żądaniu. Aby podłączyć konto reklamowe, użyj <strong>Continue to the provider</strong> na jego karcie.",
+      "Możesz poprosić o alerty zespołu i decyzje z audytu bez wybierania klienta. Aby potwierdzić alert, zatwierdzasz go na karcie.",
+      "Jeśli kampania się zmieni, gdy ją przeglądasz, poproś agenta, żeby pokazał aktualną wersję i zaproponował zmianę od nowa.",
+      "Może znaleźć kraje i języki szkicu, zmieniać szczegóły kampanii albo zdjęcie na okładce oraz aktualizować zapisany tekst dla jednego języka i jednej platformy.",
+      "Aby włączyć albo wyłączyć pojedyncze operacje, otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Narzędzia i aplikacje</strong> zatrudnionego agenta i użyj sekcji <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Znajduj i udostępniaj kopie w Sklepie agentów",
@@ -131,7 +154,7 @@
       "<strong>Zadania</strong> — wielokrotnego użytku listy kontrolne, które przerabia, gdy zadania są włączone.",
       "<strong>Podagenci</strong> — agenci, którym może przekazać pracę.",
       "<strong>Wyzwalacze</strong> — wszystko, co go budzi: harmonogramy, zdarzenia, webhooki i ręczne uruchomienia. Zobacz <automations>wyzwalacze i automatyzacje</automations>.",
-      "<strong>Zaawansowane</strong> — rzeczy, które otwierasz rzadko: jego <strong>Dokumenty</strong>, <strong>Wspomnienia</strong>, <strong>Dostęp</strong> (czego może używać i kto może z niego korzystać) oraz <strong>Aktywność</strong> (rozmowy i uruchomienia, które się nie powiodły), a na końcu przełącznik zadań i usunięcie go."
+      "<strong>Zaawansowane</strong>: rzeczy, które otwierasz rzadko: jego <strong>Dokumenty</strong>, jego <strong>Wspomnienia</strong>, jego <strong>Dostęp</strong> (czego może używać i kto może z niego korzystać) oraz jego <strong>Aktywność</strong> (<strong>Rozmowy</strong>, <strong>Zadania, które się nie powiodły</strong> i <strong>Pomocnicy, których uruchomił</strong>), a na końcu przełącznik zadań i usunięcie agenta."
     ],
     "header": "U góry strony opcja <strong>Otwórz rozmowę</strong> jest dostępna dla agentów, z którymi możesz rozmawiać bezpośrednio. Jeśli możesz wyświetlić udostępnionego agenta, ale nie możesz go edytować, użyj opcji <strong>Utwórz kopię, której jesteś właścicielem</strong>. Pod nazwą, na każdej karcie, zobaczysz, co agent robi i kto nim zarządza. Podczas pracy agenta pojawia się opcja <strong>Zatrzymaj</strong>.",
     "figureAlt": "Strona agenta na karcie O agencie, z rzędem kart od O agencie do Zaawansowane",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instrukcje</strong>, na karcie <strong>O agencie</strong>, to miejsce, od którego zaczyna się każde uruchomienie. Opisz, do czego agent służy, jak ma pracować i kiedy ma pytać. Są zapisywane jako dokument <code>AGENTS.md</code> agenta. Preferencje poznane w rozmowie pozostają w pamięci agenta. Aby zmienić jego stałe instrukcje, edytuj je tutaj.",
       "Instrukcje mogą być tak długie, jak wymaga tego praca: agent zawsze czyta je w całości. Gdy są długie, <strong>O agencie</strong> o tym informuje, bo krótsze instrukcje zostawiają więcej miejsca na samą pracę.",
-      "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: jak agent rozmawia z ludźmi (wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem edytuj sformułowania) oraz głos, którym mówi podczas połączenia. Jego styl pracy przechowywany jest w <code>personality.md</code>.",
+      "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: w sekcji <strong>Jak agent się do ciebie zwraca</strong> wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem zmień sformułowania. Jego styl pracy jest zapisany w <code>personality.md</code>. Głos, którym mówi w rozmowach telefonicznych, ustawiasz w sekcji <strong>Model</strong>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
       "Jeśli w sekcji <strong>Informacje</strong> widnieje opcja <strong>Przywróć wymagane instrukcje</strong>, ktoś zarchiwizował plik potrzebny agentowi. Osoba zarządzająca agentem może wybrać <strong>Przywróć wymagany plik</strong>, aby odtworzyć go wraz z zapisaną historią.",
       "Jeśli na karcie <strong>Informacje</strong> pojawi się nowsza wersja robocza, wybierz <strong>Otwórz wersję roboczą</strong>, aby ją sprawdzić. Wybierz <strong>Użyj wersji roboczej v…</strong> lub <strong>Zachowaj bieżącą wersję</strong> i potwierdź wybór. Obie wersje pozostaną w historii. Aby wybrać wersję, musisz mieć uprawnienia do edycji agenta i odczytu wszystkich wersji pliku.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Jego głos w telefonie",
-    "text": "<strong>O agencie</strong> → <strong>Model</strong> → <strong>Więcej opcji</strong> → <strong>Głos telefoniczny</strong> wybiera model i głos, którymi agent mówi podczas połączenia telefonicznego. Numery telefonów zespołu ustawia się w Clients; zob. <crm>numery telefonów i kanały kontaktu z klientami</crm>. Podczas połączeń z gośćmi agent wita rozmówcę bez korzystania ze swoich prywatnych instrukcji."
+    "text": "<strong>O agencie</strong> → <strong>Model</strong> → <strong>Więcej opcji</strong> → <strong>Głos telefoniczny</strong> wybiera model i głos, którymi agent mówi podczas rozmowy telefonicznej. Jest oddzielony od <strong>Głos</strong>, również w <strong>Więcej opcji</strong>, który dotyczy rozmów wykonywanych z aplikacji. Numery telefonów zespołu ustawia się w Clients; zobacz <crm>numery telefonów i kanały klientów</crm>. W rozmowach gości agent wita dzwoniącego, nie korzystając z jego prywatnych instrukcji."
   },
   "model": {
     "title": "Wybierz jego model",
@@ -223,11 +246,11 @@
       "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
       "W sekcji <strong>Jak zdolny ma być?</strong> wybierz poziom, od <strong>Niski</strong> do <strong>Ultra</strong>. Każdy pokazuje model, na którym działa, i mniej więcej ile odpowiedzi lub dłuższych zadań kupuje określona liczba kredytów; wyższy poziom kosztuje więcej przy tej samej pracy. Poziom, którego nie możesz wybrać, jest wyszarzony i podaje powód; zobacz <levelAccess>Kto może wybrać poziom</levelAccess>.",
       "W sekcji <strong>Myślenie</strong> zostaw <strong>Standardowe</strong>, albo wybierz <strong>Szybkie</strong>, aby uzyskać szybsze odpowiedzi, lub <strong>Głębokie</strong>, aby były bardziej przemyślane; zobacz <thinking>Myślenie</thinking>.",
-      "Otwórz <strong>Więcej opcji</strong>, aby zamiast tego uruchomić agenta na jednym z własnych modeli, ustawić <strong>Wysiłek</strong> (jak mocno model myśli) dla własnego modelu oraz <strong>Kontekst roboczy</strong>, który może pozwolić agentowi decydować, o czym pamiętać w długich zadaniach."
+      "Otwórz <strong>Więcej opcji</strong>, aby ustawić <strong>Kontekst roboczy</strong> i <strong>Głos</strong> rozmów. Przy jednym z twoich własnych modeli pojawia się też <strong>Myślenie</strong>, które określa, jak mocno ten model myśli."
     ],
     "notes": [
       "Wybierasz poziom, nigdy model po nazwie. Osoby prowadzące Nessie wybierają model stojący za każdym poziomem i to, jak intensywnie myśli. Gdy go zmienią, twój agent używa nowego modelu od następnego uruchomienia.",
-      "Claude może myśleć nawet przy najniższym ustawieniu wysiłku rozumowania.",
+      "Przy własnym modelu <strong>Wyłączone</strong> wyłącza myślenie tylko wtedy, gdy model na to pozwala. Niektóre modele i tak myślą trochę, na najniższym ustawieniu.",
       "Model za poziomem może zależeć też od tego, gdzie działają modele twojej organizacji; zobacz <residency>Gdzie działają modele</residency>. Gdy twój zespół działa w jednym regionie, wiersz pod poziomem to mówi, na przykład „Przetwarzane w Unii Europejskiej.“",
       "Aby uruchomić agenta na planie AI, za który już płacisz, połącz go w <strong>Połączonych kontach</strong>. Agent może też działać na modelu na twoim własnym komputerze; zobacz <localModels>modele AI na twoich komputerach</localModels>.",
       "Jeśli dla miejsca, w którym mogą działać modele twojego zespołu, nie ma ustawionego modelu, pole modelu o tym informuje i podaje to miejsce. Wybierz jeden ze swoich modeli albo poproś właściciela lub administratora o wybranie innego miejsca.",
@@ -246,7 +269,7 @@
         "Osoby prowadzące Nessie decydują, co Standardowe i Głębokie znaczą na każdym poziomie. Twój wybór zachowuje swoje znaczenie, gdy przeniesiesz agenta na inny poziom.",
         "Jeśli poziom przestaje oferować wybór agenta, agent używa Standardowego, a jego pole modelu to mówi.",
         "Szybkie lub Głębokie pojawia się obok poziomu na karcie <strong>O agencie</strong> agenta i w panelu agenta na kanale, na przykład <strong>Wysoki · Głębokie myślenie</strong>. Standardowe nic nie dodaje.",
-        "Przy własnym modelu nie ma sterowania Myśleniem: <strong>Więcej opcji</strong> zachowuje <strong>Wysiłek</strong> na skali dostawcy."
+        "Przy jednym z twoich własnych modeli wybory poziomu <strong>Myślenie</strong> są zastąpione: <strong>Więcej opcji</strong> pokazuje <strong>Myślenie</strong> w skali dostawcy, od <strong>Wyłączone</strong> do <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Tylko właściciel komputera może go wybrać dla swoich agentów.",
         "Program sam nie uruchamia narzędzi. Proponuje je, a Nessie uruchamia je z uprawnieniami agenta, tak jak w przypadku każdego innego modelu.",
         "Nie jesteś pytany o okno kontekstu: program zarządza nim sam."
+      ]
+    },
+    "workingContext": {
+      "title": "Kontekst roboczy",
+      "text": [
+        "W sekcji <strong>Model</strong> → <strong>Więcej opcji</strong> <strong>Kontekst roboczy</strong> określa, jak agent radzi sobie z tym, co musi pamiętać podczas zadania. Nie ogranicza tego, ile zadanie może wydać."
+      ],
+      "terms": [
+        {
+          "term": "Standardowy",
+          "meaning": "Zwykły sposób. Każdy agent zaczyna od niego."
+        },
+        {
+          "term": "Zarządzany przez agenta",
+          "meaning": "Agent sam decyduje, co zachować, co skrócić i co pobrać ponownie w trakcie pracy. Może to pomóc przy długich zadaniach. Koszt i jakość zależą od modelu."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Prywatny</strong> / <strong>Wspólny</strong> — kto może widzieć i używać agenta.",
       "<strong>Należy do ciebie</strong> / <strong>Należy do zespołu</strong> — kto może go zmieniać.",
       "<strong>Pomocnik</strong> — tymczasowy agent, którego inny agent uruchomił do części swojej pracy.",
-      "<strong>Wymaga uwagi</strong> — na karcie O agencie: coś uniemożliwia prawidłową pracę agenta, np. model, który nie jest już oferowany, albo wyzwalacz, który się zatrzymał. Odsyła do rozwiązania."
+      "<strong>Wymaga uwagi</strong>: w zakładce O agencie coś przeszkadza agentowi w prawidłowej pracy, na przykład model, który nie jest już oferowany, albo wyzwalacz, który się zatrzymał. Link prowadzi do poprawki; zobacz <attention>Napraw to, co pokazuje Wymaga uwagi</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Każdy e-mail napisany przez agenta czeka, aż osoba naciśnie <strong>Wyślij</strong>.",
       "Aby rozmawiać z agentami, kierować ich pracą i odpowiadać na ich pytania, zobacz <conversations>praca z agentem</conversations>.",
       "Połączona aplikacja, na przykład ChatGPT lub Claude, może zmienić agenta za ciebie, gdy zezwolisz na <strong>Tworzenie i zmiana agentów</strong>; zobacz <connectAgents>Zmiana agenta z połączonej aplikacji</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Pilnuj jego kanałów w Clients",
+    "text": [
+      "Na stronie agenta <strong>Zaawansowane</strong> → <strong>Dostęp</strong> lista <strong>Kanały w Clients</strong> pokazuje każdy kanał klienta, nad którym agent pracuje. Naciśnij kanał, aby otworzyć jego stronę, na której zmienia się jego rolę i instrukcje."
+    ],
+    "items": [
+      "<strong>Ten kanał jest rozłączony.</strong> Naciśnij <strong>Otwórz kanał</strong> i połącz go ponownie.",
+      "<strong>Ten kanał na razie tylko odczytuje wiadomości.</strong> Agent nie może tam wysyłać odpowiedzi, dopóki problem nie zostanie naprawiony na stronie kanału.",
+      "<strong>Dostęp tego agenta na tym kanale wymaga odnowienia.</strong> Naciśnij <strong>Otwórz kanał</strong> i odnów jego rolę.",
+      "Wiersz czatu na stronie pokazuje też foldery, z których odpowiada, dzisiejsze automatyczne odpowiedzi i to, czy są wstrzymane.",
+      "Aby dodać agenta na inny kanał, naciśnij <strong>Dodaj do innego kanału</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Pozwól całemu zespołowi rozmawiać ze wspólnym agentem jeden na jeden",
+    "text": [
+      "Członek zespołu zwykle spotyka wspólnego agenta na kanale. Właściciel albo administrator organizacji może też dać każdej osobie w zespole prywatny czat z nim."
+    ],
+    "steps": [
+      "Otwórz zakładkę <strong>Zaawansowane</strong> agenta, wybierz <strong>Dostęp</strong> i znajdź <strong>Kto może z niego korzystać</strong>.",
+      "Włącz <strong>Osoby z zespołu mogą rozmawiać z nim jeden na jeden</strong>."
+    ],
+    "after": [
+      "Każda osoba dostaje własny czat, a agent pracuje w nim z tym, co dana osoba może zobaczyć. Nikt inny w zespole nie widzi tego czatu.",
+      "Przełącznik dotyczy wspólnego agenta, którego zrobił twój zespół. Nie jest dostępny dla agentów wbudowanych ani podagentów. Umieszczenie agenta w czacie z kilkoma osobami nadal wymaga właściciela albo administratora organizacji.",
+      "Dopóki przełącznik jest wyłączony, takie czaty mogą rozpocząć tylko właściciel agenta oraz właściciele i administratorzy organizacji. Członek pod nadzorem może nadal używać tylko tych agentów, na których pozwolą jego administratorzy."
+    ]
+  },
+  "needsAttention": {
+    "title": "Napraw to, co pokazuje Wymaga uwagi",
+    "text": [
+      "Zakładka <strong>O agencie</strong> pokazuje listę <strong>Wymaga uwagi</strong>, gdy coś przeszkadza agentowi w prawidłowej pracy. Każdy wiersz ma link do miejsca, w którym to naprawisz."
+    ],
+    "terms": [
+      {
+        "term": "Jego model nie jest już dostępny, więc nie może zacząć nowej pracy.",
+        "meaning": "Naciśnij <strong>Wybierz inny model</strong> i wybierz poziom albo model w sekcji <strong>Model</strong>."
+      },
+      {
+        "term": "Jego adres e-mail jest zawieszony",
+        "meaning": "Jeśli jest podany powód, pojawia się poniżej. Naciśnij <strong>Otwórz jego ustawienia e-mail</strong>."
+      },
+      {
+        "term": "Wyzwalacz przestał działać.",
+        "meaning": "Widzą to właściciele i administratorzy organizacji, z liczbą, gdy jest ich kilka. Naciśnij <strong>Otwórz Triggers</strong>, napraw przyczynę, a potem zobacz <automations>wyzwalacze i automatyzacje</automations>."
+      },
+      {
+        "term": "Zadanie, które agent uruchomił sam, się nie powiodło.",
+        "meaning": "Naciśnij <strong>Zobacz, co poszło nie tak</strong>. Otworzy się <strong>Aktywność</strong>, która podaje powód."
+      }
+    ],
+    "after": [
+      "Jeśli agent nie jest w żadnym kanale, który widzisz, zobaczysz to w sekcji <strong>Where it works</strong>. Dodaj go z kanału."
+    ]
+  },
+  "memoryService": {
+    "title": "Podłącz usługę pamięci i sprawdź ją",
+    "text": [
+      "Nauczone wspomnienia przechowuje osobna usługa pamięci, którą podłącza osoba prowadząca twój Nessie. Nie musisz nic ustawiać w aplikacji, a strona <strong>Wspomnienia</strong> nie mówi, czy usługa jest podłączona."
+    ],
+    "steps": [
+      "Otwórz <strong>Apps</strong>, wybierz <strong>Verified by Nessie</strong> i zaznacz <strong>Pamięć</strong>.",
+      "W sekcji <strong>Połączenie</strong> naciśnij <strong>Sprawdź połączenie</strong>. Nessie wykonuje jeden odczyt i jeden zapis w twoim imieniu i nie zapisuje żadnego wspomnienia.",
+      "Przeczytaj wynik dla <strong>Reading memories</strong> i <strong>Saving memories</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Działa",
+        "meaning": "Ta część jest podłączona."
+      },
+      {
+        "term": "Nieskonfigurowane w tym Nessie",
+        "meaning": "Osoby, które to prowadzą, nie podłączyły usługi pamięci."
+      },
+      {
+        "term": "Wymaga twojego logowania UnlikeOtherAI w tym zespole",
+        "meaning": "Zaloguj się w tym zespole przez UnlikeOtherAI, a potem sprawdź ponownie."
+      },
+      {
+        "term": "Niesparowane z tym Nessie: usługa pamięci jest wyłączona albo ma inny sekret",
+        "meaning": "Zapytaj osoby, które prowadzą twój Nessie."
+      },
+      {
+        "term": "Usługa pamięci to odrzuciła",
+        "meaning": "Zapytaj osoby, które prowadzą twój Nessie."
+      },
+      {
+        "term": "Usługa pamięci nie odpowiedziała; spróbuj za chwilę",
+        "meaning": "Poczekaj chwilę i sprawdź ponownie."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Czytaj pocztę agenta",
+    "text": [
+      "Otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>E-mail</strong> agenta i naciśnij <strong>Otwórz skrzynkę</strong>. Pocztę możesz tu czytać, ale nie pisać. Jego adres jest na górze."
+    ],
+    "items": [
+      "<strong>Skrzynka</strong>, <strong>Wysłane</strong>, <strong>Kwarantanna</strong> i <strong>Spam</strong> pokazują różną pocztę.",
+      "W <strong>Skrzynce</strong> i <strong>Wysłanych</strong> użyj pola <strong>Szukaj</strong> wiadomości, a potem naciśnij <strong>Szukaj</strong>. Naciśnij wynik, aby otworzyć jego rozmowę przy tej wiadomości.",
+      "Jeśli zarządzasz agentem, każda otrzymana wiadomość ma przyciski: <strong>Oznacz jako spam</strong> albo <strong>Zablokuj nadawcę</strong> w skrzynce, <strong>Zwolnij do Skrzynki</strong>, <strong>Oznacz jako spam</strong> albo <strong>Zablokuj nadawcę</strong> w kwarantannie oraz <strong>Przywróć do Skrzynki</strong> albo <strong>Zablokuj nadawcę</strong> w spamie. Przywrócenie wiadomości dopuszcza też jej nadawcę.",
+      "Wiadomość w <strong>Spamie</strong> albo <strong>Kwarantannie</strong> jest usuwana siedem dni po jej przyjściu. Wstrzymana wiadomość pokazuje datę.",
+      "Jeśli strona mówi, że nie możesz czytać poczty agenta, naciśnij <strong>Otwórz Dostęp</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Dlaczego wiadomość została wstrzymana",
+    "items": [
+      "<strong>Usługa poczty znalazła w tej wiadomości złośliwe oprogramowanie.</strong>",
+      "<strong>Domena nadawcy nie potwierdziła, że wysłała tę wiadomość.</strong>",
+      "<strong>Usługa poczty oznaczyła to jako spam.</strong>",
+      "<strong>Ktoś oznaczył to jako spam.</strong>",
+      "<strong>Nadawcy nie ma w tym zespole ani na liście dozwolonych.</strong>",
+      "<strong>Nie udało się zweryfikować adresu nadawcy.</strong>",
+      "<strong>Nadawca jest zablokowany.</strong>",
+      "<strong>W ciągu ostatniej godziny przyszło zbyt wiele wiadomości.</strong>",
+      "<strong>Jev znalazł tekst, który próbuje wydawać polecenia agentowi albo go przejąć.</strong>",
+      "<strong>Za długie, by Jev mógł to sprawdzić. Zwolnij tylko wtedy, gdy ufasz nadawcy.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Przerabiaj zadania agenta",
+    "text": [
+      "Zadanie to lista kontrolna, którą agent przechodzi krok po kroku. Szablon to lista kontrolna, którą zachowujesz i uruchamiasz od nowa.",
+      "Otwórz zakładkę <strong>Zadania</strong> agenta. Jeśli zadania są wyłączone, zakładka pokazuje przełącznik <strong>Enable to-dos for this agent</strong>. Jest też w zakładce <strong>Zaawansowane</strong>. Włączyć lub wyłączyć go może tylko właściciel albo administrator organizacji."
+    ],
+    "steps": [
+      "Naciśnij <strong>Nowe zadanie</strong>. Włącz <strong>Zapisz jako szablon</strong>, aby zamiast tego zrobić szablon.",
+      "Tam, gdzie jest <strong>Widoczność</strong>, wybierz <strong>Tylko ty</strong> albo <strong>Udostępnij zespołowi</strong>.",
+      "Podaj tytuł, a w przypadku szablonu nazwę i opis.",
+      "W sekcji <strong>Ordered steps</strong> podaj każdemu krokowi <strong>Tytuł</strong> i <strong>Instrukcje</strong>. Użyj <strong>Dodaj krok</strong>, aby dodać kolejne, a strzałek, aby zmienić kolejność.",
+      "Naciśnij <strong>Utwórz zadanie</strong> albo <strong>Utwórz szablon</strong>. Pojawi się na liście ze stanem i postępem."
+    ],
+    "after": [
+      "Każdy, kto widzi agenta, może czytać kroki udostępnionego zadania, więc nie wpisuj tam haseł ani kluczy."
+    ]
+  },
+  "todoRun": {
+    "title": "Uruchom zadanie i postępuj według niego",
+    "steps": [
+      "Naciśnij zadanie na liście, aby je otworzyć.",
+      "Wybierz <strong>Kanał, w którym uruchomić</strong> i naciśnij <strong>Uruchom teraz</strong>. Agent musi być w tym kanale; zadanie prywatne uruchamia się tylko w twojej własnej rozmowie z nim.",
+      "Obserwuj kroki. Każdy jest <strong>Oczekujące</strong>, <strong>W toku</strong>, <strong>Ukończona</strong>, <strong>Niepowodzenie</strong> albo <strong>Pominięto</strong>. Stan kroku możesz ustawić sam, jeśli utworzyłeś zadanie, jesteś właścicielem agenta albo właścicielem lub administratorem organizacji.",
+      "Naciśnij <strong>Otwórz wątek</strong>, aby przeczytać rozmowę, albo <strong>Anuluj zadanie</strong>, aby je zatrzymać."
+    ],
+    "after": [
+      "Zadanie jest <strong>Otwarte</strong>, <strong>W toku</strong>, <strong>Ukończone</strong> albo <strong>Anulowane</strong>. <strong>Zrób szablon</strong> przy otwartym zadaniu zapisuje jego kroki na następny raz."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Używaj szablonu i powtarzaj go",
+    "items": [
+      "<strong>Utwórz zadanie z szablonu</strong> zaczyna nowe zadanie z <strong>Aktywnego</strong> szablonu. Szablon może być też <strong>Szkicem</strong> albo <strong>Zarchiwizowany</strong>.",
+      "<strong>Edytuj</strong> zmienia szablon. Zapisuje się w trakcie pisania. <strong>Archiwum</strong> go wycofuje.",
+      "<strong>Powtarzaj według harmonogramu</strong> uruchamia go co tyle godzin. Wybierz <strong>Kanał</strong> i <strong>Co (godziny)</strong>, a potem naciśnij <strong>Utwórz harmonogram</strong>. Może to zrobić właściciel i administrator organizacji.",
+      "Wspólnymi szablonami zarządzają tylko właściciele i administratorzy organizacji. Twoje prywatne szablony możesz zmieniać ty.",
+      "Agent może zaproponować wspólny szablon. Pokazuje wtedy <strong>proposed by the agent</strong> i <strong>awaiting approval</strong>, dopóki administrator nie odpowie na kartę w rozmowie. Szablon, który zaproponuje dla twojej prywatnej pracy, możesz od razu używać."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agenci w aplikacjach na telefon",
+    "text": [
+      "Aplikacje na iPhone, iPad i Android mają własne ekrany dla agentów. Otwórz <strong>Administracja</strong>, na dolnym pasku albo pod <strong>Więcej</strong>, a potem <strong>Agenci</strong>."
+    ],
+    "items": [
+      "Użyj znaczników <strong>Moje</strong>, <strong>Wspólne</strong> i <strong>Wbudowane</strong> oraz <strong>Nowy agent</strong>, aby dodać jednego. <strong>Sklepu agentów</strong> to zakładka obok <strong>Agenci</strong>.",
+      "Strona agenta ma te same zakładki co w przeglądarce. <strong>Dokumenty</strong>, <strong>Wspomnienia</strong>, <strong>Dostęp</strong> i <strong>Aktywność</strong> to wiersze pod <strong>Zaawansowane</strong>.",
+      "Pomoc przy zmianie agenta to wiersz <strong>Asystent projektowania</strong> pod jego nazwą, a nie przycisk na pasku tytułu.",
+      "Są tu też <strong>Opublikuj w Sklepie agentów</strong>, skrzynka e-mail i <strong>Otwórz rozmowę</strong>."
     ]
   }
 }

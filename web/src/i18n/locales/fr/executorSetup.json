@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Ligne de commande à partir du code source",
     "heading": "macOS",
-    "body": "Nécessite une puce Apple et macOS 15 ou ultérieur. Ouvrez le DMG, glissez Nessie Computer dans Applications, puis ouvrez l’application. Autorisez le service en arrière-plan dans Réglages Système si cela vous est demandé."
+    "body": "Nécessite une puce Apple silicon et macOS 15 ou une version ultérieure. Ouvrez le DMG, glissez Nessie Computer dans Applications, puis ouvrez-le. Autorisez son assistant en arrière-plan dans Réglages Système lorsque cela est demandé. L’application ne prend pas en charge les Mac Intel. Sur un Mac Intel avec macOS 12 ou une version ultérieure, vous pouvez compiler la ligne de commande à partir des sources avec le lien ci-dessous ; le travail qui nécessite une machine virtuelle sandbox doit être exécuté sur un autre ordinateur."
   },
   "windows": {
     "heading": "Nessie Computer pour Windows",
@@ -27,7 +27,7 @@
       "Entrez le code et choisissez <strong>Continue</strong>. Vérifiez le nom de l’ordinateur et l’équipe sélectionnée, puis choisissez <strong>Connect</strong>. Le code fonctionne une seule fois et expire après dix minutes. S’il expire, choisissez <strong>Get a new code</strong> dans Nessie Computer.",
       "Gardez Nessie Computer ouvert et la machine éveillée pendant que Nessie teste la connexion. Lorsque vous voyez <strong>Computer connected</strong>, passez en revue les dossiers et les programmes affichés."
     ],
-    "desktop": "Dans Nessie Desktop sur Windows ou Linux, si l’onglet d’installation propose <strong>Connect this computer</strong>, choisissez-le pour connecter la machine que vous utilisez."
+    "desktop": "Dans Nessie Desktop sous Windows, si l’onglet d’installation propose <strong>Connecter cet ordinateur</strong>, choisissez-le pour connecter l’ordinateur que vous utilisez."
   },
   "startupHeading": "Démarrage, état et mises à jour",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problème",
         "meaning": "Ouvrez Nessie Computer sur la machine concernée et lisez le message de cette équipe. Si une modification des paramètres locaux a échoué, utilisez <strong>Réessayer</strong> lorsque vous y êtes invité."
+      },
+      {
+        "term": "Fin en cours",
+        "meaning": "Il termine le travail qu’il a en cours et n’en prend aucun nouveau."
+      },
+      {
+        "term": "Non terminé",
+        "meaning": "Nessie Computer sur cet ordinateur n’a pas donné signe de vie depuis son ajout. Gardez l’application ouverte là-bas ; cette page se met à jour toute seule."
       }
     ],
     "after": [
       "Si vous ajoutez une équipe déjà connectée, Nessie Computer ouvre sa connexion existante et conserve ses autorisations. Si vous annulez l’appariement hors ligne, vous pouvez fermer la fenêtre. L’annulation se termine lorsque la connexion revient."
     ]
   },
-  "startup": "Sur Mac et Windows, utilisez <strong>Paramètres</strong> › <strong>Ouvrir Nessie Computer à la connexion</strong> si vous voulez qu’il démarre à la connexion. <strong>Redémarrer une équipe si elle s’arrête</strong> redémarre une connexion interrompue. Une équipe que vous suspendez reste suspendue jusqu’à ce que vous la reprenez."
+  "startup": "Sur Mac et Windows, utilisez <strong>Paramètres</strong> › <strong>Ouvrir Nessie Computer à la connexion</strong> si vous voulez qu’il démarre à la connexion. <strong>Redémarrer une équipe si elle s’arrête</strong> redémarre une connexion interrompue. Une équipe que vous suspendez reste suspendue jusqu’à ce que vous la reprenez.",
+  "share": {
+    "title": "Partager un ordinateur pendant sa connexion",
+    "text": [
+      "Après <strong>Ordinateur connecté</strong>, choisissez <strong>Continuer</strong>. L’étape suivante demande s’il faut partager l’ordinateur avec votre équipe. Seul vous pouvez l’utiliser pour l’instant."
+    ],
+    "steps": [
+      "Pour que toute l’équipe puisse l’utiliser, activez <strong>Tous les membres de</strong>, suivi du nom de votre équipe.",
+      "Ou, sous <strong>Ou nommez des personnes</strong>, ajoutez les personnes qui doivent l’utiliser. Chacune reçoit <strong>Peut utiliser</strong>.",
+      "Choisissez <strong>Enregistrer et choisir les agents</strong>. Nessie enregistre le partage et ouvre l’onglet <strong>Agents</strong> de l’ordinateur, où vous choisissez les agents autorisés à l’utiliser.",
+      "Pour le garder pour vous, choisissez <strong>Moi seul pour l’instant</strong>. La page de l’ordinateur s’ouvre."
+    ],
+    "after": [
+      "Vous pouvez modifier cela plus tard dans l’onglet <strong>Personnes</strong> de l’ordinateur. Si le partage ne peut pas être enregistré, l’étape l’indique et vous pouvez réessayer ou le partager plus tard depuis la page de l’ordinateur."
+    ]
+  }
 }

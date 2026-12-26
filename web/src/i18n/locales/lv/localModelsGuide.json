@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>MI modeļi</strong> › <strong>MI cilvēku paša datoros</strong>: vai personas vispār drīkst izmantot MI savos datoros. Tikai organizācijas īpašnieki un administratori.",
       "Mac un Windows datorā atveriet Nessie Computer, augšdaļā izvēlieties komandu un pēc tam atveriet cilni <strong>AI</strong>. Sadaļā <strong>On this computer</strong> atrodiet Claude Code un Codex, bet sadaļā <strong>Model servers</strong> — serverus.",
-      "Aģenta cilne <strong>Iestatījumi</strong> › <strong>Modelis</strong>, sadaļā <strong>Jūsu datori</strong>: kur to izvēlaties.",
+      "Aģenta cilne <strong>Par</strong> › <strong>Modelis</strong>, zem <strong>Jūsu datori</strong>: šeit to izvēlaties.",
       "<strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI inference nodrošinātājs</strong>: katra datora lokālie modeļi, ar <strong>Pauzēt lokālos modeļus</strong> un <strong>Atvienot lokālos modeļus</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Datorā vienreiz pieteicieties Codex vai Claude Code: termināļī palaidiet <code>codex</code> vai <code>claude</code>.",
       "Atveriet Nessie Computer, izvēlieties komandu un atveriet <strong>AI</strong>. Sadaļā <strong>Šajā datorā</strong> programma parāda kontu, ar kuru tā pieteikta, un tās slēdzis ir ieslēgts.",
-      "Nessie atveriet aģenta <strong>Iestatījumi</strong> › <strong>Modelis</strong>. Sadaļā <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong> un datora nosaukumu.",
-      "Izlasiet piezīmi zem lauka — jūsu uzvednes un atbildes nonāk pie OpenAI vai Anthropic saskaņā ar jūsu plānu — un saglabājiet."
+      "Nessie atveriet aģenta cilni <strong>Par</strong> › <strong>Modelis</strong>. Zem <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong> un datora nosaukumu.",
+      "Izlasiet piezīmi zem lauka: jūsu uzvednes un atbildes saskaņā ar jūsu plānu nonāk pie OpenAI vai Anthropic. Izvēle saglabājas pati."
     ],
     "after": [
       "Sīkāka informācija, arī par to, ko darīt, ja tas ir izrakstīts: <agents>Palaist to ar Codex vai Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Izvēlieties to aģentam",
     "steps": [
-      "Atveriet aģenta cilni <strong>Iestatījumi</strong> un dodieties uz <strong>Modelis</strong>.",
+      "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
       "Atveriet modeļa lauku. Sadaļā <strong>Jūsu datori</strong> izvēlieties modeli; modelis no pievienota servera nosaukts pēc servera, piemēram, “Studio GPU · qwen3:8b”. Rakstot laukā, meklē pēc jebkura no abiem nosaukumiem.",
-      "Saglabājiet. Aģenta lapā tad ir teikts, kur tas darbojas."
+      "Izvēle saglabājas pati."
     ],
     "after": [
-      "Datorā nav apstiprinājuma: izvēle un saglabāšana ir apstiprinājums, un to var izdarīt tikai datora īpašnieks."
+      "Datorā nav atsevišķa apstiprinājuma: modeļa izvēle ir apstiprinājums, un to var izdarīt tikai datora īpašnieks."
     ]
   },
   "check": {
     "title": "Pārbaudiet, vai tas darbojas",
     "steps": [
       "Sarunā pajautājiet aģentam kaut ko īsu.",
-      "Pārbaudiet, vai tas atbild un vai sarunas galvene vai tā lapa nosauc datoru, kurā tas darbojas.",
+      "Pārbaudiet, vai tas atbild. Pasveriet punktu blakus aģenta vārdam sarunā: tam jābūt <strong>Lokālais modelis tiešsaistē</strong>.",
       "Ja tas neatbild, izlasiet ziņu zem tā modeļa lauka, datora <strong>AI, kas darbojas šajā datorā</strong> sadaļā <strong>Admin</strong> › <strong>Datori</strong> un <strong>AI inference nodrošinātājs</strong> savos iestatījumos. Vārdi ir izskaidroti zemāk."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Komandas aģents, kas darbojas jūsu datorā, atbild jūsu komandas biedriem tikai tik ilgi, kamēr koplietojat šo datoru ar visiem komandā: <strong>Visi jūsu komandā</strong> datoru sarakstā izvēlnē <strong>Piekļuve</strong> vai cilnē <strong>Cilvēki</strong>. Jūsu komandas biedri tad redz “Darbojas uz” datora, kas kopīgots ar jūsu komandu. Izslēdzot koplietošanu, viņu nākamā ziņa gaida jūs.",
       "Visi dala datora jaudu. Modeļa serveris vienlaikus atbild uz vienu pieprasījumu, ja vien tā īpašnieks to nepalielina. Codex vai Claude Code datorā atbild uz četriem vienlaikus, bet ChatGPT plāns — uz diviem. Pieprasījumi virs šā skaita gaida savu kārtu; neviens nevar tikt pirmais."
+    ]
+  },
+  "pause": {
+    "title": "Pauzējiet, atsāciet vai atvienojiet",
+    "text": [
+      "Izmantojiet šos, ja vēlaties datora modeļus savam darbam vai ja aģentiem vajadzētu pārtraukt to izmantošanu."
+    ],
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI inference nodrošinātājs</strong> un atrodiet datoru zem <strong>Lokālā Ollama</strong>. Tur uzskaitīti arī modeļi no citiem jūsu modeļu serveriem.",
+      "Nospiediet <strong>Pauzēt lokālos modeļus</strong>. Nessie pārtrauc pieprasījumu sūtīšanu uz katru lokālo modeli šajā datorā, līdz atsākat.",
+      "Nospiediet <strong>Atsākt lokālos modeļus</strong>, kad dators atkal ir gatavs pieņemt pieprasījumus."
+    ],
+    "items": [
+      "<strong>Atvienot lokālos modeļus</strong> pirms izpildes prasa apstiprinājumu. Pēc tam aģenti pārtrauc šī datora lokālo modeļu izmantošanu, bet dators paliek savienots ar Nessie ar pārējām atļaujām. Rinda tad rāda <strong>Atsaukts — savienojiet to vēlreiz, pirms aģents var to izmantot.</strong>",
+      "Sadaļā <strong>Papildu</strong> <strong>Pieprasījumi vienlaikus</strong> nosaka, cik pieprasījumus dators atbild vienlaikus, no 1 līdz 16. Visi tā lokālie modeļi dalās šajā skaitā.",
+      "Tie paši vadīklas ir datora lapā: <strong>Admin</strong> › <strong>Computers</strong>, atveriet datoru un tad <strong>Ieslēgt vai izslēgt</strong> sadaļā <strong>MI, kas darbojas šajā datorā</strong>. Claude Code un Codex pauzes un atvienošanas pogas ir tur.",
+      "Tālruņa un planšetes lietotnēs tās atrodat sadaļā <strong>Admin</strong> › <strong>AI modeļi</strong>.",
+      "ChatGPT plāniem ir savas pogas <strong>Pauzēt ChatGPT</strong> un <strong>Atvienot ChatGPT no Nessie</strong>.",
+      "Ja <strong>Atsākt lokālos modeļus</strong> ir pelēks un rinda rāda <strong>Šajā datorā apstipriniet, ka iepriekšējais Ollama pieprasījums ir apstājies, pirms atsākat lokālos modeļus.</strong>, Nessie nevarēja noteikt, vai iepriekšējais pieprasījums beidzās. Pārliecinieties, ka tas ir apstājies, piemēram, aizverot Ollama un atverot to atkal, tad šajā datorā izpildiet šo komandu un atsāciet."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Izvēlieties <strong>Pievienot ChatGPT plānu</strong>. Dodiet savienojumam nosaukumu, ko atpazīsit, piemēram, „ChatGPT OR Main” vai „Darba konts”.",
       "Izvēlieties <strong>Sign in with ChatGPT</strong> un izpildiet apstiprinājumu, ko parāda jūsu instalētā versija.",
       "Jūsu pārlūkprogramma atver OpenAI pieteikšanos. Izvēlieties kontu ar plānu, ko vēlaties izmantot, un pabeidziet pieteikšanos.",
-      "Atgriezieties Nessie Computer. Kad plāns rāda <strong>Pieteicies</strong>, atveriet Nessie <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI plāni</strong>.",
+      "Atgriezieties pie Nessie Computer. Kad plāns rāda <strong>Pierakstījies</strong>, atveriet Nessie <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI inference nodrošinātājs</strong>.",
       "Atrodiet savu nosaukto ChatGPT savienojumu un izvēlieties tā <strong>Modelis</strong>. Saraksts nāk no datorā pieteiktā konta; piemēram, Sol, Terra vai Luna parādās tikai tad, ja konts tos piedāvā."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Lokāla diktēšana angļu valodā",
     "text": [
       "Dabiskajā Nessie lietotnē atveriet <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ja jūsu ierīcē pieejama <strong>Local English dictation</strong>, lejupielādējiet tās modeli un pirmajā ierakstā atļaujiet piekļuvi mikrofonam. Sarunā izmantojiet mikrofonu diktēšanai un pirms nosūtīšanas pārskatiet tekstu.",
+      "Modelis ir 663 MB liels lejupielādei un tikai angļu valodai. Tam vajag vismaz 2 GB brīvas vietas un 64 bitu ierīci ar vismaz 8 GB atmiņas. Ierīcē, kas neatbilst šīm prasībām, lietotne to pasaka un lejupielādi nepiedāvā.",
       "Mac un Windows būvējumos ar <strong>Nessie Dictation</strong> avatāra izvēlnē izvēlieties to, lai atvērtu diktēšanas logu. Mac datorā varat meklēt arī sadaļā <strong>Nessie</strong> › <strong>Tools</strong> vienumu <strong>Dictation</strong>. Vietējās diktēšanas iestatīšanai no pārlūkprogrammas izmantojiet vietējo lietotni.",
       "Atpazīšana notiek jūsu ierīcē. Lejupielāde turpinās, kamēr lietotne ir atvērta, un atsākas, kad to atverat no jauna. Pirms modeļa pieejamības lietotne pārbauda failus.",
       "Kad vietējā diktēšana ir izslēgta, komandas modelis nosūta jūsu ierakstu komandas runas pakalpojumam. Pirms nosūtīšanas pārbaudiet tekstu.",
-      "Tālrunī vai planšetdatorā tajā pašā lapā varat noņemt lejupielādēto modeli, lai atbrīvotu vietu, un vēlāk to lejupielādēt vēlreiz."
+      "Tālrunī vai planšetē sadaļā <strong>Voice and audio</strong> ir <strong>Atvērt diktēšanu un vēsturi</strong>. Tas atver ekrānu <strong>Diktēšana</strong>, kur lejupielādējat modeli un ieslēdzat vai izslēdzat diktēšanu ar <strong>Ieslēgt diktēšanu</strong>.",
+      "Mac un Windows sistēmā izvēlieties <strong>Izslēgt lokālo diktēšanu</strong> sadaļā <strong>Voice and audio</strong>, lai pārtrauktu modeļa izmantošanu, un <strong>Ieslēgt lokālo diktēšanu</strong>, lai atgrieztos. Lai dzēstu lejupielādētu modeli, diktēšanas logā atveriet <strong>Iestatījumi</strong> › <strong>Modeļi</strong> un nospiediet <strong>Noņemt</strong> blakus tam."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Ja instalētā Nessie lietotne sadaļā Dictation piedāvā <strong>Keyboard setup</strong>, vispirms lejupielādējiet modeli un atļaujiet Nessie piekļuvi mikrofonam. Atveriet <strong>Keyboard setup</strong>, lai iespējotu tastatūru.",
       "Android ierīcē tālruņa tastatūras iestatījumos iespējojiet <strong>Nessie Dictation</strong> un atlasiet to teksta laukā. Pieskarieties <strong>Dictate</strong>, runājiet un pēc tam pieskarieties <strong>Stop and insert</strong>. Ja redzat <strong>Allow microphone</strong> vai <strong>Set up dictation</strong>, atveriet to, lai pabeigtu iestatīšanu Nessie.",
       "iPhone tālrunī pievienojiet <strong>Nessie Dictation</strong> sadaļā <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> un diktēšanai ieslēdziet <strong>Allow Full Access</strong>. Parastā teksta laukā atlasiet to ar globusa taustiņu. Izvēlieties <strong>Dictate in Nessie</strong>, ierakstiet Nessie un divu minūšu laikā atgriezieties, lai ievietošanai pieskartos stenogrammai."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Izmantojiet tālruni kā datora tastatūru",
+    "text": [
+      "Runājiet vai rakstiet tālrunī, un vārdi parādās tajā lietotnē datorā, kurai ir fokuss. Android tālrunis savienojas pa Bluetooth kā tastatūra. iPhone vai iPad sūta tekstu pa jūsu lokālo tīklu uz Nessie diktēšanas logu Mac vai Windows datorā.",
+      "Atveriet diktēšanas ekrānu Nessie lietotnē: <strong>Admin</strong> › <strong>AI modeļi</strong> › <strong>Voice and audio</strong> › <strong>Atvērt diktēšanu un vēsturi</strong>. Tad nospiediet <strong>Datora tastatūra</strong>.",
+      "Lai diktētu, tālrunī vispirms <dictation>lejupielādējiet angļu modeli</dictation>. Rakstīt varat arī bez tā."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: savienojiet pa Bluetooth",
+    "text": [
+      "Jums vajag Android 9 vai jaunāku versiju un datoru ar Bluetooth. Datorā neko neinstalējat."
+    ],
+    "steps": [
+      "Ieslēdziet Bluetooth tālrunī un datorā.",
+      "Ekrānā <strong>Datora tastatūra</strong> nospiediet <strong>Sākt tastatūru</strong> un atļaujiet atļaujas, ko prasa Android.",
+      "Datoram, ar kuru neesat savienojies, nospiediet <strong>Padarīt redzamu 2 minūtes</strong>, datora Bluetooth iestatījumos pievienojiet tālruni un apstipriniet savienošanas pieprasījumus.",
+      "Atgriezieties Nessie un izvēlieties savu datoru sarakstā.",
+      "Datorā izvēlieties ASV tastatūras izkārtojumu un izslēdziet Caps Lock un ievades metodes. Tad ieslēdziet <strong>Es izvēlējos standarta ASV tastatūras izkārtojumu, izslēdzu Caps Lock un atspējoju ievades metodes šajā datorā.</strong>",
+      "Noklikšķiniet datorā teksta lauku.",
+      "Turiet lielo pogu, lai runātu, vai pieskarieties tai, lai sāktu, un pieskarieties vēlreiz, lai pabeigtu. Pārbaudiet un labojiet tekstu lodziņā, tad nospiediet <strong>Rakstīt datorā</strong>."
+    ],
+    "items": [
+      "Var rakstīt tikai ASV izkārtojuma drukājamās rakstzīmes. Ja tekstā ir akcenti, emocijzīmes, rindu pārtraukumi vai tabulācijas, nekas netiek nosūtīts.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> un bultu pogas nospiež šos taustiņus datorā.",
+      "Rakstīšanas laikā turiet ekrānu atvērtu. Nessie neredz lauku datorā, tāpēc pārbaudiet to, pirms vēlreiz kaut ko sūtāt."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone un iPad: rakstiet pa savu tīklu",
+    "text": [
+      "Jums vajag Mac vai Windows datoru ar Nessie diktēšanas logu tajā pašā Wi-Fi tīklā, kur tālrunis. Skatiet <desktop>Nessie darbvirsmas lietotne</desktop>."
+    ],
+    "steps": [
+      "Datorā atveriet diktēšanas logu un dodieties uz <strong>Iestatījumi</strong> › <strong>Tālrunis</strong>. Ieslēdziet <strong>Tālrunis kā tastatūra</strong> un nospiediet <strong>Rādīt savienošanas kodu</strong>.",
+      "Tālruņa ekrānā <strong>Datora tastatūra</strong> nospiediet <strong>Skenēt savienošanas kodu</strong> un vērsiet kameru uz kodu.",
+      "Ja to nevar noskenēt, nospiediet <strong>Ievadīt kodu manuāli</strong> un izvēlieties datoru. Pārbaudiet, vai abos ekrānos ir redzams tas pats pirkstu nospiedums, ievadiet 6 ciparu kodu un nospiediet <strong>Savienot</strong>.",
+      "Noklikšķiniet datorā teksta lauku.",
+      "Turiet lielo pogu, lai runātu, vai pieskarieties tai, lai sāktu, un pieskarieties vēlreiz, lai pabeigtu. Teksts datorā tiek ierakstīts, tiklīdz tas ir atpazīts. Varat arī rakstīt lodziņā un nospiest <strong>Rakstīt datorā</strong>."
+    ],
+    "items": [
+      "Katrs savienošanas kods darbojas vienreiz, divas minūtes. Kad tālrunis to prasa, atļaujiet piekļuvi lokālajam tīklam.",
+      "Mac datorā atļaujiet lietotni sadaļā <strong>Sistēmas iestatījumi</strong> › <strong>Privātums un drošība</strong> › <strong>Pieejamība</strong>, citādi tā nevar rakstīt.",
+      "Teksts nonāk lietotnē, kas datorā ir priekšplānā, nekad pašā Nessie. Tas iet caur datora starpliktuvi, kas to saglabā arī pēc tam.",
+      "Jūsu runa tālrunī tiek pārvērsta tekstā, un teksts tieši nonāk datorā pa jūsu tīklu.",
+      "Lai atsaistītu, tālrunī nospiediet <strong>Aizmirst datoru</strong> vai datorā blakus tālrunim sadaļā <strong>Savienotie tālruņi</strong> nospiediet <strong>Noņemt</strong>."
     ]
   },
   "dictationAppearance": "Windows un Mac datoros izvēlieties motīvu sadaļā Jūsu iestatījumi → Izskats → Krāsas. Diktēšanas logs un ierakstīšanas josla atjauninās arī tad, ja tie ir atvērti. Arī iOS vai Android lietotnē Nessie atvērtā diktēšana izmanto to pašu motīvu.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Izmantojiet <strong>History</strong>, lai atrastu un kopētu stenogrammu. Lai mainītu glabāšanas ilgumu, atveriet <strong>Settings</strong>. Atbalstītās Apple versijās vēstures ekrāns rāda, vai teksts tiek sinhronizēts, izmantojot iCloud. Arī dzēšana tiek sinhronizēta. Audio paliek ierīcē.",
-      "Mac un Windows datorā saderīgas vietējās lietotnes var izmantot diktēšanas pakalpojumu. Sadaļā <strong>Voice and audio</strong> › <strong>Other apps</strong> izslēdziet piekļuvi vai izveidojiet jaunu atslēgu."
+      "Mac un Windows sistēmā saderīgas lokālas lietotnes var izmantot diktēšanas pakalpojumu. Atveriet <strong>Voice and audio</strong> un atrodiet <strong>Citas lietotnes šajā datorā</strong>. Izslēdziet <strong>Dalīties ar citām lietotnēm</strong>, lai pārtrauktu kopīgošanu, vai izvēlieties <strong>Izveidot jaunu atslēgu</strong>, lai atvienotu lietotnes, kas izmanto pašreizējo. <strong>Rādīt piekļuves atslēgu</strong> parāda atslēgu."
     ],
     "text": [
       "Kad Mac vai Windows datorā redzat <strong>Enable in any app</strong>, varat iestatīt diktēšanu lietotnē pie kursora."

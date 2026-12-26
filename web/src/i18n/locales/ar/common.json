@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM وقنوات التواصل مع العملاء"
         },
+        "teamFinance": {
+          "label": "مالية الفريق"
+        },
         "softwareFactory": {
           "label": "مصنع البرمجيات"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "القطاعات",
           "summary": "غرف الهروب، والمطاعم، والمعماريون، والمقاولون، ومصانع الجعة وغيرها."
-        },
-        "teamFinance": {
-          "label": "مالية الفريق"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "الحلول",
       "sales": "قسم المبيعات",
       "crm": "CRM وقنوات التواصل مع العملاء",
+      "teamFinance": "مالية الفريق",
       "softwareFactory": "مصنع البرمجيات",
       "projectManagement": "إدارة المشاريع",
       "localAi": "نماذج الذكاء الاصطناعي الخاصة بك",
@@ -161,8 +162,7 @@
       "support": "دعم العملاء",
       "sharedDocuments": "المستندات المشتركة",
       "employees": "الموظفون الرقميون",
-      "industries": "القطاعات",
-      "teamFinance": "مالية الفريق"
+      "industries": "القطاعات"
     },
     "documentation": {
       "title": "الوثائق"

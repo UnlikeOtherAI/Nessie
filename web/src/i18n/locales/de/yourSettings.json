@@ -15,24 +15,29 @@
         "Wählen Sie unter iOS und Android zuerst Ihr Team und öffnen Sie dann <strong>Admin</strong>. Falls der Eintrag fehlt, schauen Sie unter <strong>Mehr</strong> nach. Ihre Berechtigungen in diesem Team bestimmen, welche Einstellungen Sie ändern können."
       ],
       "items": [
-        "<strong>Profil</strong> — wie Sie erscheinen.",
-        "<strong>Verbundene Konten</strong> → <strong>E-Mail</strong> — Ihre E-Mail- und Kalenderkonten und was Ihr Team von Ihrem Kalender sieht.",
-        "<strong>Erscheinungsbild</strong> — Farben, Navigation, Textgröße und weitere Anzeigeeinstellungen.",
-        "<strong>Benachrichtigungen</strong> — welche Benachrichtigungen zugestellt werden und wann.",
-        "<strong>Sicherheit</strong> → <strong>Zugriffsschlüssel</strong> — Schlüssel und Zugangsdaten, die für Integrationen gespeichert sind."
+        "<strong>Profil</strong>: Ihr Foto, Status, wie Sie erscheinen, Ihre Telefonnummer und Ihre Benachrichtigungseinstellungen.",
+        "<strong>Benachrichtigungen</strong>: welche Benachrichtigungen zugestellt werden und wann.",
+        "<strong>Erscheinungsbild</strong>: Designs, Navigation, Textgröße und Agentenporträts.",
+        "<strong>Status</strong>: was Sie gerade tun, neben Ihrem Namen angezeigt, und seine Zeitpläne.",
+        "<strong>Google</strong>: Ihre Google-Konten und worauf Nessie darin zugreifen darf.",
+        "<strong>Verbundene Konten</strong>: Ihre E-Mail-, Chat-, Projektwerkzeug-, Browser-, KI- und App-Konten.",
+        "<strong>Ihre Computer</strong>: die Computer, die Sie verbunden haben. Siehe <computers>Nessie Computer</computers>.",
+        "<strong>Sicherheit</strong>: Ihre Zugangsschlüssel, Sitzungen und die Programme, die als Sie angemeldet sind."
+      ],
+      "after": [
+        "Ein Gast eines Teams sieht <strong>Google</strong>, <strong>Verbundene Konten</strong> oder <strong>Ihre Computer</strong> nicht."
       ]
     },
     "appearance": {
       "title": "Darstellung von Nessie ändern",
       "items": [
-        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Farben</strong>, um ein <strong>Design</strong> für Ihr Konto auszuwählen.",
-        "Das Design <strong>Klassisch</strong> folgt dem Anzeigemodus deines Smartphones: anthrazitfarbener Hintergrund im Dunkelmodus, weißer Hintergrund im Hellmodus.",
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Farben</strong>, um ein <strong>Design</strong> für Ihr Konto zu wählen. Siehe <themes>Ein Design wählen</themes>.",
         "Wählen Sie unter <strong>Stile</strong> die <strong>Textgröße</strong> oder den <strong>Navigationsstil</strong>. Bei <strong>Klassisch</strong> werden Unterhaltungen eines Agents neben dem Chat aufgelistet. Bei <strong>Baum</strong> erscheinen sie unter dem Agent im linken Menü, und Dokumente werden als Baum geöffnet.",
         "Ändern Sie, sofern von der App unterstützt, unter <strong>Stile</strong> das <strong>App-Symbol</strong>.",
         "Um die Sprache von Nessie zu ändern, öffnen Sie das Kontomenü und wählen Sie <strong>Sprache</strong>."
       ],
       "after": [
-        "Unter <strong>Agent-Porträts</strong> sehen Sie die Porträteinstellungen des Teams. Organisationsinhaber und Administratoren können sie für das Team ändern."
+        "<strong>Agentenporträts</strong> legt fest, wie die Agenten Ihres Teams gezeichnet werden. Siehe <portraits>Agentenporträts</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong>. Dieselben Steuerelemente finden Sie unter <strong>Profil</strong>. Änderungen werden sofort gespeichert."
       ],
       "items": [
-        "Legen Sie unter <strong>Push</strong> mit <strong>Push aktiviert</strong> fest, ob Benachrichtigungen zugestellt werden. Wählen Sie unter <strong>Benachrichtigen bei</strong> die gewünschten Arten, zum Beispiel <strong>Kanalnachrichten</strong> oder <strong>Erwähnungen</strong>. Deaktivieren Sie <strong>Nachrichtentext anzeigen</strong>, damit Push-Benachrichtigungen keinen Nachrichtentext enthalten. Bei Benachrichtigungen über Direktnachrichten erscheint der Gesprächsname nur, wenn er vom Namen des Absenders abweicht.",
+        "Unter <strong>Push</strong> steuern Sie mit <strong>Push aktiviert</strong> die Zustellung, und wählen Sie die Arten unter <strong>Benachrichtigungen zu</strong>. Siehe <kinds>was jede Art sendet</kinds>.",
+        "Schalten Sie <strong>Nachrichtentext anzeigen</strong> aus, damit der Text von Nachrichten nicht in Push-Benachrichtigungen erscheint. Benachrichtigungen für Direktnachrichten zeigen den Namen der Unterhaltung nur, wenn er vom Namen des Absenders abweicht.",
         "Wenn Nachrichtentext angezeigt wird, können Benachrichtigungen zu Antworten mit mehr als 20 Wörtern eine einzeilige Zusammenfassung des Agenten anzeigen. Bei kürzeren Antworten erscheint der Nachrichtentext.",
         "Aktivieren Sie <strong>Ruhezeiten</strong> und wählen Sie <strong>Beginn</strong>, <strong>Ende</strong> und <strong>Zeitzone</strong>, um Benachrichtigungen nach einem Zeitplan zu unterdrücken.",
         "Um Benachrichtigungen auf allen Ihren Nessie-Geräten zu pausieren, wählen Sie <strong>Fokusmodus</strong> → <strong>Ablenkungen pausieren</strong>. Push-Benachrichtigungen, App-Badges und Hervorhebungen ungelesener Inhalte bleiben pausiert, bis Sie den Modus ausschalten.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Einen Microsoft-Kalender verbinden",
       "text": [
-        "Ihr Kalender kann von Google oder Microsoft sein. Ein Google-Kalender wird unter <strong>Kalender & Meet</strong> verbunden. Für Microsoft:"
+        "Ihr Kalender kann von Google oder Microsoft sein. Ein Google-Kalender wird unter <googleGuide>Ihre Einstellungen → Google</googleGuide> verbunden. Für Microsoft:"
       ],
       "steps": [
         "Klicken Sie unter <strong>E-Mail</strong> auf <strong>Postfach verbinden</strong>, wählen Sie <strong>Microsoft</strong> und melden Sie sich an. Das Konto ist für E-Mail verbunden.",
@@ -150,6 +156,9 @@
       "title": "Zugriffsschlüssel",
       "text": [
         "<strong>Sicherheit</strong> → <strong>Zugriffsschlüssel</strong> listet die für Integrationen gespeicherten Schlüssel und Zugangsdaten auf: Ihre eigenen und die der Organisation, des Teams, in dem Sie arbeiten, und seiner Projekte. Ihre Werte bleiben im Tresor."
+      ],
+      "after": [
+        "Um einen Schlüssel hinzuzufügen, zu widerrufen oder zu beschränken, siehe <security>Sicherheit und Anmeldung</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Ihre Farbe, wie Agenten Sie ansprechen und was Ihr Team von Ihrem Kalender sieht, gelten in einer Organisation. In einer anderen Organisation wählen Sie neu.",
         "Ein Google- oder Microsoft-Konto gehört zu dem Team, in dem Sie es verbunden haben."
+      ]
+    },
+    "photo": {
+      "title": "Ihr Profilfoto ändern",
+      "steps": [
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Profil</strong>.",
+        "Wählen Sie unter <strong>Profilfoto</strong> die Option <strong>Foto hochladen</strong> oder <strong>Foto ersetzen</strong> und wählen Sie eine PNG-, JPG- oder WebP-Datei mit bis zu 5 MB.",
+        "Ziehen Sie das Bild, um es zu verschieben, und verwenden Sie den Schieberegler zum Zoomen. Wählen Sie <strong>Foto speichern</strong>."
+      ],
+      "after": [
+        "Wählen Sie <strong>Entfernen</strong>, um Ihr Foto zu entfernen.",
+        "Wenn Sie sich mit UnlikeOtherAI anmelden, speichert UnlikeOtherAI Ihr Foto; eine Änderung hier gilt also überall, wo Sie dieses Konto verwenden."
+      ]
+    },
+    "telephone": {
+      "title": "Ihre Telefonnummer hinzufügen",
+      "text": [
+        "<strong>Telefonnummer</strong> steht unter <strong>Profil</strong>, wenn Sie sich mit UnlikeOtherAI anmelden. Gäste haben sie nicht."
+      ],
+      "steps": [
+        "Geben Sie Ihre Nummer mit Ländervorwahl ein, etwa +44, und wählen Sie <strong>Nummer speichern</strong>.",
+        "Hat Ihr Team eine Textnummer im selben Land, schickt Nessie Ihnen per SMS einen Code. Kommt keiner an, wählen Sie <strong>Meine Nummer verifizieren</strong>.",
+        "Geben Sie den <strong>Sechsstelligen Code</strong> ein und wählen Sie <strong>Code bestätigen</strong>. Die Nummer wird dann als <strong>Bestätigt</strong> angezeigt."
+      ],
+      "after": [
+        "<strong>Für Kollegen sichtbar</strong> legt fest, ob Ihr Team die Nummer sieht. Wenn Sie eine bestätigte Nummer ändern, bleibt die alte aktiv, bis Sie die neue bestätigt haben."
+      ]
+    },
+    "status": {
+      "title": "Ihren Status festlegen",
+      "text": [
+        "Ein Status sagt, was Sie gerade tun. Sein Symbol erscheint neben Ihrem Namen, und er gilt für Sie in allen Teams einer Organisation."
+      ],
+      "steps": [
+        "Öffnen Sie Ihr Kontomenü und wählen Sie <strong>Status einrichten</strong>, oder <strong>Status bearbeiten</strong>, sobald Sie einen haben. Sie können auch <strong>Ihre Einstellungen</strong> → <strong>Status</strong> öffnen.",
+        "Für einen häufigen Status wählen Sie neben <strong>Schnell hinzufügen</strong> <strong>In einer Besprechung</strong>, <strong>Krank</strong> oder <strong>Urlaub</strong>. Er wird angelegt und eingeschaltet.",
+        "Für einen eigenen Status wählen Sie <strong>Neuer Status</strong>, wählen ein <strong>Symbol</strong>, tippen eine <strong>Bezeichnung</strong> ein und wählen <strong>Status hinzufügen</strong>.",
+        "Wählen Sie auf der Seite des Status unter <strong>Automatisch beenden</strong>: <strong>Nie</strong> oder eine Zeit von 15 Minuten bis 24 Stunden. Ein neuer Status wird so eingestellt, dass er nach 1 Stunde endet.",
+        "Schalten Sie <strong>Aktiv</strong> ein, um ihn anzuzeigen."
+      ],
+      "after": [
+        "Es kann immer nur ein Status eingeschaltet sein. Ihre Status sind auch im Kontomenü aufgelistet: Wählen Sie einen aus, um ihn anzuzeigen, oder verwenden Sie <strong>Status löschen</strong>, um ihn zu entfernen."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Einen Status nach Zeitplan einschalten",
+      "steps": [
+        "Öffnen Sie den Status und wählen Sie <strong>Zeitplan hinzufügen</strong>.",
+        "Wählen Sie einen <strong>Typ</strong>. Bei <strong>Wöchentlich</strong> wählen Sie die Tage, eine <strong>Startzeit</strong>, eine <strong>Endzeit</strong> und eine <strong>Zeitzone</strong>. Bei <strong>Datumsbereich</strong> geben Sie ein, wann er <strong>Beginnt</strong> und <strong>Endet</strong>.",
+        "Wählen Sie <strong>Zeitplan hinzufügen</strong>."
+      ],
+      "after": [
+        "Der Status schaltet sich zur geplanten Zeit selbst ein. Ihn von Hand auszuschalten, beendet einen laufenden Zeitplan nicht."
+      ]
+    },
+    "availability": {
+      "title": "Zeigen, ob Sie erreichbar sind",
+      "text": [
+        "Ihr Kontomenü zeigt Ihre Erreichbarkeit: <strong>Aktiv</strong>, <strong>Abwesend</strong> oder <strong>Offline</strong>. Darunter wählen Sie eine von drei Einstellungen."
+      ],
+      "terms": [
+        {
+          "term": "Automatisch",
+          "meaning": "Nessie entscheidet. Sie erscheinen als abwesend, wenn fünf Minuten lang nichts geschieht oder Nessie im Hintergrund verborgen ist."
+        },
+        {
+          "term": "Aktiv",
+          "meaning": "Sie erscheinen als aktiv, solange Nessie verbunden ist, egal ob Sie es benutzen."
+        },
+        {
+          "term": "Abwesend",
+          "meaning": "Sie erscheinen als abwesend, bis Sie etwas anderes wählen."
+        }
+      ],
+      "after": [
+        "Ist Nessie geschlossen oder hat es die Verbindung verloren, erscheinen Sie als offline, was Sie auch gewählt haben."
+      ]
+    },
+    "themes": {
+      "title": "Ein Design wählen",
+      "text": [
+        "Wählen Sie unter <strong>Erscheinungsbild</strong> → <strong>Farben</strong> ein Design aus. <strong>Teamstandard verwenden</strong> folgt dem, was Ihr Team oder Ihre Organisation eingestellt hat. Ein Design, das Sie selbst wählen, hat Vorrang vor diesem Standard."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Marineblaue Navigation um eine weiße Arbeitsfläche."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Warme Sandoberflächen mit terrakottafarbenen Bedienelementen."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Pflaumenfarbene Navigation neben einer fast weißen Seite. Auf dem Telefon folgt es stattdessen dem Erscheinungsbild des Telefons: ein anthrazitfarbener Hintergrund im dunklen Modus und ein weißer im hellen Modus."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutrale Schieferflächen mit einem klaren blauen Akzent."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Helle Flächen, dunkler Text und blaue Akzente."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Weiße Flächen mit schwarzen und grauen Bedienelementen."
+        },
+        {
+          "term": "Forest, Ocean, Sunset, Rose, Graphit",
+          "meaning": "Dunkle Designs in Grün, Türkis, Orange, Pflaume und Grau."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Größtmögliche Abgrenzung für Text, Bedienelemente und Flächen."
+        },
+        {
+          "term": "System",
+          "meaning": "Folgt der Hell- oder Dunkel-Einstellung Ihres Geräts."
+        }
+      ],
+      "after": [
+        "Hat Ihre Organisation eigene Farben oder hat jemand ein Design hochgeladen, erscheinen diese in derselben Liste. Die Farben der Organisation werden unter <teams>Teams und Organisation</teams> festgelegt."
+      ]
+    },
+    "customTheme": {
+      "title": "Ein eigenes Design hochladen",
+      "text": [
+        "Teamadministratoren können Designs für ihr Team hinzufügen. Administratoren der Organisation können sie für ein Team oder für die ganze Organisation hinzufügen."
+      ],
+      "steps": [
+        "Wählen Sie unter <strong>Farben</strong> die Option <strong>Eigenes Design hochladen</strong>.",
+        "Brauchen Sie einen Ausgangspunkt, wählen Sie <strong>Beispiel herunterladen</strong> und bearbeiten die Datei darin.",
+        "Wählen Sie Ihre <strong>ZIP-Datei</strong>. Sie darf höchstens 128 KiB groß sein. Nessie zeigt den Namen und die Farben des Designs oder sagt, was mit der Datei nicht stimmt.",
+        "Wählen Sie unter <strong>Verfügbar für</strong> <strong>Dieses Team</strong> oder <strong>Organisation</strong>. Schalten Sie <strong>Als Standard festlegen</strong> ein, wenn Personen, die kein Design gewählt haben, es erhalten sollen.",
+        "Wählen Sie <strong>Hochladen</strong>."
+      ],
+      "after": [
+        "Um den Standard später zu ändern, wählen Sie ihn unter <strong>Standarddesign</strong>. Verwalten Sie beide Ebenen, wählt <strong>Standard für</strong> aus, welche Sie festlegen. Der Standard eines Teams hat Vorrang vor dem der Organisation.",
+        "Um ein hochgeladenes Design zu entfernen, wählen Sie die Löschen-Schaltfläche in seiner Zeile und bestätigen Sie. Wer es verwendet, erhält den Standard seines Teams."
+      ]
+    },
+    "portraits": {
+      "title": "Festlegen, wie Agentenporträts aussehen",
+      "text": [
+        "Unter <strong>Erscheinungsbild</strong> → <strong>Agentenporträts</strong> wählen Eigentümer und Administratoren der Organisation den <strong>Porträtstil</strong> für ein Team. Alle anderen sehen, welcher Stil verwendet wird."
+      ],
+      "items": [
+        "Die Stile sind <strong>Freundliche Profis</strong>, <strong>Fotorealistische Profis</strong>, <strong>Waldbegleiter</strong>, <strong>Retro-Helfer</strong>, <strong>Verzauberter Schreibtisch</strong>, <strong>Kleine Nessies</strong> und <strong>Ganz eigener Stil</strong>.",
+        "Für <strong>Ganz eigener Stil</strong> beschreiben Sie Ihren Stil in bis zu 200 Zeichen.",
+        "Eigentümer und Administratoren sehen außerdem einen Stil <strong>Für die ganze Organisation</strong>. Die eigene Wahl eines Teams hat Vorrang, sofern nicht <strong>Derselbe Stil für alle Teams</strong> eingeschaltet ist.",
+        "Beim Ändern des Stils wird angeboten, bestehende Porträts neu zu zeichnen. Der Wechsel zu einem fertigen Porträt ist kostenlos, jede neue Zeichnung wird Ihrem Team berechnet, und hochgeladene Bilder bleiben, wie sie sind."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Worüber Sie benachrichtigt werden können",
+      "text": [
+        "Jede Art ist anfangs eingeschaltet."
+      ],
+      "terms": [
+        {
+          "term": "Kanalnachrichten",
+          "meaning": "Neue Beiträge in Kanälen, zu denen Sie gehören."
+        },
+        {
+          "term": "Erwähnungen",
+          "meaning": "Nachrichten, in denen Sie mit @ erwähnt werden."
+        },
+        {
+          "term": "Budgetwarnungen",
+          "meaning": "Ein Budget erreicht seine Warnstufe. Nur Eigentümer und Administratoren der Organisation sehen diesen Schalter."
+        },
+        {
+          "term": "Fehler bei geplanten Aufgaben",
+          "meaning": "Eine geplante Aufgabe, die nicht mehr läuft und Aufmerksamkeit braucht."
+        },
+        {
+          "term": "Zugewiesene Arbeit",
+          "meaning": "Projektarbeit, die eine andere Person Ihnen zugewiesen hat."
+        },
+        {
+          "term": "Veröffentlichtes Wissen",
+          "meaning": "Wissensseiten, die neu veröffentlicht wurden und die Sie sehen dürfen."
+        },
+        {
+          "term": "Clients, die Aufmerksamkeit brauchen",
+          "meaning": "Ein Clients-Kanal muss neu verbunden werden, ein Agent braucht Hilfe bei einem Kunden, oder automatische Antworten sind pausiert."
+        },
+        {
+          "term": "Programmiersitzungen",
+          "meaning": "Eine Programmiersitzung auf Ihrem eigenen Computer wartet auf Ihre Antwort, beendet ihren Durchgang, schlägt fehl oder wird geschlossen."
+        }
+      ],
+      "after": [
+        "Nessie überspringt eine Benachrichtigung nur, wenn die App im Vordergrund ist und genau diese Unterhaltung oder Seite bereits zeigt. Anderswo in Nessie erhalten Sie einen Banner, und Ihre registrierten Geräte erhalten die Systembenachrichtigung.",
+        "Eine stummgeschaltete Unterhaltung sendet keine Push-Nachricht, auch wenn Sie erwähnt werden. Die Warnung erscheint trotzdem in Ihrer Glocke. Ankündigungen, die Administratoren als verpflichtend markieren, erreichen Sie auch aus einer stummgeschalteten Unterhaltung; siehe <channels>Kanäle und Direktnachrichten</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Warnungen zu Personen, die Sie beaufsichtigen",
+      "text": [
+        "Teamadministratoren sehen außerdem <strong>Beaufsichtigte Mitglieder</strong> unter <strong>Benachrichtigungen</strong>. Wählen Sie, welche von <strong>Kummer</strong>, <strong>Ihre Vorgaben</strong> und <strong>Eine Regel umgehen</strong> Sie warnen. <strong>Sicherheit</strong>-Warnungen sind immer eingeschaltet.",
+        "Siehe <supervision>was jede Warnung bedeutet</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Ihre verbundenen Konten",
+      "text": [
+        "<strong>Verbundene Konten</strong> listet die Anmeldungen auf, die Sie bei anderen Diensten haben, mit einem Reiter für jeden Zweck. Google hat eine eigene Seite, <strong>Google</strong>; siehe <googleGuide>Google Workspace verbinden</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-Mail",
+          "meaning": "Ihre E-Mail- und Kalenderkonten außer Google sowie das, was Ihr Team von Ihrem Kalender sieht."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Ihre Slack-Verbindung."
+        },
+        {
+          "term": "Projektwerkzeuge",
+          "meaning": "Konten, mit denen sich die Ticket- und Code-Werkzeuge Ihrer Projekte anmelden."
+        },
+        {
+          "term": "Browser",
+          "meaning": "Der <browsers>Cloud-Browser</browsers>, den Ihre Agenten verwenden, und die Websites, bei denen Sie sie angemeldet haben."
+        },
+        {
+          "term": "KI-Inferenzanbieter",
+          "meaning": "Ein KI-Tarif, den Sie bereits bezahlen, oder ein <localModels>Modell auf Ihrem eigenen Computer</localModels>, auf dem die Agenten laufen, die Ihnen gehören."
+        },
+        {
+          "term": "Apps",
+          "meaning": "Apps, die Sie für sich selbst verbunden haben und die jeder Agent, mit dem Sie sprechen, für Sie verwenden darf."
+        }
+      ],
+      "after": [
+        "Öffnen Sie ein Konto, um <strong>Agenten mit Zugriff</strong>, <strong>Zugriff prüfen</strong> und <strong>Verwendet in</strong> zu sehen. Dort steht, was nicht mehr funktioniert, wenn das Konto wegfällt. Bei Slack-, Microsoft- und Google-Konten können Sie außerdem <strong>Erneut synchronisieren</strong>, <strong>Trennen</strong> oder <strong>Importierte Daten löschen</strong>. Was importiert wurde, bleibt, bis Sie es löschen."
+      ]
+    },
+    "accountStatus": {
+      "title": "Was der Status eines Kontos bedeutet",
+      "terms": [
+        {
+          "term": "Verbunden",
+          "meaning": "Funktioniert."
+        },
+        {
+          "term": "Braucht Aufmerksamkeit",
+          "meaning": "Etwas hat aufgehört, etwa eine abgelaufene Anmeldung oder ein Tarif, dessen Kontingent aufgebraucht ist. Der Satz daneben sagt, was zu tun ist."
+        },
+        {
+          "term": "Nicht abgeschlossen",
+          "meaning": "Sie haben begonnen, eine App zu verbinden, und die Anmeldung nicht abgeschlossen."
+        },
+        {
+          "term": "Ausgeschaltet",
+          "meaning": "Getrennt oder ausgeschaltet. Es wird nichts verwendet, bis es wieder eingeschaltet oder verbunden wird."
+        },
+        {
+          "term": "Fehler",
+          "meaning": "Es ist fehlgeschlagen. Folgen Sie dem Satz daneben, meist indem Sie erneut synchronisieren oder neu verbinden."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Nessie verbessern helfen",
+      "text": [
+        "Unten unter <strong>Profil</strong>, wo Ihr Nessie Produktzahlen erfasst, hat <strong>Nessie verbessern helfen</strong> einen Schalter: <strong>Nutzungszahlen teilen</strong>. Er ist standardmäßig eingeschaltet und gilt für den Browser oder die App, die Sie gerade verwenden."
+      ],
+      "items": [
+        "Gezählt werden: geöffnete Bereiche, aktive Zeit, abgeschlossene oder fehlgeschlagene Nachrichtenversände, Erstellung von Aufgaben und Dokumenten, Plattform und ungefähres Land.",
+        "Nicht enthalten: Namen, Konto- oder Gerätekennungen, Nachrichtentext, Dokumenttitel, Seitenadressen oder genaue Standortdaten.",
+        "Wenn Sie es ausschalten, werden die noch nicht gesendeten Zählungen gelöscht. Tagessummen, die bereits zusammengefasst sind, lassen sich für eine Person nicht entfernen."
       ]
     }
   }

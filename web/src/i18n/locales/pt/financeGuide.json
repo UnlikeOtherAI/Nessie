@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "As Finanças são onde uma equipa guarda os seus livros: contas, recibos, extratos bancários, faturas de fornecedores, faturas emitidas e processamento salarial. Cada equipa tem os seus próprios registos, e nada é partilhado entre equipas.",
+      "As Finanças registam dinheiro. Registar uma transação ou um pagamento não move nenhum dinheiro no seu banco."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "text": [
+      "Selecione a sua equipa e depois abra <strong>Finanças</strong> na navegação principal. Só vê as entradas de menu a que tem acesso."
+    ],
+    "items": [
+      "<strong>Finanças</strong> (a visão geral) e <strong>O meu salário e despesas</strong>.",
+      "<strong>Entradas e saídas de dinheiro</strong>: <strong>Recibos</strong>, <strong>Transações</strong>, <strong>Contas</strong>, <strong>Fornecedores e faturas</strong> e <strong>Reconciliação bancária</strong>.",
+      "<strong>Vendas</strong>: <strong>Faturas</strong>, <strong>Notas de crédito</strong>, <strong>Pagamentos recebidos</strong> e <strong>Clientes</strong>.",
+      "<strong>Pessoas e salários</strong> e <strong>Livros</strong>: processamento salarial, fecho do mês, conformidade, relatórios e o razão geral.",
+      "<strong>Definições de finanças</strong>: também em <strong>Admin</strong> › <strong>Definições de finanças</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Aceite os termos das Finanças",
+    "text": [
+      "Cada pessoa aceita os termos uma vez antes de usar as Finanças, incluindo <strong>O meu salário e despesas</strong>, as <strong>Definições de finanças</strong> e as ferramentas das Finanças que um agente usa por si."
+    ],
+    "steps": [
+      "Abra as <strong>Finanças</strong>. Abre-se a janela <strong>Termos e aviso legal do agente Finanças e CFO</strong>.",
+      "Leia os termos e desloque-se até ao fim. Ficam disponíveis as quatro declarações por baixo deles.",
+      "Marque as quatro declarações. <strong>Aceitar e continuar</strong> fica disponível.",
+      "Escolha <strong>Aceitar e continuar</strong>. As Finanças abrem-se. Se escolher <strong>Recusar e sair</strong>, volta aos Canais."
+    ],
+    "after": [
+      "As quatro declarações dizem que o Nessie é uma ferramenta de software e de IA e não é uma empresa autorizada, consultor fiscal, auditor ou empresa de contabilidade; que você e o seu negócio verificam os números e são responsáveis pelas declarações e pelos pagamentos; que a IA, os cálculos e os dados de terceiros podem estar errados, pelo que uma pessoa competente tem de os rever; e que aceita a limitação de responsabilidade da Cláusula 1.",
+      "Os textos em inglês e em checo são os que fazem fé. Quando for publicada uma nova versão dos termos, é-lhe pedido que os aceite outra vez."
+    ]
+  },
+  "access": {
+    "title": "Escolha quem pode usar os livros",
+    "text": [
+      "Ser proprietário ou administrador da equipa não abre, só por si, os registos das Finanças. O acesso ao livro de caixa e o acesso ao processamento salarial são dados separadamente."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Acesso</strong>.",
+      "Escolha uma pessoa em <strong>Membro da equipa</strong>.",
+      "Em <strong>Função no livro de caixa</strong>, escolha <strong>Leitor do livro de caixa</strong> ou <strong>Contabilista</strong>. Escolha <strong>Nenhuma função atribuída</strong> para remover a função.",
+      "Escolha <strong>Guardar função</strong>."
+    ],
+    "after": [
+      "Um <strong>Leitor do livro de caixa</strong> pode ver o livro de caixa. Um <strong>Contabilista</strong> pode também registar transações, editar recibos e reconciliar lançamentos bancários. Anular um recibo e desligar um banco exigem uma permissão separada que a função Contabilista não inclui; um administrador da plataforma adiciona-a nas Regras de acesso.",
+      "O formulário de funções só é mostrado a um proprietário ou administrador da equipa a quem um administrador da plataforma permitiu transmitir estas permissões. Não pode atribuir uma função do livro de caixa a si próprio, e os convidados não aparecem na lista.",
+      "As <strong>Funções do processamento salarial</strong> estão no mesmo ecrã: <strong>Gestor de processamento salarial</strong>, <strong>Aprovador de processamento salarial</strong>, <strong>Configuração do processamento salarial</strong> e <strong>Contabilista (só leitura)</strong>. O único proprietário ou administrador ativo de uma equipa pode escolher <strong>Você próprio</strong> para as funções de gestor, aprovador e configuração. Veja <financePayroll>Processamento salarial</financePayroll>.",
+      "Um administrador da plataforma gere as permissões para faturas, notas de crédito, rascunhos, emissores e liquidações nas Regras de acesso. Registar um pagamento e aplicá-lo a uma fatura exigem permissões sobre liquidações."
+    ]
+  },
+  "overview": {
+    "title": "Leia a visão geral das Finanças",
+    "text": [
+      "<strong>Finanças</strong> › <strong>Finanças</strong> mostra o que está à espera e o que tem em carteira. Tem botões para <strong>Adicionar recibo</strong> e, se pode criar faturas, <strong>Nova fatura</strong>."
+    ],
+    "items": [
+      "<strong>A fazer</strong> lista os <strong>Recibos por lançar</strong> e as <strong>Linhas bancárias sem correspondência</strong>, cada um com uma contagem. Quando não há nada à espera, diz que os seus recibos e linhas bancárias estão em dia.",
+      "<strong>Saldos de caixa</strong> mostra os saldos até à data impressa por cima deles, com um botão <strong>Relatórios</strong>.",
+      "Se pode ver faturas, a visão geral resume também os saldos das faturas e o <strong>Calendário contratual</strong>. Veja <financeInvoicing>Faturação</financeInvoicing>."
+    ],
+    "after": [
+      "Uma equipa nova vê antes os primeiros passos: <strong>Adicionar a conta de onde paga</strong>, <strong>Registar o primeiro recibo ou importar um extrato bancário</strong> e <strong>Configurar a faturação quando estiver pronto para faturar a um cliente</strong>.",
+      "Sem acesso aos livros, pode ainda entregar recibos e ver o seu próprio salário em <strong>O meu salário e despesas</strong>. As Finanças também estão a ser testadas com um número limitado de equipas, e onde não estão abertas à sua, a visão geral di-lo."
+    ]
+  },
+  "entities": {
+    "title": "Configure as suas entidades empresariais",
+    "text": [
+      "Uma entidade empresarial é uma empresa, um trabalhador independente, uma sociedade ou um conjunto pessoal de livros. Adicione uma para cada negócio cujos registos a sua equipa mantém."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Entidades empresariais</strong>.",
+      "Escolha <strong>Adicionar entidade empresarial</strong>. Abre-se o formulário.",
+      "Escreva o <strong>Nome da entidade</strong>, o <strong>País</strong> (um país da UE ou o Reino Unido), o <strong>Tipo de entidade</strong> e a <strong>Moeda</strong>. A moeda é preenchida a partir do país.",
+      "Acrescente os dados de registo e fiscais que se aplicam. Marque <strong>Definir como entidade predefinida</strong> se este for o negócio principal.",
+      "Escolha <strong>Guardar entidade</strong>. O negócio aparece na lista."
+    ],
+    "after": [
+      "Na lista pode abrir as <strong>Definições de faturas</strong>, abrir o calendário de conformidade do negócio, escolher <strong>Definir como predefinido</strong> ou <strong>Arquivar</strong>. Não há forma de editar um negócio guardado neste ecrã. O primeiro negócio que adicionar assume os registos guardados antes dele.",
+      "<strong>Contas</strong>, <strong>Transações</strong>, <strong>Recibos</strong>, fornecedores e a reconciliação bancária mostram os livros do negócio predefinido. Escolher outro negócio na visão geral altera as definições de faturas e as vistas de faturas e de conformidade, não o livro de caixa. <strong>Definir como predefinido</strong> altera qual o livro de caixa que toda a equipa vê."
+    ]
+  },
+  "phone": {
+    "title": "Use as Finanças no telemóvel",
+    "text": [
+      "No telemóvel, abra as Finanças a partir da barra de separadores ou a partir de Clients."
+    ],
+    "items": [
+      "Abra os <strong>Filtros</strong> ao lado do título de uma lista para pesquisar ou restringir os resultados. O número no ícone mostra quantos filtros estão ativos.",
+      "Quando adiciona um recibo num iPhone ou num telemóvel Android, <strong>Tirar foto do recibo</strong> usa a câmara.",
+      "Os seus negócios estão em <strong>Entidades empresariais</strong> na visão geral."
+    ]
+  },
+  "assistant": {
+    "title": "Obtenha ajuda numa página das Finanças",
+    "text": [
+      "Cada página das Finanças tem um painel <strong>Ajuda</strong> que explica a página. Pode mostrá-lo ou ocultá-lo. Onde o chat do assistente estiver ativado, pode explicar os passos e ajudá-lo a encontrar uma página. Não consegue ler os nomes, os montantes ou os ficheiros mostrados no seu ecrã."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Livro de caixa",
+        "meaning": "As contas da sua equipa e o dinheiro que entra e sai delas."
+      },
+      {
+        "term": "Entidade empresarial",
+        "meaning": "Um negócio cujos livros a sua equipa mantém."
+      },
+      {
+        "term": "Negócio predefinido",
+        "meaning": "O negócio cujo livro de caixa a equipa vê."
+      },
+      {
+        "term": "Reconciliar",
+        "meaning": "Verificar se o extrato do banco e os seus registos coincidem."
+      },
+      {
+        "term": "Lançado",
+        "meaning": "Registado nos livros. Um registo lançado corrige-se com um lançamento oposto, não é apagado."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Os guias das Finanças",
+    "items": [
+      "<financeCash>Livro de caixa</financeCash>: contas, transações e recibos.",
+      "<financeBank>Banco e reconciliação</financeBank>: ligações bancárias e extratos.",
+      "<financeSuppliers>Fornecedores e faturas</financeSuppliers>: o que deve.",
+      "<financeInvoicing>Faturação</financeInvoicing>: faturas, notas de crédito e pagamentos recebidos.",
+      "<financeLedger>Razão geral e relatórios</financeLedger>: diários, extratos e fecho do mês.",
+      "<financePayroll>Processamento salarial</financePayroll>: pessoas, processamentos de pagamento e recibos de vencimento.",
+      "<financeCompliance>Conformidade</financeCompliance>: prazos e registos.",
+      "<financeAgents>Xero, agentes e aprovações</financeAgents>: rever o que os agentes e os programas ligados pedem para fazer."
+    ]
+  }
+}

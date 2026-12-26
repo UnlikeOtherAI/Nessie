@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Párování ukazuje, že se vaše peněžní kniha a banka shodují. Importujete výpis, každý řádek spárujete se zaznamenaným záznamem a uzavřete období. Můžete také připojit banku a zobrazit její zůstatky a nedávné transakce."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Finance</strong> › <strong>Párování výpisu</strong>, s kartami <strong>Nespárované řádky</strong>, <strong>Spárované řádky</strong> a <strong>Výpisy</strong>.",
+      "Z účtu pod <strong>Finance</strong> › <strong>Účty</strong> zvolte <strong>Párování výpisu</strong>.",
+      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Bankovní připojení</strong>, nebo tlačítko <strong>Bankovní připojení</strong> na stránkách <strong>Účty</strong> a <strong>Párování výpisu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "text": [
+      "Přidejte účet do <financeCash>peněžní knihy</financeCash>. Párování, import a připojení banky vyžadují roli <strong>Účetní</strong>; čtenář může jen nahlížet. Pokud má váš tým více podniků, tyto stránky ukazují výchozí podnik."
+    ]
+  },
+  "connect": {
+    "title": "Připojte banku a zobrazte její zůstatky",
+    "text": [
+      "Připojení je jen pro čtení. Nepřidává záznamy do peněžní knihy ani řádky do výpisu, takže stále párujete s importovaným souborem."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Bankovní připojení</strong>.",
+      "Zvolte <strong>Přidat první bankovní připojení</strong> nebo <strong>Přidat bankovní připojení</strong>.",
+      "Použijte <strong>Hledat země nebo banky</strong>, nebo vyberte zemi či <strong>Všechny banky</strong> a zvolte svou banku.",
+      "Ve finAPI schvalte přístup jen pro čtení. Když se vrátíte, tabulka ukáže <strong>Banka</strong>, <strong>Připojené účty</strong> a <strong>Stav</strong>.",
+      "Otevřete připojení a uvidíte nedávné transakce, až 100 za posledních 30 dní. Chcete-li je aktualizovat, zvolte <strong>Obnovit bankovní údaje</strong>."
+    ],
+    "after": [
+      "Stavy jsou <strong>Čeká na souhlas v bance</strong>, <strong>Platnost odkazu vypršela</strong>, <strong>Ověřuje se souhlas</strong>, <strong>Připojeno</strong> a <strong>Odpojuje se</strong>. Člověk, který připojení zahájil, může připojení dokončit tlačítkem <strong>Pokračovat v bance</strong> nebo <strong>Zkontrolovat připojení</strong>.",
+      "<strong>Odpojit</strong> zastaví přístup a odstraní uložené zůstatky a transakce z vašeho týmu. Vyžaduje to samostatné oprávnění, které role Účetní nezahrnuje.",
+      "Pokud na vaší instalaci nejsou bankovní připojení nastavena, Finance uvedou, že poskytovatel není dostupný."
+    ]
+  },
+  "import": {
+    "title": "Importujte výpis",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> a zvolte <strong>Importovat výpis</strong>.",
+      "Zvolte <strong>Účet</strong> a zadejte <strong>Datum konce výpisu</strong> a <strong>Konečný zůstatek banky</strong>.",
+      "Přidejte <strong>Soubor CSV s výpisem</strong>, nebo zvolte <strong>Vložit text CSV</strong>. Soubor může mít až 512 KB a 1 000 řádků a musí být uložen v kódování UTF-8.",
+      "Zvolte <strong>Zkontrolovat import</strong>. Každý řádek je označen jako <strong>Nový řádek</strong> nebo <strong>Již uloženo</strong> a chyby jsou vypsány. Podle potřeby soubor opravte a zkontrolujte jej znovu.",
+      "Zvolte <strong>Importovat výpis</strong>. Nové řádky se objeví pod <strong>Nespárované řádky</strong>."
+    ],
+    "after": [
+      "Sloupce jsou <code>reference,date,description,amount</code>, data ve tvaru <code>YYYY-MM-DD</code> a částky s desetinnou tečkou. Příjmy jsou kladné a výdaje záporné.",
+      "Pro období bez pohybu nahrajte soubor jen s názvy sloupců. Použijte datum konce v otevřeném období, pro které ještě pro daný účet není výpis, a konečný zůstatek předchozího výpisu, nebo počáteční zůstatek účtu u prvního výpisu.",
+      "Pokud je stejný soubor už uložen, zvolte <strong>Zobrazit výpis</strong>."
+    ]
+  },
+  "match": {
+    "title": "Spárujte řádky výpisu",
+    "steps": [
+      "Pod <strong>Nespárované řádky</strong> otevřete řádek. <strong>Vhodné transakce</strong> jsou záznamy na stejném účtu se stejnou částkou se znaménkem.",
+      "Vyberte záznam a v otevřeném okně zvolte <strong>Spárovat transakci</strong>.",
+      "Pokud jeden řádek pokrývá více záznamů, například převod a jeho poplatek, zvolte <strong>Spojit transakce</strong>. Vyberte dva nebo více nespárovaných záznamů, jejichž součet přesně odpovídá řádku.",
+      "Zvolte <strong>Spárovat vybrané transakce</strong> a potvrďte. Řádek se přesune do <strong>Spárované řádky</strong>."
+    ],
+    "after": [
+      "Pokud nic nesedí, zvolte <strong>Otevřít transakce</strong> a nejdřív záznam zaznamenejte. Spárování zrušíte tak, že otevřete řádek a zvolíte <strong>Zrušit spárování</strong>. U uzavřeného výpisu jej musíte nejprve znovu otevřít."
+    ]
+  },
+  "close": {
+    "title": "Uzavřete výpis",
+    "steps": [
+      "Otevřete kartu <strong>Výpisy</strong> a vyberte výpis. Ukazuje <strong>Účetní zůstatek</strong>, <strong>Rozdíl</strong> a to, co je ještě nespárované.",
+      "Pomocí <strong>Zkontrolovat nespárované řádky</strong> vyřešte, co zůstalo.",
+      "Až budou všechny řádky a všechny transakce do data konce spárované a rozdíl bude nula, zvolte <strong>Uzavřít výpis</strong>. Stav se změní z <strong>Otevřené</strong> na <strong>Uzavřené</strong>."
+    ],
+    "after": [
+      "Pokud je datum konce nebo konečný zůstatek špatně, zvolte <strong>Opravit údaje výpisu</strong> a uveďte <strong>Důvod</strong>. <strong>Stáhnout původní CSV</strong> vám dá soubor, který jste importovali."
+    ]
+  },
+  "reopen": {
+    "title": "Znovu otevřete uzavřený výpis",
+    "steps": [
+      "Otevřete poslední uzavřený výpis pro účet. Nejdřív znovu otevřete všechny pozdější.",
+      "Zvolte <strong>Znovu otevřít výpis</strong>, zadejte <strong>Důvod</strong> a potvrďte. Nyní můžete měnit spárování a záznamy v tomto období.",
+      "Až bude výpis souhlasit, uzavřete ho znovu."
+    ],
+    "after": [
+      "<strong>Historie výpisu</strong> uchovává, co se změnilo."
+    ]
+  },
+  "history": {
+    "title": "Zjistěte, kdo změnil spárování",
+    "steps": [
+      "Otevřete řádek výpisu.",
+      "Otevřete <strong>Historie párování</strong>. Ukazuje <strong>Před změnou</strong> a <strong>Po změně</strong> u každé úpravy, ID uživatele a čas.",
+      "Zvolte <strong>Zobrazit transakci</strong> a otevřete záznam."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Řádek výpisu",
+        "meaning": "Jeden řádek ze souboru banky."
+      },
+      {
+        "term": "Spárované",
+        "meaning": "Řádek je navázán na jeden nebo více záznamů v peněžní knize."
+      },
+      {
+        "term": "Účetní zůstatek",
+        "meaning": "Zůstatek, který vaše peněžní kniha ukazuje k datu konce výpisu."
+      },
+      {
+        "term": "Rozdíl",
+        "meaning": "Rozdíl mezi konečným zůstatkem banky a účetním zůstatkem."
+      },
+      {
+        "term": "Uzavřené",
+        "meaning": "Období je ukončeno. Jeho spárování je uzamčeno, dokud se výpis znovu neotevře."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Když program nebo agent žádá o změnu spárování nebo výpisu, schválí ji člověk: viz <financeAgents>Xero, agenti a schválení</financeAgents>."
+    ]
+  }
+}

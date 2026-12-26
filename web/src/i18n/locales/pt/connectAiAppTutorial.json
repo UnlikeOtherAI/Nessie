@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai ligar o Claude ao Nessie, escolher o que ele pode fazer, perguntar-lhe quais os projetos da sua equipa e pedir-lhe que crie um ticket. Vai também descobrir onde o desligar."
+    ],
+    "items": [
+      "Uma conta Nessie numa equipa com pelo menos um projeto cujo quadro possa alterar. Se não tiver nenhum, crie primeiro <project>o seu primeiro projeto</project>.",
+      "Uma conta Claude que permita adicionar um conector. Num plano Team ou Enterprise, um proprietário adiciona-o para todos; veja <claude>ligar o Claude</claude>.",
+      "Uma organização que permita programas ligados. Os seus administradores podem <organisation>desativar isto</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Adicionar o Nessie ao Claude",
+    "steps": [
+      "No Claude na web ou no Claude Desktop, abra Personalizar › Conectores, selecione Adicionar e escolha a opção de conector web personalizado. O Claude mostra um formulário para o novo conector.",
+      "Chame-lhe Nessie, introduza o endereço indicado abaixo destes passos como URL e selecione Continuar. O Claude mostra as definições que encontrou.",
+      "Escolha Iniciar sessão agora e Registar automaticamente para o cliente OAuth, e depois conclua a adição do conector. O seu navegador abre o Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Permitir a ligação no Nessie",
+    "steps": [
+      "Se o Nessie perguntar onde rever a ligação, escolha <strong>Continuar no navegador</strong> e inicie sessão, se lhe for pedido.",
+      "Se aparecer <strong>Que equipa quer ligar?</strong>, escolha a equipa que tem o seu projeto. Abre-se a janela <strong>Conectar um programa</strong>.",
+      "Verifique a conta, a equipa e o endereço para onde vai voltar, e se as permissões incluem <strong>Ler quadros</strong> e <strong>Alterar quadros</strong>. Deixe as outras opções como estão.",
+      "Selecione <strong>Permitir</strong>. Volta ao Claude, que agora tem o Nessie como conector."
+    ],
+    "after": [
+      "Permita uma ligação apenas quando a tiver iniciado você mesmo. O Claude pode então fazer nesta equipa o que a sua própria conta pode fazer, dentro das permissões desse ecrã."
+    ]
+  },
+  "ask": {
+    "title": "3. Perguntar sobre o trabalho da sua equipa",
+    "steps": [
+      "Inicie uma nova conversa no Claude e envie «Listar os meus projetos Nessie». Se o Claude pedir autorização antes de usar uma ferramenta, permita. A resposta indica os projetos que pode ver nessa equipa."
+    ]
+  },
+  "change": {
+    "title": "4. Pedir ao Claude que crie um ticket",
+    "steps": [
+      "Na mesma conversa, envie «Criar um ticket chamado Marcar a limpeza de janelas no projeto Remodelação da loja», usando o nome de um dos seus projetos. O Claude diz qual o ticket que criou.",
+      "No Nessie, abra o quadro desse projeto. O novo ticket está lá, e a sua equipa vê-o como qualquer outro."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Descobrir onde o desligar",
+    "steps": [
+      "No Nessie, abra o menu da conta, escolha <strong>As suas definições</strong> › <strong>Segurança</strong> e selecione <strong>Nessie MCP</strong>. A lista tem como cabeçalho <strong>Programas com a sua sessão</strong>.",
+      "Encontre o Claude na lista. <strong>Revogar</strong> na sua linha termina o acesso dele de imediato, sem voltar a perguntar, por isso carregue apenas quando quiser desligar."
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "O ticket está no quadro do projeto, e o Claude aparece em <strong>Programas com a sua sessão</strong> como <strong>Ativa</strong>.",
+      "Se o Nessie disser <strong>Este pedido de ligação expirou ou já foi respondido.</strong>, o ecrã de aprovação esperou mais de dez minutos ou já foi usado. Recomece a partir do Claude. Se o Claude disser que falta uma permissão, revogue a ligação, volte a ligar e marque essa permissão. Veja <trouble>se algo correr mal</trouble>."
+    ]
+  },
+  "next": {
+    "title": "O que se segue",
+    "items": [
+      "Veja <can>o que uma aplicação ligada pode fazer</can>.",
+      "Ligue o <chatgpt>ChatGPT</chatgpt> em vez disso, ou também.",
+      "<teams>Adicione outra equipa</teams> à ligação."
+    ]
+  }
+}

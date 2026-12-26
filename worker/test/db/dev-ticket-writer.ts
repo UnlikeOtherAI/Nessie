@@ -43,6 +43,20 @@ export const fixtureRead = (name: string) => name === 't3_project_read' ? {
   models: [{ id: 'fixture', options: [{ id: 'effort', values: ['high'] }, { id: 'speed', values: ['normal'] }] }], canRunChildTask: true,
   constraints: [] }] } : null
 
+/** An open pull request of the session is pointed out until the ticket is linked. A closed one never is. */
+async function checkUnlinkedPull(prisma: Ctx['prisma'], id: string,
+  notice: (seen: Array<{ url: string; state: string }>) => Promise<string>) {
+  const open = [{ url: 'https://github.com/acme/app/pull/9', state: 'open' }]
+  const { prNumber, prHead } = (await readWriter(prisma, id))!
+  assert.ok(prNumber)
+  assert.equal(await notice(open), '')
+  await prisma.devTicketWriter.update({ where: { id }, data: { prNumber: null, prHead: null } })
+  assert.match(await notice(open), /not linked to this ticket: \S+\/9\. Link it now/)
+  assert.equal(await notice([{ ...open[0]!, state: 'closed' }]), '')
+  await prisma.devTicketWriter.update({ where: { id }, data: { prNumber, prHead } })
+  assert.equal(await notice([]), '')
+}
+
 export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environmentId: string,
   grant: (enabled: boolean) => Promise<unknown>) {
   const { prisma } = ctx
@@ -61,6 +75,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   let latestRunId = 'run'
   let branch = 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId
   let sends = 0
+  let pullRequests: Array<{ url: string; state: string }> = []
   const calls: string[] = []
   const client = new DevT3Client(async (tool, args) => {
     calls.push(tool)
@@ -89,7 +104,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
       const at = new Date().toISOString()
       return { isError: false, content: [], structuredContent: { thread: {
         threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived, settled: false,
-        branch, worktreePath: '/fixture/isolated',
+        branch, worktreePath: '/fixture/isolated', pullRequests,
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
         recentRuns: [{ runId: 'foreign', startedAt: at, status: 'completed', providerInstanceId: 'private', model: 'foreign' },
@@ -242,6 +257,11 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await send({ ...a, requestKey: randomUUID(), message: 'Go back to your branch' })
   branch = reservedBranch
   assert.ok(!('notice' in await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)))
+  await checkUnlinkedPull(prisma, id, async (seen) => {
+    pullRequests = seen
+    const log = await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
+    return 'notice' in log ? String(log.notice) : ''
+  })
   assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-3')
   await checkFollowedSession(seed, reading, { id, branch, credentialDigest, routes })
   // A pre-upgrade pending turn (digest without audience proof) may still reconcile,

@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Set up the email addresses your business writes from, such as a sales or support address, choose which agents may use them, and give outgoing email a company signature."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> › <strong>Email addresses</strong> lists your own connected accounts and, for organisation owners and admins, the selected team’s shared addresses. Press an address to open its page.",
+      "The <strong>Email signatures</strong> tab on the same page holds the signatures. It appears for organisation owners and admins and for people who manage the team’s signatures.",
+      "Your own signature details and choice are under <strong>Your settings</strong> › <strong>Profile</strong>.",
+      "To answer customers from an address, add it to Clients. See <channels>Customer channels</channels>. To read your own mail, see <inbox>Email inbox</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Connect your own address",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Email addresses</strong> and press <strong>Connect personal email</strong>.",
+      "Enter your email address and press <strong>Continue</strong>. Nessie looks up the server settings and asks for what it needs to sign in."
+    ],
+    "after": [
+      "A personal address stays private unless you share it with your team."
+    ]
+  },
+  "team": {
+    "title": "Add a team address",
+    "text": [
+      "You need to be an organisation owner or admin, with the team selected."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Email addresses</strong> and press <strong>Add address</strong>.",
+      "Enter the address, press <strong>Continue</strong> and sign in as you are asked.",
+      "Under <strong>Which agents can use it?</strong>, turn on the agents that may work in it, then press <strong>Continue</strong>. Every email an agent sends from it waits for your approval.",
+      "Under <strong>Answer customers from it?</strong>, press <strong>Add to Clients</strong> to put it in the team’s shared inbox, or <strong>Not now</strong>."
+    ],
+    "after": [
+      "Once the address is connected, closing the dialog keeps it. You can answer the two questions later, on the address’s page and in Clients.",
+      "Replying from the Clients inbox starts switched off. Turn it on with <strong>Activate sending</strong> on the channel’s page."
+    ]
+  },
+  "share": {
+    "title": "Share an address with your team",
+    "text": [
+      "To make an address you connected yourself the team’s, open its page and press <strong>Share with</strong> and your team’s name. Sharing works one way. <share>Share a channel with your team</share> explains what the team gets and what stays private."
+    ]
+  },
+  "page": {
+    "title": "Manage an address",
+    "text": [
+      "An address’s page shows its status and, depending on the account, these parts:"
+    ],
+    "items": [
+      "<strong>Incoming mail actions</strong>: which agents read new mail, under <strong>Inbox readers</strong>.",
+      "The signature settings for this address.",
+      "The agents with access to it.",
+      "Where the address is used.",
+      "Controls to edit or disconnect a mailbox, for the people allowed to use them."
+    ]
+  },
+  "signature": {
+    "title": "Write the company signature",
+    "text": [
+      "There is one company default signature for the organisation. Organisation owners and admins write it. A change reaches every address that uses it, from the next email sent."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Email signatures</strong>.",
+      "Under <strong>Start from a design</strong>, choose <strong>Simple</strong>, <strong>Logo on the left</strong>, <strong>With a banner</strong> or <strong>Compact</strong>. <strong>Change design</strong> offers them again.",
+      "Write the sign-off. Use <strong>Insert field</strong> for details that differ from person to person.",
+      "Add a logo, a banner, links, an accent colour, a divider or small print. A picture can be up to 500 KB.",
+      "Check the preview, turn <strong>Use on every email address</strong> on or off, and press <strong>Save signature</strong>."
+    ],
+    "after": [
+      "Under the switch, Nessie says on how many addresses the signature is on."
+    ]
+  },
+  "fields": {
+    "title": "Decide which details people fill in",
+    "text": [
+      "Under <strong>Signature fields</strong> on the same tab, add a field such as a mobile number with <strong>Add field</strong>. <strong>Position</strong> and <strong>Phone</strong> are there to start with. Name the field as the question people will answer.",
+      "Nessie fills <code>{EMAIL}</code> with the address the email is sent from. Each person types the other fields under <strong>Your settings</strong> › <strong>Profile</strong>. A line whose fields are all empty is left out.",
+      "At present, <code>{FULL_NAME}</code> is left empty when a person signs their own email in an organisation that signs in through single sign-on, so add a field of your own for the name."
+    ],
+    "after": [
+      "Removing a field also deletes everyone’s answers to it. This cannot be undone."
+    ]
+  },
+  "library": {
+    "title": "Keep more than one signature",
+    "text": [
+      "The <strong>Email signatures</strong> list at the top of the tab holds the <strong>Company default</strong>, <strong>Organisation signatures</strong> and <strong>Team signatures</strong>. Choose <strong>Add a signature</strong> under the group you want, name it and save it. Deleting one returns the people who used it to the company default."
+    ]
+  },
+  "mine": {
+    "title": "Choose your own signature",
+    "steps": [
+      "Open <strong>Your settings</strong> › <strong>Profile</strong> and find the signature section.",
+      "Under <strong>My signature for this team</strong>, choose a signature. This appears when there are signatures besides the company default.",
+      "Fill in <strong>Your details</strong> and press <strong>Save details</strong>."
+    ],
+    "after": [
+      "When you write an email, the <strong>Company signature</strong> control decides whether that one email carries the signature."
+    ]
+  },
+  "address": {
+    "title": "Set the signature of one address",
+    "text": [
+      "On the address’s page, turn <strong>Use the company signature</strong> on or off. <strong>Follow company setting</strong> goes back to the company’s choice.",
+      "Under <strong>When an agent replies on its own</strong>, choose <strong>Sign as a person</strong> and pick <strong>Whose contact details</strong>, or <strong>Sign as the agent</strong> and write the <strong>Line under the agent’s name</strong>."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Only organisation owners and admins can add team addresses.",
+      "A team address belongs to the team you had selected when you added it. It does not appear in other teams.",
+      "A later change to a signature does not alter mail already sent."
+    ]
+  }
+}

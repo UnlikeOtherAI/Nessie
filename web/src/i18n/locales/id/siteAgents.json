@@ -16,6 +16,7 @@
   "start": {
     "title": "Memulai",
     "text": "Di Nessie Admin, buka Agen situs untuk tim yang dipilih, daftarkan origin aman situs yang tepat, dan salin skrip instalasinya. Tambahkan satu skrip itu ke situs untuk menampilkan chat. Nessie memakai integrasi yang sama di panel Bantuannya, tempat orang dapat berpindah antara bantuan halaman dan Chat.",
-    "setUp": "Siapkan agen situs"
+    "setUp": "Siapkan agen situs",
+    "guide": "Baca <guide>cara memasang dan menjalankan agen situs</guide>."
   }
 }

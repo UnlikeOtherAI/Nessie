@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Cinneann riarthóirí cad a nascann an chuideachta dá gníomhairí, cé na haipeanna a gcaithfidh nó a cheadaítear do dhaoine nascadh leo, agus cé na huirlisí nasctha is féidir le gníomhairí a úsáid. Clúdaíonn an leathanach seo na jabanna sin. Chun seirbhís a nascadh duit féin, féach <connectApp>Nasc seirbhís in Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Admin</strong> → <strong>Naisc na cuideachta</strong>: bosca poist roinnte, leathanach baile an bhrabhsálaí agus aipeanna glasáilte. Úinéirí agus riarthóirí na heagraíochta amháin.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: aip a ghlasáil nó a éileamh.",
+      "<strong>Admin</strong> → <strong>Ardchéimnithe</strong> → <strong>Clár na n-uirlisí</strong>: uirlisí a cheadú nó a mhíchumasú. Úinéirí agus riarthóirí na heagraíochta amháin."
+    ]
+  },
+  "company": {
+    "title": "Féach cad a nascann an chuideachta",
+    "text": [
+      "Faoi <strong>Cuntais</strong>, liostaíonn <strong>Naisc na cuideachta</strong> cuntais na foirne ina bhfuil tú ag obair agus cuntais na heagraíochta uile. Insíonn gach líne cé leis é."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Naisc na cuideachta</strong>.",
+      "Roghnaigh cuntas chun a leathanach a oscailt.",
+      "Úsáid <strong>Gníomhairí a bhfuil rochtain acu</strong> chun a roghnú cé na gníomhairí a fhéadfaidh oibriú leis, <strong>Seiceáil rochtain</strong> chun gníomhaire amháin a thástáil céim ar chéim, agus <strong>Úsáidte i</strong> chun a fheiceáil cad a stopfadh ag obair dá mbainfí an cuntas."
+    ],
+    "after": [
+      "Chun naisc foirne eile a fheiceáil, athraigh go dtí an fhoireann sin. Má stopann nasc ag obair, féach <repair>Deisigh nó dícheangail seirbhís</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Nasc bosca poist roinnte",
+    "text": [
+      "Is bosca poist roinnte é cosúil le support@ nó hello@ a úsáideann an fhoireann cheana féin. Léann gníomhaithe é agus freagraíonn siad as go díreach; ní chóipeáiltear faic isteach i Nessie."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Naisc na cuideachta</strong> agus faigh <strong>Boscaí poist roinnte do</strong> do fhoireann.",
+      "Cuir isteach seoladh an bhosca phoist agus lean ar aghaidh. Féachann Nessie suas socruithe an fhreastalaí post. Sínigh isteach leis an soláthraí, nó cuir isteach an pasfhocal nó an pasfhocal aip-shonrach a iarrann sé.",
+      "Oscail an bosca poist nua sa liosta agus cas air na gníomhairí a fhéadfaidh é a úsáid."
+    ],
+    "after": [
+      "Teastaíonn uirlisí bosca poist a bheith ar siúl ag gníomhaire ina liosta uirlisí féin freisin. Insíonn rochtain ar bhosca poist cén bosca poist a fhéadfaidh sé a úsáid; insíonn lasc na huirlise an bhfuil cead aige boscaí poist a úsáid ar chor ar bith.",
+      "Tá seoladh ríomhphoist cuideachta a sholáthraíonn Nessie socraithe in áit eile; féach <emailAddresses>Seoltaí ríomhphoist cuideachta</emailAddresses>. Maidir le cuntais Gmail agus Drive, féach <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Socraigh leathanach baile an bhrabhsálaí sa scamall",
+    "text": [
+      "Soláthraíonn Nessie an brabhsálaí sa scamall; níl aon chuntas le nascadh. Insíonn an chuid <strong>Brabhsálaí</strong> de <strong>Naisc na cuideachta</strong> an bhfuil brabhsálaithe sa scamall nasctha agus, nuair a bheidh praghas socraithe, cad a chosnaíonn nóiméad."
+    ],
+    "steps": [
+      "Sa chuid <strong>Brabhsálaí</strong>, faigh <strong>Leathanach baile don eagraíocht uile</strong> nó leathanach baile d’fhoirne.",
+      "Cuir isteach seoladh gréasáin poiblí. Osclaítear brabhsálaí ansin sula dtéann gníomhaire áit ar bith eile. Fág an réimse folamh chun an leibhéal thuas a leanúint."
+    ],
+    "after": [
+      "Íoctar as am brabhsálaí le creidiúintí réamhíoctha; féach <billing>Creidiúintí agus bille</billing>. Maidir le brabhsálaí a úsáid le gníomhaire, féach <browsers>Brabhsálaithe</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Glasáil aip",
+    "text": [
+      "Ní féidir le baill aip ghlasáilte a nascadh iad féin. Leanann cuntais atá nasctha cheana ag obair go dtí go mbainfidh duine éigin iad."
+    ],
+    "steps": [
+      "Oscail <strong>Apps</strong>, oscail an aip agus téigh go <strong>Bainistigh</strong>.",
+      "Brúigh <strong>Glasáil don eagraíocht</strong> agus deimhnigh."
+    ],
+    "after": [
+      "Liostaítear na haipeanna a ghlasáil tú faoi <strong>Aipeanna glasáilte</strong> ar <strong>Naisc na cuideachta</strong>, áit ar féidir leat iad a dhíghlasáil. Is féidir leo siúd a reáchtálann Nessie aip a ghlasáil do gach eagraíocht uirthi freisin, agus is leo féin is féidir an glas sin a bhaint.",
+      "Ní féidir aip a deir go bhfuil sé bactha don eagraíocht a nascadh ar chor ar bith."
+    ]
+  },
+  "required": {
+    "title": "Éiligh aip",
+    "text": [
+      "Iarrtar ar gach duine aip éilithe a nascadh lena chuntas féin. Is féidir le húinéirí agus riarthóirí foirne aip a éileamh dá bhfoireann. Is féidir le húinéirí agus riarthóirí na heagraíochta í a éileamh don eagraíocht uile nó do thionscadal freisin."
+    ],
+    "steps": [
+      "Oscail <strong>Apps</strong> agus oscail an aip.",
+      "Má tá cuntas ag an aip cheana, oscail <strong>Cuntais</strong>. Seachas sin, brúigh <strong>Nasc duit féin</strong> agus fág <strong>Cé is féidir leis é a úsáid</strong> ar <strong>Tú féin amháin</strong>.",
+      "Cas air <strong>Éigeantach don fhoireann ar fad</strong>, <strong>Éigeantach don eagraíocht ar fad</strong> nó <strong>Éigeantach do thionscadal</strong>. Maidir le tionscadal, roghnaigh é ar dtús.",
+      "Más mian leat, athraigh <strong>Tosaíocht</strong>. Liostaítear uimhreacha níos ísle ar dtús."
+    ],
+    "after": [
+      "Sábháiltear an lasc láithreach, cibé an ndéanann tú an aip a nascadh tú féin ina dhiaidh sin nó nach ndéanann. Ní féidir aipeanna atá tógtha isteach in Nessie a éileamh.",
+      "Feiceann duine nár nasc aip éilithe <strong>Gníomhartha riachtanacha</strong> nuair a shínítear isteach é nó nuair a athlódálann sé, agus <strong>Nasc</strong> in aice le gach aip. Is féidir leo é a dhúnadh, agus feicfidh siad arís é. Sroicheann éileamh tionscadail baill an tionscadail sin. Ní iarrtar ar aíonna."
+    ]
+  },
+  "registry": {
+    "title": "Breathnaigh tríd an gclár uirlisí",
+    "text": [
+      "Liostaíonn an clár gach uirlis is féidir a thabhairt do ghníomhaire: iad siúd a sheolann Nessie, iad siúd a thagann ó aipeanna nasctha, agus iad siúd ó sheisiún péireáilte."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Ardchéimnithe</strong> → <strong>Clár na n-uirlisí</strong>.",
+      "Cúngaigh an liosta leis na cluaisíní <strong>Uile</strong>, <strong>Ionchuimsithe</strong>, <strong>Saincheaptha</strong>, <strong>Apps</strong> agus <strong>Seisiún</strong>, an scagaire stádais nó <strong>Cuardaigh uirlisí</strong>.",
+      "Roghnaigh uirlis chun a léamh cad a dhéanann sí agus cé na gníomhairí a fhéadfaidh í a úsáid."
+    ]
+  },
+  "approve": {
+    "title": "Ceadaigh nó mídhíchumasaigh uirlis nasctha",
+    "text": [
+      "Fanann uirlis ó aip atá nasctha do fhoireann, do thionscadal nó d’eagraíocht le hathbhreithniú sula féidir le haon ghníomhaire glaoch uirthi. Má athraíonn an aip cad a dhéanann uirlis ina dhiaidh sin, fanann sí arís. Ní athbhreithnítear uirlisí ionchuimsithe anseo."
+    ],
+    "steps": [
+      "Sa chlár, roghnaigh <strong>Athbhreithniú ar feitheamh</strong> sa scagaire stádais.",
+      "Oscail uirlis, léigh cad a dhéanann sí, agus brúigh <strong>Ceadaigh</strong> nó <strong>Mídhíchumasaigh</strong>.",
+      "Chun roinnt a dhéanamh ag an am céanna, marcáil iad sa liosta, brúigh <strong>Athbhreithnigh na huirlisí roghnaithe</strong>, agus ansin <strong>Ceadaigh roghnaithe</strong> nó <strong>Mídhíchumasaigh roghnaithe</strong>."
+    ],
+    "after": [
+      "Seiceáil cad a dhéanann gach uirlis sula gceadaíonn tú í. Is féidir le roinnt acu sonraí a athrú nó a scriosadh. Ní féidir le gníomhaire ar bith glaoch ar uirlis dhíchumasaithe. Tairgeann cluaisín <strong>Bainistigh</strong> aip athbhreithniú a dhéanamh ar a cumais nua freisin."
+    ]
+  },
+  "agents": {
+    "title": "Roghnaigh cé na gníomhairí a fhaigheann uirlis",
+    "text": [
+      "Ní thugann uirlis a cheadú i gcónaí do ghníomhaire í. Braitheann an chéim eile a ghlacann tú ar an rud a deir leathanach na huirlise faoi <strong>Rochtain gníomhaire</strong>."
+    ],
+    "items": [
+      "Mura bhfuil an uirlis ar siúl de réir réamhshocraithe, cas air líne gach gníomhaire ar cheart go mbeadh sí aige. Má mhúchann tú líne, bainfear an cead sin amháin.",
+      "Seachas sin, roghnaigh an uirlis ar leathanach gach gníomhaire leis na huirlisí eile atá aige. Féach <agentAccess>Tabhair rochtain do ghníomhaire</agentAccess>."
+    ],
+    "after": [
+      "Taispeánann leathanach aip cé a fhéadfaidh í a úsáid faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>. Bíonn gach uirlis ionchuimsithe atá incháilithe aige ag an gCúntóir Pearsanta i gcónaí."
+    ]
+  },
+  "overrides": {
+    "title": "Féach cad a shocraíonn foireann dó féin",
+    "text": [
+      "Oscail <strong>Admin</strong> → <strong>Teams</strong>, oscail an fhoireann agus roghnaigh <strong>Forscríobh</strong>. Taispeánann sé na luachanna atá i bhfeidhm don fhoireann, lena n-áirítear <strong>Boscaí poist nasctha</strong>, <strong>Rochtain ar bhrabhsálaí</strong> agus <strong>Príomhleathanach</strong>. Osclaíonn gach líne an leathanach ina n-athraítear an socrú. Ní líonann an cluaisín ach don fhoireann ar a bhfuil tú ag obair. Féach <teams>Foirne agus d’eagraíocht</teams>."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Athbhreithniú ar feitheamh",
+        "meaning": "Tá an uirlis ag fanacht ar riarthóir. Ní féidir le haon ghníomhaire glaoch uirthi go fóill."
+      },
+      {
+        "term": "Gníomhach",
+        "meaning": "Tá an uirlis ceadaithe nó tugtha le Nessie. Is féidir le gníomhaire a bhfuil sí aige glaoch uirthi."
+      },
+      {
+        "term": "Díchumasaithe",
+        "meaning": "Ní féidir le haon ghníomhaire glaoch ar an uirlis."
+      },
+      {
+        "term": "Glasáilte",
+        "meaning": "Ní féidir le baill an aip a nascadh iad féin. Leanann cuntais atá ann ag obair."
+      },
+      {
+        "term": "Éigeantach",
+        "meaning": "Iarrtar ar gach duine a shroicheann an riachtanas a gcuntas féin a nascadh."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Is iad Naisc na cuideachta an rud ar shínigh an chuideachta isteach ann. Is é Apps an catalóg de na seirbhísí is féidir a nascadh.",
+      "Ní thaispeántar naisc foirne eile go dtí go n-athraíonn tú go dtí í.",
+      "Ní nascann aip éilithe í do dhuine ar bith: sínigh gach duine isteach lena chuntas féin."
+    ]
+  }
+}

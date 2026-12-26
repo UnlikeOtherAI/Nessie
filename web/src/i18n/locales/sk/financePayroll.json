@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Na čo slúži mzdový modul",
+    "text": [
+      "Mzdy evidujú, komu platíte a za akých podmienok, pripravujú každý mzdový beh, nechávajú ho skontrolovať a schváliť a vydávajú výplatné pásky. Platby robíte z vášho bankového účtu a daňové priznania podávate sami alebo cez poskytovateľa miezd; Nessie nerobí ani jedno."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "V tíme otvorte <strong>Financie</strong>. Pre mzdové behy vyberte <strong>Mzdy</strong>, pre ľudí a zmluvy <strong>Ľudia na mzdách</strong> a pre hodiny a dovolenky <strong>Čas a neprítomnosti</strong>.",
+      "Vaše vlastné výplatné pásky, údaje a hodiny nájdete v <strong>Financie</strong> › <strong>Moja mzda a výdavky</strong>.",
+      "Zamestnávatelia, útvary, pravidlá schvaľovania a mzdové úlohy sú v <strong>Nastavenia financií</strong>, ktoré otvoríte z ponuky Financií alebo v časti <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Prijmite podmienky Financií a skontrolujte, či máte k Financiám prístup: pozrite si <finance>Financie: začiatok</finance>. Človek, ktorý v ponuke vidí Financie, nemá prístup k platom, kým nemá mzdovú úlohu."
+    ]
+  },
+  "setup": {
+    "title": "Nastavenie zamestnávateľov a útvarov",
+    "text": [
+      "Potrebujete úlohu <strong>Nastavenie miezd</strong>. Každý zamestnávateľ je jedna firma, ktorá platí ľuďom."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia financií</strong> › <strong>Nastavenie zamestnávateľov a útvarov</strong> a vyberte <strong>Pridať zamestnávateľa</strong>.",
+      "Vyberte <strong>Krajinu</strong> (jednu zo 27 krajín EÚ alebo Spojené kráľovstvo) a potom <strong>Pokračovať</strong>. Krajinu zamestnávateľa neskôr nemožno zmeniť; pridajte radšej ďalšieho zamestnávateľa.",
+      "Zadajte <strong>Oficiálny názov</strong>, <strong>Registráciu na mzdy</strong> a <strong>Poskytovateľa miezd</strong> a potom vyberte <strong>Pokračovať</strong>.",
+      "Nastavte <strong>Mzdový cyklus</strong> (mesačný alebo týždenný), deň výplaty, čo sa stane <strong>Keď výplatný deň pripadne na víkend</strong>, a dátum v <strong>Platí od</strong>, potom vyberte <strong>Uložiť</strong>.",
+      "Zamestnávateľa otvorte znova, ak chcete pridať útvary: zadajte <strong>Názov</strong> a <strong>Nákladové stredisko</strong> a vyberte <strong>Pridať útvar</strong>. Pri odstránení útvaru, v ktorom sú ľudia, sa vás Nessie opýta, kam ich presunúť."
+    ],
+    "after": [
+      "V <strong>Nastavenia financií</strong> › <strong>Mzdy</strong> zapnite alebo vypnite <strong>Schválenie musí dať druhá osoba</strong>, nastavte <strong>Iné ako minule (%)</strong> a uložte <strong>Pravidelné položky</strong> (príjmy, zrážky alebo náklady zamestnávateľa, ktoré do mzdových behov pridávate podľa názvu). Každý mzdový beh si ponechá pravidlo schvaľovania, s ktorým začal."
+    ]
+  },
+  "roles": {
+    "title": "Úlohy",
+    "text": [
+      "Mzdové úlohy sú oddelené od úloh v pokladničnej knihe. Ak chcete niektorú priradiť, otvorte <strong>Nastavenia financií</strong> › <strong>Prístup</strong>, nájdite <strong>Mzdové úlohy</strong>, vyberte <strong>Člena tímu</strong>, označte úlohy a vyberte <strong>Uložiť úlohu</strong>. Pre schvaľovateľa vyberte aj útvary, za ktoré zodpovedá, alebo <strong>Všetky útvary vrátane ľudí bez útvaru</strong>. Úlohu odstránite tak, že ju odznačíte a uložíte.",
+      "Správca tímu, ktorému bola udelená delegácia miezd, alebo správca platformy môže úlohy priraďovať. Mzdová úloha môže danej osobe umožniť vidieť, koľko dostávajú iní ľudia."
+    ],
+    "terms": [
+      {
+        "term": "Správca miezd",
+        "meaning": "Pripravuje mzdy: ľudí, zmluvy a mzdové behy."
+      },
+      {
+        "term": "Schvaľovateľ miezd",
+        "meaning": "Kontroluje a schvaľuje mzdové behy pre útvary, ktoré mu boli pridelené."
+      },
+      {
+        "term": "Nastavenie miezd",
+        "meaning": "Nastavuje zamestnávateľov, útvary, pravidlá schvaľovania a pravidelné položky."
+      },
+      {
+        "term": "Účtovník (len na čítanie)",
+        "meaning": "Číta mzdové záznamy bez toho, aby ich menil."
+      }
+    ],
+    "after": [
+      "Jedna osoba môže mať viacero úloh. Stiahnutie pracovných podkladov vyžaduje samostatné oprávnenie na export."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Ak ste jediný správca",
+    "text": [
+      "Ak ste jediný vlastník alebo správca tímu, môžete si priradiť mzdové úlohy sami."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia financií</strong> › <strong>Prístup</strong> a v časti <strong>Mzdové úlohy</strong> vyberte za člena tímu <strong>Seba</strong>.",
+      "Označte <strong>Správca miezd</strong>, aby ste mohli pripravovať mzdové behy, a <strong>Nastavenie miezd</strong>, aby ste mohli nastavovať zamestnávateľov. Ak chcete schvaľovať vlastné behy, označte aj <strong>Schvaľovateľ miezd</strong>.",
+      "Vyberte <strong>Uložiť úlohu</strong>.",
+      "Skôr než spustíte prvý mzdový beh, otvorte <strong>Nastavenia financií</strong> › <strong>Mzdy</strong> a vypnite <strong>Schválenie musí dať druhá osoba</strong>."
+    ],
+    "after": [
+      "Keď je toto nastavenie zapnuté, osoba, ktorá beh pripravila, ho nemôže schváliť. Zmena nastavenia nemení behy, ktoré už existujú."
+    ]
+  },
+  "people": {
+    "title": "Pridanie ľudí, ktorým platíte",
+    "steps": [
+      "V <strong>Financie</strong> otvorte <strong>Ľudia na mzdách</strong> a vyberte <strong>Pridať osobu</strong>.",
+      "Vyberte zamestnávateľa, zadajte <strong>Číslo mzdy</strong> a <strong>Meno na výplatných páskach</strong>. Ak chcete, použite <strong>Prepojiť člena tímu (voliteľné)</strong>, aby sa mohla prihlásiť a vidieť svoje vlastné záznamy. Vyberte <strong>Pridať osobu</strong>.",
+      "Na stránke osoby vyberte <strong>Zmeniť mzdu alebo zmluvu</strong>. Zadajte dátum účinnosti podmienok, pracovné označenie, krajinu, menu, <strong>Frekvenciu výplaty</strong>, <strong>Základnú mzdu za mzdové obdobie</strong> a dôvod, potom vyberte <strong>Uložiť podmienky zmluvy</strong>."
+    ],
+    "after": [
+      "Meno na výplatnej páske môžete neskôr opraviť tak, že vyberiete <strong>Upraviť meno na výplatnej páske</strong> a uvediete dôvod. Už vydané výplatné pásky si ponechajú meno, s ktorým boli vydané.",
+      "Prepojený člen vidí výplatné pásky, ktoré boli finalizované, kým je prepojený. <strong>Zmeniť člena tímu</strong> zmení prepojenie a jeho odstránenie ukončí jeho prístup."
+    ]
+  },
+  "payRuns": {
+    "title": "Spracovanie miezd",
+    "steps": [
+      "V <strong>Mzdy</strong> vyberte <strong>Spustiť mzdový beh</strong> a zvoľte zamestnávateľa. Skontrolujte navrhnuté týždenné alebo mesačné dátumy, podľa potreby upravte obdobie a <strong>Výplatný deň</strong> a vyberte menu. Pri mzdách v Spojenom kráľovstve skontrolujte aj <strong>Dátum platby pre daň z UK</strong>, ktorý sa používa pre PAYE.",
+      "Otvorte každú osobu a zaznamenajte jej mzdu. Vyberte <strong>Zadať sumy ručne</strong> a uveďte, odkiaľ čísla pochádzajú, použite <strong>Vypočítať mzdu</strong> tam, kde ju Nessie dokáže vypočítať, alebo načítajte sumy zo súboru. Ak chcete použiť pravidelnú položku, vyberte <strong>Pridať bežnú mzdovú položku</strong> a zadajte jej sumu.",
+      "Otvorte <strong>Čo sa zmenilo</strong> a porovnajte prijaté mzdy s predchádzajúcim dokončeným behom pre toho istého zamestnávateľa a menu. Pre súčty podľa útvarov otvorte <strong>Súčty</strong>. Vidíte len ľudí a súčty, ku ktorým máte prístup.",
+      "Pred schválením zahrňte každého oprávneného človeka alebo ho vynechajte s dôvodom: <strong>Za toto obdobie nie je dlžná mzda</strong> alebo <strong>Bude vyplatená neskôr</strong> a poznámka.",
+      "Vyberte <strong>Schváliť mzdový beh</strong> a potvrďte, že ste sumy skontrolovali.",
+      "Vyberte <strong>Dokončiť a vydať výplatné pásky</strong>. Tým sa čísla zamknú a výplatné pásky sa vydajú."
+    ],
+    "after": [
+      "Karta <strong>Vyžaduje pozornosť</strong> na stránke Miezd vypisuje behy čakajúce na vaše schválenie, schválené behy pripravené na dokončenie a ľudí, ktorí potrebujú údaje.",
+      "Pri odloženej mzde otvorte nadväzujúcu úlohu pre pôvodné obdobie z <strong>Vyžaduje pozornosť</strong>. Ak výplatná páska už pokrýva prekrývajúce sa dátumy, skontrolujte ju a potom vyberte <strong>Zadať zostávajúcu mzdu</strong> alebo <strong>Potvrdiť, že výplatné pásky pokrývajú celú mzdu</strong> a zaznamenajte dôvod."
+    ]
+  },
+  "time": {
+    "title": "Zaznamenanie hodín a neprítomností",
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Čas a neprítomnosti</strong> a vyberte <strong>Mzdové obdobie</strong> a osobu.",
+      "Zadajte bežné hodiny, prípadné nadčasové hodiny alebo neprítomnosť za každý deň a vyberte <strong>Uložiť deň</strong>. Hodinové sadzby nastavíte tlačidlom <strong>Hodinové sadzby a čas</strong> v zmluve osoby.",
+      "Skontrolujte záznamy a vyberte <strong>Schváliť hodiny na výplatu</strong>."
+    ],
+    "after": [
+      "Ak chcete zaznamenať vlastný čas, otvorte <strong>Financie</strong> › <strong>Moja mzda a výdavky</strong> › <strong>Čas a neprítomnosti</strong> a keď sú hodiny kompletné, vyberte <strong>Potvrdiť moje hodiny</strong>. Karta sa zobrazí, keď pre vás existuje mzdové obdobie.",
+      "Mzdové obdobie, ktoré použil mzdový beh, je zamknuté.",
+      "Ak chcete načítať hodiny zo súboru, vyberte <strong>Importovať hodiny</strong> a potom postupujte podľa <import>krokov importu nižšie</import>. Priraďte číslo mzdy, dátum a hodiny a každý stĺpec nadčasov pomenujte podľa dohodnutej sadzby."
+    ]
+  },
+  "import": {
+    "title": "Import ľudí, hodín alebo súm miezd",
+    "text": [
+      "Vložte bunky alebo vyberte súbor CSV, TSV alebo XLSX s jedným hárkom v kódovaní UTF-8 s nadpismi stĺpcov. Súbor môže mať najviac 200 riadkov, 32 stĺpcov a 256 KiB. Vzorce najprv uložte ako hodnoty."
+    ],
+    "steps": [
+      "Pre ľudí a zmluvy otvorte <strong>Ľudia na mzdách</strong> a vyberte <strong>Importovať ľudí</strong>. Pre sumy z vášho poskytovateľa miezd otvorte rozpracovaný mzdový beh a vyberte <strong>Načítať sumy</strong>.",
+      "Vyberte súbor alebo vložte bunky, potom vyberte <strong>Spárovať stĺpce</strong> a nastavte, čo každý stĺpec obsahuje.",
+      "Vyberte <strong>Skontrolovať</strong>, opravte alebo preskočte riadky, ktoré Nessie označí, a vyberte <strong>Importovať</strong>. Pri riadku, ktorý vytvára novú osobu, môžete prepojiť člena aktuálneho tímu."
+    ],
+    "after": [
+      "<strong>Predchádzajúce importy</strong> uchovávajú pôvodné súbory. Import ľudí môžete vrátiť späť, kým jeho záznamy nikto nepoužíva. História behu uvádza jeho importy súm a hodín; vyberte <strong>Vrátiť tento import</strong>, kým importované záznamy nie sú zmenené a beh je stále v koncepte."
+    ]
+  },
+  "corrections": {
+    "title": "Oprava chyby",
+    "text": [
+      "Vyberte podľa toho, čo bolo zle: podmienky zmluvy alebo sumy v dokončenom behu."
+    ],
+    "steps": [
+      "Pri chybných podmienkach otvorte osobu v <strong>Ľudia na mzdách</strong> a vyberte <strong>Opraviť chybu</strong>. Vyberte verziu, zadajte správne údaje a uveďte dôvod. Nessie vypíše zamknuté mzdové behy, ktoré použili staré podmienky; pri dokončenom behu vyberte <strong>Pripraviť opravu</strong>.",
+      "Pri chybných sumách otvorte dokončený beh, vyberte <strong>Opraviť tento beh</strong>, uveďte dôvod a vyberte <strong>Vytvoriť opravu</strong>.",
+      "V koncepte opravy zadajte len rozdiel, pri znížení riadku so záporným znamienkom sumy, a potom ju schváľte a dokončite ako každý iný beh."
+    ],
+    "after": [
+      "Pôvodné výplatné pásky zostávajú tak, ako boli vydané. Ak sa podmienky zmenili od určitého dátumu a neboli chybné, vyberte <strong>Zmenilo sa od dátumu</strong> namiesto <strong>Opraviť chybu</strong>."
+    ]
+  },
+  "payments": {
+    "title": "Zaznamenanie, kto dostal výplatu",
+    "text": [
+      "Najprv zaplaťte z vášho bankového účtu. Nessie peniaze neposiela."
+    ],
+    "steps": [
+      "Otvorte dokončený beh a kartu <strong>Platby</strong>. Ak ho chcete pre vašu banku, vyberte <strong>Stiahnuť zoznam platieb</strong>.",
+      "Vyberte <strong>Označiť ako zaplatené</strong> a odznačte každého, komu ešte nezaplatili.",
+      "Zadajte dátum, označenie účtu, z ktorého ste platili, a referenciu platby, ak ju máte, potom vyberte <strong>Uložiť záznam o platbe</strong>. Do týchto polí nevkladajte celé čísla účtov."
+    ],
+    "after": [
+      "Ak chcete záznam vrátiť späť, vyberte <strong>Zrušiť „označené ako zaplatené“</strong> a uveďte dôvod. Pôvodný záznam zostane v <strong>História platieb</strong>. Dátum platby používa časové pásmo výkazov knihy Financií, ktoré je UTC, kým sa nenastaví inak. Dane a poistné dlžné úradom sa tu nezaznamenávajú."
+    ]
+  },
+  "payslips": {
+    "title": "Nájdenie výplatných pások",
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Moja mzda a výdavky</strong> › <strong>Výplatné pásky</strong>.",
+      "V časti <strong>Potvrďte, že ste to vy</strong> vyberte <strong>Poslať kód</strong> a zadajte šesťmiestny kód z vašej prihlasovacej služby, a ak sa vás opýta, aj kód z vašej autentifikačnej aplikácie.",
+      "Otvorte mzdové obdobie a zobrazte výplatnú pásku alebo vyberte <strong>Stiahnuť výplatnú pásku</strong>."
+    ],
+    "after": [
+      "Karta sa zobrazí, keď máte vydané výplatné pásky prepojené s vaším prihlásením. Mzdový personál môže otvárať výplatné pásky iných ľudí z dokončeného behu; svoje si otvorí tu."
+    ]
+  },
+  "myDetails": {
+    "title": "Skontrolujte svoje mzdové údaje",
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Moja mzda a výdavky</strong> › <strong>Moje údaje</strong> a potvrďte svoju totožnosť.",
+      "Ak chcete nahlásiť zmenu, vyberte <strong>Povedať mzdám, že sa niečo zmenilo</strong>, zvoľte <strong>Meno na výplatných páskach</strong>, <strong>Daň alebo poistenie</strong> alebo <strong>Niečo iné</strong>, napíšte, aký má byť správny údaj, a ak ho poznáte, pridajte dátum, potom vyberte <strong>Odoslať mzdám</strong>.",
+      "Výsledok sledujte v časti <strong>Žiadosti o zmenu</strong>. Kým žiadosť čaká, môžete ju <strong>Stiahnuť</strong>."
+    ],
+    "after": [
+      "Žiadosť môže čítať len váš mzdový tím. Pri zmene bankového účtu alebo adresy kontaktujte mzdy cez obvyklý bezpečný kanál. Mzdový personál kontroluje žiadosti v <strong>Ľudia na mzdách</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Čo Nessie počíta pre jednotlivé krajiny",
+    "text": [
+      "Údaje od vášho poskytovateľa miezd môžete vždy zadať ručne. Nessie má tiež pravidlá výpočtu pre všetkých 27 krajín EÚ a Spojené kráľovstvo, ale každé pokrýva jeden úzky, bežný prípad pre rok 2026 (v Spojenom kráľovstve daňový rok 2026–27). To, že krajina je v zozname, neznamená, že váš zamestnanec do pravidla spadá.",
+      "Výpočet potrebuje celý kalendárny mesiac alebo celý týždeň pri Írsku a Spojenom kráľovstve a základnú mzdu, ktorá je celou hrubou hotovostnou mzdou za danú platbu. Viaceré krajiny tiež potrebujú, aby výplatný deň pripadol na mesiac, za ktorý sa mzda vypláca. Pravidlá Spojeného kráľovstva berú týždennú alebo mesačnú bežnú mzdu osôb, ktoré nie sú riaditeľmi, a vynechávajú dôchodky, pôžičky a nepravidelné platby. Nemecké pravidlá pokrývajú Bavorsko, daňovú triedu I a jednu zdravotnú poisťovňu."
+    ],
+    "steps": [
+      "Na stránke osoby otvorte <strong>Údaje o dani a poistení</strong>, odpovedzte na otázky pre jej krajinu, uveďte, odkiaľ informácie pochádzajú, a vyberte <strong>Uložiť údaje</strong>.",
+      "V rozpracovanom behu otvorte osobu a v časti <strong>Vypočítať mzdu</strong> vyberte <strong>Zobraziť náhľad výpočtu</strong>.",
+      "Skontrolujte čísla a vyberte <strong>Použiť tieto sumy</strong>. Ak Nessie nedokáže vypočítať, uvedie dôvod alebo vypíše, čo chýba; údaje od poskytovateľa zadajte ručne."
+    ],
+    "after": [
+      "Vypočítané čísla skontrolujte pred schválením. Niektoré pravidlá platia len pre časť roka 2026. Výpočet sa neponúka v oprave behu. Nessie neposiela priznania ani neplatí daňovým úradom."
+    ]
+  },
+  "papers": {
+    "title": "Odovzdanie pracovných podkladov účtovníkovi",
+    "text": [
+      "Správca miezd alebo účtovník s neobmedzeným oprávnením na export miezd môže pri dokončenom behu použiť <strong>Stiahnuť pre účtovníka</strong> alebo <strong>Stiahnuť ZIP behu</strong>. Ak sťahovanie obsahuje aj vašu vlastnú mzdu, najprv potvrdíte svoju totožnosť. Pre celý mesiac použite na stránke konca mesiaca <strong>Stiahnuť mzdové pracovné podklady</strong>: pozrite si <ledger>Hlavná kniha, výkazy a koniec mesiaca</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Koncept",
+        "meaning": "Beh sa pripravuje a jeho čísla sa môžu zmeniť."
+      },
+      {
+        "term": "Schválené",
+        "meaning": "Schvaľovateľ beh podpísal; čaká na dokončenie."
+      },
+      {
+        "term": "Ukončená",
+        "meaning": "Výplatné pásky sú vydané a čísla sú zamknuté."
+      },
+      {
+        "term": "Chýbajú údaje",
+        "meaning": "Osobe chýbajú podmienky alebo sumy."
+      },
+      {
+        "term": "Zadané ručne",
+        "meaning": "Osoba zadala čísla ručne."
+      },
+      {
+        "term": "Vypočítané Nessie",
+        "meaning": "Nessie vypočítala čísla podľa pravidiel krajiny."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Mzdy patria vybranému tímu. Každý tím má vlastných zamestnávateľov, ľudí a behy.",
+      "Nessie nepresúva peniaze, neposiela priznania ani nič nepodáva úradu.",
+      "Uchovávanie mzdových záznamov tak dlho, ako to vyžaduje zákon, je vaša zodpovednosť; koľko to je, sa opýtajte účtovníka."
+    ]
+  }
+}

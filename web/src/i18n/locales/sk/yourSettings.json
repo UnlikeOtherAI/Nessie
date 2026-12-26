@@ -15,24 +15,29 @@
         "V systémoch iOS a Android vyberte tím a potom otvorte <strong>Admin</strong>. Ak túto možnosť nevidíte, hľadajte ju v časti <strong>Viac</strong>. Vaše oprávnenia v danom tíme určujú, ktoré nastavenia môžete meniť."
       ],
       "items": [
-        "<strong>Profil</strong> — ako vás vidia ostatní.",
-        "<strong>Pripojené účty</strong> → <strong>E-mail</strong> — vaše poštové a kalendárové účty a to, čo z vášho kalendára vidí tím.",
-        "<strong>Vzhľad</strong> — farby, navigácia, veľkosť textu a ďalšie nastavenia zobrazenia.",
-        "<strong>Upozornenia</strong> — ktoré upozornenia sa doručia a kedy.",
-        "<strong>Zabezpečenie</strong> → <strong>Prístupové kľúče</strong> — kľúče a prihlasovacie údaje uložené pre integrácie."
+        "<strong>Profil</strong>: vaša fotka, stav, ako sa zobrazujete, vaše telefónne číslo a vaše voľby upozornení.",
+        "<strong>Upozornenia</strong>: ktoré upozornenia sa doručia a kedy.",
+        "<strong>Vzhľad</strong>: témy, navigácia, veľkosť textu a portréty agentov.",
+        "<strong>Stav</strong>: čo robíte, zobrazené vedľa vášho mena, a jeho plány.",
+        "<strong>Google</strong>: vaše účty Google a to, čo môže Nessie v nich použiť.",
+        "<strong>Pripojené účty</strong>: vaše účty pre e-mail, chat, nástroj na projekty, prehliadač, AI a aplikácie.",
+        "<strong>Vaše počítače</strong>: počítače, ktoré ste pripojili. Pozrite si <computers>Nessie Computer</computers>.",
+        "<strong>Zabezpečenie</strong>: vaše prístupové kľúče, relácie a programy prihlásené ako vy."
+      ],
+      "after": [
+        "Hosť tímu nevidí <strong>Google</strong>, <strong>Pripojené účty</strong> ani <strong>Vaše počítače</strong>."
       ]
     },
     "appearance": {
       "title": "Zmeňte vzhľad Nessie",
       "items": [
-        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Farby</strong> a vyberte <strong>Tému</strong> svojho účtu.",
-        "Motív <strong>Classic</strong> sa riadi nastavením telefónu: v tmavom režime má antracitové pozadie, v svetlom biele.",
+        "Ak chcete pre svoj účet vybrať <strong>Tému</strong>, otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Farby</strong>. Pozrite si <themes>Výber témy</themes>.",
         "V časti <strong>Štýly</strong> vyberte <strong>Veľkosť textu</strong> alebo <strong>Štýl navigácie</strong>. <strong>Klasický</strong> zobrazuje konverzácie agenta vedľa chatu. <strong>Strom</strong> ich zobrazuje pod agentom v ľavej ponuke a otvára dokumenty ako strom.",
         "Ak to aplikácia podporuje, zmeňte v časti <strong>Štýly</strong> <strong>Ikonu aplikácie</strong>.",
         "Jazyk Nessie zmeníte v ponuke účtu, kde vyberte <strong>Jazyk</strong>."
       ],
       "after": [
-        "<strong>Portréty agentov</strong> zobrazujú nastavenia portrétov tímu. Vlastníci a správcovia organizácie ich môžu zmeniť pre tím."
+        "<strong>Portréty agentov</strong> nastavujú, ako sa kreslia agenti vášho tímu. Pozrite si <portraits>portréty agentov</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>. Rovnaké ovládacie prvky sú aj v časti <strong>Profil</strong>. Zmeny sa ukladajú priebežne."
       ],
       "items": [
-        "V časti <strong>Push</strong> použite <strong>Push zapnuté</strong> na ovládanie doručovania. V časti <strong>Upozorniť ma na</strong> vyberte požadované druhy, napríklad <strong>Správy kanála</strong> alebo <strong>Zmienky</strong>. Vypnutím <strong>Zobrazovať text správy</strong> odstránite text správ z push upozornení. V upozorneniach na priame správy sa názov konverzácie zobrazí len vtedy, ak sa líši od mena odosielateľa.",
+        "V časti <strong>Push</strong> použite <strong>Push zapnutý</strong> na riadenie doručovania a v časti <strong>Upozorniť ma na</strong> vyberte druhy. Pozrite si <kinds>čo každý druh posiela</kinds>.",
+        "Vypnite <strong>Zobraziť text správy</strong>, aby sa text správ neobjavoval v push upozorneniach. Upozornenia na priame správy zobrazujú názov konverzácie len vtedy, keď sa líši od mena odosielateľa.",
         "Keď je zapnuté zobrazovanie textu správ, upozornenia na odpovede dlhšie ako 20 slov môžu zobraziť jednoriadkové zhrnutie od agenta. Pri kratších odpovediach sa zobrazí text správy.",
         "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu.",
         "Ak chcete pozastaviť upozornenia na všetkých zariadeniach Nessie, použite <strong>Režim sústredenia</strong> → <strong>Pozastaviť rozptýlenia</strong>. Pozastaví push upozornenia, odznaky aplikácie a zvýraznenie neprečítaných položiek, kým ho nevypnete.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Pripojiť kalendár Microsoft",
       "text": [
-        "Váš kalendár môže byť od Googlu alebo Microsoftu. Kalendár Google sa pripája v časti <strong>Kalendár a Meet</strong>. Pre Microsoft:"
+        "Váš kalendár môže byť Google alebo Microsoft. Kalendár Google sa pripája v <googleGuide>Vaše nastavenia → Google</googleGuide>. Pre Microsoft:"
       ],
       "steps": [
         "V časti <strong>E-mail</strong> kliknite na <strong>Pripojiť poštovú schránku</strong>, zvoľte <strong>Microsoft</strong> a prihláste sa. Účet sa pripojí pre e-mail.",
@@ -150,6 +156,9 @@
       "title": "Prístupové kľúče",
       "text": [
         "<strong>Zabezpečenie</strong> → <strong>Prístupové kľúče</strong> zobrazuje kľúče a prihlasovacie údaje uložené pre integrácie: vaše vlastné a tie, ktoré patria organizácii, tímu, v ktorom pracujete, a jeho projektom. Ich hodnoty zostávajú v trezore."
+      ],
+      "after": [
+        "Ak chcete pridať, odvolať alebo obmedziť kľúč, pozrite si <security>Zabezpečenie a prihlásenie</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Vaša farba, oslovenie od agentov a to, čo z vášho kalendára vidí tím, platia v jednej organizácii. V inej organizácii si ich vyberiete znova.",
         "Účet Google alebo Microsoft patrí tímu, v ktorom ste ho pripojili."
+      ]
+    },
+    "photo": {
+      "title": "Zmeňte svoju profilovú fotku",
+      "steps": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Profil</strong>.",
+        "V časti <strong>Profilová fotka</strong> stlačte <strong>Nahrať fotku</strong> alebo <strong>Nahradiť fotku</strong> a vyberte súbor PNG, JPG alebo WebP do 5 MB.",
+        "Potiahnutím posuňte obrázok a posúvačom ho priblížte. Stlačte <strong>Uložiť fotku</strong>."
+      ],
+      "after": [
+        "Ak chcete svoju fotku odstrániť, stlačte <strong>Odstrániť</strong>.",
+        "Ak sa prihlasujete cez UnlikeOtherAI, ono uchováva vašu fotku, takže zmena tu platí všade, kde používate tento účet."
+      ]
+    },
+    "telephone": {
+      "title": "Pridajte svoje telefónne číslo",
+      "text": [
+        "<strong>Telefónne číslo</strong> je v časti <strong>Profil</strong>, keď sa prihlasujete cez UnlikeOtherAI. Hostia ho nemajú."
+      ],
+      "steps": [
+        "Napíšte svoje číslo s predvoľbou krajiny, napríklad +44, a stlačte <strong>Uložiť číslo</strong>.",
+        "Ak má váš tím textové číslo v tej istej krajine, Nessie vám pošle kód SMS. Ak nič nepríde, stlačte <strong>Overiť moje číslo</strong>.",
+        "Napíšte <strong>Šesťmiestny kód</strong> a stlačte <strong>Potvrdiť kód</strong>. Číslo sa potom zobrazí ako <strong>Overené</strong>."
+      ],
+      "after": [
+        "<strong>Viditeľné pre kolegov</strong> rozhoduje, či ho vidí váš tím. Keď zmeníte overené číslo, to staré zostane aktívne, kým neoveríte nové."
+      ]
+    },
+    "status": {
+      "title": "Nastavte svoj stav",
+      "text": [
+        "Stav hovorí, čo robíte. Jeho obrázok sa zobrazí vedľa vášho mena a platí pre vás vo všetkých tímoch jednej organizácie."
+      ],
+      "steps": [
+        "Otvorte ponuku účtu a vyberte <strong>Nastaviť stav</strong>, alebo <strong>Upraviť stavy</strong>, keď nejaký máte. Môžete tiež otvoriť <strong>Vaše nastavenia</strong> → <strong>Stav</strong>.",
+        "Pre bežný stav stlačte pri <strong>Rýchle pridanie</strong> možnosť <strong>Na stretnutí</strong>, <strong>Chorý</strong> alebo <strong>Dovolenka</strong>. Stav sa vytvorí a zapne.",
+        "Pre vlastný stav stlačte <strong>Nový stav</strong>, vyberte <strong>Ikonu</strong>, napíšte <strong>Popis</strong> a stlačte <strong>Pridať stav</strong>.",
+        "Na stránke stavu vyberte <strong>Automaticky zrušiť</strong>: <strong>Nikdy</strong> alebo čas od 15 minút do 24 hodín. Nový stav sa nastaví na zrušenie po 1 hodine.",
+        "Zapnite <strong>Aktívny</strong>, aby sa zobrazil."
+      ],
+      "after": [
+        "Naraz môže byť zapnutý iba jeden stav. Vaše stavy sú tiež uvedené v ponuke účtu: vyberte jeden, aby sa zobrazil, alebo použite <strong>Zrušiť stav</strong>, aby sa odstránil."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Zapnite stav podľa plánu",
+      "steps": [
+        "Otvorte stav a stlačte <strong>Pridať plán</strong>.",
+        "Vyberte <strong>Typ</strong>. Pri <strong>Týždenne</strong> vyberte dni, <strong>Čas začiatku</strong>, <strong>Čas konca</strong> a <strong>Časové pásmo</strong>. Pri <strong>Rozsah dátumov</strong> zadajte, kedy sa <strong>Začína</strong> a kedy <strong>Končí</strong>.",
+        "Stlačte <strong>Pridať plán</strong>."
+      ],
+      "after": [
+        "Stav sa zapne sám v naplánovanom čase. Ručné vypnutie nezastaví plán, ktorý práve beží."
+      ]
+    },
+    "availability": {
+      "title": "Ukážte, či ste k dispozícii",
+      "text": [
+        "Ponuka účtu zobrazuje vašu dostupnosť: <strong>Aktívny</strong>, <strong>Neprítomný</strong> alebo <strong>Offline</strong>. Pod ňou vyberte jedno z troch nastavení."
+      ],
+      "terms": [
+        {
+          "term": "Automaticky",
+          "meaning": "Rozhodne Nessie. Zobrazíte sa ako neprítomný po piatich minútach bez aktivity alebo keď je Nessie skrytá na pozadí."
+        },
+        {
+          "term": "Aktívny",
+          "meaning": "Zobrazujete sa ako aktívny, kým je Nessie pripojená, bez ohľadu na to, či ju používate."
+        },
+        {
+          "term": "Neprítomný",
+          "meaning": "Zobrazujete sa ako neprítomný, kým nevyberiete niečo iné."
+        }
+      ],
+      "after": [
+        "Keď je Nessie zatvorená alebo stratila pripojenie, zobrazujete sa ako offline bez ohľadu na to, čo ste vybrali."
+      ]
+    },
+    "themes": {
+      "title": "Vyberte tému",
+      "text": [
+        "V časti <strong>Vzhľad</strong> → <strong>Farby</strong> vyberte tému. <strong>Použiť predvolenú pre tím</strong> nasleduje to, čo nastavil váš tím alebo organizácia; téma, ktorú si vyberiete sami, má pred touto predvolenou prednosť."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Námornícky modrá navigácia okolo bieleho pracovného povrchu."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Teplé piesočnaté plochy s terakotovými ovládacími prvkami."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Slivková navigácia vedľa takmer bielej stránky. V telefóne sa namiesto toho riadi vzhľadom telefónu: v tmavom režime tmavosivé pozadie a vo svetlom režime biele."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutrálne bridlicové plochy s jasným modrým akcentom."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Svetlé plochy, tmavý text a modré akcenty."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Biele plochy s čiernymi a sivými ovládacími prvkami."
+        },
+        {
+          "term": "Lesná, Oceánska, Západ, Ružová, Grafitová",
+          "meaning": "Tmavé témy v zelenej, tyrkysovej, oranžovej, slivkovej a sivej farbe."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Najväčšie oddelenie textu, ovládacích prvkov a plôch."
+        },
+        {
+          "term": "Systémová",
+          "meaning": "Riadi sa nastavením svetlého alebo tmavého režimu vášho zariadenia."
+        }
+      ],
+      "after": [
+        "Ak má vaša organizácia vlastné farby alebo niekto nahral tému, tie sa zobrazujú v tom istom zozname. Farby organizácie sa nastavujú v <teams>Tímy a vaša organizácia</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Nahrajte vlastnú tému",
+      "text": [
+        "Správcovia tímu môžu pridávať témy pre svoj tím. Správcovia organizácie ich môžu pridávať pre tím alebo pre celú organizáciu."
+      ],
+      "steps": [
+        "V časti <strong>Farby</strong> stlačte <strong>Nahrať vlastnú tému</strong>.",
+        "Ak potrebujete východiskový bod, stlačte <strong>Stiahnuť príklad</strong> a upravte súbor v ňom.",
+        "Vyberte svoj <strong>súbor ZIP</strong>. Môže mať najviac 128 KiB. Nessie zobrazí názov témy a jej farby alebo povie, čo je so súborom zle.",
+        "V časti <strong>Dostupné pre</strong> vyberte <strong>Tento tím</strong> alebo <strong>Organizácia</strong>. Zapnite <strong>Nastaviť ako predvolenú</strong>, ak ju majú dostať ľudia, ktorí si tému nevybrali.",
+        "Stlačte <strong>Nahrať</strong>."
+      ],
+      "after": [
+        "Predvolenú tému neskôr zmeníte vo voľbe <strong>Predvolená téma</strong>. Ak spravujete obe úrovne, <strong>Predvolená pre</strong> určuje, ktorú nastavujete, a predvolená téma tímu má prednosť pred predvolenou témou organizácie.",
+        "Nahranú tému odstránite stlačením tlačidla odstrániť v jej riadku a potvrdením. Každý, kto ju používa, dostane predvolenú tému svojho tímu."
+      ]
+    },
+    "portraits": {
+      "title": "Vyberte, ako vyzerajú portréty agentov",
+      "text": [
+        "V časti <strong>Vzhľad</strong> → <strong>Portréty agentov</strong> vlastníci a správcovia organizácie vyberajú pre tím <strong>Štýl portrétu</strong>. Ostatní vidia, aký štýl sa používa."
+      ],
+      "items": [
+        "Štýly sú <strong>Priateľskí profesionáli</strong>, <strong>Fotorealistickí profesionáli</strong>, <strong>Lesní sprievodcovia</strong>, <strong>Retro pomocníci</strong>, <strong>Začarovaný stôl</strong>, <strong>Malí Nessie</strong> a <strong>Úplne vlastný</strong>.",
+        "Pri <strong>Úplne vlastný</strong> opíšte svoj štýl najviac na 200 znakov.",
+        "Vlastníci a správcovia tiež vidia štýl <strong>Pre celú organizáciu</strong>. Vlastná voľba tímu má prednosť, pokiaľ nie je zapnuté <strong>Rovnaký štýl pre každý tím</strong>.",
+        "Zmena štýlu ponúkne prekreslenie existujúcich portrétov. Prepnutie na hotový portrét je zadarmo, každé nové kreslenie sa účtuje tímu a nahrané obrázky zostávajú, ako sú."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Na čo vás môžeme upozorniť",
+      "text": [
+        "Každý druh je na začiatku zapnutý."
+      ],
+      "terms": [
+        {
+          "term": "Správy v kanáloch",
+          "meaning": "Nové príspevky v kanáloch, do ktorých patríte."
+        },
+        {
+          "term": "Zmienky",
+          "meaning": "Správy, ktoré vás označia pomocou @."
+        },
+        {
+          "term": "Upozornenia na rozpočet",
+          "meaning": "Rozpočet dosiahne úroveň varovania. Tento prepínač vidia iba vlastníci a správcovia organizácie."
+        },
+        {
+          "term": "Zlyhania naplánovaných úloh",
+          "meaning": "Naplánovaná úloha, ktorá prestala bežať a vyžaduje pozornosť."
+        },
+        {
+          "term": "Pridelená práca",
+          "meaning": "Projektová práca, ktorú vám priradil iný človek."
+        },
+        {
+          "term": "Zverejnené znalosti",
+          "meaning": "Nové zverejnené stránky znalostí tam, kde máte prístup."
+        },
+        {
+          "term": "Klienti, ktorí vyžadujú pozornosť",
+          "meaning": "Kanál Klientov treba znova pripojiť, agent potrebuje pomoc so zákazníkom, alebo sú automatické odpovede pozastavené."
+        },
+        {
+          "term": "Kódovacie relácie",
+          "meaning": "Kódovacia relácia na vašom vlastnom počítači čaká na vašu odpoveď, dokončí svoj krok, zlyhá alebo sa zatvorí."
+        }
+      ],
+      "after": [
+        "Nessie preskočí upozornenie iba vtedy, keď je aplikácia v popredí a už zobrazuje presne túto konverzáciu alebo stránku. Inde v Nessie dostanete banner a vaše zaregistrované zariadenia dostanú systémové upozornenie.",
+        "Stíšená konverzácia neposiela push upozornenie, ani keď vás niekto označí. Upozornenie sa stále zobrazí vo vašom zvončeku. Oznámenia, ktoré správcovia označia ako povinné, sa k vám dostanú aj zo stíšenej konverzácie; pozrite si <channels>Kanály a priame správy</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Upozornenia o ľuďoch, na ktorých dohliadate",
+      "text": [
+        "Správcovia tímu tiež vidia <strong>Členovia pod dohľadom</strong> v časti <strong>Upozornenia</strong>. Vyberte, ktoré z upozornení <strong>Trápenie</strong>, <strong>Vaše pokyny</strong> a <strong>Obchádzanie pravidla</strong> vás majú upozorniť. Upozornenia <strong>Bezpečnosť</strong> sú vždy zapnuté.",
+        "Pozrite si <supervision>čo každé upozornenie znamená</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Vaše pripojené účty",
+      "text": [
+        "<strong>Pripojené účty</strong> vypisuje prihlásenia, ktoré máte u iných služieb, jednu kartu pre každý účel. Google má vlastnú stránku, <strong>Google</strong>; pozrite si <googleGuide>Pripojenie Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-mail",
+          "meaning": "Vaše účty e-mailu a kalendára okrem Google a to, čo z vášho kalendára vidí váš tím."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Vaše pripojenie na Slack."
+        },
+        {
+          "term": "Nástroje projektu",
+          "meaning": "Účty, pomocou ktorých sa prihlasujú nástroje na lístky a kód vašich projektov."
+        },
+        {
+          "term": "Prehliadače",
+          "meaning": "<browsers>Cloudový prehliadač</browsers>, ktorý používajú vaši agenti, a stránky, do ktorých ste ich prihlásili."
+        },
+        {
+          "term": "Poskytovateľ inferencie AI",
+          "meaning": "Plán AI, ktorý už platíte, alebo <localModels>model na vašom vlastnom počítači</localModels>, na ktorom majú bežať agenti, ktorých vlastníte."
+        },
+        {
+          "term": "Aplikácie",
+          "meaning": "Aplikácie, ktoré ste pripojili pre seba a ktoré môže pre vás použiť každý agent, s ktorým hovoríte."
+        }
+      ],
+      "after": [
+        "Otvorte účet a zobrazia sa <strong>Agenti s prístupom</strong>, <strong>Skontrolovať prístup</strong> a <strong>Použité v</strong>, ktoré ukazuje, čo prestane fungovať, ak účet zanikne. Pri účtoch Slack, Microsoft a Google môžete tiež použiť <strong>Znova synchronizovať</strong>, <strong>Odpojiť</strong> alebo <strong>Odstrániť importované údaje</strong>. Čo bolo importované, zostane, kým to nevymažete."
+      ]
+    },
+    "accountStatus": {
+      "title": "Čo znamená stav účtu",
+      "terms": [
+        {
+          "term": "Pripojené",
+          "meaning": "Funguje."
+        },
+        {
+          "term": "Vyžaduje pozornosť",
+          "meaning": "Niečo prestalo fungovať, napríklad vypršané prihlásenie alebo plán s vyčerpanou kvótou. Veta vedľa toho hovorí, čo treba urobiť."
+        },
+        {
+          "term": "Nedokončené",
+          "meaning": "Začali ste pripájať aplikáciu a neprihlásili ste sa až do konca."
+        },
+        {
+          "term": "Vypnuté",
+          "meaning": "Odpojené alebo vypnuté. Nič ho nepoužíva, kým ho znova nezapnete alebo nepripojíte."
+        },
+        {
+          "term": "Chyba",
+          "meaning": "Zlyhalo to. Riaďte sa vetou vedľa, zvyčajne synchronizáciou alebo opätovným pripojením."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Pomôžte zlepšiť Nessie",
+      "text": [
+        "Na spodku <strong>Profil</strong>, kde vaša Nessie zbiera počty produktu, je v časti <strong>Pomôžte zlepšiť Nessie</strong> jeden prepínač: <strong>Zdieľať počty produktu</strong>. Je predvolene zapnutý a platí pre prehliadač alebo aplikáciu, ktorú používate."
+      ],
+      "items": [
+        "Počíta sa: otvorené oblasti, čas aktivity, dokončené alebo neúspešné odoslania správ, vytvorenie úloh a dokumentov, platforma a približná krajina.",
+        "Nezahŕňa sa: mená, identifikátory účtu alebo zariadenia, text správ, názvy dokumentov, adresy stránok ani presná poloha.",
+        "Vypnutím sa vymažú počty, ktoré ešte neboli odoslané. Denné súčty, ktoré už boli zlúčené, sa pre jednu osobu nedajú odstrániť."
       ]
     }
   }

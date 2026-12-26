@@ -1,0 +1,207 @@
+{
+  "intro": "Vaša organizacija drži vaše timove, a svaki tim drži vlastiti rad. Vlasnici i administratori organizacije koriste ovu stranicu da stvaraju timove, daju im nazive i adrese, određuju kako organizacija izgleda i arhiviraju tim koji više nije potreban.",
+  "how": {
+    "title": "Kako se organizacija, timovi i projekti uklapaju",
+    "text": [
+      "Vaša organizacija ima jedan ili više timova. Svaki tim ima vlastite projekte, razgovore, agente, dokumente i veze. Projekt živi unutar jednog tima.",
+      "Timovi su odvojeni. Ono što jedan tim stvori ne prikazuje se u drugom timu, čak ni vlasniku ili administratoru organizacije. Za rad u drugom timu prebacite se na njega. Organizacija dijeli svoje osobe, svoje vlasnike i administratore, svoje postavke i naplatu."
+    ],
+    "items": [
+      "<strong>Vlasnik</strong> ili <strong>administrator</strong> organizacije upravlja organizacijom i njezinim timovima. Oboje imaju ista dopuštenja za upravljanje. Samo vlasnik može predati vlasništvo.",
+      "Vlasnik ili administrator jednog tima upravlja osobama tog tima: njegovim članovima, gostima i nadziranim članovima. Pogledajte <people>Osobe i prijava</people>.",
+      "<strong>Upravitelj naplatom</strong> vidi zajedničko stanje kredita organizacije i može plaćati. Pogledajte <billing>Naplata</billing>."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "Otvorite <strong>Administracija</strong> → <strong>Osobe</strong>, zatim <strong>Pregled</strong>, <strong>Timove</strong> ili <strong>Organizacija</strong> pod <strong>Osobe i organizacija</strong>.",
+      "Da stvorite tim, otvorite naziv ili sliku trenutnog tima da otvorite <strong>Timove</strong>, zatim odaberite <strong>Dodaj tim ili obitelj</strong>."
+    ],
+    "after": [
+      "<strong>Pregled</strong> i <strong>Organizacija</strong> namijenjeni su vlasnicima i administratorima organizacije. Ostali ljudi vide popis timova, ali ga ne mogu mijenjati."
+    ]
+  },
+  "overview": {
+    "title": "Provjerite što čeka odluku",
+    "text": [
+      "<strong>Pregled</strong> navodi samo ono što čeka odluku. Pritisnite redak da otvorite stranicu na kojoj to odlučujete."
+    ],
+    "items": [
+      "Pozivnice koje nitko nije prihvatio, uključujući one koje čekaju odobrenje u vašem pružatelju prijave.",
+      "Rasporedi koji su prestali raditi.",
+      "Zadaci koji čekaju računalo koje je van mreže.",
+      "Računi tvrtke ili tima koji traže pozornost.",
+      "Pravila automatskog pristupa timu koja treba ponovno odobriti.",
+      "DeepCRM više ne održava alate agenata tima ažurnima.",
+      "Agenti i dalje koriste model koji je isključen.",
+      "Krediti su pošli ili automatsko dopunjavanje treba pozornost."
+    ],
+    "after": [
+      "Kada ništa ne čeka, stranica piše <strong>Ništa ne traži odluku</strong>. Ako nešto ne može provjeriti, to vam kaže, pa se prazan popis ne shvaća kao da je sve u redu."
+    ]
+  },
+  "create": {
+    "title": "Stvorite tim",
+    "text": [
+      "Vlasnici i administratori organizacije mogu dodati tim organizaciji u kojoj se nalaze. Za to je potreban Nessie koji prijavljuje ljude putem UnlikeOtherAI."
+    ],
+    "steps": [
+      "Otvorite naziv ili sliku trenutnog tima, zatim odaberite <strong>Dodaj tim ili obitelj</strong>.",
+      "Odaberite karticu <strong>U</strong> nazivu vaše organizacije.",
+      "Unesite <strong>Naziv</strong>. Provjerite <strong>Adresu</strong> ili upišite svoju.",
+      "Pritisnite <strong>Stvori tim</strong>."
+    ],
+    "after": [
+      "Nessie otvara novi tim. Da umjesto toga stvorite zasebnu organizaciju, pogledajte <install>Počnite s Nessie Cloudom</install>."
+    ]
+  },
+  "address": {
+    "title": "Preimenujte tim i promijenite mu adresu",
+    "text": [
+      "Otvorite <strong>Timove</strong> u Administraciji i pritisnite tim. Kartica <strong>Općenito</strong> sadrži njegov naziv, adresu, sliku i pružatelja poziva."
+    ],
+    "steps": [
+      "Prebacite se na tim koji želite promijeniti. S UnlikeOtherAI tim se može preimenovati samo iznutra.",
+      "Upišite novi <strong>Naziv tima</strong>, zatim pritisnite Enter ili pređite na drugo polje. Naziv se sprema.",
+      "Za promjenu adrese upišite novu <strong>Adresu tima</strong>. Pročitajte redak koji prikazuje staru i novu adresu, zatim pritisnite <strong>Promijeni adresu</strong>."
+    ],
+    "items": [
+      "Stara adresa prestaje raditi čim je promijenite.",
+      "Adresa ima 2 do 63 znaka: slova, brojke i crtice. Počinje i završava slovom ili brojkom, nema dvije crtice zaredom i nije samo brojke. Neke riječi su rezervirane.",
+      "Naziv pripada vašem UnlikeOtherAI timu, pa se preimenovanjem ovdje mijenja i u drugim UnlikeOtherAI proizvodima."
+    ]
+  },
+  "picture": {
+    "title": "Postavite sliku tima",
+    "steps": [
+      "Prebacite se na tim, otvorite ga iz <strong>Timova</strong> u Administraciji i pronađite <strong>Avatar tima</strong> na kartici <strong>Općenito</strong>.",
+      "Pritisnite <strong>Prenesi sliku</strong> i odaberite PNG, JPEG ili WebP sliku do 1 MB. Kvadratne slike najbolje funkcioniraju.",
+      "Da se vratite na generiranu sliku, pritisnite <strong>Ukloni</strong>."
+    ],
+    "after": [
+      "Mijenjati je mogu samo vlasnici i administratori organizacije. Sliku čuva UnlikeOtherAI, pa se prikazuje i za ovaj tim u drugim UnlikeOtherAI proizvodima. Odvojena je od logotipa organizacije."
+    ]
+  },
+  "calls": {
+    "title": "Odaberite gdje se pozivi tima otvaraju",
+    "text": [
+      "Pod <strong>Pozivi</strong> na kartici <strong>Općenito</strong> tima odaberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ili <strong>Microsoft Teams</strong>. Pružatelj koji nije postavljen za vaš Nessie ne može se odabrati. Pogledajte <calls>Pozivi</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Provjerite što tim nadjačava",
+    "text": [
+      "Kartica <strong>Nadjačavanja</strong> prikazuje postavke koje vrijede za jedan tim, odakle svaka dolazi i je li zaključana. Pritisnite redak da otvorite stranicu na kojoj se ta postavka mijenja."
+    ],
+    "steps": [
+      "Prebacite se na tim. Kartica drugog tima traži da se prvo prebacite na njega.",
+      "Otvorite tim iz <strong>Timova</strong> i odaberite <strong>Nadjačavanja</strong>."
+    ],
+    "items": [
+      "<strong>Modeli</strong>: <strong>Gdje se modeli pokreću</strong> i <strong>Lokalna računala</strong>.",
+      "<strong>Agenti</strong>: <strong>Stil portreta agenta</strong> i <strong>Vremensku zonu</strong>.",
+      "<strong>Veze</strong>: <strong>Povezani sandučići</strong>, <strong>Pristup pregledniku</strong> i <strong>Početna stranica</strong>.",
+      "<strong>Dokumenti</strong>: <strong>Dijeljenje dokumenata</strong>.",
+      "<strong>Tajne</strong>: <strong>Dostupni ključevi</strong>."
+    ],
+    "after": [
+      "Zasivljeni redak kaže tko može otvoriti tu postavku."
+    ]
+  },
+  "profile": {
+    "title": "Postavite naziv, logotip i vremensku zonu organizacije",
+    "steps": [
+      "Otvorite <strong>Organizacija</strong> u Administraciji. Nalazite se na kartici <strong>Profil</strong>.",
+      "Promijenite <strong>Naziv organizacije</strong>, zatim pritisnite Enter ili pređite na drugo polje.",
+      "Pod <strong>Logotip</strong> pritisnite <strong>Prenesi logotip</strong> ili <strong>Zamijeni logotip</strong>, postavite sliku i pritisnite <strong>Spremi logotip</strong>. Kvadratni PNG ili JPG najbolje funkcionira.",
+      "Pod <strong>Vremenska zona</strong> odaberite zadanu za organizaciju i, ako želite, za tim u kojem ste."
+    ],
+    "after": [
+      "Logotip se prikazuje u bočnoj traci i na zaslonu za prijavu. S UnlikeOtherAI, preimenovanjem organizacije ovdje mijenja se naziv svugdje gdje se taj račun koristi.",
+      "Zadana vremenska zona vrijedi za osobe koje nisu postavile svoju i za rad agenata koji nitko nije pokrenuo, kao što je raspored. Ne mijenja ničiju osobnu vremensku zonu."
+    ]
+  },
+  "theme": {
+    "title": "Dajte svojoj organizaciji vlastite boje",
+    "text": [
+      "Tema organizacije nudi se svima u organizaciji i zadana je za svakoga tko nije odabrao temu. Ljudi i dalje mogu odabrati bilo koju drugu temu u <yourSettings>Vaše postavke</yourSettings>."
+    ],
+    "steps": [
+      "Otvorite <strong>Organizacija</strong> u Administraciji i odaberite karticu <strong>Izgled</strong>.",
+      "Pod <strong>Izgled</strong> odaberite <strong>Svijetla</strong> ili <strong>Tamna</strong>.",
+      "Odaberite <strong>Naglasnu boju</strong>, zatim <strong>Pozadinu</strong>. Isključite <strong>Izvedi iz naglasne boje</strong> ako sami želite odabrati boju <strong>Bočne trake</strong>.",
+      "Pročitajte <strong>Provjerava</strong> pokraj polja."
+    ],
+    "after": [
+      "Aplikacija prikazuje vaše boje dok ste na ovoj stranici, a vaša vlastita tema se vraća kada je napustite. Da zadržite temu organizacije, odaberite je pod Izgled u <yourSettings>Vaše postavke</yourSettings>.",
+      "Promjene se spremaju čim ih napravite. Kombinacija koja ne prolazi blokirajuću provjeru, kao što je naglasna boja koja se ne ističe na pozadini, ne sprema se dok je ne ispravite. <strong>Provjerava</strong> također upozorava na stvari koje su dopuštene, ali teško čitljive.",
+      "Da se vratite na standardne teme, pritisnite <strong>Ukloni temu</strong>. Svi koji nisu odabrali temu vraćaju se na Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Vlastita adresa tima",
+    "text": [
+      "Domenu koju posjedujete možete usmjeriti na jedan tim. Otvaranje vodi ljude na uobičajenu adresu tima, koja i dalje radi."
+    ],
+    "steps": [
+      "Prebacite se na tim. Otvorite <strong>Administracija</strong> → <strong>Poduzeće</strong>, ili <strong>Organizacija</strong> → <strong>Profil</strong> → <strong>Prilagođena domena za ovaj tim</strong>.",
+      "Unesite domenu bez protokola, porta ili putanje i pritisnite <strong>Spremi domenu</strong>.",
+      "U svom pružatelju domene dodajte CNAME i TXT zapise koje Nessie prikazuje. Koristite način samo za DNS. Za korijensku domenu koristite spljoštenu CNAME ili ALIAS.",
+      "Pritisnite <strong>Testiraj DNS</strong>. Kada su oba zapisa točna, stranica piše <strong>Oba DNS zapisa su točna.</strong> i prikazuje povezanu adresu."
+    ],
+    "after": [
+      "Promjene DNS-a mogu trajati dok ne dođu do svakog resolvera. Ako test ne uspije, stranica kaže koji zapis treba popraviti. Da prestanete koristiti svoju domenu, pritisnite <strong>Odspoji domenu</strong>.",
+      "Ovu stranicu vide samo vlasnici i administratori organizacije na Nessieju s prijavom putem UnlikeOtherAI. Ako piše da prilagođene domene nisu postavljene, vaš Nessie ih ne nudi."
+    ]
+  },
+  "delete": {
+    "title": "Obrišite tim",
+    "text": [
+      "Brisanje tima arhivira ga i zaustavlja njegovu naplatu. Svi gube pristup, uključujući povezana računala i programe prijavljene kao osobe. Arhivira i tim u UnlikeOtherAI i u svakom proizvodu povezanom s njim.",
+      "Ništa se ne briše. Tim je označen za trajno brisanje, a to brisanje je na čekanju."
+    ],
+    "steps": [
+      "Prebacite se na tim koji želite obrisati.",
+      "Otvorite <strong>Administracija</strong> → <strong>Napredno</strong> i odaberite <strong>Opasna zona</strong>.",
+      "Pritisnite <strong>Obriši tim</strong>, zatim <strong>Da, nastavi</strong>.",
+      "Pročitajte drugo pitanje i pritisnite <strong>Da, obriši tim</strong>. Da biste stali na bilo kojem pitanju, pritisnite <strong>Zadrži tim</strong>."
+    ],
+    "after": [
+      "To može učiniti samo vlasnik ili administrator organizacije prijavljen s UnlikeOtherAI. Administratori samog tima mogu otvoriti <strong>Opasna zona</strong>, ali ne mogu obrisati tim."
+    ]
+  },
+  "archived": {
+    "title": "Nakon što je tim arhiviran",
+    "text": [
+      "Nessie prikazuje <strong>Arhiviranje</strong> i naziv tima dok zaustavlja naplatu. To može potrajati nekoliko minuta. Zatim potvrđuje da je tim arhiviran, da su svi odjavljeni i da je naplata zaustavljena. Pritisnite <strong>Nastavi na prijavu</strong>.",
+      "Ako vidite <strong>Arhiviranje nije potvrđeno</strong>, naplata i pristup možda su još aktivni. Provjerite vezu i pritisnite <strong>Pokušaj ponovno</strong>. <strong>Napusti bez potvrde</strong> vodi vas na prijavu bez te potvrde.",
+      "Ostali timovi i pretplate za cijelu organizaciju nisu zahvaćeni. Već izvršene uplate, stanja i pravni zapisi se čuvaju."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Organizacija",
+        "meaning": "Vaša tvrtka ili grupa. Drži timove, osobe i naplatu."
+      },
+      {
+        "term": "Tim",
+        "meaning": "Zaseban prostor za rad, s vlastitim projektima, razgovorima i agentima."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Dio posla unutar jednog tima."
+      },
+      {
+        "term": "Za cijelu organizaciju",
+        "meaning": "Tim u kojem su svi u organizaciji, uključujući ljude koji se pridruže kasnije."
+      },
+      {
+        "term": "Postavila organizacija, Zaključala organizacija",
+        "meaning": "Na <strong>Nadjačavanja</strong>: odakle vrijednost dolazi i može li je tim promijeniti."
+      }
+    ]
+  }
+}

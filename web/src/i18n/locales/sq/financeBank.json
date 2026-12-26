@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Rakordimi tregon se libri juaj i arkës dhe banka pajtohen. Importoni një pasqyrë, lidhni çdo rresht me një hyrje të regjistruar dhe mbyllni periudhën. Mund të lidhni edhe një bankë për të parë bilancet dhe transaksionet e fundit."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Financat</strong> › <strong>Rakordimi bankar</strong>, me skedat <strong>Rreshtat e pa lidhur</strong>, <strong>Rreshtat e lidhur</strong> dhe <strong>Pasqyrat</strong>.",
+      "Nga një llogari te <strong>Financat</strong> › <strong>Llogaritë</strong>, zgjidhni <strong>Rakordimi bankar</strong>.",
+      "<strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Lidhjet bankare</strong>, ose butonin <strong>Lidhjet bankare</strong> te <strong>Llogaritë</strong> dhe <strong>Rakordimi bankar</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Shtoni llogarinë te <financeCash>libri i arkës</financeCash>. Lidhja, importimi dhe lidhja e një banke kërkojnë rolin <strong>Kontabilisti</strong>; një lexues mund vetëm të shohë. Nëse ekipi juaj ka më shumë se një biznes, këto faqe shfaqin biznesin e parazgjedhur."
+    ]
+  },
+  "connect": {
+    "title": "Lidhni një bankë për të parë bilancet e saj",
+    "text": [
+      "Një lidhje është vetëm për lexim. Ajo nuk shton hyrje në librin tuaj të arkës ose rreshta në një pasqyrë, prandaj ende rakordoni me një skedar të importuar."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Lidhjet bankare</strong>.",
+      "Zgjidhni <strong>Shto lidhjen tënde të parë bankare</strong> ose <strong>Shto lidhje bankare</strong>.",
+      "Përdorni <strong>Kërko shtete ose banka</strong>, ose zgjidhni një shtet ose <strong>Të gjitha bankat</strong>, dhe përzgjidhni bankën tuaj.",
+      "Miratoni qasjen vetëm për lexim në finAPI. Kur kthehini, tabela shfaq <strong>Bankën</strong>, <strong>Llogaritë e lidhura</strong> dhe <strong>Statusin</strong>.",
+      "Hapni lidhjen për të parë transaksionet e fundit, deri në 100 nga 30 ditët e fundit. Zgjidhni <strong>Rifresko të dhënat bankare</strong> për t’i përditësuar ato."
+    ],
+    "after": [
+      "Statuset janë <strong>Po pret pëlqimin e bankës</strong>, <strong>Linku i pëlqimit ka skaduar</strong>, <strong>Po kontrollohet pëlqimi i bankës</strong>, <strong>E lidhur</strong> dhe <strong>Po shkëputet</strong>. Personi që nisi një lidhje mund të përdorë <strong>Vazhdo te banka</strong> ose <strong>Kontrollo lidhjen</strong> për ta përfunduar.",
+      "<strong>Shkëput</strong> ndal qasjen dhe heq nga ekipi juaj bilancet dhe transaksionet e ruajtura. Kjo kërkon një leje të veçantë që roli Kontabilist nuk e përfshin.",
+      "Kur lidhjet bankare nuk janë konfiguruar në instalimin tuaj, Financat thotë se ofruesi nuk është i disponueshëm."
+    ]
+  },
+  "import": {
+    "title": "Importoni një pasqyrë",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> dhe zgjidhni <strong>Importo pasqyrën</strong>.",
+      "Zgjidhni <strong>Llogarinë</strong> dhe shkruani <strong>Datën e mbarimit të pasqyrës</strong> dhe <strong>Bilancin bankar të mbylljes</strong>.",
+      "Shtoni <strong>Skedarin CSV të pasqyrës</strong>, ose zgjidhni <strong>Ngjit CSV në vend të kësaj</strong>. Skedari mund të jetë deri në 512 KB dhe 1.000 rreshta, i ruajtur si UTF-8.",
+      "Zgjidhni <strong>Shqyrto importin</strong>. Çdo rresht shënohet si <strong>Rresht i ri</strong> ose <strong>Tashmë i ruajtur</strong>, dhe gabimet listohen. Korrigjoni skedarin dhe shqyrtojeni sërish nëse duhet.",
+      "Zgjidhni <strong>Importo pasqyrën</strong>. Rreshtat e rinj shfaqen te <strong>Rreshtat e pa lidhur</strong>."
+    ],
+    "after": [
+      "Kolonat janë <code>reference,date,description,amount</code>, me datat si <code>YYYY-MM-DD</code> dhe një pikë dhjetore në shuma. Paratë që hyjnë janë pozitive dhe ato që dalin janë negative.",
+      "Për një periudhë pa aktivitet, ngarkoni një skedar me vetëm titujt e kolonave. Përdorni një datë mbarimi në periudhën e hapur që nuk ka ende pasqyrë për atë llogari, dhe bilancin e mbylljes së pasqyrës së mëparshme, ose bilancin e hapjes së llogarisë për pasqyrën e parë.",
+      "Nëse i njëjti skedar është ruajtur tashmë, zgjidhni <strong>Shiko pasqyrën</strong>."
+    ]
+  },
+  "match": {
+    "title": "Lidhni rreshtat e pasqyrës",
+    "steps": [
+      "Te <strong>Rreshtat e pa lidhur</strong>, hapni një rresht. <strong>Transaksionet e përshtatshme</strong> janë hyrje në të njëjtën llogari me të njëjtën shumë me shenjë.",
+      "Zgjidhni hyrjen dhe zgjidhni <strong>Lidh transaksionin</strong> në dritaren që hapet.",
+      "Nëse një rresht mbulon disa hyrje, si një transferim dhe tarifa e tij, zgjidhni <strong>Kombino transaksionet</strong>. Zgjidhni dy ose më shumë hyrje të pa lidhura që mblidhen saktësisht në rresht.",
+      "Zgjidhni <strong>Lidh transaksionet e zgjedhura</strong> dhe konfirmoni. Rreshti kalon te <strong>Rreshtat e lidhur</strong>."
+    ],
+    "after": [
+      "Nëse asgjë nuk përshtatet, zgjidhni <strong>Hap Transaksionet</strong> dhe regjistroni fillimisht hyrjen. Për të zhbërë një lidhje, hapni rreshtin dhe zgjidhni <strong>Hiq lidhjen</strong>. Në një pasqyrë të mbyllur, së pari duhet ta rihapni."
+    ]
+  },
+  "close": {
+    "title": "Mbyllni një pasqyrë",
+    "steps": [
+      "Hapni skedën <strong>Pasqyrat</strong> dhe zgjidhni pasqyrën. Ajo shfaq <strong>Bilancin e librit</strong>, <strong>Diferencën</strong> dhe çfarë mbetet e pa lidhur.",
+      "Përdorni <strong>Shqyrto rreshtat e pa lidhur</strong> për t’u marrë me çdo gjë që mbetet.",
+      "Kur çdo rresht dhe çdo transaksion deri në datën e mbarimit është i lidhur dhe diferenca është zero, zgjidhni <strong>Mbyll pasqyrën</strong>. Ajo ndryshon nga <strong>E hapur</strong> në <strong>E mbyllur</strong>."
+    ],
+    "after": [
+      "Nëse data e mbarimit ose bilanci i mbylljes është i gabuar, zgjidhni <strong>Korrigjo detajet e pasqyrës</strong> dhe jepni një <strong>Arsyeja</strong>. <strong>Shkarko CSV-në origjinale</strong> ju jep skedarin që importuat."
+    ]
+  },
+  "reopen": {
+    "title": "Rihapni një pasqyrë të mbyllur",
+    "steps": [
+      "Hapni pasqyrën e fundit të mbyllur për llogarinë. Rihapni fillimisht ato që janë më vonë.",
+      "Zgjidhni <strong>Rihap pasqyrën</strong>, jepni një <strong>Arsyeja</strong> dhe konfirmoni. Tani mund të ndryshoni lidhjet dhe hyrjet në atë periudhë.",
+      "Mbylleni sërish pasqyrën kur të përputhet."
+    ],
+    "after": [
+      "<strong>Historia e pasqyrës</strong> ruan çfarë ka ndryshuar."
+    ]
+  },
+  "history": {
+    "title": "Shihni kush ka ndryshuar një lidhje",
+    "steps": [
+      "Hapni rreshtin e pasqyrës.",
+      "Hapni <strong>Historia e lidhjes</strong>. Ajo shfaq <strong>Para</strong> dhe <strong>Pas</strong> për çdo ndryshim, ID-në e përdoruesit dhe kohën.",
+      "Zgjidhni <strong>Shiko transaksionin</strong> për të hapur një hyrje."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Rresht i pasqyrës",
+        "meaning": "Një rresht nga skedari i bankës."
+      },
+      {
+        "term": "I lidhur",
+        "meaning": "Rreshti është i lidhur me një ose më shumë hyrje të librit të arkës."
+      },
+      {
+        "term": "Bilanci i librit",
+        "meaning": "Bilanci që shfaq libri juaj i arkës në datën e mbarimit të pasqyrës."
+      },
+      {
+        "term": "Diferenca",
+        "meaning": "Hendeku midis bilancit bankar të mbylljes dhe bilancit të librit."
+      },
+      {
+        "term": "E mbyllur",
+        "meaning": "Periudha ka përfunduar. Lidhjet e saj janë të kyçura derisa pasqyra të rihapet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Kur një program ose agjent kërkon të ndryshojë një lidhje ose një pasqyrë, një person e miraton: shihni <financeAgents>Xero, agjentët dhe miratimet</financeAgents>."
+    ]
+  }
+}

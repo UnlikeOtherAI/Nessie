@@ -48,7 +48,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "The agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, then its <strong>Access</strong> and <strong>Settings</strong> tabs.",
+      "The agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, then its <strong>About</strong> tab, and <strong>Advanced</strong> → <strong>Access</strong>.",
       "The source: <strong>Docs</strong>, the folder with your list, then <strong>Sharing & settings</strong>.",
       "The channel: <strong>Admin</strong> › <strong>Clients</strong>, then the channel's page.",
       "The result: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>, and the records in <strong>Clients</strong> › <strong>Contacts</strong> and <strong>Businesses</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Open <strong>Docs</strong> and the folder that holds the list and your offer document.",
       "Open <strong>Sharing & settings</strong>. Under <strong>Agents with access</strong>, select the agent and wait until <strong>Saving…</strong> disappears.",
-      "On the agent's <strong>Access</strong> tab, check that the <strong>Knowledge base</strong> and <strong>Spreadsheets</strong> tools are on. Without them the agent cannot open the folder it was given."
+      "Under the agent’s <strong>Advanced</strong> → <strong>Access</strong>, check that the <strong>Knowledge base</strong> and <strong>Spreadsheets</strong> tools are on. Without them the agent cannot open the folder it was given."
     ],
     "after": [
       "Share the one folder the job needs, not a whole space. The agent sees only what you share with it."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Let it research",
     "text": [
-      "On the agent's <strong>Access</strong> tab, search the tools for <strong>web</strong> and switch on <strong>Web Search</strong> and <strong>Web Fetch</strong>. That is enough to read company websites, directories and public business registers."
+      "Under the agent’s <strong>Advanced</strong> → <strong>Access</strong>, search the tools for <strong>web</strong> and switch on <strong>Web Search</strong> and <strong>Web Fetch</strong>. That is enough to read company websites, directories, and public business registers."
     ],
     "after": [
       "A website that needs a login or does not show its content to a simple fetch needs a browser. That is a separate grant from an owner or admin: see <browsers>Agents with browsers</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Let it keep what it finds",
     "steps": [
-      "On the agent's <strong>Access</strong> tab, find the <strong>DeepCRM</strong> section.",
+      "Under the agent’s <strong>Advanced</strong> → <strong>Access</strong>, find the <strong>DeepCRM</strong> section.",
       "Switch on the groups for reading records and for creating and updating records and notes. Leave deleting off.",
       "A tool marked <strong>Off until an owner or admin grants it</strong> needs one of them to switch it on."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages.",
+      "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages. Even for a private job, the approval card explains that the whole team can read the drafts.",
       "The agent's research runs on its model and uses your team's credits, unless its model runs on a computer of yours: see <localModels>AI models on your own computers</localModels>.",
       "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>.",
       "The agent reads the Outbox of its channels in every list, including what was sent, whether it arrived and whether the customer wrote back. For a weekly review of client records, use a private schedule. The owner needs access to the records and must approve the task and where the agent posts the results.",

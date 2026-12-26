@@ -1,0 +1,202 @@
+{
+  "intro": "Folosiți această pagină ca să vedeți cum ajung persoanele și programele în Nessie, să păstrați cheile secrete, să încheiați o sesiune pe care nu o recunoașteți și să verificați ce s-a făcut într-o echipă.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Deschideți <strong>Admin</strong> → <strong>Securitate</strong>.",
+      "Pentru propriile chei, programe și sesiuni, deschideți meniul contului → <strong>Setările dvs.</strong> → <strong>Securitate</strong>."
+    ],
+    "after": [
+      "Toată lumea vede <strong>Cheile de acces</strong>, <strong>Nessie MCP</strong> și <strong>Sesiuni active</strong>. <strong>Autentificare unică</strong>, <strong>Jurnal de audit</strong> și <strong>Partajarea documentelor</strong> sunt pentru persoanele care administrează organizația."
+    ]
+  },
+  "signIn": {
+    "title": "Cum funcționează autentificarea",
+    "text": [
+      "Când Nessie-ul dumneavoastră autentifică persoanele prin UnlikeOtherAI, acel serviciu administrează parola și verificarea în doi pași, iar le schimbați acolo. O instalare fără el își păstrează propriile conturi, cu parolele ținute de Nessie.",
+      "Nessie poate cere un cod din aplicația de autentificare când afișați o cheie salvată. Vedeți <showKey>Afișați sau copiați o cheie</showKey>. Dacă nu vă puteți autentifica, vedeți <problems>Probleme de autentificare</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Verificați autentificarea unică",
+    "text": [
+      "Proprietarii și administratorii pot vedea dacă organizația lor autentifică persoanele prin propriul furnizor de identitate. Conexiunea se configurează și se schimbă în UnlikeOtherAI, nu în Nessie."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Securitate</strong> → <strong>Autentificare unică</strong>.",
+      "Citiți starea fiecărei conexiuni la <strong>Identity providers</strong> și regula de la <strong>Required sign-in</strong>.",
+      "Ca să schimbați oricare dintre ele, proprietarul organizației în UnlikeOtherAI apasă <strong>Manage in UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Autentificarea obligatorie este una dintre trei reguli: persoanele pot folosi în continuare alte metode permise, persoanele cu un domeniu de e-mail verificat al organizației trebuie să folosească autentificarea unică, sau toate persoanele din organizație trebuie s-o folosească. O instalare care nu folosește UnlikeOtherAI nu are autentificare unică a organizației."
+    ]
+  },
+  "sessions": {
+    "title": "Deconectați un dispozitiv",
+    "steps": [
+      "Deschideți <strong>Securitate</strong> și alegeți <strong>Sesiuni active</strong>. Listează dispozitivele conectate la contul dumneavoastră și când a fost activ ultima dată fiecare.",
+      "Găsiți un dispozitiv pe care nu îl folosiți sau nu îl recunoașteți și apăsați <strong>Deconectați-vă</strong>.",
+      "Confirmați <strong>Sign out this device?</strong>. Dispozitivul respectiv se deconectează imediat."
+    ],
+    "after": [
+      "Dispozitivul pe care îl folosiți este marcat <strong>This device</strong>. Ca să vă deconectați de la acesta, folosiți <strong>Deconectați-vă</strong> din meniul contului."
+    ]
+  },
+  "password": {
+    "title": "Schimbați parola",
+    "text": [
+      "Aceasta se aplică instalărilor care își țin propriile conturi. Dacă al dumneavoastră vă autentifică printr-un furnizor de identitate, schimbați parola la acel furnizor."
+    ],
+    "steps": [
+      "Deschideți <strong>Securitate</strong> → <strong>Sesiuni active</strong> și găsiți <strong>Parolă</strong>.",
+      "Introduceți <strong>Current password</strong>, apoi o <strong>New password</strong> de cel puțin 8 caractere și din nou la <strong>Confirm new password</strong>.",
+      "Apăsați <strong>Change password</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Adăugați o cheie",
+    "text": [
+      "O cheie de acces este un secret salvat, cum ar fi un token pentru un serviciu, pe care agenții îl pot folosi fără să-l lipiți dumneavoastră într-o conversație."
+    ],
+    "steps": [
+      "Deschideți <strong>Securitate</strong> → <strong>Cheile de acces</strong> și apăsați <strong>Add a key</strong>.",
+      "Introduceți o <strong>Cheie secretă</strong>, numele secretului: litere mari, cifre și caracterul de subliniere, începând cu o literă. Apoi introduceți <strong>Value</strong>.",
+      "Dacă ajută, adăugați un <strong>User name</strong>, o <strong>Web address</strong> și o <strong>Note</strong>.",
+      "La <strong>Disponibil pentru</strong>, alegeți <strong>Only me</strong>, <strong>Un proiect</strong>, <strong>Această echipă</strong> sau <strong>The whole organisation</strong>.",
+      "Apăsați <strong>Save secret</strong>."
+    ],
+    "after": [
+      "Doar un proprietar sau administrator al organizației poate salva o cheie pentru un proiect, o echipă sau organizație. Cheia oricui altcuiva se salvează ca fiind a lui.",
+      "Ca să afișați, copiați sau editați o cheie, vedeți <showKey>Afișați sau copiați o cheie</showKey> și <editKey>Editați o cheie</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Aflați ce cheie se folosește",
+    "text": [
+      "Aceeași cheie secretă poate fi salvată pe mai multe niveluri. Ordinea este organizația, echipa, proiectul, apoi cheia proprie. Cea mai specifică are prioritate.",
+      "Ca să opriți asta, un proprietar sau administrator pornește <strong>Prevent overrides</strong> când salvează o cheie comună. Atunci cheia mai largă are prioritate, iar o cheie nouă cu același nume nu mai poate fi adăugată sub ea."
+    ],
+    "items": [
+      "<strong>De unde vine</strong> arată <strong>Effective</strong> pentru cheia folosită și <strong>Locked</strong> pentru una care previne suprascrierea.",
+      "O cheie estompată nu este cea folosită. Coloana spune ce o suprascrie sau o blochează."
+    ]
+  },
+  "revoke": {
+    "title": "Revocați o cheie",
+    "steps": [
+      "Găsiți cheia la <strong>Cheile de acces</strong> și apăsați <strong>Revoke</strong>.",
+      "Confirmați <strong>Revoke this key?</strong> cu <strong>Revoke secret</strong>. Cheia nu mai funcționează peste tot unde era folosită."
+    ],
+    "after": [
+      "Vă puteți revoca propriile chei. Proprietarii și administratorii organizației pot revoca cheile comune. Porniți <strong>Show revoked</strong> ca să vedeți cheile revocate și expirate."
+    ]
+  },
+  "programs": {
+    "title": "Gestionați programele conectate ca dumneavoastră",
+    "text": [
+      "Un program precum ChatGPT, Claude sau un agent de programare se poate autentifica ca dumneavoastră prin Nessie MCP. Lucrează cu accesul dumneavoastră. Vedeți <connect>Conectați agentul la Nessie</connect>."
+    ],
+    "steps": [
+      "Deschideți <strong>Securitate</strong> → <strong>Nessie MCP</strong>.",
+      "Citiți <strong>Programe conectate ca dvs.</strong>: fiecare program, dacă este <strong>Activă</strong>, <strong>Expirat</strong> sau <strong>Revocat</strong> și când expiră.",
+      "Apăsați un program ca să vedeți ce poate face, ce echipe și ce cutii poștale poate atinge și când a fost folosit ultima dată.",
+      "Ca să îi încheiați accesul, apăsați <strong>Revocă</strong>."
+    ],
+    "after": [
+      "Accesul durează până la data afișată sau până când este revocat ori rămâne 90 de zile nefolosit.",
+      "Ca să asociați un agent din linia de comandă, apăsați <strong>Asociază un agent</strong>, introduceți <strong>Codul de asociere</strong> afișat de instrument, citiți ce va putea face și apăsați <strong>Allow</strong>. Permiteți doar dacă tocmai ați rulat singur acel instrument."
+    ]
+  },
+  "codingSessions": {
+    "title": "Lăsați un program să pornească sesiuni de programare",
+    "text": [
+      "Aceasta este oferită pentru programul dvs. activ care are permisiunea <strong>Controlează lucrul la cod</strong>."
+    ],
+    "steps": [
+      "Deschideți programul din <strong>Programe conectate ca dvs.</strong>.",
+      "Sub <strong>Pornește sesiuni de programare</strong>, alegeți un <strong>mediu T3</strong> și un <strong>agent Nessie</strong>.",
+      "Apăsați <strong>Allow starts</strong>. Ca să o retrageți mai târziu, apăsați <strong>Revocă</strong> în acea secțiune."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Controlați programele asociate pentru organizație",
+    "text": [
+      "Administratorii organizației văd <strong>Agenți asociați ai organizației</strong> pe fila <strong>Nessie MCP</strong> din Admin. Fiecare intrare arată cine <strong>Lucrează ca</strong> și poate fi revocată.",
+      "Dezactivarea opțiunii <strong>Allow agent pairing</strong> oprește aprobarea programelor noi. Programele deja asociate nu pot acționa nici ele în echipele organizației cât timp opțiunea este dezactivată."
+    ]
+  },
+  "audit": {
+    "title": "Căutați în jurnalul de audit",
+    "text": [
+      "Proprietarii și administratorii pot vedea cine ce a făcut. Jurnalul arată echipa în care lucrați, împreună cu înregistrările despre organizația în ansamblu. Ca să vedeți o altă echipă, comutați pe ea."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Securitate</strong> → <strong>Jurnal de audit</strong>.",
+      "Restrângeți lista cu <strong>Cine</strong>, <strong>Ce</strong>, <strong>Unde</strong>, <strong>De la</strong> și <strong>Către</strong> și alegeți <strong>Toate</strong>, <strong>Reușite</strong>, <strong>Refuzate</strong> sau <strong>Eșuat</strong>.",
+      "Apăsați o înregistrare ca s-o deschideți. <strong>Șterge filtrele</strong> arată din nou tot."
+    ],
+    "after": [
+      "<strong>Cine</strong> listează până la cele mai active 100 de persoane și programe."
+    ]
+  },
+  "entry": {
+    "title": "Citiți o înregistrare de audit",
+    "items": [
+      "<strong>Ce s-a întâmplat</strong>: când, cine, ce, rezultatul și motivul, precum și înregistrarea, echipa, proiectul sau conversația implicate.",
+      "<strong>Detalii</strong>: orice altceva consemnat împreună cu acțiunea.",
+      "<strong>Înregistrarea</strong>: codul acțiunii, autorul, cererea, adresa IP, browserul sau aplicația și numărul înregistrării.",
+      "<strong>Legate</strong>: alte înregistrări ale aceleiași persoane sau pentru aceeași acțiune."
+    ]
+  },
+  "verify": {
+    "title": "Verificați și exportați jurnalul de audit",
+    "steps": [
+      "Apăsați <strong>Verifică integritatea</strong>. Se verifică fiecare înregistrare a organizației față de cea dinaintea ei.",
+      "Citiți rezultatul. Acesta spune că toate înregistrările au fost verificate, câte înregistrări mai vechi există dinaintea verificării și nu pot fi verificate sau unde traseul nu se potrivește. Apăsați <strong>Deschide înregistrarea</strong> ca s-o vedeți.",
+      "Ca să faceți o copie, setați filtrele și apăsați <strong>Exportă</strong>. Primiți un fișier CSV cu fiecare înregistrare care se potrivește sau cu toate, dacă nu este setat niciun filtru."
+    ],
+    "after": [
+      "Un traseu care nu se potrivește înseamnă că o înregistrare a fost modificată, ștearsă, adăugată sau mutată. Fiecare export este el însuși consemnat în jurnal."
+    ]
+  },
+  "sharing": {
+    "title": "Controlați partajarea documentelor prin link",
+    "text": [
+      "Un link îi permite cuiva să deschidă un document fără să se conecteze. Este permis, dacă nu îl dezactivați. Ca să partajați un document, vedeți <shareDocument>Partajați un document prin link</shareDocument>."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Securitate</strong> → <strong>Partajarea documentelor</strong>.",
+      "Pentru organizație, setați <strong>Permite partajarea prin link</strong>. Echipele urmează această setare, dacă nu aleg altfel. Activați <strong>Același pentru fiecare echipă</strong> ca să le împiedicați să aleagă.",
+      "Pentru echipa în care lucrați, setați <strong>Permite partajarea prin link în</strong> acea echipă.",
+      "Verificați lista celor partajate prin link. Apăsați <strong>Oprește partajarea</strong> ca să încheiați un link pentru toată lumea."
+    ],
+    "after": [
+      "Cât timp partajarea este oprită, linkurile existente nu se deschid."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Sesiune",
+        "meaning": "Un dispozitiv sau un browser conectat."
+      },
+      {
+        "term": "Cheie de acces",
+        "meaning": "Un secret salvat pe care Nessie și agenții săi îl pot folosi."
+      },
+      {
+        "term": "Cheie secretă",
+        "meaning": "Numele unei chei de acces, folosit ca să se decidă care câștigă."
+      },
+      {
+        "term": "Program asociat",
+        "meaning": "Un program pe care l-ați permis să lucreze în Nessie în locul dvs."
+      },
+      {
+        "term": "Refuzat",
+        "meaning": "În jurnalul de audit: s-a încercat ceva și nu a fost permis."
+      }
+    ]
+  }
+}

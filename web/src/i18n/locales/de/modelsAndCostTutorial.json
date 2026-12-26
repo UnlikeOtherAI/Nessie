@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie legen fest, was KI bei Juniper Studio kostet. Juniper Studio ist ein erfundenes Designstudio. Am Ende sind die beiden teuersten Modellstufen nur für Admins offen, ein Agent läuft auf einer Stufe, die Sie gewählt haben, Sie wissen, was die Ausgaben begrenzt, und Sie wissen, wo Sie nachsehen, was verbraucht wurde.",
+      "Nessie hat kein Budget, das die Arbeit bei einem von Ihnen festgelegten Betrag stoppt. Credits werden im Voraus bezahlt. Arbeit, die Credits braucht, pausiert, wenn sie aufgebraucht sind."
+    ],
+    "items": [
+      "Sie besitzen die Organisation oder sind einer ihrer Admins, und Sie verwalten ihre Abrechnung. Siehe <whoBills>Wer die Abrechnung sehen kann</whoBills>.",
+      "Die Abrechnung ist für die Organisation eingerichtet. Siehe <setUp>Abrechnung einrichten</setUp>.",
+      "Ein Agent, auf dem Sie eine Stufe ausprobieren. Siehe <firstAgent>Ersten Agenten anlegen und ihm eine Aufgabe geben</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Die Kosten der Stufen vergleichen",
+    "steps": [
+      "Wählen Sie in der linken Leiste <strong>Admin</strong> und dann <strong>KI-Modelle</strong>. Suchen Sie <strong>Stufen, aus denen die Leute wählen</strong>. Dort stehen die Stufen von <strong>Niedrig</strong> bis <strong>Ultra</strong>.",
+      "Lesen Sie die Zeile jeder Reihe, die zeigt, wie viele Antworten oder längere Aufgaben eine Anzahl Credits kauft. Eine höhere Stufe kauft davon weniger."
+    ],
+    "after": [
+      "Die Zahlen sind Schätzungen aus den aktuellen Modellpreisen, kein Angebot. Eine Stufe mit der Angabe <strong>Hier nicht angeboten.</strong> kann nicht gewählt werden. Sie können sie unten ignorieren."
+    ]
+  },
+  "limit": {
+    "title": "2. Die teuren Stufen Admins vorbehalten",
+    "steps": [
+      "Wählen Sie am Ende der Zeile <strong>Max</strong>, unter <strong>Organisation</strong>, die Option <strong>Nur Admins</strong>.",
+      "Tun Sie dasselbe in der Zeile <strong>Ultra</strong>. Jede Änderung wird gespeichert, sobald Sie sie wählen."
+    ],
+    "after": [
+      "Jetzt können nur noch Admins <strong>Max</strong> oder <strong>Ultra</strong> für einen Agenten wählen. Wer vorher mit einem Agenten sprechen konnte, kann es weiterhin."
+    ]
+  },
+  "agent": {
+    "title": "3. Eine Stufe für einen Agenten wählen",
+    "steps": [
+      "Wählen Sie <strong>Admin</strong>, dann <strong>Agenten</strong>, und tippen Sie auf Ihren Agenten. Er öffnet sich auf dem Reiter <strong>Über</strong>.",
+      "Wählen Sie unter <strong>Modell</strong> die Option <strong>Mittel</strong>, die für die meisten Aufgaben passt. Die Wahl wird gespeichert, und der Agent nutzt sie ab seinem nächsten Lauf."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Festlegen, was die Ausgaben begrenzt",
+    "steps": [
+      "Wählen Sie <strong>Admin</strong>, dann <strong>Nutzung + Abrechnung</strong>. <strong>Guthaben und Abrechnung</strong> öffnet sich. Lesen Sie <strong>Credit-Guthaben</strong>: Das ist, was die Arbeit nutzen kann, bevor sie pausiert.",
+      "Lesen Sie die Zeile unter <strong>Credits kaufen</strong> und <strong>Automatische Aufladung</strong>. Sie zeigt, ob die automatische Aufladung an ist. Lassen Sie sie aus, damit nichts ohne Sie Credits hinzufügt."
+    ],
+    "after": [
+      "Wenn Sie die automatische Aufladung später einschalten, nennt jede Option, die Sie wählen können, den höchsten Betrag, den sie in einem Monat hinzufügt."
+    ]
+  },
+  "usage": {
+    "title": "5. Herausfinden, was verbraucht wurde",
+    "steps": [
+      "Lesen Sie unter <strong>Guthaben und Abrechnung</strong> die <strong>Bisherigen Kosten</strong> für den Zeitraum.",
+      "Drücken Sie <strong>Rechnungszeiträume anzeigen</strong> und dann bei einem Monat <strong>Zeitraum anzeigen</strong>. <strong>Nutzungsgebühren</strong> listet auf, was Credits verbraucht hat."
+    ],
+    "after": [
+      "Eine neue Organisation hat vielleicht noch keinen Zeitraum. Die Seite zeigt dann <strong>Noch keine Rechnungszeiträume verfügbar.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Auf <strong>KI-Modelle</strong> zeigen die Reihen <strong>Max</strong> und <strong>Ultra</strong> <strong>Nur Admins</strong>. Das <strong>Modell</strong> Ihres Agenten zeigt <strong>Mittel</strong>."
+    ],
+    "items": [
+      "Sie können nicht ändern, wer eine Stufe wählen darf. Nur Organisations-Eigentümer und Admins können die Spalte <strong>Organisation</strong> setzen. Siehe <access>Wer eine Stufe wählen kann</access>.",
+      "<strong>Credits kaufen</strong> und <strong>Automatische Aufladung</strong> lassen sich nicht drücken, oder die Seite wird Ihnen nicht angezeigt. Fragen Sie die Person, die die Abrechnung verwaltet. Siehe <whoBills>Wer die Abrechnung sehen kann</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<budgets>Credit-Budgets</budgets> erklärt, was ein älteres Budget anzeigt und warum es die Arbeit nicht stoppt.",
+      "<topUp>Credits kaufen oder die automatische Aufladung einrichten</topUp>.",
+      "<levels>Modellstufen</levels> und <thinking>Denken</thinking> erklären, was jede Wahl ändert.",
+      "<ownModel>Einen Agenten auf einem Modell auf Ihrem eigenen Computer laufen lassen</ownModel>. Das verbraucht keine Credits Ihrer Organisation."
+    ]
+  }
+}

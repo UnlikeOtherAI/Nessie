@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "A cosa serve la gestione paghe",
+    "text": [
+      "La gestione paghe registra chi paghi e a quali condizioni, prepara ogni elaborazione, la fa verificare e approvare, ed emette le buste paga. Paghi dalla tua banca e presenti le dichiarazioni da solo o tramite il tuo fornitore di servizi paghe; Nessie non fa né l’una né l’altra cosa."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "Nel tuo team, apri <strong>Finanze</strong>. Scegli <strong>Paghe</strong> per le elaborazioni, <strong>Personale a libro paga</strong> per le persone e i contratti, e <strong>Ore e assenze</strong> per ore e permessi.",
+      "Le tue buste paga, i tuoi dati e le tue ore sono in <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong>.",
+      "Datori di lavoro, reparti, regole di approvazione e ruoli delle paghe sono in <strong>Impostazioni finanziarie</strong>, che apri dal menu Finanze o sotto <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Accetta i termini Finanze e controlla che Finanze sia aperta per te: vedi <finance>Finanze: inizia qui</finance>. Chi vede Finanze nel menu non ha comunque accesso agli stipendi finché non ha un ruolo delle paghe."
+    ]
+  },
+  "setup": {
+    "title": "Datori di lavoro e reparti",
+    "text": [
+      "Ti serve il ruolo <strong>Configurazione paghe</strong>. Ogni datore di lavoro è un’azienda che paga le persone."
+    ],
+    "steps": [
+      "Apri <strong>Impostazioni finanziarie</strong> › <strong>Datori di lavoro e reparti</strong> e scegli <strong>Aggiungi datore di lavoro</strong>.",
+      "Scegli il <strong>Paese</strong> (uno dei 27 paesi UE o il Regno Unito), poi <strong>Continua</strong>. Il paese di un datore di lavoro non può cambiare in seguito; aggiungine un altro.",
+      "Inserisci la <strong>Denominazione legale</strong>, la <strong>Registrazione del datore di lavoro</strong> e il <strong>Fornitore del servizio paghe</strong>, poi scegli <strong>Continua</strong>.",
+      "Imposta la <strong>Frequenza di pagamento</strong> (mensile o settimanale), il giorno di paga, cosa succede <strong>Se il pagamento cade nel fine settimana</strong> e la data in <strong>Valido dal</strong>, poi scegli <strong>Salva</strong>.",
+      "Apri di nuovo il datore di lavoro per aggiungere i reparti: inserisci un <strong>Nome</strong> e un <strong>Codice di costo</strong> e scegli <strong>Aggiungi reparto</strong>. Se elimini un reparto che ha delle persone, ti viene chiesto dove spostarle."
+    ],
+    "after": [
+      "In <strong>Impostazioni finanziarie</strong> › <strong>Paghe</strong>, attiva o disattiva <strong>Deve approvare una seconda persona</strong>, imposta <strong>Variazione rispetto alla volta precedente (%)</strong> e salva le <strong>Voci ricorrenti</strong> (competenze, detrazioni o costi del datore di lavoro che aggiungi alle elaborazioni per nome). Ogni elaborazione conserva la regola di approvazione con cui è iniziata."
+    ]
+  },
+  "roles": {
+    "title": "Ruoli",
+    "text": [
+      "I ruoli delle paghe sono separati dai ruoli della cassa. Per assegnarne uno, apri <strong>Impostazioni finanziarie</strong> › <strong>Accesso</strong>, trova <strong>Ruoli per le paghe</strong>, scegli un <strong>Membro del team</strong>, spunta i ruoli e scegli <strong>Salva ruolo</strong>. Per un approvatore, scegli anche i reparti di cui si occupa, oppure <strong>Tutti i reparti, incluse le persone senza reparto</strong>. Per rimuovere un ruolo, togli la spunta e salva.",
+      "Un amministratore del team a cui è stata delegata la gestione delle paghe, o un amministratore della piattaforma, può assegnare i ruoli. Dare un ruolo sulle paghe può permettere a quella persona di vedere quanto guadagnano gli altri."
+    ],
+    "terms": [
+      {
+        "term": "Responsabile paghe",
+        "meaning": "Prepara le paghe: persone, contratti ed elaborazioni."
+      },
+      {
+        "term": "Approvatore paghe",
+        "meaning": "Verifica e approva le elaborazioni dei reparti che gli sono assegnati."
+      },
+      {
+        "term": "Configurazione paghe",
+        "meaning": "Configura datori di lavoro, reparti, regole di approvazione e voci ricorrenti."
+      },
+      {
+        "term": "Commercialista (sola lettura)",
+        "meaning": "Legge i registri delle paghe senza modificarli."
+      }
+    ],
+    "after": [
+      "Una persona può avere più ruoli. Scaricare le carte di lavoro richiede un proprio permesso di esportazione."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Se sei l’unico amministratore",
+    "text": [
+      "Se sei l’unico proprietario o amministratore del team, puoi assegnarti i ruoli delle paghe."
+    ],
+    "steps": [
+      "Apri <strong>Impostazioni finanziarie</strong> › <strong>Accesso</strong> e, sotto <strong>Ruoli per le paghe</strong>, scegli <strong>Te stesso</strong> come membro del team.",
+      "Spunta <strong>Responsabile paghe</strong> per preparare le elaborazioni e <strong>Configurazione paghe</strong> per configurare i datori di lavoro. Per approvare le tue elaborazioni, spunta anche <strong>Approvatore paghe</strong>.",
+      "Scegli <strong>Salva ruolo</strong>.",
+      "Prima di avviare la prima elaborazione, apri <strong>Impostazioni finanziarie</strong> › <strong>Paghe</strong> e disattiva <strong>Deve approvare una seconda persona</strong>."
+    ],
+    "after": [
+      "Con questa impostazione attiva, chi ha preparato un’elaborazione non può approvarla. Cambiare l’impostazione non modifica le elaborazioni già esistenti."
+    ]
+  },
+  "people": {
+    "title": "Aggiungi le persone che paghi",
+    "steps": [
+      "In <strong>Finanze</strong>, apri <strong>Personale a libro paga</strong> e scegli <strong>Aggiungi una persona</strong>.",
+      "Scegli il datore di lavoro, inserisci la <strong>Matricola</strong> e il <strong>Nome in busta paga</strong>, e se vuoi usa <strong>Collega un membro del team (facoltativo)</strong> così può accedere e vedere i propri dati. Scegli <strong>Aggiungi una persona</strong>.",
+      "Nella pagina della persona, scegli <strong>Modifica retribuzione o contratto</strong>. Inserisci la data di decorrenza delle condizioni, la qualifica, il paese, la valuta, la <strong>Frequenza della paga</strong>, la <strong>Paga base per periodo</strong> e un motivo, poi scegli <strong>Salva condizioni contrattuali</strong>."
+    ],
+    "after": [
+      "Per correggere in seguito il nome in busta paga, scegli <strong>Modifica il nome in busta paga</strong> e indica un motivo. Le buste paga già emesse mantengono il nome con cui sono state emesse.",
+      "Un membro collegato può vedere le buste paga finalizzate mentre è collegato. <strong>Cambia membro del team</strong> modifica il collegamento, e rimuoverlo termina il suo accesso."
+    ]
+  },
+  "payRuns": {
+    "title": "Elaborare le paghe",
+    "steps": [
+      "In <strong>Paghe</strong>, scegli <strong>Avvia un’elaborazione</strong> e seleziona il datore di lavoro. Controlla le date settimanali o mensili proposte, modifica il periodo e il <strong>Giorno di paga</strong> se serve, e scegli la valuta. Per le paghe nel Regno Unito, controlla anche la <strong>Data di pagamento ai fini fiscali nel Regno Unito</strong>, usata per il PAYE.",
+      "Apri ogni persona e registra la sua paga. Scegli <strong>Inserisci importi a mano</strong> e indica da dove vengono i dati, usa <strong>Calcola la paga</strong> dove Nessie può calcolarla, oppure importa gli importi da un file. Per usare una voce ricorrente, scegli <strong>Aggiungi una voce ricorrente</strong> e inserisci il suo importo.",
+      "Apri <strong>Che cosa è cambiato</strong> per confrontare la paga ricevuta con l’ultima elaborazione conclusa per lo stesso datore di lavoro e la stessa valuta, e <strong>Totali</strong> per i subtotali per reparto. Vedi solo le persone e i totali a cui hai accesso.",
+      "Prima dell’approvazione, includi tutti quelli che ne hanno diritto oppure escludili con un motivo: <strong>Nessuna retribuzione dovuta per questo periodo</strong> o <strong>Il pagamento avverrà in seguito</strong>, più una nota.",
+      "Scegli <strong>Approva le paghe</strong> e conferma di aver controllato gli importi.",
+      "Scegli <strong>Concludi ed emetti i cedolini</strong>. Questo blocca i dati e emette le buste paga."
+    ],
+    "after": [
+      "La scheda <strong>Richiede attenzione</strong> nella pagina Paghe elenca le elaborazioni in attesa della tua approvazione, quelle approvate pronte per essere concluse e le persone che hanno bisogno di dettagli.",
+      "Per la retribuzione differita, apri il seguito del periodo originale da <strong>Richiede attenzione</strong>. Se una busta paga copre già date che si sovrappongono, verificala e poi scegli <strong>Inserisci la retribuzione residua</strong> oppure <strong>Conferma che i cedolini coprono tutta la retribuzione</strong>, e registra il motivo."
+    ]
+  },
+  "time": {
+    "title": "Registra ore e assenze",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Ore e assenze</strong> e seleziona il <strong>Periodo di paga</strong> e una persona.",
+      "Inserisci le ore normali, le eventuali ore extra o un’assenza per ogni giorno e scegli <strong>Salva giornata</strong>. Imposta le tariffe orarie con <strong>Tariffe orarie e presenze</strong> nel contratto della persona.",
+      "Controlla le voci e scegli <strong>Approva le ore per la busta paga</strong>."
+    ],
+    "after": [
+      "Per registrare il tuo tempo, apri <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong> › <strong>Ore e assenze</strong> e scegli <strong>Conferma le mie ore</strong> quando sono complete. La scheda compare quando c’è un periodo di paga per te.",
+      "Un periodo di paga già usato da un’elaborazione è bloccato.",
+      "Per caricare le ore da un file, scegli <strong>Importa ore</strong>, poi segui <import>i passaggi di importazione qui sotto</import>. Abbina matricola, data e ore, e dai a ogni colonna di ore extra il nome della tariffa concordata."
+    ]
+  },
+  "import": {
+    "title": "Importa persone, ore o importi della paga",
+    "text": [
+      "Incolla celle oppure scegli un file CSV, TSV o XLSX con un solo foglio, in UTF-8, con intestazioni di colonna. Un file può contenere fino a 200 righe, 32 colonne e 256 KiB. Salva prima le formule come valori."
+    ],
+    "steps": [
+      "Per persone e contratti, apri <strong>Personale a libro paga</strong> e scegli <strong>Importa personale</strong>. Per i dati del tuo fornitore di servizi paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>.",
+      "Scegli il file o incolla le celle, poi scegli <strong>Abbina colonne</strong> e indica cosa contiene ogni colonna.",
+      "Scegli <strong>Verifica</strong>, correggi o salta le righe che Nessie segnala, e scegli <strong>Importa</strong>. Per una riga che crea una nuova persona, puoi collegare un membro del team attuale."
+    ],
+    "after": [
+      "<strong>Importazioni precedenti</strong> conserva i file originali. Puoi annullare un’importazione di persone finché nulla usa i suoi record. La cronologia di un’elaborazione elenca le sue importazioni di importi e ore; scegli <strong>Annulla questa importazione</strong> finché le voci importate sono invariate e l’elaborazione è ancora in bozza."
+    ]
+  },
+  "corrections": {
+    "title": "Correggi un errore",
+    "text": [
+      "Scegli in base a cosa era sbagliato: le condizioni del contratto, oppure gli importi di un’elaborazione conclusa."
+    ],
+    "steps": [
+      "Per condizioni sbagliate, apri la persona sotto <strong>Personale a libro paga</strong> e scegli <strong>Correggi un errore</strong>. Seleziona la versione, inserisci i dati corretti e indica un motivo. Nessie elenca le elaborazioni bloccate che hanno usato le vecchie condizioni; per un’elaborazione conclusa, scegli <strong>Prepara la correzione</strong>.",
+      "Per importi sbagliati, apri l’elaborazione conclusa, scegli <strong>Correggi questa elaborazione</strong>, indica un motivo e scegli <strong>Crea la rettifica</strong>.",
+      "Nella bozza della rettifica, inserisci solo la differenza, con un importo negativo per ridurre una riga, poi approvala e concludila come una qualsiasi elaborazione."
+    ],
+    "after": [
+      "Le buste paga originali restano come emesse. Scegli <strong>È cambiato a partire da una data</strong> invece di <strong>Correggi un errore</strong> quando le condizioni sono cambiate e non erano sbagliate."
+    ]
+  },
+  "payments": {
+    "title": "Registra chi è stato pagato",
+    "text": [
+      "Paga prima dalla tua banca. Nessie non invia denaro."
+    ],
+    "steps": [
+      "Apri l’elaborazione conclusa e la scheda <strong>Pagamenti</strong>. Scegli <strong>Scarica l’elenco dei pagamenti</strong> se ti serve per la banca.",
+      "Scegli <strong>Contrassegna come pagato</strong> e togli la spunta a chi devi ancora pagare.",
+      "Inserisci la data, un’etichetta per il conto che hai usato e un riferimento del pagamento se ce l’hai, poi scegli <strong>Salva il pagamento</strong>. Non inserire numeri di conto completi in questi campi."
+    ],
+    "after": [
+      "Per annullare una registrazione, scegli <strong>Annulla la registrazione</strong> e indica un motivo. L’originale resta in <strong>Storico dei pagamenti</strong>. La data di pagamento usa il fuso orario dei report del libro Finanze, che è UTC finché non viene impostato. Le imposte e i contributi dovuti alle autorità non sono registrati qui."
+    ]
+  },
+  "payslips": {
+    "title": "Trova le tue buste paga",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong> › <strong>Buste paga</strong>.",
+      "Sotto <strong>Conferma la tua identità</strong>, scegli <strong>Invia un codice</strong> e inserisci il codice a sei cifre del tuo servizio di accesso, più il codice del tuo autenticatore se richiesto.",
+      "Apri un periodo di paga per vedere la busta paga, oppure scegli <strong>Scarica la busta paga</strong>."
+    ],
+    "after": [
+      "La scheda compare quando hai buste paga emesse collegate al tuo accesso. Il personale delle paghe può aprire le buste paga di altri da un’elaborazione conclusa; quelle proprie le apri qui."
+    ]
+  },
+  "myDetails": {
+    "title": "Controlla i tuoi dati di paga",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong> › <strong>I miei dati</strong> e conferma la tua identità.",
+      "Per segnalare una modifica, scegli <strong>Segnala una modifica all’ufficio paghe</strong>, seleziona <strong>Nome in busta paga</strong>, <strong>Imposte o assicurazione</strong> oppure <strong>Altro</strong>, scrivi come dovrebbe essere e aggiungi una data se la conosci, poi scegli <strong>Invia all’ufficio paghe</strong>.",
+      "Segui l’esito sotto <strong>Richieste di modifica</strong>. Puoi <strong>Ritirare</strong> una richiesta finché è in attesa."
+    ],
+    "after": [
+      "Solo il tuo ufficio paghe può leggere la richiesta. Per cambi di conto bancario o di indirizzo, contatta l’ufficio paghe attraverso il tuo solito canale sicuro. Il personale delle paghe esamina le richieste sotto <strong>Personale a libro paga</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Cosa calcola Nessie per ogni paese",
+    "text": [
+      "Puoi sempre inserire i dati del tuo fornitore di servizi paghe. Nessie ha anche regole di calcolo per tutti i 27 paesi UE e per il Regno Unito, ma ciascuna copre un caso ristretto e comune per il 2026 (l’anno fiscale 2026–27 nel Regno Unito). Il fatto che un paese sia in elenco non significa che il tuo dipendente vi rientri.",
+      "Un calcolo richiede un mese di calendario intero, oppure una settimana intera per Irlanda e Regno Unito, e una paga base che sia tutta la retribuzione lorda in contanti per quel pagamento. Diversi paesi richiedono inoltre che il giorno di paga cada nel mese lavorato. Le regole del Regno Unito accettano la paga ordinaria settimanale o mensile per le persone che non sono amministratori, ed escludono pensioni, prestiti e pagamenti irregolari. Quelle della Germania coprono la Baviera, la classe fiscale I e un solo ente assicurativo sanitario."
+    ],
+    "steps": [
+      "Nella pagina della persona, apri <strong>Dati fiscali e previdenziali</strong>, rispondi alle domande per il suo paese, indica da dove provengono le informazioni e scegli <strong>Salva dati</strong>.",
+      "In un’elaborazione in bozza, apri la persona e scegli <strong>Anteprima del calcolo</strong> sotto <strong>Calcola la paga</strong>.",
+      "Controlla gli importi e scegli <strong>Usa questi importi</strong>. Se Nessie non riesce a calcolare, indica il motivo o elenca ciò che manca; inserisci a mano i dati del fornitore."
+    ],
+    "after": [
+      "Controlla gli importi calcolati prima di approvarli. Alcune regole si applicano solo a una parte del 2026. Il calcolo non è disponibile in un’elaborazione di rettifica. Nessun invio di dichiarazioni né pagamento alle autorità fiscali viene fatto da Nessie."
+    ]
+  },
+  "papers": {
+    "title": "Dai al tuo commercialista le carte di lavoro",
+    "text": [
+      "Un responsabile delle paghe o un commercialista con accesso illimitato all’esportazione delle paghe può usare <strong>Scarica per il commercialista</strong> o <strong>Scarica lo ZIP del periodo paga</strong> su un’elaborazione conclusa. Se il download include la tua paga, prima confermi la tua identità. Per un intero mese, usa <strong>Scarica i documenti delle paghe</strong> nella pagina di chiusura mensile: vedi <ledger>Libro mastro, report e chiusura mensile</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Bozza",
+        "meaning": "L’elaborazione è in preparazione e i suoi importi possono cambiare."
+      },
+      {
+        "term": "Approvato",
+        "meaning": "Un approvatore ha firmato l’elaborazione; è in attesa di essere conclusa."
+      },
+      {
+        "term": "Conclusa",
+        "meaning": "Le buste paga sono emesse e gli importi sono bloccati."
+      },
+      {
+        "term": "Dati mancanti",
+        "meaning": "Alla persona mancano condizioni o importi."
+      },
+      {
+        "term": "Inserito a mano",
+        "meaning": "Una persona ha digitato gli importi."
+      },
+      {
+        "term": "Calcolato da Nessie",
+        "meaning": "Nessie ha calcolato gli importi dalle regole del paese."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "La gestione paghe appartiene al team selezionato. Ogni team ha i propri datori di lavoro, persone ed elaborazioni.",
+      "Nessie non sposta denaro, non invia dichiarazioni e non presenta nulla alle autorità.",
+      "Conservare i registri delle paghe per il tempo richiesto dalla legge è una tua responsabilità; chiedi al tuo commercialista quanto a lungo."
+    ]
+  }
+}

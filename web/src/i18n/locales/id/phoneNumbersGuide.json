@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Bisnis Anda dapat memiliki nomor telepon sendiri di Nessie untuk SMS, panggilan, atau keduanya. SMS dari pelanggan dapat masuk ke kotak masuk Klien atau dikirim ke agen, dan agen dapat menjawab panggilan."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> › <strong>Nomor telepon</strong> memiliki tiga tab: <strong>Nomor</strong>, <strong>Aplikasi</strong> dan <strong>Panggilan</strong>, dengan <strong>Tambahkan nomor</strong> di bagian atas. Ini untuk pemilik dan admin organisasi.",
+      "<strong>Admin</strong> › <strong>Tim</strong> › tim Anda › <strong>Nomor telepon</strong> mencantumkan nomor tim yang Anda pilih dan siapa yang menjawab setiap nomor.",
+      "Panggilan yang Anda ikuti ada di <strong>Panggilan saya</strong> di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
+      "Untuk membaca dan membalas SMS di Klien, tambahkan nomor itu sebagai saluran. Lihat <channels>Saluran pelanggan</channels>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Orang yang menambahkan nomor harus menjadi pemilik atau admin organisasi.",
+      "Server Nessie Anda memerlukan koneksinya ke penyedia SMS. Jika belum ada, layar akan menyatakannya, dan siapa pun yang mengelola server dapat menyiapkannya.",
+      "Siapkan nama hukum, nomor registrasi dan alamat bisnis yang akan memiliki nomor itu, serta dokumen yang diminta negara tersebut.",
+      "SMS dan panggilan pada nomor tim dibayar dari kredit prabayar tim. Lihat <billing>Kredit dan penagihan</billing>."
+    ]
+  },
+  "add": {
+    "title": "Tambahkan nomor",
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Nomor telepon</strong> dan tekan <strong>Tambahkan nomor</strong>.",
+      "Pilih negara di bawah <strong>Dari mana nomornya seharusnya?</strong> Negara yang memerlukan alamat lokal, atau yang aturannya belum dikonfirmasi, muncul saat Anda menyalakan <strong>Tampilkan semua negara</strong>. Jika sebuah bisnis pernah mengajukan permohonan, Anda dapat memilihnya di bawah <strong>Bisnis resmi</strong>.",
+      "Jika negara menawarkan pilihan, pilih panggilan, SMS atau keduanya, lalu <strong>Jenis nomor</strong>: <strong>Seluler</strong>, <strong>Lokal</strong>, <strong>Nasional</strong> atau <strong>Bebas pulsa</strong>. <strong>Pratinjau nomor</strong> menampilkan hingga tiga contoh. Nomor-nomor itu tidak dipesan. Tekan <strong>Berikutnya</strong>.",
+      "Isi rincian bisnis dan unggah dokumen yang diminta negara tersebut. Setiap berkas berupa PDF, JPEG atau PNG di bawah 5 MB. Jawaban Anda disimpan saat Anda mengisinya.",
+      "Jika diminta pemeriksaan identitas, selesaikan. Lihat bagian identitas di bawah.",
+      "Isi <strong>Email kontak permohonan</strong> dan tekan <strong>Kirim permohonan</strong>. Penyedia mengirim pembaruan status ke alamat itu.",
+      "Setelah permohonan disetujui, pilih nomor Anda. Beri nama masing-masing jika Anda mau, pilih alamat bisnis jika nomor itu memerlukannya, dan periksa harga bulanannya.",
+      "Tekan tombol yang menunjukkan berapa nomor yang Anda tambahkan dan harga bulanannya, lalu bayar. Setiap nomor adalah pembayaran bulanan yang terpisah."
+    ],
+    "after": [
+      "Jika harga tidak muncul, pilih wilayah penagihan organisasi Anda saat Nessie memintanya."
+    ]
+  },
+  "status": {
+    "title": "Ikuti permohonan Anda",
+    "text": [
+      "Buka <strong>Admin</strong> › <strong>Nomor telepon</strong> › <strong>Aplikasi</strong> dan tekan sebuah permohonan. Anda dapat meninggalkannya saat penyedia meninjaunya. Tekan <strong>Periksa status</strong> untuk bertanya lagi. Untuk menghentikan permohonan, pilih <strong>Batalkan permohonan</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Draf",
+        "meaning": "Belum dikirim. Anda dapat melanjutkan dari tempat Anda berhenti."
+      },
+      {
+        "term": "Dikirim atau Sedang ditinjau",
+        "meaning": "Penyedia sedang meninjaunya."
+      },
+      {
+        "term": "Disetujui sementara",
+        "meaning": "Peninjauan belum selesai. Tunggu sampai Disetujui sebelum Anda memilih nomor."
+      },
+      {
+        "term": "Perlu tindakan",
+        "meaning": "Ada yang harus diperbaiki. Buka permohonan, ubah yang diminta, lalu kirim lagi."
+      },
+      {
+        "term": "Disetujui",
+        "meaning": "Anda dapat memilih nomor."
+      },
+      {
+        "term": "Kedaluwarsa",
+        "meaning": "Persetujuan sudah habis. Tanyakan kepada siapa pun yang mengelola server Nessie Anda."
+      },
+      {
+        "term": "Dibatalkan",
+        "meaning": "Ditutup. Anda dapat memulai permohonan baru untuk bisnis dan negara yang sama."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Verifikasi identitas perwakilan",
+    "text": [
+      "Beberapa permohonan meminta orang yang mewakili bisnis untuk membuktikan siapa dirinya, di bawah <strong>Verifikasi identitas perwakilan</strong>. Pemeriksaan ini terpisah dari persetujuan permohonan."
+    ],
+    "steps": [
+      "Siapkan identitas asli yang diminta, dan gunakan perangkat yang memiliki kamera.",
+      "Tekan <strong>Mulai verifikasi identitas</strong>.",
+      "Tekan <strong>Buka di perangkat ini</strong>, atau pindai kode dengan perangkat lain.",
+      "Ikuti petunjuk penyedia dan baca pemberitahuan persetujuannya sebelum Anda membagikan apa pun.",
+      "Kembali ke Nessie dan tekan <strong>Periksa status</strong>. Menutup halaman penyedia tidak berarti Anda sudah terverifikasi."
+    ],
+    "after": [
+      "Tautannya kedaluwarsa. Jika itu terjadi, tekan <strong>Dapatkan tautan verifikasi baru</strong>. Jangan bagikan tautan kepada siapa pun."
+    ]
+  },
+  "team": {
+    "title": "Berikan nomor kepada tim dan siapkan pesan",
+    "text": [
+      "Sebuah nomor dimiliki oleh satu tim. Saat Anda membuka nomor yang belum memiliki tim selagi Anda memilih sebuah tim, Nessie menetapkannya ke tim itu lalu menyiapkan pesan dengan sendirinya. Halaman menampilkan <strong>Menyiapkan nomor Anda</strong> selama proses ini berjalan, dan proses itu tetap berjalan jika Anda pergi.",
+      "Jika penyiapan berhenti dengan sebuah pesan, tekan <strong>Lanjutkan penyiapan</strong>. Sampai penyiapan selesai, nomor itu menampilkan <strong>Perlu penyiapan</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Pilih siapa pemilik nomor itu",
+    "text": [
+      "Dengan tim nomor itu dipilih, buka nomor itu dan pilih di bawah <strong>Siapa pemilik nomor ini?</strong>: <strong>Nomor tim</strong>, <strong>Nomor pribadi saya</strong> atau <strong>Nomor rekan tim lain</strong>. Untuk memindahkan nomor pribadi ke orang lain, jadikan dulu sebagai nomor tim."
+    ]
+  },
+  "answering": {
+    "title": "Pilih siapa yang menjawab SMS dan panggilan",
+    "steps": [
+      "Dengan tim nomor itu dipilih, buka nomornya.",
+      "Di bawah <strong>Ke mana SMS masuk harus dikirim?</strong>, pilih <strong>Kotak masuk Klien</strong> atau sebuah agen. Nomor pribadi menawarkan Asisten Pribadi orang itu sebagai ganti kotak masuk Klien.",
+      "Di bawah <strong>Agen mana yang harus menjawab panggilan?</strong>, pilih sebuah agen, atau <strong>Hanya SMS</strong> (<strong>Panggilan mati</strong> pada nomor khusus panggilan) untuk tidak menerima panggilan."
+    ],
+    "after": [
+      "Hanya rekan tim yang sudah memverifikasi nomor telepon mereka sendiri yang dapat mengirim SMS ke nomor ini.",
+      "Memilih agen untuk SMS membuatnya dapat membalas sendiri, dan memberinya wewenang untuk membelanjakan kredit prabayar tim untuk balasan itu.",
+      "Panggilan mulai dalam keadaan mati. Menyalakannya tidak menimbulkan biaya dengan sendirinya. Panggilan dan audio langsung ditagih per menit, dan pemakaian model ditagih berdasarkan token."
+    ]
+  },
+  "countries": {
+    "title": "Negara mana yang dapat dikirimi SMS oleh sebuah nomor",
+    "text": [
+      "Sebuah nomor mengirim SMS di dalam negaranya sendiri. Untuk mengirim SMS ke negara lain, email <email/>. Pesan dari nomor luar negeri tetap mungkin masuk, bergantung pada operatornya, tetapi menerima satu pesan tidak berarti Anda dapat membalasnya."
+    ]
+  },
+  "calls": {
+    "title": "Lihat dan lakukan panggilan",
+    "text": [
+      "Buka nomor itu dari <strong>Admin</strong> › <strong>Tim</strong> › tim Anda › <strong>Nomor telepon</strong>. Orang yang mengelola nomor itu melihat daftar <strong>Panggilan</strong>-nya: nomor lawan, <strong>Status</strong>, <strong>Waktu</strong>, <strong>Penelepon</strong>, <strong>Durasi</strong> dan <strong>Kredit telepon</strong>."
+    ],
+    "items": [
+      "Dengan panggilan dinyalakan, masukkan <strong>Nomor yang akan dihubungi</strong> dan tekan <strong>Hubungi</strong>. Nomor yang Anda hubungi harus berada di negara yang sama dengan nomor Anda.",
+      "Selama panggilan berdering atau tersambung, Anda dapat menekan <strong>Akhiri panggilan</strong>. Panggilan yang tersambung dapat diteruskan dengan <strong>Alihkan</strong>.",
+      "<strong>Riwayat panggilan</strong> menampilkan apa yang dikatakan agen, kepada orang yang ikut dalam panggilan. Ucapan penelepon tidak direkam dan tidak ada pemutaran ulang.",
+      "<strong>Panggilan saya</strong> di <strong>Pengaturan Anda</strong> › <strong>Profil</strong> mencantumkan panggilan yang Anda ikuti."
+    ]
+  },
+  "usage": {
+    "title": "Periksa pemakaian panggilan dan kredit",
+    "text": [
+      "Di bawah <strong>Admin</strong> › <strong>Nomor telepon</strong> › <strong>Panggilan</strong>, pilih <strong>Bulan</strong> untuk melihat jumlah panggilan, waktu tersambung, menit yang ditagih dan kredit telepon untuk setiap orang. Token model ditagih secara terpisah."
+    ],
+    "items": [
+      "Tidak ada batas panggilan yang perlu diatur. Panggilan berlangsung selama kredit prabayar tim mencukupinya, hingga empat jam.",
+      "Jika kredit habis, penelepon mendengar tiga bunyi bip pendek sekitar satu menit sebelum akhir, agen mengucapkan selamat tinggal, dan daftar menampilkan <strong>Berakhir: kredit habis</strong>. Panggilan yang mencapai empat jam menampilkan <strong>Berakhir: durasi panggilan terpanjang tercapai</strong>.",
+      "Di bawah <strong>SMS prabayar</strong> pada nomor tim, Anda dapat menyisihkan kredit tim yang ada untuk SMS masuk: masukkan jumlah di bawah <strong>Kredit tambahan untuk SMS masuk</strong> dan tekan <strong>Sisihkan kredit</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Jeda atau lepas nomor",
+    "steps": [
+      "Buka nomor itu dari <strong>Admin</strong> › <strong>Nomor telepon</strong>.",
+      "Di bawah <strong>Jeda atau lepas</strong>, tekan <strong>Jeda pengiriman</strong> atau, pada nomor khusus panggilan, <strong>Jeda panggilan</strong>. Sewa bulanan tetap berjalan.",
+      "Untuk melepas nomor itu, tekan <strong>Lepas nomor</strong>. Panggilan dan pesan berikutnya berhenti, dan Anda mungkin tidak bisa mendapatkan nomor yang sama kembali."
+    ],
+    "after": [
+      "<strong>Sunting nomor</strong> di bawah <strong>Rincian nomor</strong> mengubah namanya dan deskripsinya. Perubahan disimpan dengan sendirinya."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Sebuah nomor ditagih setiap bulan. SMS dan panggilan ditagih di atasnya.",
+      "SMS yang panjang dapat dipecah menjadi beberapa segmen yang ditagih.",
+      "Nomor yang sudah dilepas tidak dapat menerima panggilan atau mengirim dan menerima SMS.",
+      "Layanan darurat dan ID penelepon adalah pengaturan penyedia. Keduanya tidak dikelola di Nessie."
+    ]
+  }
+}

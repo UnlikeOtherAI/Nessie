@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "El libro mayor guarda los libros de tu equipo: el plan contable, los asientos registrados en él y los períodos que has cerrado. Los informes muestran tu tesorería y tu posición contable, y al final de mes puedes descargar un paquete de registros para tu contable.",
+      "Los movimientos de tesorería, las facturas y las facturas de proveedor solo llegan a los estados contables después de contabilizarlos en el libro mayor."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Configuración del libro mayor</strong>, para configurar los libros y las cuentas.",
+      "<strong>Finanzas</strong> › <strong>Libro mayor</strong>, con <strong>Plan contable</strong>, <strong>Asientos y actividad</strong>, <strong>Revisión de registros</strong> y <strong>Cierre del período</strong>.",
+      "<strong>Finanzas</strong> › <strong>Informes</strong>, con <strong>Informes de tesorería</strong> e <strong>Informes contables</strong>. La vista general de Finanzas también tiene un botón <strong>Informes</strong>.",
+      "<strong>Finanzas</strong> › <strong>Cierre mensual</strong>.",
+      "<strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Informes</strong>, para la moneda de informe y los tipos de cambio."
+    ],
+    "after": [
+      "Las apps de Nessie para iPhone, iPad y Android tienen sus propias pantallas de libro mayor, estado de cuentas y cierre mensual."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Acepta las condiciones de Finanzas y revisa tu acceso en <finance>Finanzas: empieza aquí</finance>. Lo que puedes ver y hacer en el libro mayor depende de tu acceso a Finanzas en el equipo seleccionado.",
+      "Registra antes el dinero: consulta el <financeCash>libro de caja</financeCash>, la <financeInvoicing>facturación</financeInvoicing> y los <financeSuppliers>proveedores y facturas</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Configurar los libros",
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Configuración del libro mayor</strong>.",
+      "Elige la <strong>Moneda contable</strong> y la <strong>Primera fecha contable</strong> y, después, elige <strong>Configurar los libros</strong>. No podrás cambiar ninguna de las dos después.",
+      "Añade tus cuentas y, después, contabiliza los saldos de apertura con fecha de la primera fecha contable."
+    ]
+  },
+  "accounts": {
+    "title": "Crear el plan contable",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Libro mayor</strong> › <strong>Plan contable</strong> y elige <strong>Añadir cuenta</strong>.",
+      "Introduce el <strong>Código de cuenta</strong> y el <strong>Nombre de la cuenta</strong>, y elige el <strong>Tipo de cuenta</strong>: <strong>Activo</strong>, <strong>Pasivo</strong>, <strong>Patrimonio neto</strong>, <strong>Ingresos</strong> o <strong>Gasto</strong>.",
+      "Elige la fila de una cuenta para ver los asientos que la usan."
+    ]
+  },
+  "journals": {
+    "title": "Contabilizar y revertir asientos",
+    "steps": [
+      "Abre <strong>Libro mayor</strong> › <strong>Asientos y actividad</strong> y elige <strong>Nuevo asiento</strong>. Necesitas al menos dos cuentas.",
+      "Elige el <strong>Tipo de asiento</strong>: <strong>Saldos de apertura</strong>, <strong>Asiento manual</strong>, <strong>Devengo</strong> o <strong>Ajuste</strong>. Los saldos de apertura deben tener fecha de la primera fecha contable.",
+      "Introduce la <strong>Fecha contable</strong> y una descripción, y después completa cada línea con una cuenta, el debe o el haber y un importe. Usa <strong>Añadir línea</strong> para añadir más. Los totales de debe y haber tienen que coincidir.",
+      "Elige <strong>Contabilizar asiento</strong>."
+    ],
+    "after": [
+      "Para corregir un asiento contabilizado, ábrelo y elige <strong>Revertir asiento</strong>. Indica una fecha en un período abierto y el motivo. La reversión contabiliza cada línea en el lado contrario, y el asiento original se mantiene en el historial."
+    ]
+  },
+  "sources": {
+    "title": "Contabilizar en el libro mayor los registros guardados",
+    "text": [
+      "La Revisión de registros enumera los registros de Finanzas que has guardado: <strong>Movimiento de tesorería</strong>, <strong>Factura o abono emitido</strong>, <strong>Cobro de cliente</strong>, <strong>Reembolso a cliente</strong>, <strong>Factura de proveedor</strong> y <strong>Ajuste de factura de proveedor</strong>. Cambia el <strong>Tipo de registro</strong> en los filtros para ver cada tipo."
+    ],
+    "steps": [
+      "Abre <strong>Libro mayor</strong> › <strong>Revisión de registros</strong>.",
+      "En un registro marcado como <strong>Pendiente de revisión</strong>, elige <strong>Revisar antes de contabilizar</strong>.",
+      "Comprueba la descripción, elige una cuenta y un lado para cada línea, y haz que el debe y el haber coincidan con el importe del registro.",
+      "Elige <strong>Contabilizar asiento</strong>."
+    ],
+    "after": [
+      "Un registro en otra moneda muestra <strong>Falta el tipo de cambio exacto</strong> hasta que guardes un tipo de cambio para su fecha en <strong>Ajustes de finanzas</strong> › <strong>Informes</strong>.",
+      "En un movimiento de tesorería, un cobro de cliente o un reembolso, Nessie puede ofrecer registros coincidentes. Si dos describen el mismo dinero, elige la coincidencia en <strong>Mismo cobro o reembolso</strong> para que se contabilice una sola vez. Para contabilizar el registro por separado, elige <strong>Contabilizar este registro por separado</strong> e indica un motivo.",
+      "Si la fecha del registro está en un período cerrado, indica una fecha contable en un período abierto y el <strong>Motivo del ajuste</strong>. El asiento conserva la fecha y el motivo originales.",
+      "Los cambios en el libro mayor que propone un agente o un programa conectado esperan en <strong>Aprobaciones del libro mayor</strong>. Consulta <financeAgents>Xero, el agente CFO y las aprobaciones de finanzas</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Cerrar un período contable",
+    "text": [
+      "Cerrar bloquea de forma permanente la fecha que elijas y todas las fechas anteriores. Revisa antes los informes y los registros sin contabilizar."
+    ],
+    "steps": [
+      "Abre <strong>Libro mayor</strong> › <strong>Cierre del período</strong>.",
+      "Introduce <strong>Cerrar hasta (inclusive)</strong>. Nessie muestra cuántos registros de origen siguen sin contabilizar hasta esa fecha.",
+      "Elige <strong>Revisión de registros</strong> para revisarlos. Si quedan registros sin contabilizar y cierras igualmente, marca <strong>He revisado los registros sin contabilizar para este cierre.</strong>",
+      "Introduce el motivo y elige <strong>Cerrar período</strong>."
+    ],
+    "after": [
+      "Si más adelante encuentras un registro, contabilízalo con una fecha en un período abierto, como ajuste."
+    ]
+  },
+  "cashReports": {
+    "title": "Revisar saldos de caja y flujo de caja",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Informes</strong> › <strong>Informes de tesorería</strong>.",
+      "En los filtros, indica <strong>De</strong> y <strong>Hasta</strong>, elige una moneda del informe si quieres totales convertidos, y elige <strong>Aplicar periodo</strong>.",
+      "Comprueba los saldos hasta la fecha final, incluidas las cuentas archivadas.",
+      "Elige una moneda en <strong>Flujo de caja</strong> para filtrar los <strong>Movimientos de origen</strong> y abre un movimiento para ver su registro."
+    ],
+    "after": [
+      "<strong>Flujo de caja</strong> muestra los cobros, los pagos y el movimiento neto en cada moneda original. Las transferencias aparecen en los movimientos de origen y no se cuentan en los totales de flujo de caja. Las correcciones cuentan en la fecha de la corrección.",
+      "Los totales convertidos usan el tipo de cambio guardado para la fecha contable de cada movimiento e indican cuántos movimientos se han dejado fuera. El botón <strong>Preferencias</strong> junto a ese mensaje abre <strong>Ajustes de finanzas</strong> › <strong>Informes</strong>, donde puedes añadir los tipos de cambio que faltan."
+    ]
+  },
+  "statements": {
+    "title": "Leer los informes contables",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Informes</strong> › <strong>Informes contables</strong> y define el período en los filtros.",
+      "Elige <strong>Balance de comprobación</strong>, <strong>Cuenta de pérdidas y ganancias</strong> o <strong>Balance de situación</strong>.",
+      "Abre la fila de una cuenta para ver sus asientos y, después, abre un asiento para ver su diario. Elige <strong>Volver a los informes</strong> para regresar.",
+      "Elige <strong>Conservar esta versión en el enlace</strong> para fijar las fechas y la posición del diario, de modo que los asientos posteriores no cambien las cifras de ese enlace.",
+      "Descarga la versión en pantalla como <strong>CSV</strong> o <strong>JSON</strong>."
+    ],
+    "after": [
+      "Los informes incluyen solo los asientos contabilizados, hasta la posición del diario que se muestra. <strong>Revisar los registros de origen</strong> te lleva a los registros de las mismas fechas."
+    ]
+  },
+  "monthEnd": {
+    "title": "Cerrar el mes y enviar los registros a tu contable",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Cierre mensual</strong> y elige el <strong>Mes</strong>. Al principio está seleccionado el mes anterior.",
+      "Resuelve las comprobaciones: <strong>Recibos pendientes de registrar</strong>, <strong>Movimientos bancarios sin conciliar</strong> y <strong>Registros sin contabilizar al cierre del mes</strong>. Elige una fila para abrir lo que queda.",
+      "Elige <strong>Cierre del período</strong> si quieres bloquear el mes en el libro mayor.",
+      "Para incluir un acuse de presentación u otra prueba, adjúntalo a un ticket de este equipo, elige <strong>Vincular un justificante de presentación desde un ticket</strong> y selecciona el archivo.",
+      "Si aparece una opción de país en <strong>Paquete para</strong>, elige un país o <strong>Revisión interna</strong>. Los paquetes por país cubren los meses de 2026.",
+      "Si puedes exportar nóminas, marca <strong>Incluir nóminas cerradas</strong> para incluirlas en el mismo ZIP.",
+      "Elige <strong>Descargar ZIP mensual</strong>."
+    ],
+    "after": [
+      "Abre <code>manifest.json</code> en el ZIP antes de compartirlo. Enumera lo que se ha incluido y las lagunas conocidas, como valores que faltan o archivos originales. Un paquete grande llega en archivos numerados con un índice: guárdalos en una misma carpeta y abre el archivo .001 con 7-Zip.",
+      "El paquete contiene papeles de trabajo de los registros de este equipo. Tu contable presenta por separado las declaraciones que sean necesarias, y Nessie no presenta nada. El personal de nóminas autorizado también puede descargar por su cuenta los papeles de trabajo de nóminas: consulta <financePayroll>Nóminas</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Guardar una copia fija de la tesorería para tu contable",
+    "steps": [
+      "En <strong>Finanzas</strong> › <strong>Informes</strong> › <strong>Informes de tesorería</strong>, aplica el período.",
+      "En <strong>Exportación para contabilidad</strong>, elige <strong>Guardar copia fija</strong>.",
+      "Elige <strong>CSV</strong> o <strong>JSON</strong> junto a la hora guardada. Para descargar más tarde los mismos datos, aplica el mismo período y usa la exportación guardada."
+    ],
+    "after": [
+      "Una copia fija conserva los saldos de apertura y de cierre, los movimientos de tesorería, los tipos de cambio, los detalles de los extractos bancarios y los enlaces a los originales. Los cobros pendientes y las facturas de proveedor hasta la fecha final se incluyen cuando puedes verlos, y el archivo indica cualquier sección que haya dejado fuera. Para descargar una exportación que contiene cobros pendientes, necesitas acceso a ellos.",
+      "Un equipo que ha registrado cobros pendientes puede guardar una copia fija antes de añadir una cuenta de caja, si puedes ver y crear registros de caja y leer los cobros pendientes."
+    ]
+  },
+  "reporting": {
+    "title": "Configurar preferencias de informes y tipos de cambio",
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Informes</strong>.",
+      "Elige la <strong>Moneda del informe</strong>, la <strong>Zona horaria de los informes</strong> y el mes y el día en que empieza tu ejercicio económico, y después elige <strong>Guardar preferencias de informes</strong>.",
+      "Para guardar un tipo de cambio, elige <strong>Añadir tipo de cambio</strong>. Introduce las dos monedas, la fecha del tipo, el tipo y su fuente, y después elige <strong>Guardar tipo de cambio</strong>.",
+      "Para sustituir un tipo guardado, ábrelo y elige <strong>Corregir tipo de cambio</strong>. Las versiones anteriores se mantienen en el historial.",
+      "Usa <strong>Ver conversión</strong> para comprobar un par de monedas, una fecha y un importe."
+    ],
+    "after": [
+      "Nessie convierte solo cuando un tipo guardado coincide con la dirección y la fecha exacta. El importe y la moneda originales se mantienen tal como se registraron. Un ejercicio económico no puede empezar el 29 de febrero."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "En los libros",
+        "meaning": "El registro tiene un asiento en el libro mayor."
+      },
+      {
+        "term": "Pendiente de revisión",
+        "meaning": "El registro está guardado y espera a que lo contabilices."
+      },
+      {
+        "term": "Falta el tipo de cambio exacto",
+        "meaning": "Ningún tipo de cambio guardado coincide con la moneda y la fecha del registro."
+      },
+      {
+        "term": "Antes de la fecha de apertura",
+        "meaning": "El registro tiene una fecha anterior a tu primera fecha contable."
+      },
+      {
+        "term": "En un período cerrado",
+        "meaning": "La fecha del registro está bloqueada, así que se contabiliza como ajuste."
+      },
+      {
+        "term": "Contabilizado después de este informe",
+        "meaning": "El asiento se contabilizó después de la versión del informe que estás leyendo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Los libros pertenecen al equipo seleccionado. No se comparte nada con otro equipo.",
+      "Los informes de tesorería se construyen a partir de los movimientos de caja, y los informes contables a partir de los asientos contabilizados, así que sus cifras pueden diferir.",
+      "Los informes de tesorería no son un estado de beneficios legales ni de impuestos debidos."
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Sestavíte dvoukrokový pracovní postup pro kavárnu: Nessie přečte veřejnou webovou stránku dodavatele a pak agent do kanálu zveřejní krátké shrnutí. Pracovní postup vyzkoušíte, jednou ho spustíte a přečtete si průběh běhu."
+    ],
+    "items": [
+      "Musíte být vlastníkem nebo správcem organizace, protože jen oni vytvářejí a spouštějí pracovní postupy. Viz <roles>Úrovně přístupu</roles>.",
+      "Sdílený agent, ne soukromý, který byl přidán do kanálu. Viz <firstAgent>Vytvořte prvního agenta</firstAgent> a <sharing>Kdo ho může používat a kdo ho může měnit</sharing>.",
+      "Kanál pro shrnutí. Viz <firstChannel>Založte kanál a domluvte se se svým týmem</firstChannel>.",
+      "Adresa veřejné webové stránky ke sledování, například stránka s novinkami dodavatele."
+    ]
+  },
+  "draw": {
+    "title": "1. Nakreslete pracovní postup",
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Pracovní postupy</strong> a zvolte <strong>Nový workflow</strong>. Editor se otevře s prázdným plátnem.",
+      "Do pole s názvem nahoře napište <strong>Novinky od dodavatele</strong>.",
+      "Vlevo na plátně zvolte <strong>Nástroje</strong> a pak <strong>Web Fetch</strong>. Vyberte nový krok a v <strong>Nastavení kroku</strong> napište do pole <strong>URL</strong> adresu své stránky, začínající https://.",
+      "Zvolte <strong>+</strong> u výstupu kroku Web Fetch, pak <strong>Agenti</strong> a svého agenta. Krok agenta se objeví za ním, už propojený.",
+      "Vyberte krok agenta. U <strong>Kanál</strong> zvolte svůj kanál. Do pole <strong>Pokyn</strong> napište <em>Shrňte tuto stránku do tří krátkých řádků pro tým kavárny:</em> a na konec zkopírujte značku zobrazenou pod <strong>Použít výstup předchozího kroku</strong> pro Web Fetch.",
+      "Zvolte <strong>Vytvořit workflow</strong>. Tlačítko zmizí a pracovní postup se od této chvíle ukládá sám."
+    ],
+    "after": [
+      "Značka je to, co předá text stránky agentovi. Viz <draw>Nakreslení pracovního postupu</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Vyzkoušejte ho",
+    "text": [
+      "Testovací běh je skutečný běh: váš agent pracuje a zveřejní zprávu v kanálu."
+    ],
+    "steps": [
+      "Zvolte <strong>Testovací běh</strong>. Nessie uloží pracovní postup, nainstaluje ho a spustí běh.",
+      "Když běh skončí, vyberte každý krok a podívejte se pod <strong>Poslední testovací běh</strong>. Oba ukazují <strong>Dokončeno</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Spusťte ho a přečtěte si běh",
+    "text": [
+      "Testovací běh už pracovní postup nainstaloval, takže není nic, co byste instalovali ručně. Instalace je kopie, která běží."
+    ],
+    "steps": [
+      "Vraťte se do <strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Pracovní postupy</strong>, otevřete <strong>Novinky od dodavatele</strong> a pak jeho instalaci. Zvolte <strong>Spustit běh</strong>.",
+      "Pod <strong>Běhy</strong> otevřete nejnovější běh. Uvidíte jeho <strong>Výstup běhu</strong> a to, co udělal každý krok."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Běh je <strong>Dokončeno</strong> a agentovy tři řádky o stránce se objeví ve vašem kanálu. Pokud běh selhal:"
+    ],
+    "items": [
+      "Pokud krok agenta hlásí <strong>Cíl úkolu agenta není pro tento běh pracovního postupu dostupný.</strong>, agent v tom kanálu není. Přidejte ho v kanálu přes <strong>Podrobnosti</strong> → <strong>Agenti</strong> a spusťte znovu.",
+      "Pokud krok Web Fetch selhal, zkontrolujte, že adresa v <strong>URL</strong> se otevře bez přihlášení. Chyba je na kroku; viz <failed>Oprava neúspěšného nebo zablokovaného běhu</failed>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<triggers>Spusťte ho automaticky</triggers>: přidejte plán, aby běžel každé ráno.",
+      "<install>Nainstalujte a spusťte ho</install>: pozastavte nebo vypněte instalaci.",
+      "<batch>Dávkové úlohy</batch> pro zpracování seznamu položku po položce.",
+      "<scheduled>Nechte agenta něco dělat podle plánu</scheduled>."
+    ]
+  }
+}

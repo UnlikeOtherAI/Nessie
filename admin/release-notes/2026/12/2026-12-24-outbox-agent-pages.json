@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Agents can continue reading long Outbox lists",
+  "changes": [
+    "The Outbox returns the next page position before message bodies in a format that survives secret filtering. Agents can check earlier drafts and sends across pages without losing their place."
+  ]
+}

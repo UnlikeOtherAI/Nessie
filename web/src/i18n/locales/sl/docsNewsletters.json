@@ -21,7 +21,7 @@
       "Poštni predal ekipe, s katerega pošiljate, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Odgovori se vračajo vanj.",
       "Seznam stikov v izbrani ekipi. Glejte <lists>Stiki in CRM</lists>. Pred načrtovanjem kampanje preverite, ali lahko berete prejemnike in pošiljate iz nabiralnika.",
       "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila.",
-      "Naslove pošiljateljev lahko upravljate tudi neposredno v nastavitvah e-novic.",
+      "Naslove za pošiljanje lahko upravljate tudi v <strong>E-novica</strong> › <strong>Nastavitve</strong>, pod <strong>Pošiljanje</strong>.",
       "Če ni na voljo nobenega pošiljatelja, povežite nabiralnik v osnutku ali prijavnem obrazcu."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Pojdite na <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Kampanje</strong> in pritisnite <strong>Nova kampanja</strong>.",
       "Dajte ji <strong>Ime</strong> za vašo ekipo, izberite, komu jo <strong>Pošlji</strong>, pod <strong>Začni z</strong> pa izberite zasnovo, postavitev, eno od svojih predlog ali prejšnjo kampanjo. Pritisnite <strong>Ustvari kampanjo</strong>.",
-      "Stran kampanje pod <strong>Preveri pred pošiljanjem</strong> našteje, kaj je še treba. Izberite naslov <strong>Od</strong> ter napišite <strong>Zadevo</strong> in <strong>Predogled besedila</strong>.",
+      "Stran kampanje našteje, kaj je še treba pod <strong>Preveri pred pošiljanjem</strong>. Izberite naslov <strong>Od</strong>, poleg njega vnesite <strong>Ime</strong> pošiljatelja ter napišite <strong>Zadevo</strong> in <strong>Predogled besedila</strong>. <strong>Pošlji…</strong> ostane nedostopno, dokler ni vneseno ime.",
       "Pritisnite <strong>Napiši e-pošto</strong>. Odpre se urejevalnik.",
       "Dodajte bloke s seznama na levi in nastavite pisave ter barve pod <strong>Slog e-pošte</strong>. Shranjuje se sproti. Pritisnite <strong>Končano</strong>, da se vrnete.",
       "Pritisnite <strong>Pošlji preizkus v moj nabiralnik</strong> in ga preberite, kot ga bo prejemnik.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Sprejemajte sporočila z stičnim obrazcem",
-    "steps": [
-      "Pojdite na <strong>Stiki</strong> › <strong>Stični obrazci</strong> in pritisnite <strong>Nov stični obrazec</strong>.",
-      "Izberite seznam, v katerega se ljudje pridružijo, in <strong>Jezik</strong>, nato pritisnite <strong>Ustvari obrazec</strong>.",
-      "Na zavihku <strong>Obrazec</strong> nastavite <strong>Polja</strong> – e-pošta, ime, telefon, sporočilo, izbire, potrditvena polja – ter pod <strong>Obvesti ta poštni predal</strong> izberite, kdo prejme e-pošto za vsako sporočilo.",
-      "Kodo iz <strong>Dodajte na svoje spletno mesto</strong> kopirajte ali delite povezavo."
-    ],
-    "after": [
-      "Vsako sporočilo se shrani na zavihku <strong>Sporočila</strong>, oseba pa se ujame s zapisom v vašem CRM-ju ali doda kot nov zapis. Potrditveno polje za trženje ni nikoli obvezno. Kdor ga označi, prejme potrditveno e-pošto, kampanje pa mu sežejo šele po potrditvi."
+    "text": [
+      "Kontaktni obrazec gre na vaše spletno mesto ali deluje kot povezava. Vsako sporočilo se shrani, pošiljatelj se doda v vaš CRM in na seznam obrazca, ekipni predal pa se lahko obvesti. Obrazce najdete pod <strong>Clients</strong> › <strong>Stiki</strong> › <strong>Stični obrazci</strong>. <contactForms>Stični obrazci</contactForms> pojasnjujejo, kako ga sestavite, dodate na svoje spletno mesto in preberete njegova sporočila."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Kdorkoli v ekipi lahko piše in pošilja seznamom ekipe z e-poštnega predala, s katerega sme pošiljati.",
       "Vaše lastne slike prihajajo iz ene mape v Dokumentih, ki jo izberete pod <strong>Nastavitve</strong> › <strong>Slike</strong>. Stock slike Nessie mape ne potrebujejo.",
       "Gumbi, povezave, noga in besedilo na barvnem traku ali kartici dobijo barvo, ki se bere na podlagi za njimi, razen če sami izberete barvo.",
-      "Da preprečite robote na svojih obrazcih, dodajte Cloudflare Turnstile ali hCaptcha pod <strong>Nastavitve</strong> › <strong>Zaščita pred neželeno pošto</strong>."
+      "Če svojim obrazcem želite dodati preverjanje za robote od svojega ponudnika, glejte <strong>Zaščita pred neželeno pošto</strong> pod <strong>Nastavitve</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Nastavitev e-novic",
+    "text": [
+      "Odprite <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Nastavitve</strong>. Nastavitve veljajo za izbrano ekipo. Opozorila o novih naročnikih so vaša izbira."
+    ],
+    "items": [
+      "<strong>Pošiljanje</strong>: pod <strong>Naslovi za pošiljanje</strong> poglejte ekipne predale, iz katerih lahko pošiljate, ali povežite enega. Vnesite svoj <strong>Poštni naslov</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila, kot to zahteva zakon.",
+      "<strong>Slike</strong>: pritisnite <strong>Izberi mapo</strong>, izberite mapo v Dokumentih in pritisnite <strong>Uporabi to mapo</strong>. Naloženi posnetki iz gradnika tudi končajo tam.",
+      "<strong>Zaščita pred neželeno pošto</strong>: obrazci že imajo vgrajeno zaščito. Če želite dodati Cloudflare Turnstile ali hCaptcha, izberite <strong>Ponudnik preverjanja</strong>, vnesite <strong>Ključ strani</strong> in <strong>Ključ skrivnosti</strong> iz svojega računa ter pritisnite <strong>Shrani zaščito</strong>. Ključ skrivnosti se ne prikaže več. Za Turnstile dodajte vsako spletno mesto, na katerem je obrazec, med imena gostiteljev pripomočka. Nato vklopite <strong>Upravljani izziv</strong> pod <strong>Zaščita</strong> na vsakem obrazcu za prijavo, ki naj ga zahteva."
+    ],
+    "after": [
+      "Povezava za odjavo v e-poštnem sporočilu odpre stran, kjer bralec izbere <strong>Ta poštni seznam</strong> ali vse e-novice vaše ekipe, lahko pove razlog in pritisne <strong>Odjavi se</strong>. Velja takoj. Stran nato ponudi <strong>Ponovno se prijavi</strong>, če gre za napako."
     ]
   }
 }

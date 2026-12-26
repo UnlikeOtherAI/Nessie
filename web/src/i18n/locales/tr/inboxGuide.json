@@ -8,17 +8,23 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "<strong>Kanallar</strong>'ı açın. <strong>Gelen Kutusu</strong> menünün ilk bölümüdür; <strong>Yıldızlı</strong>, <strong>Projeler</strong>, <strong>Kanallar</strong> ve <strong>Doğrudan mesajlar</strong>'ın üzerindedir.",
+      "<strong>Kanallar</strong>'ı açın. <strong>Gelen Kutusu</strong>, menünün ilk bölümüdür; <strong>Yıldızlı</strong>, <strong>Projeler</strong>, <strong>Paylaşılan kanallar</strong> ve <strong>Doğrudan mesajlar</strong>'ın üstündedir.",
       "<strong>İleti dizileri</strong> ve okunmamış mesajlar artık menünün tepesindeki ayrı satırlarda değil, <strong>Gelen Kutusu</strong> içindedir. Posta, dizi ve okunmamışlara giden eski bağlantılar orada açılır.",
-      "<strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> veya <strong>Yönetim</strong> → <strong>E-posta adresleri</strong> altında <strong>Postayı aç</strong>'ı seçin."
+      "<strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> veya <strong>Yönetim</strong> → <strong>E-posta adresleri</strong> altında <strong>Postayı aç</strong>'ı seçin.",
+      "Bir posta kutusu bağlandığında aynı posta <clients>Clients</clients> › <strong>Posta kutuları</strong> › <strong>Tümü</strong> altında da bulunur."
     ]
   },
   "connect": {
     "title": "E-posta hesabı bağlama",
+    "text": [
+      "<strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> → <strong>Posta kutusu bağla</strong> yolundan başlayabilirsiniz; ya da <strong>Clients</strong> › <strong>Posta kutuları</strong> bölümünde <strong>Bir posta kutusu bağla</strong> ile başlayabilirsiniz. Hiçbir posta kutusu bağlı değilken, <strong>Kanallar</strong> içindeki <strong>Gelen Kutusu</strong> altında <strong>E-posta bağla</strong> da görünür."
+    ],
     "steps": [
-      "<strong>Gelen Kutusu</strong>'nun yanındaki <strong>+</strong> düğmesine basıp <strong>Posta kutusu bağla</strong>'yı seçin.",
-      "Gmail, Microsoft 365 veya başka bir adres seçin. Gmail ve Microsoft 365 sağlayıcıda oturum açmanızı ister. Diğer adresler IMAP ve SMTP sunucularını ve parolayı kullanır.",
-      "Posta kutusu <strong>Gelen Kutusu</strong> altında görünür. <strong>⋯</strong> menüsünde <strong>Posta kutusu ayarları</strong> ve <strong>Şimdi eşitle</strong> bulunur."
+      "<strong>Posta adresiniz nerede?</strong> sorusu sorulursa <strong>Gmail</strong>, <strong>iCloud Mail</strong> veya <strong>Diğer e-posta adresi</strong>'ni seçin. Aksi halde e-posta adresinizi girin ve <strong>Devam et</strong>'e basın. Nessie ayarları arar.",
+      "Google veya Microsoft için sağlayıcıyla güvenli bir şekilde oturum açın. Diğer adresler için parolanızı girin. iCloud dahil bazı sağlayıcılar, o sağlayıcıdaki hesabınızda oluşturduğunuz uygulamaya özel bir parola ister.",
+      "İsterseniz bağlantıya bir ad verin, ardından <strong>Bağla</strong>'ya basın.",
+      "Ayarlar bulunamazsa <strong>Posta sunucusu</strong>'nu girin ya da <strong>Tüm ayarları gir</strong> seçeneğini seçip <strong>E-posta</strong>, <strong>Kullanıcı adı</strong>, <strong>Parola</strong> ve gelen ve giden <strong>Posta sunucusu</strong>, <strong>Port</strong> ve <strong>Güvenlik</strong> alanlarını doldurun. Port ve güvenliği <strong>Otomatik</strong> bırakırsanız standart olanlar denenir. Yalnızca şifreli bağlantılar desteklenir.",
+      "Posta kutusu <strong>Gelen Kutusu</strong> altında görünür. Hangi ajanların kullanabileceğini seçmek için <strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> yolundan hesabın sayfasını açın ve <strong>Erişimi olan ajanlar</strong> bölümüne gidin."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Bir aracı posta kutusunu ancak ona erişim verildikten sonra okur.",
       "Aracının <strong>Yalnızca siz</strong> kutusundan okudukları ekip arkadaşlarınıza gösterilmez.",
       "Çöpe atma <strong>Çöp</strong> klasöründen geri alınabilir."
+    ]
+  },
+  "manage": {
+    "title": "Bir posta kutusunu düzenleyin, test edin veya bağlantısını kesin",
+    "items": [
+      "Posta kutusunun hesap sayfasını <strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> yolundan açın. Bu denetimler, bir parolayla girdiğiniz posta sunucuları içindir.",
+      "<strong>Düzenle</strong> adı, parolayı veya sunucuları değiştirir ve kaydetmeden önce yeni oturum açmayı denetler. Parolayı korumak için boş bırakın.",
+      "<strong>Test</strong>, bağlantıyı denetler ve <strong>Posta kutusu bağlantısı çalışıyor.</strong> ya da neden çalışmadığını söyler.",
+      "<strong>Disconnect</strong> ajanlarınızın erişimini hemen kaldırır. Posta kutusunun kendisinde hiçbir şeye dokunulmaz.",
+      "Kişisel bir posta kutusunu bağlayan kişi onu yönetir. Paylaşılan bir posta kutusunu bir sahip veya yönetici yönetir."
+    ]
+  },
+  "problems": {
+    "title": "Bir posta kutusu dikkat gerektirdiğinde",
+    "text": [
+      "Menüde posta kutusunun üzerinde <strong>Dikkat gerekiyor</strong> yazan bir uyarı işareti görünür. <strong>Posta kutuları</strong> bölümünde posta kutusu <strong>Oturum kapalı</strong> ile birlikte <strong>Yeniden bağla</strong> gösterebilir ya da posta erişimi kapalı olduğunda veya okumaya izin verilmediğinde <strong>Posta kutusu ayarlarını denetle</strong> gösterebilir."
+    ],
+    "items": [
+      "<strong>Eşitlemeyi sürdürmek için yeniden oturum açın.</strong>: posta kutusunu yeniden bağlayın.",
+      "<strong>Posta kutusu eşitlemesi kapalı.</strong> veya <strong>Bu posta kutusunun okumasına izin verilmiyor.</strong>: posta kutusu ayarlarını denetleyin.",
+      "Sağlayıcıda bir hız sınırı veya zaman aşımı: biraz bekleyin ve yenileyin.",
+      "Klasör görünümünün değiştiğini söylerse yenileyin. Sağlayıcı bir arama filtresini desteklemiyorsa filtreyi kaldırın.",
+      "Bağlanırken veya test ederken reddedilen bir parola ya da reddedilen güvenli bir bağlantı görünür. Parolayı denetleyin veya uygulamaya özel bir parola kullanın.",
+      "Kuruluşunuz bu uygulamanın e-postaya erişmesine izin vermiyorsa, e-posta yöneticinize sorun."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail'i gerektiren Gmail taslakları",
+    "items": [
+      "Eki olan veya Nessie'nin güvenle düzenleyemediği içeriği olan bir Gmail taslağı Gmail'den gönderilmelidir. <strong>Bu taslağı göndermek için Gmail'i aç</strong>'ı kullanın.",
+      "Daha önceki bir sürüm zaten bir Gmail taslağı olabilirse, onu kurtarmak için özgün metni yeniden deneyin veya düzenlemelerinizi göndermeden önce <strong>Yeni bir Gmail taslağı oluştur</strong>'u seçin.",
+      "Bir taslak güncellemesi veya gönderim onaylanamazsa, Gmail taslaklarınıza veya Gönderilenler'e bakın. Nessie bunu yeniden göndermez. Sonra yeni bir e-posta başlatın."
     ]
   }
 }

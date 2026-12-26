@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Nastavite e-poštne naslove, iz katerih vaše podjetje piše, na primer naslov za prodajo ali podporo, izberite, kateri agenti jih smejo uporabljati, in odhodni e-pošti določite podpis podjetja."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-poštni naslovi</strong> prikaže vaše povezane račune in, za lastnike in skrbnike organizacije, skupne naslove izbrane ekipe. Pritisnite naslov, da odprete njegovo stran.",
+      "Zavihek <strong>E-poštni podpisi</strong> na isti strani hrani podpise. Prikaže se lastnikom in skrbnikom organizacije ter osebam, ki upravljajo podpise ekipe.",
+      "Vaši podatki za podpis in vaša izbira sta pod <strong>Vaše nastavitve</strong> › <strong>Profil</strong>.",
+      "Za odgovarjanje strankam z naslova ga dodajte v Stranke. Glejte <channels>Kanali za stranke</channels>. Za branje lastne pošte glejte <inbox>Prejeto pošto</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Povežite svoj naslov",
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>E-poštni naslovi</strong> in pritisnite <strong>Poveži osebni e-poštni naslov</strong>.",
+      "Vnesite svoj e-poštni naslov in pritisnite <strong>Nadaljuj</strong>. Nessie poišče nastavitve strežnika in vpraša, kaj potrebuje za prijavo."
+    ],
+    "after": [
+      "Osebni naslov ostane zaseben, razen če ga delite z ekipo."
+    ]
+  },
+  "team": {
+    "title": "Dodajte naslov ekipe",
+    "text": [
+      "Biti morate lastnik ali skrbnik organizacije, z izbrano ekipo."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>E-poštni naslovi</strong> in pritisnite <strong>Dodaj naslov</strong>.",
+      "Vnesite naslov, pritisnite <strong>Nadaljuj</strong> in se prijavite, kot vas bodo pozvali.",
+      "Pod <strong>Kateri agenti ga lahko uporabljajo?</strong> vklopite agente, ki smejo delati z njim, nato pritisnite <strong>Nadaljuj</strong>. Vsaka e-pošta, ki jo agent pošlje z njega, čaka na vaše odobritev.",
+      "Pod <strong>Ali z njega odgovarjate strankam?</strong> pritisnite <strong>Dodaj v Stranke</strong>, da ga dodate v skupni nabiralnik ekipe, ali <strong>Ne zdaj</strong>."
+    ],
+    "after": [
+      "Ko je naslov povezan, zaprtje pogovornega okna ga ohrani. Obe vprašanji lahko pozneje odgovorite na strani naslova in v Strankah.",
+      "Odgovarjanje iz nabiralnika Stranke je na začetku izklopljeno. Vklopite ga z <strong>Aktiviraj pošiljanje</strong> na strani kanala."
+    ]
+  },
+  "share": {
+    "title": "Delite naslov z ekipo",
+    "text": [
+      "Če želite, da postane naslov, ki ste ga povezali sami, last ekipe, odprite njegovo stran in pritisnite <strong>Deli s</strong> ter ime svoje ekipe. Deljenje deluje le v eno smer. <share>Delitev kanala z ekipo</share> pojasnjuje, kaj ekipa dobi in kaj ostane zasebno."
+    ]
+  },
+  "page": {
+    "title": "Upravljajte naslov",
+    "text": [
+      "Stran naslova prikazuje njegovo stanje in glede na račun te dele:"
+    ],
+    "items": [
+      "<strong>Dejanja za prejeto pošto</strong>: kateri agenti berejo novo pošto, pod <strong>Bralci prejete pošte</strong>.",
+      "Nastavitve podpisa za ta naslov.",
+      "Agenti, ki imajo dostop do njega.",
+      "Kje se naslov uporablja.",
+      "Gumbi za urejanje ali odklop poštnega predala, za osebe, ki jih smejo uporabljati."
+    ]
+  },
+  "signature": {
+    "title": "Napišite podpis podjetja",
+    "text": [
+      "Organizacija ima en privzeti podpis podjetja. Podpis napišejo lastniki in skrbniki organizacije. Sprememba velja za vsak naslov, ki ga uporablja, od naslednje poslane e-pošte."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>E-poštni naslovi</strong> › <strong>E-poštni podpisi</strong>.",
+      "Pod <strong>Začnite z zasnovo</strong> izberite <strong>Preprosto</strong>, <strong>Logotip levo</strong>, <strong>Z napisnim trakom</strong> ali <strong>Kompaktno</strong>. <strong>Spremeni zasnovo</strong> jih ponudi znova.",
+      "Napišite zaključek. Za podatke, ki se med osebami razlikujejo, uporabite <strong>Vstavi polje</strong>.",
+      "Dodajte logotip, napisni trak, povezave, barvo poudarka, ločilno črto ali drobni tisk. Slika sme biti široka do 500 KB.",
+      "Preverite predogled, vklopite ali izklopite <strong>Uporabi na vseh e-poštnih naslovih</strong> in pritisnite <strong>Shrani podpis</strong>."
+    ],
+    "after": [
+      "Pod stikalom Nessie pove, na kolikih naslovih je podpis vklopljen."
+    ]
+  },
+  "fields": {
+    "title": "Določite, katere podatke ljudje vpišejo",
+    "text": [
+      "Pod <strong>Polja podpisa</strong> na istem zavihku dodajte polje, na primer mobilno številko, s <strong>Dodaj polje</strong>. <strong>Položaj</strong> in <strong>Telefon</strong> sta na začetku že tam. Polje poimenujte kot vprašanje, na katero ljudje odgovarjajo.",
+      "Nessie v <code>{EMAIL}</code> vstavi naslov, s katerega je e-pošta poslana. Vsaka oseba ostala polja vpiše pod <strong>Vaše nastavitve</strong> › <strong>Profil</strong>. Vrstica, v kateri so vsa polja prazna, se izpusti.",
+      "Trenutno je <code>{FULL_NAME}</code> prazen, kadar oseba podpiše lastno e-pošto v organizaciji, ki se prijavlja prek enotne prijave, zato dodajte svoje polje za ime."
+    ],
+    "after": [
+      "Odstranitev polja izbriše tudi odgovore vseh na to polje. Tega ni mogoče razveljaviti."
+    ]
+  },
+  "library": {
+    "title": "Shranite več podpisov",
+    "text": [
+      "Seznam <strong>E-poštni podpisi</strong> na vrhu zavihka hrani <strong>Privzeti podpis podjetja</strong>, <strong>Podpise organizacije</strong> in <strong>Podpise ekipe</strong>. Izberite <strong>Dodaj podpis</strong> pod skupino, ki jo želite, ga poimenujte in shranite. Če ga izbrišete, se osebe, ki so ga uporabljale, vrnejo na privzeti podpis podjetja."
+    ]
+  },
+  "mine": {
+    "title": "Izberite svoj podpis",
+    "steps": [
+      "Odprite <strong>Vaše nastavitve</strong> › <strong>Profil</strong> in poiščite razdelek s podpisom.",
+      "Pod <strong>Moj podpis za to ekipo</strong> izberite podpis. Ta se prikaže, kadar obstajajo podpisi poleg privzetega podpisa podjetja.",
+      "Izpolnite <strong>Vaše podatke</strong> in pritisnite <strong>Shrani podatke</strong>."
+    ],
+    "after": [
+      "Ko pišete e-pošto, nastavitev <strong>Podpis podjetja</strong> odloči, ali ta ena e-pošta nosi podpis."
+    ]
+  },
+  "address": {
+    "title": "Nastavite podpis enega naslova",
+    "text": [
+      "Na strani naslova vklopite ali izklopite <strong>Uporabi podpis podjetja</strong>. <strong>Sledi nastavitvi podjetja</strong> vrne izbiro podjetja.",
+      "Pod <strong>Ko agent odgovori sam</strong> izberite <strong>Podpiši kot oseba</strong> in izberite <strong>Čigavi kontaktni podatki</strong>, ali <strong>Podpiši kot agent</strong> in napišite <strong>Vrstico pod imenom agenta</strong>."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Naslove ekipe lahko dodajo samo lastniki in skrbniki organizacije.",
+      "Naslov ekipe pripada ekipi, ki ste jo imeli izbrano, ko ste ga dodali. Ne prikaže se v drugih ekipah.",
+      "Poznejša sprememba podpisa ne spremeni pošte, ki je že poslana."
+    ]
+  }
+}

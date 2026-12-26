@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Démarrez un appel vidéo depuis une conversation et Nessie fait sonner les personnes qui s’y trouvent. L’appel lui-même a lieu dans le service de réunion utilisé par votre équipe : Google Meet, Jitsi ou Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "text": [
+      "Ouvrez un canal ou une conversation directe et appuyez sur <strong>Démarrer un appel</strong> dans l’en-tête. Pendant un appel, le même bouton affiche <strong>Rejoindre l’appel</strong>. Vous pouvez aussi demander à votre assistant personnel de démarrer un appel."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Vous devez être membre de la conversation, et il faut au moins une autre personne. Une note pour vous-même n’a pas de bouton d’appel.",
+      "Dans une conversation avec un agent, le bouton est <strong>Appeler votre assistant</strong>, qui est un appel vocal avec l’agent. Voir <voice>appels vocaux</voice>.",
+      "Votre équipe a besoin d’un service d’appel, et certains services exigent que votre compte soit connecté. Voir les sections ci-dessous."
+    ]
+  },
+  "start": {
+    "title": "Démarrer un appel",
+    "steps": [
+      "Ouvrez la conversation et appuyez sur <strong>Démarrer un appel</strong>.",
+      "La fenêtre <strong>Appel lancé</strong> affiche le service utilisé et <strong>En attente de réponses</strong> pendant que les autres sont appelés.",
+      "Appuyez sur <strong>Rejoindre l’appel</strong> pour ouvrir la réunion. <strong>Copier le lien</strong> copie son adresse."
+    ],
+    "items": [
+      "<strong>Réponses</strong> indique l’état de chaque personne : <strong>En attente de réponse</strong>, <strong>Acceptée</strong>, <strong>Refusée</strong>, <strong>Manqué</strong> ou <strong>Annulé</strong>.",
+      "<strong>Annuler l’appel</strong> arrête la sonnerie avant que quelqu’un ait rejoint. <strong>Terminer l’appel</strong> met fin à un appel en cours.",
+      "Un canal n’a qu’un appel à la fois. Si un appel est déjà en cours, <strong>Appel déjà en cours</strong> propose <strong>Rejoindre l’appel existant</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Répondre à un appel ou le refuser",
+    "text": [
+      "Toutes les autres personnes de la conversation sont appelées. Une fenêtre <strong>Appel entrant</strong> apparaît sur tout écran Nessie qu’elles ont ouvert, avec une sonnerie, et leur téléphone ou navigateur peut afficher une alerte."
+    ],
+    "steps": [
+      "Lisez qui a démarré l’appel et dans quel canal.",
+      "Appuyez sur <strong>Accepter</strong> pour ouvrir la réunion, ou sur <strong>Refuser</strong> pour indiquer que vous ne rejoindrez pas."
+    ],
+    "after": [
+      "La sonnerie reste silencieuse en mode Concentration et pendant les heures calmes. Si l’appel est déjà ouvert, la fenêtre l’indique et vous pouvez tout de même le rejoindre par le lien."
+    ]
+  },
+  "missed": {
+    "title": "Retrouver un appel manqué",
+    "text": [
+      "Un appel sonne pendant 45 secondes, sauf si votre installation est configurée autrement. Si personne n’accepte pendant ce temps, l’appel est marqué comme manqué : un message <strong>Appel manqué</strong> apparaît dans le canal et les personnes qui n’ont pas répondu reçoivent une alerte. Le lien reste disponible tant que la réunion est en cours."
+    ]
+  },
+  "provider": {
+    "title": "Choisir le service d’appel",
+    "text": [
+      "Un propriétaire ou administrateur de l’organisation choisit le service pour chaque équipe. Une nouvelle équipe commence avec Google Meet : tant que personne ne le change, la personne qui démarre un appel doit avoir un compte Google connecté."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong>, puis <strong>Équipes</strong>, et choisissez l’équipe.",
+      "Dans <strong>Général</strong>, trouvez <strong>Appels</strong>.",
+      "Choisissez le service. Les nouveaux appels de cette équipe l’utilisent."
+    ],
+    "after": [
+      "Jitsi ne demande aucun compte. Google Meet et Microsoft Teams ne sont proposés que lorsque votre installation de Nessie a été configurée pour eux."
+    ]
+  },
+  "connect": {
+    "title": "Connecter Google ou Microsoft",
+    "text": [
+      "Lorsque votre équipe utilise Google Meet ou Microsoft Teams, la personne qui démarre l’appel doit connecter son propre compte, car la réunion est créée dans ce compte. Les personnes invitées ont seulement besoin du lien."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Si Nessie le demande, appuyez sur <strong>Connecter Google</strong> et autorisez-le à créer des liens Google Meet. Voir <accounts>comptes connectés</accounts>.",
+      "<strong>Microsoft Teams.</strong> Appuyez sur <strong>Connecter Microsoft</strong>. Les réunions Teams exigent un compte professionnel ou scolaire. Chaque réunion est réservée pour une heure et peut être rejointe après cela.",
+      "Si vous avez connecté plusieurs comptes Microsoft, déconnectez celui que vous ne voulez pas utiliser."
+    ]
+  },
+  "meetings": {
+    "title": "Lire une carte de réunion",
+    "text": [
+      "Une réunion qu’un agent publie dans une conversation apparaît sous forme de carte marquée <strong>En ligne</strong> ou <strong>En personne</strong>. Elle compte les réponses : <strong>Acceptée</strong>, <strong>Refusée</strong>, <strong>Peut-être</strong> et <strong>Sans réponse</strong>. Pour organiser vous-même une réunion, utilisez le <calendar>calendrier de l’équipe</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Appel",
+        "meaning": "Une réunion vidéo en direct lancée depuis une conversation."
+      },
+      {
+        "term": "Service d’appel",
+        "meaning": "Google Meet, Jitsi ou Microsoft Teams, où se tient la réunion."
+      },
+      {
+        "term": "Sonnerie",
+        "meaning": "Le court moment pendant lequel les autres personnes sont invitées à accepter ou refuser."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Nessie crée le lien et fait sonner. La réunion s’ouvre dans le service d’appel, donc Nessie ne transporte ni n’enregistre son son ni son image. L’enregistrement, s’il existe, est une fonction de ce service.",
+      "Nessie garde une trace des personnes invitées à un appel et de leur réponse.",
+      "Pour parler à un agent à la voix, voir <voice>appels vocaux</voice>."
+    ]
+  }
+}

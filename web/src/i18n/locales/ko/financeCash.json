@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "용도",
+    "text": [
+      "현금출납장에는 팀의 계정, 계정에 들어오고 나간 돈, 각 지출 뒤의 영수증이 있습니다. 은행과 대조할 수 있는 잔액을 보여 줍니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 곳",
+    "text": [
+      "<strong>재무</strong>를 열고 <strong>입출금</strong> 아래에서 고르세요."
+    ],
+    "items": [
+      "<strong>계정</strong>: 계정과 잔액.",
+      "<strong>거래</strong>: 들어오고, 나가고, 계정 사이로 옮긴 돈. 그 안의 <strong>거래 템플릿</strong>과 <strong>예약 항목</strong> 버튼은 각 목록을 엽니다.",
+      "<strong>영수증</strong>: 영수증.",
+      "<strong>내 급여 및 경비</strong>: 내 영수증을 제출합니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "text": [
+      "Finance 약관에 동의하고 현금출납장 역할을 갖고 있어야 합니다. <finance>Finance</finance>를 참고하세요. 읽기 역할은 보기만 할 수 있고, 기장 담당자는 기록하고 편집할 수 있습니다.",
+      "팀에 사업체가 둘 이상이면 현금출납장은 기본 사업체를 보여 줍니다."
+    ]
+  },
+  "accounts": {
+    "title": "계정 추가하고 관리하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>계정</strong>을 열고 <strong>계정 추가</strong>를 고르세요.",
+      "<strong>이름</strong>, <strong>통화</strong>, <strong>날짜</strong>, <strong>기초 잔액</strong>을 입력하세요. 통화는 나중에 바꿀 수 없습니다.",
+      "<strong>계정 추가</strong>를 고르세요. 계정이 잔액과 함께 나타납니다.",
+      "계정을 열면 <strong>상태</strong>, <strong>기초 잔액</strong>, <strong>잔액</strong>과 거래를 볼 수 있습니다. 이전 날짜의 잔액을 보려면 필터에서 <strong>까지</strong>를 설정하고 적용하세요. 그러면 <strong>선택한 날짜까지의 잔액</strong>으로 표시됩니다.",
+      "<strong>계정 관리</strong>를 고르면 <strong>계정 이름 바꾸기</strong>, <strong>계정 보관</strong> 또는 <strong>계정 다시 활성화</strong>를 할 수 있습니다. 보관하기 전에 계정의 예정된 일정을 끝내세요."
+    ],
+    "after": [
+      "보관된 계정은 기록과 잔액을 그대로 유지합니다. 다시 기록하려면 활성화하세요."
+    ]
+  },
+  "record": {
+    "title": "계정 안이나 계정 사이로 들어오고 나가는 돈 기록하기",
+    "text": [
+      "거래는 이미 움직인 돈을 기록합니다."
+    ],
+    "steps": [
+      "<strong>재무</strong> › <strong>거래</strong>를 열고 <strong>거래 기록</strong>을 고르세요. 계정에서 시작해도 됩니다.",
+      "<strong>계정</strong>을 고르고 <strong>날짜</strong>, <strong>설명</strong>, <strong>금액</strong>을 입력하세요. 들어온 돈은 양수, 나간 돈은 음수로 입력하세요.",
+      "원하면 <strong>공급업체</strong> 또는 <strong>지출 영수증</strong>을 고르세요.",
+      "<strong>거래 기록</strong>을 고르세요. 재무는 팀 현금출납장에 저장되었다고 확인합니다."
+    ],
+    "after": [
+      "내 계정 사이에서 옮긴 돈은 <strong>이체 기록</strong>을 고르세요. <strong>계정</strong>과 <strong>대상 계정</strong>을 고른 다음 <strong>날짜</strong>, <strong>설명</strong>, <strong>금액</strong>을 입력하세요. 통화가 다르면 <strong>받은 금액</strong>도 입력하세요. 선택 사항인 <strong>이체 수수료</strong>는 지출로 따로 기록됩니다. 이체는 돈의 움직임만 기록합니다. 실제 이체는 은행에서 하세요."
+    ]
+  },
+  "reverse": {
+    "title": "거래 정정하기",
+    "steps": [
+      "<strong>거래</strong> 또는 해당 계정에서 항목을 여세요.",
+      "<strong>거래 역분개</strong> 또는 <strong>이체 역분개</strong>를 고르세요.",
+      "<strong>날짜</strong>와 <strong>역분개 사유</strong>를 입력하고 확인하세요. 재무는 반대 항목을 추가하고 원래 항목은 그대로 둡니다."
+    ],
+    "after": [
+      "이체를 역분개하면 두 계정과 기록된 수수료가 모두 상쇄됩니다.",
+      "먼저 은행 명세서 대사를 제거하세요. 이체라면 두 계정을 모두 확인하세요. 마감된 기간에서는 먼저 명세서를 다시 여세요. 항목이 영수증에서 왔다면 대신 영수증을 열고 무효화하세요."
+    ]
+  },
+  "categories": {
+    "title": "거래 분류 및 태그 지정하기",
+    "text": [
+      "분류는 돈이 무엇을 위한 것인지 나타냅니다. 태그는 여러분이 직접 붙이는 이름표입니다."
+    ],
+    "steps": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>분류와 태그</strong>를 여세요. <strong>분류 추가</strong>를 고르고 <strong>이름</strong>과 <strong>유형</strong>(<strong>비용</strong>, <strong>수익</strong> 또는 <strong>이체 수수료</strong>)을 입력하거나, <strong>태그 추가</strong>를 고르세요.",
+      "거래를 열고 <strong>분류와 태그</strong> 아래에서 <strong>분류와 태그 편집</strong>을 고르세요.",
+      "분류를 고르고 태그를 추가하세요. 금액을 분류별로 나누려면 <strong>나누기 추가</strong>를 고르세요. 각 부분은 부호가 같고, 거래 통화로 합하면 거래 금액과 같아야 합니다.",
+      "<strong>분류 저장</strong>을 고르세요. <strong>분류 기록</strong>에는 이전 값과, 이름을 알 수 있을 때 누가 바꿨는지 나타납니다."
+    ],
+    "after": [
+      "내 계정 사이의 이체에는 태그를 붙일 수 있지만 분류는 할 수 없습니다.",
+      "설정에서 분류나 태그를 <strong>이름 바꾸기</strong>, <strong>보관</strong> 또는 <strong>복원</strong>할 수 있습니다. 보관된 분류와 태그는 지난 거래에 그대로 남지만 다시 지정할 수 없습니다. 이름을 고르면 해당하는 거래가 나타납니다."
+    ]
+  },
+  "templates": {
+    "title": "템플릿으로 거래 재사용하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>거래</strong>를 열고 <strong>거래 템플릿</strong>을 고른 다음 <strong>새 템플릿</strong>을 고르세요.",
+      "<strong>거래 유형</strong>을 고르세요: <strong>수익</strong>, <strong>비용</strong> 또는 <strong>이체</strong>. <strong>이름</strong>, <strong>계정</strong>과 재사용할 기본값을 입력하세요. 이체에는 <strong>대상 계정</strong>도 있습니다.",
+      "저장하세요. 템플릿이 목록에 나타납니다.",
+      "템플릿을 열고 <strong>템플릿 사용</strong>을 고르세요. 그 값이 들어간 새 항목이 열립니다. 날짜와 금액을 확인한 다음 기록하세요."
+    ],
+    "after": [
+      "템플릿을 열고 <strong>템플릿 편집</strong>을 고르면 바꿀 수 있고, <strong>템플릿 보관</strong>을 고르면 목록에서 뺄 수 있습니다. 이미 기록된 거래는 그대로 남습니다."
+    ]
+  },
+  "schedules": {
+    "title": "반복되는 항목 예약하기",
+    "text": [
+      "일정은 항목의 기한이 되면 알려 줍니다. 확인하기 전까지는 아무것도 기록되지 않습니다."
+    ],
+    "steps": [
+      "<strong>재무</strong> › <strong>거래</strong>를 열고 <strong>예약 항목</strong>을 고른 다음 <strong>새 일정</strong>을 고르세요.",
+      "<strong>예약 거래 유형</strong>(<strong>항목</strong> 또는 <strong>이체</strong>), <strong>계정</strong>, <strong>설명</strong>, <strong>금액</strong>을 고르세요. 항목이라면 음수 금액이 나간 돈입니다.",
+      "첫 <strong>날짜</strong>, <strong>빈도</strong>(<strong>일</strong>, <strong>주</strong>, <strong>월</strong> 또는 <strong>년</strong>)과 <strong>반복 간격</strong>을 설정하세요.",
+      "<strong>종료</strong> 아래에서 <strong>종료일 없음</strong>, <strong>종료일 지정</strong> 또는 <strong>발생 횟수 지정 후 종료</strong>를 고르세요.",
+      "<strong>다음 발생일</strong>을 확인하고 저장하세요.",
+      "항목의 기한이 되면 일정을 열고 <strong>항목 기록</strong>을 고른 다음 설명과 금액을 확인하세요. 또는 <strong>항목 건너뛰기</strong>를 고르세요."
+    ],
+    "after": [
+      "월별과 연별 일정에서 <strong>날짜가 없을 때</strong>는 <strong>그 달의 마지막 날 사용</strong> 또는 <strong>그 달 건너뛰기</strong>를 고를 수 있습니다. <strong>시간대</strong>는 UTC로 시작합니다. Europe/London처럼 직접 입력하세요.",
+      "<strong>일정 편집</strong>을 고르면 다가오는 날짜를 바꿀 수 있고, <strong>일정 일시 중지</strong>, <strong>일정 재개</strong> 또는 <strong>일정 취소</strong>를 고를 수 있습니다. 재개할 때는 <strong>놓친 날짜는 검토용으로 남기기</strong> 또는 <strong>이전 날짜 건너뛰기</strong>를 고르세요. <strong>발생 기록</strong>에는 각 날짜에 무슨 일이 있었는지 나타납니다."
+    ]
+  },
+  "receipts": {
+    "title": "영수증 보관하고 지출 기록하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>영수증</strong>을 열고 <strong>영수증 추가</strong>를 고르세요.",
+      "<strong>파일 선택</strong>으로 <strong>원본 파일</strong>을 첨부하세요. XML, PDF, JPEG 또는 PNG이며 최대 10MiB입니다. 휴대폰에서는 <strong>영수증 사진 찍기</strong>를 쓸 수 있습니다. 날짜와 합계가 잘 보이는지 확인하세요.",
+      "원하면 <strong>영수증 정보 읽기</strong>를 골라 상호, 날짜, 통화, 합계, 인쇄된 부가세를 채울 수 있습니다. 팀의 모델을 사용하며, 비용이 들 수 있고 XML에서는 작동하지 않습니다. 각 값을 확인하세요.",
+      "영수증에 적힌 <strong>설명</strong>, <strong>날짜</strong>, <strong>통화</strong>, <strong>금액</strong>과, 있다면 <strong>저장된 공급업체</strong>와 기타 정보를 입력하고 저장하세요. 파일이 이미 보관되어 있으면 <strong>보관된 영수증 열기</strong>를 고르세요.",
+      "저장된 영수증을 열고 <strong>지출 기록</strong>을 고르세요. 영수증 통화와 같은 <strong>계정</strong>과 <strong>결제일</strong>을 고르세요. 지출이 기록되고 영수증은 <strong>기록됨</strong>으로 옮겨집니다."
+    ],
+    "after": [
+      "<strong>입력 대기</strong>, <strong>기록됨</strong>, <strong>무효화됨</strong>, <strong>모든 항목</strong> 탭으로 목록을 거릅니다. 원본 파일을 고르면 보거나 내려받을 수 있습니다. <strong>영수증 편집</strong>은 아직 기록되지 않은 영수증을 바꿉니다.",
+      "영수증을 되돌리려면 은행 대사를 먼저 제거하고, 영수증을 열어 <strong>영수증 무효화</strong>를 고르세요. <strong>사유</strong>를 입력하고, 지출이 기록되었다면 <strong>정정일</strong>도 입력하세요. 원본은 <strong>영수증 기록</strong>에 남습니다. 무효화에는 별도의 권한이 필요합니다.",
+      "공급업체 청구서에 첨부된 영수증은 청구서에서 처리합니다. <financeSuppliers>공급업체와 청구서</financeSuppliers>를 참고하세요."
+    ]
+  },
+  "lines": {
+    "title": "영수증 품목별로 나누기",
+    "steps": [
+      "아직 기록되지 않은 영수증을 열고 <strong>품목 줄</strong>로 가세요.",
+      "<strong>영수증 줄 추가</strong> 또는 <strong>줄 편집</strong>을 고르세요.",
+      "각 줄마다 수량과 단가를 입력하고, <strong>영수증 금액</strong>이 <strong>부가세 전 금액</strong>인지 <strong>부가세 포함 금액</strong>인지 고른 다음 <strong>세금 처리</strong>와 <strong>세율(%)</strong>을 정하세요.",
+      "저장하세요. 지출을 기록하거나 연결하기 전에 줄들의 합이 영수증 금액과 맞아야 합니다."
+    ]
+  },
+  "suggest": {
+    "title": "지출 분류 고르기",
+    "steps": [
+      "영수증에서 <strong>지출 분류</strong>로 가세요.",
+      "팀의 모델에 물어보려면 <strong>분류 제안</strong>을 고르고, 원본과 비교해 확인한 뒤 제안을 수락하세요. 또는 <strong>분류 고르기</strong>를 고른 다음 <strong>분류 저장</strong>을 고르세요."
+    ],
+    "after": [
+      "지출을 기록하거나 연결할 때 분류가 지출에 적용됩니다. 먼저 <strong>관리</strong> › <strong>재무 설정</strong> › <strong>분류와 태그</strong>에서 분류를 추가하세요. 파일을 읽을 수 없거나 사용할 수 있는 모델이 없으면 분류를 직접 고르세요."
+    ]
+  },
+  "matching": {
+    "title": "이미 기록한 지출에 영수증 연결하기",
+    "steps": [
+      "기록되지 않은 영수증을 열고 <strong>기존 지출 찾기</strong>를 고르세요. 또는 <strong>거래</strong>에서 나간 지출을 열고 <strong>영수증 찾기</strong>를 고르세요.",
+      "맞는 기록을 고르고 <strong>영수증 연결</strong>을 고르세요. 금액과 통화가 맞아야 하며, 둘 다 공급업체를 적어 두었다면 같은 공급업체여야 합니다."
+    ],
+    "after": [
+      "영수증 줄의 합이 맞아야 하고, 현금 기간이 열려 있어야 합니다. 연결은 잔액이나 은행 대사를 바꾸지 않으며, 원본은 영수증에 그대로 남습니다.",
+      "되돌리려면 영수증을 열고 <strong>영수증 연결 해제</strong>를 고른 다음 <strong>사유</strong>를 입력하세요. 마감된 기간이라면 먼저 <strong>은행 대사</strong>에서 명세서를 다시 여세요."
+    ]
+  },
+  "employee": {
+    "title": "내 영수증 제출하기",
+    "text": [
+      "<strong>내 급여 및 경비</strong>에 접근할 수 있는 사람은 누구나 영수증을 기장으로 보낼 수 있습니다."
+    ],
+    "steps": [
+      "<strong>재무</strong> › <strong>내 급여 및 경비</strong>를 열고, <strong>영수증</strong>에서 <strong>영수증 추가</strong>를 고르세요.",
+      "파일을 첨부하고 세부 정보를 입력하세요. <strong>누가 결제했나요?</strong> 아래에서 <strong>제가 직접 결제했습니다</strong> 또는 <strong>회사(카드 또는 계정)</strong>를 고르세요.",
+      "<strong>기장으로 보내기</strong>를 고르세요. 영수증에 <strong>기장으로 전송됨</strong>이 표시되고, 이어서 <strong>수락됨</strong> 또는 <strong>돌려보내짐</strong>이 표시됩니다.",
+      "돌려보내졌다면 고친 다음 <strong>기장으로 보내기</strong>를 다시 고르세요. <strong>이전 제출 내역</strong>에는 이전 세부 정보와 사유가 나타납니다. 원본 파일은 계속 첨부되어 있습니다."
+    ],
+    "after": [
+      "재무가 영수증이 저장되었는지 확인할 수 없다면, 다시 보내기 전에 <strong>확인</strong>을 고르세요.",
+      "기장 담당자는 <strong>재무</strong> › <strong>영수증</strong> › <strong>확인할 영수증</strong>을 열고, <strong>영수증 수락</strong> 또는 <strong>수정 요청으로 돌려보내기</strong>를 고른 다음 <strong>무엇을 고쳐야 하나요?</strong>를 적습니다. 수락된 영수증은 <strong>영수증</strong>에 나타나며, <strong>영수증 열기</strong>로 열 수 있습니다.",
+      "급여명세서는 <financePayroll>급여</financePayroll>를 참고하세요."
+    ]
+  },
+  "lookup": {
+    "title": "확인되지 않은 저장이 완료되었는지 확인하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>월말</strong>을 열고 <strong>재무 작업 찾기</strong>를 고르세요.",
+      "<strong>작업 키</strong>를 입력하거나, 확인되지 않은 저장 목록에서 키 하나를 고르세요.",
+      "<strong>기록 검색</strong>을 고르세요. 재무는 언제 기록되었는지 보여 주며, <strong>기록 열기</strong>가 함께 나타나거나 작업을 사용할 수 없다고 알려 줍니다."
+    ],
+    "after": [
+      "이 버튼은 팀의 작업 복구 권한이 있을 때만 나타납니다. 기록을 볼 수 있는 권한도 필요합니다."
+    ]
+  },
+  "words": {
+    "title": "용어 뜻",
+    "terms": [
+      {
+        "term": "대사됨",
+        "meaning": "항목이 은행 명세서의 한 줄과 연결되어 있습니다."
+      },
+      {
+        "term": "대사되지 않음",
+        "meaning": "항목이 아직 은행 명세서의 줄과 연결되어 있지 않습니다."
+      },
+      {
+        "term": "입력 대기",
+        "meaning": "파일로 보관되어 있지만 지출이 기록되거나 연결되지 않은 영수증입니다."
+      },
+      {
+        "term": "무효화됨",
+        "meaning": "취소된 영수증입니다. 기록에는 남아 있습니다."
+      },
+      {
+        "term": "기한 도래",
+        "meaning": "기록하거나 건너뛰기를 기다리는 예약 항목입니다."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 내용",
+    "items": [
+      "관리자는 영수증 추가와 편집, 지출 기록, 영수증 무효화 권한을 따로 줄 수 있습니다.",
+      "프로그램이나 에이전트가 현금출납장을 바꾸려고 하면 사람이 승인합니다. <financeAgents>Xero, 에이전트, 승인</financeAgents>을 참고하세요.",
+      "장부를 은행과 대조하려면 <financeBank>은행과 대사</financeBank>를 참고하세요."
+    ]
+  }
+}

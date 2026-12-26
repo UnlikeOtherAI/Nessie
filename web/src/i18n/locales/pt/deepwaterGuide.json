@@ -1,0 +1,192 @@
+{
+  "intro": "O DeepWater investiga uma questão na web pública e escreve um relatório com as suas fontes. Use-o quando uma questão exige mais leitura do que uma resposta rápida numa conversa. Acorda o que deve investigar antes de a pesquisa começar, e o relatório fica guardado nos Documentos.",
+  "sections": {
+    "find": {
+      "title": "Onde o encontrar",
+      "items": [
+        "Numa conversa ou num tópico de resposta, carregue no botão <strong>Pesquisar com o DeepWater</strong> ao lado da caixa de mensagens. Tudo o que tiver escrito passa a ser a questão, e o resultado volta a essa conversa.",
+        "Abra <strong>Docs</strong> e escolha <strong>Pesquisa</strong> para ver todas as pesquisas que pode ver, das mais recentes para as mais antigas. <strong>Nova pesquisa</strong> aí envia o resultado para a sua conversa com o seu <assistant>Assistente Pessoal</assistant>. A entrada <strong>Pesquisa</strong> aparece enquanto o DeepWater estiver ativo para a sua equipa.",
+        "Nas aplicações para telemóvel, abra o menu das coisas que pode acrescentar a uma mensagem e escolha <strong>Pesquisar com o DeepWater</strong>, ou abra <strong>Docs</strong> e escolha <strong>Pesquisa</strong>."
+      ],
+      "after": [
+        "Os convidados de uma equipa não têm o botão de Pesquisa."
+      ]
+    },
+    "before": {
+      "title": "Antes de começar",
+      "text": [
+        "O DeepWater está desligado até um proprietário ou administrador da equipa o ativar para a equipa. Se estiver desligado ou precisar de atualização, o botão de Pesquisa continua a abrir e indica-o."
+      ],
+      "steps": [
+        "Abra <strong>Apps</strong> e escolha <strong>Investigação DeepWater</strong>.",
+        "Carregue em <strong>Ativar o DeepWater</strong>. Se a equipa já tiver uma versão anterior, carregue em <strong>Atualizar o DeepWater</strong>."
+      ],
+      "after": [
+        "Se a página disser que o DeepWater não está configurado neste servidor Nessie, a pessoa que gere o servidor tem de terminar isso primeiro. Se o Nessie disser que a sua sessão não está ligada, carregue em <strong>Iniciar sessão novamente</strong> e use a conta da sua organização.",
+        "<strong>Desativar o DeepWater</strong> impede qualquer pessoa da equipa de iniciar pesquisas e remove as ferramentas de pesquisa dos agentes. Os relatórios concluídos ficam nos Documentos. Enquanto uma pesquisa ainda estiver aberta, o DeepWater não pode ser desativado nem atualizado: deixe-a terminar ou cancele-a."
+      ]
+    },
+    "brief": {
+      "title": "Acordar o briefing",
+      "steps": [
+        "Carregue no botão de Pesquisa, ou em <strong>Nova pesquisa</strong>.",
+        "Em <strong>O que quer pesquisar?</strong>, escreva a sua questão. Em <strong>Contexto</strong>, pode acrescentar para quem é o relatório, o que já sabe e o que deve deixar de fora.",
+        "Carregue em <strong>Planear com o DeepWater</strong>. O planeador da pesquisa responde com perguntas e um primeiro plano.",
+        "Responda na caixa de resposta e carregue em <strong>Enviar</strong>, ou carregue em Ctrl+Enter (⌘+Enter num Mac). <strong>Sugerir outra abordagem</strong> pede ao planeador outro plano.",
+        "Verifique os pilares e as definições, e depois inicie a pesquisa."
+      ],
+      "after": [
+        "Nada é pesquisado até iniciar. Um briefing que não iniciou é privado para si. Uma questão tem de ter entre 3 e 20 000 caracteres, e o contexto até 50 000. Se o seu texto parecer conter uma palavra-passe ou chave, o Nessie pede-lhe que a retire."
+      ]
+    },
+    "pillars": {
+      "title": "Editar os pilares",
+      "text": [
+        "Os pilares são as partes da questão que a pesquisa cobre. Cada um torna-se um capítulo do relatório."
+      ],
+      "items": [
+        "Clique num pilar para o reescrever.",
+        "Use as setas para mover um pilar para cima ou para baixo, e o X para o remover.",
+        "Carregue em <strong>Adicionar pilar</strong> para escrever o seu. Um briefing pode ter até 60 pilares com menos de 500 caracteres cada.",
+        "As suas alterações são enviadas com a sua próxima resposta, ou quando iniciar. Até lá ficam marcadas como <strong>Ainda não enviado</strong>, e <strong>Anular</strong> desfaz-las."
+      ],
+      "after": [
+        "<strong>Comparar planos de pesquisa</strong> coloca o <strong>Plano de trabalho</strong> ao lado de um <strong>Estudo de uma só secção</strong> e de um <strong>Intervalo de datas alternativo</strong>. Escolha um para o editar."
+      ]
+    },
+    "settings": {
+      "title": "Escolher a profundidade, o tamanho e o idioma",
+      "text": [
+        "O planeador sugere cada definição. Uma definição que altere fica marcada como <strong>À sua escolha</strong>; <strong>Deixar o DeepWater escolher</strong> devolve-a ao planeador. Este pode ainda alterar a sua escolha e explica porquê."
+      ],
+      "terms": [
+        {
+          "term": "Profundidade",
+          "meaning": "Quanta pesquisa é feita: <strong>Claro</strong> (uma orientação rápida), <strong>Padrão</strong> (cobertura equilibrada para a maioria das questões), <strong>Profundo</strong> (leitura mais ampla e mais verificação) ou <strong>Intensivo</strong> (a pesquisa mais abrangente)."
+        },
+        {
+          "term": "Pormenor do relatório",
+          "meaning": "Quanto diz cada capítulo: <strong>Breve</strong>, <strong>Padrão</strong>, <strong>Detalhado</strong>, <strong>Exaustivo</strong> ou <strong>Dissertação</strong>. A dissertação acrescenta uma redação mais longa e uma análise das provas, por isso pode demorar mais. Não tem um tamanho fixo."
+        },
+        {
+          "term": "Idioma do relatório",
+          "meaning": "O idioma em que o relatório é escrito."
+        },
+        {
+          "term": "Idiomas das fontes",
+          "meaning": "Em <strong>Definições avançadas</strong>. As fontes em inglês são sempre pesquisadas; acrescente outros idiomas para pesquisar também neles. Isto não altera o idioma do relatório."
+        },
+        {
+          "term": "Pesquisa de fontes",
+          "meaning": "Em <strong>Definições avançadas</strong>. <strong>Padrão</strong>, ou <strong>Premium</strong>, que lê mais resultados em cada pesquisa."
+        },
+        {
+          "term": "Fontes de",
+          "meaning": "Em <strong>Definições avançadas</strong>. A recência que as fontes têm de ter: <strong>Qualquer altura</strong>, ou o último dia, semana, mês ou ano."
+        },
+        {
+          "term": "Estilo de escrita",
+          "meaning": "Em <strong>Definições avançadas</strong>. <strong>Padrão</strong>, <strong>Científico</strong>, <strong>Literário</strong>, <strong>Semanal de notícias</strong>, <strong>Texto simples</strong>, <strong>Narrativo</strong>, <strong>Explicativo</strong> ou <strong>Executivo</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Iniciar a pesquisa",
+      "steps": [
+        "Em <strong>Formato do relatório</strong>, escolha <strong>Relatório completo</strong> ou <strong>Apenas resumo</strong>. Apenas resumo não escreve o relatório final.",
+        "Deixe <strong>Publicar em research.deepwater.live</strong> desligado, a menos que qualquer pessoa com a ligação deva poder ler o relatório final.",
+        "Carregue em <strong>Iniciar relatório completo</strong> ou <strong>Iniciar resumo</strong>."
+      ],
+      "after": [
+        "Iniciar continua indisponível enquanto o planeador estiver a responder ou o briefing não tiver nenhum pilar; a linha abaixo do botão diz porquê. O Nessie não mostra um preço para a pesquisa. Se a sua organização não tiver crédito suficiente, uma mensagem di-lo."
+      ]
+    },
+    "follow": {
+      "title": "Acompanhar o progresso",
+      "text": [
+        "Um cartão de pesquisa aparece na conversa e atualiza-se à medida que o trabalho avança, para que possa sair da página. Mostra as etapas, as fontes encontradas até ao momento e há quanto tempo a pesquisa está a correr. Carregue em <strong>Ver briefing</strong> para ver o que foi acordado.",
+        "Quando um resumo fica pronto antes do relatório completo, carregue em <strong>Abrir resumo</strong> enquanto o resto continua. Quando a pesquisa terminar, o Nessie responde por baixo do cartão e avisa-o."
+      ]
+    },
+    "read": {
+      "title": "Ler o relatório e verificar as fontes",
+      "steps": [
+        "Carregue em <strong>Abrir o relatório completo nos Documentos</strong>. Numa pesquisa só de resumo, abra o resumo.",
+        "No computador, passe o cursor sobre um parágrafo para ver as suas fontes ao lado do relatório, e clique para as manter aí. No telemóvel ou numa janela estreita, toque num parágrafo ou num número de referência.",
+        "Abra o endereço de uma fonte para verificar o que diz. <strong>Pesquisa</strong>, com uma contagem, por cima do relatório lista todas."
+      ],
+      "after": [
+        "Um relatório iniciado no canal de um projeto fica guardado nos <documents>Docs</documents> desse projeto. Um iniciado numa mensagem direta, com o seu Assistente Pessoal ou a partir de <strong>Docs</strong> → <strong>Pesquisa</strong> fica guardado em <strong>Os meus documentos</strong>."
+      ]
+    },
+    "download": {
+      "title": "Transferir ou copiar o relatório",
+      "text": [
+        "O cartão de pesquisa, a sua linha em <strong>Pesquisa</strong> e a resposta que anuncia o resultado oferecem os mesmos botões."
+      ],
+      "items": [
+        "<strong>Transferir relatório (.md)</strong>, ou <strong>Transferir resumo (.md)</strong>, guarda o texto tal como o DeepWater o escreveu.",
+        "<strong>Transferir fontes (.csv)</strong> guarda a lista de fontes como um ficheiro de folha de cálculo.",
+        "<strong>Copiar markdown</strong> copia o relatório. Se o navegador não o permitir, o texto aparece selecionado para copiar.",
+        "<strong>Abrir em research.deepwater.live</strong> aparece se publicou o relatório."
+      ]
+    },
+    "retry": {
+      "title": "Quando um resultado não é guardado ou uma pesquisa não termina",
+      "items": [
+        "Se o relatório estiver concluído mas não tiver sido possível guardá-lo nos Documentos, o cartão diz porquê. Carregue em <strong>Repetir importação</strong>. Guarda o resultado existente e não repete a pesquisa. Só a pessoa que pediu a pesquisa pode fazer isto.",
+        "Se a autorização para a pesquisa já não for válida, prima <strong>Nova pesquisa</strong> e acorde um novo briefing.",
+        "Se uma pesquisa disser <strong>Não terminou</strong>, prima <strong>Recomeçar</strong> para abrir um novo briefing com a mesma pergunta."
+      ]
+    },
+    "cancel": {
+      "title": "Cancelar uma pesquisa",
+      "steps": [
+        "Abra a pesquisa com <strong>Ver briefing</strong> ou <strong>Continuar o briefing</strong>.",
+        "Prima <strong>Descartar briefing</strong> antes de a pesquisa começar, ou <strong>Cancelar pesquisa</strong> depois de ela estar em curso.",
+        "Confirme com <strong>Descartar</strong> ou <strong>Parar pesquisa</strong>."
+      ],
+      "after": [
+        "Parar demora um momento, e o cartão diz <strong>Cancelled</strong> quando isso tiver acontecido. Uma pesquisa parada não pode ser retomada. Um proprietário ou administrador da equipa também pode cancelar uma pesquisa aberta a partir da página do DeepWater, em <strong>Apps</strong>, quando ela bloqueia uma alteração aí."
+      ]
+    },
+    "words": {
+      "title": "O que significam as palavras",
+      "terms": [
+        {
+          "term": "A acordar o briefing",
+          "meaning": "Ainda se está a definir, entre si ou um agente e o planeador, o que pesquisar."
+        },
+        {
+          "term": "A iniciar e A pesquisar",
+          "meaning": "A pesquisa foi iniciada e está em curso. Enquanto corre, a etiqueta pode indicar a fase atual, como <strong>A pesquisar</strong>."
+        },
+        {
+          "term": "Configuração, Pesquisa, Investigação, Compilar resumo, Compilar relatório final",
+          "meaning": "As fases de uma pesquisa em curso. Cada uma está pendente, em curso, concluída, falhada, parada ou ignorada."
+        },
+        {
+          "term": "Terminada",
+          "meaning": "O resultado está pronto."
+        },
+        {
+          "term": "Não terminou",
+          "meaning": "A pesquisa acabou sem ficar concluída."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Alguém a parou."
+        }
+      ]
+    },
+    "good": {
+      "title": "Bom saber",
+      "items": [
+        "Um agente a quem foi dado o DeepWater pode acordar um briefing e iniciar uma pesquisa por si. A pesquisa fica privada para as pessoas que podem ver a conversa e não pode ser publicada. Pode ler o briefing e cancelá-la.",
+        "Depois de uma pesquisa começar, as outras pessoas da conversa só a podem acompanhar se tiverem permissão para ver aquilo a partir do qual foi criada. Quem não tiver essa permissão vê que a pesquisa está retida.",
+        "Cada equipa tem as suas próprias pesquisas. Ao mudar de equipa, vê as dessa equipa.",
+        "Um relatório é escrito a partir do que o DeepWater encontrou. Verifique as fontes antes de agir com base nele."
+      ]
+    }
+  }
+}

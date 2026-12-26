@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Büyük defter, ekibinizin defterlerini tutar: hesap planını, buna kaydedilen yevmiyeleri ve kapattığınız dönemleri. Raporlar kasanızı ve muhasebe durumunuzu gösterir. Ay sonunda muhasebeciniz için bir kayıt paketini indirebilirsiniz.",
+      "Kasa kayıtları, faturalar ve tedarikçi faturaları, yalnızca defterlere kaydettikten sonra muhasebe tablolarına yansır."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Defter kurulumu</strong>: defterleri ve hesapları kurmak için.",
+      "<strong>Finans</strong> › <strong>Büyük defter</strong>: <strong>Hesap planı</strong>, <strong>Yevmiyeler ve hareketler</strong>, <strong>Kaynak incelemesi</strong> ve <strong>Dönem kapanışı</strong> ile.",
+      "<strong>Finans</strong> › <strong>Raporlar</strong>: <strong>Kasa raporları</strong> ve <strong>Muhasebe tabloları</strong> ile. Finans genel görünümünde de bir <strong>Raporlar</strong> düğmesi vardır.",
+      "<strong>Finans</strong> › <strong>Ay sonu</strong>.",
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Raporlama</strong>: raporlama para birimi ve döviz kurları için."
+    ],
+    "after": [
+      "iPhone, iPad ve Android için Nessie uygulamalarının kendi defter, ekstre ve ay sonu ekranları vardır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "<finance>Finans: buradan başlayın</finance> bölümünde Finans koşullarını kabul edin ve erişiminizi kontrol edin. Defterde neyi görüp yapabileceğiniz, seçili ekipteki Finans erişiminize bağlıdır.",
+      "Önce parayı kaydedin: <financeCash>kasa defterine</financeCash>, <financeInvoicing>faturalandırmaya</financeInvoicing> ve <financeSuppliers>tedarikçilere ve faturalara</financeSuppliers> bakın."
+    ]
+  },
+  "setup": {
+    "title": "Defterleri kurun",
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Defter kurulumu</strong> bölümünü açın.",
+      "<strong>Defter para birimi</strong> ve <strong>İlk muhasebe tarihi</strong> seçeneklerini seçin, ardından <strong>Defterleri kur</strong> seçeneğini seçin. Bunların ikisini de sonradan değiştiremezsiniz.",
+      "Hesaplarınızı ekleyin, ardından ilk muhasebe tarihli açılış bakiyelerini kaydedin."
+    ]
+  },
+  "accounts": {
+    "title": "Hesap planını oluşturun",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Büyük defter</strong> › <strong>Hesap planı</strong> bölümünü açın ve <strong>Hesap ekle</strong> seçeneğini seçin.",
+      "<strong>Hesap kodu</strong> ve <strong>Hesap adı</strong> girin, <strong>Hesap türü</strong> seçin: <strong>Varlık</strong>, <strong>Yükümlülük</strong>, <strong>Özkaynak</strong>, <strong>Gelir</strong> veya <strong>Gider</strong>.",
+      "Bir hesabın satırını seçerek onu kullanan yevmiyeleri görün."
+    ]
+  },
+  "journals": {
+    "title": "Yevmiye kaydedin ve ters kayıt yapın",
+    "steps": [
+      "<strong>Büyük defter</strong> › <strong>Yevmiyeler ve hareketler</strong> bölümünü açın ve <strong>Yeni yevmiye</strong> seçeneğini seçin. En az iki hesap gerekir.",
+      "<strong>Yevmiye türü</strong> seçin: <strong>Açılış bakiyeleri</strong>, <strong>Manuel yevmiye</strong>, <strong>Tahakkuk</strong> veya <strong>Düzeltme</strong>. Açılış bakiyeleri ilk muhasebe tarihine göre tarihlendirilmelidir.",
+      "<strong>Muhasebe tarihi</strong> ve bir açıklama girin, ardından her satırı bir hesap, borç ya da alacak ve bir tutarla doldurun. Daha fazla satır için <strong>Satır ekle</strong> seçeneğini kullanın. Borç ve alacak toplamları eşleşmelidir.",
+      "<strong>Yevmiyeyi kaydet</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Kaydedilmiş bir yevmiyeyi düzeltmek için onu açın ve <strong>Yevmiyeyi ters çevir</strong> seçeneğini seçin. Açık bir dönem içinde bir tarih ve nedeni girin. Ters kayıt her satırı karşı tarafa kaydeder, özgün yevmiye ise geçmişte kalır."
+    ]
+  },
+  "sources": {
+    "title": "Kaydedilmiş kayıtları deftere aktarın",
+    "text": [
+      "Kaynak incelemesi, kaydettiğiniz Finans kayıtlarını listeler: <strong>Kasa işlemi</strong>, <strong>Düzenlenmiş fatura veya kredi notu</strong>, <strong>Müşteri ödemesi</strong>, <strong>Müşteri iadesi</strong>, <strong>Tedarikçi faturası</strong> ve <strong>Tedarikçi fatura düzeltmesi</strong>. Her türü görmek için filtrelerde <strong>Kayıt türü</strong> seçeneğini değiştirin."
+    ],
+    "steps": [
+      "<strong>Büyük defter</strong> › <strong>Kaynak incelemesi</strong> bölümünü açın.",
+      "<strong>Gözden geçirilmeye hazır</strong> olarak işaretlenmiş bir kayıtta <strong>Defterlemek için incele</strong> seçeneğini seçin.",
+      "Açıklamayı kontrol edin, her satır için bir hesap ve taraf seçin ve borç ile alacak toplamlarını kaydın tutarıyla eşleştirin.",
+      "<strong>Yevmiyeyi kaydet</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Başka bir para biriminde olan bir kayıt, <strong>Finans ayarları</strong> › <strong>Raporlama</strong> bölümünde tarihi için bir kur kaydedene kadar <strong>Tam kur gerekiyor</strong> durumunu gösterir.",
+      "Kasa işlemi, müşteri ödemesi ya da iade için Nessie eşleşen kayıtlar önerebilir. İki kayıt aynı parayı anlatıyorsa, bir kez defterlenmesi için <strong>Aynı ödeme veya iade</strong> altındaki eşleşmeyi seçin. Kaydı ayrı defterlemek için <strong>Bu kaydı tek başına defterle</strong> seçeneğini seçin ve bir neden yazın.",
+      "Kaydın tarihi kapalı bir dönemdeyse, açık bir dönemde bir muhasebe tarihi ve <strong>Düzeltme nedeni</strong> girin. Yevmiye özgün tarihi ve nedeni saklar.",
+      "Bir yapay zekâ ajanı ya da bağlı bir programın önerdiği defter değişiklikleri <strong>Defter onayları</strong> altında bekler. Bkz. <financeAgents>Xero, CFO ajanı ve finans onayları</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Bir muhasebe dönemini kapatın",
+    "text": [
+      "Kapatma, seçtiğiniz tarihi ve ondan önceki her tarihi kalıcı olarak kilitler. Önce raporları ve henüz defterlenmemiş kayıtları gözden geçirin."
+    ],
+    "steps": [
+      "<strong>Büyük defter</strong> › <strong>Dönem kapanışı</strong> bölümünü açın.",
+      "<strong>Şu tarihe kadar kapat (dahil)</strong> alanını girin. Nessie, o tarihe kadar hâlâ defterlenmemiş kaç kaynak kaydı olduğunu gösterir.",
+      "Kontrol etmek için <strong>Kaynak incelemesi</strong> seçeneğini seçin. Bazıları hâlâ defterlenmemişse ve yine de kapatıyorsanız <strong>Bu kapatma için defterlenmemiş kaynak kayıtlarını inceledim.</strong> kutusunu işaretleyin.",
+      "Nedeni yazın ve <strong>Dönemi kapat</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Sonradan bulduğunuz bir kaydı, açık bir dönemdeki bir tarihle düzeltme olarak defterleyin."
+    ]
+  },
+  "cashReports": {
+    "title": "Kasa bakiyelerini ve nakit akışını gözden geçirin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Raporlar</strong> › <strong>Kasa raporları</strong> bölümünü açın.",
+      "Filtrelerde <strong>Başlangıç</strong> ve <strong>Bitiş</strong> tarihlerini belirleyin, dönüştürülmüş toplamlar istiyorsanız bir raporlama para birimi seçin ve <strong>Dönemi uygula</strong> seçeneğini seçin.",
+      "Arşivlenmiş hesaplar dahil, bitiş tarihine kadar olan bakiyeleri kontrol edin.",
+      "<strong>Nakit akışı</strong> altında bir para birimi seçerek <strong>Kaynak kayıtlar</strong> listesini filtreleyin, ardından bir kayda ait ayrıntıyı görmek için kaydı açın."
+    ],
+    "after": [
+      "<strong>Nakit akışı</strong>, her özgün para birimindeki tahsilatları, ödemeleri ve net hareketi gösterir. Transferler kaynak kayıtlarda görünür ve nakit akışı toplamlarının dışında kalır. Düzeltmeler, düzeltme tarihinde sayılır.",
+      "Dönüştürülmüş toplamlar her kaydın defter tarihi için kaydedilmiş kuru kullanır ve kaç kaydın dışarıda bırakıldığını belirtir. Bu mesajın yanındaki <strong>Tercihler</strong> düğmesi, eksik kurları ekleyebileceğiniz <strong>Finans ayarları</strong> › <strong>Raporlama</strong> bölümünü açar."
+    ]
+  },
+  "statements": {
+    "title": "Muhasebe tablolarını okuyun",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Raporlar</strong> › <strong>Muhasebe tabloları</strong> bölümünü açın ve filtrelerde dönemi belirleyin.",
+      "<strong>Mizan</strong>, <strong>Kâr ve zarar</strong> ya da <strong>Bilanço</strong> seçeneğini seçin.",
+      "Kayıtlarını görmek için bir hesap satırını, yevmiyesini görmek için de bir kaydı açın. Geri dönmek için <strong>Tablolara dön</strong> seçeneğini seçin.",
+      "Tarihleri ve yevmiye konumunu sabitlemek için <strong>Bu sürümü bağlantıda tut</strong> seçeneğini seçin. Böylece sonraki kayıtlar o bağlantıdaki rakamları değiştirmez.",
+      "Ekranda görünen sürümü <strong>CSV</strong> ya da <strong>JSON</strong> olarak indirin."
+    ],
+    "after": [
+      "Tablolara yalnızca defterlenmiş yevmiyeler dahil edilir ve gösterilen yevmiye konumuna kadar olanlar yer alır. <strong>Kaynak kayıtları incele</strong> sizi aynı tarihlerin kayıtlarına götürür."
+    ]
+  },
+  "monthEnd": {
+    "title": "Ayı kapatın ve kayıtları muhasebecinize gönderin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Ay sonu</strong> bölümünü açın ve <strong>Ay</strong> seçin. Başlangıçta geçen ay seçilidir.",
+      "Kontrolleri tamamlayın: <strong>Kayıt bekleyen makbuzlar</strong>, <strong>Eşleşmeyen banka satırları</strong> ve <strong>Ay sonuna kadar defterlenmemiş kaynaklar</strong>. Kalanları açmak için bir satır seçin.",
+      "Ayı defterde kilitlemek isterseniz <strong>Dönem kapanışı</strong> seçeneğini seçin.",
+      "Bir bildirim onayı ya da başka bir kanıt eklemek için, bunu bu ekipteki bir talebe ekleyin, <strong>Talepten bildirim kanıtı bağla</strong> seçeneğini seçin ve dosyayı seçin.",
+      "<strong>Şu için paketle</strong> altında bir ülke seçeneği görünüyorsa bir ülke ya da <strong>İç inceleme</strong> seçin. Ülke paketleri 2026 yılındaki ayları kapsar.",
+      "Bordro dışa aktarabilecekseniz, aynı ZIP dosyasına eklemek için <strong>Onaylanmış bordroyu dahil et</strong> kutusunu işaretleyin.",
+      "<strong>Aylık ZIP'i indir</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Paylaşmadan önce ZIP içindeki <code>manifest.json</code> dosyasını açın. Dosya neyin dahil edildiğini ve eksik değerler ya da özgün dosyalar gibi bilinen boşlukları listeler. Büyük paketler, dizinli numaralı dosyalar olarak gelir: hepsini tek bir klasörde tutun ve .001 dosyasını 7-Zip ile açın.",
+      "Paket, bu ekibin kayıtlarından oluşan çalışma kâğıtlarını içerir. Gerekli beyannameleri muhasebeciniz ayrıca dosyalar; Nessie hiçbir beyanname dosyalamaz. Yetkili bordro personeli de bordro çalışma kâğıtlarını kendi başına indirebilir: bkz. <financePayroll>Bordro</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Muhasebeciniz için bir nakit dışa aktarımını dondurun",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Raporlar</strong> › <strong>Kasa raporları</strong> bölümünde dönemi uygulayın.",
+      "<strong>Muhasebeci dışa aktarımı</strong> altında <strong>Dışa aktarımı dondur</strong> seçeneğini seçin.",
+      "Kaydedilen zamanın yanındaki <strong>CSV</strong> ya da <strong>JSON</strong> seçeneğini seçin. Aynı verileri daha sonra indirmek için aynı dönemi uygulayın ve kaydedilmiş dışa aktarımı kullanın."
+    ],
+    "after": [
+      "Donmuş bir dışa aktarım, açılış ve kapanış bakiyelerini, nakit kayıtlarını, kurları, banka ekstresi ayrıntılarını ve özgün kayıtlara olan bağlantıları saklar. Bitiş tarihine kadar olan alacaklar ve tedarikçi faturaları, okuyabildiğinizde dahil edilir ve dosya dışarıda bıraktığı bölümleri listeler. Alacakları içeren bir dışa aktarımı indirmek için onlara erişiminiz olmalıdır.",
+      "Alacakları kaydetmiş bir ekip, nakit kayıtlarını görüntüleyip oluşturabiliyorsanız ve alacakları okuyabiliyorsanız, nakit hesabı eklemeden önce bir dışa aktarımı dondurabilir."
+    ]
+  },
+  "reporting": {
+    "title": "Raporlama tercihlerini ve döviz kurlarını ayarlayın",
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Raporlama</strong> bölümünü açın.",
+      "<strong>Raporlama para birimi</strong>, <strong>Raporlama saat dilimi</strong> ve mali yılınızın başladığı ay ile günü seçin, ardından <strong>Raporlama tercihlerini kaydet</strong> seçeneğini seçin.",
+      "Bir dönüşüm kuru kaydetmek için <strong>Kur ekle</strong> seçeneğini seçin. İki para birimini, kur tarihini, kuru ve kaynağını girin, ardından <strong>Kuru kaydet</strong> seçeneğini seçin.",
+      "Kaydedilmiş bir kuru değiştirmek için onu açın ve <strong>Kuru düzelt</strong> seçeneğini seçin. Önceki sürümler geçmişte kalır.",
+      "Bir para birimi çiftini, tarihi ve tutarı kontrol etmek için <strong>Dönüşümü önizle</strong> seçeneğini kullanın."
+    ],
+    "after": [
+      "Nessie yalnızca kaydedilmiş bir kur yönü ve tam tarihi tutuyorsa dönüştürür. Özgün tutar ve para birimi kaydedildiği gibi kalır. Mali yıl 29 Şubat'ta başlayamaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Defterde",
+        "meaning": "Kayıtın defterde bir yevmiyesi vardır."
+      },
+      {
+        "term": "Gözden geçirilmeye hazır",
+        "meaning": "Kayıt kaydedilmiştir ve sizin defterlemenizi bekliyor."
+      },
+      {
+        "term": "Tam kur gerekiyor",
+        "meaning": "Kayıtın para birimi ve tarihiyle eşleşen kaydedilmiş bir döviz kuru yok."
+      },
+      {
+        "term": "Açılış tarihinden önce",
+        "meaning": "Kayıt, ilk muhasebe tarihinizden önceki bir tarihe sahiptir."
+      },
+      {
+        "term": "Kapalı bir dönemde",
+        "meaning": "Kaydın tarihi kilitlidir, bu yüzden düzeltme olarak defterlenir."
+      },
+      {
+        "term": "Bu rapordan sonra defterlendi",
+        "meaning": "Yevmiye, okuduğunuz rapor sürümünden sonra defterlendi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Defterler seçili ekibe aittir. Hiçbir şey başka bir ekiple paylaşılmaz.",
+      "Kasa raporları kasa kayıtlarından, muhasebe tabloları ise defterlenmiş yevmiyelerden oluşturulur, bu yüzden rakamları farklı olabilir.",
+      "Kasa raporları yasal kâr ya da ödenmesi gereken vergi beyanı değildir."
+    ]
+  }
+}

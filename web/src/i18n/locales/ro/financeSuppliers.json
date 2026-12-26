@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Țineți furnizorii și facturile lor într-un singur loc, vedeți ce este scadent și înregistrați ce a fost plătit. Nessie înregistrează plățile; nu trimite bani."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "text": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Furnizori și facturi</strong>. Pagina are titlul <strong>Furnizori</strong> și filele <strong>Furnizori</strong> și <strong>Facturi primite</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Adăugarea furnizorilor și înregistrarea facturilor primite cer rolul <strong>Contabil</strong>. Ca să înregistrați o plată aveți nevoie de un cont în moneda facturii: vedeți <financeCash>registrul de casă</financeCash>. Dacă echipa dumneavoastră are mai multe afaceri, vedeți afacerea implicită."
+    ]
+  },
+  "suppliers": {
+    "title": "Adăugați un furnizor",
+    "steps": [
+      "În <strong>Furnizori</strong>, alegeți <strong>Adăugați furnizor</strong>.",
+      "Introduceți un <strong>Nume</strong> și, dacă doriți, o <strong>Referință</strong>. Folosiți o referință distinctă ca să deosebiți furnizorii cu același nume.",
+      "Alegeți <strong>Adăugați furnizor</strong>. Dacă există deja, alegeți <strong>Deschideți furnizorul existent</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Înregistrați o factură primită",
+    "steps": [
+      "Deschideți furnizorul.",
+      "Sub <strong>Salvați factura</strong>, introduceți o <strong>Referință</strong> unică pentru acel furnizor, <strong>Data facturii</strong>, <strong>Data scadenței</strong>, <strong>Moneda</strong> și <strong>Suma</strong>.",
+      "Ca să păstrați originalul împreună cu ea, alegeți o <strong>Chitanță sursă</strong>: una care nu este încă înregistrată, cu aceeași sumă și monedă și care numește acel furnizor sau niciunul.",
+      "Alegeți <strong>Salvați factura</strong>. Factura apare cu suma ei rămasă. Deschideți chitanța sursă ca să descărcați originalul."
+    ]
+  },
+  "payments": {
+    "title": "Înregistrați o plată sau un credit de la furnizor",
+    "steps": [
+      "Deschideți factura și alegeți <strong>Înregistrați plata deja făcută</strong>.",
+      "Sub <strong>Sursa plății</strong>, alegeți <strong>Înregistrați un debit nou</strong> și introduceți o referință, data, contul și suma. Aceasta adaugă banii plecați în registrul dumneavoastră de casă. Sau alegeți <strong>Legați un debit înregistrat</strong>, apoi <strong>Găsiți un debit</strong>, dacă plata este deja acolo.",
+      "Salvați. Restul de plată scade. Puteți plăti în tranșe.",
+      "Dacă furnizorul v-a acordat credit, alegeți <strong>Înregistrați creditul furnizorului</strong> și introduceți o referință, data și suma până la restul de plată."
+    ],
+    "after": [
+      "Ca să corectați o plată înregistrată aici, scoateți mai întâi orice potrivire bancară din intrarea sa de numerar, apoi alegeți <strong>Stornați înregistrarea plății</strong> în <strong>Activitatea facturii</strong> și dați un <strong>Motivul stornării</strong> și o dată dintr-o perioadă deschisă. Contul nu trebuie să fie arhivat. <strong>Stornați creditul furnizorului</strong> corectează un credit.",
+      "<strong>Detașați legătura de plată</strong> scoate un debit legat din factură. Soldul facturii revine, iar intrarea de numerar rămâne. <strong>Deschideți intrarea de numerar</strong> vă duce la ea."
+    ]
+  },
+  "void": {
+    "title": "Anulați o factură primită",
+    "steps": [
+      "Mai întâi stornați sau detașați fiecare plată și stornați fiecare credit de pe factură.",
+      "Alegeți <strong>Anulați factura</strong>, introduceți <strong>Motivul anulării</strong> și <strong>Data</strong> și confirmați."
+    ],
+    "after": [
+      "Factura, chitanța sursă și istoricul ei rămân înregistrate."
+    ]
+  },
+  "unpaid": {
+    "title": "Vedeți ce este scadent",
+    "steps": [
+      "Deschideți fila <strong>Facturi primite</strong>. <strong>Facturile neplătite</strong> sunt listate în ordinea datei scadente.",
+      "Filtrați după <strong>Data scadenței</strong> cu <strong>De la</strong> și <strong>Până la</strong>. <strong>Rest de plată</strong> arată totalul pentru fiecare monedă în acea perioadă.",
+      "Selectați o factură ca să o deschideți."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Rest de plată",
+        "meaning": "Ce mai este de plătit dintr-o factură primită."
+      },
+      {
+        "term": "Credit de la furnizor",
+        "meaning": "Suma pe care furnizorul o scade din ce datorați."
+      },
+      {
+        "term": "Debit înregistrat",
+        "meaning": "Bani plecați care sunt deja în registrul dumneavoastră de casă."
+      },
+      {
+        "term": "Chitanță sursă",
+        "meaning": "Documentul original arhivat pentru factura primită."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Când un program sau un agent cere să modifice un furnizor sau o factură, o persoană o aprobă: vedeți <financeAgents>Xero, agenții și aprobările</financeAgents>."
+    ]
+  }
+}

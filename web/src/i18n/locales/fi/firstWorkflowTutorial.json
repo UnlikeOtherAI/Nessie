@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Rakennat kahvilalle kaksivaiheisen työnkulun: Nessie lukee toimittajan julkisen verkkosivun, minkä jälkeen agentti julkaisee siitä lyhyen yhteenvedon kanavaan. Testaat sen, ajat sen kerran ja luet ajon."
+    ],
+    "items": [
+      "Sinun täytyy olla organisaation omistaja tai ylläpitäjä, koska vain he luovat ja ajavat työnkulkuja. Katso <roles>Käyttöoikeustasot</roles>.",
+      "Jaettu agentti, ei yksityinen, joka on lisätty kanavaan. Katso <firstAgent>Luo ensimmäinen agenttisi</firstAgent> ja <sharing>Kuka voi käyttää sitä ja kuka voi muuttaa sitä</sharing>.",
+      "Kanava yhteenvetoa varten. Katso <firstChannel>Aloita kanava ja keskustele tiimisi kanssa</firstChannel>.",
+      "Julkisen verkkosivun osoite, jota seurata, esimerkiksi toimittajan uutissivu."
+    ]
+  },
+  "draw": {
+    "title": "1. Piirrä työnkulku",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Työnkulut</strong> ja valitse <strong>Uusi työnkulku</strong>. Suunnittelija avautuu tyhjällä piirtoalueella.",
+      "Kirjoita piirtoalueen yläreunan nimikenttään <strong>Toimittajauutiset</strong>.",
+      "Valitse piirtoalueen vasemmalta puolelta <strong>Työkalut</strong> ja sitten <strong>Web Fetch</strong>. Valitse uusi vaihe ja kirjoita kohtaan <strong>URL</strong> sivusi osoite alkaen https://, kohdassa <strong>Vaiheen asetukset</strong>.",
+      "Valitse Web Fetch -vaiheen ulostulosta <strong>+</strong>, sitten <strong>Agentit</strong> ja agenttisi. Agentti-vaihe tulee sen jälkeen ja on jo yhdistetty.",
+      "Valitse agentti-vaihe. Valitse kohdasta <strong>Kanava</strong> kanavasi. Kirjoita kohtaan <strong>Ohje</strong> <em>Tiivistä tämä sivu kolmella lyhyellä rivillä kahvilan tiimille:</em> ja kopioi sen jälkeen kohdan <strong>Käytä aiemman vaiheen tulosta</strong> alla näkyvä merkki Web Fetchille loppuun.",
+      "Valitse <strong>Luo työnkulku</strong>. Painike katoaa, ja työnkulku tallentuu itsestään tästä eteenpäin."
+    ],
+    "after": [
+      "Merkki on se, joka antaa sivun tekstin agentille. Katso <draw>Piirrä työnkulku</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Testaa se",
+    "text": [
+      "Testiajo on oikea ajo: agenttisi työskentelee ja julkaisee kanavaan."
+    ],
+    "steps": [
+      "Valitse <strong>Testiajo</strong>. Nessie tallentaa työnkulun, asentaa sen ja aloittaa ajon.",
+      "Kun ajo päättyy, valitse jokainen vaihe ja katso kohtaa <strong>Viimeisin testiajo</strong>. Molemmat näyttävät <strong>Completed</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Aja se ja lue ajo",
+    "text": [
+      "Testiajo asensi jo työnkulun, joten käsin ei tarvitse asentaa mitään. Asennus on kopio, joka ajetaan."
+    ],
+    "steps": [
+      "Palaa kohtaan <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Työnkulut</strong>, avaa <strong>Toimittajauutiset</strong> ja sen jälkeen sen asennus. Valitse <strong>Aloita ajo</strong>.",
+      "Avaa kohdassa <strong>Ajot</strong> uusin ajo. Näet sen <strong>Ajon tulos</strong> ja sen, mitä kukin vaihe teki."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Ajo on <strong>Completed</strong>, ja agentin kolme riviä sivusta näkyvät kanavassasi. Jos ajo epäonnistui:"
+    ],
+    "items": [
+      "Jos agentti-vaihe sanoo <strong>Agentin tehtävän kohde ei ole käytettävissä tälle työnkulun ajolle.</strong>, agentti ei ole siinä kanavassa. Lisää se kanavan kohdasta <strong>Tiedot</strong> → <strong>Agentit</strong> ja aja uudelleen.",
+      "Jos Web Fetch -vaihe epäonnistui, tarkista, että osoite kohdassa <strong>URL</strong> avautuu ilman kirjautumista. Virhe on vaiheessa; katso <failed>Korjaa epäonnistunut tai estetty ajo</failed>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<triggers>Käynnistä se automaattisesti</triggers>: lisää aikataulu, jotta se ajetaan joka aamu.",
+      "<install>Asenna ja aja se</install>: keskeytä tai poista asennus käytöstä.",
+      "<batch>Eräajot</batch>, joilla käsitellään lista yksi kohta kerrallaan.",
+      "<scheduled>Anna agentin tehdä jotain aikataulun mukaan</scheduled>."
+    ]
+  }
+}

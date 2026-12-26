@@ -59,6 +59,96 @@
         "Administrasjon og Innstillingene dine har de samme sidene som nettappen; hva du ser, avhenger av rollen din. Lenker til Nessie-sider i svaret fra en agent eller på et kort åpnes i appen. Delte lenker og offentlige skjemaer åpnes i en nettleser.",
         "Rist telefonen eller nettbrettet for å melde fra om et problem. Tilbakemeldingen åpnes med et bilde av skjermen vedlagt, som du kan fjerne før du sender. Ingenting skjer mens et passord eller en nøkkel er på skjermen."
       ]
+    },
+    "searchCovers": {
+      "title": "Hva søket dekker",
+      "text": [
+        "Den fulle søkesiden ser gjennom disse gruppene, og viser bare det du har lov til å åpne: Agenter, Apper, Tavler, Kanaler, Datamaskiner, Tilkoblede kontoer, Samtaler, Kundeposter, Dashbord, Dokumenter, Agentpost, Tilkoblet post, Minne, Meldinger, Personer, Prosjekter, Dokumentområder, Batchjobber, Datamaskinøkter, Saker og Utløsere.",
+        "<strong>Full tekst</strong> finner ordene du skrev. <strong>Semantisk</strong> beholder disse treffene og legger til treff etter betydning blant meldinger, saker, dokumenter og minner."
+      ],
+      "after": [
+        "En linje over resultatene forteller deg når en gruppe bare ga en del av resultatene sine, tok for lang tid, ikke kunne nås, ikke er tilkoblet ennå, eller ikke søkes fordi seksjonen er slått av for deg."
+      ]
+    },
+    "alertKinds": {
+      "title": "Hva som havner i Varsler",
+      "text": [
+        "Hvilke av disse du ser, avhenger av rollen din og av det du deltar i."
+      ],
+      "terms": [
+        {
+          "term": "Samtaler",
+          "meaning": "Noen nevner deg, legger ut en kunngjøring, eller ringer deg og du går glipp av det. Se <calls>Anrop</calls>."
+        },
+        {
+          "term": "Invitasjoner",
+          "meaning": "Du er invitert til et team. Trykk <strong>Godta</strong> på raden."
+        },
+        {
+          "term": "Godkjenninger",
+          "meaning": "En person eller en agent trenger din godkjenning."
+        },
+        {
+          "term": "Arbeid",
+          "meaning": "Arbeid er tildelt deg, en påminnelse om en oppgave forfaller, eller en sak du følger endres."
+        },
+        {
+          "term": "Dokumenter",
+          "meaning": "Kunnskap publiseres for deg, et dokument deles med deg, eller en synkronisert fil trenger din avgjørelse."
+        },
+        {
+          "term": "Automatisering",
+          "meaning": "En planlagt oppgave stopper, en arbeidsflytkjøring mislykkes, en batchjobb trenger oppmerksomhet, en kilde til en tavle slutter å synkronisere, eller en sakutløser trenger maskintilgang."
+        },
+        {
+          "term": "Datamaskiner og koding",
+          "meaning": "En kodeøkt trenger deg eller er ferdig, eller dokumentsynkronisering eller en lokal modell på datamaskinen din trenger oppmerksomhet."
+        },
+        {
+          "term": "Tilkoblinger",
+          "meaning": "En e-post- eller kalenderkonto som er din, slutter å fungere, eller en Clients-kanal trenger oppmerksomhet."
+        },
+        {
+          "term": "Administrasjon",
+          "meaning": "Budsjetter, teamfakturering, automatisk teamtilgang, søknader om telefonnumre og bekymringer om noen du veileder, for de som har ansvar for dem."
+        }
+      ],
+      "after": [
+        "Å dempe en samtale stopper push-varslene for den, ikke varslene. For å velge hva som når enhetene dine, se <kinds>hva du kan få varsler om</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Send tilbakemelding",
+      "steps": [
+        "Åpne kontomenyen din og velg <strong>Send tilbakemelding</strong>. Siden <strong>Tilbakemelding</strong> åpnes.",
+        "Trykk <strong>Send tilbakemelding</strong>.",
+        "Fyll inn <strong>Tittel</strong> og <strong>Detaljer</strong>. Skriv hva som skjedde og hva du forventet.",
+        "For å legge ved et skjermbilde eller en annen fil, trykk <strong>Legg ved fil</strong>.",
+        "Trykk <strong>Send tilbakemelding</strong>."
+      ],
+      "text": [
+        "Tilbakemeldingen registreres som en GitHub-sak med navnet og e-postadressen din. Som standard går den til Nessies offentlige repositorium, så ikke skriv noe privat i den. Den vedlagte filen i seg selv kopieres ikke dit, bare navnet."
+      ],
+      "after": [
+        "<strong>Din tilbakemelding</strong> lister det du har sendt. <strong>Sendt til GitHub</strong> har en lenke <strong>Vis sak</strong>. <strong>Registrert</strong> betyr at Nessie lagret den uten å opprette en sak, og <strong>Sending mislyktes</strong> betyr at oppretting mislyktes, selv om Nessie beholdt teksten din."
+      ]
+    },
+    "strip": {
+      "title": "Meldingen over appen",
+      "text": [
+        "De som driver Nessie kan vise en kort melding i et felt over appen. Hvis den har en lenke, velg feltet for å åpne den. Trykk × for å skjule den på den enheten. En ny versjon av meldingen vises igjen."
+      ]
+    },
+    "accounts": {
+      "title": "Bruk flere kontoer",
+      "steps": [
+        "Åpne kontomenyen din.",
+        "Trykk på <strong>+</strong> ved siden av navnet ditt (<strong>Legg til en annen konto</strong>) og logg inn.",
+        "For å bytte konto, åpne menyen igjen og velg den andre."
+      ],
+      "after": [
+        "En enhet kan ha inntil seks kontoer. For å legge til en til etter det, logg ut av en. Med mer enn én innlogget står det i utloggingsvalget hvilken konto det logger ut."
+      ]
     }
   }
 }

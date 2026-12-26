@@ -16,6 +16,7 @@
   "start": {
     "title": "Erste Schritte",
     "text": "Öffnen Sie in Nessie Admin die Site-Agenten für das gewählte Team, registrieren Sie den genauen sicheren Ursprung der Website und kopieren Sie ihr Installationsskript. Fügen Sie dieses eine Skript in die Website ein, damit der Chat angezeigt wird. Nessie nutzt dieselbe Integration in seiner eigenen Hilfe-Seitenleiste, in der man zwischen Seitenhilfe und Chat wechseln kann.",
-    "setUp": "Site-Agenten einrichten"
+    "setUp": "Site-Agenten einrichten",
+    "guide": "Lesen Sie <guide>wie Sie einen Website-Agenten einrichten und betreiben</guide>."
   }
 }

@@ -63,6 +63,22 @@
         "<strong>Joku muu muutti riviä ensin.</strong> Solu näyttää uusimman arvon ja viesti kertoo, kuka sen muutti. <strong>Käytä omaani</strong> palauttaa arvosi."
       ]
     },
+    "column": {
+      "title": "Määritä sarake",
+      "steps": [
+        "Lisää sarake painamalla <strong>+</strong> otsikon lopussa. Muuttaaksesi saraketta avaa sen valikko ja valitse <strong>Muokkaa saraketta</strong>. <strong>Lisää sarake vasemmalle</strong> ja <strong>Lisää sarake oikealle</strong> lisäävät sarakkeen sen viereen.",
+        "Kirjoita <strong>Nimi</strong> ja valitse <strong>Tyyppi</strong>.",
+        "Numero- tai kokonaislukusarakkeelle voit antaa <strong>Yksikön</strong>, kuten £ tai kg, ja numerosarakkeelle <strong>Desimaalit</strong> väliltä 0–10. Valinnalle luettele <strong>Valinnat</strong> painamalla <strong>Lisää valinta</strong> ja järjestä ne nuolilla.",
+        "Kohdassa <strong>Mitä se sisältää</strong> kerro, mitä sarakkeeseen kuuluu.",
+        "Kytke <strong>Ei saa olla tyhjä</strong> tai <strong>Ei kaksoiskappaleita</strong> päälle, jos tarvitset niitä.",
+        "Paina <strong>Lisää sarake</strong> tai <strong>Tallenna</strong>."
+      ],
+      "after": [
+        "Jos olemassa olevat rivit estävät muutoksen, Nessie kertoo niiden määrän ja tarjoaa <strong>Näytä nämä rivit</strong>. Tyypin muutos, joka tyhjentäisi arvoja, ilmoittaa siitä painikkeessa ennen kuin painat sitä. Valintaa, jota rivit vielä käyttävät, ei voi poistaa ennen kuin muutat niitä rivejä.",
+        "<strong>Agenteille</strong> näyttää sarakkeen muokkauksessa avaimen, jolla agentit viittaavat siihen.",
+        "<strong>Piilota</strong> sarakkeen valikossa poistaa sen ruudukosta poistamatta sitä; <strong>Sarakkeet</strong>-painike tuo sen takaisin."
+      ]
+    },
     "filter": {
       "title": "Suodata, lajittele ja tee yhteenveto",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Sarakkeet</strong> näyttää ja piilottaa sarakkeita.",
         "<strong>Yhteenveto</strong> ryhmittelee rivit yhden–kolmen sarakkeen mukaan ja näyttää jokaiselle ryhmälle <strong>Rivien määrän</strong> sekä halutessasi summat, keskiarvot, pienimmän tai suurimman arvon tai sen, kuinka monta eri arvoa sarakkeessa on. Napsauta ryhmää nähdäksesi sen rivit.",
         "<strong>Hae tästä tietotaulusta</strong> löytää rivit, joissa jokin tekstisarake sisältää kirjoittamasi.",
-        "Ruudukon alla oleva rivi voi näyttää yhteissumman jokaiselle sarakkeelle: <strong>Lisää yhteissumma</strong>, ja valitse Täytetyt, Tyhjät, Eri arvot, Yhteensä, Keskiarvo, Pienin tai Suurin. Se laskee suodattimen ja haun näyttämät rivit."
+        "Ruudukon alla oleva rivi voi näyttää yhteissumman jokaiselle sarakkeelle: <strong>Lisää yhteissumma</strong>, ja valitse Täytetyt, Tyhjät, Eri arvot, Yhteensä, Keskiarvo, Pienin tai Suurin. Se laskee suodattimen ja haun näyttämät rivit.",
+        "<strong>Päivämäärät suodattimessa.</strong> Päivämääräsarake voi olla myös <strong>tämä viikko</strong>, <strong>tämä kuukausi</strong>, <strong>viime kuukausi</strong> tai <strong>viimeiset… päivää</strong>.",
+        "<strong>Päivämäärät yhteenvedossa.</strong> Kun ryhmittelet päivämääräsarakkeen mukaan, valitse <strong>päivittäin</strong>, <strong>viikoittain</strong>, <strong>kuukausittain</strong> tai <strong>vuosittain</strong>. Oletuksena on kuukausi."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Jos lause ei ole sitä, mitä tarkoitit, paina <strong>Muuta</strong> ja säädä ehtoja napsauttamalla. <strong>Rakenna käsin</strong> avaa saman rakentimen kysymättä mitään. Kysymys vain lukee tietotaulua, joten se ei koskaan muuta riviä.",
         "Nessie käyttää tiimisi tekoälymallia muuttaakseen kysymyksen kyselyksi. Se lähettää mallille tämän tietotaulun ja muiden tietotaulujesi sarakkeet, ei koskaan rivejä."
+      ]
+    },
+    "askCode": {
+      "title": "Muokkaa kysymystä koodina",
+      "text": [
+        "Koodieditori kirjoittaa kysymyksen kokonaan auki. Se voi ilmaista ehtoja, joita rakentaja ei voi piirtää, kuten ryhmän ryhmän sisällä."
+      ],
+      "steps": [
+        "Kohdassa <strong>Kysy kysymys</strong> paina paneelin yläreunan ⋯-painiketta ja valitse <strong>Muokkaa koodina (edistynyt)</strong>.",
+        "Muuta tekstiä kohdassa <strong>Koodina</strong>. Sarakkeet on nimetty avaimilla, joita agentit käyttävät; ne näkyvät kohdassa <strong>Agenteille</strong>, kun muokkaat saraketta.",
+        "Paina <strong>Käytä</strong>. Jos jokin on väärin, editorin alla olevat lauseet kertovat mitä ja missä, eikä mitään muutu.",
+        "Paina <strong>Suorita</strong>."
+      ],
+      "after": [
+        "Jos rakentaja pystyy näyttämään kysymyksesi, se avautuu sen kanssa. Jos ei, kysymys jää koodiksi ja <strong>Suorita</strong> käyttää sitä kirjoitetussa muodossa. <strong>Sulje koodi</strong> sulkee editorin ja <strong>Rakenna käsin</strong> avaa rakentajan sen sijaan."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Kuka tahansa, joka näkee tietotaulun, voi muuttaa sen rivejä ja sarakkeita. Historia ja kumoaminen ovat turvaverkko.",
         "Muuttaaksesi, kuka tietotaulun näkee, avaa sen <strong>Lisää</strong>-valikko, valitse <strong>Tietotaulun asetukset</strong> ja muuta kohtaa <strong>Kuka voi nähdä ja muuttaa sitä</strong>. Projektin tietotaulun avaamista koko tiimille tarjotaan vain henkilölle, joka voi muuttaa kyseistä projektia, ja vain ihminen voi tehdä sen, ei koskaan agentti.",
         "Tietotaulu, jota joku ei voi nähdä, ei näy hänen listassaan. Tiimit eivät koskaan näe toistensa tietotauluja."
+      ]
+    },
+    "manage": {
+      "title": "Etsi, nimeä uudelleen, linkitä tai poista tietotaulu",
+      "steps": [
+        "Avaa <strong>Dokumentit</strong>-kohdasta <strong>Tietotaulut</strong>, kirjoita kohtaan <strong>Etsi tietotaulu nimellä</strong> ja avaa taulu.",
+        "Nimetäksesi taulun uudelleen paina sen nimeä yläreunassa, kirjoita uusi nimi ja paina Enter. Nimen voi vaihtaa myös kohdassa <strong>Lisää</strong> → <strong>Taulun asetukset</strong>.",
+        "Lähettääksesi jollekulle linkin tauluun valitse <strong>Lisää</strong> → <strong>Kopioi linkki</strong>. Hänellä on silti oltava pääsy tauluun, jotta hän voi avata sen.",
+        "Poistaaksesi taulun valitse <strong>Lisää</strong> → <strong>Poista taulu</strong> ja vahvista."
+      ],
+      "after": [
+        "Poistettu taulu voidaan palauttaa 30 päivän ajan kohdasta <strong>Äskettäin poistetut</strong>."
       ]
     },
     "agents": {

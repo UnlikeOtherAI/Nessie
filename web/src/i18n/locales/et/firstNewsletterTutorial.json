@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Seadistad registreerumisvormi, liitud ise selle nimekirjaga, kujundad e-kirja, katsetad seda, saadad ja loed tulemusi. Näide on Juniper Café, mis saadab uudised oma kevadmenüü kohta. Sinu esimene lugeja oled sina, nii et ükski kiri ei jõua kellegi teiseni."
+    ],
+    "items": [
+      "Meeskonna postkast, millest saata. Organisatsiooni omanik või administraator lisab selle; vaata <mailbox>Lisa meeskonna aadress</mailbox>.",
+      "Sinu meeskonna jaoks seadistatud kliendikirjed, mis tekivad automaatselt. Vaata <crm>Kontaktid ja CRM</crm>, kui leht ütleb teisiti.",
+      "Sinu enda e-posti aadress, millega registreeruda."
+    ]
+  },
+  "sender": {
+    "title": "1. Seadista saatja",
+    "steps": [
+      "Ava <strong>Kliendid</strong> › <strong>Uudiskiri</strong> › <strong>Seaded</strong> ja leia <strong>Saadetakse</strong>. Sinu meeskonna postkast on loetletud jaotises <strong>Aadressid, millest saata</strong>.",
+      "Sisesta kohviku postiaadress väljale <strong>Postiaadress</strong> ja klõpsa kasti kõrvale. Nessie prindib selle iga e-kirja jalusesse ning ilmub <strong>Salvestatud.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Tee registreerumisvorm ja liitu sellega",
+    "steps": [
+      "Ava <strong>Kliendid</strong> › <strong>Uudiskiri</strong> › <strong>Registreerumisvormid</strong> ja vajuta <strong>Uus registreerumisvorm</strong>. Sisesta väljale <strong>Nimi</strong> <strong>Juniper news</strong>, jäta <strong>Inimesed liituvad</strong> oma uuele nimekirjale ja vajuta <strong>Loo vorm</strong>.",
+      "Vahekaardil <strong>Vorm</strong> kontrolli, et <strong>Kinnituskiri saatjalt</strong> näitab sinu meeskonna postkasti. Kui ei näita, vali see.",
+      "Ava <strong>Lisa oma veebilehele</strong> ja jaotises <strong>Link vormile</strong> vajuta <strong>Ava</strong>. Sisesta lehel oma e-posti aadress ja saada see, seejärel vajuta saabunud kirjas nuppu. Oled nüüd nimekirjas ning vormi vahekaart <strong>Registreerumised</strong> näitab sind lühikese ooteaja järel kui <strong>Nimekirjas</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Kujunda e-kiri",
+    "steps": [
+      "Ava <strong>Kliendid</strong> › <strong>Uudiskiri</strong> › <strong>Kampaaniad</strong> ja vajuta <strong>Uus kampaania</strong>. Sisesta väljale <strong>Nimi</strong> <strong>Kevadmenüü</strong> ja vali oma uus nimekiri jaotises <strong>Saada kellele</strong>.",
+      "Jaotises <strong>Alusta</strong> vali <strong>Kujundused</strong> ja vajuta <strong>Sirvi 51 kujundust</strong>. Vali <strong>Toit ja jook</strong>, ava meeldiv kujundus, vajuta <strong>Kasuta seda kujundust</strong> ja seejärel <strong>Loo kampaania</strong>.",
+      "Kampaania lehel leia jaotises <strong>Enne saatmist kontrolli</strong> <strong>Saatja</strong>: vali jaotises <strong>Aadress</strong> oma postkast ja sisesta jaotises <strong>Nimi</strong> <strong>Juniper Café</strong>. Seejärel määra <strong>Teemarida</strong> väärtuseks <strong>Meie kevadmenüü on valmis</strong>.",
+      "Vajuta <strong>Muuda e-kirja</strong>. Vali kujunduse pealkiri, kirjuta oma, näiteks <strong>Kevad laual</strong>, ja vajuta <strong>Valmis</strong>. Koostaja salvestab muudatused iseenesest."
+    ],
+    "after": [
+      "Asenda kujunduses teised näidissõnad enne, kui saadad selle tegelikele lugejatele."
+    ]
+  },
+  "send": {
+    "title": "4. Katseta, saada ja loe tulemusi",
+    "steps": [
+      "Vajuta <strong>Saada katsetuskiri minu postkasti</strong>. Nessie ütleb, millisele aadressile see läks. Ava kiri ja loe seda nii, nagu loeks lugeja.",
+      "Vajuta <strong>Saada…</strong>. Nessie arvutab, kes selle saab, seejärel vajuta <strong>Saada 1 inimesele</strong>. Saadetud kirja ei saa tagasi võtta.",
+      "Ava kiri, mis tuleb aadressile, millega registreerusid, ja klõpsa selles lingil. Seejärel ava kampaania jaotises <strong>Kampaaniad</strong> uuesti ja loe <strong>Ülevaadet</strong>, mis näitab avamisi, klõpse, tellimusest loobumisi ja tagasi tulnud kirju."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Kampaania on märgitud <strong>Saadetud</strong> ja <strong>Saajad</strong> loetleb sinu aadressi ning tehtud toimingud. Avamised ja klõpsud võivad ilmuda mõne aja pärast."
+    ],
+    "items": [
+      "<strong>Kinnituskirja ei tule.</strong> Vaata rämpsposti kausta ja kontrolli postkasti, mis on valitud jaotises <strong>Kinnituskiri saatjalt</strong>. Vahekaart <strong>Registreerumised</strong> saab kinnituskirja uuesti saata. Vaata <signups>Registreerumiste kogumine oma veebilehel</signups>.",
+      "<strong>Sa ei saa vajutada Saada.</strong> Leht ütleb <strong>Veel vajalik</strong> ja nimetab, mis puudu on: nimekiri, saatja, teemarida või kiri."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<site>Pane registreerumisvorm oma veebilehele</site>",
+      "<builder>Kasuta koostaja rohkem plokke</builder>",
+      "<contact>Võta sõnumeid vastu kontaktivormiga</contact>",
+      "<workflow>Automatiseeri rutiin töövooga</workflow>"
+    ]
+  }
+}
