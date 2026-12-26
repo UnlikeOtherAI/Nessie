@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import type { CalendarBookable, CalendarCrew, CalendarPlace, CalendarSchedule } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCalendarResource, type CalendarResourceKind } from '../../../facades/team-calendar/schedule'
+import { claimError } from '../../../lib/claimed-errors'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { DataTable } from '../../shared/DataTable'
 import { EmptyState } from '../../shared/EmptyState'
@@ -98,20 +100,25 @@ export const NewResourceDialog = ({ kind, onClose }: { kind: CalendarResourceKin
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [what, setWhat] = useState<CalendarBookable['kind']>('vehicle')
-  const pending = crews.isPending || places.isPending || bookables.isPending
-  const done = (path: string) => {
-    onClose()
-    void openRoute(path)
-  }
+  const { error, isPending } = { crews, places, bookables }[kind]
+  /** Made: on to its own page. Refused: the dialog says so and keeps what was typed. */
+  const outcome = (path: (id: string) => string) => ({
+    onError: claimError,
+    onSuccess: (row: { id: string }) => {
+      onClose()
+      void openRoute(path(row.id))
+    },
+  })
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!name.trim()) return
-    if (kind === 'crews') crews.mutate({ name }, { onSuccess: (row) => done(calendarCrewPath(row.id)) })
-    else if (kind === 'places') places.mutate({ name, address }, { onSuccess: (row) => done(calendarPlacePath(row.id)) })
-    else bookables.mutate({ name, kind: what }, { onSuccess: (row) => done(calendarBookablePath(row.id)) })
+    if (kind === 'crews') crews.mutate({ name }, outcome(calendarCrewPath))
+    else if (kind === 'places') places.mutate({ name, address }, outcome(calendarPlacePath))
+    else bookables.mutate({ name, kind: what }, outcome(calendarBookablePath))
   }
   return (
-    <FormDialog cancelLabel={t('cancel')} onClose={onClose} onSubmit={submit} open pending={pending} submitDisabled={!name.trim()}
+    <FormDialog cancelLabel={t('cancel')} error={error ? formErrorMessage(error, t('problem.failed')) : null} onClose={onClose}
+      onSubmit={submit} open pending={isPending} submitDisabled={!name.trim()}
       submitLabel={t(`resource.add.${kind}`)} title={t(`resource.new.${kind}`)}>
       {kind === 'bookables' ? (
         <FormField id="cal-resource-kind" label={t('bookable.what')}>

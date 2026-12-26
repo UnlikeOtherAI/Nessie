@@ -78,11 +78,47 @@ Nessie's side of it (contract tranche D3).
 
 ## Funding and sharing
 
-Personal Codex and Claude Code sign-ins can serve private agents only. Computer
-access never grants use of a CLI account. A built-in's sole-reader choice stays private.
+Personal Codex and Claude Code sign-ins serve private agents. Computer access never
+grants use of a CLI account. A built-in's sole-reader choice stays private.
 
-For a team agent, a platform administrator enables Nessie inference on the exact
-team in UnlikeOtherAuthenticator. The computer owner provisions a dedicated OpenAI
+A team agent may run on Codex only in a team approved for it. A platform administrator
+turns on **Allow shared inference in Nessie** for the exact team in
+UnlikeOtherAuthenticator (Teams → the team → Access); no team has it by default. Nessie
+reads that approval live (`readTeamCodexApproval`) when the picker is filled, when the
+choice is prepared and saved, and at every run, the owner's own and triggers included.
+Its generation is kept on the binding as `uoaTeamGrant`: turning it off, or off and on
+again, ends every choice made under it and the owner chooses again. An approved team
+then has two kinds of connection.
+
+### A team agent on its owner's own Codex
+
+Off until the agent's owner says yes, for one agent at a time. In an approved team the
+picker offers it only to them (`ownCodex`, from `mayUseOwnCodexForTeam`) and asks first, because
+everyone's work with the agent, and every run a trigger or ticket starts, then
+spends that person's plan and its limits, with prompts going to OpenAI under
+their account.
+
+- The yes is `ownPlanForTeam: true` in the prepare request (or in
+  `executorModelSelection` at creation). Without it the API answers
+  `403 OWN_PLAN_CONFIRMATION_REQUIRED`; in a team that is not approved it answers
+  `403 POLICY_DENIED`. It is stored on that binding's
+  `capabilitySnapshot` and ends with the binding: another model, **Remove model**, a new
+  owner or a visibility change all end it.
+- It holds only while the agent's owner, the computer's custodian and the person who
+  prepared the binding are the same person, the computer is paired with the
+  agent's team, the team's approval is the one it was chosen under, and the host is
+  their default Codex sign-in (`cliProfileId` null).
+  `ownCodexAllowsTeam` and `teamCodexPairingMatches` decide at Save, at admission and
+  again at dispatch; `guard_team_agent_inference` holds the same line in the database.
+- Claude Code, added accounts, ChatGPT connections and subscriptions stay private-only.
+- Codex being off or signed out is reported as that (`localCliEngineRefusal`), not as
+  a missing permission, and the agent carries on when it is back.
+- Runs nobody is present for need the owner signed in to Nessie somewhere in that team,
+  as for any saved local choice.
+
+### A team Codex API profile
+
+To bill an OpenAI project instead of a person, the computer owner provisions a dedicated OpenAI
 project service account using `nessie-computer ai local add-team "Project Codex" --team "Team"`
 with the key on standard input. The owner chooses this profile on their team agent.
 OpenAI bills the project. Computer access and the project's credentials stay private.

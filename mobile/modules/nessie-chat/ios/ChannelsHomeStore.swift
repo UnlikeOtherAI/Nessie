@@ -15,18 +15,8 @@ final class ChannelsHomeStore: ObservableObject {
   @Published private(set) var recents: [RecentChannel] = []
   @Published private(set) var api: ChatAPI?
   @Published private(set) var cachedBar: ChannelsHomeData.Bar?
-  @Published var collapsed: Set<String> = [] {
-    didSet {
-      saveCollapsed()
-      compose()
-    }
-  }
-  @Published var expandedInbox: Set<String> = [] {
-    didSet {
-      saveExpandedInbox()
-      compose()
-    }
-  }
+  @Published var collapsed: Set<String> = [] { didSet { saveCollapsed(); compose() } }
+  @Published var expandedInbox: Set<String> = [] { didSet { saveExpandedInbox(); compose() } }
   var tree = ChannelsTreeState()
   /// What the menu column draws; each composition is a new revision.
   let column = MenuColumnState()
@@ -37,12 +27,14 @@ final class ChannelsHomeStore: ObservableObject {
   private var readiness: Task<Void, Never>?
   private var peoplePresence: Task<Void, Never>?
   private var availabilityExpiry: Task<Void, Never>?
+  private var mailSummaryTask: Task<Void, Never>?
   private var credentialObserver: AnyCancellable?
   private var mailMutationObserver: NSObjectProtocol?
   private var availabilityRequest = UUID()
   private var candidateIDs: Set<String> = []
   private var mailOrder: [String] = []
   private var lastEventID = ""
+  private var hasConnectedStream = false
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
 
@@ -258,8 +250,13 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   private func refreshExpandedMailFolders() async {
-    for rowID in expandedInbox where rowID.hasPrefix("inbox:mail:") {
-      await loadMailFolders(accountKey: String(rowID.dropFirst("inbox:mail:".count)))
+    let keys = expandedInbox.filter { $0.hasPrefix("inbox:mail:") }
+      .map { String($0.dropFirst("inbox:mail:".count)) }
+    guard !keys.isEmpty else { return }
+    await withTaskGroup(of: Void.self) { group in
+      for key in keys {
+        group.addTask { [weak self] in await self?.loadMailFolders(accountKey: key) }
+      }
     }
   }
 
@@ -299,16 +296,12 @@ final class ChannelsHomeStore: ObservableObject {
       NotificationCenter.default.removeObserver(mailMutationObserver)
       self.mailMutationObserver = nil
     }
-    credentialObserver?.cancel()
-    credentialObserver = nil
-    events?.cancel()
-    events = nil
-    readiness?.cancel()
-    readiness = nil
-    peoplePresence?.cancel()
-    peoplePresence = nil
-    availabilityExpiry?.cancel()
-    availabilityExpiry = nil
+    credentialObserver?.cancel(); credentialObserver = nil
+    events?.cancel(); events = nil
+    readiness?.cancel(); readiness = nil
+    peoplePresence?.cancel(); peoplePresence = nil
+    availabilityExpiry?.cancel(); availabilityExpiry = nil
+    mailSummaryTask?.cancel(); mailSummaryTask = nil
     availabilityRequest = UUID()
     candidateIDs = []
     pending?.cancel()
@@ -316,13 +309,9 @@ final class ChannelsHomeStore: ObservableObject {
     for page in pages.values { page.retire() }
     pages = [:]
     // Nothing from the last sign-in or team stays on screen.
-    data = nil
-    tree.branches = [:]
-    cachedBar = nil
-    menu = nil
-    problem = nil
-    column.snapshot = nil
+    data = nil; tree.branches = [:]; cachedBar = nil; menu = nil; problem = nil; column.snapshot = nil
     lastEventID = ""
+    hasConnectedStream = false
   }
 
   func reload() async {
@@ -333,6 +322,7 @@ final class ChannelsHomeStore: ObservableObject {
       // What is known about the agents' computers and mail state outlives a re-read of the menu.
       let candidates = Set(fresh.availabilityCandidates.map(\.id))
       fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
+      fresh.mailSummary = data?.mailSummary ?? .null
       fresh.mailFolders = data?.mailFolders ?? [:]
       fresh.mailOrder = mailOrder
       api.cachedHome = fresh
@@ -342,6 +332,7 @@ final class ChannelsHomeStore: ObservableObject {
       compose()
       Task { [weak self] in await self?.refreshTree() }
       saveForLaunch(fresh, api)
+      startMailSummaryRefresh()
       // An agent that has just appeared is asked about at once, not at the next round.
       if candidates != candidateIDs {
         availabilityRequest = UUID()
@@ -404,6 +395,22 @@ final class ChannelsHomeStore: ObservableObject {
     column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: next.column)
   }
 
+  /// Mail unread summary can hit external IMAP/OAuth providers; fetch asynchronously so the menu renders at once.
+  private func startMailSummaryRefresh() {
+    guard let api, api.isActive, let current = data, !current.mailAccounts.isEmpty else { return }
+    mailSummaryTask?.cancel()
+    mailSummaryTask = Task { [weak self, api] in
+      guard let summary = await ChannelsHomeData.readMailSummary(api),
+            let self, self.api === api, api.isActive, !Task.isCancelled, var current = self.data else { return }
+      guard current.mailSummary != summary else { return }
+      current.mailSummary = summary
+      self.data = current
+      api.cachedHome = current
+      self.compose()
+      self.saveForLaunch(current, api)
+    }
+  }
+
   /// Coalesce bursts of events into one forced network read (retaining delta validators).
   func scheduleReload(after delay: Duration = .milliseconds(400)) {
     api?.noteMutation()
@@ -431,7 +438,12 @@ final class ChannelsHomeStore: ObservableObject {
           // The delay resets only once events flow, so a stream that closes at once backs off.
           try await api.channelEvents(
             after: lastEventID,
-            connected: { [weak self] in self?.scheduleReload(after: .milliseconds(100)) },
+            connected: { [weak self] in
+              guard let self else { return }
+              // Re-read on reconnect after a drop; skip the initial connect that immediately follows start()'s reload.
+              if self.hasConnectedStream { self.scheduleReload(after: .milliseconds(100)) }
+              else { self.hasConnectedStream = true }
+            },
             receive: { [weak self] name, id, value in
               guard let self else { return }
               self.retryDelay = .seconds(1)

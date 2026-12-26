@@ -124,6 +124,13 @@ extension AdminAgentForm {
     guard let agent else { return draft.shared }
     return !agent.builtIn && !agent.isPrivate
   }
+  /// Whether choosing this lends the owner's own plan to the whole team, which they are asked about first.
+  func lends(_ option: AdminAgentOption) -> Bool { teamAgent && option.ownCodex }
+  /// Chosen while the new agent was private, then shared: that choice was no yes to the whole team.
+  var awaitsLending: Bool {
+    guard agent == nil, let selected else { return false }
+    return lends(selected) && draft.lent != selected.key
+  }
   var storedTier: AdminAgentTier? {
     guard let agent, agent.provider.isEmpty else { return nil }
     return AdminAgentTier(rawValue: agent.value["modelTier"].text)
@@ -162,7 +169,7 @@ extension AdminAgentForm {
     guard teamAgent else { return all }
     return all.filter { option in
       if !option.key.subscription.isEmpty || ["subscription", "personal_plan"].contains(option.source) { return false }
-      if !option.cli.isEmpty { return !modelOnly && option.teamCodex }
+      if !option.cli.isEmpty { return !modelOnly && (option.teamCodex || option.ownCodex) }
       return agent != nil || !option.usesComputer
     }
   }
@@ -268,7 +275,8 @@ extension AdminAgentForm {
   private func checkComputer() async {
     guard let agent, let selected, selected.usesComputer else { return }
     let reason = try? await session.get(AdminAgentPath.agent(agent.id, "/availability"))["reason"].text
-    needsReselect = reason == "needs_reauthorization" || selected.teamCodex && reason == "policy_denied"
+    needsReselect =
+      reason == "needs_reauthorization" || (selected.teamCodex || selected.ownCodex) && reason == "policy_denied"
   }
 
   private static func modelWords(_ error: Error, _ session: AdminSession) -> String {
@@ -293,7 +301,7 @@ extension AdminAgentForm {
     if personalPlan, draft.effort == AdminAgentEffort.none.rawValue {
       return adminText("agentPage.config.personalEffortRequired")
     }
-    switch (draft.name.agentTrimmed.isEmpty, selected == nil) {
+    switch (draft.name.agentTrimmed.isEmpty, selected == nil || awaitsLending) {
     case (true, true): return adminText("agents.designer.saveBlocked.create.nameAndModel")
     case (true, false): return adminText("agents.designer.saveBlocked.create.name")
     case (false, true): return adminText("agents.designer.saveBlocked.create.model")
@@ -317,12 +325,14 @@ extension AdminAgentForm {
     let policy = AdminAgentToolPolicy.build(toolCatalog?.tools ?? [], draft.tools)
     if !policy.isEmpty { body["toolPolicy"] = policy }
     if selected.usesComputer {
-      guard privateCreate || selected.teamCodex, !selected.key.host.isEmpty, !selected.key.digest.isEmpty else {
-        return nil
-      }
-      body["executorModelSelection"] = [
+      let lent = lends(selected) && draft.lent == selected.key
+      guard privateCreate || selected.teamCodex || lent, !selected.key.host.isEmpty, !selected.key.digest.isEmpty
+      else { return nil }
+      var choice: [String: Any] = [
         "hostId": selected.key.host, "modelName": selected.key.model, "manifestDigest": selected.key.digest,
       ]
+      if lent { choice["ownPlanForTeam"] = true }
+      body["executorModelSelection"] = choice
     } else if let tier = selected.tier {
       let fits = thinkingOffer.map { AdminAgentThinking.offered(by: $0).contains(draft.thinking) } ?? false
       body["modelTier"] = tier.rawValue

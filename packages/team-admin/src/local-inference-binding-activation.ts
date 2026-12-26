@@ -1,4 +1,4 @@
-import { teamCodexGrantsMatch, teamCodexPairingMatches } from './team-codex.js'
+import { ownCodexAllowsTeam, teamCodexGrantsMatch, teamCodexPairingMatches } from './team-codex.js'
 import { consumeLocalInferenceSelectionAuthority, lockLocalInferenceSelectionAuthority, type PreparedLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
 import { readPersonalConnectionModel, personalConnectionModelMatches } from './personal-inference-model-choice.js'
 import type { Prisma } from '@prisma/client'
@@ -203,11 +203,12 @@ export const activateLocalInferenceBinding = async (
   if (host?.role === 'local_cli' && !input.agent.systemManaged && input.agent.visibility !== 'private'
     && (input.actor.sourceActor?.actor.actorType !== 'user' || input.actor.sourceActor.actor.actorId !== ownerUserId
       || !input.teamId || input.agent.teamId !== input.teamId || !host.executorId
-      || !teamCodexGrantsMatch(host, binding, originalAuthority.teamApproval)
+      || !(ownCodexAllowsTeam(host, binding, originalAuthority.teamApproval)
+        || teamCodexGrantsMatch(host, binding, originalAuthority.teamApproval))
       || !await teamCodexPairingMatches(tx, { organizationId: input.organizationId, teamId: input.teamId,
         ownerUserId: input.actor.userId, executorId: host.executorId }))) {
     throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
-      'This Codex profile is no longer approved for this team.')
+      'This Codex connection is not approved for this team.')
   }
   const uoaIdentityMatches = binding.preparedEditorUoaSubject === null
     && binding.preparedEditorUoaTokenVersion === null

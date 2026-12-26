@@ -83,6 +83,8 @@ struct AdminAgentOption: Hashable {
   var cli = ""
   var computer = ""
   var teamCodex = false
+  /// The person's own Codex sign-in, which they may lend to a team agent of theirs.
+  var ownCodex = false
   var disabled = false
   var availability = ""
   var fundingTeam = ""
@@ -101,6 +103,7 @@ struct AdminAgentOption: Hashable {
     cli = value["localCliEngine"].text
     computer = value["localComputerLabel"].text
     teamCodex = value["teamCodex"].yes
+    ownCodex = value["ownCodex"].yes
     disabled = value["selectionDisabled"].yes
     availability = value["modelAvailability"].text
     fundingTeam = value["fundingTeamName"].text

@@ -3,8 +3,8 @@ import type { TestContext } from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
-import { canonicalExecutorPayload } from '@nessie/schemas'
+import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { canonicalExecutorPayload, type UoaSessionIdentity } from '@nessie/schemas'
 
 import { registerLocalInferenceRoutes } from '../src/routes/local-inference.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -44,13 +44,19 @@ export const seedCliWorld = async (t: TestContext) => {
     organizationId, scope: 'organization', updatedByUserId: ownerId, value: true } })
   const app = Fastify({ logger: false })
   const actor = { userId: ownerId }
+  /** Filled in by a test whose team UOA knows (`local-cli-own-plan-db.test.ts`). */
+  const uoa: { admission?: HumanAuthorityAdmission; cleanup?: () => Promise<void>
+    identity?: (userId: string) => UoaSessionIdentity } = {}
   registerLocalInferenceRoutes(app, { prisma, config: { mode: 'local' },
+    get humanAuthority() { return uoa.admission },
     requireActorContext: () => ({ actor: { actorType: 'user', actorId: actor.userId, roles: ['member'] },
       tenant: { organizationId, teamId: team.id },
-      actionContext: { requestId: `req-${randomUUID()}`, teamId: team.id } }),
+      actionContext: { requestId: `req-${randomUUID()}`, teamId: team.id,
+        ...(uoa.identity ? { uoaIdentity: uoa.identity(actor.userId) } : {}) } }),
     requireUserActor: () => true,
   } as unknown as RouteDeps)
   t.after(async () => {
+    await uoa.cleanup?.()
     await app.close()
     await prisma.agent.updateMany({ where: { organizationId }, data: { localInferenceBindingId: null } })
     await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId } })
@@ -80,7 +86,7 @@ export const seedCliWorld = async (t: TestContext) => {
     return app.inject({ method: 'POST', url: ROUTE, payload: { ...payload, signature } })
   }
   return { actor, app, executor, organizationId, otherOrganizationId, ownerId, prisma, project, register, team,
-    teammateId }
+    teammateId, uoa }
 }
 
 export const DIGEST = 'd'.repeat(64)

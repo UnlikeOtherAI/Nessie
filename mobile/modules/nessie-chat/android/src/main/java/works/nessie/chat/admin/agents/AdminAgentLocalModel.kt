@@ -58,8 +58,12 @@ private fun Sharing(form: AdminAgentForm, option: AdminAgentOption, host: JSONOb
     } else if (engine != null) {
         val words = engine.words(computer(option, host))
         AdminAgentNote(
-            if (option.teamCodex) session.adminText("settingsConnections.localInference.teamShare.codex", *words)
-            else session.adminText("settingsConnections.localInference.cli.disclosure", *words),
+            when {
+                option.teamCodex -> session.adminText("settingsConnections.localInference.teamShare.codex", *words)
+                form.teamAgent && option.ownCodex ->
+                    session.adminText("settingsConnections.localInference.teamShare.own", *words)
+                else -> session.adminText("settingsConnections.localInference.cli.disclosure", *words)
+            },
         )
     } else if (form.teamAgent && !form.modelOnly && id.isNotEmpty()) {
         val name = "computer" to label

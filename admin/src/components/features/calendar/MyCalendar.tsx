@@ -22,6 +22,7 @@ import { CalendarProblem } from './CalendarProblem'
 import { TICKET_MINUTES, ToPlan } from './ToPlan'
 import { useCalendarPlan } from './useCalendarPlan'
 import { useCalendarWords } from './useCalendarWords'
+import { useDragRefused } from './useDragRefused'
 import { usePlanDrag, type DraggedTicket } from './usePlanDrag'
 import { namesOn, type PlanSnapshot } from './plan-site-agent'
 import { usePlanSiteAgent } from './usePlanSiteAgent'
@@ -54,6 +55,7 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   )
   const change = useChangeCalendarEvent()
   const create = useCreateCalendarEvent()
+  const refused = useDragRefused()
 
   // Where something was just dropped, until the calendar that says so has been read again.
   const [moved, setMoved] = useState<ReadonlyMap<string, { start: Date; end: Date }>>(new Map())
@@ -81,13 +83,13 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
 
   const setAside = (ticket: DraggedTicket, span: { start: Date; end: Date }) => create.mutate({ calendarId: 'mine', event: {
     kind: 'block', title: ticket.title, taskId: ticket.id, start: span.start.toISOString(), end: span.end.toISOString(),
-  } })
+  } }, { onError: refused(ticket.title) })
   const move = (entry: PlanEntry, span: { start: Date; end: Date }) => {
     setMoved((current) => new Map(current).set(entry.id, span))
     void change.mutateAsync({
       eventId: entry.id, patch: { start: span.start.toISOString(), end: span.end.toISOString() },
     })
-      .then(() => week.refetch()).catch(() => undefined).finally(() => settle(entry.id))
+      .then(() => week.refetch(), refused(words.titleOf(entry.event ?? entry))).finally(() => settle(entry.id))
   }
   const drag = usePlanDrag({ onMove: move, onPlan: setAside })
 

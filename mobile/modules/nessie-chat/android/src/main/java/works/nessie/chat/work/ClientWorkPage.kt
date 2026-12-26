@@ -20,24 +20,88 @@ internal fun ClientWorkPage(session: PageSession) {
             PageNote(session.work("dashboard.lifecycle.error"))
         } else {
             PageButton(session.work("dashboard.refresh"), onClick = actions::refresh)
-            WorkRead(session, actions, "/endpoints", "accounts.error") { data ->
-                val endpoints = data.rows("endpoints").filter { it.text("teamId") == session.route.team }
-                val waiting = endpoints.filter {
-                    it.text("provider") == "web" && it.isNull("activatedAt") && it.text("status") != "disconnected"
+            val tab = session.clientsParam("tab").takeIf { it in listOf("assigned", "unassigned") } ?: "open"
+            val inboxPage = session.clientsParam("inboxPage").toIntOrNull()?.coerceAtLeast(1) ?: 1
+            val suggestionPage = session.clientsParam("suggestionPage").toIntOrNull()?.coerceAtLeast(1) ?: 1
+            val range = session.clientsParam("range").takeIf { it in listOf("7", "30") } ?: "14"
+            val dashboardPath = clientsQuery(
+                "$CLIENTS_API/overview/dashboard",
+                "teamId" to session.route.team,
+                "tab" to tab,
+                "inboxPage" to inboxPage.toString(),
+                "suggestionPage" to suggestionPage.toString(),
+                "days" to range,
+                "tz" to TimeZone.getDefault().id,
+            )
+            var useLegacy by remember(session.route.owner) { mutableStateOf(false) }
+            if (useLegacy) {
+                WorkRead(session, actions, "/endpoints", "accounts.error") { directory ->
+                    WorkDashboardBody(session, actions, directory, bundle = null)
                 }
-                if (endpoints.size == waiting.size) {
-                    WorkSetup(session, actions, waiting, data.rows("availableMailboxes").filter {
-                        it.text("teamId") == session.route.team
-                    })
-                } else {
-                    WorkOverview(session, actions)
+            } else {
+                val read = readPage(session.route.owner to dashboardPath, actions.version) {
+                    try {
+                        session.get(dashboardPath)
+                    } catch (error: PageFailure) {
+                        if (error.code == "HTTP_404" || error.code == "HTTP_405") {
+                            useLegacy = true
+                            null
+                        } else throw error
+                    }
                 }
-                WorkRead(session, actions, "/crm-authorities", "dashboard.lifecycle.error") { authorities ->
-                    if (authorities.rows("teams").any { it.id == session.route.team && it.optBoolean("canConfigure") }) {
-                        ClientsLink(session.work("sales.edit")) { session.open("/comms/sales-lifecycle") }
+                ClientsRead(session, read, actions, session.work("accounts.error")) { bundle ->
+                    if (bundle != null) {
+                        WorkDashboardBody(session, actions, bundle.obj("directory"), bundle)
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun WorkSectionRead(
+    session: PageSession,
+    actions: PageActions,
+    path: String,
+    failure: String,
+    preloaded: JSONObject?,
+    content: @Composable (JSONObject) -> Unit,
+) {
+    if (preloaded != null) {
+        if (preloaded.optBoolean("ok")) {
+            content(preloaded.obj("data"))
+        } else {
+            PageNote(session.work(failure))
+            PageButton(session.work("common.retry"), onClick = actions::refresh)
+        }
+    } else {
+        WorkRead(session, actions, path, failure, content)
+    }
+}
+
+@Composable
+private fun WorkDashboardBody(
+    session: PageSession,
+    actions: PageActions,
+    directory: JSONObject,
+    bundle: JSONObject?,
+) {
+    val endpoints = directory.rows("endpoints").filter { it.text("teamId") == session.route.team }
+    val waiting = endpoints.filter {
+        it.text("provider") == "web" && it.isNull("activatedAt") && it.text("status") != "disconnected"
+    }
+    if (endpoints.size == waiting.size) {
+        WorkSetup(session, actions, waiting, directory.rows("availableMailboxes").filter {
+            it.text("teamId") == session.route.team
+        })
+    } else {
+        WorkOverview(session, actions, bundle)
+    }
+    WorkSectionRead(session, actions, "/crm-authorities", "dashboard.lifecycle.error",
+        bundle?.optJSONObject("authorities")) { authorities ->
+        if (authorities.rows("teams").any { it.id == session.route.team && it.optBoolean("canConfigure") }) {
+            ClientsLink(session.work("sales.edit")) { session.open("/comms/sales-lifecycle") }
         }
     }
 }
@@ -128,17 +192,23 @@ private fun WorkSetup(
 }
 
 @Composable
-private fun WorkOverview(session: PageSession, actions: PageActions) {
+private fun WorkOverview(session: PageSession, actions: PageActions, bundle: JSONObject?) {
     fun scope(path: String, vararg query: Pair<String, String>) =
         clientsQuery(path, "teamId" to session.route.team, *query)
+    val preloadedAuthorities = bundle?.optJSONObject("authorities")
+    val preloadedPresence = bundle?.optJSONObject("presence")
+    val bundledOnline = preloadedPresence?.takeIf { it.optBoolean("ok") }
+        ?.obj("data")?.rows("users")?.associateBy { it.text("userId") }
     NessieSection(title = session.work("dashboard.lifecycle.title")) {
-        WorkRead(session, actions, scope("/overview/lifecycle"), "dashboard.lifecycle.error") { value ->
-            WorkLifecycle(session, actions, value)
+        WorkSectionRead(session, actions, scope("/overview/lifecycle"), "dashboard.lifecycle.error",
+            bundle?.optJSONObject("lifecycle")) { value ->
+            WorkLifecycle(session, actions, value, preloadedAuthorities)
         }
     }
     val suggestionPage = session.clientsParam("suggestionPage").toIntOrNull()?.coerceAtLeast(1) ?: 1
-    WorkRead(session, actions, scope("/contact-suggestions", "status" to "open", "limit" to "5",
-        "page" to suggestionPage.toString()), "suggestions.loadFailed") { data ->
+    WorkSectionRead(session, actions, scope("/contact-suggestions", "status" to "open", "limit" to "5",
+        "page" to suggestionPage.toString()), "suggestions.loadFailed",
+        bundle?.optJSONObject("suggestions")) { data ->
         if (data.optInt("total") > 0) {
             NessieSection(title = session.work("suggestions.cardTitle", "count" to data.optInt("total"))) {
                 data.rows("rows").forEach { ContactSuggestion(session, actions, it) }
@@ -150,17 +220,17 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
     val tab = session.clientsParam("tab").takeIf { it in listOf("assigned", "unassigned") } ?: "open"
     val page = session.clientsParam("inboxPage").toIntOrNull()?.coerceAtLeast(1) ?: 1
     NessieSection(title = session.work("dashboard.inbox.title")) {
-        WorkRead(session, actions, scope("/overview/queue", "tab" to tab, "page" to page.toString()),
-            "dashboard.inbox.error") { result ->
+        WorkSectionRead(session, actions, scope("/overview/queue", "tab" to tab, "page" to page.toString()),
+            "dashboard.inbox.error", bundle?.optJSONObject("queue")) { result ->
             ClientsPicker(session.work("dashboard.inbox.tabsLabel"), tab, listOf("open", "assigned", "unassigned").map {
                 it to (session.work("dashboard.inbox.tabs.$it") + " (" + result.obj("counts").optInt(it) + ")")
             }) { session.clientsUpdate("tab" to it, "inboxPage" to "") }
             val rows = result.rows("rows")
             if (rows.isEmpty()) PageNote(session.work("dashboard.inbox.empty"))
-            val online = workPresenceRead(session, actions)
+            val online = if (preloadedPresence != null) bundledOnline else workPresenceRead(session, actions).value
             rows.forEach { row ->
                 val holder = row.optJSONObject("assignee")?.text("userId").orEmpty()
-                val state = online.value?.let { it[holder]?.text("state") ?: "offline" }.orEmpty()
+                val state = online?.let { it[holder]?.text("state") ?: "offline" }.orEmpty()
                 WorkQueueRow(session, row, state) { session.open("/comms/conversations/" + segment(row.id)) }
             }
             WorkPager(session, "inboxPage", page, result.optInt("pageCount"))
@@ -169,51 +239,84 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
             }
         }
     }
-    WorkMembers(session, actions, scope("/overview/team"))
+    WorkMembers(session, actions, scope("/overview/team"), bundle?.optJSONObject("team"), preloadedPresence, bundledOnline)
     val range = session.clientsParam("range").takeIf { it in listOf("7", "30") } ?: "14"
     NessieSection(title = session.work("dashboard.conversations.title")) {
         ClientsPicker(session.work("dashboard.conversations.rangeLabel"), range, listOf("7", "14", "30").map {
             it to session.work("dashboard.conversations.range", "count" to it)
         }) { session.clientsUpdate("range" to it) }
-        WorkRead(session, actions, scope("/overview/trend", "days" to range, "tz" to TimeZone.getDefault().id),
-            "dashboard.conversations.error") { data ->
-            val number = NumberFormat.getIntegerInstance(session.copy.locale)
-            val percent = NumberFormat.getPercentInstance(session.copy.locale).apply { maximumFractionDigits = 1 }
-            listOf("opened", "closed").forEach { kind ->
-                val current = data.obj("totals").optInt(kind)
-                val previous = data.obj("previous").optInt(kind)
-                val difference = if (previous > 0) {
-                    val delta = (current.toDouble() - previous) / previous
-                    (if (delta > 0) "+" else "") + percent.format(delta)
-                } else null
-                NessieListRow(title = session.work("dashboard.conversations.$kind"),
-                    meta = listOfNotNull(number.format(current), difference).joinToString(" · "))
-            }
-            val days = data.rows("days")
-            val wireDay = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
-            val date = DateFormat.getDateInstance(DateFormat.MEDIUM, session.copy.locale)
-            fun dayLabel(day: JSONObject): String {
-                val raw = day.text("date")
-                return runCatching { date.format(checkNotNull(wireDay.parse(raw))) }.getOrDefault(raw)
-            }
-            val kinds = listOf("opened", "closed")
-            NessieSeriesChart(
-                session.work("dashboard.conversations.chartLabel"),
-                days.map { day -> dayLabel(day) },
-                kinds.map { kind ->
-                    NessieChartSeries(
-                        session.work("dashboard.conversations.$kind"),
-                        NessieChartTone.Status(if (kind == "opened") NessieTone.Info else NessieTone.Success),
-                        days.map { it.optInt(kind).toDouble() },
-                    )
-                },
+        WorkSectionRead(session, actions, scope("/overview/trend", "days" to range, "tz" to TimeZone.getDefault().id),
+            "dashboard.conversations.error", bundle?.optJSONObject("trend")) { data ->
+            WorkTrendContent(session, data, range)
+        }
+    }
+}
+
+@Composable
+private fun WorkTrendContent(session: PageSession, data: JSONObject, range: String) {
+    val number = NumberFormat.getIntegerInstance(session.copy.locale)
+    val percent = NumberFormat.getPercentInstance(session.copy.locale).apply { maximumFractionDigits = 1 }
+    listOf("opened", "closed").forEach { kind ->
+        val current = data.obj("totals").optInt(kind)
+        val previous = data.obj("previous").optInt(kind)
+        val difference = if (previous > 0) {
+            val delta = (current.toDouble() - previous) / previous
+            (if (delta > 0) "+" else "") + percent.format(delta)
+        } else null
+        NessieListRow(title = session.work("dashboard.conversations.$kind"),
+            meta = listOfNotNull(number.format(current), difference).joinToString(" · "))
+    }
+    val days = data.rows("days")
+    val wireDay = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
+    val date = DateFormat.getDateInstance(DateFormat.MEDIUM, session.copy.locale)
+    fun dayLabel(day: JSONObject): String {
+        val raw = day.text("date")
+        return runCatching { date.format(checkNotNull(wireDay.parse(raw))) }.getOrDefault(raw)
+    }
+    val kinds = listOf("opened", "closed")
+    NessieSeriesChart(
+        session.work("dashboard.conversations.chartLabel"),
+        days.map { day -> dayLabel(day) },
+        kinds.map { kind ->
+            NessieChartSeries(
+                session.work("dashboard.conversations.$kind"),
+                NessieChartTone.Status(if (kind == "opened") NessieTone.Info else NessieTone.Success),
+                days.map { it.optInt(kind).toDouble() },
             )
-            var showDays by remember(range) { mutableStateOf(false) }
-            NessieDisclosure(session.work("dashboard.conversations.chartLabel"), showDays, { showDays = it }) {
-                for (day in days) NessieSection(title = dayLabel(day)) {
-                    for (kind in kinds) {
-                        NessieValueRow(session.work("dashboard.conversations.$kind"), number.format(day.optInt(kind)))
-                    }
+        },
+    )
+    var showDays by remember(range) { mutableStateOf(false) }
+    NessieDisclosure(session.work("dashboard.conversations.chartLabel"), showDays, { showDays = it }) {
+        for (day in days) NessieSection(title = dayLabel(day)) {
+            for (kind in kinds) {
+                NessieValueRow(session.work("dashboard.conversations.$kind"), number.format(day.optInt(kind)))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkMembers(
+    session: PageSession,
+    actions: PageActions,
+    path: String,
+    preloadedTeam: JSONObject?,
+    preloadedPresence: JSONObject?,
+    bundledOnline: Map<String, JSONObject>?,
+) {
+    NessieSection(title = session.work("dashboard.members.title")) {
+        WorkSectionRead(session, actions, path, "dashboard.members.error", preloadedTeam) { data ->
+            if (preloadedPresence != null) {
+                if (bundledOnline != null) {
+                    WorkMembersContent(session, data, bundledOnline)
+                } else {
+                    PageNote(session.work("dashboard.members.error"))
+                    PageButton(session.work("common.retry"), onClick = actions::refresh)
+                }
+            } else {
+                val presence = workPresenceRead(session, actions)
+                ClientsRead(session, presence, actions, session.work("dashboard.members.error")) { online ->
+                    WorkMembersContent(session, data, online)
                 }
             }
         }
@@ -221,37 +324,30 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
 }
 
 @Composable
-private fun WorkMembers(session: PageSession, actions: PageActions, path: String) {
-    NessieSection(title = session.work("dashboard.members.title")) {
-        WorkRead(session, actions, path, "dashboard.members.error") { data ->
-            val presence = workPresenceRead(session, actions)
-            ClientsRead(session, presence, actions, session.work("dashboard.members.error")) { online ->
-                val states = listOf("online", "away", "offline")
-                val status = session.clientsParam("memberStatus").takeIf { it in states }.orEmpty()
-                fun state(row: JSONObject) = online[row.text("userId")]?.text("state").orEmpty().ifEmpty { "offline" }
-                val members = data.rows("members").filter { status.isEmpty() || state(it) == status }
-                    .sortedWith(compareBy<JSONObject> { states.indexOf(state(it)) }
-                        .thenByDescending { it.optInt("openAssigned") }.thenBy { it.clientsLabel().lowercase() })
-                val pages = ((members.size + 4) / 5).coerceAtLeast(1)
-                val page = (session.clientsParam("memberPage").toIntOrNull() ?: 1).coerceIn(1, pages)
-                ClientsPicker(session.work("dashboard.members.statusLabel"), status,
-                    listOf("" to session.work("dashboard.members.allStatuses")) +
-                        states.map { it to session.work("dashboard.members.status.$it") }) {
-                    session.clientsUpdate("memberStatus" to it, "memberPage" to "")
-                }
-                if (members.isEmpty()) PageNote(session.work(
-                    if (status.isEmpty()) "dashboard.members.empty" else "dashboard.members.noMatch",
-                ))
-                members.drop((page - 1) * 5).take(5).forEach { member ->
-                    WorkMemberRow(session, member, online[member.text("userId")]) {
-                        session.open(clientsQuery("/comms/inbox", "view" to "all",
-                            "assignee" to member.text("userId")))
-                    }
-                }
-                WorkPager(session, "memberPage", page, pages)
-            }
+private fun WorkMembersContent(session: PageSession, data: JSONObject, online: Map<String, JSONObject>) {
+    val states = listOf("online", "away", "offline")
+    val status = session.clientsParam("memberStatus").takeIf { it in states }.orEmpty()
+    fun state(row: JSONObject) = online[row.text("userId")]?.text("state").orEmpty().ifEmpty { "offline" }
+    val members = data.rows("members").filter { status.isEmpty() || state(it) == status }
+        .sortedWith(compareBy<JSONObject> { states.indexOf(state(it)) }
+            .thenByDescending { it.optInt("openAssigned") }.thenBy { it.clientsLabel().lowercase() })
+    val pages = ((members.size + 4) / 5).coerceAtLeast(1)
+    val page = (session.clientsParam("memberPage").toIntOrNull() ?: 1).coerceIn(1, pages)
+    ClientsPicker(session.work("dashboard.members.statusLabel"), status,
+        listOf("" to session.work("dashboard.members.allStatuses")) +
+            states.map { it to session.work("dashboard.members.status.$it") }) {
+        session.clientsUpdate("memberStatus" to it, "memberPage" to "")
+    }
+    if (members.isEmpty()) PageNote(session.work(
+        if (status.isEmpty()) "dashboard.members.empty" else "dashboard.members.noMatch",
+    ))
+    members.drop((page - 1) * 5).take(5).forEach { member ->
+        WorkMemberRow(session, member, online[member.text("userId")]) {
+            session.open(clientsQuery("/comms/inbox", "view" to "all",
+                "assignee" to member.text("userId")))
         }
     }
+    WorkPager(session, "memberPage", page, pages)
 }
 
 @Composable
@@ -262,7 +358,12 @@ private fun workPresenceRead(session: PageSession, actions: PageActions) =
 
 /** Customers per stage from the team's CRM, or the one doorway that makes the row possible. */
 @Composable
-private fun WorkLifecycle(session: PageSession, actions: PageActions, value: JSONObject) {
+private fun WorkLifecycle(
+    session: PageSession,
+    actions: PageActions,
+    value: JSONObject,
+    preloadedAuthorities: JSONObject? = null,
+) {
     when (value.text("state")) {
         "ready" -> {
             val total = maxOf(value.optInt("total"), 1)
@@ -283,14 +384,18 @@ private fun WorkLifecycle(session: PageSession, actions: PageActions, value: JSO
                 "provider" to if (value.text("provider") == "deepcrm") "DeepCRM" else "HubSpot"))
             PageButton(session.work("dashboard.lifecycle.retry"), onClick = actions::refresh)
         }
-        else -> WorkRead(session, actions, "/crm-authorities", "dashboard.lifecycle.error") { authorities ->
-            PageNote(session.work("dashboard.lifecycle.notConfigured"))
-            val configure = authorities.rows("teams").any {
-                it.id == session.route.team && it.optBoolean("canConfigure")
+        else -> {
+            val renderNotConfigured: @Composable (JSONObject) -> Unit = { authorities ->
+                PageNote(session.work("dashboard.lifecycle.notConfigured"))
+                val configure = authorities.rows("teams").any {
+                    it.id == session.route.team && it.optBoolean("canConfigure")
+                }
+                if (configure) PageButton(session.work("dashboard.lifecycle.setUp")) {
+                    session.open("/admin/apps/deep-crm")
+                } else PageNote(session.work("dashboard.lifecycle.askAdmin"))
             }
-            if (configure) PageButton(session.work("dashboard.lifecycle.setUp")) {
-                session.open("/admin/apps/deep-crm")
-            } else PageNote(session.work("dashboard.lifecycle.askAdmin"))
+            WorkSectionRead(session, actions, "/crm-authorities", "dashboard.lifecycle.error",
+                preloadedAuthorities, renderNotConfigured)
         }
     }
 }
