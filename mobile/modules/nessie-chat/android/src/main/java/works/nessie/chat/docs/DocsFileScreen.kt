@@ -74,7 +74,10 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
         val source = if (pin == null) page.latestVersion else version
         val format = docsBatchFormat(page.title)
         if (source != null && format != null) {
-            add(NessieMenuItem(session.docs("action.processRows"), NessieIconName.Rows) {
+            // The web's two names: a workbook's button reads "Process rows", other files' menu row names the job.
+            val label = if (format == "xlsx") session.docs("action.processRows")
+                else session.docs("action.processWithBatchJob")
+            add(NessieMenuItem(label, NessieIconName.Rows) {
                 session.open(batchJobAddress(page, source, format))
             })
         }

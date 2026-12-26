@@ -161,7 +161,9 @@ struct DocsFileScreen: View {
       })
     }
     if let version = pin == nil ? page.latestVersion : pinned, let format = DocsAPI.batchFormat(page.title) {
-      items.append(NessieMenuItem(docsText("action.processRows"), icon: .rows) {
+      // The web's two names: a workbook's button reads "Process rows", every other file's menu row names the job.
+      let label = format == "xlsx" ? docsText("action.processRows") : docsText("action.processWithBatchJob")
+      items.append(NessieMenuItem(label, icon: .rows) {
         navigate(DocsAPI.batchJobAddress(page, version: version, format: format))
       })
     }

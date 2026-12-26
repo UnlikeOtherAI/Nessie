@@ -2864,6 +2864,29 @@
         }
       }
     },
+    "action.processWithBatchJob" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process with Batch Job"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process with Batch Job"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process with Batch Job"
+          }
+        }
+      }
+    },
     "action.publish" : {
       "extractionState" : "manual",
       "localizations" : {
