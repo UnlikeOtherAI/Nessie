@@ -29,17 +29,25 @@ const buildLifecycle = (purpose: string | undefined, supervised = false) => {
   } as unknown as RunExecuteJobPayload
   const context = {
     agent: { id: randomUUID(), agentKind: 'shared', name: 'CTO', parentAgentId: null },
-    channel: { id: randomUUID(), organizationId: randomUUID(), teamId: randomUUID() },
+    boundAgentIds: [],
+    channel: {
+      id: randomUUID(),
+      organizationId: randomUUID(),
+      projectId: null,
+      teamId: randomUUID(),
+      visibility: 'private',
+    },
     consumedSources: {
       list: () => [],
       organizationWideReads: () => [],
       privateConversationSources: () => [],
       hostOutputScopes: () => [],
+      retainsOwnerScope: () => false,
     },
-    run: { id: randomUUID(), threadId: randomUUID(), delegationAwaitingResults: false },
+    run: { id: randomUUID(), goalBudgetRootRunId: null, threadId: randomUUID(), delegationAwaitingResults: false },
     ...(supervised ? {
       supervision: {
-        reviewInput: async () => ({ alreadyRaised: [], childAgeBand: 'teen' as const, supervisorName: 'Parent' }),
+        reviewInput: async () => ({ ageBand: 'teen', alreadyRaised: [], guidance: [], uncheckedEarlier: false }),
         note: async () => {},
       },
     } : {}),
@@ -49,7 +57,10 @@ const buildLifecycle = (purpose: string | undefined, supervised = false) => {
     decide: null,
     runUtility: async () => {
       reviewCalls += 1
-      return { invocations: [], outputText: '{"needsFollowUp":false,"reason":"ok"}', toolCalls: [], finishReason: 'stop' }
+      const outputText = supervised
+        ? '{"needsFollowUp":false,"reason":"ok","supervision":{"outcome":"nothing"}}'
+        : '{"needsFollowUp":false,"reason":"ok"}'
+      return { invocations: [], outputText, toolCalls: [], finishReason: 'stop' }
     },
   }
   const thinkingRecorder = {
