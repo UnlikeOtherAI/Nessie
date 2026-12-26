@@ -45,54 +45,14 @@
     "platformAccount": "Nessie proporciona la cuenta del navegador en la nube."
   },
   "cloud": {
-    "section": "Navegadores en la nube",
     "browserSection": "Navegador",
-    "scope": {
-      "organization": {
-        "title": "Cuenta de la empresa",
-        "blurb": "Conecta la cuenta de navegador en la nube de la empresa.",
-        "empty": "No hay ninguna cuenta de empresa conectada, así que solo pueden navegar quienes tengan su propia cuenta."
-      },
-      "team": {
-        "title": "Cuenta del equipo",
-        "blurb": "Conecta una cuenta de navegador en la nube para este equipo. Tiene prioridad sobre la cuenta de la empresa y las cuentas personales; los agentes de este equipo la usan de forma predeterminada.",
-        "empty": "No hay ninguna cuenta de equipo conectada, así que el equipo recurrirá a la cuenta de empresa o a las personales."
-      },
-      "user": {
-        "title": "Tu cuenta",
-        "blurb": "Conecta tu propia cuenta de navegador en la nube. Solo sirve para las ejecuciones que tú inicies; el plan gratuito basta para probarla.",
-        "empty": "Conecta tu cuenta para que tus agentes puedan navegar antes de que la empresa se suscriba."
-      }
-    },
-    "health": {
-      "authFailed": "La clave guardada fue rechazada. Sustitúyela para volver a navegar.",
-      "unreachable": "El navegador en la nube no estuvo disponible en el último intento de un agente.",
-      "disabled": "Los inicios de sesión guardados permanecen en tu cuenta. Vuelve a conectarla para usarlos de nuevo.",
-      "attention": "Esta conexión requiere atención."
-    },
     "loading": "Cargando…",
-    "project": "Proyecto",
     "connected": "Conectado",
-    "minutesUsed_one": "Se ha usado {{count}} minuto de navegador",
-    "minutesUsed_other": "Se han usado {{count}} minutos de navegador",
-    "noTimeUsed": "no se ha usado tiempo de navegador",
     "needsAttention": "Requiere atención",
     "disconnected": "Desconectado",
     "disconnect": "Desconectar",
-    "disconnectHelp": "Al desconectar se elimina la clave guardada, pero los inicios de sesión permanecen en Browserbase. Primero hay que cerrar los navegadores abiertos, porque después no se podrá pedir a Browserbase que los detenga.",
-    "disconnectWarning": "Los agentes no podrán abrir un navegador con esta cuenta hasta que se vuelva a conectar. Los inicios de sesión guardados permanecen en Browserbase.",
     "disconnectTitle": "¿Desconectar esta cuenta de Browserbase?",
     "disconnectFailed": "No se pudo desconectar. Revisa los navegadores activos, la facturación pendiente y la limpieza de los navegadores guardados.",
-    "saveFailed": "No se pudo guardar.",
-    "openNow_one": "{{count}} abierto ahora",
-    "openNow_other": "{{count}} abiertos ahora",
-    "minutesUsed_few": "Se han usado {{count}} minutos de navegador",
-    "minutesUsed_many": "Se han usado {{count}} minutos de navegador",
-    "openNow_few": "{{count}} abiertos ahora",
-    "openNow_many": "{{count}} abiertos ahora",
-    "minutesUsed": "Se han usado {{count}} minutos de navegador",
-    "openNow": "{{count}} abiertos ahora",
-    "ownerOnly": "Solo el propietario o administrador de la organización puede conectar, sustituir o desconectar esta cuenta.",
     "accountsLoadFailed": "No se pudieron comprobar las cuentas de navegador guardadas. Inténtalo de nuevo antes de volver a conectarte."
   },
   "connection": {

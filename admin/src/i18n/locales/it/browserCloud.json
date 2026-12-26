@@ -45,54 +45,14 @@
     "platformAccount": "Nessie fornisce l’account del browser cloud."
   },
   "cloud": {
-    "section": "Browser cloud",
     "browserSection": "Browser",
-    "scope": {
-      "organization": {
-        "title": "Account aziendale",
-        "blurb": "Collega l’account aziendale del browser cloud.",
-        "empty": "Non è collegato alcun account aziendale: solo chi ha un proprio account può navigare."
-      },
-      "team": {
-        "title": "Account del team",
-        "blurb": "Collega un account del browser cloud per questo team. Ha priorità sull’account aziendale e su quelli personali; gli agenti di questo team lo usano per impostazione predefinita.",
-        "empty": "Non è collegato alcun account del team: verrà usato l’account aziendale o quello personale."
-      },
-      "user": {
-        "title": "Il tuo account",
-        "blurb": "Collega il tuo account del browser cloud. Serve solo per le esecuzioni che avvii tu; il piano gratuito basta per provarlo.",
-        "empty": "Collega il tuo account per consentire agli agenti di navigare prima che l’azienda sottoscriva un abbonamento."
-      }
-    },
-    "health": {
-      "authFailed": "La chiave salvata è stata rifiutata. Sostituiscila per riprendere la navigazione.",
-      "unreachable": "Il browser cloud non era raggiungibile all’ultimo tentativo di un agente.",
-      "disabled": "Gli accessi salvati restano nel tuo account. Ricollegalo per usarli di nuovo.",
-      "attention": "Questa connessione richiede attenzione."
-    },
     "loading": "Caricamento…",
-    "project": "Progetto",
     "connected": "Collegato",
-    "minutesUsed_one": "Usato {{count}} minuto di browser",
-    "minutesUsed_other": "Usati {{count}} minuti di browser",
-    "noTimeUsed": "nessun tempo di browser usato",
     "needsAttention": "Richiede attenzione",
     "disconnected": "Scollegato",
     "disconnect": "Disconnetti",
-    "disconnectHelp": "La disconnessione elimina la chiave salvata, ma mantiene gli accessi su Browserbase. Chiudi prima tutti i browser ancora aperti: in seguito non sarà possibile chiedere a Browserbase di arrestarli.",
-    "disconnectWarning": "Gli agenti non potranno aprire un browser con questo account finché non verrà ricollegato. Gli accessi salvati restano su Browserbase.",
     "disconnectTitle": "Disconnettere questo account Browserbase?",
     "disconnectFailed": "Disconnessione non riuscita. Controlla i browser attivi, la fatturazione in sospeso e la pulizia dei browser salvati.",
-    "saveFailed": "Impossibile salvare.",
-    "openNow_one": "{{count}} aperto ora",
-    "openNow_other": "{{count}} aperti ora",
-    "minutesUsed_few": "Usati {{count}} minuti di browser",
-    "minutesUsed_many": "Usati {{count}} minuti di browser",
-    "openNow_few": "{{count}} aperti ora",
-    "openNow_many": "{{count}} aperti ora",
-    "minutesUsed": "Usati {{count}} minuti di browser",
-    "openNow": "{{count}} aperti ora",
-    "ownerOnly": "Solo il proprietario o amministratore dell’organizzazione può collegare, sostituire o scollegare questo account.",
     "accountsLoadFailed": "Impossibile verificare gli account browser salvati. Riprova prima di riconnetterti."
   },
   "connection": {

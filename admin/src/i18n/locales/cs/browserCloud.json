@@ -45,54 +45,14 @@
     "platformAccount": "Účet cloudového prohlížeče zajišťuje Nessie."
   },
   "cloud": {
-    "section": "Cloud-Browser",
     "browserSection": "Browser",
-    "scope": {
-      "organization": {
-        "title": "Firemní účet",
-        "blurb": "Připojte firemní účet cloudového prohlížeče.",
-        "empty": "Není připojen firemní účet, takže prohlížet mohou pouze lidé s vlastním účtem."
-      },
-      "team": {
-        "title": "Týmový účet",
-        "blurb": "Připojte pro tento tým účet cloudového prohlížeče. Má přednost před firemním i osobními účty a agenti tohoto týmu ho používají ve výchozím nastavení.",
-        "empty": "Není připojen týmový účet, takže tým použije firemní účet nebo osobní účty."
-      },
-      "user": {
-        "title": "Váš účet",
-        "blurb": "Připojte vlastní účet cloudového prohlížeče. Slouží jen pro vámi spuštěné běhy a na vyzkoušení stačí bezplatný tarif.",
-        "empty": "Připojte vlastní účet, aby agenti mohli prohlížet stránky ještě před firemním předplatným."
-      }
-    },
-    "health": {
-      "authFailed": "Uložený klíč byl odmítnut. Vyměňte ho, aby bylo možné znovu procházet web.",
-      "unreachable": "Při posledním pokusu agenta nebyl cloudový prohlížeč dostupný.",
-      "disabled": "Uložená přihlášení zůstávají ve vašem účtu. Znovu se připojte, abyste je mohli používat.",
-      "attention": "Toto připojení vyžaduje pozornost."
-    },
     "loading": "Načítání…",
-    "project": "Projekt",
     "connected": "Připojeno",
-    "minutesUsed_one": "Použita {{count}} minuta prohlížeče",
-    "minutesUsed_other": "Použito {{count}} minut prohlížeče",
-    "noTimeUsed": "zatím nebyl využit čas prohlížeče",
     "needsAttention": "Vyžaduje pozornost",
     "disconnected": "Odpojeno",
     "disconnect": "Odpojit",
-    "disconnectHelp": "Odpojením se odstraní uložený klíč, ale přihlášení v Browserbase zůstanou. Všechny otevřené prohlížeče je třeba nejprve zavřít, protože Browserbase už potom nebude možné požádat o jejich ukončení.",
-    "disconnectWarning": "Agenti nebudou moci otevřít prohlížeč přes tento účet, dokud jej znovu nepřipojíte. Uložená přihlášení zůstávají v Browserbase.",
     "disconnectTitle": "Odpojit tento účet Browserbase?",
     "disconnectFailed": "Odpojení se nezdařilo. Zkontrolujte běžící prohlížeče, čekající účtování a mazání uložených prohlížečů.",
-    "saveFailed": "Uložení se nezdařilo.",
-    "openNow_one": "{{count}} právě otevřen",
-    "openNow_other": "{{count}} právě otevřených",
-    "minutesUsed_few": "Použity {{count}} minuty prohlížeče",
-    "minutesUsed_many": "Použito {{count}} minuty prohlížeče",
-    "openNow_few": "{{count}} právě otevřené",
-    "openNow_many": "Právě otevřeno: {{count}}",
-    "minutesUsed": "Použito {{count}} minut prohlížeče",
-    "openNow": "{{count}} právě otevřených",
-    "ownerOnly": "Tento účet může připojit, vyměnit nebo odpojit pouze vlastník nebo správce organizace.",
     "accountsLoadFailed": "Uložené účty prohlížeče se nepodařilo zkontrolovat. Před opětovným připojením to zkuste znovu."
   },
   "connection": {

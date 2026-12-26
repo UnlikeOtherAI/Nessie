@@ -830,9 +830,9 @@
       "cloud-browser": {
         "name": "Cloud browser",
         "about": "A real browser in the cloud that agents can use to visit websites and take action.",
-        "company": "An owner connects a company or team account in Company connections.",
-        "project": "A run uses your account, your team’s account or the company account.",
-        "you": "Connect your own account below. It powers only the runs you start."
+        "company": "Nessie provides the browser, so there is no company or team account to connect. Set their home pages in Company connections.",
+        "project": "Runs use the browser Nessie provides. There is no project account.",
+        "you": "Nessie provides the browser, so there is no account to connect. Set your home page above."
       },
       "deep-water": {
         "name": "DeepWater research",

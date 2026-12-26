@@ -45,54 +45,14 @@
     "platformAccount": "Nessie stellt das Cloud-Browserkonto bereit."
   },
   "cloud": {
-    "section": "Cloud-Browser",
     "browserSection": "Browser",
-    "scope": {
-      "organization": {
-        "title": "Unternehmenskonto",
-        "blurb": "Verbinden Sie das Cloud-Browser-Konto des Unternehmens.",
-        "empty": "Es ist kein Unternehmenskonto verbunden. Daher können nur Personen mit eigenem Konto browsen."
-      },
-      "team": {
-        "title": "Teamkonto",
-        "blurb": "Verbinden Sie ein Cloud-Browser-Konto für dieses Team. Es hat Vorrang vor dem Unternehmenskonto und den persönlichen Konten; Agenten dieses Teams verwenden es standardmäßig.",
-        "empty": "Es ist kein Teamkonto verbunden. Das Team greift daher auf das Unternehmenskonto oder persönliche Konten zurück."
-      },
-      "user": {
-        "title": "Dein Konto",
-        "blurb": "Verbinden Sie Ihr eigenes Cloud-Browser-Konto. Es wird nur für von Ihnen gestartete Läufe verwendet; zum Ausprobieren reicht der kostenlose Tarif.",
-        "empty": "Verbinde dein eigenes Konto, damit deine Agenten browsen können, bevor das Unternehmen ein Abo abschließt."
-      }
-    },
-    "health": {
-      "authFailed": "Der gespeicherte Schlüssel wurde abgelehnt. Ersetzen Sie ihn, um wieder im Web zu suchen.",
-      "unreachable": "Der Cloud-Browser war beim letzten Versuch eines Agenten nicht erreichbar.",
-      "disabled": "Gespeicherte Anmeldungen bleiben in Ihrem Konto. Verbinden Sie es erneut, um sie wieder zu nutzen.",
-      "attention": "Diese Verbindung erfordert Aufmerksamkeit."
-    },
     "loading": "Wird geladen…",
-    "project": "Projekt",
     "connected": "Verbunden",
-    "minutesUsed_one": "{{count}} Browserminute verwendet",
-    "minutesUsed_other": "{{count}} Browserminuten verwendet",
-    "noTimeUsed": "bisher keine Browserzeit verwendet",
     "needsAttention": "Erfordert Aufmerksamkeit",
     "disconnected": "Getrennt",
     "disconnect": "Trennen",
-    "disconnectHelp": "Beim Trennen wird der gespeicherte Schlüssel gelöscht, die gespeicherten Browser-Anmeldungen bleiben aber bei Browserbase. Noch offene Browser müssen zuerst geschlossen werden, da Browserbase anschließend nicht mehr zum Beenden aufgefordert werden kann.",
-    "disconnectWarning": "Agenten können über dieses Konto erst wieder einen Browser öffnen, wenn es erneut verbunden ist. Gespeicherte Anmeldungen bleiben bei Browserbase.",
     "disconnectTitle": "Dieses Browserbase-Konto trennen?",
     "disconnectFailed": "Trennen fehlgeschlagen. Prüfen Sie laufende Browser, ausstehende Abrechnungen und die Bereinigung gespeicherter Browser.",
-    "saveFailed": "Speichern fehlgeschlagen.",
-    "openNow_one": "{{count}} gerade geöffnet",
-    "openNow_other": "{{count}} gerade geöffnet",
-    "minutesUsed_few": "{{count}} Browserminuten verwendet",
-    "minutesUsed_many": "{{count}} Browserminuten verwendet",
-    "openNow_few": "{{count}} gerade geöffnet",
-    "openNow_many": "{{count}} gerade geöffnet",
-    "minutesUsed": "{{count}} Browserminuten verwendet",
-    "openNow": "{{count}} gerade geöffnet",
-    "ownerOnly": "Nur Organisationsinhaber oder Administratoren können dieses Konto verbinden, ersetzen oder trennen.",
     "accountsLoadFailed": "Gespeicherte Browserkonten konnten nicht geprüft werden. Versuchen Sie es erneut, bevor Sie das Konto wieder verbinden."
   },
   "connection": {

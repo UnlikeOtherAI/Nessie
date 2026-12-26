@@ -45,54 +45,14 @@
     "platformAccount": "Nessie supplies the cloud browser account."
   },
   "cloud": {
-    "section": "Cloud browsers",
     "browserSection": "Browser",
-    "scope": {
-      "organization": {
-        "title": "Company account",
-        "blurb": "Connect the organization’s cloud browser account.",
-        "empty": "No company account is connected, so only people with their own account can browse."
-      },
-      "team": {
-        "title": "Team account",
-        "blurb": "Connect a cloud browser account for this team. It sits between the company account and people’s own, and agents working for this team use it by default.",
-        "empty": "No team account is connected, so this team falls back to the company account or to people’s own."
-      },
-      "user": {
-        "title": "Your account",
-        "blurb": "Connect your own cloud browser account. It powers only the runs you start, and the free tier is enough to try this out.",
-        "empty": "Connect your own account to let your agents browse before the company subscribes."
-      }
-    },
-    "health": {
-      "authFailed": "The saved key was rejected. Replace it to start browsing again.",
-      "unreachable": "The cloud browser could not be reached the last time an agent tried.",
-      "disabled": "Saved sign-ins remain in your account. Reconnect to use them again.",
-      "attention": "This connection needs attention."
-    },
     "loading": "Loading…",
-    "project": "Project",
     "connected": "Connected",
-    "minutesUsed_one": "{{count}} browser minute used",
-    "minutesUsed_other": "{{count}} browser minutes used",
-    "noTimeUsed": "no browser time used yet",
     "needsAttention": "Needs attention",
     "disconnected": "Disconnected",
     "disconnect": "Disconnect",
-    "disconnectHelp": "Disconnecting deletes the stored key but keeps saved browser sign-ins in Browserbase. Any browsers still open must be closed first, because nothing could tell Browserbase to stop them afterwards.",
-    "disconnectWarning": "Agents will not be able to open a browser through this account until it is reconnected. Saved browser sign-ins stay in Browserbase.",
     "disconnectTitle": "Disconnect this Browserbase account?",
     "disconnectFailed": "Could not disconnect. Check running browsers, pending billing and saved browser cleanup.",
-    "saveFailed": "Could not save that.",
-    "openNow_one": "{{count}} open now",
-    "openNow_other": "{{count}} open now",
-    "minutesUsed_few": "{{count}} browser minutes used",
-    "minutesUsed_many": "{{count}} browser minutes used",
-    "openNow_few": "{{count}} open now",
-    "openNow_many": "{{count}} open now",
-    "minutesUsed": "{{count}} browser minutes used",
-    "openNow": "{{count}} open now",
-    "ownerOnly": "Only the organization owner or admin can connect, replace, or disconnect this account.",
     "accountsLoadFailed": "Could not check saved browser accounts. Try again before reconnecting."
   },
   "connection": {

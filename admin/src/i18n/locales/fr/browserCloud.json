@@ -45,54 +45,14 @@
     "platformAccount": "Nessie fournit le compte du navigateur cloud."
   },
   "cloud": {
-    "section": "Navigateurs cloud",
     "browserSection": "Navigateur",
-    "scope": {
-      "organization": {
-        "title": "Compte de l’entreprise",
-        "blurb": "Connectez le compte de navigateur cloud de l’entreprise.",
-        "empty": "Aucun compte d’entreprise n’est connecté. Seules les personnes ayant leur propre compte peuvent donc naviguer."
-      },
-      "team": {
-        "title": "Compte d’équipe",
-        "blurb": "Connectez un compte de navigateur cloud pour cette équipe. Il prend le relais entre le compte de l’entreprise et les comptes personnels; les agents de cette équipe l’utilisent par défaut.",
-        "empty": "Aucun compte d’équipe n’est connecté. L’équipe utilise donc le compte de l’entreprise ou les comptes personnels."
-      },
-      "user": {
-        "title": "Votre compte",
-        "blurb": "Connectez votre propre compte de navigateur cloud. Il sert uniquement aux exécutions que vous lancez; l’offre gratuite suffit pour l’essayer.",
-        "empty": "Connectez votre compte pour permettre à vos agents de naviguer avant que l’entreprise ne souscrive un abonnement."
-      }
-    },
-    "health": {
-      "authFailed": "La clé enregistrée a été refusée. Remplacez-la pour reprendre la navigation.",
-      "unreachable": "Le navigateur cloud était inaccessible lors de la dernière tentative d’un agent.",
-      "disabled": "Les connexions enregistrées restent dans votre compte. Reconnectez-le pour les utiliser à nouveau.",
-      "attention": "Cette connexion nécessite votre attention."
-    },
     "loading": "Chargement…",
-    "project": "Projet",
     "connected": "Connecté",
-    "minutesUsed_one": "{{count}} minute de navigateur utilisée",
-    "minutesUsed_other": "{{count}} minutes de navigateur utilisées",
-    "noTimeUsed": "aucun temps de navigation utilisé",
     "needsAttention": "Nécessite votre attention",
     "disconnected": "Déconnecté",
     "disconnect": "Déconnecter",
-    "disconnectHelp": "La déconnexion supprime la clé enregistrée, mais conserve les connexions dans Browserbase. Fermez d’abord les navigateurs encore ouverts : il ne serait ensuite plus possible de demander à Browserbase de les arrêter.",
-    "disconnectWarning": "Les agents ne pourront plus ouvrir de navigateur avec ce compte avant sa reconnexion. Les connexions enregistrées restent dans Browserbase.",
     "disconnectTitle": "Déconnecter ce compte Browserbase ?",
     "disconnectFailed": "Impossible de déconnecter. Vérifiez les navigateurs actifs, la facturation en attente et le nettoyage des navigateurs enregistrés.",
-    "saveFailed": "Impossible d’enregistrer.",
-    "openNow_one": "{{count}} ouvert actuellement",
-    "openNow_other": "{{count}} ouverts actuellement",
-    "minutesUsed_few": "{{count}} minutes de navigateur utilisées",
-    "minutesUsed_many": "{{count}} minutes de navigateur utilisées",
-    "openNow_few": "{{count}} ouverts actuellement",
-    "openNow_many": "{{count}} ouverts actuellement",
-    "minutesUsed": "{{count}} minutes de navigateur utilisées",
-    "openNow": "{{count}} ouverts actuellement",
-    "ownerOnly": "Seul le propriétaire ou administrateur de l’organisation peut connecter, remplacer ou déconnecter ce compte.",
     "accountsLoadFailed": "Impossible de vérifier les comptes de navigateur enregistrés. Réessayez avant de vous reconnecter."
   },
   "connection": {
