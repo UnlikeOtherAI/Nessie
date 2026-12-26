@@ -94,7 +94,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
-    description: `Read a ticket found with ticket_search or ticket_list. Returns its key, full detail, type, the tickets it depends on and those that depend on it, assignment, labels, origin, linked document pageIds you can read, file and comment counts (ticket_attachment_list and ticket_comment_list) and Eval progress (ticket_evals_read). ${MARKDOWN}`,
+    description: `Read a ticket found with ticket_search or ticket_list. Returns its key, full detail, type, the tickets it depends on and those that depend on it, its linked pull requests and whether each is open, merged or closed, assignment, labels, origin, linked document pageIds you can read, file and comment counts (ticket_attachment_list and ticket_comment_list) and Eval progress (ticket_evals_read). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
