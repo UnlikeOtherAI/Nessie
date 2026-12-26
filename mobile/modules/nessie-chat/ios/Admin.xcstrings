@@ -157462,7 +157462,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link."
+            "value": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link."
           }
         },
         "cs": {
@@ -157480,13 +157480,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link."
+            "value": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link."
+            "value": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link."
           }
         },
         "es": {
@@ -157514,7 +157514,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links."
+            "value": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links."
           }
         },
         "cs": {
@@ -157532,13 +157532,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links."
+            "value": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links."
+            "value": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links."
           }
         },
         "es": {
