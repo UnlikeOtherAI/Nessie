@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import java.util.Date
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -87,7 +86,7 @@ private fun TicketCustomField(store: TicketStore, definition: JSONObject) {
     }
 
     when (kind) {
-        "date" -> TicketFieldDateRow(store, name, (value as? String).orEmpty(), editable, save)
+        "date" -> TicketDayRow(store, name, (value as? String).orEmpty(), editable, save)
         "multi_select" -> {
             val options = offered(definition, worn(kind, value))
             val inside = worn(kind, value)
@@ -168,27 +167,4 @@ private fun TicketCustomField(store: TicketStore, definition: JSONObject) {
             }
         }
     }
-}
-
-/** A custom field's day, with the way to clear it. */
-@Composable
-private fun TicketFieldDateRow(
-    store: TicketStore, name: String, value: String, editable: Boolean, save: (String?) -> Unit,
-) {
-    NessieRowLayout(
-        content = {
-            LocalDateTimeRow(
-                store.session.copy, name, parseTime(value + "T00:00:00Z") ?: Date(),
-                { save(TicketDay.localKey(it)) }, mode = NessieDateMode.Date,
-            )
-        },
-        trailing = {
-            if (editable && value.isNotEmpty()) {
-                NessieIconButton(
-                    NessieIconName.Close, store.session.proj("common.delete") + ", " + name,
-                    onClick = { save(null) }, size = NessieButtonSize.Compact,
-                )
-            }
-        },
-    )
 }

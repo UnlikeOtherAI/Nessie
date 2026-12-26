@@ -62,7 +62,6 @@ struct FamilyHelperShelf: View {
         }
         .disabled(adding != nil)
         .accessibilityLabel(familyHomeText("helpers.store.addNamed", ["name": offer.name]))
-        .nessiePageMargin()
       }
     }
   }

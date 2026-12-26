@@ -18,7 +18,7 @@ struct ReachReview: View {
   @State private var error = ""
 
   var body: some View {
-    List {
+    ThemedList {
       if changed { Text(reachText("r.review.changed")).font(.footnote) }
       if !error.isEmpty {
         ReachFailure(message: error) { attempt += 1 }

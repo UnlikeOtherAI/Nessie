@@ -152,7 +152,7 @@ internal fun NewsletterCampaignAction(
         else -> label("$action.confirm")
     }
     PageButton(confirm, ready && actions.busy == null) { approving = true }
-    PageButton(label("actions.cancel"), actions.busy == null, close)
+    PageButton(label("actions.cancel"), actions.busy == null, onClick = close)
     val heading = when (action) {
         "delete" -> newsletterCopy(session, "delete.title", "name" to campaign.clientMarketingLabel())
         "unschedule" -> confirm

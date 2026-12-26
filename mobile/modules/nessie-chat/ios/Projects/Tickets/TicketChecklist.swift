@@ -21,7 +21,7 @@ struct TicketChecklistSection: View {
   private var savedTitle: String { (store.checklist ?? .null)["title"].text }
 
   var body: some View {
-    NessieSection(projectsText("checklist.title")) {
+    NessieSection(ticketsText("taskDialog.checklistTab")) {
       if store.checklist == nil, store.readFailed("checklist") {
         NessieErrorState(ticketsText("checklist.loadError"), layout: .inline) {
           Task { await store.readChecklist() }
@@ -75,7 +75,6 @@ struct TicketChecklistSection: View {
         .onChange(of: savedTitle) { _, saved in if !naming { title = saved } }
         .onAppear { if title.isEmpty { title = savedTitle } }
     }
-    .padding(NessieSpace.s16)
   }
 
   private func rename() {

@@ -89,10 +89,12 @@ final class TicketStore: ObservableObject {
   /// The cursor of the comments not read yet; nil when all of them are.
   @Published var commentsNext: String?
   /// The ticket's history, newest first, with the cursor of what is not read yet and how the page ended.
+  /// True until the first page of comments was read or failed.
+  @Published private(set) var commentsUnread = true
   @Published var activity: [ChatValue] = []
   @Published var activityNext: String?
   @Published var activityEnd = ""
-  /// Nil until the first page was read or failed.
+  /// True until the first page was read or failed.
   @Published var activityUnread = true
   @Published private(set) var people: [ChatValue] = []
   @Published private(set) var agents: [ChatValue] = []
@@ -320,6 +322,7 @@ final class TicketStore: ObservableObject {
   /// The newest page of the comments, in place of those on screen.
   func readComments() async {
     await readPart("comments?limit=50", as: "comments") { [weak self] page in
+      self?.commentsUnread = false
       if let page { self?.takeComments(page, appending: false) }
     }
   }

@@ -297,17 +297,20 @@ struct NewsletterField: View {
   let initial: String
   let limit: Int
   var required = false
+  /// The row this field belongs to, when its own name does not say whose it is.
+  var group: String?
   let save: (String) -> Void
   @State private var value = ""
   @State private var editing = false
+  private var title: String { [group, key].compactMap { $0 }.map { newsletterText($0) }.joined(separator: " · ") }
   var body: some View {
     Button { value = initial; editing = true } label: {
-      LabeledContent(newsletterText(key), value: initial)
+      LabeledContent(title, value: initial)
     }
     .sheet(isPresented: $editing) {
       NavigationStack {
-        Form { TextField(newsletterText(key), text: $value, axis: .vertical) }
-        .navigationTitle(newsletterText(key))
+        ThemedForm { TextField(title, text: $value, axis: .vertical) }
+        .navigationTitle(title)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) { Button(newsletterText("actions.cancel")) { editing = false } }
           ToolbarItem(placement: .confirmationAction) {

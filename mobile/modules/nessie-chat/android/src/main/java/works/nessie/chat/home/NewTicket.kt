@@ -98,7 +98,7 @@ internal fun NewTicket(
     val bid = (live.firstOrNull { it.id == board } ?: live.firstOrNull { it.optBoolean("isDefault") }
         ?: live.firstOrNull())?.id.orEmpty()
     val store = remember(pid, bid, restored) {
-        if (!restored || pid.isEmpty() || bid.isEmpty() || boards.loading) null
+        if (!restored || pid.isEmpty() || bid.isEmpty()) null
         else TicketStore(session, actions, pid, bid, null, true).also { it.draft = carried(choices, pid, bid) }
     }
     LaunchedEffect(store) { store?.load() }
@@ -203,7 +203,11 @@ internal fun NewTicket(
                 }
                 if (store != null) NewTicketChoices(store)
                 else if (boards.loading) NessieSpinner(label = t("Loading…"))
-                NessiePageMargin { NessieTextArea(detail, { detail = it }, t("Description"), enabled = !busy) }
+                NessiePageMargin {
+                    NessieFormField(t("Description")) {
+                        NessieTextArea(detail, { detail = it }, "", enabled = !busy)
+                    }
+                }
                 images.forEach { image ->
                     NessieListRow(
                         image.name, subtitle = t("Remove"), destructive = true,

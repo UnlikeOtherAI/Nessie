@@ -111,7 +111,8 @@ public struct NessieListRow: View {
     case .icon(let name, let tone):
       NessieIcon(name, size: .lg)
         .foregroundStyle(destructive ? palette.dangerText : (tone == .neutral ? palette.inkSubtle : tone.fill(palette)))
-    case .avatar(let avatar): avatar
+    // The title already says the name the picture would speak.
+    case .avatar(let avatar): avatar.accessibilityHidden(true)
     case .dot(let tone): NessieDot(tone)
     case .mark(let name): NessieBrandMark(name, size: .lg)
     case .stage(let stage): NessieStageMark(stage, size: .lg)
@@ -184,10 +185,16 @@ public struct NessieListRow: View {
     if let action {
       Button(action: action) { row }
         .buttonStyle(.nessiePressable)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     } else {
-      row.accessibilityElement(children: .combine)
+      row.accessibilityElement(children: .combine).accessibilityAddTraits(isChosen ? .isSelected : [])
     }
+  }
+
+  /// What a screen reader calls selected: the open row, and the ticked one of several.
+  private var isChosen: Bool {
+    if case .check = accessory { return true }
+    return isSelected
   }
 }
 

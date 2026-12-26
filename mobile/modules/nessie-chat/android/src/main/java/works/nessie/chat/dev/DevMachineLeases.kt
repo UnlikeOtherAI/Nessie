@@ -33,7 +33,7 @@ internal fun DevMachineLeases(session: PageSession, machine: String, actions: Pa
                     NessieText(conversation.text("label"), role = NessieTextRole.Caption)
                 }
                 leaseActions.error?.let { NessieErrorState(endError, layout = NessieStateLayout.Inline) }
-                PageButton(session.copy.text("Dev", "lease.end"), leaseActions.busy == null) {
+                PageButton(session.copy.text("Dev", "lease.end"), leaseActions.busy == null, margin = false) {
                     leaseActions.submit(lease.id, endError) {
                         session.post("/api/v1/executors/executor-leases/${segment(lease.id)}/end", JSONObject())
                         ended = ended + lease.id

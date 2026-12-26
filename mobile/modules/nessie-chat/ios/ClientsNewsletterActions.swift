@@ -37,7 +37,7 @@ struct NewsletterCampaignAction: View {
   }
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         if changed { Text(newsletterText("audience.changed")) }
         if !refusal.isEmpty { Text(refusal).foregroundStyle(.red) }
         if delivers && !statusVerified {

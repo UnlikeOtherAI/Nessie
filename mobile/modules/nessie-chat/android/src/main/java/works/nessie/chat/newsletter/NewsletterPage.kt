@@ -202,10 +202,12 @@ internal fun NewsletterSavedField(
     initial: String,
     limit: Int,
     actions: PageActions,
+    group: String? = null,
     save: (String) -> Unit,
 ) {
     var value by remember(initial) { mutableStateOf(initial) }
-    ClientMarketingField(newsletterCopy(session, label), value, { value = it.take(limit) })
+    val title = listOfNotNull(group, label).joinToString(" · ") { newsletterCopy(session, it) }
+    ClientMarketingField(title, value, { value = it.take(limit) })
     if (value != initial) PageButton(newsletterCopy(session, "native.save"), actions.busy == null) { save(value.trim()) }
 }
 

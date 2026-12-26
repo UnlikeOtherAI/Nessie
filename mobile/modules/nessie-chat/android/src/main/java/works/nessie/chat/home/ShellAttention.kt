@@ -9,9 +9,11 @@ import works.nessie.ui.*
 
 /**
  * A tab's root: its bar holds Alerts and the recent channels, as every tab root on the web does.
- * [open] goes to an address, and [session] reads the names of the recent channels.
+ * [open] goes to an address, [ask] asks the core for something, and [session] reads the names of the recent channels.
  */
-internal class ShellRoot(val copy: PageCopy, val session: () -> PageSession?, val open: (String) -> Unit)
+internal class ShellRoot(
+    val copy: PageCopy, val session: () -> PageSession?, val open: (String) -> Unit, val ask: (String) -> Unit,
+)
 
 /** Null everywhere but on the screen that is a tab's root. */
 internal val LocalShellRoot = compositionLocalOf<ShellRoot?> { null }
@@ -19,6 +21,16 @@ internal val LocalShellRoot = compositionLocalOf<ShellRoot?> { null }
 /** The tab roots that are pages of their own. Lists the core draws are roots too (`AndroidPagesModule.kt`). */
 internal val shellRootPages =
     setOf("/projects", "/knowledge-base", "/search", "/finance", "/finance/live", "/comms", "/admin", "/dev")
+
+/** The team, where a list fills a tab's first screen: nothing lies beneath it to go back to. */
+internal fun teamLeading(copy: PageCopy, ask: (String) -> Unit) =
+    NessieBarLeading.Menu(copy("Switch team")) { ask("team-picker") }
+
+/** What such a screen offers under More about the person and the team. */
+internal fun teamItems(copy: PageCopy, ask: (String) -> Unit) = listOf(
+    NessieMenuItem(copy("Account"), NessieIconName.Person) { ask("account") },
+    NessieMenuItem(copy("Switch team"), NessieIconName.Team) { ask("team-picker") },
+)
 
 /** Unread alerts, or the billing reminder that keeps the bell marked. Focus mode shows neither. */
 internal fun shellAlertCount(palette: Map<String, String>, read: Int? = null): Int =

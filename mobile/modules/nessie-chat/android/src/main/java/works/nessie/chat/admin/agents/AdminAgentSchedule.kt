@@ -149,7 +149,7 @@ private fun ScheduleDoorways(session: AdminSession, agent: AdminAgentRecord, act
     NessieSection {
         if (agent.slug.isEmpty()) NessieListRow(
             session.adminText("agents.triggers.addByHand"), leading = NessieRowLeading.Icon(NessieIconName.Plus),
-            accessory = NessieRowAccessory.Chevron, onClick = { session.open(automations) },
+            accessory = NessieRowAccessory.Chevron, onClick = { session.open("$automations&new=1") },
         )
         NessieListRow(
             session.adminText("agents.triggers.seeAutomations"),

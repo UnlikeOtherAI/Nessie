@@ -163,7 +163,7 @@ internal fun AccountUsedInList(session: AdminSession, used: JSONObject) {
                         AccountUsedLink(
                             session, project.text("name"),
                             session.adminText("settingsConnections.accountsPresentation.projectBoards"),
-                            "/projects/${segment(project.id)}/settings?tab=boards",
+                            "/projects/${segment(project.id)}/settings?section=boards",
                         )
                     }
                 }

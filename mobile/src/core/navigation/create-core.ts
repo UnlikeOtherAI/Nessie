@@ -48,6 +48,8 @@ const screenModule = (): ScreenModule => {
     },
     keepReads: (origin, userId, teams) => module.keepReads(origin, userId, teams),
     accounts: (owner, json) => module.accounts(owner, json),
+    // On Android a page with another session starts again. A project's overview and its board keep their place.
+    followsQuery: page => Platform.OS === 'ios' || /^\/projects\/[^/]+(?:\/board)?$/.test(page),
   }
 }
 

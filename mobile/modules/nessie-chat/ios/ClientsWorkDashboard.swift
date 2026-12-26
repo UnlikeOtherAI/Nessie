@@ -7,7 +7,7 @@ struct WorkDashboard: View {
   let navigate: (String) -> Void
   @State private var revision = 0
   var body: some View {
-    List {
+    ThemedList {
       WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { data in
         let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
         let waiting = endpoints.filter {

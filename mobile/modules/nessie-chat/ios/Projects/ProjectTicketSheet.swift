@@ -211,6 +211,7 @@ struct ProjectTicketSheet: View {
       NessieRichTextEditor(projectsText("taskDescription.title"), text: $detail, labels: .reach)
         .nessieAppearance(palette)
         .accessibilityIdentifier("nessie.native.ticket.description")
+        .nessiePageMargin()
     } else if held["detail"].text.isEmpty {
       NessieListRow(ticketsText("taskDescription.empty"), leading: .icon(.document))
         .padding(.horizontal, NessieSpace.s16)

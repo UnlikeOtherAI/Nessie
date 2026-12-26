@@ -14,7 +14,7 @@ struct DevFleets: View {
   @State private var revision = 0
 
   var body: some View {
-    List {
+    ThemedList {
       DevRead(api: api, path: fleetsPath, loadingKey: "machines.loading",
               errorKey: "machines.loadError", revision: revision, request: hosts) { data in
         if let selected {

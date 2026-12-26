@@ -112,7 +112,7 @@ struct TicketCompareCard: View {
   }
 
   @ViewBuilder private var controls: some View {
-    TextField(L("Filter by title"), text: $filter).textFieldStyle(.roundedBorder)
+    TextField(L("Filter by title"), text: $filter).textFieldStyle(.themed)
       .onChange(of: filter) { _, _ in page = 0 }
     Picker(L("Sort tickets"), selection: $order) {
       Text(L("Original order")).tag(Order.original)

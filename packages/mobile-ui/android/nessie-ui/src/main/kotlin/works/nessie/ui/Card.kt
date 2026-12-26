@@ -38,6 +38,7 @@ fun NessieCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
     val widest = if (LocalNessieCardFills.current) Dp.Unspecified else NessieSize.readableWidth
     Column(
         modifier
+            .nessieMargin(NessieMargin.Page)
             .widthIn(max = widest)
             .fillMaxWidth()
             .background(palette.surfaceRaised, shape)
@@ -87,6 +88,7 @@ fun NessieInset(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     val shape = RoundedCornerShape(NessieRadius.md)
     Column(
         modifier
+            .nessieMargin()
             .fillMaxWidth()
             .background(palette.surface, shape)
             .border(NessieSize.borderWidth, palette.border, shape)
@@ -112,6 +114,7 @@ fun NessieNotice(
     val palette = LocalNessiePalette.current
     Row(
         modifier
+            .nessieMargin(NessieMargin.Page)
             .fillMaxWidth()
             .background(palette.toneSoft(tone), RoundedCornerShape(NessieRadius.lg))
             .padding(NessieSpace.s12)
@@ -200,7 +203,7 @@ fun NessieStatTile(
 /** Stat tiles two to a row, each row as tall as its taller tile. A tile left alone on the last row fills it. */
 @Composable
 fun NessieStatGrid(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
+    Layout(content, modifier.nessieMargin(NessieMargin.Page).fillMaxWidth()) { measurables, constraints ->
         val gap = NessieSpace.s8.roundToPx()
         val width = constraints.maxWidth
         val column = (width - gap) / 2

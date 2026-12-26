@@ -111,7 +111,7 @@ struct TicketBoardRows {
   @ViewBuilder func column(_ columnID: String) -> some View {
     let items = model.items(in: columnID)
     if items.isEmpty {
-      NessieSection { NessieListRow(projectsText("board.noCardsForAssignee"), leading: .icon(.inbox)) }
+      NessieSection { NessieListRow(projectsText("board.emptyColumn"), leading: .icon(.inbox)) }
     } else {
       ForEach(TicketBoardRun.of(items)) { run in
         switch run {

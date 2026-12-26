@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -81,10 +82,10 @@ internal fun ConversationMessage(
     var ticket by remember(message.id) { mutableStateOf(false) }
     val menu = if (!readable) emptyList() else listOf(buildList {
         if (canReply) add(NessieMenuItem(t("Reply in thread"), NessieIconName.Reply, onClick = reply))
-        if (canPost) add(NessieMenuItem(t("Reaction"), onClick = onChooseReaction))
+        if (canPost) add(NessieMenuItem(t("Reaction"), NessieIconName.Smile, onClick = onChooseReaction))
         val content = t.messageText(message)
         val run = message.obj("metadata").text("postedByRunId")
-        if (run.isNotEmpty()) add(NessieMenuItem(t("Thought process")) { onThoughts(run) })
+        if (run.isNotEmpty()) add(NessieMenuItem(t("Thought process"), NessieIconName.Brain) { onThoughts(run) })
         if (message.rows("reactions").isNotEmpty()) add(NessieMenuItem(t("Who reacted")) { showReactors = true })
         if (content.isNotEmpty()) add(NessieMenuItem(t("Copy text"), NessieIconName.Copy) { onCopy(content) })
         val scope = session.route
@@ -94,8 +95,8 @@ internal fun ConversationMessage(
             message.text("rootMessageId"), message.id)?.let { url ->
             add(NessieMenuItem(t("Copy link to message"), NessieIconName.Link) { onCopy(url) })
         }
-        add(NessieMenuItem(t("Mark unread"), onClick = onUnread))
-        if (canPost) add(NessieMenuItem(t("Create ticket"), onClick = { ticket = true }))
+        add(NessieMenuItem(t("Mark unread"), NessieIconName.Dot, onClick = onUnread))
+        if (canPost) add(NessieMenuItem(t("Create ticket"), NessieIconName.Ticket, onClick = { ticket = true }))
         if (mine && canPost) {
             add(NessieMenuItem(t("Edit message"), NessieIconName.Pencil, onClick = onEdit))
         }
@@ -147,7 +148,7 @@ internal fun ConversationMessage(
             if (route.root.isEmpty() && !message.optBoolean("requiresConfirmation") && message.optInt("replyCount") > 0) {
                 TranscriptReplies(session, message, reply, agents, people)
             }
-            if (reactions.isNotEmpty()) NessieChipStrip {
+            if (reactions.isNotEmpty()) NessieChipStrip(contentPadding = PaddingValues()) {
                 for (reaction in reactions) NessieReactionChip(reaction, { if (canPost) onReact(reaction.emoji) },
                     accessibilityLabel = "${t("Reaction")} ${reaction.emoji} ${reaction.count}", isDisabled = !canPost)
             }

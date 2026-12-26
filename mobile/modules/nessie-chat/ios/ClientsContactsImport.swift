@@ -42,7 +42,7 @@ struct ContactsImport: View {
   }
 
   var body: some View {
-    Form {
+    ThemedForm {
       if !lost.isEmpty {
         Text(lost)
       } else if batch == .null && location["importId"].isEmpty {

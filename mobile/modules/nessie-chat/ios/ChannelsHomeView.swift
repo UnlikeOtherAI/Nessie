@@ -217,7 +217,7 @@ struct ChannelsHomeView: View {
         ContentUnavailableView {
           Label(L("Channels could not load"), systemImage: "wifi.exclamationmark")
         } description: { Text(problem) } actions: {
-          Button(L("Try again")) { Task { await store.reload() } }.buttonStyle(.borderedProminent)
+          Button(L("Try again")) { Task { await store.reload() } }.buttonStyle(.prominent)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
           .background(palette.list.ignoresSafeArea(edges: .bottom))
       } else {
