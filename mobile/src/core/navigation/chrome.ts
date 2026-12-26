@@ -64,6 +64,7 @@ export class ShellChrome {
     const projects = sectionAllowed(me, 'projects')
     this.move(reduceNativeShellPresentation(next, {
       type: 'nessie:creation-options', project: projects && me.context.standing !== 'guest',
+      website: me.context.standing !== 'guest',
       agent: sectionAllowed(me, 'admin'),
       ticket: projects && samePerson && sameTeam && this.state.creationOffers.ticket,
     }))

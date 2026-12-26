@@ -26,6 +26,7 @@ test('Apple creation rows retain the web create menu hue pairs', () => {
   assert.deepEqual(NATIVE_CREATION_OPTION_COLORS, {
     project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
     channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
+    website: { glyph: '#0b7391', wash: '#0e8fb3', washOpacity: 0.18 },
     agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
     ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
   })
@@ -46,7 +47,7 @@ test('Apple creation glyphs stay readable on daylight and midnight badges', () =
 test('Ticket follows Message: the row directly above the Message button', () => {
   assert.deepEqual(
     NATIVE_CREATION_OPTIONS.map((option) => option.action),
-    ['project', 'channel', 'agent', 'ticket'],
+    ['project', 'website', 'channel', 'agent', 'ticket'],
   )
   // Message is the morphing compose button, never a row in the list.
   assert.equal(
@@ -57,16 +58,17 @@ test('Ticket follows Message: the row directly above the Message button', () => 
 })
 
 test('the native menu omits project creation when the admin hides it', () => {
-  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: false, ticket: true })
+  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: false, ticket: true, website: false })
     .map(({ action }) => action), ['channel', 'agent', 'ticket'])
 })
 
 test('Ticket is a row only for somebody with a project, and Agent for somebody with Admin', () => {
-  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: true, ticket: false })
-    .map(({ action }) => action), ['project', 'channel', 'agent'])
-  assert.deepEqual(visibleNativeCreationOptions({ agent: false, project: true, ticket: true })
-    .map(({ action }) => action), ['project', 'channel', 'ticket'])
-  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: true, ticket: true }), NATIVE_CREATION_OPTIONS)
+  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: true, ticket: false, website: true })
+    .map(({ action }) => action), ['project', 'website', 'channel', 'agent'])
+  assert.deepEqual(visibleNativeCreationOptions({ agent: false, project: true, ticket: true, website: true })
+    .map(({ action }) => action), ['project', 'website', 'channel', 'ticket'])
+  assert.deepEqual(visibleNativeCreationOptions({ agent: true, project: true, ticket: true, website: true }),
+    NATIVE_CREATION_OPTIONS)
 })
 
 test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one size', () => {
@@ -79,7 +81,7 @@ test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one 
   ), 'utf8')) as { solid: string[] }
   assert.deepEqual(
     Object.fromEntries(NATIVE_CREATION_OPTIONS.map((option) => [option.action, option.icon])),
-    { agent: 'robot', channel: 'hashtag', project: 'folder-plus', ticket: 'ticket' },
+    { agent: 'robot', channel: 'hashtag', project: 'folder-plus', ticket: 'ticket', website: 'pen-nib' },
   )
   for (const option of NATIVE_CREATION_OPTIONS) {
     assert.ok(metadata.solid.includes(option.icon), `${option.icon} is a free solid glyph`)

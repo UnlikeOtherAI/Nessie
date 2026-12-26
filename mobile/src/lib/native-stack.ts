@@ -66,7 +66,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const CREATION_SYMBOLS: Record<NativeCreationAction, string> = {
   message: 'square.and.pencil', project: 'folder.badge.plus', channel: 'number', agent: 'sparkles',
-  ticket: 'ticket',
+  ticket: 'ticket', website: 'globe',
 }
 
 /**
@@ -78,7 +78,7 @@ export const nativeStackSections = (
   offers: CreationOffers,
 ): Extract<NativeStackMessage, { t: 'sections' }> => {
   const actions: NativeCreationAction[] = [
-    'message', 'channel', ...(['project', 'agent', 'ticket'] as const).filter(action => offers[action]),
+    'message', 'channel', ...(['project', 'website', 'agent', 'ticket'] as const).filter(action => offers[action]),
   ]
   return {
     t: 'sections',

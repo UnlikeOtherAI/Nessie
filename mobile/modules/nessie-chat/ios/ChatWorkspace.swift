@@ -17,7 +17,10 @@ struct ChatWorkspace: View {
 
   var body: some View {
     Group {
-      if let kind = ChatNewItem(path: api.path) {
+      if ChatNewItem(path: api.path) == .website {
+        // Its sheet is the Documents one, so it needs no sheet of its own around it.
+        DocsWebsiteCreate(api: api, action: action)
+      } else if let kind = ChatNewItem(path: api.path) {
         ChatCreationSheet(api: api, kind: kind, action: action)
       } else if api.path == "/account-menu" {
         NativeChatPage(api: api, path: api.path, action: action)
@@ -218,7 +221,7 @@ enum ChatChannelSlug {
 }
 
 enum ChatNewItem: String, Identifiable {
-  case project, channel, message, ticket, clients
+  case project, channel, message, ticket, website, clients
   var id: String { rawValue }
   var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
@@ -227,6 +230,7 @@ enum ChatNewItem: String, Identifiable {
     case "/compose/channel": self = .channel
     case "/compose/project": self = .project
     case "/compose/ticket": self = .ticket
+    case "/compose/website": self = .website
     case "/compose/clients-contacts", "/compose/clients-list", "/compose/clients-channel", "/compose/clients-intro":
       self = .clients
     default: return nil

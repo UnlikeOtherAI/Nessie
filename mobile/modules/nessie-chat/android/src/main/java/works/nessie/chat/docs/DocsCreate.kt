@@ -101,7 +101,7 @@ internal fun rememberDocsCreator(
         if (target == null) return@let
         val beside = target.pages.filter { it.parentId == folder?.id.orEmpty() }.mapTo(mutableSetOf()) { it.title }
         DocsDesignCreate(
-            session, design, DocsDesignPlace(target.spaceId, folder?.id, beside), close = { designing = null },
+            session, design, { DocsDesignPlace(target.spaceId, folder?.id, beside) }, close = { designing = null },
         ) { made ->
             designing = null
             actions.refresh()

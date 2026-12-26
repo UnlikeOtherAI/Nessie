@@ -19,8 +19,17 @@ internal fun CreationPage(session: PageSession) {
     when (session.uri.path) {
         "/channels/new" -> NewMessage(session)
         "/compose/ticket" -> NewTicket(session)
+        "/compose/website" -> NewWebsite(session)
         else -> ProjectOrChannel(session, session.uri.path == "/compose/channel")
     }
+}
+
+/** The Create menu's website: the Documents sheet, and the page goes in the person's own documents, as on the web. */
+@Composable
+private fun NewWebsite(session: PageSession) {
+    DocsDesignCreate(
+        session, DocsDesignKind.Website, { DocsDesignPlace.own(session) }, close = { session.emit("close") },
+    ) { made -> session.open("/knowledge-base/pages/" + segment(made.pageId)) }
 }
 
 internal fun channelInput(value: String): String = value.lowercase()

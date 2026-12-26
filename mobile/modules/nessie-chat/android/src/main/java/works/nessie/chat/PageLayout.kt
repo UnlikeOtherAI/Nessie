@@ -116,7 +116,7 @@ private fun PageContent(session: PageSession) {
             ConversationPage(session)
             ConversationRepositorySetup(session)
         }
-        root == "compose" && area in listOf("project", "ticket", "channel") -> CreationPage(session)
+        root == "compose" && area in listOf("project", "ticket", "channel", "website") -> CreationPage(session)
         root == "compose" && area in listOf("clients-contacts", "clients-list") -> ContactsPage(session)
         root == "compose" && area == "clients-intro" -> ClientSettingsPage(session)
         root == "compose" && area == "clients-channel" -> AccountsPage(session)
