@@ -59,6 +59,34 @@
       "Tá cluaisín <strong>Tionscadail</strong> ar leathanach baile DeepTest a liostaíonn gach tionscadal slándála lena athbhreithniú is déanaí, cé mhéad den stór a seiceáladh agus na torthaí oscailte."
     ]
   },
+  "tracks": {
+    "title": "Roghnaigh cad a dhéantar athbhreithniú air",
+    "text": [
+      "Ritheann athbhreithniú suas le trí rian taobh le taobh. Roghnaíonn tú iad nuair a chruthaíonn tú tionscadal nó nuair a thosaíonn tú athbhreithniú."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Tosaigh athbhreithniú</strong> nó <strong>Athbhreithnigh arís</strong>, ticeáil na rianta faoi <strong>Rianta athbhreithnithe</strong> agus tosaigh an t-athbhreithniú.",
+      "Chun na hathruithe amháin a sheiceáil, roghnaigh <strong>Athbhreithniú páirteach</strong> agus cuir isteach an commit nó an brainse le cur i gcomparáid.",
+      "Tá a chárta féin ag gach rian leis an dul chun cinn agus na torthaí. Ní bhaineann <strong>Cuir ar sos</strong>, <strong>Lean ar aghaidh</strong>, <strong>Bain triail eile as</strong> agus <strong>Cealaigh</strong> ach leis an rian sin."
+    ],
+    "terms": [
+      {
+        "term": "Athbhreithniú slándála",
+        "meaning": "Léann sé an cód ag lorg laigí agus seiceálacha atá in easnamh."
+      },
+      {
+        "term": "Ailtireacht",
+        "meaning": "Léann sé conas a oireann codanna an chórais dá chéile agus cad atá ag brath ar cad."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ionsaíonn sé córas atá ag rith chun a fheiceáil cad a ghéilleann. Ní ritheann sé ach san áit ar socraíodh DeepTest chuige sin, agus ní in aghaidh ach spriocanna a chlúdaíonn na rialacha ceadaithe. Murach sin teipeann ar an rian agus deir sé cén fáth."
+      }
+    ],
+    "after": [
+      "Fad is a deir an leathanach <strong>Beo</strong>, feictear dul chun cinn agus torthaí nua láithreach. Níl rianta, dul chun cinn beo ná tuarascálacha ar fáil ach san aip ghréasáin go fóill."
+    ]
+  },
   "findings": {
     "title": "Léigh na torthaí",
     "steps": [
@@ -122,6 +150,17 @@
       "Léigh <strong>Cad nach féidir leis an athbhreithniú seo a insint duit</strong> sula nglacann tú le toradh glan mar chruthúnas."
     ]
   },
+  "reports": {
+    "title": "Faigh tuarascáil",
+    "steps": [
+      "Oscail an tionscadal agus roghnaigh <strong>Tuarascálacha</strong>. Déanann DeepTest tuarascáil HTML agus ceann JSON gach uair a chríochnaíonn rian.",
+      "Chun ceann eile a dhéanamh, roghnaigh rian agus formáid (HTML, JSON, Markdown nó PDF), ansin <strong>Cruthaigh tuarascáil</strong>.",
+      "Nuair a deir sé <strong>Réidh</strong>, roghnaigh <strong>Amharc</strong> chun í a léamh nó <strong>Íoslódáil</strong> chun í a shábháil. Ní féidir PDF a léamh anseo; caithfear é a íoslódáil."
+    ],
+    "after": [
+      "Liostaíonn tuarascáil na laigí céanna leis na torthaí, mar sin roinn í chomh cúramach céanna."
+    ]
+  },
   "people": {
     "title": "Roghnaigh cé a fhéadfaidh tionscadal a oscailt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Tá athbhreithniú ar siúl."
       },
       {
+        "term": "Ar sos",
+        "meaning": "Chuir duine éigin an t-athbhreithniú ar sos. Leanann <strong>Lean ar aghaidh</strong> leis."
+      },
+      {
         "term": "Críochnaithe",
         "meaning": "Tá an t-athbhreithniú is déanaí críochnaithe."
       },
       {
         "term": "Teastaíonn uait",
-        "meaning": "Stop an t-athbhreithniú agus teastaíonn rud éigin uait, mar shampla rochtain nua ar an stór."
+        "meaning": "Níorbh fhéidir roinnt seiceálacha a chríochnú. Déanann <strong>Bain triail eile as</strong> iad arís."
       },
       {
         "term": "Stoptha",

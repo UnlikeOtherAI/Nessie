@@ -34,6 +34,7 @@
     "none": "Not reviewed yet",
     "preparing": "Preparing",
     "running": "Reviewing",
+    "paused": "Paused",
     "finished": "Finished",
     "stuck": "Needs you",
     "stopped": "Stopped",
@@ -241,6 +242,7 @@
     "none": "No review of {{repository}} has run yet.",
     "preparing": "Fetching {{repository}} and working out what to check on {{branch}}.",
     "running": "Reviewing {{branch}} at {{commit}} since {{when}}.",
+    "paused": "The review of {{branch}} at {{commit}} is paused. Resume it to carry on.",
     "finished": "Finished reviewing {{branch}} at {{commit}} on {{date}}.",
     "stillOpen_one": "{{open}} of {{count}} finding is still open.",
     "stillOpen_other": "{{open}} of {{count}} findings are still open.",
@@ -256,11 +258,16 @@
       "label": "Security review",
       "findings": "Findings",
       "checked": "What was checked",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "reports": "Reports"
     },
     "progress": "Checks done",
     "progressCount": "{{done}} of {{total}}",
-    "runningNote": "Findings appear below as DeepTest confirms them. You can leave this page; the review keeps running."
+    "runningNote": "Findings appear below as DeepTest confirms them. You can leave this page; the review keeps running.",
+    "launchTitle": "Start a review for {{project}}",
+    "launchAction_one": "Start 1 track",
+    "launchAction_other": "Start {{count}} tracks in parallel",
+    "startFailed": "Could not start the review."
   },
   "findings": {
     "label": "Findings",
@@ -322,7 +329,8 @@
     "empty": {
       "title": "No reviews yet",
       "text": "Every review of this repository is listed here."
-    }
+    },
+    "tracks": "Tracks"
   },
   "finding": {
     "lines": "Lines {{from}}–{{to}}",
@@ -444,6 +452,85 @@
     "stops": {
       "title": "The preview stops here",
       "text": "The example projects have no board, members or settings. A real security project has them like any other project."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Review tracks",
+    "pickerHelp": "Choose any combination of tracks. Selected tracks run in parallel with independent live updates.",
+    "atLeastOne": "Select at least one review track.",
+    "findingsCount_one": "1 finding",
+    "findingsCount_other": "{{count}} findings",
+    "scopeMode": "Review scope",
+    "scopeFull": "Full review (all included files)",
+    "scopePartial": "Partial review (since commit / branch)",
+    "changedSince": "Base commit or branch",
+    "partialBadge": "Partial · since {{ref}}",
+    "security": {
+      "label": "Security review",
+      "description": "Looks for weaknesses and missing checks in the code"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Attacks a running system within approved rules",
+      "configTitle": "Decepticon engagement (optional)",
+      "configHelp": "Leave blank to use the settings DeepTest was set up with.",
+      "target": "Target URL or host",
+      "workspace": "Workspace path",
+      "instruction": "Instruction",
+      "instructionPlaceholder": "Focus on authentication and API authorisation",
+      "approveRoe": "Checksum of the approved rules of engagement (SHA-256)"
+    },
+    "architecture": {
+      "label": "Architecture",
+      "description": "Looks at how the system's parts fit together and what depends on what"
+    },
+    "control": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "retry": "Retry",
+      "cancel": "Cancel"
+    },
+    "reason": {
+      "noRules": "Decepticon needs a target and rules of engagement that have been approved in DeepTest. Try again once they are.",
+      "unfinished_one": "DeepTest could not finish 1 check. Try again to run it once more.",
+      "unfinished_other": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+    }
+  },
+  "live": {
+    "connected": "Live",
+    "reconnecting": "Reconnecting",
+    "announcementsTitle_one": "1 new finding announced live",
+    "announcementsTitle_other": "{{count}} new findings announced live",
+    "clear": "Clear",
+    "findingToastTitle": "New DeepTest finding"
+  },
+  "reports": {
+    "label": "Reports",
+    "track": "Track",
+    "allTracks": "All tracks",
+    "format": "Format",
+    "status": "Status",
+    "size": "Size",
+    "created": "Created",
+    "actions": "Actions",
+    "generate": "Generate report",
+    "view": "View",
+    "download": "Download",
+    "close": "Close",
+    "loading": "Loading report…",
+    "pdfInlineNote": "PDF reports cannot be shown inline here. Use Download to open the file.",
+    "generateFailed": "Could not request the report.",
+    "previewFailed": "Could not load the report.",
+    "downloadFailed": "Could not download the report.",
+    "state": {
+      "requested": "Queued",
+      "rendering": "Rendering",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "empty": {
+      "title": "No reports yet",
+      "text": "HTML and JSON reports are made automatically when each track finishes, or you can generate one above."
     }
   }
 }

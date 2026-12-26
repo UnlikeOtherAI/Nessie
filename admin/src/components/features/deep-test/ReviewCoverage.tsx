@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
 import { StatGrid, StatTile } from '../../shared/StatTile'
-import type { Coverage, CoverageRule } from './deep-test-model'
+import type { Coverage, CoverageRule } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 
 /**

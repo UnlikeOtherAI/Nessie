@@ -59,6 +59,34 @@
       "Strona główna DeepTest ma kartę <strong>Projekty</strong>, która wymienia każdy projekt bezpieczeństwa z jego ostatnim przeglądem, tym, jaka część repozytorium została sprawdzona, i otwartymi ustaleniami."
     ]
   },
+  "tracks": {
+    "title": "Wybierz, co ma być przeglądane",
+    "text": [
+      "Przegląd wykonuje do trzech ścieżek jednocześnie. Wybierasz je, gdy tworzysz projekt lub rozpoczynasz przegląd."
+    ],
+    "steps": [
+      "Wybierz <strong>Rozpocznij przegląd</strong> lub <strong>Przejrzyj ponownie</strong>, zaznacz ścieżki w sekcji <strong>Ścieżki przeglądu</strong> i rozpocznij przegląd.",
+      "Aby sprawdzić tylko zmiany, wybierz <strong>Przegląd częściowy</strong> i podaj commit lub gałąź do porównania.",
+      "Każda ścieżka ma własną kartę z postępem i ustaleniami. <strong>Wstrzymaj</strong>, <strong>Wznów</strong>, <strong>Ponów</strong> i <strong>Anuluj</strong> dotyczą tylko tej ścieżki."
+    ],
+    "terms": [
+      {
+        "term": "Przegląd bezpieczeństwa",
+        "meaning": "Czyta kod w poszukiwaniu słabych punktów i brakujących zabezpieczeń."
+      },
+      {
+        "term": "Architektura",
+        "meaning": "Czyta, jak części systemu pasują do siebie i co od czego zależy."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Atakuje działający system, żeby sprawdzić, co ustąpi. Działa tylko tam, gdzie DeepTest został do tego przygotowany, i tylko wobec celów objętych zatwierdzonymi zasadami. W przeciwnym razie ścieżka kończy się niepowodzeniem i podaje powód."
+      }
+    ],
+    "after": [
+      "Dopóki strona pokazuje <strong>Na żywo</strong>, postęp i nowe ustalenia pojawiają się od razu. Ścieżki, postęp na żywo i raporty są na razie tylko w aplikacji internetowej."
+    ]
+  },
   "findings": {
     "title": "Czytaj ustalenia",
     "steps": [
@@ -122,6 +150,17 @@
       "Przeczytaj <strong>Czego ten przegląd nie może stwierdzić</strong>, zanim potraktujesz czysty wynik jako dowód."
     ]
   },
+  "reports": {
+    "title": "Pobierz raport",
+    "steps": [
+      "Otwórz projekt i wybierz <strong>Raporty</strong>. DeepTest tworzy raport HTML i JSON za każdym razem, gdy ścieżka się zakończy.",
+      "Aby utworzyć kolejny, wybierz ścieżkę i format (HTML, JSON, Markdown lub PDF), a potem <strong>Utwórz raport</strong>.",
+      "Gdy pojawi się <strong>Gotowy</strong>, wybierz <strong>Pokaż</strong>, aby go przeczytać, albo <strong>Pobierz</strong>, aby go zapisać. PDF można tylko pobrać."
+    ],
+    "after": [
+      "Raport zawiera te same słabe punkty co ustalenia, więc udostępniaj go równie ostrożnie."
+    ]
+  },
   "people": {
     "title": "Wybierz, kto może otworzyć projekt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Przegląd jest w toku."
       },
       {
+        "term": "Wstrzymano",
+        "meaning": "Ktoś wstrzymał przegląd. <strong>Wznów</strong> go kontynuuje."
+      },
+      {
         "term": "Zakończona",
         "meaning": "Ostatni przegląd się zakończył."
       },
       {
         "term": "Wymaga ciebie",
-        "meaning": "Przegląd się zatrzymał i potrzebuje czegoś od Ciebie, na przykład nowego dostępu do repozytorium."
+        "meaning": "Niektórych sprawdzeń nie udało się dokończyć. <strong>Ponów</strong> wykona je jeszcze raz."
       },
       {
         "term": "Zatrzymano",
