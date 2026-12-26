@@ -103,7 +103,8 @@ export const requestProviderCapability = async (
     ownerUserId: string
     providerName: string
     remedy: 'connect' | 'grant'
-    settingsPath: string
+    /** The page that fixes it, as the link the reader presses (`settings-links.ts`). */
+    settingsLink: string
   },
 ): Promise<string> => {
   const connect = input.remedy === 'connect'
@@ -112,7 +113,7 @@ export const requestProviderCapability = async (
     : `I need permission to ${input.ask} before I can do that.`
   const runContext = context.runContext
   if (!runContext) {
-    return `${content} Open ${input.settingsPath} to ${connect ? 'connect it' : 'grant it'}.`
+    return `${content} Open ${input.settingsLink} to ${connect ? 'connect it' : 'grant it'}.`
   }
   if (runContext.soleReaderUserId !== input.ownerUserId) {
     const posted = await postCardInOwnersConversation(context, {
@@ -126,7 +127,7 @@ export const requestProviderCapability = async (
       ? `${content} That happens privately: I have put a ${connect
         ? `Connect ${input.providerName} button` : `button to your ${input.providerName} settings`} `
         + 'in your conversation with your Personal Assistant. Do it there, then ask me again here.'
-      : `${content} That happens privately: open ${input.settingsPath} to ${connect ? 'connect it' : 'grant it'}, `
+      : `${content} That happens privately: open ${input.settingsLink} to ${connect ? 'connect it' : 'grant it'}, `
         + 'then ask me again here.'
   }
   const message = await createAgentMessage(context.prisma, runContext, {

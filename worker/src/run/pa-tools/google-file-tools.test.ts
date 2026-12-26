@@ -212,6 +212,6 @@ test('Google’s refusals become words a person can act on, never Google’s pro
   // A missing scope asks for the permission; with no run context it points at the settings page.
   await assert.rejects(refusal(403, 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', true),
     new RegExp('^Error: I need permission to add and change rows in your Google Sheets before I can do that\\. '
-      + 'Open /settings/google'))
+      + 'Open \\[Google settings\\]\\(/settings/google\\)'))
   await assert.rejects(refusal(500), (error: unknown) => error instanceof Error && !error.message.includes('secret detail'))
 })

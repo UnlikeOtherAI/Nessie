@@ -10,7 +10,7 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId } from './access.js'
-import { MICROSOFT_365_PAGE } from './microsoft-access.js'
+import { GOOGLE_SETTINGS_LINK, MICROSOFT_365_LINK } from './settings-links.js'
 
 const MeetingLinkCreateInputSchema = z.object({
   teamId: z.string().uuid(),
@@ -33,33 +33,33 @@ const rethrowCallLinkError = (error: CallLinkError): never => {
   const code = String(error.code)
   if (code === 'GOOGLE_NOT_CONNECTED') {
     throw new Error(
-      'Connect your Google account at /settings/google, then ask me to create the Meet link again.',
+      `Connect your Google account in ${GOOGLE_SETTINGS_LINK}, then ask me to create the Meet link again.`,
     )
   }
   if (code === 'MEET_SCOPE_MISSING') {
     throw new Error(
-      'I need permission to create Google Meet links. Open /settings/google to grant it, then ask me again.',
+      `I need permission to create Google Meet links. Open ${GOOGLE_SETTINGS_LINK} to grant it, then ask me again.`,
     )
   }
   if (code === 'GOOGLE_REAUTH_REQUIRED') {
     throw new Error(
-      'Your Google connection needs reauthorizing. Open /settings/google and reconnect, then ask me again.',
+      `Your Google connection needs reauthorizing. Open ${GOOGLE_SETTINGS_LINK} and reconnect, then ask me again.`,
     )
   }
   if (error.code === 'MICROSOFT_NOT_CONNECTED') {
-    throw new Error(`Connect Microsoft at ${MICROSOFT_365_PAGE}, then ask me to create the Teams link again.`)
+    throw new Error(`Connect Microsoft on ${MICROSOFT_365_LINK}, then ask me to create the Teams link again.`)
   }
   if (error.code === 'TEAMS_SCOPE_MISSING') {
-    throw new Error(`I need permission to create Teams meeting links. Grant it at ${MICROSOFT_365_PAGE}, `
+    throw new Error(`I need permission to create Teams meeting links. Grant it on ${MICROSOFT_365_LINK}, `
       + 'then ask me again.')
   }
   if (error.code === 'MICROSOFT_REAUTH_REQUIRED') {
-    throw new Error(`Your Microsoft connection needs signing in again. Open ${MICROSOFT_365_PAGE}, `
+    throw new Error(`Your Microsoft connection needs signing in again. Open ${MICROSOFT_365_LINK}, `
       + 'then ask me again.')
   }
   if (error.code === 'MICROSOFT_ACCOUNT_AMBIGUOUS') {
     throw new Error('You have more than one Microsoft account connected. Tell me which address to use, '
-      + `or disconnect the one you do not want at ${MICROSOFT_365_PAGE}.`)
+      + `or disconnect the one you do not want on ${MICROSOFT_365_LINK}.`)
   }
   if (error.code === 'TEAMS_LINK_FAILED') {
     throw new Error('Microsoft Teams could not create a link. Teams meetings need a work or school account; '

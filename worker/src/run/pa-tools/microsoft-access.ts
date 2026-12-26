@@ -12,6 +12,7 @@ import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { requestProviderCapability } from './provider-scope-request.js'
+import { MICROSOFT_365_LINK } from './settings-links.js'
 
 /**
  * Shared plumbing for every Microsoft 365 tool: who the call acts as, the one
@@ -25,9 +26,6 @@ import { requestProviderCapability } from './provider-scope-request.js'
 export type GraphDependencies = { fetch?: FetchLike }
 
 export const graphTransport = (dependencies: GraphDependencies): FetchLike => dependencies.fetch ?? graphFetch
-
-/** Where a person connects Microsoft and grants or blocks its permissions. */
-export const MICROSOFT_365_PAGE = '/admin/apps/integrations/microsoft-365'
 
 /**
  * The person a Microsoft tool acts as: the requester on a live turn, or the
@@ -82,7 +80,7 @@ export const requestMicrosoftCapability = async (
     ownerUserId,
     providerName: 'Microsoft',
     remedy,
-    settingsPath: MICROSOFT_365_PAGE,
+    settingsLink: MICROSOFT_365_LINK,
   })
 }
 
@@ -102,14 +100,14 @@ export const explainMicrosoftCredentialFailure = async (
   }
   if (error.code === 'CAPABILITY_BLOCKED') {
     throw new Error(`You have switched off "${CAPABILITY_ASK[capabilityId]}" for this account. `
-      + `Turn it back on at ${MICROSOFT_365_PAGE} and ask me again.`)
+      + `Open ${MICROSOFT_365_LINK}, turn it back on and ask me again.`)
   }
   if (error.code === 'NEEDS_REAUTHORIZATION') {
-    throw new Error(`Your Microsoft connection needs signing in again. Open ${MICROSOFT_365_PAGE}, `
+    throw new Error(`Your Microsoft connection needs signing in again. Open ${MICROSOFT_365_LINK}, `
       + 'sign in with Microsoft, then ask me again.')
   }
   throw new Error('You have more than one Microsoft account connected. Disconnect the one you do not want '
-    + `used at ${MICROSOFT_365_PAGE}, then ask me again.`)
+    + `used on ${MICROSOFT_365_LINK}, then ask me again.`)
 }
 
 export type MicrosoftToolCredential = { accessToken: string; connectionId: string; ownerUserId: string }
@@ -161,7 +159,7 @@ export const withGraph = async <T>(
     if (!(error instanceof MicrosoftApiError)) throw error
     if (error.needsReauthorization) {
       await markCommsConnectionNeedsReauthorization(context.prisma, credential.connectionId)
-      throw new Error(`Microsoft no longer accepts this connection. Open ${MICROSOFT_365_PAGE}, sign in with `
+      throw new Error(`Microsoft no longer accepts this connection. Open ${MICROSOFT_365_LINK}, sign in with `
         + 'Microsoft again, then ask me again.')
     }
     if (error.status === 404) throw new Error('Microsoft could not find that. Check the id from the listing.')
