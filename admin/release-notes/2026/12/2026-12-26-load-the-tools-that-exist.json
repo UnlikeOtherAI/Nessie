@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "One wrong tool name no longer costs an agent the others",
+  "changes": [
+    "When an agent asks for several tools and one name does not exist, it now gets the ones that do and is told which name was wrong. Before, the whole request was refused, which cost about one run in four of a busy ticket agent an extra step."
+  ]
+}
