@@ -343,6 +343,7 @@
       "notes": [
         "Prompt dan balasan tidak tinggal di komputer Anda: prompt dan balasan dikirim ke OpenAI (Codex) atau Anthropic (Claude Code) sesuai paket Anda sendiri. Nessie tidak menambahkan biaya inferensi dan tidak menggunakan kredit tim untuknya.",
         "Hanya pemilik komputer yang dapat memilihnya, untuk agen miliknya sendiri.",
+        "Untuk agen yang dipakai seluruh tim, Anda dapat memilih Codex Anda sendiri jika agen itu milik Anda. Nessie bertanya lebih dahulu: setelah itu, pekerjaan semua orang dengan agen tersebut dan pekerjaan yang dimulainya sendiri dihitung ke paket Anda. Claude Code hanya menjawab untuk agen pribadi. Berbagi Codex Anda dengan cara ini hanya berfungsi di tim yang telah diaktifkan oleh UnlikeOtherAI.",
         "Program itu tidak pernah menjalankan alat sendiri. Ia mengusulkannya, dan Nessie menjalankannya dengan izin agen itu sendiri, seperti model lain.",
         "Anda tidak diminta jendela konteks: program itu mengelolanya sendiri."
       ]

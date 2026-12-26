@@ -594,6 +594,10 @@
     "requestsAtOnce": "Richieste alla volta",
     "teamShare": {
       "codex": "Codex viene eseguito su {{computer}}. Le richieste vengono addebitate al progetto OpenAI collegato.",
+      "own": "Codex su {{computer}} risponde a tutto il team con il tuo piano, compreso il lavoro che questo agente avvia da solo. Le richieste e le risposte vanno a OpenAI con il tuo account.",
+      "ownTitle": "Consentire a questo agente di usare il tuo piano Codex?",
+      "ownBody": "Tutto il team potrà usare questo agente con il tuo piano, e lo userà anche il lavoro che avvia da solo. Conta nei tuoi limiti, e le richieste e le risposte vanno a OpenAI con il tuo account. L’agente risponde solo mentre {{computer}} è acceso.",
+      "ownConfirm": "Usa il mio piano Codex",
       "warning": "Se rimuovi o sostituisci questo modello, solo il proprietario del computer potrà ricollegarlo.",
       "stops": "L’agente smetterà di rispondere finché non scegli un altro modello.",
       "remove": "Rimuovi modello",

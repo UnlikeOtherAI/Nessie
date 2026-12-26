@@ -3,12 +3,21 @@ import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { resolvePersonalInferenceHostPrincipal,
   personalInferenceHostSourceIsCurrent, localInferenceHostComputers,
-  readTeamCodexApproval, teamCodexProfile, teamCodexPairingMatches,
+  readTeamCodexApproval, teamCodexProfile, teamCodexPairingMatches, isOwnCodexHost,
   readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 import { modelContext } from './local-inference-model-context.js'
+
+/** In an approved team, an agent's owner may lend it their own Codex plan; so may the person creating one. */
+const mayUseOwnCodexForTeam = async (prisma: PrismaClient, input: { organizationId: string; teamId?: string | null
+  userId: string; agentId?: string; privateCreate?: boolean }): Promise<boolean> => {
+  if (!input.teamId || input.privateCreate) return false
+  return !input.agentId || Boolean(await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null,
+    systemManaged: false, visibility: 'team', organizationId: input.organizationId, teamId: input.teamId,
+    ownerUserId: input.userId }, select: { id: true } }))
+}
 
 /**
  * The model picker only sees observations from the caller's own live host.
@@ -48,7 +57,7 @@ export const listLocalInferenceModelOptions = async (
   const cliIds = hosts.filter((host) => host.role === 'local_cli').map((host) => host.id)
   const needsAgent = input.config && input.teamId && hosts.some(host =>
     host.role === 'chatgpt' && host.personalTeamId === input.teamId)
-  const [computers, agent, teamApproval] = await Promise.all([
+  const [computers, agent, teamApproval, ownsTeamAgent] = await Promise.all([
     cliIds.length ? localInferenceHostComputers(prisma, { hostIds: cliIds, organizationId: input.organizationId })
       : new Map<string, { label: string }>(),
     needsAgent && input.agentId ? prisma.agent.findFirst({ where: {
@@ -58,8 +67,9 @@ export const listLocalInferenceModelOptions = async (
           { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
           { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
     }, select: { id: true } }) : null,
-    input.teamId && hosts.some(host => host.cliEngine === 'codex' && host.cliProfileId)
+    input.teamId && hosts.some(host => host.cliEngine === 'codex')
       ? readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null,
+    hosts.some(host => host.cliEngine === 'codex' && !host.cliProfileId) && mayUseOwnCodexForTeam(prisma, input),
   ])
   const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
     if (host.role === 'chatgpt') {
@@ -91,8 +101,9 @@ export const listLocalInferenceModelOptions = async (
     if (!inventory.success) return []
     if (host.role === 'local_cli') {
       const computer = computers.get(host.id)?.label
-      const paired = teamApproval && input.teamId && host.executorId && host.cliEngine === 'codex' && host.cliProfileId
-        && await teamCodexPairingMatches(prisma, { organizationId: input.organizationId, ownerUserId: input.userId,
+      const paired = teamApproval && (host.cliProfileId || ownsTeamAgent) && input.teamId && host.executorId
+        && host.cliEngine === 'codex' && await teamCodexPairingMatches(prisma, {
+          organizationId: input.organizationId, ownerUserId: input.userId,
           teamId: input.teamId, executorId: host.executorId })
       // Only an engine its computer offers and reports signed in can be chosen.
       return host.cliWithdrawnAt || !computer ? [] : inventory.data.flatMap((model) =>
@@ -104,6 +115,7 @@ export const listLocalInferenceModelOptions = async (
             providerDisplayName: model.displayName ?? model.name, source: 'local' as const,
             ...(paired && teamCodexProfile(host, { modelName: model.name, manifestDigest: model.manifestDigest })
               ? { teamCodex: true as const } : {}),
+            ...(paired && isOwnCodexHost(host, model.name) ? { ownCodex: true as const } : {}),
             localCliEngine: model.cliEngine, localComputerLabel: computer,
             contextWindowTokens: modelContext(model, new Map()) ?? undefined,
           }] : [])

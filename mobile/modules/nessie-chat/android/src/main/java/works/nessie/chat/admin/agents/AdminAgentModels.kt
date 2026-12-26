@@ -73,6 +73,8 @@ internal data class AdminAgentOption(
     val cli: String = "",
     val computer: String = "",
     val teamCodex: Boolean = false,
+    /** The person's own Codex sign-in, which they may lend to a team agent of theirs. */
+    val ownCodex: Boolean = false,
     val disabled: Boolean = false,
     val availability: String = "",
     val fundingTeam: String = "",
@@ -156,6 +158,7 @@ internal data class AdminAgentOption(
             cli = value.text("localCliEngine"),
             computer = value.text("localComputerLabel"),
             teamCodex = value.optBoolean("teamCodex"),
+            ownCodex = value.optBoolean("ownCodex"),
             disabled = value.optBoolean("selectionDisabled"),
             availability = value.text("modelAvailability"),
             fundingTeam = value.text("fundingTeamName"),

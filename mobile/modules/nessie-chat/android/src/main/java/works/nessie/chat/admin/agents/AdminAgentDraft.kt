@@ -9,6 +9,8 @@ internal data class AdminAgentDraft(
     val instructions: String = "",
     val style: String = "",
     val model: AdminAgentModelKey = AdminAgentModelKey(),
+    /** The own plan its owner said everyone who talks to this agent may use. Being offered it is no yes. */
+    val lent: AdminAgentModelKey? = null,
     val effort: String = AdminAgentEffort.Medium.wire,
     val context: String = "standard",
     val thinking: AdminAgentThinking = AdminAgentThinking.Standard,
@@ -68,7 +70,7 @@ internal enum class AdminAgentSetting {
         Role -> target.copy(role = source.role)
         Instructions -> target.copy(instructions = source.instructions)
         Style -> target.copy(style = source.style)
-        Model -> target.copy(model = source.model)
+        Model -> target.copy(model = source.model, lent = source.lent)
         Effort -> target.copy(effort = source.effort)
         Context -> target.copy(context = source.context)
         Voice -> target.copy(voice = source.voice)

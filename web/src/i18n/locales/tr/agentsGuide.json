@@ -343,6 +343,7 @@
       "notes": [
         "İstemler ve yanıtlar bilgisayarınızda kalmaz: kendi planınız kapsamında OpenAI (Codex) ya da Anthropic’e (Claude Code) gider. Nessie bunlar için bir çıkarım ücreti eklemez ve ekip kredisi kullanmaz.",
         "Yalnızca bilgisayarın sahibi, kendi ajanları için onu seçebilir.",
+        "Tüm ekibinizin kullandığı bir ajan için, ajanın sahibi sizseniz kendi Codex’inizi seçebilirsiniz. Nessie önce size sorar: sonrasında herkesin o ajanla yaptığı iş ve ajanın kendiliğinden başlattığı iş sizin planınızdan kullanılır. Claude Code yalnızca özel ajanlar için yanıt verir. Codex’inizi bu şekilde paylaşmak yalnızca UnlikeOtherAI’ın bunu etkinleştirdiği ekiplerde çalışır.",
         "Program araçları kendisi hiçbir zaman çalıştırmaz. Onları önerir ve Nessie, diğer her modelde olduğu gibi, ajanın kendi izinleriyle çalıştırır.",
         "Sizden bir bağlam penceresi istenmez: program kendi bağlam penceresini kendisi yönetir."
       ]

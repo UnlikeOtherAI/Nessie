@@ -343,6 +343,7 @@
       "notes": [
         "Upiti i odgovori ne ostaju na vašem računaru: idu kod OpenAI-ja (Codex) ili Anthropica (Claude Code) prema vašem vlastitom planu. Nessie za njih ne naplaćuje naknadu za zaključivanje i ne troši kredite tima.",
         "Samo vlasnik računara može ga izabrati, za vlastite agente.",
+        "Za agenta kojeg koristi cijeli tim možete odabrati vlastiti Codex ako je agent vaš. Nessie vas prvo pita: nakon toga se rad svih s njim i rad koji sam započne računaju u vaš plan. Claude Code odgovara samo za privatne agente. Dijeljenje vašeg Codexa na ovaj način radi samo u timovima kojima je to UnlikeOtherAI omogućio.",
         "Program sam nikad ne pokreće alate. On ih predlaže, a Nessie ih pokreće s dozvolama agenta, kao i kod bilo kog drugog modela.",
         "Ne traži se od vas prozor konteksta: program ga sam upravlja."
       ]

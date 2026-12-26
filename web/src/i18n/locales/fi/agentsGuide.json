@@ -343,6 +343,7 @@
       "notes": [
         "Kehotteet ja vastaukset eivät jää tietokoneellesi: ne menevät OpenAI:lle (Codex) tai Anthropicille (Claude Code) omalla tilauksellasi. Nessie ei peri päättelymaksua niistä eikä käytä niihin tiimin krediittejä.",
         "Vain tietokoneen omistaja voi valita sen omille agenteilleen.",
+        "Koko tiimin käyttämälle agentille voit valita oman Codexisi, jos omistat agentin. Nessie kysyy sinulta ensin: sen jälkeen kaikkien työ agentin kanssa ja sen itse aloittama työ kuluttavat sinun tilaustasi. Claude Code vastaa vain yksityisten agenttien puolesta. Codexin jakaminen näin toimii vain tiimeissä, joille UnlikeOtherAI on ottanut sen käyttöön.",
         "Ohjelma ei koskaan aja työkaluja itse. Se ehdottaa niitä, ja Nessie ajaa ne agentin omilla oikeuksilla, kuten minkä tahansa muun mallin kanssa.",
         "Sinulta ei kysytä kontekstin ikkunaa: ohjelma hallitsee sen itse."
       ]

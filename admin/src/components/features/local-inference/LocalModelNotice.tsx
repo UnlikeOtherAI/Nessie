@@ -44,6 +44,7 @@ export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNotice
   // Claude Code or Codex answers with its owner's own plan at its provider: never "stays on the computer".
   const cliDisclosure = option.localCliEngine ? <Notice data-testid="local-cli-disclosure" tone="neutral">
     {option.teamCodex ? t('localInference.teamShare.codex', { computer })
+      : teamAgent && option.ownCodex ? t('localInference.teamShare.own', { computer })
       : t('localInference.cli.disclosure', localCliWordValues(option.localCliEngine, computer))}
   </Notice> : null
   const teamShare = host?.executorId && teamAgent && !option.localCliEngine

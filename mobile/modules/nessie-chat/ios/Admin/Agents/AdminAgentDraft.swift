@@ -7,6 +7,8 @@ struct AdminAgentDraft: Equatable {
   var instructions = ""
   var style = ""
   var model = AdminAgentModelKey()
+  /// The own plan its owner said everyone who talks to this agent may use. Being offered it is no yes.
+  var lent: AdminAgentModelKey?
   var effort = AdminAgentEffort.medium.rawValue
   var context = "standard"
   var thinking = AdminAgentThinking.standard
@@ -67,7 +69,9 @@ enum AdminAgentSetting: CaseIterable {
     case .role: target.role = source.role
     case .instructions: target.instructions = source.instructions
     case .style: target.style = source.style
-    case .model: target.model = source.model
+    case .model:
+      target.model = source.model
+      target.lent = source.lent
     case .effort: target.effort = source.effort
     case .context: target.context = source.context
     case .voice: target.voice = source.voice
