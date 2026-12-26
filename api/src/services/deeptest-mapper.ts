@@ -201,6 +201,13 @@ const splitParagraphs = (value: string | null | undefined, fallback: string): st
   return text.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean)
 }
 
+/** Nessie's fix targets, the ones `finding.target.*` names on the screen. "The next quarter" is counted as 90 days. */
+const FIX_TARGET_DAYS: Record<Severity, number> = { critical: 2, high: 7, medium: 30, low: 90 }
+
+/** The day a finding should be fixed by, counted from when it was found. */
+export const fixDueAt = (foundAt: string, severity: Severity): string =>
+  new Date(Date.parse(foundAt) + FIX_TARGET_DAYS[severity] * 24 * 60 * 60 * 1000).toISOString()
+
 export const mapFindingDetail = (
   finding: DeepTestFindingRow,
   ticket: { id: string; key: string; progress: TicketProgress } | null,
@@ -212,12 +219,7 @@ export const mapFindingDetail = (
     medium: { exploitability: 3, exposure: 3, impact: 3 },
     low: { exploitability: 2, exposure: 2, impact: 2 },
   }
-  const fixByMap: Record<Severity, string> = {
-    critical: '24 hours',
-    high: '7 days',
-    medium: '30 days',
-    low: '90 days',
-  }
+  const foundAt = finding.created_at || new Date().toISOString()
   const reviewVerdict = (finding.review?.verdict ?? finding.review?.decision ?? '').toLowerCase()
   const reviewNotes = finding.review?.rationale || finding.review?.notes || ''
   let secondOpinion: FindingDetail['secondOpinion'] = { state: 'none' }
@@ -238,8 +240,8 @@ export const mapFindingDetail = (
     ...mapFindingSummary(finding, ticket),
     statement: finding.statement?.trim() || finding.title,
     rule: finding.requirement_key || finding.category || 'security',
-    foundAt: finding.created_at || new Date().toISOString(),
-    fixBy: fixByMap[severity],
+    foundAt,
+    fixBy: fixDueAt(foundAt, severity),
     scoring: scoreMap[severity],
     found: splitParagraphs(finding.statement, finding.title),
     impact: splitParagraphs(finding.impact, 'Confirmed weakness in the reviewed repository revision.'),

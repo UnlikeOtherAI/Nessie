@@ -286,8 +286,8 @@ mod tests {
         "../../../../../executor/menubar-macos/Sources/App/ExecutorPaths.swift"
     );
 
-    const EXECUTORS_PANEL_SOURCE: &str = include_str!(
-        "../../../../../admin/src/components/features/executors/ExecutorDesktopCompanionPanel.tsx"
+    const EXECUTORS_PANEL_WORDS: &str = include_str!(
+        "../../../../../admin/src/i18n/locales/en-GB/computerPage.json"
     );
 
     /// The copy the person installed themselves wins, because its path survives a
@@ -417,7 +417,7 @@ mod tests {
         const CLAUSE: &str = "Use its menu bar icon to pause or resume it.";
         assert!(MENU_BAR_SUPERVISING_REASON.contains(CLAUSE));
         assert!(
-            EXECUTORS_PANEL_SOURCE.contains(CLAUSE),
+            EXECUTORS_PANEL_WORDS.contains(CLAUSE),
             "the Executors panel must explain the deferral in the shell's own words",
         );
     }

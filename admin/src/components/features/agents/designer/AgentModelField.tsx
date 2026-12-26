@@ -11,7 +11,7 @@ import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
 import { Notice } from '../../../primitives/Notice'
-import { modelOptionUsesExecutor } from './model-options'
+import { modelOptionDescription, modelOptionUsesExecutor } from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
 type AgentModelFieldProps = {
@@ -62,7 +62,7 @@ const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | 
   }
   return (
     <p className="text-xs text-[color:var(--tx3)]">
-      {selected.description ?? t('designer.runsThrough', { provider: selected.providerDisplayName })}
+      {modelOptionDescription(selected) ?? t('designer.runsThrough', { provider: selected.providerDisplayName })}
     </p>
   )
 }

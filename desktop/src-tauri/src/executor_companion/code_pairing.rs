@@ -4,7 +4,8 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 use crate::telemetry::{capture_fault, report_worker_error};
 use sentry::Level;
 
-use super::{approved_api_base_url, assert_approved_companion_caller, choose_workspace, require_local_control};
+use super::{approved_api_base_url, assert_approved_companion_caller, require_local_control};
+use super::dialogs::{choose_workspace, reader_language};
 use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState};
 
 fn run(app: &AppHandle, action: &str, arguments: &[String]) -> Result<serde_json::Value, String> {
@@ -55,11 +56,11 @@ fn complete(app: &AppHandle, state: &ExecutorCompanionState, view: &serde_json::
 
 #[tauri::command]
 pub async fn executor_companion_pairing_start(
-    app: AppHandle, webview: WebviewWindow, api_base_url: String,
+    app: AppHandle, webview: WebviewWindow, api_base_url: String, language: Option<String>,
 ) -> Result<String, String> {
     check(&app, &webview)?;
     let origin = approved_api_base_url(&api_base_url)?;
-    let workspace = choose_workspace(app.clone()).await?;
+    let workspace = choose_workspace(app.clone(), &reader_language(language)).await?;
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<ExecutorCompanionState>();
         let _guard = state.pairing.lock().map_err(|_| "Pairing is unavailable.".to_owned())?;

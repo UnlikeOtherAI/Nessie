@@ -21,21 +21,6 @@
     "end": "Termina",
     "endFailed": "Impossibile terminare le app locali. Riprova."
   },
-  "panel": {
-    "title": "App locali in uso",
-    "description": "Chi avvia app locali in una conversazione può continuare a usarle per i propri messaggi fino alla fine dell’accesso. Termina per impedirne ogni ulteriore uso.",
-    "loadError": "Impossibile caricare lo stato delle app locali.",
-    "loading": "Caricamento delle app locali…",
-    "limit": "Mostrate le {{count}} più recenti.",
-    "agent": "Agente",
-    "conversation": "Conversazione",
-    "conversationMissing": "Una conversazione a cui non hai accesso",
-    "person": "Persona",
-    "lastUsed": "Ultimo utilizzo",
-    "empty": "Nessuno sta usando app locali su questo computer.",
-    "agentMissing": "Un agente che non puoi vedere",
-    "endForPerson": "Termina le app locali per {{person}}"
-  },
   "standing": {
     "status": {
       "preparing": "In attesa di conferma",

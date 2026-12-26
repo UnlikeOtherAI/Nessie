@@ -30,7 +30,7 @@ import '../../src/styles.css'
 import { DEEP_TEST_PATH } from '../../src/components/features/deep-test/deep-test-paths'
 import { agreementDocument } from '../../src/components/features/deep-test/example/example-agreement'
 import {
-  accessPeople, checkoutFindings, connectedRepositories, ORGANISATION, paymentsCoverage, paymentsFindings,
+  accessPeople, checkoutFindings, ORGANISATION, paymentsCoverage, paymentsFindings,
   paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER, VIEWER_VERIFIED_AT,
   waitingProjects,
 } from '../../src/components/features/deep-test/example/example-data'
@@ -54,7 +54,7 @@ import { DevMenu, ProjectsMenu, securityPath } from './menus'
  *   agreement=unsigned|asked|signed              the organisation's agreement; unsigned when absent
  *   review=none|running|stuck|clean              the opened project's latest review, instead of its own
  *   projects=none                                no security project exists yet
- *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&accounts=none
+ *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&start=failed
  *   ask=1                                        the "ask someone to sign" dialog
  *   help=0|1                                     help rail closed or open
  *   shot=1                                       the page grows to its full height, for a picture of all of it
@@ -257,11 +257,9 @@ const Fixture = () => {
           users={USERS.filter((user) => user.id !== VIEWER.id)} />
         {creating ? (
           <NewSecurityProjectDialog
-            connected={params.get('accounts') === 'none' ? { github: null, gitlab: null } : connectedRepositories}
             initialHost={one('host', ['github', 'gitlab', 'git'] as const, 'github')}
             initialStep={one('step', NEW_PROJECT_STEPS, 'repository')}
             onClose={() => setCreating(false)}
-            onConnectAccount={() => { setCreating(false); navigate('/admin/apps') }}
             onCreate={async (created) => {
               const id = `new-${projects.length + 1}`
               setProjects((all) => [...all, {
@@ -271,7 +269,7 @@ const Fixture = () => {
                   parts: runningReview.parts.map((part) => ({ ...part, done: 0 })),
                   startedAt: new Date().toISOString() },
               }])
-              return { ok: true, projectId: id }
+              return { ok: true, projectId: id, reviewStarted: params.get('start') !== 'failed' }
             }}
             onOpenProject={(id) => { setCreating(false); navigate(securityPath(projects.some((p) => p.id === id) ? id : 'payments')) }}
             open

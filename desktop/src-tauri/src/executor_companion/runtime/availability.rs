@@ -42,20 +42,20 @@ pub struct MenuBarCompanion {
 }
 
 pub const AVAILABLE_REASON: &str =
-    "This computer can pair as an executor and run sandboxed work locally.";
+    "This computer can connect to Nessie and run agents’ work in a separate copy.";
 pub const WORKSPACE_ONLY_REASON: &str =
-    "This computer can pair as an executor for file review and drafts. Sandboxed commands, \
-     browsers and coding sessions need virtualization: add your user to the `kvm` group and sign \
+    "This computer can connect to Nessie for file review and drafts. Commands in a separate \
+     copy, browsers and coding sessions need virtualization: add your user to the `kvm` group and sign \
      in again.";
 /// Hyper-V is the Windows sandbox backend, and Windows Home does not have it —
 /// which is an edition, not a setting, so the remedy names the editions rather
 /// than a switch the person could go and flip.
 pub const WINDOWS_WORKSPACE_ONLY_REASON: &str =
-    "This computer can pair as an executor for file review and drafts. Sandboxed commands, \
-     browsers and coding sessions need Hyper-V, which Windows 11 and 10 provide on the Pro, \
+    "This computer can connect to Nessie for file review and drafts. Commands in a separate \
+     copy, browsers and coding sessions need Hyper-V, which Windows 11 and 10 provide on the Pro, \
      Enterprise and Education editions.";
 pub const UNSUPPORTED_PLATFORM_REASON: &str =
-    "Executor controls are available on macOS, Windows and Linux.";
+    "Nessie Computer is available on macOS, Windows and Linux.";
 
 impl CompanionAvailability {
     /// Pairing, starting, stopping and reconfiguring all need a local runtime.

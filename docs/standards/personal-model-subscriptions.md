@@ -33,7 +33,7 @@ Authoritative standard (`AGENTS.md` points here). Owners link personal AI provid
 - **Package, routes, surfaces:**
   - Package: `@nessie/model-subscriptions` (adapters, vault store, coordinator)
   - API: `/api/v1/inference/model-subscriptions*`
-  - Settings: Connected accounts › AI plans (`/settings/accounts?tab=ai`, [accounts.md](accounts.md)) -> `/settings/accounts/ai-plan:<id>` (Link again bound to account, Disconnect, agents list, Check access).
+  - Settings: Connected accounts › AI inference provider (`/settings/accounts?tab=ai`, [accounts.md](accounts.md)) -> `/settings/accounts/ai-plan:<id>` (Link again bound to account, Disconnect, agents list, Check access).
   - Picker: agent About tab (`/admin/agents/:id`), New agent Configure (`/admin/agents/new?mode=configure`, links to settings if none linked), Designer (`subscription/<key>` + `modelSubscriptionId` to disambiguate accounts; `worker/test/db/designer-model-catalogue.test.ts`).
 - **Assistant tool:** PA + Designer refresh linked-plan metadata via `account_connections_list` (incl. `needs_reauthorization`; no credential/account label leaked to model, picks no billing lane). PA delegates model edits to Designer (owner's ordinary agents only).
 

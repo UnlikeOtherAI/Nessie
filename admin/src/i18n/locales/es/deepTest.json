@@ -192,13 +192,11 @@
       "githubText": "Un repositorio que tu cuenta de GitHub conectada puede leer.",
       "gitlabText": "Un repositorio que tu cuenta de GitLab conectada puede leer.",
       "gitText": "Cualquier repositorio al que llegues con una dirección y un token de solo lectura: Forgejo, Bitbucket, tu propio servidor.",
-      "repository": "Repositorio",
       "branch": "Rama",
       "address": "Dirección del repositorio",
       "addressHelp": "La dirección desde la que harías clone, por ejemplo https://git.example.com/team/service.git",
       "token": "Token de acceso de solo lectura",
-      "tokenHelp": "Usa un token que pueda leer solo este repositorio y nada más. Nessie lo guarda cifrado y solo lo usa para descargar el código de las revisiones.",
-      "notConnected": "Todavía no hay ninguna cuenta de {{host}} conectada a este equipo. Conecta una y vuelve aquí, o elige {{other}} en su lugar."
+      "tokenHelp": "Usa un token que pueda leer solo este repositorio y nada más. Nessie lo guarda cifrado y solo lo usa para descargar el código de las revisiones."
     },
     "permission": {
       "title": "¿{{organisation}} puede probar este repositorio?",

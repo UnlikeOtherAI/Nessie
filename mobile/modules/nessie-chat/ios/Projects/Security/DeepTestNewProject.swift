@@ -14,7 +14,7 @@ struct DeepTestNewProject: View {
   private enum Step: String, CaseIterable { case repository, permission, people, ready }
 
   @State private var step = Step.repository
-  @State private var host = "git"
+  @State private var host = "github"
   @State private var address = ""
   @State private var token = ""
   @State private var branch = "main"
@@ -25,11 +25,13 @@ struct DeepTestNewProject: View {
   @State private var busy = false
   @State private var failed = false
   @State private var createdID = ""
+  /// False when the project exists but its first review could not be started.
+  @State private var reviewStarted = true
 
   private var repository: String { address.trimmingCharacters(in: .whitespacesAndNewlines) }
-  /// Only another Git server can be named here: a connected GitHub or GitLab account is set up under Admin.
+  /// Every host is read the same way: an address, and a token that can read that one repository.
   private var repositoryReady: Bool {
-    host == "git" && repository.range(of: #"^(https?://|ssh://|git@)\S+"#, options: .regularExpression) != nil
+    repository.range(of: #"^(https?://|ssh://|git@)\S+"#, options: .regularExpression) != nil
       && !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && !branch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
@@ -82,28 +84,9 @@ struct DeepTestNewProject: View {
         }
       }
     }
-    if host == "git" {
-      field("address", help: deepText("new.repository.addressHelp"), text: $address)
-      field("token", help: deepText("new.repository.tokenHelp"), text: $token, secure: true)
-      field("branch", help: nil, text: $branch)
-    } else {
-      NessieNotice(
-        deepText("new.repository.notConnected", ["host": deepText("host." + host), "other": deepText("host.git")]),
-        tone: .info
-      ) {
-        NessieButton(
-          projectsText("setupDoorway.action", [
-            "place": projectsText("shell.navigation.admin") + " › "
-              + projectsText("adminNav.adminNavigation.groups.connections")
-          ]),
-          size: .compact
-        ) {
-          close()
-          open("/admin/apps")
-        }
-      }
-      .nessiePageMargin()
-    }
+    field("address", help: deepText("new.repository.addressHelp"), text: $address)
+    field("token", help: deepText("new.repository.tokenHelp"), text: $token, secure: true)
+    field("branch", help: nil, text: $branch)
     NessieButton(deepText("continue"), variant: .primary, fullWidth: true) {
       if name.isEmpty { name = Self.name(from: repository) }
       step = .permission
@@ -177,7 +160,8 @@ struct DeepTestNewProject: View {
   }
 
   @ViewBuilder private var readyStep: some View {
-    heading(deepText("new.ready.title", ["name": name]), deepText("new.ready.text"))
+    heading(deepText("new.ready.title", ["name": name]),
+      deepText(reviewStarted ? "new.ready.text" : "new.ready.notStarted"))
     Text(chosen.isEmpty
       ? deepText("new.ready.onlyYou") : projectsCount("deepTest.new.ready.people", chosen.count))
       .nessieText(.footnote, .inkMuted).nessiePageMargin()
@@ -204,6 +188,7 @@ struct DeepTestNewProject: View {
       // The token is not kept a moment longer than the request needed it.
       token = ""
       createdID = made["projectId"].text
+      reviewStarted = made["investigationId"] != .null
       step = .ready
       created()
     } catch {

@@ -203,7 +203,7 @@ internal class AdminAgentForm(
     }
 
     private fun models(answer: JSONObject): List<AdminAgentOption> =
-        answer.rows("data").map { AdminAgentOption.of(it) }.filter { it.source != "ledger" }
+        answer.rows("data").map { AdminAgentOption.of(session, it) }.filter { it.source != "ledger" }
 
     /** The tools a new agent can be given from the start. */
     suspend fun loadTools() {

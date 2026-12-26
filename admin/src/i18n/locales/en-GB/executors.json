@@ -21,21 +21,6 @@
     "end": "End",
     "endFailed": "Local apps could not be ended. Try again."
   },
-  "panel": {
-    "title": "Local apps in use",
-    "description": "A person who starts local apps in a conversation keeps them for their own messages there until the lease ends. End stops any further use.",
-    "loadError": "Local apps in use could not be loaded.",
-    "loading": "Loading local apps in use…",
-    "limit": "Showing the {{count}} most recently used.",
-    "agent": "Agent",
-    "conversation": "Conversation",
-    "conversationMissing": "A conversation you are not in",
-    "person": "Person",
-    "lastUsed": "Last used",
-    "empty": "Nobody is using local apps on this computer.",
-    "agentMissing": "An agent you cannot see",
-    "endForPerson": "End local apps for {{person}}"
-  },
   "standing": {
     "status": {
       "preparing": "Awaiting confirmation",
@@ -479,6 +464,28 @@
     "localApps": {
       "label": "Local apps on this computer",
       "description": "Programs this computer’s owner enabled in its local configuration — for example a local browser or a coding agent. The agent sees each program’s own tools."
-    }
+    },
+    "title": "Run on a computer",
+    "intro": "Choose an agent from this conversation and what it may do on a computer. You see only what kind of computer it is; its name and who else can use it stay private.",
+    "agent": "Agent",
+    "agentLabel": "Computer run agent",
+    "capability": "What it may do",
+    "capabilityLabel": "Computer capability",
+    "computer": "Computer",
+    "noneReady": "No computer ready: {{reason}}.",
+    "checkFailed": "Could not check which computers are ready. Try again.",
+    "readyFor": "Ready for 5 minutes",
+    "scope": {
+      "private": "Private computer",
+      "project": "Project computer",
+      "organization": "Organisation computer"
+    },
+    "instruction": "Instruction",
+    "instructionLabel": "Computer run instruction",
+    "instructionPlaceholder": "Tell the agent what to do on the computer.",
+    "startFailed": "The run could not be started. Try again.",
+    "cancel": "Cancel",
+    "start": "Start computer run",
+    "starting": "Starting…"
   }
 }

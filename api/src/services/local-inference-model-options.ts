@@ -114,7 +114,8 @@ export const listLocalInferenceModelOptions = async (
         || model.remoteModel !== null || !model.capabilities.includes('text')) return []
       const context = modelContext(model, entered)
       return [{
-        description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,
+        description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'Nessie Computer'}.`,
+        localRuntime: host.transport === 'desktop' ? 'nessie_desktop' as const : 'nessie_computer' as const,
         displayName: model.displayName ?? model.providerModelId ?? model.name,
         localInferenceHostId: host.id,
         localManifestDigest: model.manifestDigest,

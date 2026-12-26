@@ -21,21 +21,6 @@
     "end": "Beenden",
     "endFailed": "Lokale Apps konnten nicht beendet werden. Versuche es erneut."
   },
-  "panel": {
-    "title": "Lokale Apps in Verwendung",
-    "description": "Wer lokale Apps in einer Unterhaltung startet, kann sie bis zum Ende des Zugriffs für eigene Nachrichten weiterverwenden. Beenden verhindert jede weitere Nutzung.",
-    "loadError": "Der Status der lokalen Apps konnte nicht geladen werden.",
-    "loading": "Status der lokalen Apps wird geladen…",
-    "limit": "Die {{count}} zuletzt verwendeten werden angezeigt.",
-    "agent": "Agent",
-    "conversation": "Unterhaltung",
-    "conversationMissing": "Eine Unterhaltung, auf die du keinen Zugriff hast",
-    "person": "Person",
-    "lastUsed": "Zuletzt verwendet",
-    "empty": "Niemand verwendet lokale Apps auf diesem Computer.",
-    "agentMissing": "Ein Agent, den du nicht sehen kannst",
-    "endForPerson": "Lokale Apps für {{person}} beenden"
-  },
   "standing": {
     "status": {
       "preparing": "Wartet auf Bestätigung",

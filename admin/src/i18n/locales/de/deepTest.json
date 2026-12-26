@@ -191,13 +191,11 @@
       "githubText": "Ein Repository, das Ihr verbundenes GitHub-Konto lesen kann.",
       "gitlabText": "Ein Repository, das Ihr verbundenes GitLab-Konto lesen kann.",
       "gitText": "Jedes Repository, das Sie mit einer Adresse und einem Nur-Lese-Token erreichen: Forgejo, Bitbucket, Ihr eigener Server.",
-      "repository": "Repository",
       "branch": "Branch",
       "address": "Repository-Adresse",
       "addressHelp": "Die Adresse, von der Sie klonen würden, zum Beispiel https://git.example.com/team/service.git",
       "token": "Nur-Lese-Zugriffstoken",
-      "tokenHelp": "Verwenden Sie ein Token, das nur dieses eine Repository lesen kann und sonst nichts. Nessie speichert es verschlüsselt und nutzt es nur, um den Code für Prüfungen zu holen.",
-      "notConnected": "Für dieses Team ist noch kein {{host}}-Konto verbunden. Verbinden Sie eines und kommen Sie hierher zurück, oder wählen Sie stattdessen {{other}}."
+      "tokenHelp": "Verwenden Sie ein Token, das nur dieses eine Repository lesen kann und sonst nichts. Nessie speichert es verschlüsselt und nutzt es nur, um den Code für Prüfungen zu holen."
     },
     "permission": {
       "title": "Darf {{organisation}} dieses Repository testen?",

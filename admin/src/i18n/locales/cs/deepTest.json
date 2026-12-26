@@ -193,13 +193,11 @@
       "githubText": "Repozitář, který může váš připojený účet GitHub číst.",
       "gitlabText": "Repozitář, který může váš připojený účet GitLab číst.",
       "gitText": "Jakýkoli repozitář, který dosáhnete pomocí adresy a tokenu pouze pro čtení: Forgejo, Bitbucket, váš vlastní server.",
-      "repository": "Repozitář",
       "branch": "Větev",
       "address": "Adresa repozitáře",
       "addressHelp": "Adresa, ze které byste repozitář klonovali, například https://git.example.com/team/service.git",
       "token": "Přístupový token pouze pro čtení",
-      "tokenHelp": "Použijte token, který umí číst jen tento jeden repozitář a nic dalšího. Nessie ho ukládá šifrovaně a používá pouze k načtení kódu pro kontroly.",
-      "notConnected": "K tomuto týmu zatím není připojen žádný účet {{host}}. Připojte ho a vraťte se sem, nebo místo toho vyberte {{other}}."
+      "tokenHelp": "Použijte token, který umí číst jen tento jeden repozitář a nic dalšího. Nessie ho ukládá šifrovaně a používá pouze k načtení kódu pro kontroly."
     },
     "permission": {
       "title": "Smí {{organisation}} testovat tento repozitář?",

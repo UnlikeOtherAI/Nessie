@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Choose <strong>New project</strong>. The new project window opens on <strong>Where is the code?</strong>",
-      "Keep <strong>Another Git server</strong> selected. It works with any repository you can reach with an address and a token, including repositories on GitHub and GitLab. The GitHub and GitLab choices say that no account is connected.",
+      "Choose where the repository is: <strong>GitHub</strong>, <strong>GitLab</strong> or <strong>Another Git server</strong>. All three are read the same way, with an address and a token.",
       "Enter the <strong>Repository address</strong> (the address you would clone from), a <strong>Read-only access token</strong> that can read that one repository, and the <strong>Branch</strong>. Choose <strong>Continue</strong>.",
       "Tick the statement that your organisation owns the repository, or has its owner’s written permission to test it. Your verified name and the date are recorded with it. Choose <strong>Continue</strong>.",
       "Give the project a <strong>Project name</strong>, add the <strong>People who can open it</strong> and choose <strong>Create project</strong>.",
       "Choose <strong>Open the project</strong>."
     ],
     "after": [
-      "Creating the project also tries to start its first review. If the project still says <strong>Not reviewed yet</strong>, choose <strong>Start a review</strong>."
+      "Creating the project also starts its first review. If the last step says that the review could not be started, open the project and choose <strong>Start a review</strong>."
     ]
   },
   "review": {
@@ -63,7 +63,7 @@
     "title": "Read the findings",
     "steps": [
       "Open the project and choose <strong>Findings</strong>. Each row has a severity, the finding, how confident DeepTest is and its ticket.",
-      "Choose a finding. The page starts with what is wrong, then <strong>Where</strong>, <strong>Found</strong> and <strong>Rule broken</strong>.",
+      "Choose a finding. The page starts with what is wrong, then <strong>Where</strong>, <strong>Fix by</strong>, <strong>Found</strong> and <strong>Rule broken</strong>.",
       "Read <strong>What DeepTest found</strong> and <strong>Evidence</strong>, the code the finding rests on. It says whether the code matches the reviewed commit or could not be compared with it.",
       "Read <strong>Why it matters</strong> and <strong>How to fix it</strong>.",
       "Check <strong>Second opinion</strong>. Findings below High are not sent to a second reviewer."
@@ -71,19 +71,19 @@
     "terms": [
       {
         "term": "Critical",
-        "meaning": "Anyone can use it now to reach data or money."
+        "meaning": "Anyone can use it now to reach data or money. Fix within 48 hours."
       },
       {
         "term": "High",
-        "meaning": "A serious weakness that takes some access or skill to use."
+        "meaning": "A serious weakness that takes some access or skill to use. Fix within 7 days."
       },
       {
         "term": "Medium",
-        "meaning": "Limited damage, or hard to reach."
+        "meaning": "Limited damage, or hard to reach. Fix within 30 days."
       },
       {
         "term": "Low",
-        "meaning": "Weakens a protection without opening a way in."
+        "meaning": "Weakens a protection without opening a way in. Fix within the next quarter."
       },
       {
         "term": "Confirmed",
@@ -110,7 +110,7 @@
       "Later, choose <strong>Open ticket</strong> on the same finding to go back to it."
     ],
     "after": [
-      "The ticket column shows <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
+      "The ticket column shows <strong>No ticket yet</strong> until then, and afterwards <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
     ]
   },
   "coverage": {
@@ -155,7 +155,7 @@
       },
       {
         "term": "Needs you",
-        "meaning": "The review stopped and needs something from you, for example new access to the repository."
+        "meaning": "The review stopped and cannot carry on by itself. If DeepTest can no longer read the repository, give the token access again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
       },
       {
         "term": "Stopped",

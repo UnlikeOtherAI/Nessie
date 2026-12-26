@@ -1,7 +1,6 @@
 import type {
   AccessPerson, Coverage, FindingDetail, Review, SecurityProject, WaitingProject,
 } from '../deep-test-model'
-import type { RepositoryChoice } from '../NewSecurityProjectDialog'
 import type { UserRecord } from '../../../../lib/api-client'
 
 /**
@@ -36,18 +35,6 @@ export const accessPeople: AccessPerson[] = [
   { id: USERS[4]!.id, name: 'Petra Černá', projects: ['Payments service'], state: 'checking' },
   { id: USERS[3]!.id, name: 'Tom Hale', projects: ['Checkout API'], state: 'invited' },
 ]
-
-export const connectedRepositories: Record<'github' | 'gitlab', readonly RepositoryChoice[]> = {
-  github: [
-    { branches: ['main', 'release/2026-12', 'develop'], label: 'northwind/payments' },
-    { branches: ['main', 'develop'], label: 'northwind/ledger' },
-    { branches: ['main'], label: 'northwind/notifications' },
-  ],
-  gitlab: [
-    { branches: ['main', 'staging'], label: 'northwind/checkout-api' },
-    { branches: ['main'], label: 'northwind/fraud-rules' },
-  ],
-}
 
 const finishedReview: Review = {
   branch: 'main', commit: '4f2a91c', finishedAt: '2026-12-16T02:47:00.000Z', findings: 7, id: 'review-3',

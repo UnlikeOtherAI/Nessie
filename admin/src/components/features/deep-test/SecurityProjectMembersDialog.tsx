@@ -77,7 +77,7 @@ export const SecurityProjectMembersDialog = ({
               </div>
               <div className="flex items-center gap-2">
                 <Pill tone={stateTone(member.state)} uppercase={false}>
-                  {t(`access.person.${member.state}`)}
+                  {t(`access.people.state.${member.state}`)}
                 </Pill>
                 {members.length > 1 ? (
                   <Button

@@ -85,14 +85,6 @@ const operationOptions: OperationOption[] = [
   },
 ]
 
-const scopeLabel = (scopeKind: ExecutorAvailabilityCandidate['scopeKind']): string => {
-  switch (scopeKind) {
-    case 'private': return 'Private computer'
-    case 'project': return 'Project computer'
-    case 'organization': return 'Organisation computer'
-  }
-}
-
 /**
  * Human-only execution doorway. A person picks a bound agent and an opaque
  * ready choice; server-side binding revalidates every grant at commit time.
@@ -127,6 +119,9 @@ export const ExecutorRunLauncherDialog = ({
   const [availabilityError, setAvailabilityError] = useState<string | null>(null)
   const [selectedHandle, setSelectedHandle] = useState('')
   const close = onClose
+  const checkFailed = computerText('launcher.checkFailed')
+  const checkFailedRef = useRef(checkFailed)
+  checkFailedRef.current = checkFailed
 
   useEffect(() => {
     if (!open) return
@@ -168,7 +163,7 @@ export const ExecutorRunLauncherDialog = ({
         setSelectedHandle(onlyCandidate.handle)
       }
     }).catch((error: unknown) => {
-      if (!cancelled) setAvailabilityError(formErrorMessage(error, 'Could not check which computers are ready. Try again.'))
+      if (!cancelled) setAvailabilityError(formErrorMessage(error, checkFailedRef.current))
     })
     return () => { cancelled = true }
   }, [agentId, open, operationValue, projectId])
@@ -197,20 +192,20 @@ export const ExecutorRunLauncherDialog = ({
 
   return (
     <Dialog
-      description="Choose an agent from this conversation and what it may do on a computer. You see only what kind of computer it is; its name and who else can use it stay private."
+      description={computerText('launcher.intro')}
       dismissDisabled={launch.isPending}
       onClose={close}
       open={open}
       size="lg"
-      title="Run on a computer"
+      title={computerText('launcher.title')}
     >
       <div className="grid gap-4">
         {repositoryAgentId ? <p className="text-sm">{triggerText('repository.connect')}</p> : null}
         {threadId ? <ExecutorLeaseLauncherNotice agents={agents} threadId={threadId} /> : null}
         <label className="grid gap-1 text-sm">
-          <span className="font-semibold text-[var(--tx2)]">Agent</span>
+          <span className="font-semibold text-[var(--tx2)]">{computerText('launcher.agent')}</span>
           <select
-            aria-label="Computer run agent"
+            aria-label={computerText('launcher.agentLabel')}
             disabled={Boolean(repositoryAgentId)}
             className="admin-input"
             onChange={(event) => setAgentId(event.target.value)}
@@ -225,9 +220,9 @@ export const ExecutorRunLauncherDialog = ({
         </label>
 
         <label className="grid gap-1 text-sm">
-          <span className="font-semibold text-[var(--tx2)]">What it may do</span>
+          <span className="font-semibold text-[var(--tx2)]">{computerText('launcher.capability')}</span>
           <select
-            aria-label="Computer capability"
+            aria-label={computerText('launcher.capabilityLabel')}
             disabled={Boolean(repositoryAgentId)}
             className="admin-input"
             onChange={(event) => setOperationValue(event.target.value)}
@@ -245,10 +240,10 @@ export const ExecutorRunLauncherDialog = ({
         </label>
 
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-semibold text-[var(--tx2)]">Computer</legend>
+          <legend className="text-sm font-semibold text-[var(--tx2)]">{computerText('launcher.computer')}</legend>
           {isCheckingAvailability ? <Skeleton label={t('loading')} variant="list" /> : null}
           <FormError>{availabilityError}</FormError>
-          {explanation ? <p className="text-sm text-[var(--tx3)]">No computer ready: {explanation}.</p> : null}
+          {explanation ? <p className="text-sm text-[var(--tx3)]">{computerText('launcher.noneReady', { reason: explanation })}</p> : null}
           {candidates.map((candidate, index) => (
             <label
               className="flex cursor-pointer items-center gap-3 rounded-lg border border-[var(--sep)] px-3 py-2 text-sm text-[var(--tx2)] has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--accent-soft)]"
@@ -261,30 +256,30 @@ export const ExecutorRunLauncherDialog = ({
                 type="radio"
                 value={candidate.handle}
               />
-              <span>{scopeLabel(candidate.scopeKind)}{candidates.length > 1 ? ` ${index + 1}` : ''}</span>
-              <span className="ml-auto text-xs text-[var(--tx3)]">Ready for 5 minutes</span>
+              <span>{computerText(`launcher.scope.${candidate.scopeKind}`)}{candidates.length > 1 ? ` ${index + 1}` : ''}</span>
+              <span className="ml-auto text-xs text-[var(--tx3)]">{computerText('launcher.readyFor')}</span>
             </label>
           ))}
         </fieldset>
 
         <label className="grid gap-1 text-sm">
-          <span className="font-semibold text-[var(--tx2)]">Instruction</span>
+          <span className="font-semibold text-[var(--tx2)]">{computerText('launcher.instruction')}</span>
           <textarea
-            aria-label="Computer run instruction"
+            aria-label={computerText('launcher.instructionLabel')}
             className="admin-input min-h-28"
             maxLength={CHAT_MESSAGE_MAX_CHARS}
             onChange={(event) => setContent(event.target.value)}
-            placeholder="Tell the agent what to do on the computer."
+            placeholder={computerText('launcher.instructionPlaceholder')}
             value={content}
           />
         </label>
 
-        <FormError>{launch.error ? formErrorMessage(launch.error, 'The run could not be started. Try again.') : undefined}</FormError>
+        <FormError>{launch.error ? formErrorMessage(launch.error, computerText('launcher.startFailed')) : undefined}</FormError>
 
         <div className="flex justify-end gap-2">
-          <button className="admin-button admin-button-secondary" onClick={close} type="button">Cancel</button>
+          <button className="admin-button admin-button-secondary" onClick={close} type="button">{computerText('launcher.cancel')}</button>
           <button className="admin-button admin-button-primary" disabled={!canLaunch} onClick={() => void submit()} type="button">
-            {launch.isPending ? 'Starting…' : 'Start computer run'}
+            {launch.isPending ? computerText('launcher.starting') : computerText('launcher.start')}
           </button>
         </div>
       </div>

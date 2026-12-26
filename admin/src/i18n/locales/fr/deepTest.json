@@ -192,13 +192,11 @@
       "githubText": "Un dépôt auquel votre compte GitHub connecté peut accéder.",
       "gitlabText": "Un dépôt auquel votre compte GitLab connecté peut accéder.",
       "gitText": "Tout dépôt accessible avec une adresse et un jeton en lecture seule : Forgejo, Bitbucket, votre propre serveur.",
-      "repository": "Dépôt",
       "branch": "Branche",
       "address": "Adresse du dépôt",
       "addressHelp": "L’adresse que vous utiliseriez pour le cloner, par exemple https://git.example.com/team/service.git",
       "token": "Jeton d’accès en lecture seule",
-      "tokenHelp": "Utilisez un jeton qui peut lire ce seul dépôt et rien d’autre. Nessie le conserve chiffré et ne l’utilise que pour récupérer le code des examens.",
-      "notConnected": "Aucun compte {{host}} n’est encore connecté à cette équipe. Connectez-en un et revenez ici, ou choisissez plutôt {{other}}."
+      "tokenHelp": "Utilisez un jeton qui peut lire ce seul dépôt et rien d’autre. Nessie le conserve chiffré et ne l’utilise que pour récupérer le code des examens."
     },
     "permission": {
       "title": "{{organisation}} peut-elle tester ce dépôt ?",

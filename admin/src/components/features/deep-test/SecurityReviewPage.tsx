@@ -36,7 +36,7 @@ export type SecurityReviewPageProps = {
   initialHelpOpen?: boolean
   memberCount: number
   onBack?: () => void
-  /** Opens the project's settings, where the repository's access is replaced. */
+  /** Opens DeepTest, where a new project can be started with a new token. */
   onFixAccess: () => void
   onOpenFinding: (findingId: string) => void
   onOpenMembers: () => void
@@ -48,8 +48,8 @@ export type SecurityReviewPageProps = {
 /**
  * A security project's Security section: how the latest review stands, then
  * what it found, how far it looked and the reviews before it. Findings lead,
- * because "what do we fix next?" is why somebody opens this; each one is a
- * ticket on the project's board and opens on its own page.
+ * because "what do we fix next?" is why somebody opens this; each one opens on
+ * its own page, where it can be made a ticket on the project's board.
  */
 export const SecurityReviewPage = ({
   backLabel, banner, coverage, example = false, findings, initialHelpOpen, memberCount, onBack, onFixAccess,

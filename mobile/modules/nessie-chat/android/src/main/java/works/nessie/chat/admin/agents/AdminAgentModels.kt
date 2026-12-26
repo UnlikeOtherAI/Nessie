@@ -146,11 +146,15 @@ internal data class AdminAgentOption(
         }
 
     companion object {
-        fun of(value: JSONObject): AdminAgentOption = AdminAgentOption(
+        fun of(session: AdminSession, value: JSONObject): AdminAgentOption = AdminAgentOption(
             key = AdminAgentModelKey.of(value),
             name = value.text("displayName"),
             providerName = value.text("providerDisplayName"),
-            note = value.text("description"),
+            note = when (value.text("localRuntime")) {
+                "nessie_computer" -> session.adminText("settingsConnections.localInference.runtime.computer")
+                "nessie_desktop" -> session.adminText("settingsConnections.localInference.runtime.desktop")
+                else -> value.text("description")
+            },
             account = value.text("accountLabel"),
             source = value.text("source").ifEmpty { "ledger" },
             cli = value.text("localCliEngine"),

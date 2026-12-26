@@ -69,7 +69,7 @@ try {
   for (const expected of [
     // The process's state in words (lib/status-sentences.ts), not its name.
     'Computer: Running · Folder: Nessie',
-    'Folder and command permissions are controlled only in the local Nessie Executor app or CLI.',
+    'Agents can use only the folder chosen when this computer was connected in Nessie Desktop.',
     'Forget pairing on this computer',
     'permanently deletes local draft copies',
   ]) {
