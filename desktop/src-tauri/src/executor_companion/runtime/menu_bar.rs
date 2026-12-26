@@ -38,8 +38,7 @@ const MENU_BAR_STATE_COMPONENTS: [&str; 2] = ["Nessie Executor", "executor"];
 /// What a person sees instead of a start button while the menu bar app has the
 /// daemon. It names where the controls are, because "unavailable" with no
 /// remedy is the thing this replaces.
-pub const MENU_BAR_SUPERVISING_REASON: &str =
-    "Nessie Computer is running this Mac. Use its menu bar icon to pause or resume it.";
+pub const MENU_BAR_SUPERVISING_KEY: &str = "computerMenuBarSupervising";
 
 /// Which copy of the menu bar app Desktop opens.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -274,7 +273,7 @@ mod tests {
     use super::{
         defers_to_menu_bar_app, menu_bar_state_dir, nested_menu_bar_app, select_menu_bar_app,
         signature_details_match_pinned_team, standalone_candidates, MenuBarApp,
-        MENU_BAR_SUPERVISING_REASON, NESTED_MENU_BAR_APP_PATH, NO_MENU_BAR_APP_KEY,
+        MENU_BAR_SUPERVISING_KEY, NESTED_MENU_BAR_APP_PATH, NO_MENU_BAR_APP_KEY,
         UNVERIFIED_INSTALL_KEY,
     };
     use crate::native_i18n::text;
@@ -400,8 +399,8 @@ mod tests {
 
     #[test]
     fn the_deferral_names_where_the_controls_are() {
-        assert!(MENU_BAR_SUPERVISING_REASON.contains("menu bar"));
-        assert!(!MENU_BAR_SUPERVISING_REASON.contains('/'));
+        assert!(text("en-GB", MENU_BAR_SUPERVISING_KEY).contains("menu bar"));
+        assert!(!text("en-GB", MENU_BAR_SUPERVISING_KEY).contains('/'));
         assert!(!text("en-GB", UNVERIFIED_INSTALL_KEY).contains('/'));
     }
 
@@ -413,7 +412,7 @@ mod tests {
     #[test]
     fn the_panel_says_the_same_thing_the_refusal_does() {
         const CLAUSE: &str = "Use its menu bar icon to pause or resume it.";
-        assert!(MENU_BAR_SUPERVISING_REASON.contains(CLAUSE));
+        assert!(text("en-GB", MENU_BAR_SUPERVISING_KEY).contains(CLAUSE));
         assert!(
             EXECUTORS_PANEL_WORDS.contains(CLAUSE),
             "the Executors panel must explain the deferral in the shell's own words",

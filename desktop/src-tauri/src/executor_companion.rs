@@ -2,6 +2,8 @@ use std::fs;
 
 use tauri::{AppHandle, State, WebviewWindow};
 
+use crate::native_i18n::reader_text;
+
 mod dialogs;
 mod runtime;
 pub mod code_pairing;
@@ -10,10 +12,10 @@ use dialogs::{choose_workspace, confirm, reader_language};
 use runtime::{
     companion_availability, companion_root, daemon_status, executor_state_dir, forget_local_pairing,
     forget_running, has_deeptest_native_grant, has_executor_state, local_policy_summary,
-    menu_bar_supervises_this_mac, run_pair, start_daemon, stop_daemon,
+    menu_bar_supervises_this_mac, run_pair, start_daemon, stop_daemon, StartedBy,
 };
 use runtime::menu_bar::{
-    open_menu_bar_app, resolve_menu_bar_app, MENU_BAR_SUPERVISING_REASON,
+    open_menu_bar_app, resolve_menu_bar_app, MENU_BAR_SUPERVISING_KEY,
 };
 /// Read by `lib.rs`'s configuration test: the path Desktop opens has to be the
 /// path the bundler wrote, and two constants in two file formats is exactly the
@@ -67,7 +69,7 @@ fn identifier(value: &str, refusal: &str) -> Result<(), String> {
         || value.len() > 128
         || !value.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
     {
-        return Err(crate::native_i18n::reader_text(refusal));
+        return Err(reader_text(refusal));
     }
     Ok(())
 }
@@ -138,14 +140,14 @@ fn pairing_origin_label(origin: &str) -> String {
 fn assert_approved_companion_caller(webview: &WebviewWindow) -> Result<(), String> {
     let url = webview
         .url()
-        .map_err(|_| "Nessie Desktop could not verify the caller origin.".to_owned())?;
+        .map_err(|_| reader_text("computerCallerUnverified"))?;
     if url.scheme() == "http"
         && url.host_str() == Some("localhost")
         && url.port_or_known_default() == Some(5455)
     {
         Ok(())
     } else {
-        Err("Nessie Desktop companion controls are available only to the approved local admin origin.".to_owned())
+        Err(reader_text("computerCallerRefused"))
     }
 }
 
@@ -153,14 +155,14 @@ fn assert_approved_companion_caller(webview: &WebviewWindow) -> Result<(), Strin
 fn assert_approved_companion_caller(webview: &WebviewWindow) -> Result<(), String> {
     let url = webview
         .url()
-        .map_err(|_| "Nessie Desktop could not verify the caller origin.".to_owned())?;
+        .map_err(|_| reader_text("computerCallerUnverified"))?;
     if url.scheme() == "https"
         && url.host_str() == Some("app.nessie.works")
         && url.port_or_known_default() == Some(443)
     {
         Ok(())
     } else {
-        Err("Nessie Desktop companion controls are available only to the approved Nessie admin origin.".to_owned())
+        Err(reader_text("computerCallerRefused"))
     }
 }
 
@@ -289,10 +291,10 @@ pub async fn executor_companion_start(
     // Before the confirmation dialog, not after: asking a person to confirm an
     // action that is then refused is worse than not offering it.
     if menu_bar_supervises_this_mac(&state, &executor_id, &executor_state_dir(&app, &executor_id)?)? {
-        return Err(MENU_BAR_SUPERVISING_REASON.to_owned());
+        return Err(reader_text(MENU_BAR_SUPERVISING_KEY));
     }
     confirm(app.clone(), &reader_language(language), "computerStart", &[]).await?;
-    let daemon_status = start_daemon(&app, &state, &executor_id)?;
+    let daemon_status = start_daemon(&app, &state, &executor_id, StartedBy::Person)?;
     let state_dir = executor_state_dir(&app, &executor_id)?;
     let (workspace_label, operation_keys) = local_policy_summary(&state_dir)?;
     Ok(ExecutorCompanionStatus { daemon_status, executor_id, operation_keys,
@@ -310,11 +312,12 @@ pub async fn executor_companion_stop(
     // A daemon this Desktop started stays Desktop's to stop, so this only refuses
     // when the running daemon is not one of ours to end.
     if menu_bar_supervises_this_mac(&state, &executor_id, &executor_state_dir(&app, &executor_id)?)? {
-        return Err(MENU_BAR_SUPERVISING_REASON.to_owned());
+        return Err(reader_text(MENU_BAR_SUPERVISING_KEY));
     }
     confirm(app.clone(), &reader_language(language), "computerStop", &[]).await?;
     let state_dir = executor_state_dir(&app, &executor_id)?;
-    // Before the stop itself, which can take its time or fail: the wish is already known.
+    // Before the stop itself, which can take its time or fail: the wish is already
+    // known, and a reconnect still under way has to see it (`runtime/start.rs`).
     forget_running(&state_dir)?;
     let daemon_status = stop_daemon(&state, &executor_id)?;
     let (workspace_label, operation_keys) = local_policy_summary(&state_dir)?;
@@ -333,15 +336,15 @@ pub async fn executor_companion_forget(
     let state_dir = executor_state_dir(&app, &executor_id)?;
     let has_paired_state = has_executor_state(&state_dir);
     if !has_local_pairing_material(&state_dir) {
-        return Err("This computer has not been paired on this Nessie Desktop device.".to_owned());
+        return Err(reader_text("computerNotPaired"));
     }
     confirm(app, &reader_language(language), "computerForget", &[]).await?;
     if has_paired_state {
+        // As in Stop: a reconnect still under way must not start it again.
+        forget_running(&state_dir)?;
         match daemon_status(&state, &executor_id, &state_dir)? {
             "running" => { stop_daemon(&state, &executor_id)?; },
-            "stopping" => return Err(
-                "Nessie Computer is still stopping. Wait for it to finish before forgetting the pairing.".to_owned(),
-            ),
+            "stopping" => return Err(reader_text("computerForgetWhileStopping")),
             _ => {},
         }
     }

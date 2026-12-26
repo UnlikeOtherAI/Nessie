@@ -11,8 +11,11 @@ use sentry::Level;
 use tauri::{AppHandle, Manager};
 
 use super::{
-    companion_availability, companion_root, has_executor_state, start_daemon, ExecutorCompanionState,
+    companion_availability, companion_root, has_executor_state,
+    start::{start_daemon, StartFailure, StartedBy},
+    ExecutorCompanionState,
 };
+use crate::native_i18n::reader_text;
 use crate::telemetry::capture_fault;
 
 /// Written beside the pairing it speaks for. Its presence is the whole message.
@@ -29,13 +32,13 @@ pub(super) fn remember_running(state_dir: &Path) {
 pub(crate) fn forget_running(state_dir: &Path) -> Result<(), String> {
     match fs::remove_file(state_dir.join(LEFT_RUNNING_FILE)) {
         Err(error) if error.kind() != io::ErrorKind::NotFound => {
-            Err("Nessie Desktop could not save that this computer should stay stopped.".to_owned())
+            Err(reader_text("computerKeepStoppedFailed"))
         }
         _ => Ok(()),
     }
 }
 
-fn was_left_running(state_dir: &Path) -> bool {
+pub(super) fn was_left_running(state_dir: &Path) -> bool {
     has_executor_state(state_dir)
         && fs::symlink_metadata(state_dir.join(LEFT_RUNNING_FILE)).is_ok_and(|entry| entry.is_file())
 }
@@ -56,8 +59,26 @@ fn retry_delay(attempt: u32) -> Duration {
     Duration::from_secs(seconds.min(LONGEST_RETRY_SECONDS))
 }
 
-/// Starts what was left running, trying again until each is up. The list is read
-/// afresh every time, so stopping or forgetting a computer meanwhile ends its turn.
+/// Whether this computer is tried again. Only what can pass by itself is. A
+/// computer Nessie refuses is forgotten, so it reads as stopped and no later
+/// opening asks again. A fault on this side keeps the mark: a repaired or
+/// updated Desktop may well manage it the next time it opens.
+fn try_again(state_dir: &Path, failure: &StartFailure) -> bool {
+    match failure {
+        StartFailure::Unanswered | StartFailure::StillStopping => true,
+        StartFailure::Refused => {
+            if forget_running(state_dir).is_err() {
+                capture_fault("executor_daemon", "start", "forget", Level::Warning);
+            }
+            false
+        }
+        StartFailure::Local(_) => false,
+    }
+}
+
+/// Starts what was left running, trying again while that can help. The list is
+/// read afresh every time and `start_daemon` reads the mark once more before it
+/// starts anything, so stopping or forgetting a computer meanwhile ends its turn.
 fn resume(app: &AppHandle) {
     let Ok(root) = companion_root(app) else { return; };
     if left_running(&root).is_empty() || !companion_availability(app).0.permits_local_control() {
@@ -67,7 +88,9 @@ fn resume(app: &AppHandle) {
     for attempt in 0.. {
         let mut waiting = false;
         for executor_id in left_running(&root) {
-            waiting |= start_daemon(app, &state, &executor_id).is_err();
+            if let Err(failure) = start_daemon(app, &state, &executor_id, StartedBy::Resume) {
+                waiting |= try_again(&root.join(&executor_id), &failure);
+            }
         }
         if !waiting { return; }
         thread::sleep(retry_delay(attempt));
@@ -88,8 +111,13 @@ pub fn resume_daemons(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
-    use super::{forget_running, left_running, remember_running, retry_delay, LONGEST_RETRY_SECONDS};
-    use crate::executor_companion::runtime::local_pairing::EXECUTOR_STATE_FILE;
+    use super::{
+        forget_running, left_running, remember_running, retry_delay, try_again,
+        LONGEST_RETRY_SECONDS,
+    };
+    use crate::executor_companion::runtime::{
+        local_pairing::EXECUTOR_STATE_FILE, start::StartFailure,
+    };
     use std::fs;
 
     #[test]
@@ -110,6 +138,25 @@ mod tests {
         forget_running(&root.join("running")).expect("forget");
         assert!(left_running(&root).is_empty());
         forget_running(&root.join("running")).expect("stopping twice is not a failure");
+        fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn a_computer_nessie_refuses_is_forgotten_and_a_missing_network_is_waited_for() {
+        let root = std::env::temp_dir().join(format!("nessie-refused-{}", std::process::id()));
+        fs::remove_dir_all(&root).ok();
+        let computer = root.join("computer");
+        fs::create_dir_all(&computer).expect("directory");
+        fs::write(computer.join(EXECUTOR_STATE_FILE), "{}").expect("state");
+        remember_running(&computer);
+
+        assert!(try_again(&computer, &StartFailure::Unanswered));
+        assert!(try_again(&computer, &StartFailure::StillStopping));
+        assert!(!try_again(&computer, &StartFailure::Local("no runtime".to_owned())));
+        assert_eq!(left_running(&root), ["computer"]);
+
+        assert!(!try_again(&computer, &StartFailure::Refused));
+        assert!(left_running(&root).is_empty());
         fs::remove_dir_all(&root).ok();
     }
 
