@@ -184,7 +184,7 @@ const decodeCursor = (cursor: string): { createdAt: Date; id: string } | null =>
 export const TASK_COMMENT_PAGE_DEFAULT = 50
 export const TASK_COMMENT_PAGE_MAX = 100
 
-/** Oldest first by default (`newest` for latest-first follow-up reads), keyset on `(createdAt, id)`; `total` counts live comments only. */
+/** Oldest first by default (`newest` for follow-up reads), keyset on `(createdAt, id)`; `total` counts live comments. */
 export const listTaskComments = async (
   prisma: PrismaClient,
   actor: TaskActor,
