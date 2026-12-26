@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Harden auth, multi-tenant authorization, egress, realtime, and worker tool boundaries",
+  "changes": [
+    "Tightened SSRF IPv6/FQDN validation, AES-GCM auth tag verification, ReDoS spreadsheet regex budgets, inline file MIME allowlists, image decode bounds, RFC 5322 display-name quoting, DOCX image scheme filtering, and OpenAI embedding egress.",
+    "Hardened debug login session boundaries, websocket query-token route gating, tenant host parsing, refresh-token revocation fan-out, rate-limit identity normalization, webhook signature verification, archive extraction, security headers, gateway push bounds, and mobile external link filtering.",
+    "Enforced team and scope isolation across tool grants, MCP registry instances, Gmail send grants, execution environments, security-project quality readiness, scoped settings, knowledge storage usage/transfers, model funding, standing policies, browser cookie imports, and memory recalls.",
+    "Hardened worker spreadsheet/dashboard/card/message attachment admission, sub-agent tool dispatch arguments and receipts, M365 and subscriber email approval binding, cloud browser viewer/secret-fill isolation, private-conversation write gates, workflow target scoping, filesystem sandbox symlink handling, and gcloud/docker CLI argument validation."
+  ]
+}
