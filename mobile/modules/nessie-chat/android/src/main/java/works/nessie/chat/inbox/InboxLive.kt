@@ -36,12 +36,18 @@ internal fun InboxLive(
         }
         launch {
             var backoff = 1_000L
+            var hasSubscribed = false
             while (isActive && session.active()) {
                 val subscribed = AtomicBoolean()
                 try {
                     session.inboxActivity(dashboard) {
-                        if (it == "subscribed") subscribed.set(true)
-                        if (events == null || it == "subscribed" || it in events) pending.trySend(Unit)
+                        if (it == "subscribed") {
+                            subscribed.set(true)
+                            // Re-read on reconnect after a drop; skip the initial subscribe right after page mount.
+                            if (hasSubscribed) pending.trySend(Unit) else hasSubscribed = true
+                        } else if (events == null || it in events) {
+                            pending.trySend(Unit)
+                        }
                     }
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) {
