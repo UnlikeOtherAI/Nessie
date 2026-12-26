@@ -72,8 +72,13 @@ try {
   // A dev server that has just started compiles the whole page on its first request, which on a busy
   // machine takes minutes. That one request gets the time; every later one is held to the usual limit.
   const warm = await browser.newPage()
+  const warmErrors = []
+  warm.on('pageerror', (error) => warmErrors.push(error.stack ?? String(error)))
+  warm.on('console', (message) => { if (message.type() === 'error') warmErrors.push(message.text()) })
   await warm.goto(address({}), { timeout: 900_000 })
-  await warm.getByTestId('deep-test-verify').first().waitFor({ timeout: 300_000 })
+  await warm.getByTestId('deep-test-verify').first().waitFor({ timeout: 300_000 }).catch((cause) => {
+    throw new Error(`The welcome page never drew: ${warmErrors.join('\n') || 'it reported no error'}`, { cause })
+  })
   await warm.close()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
