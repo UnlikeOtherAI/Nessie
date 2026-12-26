@@ -255,7 +255,8 @@
       "Um nur von Hand zu starten, wählen Sie <strong>Nur wenn ich „Jetzt starten“ bestätige</strong>. Öffnen Sie dann das Ticket, wählen Sie neben der Regel <strong>Jetzt starten</strong> und bestätigen Sie mit <strong>Dieses Ticket starten</strong>.",
       "Für einen privaten Agenten wählen Sie ein <strong>Arbeitsprojekt</strong>. Die Arbeit beginnt erst, wenn eine Person den Agenten einem Ticket zuweist.",
       "Eine Spalte, die eine Regel verwendet, zeigt das Kennzeichen <strong>Agenten-Workflow</strong>. Siehe <boards>einen Workflow mit dem Projektmanager einrichten</boards>.",
-      "Der Agent braucht Ticket-Werkzeuge, um am Ticket zu arbeiten. Sie sind ausgeschaltet, bis sie erteilt werden. Öffnen Sie <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten und prüfen Sie, dass <strong>Ticket lesen</strong>, <strong>Zu Ticket kommentieren</strong> und <strong>Ticket verschieben</strong> eingeschaltet sind."
+      "Der Agent braucht Ticket-Werkzeuge, um am Ticket zu arbeiten. Sie sind ausgeschaltet, bis sie erteilt werden. Öffnen Sie <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten und prüfen Sie, dass <strong>Ticket lesen</strong>, <strong>Zu Ticket kommentieren</strong> und <strong>Ticket verschieben</strong> eingeschaltet sind.",
+      "Der Agent kann außerdem Dokumente im Projekt speichern und die Prüfungen und Checklistenschritte des Tickets abhaken. Ein von ihm gespeichertes Dokument finden Sie sofort über die Wörter darin. Die Suche nach Bedeutung findet es, nachdem eine Person es das nächste Mal gespeichert hat."
     ]
   },
   "ticketMachine": {

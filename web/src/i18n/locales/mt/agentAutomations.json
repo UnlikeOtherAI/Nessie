@@ -255,7 +255,8 @@
       "Biex tibda biss b’mod manwali, agħżel <strong>Biss meta nikkonferma Mexxi issa</strong>. Imbagħad iftaħ il-biljett, agħżel <strong>Mexxi issa</strong> ħdejn ir-regola u ikkonferma b’<strong>Ibda dan il-biljett</strong>.",
       "Għal aġent privat tagħżel <strong>Proġett tax-xogħol</strong>, u x-xogħol jibda biss meta persuna tassenjalu biljett.",
       "Kolonna użata minn regola turi tikketta <strong>Workflow tal-aġent</strong>. Ara <boards>issettjar ta’ workflow mal-Maniġer tal-Proġett</boards>.",
-      "L-aġent jeħtieġ għodod tal-biljetti biex jaħdem fuq il-biljett, u huma mitfija sakemm ikunu mogħtija. Iftaħ l-<strong>Avvanzat</strong> → <strong>Aċċess</strong> tiegħu u iċċekkja li <strong>Aqra biljett</strong>, <strong>Ikkummenta fuq il-biljett</strong> u <strong>Ċaqlaq il-biljett</strong> huma mixgħula."
+      "L-aġent jeħtieġ għodod tal-biljetti biex jaħdem fuq il-biljett, u huma mitfija sakemm ikunu mogħtija. Iftaħ l-<strong>Avvanzat</strong> → <strong>Aċċess</strong> tiegħu u iċċekkja li <strong>Aqra biljett</strong>, <strong>Ikkummenta fuq il-biljett</strong> u <strong>Ċaqlaq il-biljett</strong> huma mixgħula.",
+      "L-aġent jista’ wkoll jissejvja dokumenti fil-proġett, u jimmarka l-verifiki u l-passi taċ-checklist tal-biljett. Dokument li jkun issejvja ssibu minnufih bil-kliem li fih. It-tiftix skont it-tifsira jsibu wara li persuna terġa’ tissejvjah."
     ]
   },
   "ticketMachine": {

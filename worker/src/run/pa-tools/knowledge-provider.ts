@@ -7,6 +7,7 @@ import {
 } from '@nessie/knowledge'
 import {
   KNOWLEDGE_EMBED_TOPIC,
+  TICKET_WORK_PURPOSE,
   type KnowledgeInferenceOrigin,
 } from '@nessie/schemas'
 import { documentTriggerOnPagePublished, documentTriggerOnVersionCreated } from '@nessie/team-admin'
@@ -84,6 +85,9 @@ export const createWorkerKnowledgeProvider = (
       if (event.inferenceOrigin === null) return
       const origin = event.inferenceOrigin ?? buildWorkerKnowledgeOrigin(context)
       if (!origin) {
+        // Ticket work has no person whose embedding this could be. The document
+        // is saved and found by its words; a person's next save embeds it.
+        if (context.actorContext.actionContext.purpose === TICKET_WORK_PURPOSE) return
         throw new Error(
           'KNOWLEDGE_INFERENCE_ORIGIN_REQUIRED: '
           + 'agent knowledge indexing requires an originating user and team',

@@ -255,7 +255,8 @@
       "Da pokrenete rad samo ručno, izaberite <strong>Samo kad ja potvrdim Pokreni sada</strong>. Zatim otvorite zadatak, pritisnite <strong>Pokreni sada</strong> pored pravila i potvrdite s <strong>Pokreni ovaj zadatak</strong>.",
       "Za privatnog agenta birate <strong>Radni projekt</strong>, a rad počinje tek kad mu osoba dodijeli zadatak.",
       "Stupac koji koristi pravilo prikazuje oznaku <strong>Tijek rada agenta</strong>. Pogledajte <boards>postavljanje tijeka rada s Project Managerom</boards>.",
-      "Agent treba alate za zadatke da bi radio na zadatku, a oni su isključeni dok ih ne dodijelite. Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> i provjerite jesu li uključeni <strong>Read Ticket</strong>, <strong>Komentiraj zadatak</strong> i <strong>Premjesti zadatak</strong>."
+      "Agent treba alate za zadatke da bi radio na zadatku, a oni su isključeni dok ih ne dodijelite. Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> i provjerite jesu li uključeni <strong>Read Ticket</strong>, <strong>Komentiraj zadatak</strong> i <strong>Premjesti zadatak</strong>.",
+      "Agent može i spremati dokumente u projektu te označavati provjere i korake popisa provjere na zadatku. Dokument koji je spremio odmah možete pronaći po riječima u njemu. Pretraživanje po značenju pronalazi ga nakon što ga osoba sljedeći put spremi."
     ]
   },
   "ticketMachine": {

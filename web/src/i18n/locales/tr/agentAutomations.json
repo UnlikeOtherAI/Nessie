@@ -255,7 +255,8 @@
       "Yalnızca elle başlatmak için <strong>Yalnızca Şimdi çalıştır’ı onayladığımda</strong> seçeneğini seçin. Sonra görevi açın, kuralın yanındaki <strong>Şimdi çalıştır</strong>’a basın ve <strong>Bu görevi başlat</strong> ile onaylayın.",
       "Özel bir ajan için bir <strong>İş projesi</strong> seçersiniz ve iş, yalnızca bir kişi ajanı bir göreve atadığında başlar.",
       "Bir kural tarafından kullanılan bir sütun, <strong>Ajan iş akışı</strong> rozeti gösterir. Bkz. <boards>Project Manager ile bir iş akışı kurma</boards>.",
-      "Ajanın bir görev üzerinde çalışabilmesi için görev araçlarına ihtiyacı vardır ve bunlar verilene kadar kapalıdır. Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünü açın ve <strong>Görevi oku</strong>, <strong>Göreve yorum yap</strong> ve <strong>Görevi taşı</strong> seçeneklerinin açık olduğunu kontrol edin."
+      "Ajanın bir görev üzerinde çalışabilmesi için görev araçlarına ihtiyacı vardır ve bunlar verilene kadar kapalıdır. Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünü açın ve <strong>Görevi oku</strong>, <strong>Göreve yorum yap</strong> ve <strong>Görevi taşı</strong> seçeneklerinin açık olduğunu kontrol edin.",
+      "Ajan ayrıca projede belge kaydedebilir, görevin kontrollerini ve kontrol listesi adımlarını işaretleyebilir. Kaydettiği bir belgeyi içindeki sözcüklerle hemen bulabilirsiniz. Anlama göre arama, belgeyi bir kişi bir sonraki kez kaydettikten sonra bulur."
     ]
   },
   "ticketMachine": {

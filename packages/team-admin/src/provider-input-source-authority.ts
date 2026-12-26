@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { authorizePublishedPlatformSkillVersion, canReadKnowledgePageVersion, canReadSpace,
-  readNativeKnowledgeSpace, loadSpaceViewer } from '@nessie/knowledge'
+  knowledgeVersionBodyHolds, readNativeKnowledgeSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { hashJsonValue, partitionByDisclosure, resolveDisclosureViewer, resolveLiveEntitlementDecision,
   resolveRoomSharedMessages, viewerSatisfiesBasis, liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
 import { type AuthorizedActionContext, type GoalOwner, type PersonalInferenceInputAuthority,
@@ -112,7 +112,7 @@ export const providerInputSourceReceiptsAreAuthorized = async (prisma: PrismaCli
             === source.sourceChannelId)))) return false
       if (!row || !space || row.page.deletedAt || !canReadSpace(space, spaceViewer)
         || String(row.versionNumber) !== source.version
-        || (row.sourceContentHash ?? hashJsonValue(row.body)) !== source.hash
+        || !knowledgeVersionBodyHolds(row, source)
         || row.disclosureSources.some(privateSource => (privateSource.sourceAuthorUserId === null
           || !permittedAuthors.includes(privateSource.sourceAuthorUserId)))
         || !canReadKnowledgePageVersion(row, viewer)) return false

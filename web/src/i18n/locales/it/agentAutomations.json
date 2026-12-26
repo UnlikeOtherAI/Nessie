@@ -255,7 +255,8 @@
       "Per avviarlo solo a mano, scegli <strong>Solo quando confermo «Esegui ora»</strong>. Poi apri il ticket, scegli <strong>Esegui ora</strong> accanto alla regola e conferma con <strong>Avvia questo ticket</strong>.",
       "Per un agente privato scegli un <strong>Progetto di lavoro</strong>, e il lavoro parte solo quando una persona assegna l’agente a un ticket.",
       "Una colonna usata da una regola mostra un badge <strong>Flusso di lavoro agente</strong>. Vedi <boards>configurare un flusso di lavoro con il Project Manager</boards>.",
-      "L’agente ha bisogno degli strumenti per i ticket per lavorare sul ticket, e sono disattivati finché non vengono concessi. Apri le sue <strong>Avanzate</strong> → <strong>Accesso</strong> e controlla che <strong>Leggi ticket</strong>, <strong>Commenta ticket</strong> e <strong>Sposta ticket</strong> siano attivi."
+      "L’agente ha bisogno degli strumenti per i ticket per lavorare sul ticket, e sono disattivati finché non vengono concessi. Apri le sue <strong>Avanzate</strong> → <strong>Accesso</strong> e controlla che <strong>Leggi ticket</strong>, <strong>Commenta ticket</strong> e <strong>Sposta ticket</strong> siano attivi.",
+      "L’agente può anche salvare documenti nel progetto e spuntare le verifiche e i passaggi della lista di controllo del ticket. Un documento che ha salvato si trova subito con le parole che contiene. La ricerca per significato lo trova dopo che una persona lo salva di nuovo."
     ]
   },
   "ticketMachine": {

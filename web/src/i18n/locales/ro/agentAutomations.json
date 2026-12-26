@@ -255,7 +255,8 @@
       "Ca să porniți lucrul doar manual, alegeți <strong>Doar când confirm Rulează acum</strong>. Apoi deschideți tichetul, alegeți <strong>Rulează acum</strong> lângă regulă și confirmați cu <strong>Pornește acest tichet</strong>.",
       "Pentru un agent privat alegeți un <strong>Proiect de lucru</strong>, iar lucrul începe doar când o persoană atribuie agentul unui tichet.",
       "O coloană folosită de o regulă afișează o insignă <strong>Fluxul de lucru al agentului</strong>. Vedeți <boards>configurarea unui flux de lucru cu Project Manager</boards>.",
-      "Agentul are nevoie de uneltele pentru tichete ca să lucreze la tichet, iar acestea sunt dezactivate până când li se acordă accesul. Deschideți <strong>Avansat</strong> → <strong>Acces</strong> și verificați că <strong>Citește tichetul</strong>, <strong>Comentează tichetul</strong> și <strong>Mută tichetul</strong> sunt activate."
+      "Agentul are nevoie de uneltele pentru tichete ca să lucreze la tichet, iar acestea sunt dezactivate până când li se acordă accesul. Deschideți <strong>Avansat</strong> → <strong>Acces</strong> și verificați că <strong>Citește tichetul</strong>, <strong>Comentează tichetul</strong> și <strong>Mută tichetul</strong> sunt activate.",
+      "Agentul poate și să salveze documente în proiect și să bifeze verificările și pașii listei de verificare ale tichetului. Un document salvat de el se găsește imediat după cuvintele din el. Căutarea după sens îl găsește după ce o persoană îl salvează data următoare."
     ]
   },
   "ticketMachine": {

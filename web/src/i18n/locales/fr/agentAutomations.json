@@ -255,7 +255,8 @@
       "Pour démarrer uniquement à la main, choisissez <strong>Uniquement après ma confirmation de « Exécuter »</strong>. Ouvrez ensuite le ticket, choisissez <strong>Exécuter maintenant</strong> à côté de la règle et confirmez avec <strong>Démarrer ce ticket</strong>.",
       "Pour un agent privé, vous choisissez un <strong>Projet de travail</strong>, et le travail ne démarre que lorsqu’une personne attribue l’agent à un ticket.",
       "Une colonne utilisée par une règle affiche un badge <strong>Flux de travail d’agent</strong>. Voir <boards>configurer un flux de travail avec le chef de projet</boards>.",
-      "L’agent a besoin des outils de ticket pour travailler sur le ticket, et ils sont désactivés tant que vous ne les accordez pas. Ouvrez sa page <strong>Avancé</strong> → <strong>Accès</strong> et vérifiez que <strong>Lire le ticket</strong>, <strong>Commenter le ticket</strong> et <strong>Déplacer le ticket</strong> sont activés."
+      "L’agent a besoin des outils de ticket pour travailler sur le ticket, et ils sont désactivés tant que vous ne les accordez pas. Ouvrez sa page <strong>Avancé</strong> → <strong>Accès</strong> et vérifiez que <strong>Lire le ticket</strong>, <strong>Commenter le ticket</strong> et <strong>Déplacer le ticket</strong> sont activés.",
+      "L’agent peut aussi enregistrer des documents dans le projet et cocher les vérifications et les étapes de la liste de contrôle du ticket. Un document qu’il a enregistré se trouve tout de suite par les mots qu’il contient. La recherche par le sens le trouve une fois qu’une personne l’a enregistré à son tour."
     ]
   },
   "ticketMachine": {

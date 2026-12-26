@@ -255,7 +255,8 @@
       "Lai sāktu tikai pats ar roku, izvēlieties <strong>Tikai tad, kad apstiprinu Palaist tagad</strong>. Pēc tam atveriet uzdevumu, nospiediet <strong>Palaist tagad</strong> blakus noteikumam un apstiprinājiet ar <strong>Sākt šo uzdevumu</strong>.",
       "Privātam aģentam izvēlaties <strong>Darba projekts</strong>, un darbs sākas tikai tad, kad persona piešķir aģentam uzdevumu.",
       "Kolonnai, ko izmanto noteikums, parādās zīme <strong>Aģenta darbplūsma</strong>. Skatiet <boards>darbplūsmas iestatīšanu ar Projektu vadītāju</boards>.",
-      "Aģentam uzdevuma darbam nepieciešami uzdevumu rīki, un tie ir izslēgti, kamēr nav piešķirti. Atveriet tā <strong>Papildu</strong> → <strong>Piekļuve</strong> un pārbaudiet, vai ieslēgti <strong>Lasīt uzdevumu</strong>, <strong>Komentēt uzdevumu</strong> un <strong>Pārvietot uzdevumu</strong>."
+      "Aģentam uzdevuma darbam nepieciešami uzdevumu rīki, un tie ir izslēgti, kamēr nav piešķirti. Atveriet tā <strong>Papildu</strong> → <strong>Piekļuve</strong> un pārbaudiet, vai ieslēgti <strong>Lasīt uzdevumu</strong>, <strong>Komentēt uzdevumu</strong> un <strong>Pārvietot uzdevumu</strong>.",
+      "Aģents var arī saglabāt dokumentus projektā un atzīmēt uzdevuma pārbaudes un kontrolsaraksta soļus. Viņa saglabātu dokumentu uzreiz varat atrast pēc tajā esošajiem vārdiem. Meklēšana pēc nozīmes to atrod pēc tam, kad to nākamreiz saglabā cilvēks."
     ]
   },
   "ticketMachine": {

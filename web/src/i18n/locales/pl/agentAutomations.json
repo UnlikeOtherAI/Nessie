@@ -255,7 +255,8 @@
       "Aby zacząć tylko ręcznie, wybierz <strong>Tylko gdy potwierdzę Uruchom teraz</strong>. Potem otwórz zgłoszenie, wybierz <strong>Uruchom teraz</strong> obok reguły i potwierdź przyciskiem <strong>Rozpocznij to zgłoszenie</strong>.",
       "Dla prywatnego agenta wybierasz <strong>Projekt pracy</strong>, a praca zaczyna się dopiero, gdy osoba przypisze agenta do zgłoszenia.",
       "Kolumna używana przez regułę pokazuje odznakę <strong>Przepływ pracy agenta</strong>. Zobacz <boards>konfigurowanie przepływu pracy z Menedżerem projektu</boards>.",
-      "Agent potrzebuje narzędzi do zgłoszeń, aby nad nim pracować. Są wyłączone, dopóki ich nie przyznasz. Otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta i sprawdź, czy <strong>Read Ticket</strong>, <strong>Komentowanie zgłoszenia</strong> i <strong>Przeniesienie zgłoszenia</strong> są włączone."
+      "Agent potrzebuje narzędzi do zgłoszeń, aby nad nim pracować. Są wyłączone, dopóki ich nie przyznasz. Otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta i sprawdź, czy <strong>Read Ticket</strong>, <strong>Komentowanie zgłoszenia</strong> i <strong>Przeniesienie zgłoszenia</strong> są włączone.",
+      "Agent może też zapisywać dokumenty w projekcie oraz zaznaczać sprawdzenia i kroki listy kontrolnej zgłoszenia. Zapisany przez niego dokument od razu znajdziesz po słowach, które zawiera. Wyszukiwanie według znaczenia znajdzie go, gdy następnym razem zapisze go człowiek."
     ]
   },
   "ticketMachine": {

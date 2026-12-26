@@ -255,7 +255,8 @@
       "Til að ræsa aðeins handvirkt, veldu <strong>Aðeins þegar ég staðfesti Keyra núna</strong>. Opnaðu síðan verkmiðann, veldu <strong>Keyra núna</strong> við hliðina á reglunni og staðfestu með <strong>Hefja þennan verkmiða</strong>.",
       "Fyrir einkabundinn umboðsmann velurðu <strong>Vinnuverkefni</strong>, og vinna hefst aðeins þegar einhver úthlutar umboðsmanninum verkmiða.",
       "Dálkur sem regla notar sýnir merkið <strong>Vinnuflæði umboðsmanns</strong>. Sjá <boards>uppsetningu vinnuflæðis með Verkefnastjóra</boards>.",
-      "Umboðsmaðurinn þarf verkfæri fyrir verkmiða til að vinna í þeim, og þau eru slökkt þar til þau eru veitt. Opnaðu <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hans og athugaðu að <strong>Lesa verkmiða</strong>, <strong>Skrifa athugasemd við verkmiða</strong> og <strong>Færa verkmiða</strong> séu kveikt."
+      "Umboðsmaðurinn þarf verkfæri fyrir verkmiða til að vinna í þeim, og þau eru slökkt þar til þau eru veitt. Opnaðu <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hans og athugaðu að <strong>Lesa verkmiða</strong>, <strong>Skrifa athugasemd við verkmiða</strong> og <strong>Færa verkmiða</strong> séu kveikt.",
+      "Umboðsmaðurinn getur líka vistað skjöl í verkefninu og hakað við staðfestingar og skref í gátlista verkmiðans. Skjal sem hann vistaði finnst strax eftir orðunum í því. Leit eftir merkingu finnur það eftir að manneskja vistar það næst."
     ]
   },
   "ticketMachine": {

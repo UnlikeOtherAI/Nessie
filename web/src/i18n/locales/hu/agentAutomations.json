@@ -255,7 +255,8 @@
       "Ha csak kézzel szeretné indítani, válassza a <strong>Csak akkor, ha megerősítem a Futtatás most gombot</strong> lehetőséget. Ezután nyissa meg a jegyet, válassza a szabály melletti <strong>Futtatás most</strong> gombot, és erősítse meg a <strong>Jegy indítása</strong> gombbal.",
       "Privát ügynöknél válasszon egy <strong>Munkaprojektet</strong>. A munka csak akkor indul el, ha valaki hozzárendeli az ügynököt egy jegyhez.",
       "Egy szabály által használt oszlop <strong>Ügynöki munkafolyamat</strong> jelvényt mutat. Lásd: <boards>munkafolyamat beállítása a Projektvezetővel</boards>.",
-      "Az ügynöknek jegyeszközökre van szüksége ahhoz, hogy dolgozzon a jegyen, és ezek addig ki vannak kapcsolva, amíg nem engedélyezik. Nyissa meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> részt, és ellenőrizze, hogy a <strong>Jegy olvasása</strong>, a <strong>Megjegyzés fűzése a jegyhez</strong> és a <strong>Jegy áthelyezése</strong> kapcsolók be legyenek kapcsolva."
+      "Az ügynöknek jegyeszközökre van szüksége ahhoz, hogy dolgozzon a jegyen, és ezek addig ki vannak kapcsolva, amíg nem engedélyezik. Nyissa meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> részt, és ellenőrizze, hogy a <strong>Jegy olvasása</strong>, a <strong>Megjegyzés fűzése a jegyhez</strong> és a <strong>Jegy áthelyezése</strong> kapcsolók be legyenek kapcsolva.",
+      "Az ügynök dokumentumokat is menthet a projektben, és kipipálhatja a jegy ellenőrzéseit és az ellenőrzőlista lépéseit. Az általa mentett dokumentumot a benne lévő szavak alapján azonnal megtalálhatja. A jelentés szerinti keresés azután találja meg, hogy legközelebb egy ember is elmenti."
     ]
   },
   "ticketMachine": {
