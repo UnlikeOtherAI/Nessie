@@ -67,7 +67,13 @@ const buildFakePrisma = (
   const matchesGrantWhere = (grant: GrantFixture, where: any): boolean => {
     if (where.id && grant.id !== where.id) return false
     if (where.toolId && grant.toolId !== where.toolId) return false
-    if (where.agentId !== undefined && (grant.agentId ?? null) !== where.agentId) return false
+    if (where.agentId !== undefined) {
+      if (where.agentId && typeof where.agentId === 'object' && 'not' in where.agentId) {
+        if ((grant.agentId ?? null) === where.agentId.not) return false
+      } else if ((grant.agentId ?? null) !== where.agentId) {
+        return false
+      }
+    }
     if (where.agent) {
       if (!grant.agentId) return false
       if (where.agent.organizationId && grant.agentOrganizationId !== where.agent.organizationId) return false
