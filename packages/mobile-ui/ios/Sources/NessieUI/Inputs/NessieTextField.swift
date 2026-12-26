@@ -30,6 +30,19 @@ struct NessieFieldChrome: ViewModifier {
   }
 }
 
+/// A field that is switched off, for example while its text is being saved, also stops being the one in use.
+/// The system only closes the keyboard: the field would keep its focus ring, and a tap would not open the keyboard.
+struct NessieFieldLeavesWhenDisabled: ViewModifier {
+  @Environment(\.isEnabled) private var isEnabled
+  let focused: FocusState<Bool>.Binding
+
+  func body(content: Content) -> some View {
+    content.onChange(of: isEnabled) { _, enabled in
+      if !enabled { focused.wrappedValue = false }
+    }
+  }
+}
+
 /// A label above a control, with help below it or the error that replaces the help.
 /// Every labelled control in a form sits in one of these.
 public struct NessieFormField<Content: View>: View {
@@ -122,6 +135,7 @@ public struct NessieTextField: View {
       }
     }
     .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
+    .modifier(NessieFieldLeavesWhenDisabled(focused: $focused))
     .nessieSectionInset()
   }
 
@@ -168,6 +182,7 @@ public struct NessieTextArea: View {
       .nessieText(.body, .ink)
       .padding(.vertical, NessieSpace.s12)
       .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
+      .modifier(NessieFieldLeavesWhenDisabled(focused: $focused))
       .nessieSectionInset()
   }
 }
