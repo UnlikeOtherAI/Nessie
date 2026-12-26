@@ -843,7 +843,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Your Google mail, calendar, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately.",
+        "about": "Your Google mail, calendar, contacts, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately.",
         "community": "The community Gmail app is also in All apps. You do not need it for a Google account connected here.",
         "company": "A shared inbox connects as a shared mailbox in Company connections.",
         "project": "Not offered: a Google account belongs to one person and is used only when they ask.",
