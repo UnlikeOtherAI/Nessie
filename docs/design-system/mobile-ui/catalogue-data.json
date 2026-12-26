@@ -605,7 +605,7 @@
       "compose": "NessieCalendarGrid",
       "reactNative": "NessieCalendarGrid",
       "family": "lists",
-      "status": "proposed",
+      "status": "approved",
       "use": "Aligns selectable events, working hours and availability across calendar lanes. An event with a title says it on its block where there is room.",
       "note": null,
       "page": "charts",
@@ -716,8 +716,15 @@
           ]
         }
       ],
-      "approvedVisualHash": null,
+      "approvedVisualHash": "36de51dd127e8012",
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Status changed",
+          "sourceHash": "68e99ca1c84b7ace",
+          "visualHash": "36de51dd127e8012",
+          "note": "proposed -> approved"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -858,7 +865,7 @@
       "compose": "NessieDayGrid",
       "reactNative": "NessieDayGrid",
       "family": "lists",
-      "status": "proposed",
+      "status": "approved",
       "use": "Days in rows of a week: one week to choose a day from, or a month to look over.",
       "note": null,
       "page": "charts",
@@ -902,8 +909,15 @@
           ]
         }
       ],
-      "approvedVisualHash": null,
+      "approvedVisualHash": "9ff13ace0809ac08",
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Status changed",
+          "sourceHash": "6b4b59c0aab5dc20",
+          "visualHash": "9ff13ace0809ac08",
+          "note": "proposed -> approved"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -24930,10 +24944,13 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarConnections.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventExtras.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarEventPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarManagement.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarMeeting.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarMinePage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarPlanned.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarResourcePage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarSetUpPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarShiftsPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/ApprovalGmail.kt",
@@ -25191,7 +25208,7 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 476,
+      "usageCount": 479,
       "sourceHash": "bb02c46e6f02e1ce",
       "visualHash": "6ec740debd779b14",
       "recentCommits": [
