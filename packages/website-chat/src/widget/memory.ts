@@ -62,6 +62,8 @@ export type MemoryStore = {
   save(patch: Partial<Memory>): Memory
   /** Forgets the conversation and keeps the visitor and the form's answers. */
   clearConversation(): Memory
+  /** Replaces the visitor id after this browser can no longer prove ownership of the old one. */
+  resetVisitor(): Memory
 }
 
 export const createMemory = (storage: Storage | false, key: string): MemoryStore => {
@@ -96,5 +98,6 @@ export const createMemory = (storage: Storage | false, key: string): MemoryStore
     read,
     save: (patch) => write({ ...read(), ...patch }),
     clearConversation: () => write({ ...read(), conversationId: null, visitorToken: null }),
+    resetVisitor: () => write({ ...read(), visitorId: randomId(), conversationId: null, visitorToken: null }),
   }
 }

@@ -282,8 +282,19 @@ dbTest('a first message becomes a visitor, a contact, a stream, a conversation, 
     organizationId: f.organizationId, teamId: f.teamId, provider: 'deepcrm', connectionRef: 'deepcrm:test',
   } })
 
-  // A start proves nothing about who sent it, so a later one with the same visitor id never points
-  // the contact, or the CRM capture, at another email.
+  // While a conversation is open, an unauthenticated caller knowing visitorId
+  // cannot overwrite the visitor's tokenHash or hijack the active conversation.
+  const hijack = await f.start({ visitorId, name: 'Hijacker', email: 'hijack@elsewhere.test' })
+  assert.equal(hijack.response.statusCode, 401)
+  assert.equal(hijack.response.json().error.code, 'VISITOR_TOKEN_INVALID')
+  const intact = await f.prisma.commsWebsiteChatVisitor.findUniqueOrThrow({ where: { id: visitor.id } })
+  assert.equal(intact.tokenHash, visitor.tokenHash)
+  assert.deepEqual([intact.name, intact.email], ['Jana Nová', 'jana.nova@example.test'])
+
+  // Once the open conversation ends, a returning start proves nothing about who
+  // sent it, so a later one with the same visitor id still never points the
+  // contact, or the CRM capture, at another email.
+  await f.prisma.commsConversation.update({ where: { id: conversation.conversationId }, data: { state: 'resolved' } })
   const later = await f.start({ visitorId, name: 'Jana', email: 'someone@elsewhere.test' })
   assert.equal(await reviews(), 1, 'with a CRM, the message is reviewed')
   assert.equal(later.response.statusCode, 201)

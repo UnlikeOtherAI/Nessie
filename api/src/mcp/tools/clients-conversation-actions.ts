@@ -3,6 +3,7 @@ import {
   CommsConversationTicketsSchema, CommsSenderRequestSchema, CommsTicketDraftInputSchema,
   CreateCommsConversationTicketSchema, SupportReportSchema,
 } from '@nessie/schemas'
+import { canUseTeamSection } from '@nessie/db'
 import { z } from 'zod'
 
 import { approvalVisibilityWhere } from '../../services/approval-visibility.js'
@@ -121,6 +122,9 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     inputSchema: { conversationId: ConversationIdSchema },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
+      if (!await canUseTeamSection(context.prisma, context.actorContext, 'projects')) {
+        return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to Projects in the selected team.' }
+      }
       return clientsCall(async () => CommsConversationTicketsSchema.parse(
         await listConversationTickets(context.prisma, context.actorContext, input.conversationId as string),
       ))
@@ -137,6 +141,9 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     inputSchema: SupportReportSchema.shape,
     run: async (context, input) => {
       requireScopes(context.scopes, 'clients_read', 'clients_write', 'boards_read', 'boards_write')
+      if (!await canUseTeamSection(context.prisma, context.actorContext, 'projects')) {
+        return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to Projects in the selected team.' }
+      }
       const tickets = context.clients?.tickets
       const origin = context.taskEventOrigin
       if (!tickets || origin?.kind !== 'token') return CLIENTS_UNAVAILABLE
@@ -156,6 +163,9 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     inputSchema: { conversationId: ConversationIdSchema, ...CommsTicketDraftInputSchema.shape },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
+      if (!await canUseTeamSection(context.prisma, context.actorContext, 'projects')) {
+        return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to Projects in the selected team.' }
+      }
       const tickets = context.clients?.tickets
       if (!tickets) return CLIENTS_UNAVAILABLE
       const { conversationId, ...body } = input
@@ -174,6 +184,9 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     inputSchema: { conversationId: ConversationIdSchema, ...CreateCommsConversationTicketSchema.shape },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
+      if (!await canUseTeamSection(context.prisma, context.actorContext, 'projects')) {
+        return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to Projects in the selected team.' }
+      }
       const tickets = context.clients?.tickets
       if (!tickets) return CLIENTS_UNAVAILABLE
       const { conversationId, ...body } = input

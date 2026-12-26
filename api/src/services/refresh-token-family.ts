@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
+import { revokeAuthSessionRow } from './auth-session-registry.js'
 import {
   deriveRefreshTokenSuccessor,
   hashRefreshToken,
@@ -91,11 +92,15 @@ export const revokeRefreshFamily = async (
   prisma: PrismaClient,
   familyId: string,
   beforeRevoke?: BeforeRefreshFamilyRevocation,
+  session?: { sessionId: string; userId: string },
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     await lockRefreshFamily(tx, familyId)
     await beforeRevoke?.(tx, familyId)
     await revokeRefreshFamilyRows(tx, familyId, new Date())
+    if (session && tx.authSession) {
+      await revokeAuthSessionRow(tx, session)
+    }
   }, AUTH_LOCK_TRANSACTION_OPTIONS)
 }
 

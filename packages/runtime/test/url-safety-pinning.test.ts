@@ -11,6 +11,7 @@ import {
   pinnedFetch,
   safeFetch,
   UrlSafetyError,
+  validatePublicHostname,
 } from '../src/url-safety.js'
 
 // A loopback origin stands in for "an internal address a rebinding attack would
@@ -299,5 +300,56 @@ describe('safeFetch', () => {
       { fetchImpl, resolveHost: publicResolve },
     )
     assert.equal(seenRedirectMode, 'manual')
+  })
+
+  it('blocks non-public IPv6 tunneling/NAT64/non-canonical literals and trailing-dot internal FQDNs', async () => {
+    const blockedHosts = [
+      '64:ff9b::a9fe:a9fe',
+      '64:ff9b:1::10.0.0.1',
+      '2002:7f00:1::',
+      '2001::1',
+      '0:0:0:0:0:0:0:1',
+      '0:0:0:0:0:ffff:7f00:1',
+      '::127.0.0.1',
+      'fe80::1%eth0',
+      '100::1',
+      'fec0::1',
+      'ff02::1',
+      'localhost.',
+      'sub.localhost.',
+      'metadata.google.internal.',
+      'printer.local.',
+    ]
+    for (const host of blockedHosts) {
+      assert.throws(() => validatePublicHostname(host), UrlSafetyError, host)
+    }
+    assert.equal(validatePublicHostname('2606:4700:4700::1111'), '2606:4700:4700::1111')
+    assert.equal(validatePublicHostname('2001:4860:4860::8888'), '2001:4860:4860::8888')
+
+    await assert.rejects(
+      assertSafeUrlPinned('https://rebind.test/x', { resolveHost: async () => ['64:ff9b::a9fe:a9fe'] }),
+      UrlSafetyError,
+    )
+    const { dialled, fetchImpl } = recordingTransport((url) =>
+      url.pathname === '/start'
+        ? { status: 302, location: 'http://[64:ff9b::a9fe:a9fe]/latest/meta-data' }
+        : { status: 200, body: 'unreachable' },
+    )
+    await assert.rejects(
+      safeFetch('http://public.test/start', {}, { fetchImpl, resolveHost: publicResolve }),
+      UrlSafetyError,
+    )
+    assert.deepEqual(dialled, ['http://public.test/start'])
+
+    const trailingDotRedirect = recordingTransport((url) =>
+      url.pathname === '/start'
+        ? { status: 302, location: 'http://localhost./secret' }
+        : { status: 200, body: 'unreachable' },
+    )
+    await assert.rejects(
+      safeFetch('http://public.test/start', {}, { fetchImpl: trailingDotRedirect.fetchImpl, resolveHost: publicResolve }),
+      UrlSafetyError,
+    )
+    assert.deepEqual(trailingDotRedirect.dialled, ['http://public.test/start'])
   })
 })

@@ -13,6 +13,7 @@ import type { DeepTestServiceDeps, ResolvedDeepTestContext } from '../src/servic
 import {
   isStandingFinding, mapFindingDetail, mapJobToReview, mapJobTrackToPart, mapReviewState,
 } from '../src/services/deeptest-mapper.js'
+import { WEBSOCKET_QUERY_TOKEN_ROUTES } from '../src/services/request-admission.js'
 import { adoptMatchingInvestigations } from '../src/services/deeptest-review-sync.js'
 
 const ORG_ID = '00000000-0000-4000-8000-000000000001'
@@ -46,25 +47,25 @@ test('a paused review says so and is never mistaken for one that needs somebody'
   assert.equal(mapReviewState('blocked'), 'stuck')
 })
 
-const finding = (over: Partial<DeepTestFindingRow> = {}): DeepTestFindingRow => ({
+const findingRow = (over: Partial<DeepTestFindingRow> = {}): DeepTestFindingRow => ({
   id: 'find-1', investigation_id: 'inv-sec', title: 'Mutation without ownership check', statement: 'Any caller can remove an order.',
   severity: 'high', classification: 'supported', status: 'validated', created_at: '2026-12-26T10:00:00.000+00:00', ...over,
 })
 
 test('a finding says when to fix it, how sure DeepTest is and what the second reviewer said', () => {
-  const plain = mapFindingDetail(finding(), null)
+  const plain = mapFindingDetail(findingRow(), null)
   assert.equal(plain.fixBy, '2027-01-02T10:00:00.000Z', 'a High finding is due in 7 days')
-  assert.equal(mapFindingDetail(finding({ severity: 'critical' }), null).fixBy, '2026-12-28T10:00:00.000Z')
+  assert.equal(mapFindingDetail(findingRow({ severity: 'critical' }), null).fixBy, '2026-12-28T10:00:00.000Z')
   assert.deepEqual([plain.confidence, plain.impact, plain.fix, plain.secondOpinion], ['confirmed', [], [], { state: 'none' }])
 
-  assert.equal(mapFindingDetail(finding({ status: 'proposed' }), null).confidence, 'likely', 'a second reviewer has yet to rule')
-  assert.equal(mapFindingDetail(finding({ classification: 'potential' }), null).confidence, 'likely')
-  assert.equal(mapFindingDetail(finding({ classification: 'insufficient_evidence' }), null).confidence, 'unchecked')
+  assert.equal(mapFindingDetail(findingRow({ status: 'proposed' }), null).confidence, 'likely', 'a second reviewer has yet to rule')
+  assert.equal(mapFindingDetail(findingRow({ classification: 'potential' }), null).confidence, 'likely')
+  assert.equal(mapFindingDetail(findingRow({ classification: 'insufficient_evidence' }), null).confidence, 'unchecked')
 
-  const upheld = mapFindingDetail(finding({ review: { verdict: 'uphold', rationale: 'No check on the route.' } }), null)
+  const upheld = mapFindingDetail(findingRow({ review: { verdict: 'uphold', rationale: 'No check on the route.' } }), null)
   assert.deepEqual(upheld.secondOpinion, { state: 'agreed', text: 'No check on the route.' })
   const review = { verdict: 'downgrade', rationale: 'Only staff reach it.' } as const
-  const lowered = mapFindingDetail(finding({ review, severity: 'medium', revisions: [
+  const lowered = mapFindingDetail(findingRow({ review, severity: 'medium', revisions: [
     { version: 1, reason: 'proposed', snapshot: { severity: 'high' } },
     { version: 2, reason: 'review:downgrade', snapshot: { severity: 'medium' } },
   ] }), null)
@@ -226,4 +227,8 @@ test('the engine\'s own event data stays on the server', { timeout: 15_000 }, as
     { op: 'track.event', job_id: 'job-1', track: 'security', event: { seq: 7, type: 'work_item.failed', data: { message: 'token ghs_secret' } } },
   ])
   assert.deepEqual(seen, [{ type: 'track.event', jobId: 'job-1', track: 'security', event: { seq: 7, type: 'work_item.failed' } }])
+})
+
+test('a browser may sign in to the stream the way it can, in its address', () => {
+  assert.ok(WEBSOCKET_QUERY_TOKEN_ROUTES.has('/api/v1/integrations/deeptest/projects/:projectId/ws'))
 })

@@ -137,6 +137,7 @@ export const createMailRuntimeActions = (
       inviteUid?: string
       response: 'accept' | 'tentative' | 'decline'
       folder?: string
+      allowImipSend?: boolean
     },
     readWeek: McpMailCalendarWeekReader | undefined,
     signal: AbortSignal,
@@ -174,7 +175,7 @@ export const createMailRuntimeActions = (
     let dispatchedVia: 'microsoft' | 'google' | 'imip' | null = await respondToMailCalendarEvent(
       deps.prisma, actor, serviceDeps, invite, GOOGLE_RESPONSE[input.response],
     )
-    if (!dispatchedVia && invite.organizer && account.source === 'mailbox' && account.canSend !== false) {
+    if (!dispatchedVia && input.allowImipSend !== false && invite.organizer && account.source === 'mailbox' && account.canSend !== false) {
       const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
       const safeUid = invite.uid.replace(/[\r\n]+/g, ' ')
       const safeSummary = invite.summary.replace(/[\r\n]+/g, ' ')
