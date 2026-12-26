@@ -488,17 +488,26 @@ export const createWsNotificationDelivery = (input: {
       })
 
       if (!shouldDeliver) continue
+      const isTeamDirectoryEvent = Boolean(
+        directory?.success && notification.scopes.length === 1 && notification.scopes[0]?.kind === 'team'
+        && replayEventId !== null && replayEventId > 0n,
+      )
       if (!await canReadUserEvent(connection, notification.message, input.entitlements,
-        notification.scopes.some(scope => scope?.kind === 'executor_session'))) continue
+        notification.scopes.some(scope => scope?.kind === 'executor_session'))) {
+        if (isTeamDirectoryEvent && !connection.directoryRecovering
+          && replayEventId! > (connection.directoryEventId ?? 0n)) {
+          connection.directoryEventId = replayEventId!
+        }
+        continue
+      }
 
       if (!await sessions.admits(connection) || !wsConnections.has(connection)) continue
-      if (directory?.success && notification.scopes.length === 1 && notification.scopes[0]?.kind === 'team'
-        && replayEventId !== null && replayEventId > 0n) {
+      if (isTeamDirectoryEvent) {
         if (connection.directoryRecovering) {
-          connection.directoryPending?.push({ eventId: replayEventId, message: notification.message })
+          connection.directoryPending?.push({ eventId: replayEventId!, message: notification.message })
           continue
         }
-        if (replayEventId > (connection.directoryEventId ?? 0n)) connection.directoryEventId = replayEventId
+        if (replayEventId! > (connection.directoryEventId ?? 0n)) connection.directoryEventId = replayEventId!
       }
       connection.send(notification.message)
     }

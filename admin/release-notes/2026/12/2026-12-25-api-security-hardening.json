@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Harden API authentication, tenant isolation, MCP connectors, webhooks, and egress validation",
+  "changes": [
+    "Enforce hook termination on authentication refusals, restrict query-string bearer tokens to explicit WebSocket upgrade routes, require verified website context on non-admin debug-login issuance, block reserved product subdomains from tenant CORS origins, verify team membership on host-address and slug-availability queries, normalize IPv4-mapped IPv6 rate-limit keys, and revoke session records on cookie-only logout.",
+    "Prevent cross-tenant role grants on global MCP tools, enforce live selected-team roster validation on DeepTest security projects and signer requests, extend supervised-member guards across MCP, voice, executor, approval, and agent core-document endpoints, block project guests from team Cloud Browser and cookie imports, and align team-section gates.",
+    "Lock down MCP catalog endpoint edits and global health writebacks, enforce missing OAuth scopes on mail and client MCP tools, require exact redirect_uri binding on MCP OAuth token exchange, and enforce host revocation and connection epochs on local-inference WebSockets.",
+    "Harden Trello, Jira, and Linear board-source webhooks, website chat visitor conversation admission, realtime directory event filtering, strict 128-bit IPv6 and trailing-dot FQDN egress validation, linear PEM secret scanning, bounded archive/DOCX/Sharp/OAuth parsing, canonical attachment dispositions, CSV formula neutralization, and RFC 5322 From display-name quoting."
+  ]
+}

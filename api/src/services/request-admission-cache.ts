@@ -1,5 +1,7 @@
 import type { AuthorizedActionContext, TeamSectionPolicy } from '@nessie/schemas'
 
+import { isGuestActor } from '../lib/guest-api-access.js'
+
 export type RequestAdmissionFacts = {
   readonly externalOrgId: string | null
   readonly isGuest: boolean
@@ -32,6 +34,11 @@ const bindingOf = (actor: AuthorizedActionContext): string => JSON.stringify([
  * `organizations`, `guest_setups`, and `team_section_rules`.
  *
  * Strictly bound to `(actor, organizationId, teamId)` and retired on `onResponse`.
+ *
+ * `isGuest` and `teamSectionPolicy` come from Nessie's own records. A guest who
+ * is one only by their live UnlikeOtherAI role may have no record yet, so the
+ * facts are never handed out for such a person: each reader asks as it would
+ * without them, and applies the live role itself.
  */
 export const attachRequestAdmissionFacts = (
   actor: AuthorizedActionContext,
@@ -45,7 +52,7 @@ export const requestAdmissionFactsOf = (
 ): RequestAdmissionFacts | undefined => {
   if (!actor) return undefined
   const entry = admissionFacts.get(actor)
-  if (!entry || entry.binding !== bindingOf(actor)) return undefined
+  if (!entry || entry.binding !== bindingOf(actor) || isGuestActor(actor)) return undefined
   return entry.facts
 }
 

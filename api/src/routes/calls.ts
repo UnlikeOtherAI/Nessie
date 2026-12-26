@@ -163,7 +163,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   // This is intentionally the only unauthenticated call route. The encrypted
   // Web Push payload carries its signed, expiring, single-use action token;
   // service workers cannot send the SPA's bearer token or refresh cookie.
-  app.post('/api/v1/messaging/calls/:callId/respond', async (request, reply) => {
+  app.post('/api/v1/messaging/calls/:callId/respond', { config: { public: true } }, async (request, reply) => {
     const body = parseInput(RespondToCallBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const { callId } = routeParams(request.params, 'callId')

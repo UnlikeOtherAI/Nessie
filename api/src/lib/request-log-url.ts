@@ -1,4 +1,7 @@
-const secretQueryKeys = new Set(['hub.verify_token', 'token', 'code', 'state', 'wsticket', 'dpop', 'access_token', 'key'])
+const secretQueryKeys = new Set([
+  'hub.verify_token', 'token', 'code', 'state', 'wsticket', 'dpop', 'access_token', 'key',
+  'receipt', 'sig', 'signature', 'api_key', 'x-amz-signature',
+])
 
 const namePattern = [...secretQueryKeys].map(key => key.replaceAll('.', '\\.')).join('|')
 const credentialQueryValue = new RegExp(`([?&](?:${namePattern})=)[^&#]*`, 'gi')
@@ -10,7 +13,7 @@ export const redactRequestLogUrl = (url: string): string =>
     .replace(/(\/api\/outbox\/open\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/^(\/(?:api\/shared-documents|shared)\/)[^/?#]+/i, '$1[REDACTED]')
     .replace(/(\/api\/(?:v1\/messaging\/)?devices\/)[^/?#]+/gi, '$1[REDACTED]')
-    .replace(/(\/api\/newsletter\/(?:c|assets|unsubscribe)\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/(\/api\/newsletter\/(?:o|c|assets|unsubscribe)\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/(\/api\/(?:newsletter\/subscribe|contact)\/confirm\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/([?&])([^?&#=]+)=/g, (field, separator: string, key: string) => {
       // The request parser decodes parameter names before looking up credentials.

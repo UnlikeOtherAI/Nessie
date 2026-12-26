@@ -33,7 +33,7 @@ test('request admission facts bind strictly to actor tenant and retire on respon
     localRole: 'owner',
     organizationId: UUID,
     teamId: UUID,
-    teamSectionPolicy: { allowAll: true, allowedSections: [] },
+    teamSectionPolicy: { defaults: ['admin'], overrides: {} },
     userId: UUID,
   })
   assert.equal(requestAdmissionFactsOf(actor)?.isGuest, false)
@@ -43,6 +43,31 @@ test('request admission facts bind strictly to actor tenant and retire on respon
   actor.tenant.teamId = parseTeamId(UUID)
   assert.equal(requestAdmissionFactsOf(actor)?.localRole, 'owner')
   retireRequestAdmissionFacts(actor)
+  assert.equal(requestAdmissionFactsOf(actor), undefined)
+})
+
+test('request admission facts are never used for a guest known only by their live role', () => {
+  const actor: AuthorizedActionContext = {
+    actor: { actorType: 'user', actorId: parseUserId(UUID), roles: ['member'] },
+    tenant: { organizationId: parseOrganizationId(UUID), teamId: parseTeamId(UUID) },
+    actionContext: {
+      requestId: randomUUID(),
+      sessionId: randomUUID(),
+      uoaIdentity: { organizationId: 'org_1', subject: 'user_1', teamId: 'team_1', tokenVersion: 1 },
+      uoaTeamRoles: { team_1: 'member' },
+    },
+  }
+  // Nessie has no guest record for this person, so its own policy is a full member's.
+  attachRequestAdmissionFacts(actor, {
+    externalOrgId: 'org_1',
+    isGuest: false,
+    organizationId: UUID,
+    teamId: UUID,
+    teamSectionPolicy: { defaults: ['projects', 'search', 'admin'], overrides: {} },
+    userId: UUID,
+  })
+  assert.equal(requestAdmissionFactsOf(actor)?.isGuest, false)
+  actor.actionContext.uoaTeamRoles = { team_1: 'guest' }
   assert.equal(requestAdmissionFactsOf(actor), undefined)
 })
 

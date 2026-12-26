@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  allowedTeamSections, configurableTeamSections, type AuthorizedActionContext,
+  allowedTeamSections, configurableTeamSections, isUoaGuestRole, type AuthorizedActionContext,
   type ConfigurableTeamSection, type TeamSectionPolicy,
 } from '@nessie/schemas'
 
@@ -35,27 +35,30 @@ export function buildTeamSectionPolicy(
 }
 
 export async function readTeamSectionPolicy(
-  prisma: SectionReader, teamId: string, subject?: string,
+  prisma: SectionReader, teamId: string, subject?: string, isGuest = false,
 ): Promise<TeamSectionPolicy> {
-  const [rules, guestCount] = await Promise.all([
+  const [rules, guestSetupCount] = await Promise.all([
     prisma.teamSectionRule.findMany({
       where: { teamId, subject: { in: subject ? ['', subject] : [''] } },
     }),
-    subject ? prisma.guestSetup.count({ where: { teamId, userId: subject } }) : 0,
+    !isGuest && subject ? prisma.guestSetup.count({ where: { teamId, userId: subject } }) : 0,
   ])
-  return buildTeamSectionPolicy(rules, guestCount > 0)
+  return buildTeamSectionPolicy(rules, isGuest || guestSetupCount > 0)
 }
 
 export async function memberCanUseTeamSection(
-  prisma: SectionReader, teamId: string, userId: string, section: ConfigurableTeamSection,
+  prisma: SectionReader, teamId: string, userId: string, section: ConfigurableTeamSection, isGuest = false,
 ) {
-  return allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId)).includes(section)
+  return allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId, isGuest)).includes(section)
 }
 
 export async function canUseTeamSection(
   prisma: SectionReader, actor: AuthorizedActionContext, section: ConfigurableTeamSection,
   teamId: string | undefined | null = actor.tenant.teamId ?? actor.actionContext.teamId) {
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
-  if (!userId || !teamId) return true
-  return memberCanUseTeamSection(prisma, teamId, userId, section)
+  if (!userId) return true
+  if (!teamId) return actor.actor.actorType !== 'user'
+  const uoaTeamId = actor.actionContext.uoaIdentity?.teamId
+  const isGuest = Boolean(uoaTeamId && isUoaGuestRole(actor.actionContext.uoaTeamRoles?.[uoaTeamId]))
+  return memberCanUseTeamSection(prisma, teamId, userId, section, isGuest)
 }

@@ -1,4 +1,5 @@
-import { canUseTeamSection } from '@nessie/db'
+import { canUseTeamSection, isSelectedTeam } from '@nessie/db'
+import { readMemberSupervision } from '@nessie/team-admin'
 import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { captureApiFault } from '../lib/api-faults.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -381,6 +382,17 @@ export const registerMcpEndpointRoutes = (
           const admittedContext = async (actor: AuthorizedActionContext) => {
             if (checkBillingAccess && !await checkBillingAccess(actor, request.log)) {
               return { code: 'BILLING_ACCESS_REQUIRED', error: BILLING_ACCESS_PAUSED_MESSAGE }
+            }
+            const admittedTeamId = actor.tenant.teamId ?? actor.actionContext.teamId
+            const personId = actor.actor.actorType === 'user'
+              ? actor.actor.actorId
+              : actor.actionContext.effectiveUserId
+            if (personId && isSelectedTeam(admittedTeamId) && await readMemberSupervision(prisma, {
+              organizationId: actor.tenant.organizationId,
+              teamId: admittedTeamId,
+              userId: personId,
+            })) {
+              return { code: 'SUPERVISED_MEMBER', error: "This is for the team's admins. Ask one of them to do it." }
             }
             if (section && !await canUseTeamSection(prisma, actor, section)) {
               return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }

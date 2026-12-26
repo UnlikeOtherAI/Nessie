@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { isSelectedTeam } from '@nessie/db'
+import { canUseTeamSection, isSelectedTeam } from '@nessie/db'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { FinanceCurrencySchema, reviewUrlForMailPresentation } from '@nessie/schemas'
 import { FINANCE_RECEIPT_MAX_BYTES, FinanceReceiptMimeSchema } from '@nessie/schemas/finance-cash'
@@ -61,6 +61,10 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
       confirmSharedProject: z.boolean().optional(),
     },
     run: (context, input) => withMailOp(context, 'write', ['mail_read', 'boards_write'], async mail => {
+      if (typeof context.prisma.teamSectionRule?.findMany === 'function'
+        && !await canUseTeamSection(context.prisma, context.actorContext, 'projects')) {
+        return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to Projects in the selected team.' }
+      }
       const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
       if (!grant) return MAIL_UNAVAILABLE
       if (isDisallowedExternalFolder(input.folder as string | undefined)) {
@@ -277,7 +281,7 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
       response: z.enum(['accept', 'tentative', 'decline']),
       folder: folderSchema,
     },
-    run: (context, input) => withMailOp(context, 'write', ['mail_read'], async mail => {
+    run: (context, input) => withMailOp(context, 'write', ['mail_read', 'calendar_write'], async mail => {
       if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Calendar RSVP is unavailable.' }
       const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
       if (!grant) return MAIL_UNAVAILABLE
@@ -296,8 +300,9 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
             inviteUid: input.inviteUid as string | undefined,
             response: input.response as 'accept' | 'tentative' | 'decline',
             folder,
+            allowImipSend: context.scopes.includes('mail_send'),
           },
-          context.calendar?.week,
+          context.scopes.includes('calendar_read') ? context.calendar?.week : undefined,
           signal,
         ))
         const remaining = await mail.releaseGrants()

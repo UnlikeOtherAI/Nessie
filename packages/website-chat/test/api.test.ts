@@ -107,9 +107,25 @@ describe('the API transport', () => {
     const { fetch } = fakeFetch([
       json({ error: { code: 'ORIGIN_NOT_ALLOWED', message: 'nope' } }, 403),
       new Response('Bad Gateway', { status: 502 }),
+      json({ error: { code: 'VISITOR_TOKEN_INVALID', message: 'Visitor token is missing or invalid' } }, 401),
     ])
     const transport = createApiTransport({ apiOrigin: 'https://api.nessie.works', key: 'wc_k', fetch })
-    await assert.rejects(transport.config(), (error: unknown) => error instanceof Error && error.message === 'ORIGIN_NOT_ALLOWED')
-    await assert.rejects(transport.config(), (error: unknown) => error instanceof Error && error.message === 'HTTP_502')
+    await assert.rejects(
+      transport.config(),
+      (error: unknown) => error instanceof Error && error.message === 'ORIGIN_NOT_ALLOWED',
+    )
+    await assert.rejects(
+      transport.config(),
+      (error: unknown) => error instanceof Error && error.message === 'HTTP_502',
+    )
+    await assert.rejects(
+      transport.start({
+        visitorId: 'visitor-0001',
+        pageUrl: 'https://example.test/',
+        language: 'en',
+        message: 'Hello again',
+      }),
+      (error: unknown) => error instanceof Error && error.message === 'VISITOR_TOKEN_INVALID',
+    )
   })
 })

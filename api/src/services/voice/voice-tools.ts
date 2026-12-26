@@ -2,6 +2,7 @@ import { requireVoiceOccurrence } from './voice-occurrence.js'
 import { createHash } from 'node:crypto'
 
 import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
+import { canUseTeamSection } from '@nessie/db'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 import {
   attributionFromActorContext,
@@ -87,6 +88,9 @@ const asString = (value: unknown): string | null =>
 const webSearchTool: VoiceTool = async (args, context) => {
   const query = asString(args['query'])
   if (!query) return { ok: false, error: 'No search query was provided.' }
+  if (!await canUseTeamSection(context.prisma, context.actorContext, 'search')) {
+    return { ok: false, error: 'Web search is not enabled for your account in this team.' }
+  }
   try {
     const agent = await context.prisma.agent.findUnique({
       where: { id: context.session.agentId }, select: { agentKind: true },

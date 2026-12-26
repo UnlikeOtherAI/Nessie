@@ -26,5 +26,5 @@ export const defaultTrelloTransport: TrelloTransport = {
 }
 
 /** What every read of a card asks for, so an item always carries its files. */
-export const CARD_FIELDS = 'id,idShort,name,desc,url,closed,idList,idMembers,labels,due,dateLastActivity'
+export const CARD_FIELDS = 'id,idShort,idBoard,name,desc,url,closed,idList,idMembers,labels,due,dateLastActivity'
 export const ATTACHMENT_FIELDS = 'id,name,url,bytes,mimeType,isUpload,date'

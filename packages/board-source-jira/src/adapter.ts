@@ -255,11 +255,17 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       container: Record<string, unknown>,
       externalIds: string[],
     ): Promise<NormalisedItem[]> => {
-      if (externalIds.length === 0) return []
+      const validIds = externalIds.filter((id) => /^\d{1,20}$/.test(id)).slice(0, 100)
+      if (validIds.length === 0) return []
       const cloudId = String(container.cloudId ?? '')
       const siteUrl = String(container.siteUrl ?? '')
+      const projectKey = String(container.projectKey ?? '')
+      const escapedProject = projectKey.replace(/([\\"])/g, '\\$1')
+      const jql = escapedProject
+        ? `project = "${escapedProject}" AND id IN (${validIds.join(',')})`
+        : `id IN (${validIds.join(',')})`
       const url = new URL(`${apiBase(cloudId)}/search/jql`)
-      url.searchParams.set('jql', `id IN (${externalIds.slice(0, 100).join(',')})`)
+      url.searchParams.set('jql', jql)
       url.searchParams.set('fields', SYNC_FIELDS)
       url.searchParams.set('maxResults', '100')
       const page = await http.json<{ issues?: JiraIssue[] }>({
@@ -268,8 +274,12 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
+      const scopedIssues = (page.issues ?? []).filter((issue) => {
+        const key = (issue.fields as { project?: { key?: string } } | undefined)?.project?.key
+        return !projectKey || !key || key === projectKey
+      })
       const issues = await Promise.all(
-        (page.issues ?? []).map((issue) => topUpComments(http, ctx, container, issue)),
+        scopedIssues.map((issue) => topUpComments(http, ctx, container, issue)),
       )
       return issues.map((issue) => normaliseJiraIssue(issue, siteUrl, cloudId))
     },
