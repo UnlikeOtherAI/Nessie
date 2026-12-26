@@ -97,7 +97,7 @@ export const archivedChannelsGroup = (input: ChannelsMenuInput): SidebarMenuGrou
       kind: 'row',
       label: input.t.shell('sidebar.archivedChannels'),
       leading: { icon: 'archive' },
-      onSelect: input.onToggleArchivedChannels,
+      onSelect: () => input.onToggleArchivedChannels(),
       tone: 'quiet',
     }],
     status: 'ready',
