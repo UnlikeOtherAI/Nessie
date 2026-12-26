@@ -292,7 +292,8 @@
       "verified_other": "All {{entries}} verified, none altered.",
       "intact_one": "The {{entries}} before it is intact.",
       "intact_other": "The {{entries}} before it are intact.",
-      "noneIntact": "No entry before it could be confirmed.",
+      "noneIntact": "No entry in this team’s log could be confirmed before it.",
+      "otherTeam": "The trail does not match what was recorded. The mismatch is in another team’s entry or a private one, so it cannot be opened here.",
       "trailMismatch": "The trail does not match what was recorded.",
       "breaks": {
         "broken_link": "An entry was removed, added, or reordered just before this one.",

@@ -81,6 +81,12 @@ audit writers.
   `entry_hash_mismatch` (content mutated), `broken_link` (an entry was
   deleted/inserted/reordered), or `unexpected_prev_hash` (a non-null `prevHash`
   on what should be genesis).
+- **What the route answers.** `GET /api/v1/workflows/audit-log/verify` walks the
+  organisation's chain, because its links cross teams, but names and counts only
+  what the selected team's log holds: `checkedCount` and `unchainedCount` are
+  that team's entries, and `firstBreak.id` is left out when the broken entry is
+  not one the team can open
+  ([audit-verification.ts](../api/src/services/audit-verification.ts)).
 
 ## 3) Data model
 
@@ -330,14 +336,15 @@ Get a single audit entry.
 ### `GET /api/audit-log/verify`
 
 Owner-only. Walk the caller's organization audit hash chain (see section 2a) and
-report whether it is intact.
+report whether it is intact. The counts and the broken entry's id cover only what
+the selected team's log holds.
 
 ```ts
 // Response -- ApiResponse<{
 //   valid: boolean;
-//   checkedCount: number;               // chained (non-epoch) entries verified
-//   firstBreak?: { id: string; reason: string };
-//   unchainedCount: number;             // pre-chain entries, which carry no hash
+//   checkedCount: number;               // this team's chained entries verified
+//   firstBreak?: { id?: string; reason: string }; // no id: the team cannot open that entry
+//   unchainedCount: number;             // this team's pre-chain entries, which carry no hash
 // }>
 ```
 
@@ -443,7 +450,8 @@ people.
 - **Verify integrity** runs the chain walk on request and answers in a
   sentence: "All 12,431 entries verified, none altered", the entries older
   than the chain counted separately, or the kind of break and how many
-  entries before it are intact, with a link to the entry it stopped at.
+  entries before it are intact, with a link to the entry it stopped at when
+  the team can open it.
 - **On a phone** Export and Verify integrity are their icons (`compact` on the
   `single` layout), each still named for a screen reader and in its tooltip,
   so the header keeps "Organisation" and "Security" whole beside them.
