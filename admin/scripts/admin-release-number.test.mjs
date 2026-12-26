@@ -11,7 +11,7 @@ const execute = promisify(execFile)
 const script = fileURLToPath(new URL('../../infrastructure/docker/number-admin-release.sh', import.meta.url))
 
 test('deployment allocates SemVer once per bundle across replicas, restarts, rollback and recovery', {
-  skip: process.platform === 'win32' && 'Requires the production POSIX shell and kernel flock; run on Linux',
+  skip: process.platform !== 'linux' && 'Requires the production POSIX shell and kernel flock; run on Linux',
 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-admin-versions-'))
   const archive = join(root, 'archive')
