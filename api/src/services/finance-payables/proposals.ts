@@ -41,7 +41,8 @@ const proposalFor = (action: FinancePayableCommand['action']) => createFinancePr
   normalize,
   readReview: readFinancePayableProposalReview,
   lockReview: lockFinancePayableBook,
-  apply: saveFinancePayable,
+  // Named, not passed whole: the approval's confirmation follows these and is no business to save under.
+  apply: (db, person, key, command, approval) => saveFinancePayable(db, person, key, command, approval),
 })
 
 export const financePayableProposalServices = {
