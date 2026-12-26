@@ -50,5 +50,6 @@
   "importFailed": "The export could not be imported. Check its format and permissions, then retry; existing source IDs are reconciled.",
   "createReplyLead": "A short answer your team reuses. Type / in a reply to insert it; agents can use it too.",
   "newReplyHelp": "How the reply is found when typing /.",
-  "replyCreated": "“{{title}}” is ready to use."
+  "replyCreated": "“{{title}}” is ready to use.",
+  "statusColumn": "Status"
 }
