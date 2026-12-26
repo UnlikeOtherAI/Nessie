@@ -9,11 +9,7 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 /** Whose browser a conversation offers: its one tool agent's, or the person's own in a direct message to themselves. */
-internal data class BrowserDoorway(
-    val agent: JSONObject?,
-    /** Personal Chrome sign-ins may not be brought into a dashboard conversation. */
-    val allowsImport: Boolean,
-)
+internal data class BrowserDoorway(val agent: JSONObject?)
 
 internal fun browserDoorway(
     channel: JSONObject?, agent: JSONObject?, agents: List<JSONObject>, user: String,
@@ -21,11 +17,10 @@ internal fun browserDoorway(
     if (channel == null) return null
     val bound = agents.filter { it.conversationServes(channel.id) }
     val single = agent ?: bound.singleOrNull()
-    val allowsImport = channel.text("dashboardId").isEmpty()
-    if (single?.optBoolean("browserEnabled") == true) return BrowserDoorway(single, allowsImport)
+    if (single?.optBoolean("browserEnabled") == true) return BrowserDoorway(single)
     val own = bound.isEmpty() && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") &&
         channel.text("systemChannelType").isEmpty() && channel.text("dmUserId") == user
-    return if (own) BrowserDoorway(null, allowsImport) else null
+    return if (own) BrowserDoorway(null) else null
 }
 
 /** The conversation's cloud browser: the live one with its picture and controls, or the tabs it was left on. */

@@ -19,6 +19,12 @@ separate identity host. Choose that identity host separately when Nessie asks,
 or sign in manually in the private browser. Nessie never adds related sites on
 the person's behalf.
 
+The web, iOS and Android apps offer no import action: the extension is not
+published and no installer registers the native host. The API and the helper
+source remain. A development run creates its offer with
+`POST /api/v1/executors/browser-cookie-imports`. Bring the actions back with the
+release that ships the helper.
+
 ## Development package
 
 Development uses a separate Chrome extension identity and the local API only.

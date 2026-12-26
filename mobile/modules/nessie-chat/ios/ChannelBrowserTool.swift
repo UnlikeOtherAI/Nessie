@@ -25,7 +25,6 @@ struct ChannelBrowserTool: View {
   @State private var handedOff = false
   @State private var failure: String?
   @State private var billing = false
-  @State private var importing = false
 
   /// The browser a conversation offers: its one tool agent's, or the person's own in a direct message to themselves.
   /// Nil when it offers none; `agent` is nil for the person's own.
@@ -182,16 +181,11 @@ struct ChannelBrowserTool: View {
   }
 
   /// What may be done with the browser besides opening it: a person's own has its notes and reset, an agent's its
-  /// sign-ins. A system agent has no browser of its own to manage, only the Chrome import.
+  /// sign-ins. A system agent has no browser of its own to manage.
   @ViewBuilder private var settings: some View {
-    let allowsImport = channel["dashboardId"].text.isEmpty
     if let agent {
       if !agent["systemManaged"].yes {
-        ChannelBrowserSettings(
-          api: api, agent: agent, thread: thread, allowsImport: allowsImport, changed: loadRest)
-      } else if allowsImport && agent["browserEnabled"].yes {
-        NessieButton(L("Import selected Chrome sign-ins"), size: .compact) { importing = true }
-          .modifier(ChannelBrowserCookieImport(api: api, agent: agent, thread: thread, isPresented: $importing))
+        ChannelBrowserSettings(api: api, agent: agent, thread: thread, changed: loadRest)
       }
     } else if rest != .null {
       ChannelBrowserDirectNotes(api: api, thread: thread, kind: kind, rest: rest, changed: loadRest)

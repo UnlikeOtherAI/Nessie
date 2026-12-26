@@ -1,16 +1,13 @@
 import { Skeleton } from '../../primitives/Skeleton'
-import { Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAgentBrowser, useResetAgentBrowser } from '../../../facades/browser-cloud/hooks'
-import { useOpenedOnce } from '../../../hooks/useOpenedOnce'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
-import { PrivateAgentHomeLink } from '../agents/PrivateAgentHomeLink'
-import { ChromeCookieImportDialog } from './chrome-cookie-import-doorway'
 
 type AgentBrowserPanelProps = {
   agent: AgentRecord
@@ -20,7 +17,6 @@ type AgentBrowserPanelProps = {
    * from its neighbours, and a column of one card does not.
    */
   heading?: boolean
-  threadId?: string | null
 }
 
 const formatDate = (iso: string, locale: string): string =>
@@ -36,16 +32,12 @@ const formatDate = (iso: string, locale: string): string =>
  * sign-in nobody confirmed for the whole team is reset-only; neither the
  * service nor the signer is exposed.
  */
-export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: AgentBrowserPanelProps) => {
+export const AgentBrowserPanel = ({ agent, heading = true }: AgentBrowserPanelProps) => {
   const { t, i18n } = useTranslation('browserCloud')
   const browser = useAgentBrowser(agent.id)
   const reset = useResetAgentBrowser(agent.id)
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [importOpen, setImportOpen] = useState(false)
-  // In the tree from its first opening onwards: it plays its close motion and
-  // keeps a request under way between two openings.
-  const importOpened = useOpenedOnce(importOpen)
 
   const row = browser.data?.browser ?? null
   // Before the team session exists there is no row to ask; an ordinary team
@@ -85,17 +77,9 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
           </button>
         </div>
       ) : !row ? (
-        <div className="mt-3 grid gap-2 text-sm text-[color:var(--tx2)]">
-          <p>
-            {t(teamBrowser ? 'agent.emptyTeam' : 'agent.emptyPersonal')}
-          </p>
-          {agent.visibility === 'private' && agent.browserEnabled === true && !threadId ? (
-            <span className="flex flex-wrap items-center gap-1">
-              <PrivateAgentHomeLink agent={agent} className="text-sm text-[color:var(--lnk)] hover:underline" />
-              <span>{t('agent.importLink')}</span>
-            </span>
-          ) : null}
-        </div>
+        <p className="mt-3 text-sm text-[color:var(--tx2)]">
+          {t(teamBrowser ? 'agent.emptyTeam' : 'agent.emptyPersonal')}
+        </p>
       ) : (
         <div className="mt-3 grid gap-4">
           <p className="text-sm text-[color:var(--tx)]">
@@ -146,18 +130,6 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
           )}
 
           <div className="border-t border-[color:var(--sep)] pt-3">
-            {agent.visibility === 'private' && agent.browserEnabled === true && threadId ? (
-              <button
-                className="admin-button admin-button-secondary admin-button-compact mr-2"
-                disabled={row.inUse}
-                onClick={() => setImportOpen(true)}
-                onFocus={ChromeCookieImportDialog.preload}
-                onPointerEnter={ChromeCookieImportDialog.preload}
-                type="button"
-              >
-                {t('agent.importSelected')}
-              </button>
-            ) : null}
             <button
               className="admin-button admin-button-danger admin-button-compact"
               disabled={reset.isPending || row.inUse}
@@ -187,16 +159,6 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
         pending={reset.isPending}
         title={t(teamBrowser ? 'agent.resetTitleTeam' : 'agent.resetTitle')}
       />
-      {threadId && importOpened ? (
-        <Suspense fallback={null}>
-          <ChromeCookieImportDialog
-            agent={agent}
-            onClose={() => setImportOpen(false)}
-            open={importOpen}
-            threadId={threadId}
-          />
-        </Suspense>
-      ) : null}
     </section>
   )
 }
