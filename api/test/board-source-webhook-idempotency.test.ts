@@ -113,6 +113,10 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
 })
 
 runDatabaseTest('a provider with no delivery id falls back to the body hash', async (t) => {
+  registerBoardSourceAdaptersFromEnv({
+    NESSIE_BOARD_JIRA_CLIENT_ID: 'jira-test-client',
+    NESSIE_BOARD_JIRA_CLIENT_SECRET: 'jira-test-secret',
+  })
   const prisma = new PrismaClient()
   t.after(() => prisma.$disconnect())
   const app = await buildApp(prisma)
@@ -132,19 +136,19 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
       provider: 'jira',
       externalAccountId: `acc-${suffix}`,
       externalTenantId: `tenant-${suffix}`,
-      credentialCiphertext: 'unused',
-      scopes: [],
     },
   })
-  await prisma.boardSource.create({
+  const source = await prisma.boardSource.create({
     data: {
       organizationId: org.id,
       projectId: project.id,
       connectionId: conn.id,
       provider: 'jira',
+      name: `Jira fixture ${suffix.slice(0, 6)}`,
       containerKey: `KEY-${suffix.slice(0, 6)}`,
       container: {},
       webhookTokenHash: tokenHash,
+      createdByUserId: user.id,
     },
   })
   // Jira sends no delivery id at all, so the bytes it re-sent are the identity.
@@ -183,6 +187,8 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
     const keys = [keyFor(payload), keyFor(later)]
     if (successful) await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: keys } } })
     else t.diagnostic(`Retained synthetic webhook fixture keys: ${JSON.stringify(keys)}`)
+    await prisma.boardSource.deleteMany({ where: { id: source.id } })
+    await prisma.boardSourceConnection.deleteMany({ where: { id: conn.id } })
     await prisma.user.deleteMany({ where: { id: user.id } })
     await prisma.organization.deleteMany({ where: { id: org.id } })
   }

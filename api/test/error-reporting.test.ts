@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createHmac } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { beforeEach, test } from 'node:test'
 
 import websocket from '@fastify/websocket'
+import { SLACK_SIGNING_SECRET_ENV } from '@nessie/comms-providers'
 import {
   initNodeErrorReporting,
   resetNodeErrorReportingForTest,
@@ -126,15 +128,31 @@ test('captures an explicit 5xx and excludes aborts, validation, auth, rate limit
 })
 
 test('retains the webhook acknowledgement when queueing fails and emits a sanitized fault', async (t) => {
+  const previousSlackSecret = process.env[SLACK_SIGNING_SECRET_ENV]
+  const signingSecret = 'fixture-slack-signing-secret'
+  process.env[SLACK_SIGNING_SECRET_ENV] = signingSecret
+  t.after(() => {
+    if (previousSlackSecret === undefined) delete process.env[SLACK_SIGNING_SECRET_ENV]
+    else process.env[SLACK_SIGNING_SECRET_ENV] = previousSlackSecret
+  })
+
   const app = Fastify()
   t.after(() => app.close())
   registerApiErrorHandler(app)
   registerCommsWebhookRoutes(app, { prisma: { $executeRaw: fail } } as unknown as RouteDeps)
 
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const rawBody = JSON.stringify({ email })
+  const signature = `v0=${createHmac('sha256', signingSecret).update(`v0:${timestamp}:${rawBody}`, 'utf8').digest('hex')}`
   const response = await app.inject({
     method: 'POST',
-    url: `/api/comms/webhooks/google?token=${secret}`,
-    payload: { email },
+    url: `/api/comms/webhooks/slack?token=${secret}`,
+    headers: {
+      'content-type': 'application/json',
+      'x-slack-request-timestamp': timestamp,
+      'x-slack-signature': signature,
+    },
+    payload: rawBody,
   })
 
   assert.equal(response.statusCode, 200)
@@ -453,7 +471,7 @@ test('returns 204 after logout revocation when the replica broadcast fails', asy
   t.after(() => app.close())
   const revoked: string[] = []
   const sid = 'private-session-fixture'
-  const { token } = issueSessionToken({
+  const { token } = await issueSessionToken({
     sub: 'fixture-user', org: 'fixture-org', proj: 'fixture-project', team: 'fixture-team',
     providerType: 'uoa', providerId: 'fixture-provider', roles: ['owner'], tv: 1,
   }, secret, 3600, sid)

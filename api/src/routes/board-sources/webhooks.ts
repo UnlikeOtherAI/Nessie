@@ -98,11 +98,14 @@ export const registerBoardSourceWebhookRoutes = (
       return reply.code(202).send()
     }
 
+    const tokenHash = params.token
+      ? createHash('sha256').update(params.token).digest('hex')
+      : null
     const sources = await prisma.boardSource.findMany({
       where: {
         provider: parsed.data,
         healthState: { not: 'paused' },
-        ...(containerKey ? { containerKey } : {}),
+        ...(containerKey ? { containerKey } : tokenHash ? { webhookTokenHash: tokenHash } : {}),
       },
       take: 20,
       select: {
