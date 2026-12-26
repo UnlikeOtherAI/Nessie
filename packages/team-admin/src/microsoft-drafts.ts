@@ -24,6 +24,7 @@ import {
   type MicrosoftDraftDeps,
 } from './microsoft-draft-record.js'
 import { signOutgoingMail } from './email-signature.js'
+import type { SignaturePersonName } from './signature-person-name.js'
 import { richMailBody, signRichMail } from './rich-mail-body.js'
 
 export {
@@ -63,7 +64,7 @@ const signMessage = async (
   prisma: PrismaClient,
   input: ComposeMicrosoftDraftInput,
   connectionId: string,
-  personName: MicrosoftDraftDeps['signaturePersonName'],
+  personName: SignaturePersonName,
 ): Promise<MicrosoftMailComposeInput> => {
   const message = prepareMessage(input)
   const connection = await prisma.commsConnection.findFirst({
@@ -96,7 +97,7 @@ const findOwned = (
 export const composeMicrosoftDraftForUser = async (
   prisma: PrismaClient,
   input: ComposeMicrosoftDraftInput,
-  deps: MicrosoftDraftDeps,
+  deps: MicrosoftDraftDeps & { signaturePersonName: SignaturePersonName },
 ): Promise<MicrosoftDraftActionRecord> => {
   const requestId = input.idempotencyKey
   if (!requestId) throw new MicrosoftDraftError('PROVIDER_FAILED', 'missing idempotency key')

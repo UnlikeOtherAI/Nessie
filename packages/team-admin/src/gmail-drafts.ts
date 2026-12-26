@@ -80,7 +80,7 @@ export const loadCredential = async (
 export const composeDraftForUser = async (
   prisma: PrismaClient,
   input: ComposeDraftInput,
-  deps: GmailDraftDeps,
+  deps: GmailDraftDeps & { signaturePersonName: import('./signature-person-name.js').SignaturePersonName },
 ): Promise<GmailDraftActionRecord> => {
   const requestId = input.idempotencyKey
   if (!requestId) throw new GmailDraftError('PROVIDER_FAILED', 'missing idempotency key')

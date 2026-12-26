@@ -47,8 +47,7 @@ export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscripti
       emailDocumentLinks: createWorkerEmailDocumentLinks(),
       emailMediaAuthority: actorContext && actorContext.actor.actorId === claim.byUserId
         ? emailPictureAuthorityForPerson(deps.prisma, actorContext, claim.teamId) : 'refuse',
-      ...(actorContext ? {
-        signaturePersonName: signaturePersonName(deps.prisma, actorContext, deps.personDisplays) } : {}) }
+      signaturePersonName: signaturePersonName(deps.prisma, actorContext, deps.personDisplays) }
       : null,
     sms: runtime ? { runtime, prepaid: async () => {
       // A person's text is paid on their own UOA standing; without a re-admitted authority it cannot be.

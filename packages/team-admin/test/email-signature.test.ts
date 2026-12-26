@@ -175,7 +175,7 @@ test('a UOA-bound sender never signs with a stored profile name', async () => {
   const db = fakeDb({ template: TEMPLATE, externalOrgId: 'uoa-org',
     members: { u1: 'Stale local name' }, values: [{ userId: 'u1', key: 'POSITION', value: 'Analyst' }] })
   const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
-    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' } })
+    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' }, personName: async () => null })
   assert.equal(rendered?.text, 'Analyst\nada@acme.test')
 })
 

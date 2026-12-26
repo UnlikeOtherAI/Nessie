@@ -210,7 +210,7 @@ export const isStoredBodyOf = (stored: string, body: string, media?: false): boo
 }
 
 const userSignatureValues = async (
-  db: Db, organizationId: string, userId: string, personName: SignaturePersonName | undefined,
+  db: Db, organizationId: string, userId: string, personName: SignaturePersonName,
 ): Promise<{ fullName: string; values: Record<string, string> } | null> => {
   const member = await db.organizationMember.findFirst({
     where: { organizationId, userId, deactivatedAt: null },
@@ -223,14 +223,14 @@ const userSignatureValues = async (
   })
   return {
     // Hosted profile fields belong to UOA: the live name, never the legacy local mirror.
-    fullName: (member.organization.externalOrgId ? await personName?.(userId) : member.user.displayName) ?? '',
+    fullName: (member.organization.externalOrgId ? await personName(userId) : member.user.displayName) ?? '',
     values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])),
   }
 }
 
 /** The values a sender signs with: their own, a chosen contact's, or the agent's. */
 const senderValues = async (
-  db: Db, organizationId: string, sender: EmailSignatureSender, personName: SignaturePersonName | undefined,
+  db: Db, organizationId: string, sender: EmailSignatureSender, personName: SignaturePersonName,
 ): Promise<Record<string, string> | null> => {
   if (sender.kind === 'user') {
     const own = await userSignatureValues(db, organizationId, sender.userId, personName)
@@ -263,8 +263,8 @@ export const resolveEmailSignature = async (
     organizationId: string
     teamId?: string | null
     sender: EmailSignatureSender | (() => Promise<EmailSignatureSender | null>)
-    /** Reads a UOA-bound organisation's live names; without it the name line is left out. */
-    personName?: SignaturePersonName
+    /** Reads a UOA-bound organisation's live names. */
+    personName: SignaturePersonName
     publicApiOrigin?: string
     publicAssetUrl?: string | null
     inlinePictures?: boolean
@@ -312,7 +312,7 @@ export const resolveEmailSignature = async (
 export const resolveMailboxSendSignature = async (
   db: Db,
   input: { organizationId: string; teamId?: string | null; kind: SignatureMailboxKind;
-    mailboxId: string; address: string; personName?: SignaturePersonName;
+    mailboxId: string; address: string; personName: SignaturePersonName;
     author: { kind: 'person'; userId: string; include?: boolean }
       | { kind: 'agent'; agentId: string; displayName?: string } },
 ): Promise<RenderedEmailSignature | null> => {

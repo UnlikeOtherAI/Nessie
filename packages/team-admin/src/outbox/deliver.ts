@@ -16,7 +16,7 @@ import { sendCommsSmsReply } from '../comms-sms-reply.js'
 import { recoverCommsReply } from '../comms-reply-recovery.js'
 import { checkOutboxEmailRecipients, checkOutboxReply, outboxReplyBinding } from './followup-transport.js'
 import { sendCommsFirstSms } from '../comms-sms-start.js'
-import type { ConnectedMailDeps } from '../connected-mail.js'
+import type { ConnectedMailSendDeps } from '../connected-mail.js'
 import { SmsDomainError } from '../sms-domain.js'
 import type { SmsPrepaidAuthority } from '../sms-prepaid.js'
 import { smsReplyDependencies } from '../sms-reply-readiness.js'
@@ -123,7 +123,7 @@ export type OutboxSenders = {
   /** The sender's standing, asked again by the channel's sender under its own locks. */
   authorize: () => Promise<boolean>
   /** Null when this deployment cannot send email from a team mailbox. */
-  email: ConnectedMailDeps | null
+  email: ConnectedMailSendDeps | null
   /** Null when this deployment has no SMS provider. */
   sms: { runtime: CommsSmsRuntime; prepaid: () => Promise<SmsPrepaidAuthority | null> } | null
 }

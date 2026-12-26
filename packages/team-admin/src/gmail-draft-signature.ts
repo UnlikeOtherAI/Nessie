@@ -33,7 +33,7 @@ export type GmailDraftSignatureAuthor =
 export const signGmailDraftMessage = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string; connectionId: string;
-    author?: GmailDraftSignatureAuthor; personName?: SignaturePersonName; message: OutboundMessage & { format?: 'plain' | 'rich' } },
+    author?: GmailDraftSignatureAuthor; personName: SignaturePersonName; message: OutboundMessage & { format?: 'plain' | 'rich' } },
 ): Promise<OutboundMessage> => {
   const message = normalizeGmailDraftMessage(input.message)
   const connection = await prisma.commsConnection.findFirst({ where: { id: input.connectionId,
