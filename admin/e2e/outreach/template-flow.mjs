@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const template = (serial) => `/comms/outreach/templates/70000000-0000-4000-8000-${String(serial).padStart(12, '0')}`
 
 /** The routed template pages and approval renderer, through their real query/mutation hooks. */
-export const walkTemplateAndApproval = async ({ open, shoot, tab, width }) => {
+export const walkTemplateAndApproval = async ({ open, press, shoot, tab, width }) => {
   const picture = (name) => shoot(tab, `${name}-${width}.png`, { fullPage: true })
   const dialog = tab.getByRole('dialog')
   await open(tab, '/fixture/setup')
@@ -61,11 +61,28 @@ export const walkTemplateAndApproval = async ({ open, shoot, tab, width }) => {
   await dialog.waitFor({ state: 'detached' })
   await tab.getByText('Hi {{first_name}}, open tomorrow at 7!', { exact: true }).locator('visible=true').waitFor()
 
-  await open(tab, template(2), 'channels=none')
-  await tab.getByRole('button', { name: 'Actions for English' }).click()
-  await tab.getByRole('menuitem').first().waitFor()
-  assert.equal(await tab.getByRole('menuitem', { name: 'Submit for approval', exact: true }).count(), 0)
-  await picture('template-no-whatsapp-number')
+  // The same draft and the same menu: only whether the server offers a template sender differs.
+  for (const [channels, offered] of [['sender', 1], ['none', 0]]) {
+    await open(tab, template(2), `channels=${channels}`)
+    await tab.getByRole('button', { name: 'Actions for English' }).click()
+    await tab.getByRole('menuitem', { name: 'Translate…', exact: true }).waitFor()
+    const submit = tab.getByRole('menuitem', { name: 'Submit for approval', exact: true })
+    // The endpoint list may answer after the menu opens, so the offered case waits for the item.
+    if (offered) await submit.waitFor()
+    assert.equal(await submit.count(), offered)
+    if (!offered) await picture('template-no-whatsapp-number')
+    await tab.keyboard.press('Escape')
+  }
+
+  // A connected template sender still sends no batch.
+  await open(tab, '/comms/outreach', 'channels=sender&help=0')
+  await tab.getByText('Saturday closure', { exact: true }).locator('visible=true').first().waitFor()
+  await press('New batch')
+  const from = dialog.getByRole('combobox', { name: /^Send from/ })
+  await from.waitFor()
+  const offeredFrom = await from.locator('option').allTextContents()
+  assert.ok(offeredFrom.some((label) => label.startsWith('SMS')), 'the dialog has read its channels')
+  assert.deepEqual(offeredFrom.filter((label) => label.startsWith('WhatsApp')), [])
   await tab.keyboard.press('Escape')
 
   await open(tab, '/fixture/approval', 'state=reading')

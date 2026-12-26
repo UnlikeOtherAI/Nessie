@@ -68,6 +68,7 @@ See [calendars kept in Nessie](nessie-calendars.md). Team-week returns readable 
 - Declined omitted at every level incl. owner (Google reply `declined`, MS `responseStatus.response: declined`); unanswered stays busy. Two copies on one person's accounts dedupe (prefer non-declined).
 - Shared identity: provider `iCalUID` (Google) / `iCalUId` (MS) + start → `linkSharedMeetings` (`team-calendar-events.ts`) assigns `meeting: "m1" | "m2" | …` (provider id never leaves server).
 - Titled-to-titled only (never links busy blocks — prevents leaking title/guests). UI highlights all linked blocks and lists "Also in this meeting" (directory names for teammates, addresses for outsiders). Free time unchanged per person.
+- Answering an invitation in Mail reads the week without the reader's own copy of that occurrence (`answering`: calendar UID and start), so it is never listed as clashing with itself. `readInviteConflicts` (`api/src/services/mail-invite-conflicts.ts`) answers both the RSVP route and `nessie_mail_calendar_rsvp`.
 
 ## What an event says of itself
 

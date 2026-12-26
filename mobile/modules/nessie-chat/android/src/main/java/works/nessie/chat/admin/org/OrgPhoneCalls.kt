@@ -113,13 +113,11 @@ private fun UsageRow(session: AdminSession, person: JSONObject, names: Map<Strin
 internal fun OrgNumberCalls(session: AdminSession, number: JSONObject) {
     val allowed = number.optBoolean("voiceAllowed")
     if (!allowed) OrgNote(session.adminText("sms.callSelectResponder"))
-    OrgLoaded(session, OrgCalls.BASE + "calls", session.adminText("sms.callsLoadFailed"),
+    OrgLoaded(session, OrgCalls.BASE + "calls?numberId=" + segment(number.id), session.adminText("sms.callsLoadFailed"),
         poll = { answer -> if (answer.rows("calls").any { !OrgCalls.isOver(it) }) 5_000L else null }) {
             answer, reload ->
         if (allowed && number.text("status") in setOf("active", "setup")) Dial(session, number.id, reload)
-        val own = number.text("number")
-        History(session, answer.rows("calls").filter { it.text("fromNumber") == own || it.text("toNumber") == own },
-            reload)
+        History(session, answer.rows("calls"), reload)
     }
 }
 

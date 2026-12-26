@@ -27,7 +27,12 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { type FinanceBridgeTarget } from './MailBridgeDialogs'
 import { type SaveToDocsTarget } from './SaveMailAttachmentToDocsDialog'
 import { useMailboxKeyboardShortcuts } from './useMailboxKeyboardShortcuts'
-import { EMPTY_STRUCTURED_SEARCH, type StructuredSearchState } from './connected-mail-page-helpers'
+import {
+  EMPTY_STRUCTURED_SEARCH,
+  newMailAddress,
+  type StructuredSearchState,
+  unreadToggle,
+} from './connected-mail-page-helpers'
 
 export const useConnectedMailPageState = ({
   account,
@@ -367,13 +372,7 @@ export const useConnectedMailPageState = ({
     if (next) openThread(next.id)
   }
 
-  const composeAddress = effectiveAddress
-    ?? (accountsData?.find((item) => item.canCompose)
-      ? {
-          accountId: accountsData.find((item) => item.canCompose)!.id,
-          source: accountsData.find((item) => item.canCompose)!.source,
-        }
-      : null)
+  const composeAddress = newMailAddress({ accounts: accountsData ?? [], isAllInboxes, open: effectiveAddress })
 
   useMailboxKeyboardShortcuts({
     enabled: !isLegacyMailRoute && !isCompose && !moveDialogOpen && !createTicketOpen
@@ -383,7 +382,7 @@ export const useConnectedMailPageState = ({
       else if (activeThreadId && effectiveAddress) runOrganiseFor(effectiveAddress, [activeThreadId], 'archive')
     },
     onCompose: () => {
-      if (composeAddress && (effectiveAccount?.canCompose ?? true)) {
+      if (composeAddress) {
         navigate(`${mailPath(composeAddress)}/compose${mailFolderSearch(composeAddress)}`)
       }
     },
@@ -399,8 +398,9 @@ export const useConnectedMailPageState = ({
     onReply: () => { if (latestMessage) reply(latestMessage) },
     onReplyAll: () => { if (latestMessage) reply(latestMessage, 'all') },
     onToggleUnread: () => {
-      if (selectedThreadIds.size > 0) runBulkOrganise('mark_unread')
-      else if (activeThreadId && effectiveAddress) {
+      if (selectedThreadIds.size > 0) {
+        runBulkOrganise(unreadToggle(threads.filter((item) => selectedThreadIds.has(item.id))))
+      } else if (activeThreadId && effectiveAddress) {
         runOrganiseFor(effectiveAddress, [activeThreadId], activeThreadSummary?.unread ? 'mark_read' : 'mark_unread')
       }
     },

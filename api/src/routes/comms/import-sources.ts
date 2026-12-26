@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import { requestRecord } from '../../lib/request-input.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
-  CommsImportSourceChoicesSchema,
   CommsImportSourceProviderSchema,
   CommsImportSourcesSchema,
 } from '@nessie/schemas'
@@ -13,11 +12,9 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { CustomerImportError } from '../../services/comms/customer-import/errors.js'
-import { listHubSpotContactLists } from '../../services/comms/import-sources/hubspot.js'
 import type { ImportSourceFetch } from '../../services/comms/import-sources/http.js'
 import { exchangeLinkedinCode } from '../../services/comms/import-sources/linkedin.js'
 import { exchangeMailchimpCode } from '../../services/comms/import-sources/mailchimp.js'
-import { hubSpotImportState, hubSpotImportToken } from '../../services/comms/import-sources/remote-sources.js'
 import {
   authorizeImportSourceSession,
   claimImportSourceSession,
@@ -33,8 +30,8 @@ export { readImportSourceApps } from '../../services/comms/import-sources/connec
 /**
  * Where an import can read people from besides a file
  * (docs/standards/comms-contact-lists.md → "Import sources"). Mailchimp and
- * LinkedIn are a sign-in that lasts one import; HubSpot is the team's own
- * connection. Every route is a person's, for the team they are in.
+ * LinkedIn are a sign-in that lasts one import. Every route is a person's, for
+ * the team they are in.
  */
 
 const ProviderParams = z.object({ provider: CommsImportSourceProviderSchema }).strict()
@@ -93,7 +90,6 @@ export const registerCommsImportSourceRoutes = (
     return createApiResponse(CommsImportSourcesSchema.parse({
       mailchimp: { available: apps.mailchimp !== null },
       linkedin: { available: apps.linkedin !== null },
-      hubspot: await hubSpotImportState(prisma, person.actor, person.teamId),
       text: { available: deps.sharedModelClient !== null },
     }))
   })
@@ -170,15 +166,5 @@ export const registerCommsImportSourceRoutes = (
     return answer(reply, async () => createApiResponse(await readImportSourceAudiences(
       { prisma, secretResolver, fetchImpl }, person.actor, person.teamId, params.id,
     )))
-  })
-
-  app.get('/api/v1/comms/import-sources/hubspot/lists', async (request, reply) => {
-    const person = await personFor(request, reply)
-    if (!person) return reply
-    return answer(reply, async () => createApiResponse(CommsImportSourceChoicesSchema.parse({
-      choices: await listHubSpotContactLists({
-        accessToken: await hubSpotImportToken({ prisma, encryptionKeyRing }, person.actor, person.teamId), fetchImpl,
-      }),
-    })))
   })
 }

@@ -139,13 +139,12 @@ export const APPROVAL_TONE: Record<OutreachApprovalState, 'danger' | 'info' | 'm
 
 /** The provider's rule: Submit is offered for a draft only; any later edit is a new draft. */
 /**
- * The team's channels a WhatsApp wording can be submitted through. A number connected under Customer
- * channels is not one, so for most teams there is none and Submit for approval is not offered.
+ * The channels the server will take this person's Submit for approval through. A number connected under
+ * Customer channels is not one, so for most teams there is none and the action is not offered.
  */
-export const whatsAppTemplateSenders = <T extends Pick<CommsEndpoint, 'provider' | 'status' | 'whatsAppTemplateSender'>>(
+export const whatsAppTemplateSenders = <T extends Pick<CommsEndpoint, 'canSubmitWhatsAppTemplate'>>(
   endpoints: readonly T[],
-): T[] => endpoints.filter((endpoint) => endpoint.provider === 'whatsapp' && endpoint.status === 'active'
-  && endpoint.whatsAppTemplateSender !== false)
+): T[] => endpoints.filter((endpoint) => endpoint.canSubmitWhatsAppTemplate === true)
 
 export const canSubmit = (variant: Pick<MessageTemplateVariant, 'approvalState' | 'channel'>): boolean =>
   variant.channel === 'whatsapp' && variant.approvalState === 'draft'

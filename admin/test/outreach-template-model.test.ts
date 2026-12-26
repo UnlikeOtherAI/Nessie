@@ -139,11 +139,11 @@ test('only the inserted template’s unresolved structural fields prevent sendin
   assert.deepEqual(unresolvedTemplateFields('Quoted {{reference}} in an ordinary reply'), [])
 })
 
-test('Submit for approval is offered only where a team channel can submit templates', () => {
-  const channel = (patch: Record<string, unknown>) => ({ provider: 'whatsapp' as const, status: 'active' as const,
-    whatsAppTemplateSender: true, ...patch })
-  // A number connected under Customer channels, a disconnected sender and another provider submit nothing.
-  assert.deepEqual(whatsAppTemplateSenders([channel({ whatsAppTemplateSender: false }),
-    channel({ status: 'disconnected' }), channel({ provider: 'sms' })]), [])
-  assert.equal(whatsAppTemplateSenders([channel({})]).length, 1)
+test('Submit for approval is offered only where the server says it will take it', () => {
+  // A team sender on a deployment without template approval still looks like one; the server's answer decides.
+  const unable = { canSubmitWhatsAppTemplate: false, provider: 'whatsapp' as const, status: 'active' as const,
+    whatsAppTemplateSender: true }
+  const unsaid = { provider: 'whatsapp' as const, status: 'active' as const, whatsAppTemplateSender: true }
+  assert.deepEqual(whatsAppTemplateSenders([unable, unsaid]), [])
+  assert.equal(whatsAppTemplateSenders([{ ...unable, canSubmitWhatsAppTemplate: true }]).length, 1)
 })

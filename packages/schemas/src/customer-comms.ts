@@ -92,6 +92,12 @@ export const commsAutomationOff = (): CommsAutomation => ({
 export const CommsEndpointSchema = z.object({
   audience: z.enum(['personal', 'team']).nullable().optional(),
   whatsAppTemplateSender: z.boolean().optional(),
+  /**
+   * The server will take **Submit for approval** through this channel from the
+   * viewer: approval is set up, the channel can submit, and they manage it or
+   * administer the organisation. Every app offers the action on this alone.
+   */
+  canSubmitWhatsAppTemplate: z.boolean().optional(),
   id: z.string().uuid(),
   label: z.string(),
   address: z.string(),

@@ -4,7 +4,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
-import { CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema, CommsImportSourceStartSchema, CommsImportSourcesSchema,
+import { CommsCustomerImportSourceInputSchema, CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema,
+  CommsImportSourceStartSchema, CommsImportSourcesSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerCommsImportSourceRoutes } from '../src/routes/comms/import-sources.js'
@@ -87,7 +88,6 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   const sources = CommsImportSourcesSchema.parse((await f.get('/api/v1/comms/import-sources')).json().data)
   // A source the server has no app for, or no model for, is not offered.
   assert.deepEqual([sources.mailchimp.available, sources.linkedin.available, sources.text.available], [true, false, false])
-  assert.deepEqual(sources.hubspot, { state: 'not_connected', account: null })
   const unconfigured = await f.app.inject({ method: 'POST', url: '/api/v1/comms/import-sources/linkedin/connect', headers: { origin: ORIGIN } })
   assert.equal(unconfigured.json().error.code, 'IMPORT_SOURCE_NOT_CONFIGURED')
   // Starting a sign-in is a browser action from a permitted origin.
@@ -219,10 +219,11 @@ dbTest('legacy HubSpot credentials never enable built-in imports and remain unto
   } })
   const before = f.calls.length
   const response = await f.get('/api/v1/comms/import-sources')
-  assert.deepEqual(CommsImportSourcesSchema.parse(response.json().data).hubspot, { state: 'not_connected', account: null })
-  const lists = await f.get('/api/v1/comms/import-sources/hubspot/lists')
-  assert.equal(lists.statusCode, 410)
-  assert.equal(lists.json().error.code, 'HUBSPOT_AGENT_CONNECTOR_ONLY')
+  assert.equal(response.statusCode, 200)
+  assert.ok(!('hubspot' in response.json().data), 'HubSpot is not an import source')
+  assert.equal((await f.get('/api/v1/comms/import-sources/hubspot/lists')).statusCode, 404)
+  assert.equal(CommsCustomerImportSourceInputSchema.safeParse({ kind: 'hubspot', listId: null }).success, false)
+  // A read staged before the connector took over is refused before any credential is read.
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'hubspot', sessionId: null, target: null }),
     errorCode('HUBSPOT_AGENT_CONNECTOR_ONLY'))
   assert.equal(f.calls.length, before)

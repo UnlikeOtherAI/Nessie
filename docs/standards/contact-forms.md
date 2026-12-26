@@ -80,7 +80,8 @@ urlencoded, a field posted once per ticked value, or JSON with an array for
 6. a ticked marketing box is held to the address's confirmation-email limits
    (`tooMany`), counted only then.
 
-Then one `ContactFormSubmission` with every answer, in one transaction with
+Then one `ContactFormSubmission` with every answer and the list the form filled
+then (`list_id`, set by a database trigger), in one transaction with
 its `contact.form-submitted` job and, for a ticked box, `marketing: 'pending'`
 and its `contact.marketing-confirmation` job. `source` is `page` for Nessie's
 hosted page, `embed` for a page that said where it was, `api` for a post from
@@ -93,7 +94,7 @@ admin's `sentPage?email=`, or to `page?error=<key>&field=<tag>`.
 
 The confirmation email links `confirm/:token`, a `contactMarketing` token of
 `newsletter-tokens.ts`. Pressing it makes a `pending` submission `confirmed`,
-lifts the person's own unsubscribes from the form's list and from every
+lifts the person's own unsubscribes from the submission's list and from every
 newsletter — it is their *Subscribe again* — and queues
 `newsletter.consent-write` with state `confirmed`, source `contact_form` and
 the `submissionId`. It lands on the admin's `confirmedPage?email=`; pressed
@@ -115,7 +116,7 @@ settles two steps on the row, so a retry does only what is left:
   `not_confirmed` at the epoch (`NEWSLETTER_CONSENT_NO_ACT_AT`), which DeepCRM
   never lets replace a stored act and which Nessie reads as consent nobody
   set. The written or matched record is named on the submission and joins the
-  form's list through `addContactListMembers`, in one transaction
+  submission's list, whatever the form points at by then, through `addContactListMembers`, in one transaction
   (`settleSubmissionRecord`). A refusal is kept as `recordBlockedCode`
   (`approvalRequired`, `denied`, `duplicate`, `invalid`); a CRM that does not
   answer is asked again on the signup schedule for a day, then `unavailable`.

@@ -98,8 +98,9 @@ of filling the table, never a second import.
   `safeFetch`. A Mailchimp data centre becomes a hostname, so it is accepted
   only in the shape Mailchimp gives one.
 - **HubSpot transfers belong to agent connectors.** HubSpot is not an Add
-  contacts source. Legacy import requests refuse before reading credentials;
-  see [the connector-only contract](../hubspot-sync.md).
+  contacts source: no route lists or stages it, and an import made from it
+  earlier still shows in history. See
+  [the connector-only contract](../hubspot-sync.md).
 - **Pasted text is untrusted data.** `text-people.ts` sends it as the user
   message of one call on the shared model, under an instruction to follow
   nothing in it and to invent nothing. An answer cut off by its length is
@@ -120,8 +121,7 @@ opens the provider sign-in address and approves access there. The import
 tracks its owner, the pinned source version, the live CRM authority and the
 chosen mapping when it writes rows.
 
-HubSpot transfers use the HubSpot agent connector. Add contacts reports HubSpot
-as unconnected and directs people to settings. [HubSpot connector](../hubspot-sync.md)
+HubSpot transfers use the [HubSpot agent connector](../hubspot-sync.md), not Add contacts.
 
 | Tool | Scope | What it does |
 | --- | --- | --- |

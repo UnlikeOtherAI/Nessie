@@ -30,7 +30,7 @@ const OUTCOMES = [
  * cannot be added; `sources` is what the server offers besides a file.
  */
 export const clientImportFixture = (createCommsFixtures, {
-  modelFailure = false, total = 8, hubspot = { state: 'ready', account: '4455' }, mailchimp = true, linkedin = false,
+  modelFailure = false, total = 8, mailchimp = true, linkedin = false,
   text = true, superAdmin = false,
 } = {}) => {
   const base = createCommsFixtures()
@@ -221,7 +221,7 @@ export const clientImportFixture = (createCommsFixtures, {
         chosen = null
         reads = 0
         const { source, teamId } = request.postDataJSON()
-        const remote = ['mailchimp', 'linkedin', 'hubspot'].includes(source.kind)
+        const remote = ['mailchimp', 'linkedin'].includes(source.kind)
         batch = CommsCustomerImportBatchSchema.parse({
           id: randomUUID(), teamId, provider: 'deepcrm', state: remote ? 'reading' : 'source',
           source: { kind: source.kind, hash: 'sourcehash', native: source.kind === 'document',
@@ -352,7 +352,7 @@ export const clientImportFixture = (createCommsFixtures, {
     respondSources(route, request, pathname, method) {
       calls.push({ pathname, method, body: request.postDataJSON() })
       if (pathname === '/api/v1/comms/import-sources') return json(route, CommsImportSourcesSchema.parse({
-        mailchimp: { available: mailchimp }, linkedin: { available: linkedin }, hubspot, text: { available: text },
+        mailchimp: { available: mailchimp }, linkedin: { available: linkedin }, text: { available: text },
       }))
       if (pathname.endsWith('/connect')) {
         const provider = pathname.split('/')[5]
@@ -361,8 +361,6 @@ export const clientImportFixture = (createCommsFixtures, {
       }
       if (pathname.endsWith('/audiences')) return json(route, { choices: [
         { id: 'a1', name: 'Newsletter', count: 1840 }, { id: 'a2', name: 'Workshop alumni', count: 96 }] })
-      if (pathname.endsWith('/hubspot/lists')) return json(route, { choices: [
-        { id: 'h1', name: 'Webinar sign-ups', count: 212 }, { id: 'h2', name: 'Partners', count: null }] })
       return session && pathname.endsWith(session.id) ? json(route, session) : fail(route, 'NOT_FOUND', 404)
     },
   }

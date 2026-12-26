@@ -9,6 +9,7 @@ import {
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { readInviteConflicts } from '../services/mail-invite-conflicts.js'
 import { readTeamWeekForPerson } from '../services/team-calendar.js'
 import type { RouteDeps } from './types.js'
 import type { ConnectedMailBridgeOptions } from './connected-mail-bridges.js'
@@ -51,33 +52,23 @@ export const registerConnectedMailCalendarRoutes = (
       if (!invite || (body.inviteUid && invite.uid !== body.inviteUid)) {
         return sendApiError(reply, 404, 'INVITE_NOT_FOUND', 'Calendar invitation not found on this message')
       }
-      const conflicts: Array<{ title: string; start: string; end: string }> = []
-      if (isSelectedTeam(resolved.mailActor.teamId)) {
-        const startMs = Date.parse(invite.startsAt)
-        const endMs = invite.endsAt ? Date.parse(invite.endsAt) : startMs + 30 * 60 * 1000
-        const week = await readTeamWeekForPerson(
-          {
-            prisma,
-            encryptionKeyRing: deps.encryptionKeyRing,
-            uoaAssuranceResolver: deps.uoaAssuranceResolver,
-            taskVisibilityFor: deps.taskVisibilityFor,
-          },
+      const conflicts = isSelectedTeam(resolved.mailActor.teamId)
+        ? await readInviteConflicts(
+          (context, query) => readTeamWeekForPerson(
+            {
+              prisma,
+              encryptionKeyRing: deps.encryptionKeyRing,
+              uoaAssuranceResolver: deps.uoaAssuranceResolver,
+              taskVisibilityFor: deps.taskVisibilityFor,
+            },
+            context,
+            query,
+          ),
           resolved.context,
-          {
-            from: new Date(startMs).toISOString(),
-            to: new Date(endMs).toISOString(),
-            people: [resolved.mailActor.userId],
-          },
+          resolved.mailActor.userId,
+          invite,
         )
-        if (week.ok) {
-          const selfRow = week.week.people.find((person) => person.userId === resolved.mailActor.userId)
-          for (const event of selfRow?.events ?? []) {
-            if (!event.free && Date.parse(event.start) < endMs && Date.parse(event.end) > startMs) {
-              conflicts.push({ title: event.title ?? '', start: event.start, end: event.end })
-            }
-          }
-        }
-      }
+        : []
       let dispatchedVia: 'microsoft' | 'google' | 'imip' | null = await respondToMailCalendarEvent(
         prisma, resolved.mailActor, serviceDeps, invite, GOOGLE_RESPONSE[body.response],
       )

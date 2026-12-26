@@ -26,6 +26,7 @@ import {
   publishMailAccountUpdated,
 } from '../services/connected-mail-summary-cache.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { readInviteConflicts, type InviteConflict } from '../services/mail-invite-conflicts.js'
 import type { GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
 import {
   createMailComposeActions,
@@ -47,7 +48,7 @@ export type McpMailUploadInput = {
   attachmentId?: string
 }
 
-export type McpMailCalendarConflict = { title: string; start: string; end: string }
+export type McpMailCalendarConflict = InviteConflict
 export type McpMailCalendarWeekReader = McpCalendarRuntime['week']
 
 export const createMailRuntimeActions = (
@@ -154,24 +155,9 @@ export const createMailRuntimeActions = (
     if (!invite || (input.inviteUid && invite.uid !== input.inviteUid)) {
       throw new ConnectedMailError('NOT_FOUND')
     }
-    const conflicts: McpMailCalendarConflict[] = []
-    if (readWeek && isSelectedTeam(actor.teamId)) {
-      const startMs = Date.parse(invite.startsAt)
-      const endMs = invite.endsAt ? Date.parse(invite.endsAt) : startMs + 30 * 60 * 1000
-      const week = await readWeek(context, {
-        from: new Date(startMs).toISOString(),
-        to: new Date(endMs).toISOString(),
-        people: [actor.userId],
-      })
-      if (week.ok && week.week) {
-        const selfRow = week.week.people.find(person => person.userId === actor.userId)
-        for (const event of selfRow?.events ?? []) {
-          if (!event.free && Date.parse(event.start) < endMs && Date.parse(event.end) > startMs) {
-            conflicts.push({ title: event.title ?? '', start: event.start, end: event.end })
-          }
-        }
-      }
-    }
+    const conflicts: McpMailCalendarConflict[] = readWeek && isSelectedTeam(actor.teamId)
+      ? await readInviteConflicts(readWeek, context, actor.userId, invite)
+      : []
     let dispatchedVia: 'microsoft' | 'google' | 'imip' | null = await respondToMailCalendarEvent(
       deps.prisma, actor, serviceDeps, invite, GOOGLE_RESPONSE[input.response],
     )

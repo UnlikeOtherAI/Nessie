@@ -59,6 +59,10 @@ test('a batch says its state with its moment, and one going out how far it has g
   assert.match(statusSentence(summary({ paused: { reason: 'providerLimit', until: '2026-11-02T10:00:00.000Z' },
     status: 'paused' }), t, 'en-GB'), /^status\.pausedUntil /)
   assert.match(statusSentence(summary({ status: 'rejected' }), t, 'en-GB'), /^status\.rejectedSentence/)
+  const stopped = summary({ counts: { ...counts, recipients: 40, sent: 12, skipped: 28 }, status: 'cancelled' })
+  assert.equal(statusSentence(stopped, t, 'en-GB'),
+    'status.cancelledSentence {} · status.sentSoFar {"sent":"12","total":"40"}', 'what had gone is still said')
+  assert.equal(statusSentence(summary({ status: 'cancelled' }), t, 'en-GB'), 'status.cancelledSentence {}')
 })
 
 test('a send settles every way a message can end, and never more than everybody', () => {

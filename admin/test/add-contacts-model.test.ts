@@ -11,7 +11,7 @@ import {
 import { addContactsPhase } from '../src/facades/comms-customer-imports/lifecycle'
 
 const sources = (overrides: Partial<CommsImportSources> = {}): CommsImportSources => ({
-  hubspot: { account: null, state: 'not_connected' }, linkedin: { available: false },
+  linkedin: { available: false },
   mailchimp: { available: false }, text: { available: false }, ...overrides,
 })
 
@@ -23,11 +23,6 @@ test('a way or a source is offered only where it can work', () => {
   }
   assert.deepEqual(offeredWays(sources({ text: { available: true } })), ['hand', 'import', 'paste'])
   assert.deepEqual(offeredSources(sources({ mailchimp: { available: true } })), ['file', 'linkedin', 'mailchimp'])
-  // Stored legacy connection state never offers HubSpot outside the agent connector.
-  for (const state of ['ready', 'is_crm', 'forbidden', 'not_connected'] as const) {
-    const offered: string[] = offeredSources(sources({ hubspot: { account: null, state } }))
-    assert.ok(!offered.includes('hubspot'))
-  }
 })
 
 const person = (ordinal: number, name: string, details: string[], issue = false): FoundPerson => ({

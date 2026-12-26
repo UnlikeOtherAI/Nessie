@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { connectionAllowsComments, mailboxEditAuthority, sharedMailboxIsActive } from '@nessie/team-admin'
 
+import { isWhatsAppSubmissionChannel } from './whatsapp-templates/sender.js'
+
 /** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
 export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
@@ -71,7 +73,8 @@ const sourceConnection = (endpoint: CommsEndpointRecordRow, senderActive: boolea
  */
 export const commsEndpointRecord = (
   endpoint: CommsEndpointRecordRow,
-  viewer: { isAdmin: boolean; userId: string },
+  /** `whatsAppApproval`: this deployment can send a wording to Meta (`readWhatsAppTemplateConfig`). */
+  viewer: { isAdmin: boolean; userId: string; whatsAppApproval?: boolean },
 ): CommsEndpoint => {
   const role = endpoint.grants[0]?.role ?? null
   const mailbox = endpoint.mailboxConnection
@@ -100,6 +103,9 @@ export const commsEndpointRecord = (
     status: endpoint.status,
     audience: endpoint.audience,
     whatsAppTemplateSender: endpoint.provider === 'whatsapp' && endpoint.audience === null,
+    // The submit route's three checks: the deployment, the channel, and who is asking (`requireOutreachWriter`).
+    canSubmitWhatsAppTemplate: viewer.whatsAppApproval === true && isWhatsAppSubmissionChannel(endpoint)
+      && (viewer.isAdmin || role === 'manager'),
     canRead: true,
     canReply: endpoint.status === 'active'
       && senderActive
