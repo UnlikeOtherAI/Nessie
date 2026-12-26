@@ -53,7 +53,7 @@
         "<strong>On disk</strong> appears when the item takes more storage than its size, for example because earlier versions are kept.",
         "<strong>Sharing</strong> says in plain words who can see it.",
         "<strong>Search</strong> says <strong>Searchable</strong>, <strong>Indexing…</strong> or <strong>Preparing search…</strong>. For a folder it counts what is searchable, still indexing and not indexed.",
-        "<strong>Indexing failed</strong> means Nessie could not read it. Press <strong>Retry</strong>, or choose <strong>Retry indexing</strong> from the item’s menu if you can edit it.",
+        "<strong>Indexing failed</strong> means Nessie could not read it. If you can edit the item, press <strong>Retry</strong> here or choose <strong>Retry indexing</strong> from its menu.",
         "<strong>Not indexed</strong> gives the reason: the document is still a draft, the file is a kind that cannot be searched, it is over 128 MiB, no text was found in it, or a spreadsheet has no saved version yet."
       ]
     },

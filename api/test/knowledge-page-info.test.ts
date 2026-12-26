@@ -35,6 +35,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const emails = [
     `kb-info-alice-${suffix}@test.local`,
     `kb-info-carol-${suffix}@test.local`,
+    `kb-info-bob-${suffix}@test.local`,
   ]
   let organizationId: string | null = null
   let exhaustedJobKey: string | null = null
@@ -47,12 +48,13 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
 
   const organization = await prisma.organization.create({ data: { name: `kb-info-${suffix}` } })
   organizationId = organization.id
-  const [alice, carol] = await Promise.all(emails.map((email, index) =>
-    prisma.user.create({ data: { email, displayName: index === 0 ? 'Alice' : 'Carol' } })))
+  const [alice, carol, bob] = await Promise.all(emails.map((email, index) =>
+    prisma.user.create({ data: { email, displayName: ['Alice', 'Carol', 'Bob'][index]! } })))
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: organization.id, userId: alice.id, role: 'member' },
       { organizationId: organization.id, userId: carol.id, role: 'member' },
+      { organizationId: organization.id, userId: bob.id, role: 'member' },
     ],
   })
   const project = await prisma.project.create({
@@ -61,6 +63,9 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   const team = await prisma.team.create({ data: { name: `kb-info-team-${suffix}`, projectId: project.id } })
   await prisma.projectMember.create({
     data: { projectId: project.id, userId: alice.id, role: 'owner' },
+  })
+  await prisma.projectMember.create({
+    data: { projectId: project.id, userId: bob.id, role: 'member' },
   })
   await seedDefaultPolicies(prisma, organization.id, alice.id)
   const space = await prisma.knowledgeSpace.create({
@@ -131,7 +136,9 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   }) as AuthorizedActionContext
-  const actors = new Map([['alice', contextFor(alice.id)], ['carol', contextFor(carol.id)]])
+  const actors = new Map([
+    ['alice', contextFor(alice.id)], ['carol', contextFor(carol.id)], ['bob', contextFor(bob.id)],
+  ])
   registerKnowledgeFinderRoutes(app, {
     prisma,
     knowledgeProvider: provider,
@@ -200,9 +207,20 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   assert.equal(spaceInfo.target, 'space')
   assert.equal(spaceInfo.kind, 'space')
   assert.deepEqual(spaceInfo.ownIndexing, { state: 'not_applicable' })
+  assert.equal(spaceInfo.canRetryIndexing, false)
   // For a space the ledger is the authority on what the quota charges.
   assert.equal(spaceInfo.storageBytes, SPACE_LEDGER_BYTES.toString())
   assert.deepEqual(spaceInfo.counts, { folders: 1, documents: 1, files: 1, spreadsheets: 0 })
+
+  // Retry indexing is offered only to who may run it: once writing is restricted,
+  // Bob still reads the folder's file and may not retry it, and Alice still may.
+  assert.equal(failedInfo.canRetryIndexing, true)
+  await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { writeRestricted: true } })
+  const asReader = await infoAs('bob', `/api/v1/knowledge/pages/${file.id}/info`)
+  assert.equal(asReader.statusCode, 200, asReader.body)
+  assert.equal((asReader.json() as { data: KnowledgeItemInfo }).data.canRetryIndexing, false)
+  const asOwner = await infoAs('alice', `/api/v1/knowledge/pages/${file.id}/info`)
+  assert.equal((asOwner.json() as { data: KnowledgeItemInfo }).data.canRetryIndexing, true)
 
   // Carol is in the organisation but not in the project: the space is not hers
   // to read, and Get Info must not describe it to her.
@@ -226,6 +244,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
     space: loadedSpace,
     viewer,
     canManageAccess: false,
+    canRetryIndexing: false,
     rowCap: 2,
   })
   assert.equal(capped.truncated, true)

@@ -221,6 +221,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       id: PAGE, kind, target: 'page', title: TITLE, mime: null, sizeBytes: '50', storageBytes: '50', retainedVersions: 0,
       counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 }, truncated: false,
       indexing: { indexed: 0, pending: 0, notIndexed: 0 }, createdBy: PERSON, createdAt: NOW, updatedAt: NOW,
+      ownIndexing: { state: 'not_indexed', reason: 'empty' }, canRetryIndexing: false,
       home: { spaceId: SPACE, spaceName: TEAM_NAME, rootKind: 'shared', projectId: null, projectName: null,
         ownerAgentId: null, parentPath: [] }, access: teamAccess, taskId: null,
     })

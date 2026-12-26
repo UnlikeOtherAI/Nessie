@@ -59,6 +59,7 @@ try {
         mime: null, sizeBytes: '64', storageBytes: '64', retainedVersions: 1, truncated: false,
         counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 },
         indexing: { indexed: 0, pending: 0, notIndexed: 1 }, createdBy: page.createdBy,
+        ownIndexing: { state: 'not_indexed', reason: 'draft' }, canRetryIndexing: false,
         createdAt: page.createdAt, updatedAt: page.updatedAt, home: home(page),
         access: { mode: 'project', projectId, projectName: 'Hotel operations', memberCount: 1 }, taskId: null } } })
     })

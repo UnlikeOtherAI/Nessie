@@ -71,7 +71,8 @@ internal fun DocsInfoContent(session: PageSession, subject: DocsSubject, reindex
         infoSearch(session, info)?.let { NessieValueRow(session.docs("info.search"), it) }
         NessieValueRow(session.docs("info.sharing"), infoSharing(session, info, names, subject))
     }
-    if (subject is DocsSubject.Page && info.obj("ownIndexing").text("state") == "failed") {
+    if (subject is DocsSubject.Page && info.optBoolean("canRetryIndexing") &&
+        info.obj("ownIndexing").text("state") == "failed") {
         NessiePageMargin {
             NessieButton(
                 session.docs("indexing.retry"), icon = NessieIconName.Refresh, isLoading = retrying,
