@@ -155,7 +155,9 @@ internal fun ProjectTicketSheet(
                             canWrite = store.editable, onOpen = onOpenTicket, onChanged = onDependenciesChanged,
                         )
                     }
-                    PlannedEvents(session, "task", taskId, own = true, open = { store.onOpenRoute?.invoke(it) }) { form, _ ->
+                    PlannedEvents(
+                        session, "task", taskId, own = true, open = { store.onOpenRoute?.invoke(it) },
+                    ) { form, _ ->
                         form.copy(ticket = PlanTicket(taskId, held.text("title")), title = held.text("title"))
                     }
                     TicketAttachmentsSection(store)
