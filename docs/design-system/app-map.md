@@ -338,7 +338,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2350 TSX files)
+[Admin source map](admin-source-map.md) (2352 TSX files)
 
 ### web/src: 186 TSX files
 
@@ -401,4 +401,4 @@ Native source files are indexed separately. This is not a count of native screen
 `desktop/src-tauri/src/local_inference/`: direct_host.rs, identity.rs, origins.rs
 `desktop/src-tauri/src/telemetry/`: tests.rs
 
-[Mobile native source map](mobile-source-map.md) (3058 native source files)
+[Mobile native source map](mobile-source-map.md) (3062 native source files)

@@ -93,9 +93,8 @@ export const CalendarPage = () => {
               : tab === 'mine' ? <MyCalendar onNew={begin} />
                 : tab === 'team' ? <TeamCalendarView onNew={begin} />
                   : tab === 'shifts' ? <ShiftsView onNew={begin} />
-                    : (
-                    <SetUp firstHours={firstHours} onNew={begin} onNewResource={setAdding} onPart={setPart} part={part} />
-                  )}
+                    : <SetUp firstHours={firstHours} onNew={begin} onNewResource={setAdding}
+                      onPart={setPart} part={part} />}
           </div>
         </div>
       </PageBody>
