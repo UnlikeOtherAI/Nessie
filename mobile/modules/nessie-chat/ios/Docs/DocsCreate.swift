@@ -99,7 +99,7 @@ struct DocsCreate: ViewModifier {
   /// The spreadsheet being told about: the one just imported, or the oldest an upload built.
   private var shownImport: Binding<DocsSheetImported?> {
     Binding(
-      get: { imported ?? queue.imports.first.flatMap(spreadsheet) },
+      get: { imported ?? queue.imports.first.flatMap { spreadsheet($0) } },
       set: { value in
         guard value == nil else { return }
         if imported != nil { imported = nil } else { queue.dismissImport() }
