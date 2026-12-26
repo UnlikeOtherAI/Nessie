@@ -27,15 +27,17 @@ export const schedulePostingProposals = createFinanceProposalService({
   review: FinanceCashScheduledPostingReviewSchema,
   receipt: FinanceCashScheduleProposalSchema.shape.receipt.unwrap(),
   view,
+  followsBook: true,
   normalize: command => ({ ...command, scheduleId: command.scheduleId.toLowerCase() }),
   readReview: scheduledPostingReview,
   lockReview: lockFinanceCashBook,
   apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, undefined, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: (tx, _bookId, resultId) => approval.complete(tx, { key, resultId }),
-  }),
+  }, approval.entity),
 })
 
 export const listFinanceScheduleProposals = (db: Parameters<typeof schedulePostingProposals.list>[0],
-  actor: Parameters<typeof schedulePostingProposals.list>[1], scheduleId: string) =>
-  schedulePostingProposals.list(db, actor, { path: ['intent', 'command', 'scheduleId'], equals: scheduleId })
+  actor: Parameters<typeof schedulePostingProposals.list>[1], scheduleId: string, entityRef?: string) =>
+  schedulePostingProposals.list(db, actor, { path: ['intent', 'command', 'scheduleId'], equals: scheduleId },
+    { entityRef })

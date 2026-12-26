@@ -59,10 +59,12 @@ export const createIssuerConfigurationProposals = (entityRef?: FinanceEntityRef)
   reason: 'A connected program prepared changes to the issuing business details.',
   command: FinanceNativeIssuerSetupSchema, review: FinanceNativeIssuerProposalReviewSchema,
   receipt: FinanceNativeReceiptSchema, view: issuerProposalView,
+  // The first setup names a ledger that does not exist yet, so only the kept business says whose it will be.
+  followsBook: true,
   normalize: command => ({ ...normalizeCommand(command), configuration: { ...command.configuration,
     reference: normalizeIssuer(command.configuration.reference) } }),
   keyOf: command => command.key,
-  readReview: async (tx, scope, command) => {
+  readReview: async (tx, { entityKey: filedFor, ...scope }, command) => {
     const { organizationId, teamId } = command.configuration.reference
     if (organizationId !== scope.organizationId || teamId !== scope.teamId)
       return refuseFinanceNativeCore('scope_not_found')
@@ -74,7 +76,7 @@ export const createIssuerConfigurationProposals = (entityRef?: FinanceEntityRef)
       : null
     const entityKey = byId
       ? byId.entityKey
-      : await resolveProposalEntityKey(tx, scope, entityRef)
+      : await resolveProposalEntityKey(tx, scope, entityRef ?? { entityKey: filedFor })
     const ledger = await tx.financeNativeLedger.findFirst({
       where: { ...scope, entityKey },
       select: { id: true },
@@ -99,7 +101,7 @@ export const createIssuerConfigurationProposals = (entityRef?: FinanceEntityRef)
       command.ledgerId,
       entityRef,
     )
-    return configureFinanceNativeIssuer(db, actor, command, undefined, approval, effectiveRef)
+    return configureFinanceNativeIssuer(db, actor, command, undefined, approval, effectiveRef ?? approval.entity)
   },
 })
 

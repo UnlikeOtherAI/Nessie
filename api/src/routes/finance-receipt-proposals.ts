@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { listFinanceReceiptProposals } from '../services/finance-receipt-proposals.js'
 import { listCashEffectProposals } from '../services/finance-cash-effects.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
-import { listFinanceBookProposals, readFinanceEntityQuery } from '../services/finance-entities/scope.js'
+import { readFinanceEntityQuery } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 const id = z.string().uuid().transform(value => value.toLowerCase())
@@ -18,11 +18,9 @@ export function registerFinanceReceiptProposalRoutes(app: FastifyInstance, deps:
     const { entityRef, query: raw } = readFinanceEntityQuery(request)
     const filter = parse(query, raw, reply)
     if (!params || !filter) return undefined
-    const posting = listFinanceBookProposals(deps.prisma, actor.tenant, entityRef,
-      () => listFinanceReceiptProposals(deps.prisma, actor, params.receiptId))
+    const posting = listFinanceReceiptProposals(deps.prisma, actor, params.receiptId, entityRef)
     if (!filter.include) return posting
-    const voiding = listFinanceBookProposals(deps.prisma, actor.tenant, entityRef,
-      () => listCashEffectProposals(deps.prisma, actor, { kind: 'receipt', id: params.receiptId }))
+    const voiding = listCashEffectProposals(deps.prisma, actor, { kind: 'receipt', id: params.receiptId }, entityRef)
     return (await Promise.all([posting, voiding])).flat()
   }))
 }

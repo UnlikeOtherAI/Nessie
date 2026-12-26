@@ -28,6 +28,7 @@ function service(operation: keyof typeof GeneralLedgerProposalActions) {
     review: GeneralLedgerProposalReviewSchema,
     receipt: GeneralLedgerReceiptSchema,
     view: { resourceType: 'finance_cash', action: 'view' },
+    followsBook: true,
     normalize: command => GeneralLedgerCommandSchema.parse(JSON.parse(JSON.stringify(command))),
     readReview: (db, scope, command) => proposalResult(() => readGeneralLedgerProposalReview(db, scope, command)),
     lockReview: async (tx, scope) => {
@@ -35,7 +36,8 @@ function service(operation: keyof typeof GeneralLedgerProposalActions) {
       if (operation === 'close' || operation === 'post') await lockGeneralLedgerSources(tx, scope)
     },
     apply: (db, human, key, command, approval) =>
-      proposalResult(() => saveGeneralLedger(db, human, { key, command }, { approval })),
+      proposalResult(() => saveGeneralLedger(db, human, { key, command },
+        { approval, ...approval.entity })),
   })
   if (operation !== 'close') return binding
   return { ...binding,
@@ -61,9 +63,9 @@ export const generalLedgerProposals = {
 }
 
 export async function listGeneralLedgerProposals(db: Parameters<typeof generalLedgerProposals.post.list>[0],
-  actor: Parameters<typeof generalLedgerProposals.post.list>[1]) {
+  actor: Parameters<typeof generalLedgerProposals.post.list>[1], entityRef?: string) {
   const allSources = await canReadGeneralLedgerCloseSources(db, actor)
   const rows = (await Promise.all(Object.entries(generalLedgerProposals).flatMap(([name, service]) =>
-    name === 'close' && !allSources ? [] : [service.list(db, actor, undefined)]))).flat()
+    name === 'close' && !allSources ? [] : [service.list(db, actor, undefined, { entityRef })]))).flat()
   return rows.sort((left, right) => right.expiresAt.localeCompare(left.expiresAt) || right.id.localeCompare(left.id))
 }

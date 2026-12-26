@@ -49,6 +49,7 @@ export const receiptPostingProposals = createFinanceProposalService({
   review: FinanceCashReceiptPostingReviewSchema,
   receipt: FinanceCashReceiptProposalSchema.shape.receipt.unwrap(),
   view,
+  followsBook: true,
   normalize: command => ({ ...command,
     receiptId: command.receiptId.toLowerCase(), accountId: command.accountId.toLowerCase() }),
   readReview: postingReview,
@@ -62,9 +63,10 @@ export const receiptPostingProposals = createFinanceProposalService({
         select: { id: true } })
       await approval.complete(tx, { key, resultId, entryId: entry.id })
     },
-  }),
+  }, approval.entity),
 })
 
 export const listFinanceReceiptProposals = (db: Parameters<typeof receiptPostingProposals.list>[0],
-  actor: Parameters<typeof receiptPostingProposals.list>[1], receiptId: string) =>
-  receiptPostingProposals.list(db, actor, { path: ['intent', 'command', 'receiptId'], equals: receiptId })
+  actor: Parameters<typeof receiptPostingProposals.list>[1], receiptId: string, entityRef?: string) =>
+  receiptPostingProposals.list(db, actor, { path: ['intent', 'command', 'receiptId'], equals: receiptId },
+    { entityRef })
