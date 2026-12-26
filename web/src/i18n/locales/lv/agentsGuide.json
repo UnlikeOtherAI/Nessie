@@ -254,6 +254,7 @@
       "Modeļus aiz līmeņiem ietekmē arī tas, kur jūsu komandas modeļi drīkst darboties; skatiet <residency>Kur darbojas modeļi</residency>. Kad jūsu komanda darbojas vienā reģionā, rinda zem līmeņa to norāda, piemēram: „Apstrādā Eiropas Savienībā.“",
       "Lai aģentu darbinātu ar MI plānu, par kuru jau maksājat, savienojiet to sadaļā <strong>Savienotie konti</strong>. Aģents var darboties arī ar modeli jūsu pašu datorā; skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
       "Ja vietai, kur var darboties jūsu komandas modeļi, nav iestatīts neviens modelis, modeļa laukā tas tiek norādīts. Izvēlieties vienu no saviem modeļiem vai lūdziet īpašniekam vai administratoram mainīt, kur darbojas modeļi.",
+      "Ja modelis pārstāj atbildēt, aģenta īpašnieks saņem vienu paziņojumu, un aģenta cilne <strong>Par</strong> to parāda. Kad modelis atkal darbojas, aģents turpina pats; ja nevēlaties gaidīt, izvēlieties citu modeli.",
       "Lai to darbinātu ar modeli, ko jūs uzturat, izmantojot Ollama vai citu modeļu serveri jūsu datorā vai lokālajā tīklā, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>. Lokālie modeļi nekad nepāriet uz mākoņa pakalpojumu sniedzēju."
     ],
     "thinking": {

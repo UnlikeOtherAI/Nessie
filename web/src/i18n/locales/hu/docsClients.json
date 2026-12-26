@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Naptárak a beszélgetései mellett",
     "items": [
-      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. A megosztott naptár megjeleníti a résztvevőket.",
+      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett: itt érhető el a <strong>Saját napok</strong>, a <strong>Csapat</strong> és a <strong>Műszakok</strong>. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. A megosztott naptár megjeleníti a résztvevőket.",
       "A naptár alatt lista magyarázza el, mit jelent az egyes szín.",
       "Ha nem kapsz visszaigazolást a megbeszélés létrehozásáról, nézd meg a naptáradat, mielőtt újra elküldöd a meghívókat."
     ]

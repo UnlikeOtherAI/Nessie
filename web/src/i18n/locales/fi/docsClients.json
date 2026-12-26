@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalenterit keskustelujesi rinnalla",
     "items": [
-      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat.",
+      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta, kohdat <strong>Omat päivät</strong>, <strong>Tiimi</strong> ja <strong>Vuorot</strong>. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat.",
       "Kalenterin alla luettelo selittää, mitä kukin väri tarkoittaa.",
       "Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen."
     ]

@@ -28,6 +28,16 @@ enum ClientsCalendarHours {
   static let usualDays = Dictionary(uniqueKeysWithValues: ClientsCalendarClock.weekdays.prefix(5).map {
     ($0, ["start": "09:00", "end": "17:00"])
   })
+  /// Whether a week names the reader without any hours. The settings say whether they never set them.
+  static func areMissing(in week: ChatValue) -> Bool {
+    week["people"].items.contains { $0["self"].yes && $0["workingHours"] == .null }
+  }
+  /// A person who never set any hours gets the usual week on their first visit. Whether this visit stored it, so the
+  /// page can say so. Nobody asked for this: a refusal is not told, and the hours can still be saved by hand.
+  static func startUsual(_ settings: ChatValue, api: ChatAPI) async -> Bool {
+    guard setting(key, in: settings) == .null else { return false }
+    return (try? await save(key, week(usualDays), api: api)) != nil && api.isActive
+  }
   static func week(_ days: [String: [String: String]]) -> [String: Any] {
     var values: [String: Any] = [:]
     for day in ClientsCalendarClock.weekdays { values[day] = days[day] as Any? ?? NSNull() }

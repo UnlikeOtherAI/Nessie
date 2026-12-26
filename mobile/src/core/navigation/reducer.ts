@@ -3,7 +3,7 @@ import { type CoreLayout, besideIn, layoutFor, pathnameOf } from './address'
 import { resolveAddress, type NavEntry, type Resolved } from './presenter'
 import { replacesEntry } from './replace'
 import {
-  CHANNELS_ROOT, normalizeNavigationPathname, surfaceRootPath, surfaceScreen, surfaceSeedChain,
+  CHANNELS_ROOT, matchSurface, normalizeNavigationPathname, surfaceRootPath, surfaceScreen, surfaceSeedChain,
 } from './surfaces'
 
 /** What navigation needs of a tab. Titles, icons and pictures are the chrome's (`tabs.ts`). */
@@ -53,6 +53,16 @@ export const emptyNavigation = (layout: CoreLayout): NavState =>
 
 export const stackOf = (state: NavState, tab = state.selected): readonly NavEntry[] => state.stacks[tab] ?? []
 export const topOf = (state: NavState): NavEntry | null => stackOf(state).at(-1) ?? null
+
+/** A screen that belongs to wherever it was opened: a crew opened from a shift goes back to the shift. */
+const belongsToOrigin = (address: string): boolean => {
+  const surface = matchSurface(normalizeNavigationPathname(address))?.surface
+  return surface?.parent === 'origin' && surface.type === 'detail' && surface.depth > 1
+}
+
+/** The screen that has a place in the section's list: what an open detail was opened from, or else the open one. */
+export const placeOf = (state: NavState): NavEntry | null =>
+  stackOf(state).findLast(entry => !belongsToOrigin(entry.address)) ?? topOf(state)
 
 /** Hands out keys while one action is reduced. */
 class Keys {
@@ -216,7 +226,7 @@ const push = (state: NavState, target: Resolved): NavState => {
   let beneath = stack
   if (besideIn(state.layout, state.selected)) {
     // Beside the list, a screen of the same section takes the place of the one at its own depth.
-    const next = sectionDepth(target.address, state.layout)
+    const next = belongsToOrigin(target.address) ? null : sectionDepth(target.address, state.layout)
     while (next && beneath.length) {
       const last = sectionDepth(beneath.at(-1)?.address ?? '', state.layout)
       if (!last || last.section !== next.section || last.depth < next.depth) break

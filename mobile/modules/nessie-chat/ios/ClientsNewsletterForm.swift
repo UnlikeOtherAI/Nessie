@@ -188,5 +188,5 @@ struct NewsletterForm: View {
     next[index] = field
     save(next)
   }
-  private func save(_ fields: [ChatValue]) { store.change("fields", fields.map(\.newsletterJSON)) }
+  private func save(_ fields: [ChatValue]) { store.change("fields", fields.map(\.json)) }
 }

@@ -1,8 +1,9 @@
 import i18n from '../../i18n/i18n'
 import type { UserAlertRecord } from '../../facades/alerts/hooks'
+import { ownDays } from '../../lib/local-datetime'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import { useTranslation } from 'react-i18next'
-import { formatRelativeTime } from '../../i18n/formatters'
+import { formatDateTime, formatDay, formatRelativeTime } from '../../i18n/formatters'
 import { smsCountryName } from '../../facades/sms/display'
 import { AlertMessage } from './AlertMessage'
 
@@ -181,6 +182,11 @@ const describeAlert = (
       ? translate('alertRow.connectionHealth.calendar_not_allowed', { account: health.account, provider })
       : translate('alertRow.connectionHealth.sign_in_again', { account: health.account, provider })
   }
+  if (alert.kind === 'agent_model_health') {
+    return alert.actorDisplayName
+      ? translate('alertRow.agentModel.named', { agent: alert.actorDisplayName })
+      : translate('alertRow.agentModel.unnamed')
+  }
   if (alert.kind === 'executor_session') {
     // The bell is the owner's alone, so it names the session and its
     // computer, by the names they have now; a push says none of this.
@@ -226,6 +232,17 @@ const describeAlert = (
       return `${alert.financeCompliance.title} (${alert.financeCompliance.dueDate})`
     }
     return translate('alertRow.taskDue')
+  }
+  if (alert.kind === 'calendar_shift') {
+    // The title and time are what they were when it happened: a removed shift has nothing left to read.
+    const shift = alert.calendarShift
+    if (!shift) return translate('alertRow.calendarShift.unknown')
+    const language = locale ?? 'en-GB'
+    const when = shift.allDay ? formatDay(ownDays(shift).start, language) : formatDateTime(shift.start, language)
+    const what = [shift.title, when, shift.where].filter(Boolean).join(' · ')
+    const said = shift.count > 1
+      ? translate('alertRow.calendarShift.andMore', { more: String(shift.count - 1), what }) : what
+    return translate(`alertRow.calendarShift.${shift.reason}`, { actor, what: shift.note ? `${said} (${shift.note})` : said })
   }
   if (alert.kind === 'task_assigned') return translate('alertRow.taskAssigned', { actor })
   if (alert.kind === 'knowledge_published') return translate('alertRow.knowledgePublished', { actor })

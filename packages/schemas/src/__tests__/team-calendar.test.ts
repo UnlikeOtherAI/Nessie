@@ -62,7 +62,7 @@ describe('team calendar range', () => {
     for (const range of [
       { from: '2026-11-16T00:00:00Z', to: '2026-11-16T00:00:00Z' },
       { from: '2026-11-23T00:00:00Z', to: '2026-11-16T00:00:00Z' },
-      { from: '2026-11-01T00:00:00Z', to: '2026-12-03T00:00:00Z' },
+      { from: '2026-11-01T00:00:00Z', to: '2026-12-14T00:00:00Z' },
       { from: '2026-11-16', to: '2026-11-23' },
     ]) {
       assert.equal(TeamCalendarQuerySchema.safeParse(range).success, false, JSON.stringify(range))

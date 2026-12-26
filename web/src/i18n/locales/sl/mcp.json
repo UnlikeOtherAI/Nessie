@@ -389,7 +389,7 @@
         "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
         "agentsWrite": "Ustvarjanje in upravljanje agentov, vključno z veščinami, podagenti, kanali, sprožilci in orodji. Urejanje datotek <code>AGENTS.md</code> in <code>personality.md</code> za agente, ki jih trenutno smete urejati. Objava zahteva odobritev.",
         "calendarRead": "Koledar vaše ekipe, kakor ga vsaka oseba prikazuje, kdaj so ljudje skupaj prosti ter vaš lastni delovni čas in dopust",
-        "calendarWrite": "Spremenite razpoložljivost in vidnost, načrtujte sestanke s povabljenimi gosti ter ustvarjajte, urejajte ali brišite koledarje in dogodke, shranjene v Nessie.",
+        "calendarWrite": "Spremenite razpoložljivost in vidnost, načrtujte sestanke s povabljenimi gosti, ustvarjajte, urejajte ali brišite koledarje in dogodke, shranjene v Nessie, ter načrtujte izmene in poti za ljudi, ki so v njih.",
         "codingSessionsRead": "Berite programske pogovore in dovoljene datoteke na povezanih računalnikih, pregledujte nastavitve modelov v Razvoju ter berite povzetke razvojnih retrospektiv na podlagi sledi zagonov.",
         "codingSessionsExecute": "Začnite in vodite programsko delo, posodabljajte nastavitve modelov v Razvoju tam, kjer je to dovoljeno, zahtevajte ohranjene uvoze in prekličite dovoljenja za uvoz. Programsko delo lahko spreminja datoteke ali izvaja ukaze. Za branje zgodovine je potrebno ločeno dovoljenje.",
         "financeRead": "Branje financek, poročil in predogledov pretvorbe valute izbrane ekipe v okviru vaših dovoljenj. Podrobnosti o strankah zahtevajo tudi Read Clients (Branje strank). Predogled bančnih datotek CSV, iskanje ujemajočih se potrdil in prenos shranjenih poročil.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Koledar",
-          "covers": "Kdo je zaseden, odsoten ali prost, vaš delovni čas in dopust, sestanki ter koledarji Nessie."
+          "covers": "Kdo je zaseden, odsoten ali prost, vaš delovni čas in dopust, sestanki, izmene ter koledarji Nessie."
         },
         "clientsInbox": {
           "title": "Stranke: nabiralnik",

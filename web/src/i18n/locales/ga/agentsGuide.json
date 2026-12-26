@@ -254,6 +254,7 @@
       "Braitheann na samhlacha taobh thiar de na leibhéil freisin ar cá gceadaíonn d’fhoireann samhlacha a rith; féach <residency>Cá rithfidh samhlacha</residency>. Nuair a rithfidh d’fhoireann i réigiún amháin, insíonn an líne faoin leibhéal é, mar shampla “Próiseáiltear san Aontas Eorpach.”",
       "Chun gníomhaire a rith ar phlean AI a íocann tú cheana, nasc é i <strong>Cuntais nasctha</strong>. Is féidir le gníomhaire rith ar shamhail ar do ríomhaire féin freisin; féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
       "Mura bhfuil samhail socraithe do na háiteanna ar féidir le samhlacha d’fhoirne rith ann, deir an réimse samhla é. Roghnaigh ceann de do shamhlacha féin, nó iarr ar úinéir nó riarthóir cá rithfidh samhlacha a athrú.",
+      "Má stopann an tsamhail de bheith ag freagairt, faigheann úinéir an ghníomhaire fógra amháin agus deir an cluaisín <strong>Faoi</strong> de chuid an ghníomhaire é. Leanann an gníomhaire ar aghaidh uaidh féin nuair a oibríonn an tsamhail arís; roghnaigh samhail eile mura bhfuil tú ag iarraidh fanacht.",
       "Chun é a rith ar shamhail a óstálann tú féin, le Ollama nó freastalaí samhla eile ar do ríomhaire féin nó ar do líonra áitiúil, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>. Ní thiteann samhlacha áitiúla siar go soláthraí scamaill riamh."
     ],
     "thinking": {

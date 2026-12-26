@@ -33,7 +33,7 @@ struct AdminAccountsCalendar: View {
       }
       NessieListRow(
         adminText("settingsConnections.calendarSharing.openTeamCalendar"), accessory: .chevron
-      ) { session.open("/calendar") }
+      ) { session.open("/calendar?tab=team") }
     }
   }
 

@@ -34,7 +34,7 @@ struct NewsletterDesigner: View {
     let pictures = (store.records["pictures"]?.items ?? []).prefix(200).map {
       ["id":$0.id,"name":String($0.label.prefix(300))]
     }
-    let body: [String:Any] = ["messages":Array(messages.suffix(200)), "document":document.newsletterJSON,
+    let body: [String:Any] = ["messages":Array(messages.suffix(200)), "document":document.json,
       "subject":subject, "previewText":previewText, "language":newsletterText("native.languageCode"),
       "notApplied":Array(refused.suffix(20)), "pictures":pictures]
     stream = Task { @MainActor in
@@ -56,8 +56,8 @@ struct NewsletterDesigner: View {
             error = newsletterText(["BUDGET_EXCEEDED","CREDITS_EXHAUSTED"].contains(data["code"].text)
                                    ? "builder.designer.budgetExceeded" : "builder.designer.failed")
           case "tool_call.done":
-            let state: [String:Any] = ["document":document.newsletterJSON,"subject":subject,"previewText":previewText]
-            let applied = try ClientsOfflineRenderer.value("designerChange", [state,data["args"].newsletterJSON])
+            let state: [String:Any] = ["document":document.json,"subject":subject,"previewText":previewText]
+            let applied = try ClientsOfflineRenderer.value("designerChange", [state,data["args"].json])
             if applied["ok"].yes {
               document = applied["state"]["document"]
               subject = applied["state"]["subject"].text

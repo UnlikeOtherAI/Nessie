@@ -254,6 +254,7 @@
       "Düzeylerin arkasındaki model, ekibinizin modellerinin nerede çalıştığına da bağlıdır; bkz. <residency>Modeller nerede çalışır</residency>. Ekibiniz tek bir bölgede çalıştığında, düzeyin altındaki satır bunu söyler; örneğin “Avrupa Birliği’nde işlenir.”",
       "Zaten ödediğiniz bir yapay zekâ planı üzerinde bir ajanı çalıştırmak için onu <strong>Bağlı hesaplar</strong>’da bağlayın. Bir ajan, kendi bilgisayarınızdaki bir model üzerinde de çalışabilir; bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Ekibinizin modellerinin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu ve yerin adını söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden başka bir yer seçmesini isteyin.",
+      "Model yanıt vermeyi bırakırsa ajanın sahibi tek bir bildirim alır ve ajanın <strong>Hakkında</strong> sekmesi bunu belirtir. Model yeniden çalıştığında ajan kendiliğinden devam eder; beklemek istemiyorsanız başka bir model seçin.",
       "Kendi bilgisayarınızdaki ya da yerel ağınızdaki Ollama ya da başka bir model sunucusuyla barındırdığınız bir modelde çalıştırmak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>. Yerel modeller asla bir bulut sağlayıcısına geri dönmez."
     ],
     "thinking": {

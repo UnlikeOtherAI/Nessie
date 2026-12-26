@@ -76,3 +76,15 @@ internal fun rememberFirstHours(session: PageSession, settings: Read<JSONObject>
     }
     return given
 }
+
+/** Whether a week names the reader without any hours. The settings say whether they never set them. */
+internal fun hoursAreMissing(week: JSONObject): Boolean =
+    week.rows("people").any { it.optBoolean("self") && it.isNull("workingHours") }
+
+/** The same for a page that reads only the week: the settings are asked once it shows the reader without hours. */
+@Composable
+internal fun FirstHours(session: PageSession, week: Read<JSONObject>, actions: PageActions) {
+    if (week.value?.let(::hoursAreMissing) != true) return
+    val path = calendarSettingsPath(WORKING_HOURS)
+    rememberFirstHours(session, readPage(path, actions.version) { session.get(path) }, actions)
+}

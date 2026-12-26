@@ -389,7 +389,7 @@
         "agentsRead": "Görebildiğiniz ajanlar, her birinin nasıl kurulduğu ve hangi alt ajanlara iş devrettiği",
         "agentsWrite": "Ajanları, beceriler, alt ajanlar, kanallar, tetikleyiciler ve araçlar dahil olmak üzere oluşturur ve yönetir. Şu anda düzenleme yetkiniz olan ajanların <code>AGENTS.md</code> ve <code>personality.md</code> dosyalarını düzenleyin. Yayımlama onay gerektirir.",
         "calendarRead": "Ekibinizin takvimi, her kişinin gösterdiği ölçüde, insanların birlikte boş olduğu zamanlar ve sizin çalışma saatleriniz ile izinleriniz",
-        "calendarWrite": "Uygunluk ve görünürlüğü değiştirin, davetlileri çağıran toplantılar zamanlayın ve Nessie'de tutulan takvimleri ile etkinlikleri oluşturun, düzenleyin veya silin.",
+        "calendarWrite": "Uygunluk ve görünürlüğü değiştirin, davetlileri çağıran toplantılar zamanlayın, Nessie'de tutulan takvimleri ile etkinlikleri oluşturun, düzenleyin veya silin ve bunlarda yer alan kişiler için vardiyaları ve yolculukları planlayın.",
         "codingSessionsRead": "Bağlı bilgisayarlardaki kodlama sohbetlerini ve izin verilen dosyaları okuyun, Geliştirme model tercihlerini inceleyin ve iz destekli mühendislik retro özetlerini okuyun.",
         "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, izin verilen yerlerde Geliştirme model tercihlerini güncelleyin, saklanan içe aktarımları isteyin ve içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir.",
         "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir. Banka CSV dosyalarını önizleyin, eşleşen makbuzları bulun ve kaydedilmiş raporları indirin.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Takvim",
-          "covers": "Kimin meşgul, uzakta ya da boş olduğu, çalışma saatleriniz ve izinleriniz, toplantılar ve Nessie takvimleri."
+          "covers": "Kimin meşgul, uzakta ya da boş olduğu, çalışma saatleriniz ve izinleriniz, toplantılar, vardiyalar ve Nessie takvimleri."
         },
         "clientsInbox": {
           "title": "Müşteriler: Gelen kutusu",

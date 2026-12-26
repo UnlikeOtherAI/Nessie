@@ -46,6 +46,11 @@ export const localDate = (value: string): Date => {
 
 export const weekDays = (start: Date): Date[] => Array.from({ length: 7 }, (_, index) => addDays(start, index))
 
+/** The days of `date`'s month, from its first to its last. */
+export const monthDays = (date: Date): Date[] =>
+  Array.from({ length: new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate() },
+    (_, index) => new Date(date.getFullYear(), date.getMonth(), index + 1))
+
 /** The family's own colours, given in turn to people who chose none. */
 export const ROTATION_COLOURS = ['blue', 'pink', 'green', 'sun'] as const satisfies readonly PersonColour[]
 /** Every colour a person can choose, for a team larger than a family. */

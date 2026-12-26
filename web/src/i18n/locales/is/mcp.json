@@ -389,7 +389,7 @@
         "agentsRead": "Umboðsmenn sem þú sérð, hvernig hver þeirra er uppsettur og hvaða undirmönnum þeir fela vinnu",
         "agentsWrite": "Býr til og sýslir umboðsmenn, þar með talin færni, undirumboðsmenn, rafrásir, virkjarar og verkfæri. Breyttu <code>AGENTS.md</code> og <code>personality.md</code> hjá fulltrúum sem þú hefur heimild til að breyta núna. Útgáfa krefst samþykktar.",
         "calendarRead": "Dagatal teymisins eins og hver manneskja sýnir það, hvenær fólk er laust saman, og þinn eigin vinnutími og frí",
-        "calendarWrite": "Breyta tiltækni og sýnileika, skipuleggja fundi sem bjóða gestum vel komið, og búa til, breyta eða eyða dagatali og viðburðum geymdum í Nessie.",
+        "calendarWrite": "Breyta tiltækni og sýnileika, skipuleggja fundi sem bjóða gestum vel komið, búa til, breyta eða eyða dagatali og viðburðum geymdum í Nessie, og skipuleggja vaktir og akstur fyrir fólkið í þeim.",
         "codingSessionsRead": "Lesa forritunarsamtöl og leyfðar skrár á tengdum tölvum, skoða líkanastillingar í Dev og lesa samantektir verkfræðiendurlita sem byggja á keyrsluferlum.",
         "codingSessionsExecute": "Ræsa og stýra forritunarvinnu, uppfæra líkanastillingar í Dev þar sem leyft er, óska eftir varðveittum innflutningi og afturkalla innflutningsleyfi. Forritunarvinna getur breytt skrám eða keyrt skipanir. Að lesa sögu krefst sinnar eigin heimildar.",
         "financeRead": "Ler fjármálaskrár, skýrslur og forsýnir á gjaldmiðlabreytingum valds teymis innan þinna heimilda. Viðurlýsingar viðskiptavina krefja einnig Lesa viðskiptavini. Forskoðaðu CSV-skrár frá banka, finndu samsvarandi kvittanir og sæktu vistaðar skýrslur.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Dagatal",
-          "covers": "Hver er upptekinn, fjarverandi eða laus, vinnutími þinn og frí, fundir og Nessie-dagatöl."
+          "covers": "Hver er upptekinn, fjarverandi eða laus, vinnutími þinn og frí, fundir, vaktir og Nessie-dagatöl."
         },
         "clientsInbox": {
           "title": "Viðskiptavinir: Innhólf",

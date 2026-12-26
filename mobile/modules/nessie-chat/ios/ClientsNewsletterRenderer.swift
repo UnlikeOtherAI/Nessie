@@ -81,7 +81,7 @@ enum ClientsOfflineRenderer {
       return origin
     }
     let origins = ["api":try origin(api), "admin":try origin(admin)]
-    let result = try value(name, [form.newsletterJSON, origins])
+    let result = try value(name, [form.json, origins])
     return ClientsRenderedForm(preview: result["preview"].text, embedCode: result["embedCode"].text,
       assistantBrief: result["assistantBrief"].text, pageURL: result["pageURL"].text)
   }

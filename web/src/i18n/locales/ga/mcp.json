@@ -389,7 +389,7 @@
         "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
         "agentsWrite": "Cruthaigh agus bainistigh gníomhairí, lena n-áirítear scileanna, fho-ghníomhairí, chainéil, treisrithe agus uirlisí. Cuir <code>AGENTS.md</code> agus <code>personality.md</code> in eagar do ghníomhairí a bhfuil cead agat iad a chur in eagar faoi láthair. Teastaíonn formheas le haghaidh foilsithe.",
         "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
-        "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, agus cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie.",
+        "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie, agus pleanáil seiftí agus turais do na daoine atá orthu.",
         "codingSessionsRead": "Léigh comhráite códála agus comhaid cheadaithe ar ríomhairí nasctha, scrúdaigh sainroghanna samhla Dev, agus léigh achoimrí athbhreithnithe siarghabhálaigh innealtóireachta bunaithe ar rianta.",
         "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, nuashonraigh sainroghanna samhla Dev nuair a cheadaítear é, iarr iompórtálacha coinnithe agus cealaigh deontais iompórtála. Is féidir le hobair chódála comhaid a athrú nó orduithe a rith. Teastaíonn cead ar leith chun stair a léamh.",
         "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin. Réamhamharc ar CSVanna bainc, aimsigh admhálacha meaitseála agus íoslódáil tuairiscí sábháilte.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Féilire",
-          "covers": "Cé atá gnóthach, as baile nó saor, do uaireanta agus do shaoire, cruinnithe agus féilirí Nessie."
+          "covers": "Cé atá gnóthach, as baile nó saor, do uaireanta agus do shaoire, cruinnithe, seiftí agus féilirí Nessie."
         },
         "clientsInbox": {
           "title": "Cliaint: Bosca isteach",

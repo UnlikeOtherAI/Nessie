@@ -6,7 +6,7 @@
  */
 export const NATIVE_CLIENTS_SECTIONS = [
   'dashboard', 'inbox', 'outbox', 'contacts', 'addContacts', 'records', 'crmSettings', 'businesses',
-  'newsletter', 'newsletterContent', 'forms', 'outreach', 'accounts', 'connect', 'settings', 'mail', 'calendar',
+  'newsletter', 'newsletterContent', 'forms', 'outreach', 'accounts', 'connect', 'settings', 'mail', 'calendarPlan',
 ] as const
 // Canonical mail is handled by the shared Inbox controller and advertised separately
 // from the legacy Clients Mail view for compatibility with already-installed shells.
@@ -85,8 +85,9 @@ export const NATIVE_CLIENTS_ROUTES: ReadonlyArray<{ section: NativeClientsSectio
   // Legacy Clients mailboxes.
   { section: 'mail', pattern: new RegExp(`^/mail(?:/${ID}/${ID}(?:/threads/${ID}|/compose)?)?/?$`) },
 
-  // The team calendar.
-  { section: 'calendar', pattern: /^\/calendar\/?$/ },
+  // The calendar, one thing on it, and one crew, place or thing to book. A build that advertises the older
+  // `calendar` draws only the team's availability, so it opens all of these on the web.
+  { section: 'calendarPlan', pattern: new RegExp(`^/calendar(?:/(?:events|crews|places|bookables)/${ID})?/?$`) },
 ]
 
 /** The section that owns an address, whether or not this build draws it. */

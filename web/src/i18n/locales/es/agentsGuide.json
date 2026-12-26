@@ -254,6 +254,7 @@
       "El modelo detrás de un nivel también puede depender de dónde se ejecutan los modelos de tu equipo; consulta <residency>Dónde funcionan los modelos</residency>. Cuando tu equipo funciona en una sola región, la línea bajo el nivel lo indica, por ejemplo «Procesado en la Unión Europea».",
       "Para ejecutar un agente con un plan de IA que ya pagas, conéctalo en <strong>Cuentas conectadas</strong>. Un agente también puede ejecutarse en un modelo de tu propio ordenador; consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
       "Si no hay ningún modelo configurado para el lugar donde se ejecutan los modelos de tu equipo, el campo de modelo lo indica y nombra ese lugar. Elige uno de tus propios modelos, o pide a un propietario o administrador que elija otro lugar.",
+      "Si el modelo deja de responder, el propietario del agente recibe una notificación y la pestaña <strong>Acerca de</strong> del agente lo indica. El agente continúa por su cuenta cuando el modelo vuelve a funcionar; elige otro modelo si no quieres esperar.",
       "Para ejecutarlo en un modelo que alojas tú, con Ollama u otro servidor de modelos en tu propio ordenador o en tu red local, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>. Los modelos locales nunca recurren a un proveedor en la nube."
     ],
     "thinking": {

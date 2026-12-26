@@ -54,6 +54,7 @@ export const size = {
   badge: 18,
   pictureTile: 112,
   dot: 8,
+  dayNamed: 96,
   borderWidth: 1,
   focusRing: 3,
   fab: 56,

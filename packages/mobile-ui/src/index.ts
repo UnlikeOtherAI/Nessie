@@ -104,6 +104,8 @@ export { NessieCalendarGrid } from './lists/NessieCalendarGrid'
 export type {
   NessieCalendarBlock, NessieCalendarLane, NessieCalendarSpan, NessieCalendarTick,
 } from './lists/NessieCalendarGrid'
+export { NessieDayGrid } from './lists/NessieDayGrid'
+export type { NessieDay, NessieDayMark } from './lists/NessieDayGrid'
 export { NessieSheetGrid } from './lists/NessieSheetGrid'
 export type {
   NessieSheetEdge, NessieSheetLabels, NessieSheetLook, NessieSheetPerson, NessieSheetValue,

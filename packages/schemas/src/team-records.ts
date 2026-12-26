@@ -387,6 +387,8 @@ export const AgentRecordSchema = z.object({
    * `deep`, or null/absent for Standard. Ignored on a person's own model.
    */
   thinking: StoredAgentThinkingSchema.optional(),
+  /** True while the agent's runs fail because its model cannot answer (`agent-model-health.ts`). */
+  modelFailing: z.boolean().optional(),
   /**
    * WHICH linked personal subscription this agent spends, when `provider` is a
    * `subscription/<key>` value. Read-only here and absent on a Ledger agent.

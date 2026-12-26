@@ -30,7 +30,7 @@ export const TOOL_DOMAINS: readonly ToolDomainDescriptor[] = [
   { id: 'tables', title: 'Tables', when: 'Team databases: schemas, queries, rows, saved views and CSV/Excel transfer.' },
   { id: 'mail', title: 'Mail', when: 'Connected personal and shared mailboxes: search, threads, drafts and send.' },
   { id: 'channels', title: 'Channels', when: 'Team Channels inbox: unreads, rooms, direct messages, threads and search.' },
-  { id: 'calendar', title: 'Calendar', when: 'Team availability, working hours, time off, meetings and Nessie calendars.' },
+  { id: 'calendar', title: 'Calendar', when: 'Team availability, working hours, time off, meetings, Nessie calendars, shifts, crews and journeys.' },
   { id: 'clients', title: 'Clients', when: 'Customer inbox, outbox, contacts, CRM, imports, follow-ups, outreach, newsletters, forms, channels, phone and signatures.' },
   { id: 'finance', title: 'Finance', when: 'Cash book, invoicing, receivables, supplier payables, general ledger and reports.' },
   { id: 'approvals', title: 'Approvals', when: 'Review and decide requests and agent instruction drafts.' },

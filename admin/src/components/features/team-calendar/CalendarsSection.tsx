@@ -103,13 +103,17 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
                 ) : (
                   <div className="tcal-calendars-row">
                     <span className="tcal-calendars-name">
-                      {calendar.name}
+                      {calendarName(calendar)}
                       <span className="tcal-who-note">{t(`nessie.kind.${calendar.kind}`)}</span>
                     </span>
-                    <button className="admin-button" onClick={() => onAddEvent(calendar)} type="button">{t('nessie.addEvent')}</button>
-                    <button className="admin-button" onClick={() => setRenaming({ id: calendar.id, name: calendar.name ?? '' })}
-                      type="button">{t('nessie.rename')}</button>
-                    <button className="admin-button" onClick={() => setRemoving(calendar.id)} type="button">{t('nessie.remove')}</button>
+                    {calendar.canChange ? (
+                      <>
+                        <button className="admin-button" onClick={() => onAddEvent(calendar)} type="button">{t('nessie.addEvent')}</button>
+                        <button className="admin-button" onClick={() => setRenaming({ id: calendar.id, name: calendar.name ?? '' })}
+                          type="button">{t('nessie.rename')}</button>
+                        <button className="admin-button" onClick={() => setRemoving(calendar.id)} type="button">{t('nessie.remove')}</button>
+                      </>
+                    ) : null}
                   </div>
                 )}
               </li>

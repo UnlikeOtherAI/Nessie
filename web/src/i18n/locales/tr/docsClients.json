@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Sohbetlerinizin yanında takvimler",
     "items": [
-      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Paylaşılan takvim katılımcıları gösterir.",
+      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın: <strong>Günleriniz</strong>, <strong>Ekip</strong> ve <strong>Vardiyalar</strong> için. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Paylaşılan bir takvim katılımcıları gösterir.",
       "Takvimin altında, bir liste her rengin neyi ifade ettiğini açıklar.",
       "Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin."
     ]

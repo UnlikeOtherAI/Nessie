@@ -389,7 +389,7 @@
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
         "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier <code>AGENTS.md</code> et <code>personality.md</code> des agents que vous avez actuellement le droit de modifier. Une personne approuve la publication.",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
-        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
+        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie, et planifier les créneaux et les trajets pour les personnes concernées.",
         "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, consulter les préférences de modèle Dev et lire les synthèses de rétrospectives d’ingénierie fondées sur les traces.",
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, mettre à jour les préférences de modèle Dev lorsque cela est autorisé, demander des imports conservés et révoquer les autorisations d’import. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique requiert sa propre autorisation.",
         "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser les CSV bancaires, rechercher les justificatifs correspondants et télécharger les rapports enregistrés.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Calendrier",
-          "covers": "Qui est occupé, absent ou libre, vos horaires et congés, réunions et calendriers Nessie."
+          "covers": "Qui est occupé, absent ou libre, vos horaires et congés, réunions, créneaux et calendriers Nessie."
         },
         "clientsInbox": {
           "title": "Clients : boîte de réception",

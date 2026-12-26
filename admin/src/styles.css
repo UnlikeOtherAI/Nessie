@@ -1078,6 +1078,9 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
 
 .project-overview-column {
   container: project-column / inline-size;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 

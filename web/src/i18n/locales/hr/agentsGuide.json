@@ -254,6 +254,7 @@
       "Model iza razine ovisi i o tome gdje se modeli vašeg tima smiju pokretati; pogledajte <residency>Gdje se modeli pokreću</residency>. Kada tim radi u jednoj regiji, redak ispod razine to kaže, na primjer „Obrađuje se u Europskoj uniji.“",
       "Da agent radi na AI planu koji već plaćate, povežite ga u <strong>Povezani računi</strong>. Agent također može raditi na modelu na vašem vlastitom računalu; pogledajte <localModels>AI modele na vlastitim računalima</localModels>.",
       "Ako za mjesto na kojem modeli vašeg tima smiju raditi nije postavljen nijedan model, polje modela to kaže i navodi mjesto. Odaberite jedan od vlastitih modela ili zamolite vlasnika ili administratora da odabere drugo mjesto.",
+      "Ako model prestane odgovarati, vlasnik agenta dobiva jednu obavijest, a kartica <strong>O agentu</strong> agenta to pokazuje. Agent sam nastavlja kad model ponovno proradi; odaberite drugi model ako ne želite čekati.",
       "Da ga pokrenete na modelu koji sami hostate, s Ollamom ili drugim poslužiteljem modela na vašem računalu ili lokalnoj mreži, pogledajte <localModels>AI modele na vlastitim računalima</localModels>. Lokalni modeli nikad ne prelaze na oblak."
     ],
     "thinking": {

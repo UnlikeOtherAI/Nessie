@@ -298,7 +298,7 @@
   "calendars": {
     "title": "대화 옆의 캘린더",
     "items": [
-      "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다. 공유 캘린더에는 참석자가 표시됩니다.",
+      "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. <strong>내 일정</strong>, <strong>팀</strong>, <strong>교대 근무</strong>가 들어 있습니다. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다. 공유 캘린더에는 참석자가 표시됩니다.",
       "캘린더 아래에는 각 색이 무엇을 뜻하는지 설명하는 목록이 있습니다.",
       "회의가 생성되었다는 확인을 받지 못했다면 초대를 다시 보내기 전에 캘린더를 확인하세요."
     ]

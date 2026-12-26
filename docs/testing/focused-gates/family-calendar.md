@@ -17,14 +17,17 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   Graph-qualified scopes, case, `ReadBasic`, another resource's scope, the one
   documented write-satisfies-read widening); the connect request takes either
   catalog; the visibility default is busy and an unreadable value is nothing;
-  the week range is at most 31 days; `people` takes only user ids, at most
+  the week range is at most 42 days; `people` takes only user ids, at most
   100. Google's catalog test runs beside them. `team-availability.test.ts`:
   working hours (the default week, refusals, personal-only, instants in the
   person's zone, a clock change), time off (a bounded list with no reason,
   personal-only, tidied when one is added) and free time together (the
   interval arithmetic; working and free for long enough; not knowing never
   free; time marked free never busy; the fallback hours; all-day and
-  out-of-office time taken).
+  out-of-office time taken). `calendar-schedule.test.ts`: repeats and their
+  end, the range a read may cover, a customer's record as one key, each check
+  of a plan and one clash listed once, open places, and planned time beside
+  working hours.
 - `@nessie/comms-google` and `@nessie/comms-microsoft` also read a meeting's
   own name and the owner's "no" to it (`calendar-client.test.ts`,
   `calendar.test.ts`), which the week needs to tell one meeting on several
@@ -77,7 +80,14 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   creates, reads and changes a person's, the team's and a project's, a person
   with one counted as known, an event on the rows of the people it names with
   its title only to its calendar's readers, a holiday away on every row,
-  nothing across teams, and their paired-agent tools.
+  nothing across teams, and their paired-agent tools; and planned work
+  (`calendar-schedule-db.test.ts`): drafts only to planners, publishing and who
+  is told, answers, taking an open place, started and finished, a repeat as
+  real events changed one or all from here, journeys that move with their
+  shift, crews, places and vehicles, copying a week, and what is planned for
+  one ticket, project, place, person or customer; and how far one person's
+  change reaches (`calendar-reach-db.test.ts`): a series moved to another
+  calendar, a removed calendar, guests, and a personal calendar's journeys.
 - `@nessie/family-ui test`: which hours a day shows and how overlapping entries
   stand side by side, from the cases the Swift and Kotlin halves also answer
   (`packages/family-ui/tests/hours.json`).
@@ -93,7 +103,10 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   address and the guests field, and the other people in a shared meeting); the
   page's tools (`team-calendar-site-agent.test.ts`: what an inspection reads,
   people and times by reference only, one change of the page, refusals, a
-  reference ending with the page); and Help saying what the website guide says
+  reference ending with the page); planning (`calendar-plan.test.ts`,
+  `calendar-shifts.test.ts`, `calendar-plan-site-agent.test.ts`: the reader's
+  own days, tickets left to plan and the free time they fit, the board's rows,
+  the form, and the page's tools); and Help saying what the website guide says
   in all seven languages (`team-calendar-help.test.ts`).
 
 The headless journeys run locally, never in CI, against a real local API and
@@ -106,6 +119,8 @@ export FAMILY_CALENDAR_EVIDENCE_DIR=/absolute/folder/outside/the/checkout
 pnpm --filter @nessie/admin test:e2e:family-calendar
 export TEAM_CALENDAR_EVIDENCE_DIR=/absolute/folder/outside/the/checkout
 pnpm --filter @nessie/admin test:e2e:team-calendar
+export CALENDAR_PLAN_EVIDENCE_DIR=/absolute/folder/outside/the/checkout
+pnpm --filter @nessie/admin test:e2e:calendar-plan
 ```
 
 **The family journey** seeds three people into the local family (Tom shares
@@ -150,3 +165,19 @@ through the "To"-style field, reads its hover card and details, changes and
 removes it, and renames and removes the calendar. The menu lists the new calendar under Calendars, and its row shows that calendar alone until Show all calendars. Then Czech, and the doorways: the Channels sidebar (Calendars › Overview, and the reader's own account, which opens their own week), Settings › Connected accounts
 › Email with four levels, and an address that asks for a meeting once. It
 removes what it seeded.
+
+**The planning journey** signs four people in and seeds a crew of installers
+with hours, places, a van, a project and tickets, then uses the real API for
+everything. The reader's own days: a week by the hour, answering a shift,
+planning time for a late ticket, dragging an event, each view and Today, a
+detail page and Back, and the assistant's tools. The shifts: the board by
+person, crew, project, place and vehicle, its warnings, publishing drafts, a
+shift added from a cell with its clash said before it is saved, dragging one
+to another person, a day by the hour, copying a week, moving a whole repeat
+with its journeys, and removing one. Set up: a place that saves as it is
+typed, a crew's new member put on the shifts ahead, who may plan, and removing
+a tool. The doorways: a project, a ticket, the menu, the Team tab and the
+bell, then English, Czech and German in light and dark. A phone at 390 px:
+each view, cards in place of the board, a shift planned and published, then
+declined, accepted, started and finished by an installer; and a tablet at
+820 px. It removes what it seeded.

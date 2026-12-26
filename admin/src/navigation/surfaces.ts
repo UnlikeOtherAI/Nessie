@@ -308,17 +308,31 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
-    // The team's calendar: who is free. The day or week on screen, the people
-    // shown and the meeting length live in the address, so a link reopens the
-    // view; `calendar` narrows it to one calendar kept in Nessie and `account`
-    // names the reader's own account the menu opened; `schedule` and `guest`
-    // are a doorway's request for a meeting, consumed once
-    // (docs/standards/team-calendar.md). The Clients sidebar lists it at /calendar.
+    // Calendar: the reader's own days, the team's free time, its shifts, and
+    // what those are made of, a tab each. The part, the view, the days on
+    // screen and what the shift board has a row for live in the address, so a
+    // link reopens them. On the team's part `people`, `length`, `calendar` (one
+    // calendar kept in Nessie) and `account` (the reader's own, from the menu)
+    // do too; `schedule` and `guest` are a doorway's request for a meeting,
+    // consumed once (docs/standards/team-calendar.md). The Clients sidebar
+    // lists it at /calendar.
     depth: 1,
     fillsViewport: true,
-    intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length', 'calendar', 'account'] },
+    intent: { consume: ['schedule', 'guest'], state: ['tab', 'view', 'day', 'by', 'part', 'people', 'length', 'calendar', 'account'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/calendar$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // One event, and one crew, place or van it is planned with. Opened from a
+    // project, a ticket, a customer and the bell too, so Back returns there.
+    depth: 2,
+    fillsViewport: true,
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Calendar', pathname: '/calendar' }),
+    pattern: /^\/calendar\/(events|crews|places|bookables)\/[^/]+$/,
     root: COMMS_ROOT,
     section: 'comms',
     type: 'detail',

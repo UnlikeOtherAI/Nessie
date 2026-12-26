@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendere ved siden av samtalene dine",
     "items": [
-      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten. Den delte kalenderen viser deltakerne.",
+      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong> for <strong>Dagene dine</strong>, <strong>Team</strong> og <strong>Vakter</strong>. Delen starter sammenfoldet og husker valget ditt på denne enheten. Den delte kalenderen viser deltakerne.",
       "Under kalenderen forklarer en liste hva hver farge betyr.",
       "Hvis du ikke får bekreftet at møtet er opprettet, bør du sjekke kalenderen før du sender invitasjonene på nytt."
     ]

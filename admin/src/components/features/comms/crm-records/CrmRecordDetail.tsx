@@ -2,12 +2,13 @@ import { ClientFinanceContext } from '../../finance/live/ClientFinanceContext'
 import { useClientFinanceSection } from '../../finance/live/useClientFinanceSection'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { RelatedPanel } from '../../../shared/RelatedPanel'
+import { PlannedEvents } from '../../calendar/PlannedEvents'
 import { ClientTaskList, useClientTaskRows } from '../tasks/ClientTaskList'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { encodeCompositeEntityId, type ClientRelationRole, type CrmRecordKind } from '@nessie/schemas'
+import { calendarRecordKey, encodeCompositeEntityId, type ClientRelationRole, type CrmRecordKind } from '@nessie/schemas'
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
   crmFieldsPath,
@@ -265,6 +266,10 @@ export const CrmRecordDetail = ({ below, kind }: {
                                     objectId: detail.schema.objectId, recordId: detail.record.id }}
                                   teamId={scope.teamId}
                                 />
+                              ) : null}
+                              {!isPerson && taskReference ? (
+                                <PlannedEvents start={{ client: taskReference }}
+                                  thing={{ record: calendarRecordKey(taskReference) }} />
                               ) : null}
                               {below?.(detail.record.id)}
                             </div>

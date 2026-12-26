@@ -389,7 +389,7 @@
         "agentsRead": "De agenter, du kan se, hvordan hver er opsat, og hvilke underagenter den giver arbejde til",
         "agentsWrite": "Opret og administrer agenter, herunder færdigheder, underagenter, kanaler, udløsere og værktøjer. Rediger <code>AGENTS.md</code> og <code>personality.md</code> for agenter, du aktuelt må redigere. Publicering kræver godkendelse.",
         "calendarRead": "Dit teams kalender, så langt hver person viser den, hvornår folk er ledige sammen, og dine egne arbejdstider og fravær",
-        "calendarWrite": "Skift tilgængelighed og synlighed, planlæg møder, der inviterer gæster, og opret, rediger eller slet kalendere og aftaler, der er gemt i Nessie.",
+        "calendarWrite": "Skift tilgængelighed og synlighed, planlæg møder, der inviterer gæster, opret, rediger eller slet kalendere og aftaler, der er gemt i Nessie, og planlæg vagter og kørsel for de personer, der indgår i dem.",
         "codingSessionsRead": "Læs kodningssamtaler og tilladte filer på tilsluttede computere, inspicér Dev-modelpræferencer og læs spor-baserede tekniske retrosammenfatninger.",
         "codingSessionsExecute": "Start og styr kodningsopgaver, opdatér Dev-modelpræferencer hvor det er tilladt, anmod om gemte importer og ophæv importtilladelser. Kodningsopgaver kan ændre filer eller køre kommandoer. Læsning af historikken kræver en egen tilladelse.",
         "financeRead": "Læs teamets udvalgte Finance-poster, rapporter og forhåndsvisninger af valutakonverteringer inden for dine rettigheder. Kundedetaljer kræver desuden Læs kunder. Se forhåndsvisninger af bank-CSV-filer, find matchende kvitteringer, og download gemte rapporter.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalender",
-          "covers": "Hvem der er optaget, væk eller ledig, dine arbejdstider og fravær, møder og Nessie-kalendere."
+          "covers": "Hvem der er optaget, væk eller ledig, dine arbejdstider og fravær, møder, vagter og Nessie-kalendere."
         },
         "clientsInbox": {
           "title": "Kunder: Indbakke",

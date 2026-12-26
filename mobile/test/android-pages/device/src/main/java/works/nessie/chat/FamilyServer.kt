@@ -31,10 +31,11 @@ internal class FamilyServer(private val origin: String, private val token: Strin
         try {
             connection.requestMethod = options["method"] ?: "GET"
             connection.setRequestProperty("authorization", "Bearer $token")
-            options["body"]?.let { body ->
+            // As the app sends it (PageJsonBody): anything but a read says it is JSON, with a body or without.
+            if (connection.requestMethod != "GET") {
                 connection.doOutput = true
                 connection.setRequestProperty("content-type", "application/json")
-                connection.outputStream.use { it.write(body.toByteArray()) }
+                connection.outputStream.use { it.write(options["body"].orEmpty().toByteArray()) }
             }
             val status = connection.responseCode
             val text = (if (status < 400) connection.inputStream else connection.errorStream)

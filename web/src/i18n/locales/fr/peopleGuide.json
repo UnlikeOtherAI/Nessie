@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "La page Calendrier avec un calendrier d’équipe sur une ligne au-dessus des personnes, contenant un événement, et le même événement sur la ligne d’une personne qu’il nomme.",
       "caption": "Un calendrier d’équipe est une ligne au-dessus des personnes. Ses événements prennent du temps aux personnes qu’ils nomment."
+    },
+    "calendarMine": {
+      "alt": "La semaine d’une personne sur la page Calendrier : rendez-vous, un créneau avec son trajet et du temps réservé dans les heures de chaque journée, la part libre de chaque journée, et une liste de tickets à planifier à côté.",
+      "caption": "Tout ce qui prend votre temps, avec les tickets qui en demandent encore."
+    },
+    "calendarShifts": {
+      "alt": "La partie Planning de la page Calendrier : une ligne par personne et une colonne par jour de la semaine, avec des créneaux qui affichent leur heure, leur lieu et leur équipe, dont deux sont des brouillons.",
+      "caption": "Une semaine de créneaux. Les pointillés sont des brouillons dont personne n’a été prévenu."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Pour rétablir l’accès d’une personne, un propriétaire ou un admin active l’interrupteur, ouvre la personne sur <strong>Tout le monde dans l’organisation</strong> et appuie sur <strong>Réactiver dans l’organisation</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planifier votre journée, votre semaine et votre mois",
+      "text": [
+        "<strong>Mon calendrier</strong> dans <strong>Calendrier</strong> rassemble tout ce qui prend votre temps au même endroit : rendez-vous de Google ou d’Outlook, créneaux, trajets, temps réservé, jours de repos, et tickets le jour de leur échéance. Chaque journée indique combien de votre temps de travail reste libre.",
+        "Ce que vous ajoutez ici figure dans votre propre calendrier. Votre équipe vous voit alors comme occupé, et ne voit ce que c’est que selon le choix que vous avez fait sous <strong>Configuration</strong>."
+      ],
+      "steps": [
+        "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Vos journées</strong> sous <strong>Calendriers</strong>. Choisissez <strong>Jour</strong>, <strong>Semaine</strong>, <strong>Mois</strong> ou <strong>Liste</strong>.",
+        "<strong>À planifier</strong> regroupe vos tickets sans temps réservé, les plus en retard en premier. Faites glisser l’un d’eux sur une heure, ou appuyez sur <strong>Planifier le temps</strong> et Nessie propose le prochain créneau libre.",
+        "Appuyez sur une heure vide pour ajouter quelque chose : <strong>Temps réservé</strong> pour du travail que vous voulez finir, <strong>Événement</strong> pour un rendez-vous. Faites-le glisser pour le déplacer, ou faites glisser son bord inférieur pour le rallonger.",
+        "Appuyez sur quelque chose pour l’ouvrir. Vous voyez son lieu, ses personnes, son trajet et ses notes, avec des liens vers son projet, son ticket et son client."
+      ],
+      "after": [
+        "Un créneau qu’un collègue vous a confié attend sous <strong>Créneaux à confirmer</strong>. Appuyez sur <strong>Je peux</strong> ou <strong>Je ne peux pas</strong>. Le jour venu, ouvrez-le et appuyez sur <strong>Commencer</strong>, puis sur <strong>Terminer</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planifier les créneaux, les équipes de terrain et les trajets",
+      "text": [
+        "<strong>Planning</strong> sert aux travaux qui doivent se faire à un endroit et à une heure fixes : monteurs, chauffeurs, aides à domicile, planning d’un magasin. Un créneau indique qui y va, où et quand, pour quel projet, ticket ou client, avec quel véhicule et comment on s’y rend.",
+        "Un créneau enregistré comme brouillon ne prend le temps de personne, et personne n’est prévenu. <strong>Publier</strong> prévient les personnes concernées, et le créneau apparaît alors dans leurs propres journées."
+      ],
+      "steps": [
+        "Dans <strong>Calendrier</strong>, appuyez sur <strong>Configuration</strong> et ajoutez vos <strong>Équipes de terrain</strong>, <strong>Lieux</strong> et <strong>Véhicules et salles</strong>. Cela vaut la peine pour ce que vous utilisez chaque semaine. Pour le reste, indiquez le lieu et choisissez les personnes au fil de l’eau.",
+        "Appuyez sur <strong>Planning</strong>, puis sur <strong>Nouveau créneau</strong>. Donnez-lui un titre et une heure, choisissez l’équipe ou les personnes, et indiquez où cela se passe.",
+        "Ajoutez ce qu’il lui faut d’autre. <strong>Trajets</strong> prévoit l’aller et le retour. <strong>Véhicules, salles et matériel</strong> réserve une camionnette pour lui. <strong>Projet, ticket ou client</strong> le relie au travail. <strong>Répéter</strong> le fait revenir chaque semaine, ou selon des jours travaillés et des jours de repos.",
+        "Appuyez sur <strong>Enregistrer le brouillon</strong> tant que vous planifiez encore. Quand la semaine est au point, appuyez sur <strong>Publier</strong> au-dessus d’elle : tout le monde est prévenu une seule fois.",
+        "Voyez la même semaine par <strong>Personne</strong>, <strong>Équipe de terrain</strong>, <strong>Projet</strong>, <strong>Lieu</strong> ou <strong>Véhicule ou salle</strong>. Faites glisser un créneau vers un autre jour ou une autre ligne pour le déplacer. <strong>Copier cette semaine</strong> planifie les semaines suivantes de la même façon."
+      ],
+      "after": [
+        "Nessie signale ce qui mérite un coup d’œil : quelqu’un sur deux créneaux en même temps, absent ou hors de ses horaires de travail, un trajet trop court, un repos insuffisant, une camionnette prise deux fois, ou trop peu de personnes. Il vous prévient et ne vous bloque jamais.",
+        "La personne qui a planifié un créneau est prévenue quand l’une des personnes concernées ne peut pas s’y rendre. Si un créneau a encore besoin de monde, chacun dans l’équipe peut appuyer sur <strong>Prendre ce créneau</strong>.",
+        "Ce qui est prévu pour un projet, un ticket ou un client figure aussi sur sa propre page, sous <strong>Prévu</strong>."
+      ]
+    },
     "calendar": {
       "title": "Voir qui est libre et planifier une réunion",
       "text": [
-        "<strong>Calendrier</strong> montre le temps de votre équipe sur une seule page : une ligne par personne, avec les heures de la journée en travers. Un bloc de couleur est un moment où la personne est occupée. Les hachures marquent le temps où elle est absente ou ne travaille pas. Un bloc vert sur la première ligne, <strong>Libre pour tous</strong>, est un moment où toutes les personnes affichées travaillent et sont libres.",
+        "<strong>Équipe</strong> dans <strong>Calendrier</strong> montre le temps de votre équipe sur une seule page : une ligne par personne, avec les heures de la journée en travers. Un bloc coloré est un moment où cette personne est occupée. Les hachures marquent le temps où elle est absente ou ne travaille pas. Un bloc vert sur la première ligne, <strong>Libre pour tous</strong>, est un moment où toutes les personnes affichées travaillent et sont libres.",
         "Chaque personne choisit ce que l’équipe voit de son calendrier : <strong>Titres, lieux et invités</strong>, <strong>Titres et lieux</strong>, <strong>Occupé seulement</strong> ou <strong>Rien</strong>. Personne ne peut changer ce choix à sa place, pas même un propriétaire ou un administrateur. Les horaires de travail et les absences sont toujours affichés."
       ],
       "steps": [
-        "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Vue d’ensemble</strong>, sous <strong>Calendriers</strong>. Sous <strong>Votre calendrier</strong>, appuyez sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong> pour que votre temps apparaisse aussi. Votre compte figure ensuite sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
-        "Choisissez <strong>Jour</strong> ou <strong>Semaine</strong>. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
-        "Vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour où vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les heures de travail sont exprimées dans votre fuseau horaire.",
+        "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Équipe</strong> sous <strong>Calendriers</strong>. Pour afficher aussi votre temps, appuyez sur <strong>Configuration</strong>, puis sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong>. Votre compte apparaît alors sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
+        "Choisissez <strong>Jour</strong>, <strong>Semaine</strong> ou <strong>Mois</strong>. Le mois indique le niveau de remplissage de chaque jour et les absences : appuyez sur un jour pour voir ses horaires. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
+        "Sous <strong>Configuration</strong>, vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour que vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les horaires de travail sont exprimés dans votre fuseau horaire.",
         "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",
         "Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."
       ],
@@ -171,13 +214,13 @@
       "title": "Tenir un calendrier dans Nessie",
       "text": [
         "Certaines choses ne figurent dans aucun calendrier Google ou Outlook : fermeture de l’entreprise, planning d’astreinte, salle de réunion, lancement. Tenez-les dans un calendrier dans Nessie. Un <strong>Calendrier d’équipe</strong> est pour toute l’équipe, un <strong>Calendrier de projet</strong> pour les personnes d’un projet.",
-        "Un événement ne prend du temps qu’aux personnes qu’il nomme. Cochez <strong>Toute l’équipe</strong> pour une fermeture de l’entreprise, ou ne cochez personne pour une date qui n’est qu’un rappel. Rien n’est envoyé à qui que ce soit."
+        "Un événement ne prend du temps qu’aux personnes qu’il nomme. Cochez <strong>Toute l’équipe</strong> pour une fermeture de l’entreprise, ou ne nommez personne pour une date qui n’est qu’un rappel. Rien n’est envoyé à qui que ce soit."
       ],
       "steps": [
-        "Dans <strong>Calendrier</strong>, faites défiler jusqu’à <strong>Calendriers tenus dans Nessie</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>.",
-        "Le calendrier apparaît sur une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement. Il figure aussi dans le menu, sous <strong>Calendriers</strong> : appuyez dessus pour voir ce calendrier seul.",
-        "Donnez un titre et une heure à l’événement, cochez les personnes à qui il prend du temps, puis appuyez sur <strong>Enregistrer l’événement</strong>. Cochez <strong>Elles sont absentes pendant ce temps, par exemple un jour férié</strong> pour afficher ces personnes comme absentes.",
-        "Appuyez sur un événement pour le modifier ou le supprimer. À côté du nom d’un calendrier, <strong>Renommer</strong> lui donne un nouveau nom et <strong>Supprimer</strong> le supprime avec ses événements."
+        "Dans <strong>Calendrier</strong>, appuyez sur <strong>Configuration</strong>, puis sur <strong>Calendriers</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>.",
+        "Sur <strong>Équipe</strong>, le calendrier apparaît comme une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement. Il figure aussi dans le menu, sous <strong>Calendriers</strong> : appuyez dessus pour voir ce calendrier seul.",
+        "Donnez un titre et une heure à l’événement, ajoutez les personnes qu’il concerne, puis appuyez sur <strong>Publier</strong>. Cochez <strong>Ces personnes sont absentes</strong> pour un congé, afin qu’elles apparaissent comme absentes. Appuyez sur <strong>Répéter</strong> pour ce qui revient chaque semaine ou chaque mois.",
+        "Appuyez sur un événement pour l’ouvrir, puis sur <strong>Modifier</strong> ou <strong>Supprimer</strong>. Sous <strong>Configuration</strong>, <strong>Renommer</strong> donne un nouveau nom à un calendrier, <strong>Supprimer</strong> le retire avec ses événements, et <strong>Qui peut les modifier</strong> réserve un calendrier d’équipe à quelques personnes."
       ],
       "after": [
         "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>."

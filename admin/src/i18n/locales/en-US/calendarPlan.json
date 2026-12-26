@@ -1,0 +1,435 @@
+{
+  "tab": {
+    "label": "Parts of the calendar",
+    "mine": "Mine",
+    "team": "Team",
+    "shifts": "Shifts",
+    "setup": "Set up"
+  },
+  "view": {
+    "label": "Time shown",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "list": "List"
+  },
+  "step": {
+    "day": { "back": "Previous day", "on": "Next day" },
+    "week": { "back": "Previous week", "on": "Next week" },
+    "month": { "back": "Previous month", "on": "Next month" },
+    "list": { "back": "Previous four weeks", "on": "Next four weeks" }
+  },
+  "today": "Today",
+  "you": "You",
+  "someone": "Someone",
+  "everyone": "Everyone",
+  "none": "None",
+  "untitled": "No title",
+  "open": "Open",
+  "cancel": "Cancel",
+  "remove": "Remove",
+  "removeOne": "Remove {{name}}",
+  "moreActions": "More actions",
+  "error": "This couldn't be loaded.",
+  "loading": "Loading…",
+  "between": "{{start}} – {{end}}",
+  "until": "Until {{time}}",
+  "allDay": "All day",
+  "break": "{{time}} break",
+  "when": {
+    "allDay": "{{day}}, all day",
+    "timed": "{{day}}, {{start}} – {{end}}"
+  },
+  "duration": {
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h",
+    "both": "{{hours}} h {{minutes}} min"
+  },
+  "kind": {
+    "label": "What it is",
+    "event": "Event",
+    "shift": "Shift",
+    "journey": "Journey",
+    "block": "Time set aside",
+    "busy": "Busy",
+    "due": "Due",
+    "off": "Away"
+  },
+  "calendar": {
+    "mine": "Your calendar",
+    "schedule": "Shifts",
+    "mineHelp": "Your team sees you as busy then. Whether they see what it is follows your sharing choice under Set up.",
+    "notYours": "A calendar you can't open. You see this because you are on it."
+  },
+  "free": {
+    "none": "No free time",
+    "left": "{{time}} free"
+  },
+  "newOn": "Add something on {{day}}",
+  "openDay": "Open {{day}}",
+  "dayWith_one": "{{day}}, {{count}} thing planned",
+  "dayWith_other": "{{day}}, {{count}} things planned",
+  "more_one": "{{count}} more",
+  "more_other": "{{count}} more",
+  "draft": "Draft",
+  "draftNote": "A draft. Nobody has been told, and it takes nobody's time until it is published.",
+  "leads": "Leads",
+  "drives": "Drives",
+  "travelTime": "{{time}} of travel",
+  "mark": {
+    "unanswered": "Waiting for your answer",
+    "open_one": "{{count}} more person needed",
+    "open_other": "{{count}} more people needed"
+  },
+  "standing": {
+    "none": "No answer yet",
+    "accepted": "Can do it",
+    "declined": "Can't do it",
+    "started": "Started",
+    "finished": "Finished",
+    "from": "from {{time}}",
+    "until": "until {{time}}"
+  },
+  "list": {
+    "empty": "Nothing planned in these days.",
+    "free": "Nothing planned."
+  },
+  "ownStep": {
+    "attention": "{{account}} needs you before its events show here.",
+    "connect": "Connect Google or Outlook to see your meetings here too.",
+    "hours": "Set your working hours to see how much of each day is free.",
+    "do": {
+      "attention": "Fix it",
+      "connect": "Connect a calendar",
+      "hours": "Set working hours"
+    }
+  },
+  "plan": {
+    "title": "To plan",
+    "answer": "Shifts to answer",
+    "nothing": "Every ticket due soon has its time, and there is nothing to answer.",
+    "late": "Late",
+    "due": "Due in the next week",
+    "later": "Later",
+    "dueOn": "Due {{day}}",
+    "wasDue": "Was due {{day}}",
+    "plan": "Plan time",
+    "planTicket": "Plan time for {{title}}",
+    "all_one": "Show {{count}}",
+    "all_other": "Show all {{count}}"
+  },
+  "answer": {
+    "ask": "Can you do this shift?",
+    "accept": "I can",
+    "decline": "I can't",
+    "cannot": "I can't do it",
+    "canAfterAll": "I can after all",
+    "take": "Take this shift",
+    "needsPeople": "This shift still needs people.",
+    "start": "Start",
+    "finish": "Finish",
+    "undo": "Undo",
+    "whyTitle": "You can't do this shift",
+    "whyHelp": "Whoever plans the shifts is told. You stay on it until they change it.",
+    "why": "Reason, if you want to give one",
+    "is": {
+      "accepted": "You said you can do this shift.",
+      "declined": "You said you can't do this shift.",
+      "started": "You have started.",
+      "finished": "You have finished."
+    }
+  },
+  "connected": {
+    "owner": "Your connected calendar",
+    "note": "Change it in Google or Outlook, where it is kept.",
+    "offNote": "You are marked as away for this time."
+  },
+  "rows": {
+    "label": "One row for each",
+    "by": {
+      "person": "Person",
+      "crew": "Crew",
+      "project": "Project",
+      "place": "Place",
+      "bookable": "Vehicle or room"
+    },
+    "none": {
+      "person": "Nobody yet",
+      "crew": "No crew",
+      "project": "No project",
+      "place": "No place",
+      "bookable": "Nothing taken"
+    },
+    "open": "Needs people",
+    "allTaken": "Everything is covered",
+    "openCount_one": "{{count}} shift",
+    "openCount_other": "{{count}} shifts",
+    "hours": "{{planned}} of {{hours}}",
+    "add": "Add a shift on {{day}}",
+    "shifts_one": "{{count}} shift",
+    "shifts_other": "{{count}} shifts",
+    "nothing": "Nothing planned"
+  },
+  "shifts": {
+    "none": "No shifts in these days",
+    "noneHelp": "Say who works where and when. People see their shifts in their own calendar and can answer them.",
+    "noneYet": "Shifts show here as soon as somebody plans them.",
+    "noneOnDay": "No shifts on this day."
+  },
+  "publish": {
+    "waiting_one": "{{count}} draft that nobody has been told about.",
+    "waiting_other": "{{count}} drafts that nobody has been told about.",
+    "publish_one": "Publish",
+    "publish_other": "Publish {{count}}",
+    "done_one": "{{count}} shift published",
+    "done_other": "{{count}} shifts published",
+    "told_one": "{{count}} person was told.",
+    "told_other": "{{count}} people were told."
+  },
+  "copy": {
+    "open": "Copy this week",
+    "title": "Copy {{week}}",
+    "about": "The same shifts, people and journeys, at the same times. The copies are drafts until you publish them.",
+    "onto": "Weeks to copy to",
+    "copy_one": "Copy to {{count}} week",
+    "copy_other": "Copy to {{count}} weeks",
+    "done_one": "{{count}} shift copied",
+    "done_other": "{{count}} shifts copied",
+    "asDrafts": "They are drafts. Nobody has been told yet."
+  },
+  "check": {
+    "label": "Worth a look",
+    "count_one": "{{count}} thing to look at",
+    "count_other": "{{count}} things to look at",
+    "other": "“{{title}}” at {{time}}",
+    "something": "Something it takes",
+    "somethingElse": "something else",
+    "double_booked": "{{name}}: also on {{other}}.",
+    "away": "{{name}}: away at this time.",
+    "busy": "{{name}}: busy in their own calendar.",
+    "outside_hours": "{{name}}: outside working hours.",
+    "short_one": "{{count}} more person needed.",
+    "short_other": "{{count}} more people needed.",
+    "declined": "{{name}}: said they can't.",
+    "no_journey": "{{name}}: no journey planned between {{other}} and this.",
+    "late_journey": "{{name}}: {{time}} too little to get here from {{other}}.",
+    "rest": "{{name}}: only {{time}} of rest since {{other}}.",
+    "bookable_taken": "{{thing}}: also taken by {{other}}.",
+    "seats_one": "{{count}} seat too few.",
+    "seats_other": "{{count}} seats too few."
+  },
+  "new": {
+    "any": "New",
+    "event": "New event",
+    "shift": "New shift",
+    "journey": "New journey",
+    "block": "Set time aside"
+  },
+  "edit": {
+    "event": "Change event",
+    "shift": "Change shift",
+    "journey": "Change journey",
+    "block": "Change time set aside",
+    "edit": "Change",
+    "duplicate": "Duplicate",
+    "remove": "Remove",
+    "removeAsk": "Remove “{{title}}”?",
+    "removeQuiet": "It goes from the calendar. Nobody is told.",
+    "removeTold": "It goes from the calendar, and the people on it are told."
+  },
+  "example": {
+    "event": "Safety briefing",
+    "shift": "Install the kitchen",
+    "journey": "Drive to the depot",
+    "block": "Prepare the quote"
+  },
+  "field": {
+    "title": "Title",
+    "when": "When",
+    "start": "Starts",
+    "startTime": "Start time",
+    "end": "Ends",
+    "endTime": "End time",
+    "from": "From",
+    "to": "To",
+    "place": "Place",
+    "distance": "Distance in km",
+    "people": "People",
+    "who": "Who",
+    "addPerson": "Add a person",
+    "everyone": "Everyone in the team",
+    "crew": "Crew",
+    "lead": "Who leads",
+    "driver": "Who drives",
+    "headcount": "People needed",
+    "headcountHelp": "Leave it empty when the people named are enough.",
+    "break": "Break in minutes",
+    "away": "These people are away",
+    "notes": "Notes",
+    "project": "Project",
+    "ticket": "Ticket",
+    "customer": "Customer",
+    "bookables": "Vehicles, rooms and equipment",
+    "calendar": "Calendar",
+    "shift": "Shift"
+  },
+  "place": {
+    "elsewhere": "Somewhere else",
+    "write": "Address, room or link",
+    "keep": "Keep this place for next time",
+    "address": "Address",
+    "directions": "Directions",
+    "notesHelp": "Gate code, who to ask for, where to park. Everyone on a shift here sees it."
+  },
+  "ticket": {
+    "none": "No ticket by that name.",
+    "find": "Find a ticket",
+    "done": "Done"
+  },
+  "customer": {
+    "one": "Customer",
+    "gone": "A customer who is no longer there",
+    "find": "Find a customer",
+    "none": "No customer by that name."
+  },
+  "bookable": {
+    "add": "Add a vehicle, room or equipment",
+    "what": "What it is",
+    "details": "Details",
+    "kind": { "vehicle": "Vehicles", "equipment": "Equipment", "room": "Rooms" },
+    "one": { "vehicle": "Vehicle", "equipment": "Equipment", "room": "Room" },
+    "detail": { "vehicle": "License plate", "equipment": "Serial number", "room": "Where it is" },
+    "seats": { "vehicle": "Seats", "room": "People it holds" },
+    "notesHelp": "Where the keys are, what to check before use."
+  },
+  "travel": {
+    "there": "Way there",
+    "back": "Way back",
+    "minutes": "Minutes",
+    "from": "Setting out from",
+    "to": "Going back to",
+    "nobody": "Not decided",
+    "way": "{{from}} to {{to}}",
+    "km": "{{km}} km",
+    "drives": "{{name}} drives"
+  },
+  "repeat": {
+    "label": "Repeats",
+    "every": {
+      "never": "Never",
+      "day": "Every day",
+      "week": "Every week",
+      "month": "Every month",
+      "rota": "Days on, days off"
+    },
+    "interval": {
+      "day": "Every how many days",
+      "week": "Every how many weeks",
+      "month": "Every how many months"
+    },
+    "on": "Days on",
+    "off": "Days off",
+    "until": "Last day",
+    "days": "On these days",
+    "position": "{{position}} of {{count}}, the last on {{day}}",
+    "previous": "Previous one",
+    "next": "Next one"
+  },
+  "extra": {
+    "label": "Add to it",
+    "links": "Project, ticket or customer",
+    "bookables": "Vehicles, rooms and equipment",
+    "travel": "Travel",
+    "repeat": "Repeat",
+    "notes": "Notes"
+  },
+  "scope": {
+    "ask": "It repeats. What should change?",
+    "askRemove": "It repeats. What should go?",
+    "one": "Only this one",
+    "following": "This and later ones",
+    "all": "All of them"
+  },
+  "save": {
+    "draft": "Save as draft",
+    "publish": "Publish",
+    "save": "Save",
+    "add": "Add"
+  },
+  "saved": {
+    "added": "Added to the calendar"
+  },
+  "problem": {
+    "title": "Give it a title.",
+    "time": "It has to end after it starts.",
+    "repeat": "Check the repeat: it needs a last day after the first, at most a year on, and at least one day.",
+    "travel": "Check the travel: each way needs its minutes.",
+    "other": "Something in the form can't be saved. Check the numbers.",
+    "failed": "It didn't save. Try again."
+  },
+  "history": {
+    "label": "History",
+    "created": "Added by {{name}}, {{when}}",
+    "changed": "Last changed by {{name}}, {{when}}",
+    "published": "Published {{when}}"
+  },
+  "planned": {
+    "title": "Planned",
+    "when": "Which ones",
+    "ahead": "Ahead",
+    "past": "Past",
+    "none": {
+      "ahead": "Nothing planned.",
+      "past": "Nothing before today."
+    },
+    "more": "Show more"
+  },
+  "setup": {
+    "label": "What to set up",
+    "own": "Your calendar",
+    "calendars": "Calendars",
+    "crews": "Crews",
+    "places": "Places",
+    "bookables": "Vehicles and rooms"
+  },
+  "planners": {
+    "title": "Who can change them",
+    "help": "Everyone in the team sees a team calendar. You can keep changing it to a few people, such as whoever plans the shifts.",
+    "who": "Who can change {{name}}",
+    "all": "Everyone",
+    "only": "Only these people"
+  },
+  "crew": {
+    "members": "People",
+    "membersHelp": "A shift given to this crew has these people on it. Changing them here changes its shifts ahead too.",
+    "place": "Sets out from",
+    "bookables": "Usually takes",
+    "colour": "Color",
+    "colourHelp": "Its shifts are drawn in this color.",
+    "notesHelp": "What the crew is for, or anything a planner should know."
+  },
+  "resource": {
+    "name": "Name",
+    "rename": "Rename",
+    "open": "Open {{name}}",
+    "gone": "It is no longer here",
+    "goneHelp": "Somebody removed it. Shifts it was on keep their time and people.",
+    "removeAsk": "Remove {{name}}?",
+    "one": { "crews": "Crew", "places": "Place", "bookables": "Vehicle or room" },
+    "new": { "crews": "New crew", "places": "New place", "bookables": "New vehicle or room" },
+    "add": { "crews": "Add crew", "places": "Add place", "bookables": "Add it" },
+    "remove": { "crews": "Remove crew", "places": "Remove place", "bookables": "Remove it" },
+    "removeHelp": {
+      "crews": "Its shifts stay, with the people already on them.",
+      "places": "Its shifts stay, with its name and address written on them.",
+      "bookables": "Its shifts stay, but no longer take it."
+    },
+    "none": { "crews": "No crews yet", "places": "No places yet", "bookables": "No vehicles or rooms yet" },
+    "noneHelp": {
+      "crews": "A crew is people who work together. Put the crew on a shift and everyone in it is on it.",
+      "places": "Keep the sites, customers' buildings and depots you go back to, with their address and how to get in.",
+      "bookables": "Keep what only one shift can have at a time: vans, tools, meeting rooms. Nessie warns when two want the same one."
+    },
+    "example": { "crews": "Installers north", "places": "Harbour Street site", "bookables": "White van" }
+  }
+}

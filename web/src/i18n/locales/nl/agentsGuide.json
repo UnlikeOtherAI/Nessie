@@ -254,6 +254,7 @@
       "Welk model achter een niveau zit, hangt ook af van waar de modellen van je team draaien; zie <residency>Waar modellen draaien</residency>. Draait je team in één regio, dan staat onder het niveau wat daarvoor geldt, bijvoorbeeld „Verwerkt in de Europese Unie.“",
       "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je hem onder <strong>Gekoppelde accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <localModels>AI-modellen op je eigen computers</localModels>.",
       "Is er geen model ingesteld voor waar de modellen van je team mogen draaien, dan zegt het modelveld dat en noemt het de plaats. Kies een van je eigen modellen, of vraag een eigenaar of beheerder om een andere plaats te kiezen.",
+      "Als het model niet meer antwoordt, krijgt de eigenaar van de agent één melding en staat het op het tabblad <strong>Info</strong> van de agent. De agent gaat vanzelf verder zodra het model weer werkt; kies een ander model als je niet wilt wachten.",
       "Om hem te laten draaien op een model dat je hostt, met Ollama of een andere modelserver op je eigen computer of lokale netwerk, zie <localModels>AI-modellen op je eigen computers</localModels>. Lokale modellen vallen nooit terug op een cloudprovider."
     ],
     "thinking": {

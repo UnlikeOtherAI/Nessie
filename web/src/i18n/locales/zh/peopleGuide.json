@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "“日历”页面，团队日历以一行的形式显示在各成员上方，其中含有一个事件；同一事件也显示在其所指定成员的那一行上。",
       "caption": "团队日历以一行的形式显示在各成员上方。其中的事件只占用它们所指定成员的时间。"
+    },
+    "calendarMine": {
+      "alt": "某人在日历页面中的一周：会议、带有出行和预留时间的班次分布在每天的时段中，显示每天的空闲量，旁边是待安排的工单列表。",
+      "caption": "所有占用时间的内容，以及仍需一些时间的工单。"
+    },
+    "calendarShifts": {
+      "alt": "日历页面的班次部分：每人一行，每个工作日一列，班次显示其时间、地点和班组，其中两个为草稿。",
+      "caption": "一周的班次。虚线的是尚未通知任何人的草稿。"
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "要恢复某人的访问权限，所有者或管理员需打开开关，在<strong>组织中的所有人</strong>中打开该人员，然后点击<strong>在组织中重新启用</strong>。"
       ]
     },
+    "calendarMine": {
+      "title": "规划你的日、周和月",
+      "text": [
+        "在<strong>日历</strong>的<strong>我的</strong>中，所有占用你时间的事项都在一处：来自 Google 或 Outlook 的会议、班次、出行、预留时间、休假日，以及到期当天的工单。每一天会显示你工作时间中仍有多少空闲。",
+        "你在这里添加的内容会出现在你自己的日历中。那段时间里，团队会看到你处于忙碌状态，而团队能看到的内容仅限于你在<strong>设置</strong>中选择公开的范围。"
+      ],
+      "steps": [
+        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>我的日程</strong>。选择<strong>日</strong>、<strong>周</strong>、<strong>月</strong>或<strong>列表</strong>。",
+        "<strong>待安排</strong>会列出尚未预留时间的工单，逾期的排在最前。将一个拖到某个小时上，或点按<strong>安排时间</strong>，Nessie 会提供下一个空闲时段。",
+        "点按一个空白小时即可添加内容：为想完成的工作添加<strong>预留时间</strong>，或为约会添加<strong>事件</strong>。拖动可移动，拖动其底边可延长。",
+        "点按任意内容即可打开。你可以看到它的地点、人员、出行和备注，并可链接到其项目、工单和客户。"
+      ],
+      "after": [
+        "别人分配给你的班次会先出现在<strong>待回复的班次</strong>下。点按<strong>可以</strong>或<strong>不可以</strong>。到了当天，打开该班次并点按<strong>开始</strong>和<strong>结束</strong>。"
+      ]
+    },
+    "calendarShifts": {
+      "title": "规划班次、班组和出行",
+      "text": [
+        "<strong>班次</strong>用于必须在固定时间到达某地的工作：安装工、司机、护理人员、门店排班等。班次中写明谁去、去哪里、何时去、服务于哪个项目、工单或客户、使用哪辆车，以及怎么去。",
+        "保存为草稿的班次不占用任何人的时间，也不会通知任何人。<strong>发布</strong>会通知班次上的人员，之后班次会显示在他们自己的日程中。"
+      ],
+      "steps": [
+        "在<strong>日历</strong>中点按<strong>设置</strong>，添加你的<strong>班组</strong>、<strong>地点</strong>和<strong>车辆和房间</strong>。每周都会用到的内容值得先设置。其余的可以在排班时直接填写地点、选择人员。",
+        "点按<strong>班次</strong>，再点按<strong>新建班次</strong>。填写标题和时间，选择班组或人员，并写明地点。",
+        "添加还需要的其他内容。<strong>出行</strong>用于规划往返。<strong>车辆、房间和设备</strong>可为班次预留一辆货车。<strong>项目、工单或客户</strong>可将班次与工作关联。<strong>重复</strong>会让班次每周重复，或按工作日与休息日的规律重复。",
+        "规划期间点按<strong>存为草稿</strong>。当一周安排妥当后，点按其上方的<strong>发布</strong>，所有人会收到一次通知。",
+        "可按<strong>人员</strong>、<strong>班组</strong>、<strong>项目</strong>、<strong>地点</strong>或<strong>车辆或房间</strong>查看同一周。将班次拖到另一天或另一行即可移动。<strong>复制本周</strong>会以同样方式安排之后几周。"
+      ],
+      "after": [
+        "Nessie 会标出值得留意的情况：某人同时被排在两个班次中、外出或不在工作时间内、行程过短、休息时间不足、同一辆车被占用两次，或人手不足。它只会提醒你，从不阻止操作。",
+        "当班次中的人员无法参加时，安排该班次的人会收到通知。如果班次仍需人员，团队中的任何人都可以点按<strong>接下这个班次</strong>。",
+        "为某个项目、工单或客户所做的排班，也会列在其各自页面的<strong>已安排</strong>下。"
+      ]
+    },
     "calendar": {
       "title": "查看谁有空，并安排会议",
       "text": [
-        "<strong>日历</strong>在一个页面上显示团队的时间：每人一行，横向排列一天中的各个时段。彩色块表示该成员忙碌的时间。斜线阴影表示其外出或非工作时间。第一行中的绿色块<strong>全员空闲</strong>，表示屏幕上所有人都在工作且有空的时间。",
+        "<strong>日历</strong>中的<strong>团队</strong>在一个页面上显示团队的时间：每人一行，横向排列一天中的各个时段。彩色块表示该成员忙碌的时间。斜线阴影表示其外出或非工作时间。第一行中的绿色块<strong>全员空闲</strong>，表示屏幕上所有人都在工作且有空的时间。",
         "每个人自行决定团队能看到自己日历的哪些内容：<strong>标题、地点和参会人</strong>、<strong>标题和地点</strong>、<strong>仅显示忙碌</strong>或<strong>不显示任何内容</strong>。任何人都不能替他人更改这一选择，包括所有者或管理员。工作时间和休假始终可见。"
       ],
       "steps": [
-        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>概览</strong>。在<strong>你的日历</strong>下，点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>，这样你自己的时间也会显示出来。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。",
-        "选择<strong>日</strong>或<strong>周</strong>。点按<strong>所有人</strong>选择要显示的人员，或点按某个姓名查看该人员的一周安排。",
-        "检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。工作时间按你的时区计算。",
+        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>团队</strong>。若也要显示你自己的时间，请点按<strong>设置</strong>，然后点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。",
+        "选择<strong>日</strong>、<strong>周</strong>或<strong>月</strong>。月视图显示每天的忙碌程度以及谁不在。点按某一天可查看当天的时段。点按<strong>所有人</strong>选择要显示的人员，或点按某个姓名查看该人员的一周安排。",
+        "在<strong>设置</strong>下检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。工作时间按你的时区计算。",
         "选择会议时长：<strong>30 分钟</strong>、<strong>1 小时</strong>或<strong>2 小时</strong>，然后点按<strong>全员空闲</strong>中的一个绿色块，或点按<strong>安排会议</strong>。",
         "为会议填写标题，检查参会人，然后点按<strong>创建并邀请</strong>。会议会添加到你自己的日历中，并由你的日历发送邀请。"
       ],
@@ -171,13 +214,13 @@
       "title": "在 Nessie 中保存日历",
       "text": [
         "有些事项不在任何人的 Google 或 Outlook 日历上，例如公司假日、值班表、会议室或发布计划。请将它们保存在 Nessie 的日历中。<strong>团队日历</strong>供团队中的所有人使用，<strong>项目日历</strong>供某个项目的成员使用。",
-        "一个事件只占用它所指定人员的时间。公司假日请勾选<strong>团队所有人</strong>；仅作提醒的日期则不勾选任何人。不会向任何人发送任何内容。"
+        "一个事件只占用它所指定人员的时间。公司假日请勾选<strong>团队所有人</strong>；仅作提醒的日期则不指定任何人。不会向任何人发送任何内容。"
       ],
       "steps": [
-        "在<strong>日历</strong>页面中向下滚动到<strong>保存在 Nessie 中的日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。",
-        "日历会以一行的形式显示在各成员上方。点按其名称旁的加号即可添加事件。它也会列在菜单的<strong>日历</strong>下：在那里点按它，即可单独查看该日历。",
-        "为事件填写标题和时间，勾选其占用时间的人员，然后点按<strong>保存事件</strong>。如需将这些人员显示为外出状态（例如休假），请勾选<strong>他们因此外出，例如休假</strong>。",
-        "点按某个事件即可更改或移除。在日历名称旁，<strong>重命名</strong>可为其设置新名称，<strong>移除</strong>会连同其中的事件一并删除该日历。"
+        "在<strong>日历</strong>中点按<strong>设置</strong>，再点按<strong>日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。",
+        "在<strong>团队</strong>中，日历会以一行的形式显示在各成员上方。点按其名称旁的加号即可添加事件。它也会列在菜单的<strong>日历</strong>下：在那里点按它，即可单独查看该日历。",
+        "为事件填写标题和时间，添加占用时间的人员，然后点按<strong>发布</strong>。若是休假等外出情况，请勾选<strong>这些人外出</strong>，使其显示为外出状态。点按<strong>重复</strong>可设置每周或每月重复的事件。",
+        "点按某个事件即可<strong>更改</strong>或<strong>移除</strong>。在<strong>设置</strong>下，<strong>重命名</strong>可为日历设置新名称，<strong>移除</strong>会连同其中的事件一并删除该日历，<strong>谁可以更改</strong>可将团队日历限制为少数人可编辑。"
       ],
       "after": [
         "没有 Google 或 Outlook 日历？请点按<strong>将你的日历保存在 Nessie 中</strong>。之后，团队可以看到你在哪些时段忙碌（范围由你选择），而你也会计入<strong>全员空闲</strong>。"

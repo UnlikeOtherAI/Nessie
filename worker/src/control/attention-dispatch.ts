@@ -1,8 +1,9 @@
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { buildEntityPath, type AttentionDispatchJobPayload } from '@nessie/schemas'
+import { buildEntityPath, type AttentionDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 
+import { calendarShiftPush } from './calendar-shift-push.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -17,8 +18,8 @@ import {
 
 export type AttentionDispatchPrisma = PushDeliveryPrisma & PushBadgePrisma & Pick<
   PrismaClient,
-  | 'agent' | 'knowledgePageVersion' | 'organization' | 'organizationMember'
-  | 'productAccountLink' | 'projectMember' | 'team' | 'userAlert'
+  | 'agent' | 'knowledgePageVersion' | 'nessieCalendarEvent' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'projectMember' | 'scopedSetting' | 'team' | 'userAlert'
 >
 
 export type AttentionDispatchDeps = PushAuthorityDeps & {
@@ -55,6 +56,10 @@ const resolveAttention = async (
   personUserId: string | null
   bodyCopyKey: PushCopyKey
   copyValues: Record<string, string | number>
+  /** Values that read differently in each language, such as a day. */
+  copyValuesFor?: (locale: UiLanguage) => Record<string, string | number>
+  /** The team of a source that is no channel, project or space. */
+  authorityTeamId?: string
   collapseId: string
   preferences: unknown
   preferenceKind: 'assignedWork' | 'incomingCalls' | 'publishedKnowledge'
@@ -62,6 +67,7 @@ const resolveAttention = async (
     | { kind: 'channel'; channelId: string; rootMessageId: null; threadId: string }
     | { kind: 'project_board'; projectId: string }
     | { kind: 'knowledge_space'; spaceId: string }
+    | { kind: 'ops_usage' }
   title: string
   titleCopyKey: PushCopyKey
   url: string
@@ -160,6 +166,24 @@ const resolveAttention = async (
     }
   }
 
+  if (alert.kind === 'calendar_shift') {
+    const push = await calendarShiftPush(prisma, alert)
+    if (!push) return null
+    const { teamId, ...said } = push
+    return {
+      ...said,
+      alert,
+      personUserId: alert.actorUserId,
+      copyValues: {},
+      authorityTeamId: teamId,
+      preferences: alert.user.preferences,
+      preferenceKind: 'assignedWork',
+      // No push surface names the calendar; the surface below is never read.
+      surface: { kind: 'ops_usage' },
+      title: formatPushCopy('en-GB', said.titleCopyKey),
+    }
+  }
+
   return null
 }
 
@@ -177,8 +201,10 @@ export const handleAttentionDispatch = async (
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return summary
+  const valuesFor = (locale: UiLanguage, actor: string): Record<string, string | number> =>
+    ({ ...resolved.copyValues, ...resolved.copyValuesFor?.(locale), actor })
   const notification: PushPayload = {
-    body: formatPushCopy('en-GB', resolved.bodyCopyKey, resolved.copyValues),
+    body: formatPushCopy('en-GB', resolved.bodyCopyKey, valuesFor('en-GB', formatPushCopy('en-GB', 'someone'))),
     collapseId: resolved.collapseId,
     data: { alertId: resolved.alert.id, kind: resolved.alert.kind, url: resolved.url },
     title: resolved.title,
@@ -203,20 +229,19 @@ export const handleAttentionDispatch = async (
       badge: recipient.entitlements.kind === 'local' ? await loadPushBadgeCount(deps.prisma, {
         organizationId: recipient.organizationId, userId: recipient.userId,
       }) : undefined,
-      body: formatPushCopy(locale, resolved.bodyCopyKey, { ...resolved.copyValues,
-        actor: resolved.personUserId ? await recipient.personName(resolved.personUserId)
-          ?? formatPushCopy(locale, 'someone') : formatPushCopy(locale, 'someone'),
-      }),
+      body: formatPushCopy(locale, resolved.bodyCopyKey, valuesFor(locale,
+        (resolved.personUserId ? await recipient.personName(resolved.personUserId) : null)
+          ?? formatPushCopy(locale, 'someone'))),
     }),
     payloadForLocale: (locale) => ({
       ...notification,
-      body: formatPushCopy(locale, resolved.bodyCopyKey, { ...resolved.copyValues,
-        actor: formatPushCopy(locale, 'someone') }),
+      body: formatPushCopy(locale, resolved.bodyCopyKey, valuesFor(locale, formatPushCopy(locale, 'someone'))),
       title: formatPushCopy(locale, resolved.titleCopyKey),
     }),
     prisma: deps.prisma,
     recipientIds: [resolved.alert.userId],
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
     surface: resolved.surface,
+    ...(resolved.authorityTeamId ? { authorityTeamId: resolved.authorityTeamId, bypassSurfaceSuppression: true } : {}),
   })
 }

@@ -38,6 +38,9 @@ export const taskKeys = {
   // board's.
   listed: (idList?: string) => ['tasks', 'listed', idList ?? 'none'] as const,
   listedAll: ['tasks', 'listed'] as const,
+  // Every ticket the reader holds, for planning time for them on the Calendar: an array of
+  // TaskRecord under the root, so a ticket that is finished or handed on leaves it.
+  mine: ['tasks', 'mine'] as const,
   // Aggregate and per-project boards share the family root, so one invalidate
   // or optimistic write reaches every board at once.
   forProject: (projectId?: string) => ['tasks', projectId ?? 'all'] as const,

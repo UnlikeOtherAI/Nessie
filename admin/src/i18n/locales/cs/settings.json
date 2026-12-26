@@ -175,7 +175,7 @@
     "codingSessions": "Relace programování",
     "codingSessionsDescription": "Relace programování na vašem počítači čeká na vaši odpověď, dokončí tah, selže nebo se ukončí.",
     "assignedWork": "Přiřazená práce",
-    "assignedWorkDescription": "Práce na projektu, kterou vám přiřadila jiná osoba.",
+    "assignedWorkDescription": "Práce na projektech a směny, které vám přidělil jiný člověk.",
     "publishedKnowledge": "Publikované znalosti",
     "publishedKnowledgeDescription": "Nově publikované znalostní stránky, ke kterým máte přístup.",
     "toggleSpecific": "Přepnout oznámení: {{label}}",
@@ -1035,7 +1035,7 @@
       },
       "calendar_write": {
         "label": "Měnit váš kalendář",
-        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky."
+        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, plánovat schůzky ve vašem kalendáři, a plánovat události, směny a cesty v kalendářích Nessie, které můžete měnit. Hosté dostanou pozvánky."
       },
       "finance_read": {
         "label": "Číst Finance",

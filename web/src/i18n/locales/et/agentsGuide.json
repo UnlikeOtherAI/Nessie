@@ -254,6 +254,7 @@
       "Taseme taga oleva mudeli valik sõltub ka sellest, kus sinu meeskonna mudelid töötavad; vaata <residency>Kus mudelid töötavad</residency>. Kui sinu meeskond töötab ühes piirkonnas, ütleb taseme all olev rida seda, näiteks „Töödeldakse Euroopa Liidus.“",
       "Agendi käivitamiseks mudelil, mille eest sa juba maksad, ühenda see jaotises <strong>Ühendatud kontod</strong>. Agent võib töötada ka mudelil oma arvutis; vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Kui sinu meeskonna mudelitele ei ole seadistatud kohta, kus need saavad töötada, ütleb mudeli väli seda ja nimetab koha. Vali üks oma mudelitest või palu omanikul või administraatoril valida teine koht.",
+      "Kui mudel enam ei vasta, saab agendi omanik ühe teavituse ja agendi vahekaart <strong>Teave</strong> näitab seda. Kui mudel jälle töötab, jätkab agent ise; kui sa ei soovi oodata, vali teine mudel.",
       "Mudeli käitamiseks, mida majutad ise, Ollama või muu mudeliserveriga oma arvutis või kohtvõrgus, vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>. Kohalikud mudelid ei lange kunagi tagasi pilvepakkujale."
     ],
     "thinking": {

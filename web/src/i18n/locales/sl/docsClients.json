@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Koledarji ob vaših pogovorih",
     "items": [
-      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence.",
+      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong> za <strong>Vaši dnevi</strong>, <strong>Ekipa</strong> in <strong>Izmene</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence.",
       "Pod koledarjem seznam pojasnjuje, kaj pomeni vsaka barva.",
       "Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar."
     ]

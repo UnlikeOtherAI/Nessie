@@ -254,6 +254,7 @@
       "Il-mudelli wara l-livelli jiddependu wkoll minn fejn l-organizzazzjoni tiegħek tħalli l-mudelli tagħha jaħdmu; ara <residency>Fejn jaħdmu l-mudelli</residency>. Meta t-tim tiegħek jaħdem f’reġjun wieħed, il-linja taħt il-livell tgħid dan, pereżempju “Ippruċessata fl-Unjoni Ewropea.”",
       "Biex taħdem aġent fuq pjan tal-IA li diġà tħallas għalih, ikkonnettjah f’<strong>Kontijiet konnessi</strong>. Aġent jista’ wkoll jaħdem fuq mudell fuq il-kompjuter tiegħek stess; ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Jekk ma jkun hemm l-ebda mudell imwaqqaf għall-post fejn jaħdmu l-mudelli tat-tim tiegħek, il-kamp tal-mudell jgħid dan u jsemmi l-post. Agħżel wieħed mill-mudelli tiegħek, jew itlob lil sid jew amministratur biex jagħżel post ieħor.",
+      "Jekk il-mudell jieqaf jirrispondi, is-sid tal-aġent jirċievi notifika waħda u t-tab <strong>Dwar</strong> tal-aġent tgħid dan. L-aġent ikompli waħdu meta l-mudell jerġa’ jaħdem; agħżel mudell ieħor jekk ma tridx tistenna.",
       "Biex taħdmu fuq mudell li tospita int, b’Ollama jew server ieħor tal-mudelli fuq il-kompjuter tiegħek jew fuq in-netwerk lokali, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>. Mudelli lokali qatt ma jaqbżu għal fornitur tal-cloud."
     ],
     "thinking": {

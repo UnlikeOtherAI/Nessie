@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Faqja Kalendari me një kalendar ekipi si rresht mbi personat, që mban një ngjarje, dhe e njëjta ngjarje në rreshtin e personit që emëron.",
       "caption": "Një kalendar ekipi është një rresht mbi personat. Ngjarjet e tij zënë kohë nga personat që emërojnë."
+    },
+    "calendarMine": {
+      "alt": "Java e një personi në faqen Kalendari: takime, një turn me udhëtimin dhe kohën e rezervuar në orët e çdo dite, sa e lirë është çdo ditë, dhe pranë tyre një listë biletash për t’u planifikuar.",
+      "caption": "Gjithçka që zë kohë, me biletat që ende kanë nevojë për pak kohë."
+    },
+    "calendarShifts": {
+      "alt": "Pjesa Turnet e faqes Kalendari: një rresht për çdo person dhe një kolonë për çdo ditë të javës, me turne që tregojnë kohën, vendin dhe grupin, dy prej tyre janë skica.",
+      "caption": "Një javë turnesh. Ato me vija të ndërprera janë skica për të cilat askush nuk është njoftuar."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Për t’i kthyer qasjen dikujt, një pronar ose administrator ndez çelësin, hap personin te <strong>Të gjithë në organizatë</strong> dhe shtyp <strong>Riaktivizo në organizatë</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planifikoni ditën, javën dhe muajin tuaj",
+      "text": [
+        "Te <strong>Kalendari</strong>, <strong>Të mia</strong> mbledh në një faqe gjithçka që zë kohën tuaj: takime nga Google ose Outlook, turne, udhëtime, kohë e rezervuar, ditë pushimi dhe biletat në ditën e afatit. Çdo ditë tregon sa nga koha juaj e punës është akoma e lirë.",
+        "Ajo që shtoni këtu shfaqet në kalendarin tuaj. Ekipi ju sheh të zënë në ato orë, dhe sheh më shumë vetëm aq sa keni zgjedhur te <strong>Konfigurimi</strong>."
+      ],
+      "steps": [
+        "Hapni <strong>Klientët</strong> dhe shtypni <strong>Ditët tuaja</strong> nën <strong>Kalendarë</strong>. Zgjidhni <strong>Dita</strong>, <strong>Java</strong>, <strong>Muaji</strong> ose <strong>Lista</strong>.",
+        "<strong>Për t’u planifikuar</strong> mban biletat tuaja pa kohë të rezervuar, ato të vonuarat e para. Tërhiqeni një mbi një orë, ose shtypni <strong>Planifiko kohën</strong> dhe Nessie ju jep orën e lirë të radhës.",
+        "Shtypni një orë boshe për të shtuar diçka: <strong>Kohë e rezervuar</strong> për punë që doni të bëni, ose <strong>Ngjarje</strong> për një takim. Tërhiqeni për ta lëvizur, ose tërhiqni skajin e poshtëm për ta zgjatur.",
+        "Shtypni çdo gjë për ta hapur. Shihni vendin, personat, udhëtimin dhe shënimet, me lidhje me projektin, biletën dhe klientin e saj."
+      ],
+      "after": [
+        "Një turn që ju ka caktuar dikush pret nën <strong>Turnet për t’u përgjigjur</strong>. Shtypni <strong>Mundem</strong> ose <strong>Nuk mundem</strong>. Ditën e turnit, hapeni dhe shtypni <strong>Fillo</strong> dhe <strong>Mbaro</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planifikoni turnet, grupet dhe udhëtimet",
+      "text": [
+        "<strong>Turnet</strong> janë për punën që duhet të jetë diku në një orë të caktuar: montues, shoferë, kujdestarë, orari i një dyqani. Një turn thotë kush shkon, ku dhe kur, për cilin projekt, biletë apo klient, me cilin mjet udhëtojnë dhe si arrijnë atje.",
+        "Një turn që e ruani si skicë nuk zë kohën e askujt dhe askush nuk njoftohet. <strong>Publiko</strong> u tregon njerëzve që janë në të, dhe më pas shfaqet në ditët e tyre."
+      ],
+      "steps": [
+        "Te <strong>Kalendari</strong>, shtypni <strong>Konfigurimi</strong> dhe shtoni <strong>Grupet</strong>, <strong>Vendet</strong> dhe <strong>Mjetet dhe dhomat</strong> tuaja. Ia vlen për ato që përdorni çdo javë. Për pjesën tjetër, shkruani vendin dhe zgjidhni personat ndërsa punoni.",
+        "Shtypni <strong>Turnet</strong> dhe pastaj <strong>Turn i ri</strong>. Jepini një titull dhe një kohë, zgjidhni grupin ose personat dhe thoni ku është.",
+        "Shtoni çfarë tjetër i duhet. <strong>Udhëtimi</strong> planifikon rrugën për të shkuar dhe për t’u kthyer. <strong>Mjetet, dhomat dhe pajisjet</strong> rezervojnë një furgon për të. <strong>Projekt, biletë ose klient</strong> e lidh me punën. <strong>Përsërit</strong> e bën të kthehet çdo javë, ose në ditët e punës dhe të pushimit.",
+        "Ndërsa ende planifikoni, shtypni <strong>Ruaj si skicë</strong>. Kur java të jetë e saktë, shtypni <strong>Publiko</strong> sipër saj, dhe të gjithë njoftohen një herë.",
+        "Shihni të njëjtën javë sipas <strong>Personi</strong>, <strong>Grupi</strong>, <strong>Projekti</strong>, <strong>Vendi</strong> ose <strong>Mjeti ose dhoma</strong>. Tërhiqeni një turn në ditë tjetër ose në rresht tjetër për ta lëvizur. <strong>Kopjo këtë javë</strong> planifikon javët e ardhshme në të njëjtën mënyrë."
+      ],
+      "after": [
+        "Nessie shënon ato që meritojnë vëmendje: dikush në dy turne njëherësh, larg ose jashtë orarit të punës, një udhëtim shumë i shkurtër, pak pushim, një furgon i marrë dy herë ose shumë pak njerëz. Ju paralajmëron, por kurrë nuk ju ndalon.",
+        "Ai që planifikoi një turn njoftohet kur dikush në të nuk mund të marrë pjesë. Nëse një turn ende ka nevojë për njerëz, çdo anëtar i ekipit mund të shtypë <strong>Merr këtë turn</strong>.",
+        "Ajo që është planifikuar për një projekt, biletë ose klient listohet gjithashtu në faqen e vet, nën <strong>Planifikuar</strong>."
+      ]
+    },
     "calendar": {
       "title": "Shikoni kush është i lirë dhe planifikoni një takim",
       "text": [
-        "<strong>Kalendari</strong> tregon kohën e ekipit tuaj në një faqe: një rresht për çdo person, me orët e ditës përgjatë. Një bllok me ngjyrë është koha kur ai person është i zënë. Koha me vija diagonale është koha kur ai është larg ose nuk punon. Një bllok jeshil në rreshtin e parë, <strong>I lirë për të gjithë</strong>, është koha kur të gjithë ata që shihen në ekran janë në punë dhe të lirë.",
+        "<strong>Ekipi</strong> te <strong>Kalendari</strong> tregon kohën e ekipit tuaj në një faqe: një rresht për çdo person, me orët e ditës përgjatë. Një bllok me ngjyrë është koha kur ai person është i zënë. Koha me vija diagonale është koha kur ai është larg ose nuk punon. Një bllok jeshil në rreshtin e parë, <strong>I lirë për të gjithë</strong>, është koha kur të gjithë ata që shihen në ekran janë në punë dhe të lirë.",
         "Çdo person zgjedh çfarë sheh ekipi nga kalendari i tij: <strong>Titujt, vendet dhe të ftuarit</strong>, <strong>Titujt dhe vendet</strong>, <strong>Vetëm të zënë</strong> ose <strong>Asgjë</strong>. Askush nuk mund ta ndryshojë këtë zgjedhje për dikë tjetër, as një pronar apo administrator. Orari i punës dhe mungesat shfaqen gjithmonë."
       ],
       "steps": [
-        "Hapni <strong>Klientët</strong> dhe shtypni <strong>Përmbledhje</strong> nën <strong>Kalendarë</strong>. Te <strong>Kalendari yt</strong>, shtypni <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>, që edhe koha juaj të shfaqet. Llogaria juaj listohet më pas nën <strong>Kalendarë</strong>: shtypeni për të hapur javën tuaj.",
-        "Zgjidhni <strong>Dita</strong> ose <strong>Java</strong>. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
-        "Kontrolloni <strong>Orari yt i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>. Orari i punës është në zonën tuaj kohore.",
+        "Hapni <strong>Klientët</strong> dhe shtypni <strong>Ekipi</strong> nën <strong>Kalendarë</strong>. Për të shfaqur edhe kohën tuaj, shtypni <strong>Konfigurimi</strong> dhe pastaj <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>. Llogaria juaj listohet më pas nën <strong>Kalendarë</strong>: shtypeni për të hapur javën tuaj.",
+        "Zgjidhni <strong>Dita</strong>, <strong>Java</strong> ose <strong>Muaji</strong>. Pamja mujore tregon sa është e zënë çdo ditë dhe kush mungon. Shtypni një ditë për të parë orët e saj. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
+        "Nën <strong>Konfigurimi</strong>, kontrolloni <strong>Orari juaj i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>. Orari i punës është në zonën tuaj kohore.",
         "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>.",
         "Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
       ],
@@ -171,13 +214,13 @@
       "title": "Mbaj një kalendar në Nessie",
       "text": [
         "Disa gjëra nuk janë në kalendarin Google ose Outlook të askujt: pushimet e kompanisë, orari i gatishmërisë, një dhomë takimesh, një lansim. Mbaji ato në një kalendar në Nessie. Një <strong>Kalendar i ekipit</strong> është për gjithë ekipin, ndërsa një <strong>Kalendar i projektit</strong> është për njerëzit e një projekti.",
-        "Një ngjarje zë kohë vetëm nga personat që emëron. Vendos shenjën te <strong>Gjithë ekipi</strong> për një pushim të kompanisë, ose mos vendos shenjë te askush për një datë që është vetëm kujtesë. Asgjë nuk i dërgohet askujt."
+        "Një ngjarje zë kohë vetëm nga personat që emëron. Vendosni shenjën te <strong>Gjithë ekipi</strong> për një pushim të kompanisë, ose mos emëroni askënd për një datë që është vetëm kujtesë. Asgjë nuk i dërgohet askujt."
       ],
       "steps": [
-        "Te <strong>Kalendari</strong>, lëviz te <strong>Kalendarët e mbajtur në Nessie</strong>. Shkruaj një emër nën <strong>Kalendar i ri</strong>, zgjidh <strong>I gjithë ekipi</strong> ose një projekt, dhe shtyp <strong>Krijo kalendarin</strong>.",
-        "Kalendari shfaqet si një rresht mbi personat. Shtyp shenjën + pranë emrit të tij për të shtuar një ngjarje. Ai listohet gjithashtu nën <strong>Kalendarë</strong> në menu: shtypeni atje për të parë vetëm atë kalendar.",
-        "Jepi ngjarjes një titull dhe një kohë, vendos shenjën te personat që zë kohë, dhe shtyp <strong>Ruaj ngjarjen</strong>. Vendos shenjën te <strong>Janë larg për të, si një pushim</strong> për t’i shfaqur ata personat si larg.",
-        "Shtyp një ngjarje për ta ndryshuar ose hequr. Pranë emrit të një kalendari, <strong>Riemëro</strong> i jep një emër të ri dhe <strong>Hiq</strong> e heq bashkë me ngjarjet e tij."
+        "Te <strong>Kalendari</strong>, shtypni <strong>Konfigurimi</strong> dhe pastaj <strong>Kalendarë</strong>. Shkruani një emër nën <strong>Kalendar i ri</strong>, zgjidhni <strong>I gjithë ekipi</strong> ose një projekt, dhe shtypni <strong>Krijo kalendarin</strong>.",
+        "Te <strong>Ekipi</strong>, kalendari shfaqet si një rresht mbi personat. Shtypni shenjën + pranë emrit të tij për të shtuar një ngjarje. Ai listohet gjithashtu nën <strong>Kalendarë</strong> në menu: shtypeni atje për të parë vetëm atë kalendar.",
+        "Jepini ngjarjes një titull dhe një kohë, shtoni personat që zë kohë, dhe shtypni <strong>Publiko</strong>. Vendosni shenjën te <strong>Janë larg</strong> për një pushim, që ata të shfaqen si larg. Shtypni <strong>Përsërit</strong> për diçka që kthehet çdo javë ose muaj.",
+        "Shtypni një ngjarje për ta hapur, pastaj <strong>Ndrysho</strong> ose <strong>Hiq</strong>. Nën <strong>Konfigurimi</strong>, <strong>Riemëro</strong> i jep kalendarit një emër të ri, <strong>Hiq</strong> e heq me ngjarjet e tij, dhe <strong>Kush mund t’i ndryshojë</strong> mban një kalendar ekipi vetëm për disa persona."
       ],
       "after": [
         "Nuk ke kalendar Google ose Outlook? Shtyp <strong>Mbaje kalendarin tënd në Nessie</strong>. Ekipi yt atëherë sheh kur je i zënë, aq sa zgjedh ti, dhe ti llogaritesh te <strong>I lirë për të gjithë</strong>."

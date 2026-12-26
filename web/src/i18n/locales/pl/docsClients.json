@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendarze obok rozmów",
     "items": [
-      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników.",
+      "Otwórz <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Są tam <strong>Twoje dni</strong>, <strong>Zespół</strong> i <strong>Zmiany</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników.",
       "Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor.",
       "Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń."
     ]

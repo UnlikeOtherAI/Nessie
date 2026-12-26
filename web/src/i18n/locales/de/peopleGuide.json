@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Die Kalenderseite mit einem Teamkalender als Zeile über den Personen, darin ein Termin, und demselben Termin in der Zeile einer Person, die er nennt.",
       "caption": "Ein Teamkalender ist eine Zeile über den Personen. Seine Termine beanspruchen die Zeit der Personen, die sie nennen."
+    },
+    "calendarMine": {
+      "alt": "Die Woche einer Person auf der Kalenderseite: Termine, eine Schicht mit ihrer Fahrt und reservierter Zeit in den Stunden jedes Tages, wie viel von jedem Tag frei ist, und daneben eine Liste der Tickets, die noch eingeplant werden müssen.",
+      "caption": "Alles, was Ihre Zeit beansprucht, dazu die Tickets, die noch Zeit brauchen."
+    },
+    "calendarShifts": {
+      "alt": "Der Bereich Schichten auf der Kalenderseite: eine Zeile pro Person und eine Spalte pro Wochentag, Schichten mit Zeit, Ort und Trupp, zwei davon als Entwürfe.",
+      "caption": "Eine Woche Schichten. Gestrichelte sind Entwürfe, über die niemand informiert wurde."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Damit eine Person ihren Zugang zurückbekommt, schaltet ein Eigentümer oder Administrator den Schalter ein, öffnet die Person unter <strong>Alle in der Organisation</strong> und drückt <strong>In der Organisation reaktivieren</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Tag, Woche und Monat planen",
+      "text": [
+        "<strong>Meine</strong> im <strong>Kalender</strong> bündelt alles, was Ihre Zeit beansprucht, an einer Stelle: Termine aus Google oder Outlook, Schichten, Fahrten, reservierte Zeit, Abwesenheiten und Tickets an dem Tag, an dem sie fällig sind. Jeder Tag zeigt, wie viel Ihrer Arbeitszeit noch frei ist.",
+        "Was Sie hier eintragen, steht in Ihrem eigenen Kalender. Ihr Team sieht Sie dann als beschäftigt, und sieht, worum es geht, nur so weit, wie Sie es unter <strong>Einrichten</strong> gewählt haben."
+      ],
+      "steps": [
+        "Öffnen Sie <strong>Klienten</strong> und tippen Sie unter <strong>Kalender</strong> auf <strong>Ihre Tage</strong>. Wählen Sie <strong>Tag</strong>, <strong>Woche</strong>, <strong>Monat</strong> oder <strong>Liste</strong>.",
+        "<strong>Zu planen</strong> enthält Ihre Tickets ohne reservierte Zeit, die überfälligen zuerst. Ziehen Sie eins auf eine Stunde, oder tippen Sie auf <strong>Zeit planen</strong>, und Nessie schlägt Ihnen die nächste freie vor.",
+        "Tippen Sie auf eine freie Stunde, um etwas hinzuzufügen: <strong>Zeit reserviert</strong> für Arbeit, die Sie erledigen wollen, <strong>Termin</strong> für einen Besuch. Ziehen Sie es, um es zu verschieben, oder ziehen Sie an seiner unteren Kante, um es länger zu machen.",
+        "Tippen Sie auf etwas, um es zu öffnen. Sie sehen Ort, Personen, Fahrt und Notizen, dazu Links zu seinem Projekt, Ticket und Kunden."
+      ],
+      "after": [
+        "Eine Schicht, die Ihnen jemand gegeben hat, wartet unter <strong>Schichten zum Antworten</strong>. Tippen Sie auf <strong>Ich kann</strong> oder <strong>Ich kann nicht</strong>. Öffnen Sie sie am Tag selbst und tippen Sie auf <strong>Start</strong> und <strong>Fertig</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Schichten, Trupps und Fahrten planen",
+      "text": [
+        "<strong>Schichten</strong> sind für Arbeit, die zu einer festen Zeit an einem bestimmten Ort sein muss: Montage, Fahrdienste, Pflege, ein Ladendienstplan. Eine Schicht legt fest, wer wann wohin geht, für welches Projekt, Ticket oder welchen Kunden, mit welchem Fahrzeug und wie man dorthin kommt.",
+        "Eine Schicht, die Sie als Entwurf speichern, kostet niemandes Zeit, und niemand wird informiert. <strong>Veröffentlichen</strong> informiert die Personen darin, und die Schicht erscheint danach in deren eigenen Tagen."
+      ],
+      "steps": [
+        "Tippen Sie im <strong>Kalender</strong> auf <strong>Einrichten</strong> und legen Sie Ihre <strong>Trupps</strong>, <strong>Orte</strong> und <strong>Fahrzeuge und Räume</strong> an. Das lohnt sich für alles, was Sie jede Woche brauchen. Den Rest schreiben Sie einfach den Ort hin und wählen Sie die Personen, wenn es so weit ist.",
+        "Tippen Sie auf <strong>Schichten</strong> und dann auf <strong>Neue Schicht</strong>. Geben Sie ihr einen Titel und eine Zeit, wählen Sie den Trupp oder die Personen und sagen Sie, wo sie stattfindet.",
+        "Fügen Sie hinzu, was sonst noch gebraucht wird. <strong>Anfahrt und Rückfahrt</strong> plant den Weg hin und zurück. <strong>Fahrzeuge, Räume und Geräte</strong> hält ein Fahrzeug dafür frei. <strong>Projekt, Ticket oder Kunde</strong> verknüpft die Schicht mit der Arbeit. <strong>Wiederholung</strong> lässt sie jede Woche wiederkommen oder im Rhythmus Arbeitstage und freie Tage.",
+        "Tippen Sie auf <strong>Als Entwurf speichern</strong>, solange Sie noch planen. Wenn die Woche stimmt, tippen Sie darüber auf <strong>Veröffentlichen</strong>, dann werden alle genau einmal informiert.",
+        "Sortieren Sie dieselbe Woche nach <strong>Person</strong>, <strong>Trupp</strong>, <strong>Projekt</strong>, <strong>Ort</strong> oder <strong>Fahrzeug oder Raum</strong>. Ziehen Sie eine Schicht auf einen anderen Tag oder in eine andere Zeile, um sie zu verschieben. <strong>Diese Woche kopieren</strong> plant die nächsten Wochen genauso."
+      ],
+      "after": [
+        "Nessie markiert, was einen Blick lohnt: jemand auf zwei Schichten zugleich, abwesend oder außerhalb der Arbeitszeit, eine zu kurze Fahrt, zu wenig Ruhe, ein Fahrzeug doppelt belegt oder zu wenige Leute. Es warnt nur und hält Sie nie auf.",
+        "Wer eine Schicht geplant hat, wird informiert, wenn jemand darin nicht kann. Braucht eine Schicht noch Leute, kann jede Person im Team auf <strong>Diese Schicht übernehmen</strong> tippen.",
+        "Was für ein Projekt, ein Ticket oder einen Kunden geplant ist, steht auch auf der jeweiligen Seite, unter <strong>Geplant</strong>."
+      ]
+    },
     "calendar": {
       "title": "Sehen, wer Zeit hat, und einen Termin planen",
       "text": [
-        "<strong>Kalender</strong> zeigt die Zeit Ihres Teams auf einer Seite: eine Zeile pro Person, quer dazu die Stunden des Tages. Ein farbiger Block ist Zeit, in der die Person beschäftigt ist. Schraffiert ist Zeit, in der sie abwesend ist oder nicht arbeitet. Ein grüner Block in der ersten Zeile, <strong>Alle frei</strong>, ist Zeit, in der alle Angezeigten arbeiten und frei sind.",
+        "<strong>Team</strong> im <strong>Kalender</strong> zeigt die Zeit Ihres Teams auf einer Seite: eine Zeile pro Person, quer dazu die Stunden des Tages. Ein farbiger Block ist Zeit, in der die Person beschäftigt ist. Schraffiert ist Zeit, in der sie abwesend ist oder nicht arbeitet. Ein grüner Block in der ersten Zeile, <strong>Alle frei</strong>, ist Zeit, in der alle auf dem Bildschirm arbeiten und frei sind.",
         "Jede Person entscheidet selbst, was das Team von ihrem Kalender sieht: <strong>Titel, Orte und Gäste</strong>, <strong>Titel und Orte</strong>, <strong>Nur beschäftigt</strong> oder <strong>Nichts</strong>. Niemand kann diese Wahl für jemand anderen ändern, auch kein Inhaber oder Admin. Arbeitszeiten und Abwesenheiten werden immer angezeigt."
       ],
       "steps": [
-        "Öffnen Sie <strong>Klienten</strong> und drücken Sie unter <strong>Kalender</strong> auf <strong>Übersicht</strong>. Drücken Sie unter <strong>Ihr Kalender</strong> auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>, damit auch Ihre Zeit erscheint. Ihr Konto steht danach unter <strong>Kalender</strong>: Drücken Sie darauf, um Ihre eigene Woche zu öffnen.",
-        "Wählen Sie <strong>Tag</strong> oder <strong>Woche</strong>. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
-        "Prüfen Sie <strong>Ihre Arbeitszeiten</strong>. Sie beginnen mit Montag bis Freitag, 09:00 bis 17:00 Uhr: Ändern Sie die Zeiten oder entfernen Sie das Häkchen bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein. Die Arbeitszeiten gelten in Ihrer Zeitzone.",
+        "Öffnen Sie <strong>Klienten</strong> und tippen Sie unter <strong>Kalender</strong> auf <strong>Team</strong>. Damit auch Ihre eigene Zeit erscheint, tippen Sie auf <strong>Einrichten</strong> und dann auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>. Ihr Konto steht danach unter <strong>Kalender</strong>: Tippen Sie darauf, um Ihre eigene Woche zu öffnen.",
+        "Wählen Sie <strong>Tag</strong>, <strong>Woche</strong> oder <strong>Monat</strong>. Der Monat zeigt, wie voll jeder Tag ist und wer abwesend ist: ein Klick auf einen Tag zeigt seine Stunden. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
+        "Tippen Sie unter <strong>Einrichten</strong> und sehen Sie bei <strong>Ihre Arbeitszeiten</strong> nach. Standardmäßig ist Montag bis Freitag, 09:00 bis 17:00 Uhr eingestellt: Ändern Sie die Zeiten oder entfernen Sie den Haken bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein. Die Arbeitszeiten gelten in Ihrer Zeitzone.",
         "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>.",
         "Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
       ],
@@ -171,13 +214,13 @@
       "title": "Einen Kalender in Nessie führen",
       "text": [
         "Manches steht in keinem Google- oder Outlook-Kalender: Betriebsferien, ein Bereitschaftsplan, ein Besprechungsraum, ein Start. Führen Sie es in einem Kalender in Nessie. Ein <strong>Teamkalender</strong> ist für alle im Team, ein <strong>Projektkalender</strong> für die Personen eines Projekts.",
-        "Ein Termin beansprucht nur die Zeit der Personen, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder niemanden, wenn das Datum nur eine Erinnerung ist. Es wird nichts verschickt."
+        "Ein Termin nimmt nur den Personen Zeit, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder wählen Sie niemanden aus, wenn das Datum nur eine Erinnerung ist. Es wird niemandem etwas verschickt."
       ],
       "steps": [
-        "Scrollen Sie auf <strong>Kalender</strong> zu <strong>In Nessie geführte Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und drücken Sie <strong>Kalender erstellen</strong>.",
-        "Der Kalender erscheint als Zeile über den Personen. Mit dem Plus neben seinem Namen fügen Sie einen Termin hinzu. Er steht auch im Menü unter <strong>Kalender</strong>: Drücken Sie dort darauf, um nur diesen Kalender zu sehen.",
-        "Geben Sie dem Termin einen Titel und eine Zeit, haken Sie die Personen an, deren Zeit er beansprucht, und drücken Sie <strong>Termin speichern</strong>. Mit <strong>Sie sind in dieser Zeit abwesend, etwa an einem Feiertag</strong> werden diese Personen als abwesend angezeigt.",
-        "Drücken Sie auf einen Termin, um ihn zu ändern oder zu entfernen. Neben dem Namen eines Kalenders gibt <strong>Umbenennen</strong> ihm einen neuen Namen, und <strong>Entfernen</strong> entfernt ihn samt seinen Terminen."
+        "Öffnen Sie <strong>Kalender</strong>, tippen Sie auf <strong>Einrichten</strong> und dann auf <strong>Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und tippen Sie auf <strong>Kalender erstellen</strong>.",
+        "Auf <strong>Team</strong> erscheint der Kalender als Zeile über den Personen. Tippen Sie auf das Plus neben seinem Namen, um einen Termin hinzuzufügen. Er steht auch im Menü unter <strong>Kalender</strong>: Tippen Sie dort darauf, um nur diesen Kalender zu sehen.",
+        "Geben Sie dem Termin einen Titel und eine Zeit, nehmen Sie die Personen hinzu, deren Zeit er beansprucht, und tippen Sie auf <strong>Veröffentlichen</strong>. Haken Sie für einen Urlaub <strong>Diese Personen sind abwesend</strong> an, dann werden sie als abwesend angezeigt. Tippen Sie auf <strong>Wiederholung</strong> bei etwas, das jede Woche oder jeden Monat wiederkommt.",
+        "Tippen Sie auf einen Termin, um ihn zu öffnen, und dann auf <strong>Ändern</strong> oder <strong>Entfernen</strong>. Unter <strong>Einrichten</strong> gibt <strong>Umbenennen</strong> einem Kalender einen neuen Namen, <strong>Entfernen</strong> nimmt ihn samt seinen Terminen weg, und mit <strong>Wer darf sie ändern</strong> bleibt ein Teamkalender wenigen Personen vorbehalten."
       ],
       "after": [
         "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."

@@ -107,8 +107,7 @@ internal object FamilyWeek {
     /** A person's own calendar is theirs; the family's names the people an entry is for, or everyone. */
     private fun calendarEntries(calendar: JSONObject, viewer: String?, members: Set<String>): List<FamilyWeekEntry> =
         calendar.rows("events").mapNotNull { event ->
-            val start = FamilyDay.instant(event.text("start")) ?: return@mapNotNull null
-            val rawEnd = FamilyDay.instant(event.text("end")) ?: return@mapNotNull null
+            val span = calendarEventInterval(event) ?: return@mapNotNull null
             val allDay = event.optBoolean("allDay")
             val people = when {
                 calendar.text("kind") == "person" ->
@@ -118,8 +117,8 @@ internal object FamilyWeek {
             }
             FamilyWeekEntry(
                 id = "entry:" + event.id, kind = FamilyEntryKind.Entry, userId = people.singleOrNull(),
-                people = if (people.size > 1) people else emptyList(), allDay = allDay, start = start,
-                end = endOf(start, rawEnd, allDay), title = event.text("title"), location = event.text("location"),
+                people = if (people.size > 1) people else emptyList(), allDay = allDay, start = span.start,
+                end = span.end, title = event.text("title"), location = event.text("location"),
                 done = false, calendar = calendar, event = event,
             )
         }

@@ -190,7 +190,7 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   const section = (await reader('nessie_tool_section_list', { section: 'calendar' })).payload as {
     tools: { name: string }[]
   }
-  assert.equal(section.tools.length, 8)
+  assert.equal(section.tools.length, 14)
   assert.ok(section.tools.some((tool) => tool.name === 'nessie_calendar_meeting_create'))
   const ran = await reader('nessie_tool_run_read', { name: 'nessie_calendar_get', arguments: { from: FROM, to: TO } })
   assert.equal(ran.isError, false)

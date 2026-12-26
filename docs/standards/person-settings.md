@@ -137,7 +137,7 @@ somebody keeps time, which nobody above them decides.
   organisation's and the working team's defaults on Admin › Organisation ›
   Profile › Time zone (`TimeZoneDefaults`); the team's Overrides tab shows the
   team's value and opens that page. Page tools reach the native selects with
-  `page_select`; paired apps use `nessie_calendar_time_zone_set` and read the
+  `page_select`; paired apps use `nessie_calendar_preferences_set` and read the
   zone in `nessie_calendar_availability_get` ([paired agents](paired-agents.md)).
 
 ### How the time reaches the model

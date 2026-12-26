@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Des calendriers à côté de vos conversations",
     "items": [
-      "Ouvrez <strong>Calendriers</strong>, juste au-dessus de <strong>Boîte d’envoi</strong>. La section est repliée par défaut et mémorise votre choix sur cet appareil. Le calendrier partagé affiche les participants.",
+      "Ouvrez <strong>Calendriers</strong> juste au-dessus de la <strong>Boîte d’envoi</strong> pour <strong>Vos journées</strong>, <strong>Équipe</strong> et <strong>Planning</strong>. La section démarre repliée et retient votre choix sur cet appareil. Un calendrier partagé affiche ses participants.",
       "Sous le calendrier, une liste explique ce que signifie chaque couleur.",
       "Si la création de la réunion n’est pas confirmée, vérifiez votre agenda avant de renvoyer les invitations."
     ]

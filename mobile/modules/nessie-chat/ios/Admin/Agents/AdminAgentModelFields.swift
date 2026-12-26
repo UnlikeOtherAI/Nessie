@@ -1,7 +1,7 @@
 import NessieUI
 import SwiftUI
 
-/// Why an agent cannot start work: the model it was given is gone.
+/// Why an agent cannot work: the model it was given is gone, or does not answer.
 struct AdminAgentModelAttention: View {
   @ObservedObject var form: AdminAgentForm
   let canChoose: Bool
@@ -11,7 +11,13 @@ struct AdminAgentModelAttention: View {
     !form.loadingModels && form.selected == nil && !form.draft.model.isEmpty
   }
 
+  /// The model is there, but the agent's runs fail because it cannot answer.
+  static func isFailing(_ form: AdminAgentForm) -> Bool {
+    form.agent?.value["modelFailing"].yes == true
+  }
+
   static func words(_ form: AdminAgentForm) -> String {
+    if !isMissing(form) { return adminText("agentPage.about.modelFailing") }
     if form.draft.model.provider == "local/ollama" {
       return adminText("settingsConnections.localInference.binding.modelUnavailable")
     }
@@ -21,7 +27,7 @@ struct AdminAgentModelAttention: View {
   }
 
   var body: some View {
-    if Self.isMissing(form) {
+    if Self.isMissing(form) || Self.isFailing(form) {
       AdminAgentNote(Self.words(form), tone: .warning) {
         if canChoose { NessieButton(adminText("agentPage.about.chooseModel"), size: .compact, action: choose) }
       }
