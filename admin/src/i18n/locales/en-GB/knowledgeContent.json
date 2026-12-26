@@ -292,7 +292,7 @@
       }
     }
   },
-  "processWithTaskSet": "Process with Task Set",
+  "processWithBatchJob": "Process with Batch Job",
   "moreFileActions": "More file actions",
   "download": "Download",
   "fileActions": "File actions",

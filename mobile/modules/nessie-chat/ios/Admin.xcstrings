@@ -389070,7 +389070,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Task Set in Documents."
+            "value": "No task sets yet. Create one here, or choose Process rows in Documents."
           }
         },
         "cs": {
@@ -389088,13 +389088,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Task Set in Documents."
+            "value": "No task sets yet. Create one here, or choose Process rows in Documents."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Task Set in Documents."
+            "value": "No task sets yet. Create one here, or choose Process rows in Documents."
           }
         },
         "es": {

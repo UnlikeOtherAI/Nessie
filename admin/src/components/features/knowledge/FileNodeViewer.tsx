@@ -248,7 +248,7 @@ export const FileNodeViewer = ({
           id: 'task-set-actions',
           items: [{
             id: 'process-task-set',
-            label: 'Process with Batch Job',
+            label: t('processWithBatchJob'),
             onSelect: () => navigate(taskSetCreatePath({
               pageId: page.id, versionId: version.id, format: taskSetSourceFormat(page.title),
             })),
