@@ -91,7 +91,12 @@ internal object FamilyWeek {
     private fun endOf(start: Date, rawEnd: Date, allDay: Boolean): Date =
         if (rawEnd.after(start)) rawEnd else Date(start.time + if (allDay) FamilyDay.DAY_MS else 0)
 
-    private fun eventEntries(person: JSONObject): List<FamilyWeekEntry> = person.rows("events").mapNotNull { event ->
+    /**
+     * What a person shares of their own time. The server also puts each entry of a calendar kept in Nessie on
+     * the row of everybody it names; one whose calendar is in the same answer ([kept]) is drawn from there, once.
+     */
+    private fun eventEntries(person: JSONObject, kept: Set<String>) = person.rows("events").mapNotNull { event ->
+        if (event.text("eventId").ifEmpty { event.id } in kept) return@mapNotNull null
         val allDay = event.optBoolean("allDay")
         fun read(name: String) = if (allDay) localDate(event.text(name)) else FamilyDay.instant(event.text(name))
         val start = read("start") ?: return@mapNotNull null
@@ -179,7 +184,8 @@ internal object FamilyWeek {
         val members = week.rows("roster") + week.rows("people")
         val memberIds = members.map { it.text("userId") }.toSet()
         val viewer = members.firstOrNull { it.optBoolean("self") }?.text("userId")
-        val all = week.rows("people").flatMap(::eventEntries) +
+        val kept = week.rows("calendars").flatMap { it.rows("events") }.map { it.id }.toSet()
+        val all = week.rows("people").flatMap { eventEntries(it, kept) } +
             week.rows("calendars").flatMap { calendarEntries(it, viewer, memberIds) } +
             week.rows("items").mapNotNull { itemEntry(it, memberIds) }
         val clashing = clashes(all).flatMap { listOf(it.first.id, it.second.id) }.toSet()

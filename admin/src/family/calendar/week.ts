@@ -60,7 +60,14 @@ export const familyPeopleOf = (
 export const entryPeople = (entry: WeekEntry): readonly string[] =>
   entry.userId ? [entry.userId] : entry.people ?? []
 
-const eventEntries = (person: TeamCalendarPerson): WeekEntry[] => person.events.map((event) => {
+/**
+ * What a person shares of their own time. The server also puts each entry of a
+ * calendar kept in Nessie on the row of everybody it names; one whose calendar
+ * is in the same answer (`kept`) is drawn from there, once and whole.
+ */
+const eventEntries = (
+  person: TeamCalendarPerson, kept: ReadonlySet<string>,
+): WeekEntry[] => person.events.filter((event) => !kept.has(event.eventId ?? event.id)).map((event) => {
   const start = event.allDay ? localDate(event.start) : new Date(event.start)
   const end = event.allDay ? localDate(event.end) : new Date(event.end)
   return {
@@ -179,8 +186,9 @@ export const layoutWeek = (week: TeamCalendarWeek | undefined, days: readonly Da
   const members = [...(week?.roster ?? []), ...(week?.people ?? [])]
   const memberIds = new Set(members.map((person) => person.userId))
   const selfId = members.find((person) => person.self)?.userId ?? null
+  const kept = new Set((week?.calendars ?? []).flatMap((calendar) => calendar.events.map((event) => event.id)))
   const entries = [
-    ...(week?.people ?? []).flatMap(eventEntries),
+    ...(week?.people ?? []).flatMap((person) => eventEntries(person, kept)),
     ...(week?.calendars ?? []).flatMap((calendar) => calendarEntries(calendar, selfId, memberIds)),
     ...(week?.items ?? []).map((item) => itemEntry(item, memberIds)),
   ]

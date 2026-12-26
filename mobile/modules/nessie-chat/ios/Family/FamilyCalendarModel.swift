@@ -102,8 +102,11 @@ enum FamilyWeek {
   /// The local midnight of an all-day event's date (`YYYY-MM-DD…`).
   private static func localDate(_ value: String) -> Date? { FamilyDay.date(of: String(value.prefix(10))) }
 
-  private static func eventEntries(_ person: ChatValue) -> [FamilyWeekEntry] {
+  /// What a person shares of their own time. The server also puts each entry of a calendar kept in Nessie
+  /// on the row of everybody it names; one whose calendar is in the same answer (`kept`) is drawn from there, once.
+  private static func eventEntries(_ person: ChatValue, kept: Set<String>) -> [FamilyWeekEntry] {
     person["events"].items.compactMap { event in
+      guard !kept.contains(event["eventId"].text.isEmpty ? event.id : event["eventId"].text) else { return nil }
       let allDay = event["allDay"].yes
       guard let start = allDay ? localDate(event["start"].text) : FamilyDay.instant(event["start"].text),
         let rawEnd = allDay ? localDate(event["end"].text) : FamilyDay.instant(event["end"].text)
@@ -189,7 +192,8 @@ enum FamilyWeek {
     let members = week["roster"].items + week["people"].items
     let memberIDs = Set(members.map { $0["userId"].text })
     let viewer = members.first { $0["self"].yes }?["userId"].text
-    var entries = week["people"].items.flatMap(eventEntries)
+    let kept = Set(week["calendars"].items.flatMap { $0["events"].items.map(\.id) })
+    var entries = week["people"].items.flatMap { eventEntries($0, kept: kept) }
       + week["calendars"].items.flatMap { calendarEntries($0, viewer: viewer, members: memberIDs) }
       + week["items"].items.compactMap { itemEntry($0, members: memberIDs) }
     let clashing = Set(clashes(entries).flatMap { [$0.first.id, $0.second.id] })

@@ -57,6 +57,20 @@ test('three people: everything shows its title, busy shows a block, nothing show
   assert.ok(laid.every((day) => day.entries.every((entry) => entry.userId !== 'gran')))
 })
 
+test('an entry the server also puts on each named row is drawn once, and clashes with nothing', () => {
+  const ballet = kept('ballet', { everyone: false, attendees: ['tom'], start: at(1, 16), end: at(1, 17) })
+  const mine = kept('run', { calendarId: 'own', start: at(1, 8), end: at(1, 9), attendees: [] })
+  const laid = layoutWeek(week([
+    // The reader's own calendar answers with the entry's own id, a named person's row with `eventId`.
+    person('mum', { self: true, events: [{ id: 'run', start: at(1, 8), end: at(1, 9), allDay: false, title: 'run' }] }),
+    person('tom', { calendar: 'not_connected', events: [
+      { id: 'n0', eventId: 'ballet', kind: 'event', start: at(1, 16), end: at(1, 17), allDay: false, title: 'ballet', people: ['tom'] },
+    ] }),
+  ], [], [calendar({ events: [ballet] }), calendar({ id: 'own', kind: 'person', mine: true, events: [mine] })]), weekDays(MONDAY))
+  assert.deepEqual(laid[1]!.entries.map((entry) => [entry.key, entry.userId]), [['entry:run', 'mum'], ['entry:ballet', 'tom']])
+  assert.equal(laid[1]!.clashes, 0)
+})
+
 test('one person double-booked is a clash; two people at the same time are not', () => {
   const laid = layoutWeek(week([
     person('mum', { events: [

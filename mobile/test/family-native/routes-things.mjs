@@ -58,6 +58,13 @@ on('POST /api/v1/tasks/:task/attachments', (ctx) => {
 })
 
 // The calendar. Everybody's seven days, with who each entry is for.
+// As the server does, an entry is also on the row of everybody it names; an app draws it once.
+const namedOn = (home, person) => home.events
+  .filter((event) => event.everyone || event.attendees.includes(person.id))
+  .map(({ id, start, end, allDay, title, everyone, attendees }, index) => ({
+    id: `n${index}`, eventId: id, kind: 'event', start, end, allDay, title,
+    ...(everyone ? { everyone } : { people: attendees }),
+  }))
 on('GET /api/v1/comms/calendar/team-week', ({ home, asker }) => {
   const roster = Object.values(home.people)
   const colour = (row) => home.settings[row.id]?.['person.colour'] ?? null
@@ -66,7 +73,7 @@ on('GET /api/v1/comms/calendar/team-week', ({ home, asker }) => {
     roster: roster.map((row) => ({ userId: row.id, displayName: row.displayName, self: row.id === asker.id, colour: colour(row) })),
     people: roster.map((row) => ({
       userId: row.id, displayName: row.displayName, self: row.id === asker.id, colour: colour(row),
-      sharing: home.settings[row.id]?.['calendar.teamVisibility'] ?? 'busy', calendar: 'not_connected', events: [],
+      sharing: home.settings[row.id]?.['calendar.teamVisibility'] ?? 'busy', calendar: 'not_connected', events: namedOn(home, row),
       workingHours: null, timeOff: [], connections: [],
     })),
     items: home.tasks.filter((row) => row.dueDate && !row.archivedAt).map((row) => ({
