@@ -26,6 +26,7 @@ import {
  */
 const RULE = 'Od teď musí každá obrazovka fungovat jako maketa.'
 const BODY = `@CTO Dvě věci.\n\nOprav nálezy tady. ${RULE} Díky!`
+const KEPT = `@CTO Dvě věci. Oprav nálezy tady. ${RULE} Díky!`
 
 const boardSource: TaskEventOrigin = { kind: 'source', boardSourceId: randomUUID() }
 
@@ -99,12 +100,12 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
   }
   assert.deepEqual(await rules(), [])
 
-  // Half a sentence is quoted; the whole one is kept, as the project's.
+  // Half a sentence is quoted; all they wrote is kept, as the project's.
   const saved = await save({ content: 'každá  obrazovka fungovat jako maketa', fromComment: asked, kind: 'preference' })
   assert.equal(saved.success, true, saved.output)
   const [rule, ...more] = await rules()
   assert.deepEqual([rule?.content, rule?.audienceType, rule?.audienceId, rule?.userId, more.length],
-    [RULE, 'project', s.projectId, s.editorId, 0])
+    [KEPT, 'project', s.projectId, s.editorId, 0])
   assert.match((await save({ content: RULE, fromComment: asked })).output, /Already a rule/)
   assert.equal((await rules()).length, 1)
 
@@ -120,7 +121,7 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
   const again = await comment(task.id, newer)
   const replaced = await save({ content: newer, fromComment: again, replaces: rule!.id })
   assert.equal(replaced.success, true, replaced.output)
-  assert.ok(replaced.output.includes(`It replaces "${RULE}"`), replaced.output)
+  assert.ok(replaced.output.includes(`It replaces "${KEPT}"`), replaced.output)
   assert.deepEqual((await rules()).map(({ content }) => content), [newer])
   // A rule that is known already takes no other one away.
   const beside = await keep('Jiné pravidlo.')

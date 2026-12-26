@@ -7,8 +7,8 @@ import type { PrivateConversationSource } from './disclosure-sources.js'
  * together: ten rules of the longest size fit in the block.
  */
 export const DEFAULT_SESSION_CORRECTIONS_LIMIT = 10
-export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 3_600
-export const CORRECTION_RULE_MAX_CHARS = 320
+export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 5_500
+export const CORRECTION_RULE_MAX_CHARS = 500
 
 export type CorrectionStatus = 'active' | 'verified' | 'regressed' | 'retired'
 export type CorrectionScope = 'project' | 'team'
@@ -179,7 +179,7 @@ const formatCorrectionTag = (item: CorrectionRecord): string =>
  */
 export const formatCorrectionMemoryBlockText = (
   item: CorrectionRecord,
-  maxChars = 500,
+  maxChars = 700,
 ): string => {
   const tag = formatCorrectionTag(item)
   const suffix = ` [memory ${item.id}]`

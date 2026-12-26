@@ -8,7 +8,7 @@ import { z } from 'zod'
 
 import { isTicketWorkRun } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { sentencesHolding } from './comment-sentences.js'
+import { passageHolding } from './comment-passage.js'
 
 /**
  * A project rule from a person's own comment
@@ -18,9 +18,9 @@ import { sentencesHolding } from './comment-sentences.js'
  * the agent may keep nothing it wrote itself. The words of a comment are not
  * its own: the project's readers have them already, and Nessie checked that
  * their author can edit the board when they steered this work. So the rule is
- * cut out of the comment here, in whole sentences, and never taken from the
- * call. It is a project correction: every later run on the project's tickets
- * is told it, and it is added to every coding session's brief.
+ * taken from the comment here, and never from the call. It is a project
+ * correction: every later run on the project's tickets is told it, and it is
+ * added to every coding session's brief.
  */
 
 /** The wake a person's comment caused, as its delivery recorded it. */
@@ -30,6 +30,7 @@ const deliveredComment = z.object({
 })
 
 const commentId = z.string().uuid()
+const ASK_AGAIN = 'ask them on the ticket to write the rule as a short comment of its own'
 
 /** The comment's words, once it is proved that a board editor wrote them to this work and nobody changed them since. */
 const steeringComment = async (context: BuiltinToolRuntimeContext, id: string) => {
@@ -74,15 +75,14 @@ export const saveTicketRule = async (
   const id = commentId.safeParse(input.fromComment)
   if (!id.success) throw new Error('fromComment must be the id of one comment, as ticket_comment_list gives it.')
   const { authorUserId, body, projectId } = await steeringComment(context, id.data)
-  const rule = sentencesHolding(body, input.content)
+  const rule = passageHolding(body, input.content, CORRECTION_RULE_MAX_CHARS)
   if (!rule) {
-    throw new Error('The comment does not say that, or says it in more than one place. Copy the whole sentence word for '
-      + 'word, in its own language. Lines it quotes from someone else do not count.')
+    throw new Error('Nothing is kept: the comment does not say that word for word, says it in more than one paragraph, or '
+      + `holds a quote or code, which may be someone else's words. Copy it exactly, in its own language, or ${ASK_AGAIN}.`)
   }
-  if (/[:：]$/u.test(rule)) throw new Error('That sentence goes on below it. Copy all that belongs to the rule.')
-  if (rule.length > CORRECTION_RULE_MAX_CHARS) {
-    throw new Error(`Kept whole, that is ${rule.length} characters, and a rule holds ${CORRECTION_RULE_MAX_CHARS}. `
-      + 'Copy only the sentence that states the rule. If that is what you did, ask them to write it shorter.')
+  if (rule.length > CORRECTION_RULE_MAX_CHARS || /[:：]$/u.test(rule)) {
+    throw new Error(`A rule is kept with everything that belongs to it, up to ${CORRECTION_RULE_MAX_CHARS} characters. `
+      + `This is ${rule.length}${/[:：]$/u.test(rule) ? ' and goes on below' : ''}. Copy all of it, or ${ASK_AGAIN}.`)
   }
   if (redactDetectedSecrets(rule) !== rule) throw new Error('The comment holds a secret, so it cannot be kept as a rule.')
 
