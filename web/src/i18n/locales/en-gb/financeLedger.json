@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Cash flow</strong> shows receipts, payments and net movement in each original currency. Transfers appear in the source entries and stay out of the cash flow totals. Corrections count on the date of the correction.",
-      "Converted totals use the rate saved for each entry’s booking date and say how many entries were left out. The <strong>Preferences</strong> button beside that message opens <strong>Finance settings</strong> › <strong>Reporting</strong>, where you can add the missing rates."
+      "Converted totals use the rate saved for each entry’s booking date and say how many entries were left out. Choose <strong>Finance settings › Reporting</strong> beside that message to add the missing rates. In the iOS and Android apps, choose the message itself."
     ]
   },
   "statements": {

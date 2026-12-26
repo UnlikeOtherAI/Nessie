@@ -5,7 +5,7 @@ import {
   type FinanceCashReport, type FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
 import { FINANCE_CASH_PAGE_SIZE } from '@nessie/schemas/finance-cash'
-import { cashAreaLabel, cashPagePath } from '../../../../facades/finance-cash/presentation'
+import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { downloadCashReport, freezeCashReport, useCashOverview, useCashReport } from '../../../../facades/finance-cash-reports/api'
 import {
   cashBalancesModel, cashReportCurrencyOptions, cashReportFormModel, cashReportModel, reportFlows,
@@ -105,7 +105,7 @@ function CashReportResults({ period, selection, onFilter }: {
           <p role="status">{t('cashReports.missingSummary', { count: report.excludedMissingRate })}</p>
           <button type="button" className={secondary + ' justify-self-start'}
             onClick={() => { if (query.canUse()) void open(financeSettingsPath('reporting')) }}>
-            {cashAreaLabel('preferences', t)}
+            {t('bankSettings.settings')} › {t('bankSettings.tabs.reporting')}
           </button>
         </div>}
         {report.excludedOutOfRange > 0 && <p role="status">{t('cashReports.rangeSummary', { count: report.excludedOutOfRange })}</p>}

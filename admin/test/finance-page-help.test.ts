@@ -157,6 +157,8 @@ test('the help names the control a person sees for the common tasks', () => {
   assert.match(guide('receipt'), /cannot read the image.{0,100}Choose a category.{0,100}Save category/)
   assert.match(guide('receipt'), /Change category.{0,150}Save category.{0,150}Edit categories and tags/)
   assert.match(guide('receipt'), /Suggest again.{0,260}Add categories/)
+  assert.match(guide('receipt'), /create one in “Finance settings”/)
+  assert.match(guide('reports'), /no saved exchange rate.{0,30}“Finance settings”/)
   assert.match(guide('settlements'), /Record received money/)
   assert.match(guide('settlement'), /Allocate to an invoice/)
   assert.match(guide('home'), /Bank reconciliation.{0,20}Import statement/)

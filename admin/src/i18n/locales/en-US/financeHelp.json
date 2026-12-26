@@ -39,8 +39,7 @@
     "summary": "Cash balances, what clients still owe, and the way into every Finance task.",
     "balances": "Balances of the cash accounts. “{{reports}}” opens cash flow for a period and the export.",
     "records": "Rows open “{{issuer}}”, “{{invoices}}”, “{{credits}}” and “{{settlements}}”.",
-    "outstanding": "What clients owe on issued invoices after allocated receipts and credits, in each currency.",
-    "more": "The cash book pages, “{{drafts}}”, “{{clients}}” and a demo with example records."
+    "outstanding": "What clients owe on issued invoices after allocated receipts and credits, in each currency."
   },
   "accounts": {
     "summary": "The team’s bank and cash accounts and their balances.",
