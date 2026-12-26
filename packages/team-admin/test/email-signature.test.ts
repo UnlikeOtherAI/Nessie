@@ -226,6 +226,9 @@ test('the live name is read with the acting person\u2019s own session in the tea
   assert.equal(await signaturePersonName(prisma, actor, directory(() => [{ userId: 'u1', displayName: null }]))('u1'), null)
   assert.equal(await signaturePersonName(prisma, actor, directory(() => { throw new Error('directory down') }))('u1'), null)
   assert.equal(await signaturePersonName(prisma, actor, undefined)('u1'), null)
+  // A send with no person's session asks nobody.
+  assert.equal(await signaturePersonName(prisma, undefined, directory(() => []))('u1'), null)
+  assert.equal(asked.length, 3)
 })
 
 test('an agent signs as itself: its name, its subtitle or the default, every person field empty', async () => {
