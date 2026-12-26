@@ -825,7 +825,7 @@ test('Phase 5 worker regressions: UUID forwarded scopes, finance gate, supervise
 })
 
 test('R3-10: http_fetch refuses cross-origin redirects that would replay a request body', async () => {
-  const resolveHost = async () => [{ address: '93.184.216.34', family: 4 as const }]
+  const resolveHost = async () => ['93.184.216.34']
   let secondFetchCalled = false
   const redirectWith = (status: number, location: string): typeof fetch =>
     (async (url: Parameters<typeof fetch>[0]) => {
