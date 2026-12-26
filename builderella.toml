@@ -127,7 +127,7 @@ run = "node scripts/with-turbo-cache.mjs run lint --only --filter=!@nessie/execu
 description = "Lint, typecheck and unit tests of @nessie/mobile-ui in the workspace"
 hosts = ["any"]
 cpu = 2
-memory = "5GiB"
+memory = "2GiB"
 timeout = "30m"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
@@ -185,7 +185,7 @@ run = "pnpm --filter @nessie/mobile-ui test"
 [recipes.mobile-check]
 description = "Typecheck, lint and unit tests of the iOS and Android shell"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 timeout = "40m"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
@@ -333,7 +333,7 @@ artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
-memory = "20GiB"
+memory = "16GiB"
 timeout = "120m"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "android-emulator-gradle", path = "mobile/android/.gradle", scope = "recipe" }]
 inputs = [
@@ -451,7 +451,7 @@ run = "node mobile/test/ios-app/bundle.mjs"
 [recipes.admin-build]
 description = "Build @nessie/admin and its workspace dependencies"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
@@ -514,7 +514,7 @@ run = "pnpm exec turbo run build --filter=@nessie/admin... --concurrency=2"
 [recipes.admin-typecheck]
 description = "Typecheck @nessie/admin (incremental app source without e2e fixtures)"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
@@ -576,7 +576,7 @@ run = "pnpm exec turbo run typecheck --filter=@nessie/admin... --concurrency=2"
 [recipes.admin-unit-test]
 description = "Run @nessie/admin non-UI unit tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
@@ -1756,7 +1756,7 @@ run = "node worker/scripts/run-worker-component.mjs db-sessions"
 [recipes.api-build]
 description = "Build @nessie/api and its workspace dependencies"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
