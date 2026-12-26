@@ -131,7 +131,7 @@ struct NativeCardBlockView: View {
           .secretOnScreen(form.secrets[key]?.isEmpty == false)
           .disabled(disabled)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
-        Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted)
+        Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted).fixedSize(horizontal: false, vertical: true)
       } else {
         Text(model.card["resolution"]["secrets"][key].text == "provided" ? L("Provided") : L("Not provided"))
           .font(.caption).foregroundStyle(.secondary)

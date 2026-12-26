@@ -112,7 +112,7 @@ public struct NessieTextField: View {
       .focused($focused)
       .nessieText(.body, .ink)
       if isSecure {
-        Button { revealed.toggle() } label: { NessieIcon(revealed ? .eyeOff : .eye, role: .inkSubtle) }
+        Button(action: toggleReveal) { NessieIcon(revealed ? .eyeOff : .eye, role: .inkSubtle) }
           .buttonStyle(.nessieFade)
           .accessibilityLabel(revealed ? strings.hide : strings.show)
       } else if focused && !text.isEmpty {
@@ -123,6 +123,13 @@ public struct NessieTextField: View {
     }
     .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
     .nessieSectionInset()
+  }
+
+  /// Showing and hiding puts another system field in place, which would close the keyboard in the middle of typing.
+  private func toggleReveal() {
+    let isTyping = focused
+    revealed.toggle()
+    if isTyping { Task { focused = true } }
   }
 }
 
