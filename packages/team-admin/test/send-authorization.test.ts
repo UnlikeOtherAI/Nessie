@@ -308,6 +308,23 @@ test('a judged Calendar grant returns the boundary to judge, never a bare procee
   }
 })
 
+// The judge sees the call's arguments only. A change naming no guests and a
+// cancellation mail people those arguments never name.
+test('a judged grant asks when the call does not name who would be mailed', async () => {
+  const judged = prismaWith({
+    grant: { expiresAt: null, revokedAt: null, mode: 'judged', boundary: 'Only my own team.' },
+  })
+  for (const args of [{ eventId: 'e1', title: 'Moved' }, { eventId: 'e1', attendees: [] }]) {
+    assert.deepEqual(await resolve('calendar_event_update', args, judged, async () => true), { outcome: 'ask' })
+  }
+  assert.deepEqual(await resolve('calendar_event_cancel', { eventId: 'e1' }, judged), { outcome: 'ask' })
+  // Named guests are something the judge can weigh.
+  assert.equal(
+    (await resolve('calendar_event_update', { eventId: 'e1', attendees: ['jana@example.test'] }, judged)).outcome,
+    'judge',
+  )
+})
+
 test('a judged grant with no boundary asks rather than inventing one', async () => {
   assert.equal(
     (await resolve(
