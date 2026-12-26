@@ -12,6 +12,7 @@ import { inspectFinancePrivacy } from '../clients-finance/privacy.mjs'
 const repo = resolve(import.meta.dirname, '../../..')
 const base = process.env.FINANCE_BOOKS_FIXTURE_URL || ADMIN_URL + '/e2e/finance-books/index.html'
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Use the local synthetic fixture')
+const businessesUrl = new URL('businesses.html', base).href
 const output = process.env.FINANCE_BOOKS_SHOTS_DIR
 const relation = output ? relative(repo, resolve(output)) : ''
 const external = relation === '..' || relation.startsWith('..' + sep) || isAbsolute(relation)
@@ -44,6 +45,7 @@ try {
   admin = await startAdmin()
   browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
   await warmAdmin(browser, new URL(base).pathname)
+  await warmAdmin(browser, new URL(businessesUrl).pathname + '#/finance/live/cash/suppliers')
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport })
     const errors = []
@@ -220,6 +222,45 @@ try {
     } catch (error) {
       await take(policyPage, viewport.width, 'access-rule-failed'); throw error
     } finally { await policyPage.close() }
+    // A team with two businesses: after switching, suppliers, ledger and bank all ask for the second's books.
+    const books = await browser.newPage({ viewport })
+    try {
+      const errors = []
+      books.on('pageerror', error => errors.push(String(error)))
+      await books.goto(businessesUrl + '#/finance/live')
+      const chip = books.getByTestId('finance-entity-chip-office-1')
+      await chip.waitFor({ state: 'attached' })
+      if (!await chip.isVisible()) await books.locator('summary').filter({ hasText: 'Business entities' }).click()
+      await chip.click()
+      await books.locator('[data-testid="finance-entity-chip-office-1"][aria-checked="true"]').waitFor({ state: 'attached' })
+      const second = await books.evaluate(() => {
+        window.__financeBusinesses.requests.length = 0
+        return window.__financeBusinesses.second
+      })
+      const visit = async (path, endpoint) => {
+        await books.evaluate(() => { window.__financeBusinesses.requests.length = 0 })
+        await books.goto(businessesUrl + '#' + path)
+        await books.waitForFunction(wanted => window.__financeBusinesses.requests
+          .some(request => request.split('?')[0] === wanted), endpoint)
+        const asked = await books.evaluate(() => window.__financeBusinesses.requests
+          .filter(request => /^\/api\/v1\/finance\/(cash|general-ledger|bank-connections|expense-review)/.test(request)))
+        for (const request of asked)
+          assert.equal(new URL(request, businessesUrl).searchParams.get('entityId'), second, request)
+      }
+      await visit('/finance/live/cash/suppliers', '/api/v1/finance/cash')
+      await books.locator('[data-finance-business="office-1"]').first().waitFor()
+      await visit('/finance/live/general-ledger/history', '/api/v1/finance/general-ledger')
+      await visit('/finance/live/cash/reconciliation', '/api/v1/finance/cash')
+      await books.locator('[data-finance-business="office-1"]').first().waitFor()
+      await take(books, viewport.width, 'second-business')
+      // The choice survives a reload of a page whose address does not name it.
+      await books.reload()
+      await books.locator('[data-finance-business="office-1"]').first().waitFor()
+      await visit('/finance/live/cash/suppliers', '/api/v1/finance/cash')
+      assert.deepEqual(errors, [])
+    } catch (error) {
+      await take(books, viewport.width, 'second-business-failed'); throw error
+    } finally { await books.close() }
   }
   completed = true
 } catch (error) { failures.push(error.stack ?? String(error)); throw error }
