@@ -17867,6 +17867,7 @@ model CommsContactList {
   newsletterAgent        NewsletterListAgent?
   newsletterSignupForms  NewsletterSignupForm[]
   contactForms           ContactForm[]
+  contactFormSubmissions ContactFormSubmission[]
 
   @@index([organizationId, teamId, createdAt])
   @@map("comms_contact_lists")
@@ -19297,6 +19298,9 @@ model ContactFormSubmission {
   email                String
   /// Every field's answer by tag: text, `yes` for a tick box, the ticked values for `checkboxes`.
   values               Json
+  /// The list the form filled when this was sent, set by a database trigger: the record joins it and the
+  /// marketing link lifts its unsubscribe, wherever the form points by then.
+  listId               String?   @map("list_id") @db.Uuid
   /// none | pending | confirmed | lapsed; the CHECK constraint is the vocabulary.
   marketing            String    @default("none")
   /// embed | page | api: the snippet on a site, Nessie's hosted page, or a site posting itself.
@@ -19332,6 +19336,7 @@ model ContactFormSubmission {
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
   form         ContactForm  @relation(fields: [formId], references: [id], onDelete: Cascade)
+  list         CommsContactList? @relation(fields: [listId], references: [id], onDelete: SetNull)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
   subscriberEvent NewsletterSubscriberEvent?

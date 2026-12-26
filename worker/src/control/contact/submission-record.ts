@@ -9,14 +9,16 @@ import { signupRecordValues, type SignupRecordAuthority } from '../newsletter/si
  * what the record is made from when nobody has the address yet — the email
  * and the fields that name a property, as a signup's record is — and the one
  * place a written or matched record is noted on the submission and joins the
- * form's list, through `addContactListMembers`, the one membership writer.
+ * list the form filled when the submission was sent, through
+ * `addContactListMembers`, the one membership writer.
  */
 
 export type SubmissionForRecord = {
   createdAt: Date
   email: string
-  form: { fields: Prisma.JsonValue; listId: string | null }
+  form: { fields: Prisma.JsonValue }
   id: string
+  listId: string | null
   teamId: string
   values: Prisma.JsonValue
 }
@@ -24,8 +26,9 @@ export type SubmissionForRecord = {
 export const SUBMISSION_FOR_RECORD = {
   createdAt: true,
   email: true,
-  form: { select: { fields: true, listId: true } },
+  form: { select: { fields: true } },
   id: true,
+  listId: true,
   teamId: true,
   values: true,
 } satisfies Prisma.ContactFormSubmissionSelect
@@ -51,12 +54,12 @@ export const submissionRecordValues = (
 
 /**
  * Written or matched: the submission names the record from then on, and the
- * record joins the form's list in the same transaction. A submission that
+ * record joins the submission's list in the same transaction. A submission that
  * already names a record keeps it; joining the list again changes nothing.
  */
 export const settleSubmissionRecord = async (
   prisma: PrismaClient,
-  submission: Pick<SubmissionForRecord, 'form' | 'id'>,
+  submission: Pick<SubmissionForRecord, 'id' | 'listId'>,
   authorityId: string,
   recordId: string,
 ): Promise<void> => {
@@ -65,9 +68,9 @@ export const settleSubmissionRecord = async (
       where: { id: submission.id, providerRecordId: null },
       data: { authorityId, providerRecordId: recordId, recordBlockedCode: null, recordSettledAt: new Date() },
     })
-    if (submission.form.listId) {
+    if (submission.listId) {
       const added = await addContactListMembers(tx, {
-        authorityId, listId: submission.form.listId, recordIds: [recordId], userId: null,
+        authorityId, listId: submission.listId, recordIds: [recordId], userId: null,
       })
       if (added > 0) {
         const row = await tx.contactFormSubmission.update({
