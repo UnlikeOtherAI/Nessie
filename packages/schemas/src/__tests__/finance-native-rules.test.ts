@@ -4,8 +4,11 @@ import {
   FINANCE_NATIVE_ISSUER_RULESETS, FINANCE_NATIVE_RULE_SOURCES, FINANCE_NATIVE_RULES_VERSION,
   FinanceNativeRuleDateSchema, FinanceNativeRuleContextSchema, FinanceNativeRuleFailureSchema,
   FinanceNativeCommercialFactsSchema, FinanceNativePolicyEvidenceSchema,
-  FinanceNativeIssueRuleInputSchema, FinanceNativeCorrectionRuleInputSchema,
+  FinanceNativeIssueRuleInputSchema, FinanceNativeCorrectionRuleInputSchema, financeNativeRulesWindow,
 } from '../finance-native-rules.js'
+import {
+  FINANCE_INVOICING_JURISDICTIONS, FINANCE_NATIVE_RULES_V2_VERSION, domesticPdfPermittedOn,
+} from '../finance-invoicing-jurisdictions/index.js'
 import { FINANCE_SUPPORTED_ISSUER_RULESETS } from '../finance-issuer.js'
 
 const id = '00000000-0000-4000-8000-000000000001'
@@ -24,6 +27,22 @@ test('native country policies are exact immutable versions separate from the fou
   assert.deepEqual(FINANCE_SUPPORTED_ISSUER_RULESETS, [])
   assert.equal(FinanceNativePolicyEvidenceSchema.shape.issueReadiness.safeParse('available').success, false)
   assert.equal(FinanceNativePolicyEvidenceSchema.shape.effectAdmission.safeParse('admitted').success, false)
+})
+
+test('each rule set names the dates it covers', () => {
+  assert.deepEqual(financeNativeRulesWindow(FINANCE_NATIVE_RULES_VERSION),
+    { effectiveFrom: '2026-01-01', effectiveThrough: '2026-12-31' })
+  assert.deepEqual(financeNativeRulesWindow(FINANCE_NATIVE_RULES_V2_VERSION),
+    { effectiveFrom: '2026-01-01', effectiveThrough: '2027-12-31' })
+  for (const version of ['unknown', '', null, undefined]) assert.equal(financeNativeRulesWindow(version), null)
+})
+
+test('a phased mandate ends domestic PDF invoices on its own date', () => {
+  const { SK, GB, PL } = FINANCE_INVOICING_JURISDICTIONS
+  assert.equal(domesticPdfPermittedOn(SK, '2026-12-31'), true)
+  assert.equal(domesticPdfPermittedOn(SK, '2027-01-01'), false)
+  assert.equal(domesticPdfPermittedOn(GB, '2027-01-01'), true)
+  assert.equal(domesticPdfPermittedOn(PL, '2026-06-01'), false)
 })
 
 test('source catalogue preserves official URLs, source versions and the access date', () => {

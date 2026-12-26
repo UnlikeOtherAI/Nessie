@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { domesticPdfPermittedOn, getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { Pill } from '../../../primitives/Pill'
 import { CountryFlag } from '../../../shared/CountryFlag'
 import { FinanceKeyValueList } from '../FinanceProposalSection'
@@ -18,8 +18,7 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
     ? allReduced.map(rate => (rate.includes('%') ? rate : `${rate}%`)).join(', ')
     : t('jurisdiction.none')
 
-  const pdfAllowed = spec.eInvoicing2026.pdfIssuePermitted.domesticB2bVat
-    && spec.eInvoicing2026.domesticB2bStatus === 'pdf_permitted_with_consent'
+  const pdfAllowed = domesticPdfPermittedOn(spec, new Date().toISOString().slice(0, 10))
   const eInvTone = pdfAllowed ? 'outline' : 'warning'
   const eInvBadge = pdfAllowed
     ? t('jurisdiction.eInvoicingPdfAllowed')

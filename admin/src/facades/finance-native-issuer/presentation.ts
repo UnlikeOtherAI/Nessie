@@ -1,8 +1,10 @@
 import type { FinanceNativeSeries } from '@nessie/schemas'
 import {
   FINANCE_INVOICING_JURISDICTION_LIST,
+  FINANCE_NATIVE_RULES_V2_VERSION,
   getFinanceInvoicingJurisdiction,
 } from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { FINANCE_NATIVE_RULES_VERSION, financeNativeRulesWindow } from '@nessie/schemas/finance-native-rules'
 import type { FinanceTableModel } from '../../lib/interface/catalogue.generated'
 import { financeAction, financeDestination, financeField, type FinanceField, type FinanceText } from '../finance-presentation'
 import type { SeriesForm } from './attempts'
@@ -40,7 +42,7 @@ const APPEARANCE_ERROR_FIELDS = new Set([
 ])
 
 export function issuerFormPresentation(form: IssuerForm, errors: Record<string, boolean>, canConfigure: boolean,
-  hasPolicyEvidence: boolean, t: FinanceText, lockedCountry?: string | null) {
+  hasPolicyEvidence: boolean, t: FinanceText, day: (isoDate: string) => string, lockedCountry?: string | null) {
   const field = (id: IssuerTextField, control: FinanceField['control'] = 'text') =>
     financeField(id, t('fields.' + id), form[id], { control, disabled: !canConfigure,
       error: errors[id] ? t('invalidField') : undefined })
@@ -123,14 +125,19 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
     })),
     add: canConfigure && form[id].length < 20 ? financeAction('add', t('registration.add')) : null,
   })
+  const covered = (version: string) => {
+    const window = financeNativeRulesWindow(version)
+    return { from: window ? day(window.effectiveFrom) : '', through: window ? day(window.effectiveThrough) : '' }
+  }
   const allRuleOptions = [
     ...FINANCE_INVOICING_JURISDICTION_LIST.map(item => ({
       id: `v2:${item.countryCode}`,
       countryCode: item.countryCode as string,
-      label: `${item.countryName} (${item.countryCode}) — 2026 EU/UK invoicing rules`,
+      label: t('countryRules', { country: item.countryName, code: item.countryCode,
+        ...covered(FINANCE_NATIVE_RULES_V2_VERSION) }),
     })),
-    { id: 'GB', countryCode: 'GB', label: t('options.rules.GB') },
-    { id: 'CZ', countryCode: 'CZ', label: t('options.rules.CZ') },
+    ...(['GB', 'CZ'] as const).map(code => ({
+      id: code, countryCode: code, label: t('options.rules.' + code, covered(FINANCE_NATIVE_RULES_VERSION)) })),
     ...(form.rules === 'retained' ? [{ id: 'retained', countryCode: lockedCountry ?? '', label: t('options.rules.retained') }] : []),
   ]
   const ruleOptions = (lockedCountry

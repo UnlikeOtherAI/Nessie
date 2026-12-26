@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { registerFinanceNativeRoutes } from '../src/routes/finance-native.js'
 import { FinanceNativeAccessError } from '../src/services/finance-native-access.js'
-import { FinanceNativeCoreError } from '../src/services/finance-native-core/index.js'
+import { FinanceNativeCoreError, FinanceNativeRulesError } from '../src/services/finance-native-core/index.js'
 import { FinanceNativeReadError } from '../src/services/finance-native-read/index.js'
 import { sendFinanceNativeTransportError } from '../src/routes/finance-native-boundary.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -74,4 +74,13 @@ test('typed failures preserve structural distinctions without internal causes or
     assert.equal(response.statusCode, expected)
     assert.doesNotMatch(response.body, /secret|commercial facts|private|SQL|provider|customer data/)
   }
+})
+
+test('a refused rule date tells the screen which dates the issuer’s rule set covers', async t => {
+  const app = Fastify(); t.after(() => app.close())
+  const details = { reason: 'later_rules' as const, effectiveFrom: '2026-01-01', effectiveThrough: '2026-12-31' }
+  app.get('/error', (_request, reply) => sendFinanceNativeTransportError(reply, new FinanceNativeRulesError(details)))
+  const { error } = (await app.inject('/error')).json()
+  assert.equal(error.code, 'FINANCE_NATIVE_RULES_REFUSED')
+  assert.deepEqual(error.details, details)
 })

@@ -163,7 +163,7 @@ private fun MonthPackage(session: PageSession, period: FinanceMonth, payroll: Bo
                 NessieOption(it, if (it == "internal") session.reportText("internalPackage")
                     else Locale.Builder().setRegion(region).build().getDisplayCountry(session.copy.locale))
             })
-        }
+        } else NessieNotice(session.reportText("noCountryPackage"))
         NessieNotice(session.reportText(if (query.isEmpty()) "payrollSeparate" else "payrollIncluded"))
         NessieNotice(session.reportText("accountantCoverage"))
     }

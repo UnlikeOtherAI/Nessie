@@ -1,4 +1,5 @@
 import { QuotaExceededError } from '@nessie/runtime'
+import type { FinanceNativeRulesRefusal } from '@nessie/schemas/finance-native-rules'
 import { FinanceNativeArtifactError } from '../finance-native-artifacts/contract.js'
 import { FinanceDraftError } from '../finance-drafts/errors.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
@@ -9,19 +10,20 @@ import { FinanceNativeAssociationError } from '../finance-native-association/err
 import { FinanceNativeDisputeError } from '../finance-native-disputes/errors.js'
 import { FinanceNativeLegalError } from '../finance-native-legal/errors.js'
 import { FinanceNativeCreditLegalAdmissionError } from '../finance-native-credit/index.js'
-import { FinanceNativeCoreError } from '../finance-native-core/index.js'
+import { FinanceNativeCoreError, FinanceNativeRulesError } from '../finance-native-core/index.js'
 import { FinanceNativeReadError } from '../finance-native-read/index.js'
 import { PayrollError } from '../finance-payroll/records.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { FinanceMoneyError } from '../finance-money/index.js'
 
-export type FinanceNativeFailure = { status: number; code: string }
+export type FinanceNativeFailure = { status: number; code: string; details?: FinanceNativeRulesRefusal }
 const as = (status: number, code: string): FinanceNativeFailure => ({ status, code })
 
 /**
  * The one reading of a native or cash Finance error as a structural status and
  * code. HTTP routes and MCP tools answer with it; no message, record or hidden
- * detail of the original error leaves. An unrecognised error is unavailable,
+ * detail of the original error leaves, only the rule dates a person can act on.
+ * An unrecognised error is unavailable,
  * never a claim that nothing happened.
  */
 export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
@@ -55,6 +57,8 @@ export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
   if (owned && error instanceof FinanceNativeCoreError) return as(error.statusCode, 'FINANCE_NATIVE_' + owned)
   if (error instanceof FinanceNativeCreditLegalAdmissionError)
     return as(503, 'FINANCE_NATIVE_CREDIT_LEGAL_LIFECYCLE_UNAVAILABLE')
+  if (error instanceof FinanceNativeRulesError)
+    return { ...as(error.statusCode, 'FINANCE_NATIVE_' + error.reason.toUpperCase()), details: error.refusal }
   if (error instanceof FinanceNativeAccessError || error instanceof FinanceNativeCoreError)
     return as(error.statusCode, 'FINANCE_NATIVE_' + error.reason.toUpperCase())
   if (error instanceof FinanceNativeReadError) {

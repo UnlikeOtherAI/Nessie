@@ -3,13 +3,12 @@ import {
   type FinanceNativeIssueRuleInput,
 } from '@nessie/schemas/finance-native-rules'
 import {
-  FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM,
-  FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH,
+  FINANCE_NATIVE_RULES_V2_VERSION,
   getFinanceInvoicingJurisdiction,
   isEuMemberCountry,
   type FinanceInvoicingJurisdictionSpec,
 } from '@nessie/schemas/finance-invoicing-jurisdictions'
-import { day, same, type Fail } from './common.js'
+import { day, inRulesWindow, same, type Fail } from './common.js'
 import {
   computeDomesticIssueDeadline,
   followMonthDay,
@@ -17,9 +16,6 @@ import {
   normalizeTaxIdentifier,
   verifyCompanyRegistrationId,
 } from './eu-uk-helpers.js'
-
-const inV2Window = (value: string): boolean =>
-  value >= FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM && value <= FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH
 
 /**
  * Validate scope, issuer/recipient statutory particulars, dates, deadlines,
@@ -174,8 +170,12 @@ export function validateV2Particulars(
 
   const issueDate = draft.issueDate?.value
   if (!issueDate) { fail(['draft', 'issueDate'], 'issue_date_invalid'); return }
-  if (!inV2Window(issueDate)) fail(['draft', 'issueDate'], 'date_outside_rules_version')
-  if (!inV2Window(facts.supplyDate)) fail(['facts', 'supplyDate'], 'date_outside_rules_version')
+  if (!inRulesWindow(FINANCE_NATIVE_RULES_V2_VERSION, issueDate)) {
+    fail(['draft', 'issueDate'], 'date_outside_rules_version')
+  }
+  if (!inRulesWindow(FINANCE_NATIVE_RULES_V2_VERSION, facts.supplyDate)) {
+    fail(['facts', 'supplyDate'], 'date_outside_rules_version')
+  }
   const lag = day(issueDate) - day(facts.supplyDate)
   if (lag < 0) fail(['draft', 'issueDate'], 'issue_date_invalid')
 

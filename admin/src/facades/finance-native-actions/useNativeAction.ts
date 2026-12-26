@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import type { FinanceNativeReceipt } from '@nessie/schemas'
+import { FinanceNativeRulesRefusalSchema, type FinanceNativeRulesRefusal } from '@nessie/schemas/finance-native-rules'
 import { readNativeActionJournal, releaseNativeActionJournal, writeNativeActionJournal } from './journal'
 import { useDraft, draftKey } from '../../hooks/useDraft'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
@@ -64,6 +65,7 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
   }, Boolean(gateway && open))
   const [review, setReview] = useState<NativeActionReview | null>(null)
   const [state, setState] = useState<NativeActionState>('idle')
+  const [refusal, setRefusal] = useState<FinanceNativeRulesRefusal | null>(null)
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
   const mounted = useRef(false)
@@ -190,6 +192,8 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
         if (!guard.current()) return
         draft.setDraft(current => ({ ...current, attempt: null }))
         await draft.flush({ requireLocal: true })
+        // An unexplained refusal keeps the general message.
+        setRefusal(FinanceNativeRulesRefusalSchema.safeParse(error.details).data ?? null)
         setReview(null); setState('refused'); source.refetch()
       }
     } catch { if (guard.current()) setState('pending') }
@@ -207,7 +211,7 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
       await draft.flush({ requireLocal: true }); setReview(null); setState('idle'); source.refetch() }
     catch { setState('storage') }
   }
-  return { admission, source, draft, review, state, busy, corrupt, update, prepare, nextCredit,
+  return { admission, source, draft, review, state, refusal: state === 'refused' ? refusal : null, busy, corrupt, update, prepare, nextCredit,
     canSubmit, canRetry: canPrepare && Boolean(draft.draft.attempt?.reviewed.preparationHash),
     check: () => perform('check'), retry: () => perform('retry'), submit: () => perform('submit') }
 }

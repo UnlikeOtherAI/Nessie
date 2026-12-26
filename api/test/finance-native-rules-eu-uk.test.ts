@@ -256,6 +256,12 @@ test('2026 standalone PDF jurisdictions pass domestic standard VAT while mandato
   }
 })
 
+test('rules set 2 covers January 2027 where a PDF is still permitted', () => {
+  const january = { supplyDate: '2027-01-04', issueDate: '2027-01-04', dueDate: '2027-01-18', vatPeriodEnd: '2027-01-31', accountingPeriodEnd: '2027-12-31' }
+  for (const [code, status] of [['GB', 'accepted'], ['CZ', 'accepted'], ['SK', 'refused'], ['DE', 'refused']] as const)
+    assert.equal(evaluateFinanceNativeIssueRules(euUkFixture(code, january)).status, status, code)
+})
+
 test('Austria dated 4.9% rate, 6-calendar-month deadline, and >10,000 EUR domestic buyer UID enforcement', () => {
   const beforeJuly = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
     supplyKind: 'goods', taxTreatment: 'reduced', ratePercent: '4.9',

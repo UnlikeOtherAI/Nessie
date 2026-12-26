@@ -107,6 +107,9 @@ export function MonthlyAccountantPackage() {
     {checklist.data?.canDownload && <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
       {t('cashReports.accountantCoverage')}
     </p>}
+    {checklist.data?.canDownload && period && !models.some(m => m.country) && <p role="status">
+      {t('cashReports.noCountryPackage')}
+    </p>}
     {checklist.data?.canDownload && model && period && <ArchiveDownload primary
       {...monthlyPackageDownload(model, month, payroll)} label={t('cashReports.monthlyPackage')}
       canUse={() => canUse() && (!payroll || access.canUse())} />}

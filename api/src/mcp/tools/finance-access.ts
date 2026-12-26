@@ -4,6 +4,7 @@ import { writeAuditEntry } from '@nessie/db'
 import { financePagePath, type FinancePageId } from '@nessie/schemas/finance-intents'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { FinanceNativeRulesRefusal } from '@nessie/schemas/finance-native-rules'
 
 import { requireFinanceHumanAccess } from '../../services/finance-authority.js'
 import { FinanceBooksError } from '../../services/finance-books/errors.js'
@@ -117,6 +118,17 @@ const guidance = (code: string): string => {
   return 'Finance refused this request.'
 }
 
+const rulesGuidance: Record<FinanceNativeRulesRefusal['reason'], string> = {
+  later_rules: 'The issue or supply date is outside the issuer’s rule set. A later rule set for the same country covers it. '
+    + 'The person chooses it in Finance settings › Issuer and numbering › Tax and rules, under Document rules.',
+  outside_rules: 'No rule set for the issuer’s country covers these dates.',
+  credit_rules_ended: 'The original invoice was issued under a rule set that does not cover this credit note date. '
+    + 'Changing the issuer’s rule set does not help.',
+  credit_rules_differ: 'The original invoice was issued under a different rule set from the one the issuer uses now. '
+    + 'The person chooses the original rule set again in Finance settings › Issuer and numbering › Tax and rules.',
+  e_invoicing_required: 'This country requires a structured e-invoice on this date. Nessie cannot prepare it as a PDF.',
+}
+
 /** Structural refusals only: no message, record or provider detail of the original error leaves. */
 export const financeRefusal = (error: unknown): Record<string, unknown> | null => {
   if (error instanceof FinanceSourceChanged)
@@ -125,8 +137,8 @@ export const financeRefusal = (error: unknown): Record<string, unknown> | null =
     return { code: error.code, state: error.state, error: guidance(error.code) }
   if (error instanceof FinanceBooksError) return { code: error.code, error: guidance(error.code) }
   if (!known.some(kind => error instanceof kind)) return null
-  const { code } = financeNativeFailure(error)
-  return { code, error: guidance(code),
+  const { code, details } = financeNativeFailure(error)
+  return { code, error: details ? rulesGuidance[details.reason] : guidance(code), ...(details ? { details } : {}),
     ...(error instanceof FinanceDraftError && error.details ? { details: error.details } : {}) }
 }
 

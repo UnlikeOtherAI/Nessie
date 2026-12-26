@@ -161,7 +161,7 @@ private struct MonthReview: View {
           return NessieOption(key, key == "internal" ? reportCopy("internalPackage") : name)
         })
       }.nessiePageMargin()
-    }
+    } else { NessieNotice(reportCopy("noCountryPackage")).nessiePageMargin() }
     NessieNotice(reportCopy(included ? "payrollIncluded" : "payrollSeparate")).nessiePageMargin()
     NessieNotice(reportCopy("accountantCoverage")).nessiePageMargin()
     let path = "cash/reports/accountant-packages/" + model + "/" + period.value + query

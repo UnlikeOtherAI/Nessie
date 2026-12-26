@@ -129,7 +129,8 @@
     "json": "JSON",
     "downloadcsv": "Download CSV saved on {{date}}",
     "downloadjson": "Download JSON saved on {{date}}",
-    "invalidPeriod": "Choose a start date on or before the end date."
+    "invalidPeriod": "Choose a start date on or before the end date.",
+    "noCountryPackage": "There is no country package for this month. You can download the internal review package."
   },
   "cashLabels": {
     "actor": "Changed by",

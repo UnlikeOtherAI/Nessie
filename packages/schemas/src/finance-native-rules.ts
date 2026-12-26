@@ -4,6 +4,7 @@ import { FinanceIssuerConfigurationSchema, FinanceIssuerRulesetSchema, FinancePo
 import { FinanceIssuerStatutoryDisclosuresSchema } from './finance-invoice-appearance.js'
 import {
   FINANCE_NATIVE_EU_UK_ISSUER_RULESETS,
+  FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM,
   FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH,
   FINANCE_NATIVE_RULES_V2_VERSION,
   FINANCE_NATIVE_RULE_V2_SOURCE_DATE,
@@ -67,6 +68,15 @@ export const FINANCE_NATIVE_ALL_ISSUER_RULESETS = Object.freeze([
   ...FINANCE_NATIVE_ISSUER_RULESETS,
   ...FINANCE_NATIVE_EU_UK_ISSUER_RULESETS,
 ])
+/** The issue and supply dates each rules version admits. Labels, refusals and evaluators all read this one window. */
+export const financeNativeRulesWindow = (version: string | null | undefined):
+{ effectiveFrom: string; effectiveThrough: string } | null =>
+  version === FINANCE_NATIVE_RULES_VERSION
+    ? { effectiveFrom: FINANCE_NATIVE_RULES_EFFECTIVE_FROM, effectiveThrough: FINANCE_NATIVE_RULES_EFFECTIVE_THROUGH }
+    : version === FINANCE_NATIVE_RULES_V2_VERSION
+      ? { effectiveFrom: FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM,
+        effectiveThrough: FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH }
+      : null
 
 const Id = z.string().uuid()
 const Text = z.string().trim().min(1).max(500)
@@ -158,6 +168,13 @@ export const FinanceNativeRuleFailureSchema = z.object({
     'correction_rounding_unsupported', 'correction_lines_invalid']),
 }).strict()
 export type FinanceNativeRuleFailure = z.infer<typeof FinanceNativeRuleFailureSchema>
+
+/** Why dates or a rule set stopped a preparation, so a person can be told what to change. No commercial values. */
+export const FinanceNativeRulesRefusalSchema = z.object({
+  reason: z.enum(['later_rules', 'outside_rules', 'credit_rules_ended', 'credit_rules_differ', 'e_invoicing_required']),
+  effectiveFrom: DateValue, effectiveThrough: DateValue,
+}).strict()
+export type FinanceNativeRulesRefusal = z.infer<typeof FinanceNativeRulesRefusalSchema>
 
 export const FinanceNativePolicyEvidenceSchema = z.object({
   inputHash: z.string().regex(/^[a-f0-9]{64}$/), inputHashVersion: z.literal('native-rules-input-v1'),
