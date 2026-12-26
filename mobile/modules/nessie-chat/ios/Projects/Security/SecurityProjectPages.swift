@@ -141,7 +141,7 @@ private struct SecurityMembers: View {
           } content: {
             VStack(alignment: .leading, spacing: NessieSpace.s2) {
               Text(member["name"].text).nessieText(.body, .ink)
-              NessiePill(deepText("access.person." + state), tone: deepPersonTone(state))
+              NessiePill(deepText("access.people.state." + state), tone: deepPersonTone(state))
             }
           } trailing: {
             if members.count > 1 {

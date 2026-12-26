@@ -192,13 +192,11 @@
       "githubText": "Un repository a cui il tuo account GitHub collegato può accedere.",
       "gitlabText": "Un repository a cui il tuo account GitLab collegato può accedere.",
       "gitText": "Qualsiasi repository raggiungibile con un indirizzo e un token di sola lettura: Forgejo, Bitbucket, il tuo server.",
-      "repository": "Repository",
       "branch": "Branch",
       "address": "Indirizzo del repository",
       "addressHelp": "L’indirizzo da cui cloneresti, per esempio https://git.example.com/team/service.git",
       "token": "Token di accesso in sola lettura",
-      "tokenHelp": "Usa un token che possa leggere solo questo repository e nient’altro. Nessie lo conserva cifrato e lo usa solo per recuperare il codice per le revisioni.",
-      "notConnected": "Nessun account {{host}} è ancora collegato a questo team. Collegane uno e torna qui, oppure scegli {{other}}."
+      "tokenHelp": "Usa un token che possa leggere solo questo repository e nient’altro. Nessie lo conserva cifrato e lo usa solo per recuperare il codice per le revisioni."
     },
     "permission": {
       "title": "{{organisation}} può testare questo repository?",

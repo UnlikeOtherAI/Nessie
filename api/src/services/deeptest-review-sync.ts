@@ -24,12 +24,12 @@ export type SyncableProject = {
 
 export const canonicalRepoUrl = (host: 'git' | 'github' | 'gitlab', repository: string): string => {
   const trimmed = repository.trim()
+  // An address is cloned as it was given; only an `owner/name` needs its host put in front.
+  if (/^((https?|ssh):\/\/|git@)/i.test(trimmed)) return trimmed
   if (host === 'github') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
     return `https://github.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
   }
   if (host === 'gitlab') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
     return `https://gitlab.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
   }
   return trimmed

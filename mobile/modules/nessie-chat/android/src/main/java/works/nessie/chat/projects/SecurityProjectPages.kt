@@ -165,7 +165,7 @@ private fun SecurityMembers(
                     },
                 ) {
                     NessieText(member.text("name"))
-                    NessiePill(session.deep("access.person.$state"), tone = deepPersonTone(state))
+                    NessiePill(session.deep("access.people.state.$state"), tone = deepPersonTone(state))
                 }
             }
         }

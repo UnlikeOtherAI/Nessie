@@ -41,7 +41,7 @@
   },
   "welcome": {
     "lead": "DeepTest reviews your code for security weaknesses and shows the code behind each one.",
-    "how": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code.",
+    "how": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code.",
     "example": {
       "group": "What a review looks like",
       "title": "Open the example report",
@@ -158,7 +158,7 @@
     },
     "people": {
       "title": "People in security projects",
-      "text": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People.",
+      "text": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members.",
       "person": "Person",
       "identity": "Identity",
       "verifiedOn": "Verified on {{date}}",
@@ -188,16 +188,14 @@
       "title": "Where is the code?",
       "text": "DeepTest only reads the repository. It never pushes, opens pull requests or changes settings. The code it reads is sent to the AI providers named in the agreement.",
       "host": "Where the repository is",
-      "githubText": "A repository your connected GitHub account can read.",
-      "gitlabText": "A repository your connected GitLab account can read.",
+      "githubText": "A repository on GitHub, read with a token you create there.",
+      "gitlabText": "A repository on GitLab, read with a token you create there.",
       "gitText": "Any repository you can reach with an address and a read-only token: Forgejo, Bitbucket, your own server.",
-      "repository": "Repository",
       "branch": "Branch",
       "address": "Repository address",
       "addressHelp": "The address you would clone from, for example https://git.example.com/team/service.git",
       "token": "Read-only access token",
-      "tokenHelp": "Use a token that can read this one repository and nothing else. Nessie stores it encrypted and uses it only to fetch the code for reviews.",
-      "notConnected": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
+      "tokenHelp": "Use a token that can read this one repository and nothing else. Nessie stores it encrypted and uses it only to fetch the code for reviews."
     },
     "permission": {
       "title": "May {{organisation}} test this repository?",
@@ -211,7 +209,7 @@
       "name": "Project name",
       "people": "People who can open it",
       "search": "Add people by name",
-      "note": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People.",
+      "note": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members.",
       "failed": "The project was not created.",
       "starts": "Creating the project starts its first review.",
       "create": "Create project",
@@ -220,12 +218,13 @@
     "ready": {
       "title": "{{name}} is ready",
       "fallbackName": "The project",
-      "text": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board.",
+      "text": "The first review has started. Findings appear in the project as DeepTest confirms them.",
       "onlyYou": "Only you can open it for now.",
       "people_one": "{{count}} person can open it once they have verified their identity.",
       "people_other": "{{count}} people can open it once they have verified their identity.",
       "close": "Close",
-      "open": "Open the project"
+      "open": "Open the project",
+      "notStarted": "The project was created, but its first review could not be started. Open the project and choose Start a review."
     }
   },
   "ask": {
@@ -250,8 +249,8 @@
     "failed": "The review of {{branch}} at {{commit}} failed on {{date}}.",
     "start": "Start a review",
     "again": "Review again",
-    "stuckAccess": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated.",
-    "fixAccess": "Update access in Settings",
+    "stuckAccess": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one.",
+    "fixAccess": "Open DeepTest",
     "tabs": {
       "label": "Security review",
       "findings": "Findings",
@@ -269,7 +268,7 @@
     "confidence": "Confidence",
     "ticket": "Ticket",
     "open": "Open {{title}}",
-    "ticketPending": "Ticket being written",
+    "ticketPending": "No ticket yet",
     "empty": {
       "noneYet": {
         "title": "No review yet",
@@ -426,7 +425,7 @@
     },
     "progress": {
       "title": "While a review runs",
-      "body": "A review of a large repository can take hours. Findings appear as they are confirmed, and each gets its ticket. You do not have to keep the page open."
+      "body": "A review of a large repository can take hours. Findings appear as they are confirmed. To have one fixed, open it and choose Ticket. You do not have to keep the page open."
     }
   },
   "preview": {

@@ -52,8 +52,6 @@ const useBackTo = (parent: string): (() => void) => {
   }
 }
 
-const EMPTY_CONNECTED = { github: null, gitlab: null } as const
-
 /**
  * Dev › DeepTest backed by live UnlikeOtherAI Authenticator KYC/contracts and
  * the DeepTest2 investigation subservice.
@@ -194,17 +192,11 @@ export const DevDeepTestPage = () => {
       />
       {creating ? (
         <NewSecurityProjectDialog
-          connected={EMPTY_CONNECTED}
-          initialHost="git"
           onClose={() => setCreating(false)}
-          onConnectAccount={() => {
-            setCreating(false)
-            void openRoute('/admin/apps')
-          }}
           onCreate={async (created) => {
             try {
               const res = await createProject.mutateAsync(created)
-              return { ok: true as const, projectId: res.projectId }
+              return { ok: true as const, projectId: res.projectId, reviewStarted: res.investigationId !== null }
             } catch {
               return { ok: false as const }
             }

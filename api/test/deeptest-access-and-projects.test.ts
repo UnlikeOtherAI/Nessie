@@ -18,6 +18,8 @@ import {
   ensureSecurityFindingTicket,
   getSecurityFindingDetail,
 } from '../src/services/deeptest-findings.js'
+import { fixDueAt } from '../src/services/deeptest-mapper.js'
+import { canonicalRepoUrl } from '../src/services/deeptest-review-sync.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 
 const ORG_ID = '00000000-0000-4000-8000-000000000001'
@@ -503,6 +505,8 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
     'find-1',
   )
   assert.equal(findingDetail.finding.evidence[0]?.verified, true)
+  assert.equal(findingDetail.finding.foundAt, '2026-12-20T12:04:00.000Z')
+  assert.equal(findingDetail.finding.fixBy, '2026-12-27T12:04:00.000Z')
   assert.equal(findingDetail.finding.evidence[0]?.lines[0], 'app.post("/hook", (req) => handle(req.body))')
   const ticket = await ensureSecurityFindingTicket(
     deps,
@@ -513,6 +517,25 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   )
   assert.equal(ticket.taskId, TASK_ID)
   assert.equal(ticket.boardPath, `/projects/${PROJECT_ID}/board`)
+})
+
+test('a finding is due on a date, counted from when it was found by the target its severity names', () => {
+  const found = '2026-12-20T12:00:00.000Z'
+  assert.equal(fixDueAt(found, 'critical'), '2026-12-22T12:00:00.000Z')
+  assert.equal(fixDueAt(found, 'high'), '2026-12-27T12:00:00.000Z')
+  assert.equal(fixDueAt(found, 'medium'), '2027-01-19T12:00:00.000Z')
+  assert.equal(fixDueAt(found, 'low'), '2027-03-20T12:00:00.000Z')
+})
+
+test('a full repository address is cloned as given on every host, and an owner/name gets its host', () => {
+  for (const host of ['github', 'gitlab', 'git'] as const) {
+    for (const address of ['https://github.com/northwind/payments.git', 'git@gitlab.com:northwind/payments.git',
+      'ssh://git@git.example.com/northwind/payments.git']) {
+      assert.equal(canonicalRepoUrl(host, address), address)
+    }
+  }
+  assert.equal(canonicalRepoUrl('github', 'northwind/payments'), 'https://github.com/northwind/payments.git')
+  assert.equal(canonicalRepoUrl('gitlab', 'northwind/payments'), 'https://gitlab.com/northwind/payments.git')
 })
 
 test('createRequestHelpers blocks org-admin non-members and unverified members from security project boards/tasks', async () => {

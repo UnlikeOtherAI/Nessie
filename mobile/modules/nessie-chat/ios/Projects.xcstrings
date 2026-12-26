@@ -12145,19 +12145,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People."
+            "value": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People."
+            "value": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People."
+            "value": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members."
           }
         },
         "cs": {
@@ -17021,19 +17021,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket being written"
+            "value": "No ticket yet"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket being written"
+            "value": "No ticket yet"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket being written"
+            "value": "No ticket yet"
           }
         },
         "cs": {
@@ -17922,19 +17922,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People."
+            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People."
+            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People."
+            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members."
           }
         },
         "cs": {
@@ -18823,19 +18823,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board."
+            "value": "The first review has started. Findings appear in the project as DeepTest confirms them."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board."
+            "value": "The first review has started. Findings appear in the project as DeepTest confirms them."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board."
+            "value": "The first review has started. Findings appear in the project as DeepTest confirms them."
           }
         },
         "cs": {
@@ -19141,19 +19141,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitHub account can read."
+            "value": "A repository on GitHub, read with a token you create there."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitHub account can read."
+            "value": "A repository on GitHub, read with a token you create there."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitHub account can read."
+            "value": "A repository on GitHub, read with a token you create there."
           }
         },
         "cs": {
@@ -19194,19 +19194,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitLab account can read."
+            "value": "A repository on GitLab, read with a token you create there."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitLab account can read."
+            "value": "A repository on GitLab, read with a token you create there."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitLab account can read."
+            "value": "A repository on GitLab, read with a token you create there."
           }
         },
         "cs": {
@@ -19290,112 +19290,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dove si trova il repository"
-          }
-        }
-      }
-    },
-    "deepTest.new.repository.notConnected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "K tomuto týmu zatím není připojen žádný účet {{host}}. Připojte ho a vraťte se sem, nebo místo toho vyberte {{other}}."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für dieses Team ist noch kein {{host}}-Konto verbunden. Verbinden Sie eines und kommen Sie hierher zurück, oder wählen Sie stattdessen {{other}}."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay ninguna cuenta de {{host}} conectada a este equipo. Conecta una y vuelve aquí, o elige {{other}} en su lugar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun compte {{host}} n’est encore connecté à cette équipe. Connectez-en un et revenez ici, ou choisissez plutôt {{other}}."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun account {{host}} è ancora collegato a questo team. Collegane uno e torna qui, oppure scegli {{other}}."
-          }
-        }
-      }
-    },
-    "deepTest.new.repository.repository": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repozitář"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repositorio"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dépôt"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
           }
         }
       }
@@ -20519,19 +20413,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update access in Settings"
+            "value": "Open DeepTest"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update access in Settings"
+            "value": "Open DeepTest"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update access in Settings"
+            "value": "Open DeepTest"
           }
         },
         "cs": {
@@ -21261,19 +21155,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated."
+            "value": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated."
+            "value": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated."
+            "value": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
           }
         },
         "cs": {
@@ -24282,19 +24176,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "cs": {
@@ -39699,59 +39593,6 @@
         }
       }
     },
-    "shell.navigation.admin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Správa"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        }
-      }
-    },
     "shell.navigation.projects": {
       "extractionState": "manual",
       "localizations": {
@@ -52631,112 +52472,6 @@
         }
       }
     },
-    "adminNav.adminNavigation.groups.connections": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps and connections"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps and connections"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps and connections"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikace a propojení"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps und Verbindungen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplicaciones y conexiones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applications et connexions"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App e connessioni"
-          }
-        }
-      }
-    },
-    "setupDoorway.action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up in {{place}}"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up in {{place}}"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up in {{place}}"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nastavit v části {{place}}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In {{place}} einrichten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar en {{place}}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurer dans {{place}}"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configura in {{place}}"
-          }
-        }
-      }
-    },
     "boardDirectory.error": {
       "extractionState": "manual",
       "localizations": {
@@ -59305,6 +59040,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posizione verticale"
+          }
+        }
+      }
+    },
+    "deepTest.new.ready.notStarted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Start a review."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Start a review."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Start a review."
           }
         }
       }

@@ -80,7 +80,7 @@ export type FindingSummary = {
   confidence: Confidence
   id: string
   severity: Severity
-  /** Every finding is a ticket on the project's board; null only until it is written. */
+  /** The finding's ticket on the project's board; null until somebody creates one. */
   ticket: FindingTicket | null
   title: string
   /** The first place it was found, as `path:line`. */
