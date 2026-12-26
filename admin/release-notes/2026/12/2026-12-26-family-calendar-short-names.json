@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Short entries in the family calendar keep their name",
+  "changes": [
+    "Where several things overlap in the family calendar on a phone, a short one now shows its name instead of its time and a letter or two. The hours beside it still say when it is. The web, iPhone, iPad and Android apps all do this."
+  ]
+}
