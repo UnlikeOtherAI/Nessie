@@ -71,6 +71,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
     let id = ''
     const starts: { workspace: unknown; message: unknown }[] = []
     let archived = false
+    let asking = false
     let title = ''
     const actions: string[] = []
     const client = new DevT3Client(async (name, input) => {
@@ -90,7 +91,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       }
       if (name === 't3_thread_read') return { isError: false, content: [], structuredContent: { thread: {
         ...summary, branch: 'nessie/' + activeTask + '/' + work.id, activeRunId: null,
-        worktreePath: '/fixture', archived, titleRegeneration: null, runCount: 1, pendingRequestCount: 0 },
+        worktreePath: '/fixture', archived, titleRegeneration: null, runCount: 1, pendingRequestCount: asking ? 1 : 0 },
         items: [], recentRuns: [{ runId: 'running-now', ordinal: 1, status: 'interrupted', providerInstanceId: 'codex',
           model: 'fixture', requestedAt: at, startedAt: at, completedAt: at }],
         hasMore: false, nextPosition: null } }
@@ -101,8 +102,12 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       }
       if (name === 't3_thread_interrupt') return { isError: false, content: [], structuredContent: {
         threadId, status: 'no_active_run', runId: null } }
-      if (name === 't3_thread_send') return { isError: true, content: [], structuredContent: {
-        code: 'thread_not_sendable', message: 'The thread is archived.' } }
+      if (name === 't3_thread_send') {
+        // T3 answers both cases with one code. Without a question, the session was archived after Nessie read it.
+        archived = !asking
+        return { isError: true, content: [], structuredContent: { code: 'thread_not_sendable',
+          message: asking ? 'The thread is waiting for an answer.' : 'The thread is archived.' } }
+      }
       assert.equal(name, 't3_thread_launch')
       id = String(input.clientRequestId)
       launches++
@@ -139,8 +144,20 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
         const status = mode === 'retire-review' ? 'review' : 'in_progress'
         await prisma.task.update({ where: { id: activeTask }, data: { status } })
         await runDevThread('dev_thread_interrupt', { sessionId: id, requestKey: randomUUID(), retire: true }, ctx, connect)
-      } else await assert.rejects(runDevThread('dev_thread_send', { sessionId: id, requestKey: randomUUID(),
-        message: 'One more turn' }, ctx, connect), /thread_not_sendable/)
+      } else {
+        const send = () => runDevThread('dev_thread_send', { sessionId: id, requestKey: randomUUID(),
+          message: 'One more turn' }, ctx, connect)
+        asking = true
+        await assert.rejects(send(), /has asked a question/)
+        const waiting = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
+        assert.deepEqual([waiting.withdrawnAt, waiting.releasedAt, waiting.pendingTurn, waiting.pendingDigest],
+          [null, null, null, null], 'a session that asks a question keeps the ticket')
+        assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })).state, 'waiting')
+        await reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect)
+        assert.ok(!archived && !actions.includes('t3_thread_interrupt'), 'nothing stops it')
+        asking = false
+        await assert.rejects(send(), /thread_not_sendable/)
+      }
       const retired = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
       assert.ok(retired.withdrawnAt)
       assert.equal(retired.pendingTurn, null)
