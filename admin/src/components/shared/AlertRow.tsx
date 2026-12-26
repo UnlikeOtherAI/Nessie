@@ -181,6 +181,11 @@ const describeAlert = (
       ? translate('alertRow.connectionHealth.calendar_not_allowed', { account: health.account, provider })
       : translate('alertRow.connectionHealth.sign_in_again', { account: health.account, provider })
   }
+  if (alert.kind === 'agent_model_health') {
+    return alert.actorDisplayName
+      ? translate('alertRow.agentModel.named', { agent: alert.actorDisplayName })
+      : translate('alertRow.agentModel.unnamed')
+  }
   if (alert.kind === 'executor_session') {
     // The bell is the owner's alone, so it names the session and its
     // computer, by the names they have now; a push says none of this.

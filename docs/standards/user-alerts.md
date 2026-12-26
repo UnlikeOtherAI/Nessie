@@ -19,6 +19,7 @@ Bell doorway: desktop top bar, phone home header, account menu Alerts row ([nati
 |`budget_alert`|Active owners, once per budget/period/kind ([tech-and-run-budgets.md](tech-and-run-budgets.md))|
 |`clients_attention`|Channel managers/monitor while grant + cause hold; switch `pushClientsAttention` ([capability-health-alerts.md](capability-health-alerts.md))|
 |`executor_session`|Pairing owner (wait/turn/fail/close → Dev page); switch `pushCodingSessions` ([live sessions](../executor-protocol/live-sessions.md#alerts), [Dev section](dev-section.md#the-bell-and-the-push-switch))|
+|`agent_model_health`|Agent's owner, once until a run ends well again; opens the agent's page ([capability-health-alerts.md](capability-health-alerts.md#an-agents-ai-model))|
 |`billing_attention`|Reconciled from verified UOA credits projection; typed attention kind only. Omitted field leaves rows; `[]` clears team. Per-recipient/team generation token drops stale overlapping responses; failed newest read preserves state. Requires active team membership|
 |`billing_funding_request`|Written only after UOA authorizes & names recipients mapped to active org/team members. Uses `(user_id, event_key)` dedup + `billing_team_id`; no amount/card/UOA reason text in bell (Usage & billing owns remedy)|
 

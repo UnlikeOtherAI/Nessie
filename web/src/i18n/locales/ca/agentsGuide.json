@@ -254,6 +254,7 @@
       "Els models darrere dels nivells també depenen d’on s’executen els models del teu equip; consulta <residency>On s’executen els models</residency>. Quan el teu equip funciona en una sola regió, la línia sota el nivell ho indica, per exemple «Processat a la Unió Europea».",
       "Per executar un agent amb un pla d’IA que ja pagues, enllaça’l a <strong>Comptes connectats</strong>. Un agent també pot executar-se en un model del teu propi ordinador; consulta <localModels>Models d’IA als teus ordinadors</localModels>.",
       "Si no hi ha cap model configurat per al lloc on s’executen els models del teu equip, el camp de model ho indica i en nomena el lloc. Tria un dels teus propis models, o demana a un propietari o administrador que triï un altre lloc.",
+      "Si el model deixa de respondre, el propietari de l’agent rep una notificació i la pestanya <strong>Quant a</strong> de l’agent ho indica. L’agent continua sol quan el model torna a funcionar; tria un altre model si no vols esperar.",
       "Per executar-lo en un model que allotges tu, amb Ollama o un altre servidor de models al teu ordinador o a la xarxa local, consulta <localModels>Models d’IA als teus ordinadors</localModels>. Els models locals mai no passen a un proveïdor al núvol."
     ],
     "thinking": {

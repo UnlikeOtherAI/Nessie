@@ -254,6 +254,7 @@
       "Modelele din spatele nivelurilor depind și de locul unde organizația dvs. permite rularea modelelor; vedeți <residency>Unde rulează modelele</residency>. Când echipa dvs. rulează într-o singură regiune, rândul de sub nivel o spune, de exemplu „Procesat în Uniunea Europeană.“",
       "Pentru a rula un agent pe un abonament AI pe care îl plătiți deja, conectați-l în <strong>Conturi conectate</strong>. Un agent poate rula și pe un model de pe propriul computer; vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
       "Dacă nu este configurat niciun model pentru locul în care pot rula modelele echipei dvs., câmpul pentru model o spune și numește locul. Alegeți unul dintre propriile modele sau cereți unui proprietar ori administrator să aleagă alt loc.",
+      "Dacă modelul nu mai răspunde, proprietarul agentului primește o singură notificare, iar fila <strong>Despre</strong> a agentului arată acest lucru. Agentul continuă singur când modelul funcționează din nou; alegeți alt model dacă nu doriți să așteptați.",
       "Pentru a-l rula pe un model pe care îl găzduiți, cu Ollama sau alt server de modele pe propriul computer ori în rețeaua locală, vedeți <localModels>modelele AI de pe propriile computere</localModels>. Modelele locale nu trec niciodată la un furnizor din cloud."
     ],
     "thinking": {

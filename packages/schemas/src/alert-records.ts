@@ -120,6 +120,11 @@ export const UserAlertKindSchema = z.enum([
   // allow the calendar) and stops surfacing once the connection works again.
   // No realtime frame carries it, only the owner's next bell read.
   'connection_health',
+  // An agent's AI model stopped answering, so its runs fail
+  // (`agent-model-health:<agent>:<revision>`), for the agent's owner, once
+  // until it works again. The agent is the row's `actorAgentId`. No realtime
+  // frame carries it, only the owner's next bell read.
+  'agent_model_health',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 

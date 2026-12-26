@@ -155,6 +155,10 @@
     "supervisorConcern": "Something to know about {{name}}: {{reason}}",
     "supervisorConcernUnknown": "Something to know about a conversation of {{name}}",
     "safeguardingCase": "A safeguarding case is waiting for review",
+    "agentModel": {
+      "named": "{{agent}} can’t work: its AI model isn’t answering",
+      "unnamed": "One of your agents can’t work: its AI model isn’t answering"
+    },
     "connectionHealth": {
       "unknown": "One of your email or calendar accounts stopped working. Open it to reconnect.",
       "sign_in_again": "Your {{provider}} account {{account}} stopped working. Sign in again to reconnect it.",

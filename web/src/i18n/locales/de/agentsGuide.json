@@ -254,6 +254,7 @@
       "Welches Modell hinter einer Stufe steht, hängt auch davon ab, wo die Modelle Ihres Teams laufen; siehe <residency>Wo Modelle laufen</residency>. Läuft Ihr Team nur in einer Region, sagt die Zeile unter der Stufe das, zum Beispiel „In der Europäischen Union verarbeitet.“",
       "Um einen Agenten über ein KI-Abo laufen zu lassen, das Sie bereits bezahlen, verbinden Sie es unter <strong>Verbundene Konten</strong>. Ein Agent kann auch mit einem Modell auf Ihrem eigenen Computer laufen; siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
       "Ist für den Ort, an dem die Modelle Ihres Teams laufen dürfen, kein Modell eingerichtet, zeigt das Modellfeld das und nennt den Ort. Wählen Sie eines Ihrer eigenen Modelle, oder bitten Sie einen Inhaber oder Administrator, einen anderen Ort zu wählen.",
+      "Antwortet das Modell nicht mehr, erhält der Inhaber des Agenten eine Benachrichtigung, und der Tab <strong>Info</strong> des Agenten zeigt es an. Sobald das Modell wieder funktioniert, macht der Agent von selbst weiter; wählen Sie ein anderes Modell, wenn Sie nicht warten möchten.",
       "Um ihn auf einem Modell zu betreiben, das Sie selbst hosten, etwa mit Ollama oder einem anderen Modellserver auf Ihrem Computer oder in Ihrem lokalen Netzwerk, siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>. Lokale Modelle weichen nie auf einen Cloud-Anbieter aus."
     ],
     "thinking": {

@@ -400,6 +400,11 @@ extension ChatAlertsView {
         return String(format: L("%@ no longer lets Nessie read the calendar of %@. Allow the calendar again."), provider, account)
       }
       return String(format: L("Your %@ account %@ stopped working. Sign in again to reconnect it."), provider, account)
+    case "agent_model_health":
+      let agent = alert["actorDisplayName"].text
+      return agent.isEmpty
+        ? L("One of your agents can’t work: its AI model isn’t answering")
+        : String(format: L("%@ can’t work: its AI model isn’t answering"), agent)
     case "executor_session":
       let s = alert["executorSession"]
       guard s != .null else { return L("A coding session needs your attention") }

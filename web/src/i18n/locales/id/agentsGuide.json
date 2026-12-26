@@ -254,6 +254,7 @@
       "Model di balik tingkat juga bergantung pada tempat model organisasi Anda boleh berjalan; lihat <residency>Tempat model berjalan</residency>. Ketika tim Anda berjalan di satu wilayah, baris di bawah tingkat akan menyebutkannya, misalnya “Diproses di Uni Eropa.”",
       "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
       "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkannya dan menyebut tempatnya. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin memilih tempat lain.",
+      "Jika model berhenti merespons, pemilik agen menerima satu notifikasi dan tab <strong>Tentang</strong> agen menampilkannya. Agen melanjutkan sendiri setelah model berfungsi lagi; pilih model lain jika Anda tidak ingin menunggu.",
       "Untuk menjalankannya pada model yang Anda hosting, dengan Ollama atau server model lain di komputer atau jaringan lokal Anda, lihat <localModels>model AI di komputer Anda sendiri</localModels>. Model lokal tidak pernah beralih ke penyedia cloud."
     ],
     "thinking": {
