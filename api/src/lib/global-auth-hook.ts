@@ -208,8 +208,11 @@ export const registerGlobalAuthHook = (
     const authenticated = await authenticateRequest(request, reply)
     if (!authenticated) {
       // Returning `reply` is mandatory in Fastify async preHandler hooks when
-      // async `onSend` hooks are registered; otherwise downstream hooks and the
-      // route handler still execute on rejected requests.
+      // async `onSend` hooks are registered; ensure a response is always sent
+      // before returning `reply` so Fastify never hangs waiting on a manual send.
+      if (!reply.sent) {
+        sendApiError(reply, 401, 'UNAUTHORIZED', 'Authentication required')
+      }
       return reply
     }
     request.authenticatedState = authenticated
