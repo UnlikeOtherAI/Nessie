@@ -4082,55 +4082,25 @@
         }
       }
     },
-    "%@ is over its budget %@, so its automations have stopped": {
+    "%@ went over its budget %@": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limit rozpočtu pro %1$@ byl překročen %2$@ a automatizace se zastavily."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ hat %2$@ das Budget überschritten; Automatisierungen wurden angehalten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ is over its budget %@, so its automations have stopped"
+            "value": "%@ went over its budget %@"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is over its budget %2$@, so its automations have stopped"
+            "value": "%1$@ went over its budget %2$@"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is over its budget %2$@, so its automations have stopped"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ superó su presupuesto %2$@ y se detuvieron sus automatizaciones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ a dépassé son budget %2$@ ; ses automatisations sont arrêtées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ha superato il budget %2$@: le automazioni sono state fermate"
+            "value": "%1$@ went over its budget %2$@"
           }
         }
       }

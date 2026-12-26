@@ -419,7 +419,7 @@
       "title": "Manage automatic access",
       "items": [
         "Turn <strong>Add people automatically</strong> off to pause every domain at once. Confirm with <strong>Pause adding people</strong>.",
-        "A domain shows <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> or <strong>Released</strong>. Personal email providers cannot be used, and each subdomain is verified separately.",
+        "A domain shows <strong>Waiting for DNS</strong>, <strong>Verified, not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> or <strong>Released</strong>. Personal email providers cannot be used, and each subdomain is verified separately.",
         "If a DNS record no longer works, press <strong>Issue a new record</strong>.",
         "Press <strong>Add people who are already here</strong> to add matching people who joined earlier. The run shows how many were checked, matched, added, already had access or failed. <strong>Stop adding</strong> ends it and <strong>Run again</strong> repeats it.",
         "If your sign-in provider no longer accepts the administrator who set up a domain, press <strong>Re-authorize</strong> followed by the team name.",

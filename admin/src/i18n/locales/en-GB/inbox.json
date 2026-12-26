@@ -101,7 +101,7 @@
     "budgetOrganization": "The organisation",
     "budgetNamedScope": "{{kind}}: {{name}}",
     "budgetUnknownScope": "A {{kind}}",
-    "budgetBlocked": "{{scope}} is over its budget {{period}}, so its automations have stopped",
+    "budgetBlocked": "{{scope}} went over its budget {{period}}",
     "budgetThreshold": "{{scope}} reached its budget’s warning level {{period}}",
     "budgetPercent": "{{scope}} has used {{percent}}% of its budget {{period}}",
     "budgetScope": {

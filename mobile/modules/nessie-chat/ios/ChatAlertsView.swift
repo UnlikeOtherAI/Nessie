@@ -291,7 +291,7 @@ extension ChatAlertsView {
       default: L("this month")
       }
       if budget["kind"].text == "blocked" {
-        return String(format: L("%@ is over its budget %@, so its automations have stopped"), scope, period)
+        return String(format: L("%@ went over its budget %@"), scope, period)
       }
       if case .number(let pct) = budget["percentUsed"] {
         return String(format: L("%@ has used %lld%% of its budget %@"), scope, Int64(pct.rounded()), period)
