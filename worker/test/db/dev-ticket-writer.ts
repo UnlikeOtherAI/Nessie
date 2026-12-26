@@ -4,7 +4,7 @@ import { checkFollowedSession } from './dev-ticket-follow.js'
 import { checkPlacement } from './dev-ticket-placement.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { checkPublication } from './dev-ticket-publication.js'
-import { currentWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
+import { currentWriter, recordThreadEvidence, unlinkedPull } from '../../src/run/dev-ticket-writer.js'
 import { provisionOwner } from '../../src/run/dev-ticket-provision.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -61,6 +61,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   let latestRunId = 'run'
   let branch = 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId
   let sends = 0
+  let pullRequests: Array<{ url: string; state: string }> = []
   const calls: string[] = []
   const client = new DevT3Client(async (tool, args) => {
     calls.push(tool)
@@ -89,7 +90,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
       const at = new Date().toISOString()
       return { isError: false, content: [], structuredContent: { thread: {
         threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived, settled: false,
-        branch, worktreePath: '/fixture/isolated',
+        branch, worktreePath: '/fixture/isolated', pullRequests,
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
         recentRuns: [{ runId: 'foreign', startedAt: at, status: 'completed', providerInstanceId: 'private', model: 'foreign' },
@@ -241,7 +242,14 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
     /switched to the branch/)
   await send({ ...a, requestKey: randomUUID(), message: 'Go back to your branch' })
   branch = reservedBranch
+  // A pull request the session opened is pointed out until the ticket is linked. A closed one never is.
+  pullRequests = [{ url: 'https://github.com/acme/app/pull/8', state: 'closed' }]
   assert.ok(!('notice' in await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)))
+  pullRequests.push({ url: 'https://github.com/acme/app/pull/9', state: 'open' })
+  const unlinked = await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
+  assert.match('notice' in unlinked ? String(unlinked.notice) : '', /not linked to this ticket: \S+\/9\. Link it now/)
+  assert.equal(unlinkedPull({ ...(await readWriter(prisma, id))!, prNumber: 9 }, { pullRequests }), null)
+  pullRequests = []
   assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-3')
   await checkFollowedSession(seed, reading, { id, branch, credentialDigest, routes })
   // A pre-upgrade pending turn (digest without audience proof) may still reconcile,
