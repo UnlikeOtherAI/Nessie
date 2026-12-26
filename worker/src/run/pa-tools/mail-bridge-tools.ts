@@ -11,7 +11,9 @@ import {
   checkPolicy,
   createProjectTask,
   createProjectTaskAssignmentAttention,
+  financeBookKeyWhere,
   linkTaskAttachments,
+  resolveFinanceEntityKey,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -260,19 +262,15 @@ export const runMailSendToFinanceTool = async (
   }
 
   const originalSha256 = createHash('sha256').update(loaded.content).digest('hex')
+  // The receipt goes to the team's default business, as on the cash routes, and its link names that
+  // business so it still opens there after another one becomes the default.
+  const team = { organizationId: member.organizationId, teamId: member.teamId }
+  const { entityKey, entityId } = await resolveFinanceEntityKey(context.prisma, team)
+  const receiptPathFor = (receiptId: string) => `/finance/live/cash/receipts/${encodeURIComponent(receiptId)}`
+    + (entityId ? `?entityId=${encodeURIComponent(entityId)}` : '')
   const book = await context.prisma.financeCashBook.upsert({
-    where: {
-      organizationId_teamId_entityKey: {
-        organizationId: member.organizationId,
-        teamId: member.teamId,
-        entityKey: 'default',
-      },
-    },
-    create: {
-      organizationId: member.organizationId,
-      teamId: member.teamId,
-      entityKey: 'default',
-    },
+    where: financeBookKeyWhere({ ...team, entityKey }),
+    create: { ...team, entityKey, entityId },
     update: {},
     select: { id: true, currency: true },
   })
@@ -287,7 +285,7 @@ export const runMailSendToFinanceTool = async (
   })
   if (duplicate) {
     throw new Error(
-      `This attachment matches existing Finance receipt "${duplicate.label}" (/finance/cash/receipts/${duplicate.id}).`,
+      `This attachment matches existing Finance receipt "${duplicate.label}" (${receiptPathFor(duplicate.id)}).`,
     )
   }
 
@@ -334,7 +332,7 @@ export const runMailSendToFinanceTool = async (
     select: { id: true, label: true },
   })
 
-  const receiptPath = `/finance/cash/receipts/${encodeURIComponent(receipt.id)}`
+  const receiptPath = receiptPathFor(receipt.id)
   return {
     inputSummary: `source=${account.source} attachmentIndex=${args.attachmentIndex}`,
     outputPreview: JSON.stringify({
