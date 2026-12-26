@@ -197,9 +197,14 @@ const ownCodexFixture = async (t: TestContext) => {
   uoa.setInferenceGrant(grant)
   await uoa.openSignIn(scope.userId)
   const ownerIdentity = uoa.identity(scope.userId)
-  await prisma.agentLocalInferenceBinding.update({ where: { id: f.stored.id }, data: {
+  // Who chose the connection cannot be edited later, so the owner chooses again with their team sign-in.
+  await prisma.agent.update({ where: { id: scope.agentId }, data: { localInferenceBindingId: null } })
+  await prisma.agentLocalInferenceBinding.delete({ where: { id: f.stored.id } })
+  await prisma.agentLocalInferenceBinding.create({ data: { ...f.stored,
+    capabilitySnapshot: f.stored.capabilitySnapshot as never, inferenceSource: undefined, personalPrincipal: undefined,
     preparedEditorUoaIdentity: ownerIdentity, preparedEditorUoaSubject: ownerIdentity.subject,
     preparedEditorUoaTokenVersion: ownerIdentity.tokenVersion } })
+  await prisma.agent.update({ where: { id: scope.agentId }, data: { localInferenceBindingId: f.stored.id } })
   const person = (actor: AuthorizedActionContext, userId: string) => uoa.prepare({ ...actor,
     actionContext: { ...actor.actionContext, uoaIdentity: uoa.identity(userId) } })
   const trigger = teamTriggerActor(f, scope.userId)
