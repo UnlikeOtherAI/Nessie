@@ -3,7 +3,6 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "Lenken for overlevering åpner samtalen som mottok forespørselen.",
       "Velg teamet ditt, og åpne deretter <strong>Admin</strong> → <strong>Agenter</strong>. Bruk <strong>Mine</strong> for dine private agenter, <strong>Delte</strong> for teamagentene du kan se, og <strong>Innebygde</strong> for agenter som følger med Nessie.",
       "<strong>Ny agent</strong> øverst i listen, eller menyen <strong>Opprett</strong> → <strong>Agent</strong>, starter en ny.",
       "Velg en agent i listen for å åpne siden. Hvis den tilbyr <strong>Åpne samtale</strong>, bruker du det for å snakke med den. Bytt til <strong>Agentbutikken</strong> fra samme skjerm for å finne agenter du kan legge til i teamet ditt.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "De tre typene agenter",
     "items": [
-      "<strong>Din Personlige assistent.</strong> Alle har en. Samtalen er privat for deg, og der jobber den med dine tillatelser: dine dokumenter, dine kontoer, dine prosjekter.",
+      "<strong>Din Personlige assistent.</strong> Alle har en. Samtalen er privat for deg, og der jobber den med dine tillatelser: dine dokumenter, dine kontoer, dine prosjekter. Se <assistant>din Personlige assistent</assistant>.",
       "<strong>Innebygde agenter.</strong> Merket <strong>Levert av Nessie</strong> og like i alle team. Hver har en privat samtale med deg, jobber der med dine tillatelser, og endres bare når Nessie oppdateres.",
       "<strong>Dine egne agenter.</strong> De teamet ditt oppretter. En privat agent vises under <strong>Mine</strong>; en delt under <strong>Delte</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
   },
   "hire": {
-    "advertising": "Ansett annonseagenten i agentbutikken og åpne samtalen. Spør hvilke kunder teamet ditt har tilgang til med UnlikeOtherAI-innloggingen din. Velg en kunde før du spør om en kampanje. Kontroller konto, beløp og datoer før du godkjenner en endring. Hvis resultatet er uklart, be agenten kontrollere kampanjen før du prøver igjen. Kontroller annonseinnholdet og den faktiske målrettingen før publisering. For Amazon kontrollerer du også produktet og budet. Hos Amazon og Microsoft reserveres beløpet for perioden lokalt. Dagsforbruket kan overstige gjennomsnittet, og leverandøren har ikke bekreftet noen samlet grense. Åpne kundens materiell fra den godkjente forespørselen for å laste opp et bilde eller en video. Be om teamets varsler og beslutningene i revisjonsloggen. Godkjenningsforespørselen har en lenke til plattformens offisielle budsjettregler. Hvis kampanjen endres mens du går gjennom den, ber du agenten vise den gjeldende versjonen og lage et nytt forslag. Be agenten finne et land eller språk for utkastet, redigere kampanjeopplysninger eller forsidebildet, eller oppdatere teksten for et bestemt språk og en bestemt plattform.",
+    "advertising": "<strong>Reklameagenten</strong> styrer kampanjene til kundene du har i AdGoes.live. Den leser dataene dine med din UnlikeOtherAI-innlogging, så du gir den ingen token eller leverandørpassord, og den ber om godkjenning før hver endring.",
     "title": "Ansett en agent som Nessie leverer",
     "intro": "Nessie leverer agenter laget for én jobb. Den første er <strong>Salgssjefen</strong>: Den finner arbeid til virksomheten og hjelper til med å vinne det, etter Nessies salgsmetode. Når du ansetter den, kommer den inn i teamet ditt som en delt agent som du eier. Du endrer instruksjonene, modellen og verktøyene som på enhver agent du har laget selv.",
     "steps": [
@@ -93,7 +92,31 @@
         "Hver av dem har sin egen bryter i <strong>Kom i gang</strong> for den som kan gi eller fjerne den."
       ],
       "note": "Salgssjefen ber ikke om noe av dette."
-    }
+    },
+    "advertisingSteps": [
+      "Åpne <strong>Admin</strong> → <strong>Agentbutikken</strong>. På kortet for <strong>Reklameagent</strong> trykker du <strong>Ansett</strong>, og åpner deretter samtalen.",
+      "Spør hvilke kunder teamet ditt har tilgang til. Velg én før du spør om en kampanje.",
+      "Start med et spørsmål eller et utkast, for eksempel kampanjene til den kunden og hvordan de går.",
+      "Når den foreslår en endring, les kortet. Kontroller kunden og den nøyaktige endringen. Hvis endringen kan bruke penger, kontroller annonsekontoen, dagsbudsjettet, valutaen og tidssonen.",
+      "Trykk <strong>Godkjenn</strong> for å tillate den ene endringen, eller <strong>Avbryt</strong> for å avslå den. Hver endring trenger sin egen godkjenning.",
+      "Hvis resultatet er uklart eller får tidsavbrudd, be agenten sjekke kampanjen før du prøver igjen."
+    ],
+    "advertisingTermsIntro": "Det godkjenningskortet viser:",
+    "advertisingTerms": [
+      "<strong>Kunde</strong> og <strong>Annonsekonto</strong>: hvis kampanje det er, og hvilken konto som betaler.",
+      "<strong>Dagsbudsjett</strong> og <strong>Maksimum for hele perioden</strong>: tallet per dag og, der leverandøren har det, det høyeste beløpet den kan bruke.",
+      "<strong>Tidssone</strong>, <strong>Start</strong>, <strong>Slutt</strong> eller <strong>Leveringsdatoer (inklusiv)</strong>: når den kjører, i tidssonen til annonsekontoens plan. <strong>Slutt (eksklusiv)</strong> betyr at levering stopper på det øyeblikket.",
+      "<strong>Lokal reservasjon</strong>: det Nessie holder av for hele planen der leverandøren setter et gjennomsnittlig dagsbudsjett, slik Amazon og Microsoft gjør. Det er ikke et tak for hele perioden, og daglige utgifter kan overstige gjennomsnittet.",
+      "<strong>Annonsemateriell til gjennomgang</strong> og <strong>Effektiv målretting</strong>: den lagrede annonsen og målgruppen du skal sjekke før en pauset annonse settes i gang. For Amazon skal du også sjekke oppføringen og budet.",
+      "<strong>Leverandørens budsjettvilkår</strong>: leverandørens egne regler, med en lenke til den offisielle budsjettpolicyen."
+    ],
+    "advertisingNotes": [
+      "For å laste opp et bilde eller en video, bruk <strong>Åpne kundens filer</strong> på den godkjente forespørselen. For å koble til en annonsekonto, bruk <strong>Fortsett til leverandøren</strong> på kortet.",
+      "Du kan be om teamets varsler og revisjonsavgjørelser uten å velge en kunde. For å bekrefte et varsel godkjenner du det på et kort.",
+      "Hvis kampanjen endrer seg mens du gjennomgår den, be agenten vise den gjeldende versjonen og foreslå endringen på nytt.",
+      "Den kan finne utkastland og -språk, redigere kampanjedetaljer eller forsidebildet, og oppdatere lagret tekst for ett språk og én plattform.",
+      "For å slå enkelte operasjoner av eller på, åpner du den ansatte agentens <strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>Verktøy og apper</strong> og bruker delen <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Finn og del kopier i Agentbutikken",
@@ -131,7 +154,7 @@
       "<strong>Gjøremål</strong> — gjenbrukbare sjekklister den arbeider seg gjennom, når gjøremål er på.",
       "<strong>Underagenter</strong> — agentene den kan gi arbeid til.",
       "<strong>Utløsere</strong> — alt som vekker den: planer, hendelser, webhooks og manuelle starter. Se <automations>utløsere og automatisering</automations>.",
-      "<strong>Avansert</strong> — det du sjelden åpner: <strong>Dokumenter</strong>, <strong>Minner</strong>, <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og <strong>Aktivitet</strong> (samtaler og kjøringer som mislyktes), deretter bryteren for gjøremål og sletting av agenten."
+      "<strong>Avansert</strong>: det du åpner sjelden, dens <strong>Dokumenter</strong>, dens <strong>Minner</strong>, dens <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Oppgaver som mislyktes</strong> og <strong>Hjelpere den startet</strong>), deretter bryteren for gjøremål og sletting av den."
     ],
     "header": "Øverst på siden er <strong>Åpne samtale</strong> tilgjengelig for agenter du kan snakke direkte med. Hvis du kan se en delt agent, men ikke redigere den, bruker du <strong>Opprett en kopi du eier</strong> for å lage din egen kopi. Under navnet, på hver fane, kan du se hva agenten gjør og hvem som administrerer den. <strong>Stopp</strong> vises mens den arbeider.",
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instruksjonene</strong>, på fanen <strong>Om</strong>, er der hver kjøring starter. Si hva agenten er til for, hvordan den skal jobbe og når den skal spørre. De lagres som agentens dokument <code>AGENTS.md</code>. Preferanser som agenten lærer i en samtale, blir i minnet. Du kan endre agentens faste instruksjoner her.",
       "Instruksjonene kan være så lange som arbeidet krever: agenten leser dem alltid i sin helhet. Når de er lange, sier <strong>Om</strong> fra, fordi kortere instruksjoner gir mer plass til selve arbeidet.",
-      "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå), og stemmen den snakker med i et anrop. Arbeidsstilen lagres i <code>personality.md</code>.",
+      "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og måte</strong>: under <strong>Hvordan agenten snakker til deg</strong> velger du en stil, for eksempel <strong>Kort og direkte</strong>, og redigerer deretter ordlyden. Arbeidsstilen lagres i <code>personality.md</code>. Stemmen den bruker i samtaler, velges under <strong>Modell</strong>.",
       "<strong>Avansert</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Legg referansemateriale der, så leser den det når den jobber. Et dokument kan deles smalere enn agenten.",
       "Hvis <strong>Om</strong> viser <strong>Gjenopprett nødvendige instruksjoner</strong>, har noen arkivert en fil agenten trenger. Personen som administrerer agenten, kan velge <strong>Gjenopprett nødvendig fil</strong> for å gjenopprette den med den lagrede historikken.",
       "Hvis du ser et nyere utkast under <strong>Om</strong>, velger du <strong>Åpne utkast</strong> for å lese gjennom det. Velg <strong>Bruk utkast v…</strong> eller <strong>Behold gjeldende versjon</strong> og bekreft valget. Begge versjonene blir værende i historikken. For å velge en versjon må du kunne redigere agenten og lese alle versjonene av filen.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Stemmen på telefon",
-    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> → <strong>Telefonstemme</strong> velger modellen og stemmen agenten bruker i et telefonanrop. Teamets telefonnumre settes opp i Clients; se <crm>telefonnumre og kundekanaler</crm>. I gjestesamtaler hilser agenten på den som ringer, uten å bruke sine private instruksjoner."
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> → <strong>Telefonstemme</strong> velger modellen og stemmen agenten snakker med i en telefonsamtale. Den er skilt fra <strong>Stemme</strong>, også under <strong>Flere alternativer</strong>, som er stemmen for samtaler du ringer fra appen. Teamets telefonnumre settes opp i Clients; se <crm>telefonnumre og kundekanaler</crm>. I gjestesamtaler hilser agenten på den som ringer uten å bruke sine private instruksjoner."
   },
   "model": {
     "title": "Velg modellen",
@@ -223,14 +246,15 @@
       "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
       "Under <strong>Hvor kapabel skal den være?</strong> velger du et nivå, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser modellen det kjører på og omtrent hvor mange svar eller lengre oppgaver et antall kreditter gir; et høyere nivå koster mer for samme arbeid. Et nivå du ikke får velge, er nedtonet og sier hvorfor; se <levelAccess>Hvem kan velge et nivå</levelAccess>.",
       "Under <strong>Tenkning</strong> beholder du <strong>Standard</strong>, eller velger <strong>Rask</strong> for raskere svar eller <strong>Grundig</strong> for mer nøye; se <thinking>Tenkning</thinking>.",
-      "Åpne <strong>Flere alternativer</strong> for å kjøre agenten på en av dine egne modeller i stedet, for å stille inn <strong>Innsats</strong> (hvor hardt modellen tenker) på din egen modell, og for <strong>Arbeidskontekst</strong>, som kan la agenten selv avgjøre hva den skal huske i lange oppgaver."
+      "Åpne <strong>Flere alternativer</strong> for å sette <strong>Arbeidskontekst</strong> og samtalens <strong>Stemme</strong>. På en av dine egne modeller vises også <strong>Tenkning</strong>, som bestemmer hvor hardt den modellen tenker."
     ],
     "notes": [
       "Du velger et nivå, aldri en modell med navn. Personene som driver Nessie velger hvilken modell som står bak hvert nivå og hvor hardt den tenker. Når de endrer det, bruker agenten din den nye modellen fra neste kjøring.",
-      "Claude kan fortsatt tenke med den laveste innstillingen for resonneringsinnsats.",
+      "På din egen modell slår <strong>Av</strong> av tenkningen bare der modellen tillater det. Noen modeller tenker fortsatt litt, på sin laveste innstilling.",
       "Hvilken modell som står bak et nivå, avhenger også av hvor teamets modeller har lov til å kjøre; se <residency>Hvor modellene kjører</residency>. Kjører teamet bare i én region, sier linjen under nivået det, for eksempel «Behandlet i Den europeiske union.»",
       "For å kjøre en agent på et KI-abonnement du allerede betaler for, koble den til under <strong>Tilkoblede kontoer</strong>. En agent kan også kjøre på en modell på din egen maskin; se <localModels>KI-modeller på dine egne maskiner</localModels>.",
       "Hvis det ikke er satt opp en modell for stedet der teamets modeller har lov til å kjøre, sier modellfeltet det og nevner stedet. Velg en av dine egne modeller, eller be en eier eller administrator velge et annet sted.",
+      "Hvis modellen slutter å svare, får agentens eier ett varsel, og fanen <strong>Om</strong> hos agenten viser det. Agenten fortsetter av seg selv når modellen virker igjen; velg en annen modell hvis du ikke vil vente.",
       "For å kjøre den på en modell du selv driver, med Ollama eller en annen modelltjener på din egen maskin eller lokale nettverk, se <localModels>KI-modeller på dine egne maskiner</localModels>. Lokale modeller faller aldri tilbake til en skyleverandør."
     ],
     "thinking": {
@@ -246,7 +270,7 @@
         "De som driver Nessie bestemmer hva Standard og Grundig betyr på hvert nivå. Valget ditt beholder sin betydning når du flytter agenten til et annet nivå.",
         "Hvis et nivå slutter å tilby agentens valg, bruker agenten Standard, og modellfeltet sier det.",
         "Rask eller Grundig vises ved siden av nivået på agentens fane <strong>Om</strong> og i en kanals agentpanel, for eksempel <strong>Høy · Grundig tenkning</strong>. Standard legger ikke til noe.",
-        "På en av dine egne modeller finnes ingen styring for Tenkning: <strong>Flere alternativer</strong> beholder <strong>Innsats</strong> på leverandørens egen skala."
+        "På en av dine egne modeller erstattes valgene for <strong>Tenkning</strong> på nivået: <strong>Flere alternativer</strong> viser <strong>Tenkning</strong> på leverandørens egen skala, fra <strong>Av</strong> til <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +345,22 @@
         "Bare maskinens eier kan velge den, for sine egne agenter.",
         "Programmet kjører aldri verktøy selv. Det foreslår dem, og Nessie kjører dem med agentens egne tillatelser, slik som for enhver annen modell.",
         "Du blir ikke spurt om et kontekstvindu: programmet håndterer sitt eget."
+      ]
+    },
+    "workingContext": {
+      "title": "Arbeidskontekst",
+      "text": [
+        "Under <strong>Modell</strong> → <strong>Flere alternativer</strong> bestemmer <strong>Arbeidskontekst</strong> hvordan agenten håndterer det den må huske under en oppgave. Den begrenser ikke hva en oppgave kan bruke."
+      ],
+      "terms": [
+        {
+          "term": "Standard",
+          "meaning": "Den vanlige måten. Alle agenter starter her."
+        },
+        {
+          "term": "Styrt av agenten",
+          "meaning": "Agenten bestemmer hva den skal beholde, forkorte eller hente på nytt mens den jobber. Dette kan hjelpe med lange oppgaver. Kostnad og kvalitet avhenger av modellen."
+        }
       ]
     }
   },
@@ -397,7 +437,7 @@
       "<strong>Privat</strong> / <strong>Delt</strong> — hvem som kan se og bruke agenten.",
       "<strong>Eid av deg</strong> / <strong>Eid av teamet</strong> — hvem som kan endre den.",
       "<strong>Hjelper</strong> — en midlertidig agent en annen agent startet for en del av arbeidet sitt.",
-      "<strong>Trenger oppmerksomhet</strong> — på fanen Om: noe hindrer agenten i å fungere som den skal, for eksempel en modell som ikke lenger tilbys eller en utløser som har stoppet. Den lenker til løsningen."
+      "<strong>Trenger oppmerksomhet</strong>: på fanen Om stopper noe agenten fra å fungere som den skal, for eksempel en modell som ikke lenger tilbys, eller en utløser som har stoppet. Det lenker til rettelsen; se <attention>Rett det Trenger oppmerksomhet melder</attention>."
     ]
   },
   "good": {
@@ -408,6 +448,177 @@
       "Hver e-post en agent skriver, venter på at en person trykker på <strong>Send</strong>.",
       "For å snakke med agenter, styre arbeidet deres og svare på det de spør om, se <conversations>å jobbe med en agent</conversations>.",
       "En tilkoblet app som ChatGPT eller Claude kan endre en agent for deg når du tillater <strong>Opprett og endre agenter</strong>; se <connectAgents>Endre en agent fra en tilkoblet app</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Hold øye med kanalene i Clients",
+    "text": [
+      "På agentens side <strong>Avansert</strong> → <strong>Tilgang</strong> lister <strong>Clients-kanaler</strong> alle kundekanalene den jobber på. Trykk på en kanal for å åpne siden, der rollen og instruksjonene endres."
+    ],
+    "items": [
+      "<strong>Denne kanalen er frakoblet.</strong> Trykk <strong>Åpne kanalen</strong> og koble den til igjen.",
+      "<strong>Denne kanalen kan bare lese meldinger akkurat nå.</strong> Agenten kan ikke sende svar dit før dette er rettet på kanalens side.",
+      "<strong>Agentens tilgang på denne kanalen må fornyes.</strong> Trykk <strong>Åpne kanalen</strong> og forny rollen.",
+      "En rad for chat på nettsiden viser også mappene den svarer fra, dagens automatiske svar og om de er pauset.",
+      "For å sette agenten inn i en annen kanal, trykk <strong>Legg til i en annen kanal</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "La hele teamet chatte én til én med en delt agent",
+    "text": [
+      "Et medlem møter normalt en delt agent i en kanal. En eier eller administrator i organisasjonen kan også gi hver person i teamet en privat chat med den."
+    ],
+    "steps": [
+      "Åpne agentens fane <strong>Avansert</strong>, velg <strong>Tilgang</strong> og finn <strong>Hvem som kan bruke den</strong>.",
+      "Slå på <strong>Folk i teamet kan chatte med den én til én</strong>."
+    ],
+    "after": [
+      "Hver person får en egen chat, og agenten jobber der med det personen kan se. Ingen andre i teamet ser den chatten.",
+      "Bryteren gjelder for en delt agent teamet ditt laget. Den tilbys ikke for innebygde agenter eller underagenter. Å sette agenten inn i en chat med flere personer krever fortsatt en eier eller administrator i organisasjonen.",
+      "Så lenge den er av, kan bare agentens eier og organisasjonens eiere og administratorer starte en slik chat. Et medlem under tilsyn kan fortsatt bare bruke de agentene administratorene deres tillater."
+    ]
+  },
+  "needsAttention": {
+    "title": "Rett det Trenger oppmerksomhet melder",
+    "text": [
+      "Fanen <strong>Om</strong> viser en liste med <strong>Trenger oppmerksomhet</strong> når noe stopper agenten fra å fungere som den skal. Hver linje har en lenke til stedet der du retter det."
+    ],
+    "terms": [
+      {
+        "term": "Modellen er ikke lenger tilgjengelig, så den kan ikke starte nytt arbeid.",
+        "meaning": "Trykk <strong>Velg en annen modell</strong> og velg et nivå eller en modell under <strong>Modell</strong>."
+      },
+      {
+        "term": "E-postadressen er suspendert",
+        "meaning": "Årsaken følger, hvis det finnes en. Trykk <strong>Åpne e-postinnstillingene</strong>."
+      },
+      {
+        "term": "En utløser har sluttet å kjøre.",
+        "meaning": "Eiere og administratorer i organisasjonen ser dette, med et antall når det er flere. Trykk <strong>Åpne Utløsere</strong>, rett årsaken, og se deretter <automations>utløsere og automatisering</automations>."
+      },
+      {
+        "term": "En oppgave den startet selv, mislyktes.",
+        "meaning": "Trykk <strong>Se hva som gikk galt</strong>. Det åpner <strong>Aktivitet</strong>, som sier hvorfor."
+      }
+    ],
+    "after": [
+      "Hvis agenten ikke er i noen kanal du kan se, vises det under <strong>Hvor den jobber</strong>. Legg den til fra kanalen."
+    ]
+  },
+  "memoryService": {
+    "title": "Koble til minnetjenesten og kontroller den",
+    "text": [
+      "Lærte minner lagres av en egen minnetjeneste, som den som driver Nessie din kobler til. Det er ingenting du må sette opp i appen, og siden <strong>Minner</strong> sier ikke om tjenesten er tilkoblet."
+    ],
+    "steps": [
+      "Åpne <strong>Apps</strong>, velg <strong>Verified by Nessie</strong> og velg <strong>Minne</strong>.",
+      "Under <strong>Tilkobling</strong> trykker du <strong>Kontroller tilkobling</strong>. Nessie prøver én lesing og én lagring som deg, og skriver ingen minner.",
+      "Les resultatet for <strong>Lese minner</strong> og <strong>Lagre minner</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Fungerer",
+        "meaning": "Den delen er tilkoblet."
+      },
+      {
+        "term": "Ikke satt opp på denne Nessie",
+        "meaning": "De som driver den, har ikke koblet til en minnetjeneste."
+      },
+      {
+        "term": "Krever din UnlikeOtherAI-innlogging i dette teamet",
+        "meaning": "Logg inn med UnlikeOtherAI i dette teamet, og kontroller igjen."
+      },
+      {
+        "term": "Ikke koblet til denne Nessie: minnetjenesten er slått av eller har en annen hemmelighet",
+        "meaning": "Spør dem som driver Nessie din."
+      },
+      {
+        "term": "Minnetjenesten avviste den",
+        "meaning": "Spør dem som driver Nessie din."
+      },
+      {
+        "term": "Minnetjenesten svarte ikke; prøv igjen om litt",
+        "meaning": "Vent litt og kontroller igjen."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Les en agents e-post",
+    "text": [
+      "Åpne agentens <strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>E-post</strong> og trykk <strong>Åpne innboks</strong>. Du kan lese e-posten her, men ikke skrive den. Adressen står øverst."
+    ],
+    "items": [
+      "<strong>Innboks</strong>, <strong>Sendt</strong>, <strong>Karantene</strong> og <strong>Søppelpost</strong> viser ulik e-post.",
+      "I <strong>Innboks</strong> og <strong>Sendt</strong> bruker du <strong>Søk i e-post</strong>, og trykker deretter <strong>Søk</strong>. Trykk på et treff for å åpne samtalen ved den meldingen.",
+      "Hvis du administrerer agenten, har hver mottatt melding knapper: <strong>Merk som søppelpost</strong> eller <strong>Blokker avsender</strong> i innboksen, <strong>Slipp til innboks</strong>, <strong>Merk som søppelpost</strong> eller <strong>Blokker avsender</strong> i karantene, og <strong>Gjenopprett til innboks</strong> eller <strong>Blokker avsender</strong> i søppelpost. Når du gjenoppretter en melding, tillates avsenderen også.",
+      "E-post i <strong>Søppelpost</strong> eller <strong>Karantene</strong> slettes sju dager etter at den kom dit. En holdt melding viser datoen.",
+      "Hvis siden sier at du ikke kan lese agentens e-post, trykk <strong>Åpne Tilgang</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Hvorfor en melding ble holdt tilbake",
+    "items": [
+      "<strong>E-posttjenesten fant skadevare i denne meldingen.</strong>",
+      "<strong>Avsenderens domene bekreftet ikke at det sendte denne.</strong>",
+      "<strong>E-posttjenesten merket dette som søppelpost.</strong>",
+      "<strong>Noen merket dette som søppelpost.</strong>",
+      "<strong>Avsenderen er ikke i dette teamet eller på listen over tillatte.</strong>",
+      "<strong>Avsenderens adresse kunne ikke bekreftes.</strong>",
+      "<strong>Avsenderen er blokkert.</strong>",
+      "<strong>For mange meldinger kom inn den siste timen.</strong>",
+      "<strong>Jev fant tekst som prøver å instruere eller overta agenten.</strong>",
+      "<strong>For lang til at Jev kan sjekke den. Slipp den bare hvis du stoler på den.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Arbeid deg gjennom en agents gjøremål",
+    "text": [
+      "Et gjøremål er en sjekkliste en agent arbeider seg gjennom, ett trinn om gangen. En mal er en sjekkliste du beholder og starter på nytt igjen og igjen.",
+      "Åpne agentens fane <strong>Gjøremål</strong>. Hvis gjøremål er av, viser fanen bryteren <strong>Slå på gjøremål for denne agenten</strong>. Den finnes også på fanen <strong>Avansert</strong>. Bare en eier eller administrator i organisasjonen kan slå den av eller på."
+    ],
+    "steps": [
+      "Trykk <strong>Nytt gjøremål</strong>. Slå på <strong>Lagre som mal</strong> for å lage en mal i stedet.",
+      "Der <strong>Synlighet</strong> tilbys, velger du <strong>Bare deg</strong> eller <strong>Delt med teamet</strong>.",
+      "Gi det en tittel, eller et navn og en beskrivelse for en mal.",
+      "Under <strong>Nummererte trinn</strong> gir du hvert trinn en <strong>Tittel</strong> og <strong>Instruksjoner</strong>. Bruk <strong>Legg til trinn</strong> for flere, og pilene for å endre rekkefølgen.",
+      "Trykk <strong>Opprett gjøremål</strong> eller <strong>Opprett mal</strong>. Det vises i listen med status og framdrift."
+    ],
+    "after": [
+      "Alle som kan se agenten, kan lese trinnene i et delt gjøremål, så hold passord og nøkler utenfor."
+    ]
+  },
+  "todoRun": {
+    "title": "Kjør et gjøremål og følg det",
+    "steps": [
+      "Trykk på et gjøremål i listen for å åpne det.",
+      "Velg <strong>Kanal å kjøre i</strong> og trykk <strong>Kjør nå</strong>. Agenten må være i den kanalen; et privat gjøremål kjører bare i din egen samtale med den.",
+      "Følg trinnene. Hvert er <strong>Venter</strong>, <strong>Pågår</strong>, <strong>Fullført</strong>, <strong>Mislyktes</strong> eller <strong>Hoppet over</strong>. Du kan selv sette et trinns status hvis du opprettet gjøremålet, eier agenten eller er eier eller administrator i organisasjonen.",
+      "Trykk <strong>Åpne tråden</strong> for å lese samtalen, eller <strong>Avbryt gjøremål</strong> for å stoppe det."
+    ],
+    "after": [
+      "Et gjøremål er <strong>Åpent</strong>, <strong>Pågår</strong>, <strong>Fullført</strong> eller <strong>Avbrutt</strong>. <strong>Lag mal</strong> på et åpent gjøremål lagrer trinnene til neste gang."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Bruk og gjenta en mal",
+    "items": [
+      "<strong>Opprett gjøremål fra mal</strong> starter et nytt gjøremål fra en <strong>Aktiv</strong> mal. En mal kan også være et <strong>Utkast</strong> eller <strong>Arkivert</strong>.",
+      "<strong>Rediger</strong> endrer malen. Den lagres mens du skriver. <strong>Arkiver</strong> tar den ut av bruk.",
+      "<strong>Gjenta etter en plan</strong> kjører den hver så mange timer. Velg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og trykk deretter <strong>Opprett plan</strong>. Eiere og administratorer i organisasjonen kan gjøre dette.",
+      "Bare eiere og administratorer i organisasjonen kan administrere delte maler. Dine private maler kan du endre selv.",
+      "En agent kan foreslå en delt mal. Den viser <strong>foreslått av agenten</strong> og <strong>venter på godkjenning</strong> til en administrator svarer på kortet i samtalen. En mal den foreslår for ditt private arbeid, kan brukes med en gang."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agenter i mobilappene",
+    "text": [
+      "iPhone-, iPad- og Android-appene har egne skjermbilder for agenter. Åpne <strong>Admin</strong>, i den nederste linjen eller under <strong>Mer</strong>, og deretter <strong>Agenter</strong>."
+    ],
+    "items": [
+      "Bruk brikkene <strong>Mine</strong>, <strong>Delt</strong> og <strong>Innebygd</strong>, og <strong>Ny agent</strong> for å legge til en. <strong>Agentbutikken</strong> er en fane ved siden av <strong>Agenter</strong>.",
+      "En agents side har de samme fanene som på nettet. <strong>Dokumenter</strong>, <strong>Minner</strong>, <strong>Tilgang</strong> og <strong>Aktivitet</strong> er rader under <strong>Avansert</strong>.",
+      "Hjelp til å endre en agent er en rad <strong>Designassistent</strong> under navnet, ikke en knapp i tittellinjen.",
+      "<strong>Publiser til Agentbutikken</strong>, e-postinnboksen og <strong>Åpne samtale</strong> finnes der også."
     ]
   }
 }

@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Keuangan menyimpan faktur dan nota kredit Anda, serta mencatat apa yang sudah dibayar klien. Anda menulis draf, memesan nomor dengan PDF tetap, mengirimkannya, memastikan bahwa faktur itu sudah diterbitkan, lalu menerapkan setiap pembayaran ke faktur yang dicakupnya. Jumlah yang masih harus dibayar setiap klien berasal dari catatan tersebut.",
+      "Keuangan mencatat uang yang sudah berpindah. Keuangan tidak menagih klien dan tidak mengambil uang dari rekening bank."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Keuangan</strong> › <strong>Faktur</strong>, dengan tampilan <strong>Semua yang diterbitkan</strong>, <strong>Draf</strong>, dan <strong>Siap diterbitkan</strong>.",
+      "<strong>Keuangan</strong> › <strong>Nota kredit</strong> dan <strong>Keuangan</strong> › <strong>Pembayaran diterima</strong>.",
+      "<strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Penerbit dan penomoran</strong>, untuk detail bisnis dan rangkaian nomor Anda.",
+      "Catatan klien di <strong>Klien</strong> › <strong>Keuangan</strong>, untuk apa yang masih harus dibayar klien itu."
+    ],
+    "after": [
+      "Aplikasi Nessie untuk iPhone, iPad, dan Android memiliki layar sendiri untuk faktur, nota kredit, dan pembayaran yang diterima."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Terima syarat Keuangan dan periksa akses Anda. <finance>Keuangan: mulai di sini</finance> menjelaskan keduanya.",
+      "Tambahkan setiap perusahaan, pengusaha perseorangan, atau usaha lain yang Anda tagih sebagai <finance>entitas bisnis</finance>.",
+      "Siapkan <crm>catatan pelanggan</crm> tim. Faktur ditagihkan kepada klien dari catatan tersebut."
+    ]
+  },
+  "issuer": {
+    "title": "Siapkan penerbit, logo, dan rangkaian nomor",
+    "text": [
+      "Setiap entitas bisnis menyimpan detail bisnisnya sendiri, logo, tata letak, detail bank, rangkaian nomor, draf, dan faktur yang diterbitkan. Untuk membuka pengaturan satu entitas, pilih <strong>Pengaturan faktur</strong> di ikhtisar Keuangan atau di bawah <strong>Pengaturan keuangan</strong> › <strong>Entitas bisnis</strong>."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Penerbit dan penomoran</strong>. Jika tim memiliki lebih dari satu usaha, pilih usaha yang sedang Anda atur di bawah <strong>Entitas bisnis</strong>.",
+      "Jika belum ada yang disimpan, Anda dapat memilih <strong>Isi dari entitas bisnis</strong> untuk memulai dari catatan entitas.",
+      "Di <strong>Detail bisnis</strong>, isi nama resmi, bentuk badan hukum, alamat, registrasi, serta detail kontak dan register yang harus tampil di dokumen Anda.",
+      "Di <strong>Pajak dan aturan</strong>, periksa negaranya, pilih mata uangnya, dan catat registrasi PPN beserta tanggal berlakunya. Isi hanya tanggal yang dapat Anda tunjukkan. Tanggal akhir yang tidak diketahui dan tidak ada tanggal akhir adalah dua jawaban yang berbeda.",
+      "Di <strong>Tampilan & logo</strong>, unggah logo PNG atau JPEG hingga 2 MiB, dengan sisi antara 16 dan 4.096 piksel. Pilih posisi dan ukurannya, <strong>Templat faktur</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong>, atau <strong>Eksekutif</strong>), ukuran kertas, warna aksen, bahasa faktur, dan kolom yang ditampilkan.",
+      "Di bawah <strong>Detail bank dan pembayaran</strong>, isi rekening, instruksi pembayaran, jumlah hari jatuh tempo default, dan syarat pembayaran default.",
+      "Pilih <strong>Unduh PDF contoh</strong> untuk memeriksa tata letaknya, lalu pilih <strong>Simpan detail penerbit</strong>.",
+      "Di <strong>Penomoran</strong>, pilih jenis dokumen, awalan yang terdiri dari A sampai Z, 0 sampai 9, / atau -, dan nomor pertama yang belum dipakai. Pilih <strong>Buat rangkaian nomor</strong>. Faktur dan nota kredit memerlukan rangkaian terpisah."
+    ],
+    "after": [
+      "Anda dapat menyimpan detail yang belum lengkap, tetapi menyimpannya tidak memungkinkan Anda menerbitkan dokumen. Perubahan pada logo dan tata letak berlaku untuk faktur yang diterbitkan setelahnya. Dokumen yang sudah diterbitkan tetap seperti semula. Nomor tidak pernah dipakai dua kali.",
+      "Mengubah detail ini dan membuat rangkaian masing-masing memerlukan izin. Tanyakan kepada admin tim tentang <strong>Pengaturan keuangan</strong> › <strong>Akses</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Apa yang dicakup aturan negara",
+    "text": [
+      "Negara penerbit mengikuti entitas bisnis. Nessie memiliki aturan penagihan untuk 27 negara Uni Eropa dan Inggris Raya. Tanggal penerbitan dan tanggal penyerahan dokumen harus jatuh pada 2026 atau 2027, atau pada 2026 jika Anda memakai salah satu dari dua set aturan Inggris atau Ceko yang lebih lama dan ditandai 2026. Ketika Anda memilih negara, kartu di <strong>Pajak dan aturan</strong> menampilkan mata uangnya, tarif PPN standar dan tarif yang diringankan, format nomor PPN, register perusahaan, berapa lama catatan harus disimpan, dan posisinya terkait faktur elektronik 2026."
+    ],
+    "items": [
+      "Aturan ini mencakup faktur tarif standar, tarif yang diringankan, tarif nol, dan yang dibebaskan, faktur dari usaha yang tidak terdaftar PPN, reverse charge antar usaha di UE, ekspor di luar cakupan PPN, serta konversi PPN lokal pada faktur dalam mata uang asing.",
+      "Opsi yang ditandai <strong>(tidak didukung)</strong>, seperti akuntansi kas, tarif tetap, skema margin, grup PPN, self billing, dan Irlandia Utara, tidak dapat dipakai untuk menerbitkan dokumen.",
+      "Inggris Raya: PPN tarif standar juga memerlukan kebijakan titik pajak yang bertanggal beserta buktinya. Halaman ini menunjukkan apakah kebijakan itu tercatat dan tidak dapat menambahkannya. Tanpa kebijakan itu, Anda tidak dapat menerbitkan faktur tarif standar Inggris.",
+      "Republik Ceko: pihak yang bertanggung jawab atas transaksi dan atas pencatatan akuntansi masing-masing mencatat pernyataan sebelum dokumen dapat diterbitkan.",
+      "Jika suatu negara mewajibkan faktur elektronik terstruktur, kartu akan menyatakannya. Periksa ini sebelum Anda mengandalkan PDF di negara tersebut."
+    ]
+  },
+  "drafts": {
+    "title": "Tulis draf faktur",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Faktur</strong> lalu pilih <strong>Faktur baru</strong>. Tombol yang sama ada di ikhtisar Keuangan. Default penerbit dapat mengisi mata uang, tanggal penerbitan, tanggal jatuh tempo, dan syarat pembayaran.",
+      "Di <strong>Pihak</strong>, pilih <strong>Pilih penerima tagihan</strong>. Tambahkan pembayar jika orang lain yang membayar, dan kontak pengiriman jika Anda akan mengirim PDF lewat email. Kontak pengiriman memerlukan alamat email.",
+      "Untuk nama pada dokumen, isi namanya atau pilih <strong>Salin nama saat ini ke draf ini</strong>.",
+      "Di <strong>Dokumen</strong>, periksa mata uang, tanggal penerbitan dan jatuh tempo yang dimaksud, syarat pembayaran, serta detail penerbit.",
+      "Di <strong>Lines</strong>, pilih <strong>Tambah baris</strong>. Beri setiap baris deskripsi, jumlah, harga satuan, diskon (0 jika tidak ada), dan perhitungan pajak: <strong>Tanpa perhitungan pajak</strong>, <strong>Pajak ditambahkan ke neto</strong>, atau <strong>Pajak termasuk dalam harga</strong>.",
+      "Untuk menyimpan berkas pendukung bersama draf, buka <strong>Bukti tertaut</strong>, pilih berkas yang ada dan dapat Anda baca, pratinjau, lalu pilih <strong>Tautkan berkas ini</strong>."
+    ],
+    "after": [
+      "Tidak ada tombol Simpan. Perubahan disimpan setelah semua kolom wajib valid, dan pesan di atas draf menyatakan apakah sudah tersimpan. Jika penyimpanan sebelumnya hasilnya tidak diketahui, pilih <strong>Periksa status penyimpanan</strong>. Jika orang lain menyimpan versi lain, pilih <strong>Lanjutkan dari versi tersimpan</strong> dan salin kembali perubahan yang masih Anda inginkan dari yang disimpan di bawah.",
+      "Draf tidak membuat faktur dan tidak menimbulkan jumlah yang harus dibayar. Untuk menghapusnya, pilih <strong>Hapus draf</strong> dari <strong>Tindakan</strong>. Draf yang sudah dihapus tidak dapat dipulihkan.",
+      "Agen dan program terhubung dapat menyiapkan pekerjaan Keuangan untuk Anda periksa. Lihat <financeAgents>Xero, agen CFO, dan persetujuan keuangan</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Siapkan faktur bernomor dan konfirmasi penerbitan",
+    "steps": [
+      "Buka draf yang sudah disimpan lalu pilih <strong>Tinjau faktur yang disimpan</strong>. Jawab pertanyaan tentang penerima, penyerahan, pajak, dan tanggal, lalu pilih rangkaian nomor. Pilih <strong>Periksa fakta ini</strong>.",
+      "Pilih <strong>Siapkan dokumen bernomor</strong>. Ini memesan nomor dan menetapkan detail yang sudah Anda tinjau. Faktur belum diterbitkan.",
+      "Pilih <strong>Buka persiapan bernomor</strong>, atau temukan nanti di <strong>Siap diterbitkan</strong>. Pilih <strong>Unduh PDF tetap</strong>.",
+      "Kirim PDF atau berikan klien akses ke PDF itu pada tanggal penerbitan yang tercetak di atasnya (UTC). Anda dapat mengirimkannya lewat email dari Nessie, seperti dijelaskan di bawah.",
+      "Jika Anda mengirimnya dengan cara lain, pilih <strong>Tautkan bukti asli</strong> dan pilih pernyataan JSON yang dilampirkan ke tiket di tim ini. Pernyataan itu mencatat kapan dan bagaimana penerima dikirimi PDF yang persis sama atau dapat mengaksesnya. <strong>Unduh templat bukti kosong</strong> memberi Anda bentuknya untuk diisi. Kemudian pilih <strong>Catat bukti ini</strong>.",
+      "Untuk dokumen Ceko yang memerlukan pernyataan, setiap orang yang bertanggung jawab memakai <strong>Unduh pernyataan saya</strong>, melampirkan berkas JSON mereka ke tiket tim, dan mencatat persetujuan mereka sendiri.",
+      "Pilih <strong>Selesaikan penerbitan</strong>, lalu <strong>Konfirmasi penerbitan</strong>. Gunakan <strong>Buka dokumen yang diterbitkan</strong> untuk memeriksa hasilnya."
+    ],
+    "after": [
+      "Keuangan menganggap faktur sudah diterbitkan hanya setelah Anda mengonfirmasi. Konfirmasi tidak mengirim apa pun. Penerbitan memerlukan pengiriman yang tercatat atau akses penerima pada tanggal penerbitan, jadi rencanakan untuk mengirim PDF pada hari itu.",
+      "Faktur yang sudah diterbitkan muncul di <strong>Semua yang diterbitkan</strong>. Buka untuk melihat jumlahnya, sengketanya, dan <strong>Unduh PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Kirim PDF lewat email",
+    "text": [
+      "Anda memerlukan kotak surat di <strong>Mail</strong> yang dibagikan dengan tim, kontak penerima dengan alamat email pada draf, dan hari ini harus menjadi tanggal terbit pada PDF (UTC)."
+    ],
+    "steps": [
+      "Pada persiapan bernomor, unduh PDF yang sudah tetap, lalu pilih <strong>Kirim PDF lewat email</strong>.",
+      "Pilih kotak surat tim dan periksa penerima, subjek, lampiran dan pesan.",
+      "Pilih <strong>Tinjau email</strong>, lalu <strong>Kirim email</strong>.",
+      "Jika server surat sudah menerima email tetapi Keuangan belum menyimpannya, pilih <strong>Catat pengiriman</strong>. Lalu kembali ke persiapan dan konfirmasi penerbitan."
+    ],
+    "after": [
+      "Jika hasilnya belum jelas, pilih <strong>Periksa status pengiriman</strong> sebelum mengirim salinan lain. Server surat mungkin sudah menerimanya."
+    ]
+  },
+  "credits": {
+    "title": "Nota kredit atau batalkan faktur",
+    "text": [
+      "Faktur yang sudah terbit dikoreksi dengan nota kredit. Untuk membatalkannya, kreditkan seluruh sisa jumlahnya. Faktur asli dan semua pembayaran tetap tersimpan dalam riwayat."
+    ],
+    "steps": [
+      "Buka faktur yang sudah terbit dan pilih <strong>Tinjau nota kredit</strong>.",
+      "Isi alasannya, pilih baris yang Anda kurangi dan masukkan setiap pengurangan. Pilih <strong>Periksa fakta ini</strong>.",
+      "Pilih <strong>Siapkan dokumen bernomor</strong>, lalu unduh, kirim, dan finalisasi dengan cara yang sama seperti faktur.",
+      "Buka nota kredit yang sudah terbit dari <strong>Keuangan</strong> › <strong>Nota kredit</strong>. Pilih <strong>Alokasikan ke faktur</strong> untuk memakai kredit, atau <strong>Catat pengembalian dana yang sudah diamati</strong> untuk uang yang sudah Anda kembalikan."
+    ],
+    "after": [
+      "Menerbitkan nota kredit, menerapkannya, dan mengembalikan uang adalah langkah yang terpisah. Kredit yang belum dialokasikan tidak membayar faktur, dan catatan pengembalian dana tidak mengirim uang apa pun."
+    ]
+  },
+  "payments": {
+    "title": "Catat pembayaran dan terapkan ke faktur",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Pembayaran diterima</strong> dan pilih <strong>Catat uang diterima</strong>.",
+      "Pilih debitur asal, yaitu klien yang berutang. Jika orang lain yang membayar, masukkan siapa yang benar-benar membayar.",
+      "Masukkan jumlah, mata uang dan tanggal transaksi. Pilih <strong>Pilih bukti</strong>, ketik referensi dari mutasi bank atau kuitansi kas, lalu pilih <strong>Gunakan referensi ini</strong>.",
+      "Pilih <strong>Tinjau catatan</strong>, lalu <strong>Konfirmasi catatan</strong>.",
+      "Buka pembayaran dan pilih <strong>Alokasikan ke faktur</strong>. Pilih fakturnya, masukkan seluruh atau sebagian uang dan tanggalnya, lalu tinjau dan konfirmasi. Jika Anda tahu berapa bagian alokasi ini yang disengketakan, masukkan jumlahnya. Biarkan kolom kosong jika Anda tidak tahu."
+    ],
+    "after": [
+      "Tidak ada yang dialokasikan otomatis. Uang yang belum dialokasikan tetap tersedia, dan Anda hanya dapat menerapkannya ke faktur dengan debitur, penerbit dan mata uang yang sama.",
+      "Untuk mengoreksi alokasi, pilih <strong>Batalkan seluruh alokasi</strong>, berikan alasannya, lalu alokasikan lagi. Untuk mencatat uang yang sudah Anda kirim kembali dari jumlah yang belum dialokasikan, pilih <strong>Catat pengembalian dana yang sudah diamati</strong>.",
+      "Jika Nessie tidak dapat memastikan hasil sebuah catatan, pilih <strong>Periksa hasil asli</strong> sebelum mencoba lagi, agar tidak ada yang tercatat dua kali."
+    ]
+  },
+  "disputes": {
+    "title": "Catat dan selesaikan sengketa",
+    "steps": [
+      "Buka faktur yang sudah terbit dari <strong>Keuangan</strong> › <strong>Faktur</strong> dan pilih <strong>Catat sengketa</strong>.",
+      "Masukkan jumlah yang disengketakan per baris, tanggal berlaku, alasan, dan di mana hal itu dilaporkan, misalnya email atau panggilan.",
+      "Setelah selesai, pilih <strong>Selesaikan sengketa</strong> dan catat tanggal, alasan, dan sumbernya."
+    ]
+  },
+  "balance": {
+    "title": "Periksa saldo klien",
+    "text": [
+      "Buka klien di <strong>Klien</strong> dan pilih <strong>Keuangan</strong>.",
+      "<strong>Saldo faktur</strong> adalah jumlah yang masih terutang dari faktur yang sudah terbit. <strong>Posisi bersih</strong> mengurangkan pembayaran dan kredit yang tercatat untuk debitur yang sama dan belum Anda terapkan. Posisi bersih negatif berarti klien memiliki kredit. Setiap mata uang ditampilkan pada barisnya sendiri. Jika catatan yang diperlukan tidak semuanya tersedia, Nessie menyatakan bahwa posisi bersih tidak tersedia.",
+      "Misalnya, faktur £120 yang belum lunas dan pembayaran £50 yang belum diterapkan memberikan saldo faktur £120 dan posisi bersih £70."
+    ]
+  },
+  "schedule": {
+    "title": "Lihat apa yang jatuh tempo dan terlambat",
+    "text": [
+      "<strong>Jadwal kontraktual</strong>, di ikhtisar Keuangan dan di tampilan Keuangan klien, mengelompokkan yang terutang menurut tanggal yang disepakati pada faktur Anda. Jadwal ini memakai tanggal jatuh tempo, alokasi dan sengketa yang tercatat. Jumlah ditandai <strong>Terlambat</strong>, <strong>Disengketakan</strong> atau <strong>Tanpa tanggal jatuh tempo</strong>.",
+      "Jumlah yang tidak disengketakan dan melewati tanggal jatuh temponya dihitung sebagai terlambat jika catatan hanya memungkinkan satu cara membagi saldo antara yang disengketakan dan yang tidak. Jika ada beberapa kemungkinan pembagian, pembagiannya tetap belum terselesaikan."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draf",
+        "meaning": "Faktur yang sedang Anda tulis. Belum ada nomornya dan tidak ada yang terutang."
+      },
+      {
+        "term": "Menunggu penerbitan",
+        "meaning": "Nomornya sudah dicadangkan dan PDF sudah tetap, tetapi penerbitan belum tercatat."
+      },
+      {
+        "term": "Diterbitkan",
+        "meaning": "Keuangan sudah mencatat dokumen ini sebagai diterbitkan."
+      },
+      {
+        "term": "Belum lunas",
+        "meaning": "Sisa faktur setelah pembayaran dan kredit yang dialokasikan padanya."
+      },
+      {
+        "term": "Tersedia untuk dialokasikan atau dikembalikan",
+        "meaning": "Bagian dari pembayaran atau kredit yang belum Anda terapkan atau kembalikan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Keuangan tidak membuat tautan pembayaran atau mengirim pengingat pembayaran secara otomatis.",
+      "Saldo mencakup apa yang tercatat di Nessie. Buku yang disimpan di tempat lain dan pembayaran yang tidak dicatat siapa pun tidak termasuk.",
+      "Halaman daftar hanya satu halaman catatan, jadi jangan membacanya sebagai total.",
+      "Keuangan hanya menampilkan catatan tim yang dipilih yang boleh Anda akses. Catatan setiap badan usaha dipisahkan."
+    ]
+  }
+}

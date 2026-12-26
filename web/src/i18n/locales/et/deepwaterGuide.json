@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater uurib küsimust avalikus veebis ja kirjutab aruande allikatega. Kasuta seda siis, kui küsimus vajab rohkem lugemist kui kiire vastus vestluses. Enne uurimise algust lepid kokku, mida see peab uurima, ja aruanne salvestatakse dokumentidesse.",
+  "sections": {
+    "find": {
+      "title": "Kust seda leida",
+      "items": [
+        "Vestluses või vastuse lõimes vajuta sõnumikasti kõrval nuppu <strong>Uurimistöö DeepWateriga</strong>. Kõik, mida oled kirjutanud, saab küsimuseks ja tulemus tuleb sellesse vestlusse tagasi.",
+        "Ava <strong>Dokumendid</strong> ja vali <strong>Uurimine</strong>, et näha iga uurimust, mida näed, uusimad ees. Seal saadab <strong>Uus uurimus</strong> tulemuse sinu <assistant>isikliku assistendi</assistant> vestlusse. Kirje <strong>Uurimine</strong> ilmub siis, kui DeepWater on sinu meeskonnas sisse lülitatud.",
+        "Telefonirakendustes ava sõnumile lisatavate asjade menüü ja vali <strong>Uurimistöö DeepWateriga</strong>, või ava <strong>Dokumendid</strong> ja vali <strong>Uurimine</strong>."
+      ],
+      "after": [
+        "Meeskonna külalistel uurimise nuppu ei ole."
+      ]
+    },
+    "before": {
+      "title": "Enne alustamist",
+      "text": [
+        "DeepWater on välja lülitatud, kuni meeskonna omanik või administraator selle meeskonnale sisse lülitab. Kui see on välja lülitatud või vajab uuendamist, avaneb uurimise nupp ikka ja ütleb seda."
+      ],
+      "steps": [
+        "Ava <strong>Apps</strong> ja vali <strong>DeepWater uurimus</strong>.",
+        "Vajuta <strong>Lülita DeepWater sisse</strong>. Kui meeskonnal on juba vanem versioon, vajuta <strong>Uuenda DeepWater</strong>."
+      ],
+      "after": [
+        "Kui leht ütleb, et DeepWater pole sellel Nessie serveril seadistatud, peab serveri haldaja selle enne lõpetama. Kui Nessie ütleb, et sinu sisselogimine pole seotud, vajuta <strong>Logi uuesti sisse</strong> ja kasuta oma organisatsiooni kontot.",
+        "<strong>Lülita DeepWater välja</strong> peatab meeskonnas uurimuste alustamise ja eemaldab agentide uurimise tööriistad. Valmis aruanded jäävad dokumentidesse. Kui uurimine on veel lahti, ei saa DeepWaterit välja lülitada ega uuendada: lase sellel lõppeda või tühista see."
+      ]
+    },
+    "brief": {
+      "title": "Lepi kokku lähteülesanne",
+      "steps": [
+        "Vajuta uurimise nuppu või <strong>Uus uurimus</strong>.",
+        "Jaotises <strong>Mida soovid uurida?</strong> kirjuta oma küsimus. Jaotises <strong>Taust</strong> saad lisada, kellele aruanne on mõeldud, mida juba tead ja mida jätta välja.",
+        "Vajuta <strong>Planeeri DeepWateriga</strong>. Uurimise planeerija vastab küsimustega ja esialgse plaaniga.",
+        "Vasta vastuse kastis ja vajuta <strong>Saada</strong>, või vajuta Ctrl+Enter (Macis ⌘+Enter). <strong>Paku teistsugust lähenemist</strong> palub planeerijalt teise plaani.",
+        "Kontrolli sambaid ja seadeid ning alusta uurimist."
+      ],
+      "after": [
+        "Enne alustamist ei uurita midagi. Alustamata lähteülesanne on ainult sinu oma. Küsimus peab olema 3 kuni 20,000 tähemärki ja taust kuni 50,000. Kui sinu tekst näib sisaldavat parooli või võtit, palub Nessie selle eemaldada."
+      ]
+    },
+    "pillars": {
+      "title": "Muuda sambaid",
+      "text": [
+        "Sambad on küsimuse osad, mida uurimine katab. Iga sammas saab aruande peatükiks."
+      ],
+      "items": [
+        "Sambale klõpsates kirjuta see ümber.",
+        "Noolte abil liiguta sammast üles või alla ja risti abil eemalda see.",
+        "Vajuta <strong>Lisa sammas</strong>, et kirjutada oma. Lähteülesandes võib olla kuni 60 sammast, igaüks alla 500 tähemärgi.",
+        "Sinu muudatused saadetakse järgmise vastusega või alustamisel. Kuni siis on need märgitud <strong>Pole veel saadetud</strong> ja <strong>Võta tagasi</strong> võtab need tagasi."
+      ],
+      "after": [
+        "<strong>Võrdle uurimisplaane</strong> paneb <strong>Töötav plaan</strong> kõrvale <strong>Ühe jaotise uuring</strong> ja <strong>Alternatiivne ajavahemik</strong>. Vali üks, et seda muuta."
+      ]
+    },
+    "settings": {
+      "title": "Vali sügavus, pikkus ja keel",
+      "text": [
+        "Planeerija pakub iga seade. Seade, mida muudad, on märgitud <strong>Teie valik</strong>; <strong>Lase DeepWateril valida</strong> annab selle tagasi. Planeerija võib sinu valikut ikka muuta ja selgitab, miks."
+      ],
+      "terms": [
+        {
+          "term": "Kui põhjalik",
+          "meaning": "Kui palju uurimist tehakse: <strong>Hele</strong> (kiire ülevaade), <strong>Standardne</strong> (tasakaalustatud katvus enamikule küsimustele), <strong>Sügav</strong> (laiem lugemine ja rohkem kontrollimist) või <strong>Raske</strong> (kõige laiem uurimine)."
+        },
+        {
+          "term": "Aruande üksikasjalikkus",
+          "meaning": "Kui palju iga peatükk ütleb: <strong>Lühike</strong>, <strong>Standardne</strong>, <strong>Üksikasjalik</strong>, <strong>Ammendav</strong> või <strong>Uurimistöö</strong>. Uurimistöö lisab pikemat koostamist ja tõendite ülevaatust, seega võib see kauem võtta. Pikkus pole kindel."
+        },
+        {
+          "term": "Aruande keel",
+          "meaning": "Keel, milles aruanne kirjutatakse."
+        },
+        {
+          "term": "Allikate keel",
+          "meaning": "Jaotises <strong>Täpsemad seaded</strong>. Inglisekeelseid allikaid otsitakse alati; lisa teisi keeli, mida samuti otsida. See ei muuda aruande keelt."
+        },
+        {
+          "term": "Allikate otsing",
+          "meaning": "Jaotises <strong>Täpsemad seaded</strong>. <strong>Standardne</strong> või <strong>Premium</strong>, mis loeb iga otsingu kohta rohkem tulemusi."
+        },
+        {
+          "term": "Allikad alates",
+          "meaning": "Jaotises <strong>Täpsemad seaded</strong>. Kui värsked allikad peavad olema: <strong>Mis tahes ajal</strong> või viimane päev, nädal, kuu või aasta."
+        },
+        {
+          "term": "Kirjutamise stiil",
+          "meaning": "Jaotises <strong>Täpsemad seaded</strong>. <strong>Standardne</strong>, <strong>Teaduslik</strong>, <strong>Kirjanduslik</strong>, <strong>Nädala uudised</strong>, <strong>Lihttekst</strong>, <strong>Jutustav</strong>, <strong>Selgitav</strong> või <strong>Juhiraport</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Alusta uurimist",
+      "steps": [
+        "Jaotises <strong>Aruande vorming</strong> vali <strong>Täisaruanne</strong> või <strong>Ainult kokkuvõte</strong>. Ainult kokkuvõte ei kirjuta lõplikku aruannet.",
+        "Jäta <strong>Avalda research.deepwater.live'is</strong> välja lülitatuks, kui kõik lingiga ei tohi valmis aruannet lugeda.",
+        "Vajuta <strong>Alusta täisaruannet</strong> või <strong>Alusta kokkuvõtet</strong>."
+      ],
+      "after": [
+        "Alusta jääb kättesaamatuks, kuni planeerija vastab või lähteülesandes pole sammast; nupu all olev rida ütleb, miks. Nessie ei näita uurimise hinda. Kui sinu organisatsioonil pole piisavalt krediiti, ütleb sõnum seda."
+      ]
+    },
+    "follow": {
+      "title": "Jälgi edenemist",
+      "text": [
+        "Vestlusesse ilmub uurimise kaart, mis uueneb töö käigus, nii et võid lehe sulgeda. See näitab etappe, seni leitud allikaid ja seda, kui kaua uurimine on käinud. Vajuta <strong>Vaata lühikirjeldust</strong>, et näha, mis kokku lepiti.",
+        "Kui kokkuvõte on valmis enne täisaruannet, vajuta <strong>Ava kokkuvõte</strong>, kuni ülejäänu jätkub. Kui uurimine lõpeb, vastab Nessie kaardi all ja teavitab sind."
+      ]
+    },
+    "read": {
+      "title": "Loe aruannet ja kontrolli selle allikaid",
+      "steps": [
+        "Vajuta <strong>Ava täisaruanne dokumentides</strong>. Ainult kokkuvõtte uurimise korral ava kokkuvõte.",
+        "Arvutis hoia lõigu kohal kursorit, et näha selle allikaid aruande kõrval, ja klõpsa, et need sinna jääksid. Telefonis või kitsas aknas puuduta lõiku või viitenumbrit.",
+        "Allika aadressi avamisega kontrolli, mida see ütleb. Aruande kohal olev <strong>Otsing</strong> koos arvuga loetleb need kõik."
+      ],
+      "after": [
+        "Projekti kanalis alustatud aruanne salvestatakse selle projekti <documents>dokumentidesse</documents>. Otsesõnumis, sinu isikliku assistendi juures või jaotisest <strong>Dokumendid</strong> → <strong>Uurimine</strong> alustatud aruanne salvestatakse jaotisse <strong>Minu dokumendid</strong>."
+      ]
+    },
+    "download": {
+      "title": "Lae aruanne alla või kopeeri see",
+      "text": [
+        "Uurimise kaart, selle rida jaotises <strong>Uurimine</strong> ja tulemust teatav vastus pakuvad samu nuppe."
+      ],
+      "items": [
+        "<strong>Lae aruanne alla (.md)</strong> või <strong>Lae kokkuvõte alla (.md)</strong> salvestab teksti nii, nagu DeepWater selle kirjutas.",
+        "<strong>Lae allikad alla (.csv)</strong> salvestab allikate loendi tabelifailina.",
+        "<strong>Kopeeri markdown</strong> kopeerib aruande. Kui sinu brauser seda ei luba, näidatakse tekst valituna, et saaksid selle kopeerida.",
+        "<strong>Ava research.deepwater.live'is</strong> ilmub, kui aruande avaldasid."
+      ]
+    },
+    "retry": {
+      "title": "Kui tulemust ei salvestata või uurimine ei lõpe",
+      "items": [
+        "Kui aruanne on valmis, kuid seda ei saanud dokumentidesse salvestada, ütleb kaart põhjuse. Vajuta <strong>Proovi importi uuesti</strong>. See salvestab olemasoleva tulemuse ega korda uurimist. Seda saab teha ainult uurimist palunud inimene.",
+        "Kui uurimise luba enam ei kehti, vajuta <strong>Uus uurimus</strong> ja lepi kokku uus lühikirjeldus.",
+        "Kui uurimise juures on <strong>Ei lõppenud</strong>, vajuta <strong>Alusta uuesti</strong>, et avada uus lühikirjeldus sama küsimusega."
+      ]
+    },
+    "cancel": {
+      "title": "Uurimise tühistamine",
+      "steps": [
+        "Ava uurimine nupuga <strong>Vaata lühikirjeldust</strong> või <strong>Jätka lühikirjeldust</strong>.",
+        "Vajuta <strong>Loobu lühikirjeldusest</strong>, enne kui uurimine on alanud, või <strong>Tühista uurimine</strong>, kui see juba käib.",
+        "Kinnita nupuga <strong>Loobu</strong> või <strong>Peata uurimine</strong>."
+      ],
+      "after": [
+        "Peatamine võtab hetke ja kaart näitab <strong>Tühistatud</strong>, kui see on toimunud. Peatatud uurimist ei saa jätkata. Meeskonna omanik või administraator saab avatud uurimise tühistada ka DeepWater lehelt jaotises <strong>Apps</strong>, kui see takistab seal muudatust."
+      ]
+    },
+    "words": {
+      "title": "Mida sõnad tähendavad",
+      "terms": [
+        {
+          "term": "Lühikirjelduse kokkuleppimine",
+          "meaning": "Sina või agent ja planeerija lepite veel kokku, mida uurida."
+        },
+        {
+          "term": "Alustamine ja uurimine",
+          "meaning": "Uurimine on alanud ja käib. Töö ajal võib silt nimetada praeguse etapi, näiteks <strong>Otsimine</strong>."
+        },
+        {
+          "term": "Seadistus, Otsing, Uurimine, Kokkuvõtte koostamine, Lõpparuande koostamine",
+          "meaning": "Käiva uurimise etapid. Igaüks on ootel, pooleli, lõpetatud, ebaõnnestunud, peatatud või vahele jäetud."
+        },
+        {
+          "term": "Lõpetatud",
+          "meaning": "Tulemus on valmis."
+        },
+        {
+          "term": "Ei lõppenud",
+          "meaning": "Uurimine lõppes, kuid ei jõudnud lõpule."
+        },
+        {
+          "term": "Tühistatud",
+          "meaning": "Keegi peatas selle."
+        }
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Agent, kellele on antud DeepWater, saab lepida kokku lühikirjelduse ja alustada sinu eest uurimist. Tema uurimine jääb privaatseks inimestele, kes näevad vestlust, ja seda ei saa avaldada. Sina saad lühikirjelduse lugeda ja uurimise tühistada.",
+        "Kui uurimine on alanud, saavad vestluses olevad teised inimesed seda jälgida ainult siis, kui neil on lubatud näha seda, millest see on koostatud. Kellel luba pole, see näeb, et sisu on peidetud.",
+        "Igal meeskonnal on oma uurimised. Meeskonna vahetamine näitab selle meeskonna omi.",
+        "Aruanne kirjutatakse sellest, mida DeepWater leidis. Enne tegutsemist kontrolli allikaid."
+      ]
+    }
+  }
+}

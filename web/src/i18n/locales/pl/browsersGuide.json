@@ -11,21 +11,54 @@
       "Aby zmienić komputery, ponownie otwórz picker i wybierz inny. <strong>Clear browser choice</strong> usuwa wybór dla przyszłych wiadomości. Użyj <strong>Activity in this conversation</strong>, aby sprawdzić zadanie browser lub naciśnij <strong>Stop</strong>, gdy pracuje."
     ]
   },
+  "manage": {
+    "title": "Zarządzaj połączonymi przeglądarkami",
+    "text": [
+      "Każdy Mac albo komputer z Windows, na którym jesteś zalogowany do Nessie, i każda przeglądarka Kelpie zalogowana twoim kontem są dla ciebie wymienione. Listę widzisz tylko ty."
+    ],
+    "steps": [
+      "Otwórz <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong> › <strong>Przeglądarki</strong>. Z <strong>Choose a browser</strong> możesz też nacisnąć <strong>Manage your browsers</strong>.",
+      "W sekcji <strong>Your browsers</strong> naciśnij <strong>Rozłącz</strong> przy przeglądarce, której Nessie nie ma już używać, i potwierdź. Przestaje ona przyjmować pracę od Nessie, a praca już tam trwająca zostaje zatrzymana.",
+      "Aby znów mogła pracować, naciśnij <strong>Zezwól na połączenie</strong>. Do czasu, aż ten komputer połączy się ponownie, pokazuje się jako offline.",
+      "W sekcji <strong>Your browser activity</strong> sprawdź, co twoje przeglądarki zrobiły w zespole, w którym jesteś, i naciśnij <strong>Zatrzymaj</strong> przy pracy, która wciąż trwa."
+    ],
+    "terms": [
+      {
+        "term": "Gotowa",
+        "meaning": "Przeglądarka jest połączona i może przyjmować pracę."
+      },
+      {
+        "term": "Dostępna do otwarcia",
+        "meaning": "Komputer jest zalogowany i Nessie może w razie potrzeby otworzyć jego okno przeglądarki."
+      },
+      {
+        "term": "Wstrzymana, Wylogowana, Offline",
+        "meaning": "Przeglądarka nie może teraz przyjmować pracy. Wznów ją, zaloguj się albo otwórz aplikację na tym komputerze."
+      },
+      {
+        "term": "Odłączony",
+        "meaning": "Sam ją rozłączyłeś. Naciśnij <strong>Zezwól na połączenie</strong>, aby znów z niej korzystać."
+      }
+    ],
+    "after": [
+      "Zatrzymanie pracy nie cofa tego, co już wydarzyło się na stronie internetowej."
+    ]
+  },
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>W rozmowie.</strong> Gdy agent używa przeglądarki, na żywo pokazuje się jej obraz w prawym dolnym rogu rozmowy, nad polem wiadomości.",
       "<strong>Kolumna Przeglądarka.</strong> Naciśnij <strong>Przeglądarka</strong> na pasku po prawej stronie rozmowy z agentem. Na telefonie <strong>Przeglądarka</strong> znajduje się w nagłówku rozmowy.",
       "<strong>Twoja własna przeglądarka.</strong> Otwórz rozmowę z samym sobą i naciśnij <strong>Przeglądarka</strong>. Tutaj logujesz się na konta, których używają twoi agenci.",
-      "<strong>Kto może używać przeglądarki.</strong> Otwórz agenta, potem <strong>Dostęp</strong>, i znajdź przełącznik <strong>Przeglądarka</strong> w sekcji <strong>Przeglądarka w chmurze</strong>."
+      "<strong>Kto może używać przeglądarki.</strong> Otwórz agenta, potem <strong>Zaawansowane</strong> → <strong>Dostęp</strong> i znajdź przełącznik <strong>Przeglądarka</strong> w sekcji <strong>Przeglądarka w chmurze</strong>."
     ]
   },
   "before": {
     "title": "Przed skorzystaniem z przeglądarki w chmurze",
     "steps": [
-      "Superużytkownik całej instancji Nessie konfiguruje wspólne konto Browserbase w sekcji <strong>Superużytkownicy → Przeglądarki w chmurze</strong>. Nie potrzebujesz klucza API. Sprawdź saldo przedpłacone w sekcji <strong>Rozliczenia</strong>. Czas przeglądarki jest rozliczany za każdą rozpoczętą minutę według ceny widocznej w ustawieniach przeglądarki. Nessie pokrywa stały miesięczny abonament.",
+      "Superużytkownik instancji Nessie konfiguruje wspólne konto Browserbase w <strong>Superużytkownicy → Przeglądarki w chmurze</strong>. Nessie dostarcza to konto, więc ty go nie podłączasz i nie potrzebujesz klucza API. Sprawdź saldo przedpłacone w <strong>Kredyty i rozliczenia</strong>. Czas przeglądarki jest naliczany za każdą rozpoczętą minutę, po cenie pokazanej w ustawieniach przeglądarki. Stałą miesięczną subskrypcję opłaca Nessie.",
       "Jeśli przeglądarka informuje, że rozliczenia wymagają uwagi, wybierz <strong>Otwórz rozliczenia</strong> lub skontaktuj się z administratorem swojej organizacji.",
-      "Włącz <strong>Przeglądarkę</strong> na karcie <strong>Dostęp</strong> agenta. Agent bez niej nigdy nie otwiera przeglądarki.",
+      "Włącz <strong>Przeglądarka</strong> w sekcji agenta <strong>Zaawansowane</strong> → <strong>Dostęp</strong>, aby zezwolić na płatne przeglądanie w chmurze.",
       "Zaloguj się raz na konta, z których ma korzystać agent, tak jak opisano w <signIn>Logowania i hasła</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Jeśli kontrola wygasła, naciśnij <strong>Take control</strong> ponownie. Jeśli inne okno Twoje trzyma kontrolę, naciśnij <strong>Take control here</strong>, aby ją przenieść."
     ]
   },
+  "controls": {
+    "title": "Używaj sterowania przeglądarką",
+    "text": [
+      "Kolumna Przeglądarka pokazuje karty, z którymi przeglądarka została, i kiedy były ostatnio widziane. Naciśnij <strong>Otwórz przeglądarkę</strong>, aby je przywrócić. Aby sterować stroną, naciśnij <strong>Full screen</strong> i przejmij kontrolę. Pasek tam ma:"
+    ],
+    "items": [
+      "<strong>Wstecz</strong>, <strong>Dalej</strong> i <strong>Odśwież</strong>.",
+      "Listę kart, gdy otwarta jest więcej niż jedna.",
+      "Pole adresu. Przyjmuje tylko adresy <code>https</code>; naciśnij Enter, aby przejść.",
+      "<strong>Window size</strong>: <strong>Laptop</strong>, <strong>Komputer</strong>, <strong>Wide</strong>, <strong>Tablet</strong> albo <strong>Telefon</strong>. Jeśli przeglądarki używa ktoś inny, rozmiar może się zmienić, gdy zostaniesz w niej sam.",
+      "<strong>Home</strong>, który przechodzi na stronę główną."
+    ],
+    "after": [
+      "Nowa przeglądarka otwiera się na stronie głównej. Aby ustawić własną, otwórz <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong> › <strong>Przeglądarki</strong> i wpisz <strong>Home page</strong>. Właściciele i administratorzy organizacji ustawiają strony główne organizacji i zespołu w sekcji <strong>Połączenia firmy</strong> i mogą je zablokować. Zostaw pole puste, aby użyć poziomu wyżej."
+    ]
+  },
   "handoff": {
     "title": "Zaloguj się, gdy agent przekazuje Ci browser",
     "steps": [
@@ -85,12 +134,52 @@
       "Wybierz przycisk <strong>Hand back to</strong> z nazwą Twojego agenta. To odpowiada kartę, dzięki czemu agent może kontynuować."
     ]
   },
+  "reset": {
+    "title": "Wyloguj i zresetuj przeglądarkę",
+    "text": [
+      "Reset usuwa każde logowanie w przeglądarce i uruchamia ją od nowa, bez zapisanych kart. Nie da się usunąć jednej strony osobno."
+    ],
+    "steps": [
+      "W przypadku twojej osobistej przeglądarki albo przeglądarki zespołu otwórz swoją rozmowę z samym sobą, naciśnij <strong>Przeglądarka</strong> i wybierz <strong>Osobisty</strong> albo <strong>Zespół</strong>. W przypadku przeglądarki agenta możesz też otworzyć agenta, a potem <strong>Zaawansowane</strong> → <strong>Dostęp</strong>.",
+      "Zamknij przeglądarkę, jeśli jest otwarta.",
+      "Naciśnij <strong>Wyloguj i zresetuj</strong> i potwierdź."
+    ],
+    "items": [
+      "Tylko ty możesz zresetować swoją osobistą przeglądarkę.",
+      "Przeglądarkę zespołu może zresetować każdy, kto zalogował się w niej do strony, albo właściciel lub administrator organizacji. Reset dotyczy każdego agenta zespołu.",
+      "Reset nie wylogowuje cię z samych usług. Aby to zrobić, użyj strony bezpieczeństwa każdej usługi.",
+      "<strong>Your browser sign-ins</strong>, w sekcji <strong>Połączone konta</strong> › <strong>Przeglądarki</strong>, wymienia usługi, do których się zalogowałeś, i to, która przeglądarka trzyma każdą z nich."
+    ]
+  },
   "signIn": {
     "title": "Logowania i hasła",
     "items": [
       "<strong>Zaloguj się raz.</strong> Otwórz rozmowę z samym sobą, naciśnij <strong>Przeglądarka</strong>, wybierz <strong>Zespół</strong> i zaloguj się na konto jak zawsze. Nessie prosi cię o potwierdzenie, że logowanie jest udostępnione całemu zespołowi. Od tej chwili agenci z dostępem do przeglądarki pracują na tym koncie.",
       "<strong>Osobiste pozostaje osobiste.</strong> Wybierz <strong>Osobiste</strong> dla własnych kont. Są używane tylko w twoich prywatnych rozmowach z własnymi agentami.",
       "<strong>Hasła zostają u ludzi.</strong> Gdy strona potrzebuje hasła lub kodu, agent prosi cię o nie kartą w rozmowie. To, co wpiszesz, trafia prosto do pola na tej stronie; agent tego nie widzi i nie jest to zapisywane w rozmowie."
+    ]
+  },
+  "which": {
+    "title": "Wybierz swoją osobistą przeglądarkę, przeglądarkę zespołu albo okno prywatne",
+    "text": [
+      "W rozmowie z samym sobą naciśnij <strong>Przeglądarka</strong> i wybierz jedną, zanim naciśniesz <strong>Otwórz przeglądarkę</strong>. Na początku wybrana jest <strong>Osobisty</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Osobisty",
+        "meaning": "Twoja własna przeglądarka w tym zespole. Strony, do których się zalogujesz, pozostają zalogowane dla twojego Osobistego asystenta i twoich osobistych agentów w twoich prywatnych rozmowach, a dla nikogo innego."
+      },
+      {
+        "term": "Zespół",
+        "meaning": "Przeglądarka zespołu. Każdy agent tego zespołu może używać stron, do których się zalogujesz. Zanim przejmiesz kontrolę, Nessie pyta <strong>Udostępnić logowania całemu zespołowi?</strong> Naciśnij <strong>Share with the team</strong>, aby kontynuować."
+      },
+      {
+        "term": "Prywatna",
+        "meaning": "Okno dla strony, której nie ufasz. Nic nie jest zapisywane: ani logowania, ani karty."
+      }
+    ],
+    "after": [
+      "Gdy skończysz w przeglądarce, którą sam otworzyłeś, naciśnij <strong>Gotowe</strong>."
     ]
   },
   "words": {

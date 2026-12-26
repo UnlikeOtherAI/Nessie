@@ -3,7 +3,6 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Üleandmislink avab vestluse, kuhu taotlus saadeti.",
       "Valige oma meeskond, siis avage <strong>Admin</strong> → <strong>Agents</strong>. Kasutage <strong>Mine</strong> oma privaatse agentide jaoks, <strong>Shared</strong> meeskonna agentide jaoks, mida te näete, ja <strong>Built-in</strong> Nessie’ga kaasatud agentide jaoks.",
       "<strong>Uus agent</strong> loendi ülaosas või menüü <strong>Loo</strong> → <strong>Agent</strong> alustab uut.",
       "Valige agent loendist, et avada selle lehekülg. Kui see pakub <strong>Open conversation</strong>, kasutage seda, et rääkida sellega. Lülitage samal ekraanil <strong>Agent Store</strong>, et leida agentid, mida te võite oma meeskonda lisada.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Kolm agendi liiki",
     "items": [
-      "<strong>Sinu isiklik assistent.</strong> Igaühel on see olemas. Tema vestlus on ainult sinu oma ja seal töötab ta sinu õigustega: sinu dokumendid, sinu kontod, sinu projektid.",
+      "<strong>Sinu isiklik assistent.</strong> Igaühel on see olemas. Selle vestlus on ainult sinu oma ja seal töötab ta sinu õigustega: sinu dokumendid, sinu kontod, sinu projektid. Vaata <assistant>oma isiklikku assistenti</assistant>.",
       "<strong>Sisseehitatud agendid.</strong> Märgitud <strong>Nessie pakub</strong> ja samad igas meeskonnas. Igaühel neist on sinuga privaatne vestlus, seal töötab ta sinu õigustega ja muutub ainult siis, kui Nessiet uuendatakse.",
       "<strong>Sinu enda agendid.</strong> Need, mida sinu meeskond loob. Privaatne agent ilmub loendis <strong>Minu</strong> alla; jagatud agent alla <strong>Jagatud</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud."
   },
   "hire": {
-    "advertising": "Palka agentide poest reklaamiagent ja ava vestlus. Küsi, millistele klientidele sinu tiim sinu UnlikeOtherAI sisselogimisega ligi pääseb. Enne kampaania kohta küsimist vali klient. Enne muudatuse kinnitamist kontrolli kontot, summat ja kuupäevi. Kui tulemus on ebaselge, palu agendil enne uut katset kampaaniat kontrollida. Enne avaldamist kontrolli reklaami sisu ja tegelikku sihtimist. Amazoni puhul kontrolli ka toodet ja pakkumist. Amazonis ja Microsoftis broneeritakse perioodi summa kohapeal. Päevakulu võib keskmist ületada ja teenusepakkuja ei ole kogulimiiti kinnitanud. Pildi või video üleslaadimiseks ava kinnitatud taotluse kaudu kliendi materjalid. Küsi oma tiimi hoiatusi ja auditilogisse kantud otsuseid. Kinnitustaotluses on link platvormi ametlikele eelarvereeglitele. Kui kampaania läbivaatamise ajal muutub, palu agendil näidata praegust versiooni ja teha uus ettepanek. Palu agendil leida mustandile riik või keel, muuta kampaania andmeid või kaanepilti või uuendada kindla keele ja platvormi teksti.",
+    "advertising": "<strong>Advertising Agent</strong> haldab kampaaniaid klientidele, keda sul on AdGoes.live’is. Ta loeb sinu andmeid sinu UnlikeOtherAI sisselogimisega, nii et sa ei anna talle ühtegi tõket ega teenuse parooli, ja ta küsib sinu kinnitust enne iga muudatust.",
     "title": "Palka agent, keda Nessie pakub",
     "intro": "Nessie pakub agente, kes on tehtud ühe töö jaoks. Esimene neist on <strong>Müügidirektor</strong>: ta otsib ettevõttele tööd ja aitab selle võita, järgides Nessie müügimeetodit. Palkamisel lisatakse ta sinu meeskonda jagatud agendina, kelle omanik oled sina. Tema juhiseid, mudelit ja tööriistu muudad nii nagu iga enda loodud agendi omi.",
     "steps": [
@@ -93,7 +92,31 @@
         "Igaühel neist on jaotises <strong>Alustamine</strong> oma lüliti sellele, kes tohib selle anda või ära võtta."
       ],
       "note": "Müügidirektor ei küsi midagi sellest."
-    }
+    },
+    "advertisingSteps": [
+      "Ava <strong>Admin</strong> → <strong>Agent Store</strong>. Kaardil <strong>Advertising Agent</strong> vajuta <strong>Palka</strong> ja ava siis tema vestlus.",
+      "Küsi, millistele klientidele su meeskond ligi pääseb. Vali üks, enne kui küsid kampaania kohta.",
+      "Alusta küsimuse või mustandiga, näiteks selle kliendi kampaaniad ja nende tulemuslikkus.",
+      "Kui ta pakub muudatust, loe kaart. Kontrolli klienti ja täpset muudatust. Kui muudatus võib raha kulutada, kontrolli reklaamikontot, päevaeelarvet, valuutat ja ajavööndit.",
+      "Vajuta <strong>Kinnita</strong>, et lubada see üks muudatus, või <strong>Tühista</strong>, et seda keelata. Iga muudatus vajab oma kinnitust.",
+      "Kui tulemus on ebaselge või aegub, palu agendil kampaania kontrollida enne, kui proovid uuesti."
+    ],
+    "advertisingTermsIntro": "Mida kinnituskaart näitab:",
+    "advertisingTerms": [
+      "<strong>Klient</strong> ja <strong>Reklaamikonto</strong>: kelle kampaania see on ja milline konto maksab.",
+      "<strong>Päevaeelarve</strong> ja <strong>Maksimum kogu kestuse jooksul</strong>: päevane summa ja, kui teenusepakkujal on selline, kõige rohkem, mida see võib kulutada.",
+      "<strong>Ajavöönd</strong>, <strong>Algus</strong>, <strong>Lõpp</strong> või <strong>Edastuskuupäevad (kaasa arvatud)</strong>: millal see töötab, reklaamikonto ajagraafiku ajavööndis. <strong>Lõpp (välja arvatud)</strong> tähendab, et edastus peatub sel hetkel.",
+      "<strong>Kohalik broneering</strong>: summa, mille Nessie hoiab kogu graafiku jaoks, kui teenusepakkuja seab keskmise päevaeelarve, nagu Amazon ja Microsoft teevad. See ei ole kogu kestuse piirang ja päevane kulu võib ületada keskmise.",
+      "<strong>Ülevaatamiseks mõeldud loovtöö</strong> ja <strong>Tegelik sihtimine</strong>: salvestatud reklaam ja sihtrühm, mida kontrollida enne peatatud reklaami käivitamist. Amazonil kontrolli ka kirjet ja pakkumist.",
+      "<strong>Teenusepakkuja eelarvetingimused</strong>: teenusepakkuja enda reeglid koos lingiga tema ametlikule eelarvepoliitikale."
+    ],
+    "advertisingNotes": [
+      "Pildi või video üleslaadimiseks kasuta kinnitatud taotlusel nuppu <strong>Ava kliendi failid</strong>. Reklaamikonto ühendamiseks kasuta selle kaardil nuppu <strong>Jätka teenusepakkujaga</strong>.",
+      "Võid küsida oma meeskonna teavitusi ja auditi otsuseid ilma klienti valimata. Teavituse kinnitamiseks kinnitad selle kaardil.",
+      "Kui kampaania muutub sel ajal, kui sa seda vaatad, palu agendil näidata praegust versiooni ja pakkuda muudatus uuesti.",
+      "Ta saab leida mustandi riike ja keeli, muuta kampaania andmeid või kaanepilti ning uuendada salvestatud teksti ühe keele ja platvormi jaoks.",
+      "Üksikute toimingute sisse- ja väljalülitamiseks ava palgatud agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> → <strong>Tööriistad ja rakendused</strong> ning kasuta jaotist <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Leida ja jagada koopiaid Agent Store’is",
@@ -131,7 +154,7 @@
       "<strong>Ülesanded</strong> — taaskasutatavad kontrollnimekirjad, mida ta läbi töötab, kui ülesanded on sisse lülitatud.",
       "<strong>Alamagendid</strong> — agendid, kellele ta saab tööd üle anda.",
       "<strong>Päästikud</strong> — kõik, mis teda iseseisvalt äratab: ajastused, sündmused, veebikonksud ja käsitsi käivitused. Vaata <automations>päästikud ja automaatika</automations>.",
-      "<strong>Täpsemalt</strong> — mida avad harva: tema <strong>Dokumendid</strong>, tema <strong>Mälestused</strong>, tema <strong>Ligipääs</strong> (mida ta tohib kasutada ja kes teda kasutada tohib) ja tema <strong>Tegevus</strong> (vestlused ja ebaõnnestunud käitused), seejärel ülesannete lüliti ja kustutamine."
+      "<strong>Täpsemalt</strong>: see, mida avad harva, tema <strong>Dokumendid</strong>, tema <strong>Mälestused</strong>, tema <strong>Juurdepääs</strong> (mida ta tohib kasutada ja kes tohib teda kasutada) ning tema <strong>Tegevus</strong> (<strong>Vestlused</strong>, <strong>Ebaõnnestunud ülesanded</strong> ja <strong>Alustatud abilised</strong>), seejärel ülesannete lüliti ja kustutamine."
     ],
     "header": "Lehe ülaosas on otse vesteldavate agentide puhul saadaval <strong>Open conversation</strong>. Kui näed jagatud agenti, kuid ei saa seda muuta, kasuta enda koopia loomiseks valikut <strong>Create a copy you own</strong>. Nime all näed igal vahekaardil, mida agent teeb ja kes seda haldab. Töö ajal kuvatakse <strong>Stop</strong>.",
     "figureAlt": "Agendi leht vahekaardil Teave, rida vahekaartidest Teave kuni Täpsemalt",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>. Vestluses õpitud eelistused jäävad mällu. Agendi püsijuhiseid saad muuta siin.",
       "Juhised võivad olla nii pikad, kui töö nõuab: agent loeb need alati täielikult läbi. Kui need on pikad, märgib <strong>Teave</strong> seda, sest lühemad juhised jätavad tööle endale rohkem ruumi.",
-      "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
+      "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: jaotises <strong>Kuidas agent sinuga räägib</strong> vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda sõnastust. Tema töölaad on hoitud failis <code>personality.md</code>. Kõnedes kasutatav hääl määratakse jaotises <strong>Mudel</strong>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
       "Kui <strong>About</strong> näitab <strong>Restore required instructions</strong>, arhiveeris keegi faili, mida agent vajab. Agendi haldaja saab valida <strong>Restore required file</strong>, et taastada fail koos salvestatud ajalooga.",
       "Kui vahekaardil <strong>Teave</strong> on uuem mustand, vali selle ülevaatamiseks <strong>Ava mustand</strong>. Vali <strong>Kasuta mustandit v…</strong> või <strong>Säilita praegune versioon</strong> ja kinnita valik. Mõlemad versioonid jäävad ajalukku. Versiooni valimiseks peab teil olema õigus agenti muuta ja faili kõiki versioone lugeda.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Tema hääl telefonis",
-    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefonihääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse Klientides; vaata <crm>telefoninumbrid ja kliendikanalid</crm>. Külalise kõnele vastates tervitab agent helistajat oma privaatseid juhiseid kasutamata."
+    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefoni hääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. See on eraldi jaotisest <strong>Hääl</strong>, mis asub samuti jaotises <strong>Rohkem valikuid</strong> ja on hääl kõnedele, mida teed rakendusest. Meeskonna telefoninumbrid seadistatakse ise Klientides; vaata <crm>telefoninumbreid ja klientide kanaleid</crm>. Külaliskõnedes tervitab agent helistajat, kasutamata oma privaatseid juhiseid."
   },
   "model": {
     "title": "Vali tema mudel",
@@ -223,14 +246,15 @@
       "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
       "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase vahemikust <strong>Madal</strong> kuni <strong>Ülim</strong>. Iga tase näitab mudelit, millel see töötab, ja umbkaudu, mitu vastust või pikemat ülesannet teatud arvu krediitidega saab; kõrgem tase maksab sama töö eest rohkem. Tase, mida sa ei tohi valida, on hall ja ütleb, miks; vaata <levelAccess>Kes saab taset valida</levelAccess>.",
       "Jaotises <strong>Mõtlemine</strong> jäta <strong>Standardne</strong>, või vali <strong>Kiire</strong> kiiremate vastuste või <strong>Sügav</strong> hoolikamate jaoks; vaata <thinking>Mõtlemine</thinking>.",
-      "Ava <strong>Rohkem valikuid</strong>, et käitada agenti hoopis ühel oma mudelitest, seadistada oma mudelil <strong>Pingutus</strong> (kui palju mudel mõtleb) ja <strong>Töökonteksti</strong> jaoks, mis võib lasta agendil ise otsustada, mida pikkades ülesannetes meeles pidada."
+      "Ava <strong>Rohkem valikuid</strong>, et seada <strong>Töökontekst</strong> ja kõne <strong>Hääl</strong>. Ühe oma mudeli puhul näitab see ka <strong>Mõtlemist</strong>, mis määrab, kui palju see mudel mõtleb."
     ],
     "notes": [
       "Sa valid taseme, mitte kunagi mudelit nime järgi. Nessiet käitavad inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutab sinu agent uut mudelit alates oma järgmisest käitusest.",
-      "Claude võib arutleda ka madalaima pingutuse taseme juures.",
+      "Oma mudeli puhul lülitab <strong>Väljas</strong> mõtlemise välja ainult seal, kus mudel seda lubab. Mõned mudelid mõtlevad siiski natuke, oma madalaimal seadistusel.",
       "Taseme taga oleva mudeli valik sõltub ka sellest, kus sinu meeskonna mudelid töötavad; vaata <residency>Kus mudelid töötavad</residency>. Kui sinu meeskond töötab ühes piirkonnas, ütleb taseme all olev rida seda, näiteks „Töödeldakse Euroopa Liidus.“",
       "Agendi käivitamiseks mudelil, mille eest sa juba maksad, ühenda see jaotises <strong>Ühendatud kontod</strong>. Agent võib töötada ka mudelil oma arvutis; vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Kui sinu meeskonna mudelitele ei ole seadistatud kohta, kus need saavad töötada, ütleb mudeli väli seda ja nimetab koha. Vali üks oma mudelitest või palu omanikul või administraatoril valida teine koht.",
+      "Kui mudel enam ei vasta, saab agendi omanik ühe teavituse ja agendi vahekaart <strong>Teave</strong> näitab seda. Kui mudel jälle töötab, jätkab agent ise; kui sa ei soovi oodata, vali teine mudel.",
       "Mudeli käitamiseks, mida majutad ise, Ollama või muu mudeliserveriga oma arvutis või kohtvõrgus, vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>. Kohalikud mudelid ei lange kunagi tagasi pilvepakkujale."
     ],
     "thinking": {
@@ -246,7 +270,7 @@
         "Nessiet käitavad inimesed otsustavad, mida Standardne ja Sügav igal tasemel tähendavad. Sinu valik säilitab oma tähenduse, kui viid agendi teisele tasemele.",
         "Kui tase lõpetab agendi valiku pakkumise, kasutab agent Standardset ja mudeli väli ütleb seda.",
         "Kiire või Sügav kuvatakse taseme kõrval agendi vahekaardil <strong>Teave</strong> ja kanali agendi paneelil, näiteks <strong>Kõrge · sügav mõtlemine</strong>. Standardne ei lisa midagi.",
-        "Sinu enda mudeli puhul mõtlemise juhtnuppu ei ole: <strong>Rohkem valikuid</strong> säilitab <strong>Pingutuse</strong> pakkuja enda skaalal."
+        "Ühe oma mudeli puhul asendatakse taseme <strong>Mõtlemise</strong> valikud: <strong>Rohkem valikuid</strong> näitab <strong>Mõtlemist</strong> teenusepakkuja enda skaalal, <strong>Väljast</strong> kuni <strong>Ülimani</strong>."
       ]
     },
     "residency": {
@@ -321,6 +345,22 @@
         "Ainult arvuti omanik saab selle valida oma agentidele.",
         "Programm ei käivita ise tööriistu. Ta pakub need välja ja Nessie käivitab need agendi enda õigustega, nagu iga muu mudeli puhul.",
         "Sinult ei küsita kontekstiakent: programm haldab seda ise."
+      ]
+    },
+    "workingContext": {
+      "title": "Töökontekst",
+      "text": [
+        "Jaotises <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> otsustab <strong>Töökontekst</strong>, kuidas agent käsitleb seda, mida tuleb ülesande ajal meeles pidada. See ei piira seda, kui palju ülesanne tohib kulutada."
+      ],
+      "terms": [
+        {
+          "term": "Standardne",
+          "meaning": "Tavaline viis. Iga agent algab siit."
+        },
+        {
+          "term": "Agent haldab",
+          "meaning": "Agent otsustab, mida töö käigus hoida, lühendada või uuesti tuua. See võib aidata pikkade ülesannetega. Maksumus ja kvaliteet sõltuvad mudelist."
+        }
       ]
     }
   },
@@ -397,7 +437,7 @@
       "<strong>Privaatne</strong> / <strong>Jagatud</strong> — kes näeb agenti ja kasutab teda.",
       "<strong>Sinu omanduses</strong> / <strong>Meeskonna omanduses</strong> — kes teda muuta saab.",
       "<strong>Abiline</strong> — ajutine agent, mille teine agent alustas osa oma tööst jaoks.",
-      "<strong>Vajab tähelepanu</strong> — vahekaardil Teave: midagi takistab agenti töötamast nii, nagu peaks, näiteks mudel, mida enam ei pakuta, või päästik, mis on peatunud. See viib parandusele."
+      "<strong>Vajab tähelepanu</strong>: jaotises Teave takistab midagi agendi tööd nõuetekohaselt, näiteks mudel, mida enam ei pakuta, või päästik, mis peatus. See viib parandusele; vaata <attention>Paranda, mida Vajab tähelepanu näitab</attention>."
     ]
   },
   "good": {
@@ -408,6 +448,177 @@
       "Iga e-kiri, mille agent kirjutab, ootab, kuni inimene vajutab <strong>Saada</strong>.",
       "Agentidega rääkimise, nende töö suunamise ja nende küsimustele vastamise kohta vaata <conversations>agendiga töötamist</conversations>.",
       "Ühendatud rakendus, nagu ChatGPT või Claude, saab sinu eest agenti muuta, kui lubad <strong>Loo ja muuda agente</strong>; vaata <connectAgents>Muuda agenti ühendatud rakendusest</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Jälgi tema Klientide kanaleid",
+    "text": [
+      "Agendi lehel <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> loetleb <strong>Klientide kanalid</strong> kõik kliendikanalid, millega ta töötab. Vajuta kanalit, et avada selle leht, kus muudetakse tema rolli ja juhiseid."
+    ],
+    "items": [
+      "<strong>See kanal on lahti ühendatud.</strong> Vajuta <strong>Ava kanal</strong> ja ühenda uuesti.",
+      "<strong>See kanal saab praegu ainult sõnumeid lugeda.</strong> Agent ei saa sinna vastuseid saata, enne kui see on kanali leheküljel parandatud.",
+      "<strong>Selle agendi ligipääs sellel kanalil tuleb uuendada.</strong> Vajuta <strong>Ava kanal</strong> ja uuenda tema rolli.",
+      "Veebisaidi vestluse rida näitab ka kaustu, millest ta vastab, tänaseid automaatvastuseid ja seda, kas need on peatatud.",
+      "Agendi panemiseks teisele kanalile vajuta <strong>Lisa teisele kanalile</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Lase kogu meeskonnal jagatud agendiga üks-ühele vestelda",
+    "text": [
+      "Liige kohtub jagatud agendiga tavaliselt kanalis. Organisatsiooni omanik või administraator saab anda ka igale meeskonnaliikmele privaatse vestluse temaga."
+    ],
+    "steps": [
+      "Ava agendi <strong>Täpsemalt</strong> sakk, vali <strong>Juurdepääs</strong> ja leia <strong>Kellel on õigus seda kasutada</strong>.",
+      "Lülita sisse <strong>Meeskonna liikmed saavad temaga üks-ühele vestelda</strong>."
+    ],
+    "after": [
+      "Igaüks saab oma vestluse ning agent töötab seal selle inimese nähtava põhjal. Meeskonnas keegi teine seda vestlust ei näe.",
+      "Lüliti on mõeldud sinu meeskonna tehtud jagatud agendile. Sisseehitatud agentidele ega alamagentidele seda ei pakuta. Agendi panek vestlusse mitme inimesega nõuab endiselt organisatsiooni omanikku või administraatorit.",
+      "Kui see on väljas, saavad sellist vestlust alustada ainult agendi omanik ning organisatsiooni omanikud ja administraatorid. Järelevalve all olev liige saab ikka kasutada ainult neid agente, mida tema administraatorid lubavad."
+    ]
+  },
+  "needsAttention": {
+    "title": "Paranda, mida Vajab tähelepanu näitab",
+    "text": [
+      "Vahekaart <strong>Teave</strong> näitab loendit <strong>Vajab tähelepanu</strong>, kui midagi takistab agendi tööd nõuetekohaselt. Igal real on link kohta, kus seda parandad."
+    ],
+    "terms": [
+      {
+        "term": "Tema mudel ei ole enam saadaval, seega ta ei saa uut tööd alustada.",
+        "meaning": "Vajuta <strong>Vali muu mudel</strong> ja vali tase või mudel jaotises <strong>Mudel</strong>."
+      },
+      {
+        "term": "Tema e-posti aadress on peatatud",
+        "meaning": "Põhjus järgneb, kui see on olemas. Vajuta <strong>Ava selle e-posti seaded</strong>."
+      },
+      {
+        "term": "Päästik on lakanud töötamast.",
+        "meaning": "Seda näevad organisatsiooni omanikud ja administraatorid; kui neid on mitu, on näidatud arv. Vajuta <strong>Ava päästikud</strong>, paranda põhjus ja vaata <automations>päästikuid ja automaatikat</automations>."
+      },
+      {
+        "term": "Ülesanne, mille ta algatas ise, ebaõnnestus.",
+        "meaning": "Vajuta <strong>Vaata, mis läks valesti</strong>. See avab <strong>Tegevuse</strong>, mis ütleb, miks."
+      }
+    ],
+    "after": [
+      "Kui agent ei ole ühessegi kanalis, mida näed, kuvatakse see jaotises <strong>Kus ta töötab</strong>. Lisa ta kanalist."
+    ]
+  },
+  "memoryService": {
+    "title": "Ühenda mälu teenus ja kontrolli seda",
+    "text": [
+      "Õpitud mälestusi hoiab eraldi mälu teenus, mille ühendab see, kes sinu Nessiet haldab. Rakenduses pole sinul midagi seadistada ja lehel <strong>Mälestused</strong> ei öelda, kas teenus on ühendatud."
+    ],
+    "steps": [
+      "Ava <strong>Apps</strong>, vali <strong>Verified by Nessie</strong> ja vali <strong>Mälu</strong>.",
+      "Jaotises <strong>Ühendus</strong> vajuta <strong>Kontrolli ühendust</strong>. Nessie proovib sinu nimel ühe lugemise ja ühe salvestamise ega kirjuta ühtegi mälestust.",
+      "Loe tulemusread <strong>Mälestuste lugemine</strong> ja <strong>Mälestuste salvestamine</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Töötab",
+        "meaning": "See osa on ühendatud."
+      },
+      {
+        "term": "Pole sellel Nessiel seadistatud",
+        "meaning": "Inimesed, kes seda haldavad, ei ole mälu teenust ühendanud."
+      },
+      {
+        "term": "Vajab sinu UnlikeOtherAI sisselogimist sellesse meeskonda",
+        "meaning": "Logi sellesse meeskonda sisse UnlikeOtherAI kaudu ja kontrolli uuesti."
+      },
+      {
+        "term": "Pole sellega seotud sellel Nessiel: mälu teenus on välja lülitatud või hoiab teistsugust saladust",
+        "meaning": "Küsi neilt, kes sinu Nessiet haldavad."
+      },
+      {
+        "term": "Mälu teenus keeldus sellest",
+        "meaning": "Küsi neilt, kes sinu Nessiet haldavad."
+      },
+      {
+        "term": "Mälu teenus ei vastanud; proovi varsti uuesti",
+        "meaning": "Oota veidi ja kontrolli uuesti."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Loe agendi e-kirju",
+    "text": [
+      "Ava agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> → <strong>E-post</strong> ja vajuta <strong>Ava postkast</strong>. Siin saad e-kirju lugeda, aga mitte kirjutada. Tema aadress on üleval."
+    ],
+    "items": [
+      "<strong>Postkast</strong>, <strong>Saadetud</strong>, <strong>Karantiin</strong> ja <strong>Rämpspost</strong> näitavad erinevaid kirju.",
+      "Jaotistes <strong>Postkast</strong> ja <strong>Saadetud</strong> kasuta <strong>Otsi e-kirju</strong>, seejärel vajuta <strong>Search</strong>. Tulemust vajutades avaneb selle vestlus sõnumi juurest.",
+      "Kui haldad agenti, on igal saabunud kirjal nupud: postkastis <strong>Märgi rämpspostiks</strong> või <strong>Blokeeri saatja</strong>, karantiinis <strong>Vabasta postkasti</strong>, <strong>Märgi rämpspostiks</strong> või <strong>Blokeeri saatja</strong> ning rämpspostis <strong>Taasta postkasti</strong> või <strong>Blokeeri saatja</strong>. Kirja taastamine lubab ka selle saatja.",
+      "Kiri jaotises <strong>Rämpspost</strong> või <strong>Karantiin</strong> kustutatakse seitse päeva pärast sinna saabumist. Kinnipeetud sõnum näitab kuupäeva.",
+      "Kui lehel öeldakse, et sa ei saa agendi e-posti lugeda, vajuta <strong>Ava Juurdepääs</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Miks sõnum kinni peeti",
+    "items": [
+      "<strong>Postiteenus leidis selles sõnumis pahavara.</strong>",
+      "<strong>Saatja domeen ei kinnitanud, et selle saatis tema.</strong>",
+      "<strong>Postiteenus märkis selle rämpspostiks.</strong>",
+      "<strong>Keegi märkis selle rämpspostiks.</strong>",
+      "<strong>Saatja ei ole selles meeskonnas ega lubatud loendis.</strong>",
+      "<strong>Saatja aadressi ei õnnestunud kontrollida.</strong>",
+      "<strong>Saatja on blokeeritud.</strong>",
+      "<strong>Viimase tunni jooksul saabus liiga palju sõnumeid.</strong>",
+      "<strong>Jev leidis teksti, mis üritab agenti juhendada või üle võtta.</strong>",
+      "<strong>Liiga pikk, et Jev saaks kontrollida. Vabasta see ainult siis, kui usaldad seda.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Tee läbi agendi ülesanded",
+    "text": [
+      "Ülesanne on kontrollnimekiri, mille agent läbib ühe sammu kaupa. Mall on kontrollnimekiri, mille hoiad alles ja käivitad uuesti ja uuesti.",
+      "Ava agendi sakk <strong>Ülesanded</strong>. Kui ülesanded on välja lülitatud, näitab sakk lülitit <strong>Luba selle agendi ülesanded</strong>. See on ka sakil <strong>Täpsemalt</strong>. Selle sisse- ja väljalülitamiseks on vaja organisatsiooni omanikku või administraatorit."
+    ],
+    "steps": [
+      "Vajuta <strong>Uus ülesanne</strong>. Lülita sisse <strong>Salvesta mallina</strong>, et teha selle asemel mall.",
+      "Kus <strong>Nähtavus</strong> on pakutud, vali <strong>Ainult sina</strong> või <strong>Jagatud meeskonnaga</strong>.",
+      "Anna sellele pealkiri või mallile nimi ja kirjeldus.",
+      "Jaotises <strong>Järjestatud sammud</strong> anna igale sammule <strong>Pealkiri</strong> ja <strong>Juhised</strong>. Rohkemate lisamiseks kasuta <strong>Lisa samm</strong> ning järjekorra muutmiseks nooli.",
+      "Vajuta <strong>Loo ülesanne</strong> või <strong>Loo mall</strong>. See ilmub loendisse oma olekuga ja edenemisega."
+    ],
+    "after": [
+      "Kõik, kes agenti näevad, saavad jagatud ülesande samme lugeda, seega hoia salasõnad ja võtmed sellest väljas."
+    ]
+  },
+  "todoRun": {
+    "title": "Käivita ülesanne ja jälgi seda",
+    "steps": [
+      "Vajuta loendis ülesannet, et see avada.",
+      "Vali <strong>Kanal, kus käivitada</strong> ja vajuta <strong>Käivita kohe</strong>. Agent peab olema selles kanalis; privaatne ülesanne käivitub ainult sinu enda vestluses temaga.",
+      "Jälgi samme. Igaüks on <strong>Ootel</strong>, <strong>Töös</strong>, <strong>Valmis</strong>, <strong>Ebaõnnestus</strong> või <strong>Vahele jäetud</strong>. Sammu olekut saad ise määrata, kui oled ülesande loonud, agendi omanik või organisatsiooni omanik või administraator.",
+      "Vajuta <strong>Ava lõim</strong>, et lugeda vestlust, või <strong>Tühista ülesanne</strong>, et see peatada."
+    ],
+    "after": [
+      "Ülesanne on <strong>Open</strong>, <strong>Töös</strong>, <strong>Valmis</strong> või <strong>Cancelled</strong>. Avatud ülesandel <strong>Tee mall</strong> salvestab selle sammud järgmiseks korraks."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Kasuta mallit ja korda seda",
+    "items": [
+      "<strong>Loo mallist ülesanne</strong> alustab uut ülesannet <strong>Aktiivsest</strong> mallist. Mall võib olla ka <strong>Mustand</strong> või <strong>Arhiveeritud</strong>.",
+      "<strong>Muuda</strong> muudab malli. See salvestub, kui kirjutad. <strong>Arhiveeri</strong> eemaldab malli kasutusest.",
+      "<strong>Korda ajastatult</strong> käivitab malli iga nii mitme tunni järel. Vali <strong>Kanal</strong> ja <strong>Iga (tundides)</strong>, seejärel vajuta <strong>Loo ajastus</strong>. Seda saavad teha organisatsiooni omanikud ja administraatorid.",
+      "Jagatud malle saavad hallata ainult organisatsiooni omanikud ja administraatorid. Sinu privaatsed mallid on sinu muuta.",
+      "Agent võib pakkuda jagatud malli. See näitab <strong>agendi pakutud</strong> ja <strong>ootab kinnitust</strong>, kuni administraator vastab vestluse kaardile. Mall, mille ta pakub sinu privaatseks tööks, on kohe kasutatav."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agendid telefonirakendustes",
+    "text": [
+      "iPhone’i, iPad’i ja Androidi rakendustel on agentide jaoks oma ekraanid. Ava <strong>Admin</strong>, kas alumisest ribast või jaotisest <strong>Rohkem</strong>, seejärel <strong>Agendid</strong>."
+    ],
+    "items": [
+      "Kasuta nuppe <strong>Minu</strong>, <strong>Jagatud</strong> ja <strong>Sisseehitatud</strong> ning lisamiseks <strong>Uus agent</strong>. <strong>Agent Store</strong> on sakk <strong>Agendid</strong> kõrval.",
+      "Agendi lehel on samad sakid mis veebis. <strong>Dokumendid</strong>, <strong>Mälestused</strong>, <strong>Juurdepääs</strong> ja <strong>Tegevus</strong> on read jaotises <strong>Täpsemalt</strong>.",
+      "Abi agendi muutmisel on rida <strong>Disainiassistent</strong> tema nime all, mitte nupp pealkirjaribal.",
+      "Seal on ka <strong>Avalda Agent Store’is</strong>, e-posti postkast ja <strong>Ava vestlus</strong>."
     ]
   }
 }

@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Jak dát agentovi nástroj",
-      "projection": "Připojení serveru nepředává jeho nástroje nikomu. Když se instance nainstaluje, Nessie ji prozkoumá a promítne každý nástroj, který nabízí, do registru nástrojů; to je to, co administrace zobrazuje na <code>/admin/advanced/tools</code> — vestavěné nástroje, nástroje MCP, nástroje balíků a nástroje počítačů v jednom seznamu, každý se svým zdrojem a stavem.",
+      "projection": "Připojení serveru nepředá jeho nástroje nikomu. Když se instance nainstaluje, Nessie ji prověří a každý nástroj, který nabízí, promítne do registru nástrojů. Vlastníci a správci ho najdou v části <strong>Správa</strong>, <strong>Pokročilé</strong>, <strong>Registr nástrojů</strong>: vestavěné nástroje, nástroje MCP, nástroje balíčků a nástroje počítače v jednom seznamu, každý se zdrojem a stavem.",
       "status": "Promítnutý nástroj má jeden ze tří stavů: <code>active</code>, <code>pending_review</code> nebo <code>disabled</code>. Nástroje ze sdílené instalace přicházejí jako <code>pending_review</code> a musí být na té stránce schváleny, než je agent uvidí; nástroje z vaší vlastní instalace v rozsahu <code>user</code> jsou aktivní hned, protože jediný vystavený člověk jste vy. Kontrola se opakuje, není to jednorázový obřad: pokud pozdější prozkoumání zjistí, že popis nebo schéma nástroje se změnily, vrátí se do <code>pending_review</code> a přestane se nabízet, dokud se změna někdo nepodívá.",
       "whoMayCall": "Který agent smí aktivní nástroj volat, se rozhoduje dvěma způsoby:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Jinak je nástroj ve výchozím stavu zapnutý pro agenty v dosahu jeho rozsahu a jednotliví agenti se vypínají v detailním panelu nástroje."
       ],
       "grants": "Grant jmenuje přesně jednoho principála — roli, nebo agenta, nikdy obojí — a odmítnutí má přednost před povolením. U připojení v rozsahu <code>user</code> se otázka vůbec nevyskytuje: každý agent, se kterým daná osoba mluví, ho může použít, a jediná věc, která mu to odepře, je výslovné vypnutí.",
-      "wrongPlace": "Jedna věc se snadno hledá na špatném místě: <code>/settings/accounts</code> v administraci jsou <em>připojené účty</em> — Slack, schránky, předplatná modelů a odkazy OAuth na Linear, Jiru, GitHub a Trello, které podporují externí nástěnky. Konektory MCP jsou na <code>/admin/apps</code> a nástroje, které vytvářejí, jsou na <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Konektory se často hledají na špatném místě. <strong>Připojené účty</strong> v nastavení obsahují Slack, poštovní schránky, předplatná modelů a přihlášení do Linear, Jira, GitHubu a Trella, na kterých stojí externí nástěnky. Konektory MCP jsou v části <strong>Aplikace</strong> a nástroje, které vytvářejí, jsou v <strong>Registru nástrojů</strong>."
     },
     "approvals": {
       "heading": "Schvalovací brány u volání nástrojů",
@@ -79,9 +79,8 @@
       "intro": "Existují dvě odlišné brány a nastavují se jinak.",
       "items": [
         "<strong>Strukturální brány</strong> jsou vlastností některých vestavěných nástrojů a nejsou nastavitelné. Odesílání pošty ze schránky agenta nebo z připojené schránky, odesílání konceptu z Gmailu, odpojení poštovního účtu, vytvoření, změna nebo zrušení události v kalendáři a akce v prohlížeči, která by psala na web, na kterém prohlížeč není přihlášen, jsou všechny takto bránou. Mají 24hodinové okno na odpověď místo obvyklých 30 minut.",
-        "<strong>Brány politiky</strong> pocházejí z pravidel politiky na dvojici <code>tool</code>/<code>invoke</code>. Pravidlo, které volání povoluje, může nést <code>requiresApproval</code>, a bez ověřeného schválení vrací vyhodnocení <code>APPROVAL_REQUIRED</code> místo spuštění. Pravidla se vyhodnocují nejdřív odmítnutím a řadí se podle rozsahu."
-      ],
-      "gap": "Která obrazovka administrace vytváří pravidlo politiky <code>requiresApproval</code> pro nástroj — datový model i vynucování jsou na místě, ale nepodařilo se nám ověřit obrazovku, která takové pravidlo zapisuje."
+        "<strong>Brány politiky</strong> vznikají z pravidel politiky pro dvojici <code>tool</code>/<code>invoke</code>. Pravidlo, které volání povolí, může mít <code>requiresApproval</code>. Bez ověřeného schválení pak vyhodnocení vrátí <code>APPROVAL_REQUIRED</code> a volání neproběhne. Pravidla se vyhodnocují nejdřív zamítavá a řadí se podle rozsahu. Žádná obrazovka v Nessie toto nastavení nezapisuje: takové pravidlo přidá provozovatel platformy přes API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Otevřete <strong>Apps</strong> a zvolte <strong>Ověřeno týmem Nessie</strong>. V části <strong>Všechny aplikace, které Nessie podporuje</strong> vyhledáte každou službu, kterou Nessie připojuje; <strong>Načíst další</strong> zobrazí zbytek seznamu. <strong>Vytvořila Nessie</strong> označuje aplikaci, kterou Nessie provozuje sama, <strong>Součást Nessie</strong> jeden z vlastních konektorů Nessie a <strong>Zkontrolováno Nessie</strong> vlastní konektor dodavatele: Nessie ověřila, že ho dodavatel zveřejňuje a jak se přihlásíte, ale se skutečným účtem ho nevyzkoušela.",
       "audience": "Při připojování aplikace vyberte, kdo může účet používat. Volba Vlastní umožňuje přidat lidi, projekty nebo všechny projekty. Přístup můžete později upravit na kartě Účty dané aplikace.",
       "accounts": "Každá aplikace může mít tolik připojených účtů, kolik potřebujete, a to i pro stejné publikum. Při připojení zadejte volitelné označení účtu — například Testovací nebo Živý — nebo jej později upravte přes Upravit publikum. U služeb Odoo, Google Analytics, Stripe a Fermentea má každý účet v části <strong>Účty</strong> navíc přepínač <strong>Základní nástroje</strong> a <strong>Všechny nástroje</strong>: první dává agentům běžné nástroje a druhý přidává každou operaci, kterou služba dokumentuje.",
-      "required": "Každý člen si ke každé povinné aplikaci připojí vlastní účet. Správce týmu může aplikaci nastavit jako povinnou pro tým. Správce organizace ji může vyžadovat také v celé organizaci nebo v projektu. Po přihlášení nebo obnovení stránky klikněte u každé povinné aplikace na Připojit. Nižší číslo priority řadí aplikaci výše."
+      "required": "Každý člen si připojí osobní účet ke každé povinné aplikaci. Správci týmu mohou aplikaci u týmu vyžadovat. Správci organizace ji mohou vyžadovat také pro organizaci nebo projekt. Při přihlášení nebo po obnovení zvolte u každé povinné aplikace Připojit. Nižší čísla priority se zobrazují dřív. Co si kdo připojí a kde, je popsáno v části <connections>Připojení</connections>."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Kalendář, Disk, Dokumenty, Tabulky a Prezentace",
       "purpose": "Připojte svůj účet Google, aby agenti, se kterými mluvíte, mohli pracovat s vaším Gmailem, Kalendářem Google, Meetem, Kontakty, Diskem, Dokumenty, Tabulkami a Prezentacemi. Každé oprávnění vybíráte sami a agenti váš účet používají jen ve vašich vlastních konverzacích.",
       "where": "V nastavení vyberte <strong>Google</strong>. Vedou tam i Gmail, Disk Google, Dokumenty Google, Tabulky Google a Prezentace Google v sekci <strong>Aplikace</strong>: vyberte <strong>Připojit</strong> a potom <strong>Spravovat služby Google</strong>.",
-      "before": "Použijte svůj vlastní účet Google. V organizaci Google Workspace rozhoduje správce, která oprávnění smějí lidé udělit.",
-      "steps": [
-        "V části <strong>Oprávnění</strong> zapněte, co smějí agenti dělat, například <strong>Vyhledávat a číst soubory na Disku Google</strong>, <strong>Vytvářet Dokumenty Google a přidávat do nich</strong> nebo <strong>Přidávat a měnit řádky ve vašich Tabulkách Google</strong>.",
-        "Vyberte <strong>Udělit vybraná oprávnění</strong>, nebo <strong>Udělit všechna oprávnění</strong> pro celý seznam.",
-        "Na obrazovce souhlasu Google oprávnění schvalte. Vrátíte se do Nessie, kde je váš účet uvedený.",
-        "Další oprávnění později přidáte tak, že otevřete účet a vedle oprávnění vyberete <strong>Udělit</strong>. Chcete-li některé vypnout bez odpojení účtu, vyberte <strong>Zablokovat</strong>."
-      ],
-      "goodToKnow": "Agenti pracují vaším jménem a vidí jen to, co může otevřít váš účet Google. Než agent vytvoří dokument Google, přidá do něj text nebo změní tabulku Google, Nessie vám ukáže přesný text nebo každou buňku a počká na vaše schválení. Agenti soubory na Disku nemění, nepřesouvají, nesdílejí ani nemažou. Pokud agent potřebuje oprávnění, které jste neudělili, vloží tlačítko do nastavení Google do vaší konverzace s Osobním asistentem. Oprávnění označené <strong>Zatím není k dispozici</strong> ve vaší instalaci Nessie ještě není zapnuté; může ho povolit ten, kdo ji provozuje."
+      "more": "Každé oprávnění udělujete sami a Nessie se zeptá, než agent zapíše do Google Dokumentu nebo tabulky. Agenti nemění, nepřesouvají, nesdílejí ani nemažou soubory na Disku. Kroky, oprávnění a postup, když některé chybí, najdete v části <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dva způsoby připojení",
-      "browser": "Aplikace, která umí otevřít prohlížeč — ChatGPT, Claude, Claude Code, Codex — používá profil autorizace MCP: OAuth 2.1 s PKCE (S256), registraci dynamického klienta na <code>POST /mcp/oauth/register</code>, obnovovací tokeny a indikátory zdrojů. Aplikace pošle osobu na <code>/settings/security</code>, ta zvolí, co smí a které z jejích týmů dosáhne, a prohlížeč se vrátí do aplikace s kódem. Její přístupový token platí hodinu, každý obnovovací token funguje jen jednou; připojení platí, dokud je nezrušíte, nebo dokud je aplikace 90 dní nepoužije.",
+      "browser": "Aplikace, která umí otevřít prohlížeč (ChatGPT, Claude, Claude Code, Codex), používá profil autorizace MCP: OAuth 2.1 s PKCE (S256), dynamickou registraci klienta na <code>POST /mcp/oauth/register</code>, obnovovací tokeny a indikátory zdrojů. Aplikace pošle člověka do jeho nastavení <strong>Zabezpečení</strong>, tam zvolí, co smí dělat a ke kterým týmům má přístup, a prohlížeč se s kódem vrátí zpět do aplikace. Přístupový token platí hodinu, každý obnovovací token funguje jen jednou. Připojení trvá, dokud se nezruší, nebo dokud nebude devadesát dní nepoužito.",
       "device": "Příkazový agent neovládá prohlížeč a nemůže hostit callback URL, proto se páruje přes grant autorizace zařízení (RFC 8628).",
       "steps": [
         "Agent zavolá <code>POST /mcp/auth/device</code> s <code>clientName</code> a <code>scopes</code>, které chce. Vrátí <code>device_code</code>, krátký <code>user_code</code>, <code>verification_uri</code> a <code>verification_uri_complete</code> s kódem už v dotazu, plus interval dotazování <code>interval</code> a <code>expires_in</code>. Vypíše URI.",
-        "Člověk otevře to URI přihlášen na <code>/settings/security</code>. Vidí, který agent se ptá, pod čím účtem by pracoval, dokdy, a přesně co by mohl dělat — a zvolí <strong>Povolit</strong>, nebo <strong>Nepovolit</strong>.",
+        "Člověk otevře tuto adresu přihlášený ve svém nastavení <strong>Zabezpečení</strong>. Uvidí, který agent žádá o přístup, pod čím účtem by pracoval, do kdy a co přesně by mohl dělat. Pak zvolí <strong>Povolit</strong> nebo <strong>Nepovolit</strong>.",
         "Agent dotazuje <code>POST /mcp/auth/token</code> s <code>deviceCode</code> a respektuje <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> a <code>access_denied</code>. Po úspěchu dostane <code>{ access_token, token_type, scope, expires_at }</code>. Agent, který začal s <code>\"refresh\": true</code>, dostane navíc <code>refresh_token</code> a <code>expires_in</code>, obnovuje na stejné trase a zachovává připojení, dokud se používá."
       ],
-      "humanStep": "Ve výchozím nastavení jsou vybrána všechna požadovaná oprávnění. Zrušte zaškrtnutí této možnosti a vyberte jednotlivá oprávnění, nebo zaškrtněte všechna a některá odeberte. Při jednotlivém výběru není zpočátku zaškrtnuté žádné oprávnění. V obou případech je tu krok člověka, protože přihlašovací údaj dědí oprávnění osoby, takže se osoba musí rozhodnout ho půjčit. Nic tady nevzniká z ničeho. Připojení lze také vypnout pro celou organizaci na <code>/admin/security?tab=programs</code> a tato odpověď se ověřuje ve chvíli, kdy někdo připojení povolí, ne když agent nějaké zahájí."
+      "humanStep": "Pokud aplikace nežádá žádná schvalovací oprávnění, je zaškrtnuto <strong>Všechna požadovaná oprávnění</strong>. Zrušte zaškrtnutí, chcete-li oprávnění vybírat jedno po druhém, od prázdného seznamu. Pokud aplikace žádá i schvalovací oprávnění, tato volba se nezobrazí: každé oprávnění je v seznamu, schvalovací jsou nezaškrtnuta a ostatní zaškrtnuta. <strong>Zaškrtnout vše</strong> a <strong>Zrušit výběr</strong> mění všechna oprávnění kromě schvalovacích. V obou případech je potřeba krok člověka, protože přihlašovací údaj zdědí oprávnění člověka, a ten se musí rozhodnout, že je propůjčí. Nic tady nevzniká bez něj. Připojování lze pro celou organizaci vypnout v <strong>Administrace › Zabezpečení › Nessie MCP</strong>. Tato odpověď se kontroluje ve chvíli, kdy někdo připojení povolí, ne ve chvíli, kdy agent připojení začne."
     },
     "discovery": {
       "heading": "Zjišťování",
@@ -397,7 +389,7 @@
         "agentsRead": "Agenti, které vidíte, jak je každý nastaven a kterým podřízeným agentům předává práci",
         "agentsWrite": "Vytvářet a spravovat agenty včetně jejich dovedností, podagentů, kanálů, spouštěčů a nástrojů. Upravovat <code>AGENTS.md</code> a <code>personality.md</code> agentů, které právě smíte upravovat. Publikování schvaluje člověk.",
         "calendarRead": "Kalendář vašeho týmu v rozsahu, v jakém ho každý ukazuje, kdy mají lidé společně volno, a vaše vlastní pracovní doba a volno",
-        "calendarWrite": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty a vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie.",
+        "calendarWrite": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty, vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie, a plánovat směny a cesty pro lidi, kteří na nich jsou.",
         "codingSessionsRead": "Číst programátorské konverzace a povolené soubory na připojených počítačích, kontrolovat předvolby modelů ve Vývoji a číst souhrny inženýrských retrospektiv podložených stopami.",
         "codingSessionsExecute": "Spouštět a řídit programátorskou práci, upravovat předvolby modelů ve Vývoji tam, kde je to povoleno, vyžadovat uchované importy a odebírat povolení k importu. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění.",
         "financeRead": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazovat náhled bankovních CSV, vyhledávat odpovídající účtenky a stahovat uložené sestavy.",
@@ -406,7 +398,9 @@
         "mailWrite": "Třídění pošty v těchto schránkách, příprava konceptů a akce s e-mailem",
         "mailSend": "Odesílání z těchto schránek bez dalšího ptaní. Každý e-mail lze 15 sekund vrátit",
         "channelsRead": "Váš přehled nepřečtených, vlákna, kanály a přímé zprávy",
-        "channelsWrite": "Označování konverzací jako přečtených a psaní zpráv vaším jménem"
+        "channelsWrite": "Označování konverzací jako přečtených a psaní zpráv vaším jménem",
+        "approvalsRead": "Žádosti čekající na vaše rozhodnutí v týmu",
+        "approvalsWrite": "Schvalování nebo zamítání těchto žádostí jménem vaším"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
       "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."
@@ -436,6 +430,186 @@
         "Přehledy newsletterů jsou pouze pro čtení. Před odesláním znovu určete příjemce.",
         "Schvalovat zveřejňování dokumentů v Nessie. Finanční akce, jako je zaúčtování peněz, schvalování výkazů a vystavování nebo odesílání faktur, i nadále vyžadují osobu."
       ]
+    },
+    "sections": {
+      "heading": "Oblasti nástrojů a sekce",
+      "intro": "Nessie seskupuje nástroje MCP do oblastí a každou oblast do sekcí, aby aplikace načetla jen to, co potřebuje. Aplikace vypíše sekce, přečte jednu a spustí z ní nástroj. Spuštění nástroje vyžaduje oprávnění uvedené níže, odpovídající část Nessie v daném týmu, pokud je uvedena, a váš vlastní přístup k záznamu.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> vypisuje oblasti, sekce, průvodce pro delší úkoly a oprávnění, která ještě nejsou udělena. Umí také hledat.",
+        "<code>nessie_tool_section_get</code> načte průvodce jedné sekce a názvy jejích nástrojů, nebo formáty vstupů pojmenovaných nástrojů.",
+        "<code>nessie_skill_get</code> načte průvodce sekcí nebo průvodce pro delší úkol, s formáty nástrojů, které jmenuje.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> a <code>nessie_tool_run_delete</code> spouštějí nástroj podle toho, zda čte, mění nebo maže.",
+        "<code>nessie_team_list</code> vypisuje připojené týmy a <code>nessie_team_target</code> vrací adresu pro jeden z nich."
+      ],
+      "columns": {
+        "section": "Sekce",
+        "covers": "Co pokrývá",
+        "read": "Pro čtení",
+        "change": "Pro změnu",
+        "needs": "Potřebná část týmu"
+      },
+      "none": "Žádná",
+      "areas": {
+        "projects": "Projekty",
+        "clients": "Klienti",
+        "admin": "Admin",
+        "computers": "Počítače",
+        "finance": "Finance"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projekty a úkoly",
+          "covers": "Projekty, nástěnky, úkoly, kontrolní seznamy, hodnocení, štítky, typy, závislosti, připravenost kvality a opravy inženýrských záznamů."
+        },
+        "documents": {
+          "title": "Dokumenty",
+          "covers": "Prostory znalostí, dokumenty, soubory, wireframy, sdílení veřejných odkazů a žádosti o zveřejnění."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheety",
+          "covers": "Tabulky, oblasti, vzorce, hledání v buňkách, řádky, sloupce a formátování."
+        },
+        "tables": {
+          "title": "Tabulky",
+          "covers": "Týmové tabulky: řádky, sloupce, uložené pohledy a import a export CSV nebo Excelu. Zobrazuje se jen tam, kde jsou týmové databáze zapnuté."
+        },
+        "mail": {
+          "title": "Pošta",
+          "covers": "Připojené poštovní schránky: hledání, čtení, třídění, koncepty, odeslání s možností vrácení a zařazení pošty do Nessie."
+        },
+        "channelsInbox": {
+          "title": "Doručená pošta kanálů",
+          "covers": "Nepřečtené zprávy, místnosti, přímé zprávy, vlákna a hledání; označování jako přečtené a odpovídání."
+        },
+        "calendar": {
+          "title": "Kalendář",
+          "covers": "Kdo je zaneprázdněn, pryč nebo volný, vaše pracovní doba a volno, schůzky, směny a kalendáře Nessie."
+        },
+        "clientsInbox": {
+          "title": "Klienti: Doručené",
+          "covers": "Konverzace se zákazníky e-mailem, SMS, na Facebooku, Instagramu a v chatu: odpovídání, překlad a nastavování prodejních fází."
+        },
+        "clientsOutbox": {
+          "title": "Klienti: Odeslané",
+          "covers": "Kontrola, úpravy, plánování a odesílání připravených e-mailů a SMS. E-mail s dokumentem, který ještě nebyl sdílen, nebo z privátní schránky odešle člověk."
+        },
+        "clientsSignatures": {
+          "title": "Klienti: E-mailové podpisy",
+          "covers": "Firemní podpis, jeho pole, hodnoty členů a výchozí nastavení schránek."
+        },
+        "clientsContacts": {
+          "title": "Klienti: Kontakty",
+          "covers": "Zákazníci, seznamy kontaktů, propojení identit a slučování duplicit."
+        },
+        "clientsCrm": {
+          "title": "Klienti: CRM",
+          "covers": "Záznamy CRM, pole, vztahy, deníky, profily, rozhodnutí a návrhy."
+        },
+        "clientsImports": {
+          "title": "Klienti: Importy",
+          "covers": "Zdroje importu a přípravu, mapování a spouštění importů kontaktů."
+        },
+        "clientsFollowups": {
+          "title": "Klienti: Následné kroky",
+          "covers": "Úkoly následné péče o zákazníky."
+        },
+        "clientsOutreach": {
+          "title": "Klienti: Oslovování",
+          "covers": "Dávky oslovení a opakovaně použitelné šablony zpráv, včetně odesílání a rušení."
+        },
+        "clientsNewsletters": {
+          "title": "Klienti: Newslettery",
+          "covers": "Navrhování, odesílání a plánování newsletterů a jejich příjemců, podkladů a nastavení."
+        },
+        "clientsForms": {
+          "title": "Klienti: Formuláře",
+          "covers": "Formuláře pro přihlášení k newsletteru, kontaktní formuláře na webu, přihlášení a odeslané formuláře."
+        },
+        "clientsChannels": {
+          "title": "Klienti: Kanály",
+          "covers": "Zákaznické e-mailové účty, Facebook a Instagram, chaty na webu, přístupy, agenti a služby."
+        },
+        "clientsPhone": {
+          "title": "Klienti: Telefon",
+          "covers": "Žádání a kupování čísel, kdo na ně odpovídá, uskutečňování a přepojování hovorů."
+        },
+        "financeCash": {
+          "title": "Finance: Pokladna a příjmy",
+          "covers": "Pohyby hotovosti, příjmové doklady, výpisy z bankovního účtu a kategorie."
+        },
+        "financeBilling": {
+          "title": "Finance: Fakturace a vystavování faktur",
+          "covers": "Finanční klienti, faktury, kredity, PDF, vypořádání a reklamace. Některé údaje vyžadují také oprávnění ke čtení nástěnky, klientů nebo pošty."
+        },
+        "financePayables": {
+          "title": "Finance: Dodavatelské faktury",
+          "covers": "Dodavatelské faktury a navrhované změny k nim."
+        },
+        "financeLedger": {
+          "title": "Finance: Hlavní kniha a účetnictví",
+          "covers": "Události hlavní knihy a výpisy, navrhované účetní zápisy a uzávěrky."
+        },
+        "financeReports": {
+          "title": "Finance: Přehledy a kurzy",
+          "covers": "Přehledy hotovosti, exporty, plány pohledávek, nastavení přehledů a směnné kurzy."
+        },
+        "approvals": {
+          "title": "Schválení",
+          "covers": "Žádosti čekající na rozhodnutí, včetně zveřejnění dokumentů a návrhů pokynů pro agenty. Návrhy agentů také vyžadují <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agenti",
+          "covers": "Agenti a jejich nastavení, přístupy, počítače, dovednosti, paměť, místnosti, spouštěče, podřízení agenti a šablony."
+        },
+        "builds": {
+          "title": "Dev: Sestavení",
+          "covers": "Kapacita build workerů, zpoždění fronty a průběh sestavení."
+        },
+        "codingSessions": {
+          "title": "Programátorské relace",
+          "covers": "Programátorské relace na připojených počítačích, jejich spouštění a třídění, předvolby modelů a stopy retrospektiv."
+        },
+        "website": {
+          "title": "Web",
+          "covers": "Hostovaný prohlížeč na registrovaném webu vašeho týmu."
+        },
+        "team": {
+          "title": "Tým",
+          "covers": "Nahrazení avatara týmu. Nevyžaduje žádný rozsah, jen zaškrtnutí <strong>Nahradit avatar týmu</strong> na obrazovce schválení."
+        }
+      },
+      "filing": "Některé změny zasahují do jiné oblasti a potřebují k tomu také toto oprávnění: zařazení pošty na nástěnku, do prostoru dokumentů nebo do Financí a vytvoření úkolu z konverzace se zákazníkem.",
+      "teamAddress": "Program, který má pracovat jen v jednom týmu, může použít adresu tohoto týmu: <code>/mcp/teams/</code> následované id týmu na stejném hostiteli. <code>nessie_team_target</code> ji vrátí a id jiného týmu se tam odmítne. Tým musí být jeden z těch, které připojení dostalo.",
+      "chatgpt": "<code>/mcp/chatgpt</code> nabízí kratší katalog pro aplikaci Nessie v ChatGPT. Všechny tyto adresy přijímají jen <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Připojte aplikaci, o kterou agent žádá",
+    "text": [
+      "Když agent, se kterým mluvíte, potřebuje aplikaci, může do konverzace vložit kartu <strong>Připojit aplikaci</strong>."
+    ],
+    "steps": [
+      "Zkontrolujte, který agent se ptá a co karta říká, že použije. Pak zvolte tlačítko <strong>Připojit</strong> a název aplikace.",
+      "Dokončete přihlášení u poskytovatele. Pokud prohlížeč okno zablokoval, zvolte <strong>Otevřít přihlášení ↗</strong>. Pokud aplikace potřebuje klíč, zadejte ho a zvolte <strong>Uložit a ověřit klíč</strong>.",
+      "Pokud karta říká <strong>Vyberte, co připojit</strong>, zvolte organizaci, ve které má agent pracovat."
+    ],
+    "after": [
+      "Připojení patří vašemu vlastnímu použití a kartu může použít jen ten, kdo o ni požádal. Žádost vyprší po třiceti minutách. Chcete-li novou kartu, požádejte agenta znovu. Karta s textem <strong>Nelze se připojit</strong> nabízí <strong>Zkusit znovu</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Přidejte aplikaci, která není v obchodě",
+    "text": [
+      "Pokud vám poskytovatel dá adresu vzdáleného serveru MCP, můžete ji přidat sami."
+    ],
+    "steps": [
+      "Otevřete <strong>Aplikace</strong> a zvolte <strong>Přidat vlastní aplikaci</strong>.",
+      "Vložte zabezpečenou adresu do pole <strong>Adresa aplikace</strong>, případně zadejte <strong>Název</strong> a zvolte <strong>Přidat aplikaci</strong>.",
+      "Nessie zkontroluje, jak se aplikace připojuje, a než vytvoří účet, ukáže vám přihlašovací údaje.",
+      "Zvolte <strong>Připojit pro vás</strong>, nebo <strong>Připojit pro projekt nebo kanál</strong>, pokud ji chcete nastavit pro sdílené publikum, a dokončete přihlášení."
+    ],
+    "after": [
+      "Přidávejte jen adresy od poskytovatele, kterému důvěřujete: agenti, kterým aplikaci dáte, jí mohou posílat informace. U sdíleného připojení nelze nové funkce používat, dokud je neprojde vlastník nebo správce organizace pomocí <strong>Kontrola nových funkcí</strong> na kartě <strong>Spravovat</strong> u aplikace."
+    ]
   }
 }

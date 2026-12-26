@@ -63,6 +63,22 @@
         "<strong>Satırı önce başka biri değiştirdi.</strong> Hücre en son değeri gösterir ve bir mesaj kimin değiştirdiğini söyler. <strong>Benimkini kullan</strong>, sizin değerinizi geri koyar."
       ]
     },
+    "column": {
+      "title": "Bir sütun ayarlayın",
+      "steps": [
+        "Sütun eklemek için başlığın sonundaki <strong>+</strong> düğmesine basın. Birini değiştirmek için menüsünü açın ve <strong>Sütunu düzenle</strong> seçeneğini seçin. <strong>Sola sütun ekle</strong> ve <strong>Sağa sütun ekle</strong> yanına bir sütun ekler.",
+        "<strong>Ad</strong> alanını yazın ve <strong>Tür</strong> seçin.",
+        "Sayı veya Tam sayı için £ veya kg gibi bir <strong>Birim</strong> verebilirsiniz; Sayı için ise 0 ila 10 arasında <strong>Ondalık basamak</strong> belirleyebilirsiniz. Seçim türü için <strong>Seçenek ekle</strong> ile <strong>Seçenekler</strong> listesini yapın ve sıralamak için okları kullanın.",
+        "<strong>İçerdiği veri</strong> altında sütunda neyin bulunacağını yazın.",
+        "Gerekirse <strong>Boş bırakılamaz</strong> veya <strong>Yinelenen olamaz</strong> seçeneğini açın.",
+        "<strong>Sütun ekle</strong> veya <strong>Kaydet</strong> düğmesine basın."
+      ],
+      "after": [
+        "Mevcut satırlar engel oluyorsa Nessie kaç tane olduğunu söyler ve <strong>Bu satırları göster</strong> seçeneğini sunar. Değerleri boşaltacak bir tür değişikliği, düğmeye basmadan önce düğmede bunu belirtir. Hâlâ kullanılan bir seçenek, o satırları değiştirene kadar kaldırılamaz.",
+        "<strong>Ajanlar için</strong>, bir sütunu düzenlediğinizde, ajanların onu çağırdığı anahtarı gösterir.",
+        "Sütunun menüsündeki <strong>Gizle</strong>, sütunu silmeden ızgaradan çıkarır; <strong>Sütunlar</strong> düğmesi onu geri getirir."
+      ]
+    },
     "filter": {
       "title": "Filtreleyin, sıralayın ve özetleyin",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Sütunlar</strong>, sütunları gösterir ve gizler.",
         "<strong>Özetle</strong>, satırları bir ila üç sütuna göre gruplar ve her grup için <strong>Satır sayısı</strong>nı, isterseniz toplamları, ortalamaları, en düşük ya da en yüksek değeri veya bir sütunda kaç farklı değer olduğunu gösterir. Satırlarını görmek için bir gruba tıklayın.",
         "<strong>Bu tabloda ara</strong>, herhangi bir metin sütununda yazdığınız şeyi içeren satırları bulur.",
-        "Tablonun altındaki satır her sütun için bir toplam gösterebilir: <strong>Toplam ekle</strong>’ye basın, sonra Dolu, Boş, Farklı değerler, Toplam, Ortalama, En düşük ya da En yüksek seçin. Filtrenin ve aramanın gösterdiği satırları sayar."
+        "Tablonun altındaki satır her sütun için bir toplam gösterebilir: <strong>Toplam ekle</strong>’ye basın, sonra Dolu, Boş, Farklı değerler, Toplam, Ortalama, En düşük ya da En yüksek seçin. Filtrenin ve aramanın gösterdiği satırları sayar.",
+        "<strong>Filtrede tarihler.</strong> Tarih sütunu ayrıca <strong>bu hafta</strong>, <strong>bu ay</strong>, <strong>geçen ay</strong> veya <strong>son… gün içinde</strong> olabilir.",
+        "<strong>Özetteki tarihler.</strong> Bir tarih sütununa göre gruplarken <strong>güne göre</strong>, <strong>haftaya göre</strong>, <strong>aya göre</strong> veya <strong>yıla göre</strong> seçin. Varsayılan olarak aya göre başlar."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Cümle istediğiniz şey değilse <strong>Değiştir</strong>’e basın ve koşulları tıklayarak ayarlayın. <strong>Elle oluştur</strong>, hiçbir şey sormadan aynı oluşturucuyu açar. Bir soru yalnızca tabloyu okur, bu yüzden bir satırı asla değiştirmez.",
         "Nessie, soruyu bir sorguya çevirmek için ekibinizin yapay zekâ modelini kullanır. Modele bu tablonun ve diğer tablolarınızın sütunlarını gönderir, satırları asla göndermez."
+      ]
+    },
+    "askCode": {
+      "title": "Bir soruyu kod olarak düzenleyin",
+      "text": [
+        "Kod düzenleyicisi soruyu tam olarak yazar. Oluşturucunun çizemediği koşulları, örneğin bir grubun içindeki bir grubu, ifade edebilir."
+      ],
+      "steps": [
+        "<strong>Bir soru sor</strong> bölümünde panelin üstündeki ⋯ düğmesine basın ve <strong>Kod olarak düzenle (gelişmiş)</strong> seçeneğini seçin.",
+        "<strong>Kod olarak</strong> altındaki metni değiştirin. Sütunlar, ajanların kullandığı anahtarlarla adlandırılır; bunlar bir sütunu düzenlerken <strong>Ajanlar için</strong> altında gösterilir.",
+        "<strong>Uygula</strong> düğmesine basın. Bir sorun varsa düzenleyicinin altındaki cümleler neyin ve nerede olduğunu söyler; hiçbir şey değişmez.",
+        "<strong>Çalıştır</strong> düğmesine basın."
+      ],
+      "after": [
+        "Oluşturucu sorunuzu gösterebiliyorsa sorunuzla açılır. Gösteremiyorsa soru kod olarak kalır ve <strong>Çalıştır</strong>, yazıldığı gibi kullanır. <strong>Kodu kapat</strong> düzenleyiciyi kapatır, <strong>Elle oluştur</strong> ise oluşturucuyu açar."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Bir tabloyu görebilen herkes satırlarını ve sütunlarını değiştirebilir. Geçmiş ve geri alma emniyet ağıdır.",
         "Bir tablonun kimler tarafından görülebileceğini değiştirmek için <strong>Daha fazla</strong> menüsünü açın, <strong>Tablo ayarları</strong>’nı seçin ve <strong>Kimler görebilir ve değiştirebilir</strong>’i değiştirin. Bir projenin tablosunu tüm ekibe açmak yalnızca o projeyi değiştirebilen kişiye önerilir ve yalnızca bir kişi yapabilir, asla bir ajan değil.",
         "Birinin göremediği bir tablo onun listesinde görünmez. Ekipler birbirlerinin tablolarını asla görmez."
+      ]
+    },
+    "manage": {
+      "title": "Bir tabloyu bulun, yeniden adlandırın, bağlantı verin veya silin",
+      "steps": [
+        "<strong>Belgeler</strong> bölümünde <strong>Tablolar</strong>'ı açın, <strong>Ada göre tablo bul</strong> alanına yazın ve tabloyu açın.",
+        "Adını değiştirmek için üstteki adına basın, yenisini yazın ve Enter tuşuna basın. Ad, <strong>Daha fazla</strong> → <strong>Tablo ayarları</strong> bölümünden de değiştirilebilir.",
+        "Birini oraya göndermek için <strong>Daha fazla</strong> → <strong>Bağlantıyı kopyala</strong> seçeneğini seçin. Açmak için yine de tabloya erişimi olması gerekir.",
+        "Silmek için <strong>Daha fazla</strong> → <strong>Tabloyu sil</strong> seçeneğini seçin ve onaylayın."
+      ],
+      "after": [
+        "Silinen bir tablo, <strong>Son silinenler</strong> bölümünden 30 gün içinde geri yüklenebilir."
       ]
     },
     "agents": {

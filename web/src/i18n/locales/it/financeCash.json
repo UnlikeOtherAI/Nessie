@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Il libro cassa contiene i conti del tuo team, il denaro registrato in entrata e in uscita e le ricevute di ogni spesa. Ti dà un saldo che puoi confrontare con la banca."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "text": [
+      "Apri <strong>Finanze</strong>, poi sotto <strong>Entrate e uscite</strong>:"
+    ],
+    "items": [
+      "<strong>Account</strong> per conti e saldi.",
+      "<strong>Transazioni</strong> per il denaro in entrata, in uscita e tra i conti. I pulsanti <strong>Modelli di transazione</strong> e <strong>Registrazioni pianificate</strong> aprono quegli elenchi.",
+      "<strong>Ricevute</strong> per le ricevute.",
+      "<strong>Le mie buste paga e spese</strong> per consegnare una ricevuta tua."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Accetta le condizioni di Finance e abbi un ruolo nel libro cassa: vedi <finance>Finanze</finance>. Chi ha solo lettura può guardare; un contabile può registrare e modificare.",
+      "Se il tuo team ha più attività, il libro cassa mostra l’attività predefinita."
+    ]
+  },
+  "accounts": {
+    "title": "Aggiungi e gestisci i conti",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Account</strong> e scegli <strong>Aggiungi conto</strong>.",
+      "Inserisci <strong>Nome</strong>, <strong>Valuta</strong>, <strong>Data</strong> e <strong>Saldo iniziale</strong>. La valuta non si può cambiare in seguito.",
+      "Scegli <strong>Aggiungi conto</strong>. Il conto compare con il suo saldo.",
+      "Apri un conto per vedere il suo <strong>Stato</strong>, il <strong>Saldo iniziale</strong>, il <strong>Saldo</strong> e i movimenti. Per vedere il saldo di un giorno precedente, imposta <strong>Al</strong> nei filtri e applicali. Compare come <strong>Saldo alla data selezionata</strong>.",
+      "Scegli <strong>Gestisci conto</strong> per <strong>Rinomina conto</strong>, <strong>Archivia conto</strong> o <strong>Riattiva conto</strong>. Termina le pianificazioni in programma del conto prima di archiviarlo."
+    ],
+    "after": [
+      "Un conto archiviato conserva la sua cronologia e il suo saldo. Riattivalo per registrarvi di nuovo."
+    ]
+  },
+  "record": {
+    "title": "Registra denaro in entrata, in uscita o tra conti",
+    "text": [
+      "Un movimento registra denaro che è già stato spostato."
+    ],
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Transazioni</strong> e scegli <strong>Registra movimento</strong>. Puoi anche partire da un conto.",
+      "Scegli l’<strong>Account</strong> e inserisci <strong>Data</strong>, <strong>Descrizione</strong> e <strong>Importo</strong>. Usa un importo positivo per il denaro in entrata e negativo per quello in uscita.",
+      "Se vuoi, scegli un <strong>Fornitore</strong> o un <strong>Giustificativo di spesa</strong>.",
+      "Scegli <strong>Registra movimento</strong>. Finanze conferma che è salvato nel libro cassa del team."
+    ],
+    "after": [
+      "Per il denaro spostato tra i tuoi conti, scegli <strong>Registra giroconto</strong>. Scegli <strong>Account</strong> e <strong>Conto di destinazione</strong>, poi inserisci <strong>Data</strong>, <strong>Descrizione</strong> e <strong>Importo</strong>. Se le valute sono diverse, inserisci anche <strong>Importo ricevuto</strong>. Una <strong>Commissione di trasferimento</strong> facoltativa viene registrata a parte come spesa. Il trasferimento registra solo lo spostamento; eseguilo in banca."
+    ]
+  },
+  "reverse": {
+    "title": "Correggi un movimento",
+    "steps": [
+      "Apri la registrazione da <strong>Transazioni</strong> o dal suo conto.",
+      "Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong>.",
+      "Inserisci <strong>Data</strong> e <strong>Motivo dello storno</strong> e conferma. Finanze aggiunge una registrazione opposta e conserva l’originale."
+    ],
+    "after": [
+      "Stornare un trasferimento annulla l’effetto su entrambi i conti e su ogni commissione registrata.",
+      "Rimuovi prima l’abbinamento con un estratto conto bancario, controllando entrambi i conti per un trasferimento. In un periodo chiuso, riapri prima l’estratto. Se la registrazione viene da una ricevuta, apri la ricevuta e annullala."
+    ]
+  },
+  "categories": {
+    "title": "Classificare le transazioni e assegnare tag",
+    "text": [
+      "Le categorie indicano a che cosa serviva il denaro. Le etichette aggiungono le tue voci."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Categorie e tag</strong>. Scegli <strong>Aggiungi categoria</strong> e inserisci un <strong>Nome</strong> e un <strong>Tipo</strong> (<strong>Spesa</strong>, <strong>Ricavi</strong> o <strong>Commissione di trasferimento</strong>), oppure scegli <strong>Aggiungi etichetta</strong>.",
+      "Apri un movimento e, sotto <strong>Categorie e tag</strong>, scegli <strong>Modifica categorie ed etichette</strong>.",
+      "Scegli una categoria e aggiungi le etichette che vuoi. Per dividere l’importo tra più categorie, scegli <strong>Aggiungi un importo parziale</strong>. Le parti hanno lo stesso segno e sommate danno l’importo del movimento nella sua valuta.",
+      "Scegli <strong>Salva classificazione</strong>. La <strong>Cronologia della classificazione</strong> mostra i valori precedenti e chi li ha modificati, quando il suo nome è disponibile."
+    ],
+    "after": [
+      "I trasferimenti tra i tuoi conti possono avere etichette ma non categorie.",
+      "Nelle impostazioni puoi <strong>Rinomina</strong>, <strong>Archivio</strong> o <strong>Ripristina</strong> una categoria o un’etichetta. Quelle archiviate restano sui movimenti passati ma non possono più essere assegnate. Seleziona un nome per vedere i movimenti corrispondenti."
+    ]
+  },
+  "templates": {
+    "title": "Riusa un movimento con un modello",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Transazioni</strong>, scegli <strong>Modelli di transazione</strong>, poi <strong>Nuovo modello</strong>.",
+      "Scegli il <strong>Tipo di transazione</strong>: <strong>Ricavi</strong>, <strong>Spesa</strong> o <strong>Trasferimento</strong>. Inserisci un <strong>Nome</strong>, il <strong>Account</strong> e i valori predefiniti che vuoi riusare. Un trasferimento ha anche un <strong>Conto di destinazione</strong>.",
+      "Salvalo. Il modello compare nell’elenco.",
+      "Aprilo e scegli <strong>Usa modello</strong>. Si apre una nuova registrazione con quei valori. Controlla la data e gli importi, poi registrala."
+    ],
+    "after": [
+      "Apri un modello e scegli <strong>Modifica modello</strong> per cambiarlo, oppure <strong>Archivia modello</strong> per toglierlo dall’elenco. I movimenti già registrati restano."
+    ]
+  },
+  "schedules": {
+    "title": "Pianifica una registrazione ricorrente",
+    "text": [
+      "Una pianificazione ti ricorda quando una registrazione è in scadenza. Non si registra nulla finché non la confermi."
+    ],
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Transazioni</strong>, scegli <strong>Registrazioni pianificate</strong>, poi <strong>Nuova pianificazione</strong>.",
+      "Scegli il <strong>Tipo di transazione pianificata</strong> (<strong>Movimento</strong> o <strong>Trasferimento</strong>), il <strong>Account</strong>, la <strong>Descrizione</strong> e l’<strong>Importo</strong>. Per un movimento, un importo negativo è denaro in uscita.",
+      "Imposta la prima <strong>Data</strong>, la <strong>Frequenza</strong> (<strong>Giorni</strong>, <strong>Settimane</strong>, <strong>Mesi</strong> o <strong>Anni</strong>) e <strong>Ripeti ogni</strong>.",
+      "Sotto <strong>Termina</strong>, scegli <strong>Senza data di fine</strong>, <strong>In una data precisa</strong> o <strong>Dopo un numero di scadenze</strong>.",
+      "Controlla le <strong>Prossime scadenze</strong> e salva.",
+      "Quando una registrazione è in scadenza, apri la pianificazione e scegli <strong>Registra movimento</strong>, poi conferma la descrizione e l’importo. Oppure scegli <strong>Salta movimento</strong>."
+    ],
+    "after": [
+      "Per le pianificazioni mensili e annuali, <strong>Se il giorno non esiste nel mese</strong> offre <strong>Usa l’ultimo giorno del mese</strong> o <strong>Salta quel mese</strong>. Il <strong>Fuso orario</strong> parte da UTC; inserisci il tuo, per esempio Europe/London.",
+      "Puoi scegliere <strong>Modifica pianificazione</strong> per cambiare le date future, <strong>Sospendi pianificazione</strong>, <strong>Riprendi pianificazione</strong> o <strong>Annulla programmazione</strong>. Quando riprendi, scegli <strong>Mantieni le scadenze passate per rivederle</strong> oppure <strong>Salta le scadenze passate</strong>. <strong>Cronologia delle scadenze</strong> mostra che cosa è successo a ogni data."
+    ]
+  },
+  "receipts": {
+    "title": "Archivia una ricevuta e registra la spesa",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong> e scegli <strong>Aggiungi giustificativo</strong>.",
+      "Allega il <strong>File originale</strong> con <strong>Scegli file</strong>: XML, PDF, JPEG o PNG, fino a 10 MiB. Dal telefono puoi usare <strong>Fotografa la ricevuta</strong>. Controlla che data e totale siano leggibili.",
+      "Se vuoi, scegli <strong>Leggi i dati della ricevuta</strong> per compilare esercente, data, valuta, totale e IVA stampata. Usa il modello del tuo team, può comportare dei costi e non funziona per gli XML. Controlla ogni valore.",
+      "Inserisci <strong>Descrizione</strong>, <strong>Data</strong>, <strong>Valuta</strong> e <strong>Importo</strong> indicati sulla ricevuta, più l’eventuale <strong>Fornitore salvato</strong> e altri dettagli, poi salva. Se il file è già archiviato, scegli <strong>Apri la ricevuta conservata</strong>.",
+      "Apri la ricevuta salvata e scegli <strong>Registra spesa</strong>. Seleziona un <strong>Account</strong> nella valuta della ricevuta e la <strong>Data di pagamento</strong>. La spesa viene registrata e la ricevuta passa in <strong>Registrato</strong>."
+    ],
+    "after": [
+      "Le schede <strong>Da registrare</strong>, <strong>Registrato</strong>, <strong>Annullata</strong> e <strong>Tutti i movimenti</strong> filtrano l’elenco. Seleziona il file originale per vederlo o scaricarlo. <strong>Modifica ricevuta</strong> cambia una ricevuta non ancora registrata.",
+      "Per annullare una ricevuta, rimuovi prima ogni abbinamento bancario, aprila e scegli <strong>Annulla ricevuta</strong>. Inserisci un <strong>Motivo</strong> e una <strong>Data della rettifica</strong> se era stata registrata una spesa. L’originale resta in <strong>Cronologia della ricevuta</strong>. Annullare richiede un suo permesso specifico.",
+      "Una ricevuta collegata a una fattura passiva si gestisce dalla fattura. Vedi <financeSuppliers>Fornitori e fatture</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Scomponi una ricevuta in voci",
+    "steps": [
+      "Apri una ricevuta non ancora registrata e vai a <strong>Voci della ricevuta</strong>.",
+      "Scegli <strong>Aggiungi voce</strong> o <strong>Modifica voci</strong>.",
+      "Per ogni voce inserisci quantità e prezzo unitario, scegli se il <strong>Prezzo sulla ricevuta</strong> è <strong>IVA esclusa</strong> o <strong>IVA inclusa</strong>, e imposta il <strong>Trattamento fiscale</strong> e l’<strong>Aliquota (%)</strong>.",
+      "Salva. Le voci devono sommarsi all’importo della ricevuta prima che tu possa registrare o collegare la spesa."
+    ]
+  },
+  "suggest": {
+    "title": "Scegli la categoria di spesa",
+    "steps": [
+      "Sulla ricevuta, vai a <strong>Categoria di spesa</strong>.",
+      "Scegli <strong>Suggerisci categoria</strong> per chiedere al modello del tuo team, poi accetta il suggerimento dopo averlo controllato con l’originale. Oppure scegli <strong>Scegli una categoria</strong> e poi <strong>Salva categoria</strong>."
+    ],
+    "after": [
+      "La categoria viene applicata alla spesa quando la registri o la colleghi. Aggiungi prima le categorie in <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Categorie e tag</strong>. Se il file non si può leggere o non è disponibile alcun modello, scegli tu la categoria."
+    ]
+  },
+  "matching": {
+    "title": "Collega una ricevuta a una spesa già registrata",
+    "steps": [
+      "Apri una ricevuta non registrata e scegli <strong>Cerca una spesa registrata</strong>. Oppure apri una spesa in uscita in <strong>Transazioni</strong> e scegli <strong>Cerca una ricevuta</strong>.",
+      "Seleziona la registrazione corrispondente e scegli <strong>Collega ricevuta</strong>. Importo e valuta devono coincidere e, se entrambe indicano un fornitore, deve essere lo stesso."
+    ],
+    "after": [
+      "Le voci della ricevuta devono sommarsi, e il periodo di cassa deve essere aperto. Collegare non modifica alcun saldo né alcun abbinamento bancario, e l’originale resta sulla ricevuta.",
+      "Per annullarlo, apri la ricevuta, scegli <strong>Scollega ricevuta</strong> e indica un <strong>Motivo</strong>. Per un periodo chiuso, riapri prima l’estratto conto in <strong>Riconciliazione bancaria</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Consegna una ricevuta tua",
+    "text": [
+      "Chiunque abbia accesso a <strong>Le mie buste paga e spese</strong> può inviare una ricevuta alla contabilità."
+    ],
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong> e, in <strong>Ricevute</strong>, scegli <strong>Aggiungi giustificativo</strong>.",
+      "Allega il file e compila i dettagli. Sotto <strong>Chi ha pagato?</strong> scegli <strong>Ho pagato di tasca mia</strong> oppure <strong>L’azienda (carta o conto)</strong>.",
+      "Scegli <strong>Invia alla contabilità</strong>. La ricevuta mostra <strong>Inviata alla contabilità</strong>, poi <strong>Accettata</strong> oppure <strong>Restituita per correzione</strong>.",
+      "Se viene restituita, correggila e scegli di nuovo <strong>Invia alla contabilità</strong>. <strong>Invii precedenti</strong> mostra i dati di prima e il motivo. Il file originale resta allegato."
+    ],
+    "after": [
+      "Se Finanze non riesce a confermare che la tua ricevuta è stata salvata, scegli <strong>Verifica</strong> prima di inviarla di nuovo.",
+      "Un contabile apre <strong>Finanze</strong> › <strong>Ricevute</strong> › <strong>Ricevute da verificare</strong>, poi sceglie <strong>Accetta ricevuta</strong> oppure <strong>Restituisci per correzione</strong> e scrive <strong>Cosa bisogna correggere?</strong>. Una ricevuta accettata compare in <strong>Ricevute</strong>; <strong>Apri ricevuta</strong> la apre.",
+      "Per le buste paga, vedi <financePayroll>Buste paga</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Verifica se un salvataggio non confermato è andato a buon fine",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Chiusura mensile</strong> e scegli <strong>Cerca un’operazione finanziaria</strong>.",
+      "Inserisci la <strong>Chiave dell’operazione</strong>, oppure scegli una delle chiavi elencate dei salvataggi non confermati.",
+      "Scegli <strong>Cerca registrazioni</strong>. Finanze mostra quando è stata registrata, con <strong>Apri scheda</strong>, oppure indica che l’operazione non è disponibile."
+    ],
+    "after": [
+      "Il pulsante compare solo se hai il permesso di recupero delle operazioni del team. Ti serve anche il permesso di vedere la registrazione."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Abbinato",
+        "meaning": "Il movimento è collegato a una riga di un estratto conto bancario."
+      },
+      {
+        "term": "Non abbinato",
+        "meaning": "Il movimento non è ancora collegato a una riga di un estratto conto bancario."
+      },
+      {
+        "term": "Da registrare",
+        "meaning": "Una ricevuta archiviata senza una spesa registrata o collegata."
+      },
+      {
+        "term": "Annullata",
+        "meaning": "Una ricevuta annullata. Resta nella cronologia."
+      },
+      {
+        "term": "In scadenza",
+        "meaning": "Una registrazione pianificata in attesa che tu la registri o la salti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un amministratore può concedere accessi separati per aggiungere e modificare ricevute, registrare spese e annullare ricevute.",
+      "Quando un programma o un agente chiede di modificare la cassa, una persona lo approva: vedi <financeAgents>Xero, agenti e approvazioni</financeAgents>.",
+      "Per verificare i libri con la banca, vedi <financeBank>Banca e riconciliazione</financeBank>."
+    ]
+  }
+}

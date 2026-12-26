@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "T3 sessions started from chat are named after their work",
+  "changes": [
+    "A T3 session that an agent starts from a conversation is titled with the project and what it does. A session without a title takes the first line of its message. Neither has a Nessie prefix or an ID."
+  ]
+}

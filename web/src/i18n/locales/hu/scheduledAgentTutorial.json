@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy ügynök minden hétköznap reggel rövid összefoglalót tesz közzé egy kávézó #kitchen csatornájában. A végén lesz egy ütemezése, amelyet egyszer már kipróbált, és tudni fogja, hol vannak felsorolva a futásai."
+    ],
+    "items": [
+      "Egy ügynök, amely már benne van egy csatornában. Ez az útmutató a <firstAgent>Első ügynök létrehozása</firstAgent> részben létrehozott Menüírót használja a #kitchen csatornában.",
+      "Szervezettulajdonosnak vagy rendszergazdának kell lennie. Erre azért van szükség, hogy az ütemezést kézzel futtassa az ügynök oldaláról. Lásd: <roles>hozzáférési szintek</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Kérje az ütemezést",
+    "steps": [
+      "Nyissa meg a #kitchen csatornát, és küldjön egy szokásos üzenetet, például: „Fogy a bazsalikom. Ki tud még rendelni?” Az összefoglalónak így már lesz mit jelentenie.",
+      "Írja be a @ jelet, válassza a listából a Menüírót, és írja hozzá: „Minden hétköznap 8:00-kor tegyél közzé itt egy rövid összefoglalót arról, mi került a csatornába az utolsó munkanap óta, és sorold fel azokat a kérdéseket, amelyekre senki nem válaszolt. Az ütemezést hívd Konyhai összefoglalónak.” Nyomja meg az <strong>Üzenet küldése</strong> gombot.",
+      "Olvassa el a választ. A Menüíró azt mondja, hogy az ütemezés mentve van, és megmondja, mikor fut legközelebb. Ha kérdez valamit, például az időzónáját, válaszoljon rá."
+    ],
+    "after": [
+      "Mivel Ön kérte, az ütemezés privát az Ön számára: az Ön hozzáférésével fut, és csak Ön látja és módosíthatja."
+    ]
+  },
+  "review": {
+    "title": "2. Ellenőrizze, mi lett mentve",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> menüt, majd az <strong>Ügynökök</strong> részt, válassza a <strong>Megosztott</strong> lehetőséget, és jelölje ki a Menüírót. Megnyílik az oldala.",
+      "Válassza a <strong>Triggerek</strong> lehetőséget. Ott a Konyhai összefoglaló nevű trigger szerepel.",
+      "Nyomja meg a nevét. A trigger oldala mutatja, mikor fut, és a <strong>Következő futás</strong> időpontját, ami a következő hétköznap 8:00 lesz."
+    ]
+  },
+  "test": {
+    "title": "3. Futtassa egyszer",
+    "steps": [
+      "A trigger oldalán nyomja meg a <strong>Futtatás most</strong> gombot. A <strong>Legutóbbi kézbesítések</strong> alatti sor mutatja a kísérletet, a <strong>Kézbesítve</strong> pedig azt jelenti, hogy a Menüíró elkezdte a munkát.",
+      "Térjen vissza a #kitchen csatornához, és várja meg a bejegyzést. Meg kell említenie, hogy a bazsalikomra vonatkozó kérdésre nem érkezett válasz."
+    ],
+    "after": [
+      "Minden későbbi futás ugyanezen az oldalon a <strong>Legutóbbi kézbesítések</strong> közé kerül."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működik",
+    "text": [
+      "Az ütemezés akkor működik, ha a <strong>Legutóbbi kézbesítések</strong> mutatja a tesztfutását, és az összefoglaló megjelent a #kitchen csatornában. Ha nem, ellenőrizze ezeket."
+    ],
+    "items": [
+      "A kézbesítés <strong>Sikertelen</strong> vagy <strong>Kihagyva</strong> állapotot mutat. Olvassa el mellette az okot. Lásd: <history>miért futott vagy nem futott le egy trigger</history>.",
+      "Nincs Konyhai összefoglaló nevű trigger. A Menüíró nem mentette el az ütemezést. Küldje el újra a kérést a nappal, az időponttal és azzal, mit tegyen közzé. Lásd: <conversation>ütemezés egy beszélgetésből</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<manage>Szüneteltesse, módosítsa vagy törölje a triggert</manage>. Ha csak kipróbálásra hozta létre, most szüneteltesse.",
+      "<types>Nézze meg, mi más ébreszthet fel egy ügynököt</types>.",
+      "<approvals>Állítsa be, hogy az ügynök kérdezzen, mielőtt cselekszik</approvals>."
+    ]
+  }
+}

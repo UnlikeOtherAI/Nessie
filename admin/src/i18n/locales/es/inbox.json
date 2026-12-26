@@ -155,6 +155,10 @@
     "supervisorConcern": "Algo que debes saber sobre {{name}}: {{reason}}",
     "supervisorConcernUnknown": "Algo que debes saber sobre una conversación de {{name}}",
     "safeguardingCase": "Un caso de protección espera revisión",
+    "agentModel": {
+      "named": "{{agent}} no puede trabajar: su modelo de IA no responde",
+      "unnamed": "Uno de tus agentes no puede trabajar: su modelo de IA no responde"
+    },
     "connectionHealth": {
       "unknown": "Una de tus cuentas de correo o calendario ha dejado de funcionar. Ábrela para volver a conectarla.",
       "sign_in_again": "Tu cuenta de {{provider}} {{account}} ha dejado de funcionar. Vuelve a iniciar sesión para conectarla.",
@@ -164,6 +168,15 @@
         "google": "Google",
         "microsoft": "Microsoft"
       }
+    },
+    "calendarShift": {
+      "published": "Nuevo en tu calendario: {{what}}",
+      "changed": "Cambiado en tu calendario: {{what}}",
+      "removed": "Quitado de tu calendario: {{what}}",
+      "declined": "{{actor}} no puede hacerlo: {{what}}",
+      "taken": "{{actor}} ha cubierto un hueco: {{what}}",
+      "andMore": "{{what}}, y {{more}} más",
+      "unknown": "Algo ha cambiado en tu calendario"
     }
   }
 }

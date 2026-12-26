@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Hva du skal gjøre",
+    "text": [
+      "Du skal koble Claude til Nessie, velge hva det får lov til, spørre hva teamet ditt har av prosjekter, og la det lage én oppgave. Du finner også hvor du kobler det fra igjen."
+    ],
+    "items": [
+      "En Nessie-konto i et team som har minst ett prosjekt der du kan endre tavlen. Har du ingen, lag <project>ditt første prosjekt</project> først.",
+      "En Claude-konto som lar deg legge til en kobling. På en Team- eller Enterprise-plan legger en eier den til for alle; se <claude>koble til Claude</claude>.",
+      "En organisasjon som tillater tilkoblede programmer. Administratorene kan <organisation>slå dette av</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Legg til Nessie i Claude",
+    "steps": [
+      "I Claude på nettet eller i Claude Desktop åpner du Tilpass › Koblinger, velger Legg til og velger alternativet for egendefinert nettkobling. Claude viser et skjema for den nye koblingen.",
+      "Gi den navnet Nessie, skriv inn adressen som vises under disse trinnene som URL, og velg Fortsett. Claude viser innstillingene den fant.",
+      "Velg Logg inn nå og Registrer automatisk for OAuth-klienten, og fullfør tillegget av koblingen. Nettleseren din åpner Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Tillat tilkoblingen i Nessie",
+    "steps": [
+      "Hvis Nessie spør hvor tilkoblingen skal gjennomgås, velger du <strong>Fortsett i nettleser</strong>, og logger inn hvis du blir bedt om det.",
+      "Hvis du ser <strong>Hvilket team vil du koble til?</strong>, velger du teamet som har prosjektet ditt. Vinduet <strong>Koble til et program</strong> åpnes.",
+      "Kontroller kontoen, teamet og adressen du går tilbake til, og at tillatelsene inkluderer <strong>Les tavler</strong> og <strong>Endre tavler</strong>. La de andre valgene stå som de er.",
+      "Velg <strong>Tillat</strong>. Du går tilbake til Claude, som nå har Nessie som kobling."
+    ],
+    "after": [
+      "Tillat en tilkobling bare når du selv har startet den. Claude kan da gjøre i dette teamet det din egen konto kan gjøre, innenfor tillatelsene på den skjermen."
+    ]
+  },
+  "ask": {
+    "title": "3. Spør om teamets arbeid",
+    "steps": [
+      "Start en ny samtale i Claude og send «List opp Nessie-prosjektene mine». Hvis Claude spør før det bruker et verktøy, tillat det. Svaret nevner prosjektene du kan se i teamet."
+    ]
+  },
+  "change": {
+    "title": "4. La Claude lage en oppgave",
+    "steps": [
+      "I samme samtale sender du «Lag en oppgave som heter Bestill vindusvasker i prosjektet Butikkoppussing», med navnet på ett av dine egne prosjekter. Claude sier hvilken oppgave den laget.",
+      "I Nessie åpner du prosjektets tavle. Den nye oppgaven er der, og teamet ditt ser den som alle andre."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Finn hvor du kobler den fra",
+    "steps": [
+      "I Nessie åpner du kontomenyen, velger <strong>Dine innstillinger</strong> › <strong>Sikkerhet</strong> og velger <strong>Nessie MCP</strong>. Listen har overskriften <strong>Programmer innlogget som deg</strong>.",
+      "Finn Claude i listen. <strong>Opphev</strong> på raden ender tilgangen med en gang, uten å spørre igjen, så trykk bare når du vil koble fra."
+    ]
+  },
+  "check": {
+    "title": "Sjekk at det fungerte",
+    "text": [
+      "Oppgaven ligger på prosjektets tavle, og Claude vises under <strong>Programmer innlogget som deg</strong> som <strong>Aktiv</strong>.",
+      "Hvis Nessie sier <strong>Denne tilkoblingsforespørselen har utløpt eller er allerede besvart.</strong>, ventet godkjenningsskjermen mer enn ti minutter, eller den er allerede brukt. Start på nytt fra Claude. Hvis Claude sier at en tillatelse mangler, opphev tilkoblingen, koble til igjen og kryss av for den tillatelsen. Se <trouble>hvis noe går galt</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Hva er neste steg",
+    "items": [
+      "Se <can>hva en tilkoblet app kan gjøre</can>.",
+      "Koble til <chatgpt>ChatGPT</chatgpt> i stedet, eller i tillegg.",
+      "<teams>Legg til et annet team</teams> i tilkoblingen."
+    ]
+  }
+}

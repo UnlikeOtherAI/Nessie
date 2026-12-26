@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Wozu Compliance und Register dienen",
+    "text": [
+      "<strong>Compliance & Register</strong> führt die Abgabefristen Ihrer Betriebe in einer Liste, erinnert das Team, bevor sie fällig werden, und erfasst Änderungen in amtlichen Unternehmensregistern. Es erstellt oder sendet keine Meldung."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "Wählen Sie in <strong>Finanzen</strong> im Finanzmenü <strong>Compliance & Register</strong>.",
+      "Aus der Liste der Betriebe unter <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong> und aus der Betriebsauswahl auf der Finanzübersicht können Sie die Seite für einen Betrieb öffnen."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Legen Sie zuerst Ihre Betriebe an, mit Land, Registernummer und Umsatzsteuer-Registrierung: siehe <finance>Finanzen: Erste Schritte</finance>. Jede Person mit Zugriff auf das Kassenbuch kann diese Seite lesen. Zum Anlegen, Erzeugen oder Ändern von etwas brauchen Sie die Rolle <strong>Buchhaltung</strong> oder eine gleichwertige Berechtigung."
+    ]
+  },
+  "deadlines": {
+    "title": "Die Fristen eines Betriebs erzeugen",
+    "steps": [
+      "Wählen Sie auf dem Tab <strong>Fristen</strong> unter <strong>Nach Einheit filtern</strong> einen Betrieb.",
+      "Wählen Sie das <strong>Steuerjahr</strong> (2025, 2026 oder 2027).",
+      "Wählen Sie <strong>Kalender 2026 erzeugen</strong>, mit Ihrem Jahr anstelle von 2026."
+    ],
+    "after": [
+      "Nessie legt die Fristen aus Land, Art, Umsatzsteuer-Registrierung und Geschäftsjahr des Betriebs an und beginnt, das wichtigste nationale Register zu beobachten. Prüfen Sie die Daten mit Ihrem Steuerberater: Sie stammen aus Nessies Regelliste, und Ihr eigener Fall kann abweichen, etwa mit einer Fristverlängerung.",
+      "Wenn Sie dasselbe Jahr erneut erzeugen, bleiben die von Ihnen angepassten Daten erhalten."
+    ]
+  },
+  "add": {
+    "title": "Eine eigene Frist hinzufügen",
+    "steps": [
+      "Wählen Sie <strong>Erinnerung / Frist hinzufügen</strong>.",
+      "Geben Sie die <strong>Geschäftseinheit</strong>, den <strong>Titel</strong>, die <strong>Behörde</strong> und das <strong>Fälligkeitsdatum</strong> ein. Wählen Sie die <strong>Kategorie</strong>, das <strong>Exportformat</strong> und den <strong>Turnus</strong> und fügen Sie bei Bedarf Notizen hinzu.",
+      "Lassen Sie unter <strong>Erinnerungstage vorher (kommagetrennt)</strong> die Werte 30, 14, 7, 3, 1 stehen oder geben Sie bis zu 12 Zahlen von 0 bis 365 ein.",
+      "Wählen Sie <strong>Frist speichern</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Ein Datum ändern oder eine Meldung als erledigt markieren",
+    "steps": [
+      "Um ein Datum zu verschieben oder seine Erinnerungen zu ändern, wählen Sie <strong>Datum & Erinnerungen anpassen</strong>, geben das neue <strong>Fälligkeitsdatum</strong> und einen <strong>Grund der Anpassung</strong> ein und wählen dann <strong>Änderungen speichern</strong>.",
+      "Wenn die Meldung abgegeben wurde, wählen Sie <strong>Als eingereicht markieren</strong>."
+    ],
+    "after": [
+      "Eine angepasste Frist zeigt sowohl ihr neues Datum als auch das gesetzliche. <strong>Als eingereicht markieren</strong> hält es nur in Nessie fest, beendet seine Erinnerungen und lässt sich auf dieser Seite nicht rückgängig machen. Um die Meldung selbst als Nachweis zu behalten, verknüpfen Sie sie von einem Ticket auf der Seite des Monatsabschlusses aus: siehe <ledger>Hauptbuch, Berichte und Monatsabschluss</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Erinnerungen",
+    "text": [
+      "An den Erinnerungstagen sendet Nessie eine Meldung an die Teammitglieder, die Finanzen nutzen können. Wählen Sie die Meldung, um die Fristen dieses Betriebs zu öffnen."
+    ]
+  },
+  "registers": {
+    "title": "Ein nationales Register beobachten",
+    "steps": [
+      "Öffnen Sie <strong>Nationale Register</strong> und wählen Sie <strong>Register überwachen</strong>.",
+      "Wählen Sie die <strong>Geschäftseinheit</strong> und geben Sie ihre <strong>Externe Register-ID</strong> ein, also ihre Nummer in diesem Register.",
+      "Wählen Sie einen <strong>Überwachungsmodus</strong> und dann <strong>Überwachung speichern</strong>."
+    ],
+    "after": [
+      "Nessie kann das tschechische Register ARES, UK Companies House, das französische Annuaire des Entreprises und das finnische PRH selbst prüfen (<strong>Auto-API</strong>), etwa alle sechs Stunden; <strong>Jetzt prüfen</strong> prüft sofort. Für andere Länder öffnen Sie das <strong>Portal öffnen</strong>, suchen den Betrieb und wählen <strong>Registerprüfung erfassen</strong>, um den amtlichen Namen, den Status, den Umsatzsteuerstatus und die nächsten Fälligkeiten einzutragen. Schlägt eine automatische Prüfung fehl, erfassen Sie sie auf dieselbe Weise von Hand."
+    ]
+  },
+  "changes": {
+    "title": "Änderungen im Register prüfen",
+    "text": [
+      "Weicht eine Prüfung von der vorherigen ab, erscheint sie unter <strong>Letzte Registeränderungen</strong> mit der Markierung <strong>Prüfung nötig</strong>, mit den alten und neuen Werten. Die erste Prüfung eines Betriebs listet jeden gefundenen Wert auf.",
+      "Nessie übernimmt die Änderung sofort: Es aktualisiert den amtlichen Namen des Betriebs, die Umsatzsteuerangaben sowie die Fälligkeiten für Jahresabschluss und Bestätigungserklärung. <strong>Bestätigen</strong> hält nur fest, dass Sie es gesehen haben. Prüfen Sie deshalb den Betrieb und seine Fristen und korrigieren Sie alles, was falsch ist."
+    ]
+  },
+  "catalogue": {
+    "title": "Nachsehen, was jedes Land verlangt",
+    "text": [
+      "Der Tab <strong>28-Länder-Exporte</strong> listet für die 27 EU-Länder und das Vereinigte Königreich die Steuerbehörde, die Meldungen mit ihrem Format, ihrer Häufigkeit und ihrer Fälligkeitsregel sowie die amtlichen Register mit einem Link zu jedem Portal. Wählen Sie unter <strong>Land</strong> ein Land, um nur dieses zu sehen. Die Namen und Regeln sind auf Englisch.",
+      "Die Liste ist ein Nachschlagewerk. Sie erstellt oder lädt keine Meldedateien herunter. Das machen Ihr Steuerberater oder Ihre Buchhaltungssoftware."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Überfällige Fristen",
+        "meaning": "Offene Fristen, deren Datum schon vergangen ist."
+      },
+      {
+        "term": "Fällig innerhalb von 30 Tagen",
+        "meaning": "Offene Fristen, die im nächsten Monat anstehen."
+      },
+      {
+        "term": "Ungeprüfte Änderungen",
+        "meaning": "Registeränderungen, die niemand bestätigt hat."
+      },
+      {
+        "term": "Aktive Überwachungen",
+        "meaning": "Register, die beobachtet werden."
+      },
+      {
+        "term": "Eingereicht",
+        "meaning": "Jemand hat die Meldung als abgegeben markiert."
+      },
+      {
+        "term": "Aus dem Register übernommen",
+        "meaning": "Das Datum stammt aus einer Registerprüfung."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Fristen und Register gehören zum ausgewählten Team und jeweils zu einem Betrieb.",
+      "Nessie reicht keine Meldungen ein, und eine Erinnerung garantiert nicht, dass die Liste der Fristen vollständig ist."
+    ]
+  }
+}

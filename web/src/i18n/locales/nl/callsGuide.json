@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Start een videogesprek vanuit een gesprek en Nessie belt de mensen erin. Het gesprek zelf loopt in de vergaderdienst die je team gebruikt: Google Meet, Jitsi of Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "text": [
+      "Open een kanaal of een direct bericht en druk in de koptekst op <strong>Een gesprek starten</strong>. Zolang een gesprek loopt, staat op dezelfde knop <strong>Deelnemen aan gesprek</strong>. Je kunt ook je persoonlijke assistent vragen een gesprek te starten."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je moet lid zijn van het gesprek, en er moet minstens één andere persoon in zitten. Een notitie aan jezelf heeft geen gespreksknop.",
+      "In een gesprek met een agent heet de knop <strong>Bel je assistent</strong>. Dat is een spraakgesprek met de agent. Zie <voice>spraakgesprekken</voice>.",
+      "Je team heeft een gespreksdienst nodig, en sommige diensten vragen om je account gekoppeld. Zie de secties hieronder."
+    ]
+  },
+  "start": {
+    "title": "Een gesprek starten",
+    "steps": [
+      "Open het gesprek en druk op <strong>Een gesprek starten</strong>.",
+      "Het venster <strong>Gesprek gestart</strong> toont de dienst die wordt gebruikt, en <strong>Wachten op reacties</strong> terwijl de anderen worden gebeld.",
+      "Druk op <strong>Deelnemen aan gesprek</strong> om de vergadering te openen. <strong>Link kopiëren</strong> kopieert het adres ervan."
+    ],
+    "items": [
+      "<strong>Reacties</strong> toont elke persoon als <strong>Wacht op reactie</strong>, <strong>Geaccepteerd</strong>, <strong>Afgewezen</strong>, <strong>Gemist</strong> of <strong>Geannuleerd</strong>.",
+      "<strong>Gesprek annuleren</strong> stopt het bellen voordat iemand is aangesloten. <strong>Gesprek beëindigen</strong> beëindigt een gesprek dat al loopt.",
+      "Een kanaal heeft één gesprek tegelijk. Als er al een loopt, biedt <strong>Gesprek loopt al</strong> <strong>Deelnemen aan bestaand gesprek</strong> aan."
+    ]
+  },
+  "answer": {
+    "title": "Een gesprek aannemen of weigeren",
+    "text": [
+      "Iedereen anders in het gesprek wordt gebeld. Een venster <strong>Inkomend gesprek</strong> verschijnt op elk Nessie-scherm dat zij open hebben, met een beltoon, en hun telefoon of browser kan een melding tonen."
+    ],
+    "steps": [
+      "Lees wie het gesprek is begonnen en in welk kanaal.",
+      "Druk op <strong>Accepteren</strong> om de vergadering te openen, of op <strong>Afwijzen</strong> om te laten weten dat je niet meedoet."
+    ],
+    "after": [
+      "De beltoon blijft stil tijdens Focusmodus en stille uren. Als het gesprek al open is, zegt het venster dat, en kun je nog steeds via de link deelnemen."
+    ]
+  },
+  "missed": {
+    "title": "Een gemist gesprek vinden",
+    "text": [
+      "Een gesprek gaat 45 seconden over, tenzij je installatie anders is ingesteld. Als niemand in die tijd opneemt, wordt het gesprek als gemist gemarkeerd: in het kanaal verschijnt het bericht <strong>Gemist gesprek</strong>, en de mensen die niet hebben gereageerd krijgen een melding. De link blijft beschikbaar zolang de vergadering nog loopt."
+    ]
+  },
+  "provider": {
+    "title": "Kies de gespreksdienst",
+    "text": [
+      "Een eigenaar of beheerder van de organisatie kiest de dienst voor elk team. Een nieuw team begint met Google Meet. Totdat iemand dat verandert, heeft de persoon die een gesprek start dus een gekoppeld Google-account nodig."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong>, dan <strong>Teams</strong>, en kies het team.",
+      "Zoek op <strong>Algemeen</strong> naar <strong>Gesprekken</strong>.",
+      "Kies de dienst. Nieuwe gesprekken in dat team gebruiken die dienst."
+    ],
+    "after": [
+      "Jitsi heeft geen account nodig. Google Meet en Microsoft Teams worden alleen aangeboden als je Nessie-installatie daarvoor is ingesteld."
+    ]
+  },
+  "connect": {
+    "title": "Google of Microsoft koppelen",
+    "text": [
+      "Als je team Google Meet of Microsoft Teams gebruikt, heeft de persoon die het gesprek start een eigen gekoppeld account nodig, omdat de vergadering in dat account wordt gemaakt. Mensen die alleen zijn uitgenodigd, hebben alleen de link nodig."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Als Nessie erom vraagt, druk je op <strong>Google koppelen</strong> en sta je toe dat Google Meet-links worden gemaakt. Zie <accounts>gekoppelde accounts</accounts>.",
+      "<strong>Microsoft Teams.</strong> Druk op <strong>Microsoft koppelen</strong>. Teams-vergaderingen hebben een zakelijk of schoolaccount nodig. Elke vergadering wordt voor één uur gepland en kan daarna nog worden bijgewoond.",
+      "Als je meer dan één Microsoft-account hebt gekoppeld, koppel dan het account los dat je niet wilt gebruiken."
+    ]
+  },
+  "meetings": {
+    "title": "Een vergaderkaart lezen",
+    "text": [
+      "Een vergadering die een agent in een gesprek plaatst, verschijnt als kaart met de markering <strong>Online</strong> of <strong>Op locatie</strong>. Hij telt de reacties als <strong>Geaccepteerd</strong>, <strong>Afgewezen</strong>, <strong>Misschien</strong> en <strong>Niet beantwoord</strong>. Om zelf een vergadering te plannen, gebruik je de <calendar>teamagenda</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Gesprek",
+        "meaning": "Een live videovergadering die vanuit een gesprek is gestart."
+      },
+      {
+        "term": "Gespreksdienst",
+        "meaning": "Google Meet, Jitsi of Microsoft Teams, waar de vergadering plaatsvindt."
+      },
+      {
+        "term": "Bellen",
+        "meaning": "De korte tijd waarin de anderen wordt gevraagd te accepteren of te weigeren."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Nessie maakt de link en zorgt voor het bellen. De vergadering opent in de gespreksdienst, dus Nessie draagt het geluid of beeld ervan niet over en neemt het niet op. Opname, als die er is, is een functie van die dienst.",
+      "Nessie houdt bij wie voor een gesprek is uitgenodigd en hoe die mensen hebben gereageerd.",
+      "Om met een agent via spraak te praten, zie <voice>spraakgesprekken</voice>."
+    ]
+  }
+}

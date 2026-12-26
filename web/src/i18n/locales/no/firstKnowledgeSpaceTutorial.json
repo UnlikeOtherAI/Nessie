@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du setter opp en delt mappe for dokumentene til serveringen i et kafé, legger inn en skrevet side og en opplastet fil, slipper inn én kollega og én agent, og lar agenten svare på et spørsmål ut fra dem."
+    ],
+    "items": [
+      "En kollega som allerede er i teamet ditt. Se <firstTeam>Sett opp teamet ditt og inviter folk</firstTeam>.",
+      "En egen agent du kan snakke med, med en modell valgt. Se <firstAgent>Opprett din første agent</firstAgent>.",
+      "En kort tekstfil på datamaskinen din som heter <strong>price-list.txt</strong>, med to linjer: <em>Flat white 3.20</em> og <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Opprett området",
+    "text": [
+      "Et område er en delt mappe med egen tilgang. Du oppretter et slik at disse dokumentene tilhører en gruppe og ikke bare deg."
+    ],
+    "steps": [
+      "Velg <strong>Dokumenter</strong> i den venstre menyen. Dokumenter åpnes for teamet du er i.",
+      "Velg <strong>Ny</strong> → <strong>Område…</strong>. Dialogen <strong>Opprett et område</strong> åpnes.",
+      "Skriv <strong>Servering</strong> i <strong>Navn</strong>, la <strong>Synlighet</strong> stå på <strong>Privat</strong>, kryss av for agenten din under <strong>Agenter</strong>, og velg <strong>Opprett område</strong>. <strong>Servering</strong> vises under <strong>Områder</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Legg til dokumentene",
+    "steps": [
+      "Åpne <strong>Servering</strong> og velg <strong>Ny</strong> → <strong>Dokument</strong>. En redigerer åpnes.",
+      "Skriv <strong>Åpningstider</strong> som tittel, og i teksten <em>Vi har åpent fra 8 til 17 hver dag. Torsdager og fredager har vi åpent til 21.</em> Velg deretter <strong>Publiser</strong>. Siden vises i mappen; et utkast blir ikke funnet av søk.",
+      "Tilbake i mappen velger du <strong>Ny</strong> → <strong>Last opp…</strong> og velger <strong>price-list.txt</strong>. Fremdriften vises nederst i mappen, og deretter vises filen ved siden av siden din."
+    ]
+  },
+  "share": {
+    "title": "3. Slipp kollegaen din inn",
+    "steps": [
+      "Med <strong>Servering</strong> åpen velger du <strong>Deling & innstillinger</strong>, knappen med glidebrytere i verktøylinjen. Dialogen <strong>Områdeinnstillinger</strong> åpnes. Agenten din er allerede avkrysset under <strong>Agenter med tilgang</strong>.",
+      "Kryss av for kollegaen din under <strong>Personer med tilgang</strong>, og velg deretter <strong>Lukk</strong>. Endringen lagres når du gjør den, og kollegaen din finner nå <strong>Servering</strong> i sin egen <strong>Dokumenter</strong>."
+    ],
+    "after": [
+      "Et <strong>Privat</strong> område er åpent for deg og personene og agentene du legger til. Se <spaceSettings>Endre hvem som er i et område</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Spør agenten din",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong>, velg agenten din og deretter <strong>Åpne samtale</strong>.",
+      "Send: <em>Hva er klokken vi stenger på fredag, og hva koster en flat white med havremelk, ifølge dokumentene i Servering?</em> Agenten søker i området og svarer."
+    ],
+    "after": [
+      "Svaret skal være <strong>21:00</strong> og <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Agenten gir begge tallene fra de to dokumentene dine. Hvis den sier at den ikke finner dem:"
+    ],
+    "items": [
+      "Åpne <strong>Servering</strong> → <strong>Deling & innstillinger</strong> og kontroller at agenten din er avkrysset under <strong>Agenter med tilgang</strong>.",
+      "Hvis siden er merket <strong>Utkast</strong>, åpner du den og velger <strong>Publiser</strong>. En fil du nettopp har lastet opp kan bruke en stund før den kan søkes i, så spør på nytt. Se <files>Last opp filer og åpne dem</files>."
+    ]
+  },
+  "next": {
+    "title": "Det neste",
+    "items": [
+      "<write>Skriv og publiser et dokument</write>: utkast, etiketter og lenker mellom sider.",
+      "<visibility>Hvem som kan se hva</visibility> og <ask>Be en agent lese eller skrive</ask>.",
+      "<channel>Start en kanal og snakk med teamet ditt</channel>.",
+      "<scheduled>La en agent gjøre noe etter en plan</scheduled>."
+    ]
+  }
+}

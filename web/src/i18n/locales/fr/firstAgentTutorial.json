@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez créer un agent qui rédige les descriptions de l’ardoise d’un petit café, le placer dans un canal et obtenir sa première réponse. À la fin, vous disposez d’un agent partagé que votre équipe pourra solliciter à nouveau demain."
+    ],
+    "items": [
+      "Être connecté à votre équipe. Voir <signIn>se connecter à votre équipe</signIn>.",
+      "Être propriétaire ou administrateur de l’organisation, car eux seuls peuvent ajouter un agent à un canal. Voir <roles>niveaux d’accès</roles>.",
+      "Disposer de crédits ou d’un modèle propre sur lequel les agents peuvent tourner. Créer l’agent avec l’Agent Designer consomme des crédits. Voir <billing>facturation</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Créer l’agent",
+    "steps": [
+      "Appuyez sur <strong>Créer</strong> et choisissez <strong>Agent</strong>. La nouvelle page de l’agent s’ouvre sur l’onglet <strong>Créer</strong>, avec le chat de l’Agent Designer à côté d’un <strong>Brouillon</strong> vide.",
+      "Dans le chat, saisissez le texte suivant et appuyez sur <strong>Envoyer</strong> : « Appelle-le Rédacteur de menu. Il rédige les descriptions de l’ardoise pour les plats de notre café. Deux phrases aimables au maximum, et il n’invente jamais d’ingrédients. Partage-le avec l’équipe. » L’Agent Designer remplit le <strong>Brouillon</strong>. S’il vous pose une question, répondez-y.",
+      "Lisez le <strong>Brouillon</strong>. Il doit afficher le nom Rédacteur de menu et <strong>Partagés avec l’équipe</strong>. S’il affiche <strong>Vous uniquement</strong>, demandez à l’Agent Designer de partager l’agent avec l’équipe.",
+      "Appuyez sur <strong>Créer l’agent</strong>. Votre propre conversation avec Rédacteur de menu s’ouvre."
+    ]
+  },
+  "add": {
+    "title": "2. Le placer dans un canal",
+    "steps": [
+      "Appuyez sur <strong>Créer</strong> et choisissez <strong>Canal</strong>. Dans <strong>Nom</strong>, saisissez <code>kitchen</code>, laissez <strong>Visibilité</strong> sur <strong>Public</strong> et appuyez sur <strong>Créer le canal</strong>. Le nouveau canal s’ouvre.",
+      "Appuyez sur <strong>Détails</strong> dans l’en-tête du canal et choisissez <strong>Agents</strong>. Sous <strong>Ajouter à ce canal</strong>, appuyez sur <strong>Ajouter</strong> à côté de Rédacteur de menu. Cette action exige un propriétaire ou un administrateur de l’organisation. Rédacteur de menu apparaît désormais parmi les agents du canal."
+    ]
+  },
+  "ask": {
+    "title": "3. Lui demander quelque chose",
+    "steps": [
+      "Revenez à la conversation #kitchen. Dans la zone de message, tapez @, choisissez Rédacteur de menu dans la liste et ajoutez : « Le potage du jour est tomate rôtie au basilic. Merci d’écrire la ligne de l’ardoise. » Appuyez sur <strong>Envoyer le message</strong>. Votre message apparaît avec le nom de Rédacteur de menu.",
+      "Attendez la réponse. Elle apparaît sous votre message, soit dans le canal, soit dans un fil. S’il s’agit d’un fil, ouvrez les réponses sous votre message. Vous devez voir une ou deux phrases sur le potage."
+    ],
+    "after": [
+      "Pour modifier la formulation, répondez sous la réponse et mentionnez Rédacteur de menu à nouveau, par exemple : « @Rédacteur de menu plus court, s’il vous plaît. »"
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Vous avez terminé lorsque Rédacteur de menu a répondu dans #kitchen. Si rien n’arrive, vérifiez ces deux points."
+    ],
+    "items": [
+      "Rédacteur de menu n’est pas dans le canal. Ouvrez <strong>Détails</strong>, puis <strong>Agents</strong>, et ajoutez-le. Si le bouton <strong>Ajouter</strong> ne peut pas être utilisé, demandez à un propriétaire ou à un administrateur de l’organisation. Voir <settings>les paramètres d’un canal</settings>.",
+      "Le nom a été saisi à la main et non choisi dans la liste : c’est donc du texte simple. Tapez de nouveau @, choisissez Rédacteur de menu et renvoyez le message. Voir <respond>comment les agents répondent</respond>."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<scheduled>Faire exécuter une tâche à un agent selon un calendrier</scheduled>.",
+      "<instructions>Modifier ce qu’on lui demande de faire</instructions>.",
+      "<access>Choisir ce qu’il peut utiliser</access>, comme la recherche sur le web ou vos documents.",
+      "<conversations>Travailler avec les agents dans les conversations et les canaux</conversations>."
+    ]
+  }
+}

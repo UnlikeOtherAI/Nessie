@@ -9,7 +9,7 @@
     "title": "Ku t’i gjeni",
     "items": [
       "Te <strong>Projektet</strong>, zgjeroni një projekt dhe zgjidhni <strong>Tabelat</strong>. Çdo tabelë shfaqet më poshtë; tabela parazgjedhur e projektit hapet e para.",
-      "Në telefon, hapni projektin; tabelat janë një shirit në krye të tabelës.",
+      "Në telefon, hapni projektin; tabelat janë një shirit në krye të tabelës. Shihni <phone>Tabelat dhe projektet në telefon</phone>.",
       "<strong>Krijo të re</strong> → <strong>Biletë</strong> shton një biletë në çdo projekt dhe tabelë nga çdo vend i aplikacionit.",
       "Kërkimi i një bilete me titullin e saj e hap atë në tabelën e vet."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Cilësimet e tabelës",
     "text": [
-      "Hapni një tabelë dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong>. Skedat e saj janë <strong>Të përgjithshme</strong>, <strong>Kolonat</strong>, <strong>Vëzhguesit</strong>, <strong>Etiketat</strong>, <strong>Llojet</strong> dhe <strong>Burimet e lidhura</strong>. Te <strong>Të përgjithshme</strong> e riemërtoni tabelën, ndryshoni ikonën dhe zgjidhni <strong>Bëje parazgjedhje</strong> për ta bërë tabelën ku hapet projekti.",
-      "Te cilësimet e tabelës hapni ndarjen dhe zgjidhni ekipin dhe lejen. Ekipi mund të shikojë, të shikojë dhe komentojë, të krijojë kërkesa dhe të ndryshojë ato që i caktohen secilit person, ose të ndryshojë të gjitha kërkesat e redaktueshme. Me lejen për kërkesat vetjake, kërkesa e re i caktohet krijuesit. Pas ndryshimit ose heqjes së caktimit, personi mund të lexojë dhe komentojë ende. Ndryshoni ose hiqni qasjen te rreshti i ekipit. Tabela e ndarë gjendet te lista e projekteve."
+      "Hapni një tabelë dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong>. Skedat e saj janë <strong>Të përgjithshme</strong>, <strong>Kolonat</strong>, <strong>Vëzhguesit</strong>, <strong>Etiketat</strong>, <strong>Llojet</strong>, <strong>Burimet e lidhura</strong> dhe <strong>Ndarja</strong>. Te <strong>Të përgjithshme</strong> e riemërtoni tabelën, ndryshoni ikonën e saj, dhe zgjidhni <strong>Bëje parazgjedhje</strong> për ta bërë tabelën që hapet kur hapet projekti.",
+      "Një mysafir nuk e sheh skedën <strong>Ndarja</strong>. Shihni <share>Ndani një tabelë me një ekip tjetër</share> për atë që bën ajo skedë."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Verifikimet nuk e zhvendosin kurrë një biletë: mund ta zhvendosni te E kryer me verifikimet ende të pashënuara. Zgjedhja e një lidhjeje dokumenti e hap dokumentin te Dokumentet, ku një skedar mund të shkarkohet; një lidhje nuk i jep askujt qasje në një dokument që nuk mund ta hapte më parë.",
-      "Një rrjedhë pune është më e rreptë. Nuk mund ta zhvendosë një biletë te E kryer ndërsa një verifikim është i pashënuar, përveç nëse kjo është lejuar në rrjedhë me një arsye, e cila postohet te bileta. Verifikimet që kontrollojnë faqen live e mbajnë biletën jashtë E kryer për të gjithë, derisa të kalojnë."
+      "Një rrjedhë pune është më e rreptë. Nuk mund ta zhvendosë një biletë në Done ndërsa një Eval është i pashënuar, përveç nëse kjo ishte lejuar në rrjedhën e punës me një arsye, që postohet te biletë. Evals që kontrollojnë faqen live e mbajnë biletën jashtë Done për të gjithë derisa të kalojnë. <live>Verifikimi live</live> shpjegon si t’i konfiguroni."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Skeda Të përgjithshme e cilësimeve të tabelës me emrin e tabelës, ikonën, një shënim që kjo është tabela parazgjedhje, seksioni Menaxheri i projektit me butonin Konfiguro me Menaxherin e projektit, dhe Fshi tabelën.",
       "caption": "Cilësimet e tabelës → Të përgjithshme, ku është Menaxheri i projektit."
     }
+  },
+  "shareBoard": {
+    "title": "Ndani një tabelë me një ekip tjetër",
+    "text": [
+      "Ekipet janë të ndara: një ekip tjetër nuk sheh asgjë nga e juaja nëse dikush nuk e ndan. Ndani një tabelë në çdo herë, me qëllim, me një ekip tjetër ku jeni anëtar. Ai ekip e merr vetëm këtë tabelë, jo projektin ose tabelat e tjera të tij."
+    ],
+    "steps": [
+      "Hapni tabelën dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong> → <strong>Ndarja</strong>. Nëse e shihni tabelën, por nuk mund t’i ndryshoni cilësimet, zgjidhni <strong>Konfiguro</strong> → <strong>Ndarja</strong>.",
+      "Zgjidhni <strong>Ndaje me ekipin e parë</strong>, ose <strong>Ndaj tabelën</strong> nëse tabela është ndarë tashmë.",
+      "Nën <strong>Ekipi</strong>, zgjidhni një ekip. Lista përmban ekipet e tjera ku jeni anëtar, përfshi ekipet në organizata të tjera.",
+      "Nën <strong>Qasja</strong>, zgjidhni çfarë mund të bëjë ai ekip.",
+      "Zgjidhni <strong>Ndaj tabelën</strong>. Ekipi shfaqet nën <strong>Ekipet me qasje</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Mund ta shohë",
+        "meaning": "Lexon tabelën, biletat e saj dhe komentet e tyre."
+      },
+      {
+        "term": "Mund ta shohë dhe komentojë",
+        "meaning": "Shton edhe komente te biletat."
+      },
+      {
+        "term": "Mund të krijojë dhe redaktojë biletat e veta",
+        "meaning": "Krijon edhe biletat, që i caktohen atij që i krijon, dhe redakton titullin, përshkrimin, kolonën dhe prioritetin e biletave që i janë caktuar. Te biletat e tjera, përfshi një biletë që është ricaktuar ose është pa caktim, mund ta shohë dhe komentojë."
+      },
+      {
+        "term": "Mund të redaktojë",
+        "meaning": "Krijon edhe biletat dhe redakton titullin, përshkrimin, kolonën dhe prioritetin e çdo bilete që mund të redaktohet nga një tabelë e ndarë."
+      }
+    ],
+    "after": [
+      "Për të ndryshuar ose për t’i dhënë fund qasjes, zgjidhni <strong>Redakto qasjen</strong> pranë ekipit, zgjidhni një nivel tjetër ose <strong>Pa qasje</strong>, dhe zgjidhni <strong>Ruaj</strong>.",
+      "Vetëm ekipi që zotëron tabelën mund të ndryshojë ndarjen, dhe duhet të jeni anëtar i plotë i tij, jo mysafir. Kushdo që mund të hapë projektin mund të japë <strong>Mund ta shohë</strong>. Tri nivelet e tjera kërkojnë leje për të ndryshuar tabelat e projektit."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Hapni një tabelë të ndarë me ekipin tuaj",
+    "steps": [
+      "Kaloni te ekipi me të cilin u ndajt tabela, pastaj zgjidhni <strong>Projektet</strong> → <strong>Shfleto të gjitha projektet</strong>.",
+      "Nën <strong>Tabelat e ndara me këtë ekip</strong>, zgjidhni tabelën. Seksioni shfaqet vetëm kur është ndarë diçka.",
+      "Kontrolloni etiketën pranë emrit të tabelës, që është niveli juaj i qasjes. Figura e vogël tregon ekipin nga i cili erdhi tabela.",
+      "Zgjidhni një biletë për ta lexuar. Me qasjen e duhur mund të komentoni, ta redaktoni, ose të zgjidhni <strong>Detyrë e re</strong>."
+    ],
+    "after": [
+      "Një tabelë e ndarë shfaqet si listë, përfshi biletat e arkivuara. Një biletë shfaq titullin, përshkrimin, kolonën, prioritetin dhe komentet e saj. Personat e caktuar, etiketat, llojet, bashkëngjitjet dhe dokumentet e lidhura nuk shfaqen.",
+      "Disa bileta mund vetëm të lexohen: ato të arkivuara, që nuk marrin edhe komente, biletat e lidhura me GitHub, Jira, Linear ose Trello, dhe ato që kanë pasur një miratim ose një hap rrjedhe pune. Një biletë që kërkon <live>verifikim live</live> nuk mund të zhvendoset në Done derisa kontrolli të kalojë.",
+      "Vetë projekti mbetet i mbyllur për ekipin tuaj. Mysafirët e ekipit tuaj nuk marrin tabela të ndara."
+    ]
+  },
+  "clientTicket": {
+    "title": "Një biletë nga një bisedë e Clients",
+    "text": [
+      "Një biletë që u krijua nga një bisedë me një klient thotë <strong>Krijuar nga një bisedë e Clients</strong>. <strong>Hap bisedën</strong> pranë saj ju çon atje, nëse lejoheni ta lexoni atë bisedë."
+    ],
+    "after": [
+      "Për të krijuar një të tillë, shihni <clients>Kthejeni një bisedë në biletë</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tabelat dhe projektet në telefon",
+    "text": [
+      "Aplikacionet për iPhone dhe Android kanë ekrane të veta për projektet dhe tabelat."
+    ],
+    "items": [
+      "Zgjedhja e një projekti te <strong>Projektet</strong> hap tabelën e tij në telefon, dhe <strong>Përmbledhjen</strong> e tij në tablet. Skedat në krye lëvizin mes seksioneve të projektit, përfshi <strong>Përmbledhjen</strong>, <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong> dhe <strong>Cilësimet</strong>.",
+      "Kur një projekt ka më shumë se një tabelë, emrat e tyre ndodhen mbi biletat. Te pamjet e kartës dhe të rreshtit, zgjidhni <strong>Të gjitha</strong> ose emrin e një kolone nën to për ta ngushtuar listën në atë kolonë.",
+      "Butoni plus shton një biletë. Në krye të tabelës mund ta filtroni, të hapni <strong>Cilësimet e tabelës…</strong>, dhe të hapni një menu për sinkronizimin e burimeve të lidhura, arkivimin e biletave të përfunduara, anëtarët e projektit dhe <strong>Tabelë e re…</strong>. Cilat hyrje shfaqen varet nga tabela dhe qasja juaj.",
+      "Një biletë hapet si një fletë. Pasi të redaktoni titullin ose përshkrimin, zgjidhni <strong>Ruaj</strong>.",
+      "Cilësimet e tabelës kanë të njëjtat skeda si në web. Cilësimet e projektit ofrojnë <strong>Të përgjithshme</strong>, <strong>Personat</strong>, <strong>Tabelat</strong>, <strong>Fushat</strong>, <strong>Kompjuterët</strong> dhe <strong>Verifikimi live</strong>.",
+      "Tabelat e ndara me ekipin tuaj listohen nën <strong>Tabelat e ndara me këtë ekip</strong> te ekrani <strong>Të gjitha projektet</strong>."
+    ]
   }
 }

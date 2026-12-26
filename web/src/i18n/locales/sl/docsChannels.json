@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Kanal je naslov, na katerega vam pišejo stranke: klepetalni mehurček na vašem spletnem mestu, vaša stran na Facebooku ali račun na Instagramu, e-poštni naslov, mobilna številka ali številka WhatsApp Business. Ko ga enkrat povežete, zase ali za svojo ekipo, njegova sporočila prispejo v nabiralnik Clients, kjer nanje odgovarjate vi, vaša ekipa in agenti, ki ste jih postavili na kanal."
+      "Kanal je naslov, na katerega vam pišejo stranke: klepetalni mehurček na vaši spletni strani, vaša stran na Facebooku ali račun na Instagramu, e-poštni naslov, mobilna številka, številka WhatsApp Business ali, na strežniku, nastavljenem zanj, Apple Messages for Business. Povežete ga enkrat, njegova sporočila pa pridejo v nabiralnik Clients, kjer jim odgovarjate vi, vaša ekipa in agenti, ki ste jih dodali na kanal."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanali</strong> prikazuje vsak kanal, na vrhu pa je <strong>Dodaj kanal</strong>.",
       "V meniju Clients ima vsak kanal svojo vrstico pod <strong>Nabiralnik</strong> › <strong>Računi</strong>, vaši osebni kanali pa so označeni z <strong>Samo vi</strong>. Gumb + ob <strong>Nabiralniku</strong> prav tako odpre <strong>Dodaj kanal</strong>.",
-      "Mobilne številke so pod <strong>Admin</strong> › <strong>Telefonske številke</strong>, skupni e-poštni naslovi pa pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Na seznamu e-poštnih naslovov odprite svoj naslov, da uredite njegove nastavitve. E-poštne naslove ekipe in telefonske številke lahko upravljajo samo lastniki in skrbniki organizacije."
+      "Mobilne številke so pod <strong>Admin</strong> › <strong>Telefonske številke</strong>, skupni e-poštni naslovi pa pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Svoj naslov odprite pod E-poštni naslovi, da upravljate njegove nastavitve. Samo lastniki in skrbniki organizacije lahko upravljajo e-poštne naslove in telefonske številke ekipe. Glejte <phoneNumbers>Telefonske številke</phoneNumbers> in <emailAddresses>E-poštni naslovi in podpisi</emailAddresses>."
     ]
   },
   "before": {
     "title": "Preden začnete",
     "items": [
-      "Kdorkoli v ekipi lahko doda klepet na spletnem mestu, e-poštni naslov, mobilno številko ali številko WhatsApp. Za Facebook in Instagram je potreben lastnik ali skrbnik organizacije.",
+      "Kdorkoli v ekipi lahko doda spletni klepet, e-poštni naslov ali številko WhatsApp. Za Facebook, Instagram in Apple Messages for Business je potreben lastnik ali skrbnik organizacije.",
       "Za Facebook in Instagram: stran na Facebooku, ki jo upravljate z nalogo Sporočila, in za Instagram poslovni račun, povezan s to stranjo.",
       "Za e-pošto: naslov, v katerega se lahko prijavite. Lastniki in skrbniki organizacije lahko dodajo tudi poštni predal ekipe, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>.",
-      "Za mobilno številko: številka, ki jo je lastnik ali skrbnik organizacije dodal pod <strong>Admin</strong> › <strong>Telefonske številke</strong>, za vas ali za vašo ekipo.",
-      "Za WhatsApp: številka WhatsApp Business, ki jo lahko potrdite ob prijavi prek Meta."
+      "Za mobilno številko: lastnik ali skrbnik organizacije jo najprej doda pod <strong>Admin</strong> › <strong>Telefonske številke</strong>. Dodate lahko svojo osebno številko. Številko ekipe lahko doda nekdo, ki upravlja ekipo ali kanal te številke.",
+      "Za WhatsApp: številka WhatsApp Business, ki jo lahko potrdite ob prijavi prek Meta.",
+      "Za Apple Messages for Business: znamko, ki jo Apple odobri in je zanjo za vašo ekipo nastavil tisti, ki upravlja vaš strežnik Nessie."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Dodajanje telefonske številke",
     "text": [
-      "Lastnik ali skrbnik organizacije doda številko pod <strong>Admin</strong> › <strong>Telefonske številke</strong> › <strong>Dodaj številko</strong>. Izberite državo, v kateri želite številko, in podjetje, ki vlaga zahtevek.",
-      "Poiščite državo po imenu. Pri vsaki so prikazani zastava, ponujene vrste številk in ikone z oznakami za klice ali SMS. Privzeto so na seznamu države, ki sprejemajo trenutni naslov podjetja za vsaj eno vrsto številke. Nad seznamom vklopite <strong>Prikaži vse države</strong>, da vključite tudi države, kjer potrebujete lokalni naslov ali kjer pravila še niso potrjena.",
-      "Če so na voljo številke za klice in SMS, je ta možnost že izbrana. Glede na ponudbo lahko izberete tudi samo klice ali samo SMS. Nato med razpoložljivimi vrstami izberite mobilno, lokalno, nacionalno ali za klicatelja brezplačno številko.",
-      "Preverite, kateri poslovni naslov in dokumente zahteva država za to vrsto številke. Vnesite fizični naslov podjetja. Če potrebujete dokazilo o naslovu, ga priložite kot ločeno datoteko. Obstoječe dokazilo o registraciji istega podjetja lahko uporabite znova, če ga izbrana država sprejema.",
-      "Pred odobritvijo <strong>Predogled številk</strong> prikaže največ tri primere. Predogled ne rezervira nobene številke. Po morebitni odobritvi lahko ob nakupu izbirate med vsemi ustreznimi številkami, ki so takrat na voljo. Pred potrditvijo preverite mesečno ceno.",
-      "Klici so sprva izklopljeni. Za uporabo klicev posebej izberite, kdo bo odgovarjal, in dovolite obračunavanje klicev. Če številka prejema SMS, izberite ekipo in pod <strong>Kam naj gredo dohodna sporočila?</strong> izberite <strong>Nabiralnik Clients</strong> ali agenta."
+      "Lastnik ali skrbnik organizacije dodaja številke pod <strong>Admin</strong> › <strong>Telefonske številke</strong> › <strong>Dodaj številko</strong>. <phoneNumbers>Telefonske številke</phoneNumbers> pojasnjujejo prijavo, preverjanje identitete, kdo odgovarja na klice in koliko klici stanejo. Če želite brati in odgovarjati na SMS-e številke v Clients, jo dodajte kot kanal:"
     ],
     "steps": [
       "V <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pri <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agent jih dobi vsakič, ko na ta kanal prispe stranki sporočilo, ločeno od tega, kar je napisala stranka. Nikjer drugje jih ne dobi.",
       "Lahko imajo do 4000 znakov. Počistite polje, da jih odstranite.",
-      "<strong>Dostop</strong> agenta pod <strong>Kanali v Clients</strong> našteje vse kanale, na katerih je, in ali ima tam navodila."
+      "Pod <strong>Napredno</strong> → <strong>Dostop</strong> agenta, pod <strong>Kanali v Clients</strong>, so našteti vsi kanali, na katerih je, in ali ima tam navodila."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "Številka WhatsApp, ki jo tukaj povežete, je namenjena pogovorom. Ni na voljo za predloge Outreach pod <strong>Pošlji v odobritev</strong>.",
+      "Številka WhatsApp, ki jo tukaj povežete, je namenjena pogovorom. Ne more oddati besedila za Obveščanje v odobritev ali pošiljati serij sporočil WhatsApp.",
       "Odgovori v WhatsAppu so na voljo 24 ur po zadnjem sporočilu stranke. Na Facebooku in Instagramu na strani kanala preverite <strong>Odgovore</strong>. Prikazuje, kdaj lahko ljudje v vaši ekipi odgovarjajo do sedem dni.",
       "Agent klepeta na spletnem mestu bere samo mape, ki ste jih izbrali, ne glede na to, kaj lahko vidi drugje.",
       "Agent pošlje največ 8 samodejnih odgovorov na uro in 30 na dan enemu pogovoru.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Če je bila nastavitev prekinjena, odprite številko in izberite <strong>Dokončaj nastavitev</strong>. Če obstoječi kanal pravi <strong>Potrebna je ponovna povezava</strong>, izberite <strong>Poveži znova</strong> in v Meti izberite isto številko, da ohranite zgodovino kanala.",
       "<strong>SMS.</strong> V razdelku <strong>Skrbništvo</strong> › <strong>Telefonske številke</strong> odprite številko in preverite njene <strong>Podrobnosti</strong>. Če je bila nastavitev sporočanja prekinjena, uporabite <strong>Nadaljuj nastavitev</strong>, ko je ponujeno. Če ponudnik še ni potrdil rezultata, pred ponovnim poskusom uporabite <strong>Preveri stanje</strong>. Če skupno besedilno sporočilo ne uspe zaradi pomanjkanja predplačniškega dobroimetja, pred ponovnim poskusom dodajte dobroimetje dodeljeni ekipi.",
       "<strong>Klepet na spletnem mestu.</strong> Odprite oblikovno stran klepeta in pod <strong>Postavite ga na svoje spletno mesto</strong> preverite <strong>Prikaži na svojem spletnem mestu</strong>. Če je vklopljeno, obiskovalci pa klepeta še vedno ne vidijo, uporabite <strong>Kopiraj kodo</strong>, da preverite, ali ima spletno mesto vdelavo za ta klepet. Odprite objavljeno stran in pošljite testno sporočilo. Preverite, ali se prikaže v <strong>Stranke</strong> › <strong>Prejeto</strong> pod računom tega klepeta."
+    ]
+  },
+  "apple": {
+    "title": "Povežite Apple Messages for Business",
+    "text": [
+      "Odgovarjajte strankam, ki pišejo vaši znamki v aplikaciji Sporočila Apple. Kartica zanj se prikaže pod <strong>Dodaj kanal</strong> za lastnike in skrbnike organizacije, in samo, če je vaš strežnik Nessie nastavljen za vašo znamko."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanali</strong> in pritisnite <strong>Dodaj kanal</strong>.",
+      "Pri <strong>Apple Messages for Business</strong> pritisnite <strong>Poveži</strong>."
+    ],
+    "after": [
+      "Stranka mora prva napisati, iz vaše spletne strani, aplikacije ali vašega seznama v Apple Maps. Odgovori so besedilo. Če stranka zaključi pogovor, ne morete odgovoriti, dokler ne napiše znova. Preden o tem obvestite stranke, pošljite preizkus z resnične naprave Apple."
+    ]
+  },
+  "manage": {
+    "title": "Preurejanje, preimenovanje in odklapljanje kanalov",
+    "items": [
+      "<strong>Preuredite.</strong> Pod <strong>Prejeto</strong> › <strong>Računi</strong> v meniju Clients povlecite povezan predal na novo mesto. S tipkovnico pritisnite preslednico, da ga dvignete, ga premaknite s puščičnimi tipkami in pritisnite preslednico, da ga spustite, ali pritisnite Escape, da prekličete. To se prikaže, ko imate več kot enega.",
+      "<strong>Preimenujte.</strong> Odprite e-poštni kanal in pritisnite <strong>Uredi</strong>. Ime je tisto, kar vaša ekipa vidi v Clients. Naslov se ne spremeni.",
+      "<strong>Odklopite.</strong> Odprite kanal, pritisnite <strong>Odklopi kanal</strong> in potrdite. Nessie preneha prejemati in pošiljati sporočila zanj. Pogovori, ki so že v Prejetem, ostanejo. Gumb je ponujen ljudem, ki smejo kanal odklopiti.",
+      "Če želite, da se spletni klepet ne prikazuje več, na njegovi strani za oblikovanje izklopite <strong>Prikaži na vaši spletni strani</strong>."
     ]
   }
 }

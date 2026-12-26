@@ -11,21 +11,54 @@
       "Norėdami pakeisti kompiuterį, iš naujo atidarykite pasirinkiklį ir pasirinkite kitą. <strong>Išvalyti naršyklės pasirinkimą</strong> pašalina pasirinkimą iš būsimų žinučių. Naudokite <strong>Veikla šiame pokalbyje</strong>, kad patikrintumėte naršyklės darbą, arba kol jis vykdomas paspauskite <strong>Stabdyti</strong>."
     ]
   },
+  "manage": {
+    "title": "Tvarkykite prijungtas naršykles",
+    "text": [
+      "Kiekvienas Mac ar Windows kompiuteris, kuriame esate prisijungę prie Nessie, ir kiekviena Kelpie naršyklė, prisijungusi su jūsų paskyra, rodoma jums sąraše. Šį sąrašą mato tik jūs."
+    ],
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong>. Lange <strong>Pasirinkite naršyklę</strong> taip pat galite paspausti <strong>Tvarkyti naršykles</strong>.",
+      "Skiltyje <strong>Jūsų naršyklės</strong> paspauskite <strong>Atjungti</strong> šalia naršyklės, kurios Nessie nebenorite naudoti, ir patvirtinkite. Ji nebepriims Nessie darbo, o darbas, kuris jau vyksta, joje bus sustabdytas.",
+      "Norėdami leisti jai vėl dirbti, paspauskite <strong>Leisti ryšį</strong>. Ji rodoma kaip neprisijungusi, kol tas kompiuteris vėl neprisijungs.",
+      "Skiltyje <strong>Jūsų naršyklių veikla</strong> patikrinkite, ką jūsų naršyklės yra atlikusios komandoje, kurioje esate, ir paspauskite <strong>Stabdyti</strong> šalia darbo, kuris dar vyksta."
+    ],
+    "terms": [
+      {
+        "term": "Pasiruošusi",
+        "meaning": "Naršyklė prisijungusi ir gali priimti darbą."
+      },
+      {
+        "term": "Galima atidaryti",
+        "meaning": "Kompiuteris prisijungęs ir Nessie prireikus gali atidaryti jo naršyklės langą."
+      },
+      {
+        "term": "Pristabdyta, Atsijungusi, Neprisijungusi",
+        "meaning": "Naršyklė dabar negali priimti darbo. Atnaujinkite ją, prisijunkite arba atidarykite programą tame kompiuteryje."
+      },
+      {
+        "term": "Atjungtas",
+        "meaning": "Jūs ją atjungėte. Norėdami naudoti vėl, paspauskite <strong>Leisti ryšį</strong>."
+      }
+    ],
+    "after": [
+      "Darbo sustabdymas neatšaukia to, kas jau įvyko interneto puslapyje."
+    ]
+  },
   "where": {
     "title": "Kur tai rasti",
     "items": [
       "<strong>Pokalbyje.</strong> Kol agentas naudoja savo naršyklę, gyvas jos vaizdas rodomas pokalbio apatiniame dešiniajame kampe, virš žinutės lauko.",
       "<strong>Naršyklės stulpelis.</strong> Paspauskite <strong>Naršyklė</strong> dešiniajame pokalbio su agentu krašte. Telefone <strong>Naršyklė</strong> yra pokalbio antraštėje.",
       "<strong>Jūsų naršyklė.</strong> Atidarykite savo pokalbį su savimi ir paspauskite <strong>Naršyklė</strong>. Čia prisijungiate prie paskyrų, kurias naudoja jūsų agentai.",
-      "<strong>Kas gali naudoti naršyklę.</strong> Atidarykite agentą, tada <strong>Prieiga</strong>, ir raskite jungiklį <strong>Naršyklė</strong> skiltyje <strong>Debesies naršyklė</strong>."
+      "<strong>Kas gali naudoti naršyklę.</strong> Atidarykite agentą, tada <strong>Išplėstinė</strong> → <strong>Prieiga</strong>, ir skiltyje <strong>Debesies naršyklė</strong> raskite jungiklį <strong>Naršyklė</strong>."
     ]
   },
   "before": {
     "title": "Prieš naudojant debesijos naršyklę",
     "steps": [
-      "Visos Nessie instancijos supernaudotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supernaudotojai → Debesijos naršyklės</strong>. API rakto nereikia. Iš anksto apmokėtą likutį rasite skiltyje <strong>Atsiskaitymas</strong>. Naršyklės laikas apmokestinamas už kiekvieną pradėtą minutę pagal naršyklės nustatymuose rodomą kainą. Fiksuotą mėnesinį abonementą apmoka Nessie.",
+      "Nessie egzemplioriaus supervartotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supervartotojai → Debesies naršyklės</strong>. Paskyrą pateikia Nessie, todėl jums jos jungti nereikia ir API rakto nereikia. Likutį patikrinkite skiltyje <strong>Kreditai ir atsiskaitymai</strong>. Naršyklės laikas mokamas už kiekvieną pradėtą minutę, kaina rodoma naršyklės nustatymuose. Fiksuotą mėnesio mokestį moka Nessie.",
       "Jei naršyklė praneša, kad reikia patikrinti atsiskaitymą, pasirinkite <strong>Atidaryti atsiskaitymą</strong> arba susisiekite su savo organizacijos administratoriumi.",
-      "Įjunkite <strong>Naršyklė</strong> agento skirtuke <strong>Prieiga</strong>. Agentas be jo niekada neatidaro naršyklės.",
+      "Įjunkite <strong>Naršyklė</strong> agento <strong>Išplėstinė</strong> → <strong>Prieiga</strong> skiltyje, kad leistumėte mokamą naršymą debesyje.",
       "Prisijunkite vieną kartą prie paskyrų, kurias agentas turi naudoti, kaip aprašyta skiltyje <signIn>Prisijungimai ir slaptažodžiai</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Jei valdymo laikas baigėsi, dar kartą paspauskite <strong>Perimti valdymą</strong>. Jei valdymą turi kitas jūsų langas, paspauskite <strong>Perimti valdymą čia</strong>, kad jį perkeltumėte."
     ]
   },
+  "controls": {
+    "title": "Naudokite naršyklės valdiklius",
+    "text": [
+      "Stulpelyje Naršyklė rodomi skirtukai, kuriuos naršyklėje paliko, ir kada jie paskutinį kartą buvo matyti. Paspauskite <strong>Atidaryti naršyklę</strong>, kad jie vėl atsirastų. Norėdami valdyti puslapį, paspauskite <strong>Visas ekranas</strong> ir perimkite valdymą. Juostoje ten yra:"
+    ],
+    "items": [
+      "<strong>Back</strong>, <strong>Pirmyn</strong> ir <strong>Atnaujinti</strong>.",
+      "Skirtukų sąrašas, kai atidaryti keli.",
+      "Adreso laukas. Priimami tik <code>https</code> adresai; norėdami eiti, paspauskite Enter.",
+      "<strong>Lango dydis</strong>: <strong>Nešiojamas</strong>, <strong>Kompiuteris</strong>, <strong>Platus</strong>, <strong>Planšetė</strong> arba <strong>Telefonas</strong>. Jei naršyklę naudoja kas nors kitas, dydis gali pasikeisti, kai liksite joje vienas.",
+      "<strong>Pagrindinis</strong>, kuris nuveda į pradinį puslapį."
+    ],
+    "after": [
+      "Nauja naršyklė atsidaro pradiniame puslapyje. Norėdami nustatyti savąjį, atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong> ir užpildykite <strong>Pradinis puslapis</strong>. Organizacijos savininkai ir administratoriai organizacijos ir komandos pradinius puslapius nustato skiltyje <strong>Įmonės jungtys</strong> ir gali juos užrakinti. Palikite lauką tuščią, kad būtų naudojamas aukštesnio lygio nustatymas."
+    ]
+  },
   "handoff": {
     "title": "Prisijunkite, kai agentas perduoda jums naršyklę",
     "steps": [
@@ -85,12 +134,52 @@
       "Pasirinkite mygtuką <strong>Grąžinti</strong>, kuriame nurodytas jūsų agento vardas. Taip atsakoma kortelei ir agentas gali tęsti darbą."
     ]
   },
+  "reset": {
+    "title": "Atsijunkite ir iš naujo nustatykite naršyklę",
+    "text": [
+      "Iš naujo nustatymas išvalo visus prisijungimus naršyklėje ir paleidžia ją iš naujo be išsaugotų skirtukų. Vienos svetainės pašalinti atskirai negalite."
+    ],
+    "steps": [
+      "Jūsų asmeninei naršyklei arba komandos naršyklei atidarykite pokalbį su savimi, paspauskite <strong>Naršyklė</strong> ir pasirinkite <strong>Asmeninis</strong> arba <strong>Komanda</strong>. Agento naršyklei taip pat galite atidaryti agentą, tada <strong>Išplėstinė</strong> → <strong>Prieiga</strong>.",
+      "Uždarykite naršyklę, jei ji atidaryta.",
+      "Paspauskite <strong>Atsijungti ir atstatyti</strong> ir patvirtinkite."
+    ],
+    "items": [
+      "Tik jūs galite iš naujo nustatyti savo asmeninę naršyklę.",
+      "Komandos naršyklę gali iš naujo nustatyti bet kas, kas joje yra prisijungęs prie svetainės, arba organizacijos savininkas ar administratorius. Nustatymas paveikia visus komandos agentus.",
+      "Iš naujo nustatymas neatjungia jūsų nuo pačių paslaugų. Norėdami tai padaryti, naudokite kiekvienos paslaugos saugumo puslapį.",
+      "<strong>Jūsų naršyklės prisijungimai</strong>, skiltyje <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong>, išvardija paslaugas, į kurias esate prisijungę, ir kuri naršyklė kiekvieną iš jų laiko."
+    ]
+  },
   "signIn": {
     "title": "Prisijungimai ir slaptažodžiai",
     "items": [
       "<strong>Prisijunkite vieną kartą.</strong> Atidarykite savo pokalbį su savimi, paspauskite <strong>Naršyklė</strong>, pasirinkite <strong>Komanda</strong> ir prisijunkite prie paskyros, kaip įprastai. Nessie paprašo patvirtinti, kad prisijungimas bendrinamas su visa komanda. Nuo tada agentai, turintys naršyklės prieigą, dirba toje paskyroje.",
       "<strong>Asmeniniai lieka asmeniniai.</strong> Savo paskyroms pasirinkite <strong>Asmeninė</strong>. Jos naudojamos tik jūsų privačiuose pokalbiuose su jūsų agentais.",
       "<strong>Slaptažodžiai lieka pas žmones.</strong> Kai puslapiui reikia slaptažodžio ar kodo, agentas jo paprašo kortelėje pokalbyje. Ką įvedate, keliauja tiesiai į to puslapio lauką; agentas to nemato, ir tai nelieka pokalbyje."
+    ]
+  },
+  "which": {
+    "title": "Pasirinkite savo asmeninę naršyklę, komandos naršyklę ar privatų langą",
+    "text": [
+      "Savo pokalbyje su savimi paspauskite <strong>Naršyklė</strong> ir pasirinkite vieną prieš paspausdami <strong>Atidaryti naršyklę</strong>. Iš pradžių pasirinkta <strong>Asmeninis</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Asmeninis",
+        "meaning": "Jūsų pačių naršyklė šioje komandoje. Svetainės, į kurias prisijungiate, lieka prisijungusios jūsų Asmeniniam asistentui ir jūsų asmeniniams agentams jūsų privatuose pokalbiuose, ir niekam kitam."
+      },
+      {
+        "term": "Komanda",
+        "meaning": "Komandos naršyklė. Kiekvienas šios komandos agentas gali naudoti svetaines, į kurias prisijungiate. Prieš perimdami valdymą, Nessie klausia <strong>Bendrinti jūsų prisijungimus su visa komanda?</strong> Norėdami tęsti, paspauskite <strong>Bendrinti su komanda</strong>."
+      },
+      {
+        "term": "Privatus",
+        "meaning": "Langas svetainei, kurios nepasitikite. Nieko neišsaugoma: nei prisijungimų, nei skirtukų."
+      }
+    ],
+    "after": [
+      "Kai baigiate darbą naršyklėje, kurią atidarėte patys, paspauskite <strong>Atlikta</strong>."
     ]
   },
   "words": {

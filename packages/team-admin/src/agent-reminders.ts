@@ -2,9 +2,11 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentReminderAuthorizationSchema,
   type AgentReminderAuthorization,
+  AGENT_REMINDER_NOTE_ACCEPTED_CHARS,
   AGENT_REMINDER_NOTE_MAX_CHARS,
   AGENT_REMINDER_PENDING_PER_THREAD,
   CHECK_BACK_IN_MINUTES,
+  TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_LIVE_STATUSES,
 } from '@nessie/schemas'
@@ -60,7 +62,7 @@ const inRange = (minutes: number): boolean =>
 
 const setTicketWorkReminder = async (
   tx: Prisma.TransactionClient,
-  input: AgentReminderSetInput & { workId: string; dueAt: Date; note: string },
+  input: AgentReminderSetInput & { workId: string; now: Date; note: string },
 ): Promise<AgentReminderSetResult> => {
   // The record's own row lock: a second call for the same record waits here
   // and then replaces this one's reminder, never sits beside it.
@@ -80,6 +82,26 @@ const setTicketWorkReminder = async (
     return refuse('This ticket is in review, so its work waits for people: a person moving it back into a '
       + 'start-work column wakes you. There is no need for a reminder.')
   }
+  // An actively working T3 writer wakes this ticket automatically when its
+  // turn ends or after 15m of quiet; raise short busy-poll check-backs to the
+  // safety-net floor.
+  let minutes = input.minutes
+  if (minutes < TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES) {
+    const runningWriters = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT dw.id::text AS id
+      FROM dev_ticket_writers dw
+      JOIN dev_thread_links l ON l.id = dw.id
+      WHERE dw.work_id = ${input.workId}::uuid
+        AND dw.released_at IS NULL
+        AND dw.withdrawn_at IS NULL
+        AND l.state IN ('starting', 'working')
+      LIMIT 1
+    `)
+    if (runningWriters.length > 0) {
+      minutes = TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES
+    }
+  }
+  const dueAt = new Date(input.now.getTime() + minutes * 60_000)
   const { count } = await tx.agentReminder.updateMany({
     where: { workId: input.workId, status: 'pending' },
     data: { status: 'cancelled', cancelledReason: 'replaced' },
@@ -89,13 +111,13 @@ const setTicketWorkReminder = async (
       agentId: input.agentId,
       threadId: input.threadId,
       workId: input.workId,
-      dueAt: input.dueAt,
+      dueAt,
       note: input.note,
       createdByRunId: input.runId,
     },
     select: { id: true, dueAt: true, note: true },
   })
-  return { ok: true, reminder, replaced: count > 0, minutes: input.minutes }
+  return { ok: true, reminder, replaced: count > 0, minutes }
 }
 
 /**
@@ -182,15 +204,15 @@ export const setAgentReminder = async (
   if (!inRange(input.minutes)) return refuse(CHECK_BACK_IN_RANGE_REFUSAL(input.minutes))
   const note = input.note.trim()
   if (!note) return refuse('Say in a few words what you are waiting for, as note ("waiting for CI").')
-  if (note.length > AGENT_REMINDER_NOTE_MAX_CHARS) {
-    return refuse(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters: it is a line on the ticket, not a plan.`)
+  if (note.length > AGENT_REMINDER_NOTE_ACCEPTED_CHARS) {
+    return refuse(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters: it is a few lines on the ticket, not a plan.`)
   }
   const now = input.now ?? new Date()
   // Live ticket work is checked at least hourly: a longer wait is shortened.
   const minutes = input.workId ? Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES) : input.minutes
   const dueAt = new Date(now.getTime() + minutes * 60_000)
   const write = (tx: Prisma.TransactionClient) => (input.workId
-    ? setTicketWorkReminder(tx, { ...input, minutes, workId: input.workId, dueAt, note })
+    ? setTicketWorkReminder(tx, { ...input, minutes, workId: input.workId, now, note })
     : setConversationReminder(tx, { ...input, dueAt, note }))
   return transaction ? write(transaction) : prisma.$transaction(write)
 }

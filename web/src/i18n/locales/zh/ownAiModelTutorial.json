@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "你将做什么",
+    "text": [
+      "你将用 Ollama 在自己的 Mac 或 Windows 电脑上运行一个小型模型,为一个私人代理选择它,并确认答案是由你的电脑生成的。Nessie 仍然会发送请求,因此代理为此需要读取的内容会传送到你的电脑。"
+    ],
+    "items": [
+      "一台已通过 Nessie Computer 连接到你的团队并已开机的电脑。见 <firstComputer>连接 Nessie Computer</firstComputer>。",
+      "有足够的可用磁盘空间和内存用于该模型。示例 <code>qwen3:8b</code> 的下载大小约为 5 GB。",
+      "你自己的一个私人代理。本教程称它为 <strong>咖啡馆助手</strong>。要创建它,见 <firstAgent>创建你的第一个代理</firstAgent>。",
+      "你的组织允许在人们自己的电脑上使用 AI。组织所有者或管理员只需开启一次:见 <allow>允许在人们自己的电脑上使用 AI</allow>。"
+    ]
+  },
+  "install": {
+    "title": "1. 让模型运行起来",
+    "steps": [
+      "在你已连接的电脑上,从 <ollama>Ollama 下载页面</ollama> 安装 Ollama 并打开它。之后 Ollama 会在后台运行。",
+      "在 Mac 上打开终端,或在 Windows 上打开 PowerShell,输入 <code>ollama pull qwen3:8b</code> 并按 Enter。模型会下载,命令完成后会报告成功。"
+    ]
+  },
+  "offer": {
+    "title": "2. 检查 Nessie Computer 是否能看到它",
+    "steps": [
+      "打开 Nessie Computer,在顶部选择你的团队,然后打开 <strong>AI</strong> 标签页。",
+      "在 <strong>Model servers</strong> 下查找 <strong>Ollama</strong>。它会显示 <strong>在线</strong>、这台电脑上的地址和 <code>qwen3:8b</code>。你无需添加它:Nessie Computer 会在其常用端口上找到 Ollama。"
+    ],
+    "after": [
+      "如果模型不在列表中,请按 <strong>检查连接</strong>。"
+    ]
+  },
+  "choose": {
+    "title": "3. 为一个代理选择它",
+    "steps": [
+      "在 Nessie 中打开 <strong>管理后台</strong> → <strong>智能体</strong> → <strong>我的</strong>,并选择 <strong>咖啡馆助手</strong>。代理的页面会打开其 <strong>About</strong> 标签页。",
+      "在 <strong>模型</strong> 下打开模型栏,输入 <code>qwen3</code>。该模型会显示在 <strong>你的电脑</strong> 下。",
+      "选择它。选择会立即保存,并且只有这个代理会改变。"
+    ]
+  },
+  "talk": {
+    "title": "4. 与代理对话",
+    "steps": [
+      "在代理页面上按 <strong>打开对话</strong>。将鼠标指向代理名称旁的绿点时,它会显示 <strong>本地模型在线</strong>。",
+      "输入“为今天的胡萝卜蛋糕写一句简短的黑板文案,每块 £3。”并发送。代理会回答。模型加载时,第一次回答可能需要更长时间。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "得到答案后,立即在同一终端窗口中输入 <code>ollama ps</code>。它会把 <code>qwen3:8b</code> 列为已加载,因为你的电脑刚刚运行了它。设置为使用电脑上模型的代理永远不会回退到云端模型,因此答案来自这里。"
+    ],
+    "items": [
+      "模型不在 <strong>你的电脑</strong> 下。请检查电脑是否已开机并运行 Nessie Computer 和 Ollama,以及是否允许在人们自己的电脑上使用 AI。然后在 <strong>AI</strong> 标签页上按 <strong>检查连接</strong>,并重新加载代理的页面。",
+      "没有收到答案,代理名称旁的圆点变红,将鼠标指向它时显示 <strong>本地模型离线</strong>。请在该电脑上打开 Ollama 和 Nessie Computer,并参阅 <words>术语解释</words>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<share>让团队使用该模型</share>。",
+      "<server>连接其他模型服务器</server>。",
+      "<models>比较模型并留意费用</models>。"
+    ]
+  }
+}

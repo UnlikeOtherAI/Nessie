@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Inicia una trucada de vídeo des d’una conversa i Nessie truca les persones que hi són. La trucada en si es fa al servei de reunions que fa servir el vostre equip: Google Meet, Jitsi o Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "text": [
+      "Obre un canal o un missatge directe i prem <strong>Inicia una trucada</strong> a la capçalera. Mentre hi ha una trucada en curs, el mateix botó diu <strong>Uneix-te a la trucada</strong>. També pots demanar al teu Assistent personal que iniciï una trucada."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Has de ser membre de la conversa, i cal que hi hagi almenys una altra persona. Una nota per a tu mateix no té botó de trucada.",
+      "En una conversa amb un agent, el botó és <strong>Truca al teu assistent</strong>, que és una trucada de veu amb l’agent. Consulta <voice>trucades de veu</voice>.",
+      "El vostre equip necessita un servei de trucades, i alguns serveis necessiten que el teu compte estigui connectat. Consulta les seccions de sota."
+    ]
+  },
+  "start": {
+    "title": "Inicia una trucada",
+    "steps": [
+      "Obre la conversa i prem <strong>Inicia una trucada</strong>.",
+      "La finestra <strong>Trucada iniciada</strong> mostra el servei en ús i <strong>Esperant respostes</strong> mentre es truca als altres.",
+      "Prem <strong>Uneix-te a la trucada</strong> per obrir la reunió. <strong>Copia l’enllaç</strong> copia-ne l’adreça."
+    ],
+    "items": [
+      "<strong>Respostes</strong> mostra cada persona com a <strong>Esperant resposta</strong>, <strong>Acceptat</strong>, <strong>Rebutjada</strong>, <strong>Perduda</strong> o <strong>Cancel·lada</strong>.",
+      "<strong>Cancel·la la trucada</strong> atura el sonar abans que ningú s’hagi unit. <strong>Finalitza la trucada</strong> acaba una trucada que està en curs.",
+      "Un canal només té una trucada alhora. Si ja n’hi ha una en curs, <strong>Ja hi ha una trucada en curs</strong> ofereix <strong>Uneix-te a la trucada existent</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Respon o refusa una trucada",
+    "text": [
+      "La resta de la conversa rep la trucada. Una finestra <strong>Trucada entrant</strong> apareix a qualsevol pantalla de Nessie que tinguin oberta, amb to de trucada, i el seu telèfon o navegador pot mostrar una alerta."
+    ],
+    "steps": [
+      "Llegeix qui ha iniciat la trucada i en quin canal.",
+      "Prem <strong>Accepta</strong> per obrir la reunió, o <strong>Refusa</strong> per dir que no te’n uniràs."
+    ],
+    "after": [
+      "El to de trucada queda en silenci durant el mode Concentració i les hores de silenci. Si la trucada ja és oberta, la finestra ho diu i encara pots unir-te des de l’enllaç."
+    ]
+  },
+  "missed": {
+    "title": "Troba una trucada perduda",
+    "text": [
+      "Una trucada sona durant 45 segons, tret que la vostra instal·lació estigui configurada de manera diferent. Si ningú no l’accepta en aquest temps, la trucada es marca com a perduda: apareix un missatge <strong>Trucada perduda</strong> al canal i les persones que no han respost reben una alerta. L’enllaç continua disponible mentre la reunió encara s’executa."
+    ]
+  },
+  "provider": {
+    "title": "Tria el servei de trucades",
+    "text": [
+      "Un propietari o administrador de l’organització tria el servei per a cada equip. Un equip nou comença amb Google Meet, així que, fins que algú ho canviï, la persona que inicia una trucada necessita un compte de Google connectat."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong>, després <strong>Equips</strong>, i tria l’equip.",
+      "A <strong>General</strong>, troba <strong>Trucades</strong>.",
+      "Tria el servei. Les noves trucades d’aquest equip el faran servir."
+    ],
+    "after": [
+      "Jitsi no necessita compte. Google Meet i Microsoft Teams només s’ofereixen quan la vostra instal·lació de Nessie s’ha configurat per a ells."
+    ]
+  },
+  "connect": {
+    "title": "Connecta Google o Microsoft",
+    "text": [
+      "Quan el vostre equip fa servir Google Meet o Microsoft Teams, la persona que inicia la trucada necessita tenir connectat el seu propi compte, perquè la reunió es crea en aquest compte. Les persones que només són convidades necessiten l’enllaç."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Si Nessie ho demana, prem <strong>Connecta Google</strong> i permet-li crear enllaços de Google Meet. Consulta <accounts>comptes connectats</accounts>.",
+      "<strong>Microsoft Teams.</strong> Prem <strong>Connecta Microsoft</strong>. Les reunions de Teams necessiten un compte de treball o d’escola. Cada reunió es reserva durant una hora i s’hi pot entrar després d’aquest temps.",
+      "Si has connectat més d’un compte de Microsoft, desconnecta el que no vols que s’utilitzi."
+    ]
+  },
+  "meetings": {
+    "title": "Llegeix una targeta de reunió",
+    "text": [
+      "Una reunió que un agent publica en una conversa apareix com una targeta marcada <strong>En línia</strong> o <strong>Presencial</strong>. Compta les respostes com a <strong>Acceptat</strong>, <strong>Rebutjada</strong>, <strong>Potser</strong> i <strong>Sense resposta</strong>. Per organitzar una reunió tu mateix, fes servir el <calendar>calendari de l’equip</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Trucada",
+        "meaning": "Una reunió de vídeo en directe iniciada des d’una conversa."
+      },
+      {
+        "term": "Servei de trucades",
+        "meaning": "Google Meet, Jitsi o Microsoft Teams, on té lloc la reunió."
+      },
+      {
+        "term": "Sonar",
+        "meaning": "El temps curt en què es demana a les altres persones que acceptin o refusin."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Nessie crea l’enllaç i fa sonar la trucada. La reunió s’obre al servei de trucades, així que Nessie no porta ni grava el seu so o imatge. Si hi ha gravació, és una funció d’aquest servei.",
+      "Nessie guarda un registre de qui ha estat convidat a una trucada i com ha respost.",
+      "Per parlar amb un agent per veu, consulta <voice>trucades de veu</voice>."
+    ]
+  }
+}

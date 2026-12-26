@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "La riconciliazione mostra che il libro cassa e la banca coincidono. Importi un estratto conto, abbini ogni riga a una registrazione e chiudi il periodo. Puoi anche collegare una banca per vedere i saldi e i movimenti recenti."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong>, con le schede <strong>Righe da riconciliare</strong>, <strong>Righe riconciliate</strong> e <strong>Estratti conto</strong>.",
+      "Da un account in <strong>Finanze</strong> › <strong>Account</strong>, scegli <strong>Riconciliazione bancaria</strong>.",
+      "<strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Collegamenti bancari</strong>, oppure il pulsante <strong>Collegamenti bancari</strong> in <strong>Account</strong> e <strong>Riconciliazione bancaria</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Aggiungi il conto nel <financeCash>libro cassa</financeCash>. Abbinare, importare e collegare una banca richiedono il ruolo <strong>Contabile</strong>; chi ha solo lettura può soltanto guardare. Se il tuo team ha più attività, queste pagine mostrano l’attività predefinita."
+    ]
+  },
+  "connect": {
+    "title": "Collega una banca per vedere i saldi",
+    "text": [
+      "Un collegamento è in sola lettura. Non aggiunge voci al libro cassa né righe a un estratto conto, quindi riconcili comunque con un file importato."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Collegamenti bancari</strong>.",
+      "Scegli <strong>Aggiungi il primo collegamento bancario</strong> oppure <strong>Aggiungi un collegamento bancario</strong>.",
+      "Usa <strong>Cerca paesi o banche</strong>, oppure scegli un paese o <strong>Tutte le banche</strong>, e seleziona la tua banca.",
+      "Approva l’accesso in sola lettura in finAPI. Quando torni, la tabella mostra <strong>Banca</strong>, <strong>Account collegati</strong> e <strong>Stato</strong>.",
+      "Apri il collegamento per vedere i movimenti recenti, fino a 100 degli ultimi 30 giorni. Scegli <strong>Aggiorna dati bancari</strong> per aggiornarli."
+    ],
+    "after": [
+      "Gli stati sono <strong>In attesa del consenso presso la banca</strong>, <strong>Link di consenso scaduto</strong>, <strong>Verifica del consenso</strong>, <strong>Collegato</strong> e <strong>Scollegamento in corso</strong>. Chi ha avviato un collegamento può usare <strong>Continua presso la banca</strong> o <strong>Verifica collegamento</strong> per completarlo.",
+      "<strong>Disconnetti</strong> interrompe l’accesso e rimuove dal tuo team i saldi e i movimenti salvati. Richiede un permesso separato che il ruolo Contabile non include.",
+      "Dove i collegamenti bancari non sono configurati sulla tua installazione, Finance indica che il fornitore non è disponibile."
+    ]
+  },
+  "import": {
+    "title": "Importa un estratto conto",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> e scegli <strong>Importa estratto conto</strong>.",
+      "Scegli l’<strong>Account</strong> e inserisci la <strong>Data di chiusura dell’estratto conto</strong> e il <strong>Saldo finale della banca</strong>.",
+      "Aggiungi il <strong>File CSV dell’estratto conto</strong>, oppure scegli <strong>Incolla testo CSV</strong>. Il file può arrivare a 512 KB e 1.000 righe, salvato in UTF-8.",
+      "Scegli <strong>Verifica importazione</strong>. Ogni riga è contrassegnata come <strong>Nuova riga</strong> o <strong>Già salvata</strong>, e gli errori sono elencati. Se serve, correggi il file e verificalo di nuovo.",
+      "Scegli <strong>Importa estratto conto</strong>. Le nuove righe compaiono in <strong>Righe da riconciliare</strong>."
+    ],
+    "after": [
+      "Le colonne sono <code>reference,date,description,amount</code>, con date nel formato <code>YYYY-MM-DD</code> e un punto decimale negli importi. Il denaro in entrata è positivo e quello in uscita è negativo.",
+      "Per un periodo senza movimenti, carica un file con solo le intestazioni delle colonne. Usa una data di chiusura nel periodo aperto che non ha ancora un estratto conto per quell’account, e come saldo il saldo di chiusura dell’estratto precedente, o il saldo di apertura dell’account per il primo estratto.",
+      "Se lo stesso file è già salvato, scegli <strong>Vedi estratto conto</strong>."
+    ]
+  },
+  "match": {
+    "title": "Abbina le righe dell’estratto conto",
+    "steps": [
+      "In <strong>Righe da riconciliare</strong>, apri una riga. I <strong>Movimenti compatibili</strong> sono voci dello stesso account con lo stesso importo con segno.",
+      "Seleziona la voce e scegli <strong>Abbina movimento</strong> nella finestra che si apre.",
+      "Se una riga copre più voci, per esempio un trasferimento e la sua commissione, scegli <strong>Combina movimenti</strong>. Seleziona due o più voci non abbinate che sommate danno esattamente la riga.",
+      "Scegli <strong>Abbina i movimenti selezionati</strong> e conferma. La riga passa in <strong>Righe riconciliate</strong>."
+    ],
+    "after": [
+      "Se nulla corrisponde, scegli <strong>Apri Movimenti</strong> e registra prima la voce. Per annullare un abbinamento, apri la riga e scegli <strong>Rimuovi abbinamento</strong>. In un estratto chiuso devi prima riaprirlo."
+    ]
+  },
+  "close": {
+    "title": "Chiudi un estratto conto",
+    "steps": [
+      "Apri la scheda <strong>Estratti conto</strong> e seleziona l’estratto. Mostra il <strong>Saldo contabile</strong>, la <strong>Differenza</strong> e ciò che è ancora da riconciliare.",
+      "Usa <strong>Verifica righe da riconciliare</strong> per sistemare ciò che resta.",
+      "Quando ogni riga e ogni movimento fino alla data di chiusura è abbinato e la differenza è zero, scegli <strong>Chiudi estratto conto</strong>. Passa da <strong>Aperto</strong> a <strong>Chiuso</strong>."
+    ],
+    "after": [
+      "Se la data di chiusura o il saldo finale sono sbagliati, scegli <strong>Correggi i dati dell’estratto conto</strong> e indica un <strong>Motivo</strong>. <strong>Scarica il CSV originale</strong> ti dà il file che hai importato."
+    ]
+  },
+  "reopen": {
+    "title": "Riapri un estratto conto chiuso",
+    "steps": [
+      "Apri l’ultimo estratto chiuso dell’account. Riapri prima quelli successivi.",
+      "Scegli <strong>Riapri estratto conto</strong>, inserisci un <strong>Motivo</strong> e conferma. Ora puoi cambiare abbinamenti e voci in quel periodo.",
+      "Chiudi di nuovo l’estratto quando torna."
+    ],
+    "after": [
+      "La <strong>Cronologia dell’estratto conto</strong> conserva ciò che è cambiato."
+    ]
+  },
+  "history": {
+    "title": "Vedi chi ha cambiato un abbinamento",
+    "steps": [
+      "Apri la riga dell’estratto conto.",
+      "Apri <strong>Cronologia delle riconciliazioni</strong>. Mostra <strong>Prima</strong> e <strong>Dopo</strong> per ogni modifica, l’ID dell’utente e l’ora.",
+      "Scegli <strong>Vedi movimento</strong> per aprire una voce."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Riga dell’estratto conto",
+        "meaning": "Una riga del file della banca."
+      },
+      {
+        "term": "Riconciliata",
+        "meaning": "La riga è collegata a una o più voci del libro cassa."
+      },
+      {
+        "term": "Saldo contabile",
+        "meaning": "Il saldo che il libro cassa mostra alla data di chiusura dell’estratto."
+      },
+      {
+        "term": "Differenza",
+        "meaning": "La differenza tra il saldo finale della banca e il saldo contabile."
+      },
+      {
+        "term": "Chiuso",
+        "meaning": "Il periodo è concluso. Gli abbinamenti restano bloccati finché l’estratto non viene riaperto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Quando un programma o un agente chiede di cambiare un abbinamento o un estratto conto, una persona lo approva: vedi <financeAgents>Xero, agenti e approvazioni</financeAgents>."
+    ]
+  }
+}

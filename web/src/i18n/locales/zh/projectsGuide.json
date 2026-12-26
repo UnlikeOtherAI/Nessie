@@ -9,9 +9,9 @@
     "title": "在哪里找到它们",
     "items": [
       "主导航中的<strong>项目</strong>列出你团队中的项目。展开某个项目，即可进入其<strong>概览</strong>、<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>和<strong>设置</strong>。",
-      "列表下的 <strong>Browse all projects</strong> 显示当前团队中的项目，包括你尚未加入的公开项目。",
+      "列表下方的 <strong>Browse all projects</strong> 会打开 <strong>所有项目</strong> 页面。它显示你当前团队的公开项目,包括你尚未加入的项目,以及你所在的项目。你不在其中的受保护项目不会列出,除非你是组织所有者或管理员。",
       "列表下方的<strong>新建项目</strong>，以及<strong>新建</strong> → <strong>项目</strong>，都可以开始一个新项目。",
-      "在手机上，使用 <strong>Projects</strong> 中展开的项目选择其分区。"
+      "在手机上,使用 <strong>项目</strong> 中展开的项目来选择其分区;见 <phone>在手机上使用看板和项目</phone>。"
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>等待人员回答</strong>：智能体提出了问题或需要审批。",
       "<strong>等待另一个工单</strong>：它依赖的工单尚未完成。",
       "<strong>已合并，但仍在进行中</strong>：代码已合并，但工单没有关闭。",
+      "<strong>智能体的 AI 模型不可用</strong>或<strong>智能体上次运行失败</strong>：智能体尝试处理工单但未能进行。它会在一小时内重试。",
       "<strong>智能体尚未开始</strong>或<strong>智能体已停止处理</strong>：工单属于某个智能体，但没有任何工作在运行。",
       "<strong>没有任何东西在推动它</strong>：智能体正在处理工单，但至少一小时内没有任何进展，也没有计划。",
       "<strong>无活动</strong>：三天内没有人动过这个工单。"
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "与其他团队共享的项目",
     "text": [
-      "当项目中的看板与其他团队共享时，该团队的小图片会显示在列表中的项目名称旁以及项目顶部。您收到的看板会显示其来源团队的图片。"
+      "当项目中的某个看板与另一个团队共享时,该团队的小图片会显示在列表中项目名称旁,以及项目顶部。你收到的看板会显示来源团队的图片。共享是人主动进行的操作;见 <share>与另一个团队共享看板</share>。"
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "名称、描述与图片",
     "text": [
-      "在 <strong>Settings</strong> → <strong>General</strong> 下更改项目的 <strong>Name</strong>、<strong>Description</strong> 或 <strong>Project picture</strong>。选择表情符号或上传图片。更改会在操作时保存。"
+      "在 <strong>设置</strong> → <strong>常规</strong> 下,可更改项目的 <strong>名称</strong>、<strong>描述</strong> 或 <strong>项目图片</strong>。<strong>项目</strong> 中该项目所在行的菜单会通过 <strong>项目设置</strong> 打开同一页面。更改会在你操作时即时保存。"
+    ],
+    "steps": [
+      "打开项目的<strong>设置</strong> → <strong>常规</strong>。",
+      "要重命名,请输入新的 <strong>名称</strong>。",
+      "要使用表情符号作为图片,请选择 <strong>选择表情符号</strong>;如果已有表情符号,则选择 <strong>更换表情符号</strong>,然后挑选一个。",
+      "要使用照片,请选择 <strong>上传照片</strong>,或 <strong>更换照片</strong>。拖动图片以调整位置,用滑块缩放,然后选择 <strong>使用照片</strong>。"
+    ],
+    "after": [
+      "一个项目只能使用表情符号或照片之一,二者不能同时使用:选择其中一个会替换另一个。照片可以是 PNG 或 JPG 文件,正方形图片效果最好。"
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "部署环境验证",
-    "text": "在项目设置中选择已部署的 HTTPS 站点，并按需选择团队内的测试看板。在实时检查通过前，工单保持未完成。"
+    "text": [
+      "线上验证会让工单在对已部署网站的检查通过之前无法进入已完成状态,因此已合并的更改只有在人们使用的地方能正常工作时,才算完成。"
+    ],
+    "steps": [
+      "打开项目的<strong>设置</strong> → <strong>线上验证</strong>。",
+      "在 <strong>已部署的网站</strong> 下,输入已部署 API 的 HTTPS 地址。它必须报告其正在运行的修订版本。",
+      "如果检查会创建工单,请选择 <strong>测试项目(可选)</strong> 和 <strong>测试看板</strong>。",
+      "只有在你想手动记录 Forgejo 合并时,才填写 <strong>Forgejo repository</strong>。",
+      "选择<strong>保存</strong>。"
+    ],
+    "after": [
+      "要保存这些设置,你必须是团队所有者或管理员,并且同时能够更改该项目。保存第一个网站后,该项目就需要线上验证。<strong>Clear target</strong> 会移除该网站,需要检查的工单会一直等待,直到你再次设置。"
+    ]
   },
   "qualityReadiness": {
     "title": "软件质量与可追踪性缺口及工程信号",
     "text": [
       "在软件项目中，当有事项需要关注时，<strong>概览</strong>会展示四张安静的运维卡片——<strong>需要你处理</strong>、<strong>实时工程脉搏</strong>、<strong>客户与生产压力</strong>以及<strong>重复出现的智能体错误</strong>（提供一键<strong>标记为已遵守</strong>和<strong>退役</strong>操作）——并列出缺失的可追踪性检查：缺陷追踪、崩溃报告（如 Sentry）、服务器监控、产品分析或客户反馈、实时验证目标以及 <code>development.md</code>。每一行都会直接跳转到对应配置页面。",
       "对不适用的项目点击<strong>不需要</strong>，或为非软件项目隐藏这些检查。你随时可以在<strong>设置</strong> → <strong>常规</strong>中恢复已忽略项或为新项目开启检查。完整手册、复盘与 MCP 指南请参阅<cto>CTO 与工程</cto>。"
+    ]
+  },
+  "star": {
+    "title": "给项目加星标",
+    "text": [
+      "加星标会让你最常用的项目保持在 <strong>项目</strong> 的顶部。星标只属于你个人;它们不会改变其他人看到的内容。"
+    ],
+    "steps": [
+      "在 <strong>项目</strong> 中,选择项目所在行的星标。在手机和平板应用中,打开该行的菜单,然后在那里将其添加到 <strong>已加星标</strong>。",
+      "该项目会移到 <strong>已加星标</strong> 中,位于其他项目之上。",
+      "要移除星标,请在 <strong>已加星标</strong> 中打开该项目所在行的菜单,然后选择从 <strong>已加星标</strong> 中移除。"
+    ],
+    "after": [
+      "已归档的项目没有星标。"
+    ]
+  },
+  "inviteGuest": {
+    "title": "邀请访客加入项目",
+    "text": [
+      "访客是来自团队外部、只在你所选项目中工作的人。团队所有者和管理员可以从项目中邀请访客;<guests>邀请访客加入所选项目</guests> 说明访客能看到什么。"
+    ],
+    "steps": [
+      "打开项目的 <strong>设置</strong> → <strong>人员</strong>,然后选择 <strong>邀请访客</strong>。",
+      "输入他们的电子邮件地址,确认已勾选正确的项目,然后选择 <strong>发送邀请</strong>。"
+    ]
+  },
+  "computers": {
+    "title": "与项目共享电脑",
+    "text": [
+      "通过 Nessie Computer 连接的电脑可以与项目共享,使其成员能将其用于该项目的工作。<computers>Nessie Computer</computers> 说明了如何连接一台电脑。"
+    ],
+    "steps": [
+      "打开项目的 <strong>设置</strong> → <strong>电脑</strong>,然后选择 <strong>共享电脑</strong>。",
+      "选择你已连接的一台电脑。它会打开其 <strong>人员</strong> 标签页。对于某人作为管理员与你共享的电脑,请选择 <strong>所有电脑</strong>,然后从那里打开它。",
+      "在 <strong>项目</strong> 下,于 <strong>选择项目</strong> 中选择项目,然后选择 <strong>添加项目</strong>。"
+    ],
+    "after": [
+      "与项目共享电脑也会让团队的管理员能够管理它。要停止共享,请在同一标签页中选择该项目旁的 <strong>移除</strong>。"
+    ]
+  },
+  "liveEvals": {
+    "title": "为工单添加线上检查",
+    "steps": [
+      "打开工单,找到 <strong>检查项</strong>。",
+      "在 <strong>新建检查项</strong> 中写下检查内容。",
+      "选择一个 <strong>检查方法</strong>。",
+      "选择 <strong>添加检查项</strong>。"
+    ],
+    "terms": [
+      {
+        "term": "清单",
+        "meaning": "由人或代理勾选的普通检查项。它不是线上检查。"
+      },
+      {
+        "term": "HTTPS 响应",
+        "meaning": "Nessie 请求已部署网站上的 <strong>请求路径</strong>,并在成功的回复中查找 <strong>预期响应文本</strong>。"
+      },
+      {
+        "term": "创建并归档沙盒工单",
+        "meaning": "Nessie 通过已部署的网站在测试看板上创建一张临时工单,读取它,然后将其归档。只有当已部署的网站就是你正在使用的同一个 Nessie 时,这才有效。"
+      },
+      {
+        "term": "观察的流程",
+        "meaning": "由撰写该更改的人以外的人尝试操作,并记录发生的情况。在 <strong>可能受阻的步骤</strong> 下,你可以注明它可能 <strong>需要有人点击</strong>、<strong>需要设备</strong> 或 <strong>需要外部账户或密钥</strong>。"
+      }
+    ],
+    "after": [
+      "任何能够更改项目的人都可以添加线上检查。更改或移除检查由团队所有者和管理员负责。已在已完成状态的工单必须先重新打开。即使项目还没有已部署的网站,线上检查也会让工单需要验证。"
+    ]
+  },
+  "liveResults": {
+    "title": "运行检查并阅读结果",
+    "text": [
+      "工单上的 <strong>线上验证</strong> 框会显示状态、已部署的网站、已合并和已部署的提交,以及每项检查的结果。"
+    ],
+    "steps": [
+      "等待已部署的网站提供已合并的更改,然后选择 <strong>再次检查</strong>。任何能编辑该工单的人都可以这样做。",
+      "对于观察的流程,选择结果,填写 <strong>观察到的结果</strong>,然后选择 <strong>记录结果</strong>。团队所有者和管理员,以及被分配的测试代理,可以记录它。",
+      "如果某一步受阻,请自己完成该步骤,选择 <strong>再次检查</strong>,然后记录新的结果。"
+    ],
+    "terms": [
+      {
+        "term": "设置验证",
+        "meaning": "该项目尚无已部署的网站。工单不会进入已完成状态。"
+      },
+      {
+        "term": "等待部署",
+        "meaning": "网站尚未提供已合并的更改。"
+      },
+      {
+        "term": "等待线上验证",
+        "meaning": "已确认已部署的修订版本。线上检查项仍需通过。"
+      },
+      {
+        "term": "线上检查失败",
+        "meaning": "工单回到进行中。在准备修复之前,请先阅读失败原因。"
+      },
+      {
+        "term": "线上受阻",
+        "meaning": "需要有人完成某个步骤。工单不会进入已完成状态。"
+      },
+      {
+        "term": "已在线上验证",
+        "meaning": "检查已通过,工单可以移到已完成。"
+      }
+    ],
+    "after": [
+      "团队所有者和管理员还会在工单上看到 <strong>合并记录与测试人员</strong>。在那里他们选择 <strong>撰写代理</strong> 和 <strong>独立测试代理</strong>,然后选择 <strong>分配测试人员</strong>。撰写了该更改的代理不能测试它。",
+      "对于工作未通过已连接代码仓库交付的工单,且在设置了 Forgejo 代码仓库的项目中,他们还可以填写 <strong>已合并的 Forgejo 拉取请求</strong> 和完整的 <strong>已合并的提交</strong>,然后选择 <strong>记录合并</strong>。工单会显示是谁记录的,并注明 <strong>合并未得到主机确认</strong>。"
     ]
   }
 }

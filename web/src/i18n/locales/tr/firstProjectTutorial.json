@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir kafenin ilkbahar menüsünü bir pano üzerinde planlayacaksınız: bir proje, bir pano, üç görev ve bu görevlerden birini bir ajanın tamamlaması."
+    ],
+    "items": [
+      "Kuruluş sahibi veya yöneticisi olmanız gerekir (bkz. <roles>Erişim düzeyleri</roles>), çünkü ajana görev araçlarını ve onu başlatacak kuralı yalnızca onlar verebilir.",
+      "Sahip olduğunuz, modeli seçilmiş özel bir ajan gerekir. Bkz. <firstAgent>İlk ajanınızı oluşturun</firstAgent> ve özel ile paylaşılan arasındaki fark için <sharing>Kim kullanabilir ve kim değiştirebilir</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Projeyi ve panosunu oluşturun",
+    "steps": [
+      "<strong>Projeler</strong> bölümünde <strong>Yeni proje</strong>'yi seçin. <strong>Bir proje oluşturun</strong> iletişim kutusu açılır.",
+      "<strong>Ad</strong> alanına <strong>İlkbahar menüsü</strong> yazın ve <strong>Proje oluştur</strong>'u seçin. Proje, üzerinde zaten <strong>Ana pano</strong> adlı bir pano bulunarak açılır.",
+      "<strong>Projeler</strong> listesinde, <strong>İlkbahar menüsü</strong>'nün altında, <strong>Panolar</strong>'ın yanındaki artı düğmesi olan <strong>Yeni pano</strong>'yu seçin. <strong>Yeni pano</strong> iletişim kutusu açılır.",
+      "<strong>Ad</strong> alanına <strong>Menü lansmanı</strong> yazın, <strong>Varsayılan sütunlarla başla</strong> seçeneğini olduğu gibi bırakın ve <strong>Pano oluştur</strong>'u seçin. Yeni pano, <strong>Yapılacak</strong>, <strong>Devam ediyor</strong>, <strong>İnceleme</strong> ve <strong>Tamamlandı</strong> sütunlarıyla açılır."
+    ]
+  },
+  "tickets": {
+    "title": "2. Üç görev ekleyin ve birini taşıyın",
+    "steps": [
+      "<strong>Menü lansmanı</strong>'nda <strong>Yeni görev</strong>'i seçin, <strong>Başlık</strong> alanına <strong>Üç ilkbahar yemeği öner</strong> yazın ve <strong>Görev oluştur</strong>'u seçin. Görev <strong>Yapılacak</strong> sütununda görünür.",
+      "Aynı şekilde iki tane daha ekleyin; başlıkları <strong>Yeni yemeklerin fiyatını belirle</strong> ve <strong>Menü kartlarını yazdır</strong> olsun. <strong>Yapılacak</strong> artık üç kart tutar.",
+      "<strong>Yeni yemeklerin fiyatını belirle</strong> kartını <strong>Devam ediyor</strong>'a sürükleyin. Kart orada kalır ve durumu artık o sütunun durumudur."
+    ],
+    "after": [
+      "Bir sütunun neyi temsil ettiği için <columns>Sütunlar</columns> bölümüne bakın."
+    ]
+  },
+  "agent": {
+    "title": "3. Ajanı görevleri yapacak şekilde kurun",
+    "text": [
+      "Bir ajan, bir görevi kullanmak için gereken araçlara ve başlamasını söyleyen bir kurala sahip olana kadar o görevde başlamaz."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Benim</strong>'i açın, ajanınızı seçin, ardından <strong>Gelişmiş</strong> → <strong>Erişim</strong>. <strong>Araçlar ve uygulamalar</strong> altında, <strong>Projeler ve görevler</strong> bölümünde <strong>Görevi oku</strong>, <strong>Göreve yorum yap</strong> ve <strong>Görevi taşı</strong> anahtarlarını açın. Her anahtar, siz ona bastığınızda kaydedilir.",
+      "<strong>Tetikleyiciler</strong> sekmesini, ardından <strong>Kendin bir tetikleyici ekle</strong>'yi seçin. <strong>Tetikleyici adı</strong> alanına <strong>İlkbahar menüsü görevleri</strong> yazın ve tetikleyici türü olarak <strong>Görev değişikliği</strong>'ni seçin. Form görev ayarlarını gösterir.",
+      "<strong>İş projesi</strong> altında <strong>İlkbahar menüsü</strong>'nü ve <strong>Pano</strong> altında <strong>Menü lansmanı</strong>'nı seçin. <strong>İş akışı talimatları</strong> alanına şunu yazın: <em>Görevi oku. Her satırda bir tane olmak üzere üç ilkbahar yemeği fikriyle bir yorum ekle. Sonra görevi İnceleme sütununa taşı.</em> <strong>Tetikleyici oluştur</strong>'u seçin. Tetikleyici <strong>Tetikleyiciler</strong> sekmesinde listelenir."
+    ]
+  },
+  "handover": {
+    "title": "4. Görevi ajana devredin",
+    "steps": [
+      "<strong>Projeler</strong> → <strong>İlkbahar menüsü</strong> → <strong>Menü lansmanı</strong>'na geri dönün ve <strong>Üç ilkbahar yemeği öner</strong>'i açın. <strong>Atanan</strong> altında ajanınızı seçin. Seçim hemen kaydedilir ve işe başlar.",
+      "Aynı görevde <strong>İş konuşmasını aç</strong>'ı seçin. Ajanın çalıştığını görürsünüz ve ilerlemesini orada paylaşır."
+    ],
+    "after": [
+      "Ajanla olan konuşmanızda, <strong>Devam edenler</strong> altında bir <strong>Çalışma başladı</strong> kartı da görünür. Bkz. <started>Bir ajan görevinizde başladığında</started>."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Görevde üç fikirle yeni bir yorum vardır ve kartı <strong>İnceleme</strong> sütunundadır. Değilse:"
+    ],
+    "items": [
+      "Görev <strong>Bu atama için bir tetikleyici yapılandırılmadı.</strong> yazıyor. Kural eksik veya başka bir panoyu adlandırıyor. Tetikleyicide <strong>İş projesi</strong> ve <strong>Pano</strong> alanlarını denetleyin, ardından <strong>Atanan</strong> altında ajanı yeniden seçin. Bkz. <trigger>Bir görevden iş başlatın</trigger>.",
+      "Ajan çalıştı ama yorum eklemedi veya kartı taşımadı. 3. adımdaki üç araç anahtarını denetleyin; bkz. <access>Neyi kullanabileceğini seçin</access>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<trigger>Bir görevden iş başlatın</trigger>: bir görev bir sütuna girdiğinde işi başlatın ve neyin bitireceğini seçin.",
+      "<projectCreate>Bir proje oluşturun</projectCreate>: görünürlük, üyeler ve ayarlar.",
+      "<knowledge>Belgelerinizi takımın ve ajanların kullanabileceği yere koyun</knowledge>.",
+      "<coding>Bir ajanın bir görev için kod yazmasını sağlayın</coding>."
+    ]
+  }
+}

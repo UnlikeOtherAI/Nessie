@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A banki egyeztetés azt mutatja meg, hogy a pénztárkönyve és a bank egyezik. Importál egy kivonatot, minden tételt egy rögzített tételhez párosít, majd lezárja az időszakot. Bankot is csatlakoztathat, hogy megnézze az egyenlegeit és a legutóbbi tranzakciókat."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong>, a <strong>Párosítatlan tételek</strong>, a <strong>Párosított tételek</strong> és a <strong>Kivonatok</strong> fülekkel.",
+      "A <strong>Pénzügyek</strong> › <strong>Számlák</strong> alatti fiókból válassza a <strong>Banki egyeztetés</strong> lehetőséget.",
+      "<strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Banki kapcsolatok</strong>, vagy a <strong>Banki kapcsolatok</strong> gomb a <strong>Számlák</strong> és a <strong>Banki egyeztetés</strong> oldalon."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Adja hozzá a fiókot a <financeCash>pénztárkönyvben</financeCash>. Az egyeztetéshez, az importáláshoz és a bank csatlakoztatásához a <strong>Könyvelő</strong> szerepkör kell; az olvasó csak nézhet. Ha a csapatának több vállalkozása van, ezek az oldalak az alapértelmezett vállalkozást mutatják."
+    ]
+  },
+  "connect": {
+    "title": "Bank csatlakoztatása az egyenlegek megtekintéséhez",
+    "text": [
+      "A kapcsolat csak olvasható. Nem ad tételeket a pénztárkönyvhöz és nem ad sorokat a kivonathoz, ezért továbbra is egy importált fájllal egyeztet."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Banki kapcsolatok</strong> részt.",
+      "Válassza az <strong>Első banki kapcsolat hozzáadása</strong> vagy a <strong>Banki kapcsolat hozzáadása</strong> lehetőséget.",
+      "Használja az <strong>Országok vagy bankok keresése</strong> mezőt, vagy válasszon egy országot vagy az <strong>Összes bank</strong> lehetőséget, majd jelölje ki a bankját.",
+      "Hagyja jóvá a csak olvasható hozzáférést a finAPI-ban. Visszatéréskor a táblázat megmutatja a <strong>Bank</strong>, a <strong>Csatlakoztatott fiókok</strong> és az <strong>Állapot</strong> oszlopot.",
+      "Nyissa meg a kapcsolatot, hogy lássa a legutóbbi tranzakciókat, legfeljebb 100-at az elmúlt 30 napból. A frissítéshez válassza a <strong>Banki adatok frissítése</strong> lehetőséget."
+    ],
+    "after": [
+      "Az állapotok: <strong>Bankjóváhagyásra vár</strong>, <strong>A jóváhagyási hivatkozás lejárt</strong>, <strong>Bankjóváhagyás ellenőrzése</strong>, <strong>Csatlakozva</strong> és <strong>Leválasztás folyamatban</strong>. A kapcsolatot elindító személy a <strong>Folytatás a banknál</strong> vagy a <strong>Kapcsolat ellenőrzése</strong> lehetőséggel fejezheti be.",
+      "A <strong>Leválasztás</strong> megszünteti a hozzáférést, és eltávolítja a mentett egyenlegeket és tranzakciókat a csapatából. Ehhez külön jogosultság kell, amelyet a Könyvelő szerepkör nem tartalmaz.",
+      "Ha a telepítésén a banki kapcsolatok nincsenek beállítva, a Pénzügyek jelzi, hogy a szolgáltató nem érhető el."
+    ]
+  },
+  "import": {
+    "title": "Kivonat importálása",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> részt, és válassza a <strong>Kivonat importálása</strong> lehetőséget.",
+      "Válassza ki a <strong>Fiók</strong>ot, és adja meg a <strong>Kivonat záró dátumát</strong> és a <strong>Bankzáró egyenleget</strong>.",
+      "Adja hozzá a <strong>Kivonat CSV-fájlját</strong>, vagy válassza a <strong>Helyette CSV beillesztése</strong> lehetőséget. A fájl legfeljebb 512 KB és 1000 sor lehet, UTF-8 kódolással mentve.",
+      "Válassza az <strong>Importálás áttekintése</strong> lehetőséget. Minden sor <strong>Új tétel</strong> vagy <strong>Már mentve</strong> jelölést kap, a hibák pedig fel vannak sorolva. Szükség esetén javítsa a fájlt, és nézze át újra.",
+      "Válassza a <strong>Kivonat importálása</strong> lehetőséget. Az új tételek a <strong>Párosítatlan tételek</strong> alatt jelennek meg."
+    ],
+    "after": [
+      "Az oszlopok <code>reference,date,description,amount</code> sorrendben vannak, a dátumok <code>YYYY-MM-DD</code> alakban, az összegekben tizedespont van. A bejövő pénz pozitív, a kimenő negatív.",
+      "Tevékenység nélküli időszakhoz töltsön fel egy fájlt, amely csak az oszlopfejléceket tartalmazza. Használjon olyan nyitott időszaki záró dátumot, amelyhez az adott fiókhoz még nincs kivonat, és az előző kivonat záró egyenlegét, vagy a fiók nyitóegyenlegét az első kivonathoz.",
+      "Ha ugyanaz a fájl már mentve van, válassza a <strong>Kivonat megtekintése</strong> lehetőséget."
+    ]
+  },
+  "match": {
+    "title": "Kivonat tételeinek párosítása",
+    "steps": [
+      "A <strong>Párosítatlan tételek</strong> alatt nyisson meg egy tételt. Az <strong>Egyeztethető tranzakciók</strong> ugyanabban a fiókban lévő, ugyanolyan előjeles összegű tételek.",
+      "Jelölje ki a tételt, majd a megnyíló ablakban válassza a <strong>Tranzakció párosítása</strong> lehetőséget.",
+      "Ha egy tétel több tételt fed le, például egy átutalást és annak díját, válassza a <strong>Tranzakciók összevonása</strong> lehetőséget. Jelöljön ki két vagy több párosítatlan tételt, amelyek összege pontosan kiadja a tételt.",
+      "Válassza a <strong>Kijelölt tranzakciók párosítása</strong> lehetőséget, majd erősítse meg. A tétel átkerül a <strong>Párosított tételek</strong> közé."
+    ],
+    "after": [
+      "Ha semmi nem illik, válassza a <strong>Tranzakciók megnyitása</strong> lehetőséget, és előbb rögzítse a tételt. A párosítás visszavonásához nyissa meg a tételt, és válassza az <strong>Párosítás eltávolítása</strong> lehetőséget. Lezárt kivonatnál előbb újra meg kell nyitni."
+    ]
+  },
+  "close": {
+    "title": "Kivonat lezárása",
+    "steps": [
+      "Nyissa meg a <strong>Kivonatok</strong> fület, és jelölje ki a kivonatot. Megmutatja a <strong>Könyvelt egyenleget</strong>, az <strong>Eltérést</strong> és azt, ami még párosítatlan.",
+      "A maradék kezeléséhez használja a <strong>Párosítatlan tételek áttekintése</strong> lehetőséget.",
+      "Ha minden tétel és minden tranzakció a záró dátumig párosítva van, és az eltérés nulla, válassza a <strong>Kivonat lezárása</strong> lehetőséget. Az állapot <strong>Nyitott</strong>ról <strong>Lezárt</strong>ra változik."
+    ],
+    "after": [
+      "Ha a záró dátum vagy a záró egyenleg hibás, válassza a <strong>Kivonat adatainak javítása</strong> lehetőséget, és adjon meg egy <strong>Indoklás</strong>t. Az <strong>Eredeti CSV letöltése</strong> az importált fájlt adja vissza."
+    ]
+  },
+  "reopen": {
+    "title": "Lezárt kivonat újranyitása",
+    "steps": [
+      "Nyissa meg a fiók legutóbbi lezárt kivonatát. Előbb nyissa meg újra a később lezártakat.",
+      "Válassza a <strong>Kivonat újranyitása</strong> lehetőséget, adjon meg egy <strong>Indoklás</strong>t, majd erősítse meg. Ezután módosíthatja a párosításokat és a tételeket abban az időszakban.",
+      "Ha egyezik, zárja le újra a kivonatot."
+    ],
+    "after": [
+      "A <strong>Kivonat előzményei</strong> megőrzi, mi változott."
+    ]
+  },
+  "history": {
+    "title": "Lásd, ki módosított egy párosítást",
+    "steps": [
+      "Nyissa meg a kivonat tételét.",
+      "Nyissa meg a <strong>Párosítási előzmények</strong> részt. Minden módosításnál megmutatja a <strong>Előtte</strong> és az <strong>Utána</strong> értéket, a felhasználói azonosítót és az időpontot.",
+      "A tétel megnyitásához válassza a <strong>Tranzakció megtekintése</strong> lehetőséget."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Kivonat tétele",
+        "meaning": "A bank fájljának egy sora."
+      },
+      {
+        "term": "Párosítva",
+        "meaning": "A tétel egy vagy több pénztárkönyvi tételhez van kötve."
+      },
+      {
+        "term": "Könyvelt egyenleg",
+        "meaning": "A pénztárkönyv egyenlege a kivonat záró dátumán."
+      },
+      {
+        "term": "Eltérés",
+        "meaning": "A bank záró egyenlege és a könyvelt egyenleg közötti különbség."
+      },
+      {
+        "term": "Lezárt",
+        "meaning": "Az időszak véget ért. A párosításai zároltak, amíg a kivonatot újra nem nyitják."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Ha egy program vagy ügynök párosítás vagy kivonat módosítását kéri, egy személy hagyja jóvá: lásd <financeAgents>Xero, ügynökök és jóváhagyások</financeAgents>."
+    ]
+  }
+}

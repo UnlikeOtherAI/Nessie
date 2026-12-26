@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater meneliti sebuah pertanyaan di web publik dan menulis laporan beserta sumbernya. Gunakan ketika sebuah pertanyaan memerlukan lebih banyak bacaan daripada jawaban singkat dalam percakapan. Anda menyetujui apa yang harus diteliti sebelum riset dimulai, dan laporannya disimpan di Dokumen.",
+  "sections": {
+    "find": {
+      "title": "Di mana menemukannya",
+      "items": [
+        "Dalam percakapan atau utas balasan, tekan tombol <strong>Riset dengan DeepWater</strong> di samping kotak pesan. Apa pun yang sudah Anda ketik menjadi pertanyaan, dan hasilnya kembali ke percakapan itu.",
+        "Buka <strong>Dokumen</strong> dan pilih <strong>Riset</strong> untuk melihat setiap riset yang boleh Anda lihat, yang terbaru di atas. <strong>Riset baru</strong> di sana mengirim hasilnya ke percakapan <assistant>Asisten Pribadi</assistant> Anda. Entri <strong>Riset</strong> muncul selama DeepWater aktif untuk tim Anda.",
+        "Di aplikasi ponsel, buka menu hal-hal yang dapat Anda tambahkan ke pesan dan pilih <strong>Riset dengan DeepWater</strong>, atau buka <strong>Dokumen</strong> dan pilih <strong>Riset</strong>."
+      ],
+      "after": [
+        "Tamu tim tidak memiliki tombol Riset."
+      ]
+    },
+    "before": {
+      "title": "Sebelum Anda mulai",
+      "text": [
+        "DeepWater mati sampai pemilik atau admin tim menyalakannya untuk tim. Jika mati atau perlu diperbarui, tombol Riset tetap terbuka dan menyatakannya."
+      ],
+      "steps": [
+        "Buka <strong>Apps</strong> dan pilih <strong>Riset DeepWater</strong>.",
+        "Tekan <strong>Nyalakan DeepWater</strong>. Jika tim sudah memiliki versi lama, tekan <strong>Perbarui DeepWater</strong>."
+      ],
+      "after": [
+        "Jika halaman menyatakan DeepWater belum diatur di server Nessie ini, orang yang menjalankan server harus menyelesaikannya terlebih dahulu. Jika Nessie menyatakan masuk Anda belum tertaut, tekan <strong>Masuk lagi</strong> dan gunakan akun organisasi Anda.",
+        "<strong>Matikan DeepWater</strong> menghentikan siapa pun di tim memulai riset dan menghapus alat riset agen. Laporan yang sudah selesai tetap ada di Dokumen. Selama sebuah riset masih terbuka, DeepWater tidak dapat dimatikan atau diperbarui: biarkan selesai atau batalkan."
+      ]
+    },
+    "brief": {
+      "title": "Menyetujui brief",
+      "steps": [
+        "Tekan tombol Riset, atau <strong>Riset baru</strong>.",
+        "Di bawah <strong>Apa yang ingin Anda riset?</strong>, tulis pertanyaan Anda. Di bawah <strong>Latar belakang</strong>, Anda dapat menambahkan untuk siapa laporan itu, apa yang sudah Anda ketahui, dan apa yang harus dikecualikan.",
+        "Tekan <strong>Rencanakan dengan DeepWater</strong>. Perencana riset membalas dengan pertanyaan dan rencana pertama.",
+        "Jawab di kotak balasan dan tekan <strong>Kirim</strong>, atau tekan Ctrl+Enter (⌘+Enter di Mac). <strong>Usulkan pendekatan lain</strong> meminta perencana membuat rencana lain.",
+        "Periksa pilar dan pengaturannya, lalu mulai risetnya."
+      ],
+      "after": [
+        "Tidak ada yang diriset sampai Anda memulai. Brief yang belum Anda mulai hanya bersifat pribadi bagi Anda. Pertanyaan berisi 3 sampai 20.000 karakter dan latar belakang hingga 50.000. Jika teks Anda tampaknya memuat kata sandi atau kunci, Nessie meminta Anda menghapusnya."
+      ]
+    },
+    "pillars": {
+      "title": "Mengedit pilar",
+      "text": [
+        "Pilar adalah bagian dari pertanyaan yang dicakup riset. Setiap pilar menjadi satu bab dalam laporan."
+      ],
+      "items": [
+        "Klik sebuah pilar untuk menulis ulangnya.",
+        "Gunakan panah untuk memindahkan pilar ke atas atau ke bawah, dan tanda silang untuk menghapusnya.",
+        "Tekan <strong>Tambah pilar</strong> untuk menulis pilar sendiri. Sebuah brief memuat hingga 60 pilar, masing-masing kurang dari 500 karakter.",
+        "Perubahan Anda dikirim bersama balasan berikutnya, atau saat Anda memulai. Sampai saat itu perubahan ditandai <strong>Belum dikirim</strong>, dan <strong>Urungkan</strong> membatalkannya."
+      ],
+      "after": [
+        "<strong>Bandingkan rencana riset</strong> menetapkan <strong>Rencana kerja</strong> di samping <strong>Studi satu bagian</strong> dan <strong>Rentang tanggal alternatif</strong>. Pilih salah satu untuk mengeditnya."
+      ]
+    },
+    "settings": {
+      "title": "Pilih kedalaman, panjang, dan bahasa",
+      "text": [
+        "Perencana menyarankan setiap pengaturan. Pengaturan yang Anda ubah ditandai <strong>Pilihan Anda</strong>; <strong>Biarkan DeepWater memilih</strong> mengembalikannya. Perencana tetap dapat mengubah pilihan Anda dan menjelaskan alasannya."
+      ],
+      "terms": [
+        {
+          "term": "Seberapa menyeluruh",
+          "meaning": "Seberapa banyak riset yang dilakukan: <strong>Terang</strong> (orientasi cepat), <strong>Standar</strong> (cakupan seimbang untuk sebagian besar pertanyaan), <strong>Mendalam</strong> (bacaan lebih luas dan pemeriksaan lebih banyak), atau <strong>Berat</strong> (riset paling luas)."
+        },
+        {
+          "term": "Rincian laporan",
+          "meaning": "Seberapa banyak yang dikatakan setiap bab: <strong>Ringkas</strong>, <strong>Standar</strong>, <strong>Rinci</strong>, <strong>Menyeluruh</strong>, atau <strong>Disertasi</strong>. Disertasi menambahkan penulisan yang lebih panjang dan tinjauan atas bukti, sehingga bisa memakan waktu lebih lama. Panjangnya tidak tetap."
+        },
+        {
+          "term": "Bahasa laporan",
+          "meaning": "Bahasa tempat laporan ditulis."
+        },
+        {
+          "term": "Bahasa sumber",
+          "meaning": "Di bawah <strong>Pengaturan lanjutan</strong>. Sumber berbahasa Inggris selalu dicari; tambahkan bahasa lain untuk dicari juga. Ini tidak mengubah bahasa laporan."
+        },
+        {
+          "term": "Pencarian sumber",
+          "meaning": "Di bawah <strong>Pengaturan lanjutan</strong>. <strong>Standar</strong>, atau <strong>Premium</strong>, yang membaca lebih banyak hasil untuk setiap pencarian."
+        },
+        {
+          "term": "Sumber dari",
+          "meaning": "Di bawah <strong>Pengaturan lanjutan</strong>. Seberapa baru sumber harus: <strong>Kapan saja</strong>, atau dalam sehari, seminggu, sebulan, atau setahun terakhir."
+        },
+        {
+          "term": "Gaya penulisan",
+          "meaning": "Di bawah <strong>Pengaturan lanjutan</strong>. <strong>Standar</strong>, <strong>Ilmiah</strong>, <strong>Sastra</strong>, <strong>Berita mingguan</strong>, <strong>Polos</strong>, <strong>Naratif</strong>, <strong>Penjelasan</strong>, atau <strong>Eksekutif</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Mulai riset",
+      "steps": [
+        "Di bawah <strong>Format laporan</strong>, pilih <strong>Laporan lengkap</strong> atau <strong>Hanya ringkasan</strong>. Hanya ringkasan tidak menulis laporan akhir.",
+        "Biarkan <strong>Terbitkan di research.deepwater.live</strong> mati, kecuali siapa pun yang memiliki tautan harus dapat membaca laporan yang sudah selesai.",
+        "Tekan <strong>Mulai laporan lengkap</strong> atau <strong>Mulai ringkasan</strong>."
+      ],
+      "after": [
+        "Tombol Mulai tetap tidak tersedia selama perencana sedang membalas atau brief tidak memiliki pilar; baris di bawah tombol menjelaskan alasannya. Nessie tidak menampilkan harga untuk riset. Jika kredit organisasi Anda tidak cukup, sebuah pesan akan memberitahunya."
+      ]
+    },
+    "follow": {
+      "title": "Mengikuti kemajuan",
+      "text": [
+        "Kartu riset muncul dalam percakapan dan diperbarui seiring pekerjaan berlanjut, sehingga Anda dapat meninggalkan halaman. Kartu menampilkan tahapannya, sumber yang sudah ditemukan, dan sudah berapa lama riset berjalan. Tekan <strong>Lihat brief</strong> untuk melihat apa yang telah disepakati.",
+        "Ketika ringkasan sudah siap sebelum laporan lengkap, tekan <strong>Buka ringkasan</strong> selagi sisanya masih berjalan. Ketika riset selesai, Nessie membalas di bawah kartu dan memberi tahu Anda."
+      ]
+    },
+    "read": {
+      "title": "Membaca laporan dan memeriksa sumbernya",
+      "steps": [
+        "Tekan <strong>Buka laporan lengkap di Dokumen</strong>. Untuk riset yang hanya ringkasan, buka ringkasannya.",
+        "Di komputer, arahkan kursor ke sebuah paragraf untuk melihat sumbernya di samping laporan, dan klik untuk membiarkannya tetap di sana. Di ponsel atau jendela sempit, ketuk paragraf atau nomor referensi.",
+        "Buka alamat sebuah sumber untuk memeriksa apa yang dikatakannya. <strong>Pencarian</strong>, dengan jumlahnya, di atas laporan mencantumkan semuanya."
+      ],
+      "after": [
+        "Laporan yang dimulai di kanal sebuah proyek disimpan di <documents>Dokumen</documents> proyek itu. Yang dimulai di pesan langsung, dengan Asisten Pribadi Anda, atau dari <strong>Dokumen</strong> → <strong>Riset</strong> disimpan di <strong>Dokumen Saya</strong>."
+      ]
+    },
+    "download": {
+      "title": "Unduh atau salin laporan",
+      "text": [
+        "Kartu riset, barisnya di bawah <strong>Riset</strong>, dan balasan yang mengumumkan hasilnya menawarkan tombol yang sama."
+      ],
+      "items": [
+        "<strong>Unduh laporan (.md)</strong>, atau <strong>Unduh ringkasan (.md)</strong>, menyimpan teks seperti yang ditulis DeepWater.",
+        "<strong>Unduh sumber (.csv)</strong> menyimpan daftar sumber sebagai berkas spreadsheet.",
+        "<strong>Salin markdown</strong> menyalin laporan. Jika browser Anda tidak mengizinkannya, teks ditampilkan terpilih agar Anda dapat menyalinnya.",
+        "<strong>Buka di research.deepwater.live</strong> muncul jika Anda menerbitkan laporan."
+      ]
+    },
+    "retry": {
+      "title": "Ketika hasil tidak tersimpan atau riset tidak selesai",
+      "items": [
+        "Jika laporan sudah selesai tetapi tidak dapat disimpan ke Dokumen, kartu menyatakan alasannya. Tekan <strong>Coba impor lagi</strong>. Tombol ini menyimpan hasil yang ada dan tidak mengulang riset. Hanya orang yang meminta riset yang dapat melakukan ini.",
+        "Jika izin untuk riset tidak lagi berlaku, tekan <strong>Riset baru</strong> dan setujui brief baru.",
+        "Jika sebuah riset menampilkan <strong>Tidak selesai</strong>, tekan <strong>Mulai lagi</strong> untuk membuka brief baru dengan pertanyaan yang sama."
+      ]
+    },
+    "cancel": {
+      "title": "Batalkan sebuah riset",
+      "steps": [
+        "Buka riset dengan <strong>Lihat brief</strong> atau <strong>Lanjutkan brief</strong>.",
+        "Tekan <strong>Buang brief</strong> sebelum riset dimulai, atau <strong>Batalkan riset</strong> setelah berjalan.",
+        "Konfirmasi dengan <strong>Buang</strong> atau <strong>Hentikan riset</strong>."
+      ],
+      "after": [
+        "Penghentian membutuhkan waktu sebentar, dan kartu akan menampilkan <strong>Dibatalkan</strong> setelah selesai. Riset yang dihentikan tidak dapat dilanjutkan lagi. Pemilik atau admin tim juga dapat membatalkan riset yang masih terbuka dari halaman DeepWater di bawah <strong>Apps</strong> jika riset itu menghalangi perubahan di sana."
+      ]
+    },
+    "words": {
+      "title": "Arti kata-katanya",
+      "terms": [
+        {
+          "term": "Menyetujui brief",
+          "meaning": "Anda, atau sebuah agen, dan perencana masih menentukan apa yang akan diriset."
+        },
+        {
+          "term": "Dimulai dan Meriset",
+          "meaning": "Riset telah dimulai dan sedang berjalan. Selama berjalan, labelnya dapat menyebutkan tahap saat ini, misalnya <strong>Mencari</strong>."
+        },
+        {
+          "term": "Persiapan, Pencarian, Riset, Susun ringkasan, Susun laporan akhir",
+          "meaning": "Tahapan riset yang sedang berjalan. Setiap tahap bisa berstatus menunggu, sedang berjalan, selesai, gagal, dihentikan, atau dilewati."
+        },
+        {
+          "term": "Selesai",
+          "meaning": "Hasilnya sudah siap."
+        },
+        {
+          "term": "Tidak selesai",
+          "meaning": "Riset berakhir tanpa selesai."
+        },
+        {
+          "term": "Dibatalkan",
+          "meaning": "Seseorang menghentikannya."
+        }
+      ]
+    },
+    "good": {
+      "title": "Perlu diketahui",
+      "items": [
+        "Agen yang telah diberi DeepWater dapat menyetujui brief dan memulai riset untuk Anda. Risetnya tetap pribadi bagi orang yang dapat melihat percakapan tersebut dan tidak dapat dipublikasikan. Anda dapat membaca brief-nya dan membatalkannya.",
+        "Setelah riset dimulai, orang lain dalam percakapan hanya dapat mengikutinya jika mereka boleh melihat apa yang menjadi dasarnya. Orang yang tidak boleh melihat akan melihat bahwa riset itu ditahan.",
+        "Setiap tim memiliki risetnya sendiri. Berganti tim menampilkan riset milik tim itu.",
+        "Laporan ditulis dari apa yang ditemukan DeepWater. Periksa sumbernya sebelum Anda bertindak berdasarkan laporan itu."
+      ]
+    }
+  }
+}

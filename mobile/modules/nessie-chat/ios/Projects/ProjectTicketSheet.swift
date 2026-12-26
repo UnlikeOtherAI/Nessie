@@ -300,6 +300,15 @@ struct ProjectTicketSheet: View {
         api: api, taskID: store.taskID ?? "", projectID: projectID, boardID: store.boardID, canWrite: store.editable,
         onOpen: onOpenTicket)
         .id(store.dependenciesRevision)
+      PlannedEvents(
+        api: api, key: "task", value: store.taskID ?? "", own: true, navigate: { store.onOpenRoute?($0) }
+      ) { form, _ in
+        var next = form
+        next.title = held["title"].text
+        next.ticket = PlanTicket(id: held.id, title: next.title)
+        next.project = held["projectId"].text.isEmpty ? projectID : held["projectId"].text
+        return next
+      }
       TicketAttachmentsSection(store: store)
       TicketChecklistSection(store: store)
       TicketCommentsSection(store: store)

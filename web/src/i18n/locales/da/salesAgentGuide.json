@@ -48,7 +48,7 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
-      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, derefter dens faner <strong>Adgang</strong> og <strong>Indstillinger</strong>.",
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delt</strong>, derefter dens fane <strong>Om</strong>, og <strong>Avanceret</strong> → <strong>Adgang</strong>.",
       "Kilden: <strong>Docs</strong>, mappen med din liste, derefter <strong>Deling & indstillinger</strong>.",
       "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, derefter kanalens side.",
       "Resultatet: <strong>Clients</strong> › <strong>Udbakke</strong> › <strong>Til gennemgang</strong>, og posterne i <strong>Clients</strong> › <strong>Kontakter</strong> og <strong>Virksomheder</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Åbn <strong>Docs</strong> og mappen med listen og dit tilbudsdokument.",
       "Åbn <strong>Deling & indstillinger</strong>. Under <strong>Agenter med adgang</strong> vælger du agenten og venter, til <strong>Gemmer…</strong> forsvinder.",
-      "Tjek på agentens fane <strong>Adgang</strong>, at værktøjerne <strong>Vidensbase</strong> og <strong>Spreadsheets</strong> er slået til. Uden dem kan agenten ikke åbne den mappe, den fik."
+      "Under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> kontrollerer du, at værktøjerne <strong>Vidensbase</strong> og <strong>Spreadsheets</strong> er slået til. Uden dem kan agenten ikke åbne den mappe, den fik."
     ],
     "after": [
       "Del den ene mappe, jobbet har brug for, ikke et helt område. Agenten ser kun det, du deler med den."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Lad den researche",
     "text": [
-      "På agentens fane <strong>Adgang</strong> søger du i værktøjerne efter <strong>web</strong> og slår <strong>Websøgning</strong> og <strong>Webhentning</strong> til. Det er nok til at læse virksomheders hjemmesider, kataloger og offentlige erhvervsregistre."
+      "Under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> søger du efter værktøjer med <strong>web</strong> og slår <strong>Websøgning</strong> og <strong>Webhentning</strong> til. Det er nok til at læse virksomheders websteder, kataloger og offentlige erhvervsregistre."
     ],
     "after": [
       "En hjemmeside, der kræver et login, eller som ikke viser sit indhold ved en simpel hentning, kræver en browser. Det er en særskilt tildeling fra en ejer eller administrator: se <browsers>Agenter med browsere</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lad den gemme det, den finder",
     "steps": [
-      "På agentens fane <strong>Adgang</strong> finder du afsnittet <strong>DeepCRM</strong>.",
+      "Under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> finder du sektionen <strong>DeepCRM</strong>.",
       "Slå grupperne til for at læse poster og for at oprette og opdatere poster og noter. Lad sletning være fra.",
       "Et værktøj markeret <strong>Fra, indtil en ejer eller administrator tildeler det</strong> kræver, at en af dem slår det til."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Godt at vide",
     "items": [
-      "Forberedelse sender intet. Alle i teamet kan læse Udbakken, men kun en person, der kan svare på den kanal, kan sende dens beskeder.",
+      "Forberedelse sender intet. Alle i teamet kan læse Udbakken, men kun en person, der kan svare på den kanal, kan sende dens beskeder. Selv når opgaven er privat, viser godkendelseskortet, at hele teamet kan læse kladderne.",
       "Agentens research kører på dens model og bruger dit teams credits, medmindre dens model kører på en af dine computere: se <localModels>AI-modeller på dine egne computere</localModels>.",
       "Udbakkebeskeder er til én person hver. For at sende den samme besked til en hel liste, brug en outreach-batch: se <outreach>Outreach og udbakken</outreach>.",
       "Agenten læser Udbakken for sine kanaler i hver liste, også hvad der blev sendt, om det nåede frem, og om kunden skrev tilbage. Brug en privat plan til en ugentlig gennemgang af kundeoplysninger. Ejeren skal have adgang til oplysningerne og godkende opgaven og det sted, hvor agenten sender resultatet.",

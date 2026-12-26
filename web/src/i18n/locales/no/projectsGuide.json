@@ -9,9 +9,9 @@
     "title": "Slik finner du dem",
     "items": [
       "<strong>Prosjekter</strong> i hovednavigasjonen lister prosjektene i teamet ditt. Utvid ett for å nå dets <strong>Oversikt</strong>, <strong>Tavler</strong>, <strong>Dokumenter</strong>, <strong>Dashbord</strong> og <strong>Innstillinger</strong>.",
-      "<strong>Bla gjennom alle prosjekter</strong> under listen viser prosjekter i det gjeldende teamet ditt, inkludert offentlige prosjekter du ikke har blitt med i.",
+      "<strong>Bla gjennom alle prosjekter</strong>, under listen, åpner siden <strong>Alle prosjekter</strong>. Den viser de offentlige prosjektene til ditt nåværende team, også dem du ikke har blitt med i, og prosjektene du er med i. Beskyttede prosjekter du ikke er med i, vises ikke, med mindre du er eier eller administrator i organisasjonen.",
       "<strong>Nytt prosjekt</strong>, under listen, og <strong>Opprett ny</strong> → <strong>Prosjekt</strong> starter begge et nytt.",
-      "På en telefon bruker du det utvidede prosjektet i <strong>Prosjekter</strong> for å velge delen."
+      "På en telefon bruker du det utvidede prosjektet i <strong>Prosjekter</strong> for å velge seksjon; se <phone>Tavler og prosjekter på en telefon</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Venter på at en person svarer</strong>: en agent har stilt et spørsmål eller trenger en godkjenning.",
       "<strong>Venter på en annen sak</strong>: en sak den avhenger av, er ikke ferdig.",
       "<strong>Slått sammen, men fortsatt Pågår</strong>: koden er slått sammen, men saken ble ikke lukket.",
+      "<strong>Agentens KI-modell er ikke tilgjengelig</strong> eller <strong>Agentens siste kjøring mislyktes</strong>: agenten prøvde å jobbe med saken, men kunne ikke. Den prøver igjen innen en time.",
       "<strong>Agenten har ikke startet</strong> eller <strong>Agenten sluttet å jobbe med den</strong>: saken tilhører en agent, men ingen arbeid kjører.",
       "<strong>Ingen går videre med den</strong>: en agent jobber med saken, men det har ikke skjedd noe på minst én time, og ingenting er planlagt.",
       "<strong>Ingen aktivitet</strong>: ingen har rørt saken på tre dager."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Prosjekter delt med et annet team",
     "text": [
-      "Når en tavle i et prosjekt er delt med et annet team, vises det lille bildet til det teamet ved siden av prosjektnavnet i lister og øverst i prosjektet. En tavle du har mottatt, viser bildet av teamet den kommer fra."
+      "Når en tavle i et prosjekt er delt med et annet team, vises det teamets lille bilde ved siden av prosjektets navn i lister og øverst i prosjektet. En tavle du har fått, viser bildet til teamet den kom fra. Deling er noe en person gjør med vilje; se <share>Del en tavle med et annet team</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Navn, beskrivelse og bilde",
     "text": [
-      "Under <strong>Innstillinger</strong> → <strong>Generelt</strong> endrer du prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong>. Velg en emoji eller last opp et bilde. Endringene lagres mens du gjør dem."
+      "Endre prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong> under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Menyen på prosjektets rad i <strong>Prosjekter</strong> åpner den samme siden med <strong>Prosjektinnstillinger</strong>. Endringer lagres etter hvert som du gjør dem."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Generelt</strong>.",
+      "For å gi det nytt navn, skriv inn det nye <strong>Navnet</strong>.",
+      "For et emoji-bilde, velg <strong>Velg emoji</strong>, eller <strong>Bytt emoji</strong> hvis det allerede har ett, og velg et.",
+      "For et foto, velg <strong>Last opp bilde</strong>, eller <strong>Bytt bilde</strong>. Dra bildet for å plassere det, zoom med glidebryteren og velg <strong>Bruk bildet</strong>."
+    ],
+    "after": [
+      "Et prosjekt har enten en emoji eller et foto, ikke begge: når du velger den ene, erstattes den andre. Bilder kan være PNG- eller JPG-filer, og kvadratiske bilder fungerer best."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Kontroll på det utrullede nettstedet",
-    "text": "Velg det utrullede HTTPS-nettstedet og eventuelt en testtavle i teamet i prosjektinnstillingene. Saken forblir åpen til kontrollene er bestått."
+    "text": [
+      "Verifisering i drift holder en oppgave utenfor Ferdig til en kontroll mot den publiserte siden har bestått. En sammenslått endring regnes dermed som ferdig først når den virker der folk bruker den."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Verifisering i drift</strong>.",
+      "Under <strong>Publisert side</strong> skriver du HTTPS-adressen til den publiserte API-en. Den må kunne vise hvilken revisjon den kjører.",
+      "Hvis kontrollene skal lage oppgaver, velg et <strong>Testprosjekt (valgfritt)</strong> og en <strong>Testtavle</strong>.",
+      "Fyll inn <strong>Forgejo-repositorium</strong> bare hvis du vil registrere Forgejo-sammenslåinger manuelt.",
+      "Velg <strong>Lagre</strong>."
+    ],
+    "after": [
+      "For å lagre disse innstillingene må du være eier eller administrator for teamet som også kan endre prosjektet. Når den første siden er lagret, krever prosjektet verifisering i drift. <strong>Tøm mål</strong> fjerner siden, og oppgaver som krever en kontroll, venter til du setter en ny."
+    ]
   },
   "qualityReadiness": {
     "title": "Manglende programvare-sporbarhet og utviklingssignaler",
     "text": [
       "På programvareprosjekter viser <strong>Oversikt</strong> fire rolige driftskort når noe trenger oppmerksomhet — <strong>Trenger din handling</strong>, <strong>Live utviklingspuls</strong>, <strong>Kunde- og produksjonspress</strong> og <strong>Gjentatte agentfeil</strong> (med ettklikks-handlingene <strong>Merk som fulgt</strong> og <strong>Avslutt</strong>) — i tillegg til manglende sjekker for feilsporing, krasjrapportering (som Sentry), serverovervåking, produktanalyse eller kundetilbakemeldinger, et mål for live-verifisering og <code>development.md</code>. Hver rad lenker rett til oppsettet.",
       "Velg <strong>Ikke nødvendig</strong> på punkter som ikke gjelder, eller skjul sjekkene for prosjekter som ikke er programvare. Gjenopprett skjulte punkter eller slå på sjekker for et nytt prosjekt under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Se <cto>CTO og utvikling</cto> for hele veiledningen om håndbøker, retrospektiver og MCP."
+    ]
+  },
+  "star": {
+    "title": "Stjernemerk et prosjekt",
+    "text": [
+      "Stjernemerking holder prosjektene du bruker mest, øverst i <strong>Prosjekter</strong>. Stjernene er dine egne; de endrer ikke hva andre ser."
+    ],
+    "steps": [
+      "I <strong>Prosjekter</strong> velger du stjernen på prosjektets rad. I telefon- og nettbrettappene åpner du menyen på raden og legger det til i <strong>Stjernemerket</strong> der.",
+      "Prosjektet flyttes til <strong>Stjernemerket</strong>, over de andre prosjektene.",
+      "For å fjerne stjernen, åpner du menyen på prosjektets rad i <strong>Stjernemerket</strong> og velger å fjerne det fra <strong>Stjernemerket</strong>."
+    ],
+    "after": [
+      "Et arkivert prosjekt har ingen stjerne."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Inviter en gjest til et prosjekt",
+    "text": [
+      "En gjest er noen utenfor teamet som bare jobber i prosjektene du velger. Eiere og administratorer i teamet kan invitere en fra prosjektet; <guests>Inviter en gjest til valgte prosjekter</guests> forklarer hva en gjest kan se."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Personer</strong> og velg <strong>Inviter en gjest</strong>.",
+      "Skriv inn e-postadressen deres, kontroller at de riktige prosjektene er krysset av, og velg <strong>Send invitasjon</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Del en maskin med et prosjekt",
+    "text": [
+      "En maskin tilkoblet med Nessie Computer kan deles med et prosjekt, slik at medlemmene kan bruke den til arbeidet i prosjektet. <computers>Nessie Computer</computers> forklarer hvordan du kobler til en."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Maskiner</strong> og velg <strong>Del en maskin</strong>.",
+      "Velg en av maskinene du koblet til. Den åpnes på fanen <strong>Personer</strong>. For en maskin noen andre delte med deg som administrator, velger du <strong>Alle maskiner</strong> og åpner den derfra.",
+      "Under <strong>Prosjekter</strong> velger du prosjektet i <strong>Velg et prosjekt</strong> og deretter <strong>Legg til prosjekt</strong>."
+    ],
+    "after": [
+      "Når du deler en maskin med et prosjekt, kan også teamets administratorer administrere den. For å stoppe, velg <strong>Fjern</strong> ved siden av prosjektet på samme fane."
+    ]
+  },
+  "liveEvals": {
+    "title": "Legg til en kontroll i drift på en oppgave",
+    "steps": [
+      "Åpne oppgaven og finn <strong>Kontroller</strong>.",
+      "Skriv kontrollen i <strong>Ny kontroll</strong>.",
+      "Velg en <strong>Kontrollmetode</strong>.",
+      "Velg <strong>Legg til kontroll</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Sjekkliste",
+        "meaning": "En vanlig kontroll som en person eller agent krysser av. Den er ikke en kontroll i drift."
+      },
+      {
+        "term": "HTTPS-svar",
+        "meaning": "Nessie ber om <strong>Forespørselsbane</strong> på den publiserte siden og leter etter <strong>Forventet svartekst</strong> i et vellykket svar."
+      },
+      {
+        "term": "Lag og arkiver en testoppgave",
+        "meaning": "Nessie lager en kladdeoppgave på testtavlen gjennom den publiserte siden, leser den og arkiverer den. Dette fungerer bare når den publiserte siden er den samme Nessie som du arbeider i."
+      },
+      {
+        "term": "Observert flyt",
+        "meaning": "Noen andre enn den som skrev endringen, prøver den og registrerer hva som skjedde. Under <strong>Mulig blokkert steg</strong> kan du si at det kan <strong>Trenge at en person klikker</strong>, <strong>Trenge en enhet</strong> eller <strong>Trenge en ekstern konto eller nøkkel</strong>."
+      }
+    ],
+    "after": [
+      "Alle som kan endre prosjektet, kan legge til en kontroll i drift. Å endre eller fjerne en er for eiere og administratorer i teamet. En oppgave som allerede er Ferdig, må åpnes på nytt først. En kontroll i drift gjør at oppgaven krever verifisering også før prosjektet har en publisert side."
+    ]
+  },
+  "liveResults": {
+    "title": "Kjør kontrollen og les resultatet",
+    "text": [
+      "Boksen <strong>Verifisering i drift</strong> på oppgaven viser status, den publiserte siden, de sammenslåtte og publiserte commitene og resultatet av hver kontroll."
+    ],
+    "steps": [
+      "Vent til den publiserte siden viser den sammenslåtte endringen, og velg deretter <strong>Sjekk på nytt</strong>. Alle som kan redigere oppgaven, kan gjøre dette.",
+      "For en observert flyt velger du utfallet, skriver <strong>Observert resultat</strong> og velger <strong>Registrer resultat</strong>. Eiere og administratorer i teamet, og den tildelte testagenten, kan registrere det.",
+      "Hvis et steg er blokkert, gjør du det steget selv, velger <strong>Sjekk på nytt</strong> og registrerer det nye utfallet."
+    ],
+    "terms": [
+      {
+        "term": "Sett opp verifisering",
+        "meaning": "Prosjektet har ingen publisert side ennå. Oppgaven holdes utenfor Ferdig."
+      },
+      {
+        "term": "Venter på publisering",
+        "meaning": "Siden viser ikke den sammenslåtte endringen ennå."
+      },
+      {
+        "term": "Venter på verifisering i drift",
+        "meaning": "Den publiserte revisjonen er bekreftet. Kontrollene i drift må fortsatt bestå."
+      },
+      {
+        "term": "Kontroll i drift mislyktes",
+        "meaning": "Oppgaven er tilbake i Pågår. Les feilen før du forbereder en rettelse."
+      },
+      {
+        "term": "Blokkert i drift",
+        "meaning": "Noen må fullføre et steg. Oppgaven holdes utenfor Ferdig."
+      },
+      {
+        "term": "Verifisert i drift",
+        "meaning": "Kontrollene er bestått, og oppgaven kan flyttes til Ferdig."
+      }
+    ],
+    "after": [
+      "Eiere og administratorer i teamet ser også <strong>Sammenslåingsoppføring og tester</strong> på oppgaven. Der velger de <strong>Skriveragent</strong> og en <strong>Uavhengig testagent</strong>, og deretter <strong>Tildel tester</strong>. En agent som skrev endringen, kan ikke teste den.",
+      "For en oppgave der arbeidet ikke ble levert gjennom et tilkoblet repositorium, og i et prosjekt med et Forgejo-repositorium satt, kan de også skrive inn den <strong>Sammenslåtte Forgejo-forespørselen</strong> og den fullstendige <strong>Sammenslåtte commiten</strong>, og deretter velge <strong>Registrer sammenslåing</strong>. Oppgaven viser hvem som registrerte den, og sier <strong>Sammenslåing ikke bekreftet med tjenesten</strong>."
     ]
   }
 }

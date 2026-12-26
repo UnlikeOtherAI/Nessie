@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai iniciar um canal para um trabalho na Juniper Studio, um estúdio de design fictício, juntar-lhe dois colegas, manter lá uma breve conversa e telefonar-lhes. No fim, o canal tem a sua mensagem com uma resposta num tópico, enviou uma mensagem direta e iniciou uma chamada."
+    ],
+    "items": [
+      "Uma equipa com dois colegas, aqui a Sam e a Priya, que aceitaram os convites. Veja <firstTeam>Configurar a sua equipa e convidar pessoas</firstTeam>.",
+      "Uma equipa cujas chamadas usam o Jitsi, que não precisa de conta. Um proprietário ou administrador da organização escolhe-o em <strong>Chamadas</strong> na página da equipa. Veja <callService>Escolher o serviço de chamadas</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Criar o canal",
+    "steps": [
+      "Abra <strong>Canais</strong> na barra da esquerda. Ao lado de <strong>Canais partilhados</strong>, carregue no sinal de mais, em <strong>Criar canal</strong>. Abre-se a janela <strong>Criar um canal</strong>.",
+      "Em <strong>Nome</strong>, escreva <strong>client-website</strong>, deixe a <strong>Visibilidade</strong> em <strong>Público</strong> e carregue em <strong>Criar canal</strong>. O canal abre-se e você é o primeiro membro."
+    ]
+  },
+  "people": {
+    "title": "2. Adicionar os seus colegas",
+    "steps": [
+      "No cabeçalho do canal, carregue em <strong>Membros (1)</strong>. Abre-se <strong>Detalhes</strong> em <strong>Pessoas</strong>.",
+      "Carregue em <strong>Adicionar pessoas</strong> e, depois, em <strong>Adicionar</strong> ao lado da Sam e ao lado da Priya."
+    ],
+    "after": [
+      "Feche <strong>Detalhes</strong>. O cabeçalho passa a contar três membros, e o canal aparece na lista da Sam e da Priya em <strong>Canais partilhados</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Escrever uma mensagem e responder num tópico",
+    "steps": [
+      "Na caixa de mensagem, escreva <strong>@</strong> e escolha Sam, depois escreva <strong>pode enviar as fotos novas para a página inicial?</strong> e carregue em Enter. A sua mensagem aparece no canal, e a menção chama a atenção da Sam para ela.",
+      "Aponte para a sua mensagem e carregue em <strong>Responder no tópico</strong>. Abre-se o painel <strong>Tópico</strong> ao lado do canal.",
+      "Escreva <strong>Preciso delas até sexta-feira.</strong> no painel e carregue em Enter. Uma barra por baixo da sua primeira mensagem indica que há uma resposta."
+    ],
+    "after": [
+      "Um tópico mantém o seguimento junto da pergunta, para que o canal continue legível."
+    ]
+  },
+  "direct": {
+    "title": "4. Enviar uma mensagem direta",
+    "steps": [
+      "Ao lado de <strong>Mensagens diretas</strong>, carregue no sinal de mais, em <strong>Iniciar nova conversa</strong>. Abre-se a página <strong>Nova mensagem</strong>.",
+      "Em <strong>Para</strong>, procure a Priya e escolha-a. Escreva <strong>Pode ver as cores antes de a Sam enviar as fotos?</strong> e carregue em Enter. A conversa aparece em <strong>Mensagens diretas</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Iniciar uma chamada",
+    "steps": [
+      "Abra novamente <strong>client-website</strong> e carregue em <strong>Iniciar uma chamada</strong> no cabeçalho. Abre-se a janela <strong>Chamada iniciada</strong> e a Sam e a Priya são chamadas.",
+      "Carregue em <strong>Juntar-se à chamada</strong> para abrir a reunião."
+    ],
+    "after": [
+      "Cada colega vê uma janela <strong>Chamada recebida</strong> em qualquer ecrã do Nessie que tenha aberto, e carrega em <strong>Aceitar</strong> para entrar ou em <strong>Recusar</strong>. A janela <strong>Chamada iniciada</strong> mostra cada resposta em <strong>Respostas</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "<strong>client-website</strong> lista três membros e mostra a sua mensagem com o respetivo tópico, e a sua mensagem à Priya está em <strong>Mensagens diretas</strong>."
+    ],
+    "items": [
+      "A Sam ou a Priya não são propostas ao adicionar pessoas: ainda não aceitaram o convite. Veja <pending>Veja quem está na sua equipa</pending>.",
+      "<strong>Iniciar uma chamada</strong> diz <strong>Adicione outra pessoa para iniciar uma chamada</strong>: adicione primeiro alguém ao canal.",
+      "A chamada não começa e pede que ligue uma conta: a sua equipa usa o Google Meet ou o Microsoft Teams. Escolha o Jitsi, ou <callAccount>ligue a conta</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<firstAgent>Crie o seu primeiro agente e dê-lhe uma tarefa</firstAgent>.",
+      "<settings>Altere as definições de um canal</settings>, como o tema, quem o pode ver e quem está nele.",
+      "<respond>Como os agentes respondem</respond> explica o que acontece quando um agente está no canal.",
+      "<calls>Chamadas</calls> cobre as chamadas perdidas e os outros serviços de chamadas."
+    ]
+  }
+}

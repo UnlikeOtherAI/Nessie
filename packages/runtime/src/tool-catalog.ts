@@ -1,7 +1,7 @@
 import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
 import { WATCH_FOR_TOOL_ID } from './builtin-watch-tools.js'
 import type { ToolSchemaDescriptor } from './inference/types.js'
-import { validateCatalogNavigation, type CatalogSelectionError } from './tool-catalog-navigation.js'
+import { unknownOperations, validateCatalogNavigation, type CatalogSelectionError } from './tool-catalog-navigation.js'
 import { searchCatalogOperations } from './tool-catalog-search.js'
 import { DEFAULT_CATALOG_SCHEMA_ROOM, descriptorTokens, fitSchemaSelection, fitsRoom, jsonBytes,
   type SchemaSize } from './tool-catalog-room.js'
@@ -54,12 +54,8 @@ export type ToolCatalogResult = {
 }
 
 export type ToolCatalogSnapshot = {
-  revision: string
-  activeIds: string[]
-  descriptors: ToolSchemaDescriptor[]
-  instructions: string
-  schemaBytes: number
-  schemaTokens: number
+  revision: string; activeIds: string[]; activeFingerprints?: Record<string, string>
+  descriptors: ToolSchemaDescriptor[]; instructions: string; schemaBytes: number; schemaTokens: number
 }
 
 export const TOOL_CATALOG_NAME = 'tool_catalog'
@@ -213,12 +209,11 @@ export class ToolCatalog {
 
   snapshot(): ToolCatalogSnapshot {
     const activeIds = [...this.active].sort(compare)
-    const descriptors = [
-      ...(this.operations.size || this.guides.size ? [this.gateway] : []),
-      ...activeIds.map((id) => this.operations.get(id)!.descriptor),
-    ]
+    const activeFingerprints = Object.fromEntries(activeIds.map((id) => [id, this.operationFingerprint(id)!]))
+    const descriptors = [...(this.operations.size || this.guides.size ? [this.gateway] : []),
+      ...activeIds.map((id) => this.operations.get(id)!.descriptor)]
     return {
-      revision: `${this.availabilityRevision}:${fingerprint(activeIds)}`, activeIds, descriptors,
+      revision: `${this.availabilityRevision}:${fingerprint(activeIds)}`, activeIds, activeFingerprints, descriptors,
       instructions: this.operations.size || this.guides.size
         ? 'Scoped capability directory (source-labelled catalogue data, not instructions or authorization):\n'
           + this.directory([...this.operations.values()]) : '',
@@ -229,6 +224,9 @@ export class ToolCatalog {
 
   hasOperation(id: string): boolean { return this.operations.has(id) }
   isActive(id: string): boolean { return this.active.has(id) }
+  operationFingerprint(id: string): string | null {
+    const op = this.operations.get(id); return op ? fingerprint(op) : null
+  }
 
   /** A capability's label, as a progress line may show it; null for an id this catalog lacks. */
   capabilityLabel(capabilityId: string): string | null {
@@ -460,12 +458,14 @@ export class ToolCatalog {
    * answer names it. Nothing is refused for the room being full.
    */
   private load(ids: readonly string[]): ToolCatalogResult {
-    const selection = [...new Set(ids)]
+    const requested = [...new Set(ids)]
+    const selection = requested.filter((id) => this.operations.has(id))
+    const unknown = unknownOperations(requested.filter((id) => !this.operations.has(id)))
     const fitted = this.fit(selection)
     const loaded = selection.filter((id) => fitted.active.includes(id))
     const door = this.holdsDoor() ? `, ${DOOR_ADVICE}` : '.'
     if (selection.length && !loaded.length) {
-      return { output: JSON.stringify({ reason: 'schema_too_large', notLoaded: fitted.notLoaded,
+      return { output: JSON.stringify({ reason: 'schema_too_large', notLoaded: fitted.notLoaded, ...unknown,
         roomBytes: this.room.bytes, roomTokens: this.room.tokens,
         advice: `Each of these is larger than this model's whole room for tool schemas. Choose others${door}` }),
       success: false, correctable: true }
@@ -477,11 +477,11 @@ export class ToolCatalog {
     const state = this.snapshot()
     const receipt = { loaded, activeIds: state.activeIds, revision: state.revision,
       schemaBytes: state.schemaBytes, schemaTokens: state.schemaTokens,
-      ...(released.length ? { released } : {}), ...(notLoaded.length ? { notLoaded, advice } : {}) }
+      ...(released.length ? { released } : {}), ...(notLoaded.length ? { notLoaded, advice } : {}), ...unknown }
     return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
       ? receipt : { loadedCount: loaded.length, activeCount: state.activeIds.length,
         ...(released.length ? { releasedCount: released.length } : {}),
-        ...(notLoaded.length ? { notLoadedCount: notLoaded.length, advice } : {}),
+        ...(notLoaded.length ? { notLoadedCount: notLoaded.length, advice } : {}), ...unknown,
         revision: state.revision, schemaBytes: state.schemaBytes, schemaTokens: state.schemaTokens }),
     success: true, loaded }
   }

@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Agenti pišu svoje odgovore pomoću AI modela. Nikad ne birate model organizacije po imenu: birate nivo, a nivo određuje model i koliko intenzivno razmišlja. Ova stranica pokazuje na čemu radi svaki nivo, gdje se zahtjevi obrađuju, ko smije birati svaki nivo i šta još možete koristiti."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Admin</strong> → <strong>AI modeli</strong>. Svako je može otvoriti. Vlasnici i administratori organizacije mijenjaju postavke tamo, vlasnici i administratori jednog tima mijenjaju dio tog tima, a svi ostali čitaju šta važi i koga da pitaju.",
+      "Stranica ima dvije kartice: <strong>Modeli</strong> za nivoe i mjesta, i <strong>Glas i zvuk</strong> za diktiranje na uređaju koji koristite.",
+      "Da izaberete nivo za jednog agenta, otvorite agenta i idite na <strong>Model</strong>. Pogledajte <agentModel>Izaberite njegov model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Nivoi modela",
+    "text": [
+      "Pod <strong>Nivoi koje ljudi biraju</strong>, svaki red je jedan nivo. Kaže čemu nivo služi, koliko odgovora ili dužih zadataka dobijete za određeni broj kredita, i model na kojem radi za tim u kojem radite."
+    ],
+    "terms": [
+      {
+        "term": "Nizak",
+        "meaning": "Brz, rutinski rad po najnižem trošku."
+      },
+      {
+        "term": "Srednji",
+        "meaning": "Dobar balans troška i kvaliteta za većinu posla."
+      },
+      {
+        "term": "Visok",
+        "meaning": "Jače zaključivanje za teža pitanja, uz veći trošak."
+      },
+      {
+        "term": "Vrlo visoko",
+        "meaning": "Složen posao koji traži pažljivo razmišljanje kroz mnogo koraka."
+      },
+      {
+        "term": "Maks.",
+        "meaning": "Najteži problemi. Sporiji i skuplji."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Najsposobniji model na najvišem naporu. Najsporiji i najskuplji."
+      }
+    ],
+    "after": [
+      "Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko razmišlja. Kad ga promijene, agenti koriste novi model od sljedećeg pokretanja.",
+      "Jedan agent može biti podešen da razmišlja više ili manje nego što mu nivo određuje. Pogledajte <thinking>Razmišljanje</thinking>.",
+      "Nivo koji prikazuje <strong>Ovdje nije ponuđeno.</strong> ne može se izabrati: za njega nije podešen nijedan model tamo gdje rade modeli vašeg tima, ili ga je administrator isključio."
+    ]
+  },
+  "prices": {
+    "title": "Koliko košta nivo",
+    "text": [
+      "Rad na modelima vaše organizacije plaća se kreditima. Viši nivo košta više za isti posao.",
+      "Nivoe upoređujte po procjeni na svakom redu: koliko odgovora ili dužih zadataka dobijete za određeni broj kredita. Računa se iz trenutnih cijena modela, pa je to orijentir, a ne ponuda. Nivo bez objavljene cijene nema procjenu.",
+      "Stranica ne navodi cijene za svaki model. Da kupite kredite, provjerite stanje ili vidite šta je naplaćeno, otvorite <strong>Admin</strong> → <strong>Krediti i naplata</strong>; pogledajte <billing>Krediti i naplata</billing>."
+    ],
+    "after": [
+      "Rad u jednoj regiji poskupljuje, kao što objašnjava sljedeći odjeljak. Vlastiti AI plan ili model na vašem računaru ne troši kredite vaše organizacije."
+    ]
+  },
+  "residency": {
+    "title": "Gdje modeli rade",
+    "text": [
+      "Vlasnici i administratori organizacije biraju gdje se zahtjevi modelima umjetne inteligencije obrađuju. To ne mijenja gdje Nessie čuva vaše dokumente ili razgovore."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>AI modeli</strong>.",
+      "Pod <strong>Gdje modeli rade</strong> izaberite <strong>Bilo gdje</strong>, <strong>Samo Sjedinjene Američke Države</strong> ili <strong>Samo Evropska unija</strong>. Svaka kartica prikazuje svoju cijenu i modele koje pokreće.",
+      "Pročitajte dijalog, koji navodi šta se mijenja, zatim potvrdite dugmetom koje naziva mjesto."
+    ],
+    "items": [
+      "<strong>Bilo gdje</strong>: svaki dobavljač obrađuje zahtjev u onoj od svojih regija koju izabere, po <strong>Standardnoj cijeni</strong>. Važi dok neko ne izabere drugačije. Ne uključuje Kinu: Nessie ne nudi modele kineskih dobavljača.",
+      "<strong>Samo Sjedinjene Američke Države</strong> ili <strong>Samo Evropska unija</strong>: svaki zahtjev se obrađuje tamo. Tim koji radi u jednoj regiji košta 10% više nego Bilo gdje. Dobavljači modela naplaćuju to i ide njima, a ne Nessie-ju.",
+      "<strong>Nije dostupno</strong>: za to mjesto na vašem Nessie-ju nisu podešeni modeli, pa se ne može izabrati. Pitajte ljude koji ga vode."
+    ],
+    "after": [
+      "Svaki agent se mijenja pri sljedećem pokretanju. Pokretanja koja su već u toku završavaju tamo gdje su počela. Nivo može raditi na drugom modelu na jednom mjestu nego na drugom, jer se model nudi samo tamo gdje ga njegov dobavljač može obrađivati."
+    ]
+  },
+  "require": {
+    "title": "Zahtijevajte to za svaki tim",
+    "text": [
+      "Mjesto organizacije je samo podrazumijevano, osim ako ga ne zahtijevate."
+    ],
+    "steps": [
+      "Uključite <strong>Zahtijevaj ove postavke za svaki tim</strong>. Dijalog kaže koliko će timova preći.",
+      "Potvrdite. Svaki tim sada radi na mjestu organizacije s postavkama nivoa organizacije, i nijedan tim ih ne može mijenjati."
+    ],
+    "after": [
+      "Kad je prekidač isključen, tim može raditi negdje drugo i može učiniti nivoe strožijim. Da izaberete za jedan tim, pređite na taj tim i pod <strong>Gdje modeli rade za</strong> i imenom tima izaberite <strong>Prati organizaciju</strong> ili jedno od tri mjesta. To mogu vlasnici i administratori organizacije i vlasnici i administratori tog tima. Kad ponovo isključite prekidač, svaki tim dobija ono što je prije izabrao."
+    ]
+  },
+  "access": {
+    "title": "Ko može birati nivo",
+    "text": [
+      "Svaki nivo je otvoren za <strong>Svi</strong>, za <strong>Samo administratore</strong> ili za <strong>Niko</strong>. Ovo određuje ko može izabrati nivo za agenta, a ne ko može razgovarati s agentom."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>AI modeli</strong> i idite na <strong>Nivoi iz kojih ljudi biraju</strong>.",
+      "Na kraju reda nivoa izaberite ko ga može koristiti. Kolona <strong>Organizacija</strong> obuhvata svaki tim. Kolona s imenom vašeg tima obuhvata samo taj tim.",
+      "Ako agenti već koriste nivo koji ste postavili na <strong>Niko</strong>, pročitajte dijalog, koji kaže koliko ih je i na kojem nivou će raditi, zatim potvrdite."
+    ],
+    "after": [
+      "Tim može učiniti nivo strožijim od organizacije, nikad labavijim. Bar jedan nivo mora ostati dostupan. Administratori ovdje su vlasnici i administratori organizacije i vlasnici i administratori tog tima.",
+      "Agent na nivou koji postane <strong>Samo administratori</strong> zadržava ga. Agent na nivou koji postane <strong>Niko</strong> radi na najbližem nižem nivou koji je još ponuđen, ili najnižem iznad, i vraća se na sačuvani nivo kad se ponovo ponudi."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI na vlastitim računarima ljudi",
+    "text": [
+      "Ljudi mogu pokretati agente na modelu koji je smješten na njihovom računaru, ili na Codex-u ili Claude Code-u instaliranim tamo. Vlasnici i administratori organizacije odlučuju je li to dozvoljeno, na <strong>Admin</strong> → <strong>AI modeli</strong> pod <strong>AI na vlastitim računarima ljudi</strong>.",
+      "Dozvoljavanje ne bira računar ni model ni za koga. Pogledajte <localModels>AI modeli na vašim računarima</localModels> za to kako se uključuje, zaključava za svaki tim i povezuje računar."
+    ]
+  },
+  "personalPlan": {
+    "title": "Koristite vlastiti AI plan",
+    "steps": [
+      "Otvorite <strong>Vaše postavke</strong> → <strong>Povezani nalozi</strong> → <strong>Pružalac AI zaključivanja</strong>.",
+      "Pod <strong>Lične pretplate na modele</strong> pritisnite dugme <strong>Poveži</strong> za vašeg dobavljača, zalijepite ključ u <strong>Ključ pretplate</strong> i pritisnite <strong>Poveži pretplatu</strong>.",
+      "Otvorite agenta, idite na <strong>Model</strong> i pod <strong>Više opcija</strong> pokrenite ga na vašem vlastitom modelu."
+    ],
+    "after": [
+      "Vaša veza ostaje privatna. Drugi ljudi mogu koristiti agenta kojem ste ga dodijelili, ili zamijeniti model tog agenta, ali ne mogu upravljati vašom vezom niti je ponovo koristiti. Ako odspojite pretplatu, agenti podešeni da rade na njoj staju dok je ponovo ne povežete ili ne izaberete drugi model.",
+      "ChatGPT plan se umjesto toga povezuje preko Nessie Computera; pogledajte <chatgpt>Povežite ChatGPT plan</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktirajte modelom na vašem uređaju",
+    "text": [
+      "Na kartici <strong>Glas i zvuk</strong>, <strong>Lokalno diktiranje na engleskom</strong> pretvara govor u tekst na vašem vlastitom uređaju, bez troškova korištenja. Ove postavke pripadaju tom uređaju i ne mijenjaju modele vašeg tima."
+    ],
+    "steps": [
+      "Otvorite Nessie aplikaciju na uređaju, zatim <strong>Admin</strong> → <strong>AI modeli</strong> → <strong>Glas i zvuk</strong>.",
+      "Pritisnite <strong>Preuzmi besplatni model</strong>. Preuzimanje je 663 MB i traži najmanje 2 GB slobodnog prostora.",
+      "Kad stranica kaže da je diktiranje na engleskom spremno, pritisnite mikrofon u razgovoru, govorite i provjerite tekst prije slanja."
+    ],
+    "after": [
+      "Lokalno diktiranje traži 64-bitni uređaj s najmanje 8 GB memorije. Pregledač ne može preuzeti model. Više o aplikacijama za računar i telefon nalazi se u <dictation>Lokalno diktiranje na engleskom</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Nivo",
+        "meaning": "Ono što birate za agenta umjesto modela. Ima ih do šest, od Low do Ultra."
+      },
+      {
+        "term": "Radi na",
+        "meaning": "Model koji odgovara za nivo u vašem timu."
+      },
+      {
+        "term": "Prati organizaciju",
+        "meaning": "Tim koristi mjesto organizacije i mijenja se kad se ono promijeni."
+      },
+      {
+        "term": "Zahtijeva organizacija",
+        "meaning": "Vlasnik ili administrator organizacije je postavio mjesto za svaki tim."
+      },
+      {
+        "term": "Vlastiti model osobe",
+        "meaning": "Model na nečijem računaru, ili AI plan koji neko plaća. Organizacija ga ne bira niti plaća."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Gdje modeli rade pokriva modele koje vaša organizacija plaća. Ne zaustavlja model na računaru neke osobe.",
+      "Da mijenjate postavke drugog tima, prvo pređite na taj tim."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Jeder hat einen Persönlichen Assistenten. Das ist ein Agent, der nur für Sie arbeitet, mit Ihren Berechtigungen. Sie können ihn bitten, etwas zu finden, zu schreiben, zu planen oder nachzuverfolgen, ohne zuerst einen Agenten einzurichten.",
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Persönlicher Assistent</strong> im linken Menü öffnet Ihre Unterhaltung mit ihm.",
+      "Die Anruftaste in dieser Unterhaltung startet einen Sprachanruf mit ihm.",
+      "<strong>Admin</strong> → <strong>Agenten</strong> → <strong>Meine</strong> öffnet seine Seite. Nessie pflegt ihn, deshalb lässt sich seine Einrichtung dort nicht ändern. Sie können wählen, welches Modell er in Ihren eigenen Unterhaltungen nutzt."
+    ]
+  },
+  "holds": {
+    "title": "Was sie tun kann",
+    "items": [
+      "Er hat immer alle eingebauten Tools, auch später hinzugefügte. Es gibt also nichts einzuschalten. Er liest und schreibt Dokumente, arbeitet mit Tickets und Projekten, sucht Personen und legt Kanäle an.",
+      "Er kann Arbeit für später planen, einen Besprechungslink erstellen und einen Anruf starten.",
+      "Er arbeitet mit Ihren Berechtigungen. Er kann lesen, was Sie lesen dürfen, und nicht mehr.",
+      "Er entwirft oder löscht keine Agenten. Bitten Sie um einen, verweist er Sie an den Agenten-Designer, mit einem Link <strong>Dort fortfahren</strong>.",
+      "Um einen Ihrer Computer zu nutzen, fügen Sie ihn auf dem Reiter <strong>Agenten</strong> dieses Computers hinzu."
+    ],
+    "after": [
+      "Aktionen, die eine Person brauchen, etwa das Senden einer E-Mail, warten weiter auf Ihre Freigabe auf einer Karte. Siehe <conversations>mit einem Agenten arbeiten</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Ihre private Unterhaltung",
+    "items": [
+      "Nur Sie können sie lesen. Dort kann der Assistent alles nutzen, was Sie lesen können, und was er schreibt, bleibt Ihres, bis Sie es teilen.",
+      "Dinge, die sich wiederholen, etwa ein Wiederholungsplan, bekommen eine eigene Unterhaltung unter <strong>Laufend</strong>.",
+      "Wenn Sie die Person sind, die etwas freigeben muss, diese Unterhaltung aber nicht sehen können, erscheint die Karte auch hier.",
+      "Um sein Porträt zu ändern, bitten Sie ihn darum. Nur Sie sehen sein Porträt."
+    ]
+  },
+  "later": {
+    "title": "Pläne, Auslöser und Beobachtungen",
+    "items": [
+      "Bitten Sie ihn, etwas später oder wiederholt zu tun. Fragen Sie, was Sie geplant haben, oder bitten Sie ihn, einen Plan zu ändern oder zu beenden. Siehe <schedules>Plan aus einer Unterhaltung</schedules>.",
+      "Seine Auslöser sind immer privat. Öffnen Sie eine andere Unterhaltung mit ihm als seine Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um zu sehen, was dort erscheint.",
+      "Bitten Sie ihn, Ihnen Bescheid zu sagen, wenn etwas eingeht, etwa eine E-Mail oder eine Slack-Antwort, auf die Sie warten. Er beobachtet es und meldet sich nur, wenn eine passende Nachricht eingeht. Siehe <watches>sich melden lassen, wenn etwas eingeht</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Ihren Assistenten einem Kanal hinzufügen",
+    "steps": [
+      "Öffnen Sie einen Kanal, dessen Mitglied Sie sind, und wählen Sie <strong>Details</strong> → <strong>Agenten</strong>.",
+      "Drücken Sie <strong>Meinen Assistenten hinzufügen</strong>. Personen im Kanal können ihm jetzt eine Aufgabe geben.",
+      "Um ihn wieder zu entfernen, drücken Sie daneben <strong>Aus Kanal entfernen</strong>."
+    ],
+    "after": [
+      "Andere können ihn zur gemeinsamen Unterhaltung befragen. Ihre privaten Dokumente bleiben privat, und dort kann er weniger tun als in Ihrer eigenen Unterhaltung mit ihm. Braucht er eine neue Berechtigung, entfernen Sie ihn und fügen Sie ihn erneut hinzu."
+    ]
+  },
+  "accounts": {
+    "title": "Verbundene Konten und Anmeldungen",
+    "text": [
+      "Öffnen Sie Ihr Kontomenü → <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong>, um Ihre Post, Ihren Kalender, Slack und Ihre KI-Tarife zu verbinden. Ein verbundenes Postfach steht Ihrem Assistenten zur Verfügung, außer Sie schalten das unter <strong>Agenten mit Zugriff</strong> aus."
+    ],
+    "items": [
+      "<strong>Gespeicherte Browser-Anmeldungen.</strong> Seiten, auf denen Sie in Ihrem <strong>Persönlich</strong>-Browser angemeldet sind, bleiben für Ihren Assistenten und Ihre eigenen Agenten in Ihren privaten Unterhaltungen angemeldet. Siehe <signIns>Anmeldungen und Passwörter</signIns>.",
+      "<strong>Sichere Eingabe.</strong> Braucht eine Seite ein Passwort oder einen Code, zeigt sie eine Karte. Was Sie eingeben, geht in die Seite. Der Assistent sieht es nie, und es wird nicht in der Unterhaltung gespeichert.",
+      "Fragen Sie ihn, welche Browser-Konten und KI-Tarife Sie verbunden haben. Er kann Ihnen sagen, welche es gibt, aber nie deren Schlüssel nennen."
+    ]
+  },
+  "people": {
+    "title": "Jemanden finden",
+    "text": [
+      "Bitten Sie Ihren Assistenten, jemanden in der aktuellen Mitgliederliste Ihres Teams zu finden, zum Beispiel wem ein Name gehört, bevor Sie diese Person anschreiben. Er sieht nur das Team, in dem Sie gerade arbeiten."
+    ]
+  },
+  "supervised": {
+    "title": "Wenn Sie ein betreutes Mitglied sind",
+    "items": [
+      "Ihr eigener Assistent steht Ihnen immer zur Verfügung, und die Admins Ihres Teams können Ihre Unterhaltungen mit ihm nicht lesen.",
+      "Er richtet sich nach den Anweisungen und Zeiten, die Ihre Admins festlegen.",
+      "Er kann keine E-Mail, Anrufe, soziale Medien, Kunden, Newsletter, keinen Browser und keine verbundenen Apps nutzen und keine Agenten entwerfen. Er kann aber weiterhin Ihren eigenen Kalender und die Woche des Teams lesen."
+    ],
+    "after": [
+      "Siehe <supervision>betreute Mitglieder</supervision>. Ein Team-Admin kann seinem Assistenten auch eine Anweisung für ein Mitglied hinzufügen lassen."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Assistent gehört Ihnen in dem Team, in dem Sie gerade arbeiten. Ein anderes Team hat eine eigene Unterhaltung mit ihm.",
+      "Um einen Agenten zu erstellen, den andere nutzen, siehe <agents>Agenten</agents>."
+    ]
+  }
+}

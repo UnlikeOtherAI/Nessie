@@ -74,12 +74,12 @@ const AttentionItems = ({
     trigger.status === 'error' || trigger.status === 'needs_reauthorization')
   const modelGone = !form.modelsLoading && Boolean(form.state.model || form.state.provider) && !form.selectedModel
   const items: Array<{ id: string; node: ReactNode }> = []
-  if (modelGone) {
+  if (modelGone || agent.modelFailing) {
     items.push({
       id: 'model',
       node: (
         <>
-          {t('about.modelUnavailable')}{' '}
+          {t(modelGone ? 'about.modelUnavailable' : 'about.modelFailing')}{' '}
           <LinkButton onClick={() => document.getElementById(MODEL_SECTION_ID)
             ?.scrollIntoView({ block: 'start' })}>
             {t('about.chooseModel')}

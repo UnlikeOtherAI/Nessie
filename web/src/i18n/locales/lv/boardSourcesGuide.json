@@ -127,5 +127,29 @@
     "after": [
       "Šīm pārvietošanām nepieciešama <strong>Read & write</strong> piekļuve. Kad kāds aizver jautājumu GitHub, tas parādās sadaļā <strong>Closed</strong> neatkarīgi no aizvēršanas veida vai tā, vai tam joprojām ir progresa etiķete."
     ]
+  },
+  "providers": {
+    "title": "Ko katram pakalpojumam vajag",
+    "text": [
+      "Kuras pogas redzat zem <strong>Konts</strong>, atkarīgs no tā, kā jūsu Nessie ir iestatīts. Jira un Trello parādās tikai tad, ja tiem pieteikšanās ir iestatīta."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Pieteikties vai ielīmēt personīgo piekļuves žetonu ar tiesībām, kas uzskaitītas sadaļā <before>Pirms sākat</before>. Zem <strong>Ko ievilkt</strong> izvēlieties repozitoriju vai projektu."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Pieteikties Jira. Zem <strong>Ko ievilkt</strong> izvēlieties projektu; sarakstā blakus katram nosaukumam redzama vietne un projekta atslēga."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Pieteikties Trello. Zem <strong>Ko ievilkt</strong> izvēlieties vienu no saviem atvērtajiem dēļiem."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Ielīmējiet <strong>Personīgā API atslēga</strong> vai pieteikieties vietā, kur tas tiek piedāvāts. Atslēgu izveidojiet Linear sadaļā Iestatījumi → Drošība un piekļuve. Ja vēlaties komandu nokopēt uz dēli, piešķiriet Lasīt; ja kartītes pārvietošanai šeit jāpārvieto arī problēma, piešķiriet Lasīt un rakstīt. Zem <strong>Ko ievilkt</strong> izvēlieties komandu."
+      }
+    ]
   }
 }

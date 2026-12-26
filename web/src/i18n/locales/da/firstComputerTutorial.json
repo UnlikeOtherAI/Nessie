@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du forbinder din egen Mac eller Windows-pc til dit Nessie-team, lader en agent bruge den og beder agenten skrive en fil der. Agenten skriver den i en særskilt kopi, så dine egne filer forbliver, som de er, indtil du godkender dem."
+    ],
+    "items": [
+      "En Mac med Apple-chip (M1 eller nyere), der kører macOS 15 eller nyere, eller en 64-bit Windows 10- eller 11-pc. Installationsvejledningen har detaljerne for <mac>Mac</mac> og <windows>Windows</windows>.",
+      "En Nessie-konto i det team, computeren skal arbejde for, åbnet i din webbrowser med det team valgt. Du behøver ingen særlig rolle for at forbinde din egen computer.",
+      "En privat agent, som du selv ejer. Denne vejledning kalder den <strong>Café-hjælper</strong>. For at oprette en, se <agent>Opret din første agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Installér og forbind Nessie Computer",
+    "steps": [
+      "På den computer, du forbinder, åbnes <strong>Admin</strong> → <strong>Computere</strong>, og der trykkes på <strong>Hent til Mac</strong> eller <strong>Hent til Windows</strong>. Installationsprogrammet hentes.",
+      "Installér det. På en Mac åbnes filen, <strong>Nessie Computer</strong> trækkes til Programmer, den åbnes, og dens baggrundshjælper tillades i Systemindstillinger, hvis macOS spørger. På Windows køres installationsprogrammet, det kontrolleres, at udgiveren er UnlikeOtherAI s.r.o., og derefter åbnes <strong>Nessie Computer</strong> fra Start. Appen viser en kode med otte cifre.",
+      "I Nessie Computer trykkes på <strong>Åbn Nessie for at afslutte</strong>. Nessie åbnes i din browser med vinduet <strong>Tilføj en computer</strong>, der viser den computer, koden hører til.",
+      "Kontrollér computerens navn og teamet, og tryk derefter på <strong>Forbind</strong>. Nessie tester forbindelsen og viser derefter <strong>Computer forbundet</strong> med den mappe, agenter må bruge: en mappe med navnet Nessie i din hjemmemappe.",
+      "Tryk på <strong>Fortsæt</strong>, del den med ingen, og tryk på <strong>Gem og vælg agenter</strong>. Computerens side åbnes på fanen <strong>Agenter</strong>."
+    ],
+    "after": [
+      "Koden virker én gang og er gyldig i ti minutter. Hvis den er udløbet, hentes en ny i Nessie Computer. <connect>Trinene for forbindelse</connect> dækker de andre tilfælde."
+    ]
+  },
+  "allow": {
+    "title": "2. Lad én agent bruge den",
+    "steps": [
+      "Slå kontakten til ved siden af <strong>Café-hjælper</strong>. Den gemmes med det samme, og agenten må nu bruge denne computer inden for det, Nessie Computer tillader der.",
+      "Åbn <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong>, vælg <strong>Café-hjælper</strong>, og tryk på <strong>Åbn samtale</strong>. Din private samtale med agenten åbnes."
+    ]
+  },
+  "ask": {
+    "title": "3. Bed agenten om at gøre noget",
+    "text": [
+      "Du starter arbejde på en computer fra samtalen. Du vælger, hvad agenten må gøre der for netop denne anmodning."
+    ],
+    "steps": [
+      "Tryk på knappen <strong>Kør på en computer</strong> i beskedfeltet. Et vindue med samme navn åbnes, med <strong>Café-hjælper</strong> under <strong>Agent</strong>.",
+      "Under <strong>Hvad den må</strong> vælges <strong>Skriv og gennemgå en kladde</strong>. Din computer vises under <strong>Computer</strong> som <strong>Privat computer</strong>. Vælg den, hvis den ikke allerede er valgt.",
+      "Skriv i <strong>Instruktion</strong>: »Skriv en fil ved navn specials.txt med dagens specialiteter: gulerodskage £3 og tomatsuppe £4,50. Angiv derefter, hvad du har ændret.«",
+      "Tryk på <strong>Start computerkørsel</strong>. Din instruktion vises i samtalen, og agenten arbejder og svarer, at den har oprettet <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Se, hvad den gjorde",
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Computere</strong>, vælg din computer, og vælg <strong>Aktivitet</strong>. Under <strong>Venter på din godkendelse</strong> ser du <strong>Ændringer i én fil</strong>.",
+      "Åbn Nessie-mappen i din hjemmemappe. Den indeholder ikke <code>specials.txt</code>, fordi agenten skrev i en kopi, og du har ikke godkendt den."
+    ],
+    "after": [
+      "Lad ændringen ligge, hvor den er, indtil videre. Når du godkender den, skal du bekræfte, hvem du er. <activity>afsnittet om computerens aktivitet</activity> dækker gennemgang af ændringer."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Det virkede, hvis agentens svar nævner <code>specials.txt</code>, og computerens fane <strong>Aktivitet</strong> viser <strong>Ændringer i én fil</strong>."
+    ],
+    "items": [
+      "<strong>Ingen computer klar</strong>, efterfulgt af en årsag, i vinduet <strong>Kør på en computer</strong>. Hvis der står, at ingen computer er delt med denne agent her, slås agentens kontakt til på computerens fane <strong>Agenter</strong>. Hvis der står, at de computere, den kunne bruge, er offline, vækkes computeren, og Nessie Computer åbnes. Se <offline>Få en computer online igen</offline>.",
+      "Agenten svarede, men intet venter på godkendelse. Spørg igen med <strong>Skriv og gennemgå en kladde</strong>, og behold »angiv, hvad du har ændret« i instruktionen, så agenten gennemgår sin kopi."
+    ]
+  },
+  "next": {
+    "title": "Det næste",
+    "items": [
+      "<whoCanUse>Bestem, hvem der ellers må bruge computeren</whoCanUse>.",
+      "<operations>Se, hvad en agent ellers kan gøre med en computer</operations>.",
+      "<codingTicket>Lad en agent skrive kode til en opgave</codingTicket>.",
+      "<ownModel>Kør en agent på en model på din egen computer</ownModel>."
+    ]
+  }
+}

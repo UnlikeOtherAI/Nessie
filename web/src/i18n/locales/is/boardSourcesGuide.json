@@ -127,5 +127,29 @@
     "after": [
       "Þessar færslur þurfa <strong>Read & write</strong>. Þegar einhver lokar máli í GitHub birtist það í <strong>Closed</strong> óháð því hvernig því var lokað eða hvort það hafi enn framvindumerkinguna."
     ]
+  },
+  "providers": {
+    "title": "Hvað hver þjónustuveitandi þarf",
+    "text": [
+      "Hvaða hnappa þú sérð undir <strong>Account</strong> fer eftir því hvernig Nessie þitt hefur verið sett upp. Jira og Trello birtast aðeins þegar innskráning fyrir þau hefur verið sett upp."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Skráðu þig inn, eða límdu persónulegan aðgangslykil með heimildunum sem taldar eru upp undir <before>Áður en þú byrjar</before>. Undir <strong>Hvað á að sækja</strong> velurðu geymslu eða verkefni."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Skráðu þig inn í Jira. Undir <strong>Hvað á að sækja</strong> velurðu verkefni; listinn sýnir vefsvæðið og verkefnalykilinn við hliðina á hverju heiti."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Skráðu þig inn í Trello. Undir <strong>Hvað á að sækja</strong> velurðu eitt af opnu borðunum þínum."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Límdu <strong>Persónulegan API-lykil</strong>, eða skráðu þig inn þar sem það er í boði. Búðu til lykilinn í Linear undir Settings → Security & access. Gefðu honum Read til að afrita teymi yfir á borð, eða Read og Write ef færsla kortsins hér á að færa málið. Undir <strong>Hvað á að sækja</strong> velurðu teymi."
+      }
+    ]
   }
 }

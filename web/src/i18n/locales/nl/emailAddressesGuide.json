@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Stel de e-mailadressen in waarmee je bedrijf schrijft, zoals een verkoop- of supportadres, kies welke agents ze mogen gebruiken en geef uitgaande e-mail een bedrijfshandtekening."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-mailadressen</strong> toont je eigen gekoppelde accounts en, voor eigenaren en beheerders van de organisatie, de gedeelde adressen van het geselecteerde team. Druk op een adres om de pagina te openen.",
+      "Het tabblad <strong>E-mailhandtekeningen</strong> op dezelfde pagina bevat de handtekeningen. Het verschijnt voor eigenaren en beheerders van de organisatie en voor mensen die de handtekeningen van het team beheren.",
+      "Je eigen handtekeninggegevens en keuze staan onder <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
+      "Om klanten vanaf een adres te beantwoorden, voeg je het toe aan Clients. Zie <channels>Klantkanalen</channels>. Om je eigen post te lezen, zie <inbox>E-mailinbox</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Koppel je eigen adres",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>E-mailadressen</strong> en druk op <strong>Persoonlijke e-mail koppelen</strong>.",
+      "Vul je e-mailadres in en druk op <strong>Doorgaan</strong>. Nessie zoekt de serverinstellingen op en vraagt wat het nodig heeft om in te loggen."
+    ],
+    "after": [
+      "Een persoonlijk adres blijft privé, tenzij je het met je team deelt."
+    ]
+  },
+  "team": {
+    "title": "Voeg een teamadres toe",
+    "text": [
+      "Je moet eigenaar of beheerder van de organisatie zijn, met het team geselecteerd."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>E-mailadressen</strong> en druk op <strong>Adres toevoegen</strong>.",
+      "Vul het adres in, druk op <strong>Doorgaan</strong> en log in zoals gevraagd.",
+      "Zet onder <strong>Welke agents mogen het gebruiken?</strong> de agents aan die erin mogen werken, en druk dan op <strong>Doorgaan</strong>. Elke e-mail die een agent vanaf dit adres verstuurt, wacht op jouw goedkeuring.",
+      "Druk onder <strong>Klanten vanaf dit adres beantwoorden?</strong> op <strong>Toevoegen aan Clients</strong> om het in de gedeelde inbox van het team te zetten, of op <strong>Nu niet</strong>."
+    ],
+    "after": [
+      "Zodra het adres is gekoppeld, blijft het staan als je het dialoogvenster sluit. Je kunt de twee vragen later beantwoorden, op de pagina van het adres en in Clients.",
+      "Antwoorden vanuit de Clients-inbox staat standaard uit. Zet het aan met <strong>Verzenden activeren</strong> op de pagina van het kanaal."
+    ]
+  },
+  "share": {
+    "title": "Deel een adres met je team",
+    "text": [
+      "Om een adres dat je zelf hebt gekoppeld tot adres van het team te maken, open je de pagina ervan en druk je op <strong>Delen met</strong> en de naam van je team. Delen werkt maar één kant op. <share>Een kanaal met je team delen</share> legt uit wat het team krijgt en wat privé blijft."
+    ]
+  },
+  "page": {
+    "title": "Beheer een adres",
+    "text": [
+      "De pagina van een adres toont de status en, afhankelijk van het account, deze onderdelen:"
+    ],
+    "items": [
+      "<strong>Acties voor inkomende post</strong>: welke agents nieuwe post lezen, onder <strong>Postvaklezers</strong>.",
+      "De handtekeninginstellingen voor dit adres.",
+      "De agents met toegang ertoe.",
+      "Waar het adres wordt gebruikt.",
+      "Knoppen om een postvak te bewerken of te ontkoppelen, voor de mensen die ze mogen gebruiken."
+    ]
+  },
+  "signature": {
+    "title": "Schrijf de bedrijfshandtekening",
+    "text": [
+      "De organisatie heeft één standaard bedrijfshandtekening. Eigenaren en beheerders van de organisatie schrijven die. Een wijziging geldt voor elk adres dat hem gebruikt, vanaf de volgende verzonden e-mail."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>E-mailhandtekeningen</strong>.",
+      "Kies onder <strong>Beginnen met een ontwerp</strong> <strong>Eenvoudig</strong>, <strong>Logo links</strong>, <strong>Met een banner</strong> of <strong>Compact</strong>. <strong>Ontwerp wijzigen</strong> toont ze opnieuw.",
+      "Schrijf de afsluiting. Gebruik <strong>Veld invoegen</strong> voor gegevens die per persoon verschillen.",
+      "Voeg een logo, een banner, links, een accentkleur, een scheidingslijn of kleine tekst toe. Een afbeelding mag maximaal 500 KB zijn.",
+      "Controleer het voorbeeld, zet <strong>Gebruiken op elk e-mailadres</strong> aan of uit en druk op <strong>Handtekening opslaan</strong>."
+    ],
+    "after": [
+      "Onder de schakelaar vertelt Nessie op hoeveel adressen de handtekening staat."
+    ]
+  },
+  "fields": {
+    "title": "Bepaal welke gegevens mensen invullen",
+    "text": [
+      "Voeg onder <strong>Handtekeningvelden</strong> op hetzelfde tabblad een veld toe, zoals een mobiel nummer, met <strong>Veld toevoegen</strong>. <strong>Functie</strong> en <strong>Telefoon</strong> staan er al bij. Geef het veld de naam van de vraag die mensen beantwoorden.",
+      "Nessie vult <code>{EMAIL}</code> in met het adres waarvandaan de e-mail wordt verstuurd. Elke persoon vult de andere velden in onder <strong>Jouw instellingen</strong> › <strong>Profiel</strong>. Een regel waarvan alle velden leeg zijn, wordt weggelaten.",
+      "Op dit moment blijft <code>{FULL_NAME}</code> leeg wanneer iemand zijn eigen e-mail ondertekent in een organisatie die inlogt via single sign-on. Voeg daarom een eigen veld toe voor de naam."
+    ],
+    "after": [
+      "Een veld verwijderen wist ook de antwoorden van iedereen erop. Dit kan niet ongedaan worden gemaakt."
+    ]
+  },
+  "library": {
+    "title": "Bewaar meer dan één handtekening",
+    "text": [
+      "De lijst <strong>E-mailhandtekeningen</strong> bovenaan het tabblad bevat de <strong>Standaard bedrijfshandtekening</strong>, de <strong>Handtekeningen van de organisatie</strong> en de <strong>Handtekeningen van het team</strong>. Kies <strong>Handtekening toevoegen</strong> onder de groep die je wilt, geef hem een naam en sla hem op. Als je er een verwijdert, krijgen de mensen die hem gebruikten weer de standaard bedrijfshandtekening."
+    ]
+  },
+  "mine": {
+    "title": "Kies je eigen handtekening",
+    "steps": [
+      "Open <strong>Jouw instellingen</strong> › <strong>Profiel</strong> en zoek het handtekeningonderdeel.",
+      "Kies onder <strong>Mijn handtekening voor dit team</strong> een handtekening. Dit verschijnt als er naast de standaard bedrijfshandtekening nog andere handtekeningen zijn.",
+      "Vul <strong>Jouw gegevens</strong> in en druk op <strong>Gegevens opslaan</strong>."
+    ],
+    "after": [
+      "Wanneer je een e-mail schrijft, bepaalt de bediening <strong>Bedrijfshandtekening</strong> of alleen die ene e-mail de handtekening krijgt."
+    ]
+  },
+  "address": {
+    "title": "Stel de handtekening van één adres in",
+    "text": [
+      "Zet op de pagina van het adres <strong>De bedrijfshandtekening gebruiken</strong> aan of uit. <strong>Bedrijfsinstelling volgen</strong> zet het weer op de keuze van het bedrijf.",
+      "Kies onder <strong>Wanneer een agent uit zichzelf antwoordt</strong> <strong>Ondertekenen als persoon</strong> en kies <strong>Wiens contactgegevens</strong>, of kies <strong>Ondertekenen als de agent</strong> en schrijf de <strong>Regel onder de naam van de agent</strong>."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Alleen eigenaren en beheerders van de organisatie kunnen teamadressen toevoegen.",
+      "Een teamadres hoort bij het team dat je had geselecteerd toen je het toevoegde. Het verschijnt niet in andere teams.",
+      "Een latere wijziging van een handtekening verandert geen post die al is verstuurd."
+    ]
+  }
+}

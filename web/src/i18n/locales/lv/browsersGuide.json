@@ -11,21 +11,54 @@
       "Lai mainītu datoru, atveriet izvēli vēlreiz un izvēlieties citu. <strong>Clear browser choice</strong> noņem izvēli turpmākajām ziņām. Izmantojiet <strong>Activity in this conversation</strong>, lai pārbaudītu pārlūkprogrammas darbu, vai nospiediet <strong>Stop</strong>, kamēr tas darbojas."
     ]
   },
+  "manage": {
+    "title": "Pārvaldiet savienotās pārlūkprogrammas",
+    "text": [
+      "Katrs Mac vai Windows dators, kurā esat pierakstījies Nessie, un katra Kelpie pārlūkprogramma, kas pierakstīta ar jūsu kontu, ir uzskaitīta jūsu sarakstā. Šo sarakstu redzat tikai jūs."
+    ],
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>Pārlūkprogrammas</strong>. Sadaļā <strong>Izvēlieties pārlūkprogrammu</strong> varat arī nospiest <strong>Pārvaldīt pārlūkprogrammas</strong>.",
+      "Sadaļā <strong>Jūsu pārlūkprogrammas</strong> nospiediet <strong>Atvienot</strong> blakus pārlūkprogrammai, kuru Nessie vairs nevēlaties izmantot, un apstipriniet. Tā pārstāj pieņemt darbus no Nessie, un darbs, kas tajā jau notiek, tiek apturēts.",
+      "Lai tā atkal varētu strādāt, nospiediet <strong>Atļaut savienojumu</strong>. Tā tiek rādīta kā bezsaistē, līdz šis dators atkal pievienojas.",
+      "Sadaļā <strong>Jūsu pārlūkprogrammu aktivitāte</strong> pārbaudiet, ko jūsu pārlūkprogrammas ir darījušas komandā, kurā esat, un nospiediet <strong>Apturēt</strong> blakus darbam, kas vēl notiek."
+    ],
+    "terms": [
+      {
+        "term": "Gatava",
+        "meaning": "Pārlūkprogramma ir savienota un var pieņemt darbus."
+      },
+      {
+        "term": "Pieejama atvēršanai",
+        "meaning": "Dators ir pierakstīts, un Nessie vajadzības gadījumā var atvērt tā pārlūkprogrammas logu."
+      },
+      {
+        "term": "Pauzēta, Izrakstīta, Bezsaistē",
+        "meaning": "Pārlūkprogramma pašlaik nevar pieņemt darbus. Atsāciet to, pierakstieties vai atveriet lietotni šajā datorā."
+      },
+      {
+        "term": "Atvienots",
+        "meaning": "Jūs to atvienojāt. Lai to atkal izmantotu, nospiediet <strong>Atļaut savienojumu</strong>."
+      }
+    ],
+    "after": [
+      "Darba apturēšana neatceļ to, kas jau noticis tīmekļa lapā."
+    ]
+  },
   "where": {
     "title": "Kur to atrast",
     "items": [
       "<strong>Sarunā.</strong> Kamēr aģents izmanto savu pārlūkprogrammu, tās dzīvs attēls atrodas sarunas apakšējā labajā stūrī, virs ziņu lodziņa.",
       "<strong>Pārlūkprogrammas kolonna.</strong> Nospiediet <strong>Pārlūkprogramma</strong> joslā sarunas labajā pusē ar aģentu. Tālrunī <strong>Pārlūkprogramma</strong> atrodas sarunas galvenē.",
       "<strong>Jūsu pašu pārlūkprogramma.</strong> Atveriet savu sarunu ar sevi un nospiediet <strong>Pārlūkprogramma</strong>. Šeit pieteicieties kontos, ko izmanto jūsu aģenti.",
-      "<strong>Kas drīkst izmantot pārlūkprogrammu.</strong> Atveriet aģentu, pēc tam <strong>Piekļuve</strong> un atrodiet slēdzi <strong>Pārlūkprogramma</strong> sadaļā <strong>Mākoņa pārlūkprogramma</strong>."
+      "<strong>Kam ir atļauts lietot pārlūkprogrammu.</strong> Atveriet aģentu, tad <strong>Papildu</strong> → <strong>Piekļuve</strong> un sadaļā <strong>Mākoņa pārlūkprogramma</strong> atrodiet slēdzi <strong>Pārlūkprogramma</strong>."
     ]
   },
   "before": {
     "title": "Pirms mākoņpārlūka lietošanas",
     "steps": [
-      "Visas Nessie instances superlietotājs iestata kopīgo Browserbase kontu sadaļā <strong>Superlietotāji → Mākoņa pārlūkprogrammas</strong>. API atslēga nav vajadzīga. Priekšapmaksas atlikumu skatiet sadaļā <strong>Norēķini</strong>. Pārlūka laiks tiek apmaksāts par katru iesākto minūti pēc pārlūka iestatījumos norādītās cenas. Fiksēto mēneša abonementu apmaksā Nessie.",
+      "Nessie instances superlietotājs iestata kopīgo Browserbase kontu sadaļā <strong>Superlietotāji → Mākoņa pārlūkprogrammas</strong>. Kontu nodrošina Nessie, tāpēc jums nekas nav jāsavieno un API atslēga nav vajadzīga. Pārbaudiet savu priekšapmaksas atlikumu sadaļā <strong>Credits and billing</strong>. Pārlūkprogrammas laiks tiek rēķināts par katru sākto minūti cenā, kas redzama pārlūkprogrammas iestatījumos. Nessie maksā fiksēto ikmēneša abonementu.",
       "Ja pārlūks norāda, ka norēķiniem jāpievērš uzmanība, izvēlieties <strong>Atvērt norēķinus</strong> vai sazinieties ar savas organizācijas administratoru.",
-      "Ieslēdziet <strong>Pārlūkprogramma</strong> aģenta cilnē <strong>Piekļuve</strong>. Aģents bez tās nekad neatver pārlūkprogrammu.",
+      "Ieslēdziet <strong>Pārlūkprogramma</strong> aģenta sadaļā <strong>Papildu</strong> → <strong>Piekļuve</strong>, lai atļautu maksas pārlūkošanu mākonī.",
       "Vienreiz pieteicieties kontos, ko aģentam vajadzētu izmantot, kā aprakstīts sadaļā <signIn>Pieteikšanās un paroles</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Ja vadība beidzās, vēlreiz nospiediet <strong>Take control</strong>. Ja vadību tur jūsu cits logs, nospiediet <strong>Take control here</strong>, lai to pārvietotu."
     ]
   },
+  "controls": {
+    "title": "Izmantojiet pārlūkprogrammas vadības elementus",
+    "text": [
+      "Kolonnā Pārlūkprogramma redzamas cilnes, ar kurām pārlūkprogramma tika atstāta, un tas, kad tās pēdējo reizi tika redzētas. Nospiediet <strong>Atvērt pārlūkprogrammu</strong>, lai tās atgrieztu. Lai vadītu lapu, nospiediet <strong>Pilnekrāns</strong> un pārņemiet vadību. Joslā tur ir:"
+    ],
+    "items": [
+      "<strong>Atpakaļ</strong>, <strong>Uz priekšu</strong> un <strong>Pārlādēt</strong>.",
+      "Cilņu saraksts, ja ir atvērtas vairākas.",
+      "Adreses lauks. Tas pieņem tikai <code>https</code> adreses; lai dotos uz adresi, nospiediet Enter.",
+      "<strong>Loga izmērs</strong>: <strong>Portatīvais</strong>, <strong>Dators</strong>, <strong>Plats</strong>, <strong>Planšetdators</strong> vai <strong>Tālrunis</strong>. Ja pārlūkprogrammu lieto kāds cits, izmērs var mainīties, kad tajā esat tikai jūs.",
+      "<strong>Sākumlapa</strong>, kas atver sākumlapu."
+    ],
+    "after": [
+      "Jauna pārlūkprogramma atveras sākumlapā. Lai iestatītu savu, atveriet <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>Pārlūkprogrammas</strong> un aizpildiet lauku <strong>Sākumlapa</strong>. Organizācijas īpašnieki un administratori organizācijas un komandas sākumlapas iestata sadaļā <strong>Uzņēmuma savienojumi</strong> un tās var bloķēt. Ja lauku atstājat tukšu, tiek izmantots augstākais līmenis."
+    ]
+  },
   "handoff": {
     "title": "Piesakieties, kad aģents nodod jums pārlūkprogrammu",
     "steps": [
@@ -85,12 +134,52 @@
       "Izvēlieties pogu <strong>Hand back to</strong> ar sava aģenta vārdu. Tādējādi kartīte tiek atbildēta un aģents var turpināt darbu."
     ]
   },
+  "reset": {
+    "title": "Izrakstiet un atiestatiet pārlūkprogrammu",
+    "text": [
+      "Atiestatīšana notīra visus pierakstus pārlūkprogrammā un sāk to no jauna bez saglabātām cilnēm. Vienu vietni atsevišķi noņemt nevar."
+    ],
+    "steps": [
+      "Savai personīgajai pārlūkprogrammai vai komandas pārlūkprogrammai atveriet sarunu ar sevi, nospiediet <strong>Pārlūkprogramma</strong> un izvēlieties <strong>Personīgs</strong> vai <strong>Komanda</strong>. Aģenta pārlūkprogrammai varat arī atvērt aģentu, tad <strong>Papildu</strong> → <strong>Piekļuve</strong>.",
+      "Aizveriet pārlūkprogrammu, ja tā ir atvērta.",
+      "Nospiediet <strong>Izrakstīties un atiestatīt</strong> un apstipriniet."
+    ],
+    "items": [
+      "Tikai jūs varat atiestatīt savu personīgo pārlūkprogrammu.",
+      "Komandas pārlūkprogrammu var atiestatīt ikviens, kas pierakstījies kādā tās vietnē, kā arī organizācijas īpašnieks vai administrators. Atiestatīšana skar katru šīs komandas aģentu.",
+      "Atiestatīšana neizraksta jūs no pašiem pakalpojumiem. Lai to izdarītu, izmantojiet katra pakalpojuma drošības lapu.",
+      "<strong>Jūsu pārlūkprogrammas pierakstīšanās</strong>, sadaļā <strong>Savienotie konti</strong> › <strong>Pārlūkprogrammas</strong>, uzskaita pakalpojumus, kuros esat pierakstījies, un to, kura pārlūkprogramma katru no tiem tur."
+    ]
+  },
   "signIn": {
     "title": "Pieteikšanās un paroles",
     "items": [
       "<strong>Pieteicieties vienreiz.</strong> Atveriet savu sarunu ar sevi, nospiediet <strong>Pārlūkprogramma</strong>, izvēlieties <strong>Komanda</strong> un pieteicieties kontā, kā parasti. Nessie lūdz apstiprināt, ka pieteikšanās ir koplietota ar visu komandu. No tā brīža aģenti ar piekļuvi pārlūkprogrammai strādā šajā kontā.",
       "<strong>Personīgais paliek personīgs.</strong> Izvēlieties <strong>Personīgs</strong> saviem kontiem. Tie tiek izmantoti tikai jūsu privātajās sarunās ar jūsu pašu aģentiem.",
       "<strong>Paroles paliek pie cilvēkiem.</strong> Kad lapai nepieciešama parole vai kods, aģents jums to lūdz ar kartīti sarunā. Ko ierakstāt, nonāk tieši lapas laukā; aģents to nekad neredz, un tas netiek glabāts sarunā."
+    ]
+  },
+  "which": {
+    "title": "Izvēlieties personīgo pārlūkprogrammu, komandas pārlūkprogrammu vai privātu logu",
+    "text": [
+      "Savā sarunā ar sevi nospiediet <strong>Pārlūkprogramma</strong> un izvēlieties vienu, pirms nospiežat <strong>Atvērt pārlūkprogrammu</strong>. Sākumā ir atlasīta <strong>Personīgs</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Personīgs",
+        "meaning": "Jūsu pašu pārlūkprogramma šajā komandā. Vietnes, kurās pierakstāties, paliek pierakstītas jūsu personiskajam asistentam un jūsu personīgajiem aģentiem jūsu privātajās sarunās, un nevienam citam."
+      },
+      {
+        "term": "Komanda",
+        "meaning": "Komandas pārlūkprogramma. Ikviens šīs komandas aģents var izmantot vietnes, kurās jūs pierakstāties. Pirms pārņemat vadību, Nessie jautā <strong>Vai dalīties ar pierakstīšanos visā komandā?</strong> Lai turpinātu, nospiediet <strong>Dalīties ar komandu</strong>."
+      },
+      {
+        "term": "Privāts",
+        "meaning": "Logs vietnei, kurai neuzticaties. Nekas netiek saglabāts: ne pierakstīšanās, ne cilnes."
+      }
+    ],
+    "after": [
+      "Kad esat beidzis darbu pārlūkprogrammā, ko atvērāt pats, nospiediet <strong>Gatavs</strong>."
     ]
   },
   "words": {

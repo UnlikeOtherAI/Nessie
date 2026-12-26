@@ -129,7 +129,8 @@ export const syncEnrolledCommsEndpoint = async (
         })
       }
     } catch (error) {
-      if (error instanceof ConnectedMailError && (error.code === 'NEEDS_REAUTHORIZATION' || error.code === 'NOT_FOUND')) {
+      if (error instanceof ConnectedMailError
+        && ['NEEDS_REAUTHORIZATION', 'NOT_FOUND', 'CAPABILITY_UNSUPPORTED'].includes(error.code)) {
         return
       }
       throw error

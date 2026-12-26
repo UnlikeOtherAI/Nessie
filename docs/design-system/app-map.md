@@ -8,203 +8,207 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### admin/src/router.tsx
 
-193 literal route declarations.
+197 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/` | `RootRouteRedirect` | L124 |
-| `/bootstrap` | `BootstrapPage` | L125 |
-| `/login` | `LoginRoute` | L126 |
-| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | L129 |
-| `/threads` | `ThreadsPage` | L133 |
-| `/unread-messages` | `UnreadMessagesPage` | L134 |
-| `/calendar` | `TeamCalendarPage` | L135 |
-| `/channels/inbox` | `ChannelsInboxTriagePage` | L136 |
-| `/channels/inbox/all` | `ConnectedMailPage` | L137 |
-| `/channels/inbox/direct` | `ChannelsInboxTriagePage` | L138 |
-| `/channels/inbox/shared` | `ChannelsInboxTriagePage` | L139 |
-| `/channels/inbox/projects/:projectId` | `ChannelsInboxTriagePage` | L140 |
-| `/channels/inbox/threads` | `ThreadsPage` | L141 |
-| `/channels/threads` | `ChannelsThreadsRedirect` | L142 |
-| `/channels/inbox/unread` | `ChannelsInboxTriagePage` | L143 |
-| `/channels/inbox/mail/compose` | `ConnectedMailPage` | L144 |
-| `/channels/inbox/mail/:source/:accountId` | `ConnectedMailPage` | L145 |
-| `/channels/inbox/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | L147 |
-| `/channels/inbox/mail/:source/:accountId/compose` | `ConnectedMailPage` | L150 |
-| `/channels` | `ChannelsPage` | L154 |
-| `new` | `ChannelConversationComposePage` | L159 |
-| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned` | L163 |
-| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned` | L165 |
-| `:channelId/threads/:threadId` | `Parent-owned` | L170 |
-| `:channelId/tools/:toolId` | `Parent-owned` | L175 |
-| `:channelId/threads/:threadId/info` | `Parent-owned` | L180 |
-| `:channelId/threads/:threadId/info/members` | `Parent-owned` | L181 |
-| `:channelId/threads/:threadId/info/members/add` | `Parent-owned` | L182 |
-| `:channelId/search` | `Parent-owned` | L183 |
-| `:channelId/info` | `Parent-owned` | L184 |
-| `:channelId/info/members` | `Parent-owned` | L185 |
-| `:channelId/info/members/add` | `Parent-owned` | L186 |
-| `:channelId` | `Parent-owned` | L187 |
-| `/projects` | `ProjectsIndexPage` | L190 |
-| `/knowledge-base/tables` | `TablesPage` | L195 |
-| `/knowledge-base/tables/import` | `TablesImportPage` | L196 |
-| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | L197 |
-| `/knowledge-base/tables/:tableId` | `TablePage` | L198 |
-| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | L199 |
-| `/projects/:projectId/docs/tables` | `TablesPage` | L200 |
-| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | L201 |
-| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | L202 |
-| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | L203 |
-| `/projects/shared-boards/:shareId` | `SharedBoardPage` | L204 |
-| `/projects/directory` | `ProjectDirectoryPage` | L205 |
-| `/projects/security/:projectId` | `SecurityProjectPage` | L207 |
-| `/projects/security/:projectId/findings/:findingId` | `SecurityProjectFindingPage` | L208 |
-| `/projects/:projectId` | `ProjectView` | L210 |
-| `/projects/:projectId/board` | `ProjectView` | L214 |
-| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | L218 |
-| `/projects/:projectId/backlog` | `ProjectView` | L222 |
-| `/projects/:projectId/insights` | `ProjectView` | L226 |
-| `/projects/:projectId/docs` | `ProjectView` | L230 |
-| `/projects/:projectId/settings` | `ProjectView` | L234 |
-| `/projects/:projectId/dashboards` | `ProjectView` | L238 |
-| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | L245 |
-| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | L249 |
-| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | L253 |
-| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | L257 |
-| `/knowledge-base` | `KnowledgeBasePage` | L260 |
-| `/knowledge-base/latest` | `KnowledgeBasePage` | L261 |
-| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | L262 |
-| `/knowledge-base/agents` | `KnowledgeBasePage` | L263 |
-| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | L264 |
-| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | L265 |
-| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | L266 |
-| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | L267 |
-| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | L268 |
-| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | L269 |
-| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | L270 |
-| `/comms` | `Parent-owned` | L272 |
-| `/mail` | `ConnectedMailPage` | L274 |
-| `/mail/:source/:accountId` | `ConnectedMailPage` | L275 |
-| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | L277 |
-| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | L280 |
-| `/admin` | `Parent-owned` | L283 |
-| `/admin/agents` | `AgentsPage` | L285 |
-| `/admin/site-agents` | `SiteAgentsPage` | L286 |
-| `/admin/site-agents/new` | `NewSiteAgentPage` | L287 |
-| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | L288 |
-| `/admin/agents/new` | `NewAgentPage` | L289 |
-| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | L290 |
-| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | L291 |
-| `/admin/agents/:agentId/publish` | `AgentPublishPage` | L292 |
-| `/admin/agents/:agentId` | `AgentDetailPage` | L293 |
-| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | L294 |
-| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | L295 |
-| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | L296 |
-| `/admin/agent-store` | `AgentStorePage` | L297 |
-| `/admin/agent-store/:slug` | `AgentListingPage` | L298 |
-| `/admin/apps` | `AppsPage` | L299 |
-| `/admin/apps/:slug` | `AppDetailPage` | L300 |
-| `/admin/apps/integrations/:slug` | `IntegrationPage` | L301 |
-| `/admin/computers` | `ComputersPage` | L302 |
-| `/admin/computers/sessions` | `ExecutorSessionsPage` | L303 |
-| `/admin/computers/:executorId` | `ComputerDetailPage` | L304 |
-| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | L306 |
-| `/admin/automations` | `AutomationsPage` | L309 |
-| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | L311 |
-| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | L315 |
-| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | L319 |
-| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | L323 |
-| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | L327 |
-| `/admin/overview` | `OverviewPage` | L331 |
-| `/admin/people` | `PeoplePage` | L332 |
-| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | L334 |
-| `/admin/teams` | `TeamsPage` | L335 |
-| `/admin/teams/:teamId` | `TeamPage` | L336 |
-| `/admin/phone-numbers` | `SmsNumbersPage` | L337 |
-| `/admin/phone-numbers/new` | `SmsAddNumberPage` | L338 |
-| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | L339 |
-| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | L340 |
-| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | L341 |
-| `/admin/email-addresses` | `EmailAddressesPage` | L342 |
-| `/admin/email-addresses/new` | `AddEmailAddressPage` | L343 |
-| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | L344 |
-| `/admin/enterprise` | `EnterprisePage` | L345 |
-| `/admin/organisation` | `OrganizationPage` | L346 |
-| `/admin/models` | `ModelsPage` | L347 |
-| `/admin/connections` | `CompanyConnectionsPage` | L348 |
-| `/admin/connections/:accountId` | `CompanyAccountPage` | L349 |
-| `/admin/keys` | `KeysPage` | L350 |
-| `/admin/usage` | `UsagePage` | L351 |
-| `/admin/finance` | `FinanceSettingsPage` | L352 |
-| `/admin/billing` | `BillingPage` | L353 |
-| `/admin/billing/cycles` | `BillingCyclesPage` | L354 |
-| `/admin/billing/invoices` | `BillingInvoicesPage` | L355 |
-| `/admin/security` | `AdminSecurityPage` | L356 |
-| `/admin/security/audit/:entryId` | `AuditEntryPage` | L357 |
-| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | L359 |
-| `/admin/advanced/tools` | `ToolsPage` | L363 |
-| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | L364 |
-| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | L365 |
-| `/admin/advanced/super-users` | `SuperUsersPage` | L366 |
-| `/admin/advanced/access-rules` | `PolicyPage` | L367 |
-| `/admin/advanced/announcements` | `AnnouncementsPage` | L368 |
-| `/admin/advanced/pricing` | `ModelPricingPage` | L369 |
-| `/admin/advanced/models` | `SuperModelsPage` | L370 |
-| `/admin/advanced/model-profiles` | `ModelProfilesPage` | L371 |
-| `/admin/advanced/telemetry` | `TelemetryPage` | L372 |
-| `/admin/advanced/skills` | `PlatformSkillsPage` | L373 |
-| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | L374 |
-| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | L375 |
-| `/admin/advanced/health` | `OpsHealthPage` | L376 |
-| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | L377 |
-| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | L378 |
-| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | L379 |
-| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | L381 |
-| `/admin/advanced/safeguarding` | `SafeguardingPage` | L385 |
-| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | L386 |
-| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | L387 |
-| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | L388 |
-| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | L390 |
-| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | L394 |
-| `/admin/advanced/push` | `PushCredentialsPage` | L397 |
-| `/admin/advanced/debug` | `SessionDebugPage` | L398 |
-| `/admin/personal/profile` | `SettingsProfilePage` | L401 |
-| `/admin/personal/notifications` | `NotificationsPage` | L402 |
-| `/admin/personal/appearance` | `AppearancePage` | L403 |
-| `/admin/personal/status` | `StatusesPage` | L404 |
-| `/admin/personal/status/:statusId` | `StatusDetailPage` | L405 |
-| `/admin/personal/google` | `GooglePage` | L406 |
-| `/admin/personal/google/:accountId` | `GoogleAccountPage` | L407 |
-| `/admin/personal/hubspot` | `RedirectRoute` | L408 |
-| `/admin/personal/accounts` | `ConnectionsPage` | L409 |
-| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | L410 |
-| `/admin/personal/computers` | `YourComputersPage` | L411 |
-| `/admin/personal/keys` | `SecretsPage` | L412 |
-| `/admin/personal/usage` | `PersonalUsagePage` | L413 |
-| `/admin/personal/security` | `PersonalSecurityRedirect` | L414 |
-| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | L416 |
-| `/settings` | `Parent-owned` | L420 |
-| `/settings/profile` | `SettingsProfilePage` | L421 |
-| `/settings/notifications` | `NotificationsPage` | L422 |
-| `/settings/appearance` | `AppearancePage` | L423 |
-| `/settings/status` | `StatusesPage` | L424 |
-| `/settings/status/:statusId` | `StatusDetailPage` | L425 |
-| `/settings/google` | `GooglePage` | L426 |
-| `/settings/google/:accountId` | `GoogleAccountPage` | L427 |
-| `/settings/hubspot` | `RedirectRoute` | L428 |
-| `/settings/accounts` | `ConnectionsPage` | L429 |
-| `/settings/accounts/:accountId` | `PersonalAccountPage` | L430 |
-| `/settings/computers` | `YourComputersPage` | L431 |
-| `/settings/apps/:appId` | `ConnectAppPage` | L432 |
-| `/settings/keys` | `SecretsPage` | L433 |
-| `/settings/usage` | `PersonalUsagePage` | L434 |
-| `/settings/security` | `SecurityPage` | L435 |
-| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | L437 |
-| `/alerts` | `AlertsPage` | L442 |
-| `/news` | `NewsPage` | L445 |
-| `/search` | `SearchPage` | L447 |
-| `/feedback` | `FeedbackPage` | L451 |
-| `*` | `NotFoundPage` | L459 |
+| `/` | `RootRouteRedirect` | L125 |
+| `/bootstrap` | `BootstrapPage` | L126 |
+| `/login` | `LoginRoute` | L127 |
+| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | L130 |
+| `/threads` | `ThreadsPage` | L134 |
+| `/unread-messages` | `UnreadMessagesPage` | L135 |
+| `/calendar` | `CalendarPage` | L136 |
+| `/calendar/events/:eventId` | `CalendarEventPage` | L137 |
+| `/calendar/crews/:resourceId` | `CalendarCrewPage` | L138 |
+| `/calendar/places/:resourceId` | `CalendarPlacePage` | L139 |
+| `/calendar/bookables/:resourceId` | `CalendarBookablePage` | L140 |
+| `/channels/inbox` | `ChannelsInboxTriagePage` | L141 |
+| `/channels/inbox/all` | `ConnectedMailPage` | L142 |
+| `/channels/inbox/direct` | `ChannelsInboxTriagePage` | L143 |
+| `/channels/inbox/shared` | `ChannelsInboxTriagePage` | L144 |
+| `/channels/inbox/projects/:projectId` | `ChannelsInboxTriagePage` | L145 |
+| `/channels/inbox/threads` | `ThreadsPage` | L146 |
+| `/channels/threads` | `ChannelsThreadsRedirect` | L147 |
+| `/channels/inbox/unread` | `ChannelsInboxTriagePage` | L148 |
+| `/channels/inbox/mail/compose` | `ConnectedMailPage` | L149 |
+| `/channels/inbox/mail/:source/:accountId` | `ConnectedMailPage` | L150 |
+| `/channels/inbox/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | L152 |
+| `/channels/inbox/mail/:source/:accountId/compose` | `ConnectedMailPage` | L155 |
+| `/channels` | `ChannelsPage` | L159 |
+| `new` | `ChannelConversationComposePage` | L164 |
+| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned` | L168 |
+| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned` | L170 |
+| `:channelId/threads/:threadId` | `Parent-owned` | L175 |
+| `:channelId/tools/:toolId` | `Parent-owned` | L180 |
+| `:channelId/threads/:threadId/info` | `Parent-owned` | L185 |
+| `:channelId/threads/:threadId/info/members` | `Parent-owned` | L186 |
+| `:channelId/threads/:threadId/info/members/add` | `Parent-owned` | L187 |
+| `:channelId/search` | `Parent-owned` | L188 |
+| `:channelId/info` | `Parent-owned` | L189 |
+| `:channelId/info/members` | `Parent-owned` | L190 |
+| `:channelId/info/members/add` | `Parent-owned` | L191 |
+| `:channelId` | `Parent-owned` | L192 |
+| `/projects` | `ProjectsIndexPage` | L195 |
+| `/knowledge-base/tables` | `TablesPage` | L200 |
+| `/knowledge-base/tables/import` | `TablesImportPage` | L201 |
+| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | L202 |
+| `/knowledge-base/tables/:tableId` | `TablePage` | L203 |
+| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | L204 |
+| `/projects/:projectId/docs/tables` | `TablesPage` | L205 |
+| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | L206 |
+| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | L207 |
+| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | L208 |
+| `/projects/shared-boards/:shareId` | `SharedBoardPage` | L209 |
+| `/projects/directory` | `ProjectDirectoryPage` | L210 |
+| `/projects/security/:projectId` | `SecurityProjectPage` | L212 |
+| `/projects/security/:projectId/findings/:findingId` | `SecurityProjectFindingPage` | L213 |
+| `/projects/:projectId` | `ProjectView` | L215 |
+| `/projects/:projectId/board` | `ProjectView` | L219 |
+| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | L223 |
+| `/projects/:projectId/backlog` | `ProjectView` | L227 |
+| `/projects/:projectId/insights` | `ProjectView` | L231 |
+| `/projects/:projectId/docs` | `ProjectView` | L235 |
+| `/projects/:projectId/settings` | `ProjectView` | L239 |
+| `/projects/:projectId/dashboards` | `ProjectView` | L243 |
+| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | L250 |
+| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | L254 |
+| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | L258 |
+| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | L262 |
+| `/knowledge-base` | `KnowledgeBasePage` | L265 |
+| `/knowledge-base/latest` | `KnowledgeBasePage` | L266 |
+| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | L267 |
+| `/knowledge-base/agents` | `KnowledgeBasePage` | L268 |
+| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | L269 |
+| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | L270 |
+| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | L271 |
+| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | L272 |
+| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | L273 |
+| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | L274 |
+| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | L275 |
+| `/comms` | `Parent-owned` | L277 |
+| `/mail` | `ConnectedMailPage` | L279 |
+| `/mail/:source/:accountId` | `ConnectedMailPage` | L280 |
+| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | L282 |
+| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | L285 |
+| `/admin` | `Parent-owned` | L288 |
+| `/admin/agents` | `AgentsPage` | L290 |
+| `/admin/site-agents` | `SiteAgentsPage` | L291 |
+| `/admin/site-agents/new` | `NewSiteAgentPage` | L292 |
+| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | L293 |
+| `/admin/agents/new` | `NewAgentPage` | L294 |
+| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | L295 |
+| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | L296 |
+| `/admin/agents/:agentId/publish` | `AgentPublishPage` | L297 |
+| `/admin/agents/:agentId` | `AgentDetailPage` | L298 |
+| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | L299 |
+| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | L300 |
+| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | L301 |
+| `/admin/agent-store` | `AgentStorePage` | L302 |
+| `/admin/agent-store/:slug` | `AgentListingPage` | L303 |
+| `/admin/apps` | `AppsPage` | L304 |
+| `/admin/apps/:slug` | `AppDetailPage` | L305 |
+| `/admin/apps/integrations/:slug` | `IntegrationPage` | L306 |
+| `/admin/computers` | `ComputersPage` | L307 |
+| `/admin/computers/sessions` | `ExecutorSessionsPage` | L308 |
+| `/admin/computers/:executorId` | `ComputerDetailPage` | L309 |
+| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | L311 |
+| `/admin/automations` | `AutomationsPage` | L314 |
+| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | L316 |
+| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | L320 |
+| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | L324 |
+| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | L328 |
+| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | L332 |
+| `/admin/overview` | `OverviewPage` | L336 |
+| `/admin/people` | `PeoplePage` | L337 |
+| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | L339 |
+| `/admin/teams` | `TeamsPage` | L340 |
+| `/admin/teams/:teamId` | `TeamPage` | L341 |
+| `/admin/phone-numbers` | `SmsNumbersPage` | L342 |
+| `/admin/phone-numbers/new` | `SmsAddNumberPage` | L343 |
+| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | L344 |
+| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | L345 |
+| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | L346 |
+| `/admin/email-addresses` | `EmailAddressesPage` | L347 |
+| `/admin/email-addresses/new` | `AddEmailAddressPage` | L348 |
+| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | L349 |
+| `/admin/enterprise` | `EnterprisePage` | L350 |
+| `/admin/organisation` | `OrganizationPage` | L351 |
+| `/admin/models` | `ModelsPage` | L352 |
+| `/admin/connections` | `CompanyConnectionsPage` | L353 |
+| `/admin/connections/:accountId` | `CompanyAccountPage` | L354 |
+| `/admin/keys` | `KeysPage` | L355 |
+| `/admin/usage` | `UsagePage` | L356 |
+| `/admin/finance` | `FinanceSettingsPage` | L357 |
+| `/admin/billing` | `BillingPage` | L358 |
+| `/admin/billing/cycles` | `BillingCyclesPage` | L359 |
+| `/admin/billing/invoices` | `BillingInvoicesPage` | L360 |
+| `/admin/security` | `AdminSecurityPage` | L361 |
+| `/admin/security/audit/:entryId` | `AuditEntryPage` | L362 |
+| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | L364 |
+| `/admin/advanced/tools` | `ToolsPage` | L368 |
+| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | L369 |
+| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | L370 |
+| `/admin/advanced/super-users` | `SuperUsersPage` | L371 |
+| `/admin/advanced/access-rules` | `PolicyPage` | L372 |
+| `/admin/advanced/announcements` | `AnnouncementsPage` | L373 |
+| `/admin/advanced/pricing` | `ModelPricingPage` | L374 |
+| `/admin/advanced/models` | `SuperModelsPage` | L375 |
+| `/admin/advanced/model-profiles` | `ModelProfilesPage` | L376 |
+| `/admin/advanced/telemetry` | `TelemetryPage` | L377 |
+| `/admin/advanced/skills` | `PlatformSkillsPage` | L378 |
+| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | L379 |
+| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | L380 |
+| `/admin/advanced/health` | `OpsHealthPage` | L381 |
+| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | L382 |
+| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | L383 |
+| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | L384 |
+| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | L386 |
+| `/admin/advanced/safeguarding` | `SafeguardingPage` | L390 |
+| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | L391 |
+| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | L392 |
+| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | L393 |
+| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | L395 |
+| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | L399 |
+| `/admin/advanced/push` | `PushCredentialsPage` | L402 |
+| `/admin/advanced/debug` | `SessionDebugPage` | L403 |
+| `/admin/personal/profile` | `SettingsProfilePage` | L406 |
+| `/admin/personal/notifications` | `NotificationsPage` | L407 |
+| `/admin/personal/appearance` | `AppearancePage` | L408 |
+| `/admin/personal/status` | `StatusesPage` | L409 |
+| `/admin/personal/status/:statusId` | `StatusDetailPage` | L410 |
+| `/admin/personal/google` | `GooglePage` | L411 |
+| `/admin/personal/google/:accountId` | `GoogleAccountPage` | L412 |
+| `/admin/personal/hubspot` | `RedirectRoute` | L413 |
+| `/admin/personal/accounts` | `ConnectionsPage` | L414 |
+| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | L415 |
+| `/admin/personal/computers` | `YourComputersPage` | L416 |
+| `/admin/personal/keys` | `SecretsPage` | L417 |
+| `/admin/personal/usage` | `PersonalUsagePage` | L418 |
+| `/admin/personal/security` | `PersonalSecurityRedirect` | L419 |
+| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | L421 |
+| `/settings` | `Parent-owned` | L425 |
+| `/settings/profile` | `SettingsProfilePage` | L426 |
+| `/settings/notifications` | `NotificationsPage` | L427 |
+| `/settings/appearance` | `AppearancePage` | L428 |
+| `/settings/status` | `StatusesPage` | L429 |
+| `/settings/status/:statusId` | `StatusDetailPage` | L430 |
+| `/settings/google` | `GooglePage` | L431 |
+| `/settings/google/:accountId` | `GoogleAccountPage` | L432 |
+| `/settings/hubspot` | `RedirectRoute` | L433 |
+| `/settings/accounts` | `ConnectionsPage` | L434 |
+| `/settings/accounts/:accountId` | `PersonalAccountPage` | L435 |
+| `/settings/computers` | `YourComputersPage` | L436 |
+| `/settings/apps/:appId` | `ConnectAppPage` | L437 |
+| `/settings/keys` | `SecretsPage` | L438 |
+| `/settings/usage` | `PersonalUsagePage` | L439 |
+| `/settings/security` | `SecurityPage` | L440 |
+| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | L442 |
+| `/alerts` | `AlertsPage` | L447 |
+| `/news` | `NewsPage` | L450 |
+| `/search` | `SearchPage` | L452 |
+| `/feedback` | `FeedbackPage` | L456 |
+| `*` | `NotFoundPage` | L464 |
 
 ### admin/src/router-clients-routes.tsx
 
@@ -306,62 +310,27 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### web/src/pages/registry.ts
 
-52 literal route declarations.
+17 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/new-business` | `Parent-owned` | L78 |
-| `/sales` | `Parent-owned` | L86 |
-| `/marketing` | `Parent-owned` | L97 |
-| `/communication` | `Parent-owned` | L105 |
-| `/support` | `Parent-owned` | L113 |
-| `/employees` | `Parent-owned` | L120 |
-| `/browsers` | `Parent-owned` | L127 |
-| `/agents` | `Parent-owned` | L134 |
-| `/dictation` | `Parent-owned` | L146 |
-| `/site-agents` | `Parent-owned` | L164 |
-| `/docs` | `Parent-owned` | L172 |
-| `/docs/agents` | `Parent-owned` | L180 |
-| `/docs/agent-conversations` | `Parent-owned` | L188 |
-| `/docs/agent-automations` | `Parent-owned` | L196 |
-| `/docs/projects` | `Parent-owned` | L204 |
-| `/docs/boards` | `Parent-owned` | L212 |
-| `/docs/board-sources` | `Parent-owned` | L221 |
-| `/docs/dashboards` | `Parent-owned` | L229 |
-| `/docs/documents` | `Parent-owned` | L237 |
-| `/docs/spreadsheets` | `Parent-owned` | L245 |
-| `/docs/tables` | `Parent-owned` | L253 |
-| `/docs/folder-sync` | `Parent-owned` | L262 |
-| `/docs/clients` | `Parent-owned` | L270 |
-| `/docs/crm` | `Parent-owned` | L278 |
-| `/docs/customer-channels` | `Parent-owned` | L287 |
-| `/docs/newsletters` | `Parent-owned` | L295 |
-| `/docs/outreach` | `Parent-owned` | L303 |
-| `/docs/sales-agent` | `Parent-owned` | L311 |
-| `/docs/browsers` | `Parent-owned` | L319 |
-| `/docs/software-factory` | `Parent-owned` | L327 |
-| `/docs/development` | `Parent-owned` | L335 |
-| `/docs/dev` | `Parent-owned` | L344 |
-| `/docs/cto-engineering` | `Parent-owned` | L353 |
-| `/docs/installation` | `Parent-owned` | L361 |
-| `/docs/using-nessie` | `Parent-owned` | L369 |
-| `/docs/inbox` | `Parent-owned` | L378 |
-| `/docs/people` | `Parent-owned` | L386 |
-| `/docs/your-settings` | `Parent-owned` | L394 |
-| `/docs/billing` | `Parent-owned` | L402 |
-| `/docs/api` | `Parent-owned` | L410 |
-| `/docs/connect` | `Parent-owned` | L418 |
-| `/docs/mcp` | `Parent-owned` | L426 |
-| `/docs/microsoft-365` | `Parent-owned` | L434 |
-| `/docs/executors` | `Parent-owned` | L442 |
-| `/docs/executor-setup` | `Parent-owned` | L451 |
-| `/docs/local-models` | `Parent-owned` | L460 |
-| `/eu` | `Parent-owned` | L467 |
-| `/download` | `Parent-owned` | L476 |
-| `/contact` | `Parent-owned` | L484 |
-| `/terms` | `Parent-owned` | L492 |
-| `/licence` | `Parent-owned` | L504 |
-| `/privacy` | `Parent-owned` | L512 |
+| `/new-business` | `Parent-owned` | L47 |
+| `/sales` | `Parent-owned` | L55 |
+| `/marketing` | `Parent-owned` | L66 |
+| `/communication` | `Parent-owned` | L74 |
+| `/support` | `Parent-owned` | L82 |
+| `/employees` | `Parent-owned` | L89 |
+| `/browsers` | `Parent-owned` | L96 |
+| `/agents` | `Parent-owned` | L103 |
+| `/dictation` | `Parent-owned` | L115 |
+| `/site-agents` | `Parent-owned` | L133 |
+| `/docs` | `Parent-owned` | L141 |
+| `/eu` | `Parent-owned` | L149 |
+| `/download` | `Parent-owned` | L158 |
+| `/contact` | `Parent-owned` | L166 |
+| `/terms` | `Parent-owned` | L174 |
+| `/licence` | `Parent-owned` | L186 |
+| `/privacy` | `Parent-owned` | L194 |
 
 Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
@@ -369,9 +338,9 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2322 TSX files)
+[Admin source map](admin-source-map.md) (2355 TSX files)
 
-### web/src: 140 TSX files
+### web/src: 186 TSX files
 
 `web/src/`: App, entry-server, main, routes, site-context
 `web/src/demos/`: browser, core, index, operations, teammates
@@ -379,7 +348,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 `web/src/home/`: assistant, blocks, closing, control, docs-menu, header, hero-headline, hero, newsletter-signup, people-back, pricing, region-badge, region-flags, sales, self-hosting, streaks, suite, support-chat, ui, under-the-hood, wave, work-line
 `web/src/i18n/`: LanguagePicker, LanguageRedirect, link-tags, locale-context, paths, rich, scene-copy
 `web/src/industries/`: UseCasePage, grid
-`web/src/pages/`: agent-automations, agent-conversations, agent-docs, agents-guide, agents, api, billing-guide, board-sources-guide, boards-guide, browsers-guide, browsers, communication, connect, contact, crm-guides, crm, cto-engineering-guide, dashboards-guide, dev-guide, development-guide, dictation, doc-media, docs-card, docs-home, docs-search, docs-sidebar, documents, download, employees, eu, executor-setup, executors, factory-link, folder-sync, guide-section, guide, inbox-guide, install-prompt, installation, legal-text, licence, local-ai, local-models-guide, marketing, mcp, microsoft-365-guide, new-business, not-found, people-guide, privacy, project-management, projects-guide, sales-agent-guide, sales, shared-documents, shell, site-agents, software-factory-guide, software-factory, spreadsheets, support, tables-guide, team-finance, terms, using-nessie, your-settings
+`web/src/pages/`: agent-approvals-tutorial, agent-automations, agent-conversations, agent-docs, agents-guide, agents, ai-models-guide, api, billing-guide, board-sources-guide, boards-guide, browsers-guide, browsers, calls-guide, channels-guide, communication, connect-ai-app-tutorial, connect, connections-guide, contact-forms-guide, contact, crm-guides, crm, cto-engineering-guide, dashboards-guide, deeptest-guide, deepwater-guide, desktop-app-guide, dev-guide, development-guide, dictation, doc-media, docs-card, docs-home, docs-search, docs-sidebar, documents, download, email-addresses-guide, employees, eu, executor-setup, executors, factory-link, finance-agents-guide, finance-bank-guide, finance-cash-guide, finance-compliance-guide, finance-guide, finance-invoicing-guide, finance-ledger-guide, finance-payroll-guide, finance-suppliers-guide, first-agent-tutorial, first-books-tutorial, first-channel-tutorial, first-coding-ticket-tutorial, first-computer-tutorial, first-customer-tutorial, first-invoice-tutorial, first-knowledge-space-tutorial, first-newsletter-tutorial, first-outreach-tutorial, first-project-tutorial, first-team-tutorial, first-workflow-tutorial, folder-sync, google-workspace-guide, guide-section, guide, inbox-guide, install-prompt, installation, legal-text, licence, local-ai, local-models-guide, marketing, mcp-tool-sections, mcp, microsoft-365-guide, models-and-cost-tutorial, moved-sections, new-business, not-found, own-ai-model-tutorial, people-guide, personal-assistant-guide, phone-numbers-guide, privacy, project-management, projects-guide, sales-agent-guide, sales, scheduled-agent-tutorial, security-guide, shared-documents, shell, site-agents-guide, site-agents, software-factory-guide, software-factory, spreadsheets, support, tables-guide, task-sets-guide, team-finance, teams-guide, terms, using-nessie, workflows-guide, your-settings
 `web/src/pages/area-visuals/`: agent-reach, area-hero, browser-reach, crm-record, development-flow, local-ai-routes, marketing-week, parts, sales-day, support-flow, ticket-holders
 `web/src/pages/download/`: hero, products, sections
 `web/src/pages/executor-sections/`: mechanism, operating, overview, parts, security
@@ -393,7 +362,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 `mobile/src/core/sign-in/screens/`: CodeScreen, CreateScreen, EntryFrame, EntryOverlay, FirstRunScreen, HomelessScreen, PasswordForm, ProviderButtons, SignedOutScreen, TeamPickerScreen
 `mobile/src/core/theme/`: ScreenTheme
 `mobile/src/i18n/`: native
-### packages: 86 TSX files
+### packages: 87 TSX files
 
 `packages/client-core/src/`: ApiClientProvider, QueryProvider
 `packages/mobile-ui/expo-gallery/`: App
@@ -405,7 +374,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 `packages/mobile-ui/src/gallery/examples/`: AttachmentExample, ComplexExamples, ConversationExamples, DetailExamples, DiagramSpecimens, DrawnSpecimens, EmailCanvasExample, EmailExample, FormExamples, ListExamples, RecordsExample, SheetExample, VectorSpecimens, WorkflowExample
 `packages/mobile-ui/src/gallery/pages/`: ActionsPage, ChartSpecimens, ChartsPage, ContainersPage, FoundationsPage, InputsPage, ListsPage, MarkSamples, MediaSpecimens, ScreensPage, WritingSpecimens
 `packages/mobile-ui/src/inputs/`: NessieAnnotatedText, NessieColorPicker, NessieDateField, NessieFormatBar, NessieRichTextEditor, NessieSelect, NessieStyledTextArea, NessieTextDiff, NessieTextField
-`packages/mobile-ui/src/lists/`: NessieCalendarGrid, NessieFormulaLine, NessieListRow, NessiePictureGrid, NessieSection, NessieSheetGrid, NessieSwipeRow, SheetRecords
+`packages/mobile-ui/src/lists/`: NessieCalendarGrid, NessieDayGrid, NessieFormulaLine, NessieListRow, NessiePictureGrid, NessieSection, NessieSheetGrid, NessieSwipeRow, SheetRecords
 `packages/mobile-ui/src/marks/`: NessieBrandMark, NessiePill, NessieStageMark
 `packages/mobile-ui/src/screens/`: NessieAttachmentPreview, NessieBars, NessieEmailCanvas, NessieScreen, NessieSheet, NessieWorkflowCanvas, WorkflowDiagram, emailNodes
 `packages/mobile-ui/src/states/`: NessieStates
@@ -432,4 +401,4 @@ Native source files are indexed separately. This is not a count of native screen
 `desktop/src-tauri/src/local_inference/`: direct_host.rs, identity.rs, origins.rs
 `desktop/src-tauri/src/telemetry/`: tests.rs
 
-[Mobile native source map](mobile-source-map.md) (3014 native source files)
+[Mobile native source map](mobile-source-map.md) (3062 native source files)

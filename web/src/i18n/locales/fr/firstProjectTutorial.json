@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez planifier le menu de printemps d’un café sur un tableau : un projet, un tableau, trois tickets, et l’un de ces tickets réalisé par un agent."
+    ],
+    "items": [
+      "Vous devez être propriétaire ou administrateur de l’organisation (voir <roles>Niveaux d’accès</roles>), car eux seuls peuvent donner à un agent les outils de tickets et la règle qui le démarre.",
+      "Il vous faut un agent privé que vous possédez, avec un modèle choisi. Voir <firstAgent>Créer votre premier agent</firstAgent> et, pour la différence entre privé et partagé, <sharing>Qui peut l’utiliser et qui peut le modifier</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Créer le projet et son tableau",
+    "steps": [
+      "Dans <strong>Projets</strong>, choisissez <strong>Nouveau projet</strong>. La boîte de dialogue <strong>Créer un projet</strong> s’ouvre.",
+      "Saisissez <strong>Menu de printemps</strong> dans <strong>Nom</strong> et choisissez <strong>Créer le projet</strong>. Le projet s’ouvre avec un tableau déjà présent, <strong>Tableau principal</strong>.",
+      "Dans la liste <strong>Projets</strong>, sous <strong>Menu de printemps</strong>, choisissez <strong>Nouveau tableau</strong>, le bouton plus à côté de <strong>Tableaux</strong>. La boîte de dialogue <strong>Nouveau tableau</strong> s’ouvre.",
+      "Saisissez <strong>Lancement du menu</strong> dans <strong>Nom</strong>, gardez <strong>Commencer avec les colonnes par défaut</strong> et choisissez <strong>Créer le tableau</strong>. Le nouveau tableau s’ouvre avec les colonnes <strong>À faire</strong>, <strong>En cours</strong>, <strong>À vérifier</strong> et <strong>Terminé</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Ajouter trois tickets et en déplacer un",
+    "steps": [
+      "Sur <strong>Lancement du menu</strong>, choisissez <strong>Nouvelle tâche</strong>, saisissez <strong>Proposer trois plats de printemps</strong> dans <strong>Titre</strong> et choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans <strong>À faire</strong>.",
+      "Ajoutez deux autres de la même façon, intitulées <strong>Chiffrer les nouveaux plats</strong> et <strong>Imprimer les cartes du menu</strong>. <strong>À faire</strong> contient maintenant trois cartes.",
+      "Faites glisser la carte <strong>Chiffrer les nouveaux plats</strong> vers <strong>En cours</strong>. Elle y reste, et son statut est maintenant celui de cette colonne."
+    ],
+    "after": [
+      "Voir <columns>Colonnes</columns> pour savoir ce que représente une colonne."
+    ]
+  },
+  "agent": {
+    "title": "3. Configurer l’agent pour traiter les tickets",
+    "text": [
+      "Un agent ne commence pas un ticket tant qu’il n’a pas les outils pour l’utiliser et une règle qui lui dit de commencer."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mes</strong>, choisissez votre agent, puis <strong>Avancé</strong> → <strong>Accès</strong>. Sous <strong>Outils et applications</strong>, dans <strong>Projets et tickets</strong>, activez <strong>Lire le ticket</strong>, <strong>Commenter le ticket</strong> et <strong>Déplacer le ticket</strong>. Chaque bouton s’enregistre dès que vous le activez.",
+      "Choisissez l’onglet <strong>Déclencheurs</strong>, puis <strong>Ajouter un déclencheur vous-même</strong>. Sous <strong>Nom du déclencheur</strong>, tapez <strong>Tickets menu de printemps</strong>, et choisissez le type de déclencheur <strong>Modification de ticket</strong>. Le formulaire affiche les réglages du ticket.",
+      "Choisissez <strong>Menu de printemps</strong> sous <strong>Projet de travail</strong> et <strong>Lancement du menu</strong> sous <strong>Tableau</strong>. Dans <strong>Consignes de travail</strong>, écrivez : <em>Lis le ticket. Ajoute un commentaire avec trois idées de plats de printemps, une ligne chacune. Déplace ensuite le ticket vers À vérifier.</em> Choisissez <strong>Créer le déclencheur</strong>. Le déclencheur figure dans l’onglet <strong>Déclencheurs</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Confier le ticket à l’agent",
+    "steps": [
+      "Revenez à <strong>Projets</strong> → <strong>Menu de printemps</strong> → <strong>Lancement du menu</strong> et ouvrez <strong>Proposer trois plats de printemps</strong>. Sous <strong>Responsable</strong>, choisissez votre agent. Le choix s’enregistre immédiatement et lance le travail.",
+      "Dans le même ticket, choisissez <strong>Ouvrir le fil de travail</strong>. Vous voyez l’agent travailler, et il y publie sa progression."
+    ],
+    "after": [
+      "Une carte <strong>Travail démarré</strong> apparaît aussi dans votre conversation avec l’agent, sous <strong>En cours</strong>. Voir <started>Quand un agent commence sur votre ticket</started>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Le ticket a un nouveau commentaire avec trois idées de plats, et sa carte est dans <strong>À vérifier</strong>. Si ce n’est pas le cas :"
+    ],
+    "items": [
+      "Le ticket indique <strong>Aucun déclencheur n’était configuré pour cette attribution.</strong> La règle manque, ou elle désigne un autre tableau. Vérifiez <strong>Projet de travail</strong> et <strong>Tableau</strong> sur le déclencheur, puis choisissez de nouveau l’agent sous <strong>Responsable</strong>. Voir <trigger>Démarrer le travail à partir d’un ticket</trigger>.",
+      "L’agent a tourné mais n’a ajouté aucun commentaire ou n’a pas déplacé la carte. Vérifiez les trois boutons d’outils de l’étape 3 ; voir <access>Choisir ce qu’il peut utiliser</access>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<trigger>Démarrer le travail à partir d’un ticket</trigger> : démarrer le travail quand un ticket entre dans une colonne, et choisir ce qui le termine.",
+      "<projectCreate>Créer un projet</projectCreate> : visibilité, membres et réglages.",
+      "<knowledge>Placer vos documents là où l’équipe et les agents peuvent les utiliser</knowledge>.",
+      "<coding>Faire écrire du code par un agent pour un ticket</coding>."
+    ]
+  }
+}

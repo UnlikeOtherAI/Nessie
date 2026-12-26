@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je start een kanaal voor een werkstuk bij Juniper Studio, een verzonnen ontwerpstudio, neemt twee collega's erin op, voert daar een korte gesprek en belt hen. Aan het eind staat je bericht in het kanaal met een antwoord in een draad, heb je een direct bericht gestuurd en een gesprek gestart."
+    ],
+    "items": [
+      "Een team met twee collega's, hier Sam en Priya, die hun uitnodiging hebben geaccepteerd. Zie <firstTeam>Stel je team in en nodig mensen uit</firstTeam>.",
+      "Een team waarvan de gesprekken Jitsi gebruiken, waarvoor geen account nodig is. Een eigenaar of beheerder van de organisatie kiest dit onder <strong>Gesprekken</strong> op de pagina van het team. Zie <callService>De gesprekservice kiezen</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Maak het kanaal",
+    "steps": [
+      "Open <strong>Kanalen</strong> in de linkerbalk. Druk naast <strong>Gedeelde kanalen</strong> op het plusteken, <strong>Kanaal aanmaken</strong>. Het venster <strong>Een kanaal aanmaken</strong> opent.",
+      "Typ bij <strong>Naam</strong> <strong>client-website</strong>, laat <strong>Zichtbaarheid</strong> op <strong>Openbaar</strong> staan en druk op <strong>Kanaal aanmaken</strong>. Het kanaal opent en jij bent het eerste lid."
+    ]
+  },
+  "people": {
+    "title": "2. Voeg je collega's toe",
+    "steps": [
+      "Druk in de kop van het kanaal op <strong>Leden (1)</strong>. <strong>Details</strong> opent op <strong>Mensen</strong>.",
+      "Druk op <strong>Personen toevoegen</strong> en daarna op <strong>Toevoegen</strong> naast Sam en naast Priya."
+    ],
+    "after": [
+      "Sluit <strong>Details</strong>. De kop telt nu drie leden, en het kanaal staat in de lijst van Sam en Priya onder <strong>Gedeelde kanalen</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Schrijf een bericht en antwoord in een draad",
+    "steps": [
+      "Typ in het berichtveld <strong>@</strong> en kies Sam, typ daarna <strong>kunnen jullie de nieuwe foto's voor de homepage sturen?</strong> en druk op Enter. Je bericht verschijnt in het kanaal, en de vermelding trekt Sams aandacht ernaartoe.",
+      "Wijs je bericht aan en druk op <strong>Antwoorden in draad</strong>. Het paneel <strong>Draad</strong> opent naast het kanaal.",
+      "Typ in het paneel <strong>Ik heb ze voor vrijdag nodig.</strong> en druk op Enter. Onder je eerste bericht verschijnt een balk die zegt dat er één antwoord is."
+    ],
+    "after": [
+      "Een draad houdt de vervolgvraag bij de vraag, zodat het kanaal leesbaar blijft."
+    ]
+  },
+  "direct": {
+    "title": "4. Stuur een direct bericht",
+    "steps": [
+      "Druk naast <strong>Directe berichten</strong> op het plusteken, <strong>Nieuwe chat starten</strong>. De pagina <strong>Nieuw bericht</strong> opent.",
+      "Zoek bij <strong>Aan</strong> naar Priya en kies die. Typ <strong>Kun je naar de kleuren kijken voordat Sam de foto's stuurt?</strong> en druk op Enter. Het gesprek verschijnt onder <strong>Directe berichten</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Start een gesprek",
+    "steps": [
+      "Open <strong>client-website</strong> opnieuw en druk in de kop op <strong>Een gesprek starten</strong>. Het venster <strong>Gesprek gestart</strong> opent, en Sam en Priya worden gebeld.",
+      "Druk op <strong>Deelnemen aan gesprek</strong> om de vergadering te openen."
+    ],
+    "after": [
+      "Elke collega ziet een venster <strong>Inkomend gesprek</strong> op elk Nessie-scherm dat open staat, en drukt op <strong>Accepteren</strong> om mee te doen of op <strong>Afwijzen</strong>. Het venster <strong>Gesprek gestart</strong> toont onder <strong>Reacties</strong> het antwoord van elk van hen."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "<strong>client-website</strong> toont drie leden en je bericht met de draad, en je bericht aan Priya staat onder <strong>Directe berichten</strong>."
+    ],
+    "items": [
+      "Sam of Priya wordt niet aangeboden wanneer je mensen toevoegt: ze hebben hun uitnodiging nog niet geaccepteerd. Zie <pending>Bekijk wie in je team zit</pending>.",
+      "<strong>Een gesprek starten</strong> zegt <strong>Voeg nog een persoon toe om een gesprek te starten</strong>: voeg eerst iemand aan het kanaal toe.",
+      "Het gesprek start niet en vraagt je een account te koppelen: je team gebruikt Google Meet of Microsoft Teams. Kies Jitsi, of <callAccount>koppel het account</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Wat hierna",
+    "items": [
+      "<firstAgent>Maak je eerste agent en geef hem een taak</firstAgent>.",
+      "<settings>Wijzig de instellingen van een kanaal</settings>, zoals het onderwerp, wie het kan zien en wie erin zit.",
+      "<respond>Hoe agents reageren</respond> legt uit wat er gebeurt zodra een agent in het kanaal zit.",
+      "<calls>Gesprekken</calls> behandelt gemiste gesprekken en de andere gesprekservices."
+    ]
+  }
+}

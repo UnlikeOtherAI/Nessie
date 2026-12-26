@@ -288,14 +288,22 @@ export const runKbPageReadTool = async (
   if (version.attachmentId && !readable.directShare) {
     const file = await context.prisma.attachment.findUnique({ where: { id: version.attachmentId,
       organizationId: String(context.channel.organizationId) } })
-    if (file && (requestsDocumentSections(input) || file.sizeBytes > BigInt(DIRECT_DOCUMENT_READ_MAX_BYTES))) {
+    const sectionRequest = requestsDocumentSections(input)
+    if (file && (sectionRequest || file.sizeBytes > BigInt(DIRECT_DOCUMENT_READ_MAX_BYTES))) {
       const origin = buildWorkerKnowledgeOrigin(context)
-      if (!origin) throw new Error('Preparing a whole document requires an originating person and selected team.')
-      const lines = await readPreparedDocument(context, file, { kind: 'knowledge', pageId,
-        versionId: version.id, origin, requestRunId: context.run.id,
-        allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
-      return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
-        outputPreview: [`pageId=${pageId} versionId=${version.id} draftRevision=${draftRevision}`, ...latest, ...attachmentLines, ...lines].join('\n') }
+      if (origin) {
+        const lines = await readPreparedDocument(context, file, { kind: 'knowledge', pageId,
+          versionId: version.id, origin, requestRunId: context.run.id,
+          allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
+        return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
+          outputPreview: [`pageId=${pageId} versionId=${version.id} draftRevision=${draftRevision}`, ...latest, ...attachmentLines, ...lines].join('\n') }
+      }
+      // Unattended runs (such as ticket.work) have no originating person for LLM
+      // whole-document preparation. Plain reads still slice the document safely
+      // below; only explicit section/question actions require preparation.
+      if (sectionRequest) {
+        throw new Error('Preparing a whole document requires an originating person and selected team.')
+      }
     }
   } else if (requestsDocumentSections({ ...input,
     action: input.action === 'read' ? undefined : input.action })) {

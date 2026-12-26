@@ -30,15 +30,44 @@
         "Untuk menggunakan spreadsheet sebagai daftar dengan kolom bertipe, pilih <strong>Buat tabel dari ini</strong>. <tables>Impor ke Tabel</tables> untuk bekerja dengan salinan terpisah dari versi terakhir yang disimpan."
       ]
     },
+    "openFile": {
+      "title": "Buka berkas yang sudah ada di Dokumen",
+      "text": [
+        "Berkas .xlsx, .csv, atau .tsv bisa berada di Dokumen sebagai berkas, bukan sebagai spreadsheet, misalnya berkas yang disimpan dari percakapan. Anda dapat membacanya di sana, dan mengubahnya menjadi spreadsheet untuk menyuntingnya."
+      ],
+      "steps": [
+        "Buka menu berkas, atau buka berkasnya.",
+        "Pilih <strong>Buka sebagai spreadsheet</strong>. Nessie membaca berkas dan membuka spreadsheet baru di folder yang sama."
+      ],
+      "after": [
+        "Berkas asli tetap di tempatnya, tidak berubah. Ini berbeda dengan memasukkan berkas dari komputer Anda: itu langsung membuat spreadsheet. Untuk memilih berkas bagi satu folder, klik kanan bagian kosong di folder lalu pilih <strong>Dari .xlsx, .csv, atau .tsv</strong>.",
+        "Anda harus dapat menyunting folder itu. Berkas .xls lama membuat opsinya abu-abu: simpan sebagai .xlsx dan unggah berkas itu."
+      ]
+    },
     "edit": {
       "title": "Bekerja di kisi",
       "items": [
         "<strong>Rumus dan pemformatan.</strong> Rumus, format angka, font, warna, batas, baris dan kolom yang dibekukan, serta beberapa lembar dalam satu spreadsheet semuanya berfungsi. <strong>Format</strong> menampilkan atau menyembunyikan bilah alat pemformatan.",
         "<strong>Urutkan.</strong> Pilih rentang dan tekan <strong>Urutkan…</strong>. Urutkan menurut satu atau lebih kolom, dan centang <strong>Data memiliki baris judul</strong> untuk menjaga judul tetap di atas.",
-        "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Filter menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Lebih besar dari</strong> atau <strong>Teks berisi</strong>. Deretan di atas kisi mencantumkan filter yang sedang dipakai; <strong>Hapus semua</strong> menghapusnya.",
+        "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Saring menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Lebih besar dari</strong> atau <strong>Teks berisi</strong>. Bilah di atas kisi mencantumkan filter yang sedang dipakai; <strong>Hapus semua</strong> menghapusnya. Setelah nilai berubah, <strong>Terapkan ulang</strong> memeriksa baris terhadap filter lagi.",
         "<strong>Temukan &amp; ganti.</strong> Cari di lembar ini, di semua lembar, atau dalam rentang, dengan opsi untuk mencocokkan huruf besar-kecil, mencocokkan seluruh sel, mencari di dalam rumus, atau menggunakan ekspresi reguler.",
         "<strong>Layar penuh.</strong> Memenuhi jendela dengan kisi.",
         "<strong>Di ponsel atau tablet.</strong> Di aplikasi, ketuk sel untuk memilihnya dan ketuk lagi untuk mengeditnya. Seret gagang bulat untuk memilih rentang, atau ketuk judul untuk memilih seluruh baris atau kolom. Saat Anda menulis rumus, mengetuk sel akan memasukkan alamatnya. Untuk mengubah lebar kolom, pilih kolomnya lalu seret gagang pada judulnya."
+      ]
+    },
+    "formulas": {
+      "title": "Gunakan rumus dan beberapa lembar",
+      "text": [
+        "Ketik rumus ke dalam sel atau bilah rumus di atas kisi, dimulai dengan =. Rumus dapat merujuk ke sel di lembar lain."
+      ],
+      "items": [
+        "<strong>Di browser.</strong> Tab di bagian bawah adalah lembar. Gunakan tombol plus untuk menambahkan lembar, dan klik dua kali tab untuk mengganti namanya.",
+        "Klik kanan sebuah tab, atau tekan panahnya, untuk memindahkan lembar ke kiri atau kanan, mengganti namanya, mengubah warnanya, menduplikatnya, menyembunyikannya, atau menghapusnya. Lembar terakhir yang terlihat tidak dapat disembunyikan atau dihapus.",
+        "Tombol daftar lembar di samping tombol plus mencantumkan setiap lembar. Pilih lembar yang tersembunyi di sana untuk menampilkannya kembali.",
+        "<strong>Di aplikasi.</strong> <strong>Lembar</strong> di bawah kisi berisi <strong>Tambah lembar</strong>, <strong>Ganti nama…</strong>, <strong>Duplikat</strong>, <strong>Warna tab</strong>, <strong>Pindah ke kiri</strong>, <strong>Pindah ke kanan</strong>, <strong>Sembunyikan</strong>, <strong>Tampilkan</strong> dan <strong>Hapus</strong>."
+      ],
+      "after": [
+        "Aplikasi tidak menghitung rumus sendiri. Rumus yang Anda ketik di sana tampil seperti yang Anda ketik sampai Nessie mengirim kembali hasilnya, jadi selama Anda luring, rumus tetap seperti itu."
       ]
     },
     "together": {

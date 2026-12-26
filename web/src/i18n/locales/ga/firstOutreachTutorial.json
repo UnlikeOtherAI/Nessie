@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Seolfaidh tú ríomhphost amháin chuig liosta gearr teagmhálaithe, seiceálfaidh tú cé a gheobhaidh é sula imíonn sé, agus feicfidh tú cad a seoladh. Is é an sampla ná caifé darb ainm Juniper Café, a deir le trí rialtóir go bhfuil sé dúnta Dé Luain."
+    ],
+    "items": [
+      "Cainéal ríomhphoist sa fhoireann roghnaithe atá in ann seoladh. Chun ceann a dhéanamh, <share>roinn seoladh ríomhphoist le do fhoireann</share> nó <email>nasc ceann</email>.",
+      "Chun baisc a chruthú agus a sheoladh, ní mór duit an cainéal sin a bhainistiú, nó a bheith ina úinéir nó riarthóir eagraíochta.",
+      "Taifid custaiméirí socraithe do d’fhoireann, rud a tharlaíonn go huathoibríoch. Féach <crm>Teagmhálaithe agus an CRM</crm> mura ndeir leathanach eile é sin.",
+      "Trí sheoladh ríomhphoist ar féidir leat oscailt, ionas go bhfeicfidh tú an teachtaireacht ag teacht isteach."
+    ]
+  },
+  "contacts": {
+    "title": "1. Cuir na teagmhálaithe le liosta",
+    "steps": [
+      "Oscail <strong>Clients</strong>, brúigh <strong>+</strong> in aice le <strong>Teagmhálaithe</strong> agus roghnaigh <strong>Cuir teagmhálaithe leis</strong>. Faoi <strong>Conas</strong>, roghnaigh <strong>Greamaigh téacs</strong>.",
+      "In <strong>Téacs ina bhfuil daoine</strong>, clóscríobh trí líne, gach ceann acu le hainm agus le ceann de do sheoltaí: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> agus <strong>Tom Reed</strong>. Brúigh <strong>Faigh teagmhálaithe</strong>. Taispeánann Nessie na daoine a léigh sé, le tic in aice le gach ceann.",
+      "Faoi <strong>Cuir liosta leis</strong>, roghnaigh <strong>Liosta nua…</strong> agus iontráil <strong>Rialtóirí an chaifé</strong> faoi <strong>Ainm an liosta</strong>. Brúigh <strong>Cuir 3 le Rialtóirí an chaifé</strong>, ansin <strong>Déanta</strong>."
+    ],
+    "after": [
+      "Tagann an liosta le feiceáil faoi <strong>Teagmhálaithe</strong>. Ní sheolann daoine a chur leis teachtaireacht ar bith."
+    ]
+  },
+  "write": {
+    "title": "2. Scríobh an teachtaireacht",
+    "text": [
+      "Is rud é dúnadh is gá do dhaoine a fhios, mar sin baintear úsáid as cuspóir <strong>Seirbhís</strong> don bhaisc seo. Úsáid <strong>Margaíocht</strong> le haghaidh tairiscintí agus nuachta; sroicheann sé daoine a bhfuil a dtoiliú maidir le margaíocht deimhnithe amháin."
+    ],
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Cur chun cinn</strong> › <strong>Baisc</strong> agus brúigh <strong>Baiste nua</strong>.",
+      "Iontráil <strong>Dúnadh Dé Luain</strong> faoi <strong>Ainm</strong>, roghnaigh do chainéal ríomhphoist faoi <strong>Seol ó</strong>, roghnaigh <strong>Rialtóirí an chaifé</strong> faoi <strong>Chuig</strong> agus socraigh <strong>Cuspóir</strong> go <strong>Seirbhís</strong>.",
+      "Fág <strong>Teimpléad</strong> ar <strong>Scríobh mo theachtaireacht féin</strong>. Iontráil <strong>Dúnta Dé Luain</strong> mar an <strong>Ábhar</strong> agus, sa teachtaireacht, clóscríobh <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Brúigh <strong>Cruthaigh dréacht</strong>. Osclaíonn leathanach an bhaisc agus sábhálann sé d’athruithe de réir mar a dhéanann tú iad."
+    ]
+  },
+  "send": {
+    "title": "3. Athbhreithnigh agus seol é",
+    "steps": [
+      "Brúigh <strong>Athbhreithnigh…</strong>. Léann Nessie an liosta, ansin taispeánann sé cé a fhaigheann an teachtaireacht, cé nach bhfaigheann agus cén fáth, sampla le hainm bhaiste fíor ann, agus an costas measta.",
+      "Léigh an sampla, ansin brúigh <strong>Seol chuig 3 duine</strong>. Ní féidir teachtaireacht seolta a tharraingt siar."
+    ],
+    "after": [
+      "Imíonn teachtaireachtaí cúpla ceann sa nóiméad, agus is féidir leat an leathanach a fhágáil."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Comhaireamh leathanach an bhaisc an méid a seoladh, agus liostaíonn <strong>Faighteoirí</strong> gach duine agus cad a tharla. Nuair a deir na trí cinn <strong>Seolta</strong>, féach i do thrí bhosca isteach. Ciallaíonn Seolta gur tugadh an teachtaireacht do sholáthraí do ríomhphoist; ní dheimhníonn ríomhphost seachadadh."
+    ],
+    "items": [
+      "<strong>Níl do chainéal liostaithe faoi Seol ó.</strong> Ní féidir leis seoladh go fóill, nó ní féidir leat freagra a thabhairt air. Míníonn <channel>Nasc seoladh ríomhphoist</channel> conas a thosaíonn seoladh foirne ag seoladh.",
+      "<strong>Deir duine Níor seoladh.</strong> Tá an chúis taobh lena ainm, mar shampla gan uimhir nó seoladh, nó gur fhaigh siad baisc eile sna 24 uair an chloig seo caite. Tá tuilleadh ag <follow>Lean baisc agus í ag seoladh</follow>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<templates>Coinnigh focail i dteimpléid</templates>",
+      "<outbox>Seiceáil teachtaireachtaí a d’ullmhaigh gníomhaire, ceann amháin ag an am</outbox>",
+      "<inbox>Freagair na freagraí sa bhosca isteach Clients</inbox>",
+      "<newsletter>Seol do chéad nuachlitir</newsletter>"
+    ]
+  }
+}

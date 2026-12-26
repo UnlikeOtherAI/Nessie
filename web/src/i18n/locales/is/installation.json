@@ -10,17 +10,22 @@
     "access": "UOA þarf að geta sótt undirritaðar stillingar og opinbera lykla API-sins um HTTPS á opinberu vistfangi. Ef API-ið er aðeins með einkavistfang skaltu prófa þjónusturnar hverja fyrir sig og segja mér hvað hindrar innskráningu."
   },
   "needs": {
-    "heading": "Keyrðu Nessie á eigin vél",
-    "intro": "Til að tengja tölvu við teymi sem er þegar til skaltu <computers>setja upp Nessie Computer</computers>. Til að keyra allan vettvanginn skaltu fylgja skrefunum hér að neðan.",
-    "open": "Þegar þjónusturnar eru tilbúnar skaltu opna <app>Nessie</app> á þessari vél. Notaðu einkatengilinn fyrir uppsetningu frá API-inu til að stofna fyrsta eigandaaðganginn. Hafðu þessa staðbundnu uppsetningu ekki aðgengilega á opna internetinu.",
+    "heading": "Settu upp Nessie á þinni eigin tölvu",
+    "intro": "Þetta keyrir allan vettvanginn á einni vél, til notkunar á þeirri vél. Til að tengja tölvu við teymi sem er þegar til, <computers>settu upp Nessie Computer</computers>. Þú þarft:",
+    "open": "Opnaðu <app>Nessie</app> á þessari vél. Til að búa til fyrsta aðganginn, opnaðu einskiptis uppsetningartengilinn sem er skrifaður í einkaskrána. Hafðu þessa uppsetningu utan almenna netsins. Skráin er á:",
     "production": "Uppsetning á netþjóni",
     "items": [
       "<strong>PostgreSQL með <code>pgvector</code>.</strong> Þetta er nauðsynlegt og ekki hægt að skipta því út — yfirfærslurnar keyra <code>CREATE EXTENSION vector</code> og búa til <code>vector(1024)</code> dálka. Í framleiðsluumhverfi er <code>pgvector/pgvector:pg17</code> notað.",
-      "<strong>Node 22 og pnpm.</strong> Allar Docker-skrár í <code>infrastructure/docker/</code> byggja á <code>node:22-slim</code>, og pakkastjórinn er festur í rótarskrá <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 eða 24 og pnpm.</strong> Hver Dockerfile í <code>infrastructure/docker/</code> byggir á <code>node:22-slim</code>, og verkefnið festir pakkastjórann sinn í rótar <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>OpenAI-samhæfður endapunktur fyrir líkön og aðgangslykill að honum.</strong> Bæði umboðsaðilar og innfellingar fara í gegnum hann. Sjá „Uppsetning ályktana“ hér að neðan.",
       "<strong>S3-samhæfð hlutageymsla</strong> fyrir allar uppsetningar nema staðbundið þróunarumhverfi. Upphleðslu á staðbundinn disk er hafnað utan <code>local</code>-ham, og þá bregst gangsetningin í stað þess að ræsa með skerta virkni — sjá „Ein tölva eða stýrt ský“ ."
     ],
-    "tooling": "Docker og öfugt milliþjónn þarf fyrir gámaaðferðina sem lýst er síðar, og lén ásamt TLS fyrir allt sem á að nást af internetinu."
+    "tooling": "Docker og öfugt milliþjónn þarf fyrir gámaaðferðina sem lýst er síðar, og lén ásamt TLS fyrir allt sem á að nást af internetinu.",
+    "ports": "Tengin 5454 og 5455 þurfa að vera laus, eða stilltu <code>NESSIE_API_PORT</code> og <code>NESSIE_ADMIN_PORT</code> á tvö önnur laus tengi og notaðu vistfangið sem skriftan prentar. Keyrðu hana sem venjulegur notandi, ekki sem root, og sami notandinn í hvert skipti. Notaðu nýtt afrit og flugstöð sem geymir engar innskráningarupplýsingar frá annarri uppsetningu. Þú þarft hvorki GitHub aðgang né Remember aðgang.",
+    "run": "Klónaðu verkefnið og keyrðu uppsetningarskriftuna. Hún setur upp festu pakkana, byggir Nessie, ræsir PostgreSQL í Docker, undirbýr gagnagrunninn og ræsir forritið. Hafðu flugstöðina opna:",
+    "ready": "Bíddu eftir skilaboðunum um að Nessie sé tilbúið. Athugaðu það síðan úr annarri flugstöð. Uppsetning sem virkar svarar með <code>\"ready\":true</code>. Þetta athugar Nessie og gagnagrunn þess, ekki líkan eða aðra þjónustu sem þú tengir:",
+    "owner": "Búðu til eigandaaðganginn með þínu eigin netfangi og lykilorði sem þú notar hvergi annars staðar. Deildu aldrei tenglinum eða skránni. Ef tengillinn er útrunninn, stöðvaðu forritið og ræstu það aftur til að fá nýjan.",
+    "failed": "Ef skriftan stöðvast áður en Nessie er tilbúið, lestu sömu skrána."
   },
   "components": {
     "heading": "Einingarnar og hvernig þær tengjast",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Uppsetning ályktana",
     "chat": "Spjallið er OpenAI-samhæft. <code>NESSIE_MODEL_BASE_URL</code> er endapunkturinn, <code>NESSIE_MODEL_API_KEY</code> er aðgangslykillinn og <code>NESSIE_MODEL_PROVIDER</code> nefnir tengibúnaðinn. Nessie inniheldur tengibúnað fyrir <code>openai</code>, <code>kimi</code> og <code>deepseek</code>; aðra þjónustu nær það í gegnum almennan OpenAI-samhæfðan tengi. <code>NESSIE_MODEL_NAME</code> skilgreinir sjálfgefið líkan uppsetningarinnar, en val einstaks umboðsaðila á eigin líkani gengur framar því.",
-    "embeddings": "<strong>Innfellingum er beint sérstaklega</strong>, því spjallþjónustan styður þær ekki endilega — DeepSeek hefur til dæmis engan innfellingarendapunkt. Hver <code>NESSIE_EMBEDDING_*</code>-stilling sem ekki er sett erfir spjallþjónustuna, þannig að uppsetning sem setur ekkert þeirra notar spjallendapunktinn fyrir innfellingar. Ef spjallþjónustan styður þær ekki skaltu stilla <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og, ef milliþjónn beinir umferð eftir þjónustu, þjónustuhlutann. Röng stilling veldur hægri bilun: minni og leit í þekkingargrunni falla aftur á orðaleit og halda áfram, en skrá <code>kb_search: query embedding failed</code> í leiðinni."
+    "embeddings": "<strong>Innfellingum er beint sérstaklega</strong>, því spjallþjónustan styður þær ekki endilega — DeepSeek hefur til dæmis engan innfellingarendapunkt. Hver <code>NESSIE_EMBEDDING_*</code>-stilling sem ekki er sett erfir spjallþjónustuna, þannig að uppsetning sem setur ekkert þeirra notar spjallendapunktinn fyrir innfellingar. Ef spjallþjónustan styður þær ekki skaltu stilla <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og, ef milliþjónn beinir umferð eftir þjónustu, þjónustuhlutann. Röng stilling veldur hægri bilun: minni og leit í þekkingargrunni falla aftur á orðaleit og halda áfram, en skrá <code>kb_search: query embedding failed</code> í leiðinni.",
+    "local": "Uppsetning á einni tölvu notar Ollama á sömu vél nema þú stillir þetta. Sjá <local>Gefðu umboðsmönnum líkan</local>."
   },
   "signIn": {
     "mobileLaunch": "Ef þú þarft að skrá þig inn aftur opnar það innskráningarskjáinn. Veldu teymi efst til að skipta um teymi í öllu forritinu. Ef þú breytir þemanu eða einbeitingarstillingunni í einu tæki sést breytingin líka í öðrum tækjum þar sem þú ert skráður inn.",
@@ -150,6 +156,52 @@
     "title": "Finndu teymið sem þér var boðið í",
     "text": [
       "Ef þú sérð teymið ekki eftir innskráningu skaltu athuga að þú hafir notað boðna reikninginn og opna upphaflega boðið aftur. Ef þú kemst enn ekki inn skaltu biðja manneskjuna sem bauð þér að athuga vistfangið og teymisaðganginn þinn."
+    ]
+  },
+  "choose": {
+    "title": "Veldu hvernig þú keyrir Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Við keyrum það og þú skráir þig inn úr vafranum þínum. Byrjaðu með <cloud>Byrjaðu með Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Ein eigin tölva",
+        "meaning": "Allur vettvangurinn á Linux- eða macOS-vél, til notkunar á þeirri vél. Sjá <local>Settu upp Nessie á þinni eigin tölvu</local>."
+      },
+      {
+        "term": "Þjónn fyrir teymið þitt",
+        "meaning": "Þú keyrir það á þínum eigin innviðum með einni innskráningu, léni og hlutageymslu. Sjá <server>Uppsetning á þjóni</server>."
+      },
+      {
+        "term": "Aðeins tengja tölvu",
+        "meaning": "Teymið þitt er þegar með Nessie og þú vilt að umboðsmenn þess vinni á vélinni þinni. <computers>Settu upp Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Ef þú keyrir Nessie sjálf/ur ákveður <licence>Nessie Source License</licence> skilmálana: þú færð alla eiginleika með hvaða fjölda fólks og umboðsmanna sem er, þú greiðir fyrir þitt eigið hýsingarumhverfi og þjónusturnar sem þú tengir, og sum fyrirtæki þurfa greitt leyfi."
+    ]
+  },
+  "localModel": {
+    "title": "Gefðu umboðsmönnum líkan",
+    "text": [
+      "Nessie ræsist og þú getur búið til eigandaaðganginn án líkans, en umboðsmenn þurfa líkan til að svara. Sjálfgefið notar staðbundin uppsetning <ollama>Ollama</ollama> á sömu vél, á þessu vistfangi:"
+    ],
+    "steps": [
+      "Settu upp og ræstu Ollama.",
+      "Í annarri flugstöð sækirðu spjallslíkanið og innfellingarlíkanið. Uppsetningarskriftan sækir þau ekki."
+    ],
+    "after": [
+      "Til að nota aðra þjónustuveitu stillirðu <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> og <code>NESSIE_MODEL_API_KEY</code> áður en þú ræsir Nessie. Innfellingarlíkanið verður að skila 1.024 tölum. Sjá <inference>Stilling á líkönum</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Stöðva, endurræsa og taka afrit",
+    "text": [
+      "Ýttu á Ctrl+C í fyrstu flugstöðinni til að stöðva Nessie. Til að ræsa það aftur keyrirðu þetta úr afritinu:"
+    ],
+    "after": [
+      "Áður en þú uppfærir, taktu afrit af tveimur hlutum saman: gagnagrunninum, sem er í eigin Docker geymslu, og allri möppunni <code>~/.nessie/self-host</code>, sem geymir skrárnar þínar og lyklana sem opna vernduð gögn. Geymdu afritin á einkastað. Ef þú fjarlægir geymsluna eða tapar lyklunum gæti ekki verið hægt að endurheimta gögnin."
     ]
   }
 }

@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will set up the team of an invented design studio, Juniper Studio. At the end your team has its own name and picture, two colleagues have been invited, one of them is an admin, and your profile shows your photo and the name agents call you."
+    ],
+    "items": [
+      "A Nessie Cloud account that owns the organisation, such as the one you have just signed up with. See <signUp>Get started with Nessie Cloud</signUp>.",
+      "The email addresses of two colleagues.",
+      "A square picture for the team and a photo of yourself, as PNG or JPEG files. The team picture must be 1 MB or smaller."
+    ]
+  },
+  "name": {
+    "title": "1. Name the team",
+    "text": [
+      "Your name and picture tell colleagues which team they have joined. Only organisation owners and admins can change them."
+    ],
+    "steps": [
+      "In the left rail choose <strong>Admin</strong>, then <strong>People</strong>. Under <strong>People and organisation</strong>, choose <strong>Teams</strong> and press your team. The <strong>General</strong> tab opens.",
+      "In <strong>Team name</strong>, type <strong>Juniper Studio</strong> and press Enter. The page says <strong>Saved</strong>.",
+      "Under <strong>Team avatar</strong>, press <strong>Upload image</strong> and choose your team picture. The new picture appears beside the button."
+    ],
+    "after": [
+      "The team switcher now shows Juniper Studio and its picture."
+    ]
+  },
+  "invite": {
+    "title": "2. Invite two colleagues",
+    "text": [
+      "Set what new members can open before you invite anyone. Members can always use Docs and Channels."
+    ],
+    "steps": [
+      "Choose <strong>Admin</strong>, then <strong>People</strong>. On the <strong>Members</strong> tab, open <strong>Team section defaults</strong> and set <strong>Dev</strong> to <strong>Deny</strong>, because nobody at the studio writes software. Leave the other sections as they are.",
+      "Press <strong>Invite people</strong> and choose <strong>Invite by email</strong>. Enter <strong>sam@example.com</strong> in <strong>Email</strong>, using your colleague’s real address, then type <strong>Sam</strong> in <strong>Name (optional)</strong> and press <strong>Send invitation</strong>. A message says <strong>Invitation sent</strong>.",
+      "Invite your second colleague the same way, with their address and the name <strong>Priya</strong>.",
+      "Open the <strong>Pending invitations</strong> tab. Both invitations are listed until your colleagues accept them by email."
+    ]
+  },
+  "admin": {
+    "title": "3. Make one colleague an admin",
+    "text": [
+      "People you invite join as members. Sam will help you run the team, so Sam becomes an admin. Do this once Sam has accepted the invitation."
+    ],
+    "steps": [
+      "On the <strong>Members</strong> tab, press Sam.",
+      "Under <strong>Role</strong>, choose <strong>Admin</strong>. The change saves as you choose it."
+    ],
+    "after": [
+      "Sam’s row on <strong>Members</strong> now shows <strong>Admin</strong>. Priya stays a <strong>Member</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Set your profile",
+    "steps": [
+      "Open your account menu and choose <strong>Your settings</strong>, then <strong>Profile</strong> if it is not already open.",
+      "Under your photo, press <strong>Replace photo</strong> (it reads <strong>Upload photo</strong> if there is none), choose your file, position it and press <strong>Save photo</strong>. Your new photo appears.",
+      "Under <strong>How you appear</strong>, type what agents should call you in <strong>Name or form of address</strong>, for example <strong>Alex</strong>, and press <strong>Save</strong>. The page says <strong>Saved.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The team switcher shows <strong>Juniper Studio</strong> with your picture. <strong>Admin</strong> → <strong>People</strong> lists you, and lists Sam and Priya once they have accepted."
+    ],
+    "items": [
+      "An invitation was not sent because Nessie asks for payment or says all seats are in use: see <seats>Seats and invitations</seats>.",
+      "An invitation shows <strong>Waiting for an organisation admin to approve it.</strong>: your sign-in provider must approve it first. See <approval>Invitations waiting for approval</approval>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<firstChannel>Start a channel, talk, reply in a thread and call</firstChannel>.",
+      "<roles>Choose the right access level</roles> explains every role and section setting.",
+      "<teams>Teams and your organisation</teams> covers the organisation’s name, logo, colours and more teams.",
+      "<yourSettings>Your settings</yourSettings> covers notifications, appearance and connected accounts."
+    ]
+  }
+}

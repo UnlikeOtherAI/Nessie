@@ -92,7 +92,8 @@ export const runExecutionAgentLoop = async (
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
   const design = await openDesignTurn(deps.prisma, payload, context)
   if (design) deps.pageDrafts?.about(design.pageId)
-  holdStartupTools(catalog, { liveRequester: input.liveRequester, first: design?.toolIds })
+  holdStartupTools(catalog, { liveRequester: input.liveRequester, first: design?.toolIds,
+    ticketWork: Boolean(payload.actorContext.actionContext.ticketWorkId) })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })

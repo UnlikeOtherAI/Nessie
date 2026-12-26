@@ -149,6 +149,11 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                         }
                     }
                 }
+                if (project.text("archivedAt").isEmpty()) {
+                    PlannedEvents(session, "project", projectId, actions.version, own = true) { form, _ ->
+                        form.copy(project = projectId)
+                    }
+                }
                 if (OverviewPart.Dashboards in data.failed) {
                     NessieSection(title = session.proj("navigation.tileLabels.dashboards")) {
                         unread("dashboardList.loadError")

@@ -59,6 +59,96 @@
         "Správa a Vaše nastavení mají stejné stránky jako webová aplikace; co vidíte, závisí na vaší roli. Odkazy na stránky Nessie v odpovědi agenta nebo na kartě se otevřou v aplikaci. Sdílené odkazy a veřejné formuláře se otevírají v prohlížeči.",
         "Chcete-li nahlásit problém, zatřeste telefonem nebo tabletem. Otevře se zpětná vazba s přiloženým obrázkem obrazovky, který můžete před odesláním odebrat. Když je na obrazovce heslo nebo klíč, nestane se nic."
       ]
+    },
+    "searchCovers": {
+      "title": "Co hledání pokrývá",
+      "text": [
+        "Celá stránka hledání prohledává tyto skupiny a ukazuje jen to, co smíte otevřít: Agenti, Aplikace, Nástěnky, Kanály, Počítače, Připojené účty, Konverzace, Záznamy zákazníků, Přehledy, Dokumenty, Pošta agentů, Připojená pošta, Paměť, Zprávy, Lidé, Projekty, Prostory dokumentů, Dávkové úlohy, Relace počítače, Lístky a Spouštěče.",
+        "<strong>Celý text</strong> najde slova, která jste napsali. <strong>Sémantické</strong> si tyto shody ponechá a přidá shody podle významu mezi zprávami, lístky, dokumenty a pamětmi."
+      ],
+      "after": [
+        "Řádek nad výsledky vám řekne, když skupina dala jen část výsledků, trvala příliš dlouho, nebyla dosažitelná, ještě není připojená, nebo se neprohledává, protože je pro vás její sekce vypnutá."
+      ]
+    },
+    "alertKinds": {
+      "title": "Co se objeví v Upozorněních",
+      "text": [
+        "Které z těchto položek uvidíte, závisí na vaší roli a na tom, čeho se účastníte."
+      ],
+      "terms": [
+        {
+          "term": "Konverzace",
+          "meaning": "Někdo vás zmíní, zveřejní oznámení, nebo vám někdo zavolá a vy hovor zmeškáte. Viz <calls>Hovory</calls>."
+        },
+        {
+          "term": "Pozvánky",
+          "meaning": "Jste pozváni do týmu. Stiskněte <strong>Přijmout</strong> na řádku."
+        },
+        {
+          "term": "Schválení",
+          "meaning": "Člověk nebo agent potřebuje váš souhlas."
+        },
+        {
+          "term": "Práce",
+          "meaning": "Práce je přiřazena vám, nastává termín připomínky úkolu, nebo se mění lístek, který sledujete."
+        },
+        {
+          "term": "Dokumenty",
+          "meaning": "Znalosti jsou pro vás zveřejněny, dokument je s vámi sdílen, nebo synchronizovaný soubor potřebuje vaše rozhodnutí."
+        },
+        {
+          "term": "Automatizace",
+          "meaning": "Naplánovaný úkol se zastaví, běh pracovního postupu selže, dávková úloha potřebuje pozornost, zdroj nástěnky přestane synchronizovat, nebo lístkový spouštěč potřebuje přístup ke stroji."
+        },
+        {
+          "term": "Počítače a programování",
+          "meaning": "Relace programování potřebuje vás nebo skončila, nebo synchronizace dokumentů či místní model na vašem počítači potřebuje pozornost."
+        },
+        {
+          "term": "Připojení",
+          "meaning": "Vaše e-mailový nebo kalendářový účet přestane fungovat, nebo kanál Klienti potřebuje pozornost."
+        },
+        {
+          "term": "Správa",
+          "meaning": "Rozpočty, fakturace týmu, automatický přístup do týmu, žádosti o telefonní čísla a obavy o někoho, koho dohlížíte. Určeno pro lidi, kteří za to odpovídají."
+        }
+      ],
+      "after": [
+        "Ztlumení konverzace zastaví její push oznámení, ne upozornění. Chcete-li vybrat, co dorazí na vaše zařízení, podívejte se na <kinds>o čem můžete být informováni</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Odešlete zpětnou vazbu",
+      "steps": [
+        "Otevřete nabídku svého účtu a zvolte <strong>Odeslat zpětnou vazbu</strong>. Otevře se stránka <strong>Zpětná vazba</strong>.",
+        "Stiskněte <strong>Odeslat zpětnou vazbu</strong>.",
+        "Vyplňte <strong>Název</strong> a <strong>Podrobnosti</strong>. Napište, co se stalo a co jste čekali.",
+        "Chcete-li přidat snímek obrazovky nebo jiný soubor, stiskněte <strong>Přiložit soubor</strong>.",
+        "Stiskněte <strong>Odeslat zpětnou vazbu</strong>."
+      ],
+      "text": [
+        "Zpětná vazba se zapisuje jako problém na GitHubu, který nese vaše jméno a e-mailovou adresu. Ve výchozím nastavení jde do veřejného repozitáře Nessie, takže do ní nepište nic soukromého. Přiložený soubor sám se tam nekopíruje, zkopíruje se jen jeho název."
+      ],
+      "after": [
+        "<strong>Vaše zpětná vazba</strong> vypisuje, co jste odeslali. U položky <strong>Odesláno na GitHub</strong> je odkaz <strong>Zobrazit problém</strong>. <strong>Zaznamenáno</strong> znamená, že Nessie zprávu uložil bez založení problému, a <strong>Odeslání selhalo</strong> znamená, že založení se nepovedlo, i když Nessie váš text uchoval."
+      ]
+    },
+    "strip": {
+      "title": "Zpráva nad aplikací",
+      "text": [
+        "Lidé, kteří provozují Nessie, mohou zobrazit krátkou zprávu v pásu nad aplikací. Pokud má odkaz, klikněte na pás a otevřete ho. Stiskněte × a zprávu na tomto zařízení skryjete. Nová verze zprávy se objeví znovu."
+      ]
+    },
+    "accounts": {
+      "title": "Používejte více účtů",
+      "steps": [
+        "Otevřete nabídku svého účtu.",
+        "Stiskněte <strong>+</strong> vedle svého jména (<strong>Přidat další účet</strong>) a přihlaste se.",
+        "Chcete-li změnit účet, otevřete nabídku znovu a vyberte ten druhý."
+      ],
+      "after": [
+        "Jedno zařízení drží až šest účtů. Chcete-li přidat další, musíte se nejdřív odhlásit z jednoho. Pokud jste přihlášeni k více účtům, položka odhlášení uvádí, který účet odhlásí."
+      ]
     }
   }
 }

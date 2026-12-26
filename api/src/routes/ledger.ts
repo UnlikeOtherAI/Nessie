@@ -170,6 +170,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
+    await ensureModelServicePricing(pricingDeps(), actorContext)
     const query = scalarQuery.parse(request.query)
     const summary = await getRunOutcomeUsageSummary(prisma, actorContext.tenant.organizationId, {
       from: query['from'],
@@ -220,6 +221,7 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
+    await ensureModelServicePricing(pricingDeps(), actorContext)
     const estimate = await getMonthlyEstimate(prisma, actorContext.tenant.organizationId)
     return createApiResponse(estimate)
   })

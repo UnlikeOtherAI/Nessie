@@ -127,5 +127,29 @@
     "after": [
       "Dawn iċ-ċaqliqiet jeħtieġu <strong>Aqra u ikteb</strong>. Meta xi ħadd jagħlaq kwistjoni f’GitHub, tidher f’<strong>Magħluqa</strong> irrispettivament minn kif ingħalqet jew jekk għadx għandha t-tikketta tal-progress."
     ]
+  },
+  "providers": {
+    "title": "Dak li kull fornitur jeħtieġ",
+    "text": [
+      "Liema buttuni tara taħt <strong>Account</strong> jiddependi fuq kif tqiegħed in-Nessie tiegħek. Jira u Trello jidhru biss meta d-dħul għalihom ikun issettjat."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Idħol, jew poġġi token personali tal-aċċess bl-iskopijiet elenkati taħt <before>Qabel ma tibda</before>. Taħt <strong>X’għandu jidħol</strong>, agħżel repożitorju jew proġett."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Idħol f’Jira. Taħt <strong>X’għandu jidħol</strong>, agħżel proġett; il-lista turi s-sit u ċ-ċavetta tal-proġett ħdejn kull isem."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Idħol f’Trello. Taħt <strong>X’għandu jidħol</strong>, agħżel wieħed mill-bords miftuħa tiegħek."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Poġġi <strong>Ċavetta personali tal-API</strong>, jew idħol fejn dan jiġi offrut. Oħloq iċ-ċavetta f’Linear taħt Settings → Security & access. Agħtiha Read biex tikkopja tim fuq bord, jew Read and Write jekk it-tqegħid ta’ karta hawn għandu jmexxi l-kwistjoni. Taħt <strong>X’għandu jidħol</strong>, agħżel tim."
+      }
+    ]
   }
 }

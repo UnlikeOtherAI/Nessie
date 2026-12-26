@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "为智能体提供工具",
-      "projection": "连接服务器并不会把它的工具交给任何人。安装实例时，Nessie 会对其进行探测，并将它所宣告的每个工具投射到工具注册表中，管理后台在 <code>/admin/advanced/tools</code> 中显示的正是该注册表——内置工具、MCP 工具、套件工具和电脑工具汇集在同一列表中，每个都附有其来源和状态。",
+      "projection": "连接服务器不会把它的工具交给任何人。安装实例时,Nessie 会探测它,并把它公布的每个工具投射到工具注册表中。所有者和管理员可以在 <strong>管理后台</strong>、<strong>高级</strong>、<strong>工具注册表</strong> 下看到它:内置工具、MCP 工具、捆绑工具和 Nessie Computer 工具都在同一列表中,每项都标明来源和状态。",
       "status": "被投射的工具有三种状态之一：<code>active</code>、<code>pending_review</code> 或 <code>disabled</code>。来自共享范围安装的工具会以 <code>pending_review</code> 状态到达，必须在该页面上获批准，智能体才能看到它们；来自你自己 <code>user</code> 范围安装的工具则会立即处于 active 状态，因为唯一会受到影响的人就是你。审阅是持续进行的，而不是一次性的仪式：如果之后的某次探测发现某工具的描述或架构发生了漂移，它会回到 <code>pending_review</code> 状态，并在有人查看该变更之前停止提供。",
       "whoMayCall": "随后，哪些智能体可以调用一个处于 active 状态的工具，由以下两种方式之一决定：",
       "callItems": [
@@ -71,7 +71,7 @@
         "否则，该工具默认对其范围内可触及的智能体开放，并且可以在该工具的详情面板中为各个智能体单独关闭。"
       ],
       "grants": "一项授权只能指定一个主体——一个角色或一个智能体，二者不能同时指定——并且拒绝优先于允许。对于 <code>user</code> 范围的连接，这个问题不会出现：该人员与之交谈的任何智能体都可以使用它，只有明确的关闭操作才能阻止其使用。",
-      "wrongPlace": "有一件事很容易在错误的地方查找：管理后台中的 <code>/settings/accounts</code> 是<em>已连接的账户</em>——Slack、邮箱、模型订阅，以及支撑外部看板的 Linear、Jira、GitHub 和 Trello 的 OAuth 链接。MCP 连接器位于 <code>/admin/apps</code>，它们所产生的工具则位于 <code>/admin/advanced/tools</code>。"
+      "wrongPlace": "连接器很容易被找错地方。你设置中的 <strong>已连接的账户</strong> 保存 Slack、邮箱、模型订阅,以及用于外部看板的 Linear、Jira、GitHub 和 Trello 登录信息。MCP 连接器位于 <strong>Apps</strong> 下,它们产生的工具在 <strong>工具注册表</strong> 中。"
     },
     "approvals": {
       "heading": "工具调用的审批闸门",
@@ -79,9 +79,8 @@
       "intro": "有两种不同的闸门，它们的配置方式各不相同。",
       "items": [
         "<strong>结构性闸门</strong>是某些内置工具的固有属性，无法配置。从智能体自己的邮箱或已连接邮箱发送邮件、发送 Gmail 草稿、断开邮件账户、创建、更改或取消日历事件，以及可能写入浏览器未登录网站的浏览器操作，都以这种方式进行门控。它们获得 24 小时的答复时间窗口，而不是通常的 30 分钟。",
-        "<strong>策略闸门</strong>来自针对 <code>tool</code>/<code>invoke</code> 组合的策略规则。允许某次调用的规则可以附带 <code>requiresApproval</code>；若没有经过验证的审批，评估会返回 <code>APPROVAL_REQUIRED</code>，而不会执行。规则采用拒绝优先的方式评估，并按范围排序。"
-      ],
-      "gap": "哪个管理后台界面负责为某工具编写 <code>requiresApproval</code> 策略规则，我们尚未能够确认。数据模型和执行机制都已到位，但无法确认编写此类规则的界面。"
+        "<strong>策略闸门</strong> 来自 <code>tool</code>/<code>invoke</code> 这一对上的策略规则。允许某次调用的规则可以带有 <code>requiresApproval</code>;如果没有经过验证的批准,评估会返回 <code>APPROVAL_REQUIRED</code>,而不会运行。规则先判断拒绝,并按范围排序。Nessie 中没有任何界面会写入此设置:平台运营者通过 API 添加这类规则。"
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "打开 <strong>Apps</strong>，选择 <strong>Verified by Nessie</strong>。在 <strong>Every app Nessie supports</strong> 中可以搜索 Nessie 连接的每一项服务；<strong>Load more</strong> 会显示列表的其余部分。<strong>Made by Nessie</strong> 表示由 Nessie 自己运行的应用，<strong>Built into Nessie</strong> 表示 Nessie 自带的连接器，<strong>Reviewed by Nessie</strong> 表示供应商自己的连接器：Nessie 已核实供应商公开发布了它以及登录方式，但尚未用真实账户试用。",
       "audience": "连接应用时，选择谁可以使用该账号。选择“自定义”可添加人员、项目或所有项目。之后可以在应用的“账号”选项卡中修改访问权限。",
       "accounts": "任意应用都可以保存所需数量的已连接账号，即使在同一受众范围内也是如此。连接时可输入可选的账号标签（例如“沙盒”或“正式”），或稍后通过“编辑受众”修改。对于 Odoo、Google Analytics、Stripe 和 Fermentea，每个账号在 <strong>Accounts</strong> 下还提供 <strong>Basic tools</strong> 和 <strong>Full toolset</strong> 开关：Basic 为代理提供日常工具，Full 则加入服务文档中列出的所有操作。",
-      "required": "每位成员都要为每个必连应用连接自己的账号。团队管理员可以要求整个团队连接某个应用，组织管理员还可以对整个组织或某个项目提出此要求。登录或刷新页面后，点击每个必连应用旁的“连接”。优先级数字较小的排在前面。"
+      "required": "每位成员为每个必需的应用连接一个个人账户。团队管理员可以为团队要求某个应用。组织管理员还可以为整个组织或某个项目要求它。登录时或刷新后,点击每个必需应用旁的连接。优先级数字越小,显示越靠前。各成员需要连接什么、在哪里连接,见 <connections>连接</connections>。"
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google：Gmail、Calendar、Drive、Docs、Sheets 和 Slides",
       "purpose": "连接您的 Google 账号后，与您对话的智能体就能使用您的 Gmail、Google Calendar、Meet、联系人、Drive、Docs、Sheets 和 Slides。每项权限都由您选择，智能体只会在您自己的对话中使用您的账号。",
       "where": "在设置中选择 <strong>Google</strong>。在 <strong>Apps</strong> 中，Gmail、Google Drive、Google Docs、Google Sheets 和 Google Slides 也会带您到那里：选择 <strong>Connect</strong>，然后选择 <strong>Manage Google services</strong>。",
-      "before": "请使用您自己的 Google 账号。在 Google Workspace 组织中，由管理员决定可以授予哪些权限。",
-      "steps": [
-        "在 <strong>Permissions</strong> 下，开启允许智能体执行的操作，例如 <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong> 或 <strong>Add and change rows in your Google Sheets</strong>。",
-        "选择 <strong>Grant selected permissions</strong>，或选择 <strong>Grant all permissions</strong> 授予列表中的全部权限。",
-        "在 Google 的同意页面上批准这些权限。您会回到 Nessie，您的账号会显示在列表中。",
-        "以后要添加权限，请打开账号并选择旁边的 <strong>Grant</strong>。要在不断开连接的情况下停用某项权限，请选择 <strong>Block</strong>。"
-      ],
-      "goodToKnow": "智能体以您的身份工作，只能看到您的 Google 账号能打开的内容。智能体在创建 Google 文档、向其中添加文字或更改 Google 表格之前，Nessie 会向您显示确切的文字或每个单元格，并等待您的批准。智能体不会更改、移动、共享或删除 Drive 中的文件。如果智能体需要您尚未授予的权限，它会在您与个人助理的对话中放置一个前往 Google 设置的按钮。 标为 <strong>Not available yet</strong> 的权限尚未在您的 Nessie 安装中开启；由负责运行它的人启用即可。"
+      "more": "你自己授予每项权限,代理在写入 Google 文档或表格之前,Nessie 都会先询问你。代理不会更改、移动、共享或删除云端硬盘中的文件。关于步骤、权限以及缺少权限时该怎么办,请阅读 <google>Google Workspace</google>。"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "两种连接方式",
-      "browser": "能够打开浏览器的应用——ChatGPT、Claude、Claude Code、Codex——使用 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、位于 <code>POST /mcp/oauth/register</code> 的动态客户端注册、刷新令牌以及资源指示符。应用会将用户引导至 <code>/settings/security</code>，用户在那里选择它可以执行的操作，以及它可以触及他们的哪些团队，然后浏览器携带一个代码返回应用。其访问令牌有效期为一小时，每个刷新令牌只能使用一次；连接会一直有效，直到被撤销或连续 90 天未使用。",
+      "browser": "能打开浏览器的应用(ChatGPT、Claude、Claude Code、Codex)使用 MCP 授权配置:OAuth 2.1 加 PKCE(S256)、在 <code>POST /mcp/oauth/register</code> 进行动态客户端注册、刷新令牌和资源指示符。应用会把用户带到其 <strong>安全</strong> 设置页面,用户选择它可以做什么以及它能访问其中哪些团队,然后浏览器带着代码返回应用。访问令牌有效期为一小时,每个刷新令牌只能使用一次;连接会一直保持,直到被撤销或九十天未使用。",
       "device": "命令行智能体无法控制浏览器，也无法托管回调 URL，因此它改用设备授权授予（RFC 8628）进行配对。",
       "steps": [
         "智能体携带 <code>clientName</code> 和它所需的 <code>scopes</code> 调用 <code>POST /mcp/auth/device</code>。它会返回一个 <code>device_code</code>、一个简短的 <code>user_code</code>、一个 <code>verification_uri</code>，以及一个在查询参数中已包含代码的 <code>verification_uri_complete</code>，此外还有轮询的 <code>interval</code> 和 <code>expires_in</code>。智能体会打印该 URI。",
-        "人员在登录状态下打开该 URI，即 <code>/settings/security</code>。他们会看到是哪个智能体在请求、它将以谁的账户工作、有效期至何时，以及它将能够执行的确切操作——并选择<strong>允许</strong>或<strong>不允许</strong>。",
+        "用户在登录状态下,于其 <strong>安全</strong> 设置中打开该 URI。他们会看到是哪个代理在请求、它将以谁的账户工作、有效期到何时,以及它确切能做什么,然后选择 <strong>Allow</strong> 或 <strong>不允许</strong>。",
         "智能体携带 <code>deviceCode</code> 轮询 <code>POST /mcp/auth/token</code>，并遵循 <code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code> 和 <code>access_denied</code>。成功后，它会收到 <code>{ access_token, token_type, scope, expires_at }</code>。以 <code>\"refresh\": true</code> 启动的智能体还会收到 <code>refresh_token</code> 和 <code>expires_in</code>，通过同一路由刷新，并在被使用期间保持连接。"
       ],
-      "humanStep": "默认选中所有请求的权限。取消勾选后可以逐项选择，也可以先全选，再取消不想授予的权限。切换到逐项选择时，起初没有选中任何权限。无论哪种方式，都存在一个人工步骤，因为该凭据继承了某人的权限，因此必须由某人选择将其出借。这里没有任何东西能凭空产生访问权限。整个组织也可以在 <code>/admin/security?tab=programs</code> 中关闭连接功能，而该设置会在有人允许连接时进行检查，而非在智能体发起连接时检查。"
+      "humanStep": "如果应用不要求批准类权限,则勾选 <strong>所有请求的权限</strong>。取消勾选即可逐项选择,初始列表为空。如果应用还要求批准类权限,则不显示该复选框:每项权限都会列出,批准类权限未勾选,其他权限已勾选。<strong>全选</strong> 和 <strong>全部清除</strong> 会更改除批准类以外的所有权限。两种情况下都需要人工操作,因为凭证会继承用户的权限,所以必须由用户选择授予。这里不会凭空授予任何访问权限。也可以在 <strong>Admin › Security › Nessie MCP</strong> 下为整个组织关闭连接功能,该设置在有人允许连接时检查,而不是在代理开始连接时检查。"
     },
     "discovery": {
       "heading": "发现",
@@ -397,7 +389,7 @@
         "agentsRead": "你可以看到的智能体、每个智能体的设置方式，以及它把工作交给哪些子智能体",
         "agentsWrite": "创建和管理智能体，包括技能、子智能体、渠道、触发器和工具。编辑你当前有权修改的智能体的 <code>AGENTS.md</code> 和 <code>personality.md</code>。发布需要审批。",
         "calendarRead": "你团队的日历（每人各自允许显示的内容）、大家共同有空的时间，以及你自己的工作时间和休假",
-        "calendarWrite": "更改可用性和可见性，安排邀请外部来宾的会议，以及创建、编辑或删除保存在 Nessie 中的日历和日程。",
+        "calendarWrite": "更改可用性和可见性，安排邀请外部来宾的会议，创建、编辑或删除保存在 Nessie 中的日历和日程，并为相关人员规划班次和出行。",
         "codingSessionsRead": "读取已连接计算机上的编码会话和获准访问的文件，查看开发模型偏好，并读取基于追踪的工程复盘摘要。",
         "codingSessionsExecute": "启动和控制编码工作，在允许的情况下更新开发模型偏好，请求保留导入内容并撤销导入授权。编码工作可能修改文件或运行命令。读取历史记录需要单独的权限。",
         "financeRead": "在你的权限范围内读取所选团队的财务记录、报表和货币换算预览。客户详情还需要“读取客户”权限。预览银行 CSV 文件、查找匹配的收据并下载已保存的报表。",
@@ -406,7 +398,9 @@
         "mailWrite": "整理这些邮箱中的邮件、起草，以及对邮件执行操作",
         "mailSend": "无需每次询问即可从这些邮箱发送。每封邮件可在 15 秒内撤销",
         "channelsRead": "您的未读摘要、讨论串、频道和私信",
-        "channelsWrite": "将对话标为已读，并以您的身份发布消息"
+        "channelsWrite": "将对话标为已读，并以您的身份发布消息",
+        "approvalsRead": "团队中等待你决定的请求",
+        "approvalsWrite": "代你批准或拒绝这些请求"
       },
       "missingScope": "缺少所需范围的调用，会以工具结果的形式返回，并指明应当请求哪个范围，而不会作为传输错误返回，因此模型可以报告有用的信息，而不是反复撞上同一堵墙。",
       "trackers": "外部跟踪工具没有单独的工具系列。无论看板上的任务源自 Nessie 还是镜像自 Linear、Jira、GitHub 或 Trello，它都是一块看板，因此同一套工具可以覆盖两者，且每个任务都会说明其来源。真正的区别在于写入：从只读来源镜像而来的看板会以文字拒绝写入，告知智能体工单由另一个系统所有，且重试无济于事。"
@@ -436,6 +430,186 @@
         "新闻通讯报告为只读。请在投递前确认新的受众。",
         "批准在 Nessie 中发布文档。财务操作（如记账、签核报表以及开具或发送发票）仍需要由人来完成。"
       ]
+    },
+    "sections": {
+      "heading": "工具领域和分区",
+      "intro": "Nessie 把 MCP 工具分为多个领域,每个领域再分为若干分区,因此应用只加载它所需的内容。应用先列出分区,读取其中一个,然后运行其中的工具。运行工具需要下方的权限、所在团队中对应的 Nessie 部分(如有指明),以及你对该记录的访问权限。",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> 列出领域、分区、较长工作的指南以及尚未授予的权限。它也可以搜索。",
+        "<code>nessie_tool_section_get</code> 读取一个分区的指南和工具名称,或读取指定工具的输入格式。",
+        "<code>nessie_skill_get</code> 读取分区指南或较长工作的指南,以及其中提到的工具的格式。",
+        "<code>nessie_tool_run_read</code>、<code>nessie_tool_run_write</code> 和 <code>nessie_tool_run_delete</code> 运行工具,具体取决于该工具是读取、更改还是删除。",
+        "<code>nessie_team_list</code> 列出已连接的团队,<code>nessie_team_target</code> 给出其中一个团队的地址。"
+      ],
+      "columns": {
+        "section": "分区",
+        "covers": "涵盖范围",
+        "read": "读取",
+        "change": "更改",
+        "needs": "需要的团队部分"
+      },
+      "none": "无",
+      "areas": {
+        "projects": "项目",
+        "clients": "客户",
+        "admin": "管理",
+        "computers": "电脑",
+        "finance": "财务"
+      },
+      "rows": {
+        "projects": {
+          "title": "项目与工单",
+          "covers": "项目、看板、工单、清单、评估、标签、类型、依赖关系、质量就绪度和工程修正。"
+        },
+        "documents": {
+          "title": "文档",
+          "covers": "知识空间、文档、文件、线框图、公开链接共享和发布请求。"
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "表格、区域、公式、单元格搜索、行、列和格式。"
+        },
+        "tables": {
+          "title": "表格",
+          "covers": "团队表格:行、列、已保存的视图,以及 CSV 或 Excel 的导入和导出。仅在启用团队数据库时显示。"
+        },
+        "mail": {
+          "title": "邮件",
+          "covers": "已连接的邮箱:搜索、阅读、整理、起草、发送(可撤销),以及将邮件归档到 Nessie。"
+        },
+        "channelsInbox": {
+          "title": "频道收件箱",
+          "covers": "未读消息、聊天室、私信、话题和搜索;标记为已读并回复。"
+        },
+        "calendar": {
+          "title": "日历",
+          "covers": "谁忙碌、离开或空闲,你的工作时间和休假,会议、班次和 Nessie 日历。"
+        },
+        "clientsInbox": {
+          "title": "客户:收件箱",
+          "covers": "通过电子邮件、短信、Facebook、Instagram 和聊天进行的客户对话:回复、翻译并设置销售阶段。"
+        },
+        "clientsOutbox": {
+          "title": "客户:发件箱",
+          "covers": "审阅、编辑、排程并发送准备好的电子邮件和短信。含有尚未共享文档或来自私人邮箱的电子邮件,由人工发送。"
+        },
+        "clientsSignatures": {
+          "title": "客户:电子邮件签名",
+          "covers": "公司签名、其字段、成员的值以及邮箱默认设置。"
+        },
+        "clientsContacts": {
+          "title": "客户:联系人",
+          "covers": "客户、联系人列表、身份关联和重复合并。"
+        },
+        "clientsCrm": {
+          "title": "客户:CRM",
+          "covers": "CRM 记录、字段、关系、日志、档案、决策和建议。"
+        },
+        "clientsImports": {
+          "title": "客户:导入",
+          "covers": "导入来源,以及联系人导入的暂存、映射和运行。"
+        },
+        "clientsFollowups": {
+          "title": "客户:跟进",
+          "covers": "针对客户的跟进任务。"
+        },
+        "clientsOutreach": {
+          "title": "客户:外展",
+          "covers": "外展批次和可复用的消息模板,包括发送和取消。"
+        },
+        "clientsNewsletters": {
+          "title": "客户:电子报",
+          "covers": "设计、发送和排程电子报,以及其受众、素材和设置。"
+        },
+        "clientsForms": {
+          "title": "客户:表单",
+          "covers": "电子报订阅表单、网站联系表单、注册和提交内容。"
+        },
+        "clientsChannels": {
+          "title": "客户:频道",
+          "covers": "客户电子邮件账户、Facebook 和 Instagram、网站聊天、访问权限、代理和服务。"
+        },
+        "clientsPhone": {
+          "title": "客户:电话",
+          "covers": "申请和购买号码、谁接听这些号码、拨打和转接电话。"
+        },
+        "financeCash": {
+          "title": "财务:现金和收据",
+          "covers": "现金流动、收据、银行对账单和类别。"
+        },
+        "financeBilling": {
+          "title": "财务:账单与开票",
+          "covers": "财务客户、发票、贷项、PDF、结算和争议。部分细节还需要看板、客户或邮件的读取权限。"
+        },
+        "financePayables": {
+          "title": "财务:供应商账单",
+          "covers": "供应商账单及对其提出的更改建议。"
+        },
+        "financeLedger": {
+          "title": "财务:总账与账簿",
+          "covers": "总账事件和报表,以及拟议的分录和结账。"
+        },
+        "financeReports": {
+          "title": "财务:报表与外汇",
+          "covers": "现金报表、导出、应收账款计划、报表设置和汇率。"
+        },
+        "approvals": {
+          "title": "审批",
+          "covers": "等待决定的请求,包括文档发布和代理指令草稿。代理草稿还需要 <code>agents_write</code>。"
+        },
+        "agents": {
+          "title": "智能体",
+          "covers": "代理及其设置、访问权限、计算机、技能、记忆、聊天室、触发器、子代理和模板。"
+        },
+        "builds": {
+          "title": "开发:构建",
+          "covers": "构建工作节点的容量、队列延迟和构建进度。"
+        },
+        "codingSessions": {
+          "title": "编程会话",
+          "covers": "已连接计算机上的编程会话,包括启动和整理这些会话、模型偏好和回溯追踪。"
+        },
+        "website": {
+          "title": "网站",
+          "covers": "团队已注册网站上的托管浏览器。"
+        },
+        "team": {
+          "title": "团队",
+          "covers": "更换团队头像。无需范围,只需在批准屏幕上勾选 <strong>替换团队头像</strong>。"
+        }
+      },
+      "filing": "有些更改会涉及另一个领域,也需要该权限:将邮件归档到看板、文档空间或财务中,以及从客户对话中创建工单。",
+      "teamAddress": "只应在一个团队内工作的程序可以使用该团队自己的地址:同一主机上的 <code>/mcp/teams/</code> 后接团队 ID。<code>nessie_team_target</code> 会返回该地址,在此使用其他团队的 ID 会被拒绝。该团队必须是连接被授予访问权的团队之一。",
+      "chatgpt": "<code>/mcp/chatgpt</code> 为 Nessie ChatGPT 应用提供较短的目录。所有这些地址都只接受 <code>POST</code>。"
     }
+  },
+  "agentRequest": {
+    "title": "连接代理请求的应用",
+    "text": [
+      "当你正在交谈的代理需要某个应用时,它可以在对话中放置一张 <strong>连接应用</strong> 卡片。"
+    ],
+    "steps": [
+      "检查是哪个代理在请求,以及卡片说明它将使用什么。然后选择写着 <strong>连接</strong> 的按钮和该应用的名称。",
+      "完成服务提供方的登录。如果浏览器阻止了窗口,请选择 <strong>Open sign-in ↗</strong>。如果应用需要密钥,请输入密钥并选择 <strong>保存并验证密钥</strong>。",
+      "如果卡片显示 <strong>选择要连接的内容</strong>,请选择代理应在哪个组织中工作。"
+    ],
+    "after": [
+      "此连接仅供你自己使用,只有提出请求的人可以使用该卡片。请求三十分钟后失效。请让代理再次提出请求以获得新卡片。显示 <strong>无法连接</strong> 的卡片会提供 <strong>Try again</strong>。"
+    ]
+  },
+  "customApp": {
+    "title": "添加不在商店中的应用",
+    "text": [
+      "如果服务提供方给了你一个远程 MCP 服务器的地址,你可以自行添加。"
+    ],
+    "steps": [
+      "打开 <strong>Apps</strong>,选择 <strong>添加自定义应用</strong>。",
+      "把安全地址粘贴到 <strong>应用地址</strong> 中,如果愿意可以在 <strong>名称</strong> 中填写名字,然后选择 <strong>添加应用</strong>。",
+      "Nessie 会检查应用的连接方式,并在创建账户前显示登录详情。",
+      "选择 <strong>Connect for you</strong>,或选择 <strong>为项目或频道连接</strong> 以便为共享受众进行设置,然后完成登录。"
+    ],
+    "after": [
+      "只添加你信任的服务提供方的地址:你交给该应用的代理可能会向它发送信息。在共享连接上,新功能在组织所有者或管理员通过应用的 <strong>管理</strong> 标签页中的 <strong>审核新功能</strong> 审核之前,无法使用。"
+    ]
   }
 }

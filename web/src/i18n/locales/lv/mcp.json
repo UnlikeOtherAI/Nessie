@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Aģenta rīka piešķiršana",
-      "projection": "Servera savienošana nenodod tā rīkus nevienam. Kad instance ir uzstādīta, Nessie to pārbauda un projicē katru rīku, ko tā piedāvā, rīku reģistrā — to administrācija rāda adresē <code>/admin/advanced/tools</code>: iebūvētie rīki, MCP rīki, komplekta rīki un datora rīki vienā sarakstā, katrs ar savu avotu un statusu.",
+      "projection": "Servera pieslēgšana neatdod tā rīkus nevienam. Kad instance ir uzstādīta, Nessie to pārbauda un katru rīku, ko tā piedāvā, ieraksta rīku reģistrā. Īpašnieki un administratori to redz sadaļā <strong>Admin</strong>, <strong>Papildu</strong>, <strong>Rīku reģistrs</strong>: iebūvētie rīki, MCP rīki, paketes rīki un datora rīki vienā sarakstā, katrs ar savu avotu un statusu.",
       "status": "Projicētajam rīkam ir viens no trim statusiem: <code>active</code>, <code>pending_review</code> vai <code>disabled</code>. Rīki no koplietotas darbības jomas uzstādīšanas nonāk kā <code>pending_review</code> un tie jāapstiprina šajā lapā, pirms aģents tos redz; rīki no jūsu pašu <code>user</code> darbības jomas uzstādīšanas ir aktīvi uzreiz, jo vienīgā persona, kas tiem pakļauta, esat jūs. Pārskatīšana ir atkārtota, nevis vienreizējs ceremoniāls solis: ja vēlāka pārbaude atklāj, ka rīka apraksts vai shēma ir mainījusies, tas atgriežas <code>pending_review</code> un tiek piedāvāts vairs, kamēr kāds neapskata izmaiņu.",
       "whoMayCall": "Kuri aģenti pēc tam drīkst izsaukt aktīvu rīku, izlemj divos veidos:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Citādi rīks pēc noklusējuma ir ieslēgts aģentiem, kas sasniedzami tā darbības jomā, un atsevišķi aģenti tiek izslēgti rīka detalizētajā panelī."
       ],
       "grants": "Piešķīrums nosauc tieši vienu pilnvarotāju — lomu vai aģentu, nekad abus —, un liegums uzvar atļauju. <code>user</code> darbības jomas savienojumam jautājums nerodas: jebkurš aģents, ar ko šī persona runā, to var izmantot, un vienīgā lieta, kas to aiztur, ir skaidrs izslēgums.",
-      "wrongPlace": "Viena lieta, ko viegli meklēt nepareizā vietā: <code>/settings/accounts</code> administrācijā ir <em>savienotie konti</em> — Slack, pasti, MI plānu abonementi un OAuth saites uz Linear, Jira, GitHub un Trello, kas balsta ārējos dēļus. MCP savienotāji atrodas <code>/admin/apps</code>, un rīki, ko tie rada, atrodas <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Savienotājus bieži meklē nepareizā vietā. <strong>Savienotie konti</strong> iestatījumos ir Slack, pastkastes, modeļu abonementi un pierakstīšanās Linear, Jira, GitHub un Trello, kas nodrošina ārējās tāfeles. MCP savienotāji atrodas sadaļā <strong>Apps</strong>, bet to radītie rīki ir sadaļā <strong>Rīku reģistrs</strong>."
     },
     "approvals": {
       "heading": "Apstiprinājuma vārti rīku izsaukumos",
@@ -79,9 +79,8 @@
       "intro": "Ir divi atšķirīgi vārti, un tie ir konfigurēti atšķirīgi.",
       "items": [
         "<strong>Struktūras vārti</strong> ir dažu iebūvētu rīku īpašība un nav konfigurējami. Sūtīšana no aģenta pastkastes vai no savienotas, Gmail melnraksta sūtīšana, kontu atvienošana, kalendāra notikuma izveide, mainīšana vai atcelšana, un pārlūkprogrammas darbība, kas rakstītu vietnē, kurā pārlūkprogramma nav pieteikta, ir visi vārtoti šādi. Tiem ir 24 stundu logs, lai uz tiem atbildētu, nevis parastās 30 minūtes.",
-        "<strong>Politikas vārti</strong> nāk no politikas noteikumiem pārī <code>tool</code>/<code>invoke</code>. Noteikums, kas atļauj izsaukumu, var saturēt <code>requiresApproval</code>, un bez pārbaudīta apstiprinājuma novērtējums atgriež <code>APPROVAL_REQUIRED</code>, nevis izpildās. Noteikumus novērtē vispirms liegumi un kārto pēc darbības jomas."
-      ],
-      "gap": "Kura administrācijas ekrāns raksta <code>requiresApproval</code> politikas noteikumu rīkam — datu modelis un piespiešana abi ir vietā, bet mēs nevarējām apstiprināt ekrānu, kas šādu noteikumu raksta."
+        "<strong>Politikas vārti</strong> nāk no politikas noteikumiem pārim <code>tool</code>/<code>invoke</code>. Noteikums, kas atļauj izsaukumu, var saturēt <code>requiresApproval</code>, un bez derīga apstiprinājuma vērtējums atgriež <code>APPROVAL_REQUIRED</code>, nevis izpildās. Noteikumi tiek vērtēti vispirms liegumi un kārtoti pēc darbības jomas. Nevienā Nessie ekrānā šo iestatījumu neraksta; platformas operators šādu noteikumu pievieno caur API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu.",
       "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē.",
       "accounts": "Jebkura lietotne var uzturēt tik daudz pievienotu kontu, cik nepieciešams, pat vienas auditorijas ietvaros. Pievienojot ievadiet neobligātu konta nosaukumu — piemēram, Tests vai Ražošana — vai mainiet to vēlāk sadaļā Rediģēt auditoriju. Odoo, Google Analytics, Stripe un Fermentea gadījumā katram kontam sadaļā <strong>Accounts</strong> ir arī pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
-      "required": "Katrs dalībnieks katrai obligātajai lietotnei pievieno savu kontu. Komandas administratori var noteikt lietotni par obligātu komandai, bet organizācijas administratori arī visai organizācijai vai projektam. Pēc pierakstīšanās vai lapas atsvaidzināšanas pie katras obligātās lietotnes izvēlieties Savienot. Vispirms parādās mazākie prioritātes skaitļi."
+      "required": "Katrs dalībnieks pievieno savu personīgo kontu katrai obligātajai lietotnei. Komandu administratori var prasīt lietotni komandai. Organizāciju administratori to var prasīt arī organizācijai vai projektam. Pierakstoties vai pēc atjaunošanas izvēlieties Savienot blakus katrai obligātajai lietotnei. Zemākie prioritātes numuri parādās pirmie. Skatiet <connections>Savienojumi</connections> par to, ko katrs cilvēks savieno un kur."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets un Slides",
       "purpose": "Pievienojiet savu Google kontu, lai aģenti, ar kuriem runājat, varētu strādāt ar jūsu Gmail, Google Calendar, Meet, kontaktpersonām, Drive, Docs, Sheets un Slides. Katru atļauju izvēlaties jūs, un aģenti jūsu kontu izmanto tikai jūsu pašu sarunās.",
       "where": "Iestatījumos izvēlieties <strong>Google</strong>. Sadaļā <strong>Apps</strong> uz turieni ved arī Gmail, Google Drive, Google Docs, Google Sheets un Google Slides: izvēlieties <strong>Connect</strong> un pēc tam <strong>Manage Google services</strong>.",
-      "before": "Izmantojiet savu Google kontu. Google Workspace organizācijā administrators nosaka, kādas atļaujas drīkst piešķirt.",
-      "steps": [
-        "Sadaļā <strong>Permissions</strong> ieslēdziet, ko aģenti drīkst darīt, piemēram, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vai <strong>Add and change rows in your Google Sheets</strong>.",
-        "Izvēlieties <strong>Grant selected permissions</strong> vai <strong>Grant all permissions</strong> visam sarakstam.",
-        "Apstipriniet atļaujas Google piekrišanas ekrānā. Jūs atgriežaties Nessie, kur ir redzams jūsu konts.",
-        "Lai vēlāk pievienotu atļauju, atveriet kontu un blakus tai izvēlieties <strong>Grant</strong>. Lai apturētu kādu, neatvienojot kontu, izvēlieties <strong>Block</strong>."
-      ],
-      "goodToKnow": "Aģenti darbojas jūsu vārdā un redz tikai to, ko var atvērt jūsu Google konts. Pirms aģents izveido Google dokumentu, pievieno tam tekstu vai maina Google izklājlapu, Nessie parāda precīzo tekstu vai katru šūnu un gaida jūsu apstiprinājumu. Aģenti nemaina, nepārvieto, nekopīgo un nedzēš failus Drive. Ja aģentam vajag atļauju, ko neesat piešķīris, tas ieliek pogu uz jūsu Google iestatījumiem jūsu sarunā ar personīgo asistentu. Atļauja ar atzīmi <strong>Not available yet</strong> jūsu Nessie instalācijā vēl nav ieslēgta; to var ieslēgt tas, kurš instalāciju uztur."
+      "more": "Katru atļauju piešķirat paši, un Nessie jautā, pirms aģents raksta Google dokumentā vai tabulā. Aģenti nemaina, nepārvieto, nekopē un neizdzēš failus Drive. Soļus, atļaujas un to, ko darīt, ja kāda trūkst, lasiet sadaļā <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Divi veidi, kā savienoties",
-      "browser": "Lietotne, kas var atvērt pārlūkprogrammu — ChatGPT, Claude, Claude Code, Codex —, izmanto MCP autorizācijas profilu: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju adresē <code>POST /mcp/oauth/register</code>, atjaunošanas marķierus un resursu indikatorus. Lietotne nosūta personu uz <code>/settings/security</code>, tā izvēlas, ko tā drīkst darīt un kurām no savām komandām tā sasniedz, un pārlūkprogramma atgriežas lietotnē ar kodu. Tās piekļuves marķieris ilgst stundu, un katrs atjaunošanas marķieris darbojas tikai vienreiz; savienojums ilgst, līdz to atsauc vai 90 dienas neizmanto.",
+      "browser": "Lietotne, kas var atvērt pārlūkprogrammu (ChatGPT, Claude, Claude Code, Codex), izmanto MCP autorizācijas profilu: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju adresē <code>POST /mcp/oauth/register</code>, atjaunošanas pilnvaras un resursu norādes. Lietotne nosūta personu uz tās <strong>Drošība</strong> iestatījumiem; persona izvēlas, ko tā drīkst darīt un kurām savām komandām tā piekļūst, un pārlūks ar kodu atgriežas lietotnē. Piekļuves pilnvara darbojas stundu, un katra atjaunošanas pilnvara darbojas tikai vienreiz; savienojums paliek spēkā līdz tā atsaukšanai vai līdz 90 dienām bez lietošanas.",
       "device": "Komandrindas aģents nekontrolē pārlūkprogrammu un nevar mitināt atzvanīšanas URL, tāpēc tas tā vietā savienojas ar ierīces autorizācijas piešķiršanu (RFC 8628).",
       "steps": [
         "Aģents izsauc <code>POST /mcp/auth/device</code> ar <code>clientName</code> un <code>scopes</code>, ko tas vēlas. Tas saņem atpakaļ <code>device_code</code>, īsu <code>user_code</code>, <code>verification_uri</code> un <code>verification_uri_complete</code> ar kodu jau vaicājumā, kā arī aptaujas <code>interval</code> un <code>expires_in</code>. Tas izdrukā URI.",
-        "Persona atver šo URI, pieteikusies, adresē <code>/settings/security</code>. Viņa redz, kurš aģents jautā, kura konta vārdā tas strādātu, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
+        "Persona, pierakstījusies, atver šo URI savos <strong>Drošība</strong> iestatījumos. Tur redzams, kurš aģents jautā, kura konta vārdā tas strādātu, līdz kuram laikam un tieši ko tas varētu darīt. Persona izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
         "Aģents aptaujā <code>POST /mcp/auth/token</code> ar <code>deviceCode</code>, ievērojot <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> un <code>access_denied</code>. Veiksmes gadījumā tas saņem <code>{ access_token, token_type, scope, expires_at }</code>. Aģents, kas sācis ar <code>\"refresh\": true</code>, saņem arī <code>refresh_token</code> un <code>expires_in</code>, atjauno pa to pašu maršrutu un saglabā savienojumu, kamēr to izmanto."
       ],
-      "humanStep": "Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Izvēloties atļaujas pa vienai, sākumā nav atzīmēta neviena. Abos gadījumos ir cilvēka solis, jo akreditācija manto personas tiesības, tāpēc personai jāizvēlas tās aizdot. Nekas šeit neveido piekļuvi no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
+      "humanStep": "Ja lietotne nepieprasa apstiprināšanas atļaujas, ir atzīmēta <strong>Visas pieprasītās atļaujas</strong>. Noņemiet atzīmi, lai izvēlētos atļaujas pa vienai, sākot no tukša saraksta. Ja lietotne pieprasa arī apstiprināšanas atļaujas, šī izvēles rūtiņa nav redzama: katra atļauja ir uzskaitīta, apstiprināšanas atļaujas nav atzīmētas, pārējās ir atzīmētas. <strong>Atzīmēt visu</strong> un <strong>Notīrīt visu</strong> maina visas atļaujas, izņemot apstiprināšanas. Abos gadījumos ir vajadzīgs cilvēka solis, jo pilnvara manto personas tiesības, tāpēc personai jāizvēlas tās nodot. Šeit nekas nerodas no nekā. Savienošanu visai organizācijai var arī izslēgt sadaļā <strong>Admin › Security › Nessie MCP</strong>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
     },
     "discovery": {
       "heading": "Atklāšana",
@@ -397,7 +389,7 @@
         "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
         "agentsWrite": "Izveidot un pārvaldīt aģentus, tostarp iemaņas, apakšagentus, kanālus, trigerus un rīkus. Rediģēt <code>AGENTS.md</code> un <code>personality.md</code> tiem aģentiem, kurus pašlaik drīkstat rediģēt. Publicēšanai ir nepieciešama apstiprināšana.",
         "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
-        "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, kā arī izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus.",
+        "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus, kā arī ieplānot maiņas un braucienus cilvēkiem, kuri tajās iesaistīti.",
         "codingSessionsRead": "Lasīt kodēšanas sarunas un atļautās datnes savienotajos datoros, skatīt Dev modeļu preferences un lasīt ierakstos balstītu inženierijas retrospektīvu kopsavilkumus.",
         "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, atjaunināt Dev modeļu preferences, kur tas ir atļauts, pieprasīt saglabātos importus un atsaukt importu piešķīrumus. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
         "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus. Priekšskatīt bankas CSV datnes, atrast atbilstošās kvītis un lejupielādēt saglabātās atskaites.",
@@ -406,7 +398,9 @@
         "mailWrite": "Pasta kārtošana šajās pastkastēs, melnraksti un darbības ar vēstuli",
         "mailSend": "Sūtīšana no šīm pastkastēm, neprasot katru reizi. Katru vēstuli var atsaukt 15 sekundes",
         "channelsRead": "Nelasītā kopsavilkums, pavedieni, kanāli un tiešās ziņas",
-        "channelsWrite": "Sarunu atzīmēšana kā lasītas un ziņu publicēšana jūsu vārdā"
+        "channelsWrite": "Sarunu atzīmēšana kā lasītas un ziņu publicēšana jūsu vārdā",
+        "approvalsRead": "Pieprasījumi, kas komandā gaida jūsu lēmumu",
+        "approvalsWrite": "Šo pieprasījumu apstiprināšana vai noraidīšana jūsu vārdā"
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
@@ -436,6 +430,186 @@
         "Ziņošanas vēstules ir tikai lasāmas. Pirms piegādes atrisiniet jauno auditoriju.",
         "Apstiprināt dokumentu publicēšanu Nessie. Finanšu darbības, piemēram, naudas reģistrēšana, apstiprinājumu parakstīšana un rēķinu izsniegšana vai nosūtīšana, joprojām prasa personu."
       ]
+    },
+    "sections": {
+      "heading": "Rīku domēni un sadaļas",
+      "intro": "Nessie sagrupē savus MCP rīkus domēnos, un katru domēnu sadala sadaļās, lai lietotne ielādētu tikai to, kas tai vajadzīgs. Lietotne uzskaita sadaļas, izlasa vienu un izpilda rīku no tās. Rīka palaišanai vajadzīga zemāk minētā atļauja, attiecīgā Nessie daļa tajā komandā, ja tā ir nosaukta, un jūsu pašu piekļuve ierakstam.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> uzskaita domēnus, sadaļas, norādījumus ilgākiem darbiem un atļaujas, kas vēl nav piešķirtas. Tas var arī meklēt.",
+        "<code>nessie_tool_section_get</code> nolasa vienas sadaļas norādījumus un rīku nosaukumus vai nosaukto rīku ievades formātus.",
+        "<code>nessie_skill_get</code> nolasa sadaļas norādījumus vai norādījumus ilgākam darbam kopā ar tajos minēto rīku formātiem.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> un <code>nessie_tool_run_delete</code> palaiž rīku atkarībā no tā, vai tas lasa, maina vai dzēš.",
+        "<code>nessie_team_list</code> uzskaita pieslēgtās komandas, un <code>nessie_team_target</code> dod adresi vienai no tām."
+      ],
+      "columns": {
+        "section": "Sadaļa",
+        "covers": "Ko tā aptver",
+        "read": "Lasīšanai",
+        "change": "Mainīšanai",
+        "needs": "Nepieciešamā komandas daļa"
+      },
+      "none": "Nav",
+      "areas": {
+        "projects": "Projekti",
+        "clients": "Klienti",
+        "admin": "Administrācija",
+        "computers": "Datori",
+        "finance": "Finanses"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projekti un uzdevumi",
+          "covers": "Projekti, tāfeles, uzdevumi, kontrolsaraksti, novērtējumi, etiķetes, tipi, atkarības, kvalitātes gatavība un inženieru labojumi."
+        },
+        "documents": {
+          "title": "Dokumenti",
+          "covers": "Zināšanu telpas, dokumenti, faili, maketi, publisku saišu kopīgošana un publicēšanas pieprasījumi."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Spreadsheet lapas, diapazoni, formulas, šūnu meklēšana, rindas, kolonnas un formatējums."
+        },
+        "tables": {
+          "title": "Tabulas",
+          "covers": "Komandas tabulas: rindas, kolonnas, saglabātie skati un CSV vai Excel importēšana un eksportēšana. Redzams tikai tur, kur komandu datubāzes ir ieslēgtas."
+        },
+        "mail": {
+          "title": "Pasts",
+          "covers": "Pieslēgtās pastkastes: meklēšana, lasīšana, kārtošana, melnraksti, sūtīšana ar atsaukšanas iespēju un pasta pārvietošana uz Nessie."
+        },
+        "channelsInbox": {
+          "title": "Kanālu iesūtne",
+          "covers": "Nelasītais, istabas, tiešās ziņas, pavedieni un meklēšana; atzīmēt kā lasītu un atbildēt."
+        },
+        "calendar": {
+          "title": "Kalendārs",
+          "covers": "Kas ir aizņemts, prombūtnē vai brīvs, jūsu darba laiks un atvaļinājumi, sanāksmes, maiņas un Nessie kalendāri."
+        },
+        "clientsInbox": {
+          "title": "Klienti: Iesūtne",
+          "covers": "Klientu sarunas e-pastā, SMS, Facebook, Instagram un tērzēšanā: atbildēt, tulkot un iestatīt pārdošanas posmus."
+        },
+        "clientsOutbox": {
+          "title": "Klienti: Izejošie",
+          "covers": "Pārskatīt, labot, ieplānot un nosūtīt sagatavotos e-pastus un SMS. E-pastu ar dokumentu, kas vēl nav kopīgots, vai no privātas pastkastes, nosūta persona."
+        },
+        "clientsSignatures": {
+          "title": "Klienti: E-pasta paraksti",
+          "covers": "Uzņēmuma paraksts, tā lauki, dalībnieku vērtības un pastkastu noklusējumi."
+        },
+        "clientsContacts": {
+          "title": "Klienti: Kontakti",
+          "covers": "Klienti, kontaktu saraksti, identitāšu saites un dublikātu apvienošana."
+        },
+        "clientsCrm": {
+          "title": "Klienti: CRM",
+          "covers": "CRM ieraksti, lauki, saites, žurnāli, profili, lēmumi un ieteikumi."
+        },
+        "clientsImports": {
+          "title": "Klienti: Importi",
+          "covers": "Importa avoti, kā arī kontaktu importa sagatavošana, kartēšana un palaišana."
+        },
+        "clientsFollowups": {
+          "title": "Klienti: Turpmākās darbības",
+          "covers": "Turpmāko darbību uzdevumi klientiem."
+        },
+        "clientsOutreach": {
+          "title": "Klienti: Kampaņas",
+          "covers": "Kampaņu partijas un atkārtoti lietojamas ziņojumu veidnes, ieskaitot sūtīšanu un atcelšanu."
+        },
+        "clientsNewsletters": {
+          "title": "Klienti: Biļetens",
+          "covers": "Biļetenu izveide, sūtīšana un plānošana, kā arī to auditorijas, resursi un iestatījumi."
+        },
+        "clientsForms": {
+          "title": "Klienti: Veidlapas",
+          "covers": "Biļetena pierakstīšanās veidlapas, mājaslapas kontaktu veidlapas, pierakstīšanās un iesniegumi."
+        },
+        "clientsChannels": {
+          "title": "Klienti: Kanāli",
+          "covers": "Klientu e-pasta konti, Facebook un Instagram, mājaslapas tērzēšana, piekļuve, aģenti un pakalpojumi."
+        },
+        "clientsPhone": {
+          "title": "Klienti: Tālrunis",
+          "covers": "Numuru pieteikšana un iegāde, kas tos atbild, zvanu veikšana un pārsūtīšana."
+        },
+        "financeCash": {
+          "title": "Finanses: Nauda un kvītis",
+          "covers": "Naudas kustības, kvītis, bankas izraksti un kategorijas."
+        },
+        "financeBilling": {
+          "title": "Finanses: Rēķini un fakturēšana",
+          "covers": "Finanšu klienti, rēķini, kredītrēķini, PDF, norēķini un strīdi. Dažām detaļām vajadzīga arī tāfeļu, Klientu vai pasta lasīšanas atļauja."
+        },
+        "financePayables": {
+          "title": "Finanses: Piegādātāju rēķini",
+          "covers": "Piegādātāju rēķini un ierosinātās izmaiņas tajos."
+        },
+        "financeLedger": {
+          "title": "Finanses: Galvenā virsgrāmata un grāmatas",
+          "covers": "Virsgrāmatas notikumi un pārskati, kā arī ierosinātie žurnāli un slēgumi."
+        },
+        "financeReports": {
+          "title": "Finanses: Pārskati un valūtas kursi",
+          "covers": "Naudas pārskati, eksporti, debitoru grafiki, pārskatu iestatījumi un valūtas kursi."
+        },
+        "approvals": {
+          "title": "Apstiprinājumi",
+          "covers": "Pieprasījumi, kas gaida lēmumu, tostarp dokumentu publicēšana un aģentu instrukciju melnraksti. Aģentu melnrakstiem vajadzīga arī <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Aģenti",
+          "covers": "Aģenti un to iestatījumi, piekļuve, datori, prasmes, atmiņa, istabas, aktivizētāji, apakšaģenti un sagataves."
+        },
+        "builds": {
+          "title": "Dev: Būves",
+          "covers": "Būvētāju jauda, rindas kavējumi un būvju norise."
+        },
+        "codingSessions": {
+          "title": "Kodēšanas sesijas",
+          "covers": "Kodēšanas sesijas pieslēgtos datoros, to palaišana un kārtošana, modeļu izvēles un retro pēdas."
+        },
+        "website": {
+          "title": "Mājaslapa",
+          "covers": "Hostēts pārlūks jūsu komandas reģistrētajā mājaslapā."
+        },
+        "team": {
+          "title": "Komanda",
+          "covers": "Komandas avatāra nomaiņa. Nepieciešama nevis darbības joma, bet tikai atzīme <strong>Nomainīt komandas avatāru</strong> apstiprināšanas ekrānā."
+        }
+      },
+      "filing": "Dažas izmaiņas skar citu jomu un prasa arī šo atļauju: pasta pārvietošanu uz tāfeli, dokumentu telpu vai Finanses un uzdevuma izveidi no klienta sarunas.",
+      "teamAddress": "Programma, kas jāstrādā tikai vienā komandā, var izmantot šīs komandas pašu adresi: <code>/mcp/teams/</code> un komandas id tajā pašā serverī. <code>nessie_team_target</code> to atgriež, un cita komandas id tur tiek noraidīts. Komandai jābūt tādai, kuru savienojumam piešķirts.",
+      "chatgpt": "<code>/mcp/chatgpt</code> piedāvā īsāku katalogu Nessie ChatGPT lietotnei. Visas šīs adreses pieņem tikai <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Savienot lietotni, ko pieprasa aģents",
+    "text": [
+      "Kad aģents, ar ko runājat, pieprasa lietotni, tas var sarunā ievietot kartīti <strong>Savienot lietotni</strong>."
+    ],
+    "steps": [
+      "Pārbaudiet, kurš aģents jautā un ko kartīte saka, ka tas izmantos. Tad izvēlieties pogu <strong>Savienot</strong> un lietotnes nosaukumu.",
+      "Pabeidziet pakalpojumu sniedzēja pierakstīšanos. Ja pārlūks bloķēja logu, izvēlieties <strong>Open sign-in ↗</strong>. Ja lietotnei vajadzīga atslēga, ievadiet to un izvēlieties <strong>Saglabāt un pārbaudīt atslēgu</strong>.",
+      "Ja kartīte saka <strong>Izvēlieties, ko savienot</strong>, izvēlieties, kurā organizācijā aģentam jāstrādā."
+    ],
+    "after": [
+      "Savienojums ir paredzēts jūsu pašu lietošanai, un kartīti var izmantot tikai persona, kas to pieprasīja. Pieprasījums beidzas pēc 30 minūtēm. Lai saņemtu jaunu kartīti, lūdziet aģentam vēlreiz. Kartīte ar <strong>Neizdevās savienot</strong> piedāvā <strong>Mēģināt vēlreiz</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Pievienot lietotni, kuras nav veikalā",
+    "text": [
+      "Ja pakalpojumu sniedzējs jums dod attālā MCP servera adresi, varat to pievienot pats."
+    ],
+    "steps": [
+      "Atveriet <strong>Apps</strong> un izvēlieties <strong>Pievienot pielāgotu lietotni</strong>.",
+      "Ielīmējiet drošo adresi laukā <strong>Lietotnes adrese</strong>, ja vēlaties, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Pievienot lietotni</strong>.",
+      "Nessie pārbauda, kā lietotne savienojas, un pirms konta izveides parāda pierakstīšanās datus.",
+      "Izvēlieties <strong>Savienot jūsu vārdā</strong> vai <strong>Savienot projektam vai kanālam</strong>, lai to iestatītu kopīgai auditorijai, un pabeidziet pierakstīšanos."
+    ],
+    "after": [
+      "Pievienojiet tikai adreses no pakalpojumu sniedzēja, kuram uzticaties: aģenti, kuriem lietotni dodat, var tai nosūtīt informāciju. Kopīgā savienojumā jaunas iespējas nevar izmantot, kamēr organizācijas īpašnieks vai administrators tās nav pārskatījis ar <strong>Pārskatīt jaunās iespējas</strong> lietotnes cilnē <strong>Pārvaldīt</strong>."
+    ]
   }
 }

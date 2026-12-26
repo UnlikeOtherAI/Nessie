@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du bygger ett arbetsflöde i två steg för ett café: Nessie läser en leverantörs publika webbsida, och sedan lägger en agent ut en kort sammanfattning av den i en kanal. Du testar det, kör det en gång och läser körningen."
+    ],
+    "items": [
+      "Du behöver vara organisationsägare eller administratör, eftersom bara de skapar och kör arbetsflöden. Se <roles>Behörighetsnivåer</roles>.",
+      "En delad agent, inte en privat, som har lagts till i en kanal. Se <firstAgent>Skapa din första agent</firstAgent> och <sharing>Vem som kan använda den och vem som kan ändra den</sharing>.",
+      "En kanal för sammanfattningen. Se <firstChannel>Starta en kanal och prata med ditt team</firstChannel>.",
+      "Adressen till en publik webbsida att bevaka, till exempel en leverantörs nyhetssida."
+    ]
+  },
+  "draw": {
+    "title": "1. Rita arbetsflödet",
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Arbetsflöden</strong> och välj <strong>Nytt arbetsflöde</strong>. Designern öppnas med en tom duk.",
+      "Skriv <strong>Leverantörsnyheter</strong> i namnfältet överst.",
+      "Välj <strong>Verktyg</strong> till vänster på duken, sedan <strong>Webbhämtning</strong>. Markera det nya steget och skriv din sidas adress, med början på https://, under <strong>URL</strong> i <strong>Steginställningar</strong>.",
+      "Välj <strong>+</strong> vid utdata från steget Webbhämtning, sedan <strong>Agenter</strong> och din agent. Agentsteget visas efter det, redan anslutet.",
+      "Markera agentsteget. Välj din kanal under <strong>Kanal</strong>. Skriv i <strong>Instruktion</strong>: <em>Sammanfatta den här sidan i tre korta rader för kaféteamet:</em> och kopiera sedan märket som visas under <strong>Använd utdata från tidigare steg</strong> för Webbhämtning till slutet av det.",
+      "Välj <strong>Skapa arbetsflöde</strong>. Knappen försvinner och arbetsflödet sparar sig självt från och med nu."
+    ],
+    "after": [
+      "Märket är det som ger agenten sidans text. Se <draw>Rita ett arbetsflöde</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Testa det",
+    "text": [
+      "En testkörning är en riktig körning: din agent arbetar och lägger ut inlägg i kanalen."
+    ],
+    "steps": [
+      "Välj <strong>Testkörning</strong>. Nessie sparar arbetsflödet, installerar det och startar en körning.",
+      "När körningen är klar markerar du varje steg och tittar under <strong>Senaste testkörningen</strong>. Båda visar <strong>Slutförd</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Kör det och läs körningen",
+    "text": [
+      "Testkörningen installerade redan arbetsflödet, så det finns inget att installera för hand. En installation är kopian som körs."
+    ],
+    "steps": [
+      "Gå tillbaka till <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Arbetsflöden</strong>, öppna <strong>Leverantörsnyheter</strong> och sedan dess installation. Välj <strong>Starta körning</strong>.",
+      "Under <strong>Körningar</strong> öppnar du den senaste körningen. Du ser dess <strong>Körningsresultat</strong> och vad varje steg gjorde."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Körningen är <strong>Slutförd</strong>, och agentens tre rader om sidan visas i din kanal. Om körningen misslyckades:"
+    ],
+    "items": [
+      "Om agentsteget säger <strong>Agentuppgiftens mål är inte tillgängligt för den här arbetsflödeskörningen.</strong>, är agenten inte i kanalen. Lägg till den under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong> och kör sedan igen.",
+      "Om steget Webbhämtning misslyckades, kontrollera att adressen under <strong>URL</strong> öppnas utan inloggning. Felet finns på steget; se <failed>Åtgärda en misslyckad eller blockerad körning</failed>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<triggers>Starta det automatiskt</triggers>: lägg till ett schema så att det körs varje morgon.",
+      "<install>Installera och kör det</install>: pausa eller inaktivera en installation.",
+      "<batch>Batchjobb</batch> för att arbeta igenom en lista en post i taget.",
+      "<scheduled>Låt en agent göra något enligt ett schema</scheduled>."
+    ]
+  }
+}

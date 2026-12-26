@@ -27,7 +27,7 @@
       "items": [
         "<strong>Pitajte i pronaći će dokument.</strong> Agent pretražuje dokumente koje smije čitati i odgovara na osnovu njihovog sadržaja.",
         "<strong>Pratite kako piše.</strong> Dok agent piše izvještaj, vidite kako se tekst pojavljuje. Zaustavite ga u bilo kojem trenutku i ništa se neće sačuvati.",
-        "<strong>Pomoćnik uz svaki dokument.</strong> Pritisnite <strong>Pomoćnik</strong> na otvorenom dokumentu i zatražite izmjenu; agent uređuje stranicu koju gledate.",
+        "<strong>Pomoćnik uz svaki dokument.</strong> Kliknite <strong>Pomoćnik za stranicu</strong> na bilo kojem otvorenom dokumentu i zatražite izmjenu; agent uređuje stranicu koju gledate.",
         "<strong>Spreadsheets uživo.</strong> Agent popunjava ili uređuje spreadsheet dok pratite promjene u ćelijama, a svi vide ko je u njemu."
       ]
     },
@@ -61,7 +61,7 @@
         "Prevucite nekoliko datoteka u fasciklu: cjenovnik, ugovor i bilješke od prošlog mjeseca.",
         "U razgovoru zamolite svog ličnog pomoćnika da ih pročita i napiše sažetak od jedne stranice u istoj fascikli. Pratite kako piše.",
         "Otvorite sažetak, pritisnite <strong>Uredi</strong> i promijenite jedan red. Zatim otvorite <strong>Historija verzija</strong> da vidite obje verzije.",
-        "Kliknite desnim tasterom na sažetak, odaberite <strong>Dijeljenje…</strong> i podijelite ga s kolegom."
+        "Kliknite desnim tasterom na sažetak, izaberite <strong>Podijeli</strong> i podijelite ga s kolegom."
       ],
       "after": [
         "Svaki korak objašnjen je u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Spreadsheets</spreadsheets> i <folderSync>Sinhronizacija dokumenata s računarom</folderSync>."

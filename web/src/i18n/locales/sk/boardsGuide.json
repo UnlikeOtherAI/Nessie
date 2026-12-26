@@ -9,7 +9,7 @@
     "title": "Kde ich nájdete",
     "items": [
       "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Nástenky</strong>. Každá nástenka je uvedená pod ním; predvolená nástenka projektu sa otvorí ako prvá.",
-      "Na telefóne otvorte projekt; nástenky sú pás na vrchu nástenky.",
+      "Na telefóne otvorte projekt; nástenky sú pás hore nad nástenkou. Pozrite si <phone>Nástenky a projekty na telefóne</phone>.",
       "<strong>Vytvoriť nové</strong> → <strong>Tiket</strong> pridá tiket do ľubovoľného projektu a nástenky odkiaľkoľvek v aplikácii.",
       "Vyhľadanie tiketu podľa názvu ho otvorí na jeho nástenke."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Nastavenia nástenky",
     "text": [
-      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Prepojené zdroje</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej.",
-      "V nastaveniach nástenky otvorte zdieľanie a vyberte tím a oprávnenie. Tím môže prezerať, prezerať a komentovať, vytvárať tikety a upravovať tie pridelené konkrétnej osobe alebo upravovať všetky upraviteľné tikety. Pri oprávnení na vlastné tikety sa nový tiket pridelí autorovi. Po zmene alebo zrušení pridelenia ho môže naďalej čítať a komentovať. Prístup zmeňte alebo odoberte v riadku tímu. Zdieľaná nástenka je v zozname projektov."
+      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Prepojené zdroje</strong> a <strong>Zdieľanie</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej.",
+      "Hosť nevidí kartu <strong>Zdieľanie</strong>. Čo táto karta robí, pozrite si <share>Zdieľajte nástenku s iným tímom</share>."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Kontroly nikdy nepresúvajú tiket: môžete ho presunúť do Hotovo, aj keď kontroly nie sú odškrtnuté. Výber odkazu na dokument ho otvorí v Dokumentoch, kde sa dá súbor stiahnuť; odkaz nedá nikomu prístup k dokumentu, ktorý predtým neotvoril.",
-      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je niektorá kontrola neoznačená, ak to pracovný postup v danom kroku nepovolil s dôvodom, ktorý sa zverejní na tikete. Kontroly, ktoré overujú živý web, držia tiket mimo Hotovo pre všetkých, kým neprejdú."
+      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je hodnotenie nezaškrtnuté, pokiaľ to pracovný postup nepovoľuje s dôvodom, ktorý sa zverejní na tikete. Hodnotenia, ktoré kontrolujú živú stránku, držia tiket mimo Hotovo pre všetkých, kým neprejdú. <live>Overenie v nasadenom prostredí</live> vysvetľuje, ako ich nastaviť."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Karta Všeobecné nastavení nástenky s názvom nástenky, ikonou, poznámkou, že ide o predvolenú nástenku, sekciou Projektový manažér s tlačidlom Nastaviť s Projektovým manažérom a Odstrániť nástenku.",
       "caption": "Nastavenia nástenky → Všeobecné, kde je Projektový manažér."
     }
+  },
+  "shareBoard": {
+    "title": "Zdieľajte nástenku s iným tímom",
+    "text": [
+      "Tímy sú oddelené: iný tím nevidí nič z vášho, kým to niekto nezdieľa. Zdieľate jednu nástenku naraz, úmyselne, s iným tímom, do ktorého patríte. Tento tím dostane len túto nástenku, nie projekt ani jeho ďalšie nástenky."
+    ],
+    "steps": [
+      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong> → <strong>Zdieľanie</strong>. Ak vidíte nástenku, ale nemôžete meniť jej nastavenia, vyberte <strong>Nastaviť</strong> → <strong>Zdieľanie</strong>.",
+      "Vyberte <strong>Zdieľať s vaším prvým tímom</strong>, alebo <strong>Zdieľať nástenku</strong>, ak je nástenka už zdieľaná.",
+      "Pod <strong>Tím</strong> vyberte tím. Zoznam obsahuje ostatné tímy, do ktorých patríte, vrátane tímov v iných organizáciách.",
+      "Pod <strong>Prístup</strong> vyberte, čo tento tím smie robiť.",
+      "Vyberte <strong>Zdieľať nástenku</strong>. Tím sa zobrazí pod <strong>Tímy s prístupom</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Môže zobraziť",
+        "meaning": "Môže čítať nástenku, jej tikety a ich komentáre."
+      },
+      {
+        "term": "Môže zobraziť a komentovať",
+        "meaning": "Môže tiež pridávať komentáre k tiketom."
+      },
+      {
+        "term": "Môže vytvárať a upravovať vlastné tikety",
+        "meaning": "Môže tiež vytvárať tikety, ktoré sa priradia tomu, kto ich vytvorí, a upravovať názov, popis, stĺpec a prioritu tiketov jemu priradených. Pri iných tiketoch, vrátane tiketu, ktorý bol preradený alebo nepriradený, môže iba zobraziť a komentovať."
+      },
+      {
+        "term": "Môže upravovať",
+        "meaning": "Môže tiež vytvárať tikety a upravovať názov, popis, stĺpec a prioritu ľubovoľného tiketu, ktorý sa dá upraviť zo zdieľanej nástenky."
+      }
+    ],
+    "after": [
+      "Ak chcete zmeniť alebo ukončiť prístup, vyberte <strong>Upraviť prístup</strong> pri tíme, vyberte inú úroveň alebo <strong>Bez prístupu</strong> a vyberte <strong>Uložiť</strong>.",
+      "Zdieľanie môže meniť iba tím, ktorému nástenka patrí, a musíte byť jeho plným členom, nie hosťom. Každý, kto môže otvoriť projekt, môže dať <strong>Môže zobraziť</strong>. Ostatné tri úrovne potrebujú oprávnenie meniť nástenky projektu."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Otvorte nástenku zdieľanú s vaším tímom",
+    "steps": [
+      "Prepnite na tím, s ktorým bola nástenka zdieľaná, a potom vyberte <strong>Projekty</strong> → <strong>Prehľadávať všetky projekty</strong>.",
+      "Pod <strong>Nástenky zdieľané s týmto tímom</strong> vyberte nástenku. Sekcia sa zobrazí, iba keď niečo bolo zdieľané.",
+      "Skontrolujte štítok vedľa názvu nástenky, ktorý je vaša úroveň prístupu. Malý obrázok ukazuje tím, z ktorého nástenka pochádza.",
+      "Vyberte tiket, aby ste ho prečítali. So správnym prístupom môžete komentovať, upraviť ho alebo vybrať <strong>Nová úloha</strong>."
+    ],
+    "after": [
+      "Zdieľaná nástenka sa zobrazuje ako zoznam vrátane archivovaných tiketov. Tiket ukazuje názov, popis, stĺpec, prioritu a komentáre. Priradení, štítky, typy, prílohy a prepojené dokumenty sa nezobrazujú.",
+      "Niektoré tikety sa dajú iba čítať: archivované, ktoré tiež nedostanú komentáre, tikety prepojené s GitHub, Jira, Linear alebo Trello, a tikety, ktoré mali schválenie alebo krok pracovného postupu. Tiket, ktorý potrebuje <live>overenie v nasadenom prostredí</live>, sa nedá presunúť do Hotovo, kým kontrola neprejde.",
+      "Samotný projekt zostáva pre váš tím zatvorený. Hostia vášho tímu nedostanú zdieľané nástenky."
+    ]
+  },
+  "clientTicket": {
+    "title": "Tiket z konverzácie v Clients",
+    "text": [
+      "Tiket, ktorý vznikol z konverzácie so zákazníkom, uvádza <strong>Vytvorené z konverzácie v Clients</strong>. Vedľa neho <strong>Otvoriť konverzáciu</strong> vás tam presunie, ak smiete túto konverzáciu čítať."
+    ],
+    "after": [
+      "Ak chcete vytvoriť taký tiket, pozrite si <clients>Premeňte konverzáciu na tiket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Nástenky a projekty na telefóne",
+    "text": [
+      "Aplikácie pre iPhone a Android majú vlastné obrazovky pre projekty a nástenky."
+    ],
+    "items": [
+      "Výber projektu v <strong>Projekty</strong> otvorí jeho nástenku na telefóne a jeho <strong>Prehľad</strong> na tablete. Karty hore sa prepínajú medzi sekciami projektu, vrátane <strong>Prehľad</strong>, <strong>Nástenky</strong>, <strong>Dokumenty</strong>, <strong>Prehľadové nástenky</strong> a <strong>Nastavenia</strong>.",
+      "Ak má projekt viac nástenok, ich názvy sú nad tiketmi. V zobrazení kariet a riadkov vyberte <strong>Všetky</strong> alebo názov stĺpca pod nimi, aby sa zoznam zúžil na tento stĺpec.",
+      "Tlačidlo plus pridá tiket. Na vrchu nástenky ho môžete filtrovať, otvoriť <strong>Nastavenia nástenky…</strong> a otvoriť ponuku na synchronizáciu prepojených zdrojov, archiváciu dokončených tiketov, členov projektu a <strong>Nová nástenka…</strong>. Ktoré položky sa zobrazia, závisí od nástenky a vášho prístupu.",
+      "Tiket sa otvorí ako hárok. Po úprave názvu alebo popisu vyberte <strong>Uložiť</strong>.",
+      "Nastavenia nástenky majú rovnaké karty ako na webe. Nastavenia projektu ponúkajú <strong>Všeobecné</strong>, <strong>Ľudia</strong>, <strong>Nástenky</strong>, <strong>Polia</strong>, <strong>Počítače</strong> a <strong>Overenie v nasadenom prostredí</strong>.",
+      "Nástenky zdieľané s vaším tímom sú uvedené pod <strong>Nástenky zdieľané s týmto tímom</strong> na obrazovke <strong>Všetky projekty</strong>."
+    ]
   }
 }

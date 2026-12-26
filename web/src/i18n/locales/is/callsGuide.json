@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Hefðu myndsímtal úr samtali og Nessie hringir í fólkið í því. Símtalið sjálft fer fram í fundarþjónustunni sem teymið þitt notar: Google Meet, Jitsi eða Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "text": [
+      "Opnaðu rás eða beinskilaboð og ýttu á <strong>Hefja símtal</strong> í hausnum. Meðan símtal er í gangi heitir sami hnappur <strong>Taka þátt í símtali</strong>. Þú getur líka beðið Persónulega aðstoðarmanninn þinn um að hefja símtal."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Þú þarft að vera meðlimur í samtalinu og það þarf a.m.k. eina aðra manneskju. Minnispunktur til sjálfs þín er ekki með símtalshnapp.",
+      "Í samtali við agent heitir hnappurinn <strong>Hringdu í aðstoðarmanninn þinn</strong>, sem er raddsímtal við agentinn. Sjá <voice>raddsímtöl</voice>.",
+      "Teymið þitt þarf símtalsþjónustu og sumar þjónustur krefjast þess að aðgangurinn þinn sé tengdur. Sjá kaflana hér að neðan."
+    ]
+  },
+  "start": {
+    "title": "Hefja símtal",
+    "steps": [
+      "Opnaðu samtalið og ýttu á <strong>Hefja símtal</strong>.",
+      "Glugginn <strong>Símtal hafið</strong> sýnir þjónustuna sem er í notkun og <strong>Bíð eftir svörum</strong> meðan hinir eru hringdir upp.",
+      "Ýttu á <strong>Taka þátt í símtali</strong> til að opna fundinn. <strong>Afrita tengil</strong> afritar vistfang hans."
+    ],
+    "items": [
+      "<strong>Svör</strong> sýna hverja manneskju sem <strong>Bíð eftir svari</strong>, <strong>Samþykkt</strong>, <strong>Hafnað</strong>, <strong>Missti af</strong> eða <strong>Hætt við</strong>.",
+      "<strong>Hætta við símtal</strong> stöðvar hringinguna áður en nokkur hefur tekið þátt. <strong>Ljúka símtali</strong> lýkur símtali sem er í gangi.",
+      "Í rás er aðeins eitt símtal í einu. Ef eitt er þegar í gangi býður <strong>Símtal er þegar í gangi</strong> upp á <strong>Taka þátt í núverandi símtali</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Svaraðu eða hafnaðu símtali",
+    "text": [
+      "Allir aðrir í samtalinu eru hringdir upp. Glugginn <strong>Innhringing</strong> birtist á hvaða skjá Nessie sem þeir hafa opinn, með hringitóni, og síminn þeirra eða vafrinn getur sýnt viðvörun."
+    ],
+    "steps": [
+      "Lestu hver hóf símtalið og í hvaða rás.",
+      "Ýttu á <strong>Samþykkja</strong> til að opna fundinn, eða <strong>Hafna</strong> til að segja að þú ætlir ekki að taka þátt."
+    ],
+    "after": [
+      "Hringitónninn er þögull í Einbeitingarham og á kyrrðartímum. Ef símtalið er þegar opið segir glugginn það og þú getur samt tekið þátt með tenglinum."
+    ]
+  },
+  "missed": {
+    "title": "Finndu símtal sem þú misstir af",
+    "text": [
+      "Símtal hringir í 45 sekúndur, nema uppsetningin þín sé stillt öðruvísi. Ef enginn svarar á þeim tíma er símtalið merkt sem ósvarað: skilaboðin <strong>Ósvarað símtal</strong> birtast í rásinni og þeir sem svöruðu ekki fá viðvörun. Tengillinn er áfram aðgengilegur meðan fundurinn er enn í gangi."
+    ]
+  },
+  "provider": {
+    "title": "Veldu símtalsþjónustu",
+    "text": [
+      "Eigandi eða stjórnandi fyrirtækisins velur þjónustuna fyrir hvert teymi. Nýtt teymi byrjar með Google Meet, þannig að þar til einhver breytir því þarf sá sem hringir að hafa tengdan Google-reikning."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong>, síðan <strong>Teymi</strong>, og veldu teymið.",
+      "Á <strong>Almennt</strong> skaltu finna <strong>Símtöl</strong>.",
+      "Veldu þjónustuna. Ný símtöl í því teymi nota hana."
+    ],
+    "after": [
+      "Jitsi þarf engan reikning. Google Meet og Microsoft Teams eru aðeins í boði þegar Nessie-uppsetningin þín hefur verið stillt fyrir þær."
+    ]
+  },
+  "connect": {
+    "title": "Tengdu Google eða Microsoft",
+    "text": [
+      "Þegar teymið þitt notar Google Meet eða Microsoft Teams þarf sá sem hringir að hafa eigin reikning tengdan, því fundurinn er búinn til í þeim reikningi. Þeir sem eru aðeins boðnir þurfa bara tengilinn."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Ef Nessie biður um það skaltu ýta á <strong>Tengja Google</strong> og leyfa því að búa til Google Meet-tengla. Sjá <accounts>tengda reikninga</accounts>.",
+      "<strong>Microsoft Teams.</strong> Ýttu á <strong>Tengja Microsoft</strong>. Teams-fundir þurfa vinnu- eða skólareikning. Hver fundur er bókaður í eina klukkustund og hægt er að taka þátt í honum eftir þann tíma.",
+      "Ef þú hefur tengt fleiri en einn Microsoft-reikning skaltu aftengja þann sem þú vilt ekki nota."
+    ]
+  },
+  "meetings": {
+    "title": "Lestu fundarspjald",
+    "text": [
+      "Fundur sem agent birtir í samtali birtist sem spjald merkt <strong>Á netinu</strong> eða <strong>Á staðnum</strong>. Það telur svörin sem <strong>Samþykkt</strong>, <strong>Hafnað</strong>, <strong>Kannski</strong> og <strong>Ekki svarað</strong>. Til að skipuleggja fund sjálf/ur skaltu nota <calendar>dagatal teymisins</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Símtal",
+        "meaning": "Lifandi myndfundur sem er hafinn úr samtali."
+      },
+      {
+        "term": "Símtalsþjónusta",
+        "meaning": "Google Meet, Jitsi eða Microsoft Teams, þar sem fundurinn fer fram."
+      },
+      {
+        "term": "Hringing",
+        "meaning": "Stuttur tími þar sem hinum er boðið að samþykkja eða hafna."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Nessie býr til tengilinn og sér um hringinguna. Fundurinn opnast í símtalsþjónustunni, þannig að Nessie ber ekki hljóð eða mynd af honum og tekur þau ekki upp. Upptaka, ef hún er til staðar, er eiginleiki þeirrar þjónustu.",
+      "Nessie heldur utan um það hverjir voru boðnir í símtal og hvernig þeir svöruðu.",
+      "Til að tala við agent með rödd, sjá <voice>raddsímtöl</voice>."
+    ]
+  }
+}

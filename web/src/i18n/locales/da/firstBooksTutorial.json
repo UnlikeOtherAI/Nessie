@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du fører en lille kassebog for Juniper Corner Café: én bankkonto, £240,00 ind, £86,40 ud med dens kvittering, og et bankkontoudtog, der er matchet og lukket. Til sidst stemmer bogens saldo og bankens saldo overens på £653,60.",
+      "Det er rigtige registreringer i dit teams regnskab. Til øvelse bruger du et team, der er til at prøve ting af."
+    ],
+    "items": [
+      "Et team, der har Økonomi. Økonomi afprøves med et begrænset antal teams.",
+      "Rollen <strong>Bogholder</strong>. Se <access>hvem der kan bruge bøgerne</access>.",
+      "En kvitteringsfil for købet på £86,40: PDF, JPEG eller PNG, op til 10 MiB. Ethvert tydeligt billede duer til øvelse.",
+      "Hvis teamet allerede har en kassebog, skal du kun bruge den nye konto og lade de andre være."
+    ]
+  },
+  "record": {
+    "title": "1. Tilføj en konto og registrér to transaktioner",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Konti</strong>. Hvis Økonomi-vilkårene vises, læses de, de fire udsagn sættes flueben ved, og der vælges <strong>Accepter og fortsæt</strong>. Vælg <strong>Tilføj konto</strong>, skriv <strong>Driftskonto</strong> i <strong>Navn</strong>, vælg <strong>GBP</strong> som <strong>Valuta</strong>, behold i dag som <strong>Dato</strong>, indtast <strong>500,00</strong> som <strong>Åbningssaldo</strong>, og vælg <strong>Tilføj konto</strong>. Kontoen vises med sin saldo.",
+      "Åbn <strong>Økonomi</strong> › <strong>Transaktioner</strong>, og vælg <strong>Registrér transaktion</strong>. Vælg <strong>Driftskonto</strong> under <strong>Konto</strong>, behold i dag som <strong>Dato</strong>, skriv <strong>Cateringordre</strong> som <strong>Beskrivelse</strong> og <strong>240,00</strong> som <strong>Beløb</strong>, og vælg derefter <strong>Registrér transaktion</strong>. Nessie siger, at den er gemt i teamets kassebog.",
+      "Registrér en anden transaktion på samme måde: <strong>Kaffebønner</strong>, beløb <strong>-86,40</strong>. Minustegnet gør den til penge ud."
+    ],
+    "after": [
+      "Kontoen har nu £653,60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Vedhæft kvitteringen",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>, og vælg <strong>Tilføj kvittering</strong>. Vælg <strong>Vælg fil</strong> under <strong>Originalfil</strong>, og vælg din kvittering. Skriv <strong>Kaffebønner</strong> som <strong>Beskrivelse</strong>, i dag som <strong>Dato</strong>, <strong>GBP</strong> og <strong>86,40</strong>, og vælg derefter <strong>Tilføj kvittering</strong>. Kvitteringen arkiveres som <strong>Venter på postering</strong>.",
+      "Åbn kvitteringen, vælg <strong>Find en eksisterende udgift</strong>, vælg posten <strong>Kaffebønner</strong>, og vælg <strong>Knyt kvittering</strong>. Kvitteringen flyttes til <strong>Registreret</strong>. Ingen saldo ændres."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importér kontoudtoget",
+    "text": [
+      "Normalt henter du denne fil fra din bank. Til øvelsen bruger du de to rækker nedenfor, og erstatter <code>YYYY-MM-DD</code> med dagens dato."
+    ],
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong>, og vælg <strong>Importér kontoudtog</strong>. Vælg <strong>Driftskonto</strong>, indtast i dag som <strong>Kontoudtogets slutdato</strong> og <strong>653,60</strong> som <strong>Bankens slutsaldo</strong>. Vælg <strong>Indsæt CSV i stedet</strong>, indsæt rækkerne i <strong>CSV-tekst</strong>, og vælg <strong>Gennemgå import</strong>. Begge rækker er markeret <strong>Ny linje</strong>. Vælg <strong>Importér kontoudtog</strong>. Kontoudtoget åbnes."
+    ]
+  },
+  "close": {
+    "title": "4. Match linjerne, og luk kontoudtoget",
+    "steps": [
+      "På kontoudtoget vælges <strong>Gennemgå ikke-matchede linjer</strong>. Åbn linjen <strong>Cateringordre</strong>, vælg posten under <strong>Berettigede transaktioner</strong>, og vælg <strong>Match transaktion</strong>. Linjen er nu matchet.",
+      "Gå tilbage, og gør det samme for <strong>Kaffebønner</strong>. <strong>Ikke-matchede linjer</strong> er tom.",
+      "Åbn fanen <strong>Kontoudtog</strong>, og vælg kontoudtoget. <strong>Difference</strong> er nul. Vælg <strong>Luk kontoudtog</strong>, og bekræft. Kontoudtoget skifter fra <strong>Åben</strong> til <strong>Lukket</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Kontoudtoget siger <strong>Lukket</strong>, dets <strong>Bogført saldo</strong> er £653,60, og <strong>Difference</strong> er nul."
+    ],
+    "items": [
+      "Hvis <strong>Gennemgå import</strong> melder om en række, skal du kontrollere, at hver dato er dagens, skrevet som år, måned, dag med bindestreger, og at beløbene bruger et decimaltegn. Se <statements>import af et kontoudtog</statements>.",
+      "Hvis <strong>Luk kontoudtog</strong> mangler, er noget frem til slutdatoen stadig ikke matchet, eller differencen er ikke nul. Hver transaktion, der er registreret på kontoen frem til den dato, skal også have sin linje på kontoudtoget. Se <closing>lukning af et kontoudtog</closing>."
+    ]
+  },
+  "next": {
+    "title": "Det næste",
+    "items": [
+      "<categories>Kategorisér og mærk transaktioner</categories>.",
+      "<receipts>Arkivér en kvittering, og registrér udgiften ud fra den</receipts>, når pengene endnu ikke er indtastet.",
+      "<schedules>Planlæg en gentagende postering</schedules>, eller <reopen>genåbn et kontoudtog</reopen> for at rette det.",
+      "<invoiceTutorial>Send din første faktura, og registrér dens betaling</invoiceTutorial>."
+    ]
+  }
+}

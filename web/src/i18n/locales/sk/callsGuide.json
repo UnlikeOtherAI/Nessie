@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Spustite videohovor z konverzácie a Nessie zavolá ľuďom, ktorí v nej sú. Samotný hovor beží v službe pre stretnutia, ktorú používa váš tím: Google Meet, Jitsi alebo Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "text": [
+      "Otvorte kanál alebo priamu správu a v hlavičke stlačte <strong>Spustiť hovor</strong>. Počas bežiaceho hovoru sa to isté tlačidlo zmení na <strong>Pripojiť sa k hovoru</strong>. Hovor môžete spustiť aj tak, že o to požiadate svojho osobného asistenta."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Musíte byť členom konverzácie a musí v nej byť aspoň ešte jeden človek. Poznámka pre seba nemá tlačidlo hovoru.",
+      "V konverzácii s agentom sa tlačidlo volá <strong>Zavolať svojmu asistentovi</strong>; je to hlasový hovor s agentom. Pozri <voice>hlasové hovory</voice>.",
+      "Váš tím potrebuje službu pre hovory a niektoré služby vyžadujú pripojenie vášho účtu. Pozri časti nižšie."
+    ]
+  },
+  "start": {
+    "title": "Spustenie hovoru",
+    "steps": [
+      "Otvorte konverzáciu a stlačte <strong>Spustiť hovor</strong>.",
+      "Okno <strong>Hovor začatý</strong> ukazuje používanú službu a <strong>Čakanie na odpovede</strong>, kým ostatným zvoníme.",
+      "Stlačte <strong>Pripojiť sa k hovoru</strong> a otvorte stretnutie. <strong>Kopírovať odkaz</strong> skopíruje jeho adresu."
+    ],
+    "items": [
+      "<strong>Odpovede</strong> ukazuje každú osobu ako <strong>Čaká sa na odpoveď</strong>, <strong>Prijaté</strong>, <strong>Odmietnuté</strong>, <strong>Zmeškané</strong> alebo <strong>Zrušený</strong>.",
+      "<strong>Zrušiť hovor</strong> zastaví zvonenie predtým, než sa niekto pripojí. <strong>Ukončiť hovor</strong> ukončí hovor, ktorý práve prebieha.",
+      "Kanál má naraz jeden hovor. Ak už jeden beží, <strong>Hovor už prebieha</strong> ponúkne <strong>Pripojiť sa k existujúcemu hovoru</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Prijatie alebo odmietnutie hovoru",
+    "text": [
+      "Zvoní všetkým ostatným v konverzácii. Okno <strong>Prichádzajúci hovor</strong> sa objaví na každej obrazovke Nessie, ktorú majú otvorenú, so zvonením, a ich telefón alebo prehliadač môže zobraziť upozornenie."
+    ],
+    "steps": [
+      "Prečítajte si, kto hovor začal a v ktorom kanáli.",
+      "Stlačte <strong>Prijať</strong> a otvorte stretnutie, alebo <strong>Odmietnuť</strong>, ak sa nechcete pripojiť."
+    ],
+    "after": [
+      "Zvonenie je počas režimu sústredenia a tichých hodín ticho. Ak je hovor už otvorený, okno to oznámi a stále sa môžete pripojiť cez odkaz."
+    ]
+  },
+  "missed": {
+    "title": "Nájdenie zmeškaného hovoru",
+    "text": [
+      "Hovor zvoní 45 sekúnd, pokiaľ vaša inštalácia nemá nastavené inak. Ak ho nikto v tom čase neprijme, hovor sa označí ako zmeškaný: v kanáli sa objaví správa <strong>Zmeškaný hovor</strong> a ľudia, ktorí neodpovedali, dostanú upozornenie. Odkaz zostáva dostupný, kým stretnutie stále beží."
+    ]
+  },
+  "provider": {
+    "title": "Výber služby pre hovory",
+    "text": [
+      "Vlastník alebo správca organizácie vyberá službu pre každý tím. Nový tím začína s Google Meet, takže kým ju niekto nezmení, človek, ktorý spúšťa hovor, potrebuje pripojený účet Google."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong>, potom <strong>Tímy</strong> a vyberte tím.",
+      "V časti <strong>Všeobecné</strong> nájdite <strong>Hovory</strong>.",
+      "Vyberte službu. Nové hovory v tomto tíme ju budú používať."
+    ],
+    "after": [
+      "Jitsi nepotrebuje účet. Google Meet a Microsoft Teams sa ponúkajú len vtedy, keď je vaša inštalácia Nessie nastavená pre ne."
+    ]
+  },
+  "connect": {
+    "title": "Pripojenie Google alebo Microsoft",
+    "text": [
+      "Ak váš tím používa Google Meet alebo Microsoft Teams, človek, ktorý spúšťa hovor, potrebuje pripojený vlastný účet, pretože stretnutie sa vytvára v tomto účte. Pozvaní ľudia potrebujú len odkaz."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Ak to Nessie vyžiada, stlačte <strong>Pripojiť Google</strong> a povoľte vytváranie odkazov Google Meet. Pozri <accounts>pripojené účty</accounts>.",
+      "<strong>Microsoft Teams.</strong> Stlačte <strong>Pripojiť Microsoft</strong>. Stretnutia v Teams vyžadujú pracovný alebo školský účet. Každé stretnutie sa rezervuje na jednu hodinu a po nej sa dá pripojiť.",
+      "Ak máte pripojených viac účtov Microsoft, odpojte ten, ktorý sa nemá používať."
+    ]
+  },
+  "meetings": {
+    "title": "Čítanie karty stretnutia",
+    "text": [
+      "Stretnutie, ktoré agent uverejní v konverzácii, sa zobrazí ako karta označená <strong>Online</strong> alebo <strong>Osobne</strong>. Odpovede počíta ako <strong>Prijaté</strong>, <strong>Odmietnuté</strong>, <strong>Možno</strong> a <strong>Bez odpovede</strong>. Ak chcete stretnutie dohodnúť sami, použite <calendar>kalendár tímu</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Hovor",
+        "meaning": "Živé videostretnutie spustené z konverzácie."
+      },
+      {
+        "term": "Služba pre hovory",
+        "meaning": "Google Meet, Jitsi alebo Microsoft Teams, kde sa stretnutie koná."
+      },
+      {
+        "term": "Zvonenie",
+        "meaning": "Krátky čas, počas ktorého sa ostatných ľudí žiada, aby hovor prijali alebo odmietli."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Nessie vytvorí odkaz a zabezpečí zvonenie. Stretnutie sa otvorí v službe pre hovory, takže Nessie nepreberá ani nenahráva jeho zvuk či obraz. Nahrávanie, ak existuje, je funkcia tejto služby.",
+      "Nessie eviduje, kto bol na hovor pozvaný a ako odpovedal.",
+      "Ak chcete hovoriť s agentom hlasom, pozri <voice>hlasové hovory</voice>."
+    ]
+  }
+}

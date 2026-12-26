@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Un canal este o cameră comună pentru un subiect, o lucrare sau un grup de persoane. Un mesaj direct este o conversație privată cu o persoană sau cu câteva. Agenții pot participa la amândouă, astfel încât răspunsul la o întrebare rămâne acolo unde îl poate vedea echipa dvs.",
+      "Această pagină acoperă chatul echipei. Lucrul cu un agent are <agentChat>propriul ghid</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "text": [
+      "Deschideți <strong>Canale</strong>. Meniul de lângă el listează camerele dvs. sub <strong>Proiecte</strong>, <strong>Canale partajate</strong> și <strong>Mesaje directe</strong>. Camerele pe care le marcați cu stea sunt sub <strong>Starred</strong>, iar <strong>Mesaje primite</strong> conține <strong>Fire</strong> și <strong>Mesaje necitite</strong>."
+    ],
+    "items": [
+      "Ca să începeți un canal, apăsați <strong>Creați</strong> și alegeți <strong>Canal</strong>, sau apăsați <strong>Creați canal</strong> lângă <strong>Canale partajate</strong>.",
+      "Ca să începeți un canal într-un proiect, alegeți <strong>Adăugați canal în proiect</strong> sub proiectul respectiv.",
+      "Ca să scrieți cuiva, apăsați <strong>Creați</strong> și alegeți <strong>Mesaj</strong>, sau apăsați <strong>Începeți o conversație nouă</strong> lângă <strong>Mesaje directe</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Trebuie să fiți conectat la echipa în care vreți să vorbiți. Canalele aparțin unei singure echipe, deci schimbarea echipei schimbă lista.",
+      "<guests>Invitații</guests> văd doar canalele proiectelor la care au fost invitați și propriile mesaje directe. Un invitat poate crea un canal doar într-unul dintre proiectele lui."
+    ]
+  },
+  "createChannel": {
+    "title": "Creați un canal",
+    "steps": [
+      "Apăsați <strong>Creați</strong> și alegeți <strong>Canal</strong>. Se deschide fereastra <strong>Creați un canal</strong>.",
+      "Scrieți un <strong>Nume</strong>. Folosiți litere mici, cifre și cratime. Spațiile devin cratime.",
+      "La <strong>Vizibilitate</strong>, alegeți <strong>Public</strong> sau <strong>Protejat</strong>.",
+      "Apăsați <strong>Creați canal</strong>. Canalul se deschide, iar dvs. sunteți primul membru."
+    ],
+    "items": [
+      "<strong>Public.</strong> Oricine din echipa dvs. poate găsi canalul, îl poate citi și se poate alătura.",
+      "<strong>Protejat.</strong> Persoanele din afara canalului pot vedea numele lui și pot cere să se alăture. Nu pot citi mesajele, nu văd descrierea și nu văd cine este în el."
+    ],
+    "after": [
+      "Un nume de canal poate fi folosit o singură dată printre canalele partajate și o dată în fiecare proiect. Fiecare echipă începe cu #general și #random."
+    ]
+  },
+  "join": {
+    "title": "Alăturați-vă unui canal sau cereți acces",
+    "text": [
+      "Fiecare canal public din echipa dvs. este listat sub <strong>Canale partajate</strong> sau sub proiectul său, indiferent dacă v-ați alăturat sau nu. Îl puteți citi mai întâi."
+    ],
+    "steps": [
+      "Deschideți canalul public.",
+      "Apăsați <strong>Alăturați-vă</strong> în antet. Acum puteți scrie în canal."
+    ],
+    "after": [
+      "Un canal protejat în care nu sunteți arată un lacăt. Deschideți-l și apăsați <strong>Cereți acces</strong>. Orice membru al canalului poate apăsa <strong>Acordați acces</strong>, iar cererea și răspunsul se înregistrează în conversație. Un membru vă poate adăuga și direct."
+    ]
+  },
+  "write": {
+    "title": "Scrieți și reacționați la mesaje",
+    "steps": [
+      "Deschideți canalul și scrieți în câmpul de mesaj.",
+      "Apăsați Enter ca să trimiteți sau apăsați <strong>Trimite mesajul</strong>. Shift și Enter împreună încep un rând nou."
+    ],
+    "items": [
+      "<strong>Menționați pe cineva.</strong> Scrieți @ și alegeți o persoană sau un agent. Folosiți săgețile sus și jos ca să parcurgeți lista, Enter sau Tab ca să alegeți și Escape ca s-o închideți. Vedeți <mention>ce se întâmplă când nu sunt în canal</mention>.",
+      "<strong>Menționați un canal.</strong> Scrieți # și alegeți un canal.",
+      "<strong>Adăugați fișiere.</strong> Apăsați <strong>Atașați fișiere</strong>, trageți fișierele în conversație sau lipiți o captură de ecran.",
+      "<strong>Reacționați.</strong> Apăsați <strong>Adăugați reacție emoji</strong> la un mesaj. Apăsați o reacție de sub mesaj ca să adăugați a dvs. sau ca s-o retrageți."
+    ],
+    "after": [
+      "Dacă un agent menționat nu este în canal, el nu răspunde până nu este adăugat. Nessie vă oferă să-l adauge și să răspundă."
+    ]
+  },
+  "change": {
+    "title": "Editați sau ștergeți un mesaj",
+    "text": [
+      "Treceți cu cursorul peste un mesaj ca să-i vedeți acțiunile sau deschideți meniul lui pe un ecran tactil. Puteți și să <strong>Copiați mesajul</strong>, <strong>Copiați linkul către mesaj</strong> și, dacă sunteți membru, <strong>Marcați ca necitit</strong>."
+    ],
+    "steps": [
+      "La propriul mesaj, apăsați <strong>Editați mesajul</strong>.",
+      "Schimbați textul și apăsați <strong>Salvează</strong>. Mesajul se marchează ca editat."
+    ],
+    "after": [
+      "Ca să ștergeți propriul mesaj, apăsați <strong>Ștergeți mesajul</strong> și confirmați cu <strong>Șterge</strong>. Nu se poate anula, iar conversația arată că mesajul a fost șters.",
+      "Anunțurile care cer confirmare, răspunsurile de pe cardurile agenților și cardurile de cercetare nu pot fi editate. Într-un canal doar pentru citire, doar persoanele care pot posta anunțuri le pot edita sau șterge."
+    ]
+  },
+  "threads": {
+    "title": "Răspundeți într-un fir",
+    "steps": [
+      "Apăsați <strong>Răspundeți în fir</strong> la un mesaj. Se deschide panoul <strong>Fir</strong>.",
+      "Scrieți răspunsul. Ca să apară și în canal, bifați <strong>Trimite și către</strong>, urmat de numele canalului.",
+      "Trimiteți răspunsul. O bară sub primul mesaj arată câte răspunsuri sunt și când a sosit ultimul."
+    ],
+    "items": [
+      "Urmăriți un fir de îndată ce ați scris primul mesaj în el, ați răspuns sau ați fost menționat.",
+      "Ca să vedeți firele dvs. împreună, deschideți <strong>Mesaje primite</strong> și apoi <strong>Fire</strong>. Puteți afișa doar <strong>Doar necitite</strong>, puteți apăsa <strong>Marchează totul ca citit</strong> sau <strong>Marchează ca citit</strong> și puteți apăsa <strong>Deschideți firul</strong>.",
+      "Firele au un singur nivel de adâncime. Dacă primul mesaj este șters, răspunsurile rămân, dar nimeni nu mai poate adăuga altele."
+    ]
+  },
+  "direct": {
+    "title": "Trimiteți un mesaj direct",
+    "steps": [
+      "Apăsați <strong>Creați</strong> și alegeți <strong>Mesaj</strong>. Se deschide pagina <strong>Mesaj nou</strong>.",
+      "La <strong>Către</strong>, căutați persoane sau agenți și alegeți-i.",
+      "Scrieți mesajul și trimiteți-l. Conversația apare sub <strong>Mesaje directe</strong>."
+    ],
+    "items": [
+      "Alegeți o persoană pentru o conversație între doi, mai multe persoane pentru un grup sau pe nimeni pentru o notă pentru dvs.",
+      "Persoanele dintr-un mesaj direct rămân aceleași. Ca să aduceți mai multe persoane, începeți un canal.",
+      "Un proprietar sau administrator al organizației poate începe o conversație care pune agenți alături de alte persoane. Oricine poate scrie individual unui agent partajat pe care îl poate folosi sau propriului asistent.",
+      "<strong>Detalii</strong> ale unui mesaj direct are <strong>General</strong>, <strong>Persoane</strong> și <strong>Notificări</strong>. Ca să-i dați alt nume, vedeți <agentChat>lucrul cu agenții</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Schimbați setările unui canal",
+    "text": [
+      "Apăsați <strong>Detalii</strong> în antetul canalului. Orice membru al canalului îi poate schimba setările, la fel ca un proprietar sau administrator al organizației. Ceilalți le pot citi. Modificările se salvează pe măsură ce le faceți."
+    ],
+    "steps": [
+      "Deschideți <strong>Detalii</strong> și rămâneți la <strong>General</strong>.",
+      "Schimbați <strong>Nume</strong>, <strong>Subiect</strong> sau <strong>Descriere</strong> ori alegeți cine vede canalul la <strong>Cine îl poate vedea</strong>."
+    ],
+    "items": [
+      "<strong>Persoane.</strong> Căutați membrii, apăsați <strong>Adăugați persoane</strong> sau <strong>Eliminați din canal</strong>. Numărul de membri din antet deschide aceeași listă.",
+      "<strong>Agenți.</strong> Un proprietar sau administrator al organizației adaugă și elimină agenți. Membrii pot folosi <strong>Adăugați asistentul meu</strong>. Un agent privat nu poate intra într-un canal partajat, iar un canal doar pentru citire nu primește agenți.",
+      "<strong>Notificări.</strong> Membrii pot apăsa <strong>Suprimați această conversație</strong>. Dispozitivele dvs. rămân apoi tăcute pentru mesajele noi, dar mențiunile la adresa dvs. ajung în continuare la alertele dvs. Vedeți <mute>suprimarea unei conversații</mute>.",
+      "<strong>Webhookuri.</strong> Lăsați un alt sistem să posteze în canal. Vedeți <webhooks>webhookurile canalului</webhooks>."
+    ],
+    "after": [
+      "Sub <strong>Arhivați sau ștergeți</strong>, <strong>Arhivați</strong> ascunde canalul din listă, iar <strong>Dezarhivați</strong> îl readuce. Un alt canal poate lua numele cât timp acesta este arhivat, iar atunci nu mai poate fi restaurat sub acel nume. <strong>Șterge</strong> elimină canalul pentru toți cei din el și nu poate fi anulat."
+    ]
+  },
+  "announcements": {
+    "title": "Postați un anunț pe care oamenii trebuie să-l confirme",
+    "text": [
+      "Un proprietar sau administrator al organizației sau un proprietar ori administrator al echipei canalului configurează asta sub <strong>Detalii</strong>, <strong>General</strong>, <strong>Anunțuri</strong>."
+    ],
+    "steps": [
+      "Faceți canalul <strong>Public</strong> și eliminați agenții, declanșatoarele și fluxurile de lucru care îl folosesc.",
+      "Activați <strong>Doar citire pentru membri</strong>. Acum doar administratorii organizației și ai echipei pot posta, după ce s-au alăturat canalului.",
+      "Scrieți anunțul, bifați <strong>Necesită confirmare</strong> și trimiteți-l."
+    ],
+    "items": [
+      "<strong>Anunțurile obligatorii ale administratorilor</strong> trimit o alertă pentru fiecare postare a administratorului către fiecare persoană activă din echipa sau organizația canalului. Suprimarea canalului nu le oprește, iar canalul trebuie să rămână public.",
+      "Cititorii apasă <strong>Confirmați</strong>. Răspunsurile sunt dezactivate la un anunț care necesită confirmare.",
+      "Autorul și ceilalți administratori de anunțuri apasă <strong>Vizualizați confirmările</strong> ca să vadă cine a confirmat, cine l-a văzut fără să confirme și cine nu l-a văzut.",
+      "Administratorul care l-a postat poate apăsa <strong>Reamintiți celor neconfirmați</strong>."
+    ],
+    "after": [
+      "Lista persoanelor rugate să confirme se fixează când postați și nu include persoana care postează. Pentru un canal partajat, lista este cea a organizației; pentru un canal de proiect, este cea a echipei. Nu trebuie să se alăture canalului."
+    ]
+  },
+  "respond": {
+    "title": "Cum răspund agenții",
+    "text": [
+      "Fără setări proprii, un canal funcționează astfel. Un agent menționat pe nume răspunde întotdeauna. Un mesaj care menționează doar persoane nu primește răspuns de la agent. Pentru celelalte mesaje, Nessie decide dacă un agent ar trebui să răspundă, să reacționeze sau să rămână deoparte. Mesajele scrise de agenți nu pornesc niciodată un răspuns. Într-un canal cu mai multe persoane, agentul răspunde într-un fir sub mesajul dvs.",
+      "Puteți schimba asta pentru un canal. Membrii canalului și proprietarii și administratorii organizației pot edita aceste setări."
+    ],
+    "steps": [
+      "Deschideți canalul și apăsați <strong>Detalii</strong>.",
+      "Alegeți <strong>Cum răspund agenții</strong>.",
+      "Activați <strong>Folosiți Jev pentru acest canal</strong>. Jev ajută agenții să aleagă când să răspundă, când să confirme un mesaj sau când să facă lucru de urmărire.",
+      "Scrieți ce contează în <strong>Îndrumarea canalului</strong>.",
+      "Setați <strong>Încredere minimă (%)</strong>. Sub această valoare, Nessie nu ia nicio acțiune automată, deși un agent căruia i s-a adresat poate răspunde în continuare."
+    ],
+    "items": [
+      "<strong>Confirmări.</strong> Alegeți o <strong>Reacție</strong> și descrieți <strong>Când s-o folosiți</strong>. <strong>Adăugați reacție</strong> adaugă alta, până la 16.",
+      "<strong>Decizii și lucru de urmărire.</strong> Apăsați <strong>Adăugați decizie</strong>, până la 8. Dați-i un <strong>Nume al deciziei</strong>, scrieți <strong>Ce trebuie decis?</strong> și enumerați de la 2 la 16 rezultate, fiecare cu o regulă <strong>Când să alegeți acest rezultat</strong>.",
+      "Pentru fiecare rezultat, setați <strong>Următoarea acțiune</strong> la <strong>Fără lucru suplimentar</strong> sau cereți unui agent, și descrieți <strong>Lucrul pentru agent</strong>. Cel puțin un rezultat al fiecărei decizii trebuie să nu facă nimic. Canalul are nevoie de un agent înainte să puteți cere unuia."
+    ],
+    "after": [
+      "Setările se salvează pe măsură ce le schimbați. Dacă opriți Jev, alegerile dvs. se păstrează pentru mai târziu. Lucrul de urmărire rulează cu accesul persoanei care a salvat ultima dată setările, aprobările se aplică în continuare, iar lucrul se oprește dacă acea persoană pierde accesul. Asistentul dvs. personal poate citi și schimba aceste setări în locul dvs."
+    ]
+  },
+  "automations": {
+    "title": "Vedeți automatizările dintr-un canal",
+    "steps": [
+      "Deschideți canalul și apăsați <strong>Detalii</strong>.",
+      "Alegeți <strong>Automatizări</strong>. Fiecare flux de lucru instalat pe canal este listat, cu starea și ultima rulare."
+    ],
+    "items": [
+      "<strong>Rulează acum</strong> pornește un flux de lucru care este <strong>Activă</strong>.",
+      "Proprietarii și administratorii organizației pot apăsa <strong>Pune pe pauză</strong> sau <strong>Reia</strong>.",
+      "<strong>Open</strong> arată fluxul de lucru. Vedeți <workflows>fluxurile de lucru</workflows> ca să construiți unul."
+    ]
+  },
+  "search": {
+    "title": "Căutați într-un canal",
+    "steps": [
+      "Apăsați <strong>Căutați mesaje</strong> în antetul canalului.",
+      "Scrieți în <strong>Căutați mesaje în acest canal</strong>. Fiecare rezultat arată autorul, ora și o bucată din mesaj.",
+      "Apăsați un rezultat ca să ajungeți la el. Apăsați Escape ca să închideți căutarea."
+    ]
+  },
+  "star": {
+    "title": "Păstrați un canal la îndemână",
+    "steps": [
+      "Deschideți canalul și apăsați <strong>Adăugați la favorite</strong> în antet. Se mută sub <strong>Starred</strong> în meniu.",
+      "Ca să-l scoateți din nou, apăsați <strong>Eliminați din favorite</strong>."
+    ],
+    "after": [
+      "Stelele vă aparțin și echipei în care sunteți."
+    ]
+  },
+  "reminders": {
+    "title": "Verificați memento-urile de urmărire ale unui agent",
+    "text": [
+      "Un agent poate planifica să revină la o conversație. Când un mesaj direct sau un canal la care v-ați alăturat are un memento în așteptare, antetul arată <strong>Memento-uri de urmărire</strong>."
+    ],
+    "steps": [
+      "Apăsați <strong>Memento-uri de urmărire</strong>. Se deschide <strong>Detalii</strong> cu lista.",
+      "Citiți nota și ora la care este scadent.",
+      "Apăsați <strong>Anulați</strong> lângă un memento pe care nu-l mai doriți. Un memento care a început deja s-ar putea să nu se oprească."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Canal",
+        "meaning": "O cameră cu nume, pe care o împart oamenii și agenții."
+      },
+      {
+        "term": "Canal de proiect",
+        "meaning": "Un canal care aparține unui singur proiect."
+      },
+      {
+        "term": "Public",
+        "meaning": "Oricine din echipa dvs. îl poate găsi, citi și se poate alătura."
+      },
+      {
+        "term": "Protejat",
+        "meaning": "Doar membrii îl pot citi. Ceilalți din echipă pot vedea numele lui și pot cere să se alăture."
+      },
+      {
+        "term": "Fir",
+        "meaning": "Răspunsurile la un singur mesaj, păstrate lângă el."
+      },
+      {
+        "term": "Mesaj direct",
+        "meaning": "O conversație privată între un grup fix de persoane și agenți."
+      },
+      {
+        "term": "Mențiune",
+        "meaning": "Un nume cu @ dintr-un mesaj, care atrage atenția persoanei sau agentului respectiv."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Aplicația web nu are un buton prin care să părăsiți singur un canal. Cereți unui membru sau unui proprietar ori administrator al organizației să vă elimine. Aplicațiile pentru iPhone și Android oferă <strong>Părăsiți canalul</strong>.",
+      "Canalele doar pentru citire spun asta deasupra câmpului de mesaj. Alăturarea la unul nu îi permite unui membru să posteze în el.",
+      "Ca să sunați persoanele dintr-o conversație, vedeți <calls>apelurile</calls>.",
+      "Ca să alegeți cum sunteți anunțat despre mesaje, vedeți <notifications>preferințele de notificare</notifications>."
+    ]
+  }
+}

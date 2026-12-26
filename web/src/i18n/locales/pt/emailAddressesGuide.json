@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Configure os endereços de email a partir dos quais a sua empresa escreve, como um endereço de vendas ou de apoio, escolha que agentes os podem usar e dê às mensagens enviadas uma assinatura da empresa."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Admin</strong> › <strong>Endereços de email</strong> lista as suas próprias contas ligadas e, para os proprietários e administradores da organização, os endereços partilhados da equipa selecionada. Carregue num endereço para abrir a respetiva página.",
+      "O separador <strong>Assinaturas de email</strong> na mesma página guarda as assinaturas. Aparece para os proprietários e administradores da organização e para as pessoas que gerem as assinaturas da equipa.",
+      "Os seus próprios dados de assinatura e a sua escolha estão em <strong>As suas definições</strong> › <strong>Perfil</strong>.",
+      "Para responder a clientes a partir de um endereço, adicione-o ao Clients. Veja <channels>Canais de clientes</channels>. Para ler o seu próprio correio, veja <inbox>Caixa de entrada de email</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Ligue o seu próprio endereço",
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Endereços de email</strong> e carregue em <strong>Ligar email pessoal</strong>.",
+      "Escreva o seu endereço de email e carregue em <strong>Continuar</strong>. O Nessie procura as definições do servidor e pede o que precisa para iniciar sessão."
+    ],
+    "after": [
+      "Um endereço pessoal fica privado, a não ser que o partilhe com a sua equipa."
+    ]
+  },
+  "team": {
+    "title": "Adicione um endereço da equipa",
+    "text": [
+      "Tem de ser proprietário ou administrador da organização, com a equipa selecionada."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Endereços de email</strong> e carregue em <strong>Adicionar endereço</strong>.",
+      "Escreva o endereço, carregue em <strong>Continuar</strong> e inicie sessão quando lhe for pedido.",
+      "Em <strong>Que agentes o podem usar?</strong>, ative os agentes que podem trabalhar com ele e carregue em <strong>Continuar</strong>. Cada email que um agente envie a partir dele espera pela sua aprovação.",
+      "Em <strong>Responder a clientes a partir dele?</strong>, carregue em <strong>Adicionar ao Clients</strong> para o pôr na caixa de entrada partilhada da equipa, ou em <strong>Agora não</strong>."
+    ],
+    "after": [
+      "Depois de o endereço estar ligado, fechar a janela mantém-no. Pode responder às duas perguntas mais tarde, na página do endereço e no Clients.",
+      "Responder a partir da caixa de entrada do Clients começa desativado. Ative-o com <strong>Ativar envio</strong> na página do canal."
+    ]
+  },
+  "share": {
+    "title": "Partilhe um endereço com a sua equipa",
+    "text": [
+      "Para tornar um endereço que ligou pessoalmente um endereço da equipa, abra a respetiva página e carregue em <strong>Partilhar com</strong> e no nome da sua equipa. A partilha funciona apenas num sentido. <share>Partilhe um canal com a sua equipa</share> explica o que a equipa recebe e o que fica privado."
+    ]
+  },
+  "page": {
+    "title": "Gerir um endereço",
+    "text": [
+      "A página de um endereço mostra o seu estado e, consoante a conta, estas partes:"
+    ],
+    "items": [
+      "<strong>Ações sobre o correio recebido</strong>: que agentes leem o correio novo, em <strong>Leitores da caixa de entrada</strong>.",
+      "As definições de assinatura deste endereço.",
+      "Os agentes com acesso a ele.",
+      "Onde o endereço é usado.",
+      "Controlos para editar ou desligar uma caixa de correio, para as pessoas autorizadas a usá-las."
+    ]
+  },
+  "signature": {
+    "title": "Escreva a assinatura da empresa",
+    "text": [
+      "A organização tem uma assinatura predefinida da empresa. Escrevem-na os proprietários e administradores da organização. Uma alteração chega a cada endereço que a usa, a partir do próximo email enviado."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinaturas de email</strong>.",
+      "Em <strong>Começar a partir de um desenho</strong>, escolha <strong>Simples</strong>, <strong>Logótipo à esquerda</strong>, <strong>Com faixa</strong> ou <strong>Compacta</strong>. <strong>Alterar desenho</strong> mostra-as outra vez.",
+      "Escreva o fecho. Use <strong>Inserir campo</strong> para dados que variam de pessoa para pessoa.",
+      "Adicione um logótipo, uma faixa, ligações, uma cor de destaque, um separador ou texto pequeno. Uma imagem pode ter até 500 KB.",
+      "Veja a pré-visualização, ative ou desative <strong>Usar em todos os endereços de email</strong> e carregue em <strong>Guardar assinatura</strong>."
+    ],
+    "after": [
+      "Por baixo do interruptor, o Nessie diz em quantos endereços está a assinatura."
+    ]
+  },
+  "fields": {
+    "title": "Decida que dados as pessoas preenchem",
+    "text": [
+      "Em <strong>Campos da assinatura</strong>, no mesmo separador, adicione um campo, como um número de telemóvel, com <strong>Adicionar campo</strong>. <strong>Cargo</strong> e <strong>Telefone</strong> já estão lá para começar. Dê ao campo o nome da pergunta que as pessoas vão responder.",
+      "O Nessie preenche <code>{EMAIL}</code> com o endereço a partir do qual o email é enviado. Cada pessoa escreve os outros campos em <strong>As suas definições</strong> › <strong>Perfil</strong>. Uma linha cujos campos estão todos vazios não aparece.",
+      "Neste momento, <code>{FULL_NAME}</code> fica vazio quando uma pessoa assina o seu próprio email numa organização que inicia sessão com single sign-on. Por isso, adicione um campo próprio para o nome."
+    ],
+    "after": [
+      "Remover um campo apaga também as respostas de todos a esse campo. Isto não pode ser desfeito."
+    ]
+  },
+  "library": {
+    "title": "Guarde mais do que uma assinatura",
+    "text": [
+      "A lista <strong>Assinaturas de email</strong> no topo do separador guarda a <strong>Predefinição da empresa</strong>, as <strong>Assinaturas da organização</strong> e as <strong>Assinaturas da equipa</strong>. Escolha <strong>Adicionar uma assinatura</strong> no grupo que pretende, dê-lhe um nome e guarde. Se apagar uma, as pessoas que a usavam voltam à predefinição da empresa."
+    ]
+  },
+  "mine": {
+    "title": "Escolha a sua própria assinatura",
+    "steps": [
+      "Abra <strong>As suas definições</strong> › <strong>Perfil</strong> e encontre a secção da assinatura.",
+      "Em <strong>A minha assinatura para esta equipa</strong>, escolha uma assinatura. Isto aparece quando existem assinaturas além da predefinição da empresa.",
+      "Preencha <strong>Os seus dados</strong> e carregue em <strong>Guardar dados</strong>."
+    ],
+    "after": [
+      "Ao escrever um email, o controlo <strong>Assinatura da empresa</strong> decide se esse email, e só esse, leva a assinatura."
+    ]
+  },
+  "address": {
+    "title": "Defina a assinatura de um endereço",
+    "text": [
+      "Na página do endereço, ative ou desative <strong>Usar a assinatura da empresa</strong>. <strong>Seguir a definição da empresa</strong> volta à escolha da empresa.",
+      "Em <strong>Quando um agente responde por conta própria</strong>, escolha <strong>Assinar como uma pessoa</strong> e selecione <strong>De quem são os contactos</strong>, ou <strong>Assinar como o agente</strong> e escreva a <strong>Linha por baixo do nome do agente</strong>."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Só os proprietários e administradores da organização podem adicionar endereços da equipa.",
+      "Um endereço da equipa pertence à equipa que estava selecionada quando o adicionou. Não aparece noutras equipas.",
+      "Uma alteração posterior a uma assinatura não muda o correio já enviado."
+    ]
+  }
+}

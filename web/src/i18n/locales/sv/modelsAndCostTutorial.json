@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Vad du ska göra",
+    "text": [
+      "Du ska bestämma vad AI kostar för Juniper Studio, en påhittad designbyrå. I slutet är de två dyraste modellnivåerna öppna bara för administratörer, en agent kör på en nivå du valt, du vet vad som begränsar kostnaderna och du vet var du läser vad som använts.",
+      "Nessie har ingen budget som stoppar arbetet vid ett belopp du anger. Poäng betalas i förskott, och arbete som behöver dem pausas när de tar slut."
+    ],
+    "items": [
+      "Du äger organisationen eller är en av dess administratörer, och du sköter dess fakturering. Se <whoBills>Vem kan se fakturering</whoBills>.",
+      "Fakturering är ställd för organisationen. Se <setUp>Ställ in fakturering</setUp>.",
+      "En agent att prova en nivå på. Se <firstAgent>Skapa din första agent och ge den ett uppdrag</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Jämför vad nivåerna kostar",
+    "steps": [
+      "Välj <strong>Admin</strong> i den vänstra listen och sedan <strong>AI-modeller</strong>. Hitta <strong>Nivåer som personer kan välja</strong>, som listar nivåerna från <strong>Låg</strong> till <strong>Ultra</strong>.",
+      "Läs raden på varje rad som visar hur många svar eller längre uppgifter ett antal poäng köper. En högre nivå köper färre av dem."
+    ],
+    "after": [
+      "Siffrorna är uppskattningar utifrån aktuella modellpriser, inte en offert. En nivå som visar <strong>Erbjuds inte här.</strong> kan inte väljas, och du kan bortse från den nedan."
+    ]
+  },
+  "limit": {
+    "title": "2. Begränsa de dyra nivåerna till administratörer",
+    "steps": [
+      "Längst till höger på raden <strong>Max</strong>, under <strong>Organisation</strong>, väljer du <strong>Endast administratörer</strong>.",
+      "Gör samma sak på raden <strong>Ultra</strong>. Varje ändring sparas när du väljer den."
+    ],
+    "after": [
+      "Bara administratörer kan nu välja <strong>Max</strong> eller <strong>Ultra</strong> för en agent. Alla som kunde prata med en agent förut kan fortfarande göra det."
+    ]
+  },
+  "agent": {
+    "title": "3. Välj en nivå för en agent",
+    "steps": [
+      "Välj <strong>Admin</strong> och sedan <strong>Agenter</strong>, och tryck på din agent. Den öppnas på fliken <strong>Om</strong>.",
+      "Under <strong>Modell</strong> väljer du <strong>Medel</strong>, som passar det mesta arbete. Valet sparas, och agenten använder det från sin nästa körning."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Ställ in vad som begränsar kostnaderna",
+    "steps": [
+      "Välj <strong>Admin</strong> och sedan <strong>Användning + fakturering</strong>. <strong>Poäng och fakturering</strong> öppnas. Läs <strong>Poängsaldo</strong>: det är vad arbetet kan använda innan det pausas.",
+      "Läs raden under <strong>Köp poäng</strong> och <strong>Automatisk påfyllning</strong>, som anger om automatisk påfyllning är på. Låt den vara av, så att inget lägger till poäng utan att du vet om det."
+    ],
+    "after": [
+      "Om du senare slår på automatisk påfyllning anger varje alternativ du kan välja det högsta belopp det lägger till under en månad."
+    ]
+  },
+  "usage": {
+    "title": "5. Hitta vad som använts",
+    "steps": [
+      "Under <strong>Poäng och fakturering</strong> läser du <strong>Fakturerat hittills</strong> för denna periods avgifter.",
+      "Tryck på <strong>Visa faktureringsperioder</strong> och sedan <strong>Visa cykel</strong> för en månad. <strong>Användningsavgifter</strong> listar vad som förbrukat poäng."
+    ],
+    "after": [
+      "En ny organisation kan ännu inte ha någon cykel. Sidan säger då <strong>Inga faktureringsperioder finns ännu.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Under <strong>AI-modeller</strong> visar raderna <strong>Max</strong> och <strong>Ultra</strong> <strong>Endast administratörer</strong>, och din agents <strong>Modell</strong> visar <strong>Medel</strong>."
+    ],
+    "items": [
+      "Du kan inte ändra vem som får välja en nivå: bara organisationsägare och administratörer kan ställa in kolumnen <strong>Organisation</strong>. Se <access>Vem kan välja en nivå</access>.",
+      "<strong>Köp poäng</strong> och <strong>Automatisk påfyllning</strong> går inte att trycka på, eller så visas inte sidan för dig: fråga personen som sköter faktureringen. Se <whoBills>Vem kan se fakturering</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer härnäst",
+    "items": [
+      "<budgets>Poängbudgetar</budgets> förklarar vad en äldre budget visar och varför den inte stoppar arbetet.",
+      "<topUp>Köp poäng eller ställ in automatisk påfyllning</topUp>.",
+      "<levels>Modellnivåer</levels> och <thinking>Thinking</thinking> förklarar vad varje val ändrar.",
+      "<ownModel>Kör en agent på en modell på din egen dator</ownModel>, vilket inte använder din organisations poäng."
+    ]
+  }
+}

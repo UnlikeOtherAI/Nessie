@@ -33,6 +33,7 @@ internal fun ClientsNativeScreen(
     failure: String,
     barActions: List<NessieBarAction> = emptyList(),
     subtitle: String? = null,
+    width: NessieScreenWidth = NessieScreenWidth.Readable,
     onBack: () -> Unit = { session.emit("back") },
     content: @Composable () -> Unit,
 ) {
@@ -40,7 +41,7 @@ internal fun ClientsNativeScreen(
     val say = remember { { said: NessieToast -> toast = said } }
     NessieScreen(topBar = {
         PageTopBar(title, subtitle = subtitle, actions = barActions, leading = NessieBarLeading.Back(onBack))
-    }, toast = toast, onDismissToast = { toast = null }) {
+    }, width = width, toast = toast, onDismissToast = { toast = null }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         when {
             read.failed && read.value == null -> NessieErrorState(failure, onRetry = actions::refresh)

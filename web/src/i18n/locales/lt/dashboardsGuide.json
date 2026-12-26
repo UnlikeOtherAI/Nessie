@@ -173,5 +173,30 @@
     "after": [
       "Šį veiksmą mato tik žmonės, turintys leidimą ištrinti skydelį. Ištrynus visam laikui pašalinamas skydelis, jo bendras pokalbis ir suplanuotos naujienos."
     ]
+  },
+  "dataSources": {
+    "title": "Iš kur ateina skydelio duomenys",
+    "text": [
+      "Valdiklis skaito iš šaltinio. Skydelis gali naudoti trijų rūšių duomenis."
+    ],
+    "items": [
+      "Paties projekto užduotys. Klauskite Skydelių kūrėjo; jungtis ar prieigos raktas nereikalingi.",
+      "Prijungta paslauga, skaitoma per HTTPS. Ji gali būti atnaujinama pagal tvarkaraštį.",
+      "Failas, kurį pridedate pokalbyje. Tai statinis importas: rodomas failas toks, koks buvo, ir jis neatnaujinamas."
+    ],
+    "after": [
+      "Jei patys pridedate valdiklį ir pasirinkti nėra iš ko, skydelyje rašoma <strong>Duomenų šaltinių dar nėra prijungta</strong>. Paprašykite Skydelių kūrėjo sukurti šaltinį arba pasirinkite <strong>Atidaryti Programos ir jungtys</strong>, kad pirmiausia <connections>prijungtumėte programą</connections>.",
+      "Kai skydelis atidarytas šalia pokalbio, po juo esanti <strong>Šaltinių pastabos</strong> išvardija kiekvieną matomą šaltinį ir pažymi jį kaip <strong>HTTPS šaltinis</strong> arba <strong>statinis importas</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Pervadinkite skydelį",
+    "steps": [
+      "Atidarykite skydelį ir viršuje pasirinkite jo pavadinimą.",
+      "Įveskite naują pavadinimą ir paspauskite Enter. Escape palieka senąjį pavadinimą. Telefono ir planšetės programose meniu viršutiniame dešiniajame kampe pasirinkite <strong>Pervadinti skydelį</strong>."
+    ],
+    "after": [
+      "Pervadinti gali skydelio kūrėjas ir organizacijos savininkai bei administratoriai. Archyvuoto projekto skydelių pervadinti negalima."
+    ]
   }
 }

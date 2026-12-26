@@ -9,7 +9,7 @@ import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
+import { currentWriter, launchGrant, pullRequestMarker, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
 import {
@@ -138,7 +138,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     + 'another branch, merge that branch in.' + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
     + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
     + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
-  if (launchMessage.length > 20_000) throw new Error('Shorten the brief to 19,000 characters.')
+  if (launchMessage.length > 19_700) throw new Error('Shorten the brief to 19,000 characters.')
   const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId },
     select: { number: true, project: { select: { name: true, abbreviation: true } } } })
   if (!task.project) throw new Error('Ticket authority changed.')
@@ -189,8 +189,12 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) {
         throw new Error('Ticket authority changed.')
       }
+      // The line names this reservation, so it joins the message once that exists.
+      const message = launchMessage + (route.isolation === 'stock' ? '\n\nIf you open the pull request yourself, keep '
+        + 'this line in its description, on its own. Nessie recognises the pull request by it:\n'
+        + pullRequestMarker(writer) : '')
       const start = (workspaceStrategy: Parameters<typeof plan.client.launch>[0]['workspaceStrategy']) =>
-        plan.client.launch({ clientRequestId: link.id, ...(input.coordination ? {} : { message: launchMessage }),
+        plan.client.launch({ clientRequestId: link.id, ...(input.coordination ? {} : { message }),
           title: writer.intent.threadTitle ?? input.title,
           projectId: input.t3ProjectId, modelSelection: plan.checked.modelSelection, workspaceStrategy })
       const fresh = { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,

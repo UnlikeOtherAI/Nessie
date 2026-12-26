@@ -3,7 +3,6 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "Lidhja e dorëzimit hap bisedën që mori kërkesën.",
       "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> → <strong>Agjentët</strong>. Përdorni <strong>Të mitë</strong> për agjentët tuaj privatë, <strong>Të përbashkët</strong> për agjentët e ekipit që mund të shihni dhe <strong>Të integruar</strong> për agjentët e përfshirë me Nessie.",
       "<strong>Agjent i ri</strong> në krye të kësaj liste, ose menuja <strong>Krijo</strong> → <strong>Agjent</strong>, nis një të ri.",
       "Zgjidhni një agjent në listë për të hapur faqen e tij. Nëse ofron <strong>Hap bisedën</strong>, përdoreni për të folur me të. Kaloni te <strong>Dyqani i agjentëve</strong> nga i njëjti ekran për të gjetur agjentë që mund t’i shtoni në ekipin tuaj.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Tre llojet e agjentëve",
     "items": [
-      "<strong>Asistenti juaj personal.</strong> Çdokush ka një. Biseda e tij është private për ju, dhe aty punon me lejet tuaja: dokumentet, llogaritë, projektet tuaja.",
+      "<strong>Asistenti juaj personal.</strong> Çdokush ka një. Biseda e tij është private për ju, dhe aty punon me lejet tuaja: dokumentet, llogaritë, projektet tuaja. Shihni <assistant>Asistentin tuaj personal</assistant>.",
       "<strong>Agjentët e integruar.</strong> Të shënuar me <strong>Ofruar nga Nessie</strong> dhe të njëjtë në çdo ekip. Secili ka një bisedë private me ju, punon aty me lejet tuaja dhe ndryshon vetëm kur përditësohet Nessie.",
       "<strong>Agjentët tuaj.</strong> Ata që krijon ekipi juaj. Një agjent privat shfaqet te <strong>Të mi</strong>; një i përbashkët te <strong>Të përbashkëta</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara."
   },
   "hire": {
-    "advertising": "Punësoni agjentin e reklamave nga dyqani i agjentëve dhe hapni bisedën. Pyetni se te cilët klientë ka qasje ekipi me hyrjen tuaj në UnlikeOtherAI. Zgjidhni klientin para se të pyesni për një fushatë. Kontrolloni llogarinë, shumën dhe datat para se të miratoni një ndryshim. Nëse rezultati është i paqartë, kërkoni kontrollin e fushatës para se të provoni përsëri. Para publikimit, kontrolloni materialin e reklamës dhe synimin efektiv. Në Amazon kontrolloni edhe produktin dhe ofertën. Në Amazon dhe Microsoft shuma për periudhën rezervohet lokalisht. Shpenzimet ditore mund të kalojnë mesataren dhe ofruesi nuk ka konfirmuar kufi të përgjithshëm. Për të ngarkuar një imazh ose video, hapni materialet e klientit nga kërkesa e miratuar. Kërkoni sinjalizimet e ekipit dhe vendimet e regjistruara në ditarin e auditimit. Kërkesa për miratim përmban një lidhje me rregullat zyrtare të platformës për buxhetin. Nëse fushata ndryshon gjatë shqyrtimit, kërkojini agjentit t’ju tregojë versionin aktual dhe të bëjë një propozim të ri. Kërkojini agjentit të gjejë një shtet ose gjuhë për draftin, të ndryshojë të dhënat ose imazhin e kopertinës së fushatës, ose të përditësojë tekstin për një gjuhë dhe platformë.",
+    "advertising": "<strong>Agjenti i reklamave</strong> menaxhon fushatat e klientëve që keni në AdGoes.live. Ai lexon të dhënat tuaja me hyrjen tuaj UnlikeOtherAI, kështu që nuk i jepni asnjë shenjë ose fjalëkalim të shitësit, dhe kërkon miratimin tuaj para çdo ndryshimi.",
     "title": "Punësoni një agjent që ofron Nessie",
     "intro": "Nessie ofron agjentë të bërë për një punë të vetme. I pari është <strong>Drejtori i shitjeve</strong>: gjen punë për biznesin dhe ndihmon ta fitojë, duke ndjekur metodën e shitjeve të Nessie. Kur e punësoni, shtohet në ekipin tuaj si agjent i përbashkët që e zotëroni ju. Udhëzimet, modelin dhe mjetet e tij i ndryshoni si ato të çdo agjenti që keni krijuar.",
     "steps": [
@@ -93,7 +92,31 @@
         "Secila ka çelësin e vet te <strong>Për të filluar</strong> për atë që mund ta japë apo ta heqë."
       ],
       "note": "Drejtori i shitjeve nuk kërkon asgjë nga këto."
-    }
+    },
+    "advertisingSteps": [
+      "Hapni <strong>Admin</strong> → <strong>Dyqani i agjentëve</strong>. Te karta <strong>Agjenti i reklamave</strong>, shtypni <strong>Punëso</strong>, pastaj hapni bisedën e tij.",
+      "Pyetni cilët klientë mund t’i qasen ekipi juaj. Zgjidhni një përpara se të pyesni për një fushatë.",
+      "Filloni me një pyetje ose një draft, për shembull fushatat e atij klienti dhe si po shkojnë.",
+      "Kur propozon një ndryshim, lexoni kartën. Kontrolloni klientin dhe ndryshimin e saktë. Nëse ndryshimi mund të shpenzojë para, kontrolloni llogarinë e reklamave, buxhetin ditor, monedhën dhe zonën kohore.",
+      "Shtypni <strong>Miro</strong> për të lejuar atë ndryshim, ose <strong>Anulo</strong> për ta refuzuar. Çdo ndryshim ka miratimin e vet.",
+      "Nëse rezultati është i paqartë ose skadon, kërkoni që agjenti ta kontrollojë fushatën para se ta provoni përsëri."
+    ],
+    "advertisingTermsIntro": "Çfarë tregon karta e miratimit:",
+    "advertisingTerms": [
+      "<strong>Klienti</strong> dhe <strong>Llogaria e reklamave</strong>: e kujt është fushata dhe cila llogari paguan.",
+      "<strong>Buxheti ditor</strong> dhe <strong>Maksimumi i jetëgjatësisë</strong>: shifra ditore dhe, aty ku ofruesi e ka, maksimumi që mund të shpenzojë.",
+      "<strong>Zona kohore</strong>, <strong>Fillimi</strong>, <strong>Fundi</strong> ose <strong>Datat e shfaqjes (të përfshira)</strong>: kur funksionon, sipas zonës kohore të orarit të llogarisë së reklamave. <strong>Fundi (i përjashtuar)</strong> do të thotë që shfaqja ndalet në atë moment.",
+      "<strong>Rezervimi lokal</strong>: ajo që Nessie mban për gjithë orarin aty ku ofruesi cakton një buxhet mesatar ditor, si bëjnë Amazon dhe Microsoft. Nuk është një kufi i jetëgjatësisë, dhe shpenzimi ditor mund ta kalojë mesataren.",
+      "<strong>Kreativi për shqyrtim</strong> dhe <strong>Targetimi efektiv</strong>: reklama dhe audienca e ruajtur që duhet kontrolluar përpara se një reklamë e pezulluar të vendoset. Për Amazon, kontrolloni edhe listimin dhe ofertën.",
+      "<strong>Kushtet e buxhetit të ofruesit</strong>: rregullat e vetë ofruesit, me një lidhje për politikën zyrtare të buxhetit të tij."
+    ],
+    "advertisingNotes": [
+      "Për të ngarkuar një imazh ose video, përdorni <strong>Hap asetet e klientit</strong> te kërkesa e miratuar. Për të lidhur një llogari reklamash, përdorni <strong>Vazhdo te ofruesi</strong> në kartën e tij.",
+      "Mund të kërkoni alarmet e ekipit tuaj dhe vendimet e auditimit pa zgjedhur një klient. Për të pranuar një alarm, e miratoni atë në një kartë.",
+      "Nëse fushata ndryshon ndërsa po e shqyrtoni, kërkoni që agjenti ta tregojë versionin aktual dhe ta propozojë ndryshimin përsëri.",
+      "Mund të gjejë vendet dhe gjuhët e draftit, të ndryshojë detajet e fushatës ose imazhin e kopertinës, dhe të përditësojë tekstin e ruajtur për një gjuhë dhe platformë.",
+      "Për të aktivizuar ose çaktivizuar veprime të veçanta, hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Mjetet dhe aplikacionet</strong> të agjentit të punësuar dhe përdorni seksionin <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Gjeni dhe ndani kopje në Dyqanin e agjentëve",
@@ -131,7 +154,7 @@
       "<strong>Detyrat</strong> — lista të ripërdorshme kontrolli që ai i kalon, kur detyrat janë të aktivizuara.",
       "<strong>Nën-agjentët</strong> — agjentët te të cilët mund t’i japë punë.",
       "<strong>Aktivizuesit</strong> — gjithçka që e zgjon: orare, ngjarje, webhook-e dhe nisje manuale. Shihni <automations>aktivizuesit dhe automatizimet</automations>.",
-      "<strong>Të avancuara</strong> — ato që hapni rrallë: <strong>Dokumentet</strong> e tij, <strong>Kujtesën</strong> e tij, <strong>Qasjen</strong> e tij (çfarë mund të përdorë dhe kush mund ta përdorë) dhe <strong>Aktivitetin</strong> e tij (bisedat dhe ekzekutimet që dështuan), pastaj ndërrimin e detyrave dhe fshirjen."
+      "<strong>Të avancuara</strong>: ato që hapni rrallë, <strong>Dokumentet</strong> e tij, <strong>Kujtesën</strong> e tij, <strong>Qasjen</strong> e tij (çfarë mund të përdorë dhe kush mund ta përdorë) dhe <strong>Aktivitetin</strong> e tij (<strong>Bisedat</strong>, <strong>Detyrat që dështuan</strong> dhe <strong>Ndihmësit që nisi</strong>), pastaj çelësin e detyrave dhe fshirjen e tij."
     ],
     "header": "Në krye të faqes, <strong>Hap bisedën</strong> është i disponueshëm për agjentët me të cilët mund të flisni drejtpërdrejt. Nëse mund të shihni një agjent të përbashkët por nuk mund ta redaktoni, përdorni <strong>Krijo një kopje që e zotëron</strong> për të bërë kopjen tuaj. Nën emër, në çdo skedë, mund të shihni çfarë po bën agjenti dhe kush e menaxhon. <strong>Ndalo</strong> shfaqet ndërsa punon.",
     "figureAlt": "Faqja e një agjenti te skeda Rreth, me rreshtin e skedave nga Rreth deri te Të avancuara",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Udhëzimet</strong>, te skeda <strong>Rreth</strong>, janë ku nis çdo ekzekutim. Thoni për çfarë është agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti <code>AGENTS.md</code> i agjentit. Parapëlqimet që agjenti mëson nga biseda mbeten në kujtesën e tij. Për të ndryshuar udhëzimet e përhershme të agjentit, redaktojini këtu.",
       "Udhëzimet mund të jenë aq të gjata sa kërkon puna: agjenti i lexon gjithmonë të plota. Kur janë të gjata, <strong>Rreth</strong> e tregon këtë, sepse udhëzimet më të shkurtra lënë më shumë vend për vetë punën.",
-      "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
+      "<strong>Opsione të tjera</strong> nën udhëzimet përmban <strong>Zërin dhe mënyrën</strong>: nën <strong>Si ju flet agjenti</strong>, zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj ndryshoni fjalët. Mënyra e tij e punës ruhet në <code>personality.md</code>. Zëri që përdor në thirrje caktohet nën <strong>Modeli</strong>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
       "Nëse <strong>Rreth</strong> tregon <strong>Rivendos udhëzimet e kërkuara</strong>, dikush ka arkivuar një skedar që i nevojitet agjentit. Personi që menaxhon agjentin mund të zgjedhë <strong>Rivendos skedarin e kërkuar</strong> për ta rikthyer me historikun e ruajtur.",
       "Nëse te skeda <strong>Rreth</strong> shfaqet një draft më i ri, zgjidh <strong>Hap draftin</strong> për ta shqyrtuar. Zgjidh <strong>Përdor draftin v…</strong> ose <strong>Mbaj versionin aktual</strong> dhe konfirmo zgjedhjen. Të dyja versionet mbeten në historik. Për të zgjedhur një version, duhet të keni leje për të redaktuar agjentin dhe për të lexuar të gjitha versionet e skedarit.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Zëri i tij në telefon",
-    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri telefonik</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një telefonatë. Vetë numrat telefonikë të ekipit konfigurohen te Klientët; shihni <crm>numrat telefonikë dhe kanalet e klientëve</crm>. Në telefonatat me vizitorë, agjenti e përshëndet telefonuesin pa përdorur udhëzimet e veta private."
+    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri i telefonit</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një thirrje telefonike. Është i ndarë nga <strong>Zëri</strong>, gjithashtu nën <strong>Opsione të tjera</strong>, që është zëri për thirrjet që bëni nga aplikacioni. Numrat e telefonit të ekipit vendosen vetë në Clients; shihni <crm>numrat e telefonit dhe kanalet e klientëve</crm>. Në thirrjet e mysafirëve, agjenti i përshëndet thirrësit pa përdorur udhëzimet e tij private."
   },
   "model": {
     "title": "Zgjidhni modelin e tij",
@@ -223,14 +246,15 @@
       "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
       "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin punon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë kushton më shumë për të njëjtën punë. Një nivel që nuk mund ta zgjidhni është gri dhe thotë arsyen; shihni <levelAccess>Kush mund të zgjedhë një nivel</levelAccess>.",
       "Te <strong>Të menduarit</strong>, mbajeni <strong>Standard</strong>, ose zgjidhni <strong>E shpejtë</strong> për përgjigje më të shpejta ose <strong>E thellë</strong> për ato më të kujdesshme; shihni <thinking>Të menduarit</thinking>.",
-      "Hapni <strong>Opsione të tjera</strong> për ta ekzekutuar agjentin me një nga modelet tuaja, për të vendosur <strong>Përpjekjen</strong> (sa fort mendon modeli) te modeli juaj dhe për <strong>Kontekstin e punës</strong>, që mund ta lejojë agjentin të vendosë çfarë të mbajë në mend në detyra të gjata."
+      "Hapni <strong>Opsione të tjera</strong> për të vendosur <strong>Kontekstin e punës</strong> dhe <strong>Zërin</strong> e thirrjes. Te një nga modelet tuaja, shfaqet edhe <strong>Të menduarit</strong>, që cakton sa shumë mendon ai model."
     ],
     "notes": [
       "Zgjidhni një nivel, kurrë një model me emër. Njerëzit që e drejtojnë Nessie zgjedhin modelin pas çdo niveli dhe sa fort mendon ai. Kur e ndryshojnë, agjenti juaj përdor modelin e ri që nga ekzekutimi i tij i ardhshëm.",
-      "Claude mund të mendojë edhe me nivelin më të ulët të përpjekjes së arsyetimit.",
+      "Te modeli juaj, <strong>Joaktiv</strong> e fik të menduarit vetëm aty ku modeli e lejon. Disa modele mendojnë ende pak, në nivelin e tyre më të ulët.",
       "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj lejon që modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet</residency>. Kur ekipi juaj ekzekutohet në një rajon, rreshti nën nivel e thotë këtë, për shembull “Përpunohet në Bashkimin Evropian.”",
       "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Nëse nuk është konfiguruar asnjë model për vendin ku ekzekutohen modelet e ekipit tuaj, fusha e modelit e thotë këtë dhe e emëron vendin. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të zgjedhë një vend tjetër.",
+      "Nëse modeli nuk përgjigjet më, zotëruesi i agjentit merr një njoftim dhe skeda <strong>Rreth</strong> e agjentit e tregon këtë. Agjenti vazhdon vetë sapo modeli të funksionojë përsëri; zgjidhni një model tjetër nëse nuk doni të prisni.",
       "Për ta ekzekutuar me një model që e strehoni ju, me Ollama ose një server tjetër modelesh në kompjuterin tuaj ose në rrjetin lokal, shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>. Modelet lokale nuk kalojnë kurrë te një ofrues në cloud."
     ],
     "thinking": {
@@ -246,7 +270,7 @@
         "Njerëzit që e drejtojnë Nessie vendosin çfarë do të thotë Standard dhe E thellë në çdo nivel. Zgjedhja juaj e ruan kuptimin e saj kur e zhvendosni agjentin te një nivel tjetër.",
         "Nëse një nivel ndalon të ofrojë zgjedhjen e agjentit, agjenti përdor Standard, dhe fusha e tij e modelit e thotë këtë.",
         "E shpejtë ose E thellë shfaqet pranë nivelit te skeda <strong>Rreth</strong> e agjentit dhe në panelin e agjentit të një kanali, për shembull <strong>E lartë · të menduarit e thellë</strong>. Standard nuk shton asgjë.",
-        "Në modelin tuaj vetjak nuk ka kontroll të Të menduarit: <strong>Opsione të tjera</strong> mban <strong>Përpjekjen</strong>, në shkallën e vetë ofruesit."
+        "Te një nga modelet tuaja, zgjedhjet <strong>Të menduarit</strong> të nivelit zëvendësohen: <strong>Opsione të tjera</strong> shfaq <strong>Të menduarit</strong> në shkallën e vetë ofruesit, nga <strong>Joaktiv</strong> deri në <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +345,22 @@
         "Vetëm pronari i kompjuterit mund ta zgjedhë, për agjentët e vet.",
         "Programi nuk ekzekuton vetë mjete. I propozon, dhe Nessie i ekzekuton me lejet e vetë agjentit, si me çdo model tjetër.",
         "Nuk ju kërkohet dritare konteksti: programi e menaxhon vetë."
+      ]
+    },
+    "workingContext": {
+      "title": "Konteksti i punës",
+      "text": [
+        "Nën <strong>Modeli</strong> → <strong>Opsione të tjera</strong>, <strong>Konteksti i punës</strong> cakton si e trajton agjenti atë që duhet të mbajë në mend gjatë një detyre. Nuk e kufizon atë që një detyrë mund të shpenzojë."
+      ],
+      "terms": [
+        {
+          "term": "Standard",
+          "meaning": "Mënyra e zakonshme. Çdo agjent fillon këtu."
+        },
+        {
+          "term": "I menaxhuar nga agjenti",
+          "meaning": "Agjenti vendos çfarë të mbajë, të shkurtojë ose të marrë përsëri ndërsa punon. Kjo mund të ndihmojë në detyra të gjata. Kostoja dhe cilësia varen nga modeli."
+        }
       ]
     }
   },
@@ -397,7 +437,7 @@
       "<strong>Privat</strong> / <strong>I përbashkët</strong> — kush mund ta shohë agjentin dhe ta përdorë.",
       "<strong>I zotëruar nga ju</strong> / <strong>I zotëruar nga ekipi</strong> — kush mund ta ndryshojë.",
       "<strong>Ndihmës</strong> — një agjent i përkohshëm që nisi një tjetër për një pjesë të punës së tij.",
-      "<strong>Kërkon vëmendje</strong> — te skeda Rreth: diçka e ndalon agjentin të punojë siç duhet, si një model që nuk ofrohet më ose një aktivizues që u ndal. Lidhet me rregullimin."
+      "<strong>Kërkon vëmendje</strong>: në skedën Rreth, diçka e ndalon agjentin të punojë siç duhet, si një model që nuk ofrohet më ose një aktivizues që u ndal. Lidhet me rregullimin; shihni <attention>Rregulloni atë që raporton Kërkon vëmendje</attention>."
     ]
   },
   "good": {
@@ -408,6 +448,177 @@
       "Çdo email që shkruan një agjent pret që një person të shtypë <strong>Dërgo</strong>.",
       "Për të biseduar me agjentët, për të drejtuar punën e tyre dhe për t’iu përgjigjur asaj që pyesin, shihni <conversations>puna me një agjent</conversations>.",
       "Një aplikacion i lidhur si ChatGPT ose Claude mund të ndryshojë një agjent për ju, pasi të lejoni <strong>Krijo dhe ndrysho agjentë</strong>; shihni <connectAgents>Ndrysho një agjent nga një aplikacion i lidhur</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Mbajeni nën sy kanalet e tij Clients",
+    "text": [
+      "Në faqen <strong>Të avancuara</strong> → <strong>Qasja</strong> të agjentit, <strong>Kanalet Clients</strong> liston çdo kanal klientësh me të cilin punon. Shtypni një kanal për të hapur faqen e tij, ku ndryshohen roli dhe udhëzimet e tij."
+    ],
+    "items": [
+      "<strong>Ky kanal është i shkëputur.</strong> Shtypni <strong>Hap kanalin</strong> dhe lidheni përsëri.",
+      "<strong>Ky kanal mund vetëm të lexojë mesazhe për momentin.</strong> Agjenti nuk mund të dërgojë përgjigje atje deri sa kjo të rregullohet në faqen e kanalit.",
+      "<strong>Qasja e këtij agjenti në këtë kanal duhet rinovuar.</strong> Shtypni <strong>Hap kanalin</strong> dhe rinovoni rolin e tij.",
+      "Një rresht i kanalit të bisedës së faqes shfaq edhe dosjet nga të cilat përgjigjet, përgjigjet automatike të sotme dhe nëse janë pezulluar.",
+      "Për ta vendosur agjentin në një kanal tjetër, shtypni <strong>Shto në një kanal tjetër</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Lejoni gjithë ekipin të bisedojë një për një me një agjent të përbashkët",
+    "text": [
+      "Një anëtar zakonisht takohet me një agjent të përbashkët në një kanal. Një pronar ose administrator i organizatës mund t’i japë edhe çdo personi në ekip një bisedë private me të."
+    ],
+    "steps": [
+      "Hapni skedën <strong>Të avancuara</strong> të agjentit, zgjidhni <strong>Qasja</strong> dhe gjeni <strong>Kush mund ta përdorë</strong>.",
+      "Aktivizoni <strong>Njerëzit në ekip mund të bisedojnë me të një për një</strong>."
+    ],
+    "after": [
+      "Çdo person merr një bisedë të vetën, dhe agjenti punon aty me atë që mund të shohë ai person. Askush tjetër në ekip nuk e sheh atë bisedë.",
+      "Çelësi është për një agjent të përbashkët që ekipi juaj e krijoi. Nuk ofrohet për agjentët e integruar ose nënagjentët. Vendosja e agjentit në një bisedë me disa persona ende kërkon një pronar ose administrator të organizatës.",
+      "Ndërsa është i fikur, vetëm pronari i agjentit dhe pronarët dhe administratorët e organizatës mund të nisin një bisedë të tillë. Një anëtar i mbikëqyrur mund të përdorë ende vetëm agjentët që i lejojnë administratorët e tij."
+    ]
+  },
+  "needsAttention": {
+    "title": "Rregulloni atë që raporton Kërkon vëmendje",
+    "text": [
+      "Skeda <strong>Rreth</strong> shfaq një listë <strong>Kërkon vëmendje</strong> kur diçka e ndalon agjentin të punojë siç duhet. Çdo rresht ka një lidhje për vendin ku e rregulloni."
+    ],
+    "terms": [
+      {
+        "term": "Modeli i tij nuk është më i disponueshëm, prandaj nuk mund të nisë punë të reja.",
+        "meaning": "Shtypni <strong>Zgjidhni një model tjetër</strong> dhe zgjidhni një nivel ose model nën <strong>Modeli</strong>."
+      },
+      {
+        "term": "Adresa e tij e email-it është pezulluar",
+        "meaning": "Shkaku vjen më pas, nëse ka. Shtypni <strong>Hap cilësimet e email-it të tij</strong>."
+      },
+      {
+        "term": "Një aktivizues ka ndaluar së funksionuari.",
+        "meaning": "Pronarët dhe administratorët e organizatës e shohin këtë, me një numërim kur janë disa. Shtypni <strong>Hap Aktivizuesit</strong>, rregulloni shkakun, pastaj shihni <automations>aktivizuesit dhe automatizimet</automations>."
+      },
+      {
+        "term": "Një detyrë që nisi vetë dështoi.",
+        "meaning": "Shtypni <strong>Shiko çfarë shkoi keq</strong>. Hapet <strong>Aktiviteti</strong>, që thotë pse."
+      }
+    ],
+    "after": [
+      "Nëse agjenti nuk është në asnjë kanal që shihni, kjo shfaqet nën <strong>Ku punon</strong>. Shtojeni nga kanali."
+    ]
+  },
+  "memoryService": {
+    "title": "Lidheni shërbimin e kujtesës dhe kontrolloni",
+    "text": [
+      "Kujtesat e mësuara mbahen nga një shërbim i veçantë kujtese, që e lidh ai që menaxhon Nessie-n tuaj. Nuk keni asgjë për të konfiguruar në aplikacion, dhe faqja <strong>Kujtesa</strong> nuk thotë nëse shërbimi është i lidhur."
+    ],
+    "steps": [
+      "Hapni <strong>Apps</strong>, zgjidhni <strong>Verified by Nessie</strong> dhe zgjidhni <strong>Kujtesa</strong>.",
+      "Nën <strong>Lidhja</strong>, shtypni <strong>Kontrollo lidhjen</strong>. Nessie bën një lexim dhe një ruajtje në emrin tuaj dhe nuk shkruan asnjë kujtesë.",
+      "Lexoni rezultatin për <strong>Leximi i kujtesave</strong> dhe <strong>Ruajtja e kujtesave</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Funksionon",
+        "meaning": "Kjo pjesë është e lidhur."
+      },
+      {
+        "term": "Nuk është konfiguruar në këtë Nessie",
+        "meaning": "Ata që e menaxhojnë nuk kanë lidhur një shërbim kujtese."
+      },
+      {
+        "term": "Kërkon hyrjen tuaj UnlikeOtherAI në këtë ekip",
+        "meaning": "Hyni me UnlikeOtherAI në këtë ekip, pastaj kontrolloni përsëri."
+      },
+      {
+        "term": "Jo i çiftuar me këtë Nessie: shërbimi i kujtesës është çaktivizuar ose ka një sekret tjetër",
+        "meaning": "Pyetni ata që e menaxhojnë Nessie-n tuaj."
+      },
+      {
+        "term": "Shërbimi i kujtesës e refuzoi",
+        "meaning": "Pyetni ata që e menaxhojnë Nessie-n tuaj."
+      },
+      {
+        "term": "Shërbimi i kujtesës nuk u përgjigj; provoni përsëri pas pak",
+        "meaning": "Prisni pak dhe kontrolloni përsëri."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Lexoni emailet e një agjenti",
+    "text": [
+      "Hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Email</strong> të agjentit dhe shtypni <strong>Hap kutinë hyrëse</strong>. Mund të lexoni emailet këtu, por jo t’i shkruani. Adresa e tij është në krye."
+    ],
+    "items": [
+      "<strong>Kutia hyrëse</strong>, <strong>Dërguar</strong>, <strong>Karantinë</strong> dhe <strong>Spam</strong> shfaqin email-e të ndryshme.",
+      "Te <strong>Kutia hyrëse</strong> dhe <strong>Dërguar</strong>, përdorni <strong>Kërko email-e</strong>, pastaj shtypni <strong>Kërko</strong>. Shtypni një rezultat për të hapur bisedën e tij te ai mesazh.",
+      "Nëse e menaxhoni agjentin, çdo mesazh i marrë ka butona: <strong>Shëno si spam</strong> ose <strong>Blloko dërguesin</strong> në kutinë hyrëse, <strong>Lësho në kutinë hyrëse</strong>, <strong>Shëno si spam</strong> ose <strong>Blloko dërguesin</strong> në karantinë, dhe <strong>Riktheje në kutinë hyrëse</strong> ose <strong>Blloko dërguesin</strong> në spam. Riktheja e një mesazhi e lejon edhe dërguesin.",
+      "Email-et te <strong>Spam</strong> ose <strong>Karantinë</strong> fshihen shtatë ditë pasi arrijnë aty. Një mesazh i mbajtur tregon datën.",
+      "Nëse faqja thotë se nuk mund ta lexoni email-in e agjentit, shtypni <strong>Hap Qasjen</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Pse u mbajt një mesazh",
+    "items": [
+      "<strong>Shërbimi i mail-it gjeti malware në këtë mesazh.</strong>",
+      "<strong>Domeni i dërguesit nuk e konfirmoi që e dërgoi këtë.</strong>",
+      "<strong>Shërbimi i mail-it e shënoi këtë si spam.</strong>",
+      "<strong>Dikush e shënoi këtë si spam.</strong>",
+      "<strong>Dërguesi nuk është në këtë ekip ose në listën e lejuar.</strong>",
+      "<strong>Adresa e dërguesit nuk mundi të verifikohej.</strong>",
+      "<strong>Dërguesi është i bllokuar.</strong>",
+      "<strong>Shumë mesazhe arritën në orën e fundit.</strong>",
+      "<strong>Jev gjeti tekst që përpiqet t’i japë udhëzime agjentit ose ta marrë atë në dorë.</strong>",
+      "<strong>Shumë i gjatë për t’u kontrolluar nga Jev. Lësojeni vetëm nëse i besoni.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Punoni me detyrat e një agjenti",
+    "text": [
+      "Një detyrë është një listë kontrolli që një agjent e përshkon, një hap në çdo herë. Një shabllon është një listë kontrolli që e mbani dhe e nisni përsëri e përsëri.",
+      "Hapni skedën <strong>Detyrat</strong> të agjentit. Nëse detyrat janë çaktivizuar, skeda shfaq çelësin <strong>Aktivizo detyrat për këtë agjent</strong>. Ai gjendet edhe te skeda <strong>Të avancuara</strong>. Vetëm një pronar ose administrator i organizatës mund ta aktivizojë ose çaktivizojë."
+    ],
+    "steps": [
+      "Shtypni <strong>Detyrë e re</strong>. Aktivizoni <strong>Ruaje si shabllon</strong> për të bërë një shabllon në vend të kësaj.",
+      "Aty ku ofrohet <strong>Dukshmërinë</strong>, zgjidhni <strong>Vetëm ju</strong> ose <strong>Ndarë me ekipin</strong>.",
+      "Jepni një titull, ose një emër dhe një përshkrim për një shabllon.",
+      "Nën <strong>Hapat e renditur</strong>, jepni çdo hapi një <strong>Titull</strong> dhe <strong>Udhëzimet</strong>. Përdorni <strong>Shto hap</strong> për të tjerë, dhe shigjetat për të ndryshuar renditjen.",
+      "Shtypni <strong>Krijo detyrën</strong> ose <strong>Krijo shabllonin</strong>. Ajo shfaqet në listë me gjendjen dhe përparimin e saj."
+    ],
+    "after": [
+      "Gjithkush që e sheh agjentin mund t’i lexojë hapat e një detyre të përbashkët, prandaj mos vendosni fjalëkalime dhe çelësa."
+    ]
+  },
+  "todoRun": {
+    "title": "Ekzekutoni një detyrë dhe ndiqeni",
+    "steps": [
+      "Shtypni një detyrë në listë për ta hapur.",
+      "Zgjidhni <strong>Kanalin ku ekzekutohet</strong> dhe shtypni <strong>Ekzekuto tani</strong>. Agjenti duhet të jetë në atë kanal; një detyrë private ekzekutohet vetëm në bisedën tuaj me të.",
+      "Shikoni hapat. Çdo hap është <strong>Në pritje</strong>, <strong>Në punë</strong>, <strong>Përfunduar</strong>, <strong>Dështoi</strong> ose <strong>Anashkaluar</strong>. Mund ta vendosni vetë gjendjen e një hapi nëse e keni krijuar detyrën, zotëroni agjentin ose jeni pronar ose administrator i organizatës.",
+      "Shtypni <strong>Hap fijen</strong> për të lexuar bisedën, ose <strong>Anulo detyrën</strong> për ta ndaluar."
+    ],
+    "after": [
+      "Një detyrë është <strong>E hapur</strong>, <strong>Në punë</strong>, <strong>Përfunduar</strong> ose <strong>Anulua</strong>. <strong>Bëj shabllon</strong> te një detyrë e hapur ruan hapat e saj për herën tjetër."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Përdorni dhe përsëritni një shabllon",
+    "items": [
+      "<strong>Krijo detyrë nga shablloni</strong> nis një detyrë të re nga një shabllon <strong>Aktiv</strong>. Një shabllon mund të jetë edhe <strong>Draft</strong> ose <strong>E arkivuar</strong>.",
+      "<strong>Redakto</strong> ndryshon shabllonin. Ruhet ndërsa shkruani. <strong>Arkivo</strong> e tërheq nga përdorimi.",
+      "<strong>Përsërit sipas orarit</strong> e ekzekuton atë çdo sa orë. Zgjidhni <strong>Kanalin</strong> dhe <strong>Çdo (orë)</strong>, pastaj shtypni <strong>Krijo orarin</strong>. Pronarët dhe administratorët e organizatës mund ta bëjnë këtë.",
+      "Vetëm pronarët dhe administratorët e organizatës mund të menaxhojnë shabllonet e përbashkëta. Shabllonet tuaja private janë tuajat për ta ndryshuar.",
+      "Një agjent mund të propozojë një shabllon të përbashkët. Ai shfaq <strong>propozuar nga agjenti</strong> dhe <strong>në pritje të miratimit</strong> derisa një administrator t’i përgjigjet kartës në bisedë. Një shabllon që ai propozon për punën tuaj private përdoret menjëherë."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agjentët në aplikacionet e telefonit",
+    "text": [
+      "Aplikacionet për iPhone, iPad dhe Android kanë ekrane të veta për agjentët. Hapni <strong>Admin</strong>, në shiritin e poshtëm ose nën <strong>Më shumë</strong>, pastaj <strong>Agjentët</strong>."
+    ],
+    "items": [
+      "Përdorni çipat <strong>Të mijat</strong>, <strong>Të përbashkëta</strong> dhe <strong>Të integruara</strong>, dhe <strong>Agjent i ri</strong> për të shtuar një të tillë. <strong>Dyqani i agjentëve</strong> është një skedë pranë <strong>Agjentëve</strong>.",
+      "Faqja e një agjenti ka të njëjtat skeda si në web. <strong>Dokumentet</strong>, <strong>Kujtesa</strong>, <strong>Qasja</strong> dhe <strong>Aktiviteti</strong> janë rreshta nën <strong>Të avancuara</strong>.",
+      "Ndihma për ndryshimin e një agjenti është një rresht <strong>Design Assistant</strong> nën emrin e tij, jo një buton në shiritin e titullit.",
+      "<strong>Publikoni te Dyqani i agjentëve</strong>, kutia hyrëse e email-it dhe <strong>Hap bisedën</strong> janë edhe aty."
     ]
   }
 }

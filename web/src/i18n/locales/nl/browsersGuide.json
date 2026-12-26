@@ -11,21 +11,54 @@
       "Open de kiezer opnieuw en kies een andere computer om van computer te wisselen. <strong>Browserkeuze wissen</strong> verwijdert de selectie voor toekomstige berichten. Gebruik <strong>Activiteit in dit gesprek</strong> om een browseropdracht te controleren of druk op <strong>Stoppen</strong> terwijl die bezig is."
     ]
   },
+  "manage": {
+    "title": "Beheer je gekoppelde browsers",
+    "text": [
+      "Elke Mac of Windows-pc waarop je bij Nessie bent aangemeld, en elke Kelpie-browser die met jouw account is aangemeld, staat voor jou in de lijst. Alleen jij ziet de lijst."
+    ],
+    "steps": [
+      "Open <strong>Je instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>Browsers</strong>. Onder <strong>Een browser kiezen</strong> kun je ook op <strong>Beheer je browsers</strong> drukken.",
+      "Druk onder <strong>Je browsers</strong> op <strong>Verbinding verbreken</strong> naast een browser die Nessie niet meer mag gebruiken, en bevestig. Die browser neemt dan geen werk meer aan van Nessie, en werk dat er al loopt, wordt gestopt.",
+      "Om hem weer te laten werken, druk je op <strong>Verbinding toestaan</strong>. De browser staat als offline tot die computer weer verbinding maakt.",
+      "Controleer onder <strong>Je browseractiviteit</strong> wat je browsers in het team waarin je zit hebben gedaan, en druk op <strong>Stoppen</strong> naast werk dat nog loopt."
+    ],
+    "terms": [
+      {
+        "term": "Klaar",
+        "meaning": "De browser is verbonden en kan werk aannemen."
+      },
+      {
+        "term": "Beschikbaar om te openen",
+        "meaning": "De computer is aangemeld en Nessie kan het browservenster openen wanneer dat nodig is."
+      },
+      {
+        "term": "Gepauzeerd, Afgemeld, Offline",
+        "meaning": "De browser kan nu geen werk aannemen. Hervat hem, meld je aan of open de app op die computer."
+      },
+      {
+        "term": "Verbinding verbroken",
+        "meaning": "Jij hebt hem losgekoppeld. Druk op <strong>Verbinding toestaan</strong> om hem weer te gebruiken."
+      }
+    ],
+    "after": [
+      "Werk stoppen maakt niet ongedaan wat er al op een webpagina is gebeurd."
+    ]
+  },
   "where": {
     "title": "Waar je het vindt",
     "items": [
       "<strong>In het gesprek.</strong> Terwijl de agent zijn browser gebruikt, staat er een live beeld ervan in de rechterbenedenhoek van het gesprek, boven het berichtvak.",
       "<strong>De kolom Browser.</strong> Druk op <strong>Browser</strong> in de balk rechts van een gesprek met de agent. Op een telefoon staat <strong>Browser</strong> in de kop van het gesprek.",
       "<strong>Je eigen browser.</strong> Open je gesprek met jezelf en druk op <strong>Browser</strong>. Hier meld je je aan bij de accounts die je agents gebruiken.",
-      "<strong>Wie een browser mag gebruiken.</strong> Open de agent, dan <strong>Toegang</strong>, en zoek de schakelaar <strong>Browser</strong> onder <strong>Cloudbrowser</strong>."
+      "<strong>Wie een browser mag gebruiken.</strong> Open de agent, dan <strong>Geavanceerd</strong> → <strong>Toegang</strong>, en zoek de schakelaar <strong>Browser</strong> onder <strong>Cloudbrowser</strong>."
     ]
   },
   "before": {
     "title": "Voordat je de cloudbrowser gebruikt",
     "steps": [
-      "Een supergebruiker van de hele Nessie-installatie stelt het gedeelde Browserbase-account in onder <strong>Supergebruikers → Cloudbrowsers</strong>. Je hebt geen API-sleutel nodig. Bekijk je prepaidtegoed onder <strong>Facturering</strong>. Browsertijd wordt per begonnen minuut in rekening gebracht tegen de prijs in de browserinstellingen. Nessie betaalt het vaste maandabonnement.",
+      "Een supergebruiker van de Nessie-installatie stelt het gedeelde Browserbase-account in onder <strong>Supergebruikers → Cloudbrowsers</strong>. Nessie levert dat account, dus jij koppelt er geen en hebt geen API-sleutel nodig. Controleer je vooruitbetaalde saldo onder <strong>Credits en facturering</strong>. Browsertijd wordt per begonnen minuut gefactureerd, tegen de prijs die in de browserinstellingen staat. Nessie betaalt het vaste maandabonnement.",
       "Als de browser meldt dat de facturering aandacht nodig heeft, kies dan <strong>Facturering openen</strong> of neem contact op met de beheerder van je organisatie.",
-      "Zet <strong>Browser</strong> aan op het tabblad <strong>Toegang</strong> van de agent. Een agent zonder die schakelaar opent nooit een browser.",
+      "Zet <strong>Browser</strong> aan onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent om betaald browsen in de cloud toe te staan.",
       "Meld je één keer aan bij de accounts die de agent moet gebruiken, zoals beschreven onder <signIn>Aanmeldingen en wachtwoorden</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Is de bediening verlopen, druk dan opnieuw op <strong>Besturing overnemen</strong>. Houdt een ander venster van jou de bediening vast, druk dan op <strong>Hier besturing overnemen</strong> om die te verplaatsen."
     ]
   },
+  "controls": {
+    "title": "Gebruik de bediening van de browser",
+    "text": [
+      "De kolom Browser toont de tabbladen waarmee de browser is achtergelaten en wanneer ze voor het laatst zijn gezien. Druk op <strong>Browser openen</strong> om ze terug te halen. Om de pagina te bedienen, druk je op <strong>Volledig scherm</strong> en neem je de regie. De balk daar heeft:"
+    ],
+    "items": [
+      "<strong>Terug</strong>, <strong>Vooruit</strong> en <strong>Vernieuwen</strong>.",
+      "Een lijst van tabbladen, als er meer dan één open is.",
+      "Het adresveld. Het accepteert alleen <code>https</code>-adressen; druk op Enter om te gaan.",
+      "<strong>Venstergrootte</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Breed</strong>, <strong>Tablet</strong> of <strong>Telefoon</strong>. Als iemand anders de browser gebruikt, kan de grootte veranderen zodra jij de enige bent in de browser.",
+      "<strong>Start</strong>, dat naar de startpagina gaat."
+    ],
+    "after": [
+      "Een nieuwe browser opent op de startpagina. Om je eigen startpagina in te stellen, open je <strong>Je instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>Browsers</strong> en vul je <strong>Startpagina</strong> in. Eigenaars en beheerders van de organisatie stellen de startpagina's van de organisatie en het team in onder <strong>Bedrijfsverbindingen</strong>, en kunnen die vergrendelen. Laat het veld leeg om het niveau erboven te gebruiken."
+    ]
+  },
   "handoff": {
     "title": "Inloggen wanneer de agent de browser aan je overdraagt",
     "steps": [
@@ -85,12 +134,52 @@
       "Kies de knop <strong>Teruggeven aan</strong> met de naam van je agent. Daarmee beantwoord je de kaart zodat de agent kan doorgaan."
     ]
   },
+  "reset": {
+    "title": "Afmelden en een browser resetten",
+    "text": [
+      "Een reset wist elke aanmelding in de browser en start hem opnieuw, zonder opgeslagen tabbladen. Je kunt niet één site afzonderlijk verwijderen."
+    ],
+    "steps": [
+      "Open voor je persoonlijke browser of de teambrowser je gesprek met jezelf, druk op <strong>Browser</strong> en kies <strong>Persoonlijk</strong> of <strong>Team</strong>. Voor de browser van een agent kun je ook de agent openen, dan <strong>Geavanceerd</strong> → <strong>Toegang</strong>.",
+      "Sluit de browser als hij open is.",
+      "Druk op <strong>Afmelden en resetten</strong> en bevestig."
+    ],
+    "items": [
+      "Alleen jij kunt je persoonlijke browser resetten.",
+      "De teambrowser kan worden gereset door iedereen die zich bij een site in die browser heeft aangemeld, of door een eigenaar of beheerder van de organisatie. De reset geldt voor elke agent van het team.",
+      "Een reset meldt je niet af bij de diensten zelf. Dat doe je op de beveiligingspagina van elke dienst.",
+      "<strong>Je browseraanmeldingen</strong>, onder <strong>Gekoppelde accounts</strong> › <strong>Browsers</strong>, toont de diensten waarbij je bent aangemeld en welke browser elke aanmelding bewaart."
+    ]
+  },
   "signIn": {
     "title": "Aanmeldingen en wachtwoorden",
     "items": [
       "<strong>Meld je één keer aan.</strong> Open je gesprek met jezelf, druk op <strong>Browser</strong>, kies <strong>Team</strong> en meld je aan bij het account zoals je altijd doet. Nessie vraagt je te bevestigen dat de aanmelding met het hele team wordt gedeeld. Vanaf dat moment werken agents met browsertoegang in dat account.",
       "<strong>Privé blijft privé.</strong> Kies <strong>Persoonlijk</strong> voor je eigen accounts. Ze worden alleen gebruikt in je privégesprekken met je eigen agents.",
       "<strong>Wachtwoorden blijven bij mensen.</strong> Wanneer een pagina een wachtwoord of code nodig heeft, vraagt de agent je erom met een kaart in het gesprek. Wat je typt, gaat rechtstreeks in het veld op die pagina; de agent ziet het nooit, en het wordt niet in het gesprek bewaard."
+    ]
+  },
+  "which": {
+    "title": "Kies je persoonlijke browser, de teambrowser of een privévenster",
+    "text": [
+      "Druk in je gesprek met jezelf op <strong>Browser</strong> en kies er een voordat je op <strong>Browser openen</strong> drukt. <strong>Persoonlijk</strong> is in het begin geselecteerd."
+    ],
+    "terms": [
+      {
+        "term": "Persoonlijk",
+        "meaning": "Je eigen browser in dit team. Sites waarbij je je aanmeldt, blijven aangemeld voor je persoonlijke assistent en je persoonlijke agenten in je privégesprekken, en voor niemand anders."
+      },
+      {
+        "term": "Team",
+        "meaning": "De teambrowser. Elke agent van dit team kan de sites gebruiken waarbij jij je hebt aangemeld. Voordat je de regie neemt, vraagt Nessie <strong>Je aanmeldingen met het hele team delen?</strong> Druk op <strong>Delen met het team</strong> om verder te gaan."
+      },
+      {
+        "term": "Privé",
+        "meaning": "Een venster voor een site die je niet vertrouwt. Er wordt niets opgeslagen: geen aanmeldingen en geen tabbladen."
+      }
+    ],
+    "after": [
+      "Als je klaar bent in een browser die je zelf hebt geopend, druk je op <strong>Klaar</strong>."
     ]
   },
   "words": {

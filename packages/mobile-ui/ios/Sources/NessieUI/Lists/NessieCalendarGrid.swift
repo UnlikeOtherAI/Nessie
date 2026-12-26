@@ -19,14 +19,21 @@ public struct NessieCalendarTick {
   }
 }
 
+/// `label` is what a screen reader says. A block with a title is a card that shows it, with its detail beneath,
+/// once it is as wide as a finger; one without is a plain bar.
 public struct NessieCalendarBlock {
   let span: NessieCalendarSpan
   let label: String
+  let title: String?
+  let detail: String
   let tone: NessieTone
   let action: (() -> Void)?
-  public init(_ span: NessieCalendarSpan, label: String, tone: NessieTone = .info, action: (() -> Void)? = nil) {
+  public init(_ span: NessieCalendarSpan, label: String, title: String? = nil, detail: String = "",
+              tone: NessieTone = .info, action: (() -> Void)? = nil) {
     self.span = span
     self.label = label
+    self.title = title
+    self.detail = detail
     self.tone = tone
     self.action = action
   }
@@ -79,6 +86,8 @@ public struct NessieCalendarGrid: View {
   }
 
   @ScaledMetric(relativeTo: .caption) private var headerHeight: CGFloat = NessieSpace.s24
+  /// Two lines of a card, however large the text is.
+  @ScaledMetric(relativeTo: .caption) private var cardHeight: CGFloat = NessieSize.touchTarget
 
   private func boundary(_ index: Int) -> CGFloat {
     guard ticks.indices.contains(index) else { return 1 }
@@ -146,12 +155,12 @@ public struct NessieCalendarGrid: View {
   }
 
   private func track(_ blocks: [NessieCalendarBlock]) -> some View {
-    GeometryReader { geometry in
+    let hasCards = blocks.contains { $0.title != nil }
+    return GeometryReader { geometry in
       ForEach(blocks.indices, id: \.self) { index in
         let block = blocks[index]
         let rect = strip(block.span, width: geometry.size.width, height: geometry.size.height)
-        let ink = Rectangle().fill(block.tone.fill(palette)).frame(height: NessieSpace.s16)
-          .frame(width: rect.width, height: rect.height).contentShape(Rectangle())
+        let ink = drawn(block, rect.size).frame(width: rect.width, height: rect.height).contentShape(Rectangle())
         Group {
           if let action = block.action {
             Button(action: action) { ink }.buttonStyle(.plain)
@@ -162,7 +171,31 @@ public struct NessieCalendarGrid: View {
         .accessibilityLabel(block.label)
         .position(x: rect.midX, y: rect.midY)
       }
-    }.frame(height: NessieSize.touchTarget)
+    }.frame(height: hasCards ? max(NessieSize.touchTarget, cardHeight) : NessieSize.touchTarget)
+  }
+
+  @ViewBuilder private func drawn(_ block: NessieCalendarBlock, _ size: CGSize) -> some View {
+    if let title = block.title {
+      HStack(spacing: NessieSpace.s0) {
+        block.tone.fill(palette).frame(width: NessieSpace.s4)
+        if size.width >= NessieSize.touchTarget {
+          VStack(alignment: .leading, spacing: NessieSpace.s0) {
+            Text(title).nessieText(.captionStrong)
+            if !block.detail.isEmpty { Text(block.detail).nessieText(.caption) }
+          }
+          .lineLimit(1)
+          .foregroundStyle(block.tone.text(palette))
+          .padding(.horizontal, NessieSpace.s4)
+        }
+        Spacer(minLength: NessieSpace.s0)
+      }
+      .frame(width: max(size.width - NessieSpace.s2, 0), height: max(size.height - NessieSpace.s4, 0))
+      .background(block.tone.soft(palette))
+      .clipShape(RoundedRectangle.nessie(NessieRadius.xs))
+      .frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      Rectangle().fill(block.tone.fill(palette)).frame(height: NessieSpace.s16)
+    }
   }
 
   private func strip(_ span: NessieCalendarSpan, width: CGFloat, height: CGFloat) -> CGRect {

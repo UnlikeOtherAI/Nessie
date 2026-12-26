@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Blagajniška knjiga hrani račune vaše ekipe, denar, ki je vanje vnesen in iz njih izplačan, ter potrdila za vsak strošek. Dobite stanje, ki ga lahko preverite z banko."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "text": [
+      "Odprite <strong>Finance</strong>, nato pod <strong>Prilivi in odlivi</strong>:"
+    ],
+    "items": [
+      "<strong>Računi</strong> za račune in stanja.",
+      "<strong>Transakcije</strong> za denar, ki prihaja, odhaja in se prenaša med računi. Gumba <strong>Predloge transakcij</strong> in <strong>Načrtovani vnosi</strong> odpreta ta seznama.",
+      "<strong>Potrdila</strong> za potrdila.",
+      "<strong>Moja plača in stroški</strong> za oddajo lastnega potrdila."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Sprejmite pogoje za Finance in imejte vlogo za blagajniško knjigo: glejte <finance>Finance</finance>. Bralec lahko samo gleda; knjigovodja lahko beleži in ureja.",
+      "Če ima vaša ekipa več podjetij, blagajniška knjiga prikaže privzeto podjetje."
+    ]
+  },
+  "accounts": {
+    "title": "Dodajanje in upravljanje računov",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Računi</strong> in izberite <strong>Dodaj račun</strong>.",
+      "Vnesite <strong>Ime</strong>, <strong>Valuto</strong>, <strong>Datum</strong> in <strong>Začetno stanje</strong>. Valute kasneje ni mogoče spremeniti.",
+      "Izberite <strong>Dodaj račun</strong>. Račun se prikaže s svojim stanjem.",
+      "Odprite račun in si oglejte njegovo <strong>Stanje</strong>, <strong>Začetno stanje</strong>, <strong>Stanje</strong> in transakcije. Če želite videti stanje na prejšnji dan, v filtrih nastavite <strong>Do</strong> in uporabite. Prikaže se kot <strong>Stanje do izbranega datuma</strong>.",
+      "Izberite <strong>Upravljaj račun</strong> za <strong>Preimenuj račun</strong>, <strong>Arhiviraj račun</strong> ali <strong>Ponovno aktiviraj račun</strong>. Pred arhiviranjem končajte prihajajoče načrte računa."
+    ],
+    "after": [
+      "Arhiviran račun ohrani svojo zgodovino in stanje. Če želite vanj znova beležiti, ga ponovno aktivirajte."
+    ]
+  },
+  "record": {
+    "title": "Beležite denar, ki prihaja, odhaja ali se prenaša med računi",
+    "text": [
+      "Transakcija beleži denar, ki se je že premaknil."
+    ],
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Transakcije</strong> in izberite <strong>Zabeleži transakcijo</strong>. Začnete lahko tudi pri računu.",
+      "Izberite <strong>Račun</strong> in vnesite <strong>Datum</strong>, <strong>Opis</strong> in <strong>Znesek</strong>. Za denar, ki prihaja, uporabite pozitiven znesek, za denar, ki odhaja, negativnega.",
+      "Če želite, izberite <strong>Dobavitelja</strong> ali <strong>Potrdilo o stroških</strong>.",
+      "Izberite <strong>Zabeleži transakcijo</strong>. Finance potrdi, da je shranjena v blagajniški knjigi ekipe."
+    ],
+    "after": [
+      "Za denar, prenesen med vašimi lastnimi računi, izberite <strong>Zabeleži prenos</strong>. Izberite <strong>Račun</strong> in <strong>Ciljni račun</strong>, nato vnesite <strong>Datum</strong>, <strong>Opis</strong> in <strong>Znesek</strong>. Če se valuti razlikujeta, vnesite tudi <strong>Prejeti znesek</strong>. Neobvezna <strong>Provizija za prenos</strong> se zabeleži ločeno kot strošek. Prenos samo beleži premik; izvedite ga pri svoji banki."
+    ]
+  },
+  "reverse": {
+    "title": "Popravite transakcijo",
+    "steps": [
+      "Odprite vnos iz <strong>Transakcije</strong> ali iz njegovega računa.",
+      "Izberite <strong>Storniraj transakcijo</strong> ali <strong>Storniraj prenos</strong>.",
+      "Vnesite <strong>Datum</strong> in <strong>Razlog za storno</strong> ter potrdite. Finance doda nasprotni vnos in ohrani izvirnega."
+    ],
+    "after": [
+      "Storno prenosa izniči oba računa in vsako zabeleženo provizijo.",
+      "Najprej odstranite ujemanje z izpiskom banke, pri prenosu pa preverite oba računa. V zaprtem obdobju najprej znova odprite izpisek. Če vnos izvira iz potrdila, odprite potrdilo in ga namesto tega razveljavite."
+    ]
+  },
+  "categories": {
+    "title": "Razvrstite in označite transakcije",
+    "text": [
+      "Kategorije povedo, za kaj je bil denar. Oznake dodajo vaše lastne nalepke."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Kategorije in oznake</strong>. Izberite <strong>Dodaj kategorijo</strong> in vnesite <strong>Ime</strong> ter <strong>Vrsto</strong> (<strong>Odhodek</strong>, <strong>Prihodek</strong> ali <strong>Provizija za prenos</strong>), ali izberite <strong>Dodaj oznako</strong>.",
+      "Odprite transakcijo in pod <strong>Kategorije in oznake</strong> izberite <strong>Uredi kategorije in oznake</strong>.",
+      "Izberite kategorijo in dodajte morebitne oznake. Če želite znesek razdeliti med kategorije, izberite <strong>Dodaj delitev</strong>. Deli imajo enak predznak in se v svoji valuti seštejejo v znesek transakcije.",
+      "Izberite <strong>Shrani klasifikacijo</strong>. <strong>Zgodovina klasifikacije</strong> prikaže prejšnje vrednosti in kdo jih je spremenil, kadar je njegovo ime na voljo."
+    ],
+    "after": [
+      "Prenose med vašimi lastnimi računi je mogoče označiti, ne pa kategorizirati.",
+      "V nastavitvah lahko kategorijo ali oznako <strong>Preimenujete</strong>, <strong>Arhivirate</strong> ali <strong>Obnovite</strong>. Arhivirane ostanejo na preteklih transakcijah, vendar jih ni mogoče znova dodeliti. Izberite ime, da vidite ustrezne transakcije."
+    ]
+  },
+  "templates": {
+    "title": "Ponovna uporaba transakcije s predlogo",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Transakcije</strong>, izberite <strong>Predloge transakcij</strong>, nato <strong>Nova predloga</strong>.",
+      "Izberite <strong>Vrsto transakcije</strong>: <strong>Prihodek</strong>, <strong>Odhodek</strong> ali <strong>Prenos</strong>. Vnesite <strong>Ime</strong>, <strong>Račun</strong> in privzete vrednosti, ki jih želite ponovno uporabiti. Prenos ima tudi <strong>Ciljni račun</strong>.",
+      "Shranite jo. Predloga se prikaže na seznamu.",
+      "Odprite jo in izberite <strong>Uporabi predlogo</strong>. Odpre se nov vnos s temi vrednostmi. Preverite datum in zneske ter ga nato zabeležite."
+    ],
+    "after": [
+      "Odprite predlogo in izberite <strong>Uredi predlogo</strong>, da jo spremenite, ali <strong>Arhiviraj predlogo</strong>, da jo odstranite s seznama. Že zabeležene transakcije ostanejo."
+    ]
+  },
+  "schedules": {
+    "title": "Načrtujte ponavljajoči se vnos",
+    "text": [
+      "Načrt vas opomni, kdaj zapade vnos. Nič se ne zabeleži, dokler ga ne potrdite."
+    ],
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Transakcije</strong>, izberite <strong>Načrtovani vnosi</strong>, nato <strong>Nov načrt</strong>.",
+      "Izberite <strong>Vrsto načrtovane transakcije</strong> (<strong>Vnos</strong> ali <strong>Prenos</strong>), <strong>Račun</strong>, <strong>Opis</strong> in <strong>Znesek</strong>. Pri vnosu negativen znesek pomeni denar, ki odhaja.",
+      "Nastavite prvi <strong>Datum</strong>, <strong>Pogostost</strong> (<strong>Dnevi</strong>, <strong>Tedni</strong>, <strong>Meseci</strong> ali <strong>Leta</strong>) in <strong>Ponovi vsake</strong>.",
+      "Pod <strong>Konča se</strong> izberite <strong>Brez končnega datuma</strong>, <strong>Na končni datum</strong> ali <strong>Po številu ponovitev</strong>.",
+      "Preverite <strong>Naslednje ponovitve</strong> in shranite.",
+      "Ko vnos zapade, odprite načrt in izberite <strong>Zabeleži vnos</strong>, nato potrdite opis in znesek. Ali izberite <strong>Preskoči vnos</strong>."
+    ],
+    "after": [
+      "Pri mesečnih in letnih načrtih ponuja <strong>Če dan manjka</strong> možnosti <strong>Uporabi zadnji dan meseca</strong> ali <strong>Preskoči ta mesec</strong>. <strong>Časovni pas</strong> je na začetku UTC; vnesite svojega, na primer Europe/London.",
+      "Izberete lahko <strong>Uredi načrt</strong>, da spremenite prihajajoče datume, <strong>Začasno ustavi načrt</strong>, <strong>Nadaljuj načrt</strong> ali <strong>Prekliči načrt</strong>. Ko nadaljujete, izberite <strong>Ohrani zamujene datume za pregled</strong> ali <strong>Preskoči prejšnje datume</strong>. <strong>Zgodovina ponovitev</strong> prikaže, kaj se je zgodilo z vsakim datumom."
+    ]
+  },
+  "receipts": {
+    "title": "Shranite potrdilo in zabeležite strošek",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Potrdila</strong> in izberite <strong>Dodaj potrdilo</strong>.",
+      "Priložite <strong>Izvirno datoteko</strong> z <strong>Izberi datoteko</strong>: XML, PDF, JPEG ali PNG, do 10 MiB. Na telefonu lahko uporabite <strong>Fotografiraj potrdilo</strong>. Preverite, ali sta datum in skupni znesek berljiva.",
+      "Če želite, izberite <strong>Preberi podatke potrdila</strong>, da se izpolnijo trgovec, datum, valuta, skupni znesek in natisnjen DDV. Uporablja model vaše ekipe, morda zaračuna stroške in ne deluje za XML. Preverite vsako vrednost.",
+      "Vnesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valuto</strong> in <strong>Znesek</strong>, kot so navedeni na potrdilu, ter morebiten <strong>Shranjen dobavitelj</strong> in druge podatke, nato shranite. Če je datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>.",
+      "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite <strong>Račun</strong> v valuti potrdila in <strong>Datum plačila</strong>. Strošek se zabeleži, potrdilo pa se premakne v <strong>Zabeleženo</strong>."
+    ],
+    "after": [
+      "Zavihki <strong>Čaka na vnos</strong>, <strong>Zabeleženo</strong>, <strong>Razveljavljeno</strong> in <strong>Vsi vnosi</strong> filtrirajo seznam. Izberite izvirno datoteko, da si jo ogledate ali prenesete. <strong>Uredi potrdilo</strong> spremeni potrdilo, ki še ni zabeleženo.",
+      "Za preklic potrdila odstranite morebitno ujemanje z banko, odprite ga in izberite <strong>Razveljavi potrdilo</strong>. Vnesite <strong>Razlog</strong> in <strong>Datum popravka</strong>, če je bil strošek zabeležen. Izvirnik ostane v <strong>Zgodovini potrdila</strong>. Razveljavitev potrebuje svoje dovoljenje.",
+      "Potrdilo, ki je priloženo računu dobavitelja, se obravnava z računa. Glejte <financeSuppliers>Dobavitelji in računi</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Razčlenite potrdilo po postavkah",
+    "steps": [
+      "Odprite potrdilo, ki še ni zabeleženo, in pojdite na <strong>Postavke</strong>.",
+      "Izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>.",
+      "Za vsako postavko vnesite količino in ceno na enoto, izberite, ali je <strong>Cena na potrdilu</strong> <strong>Brez DDV</strong> ali <strong>Z DDV</strong>, ter nastavite <strong>Obravnavo davka</strong> in <strong>Davčno stopnjo (%)</strong>.",
+      "Shranite. Postavke morajo sešteti znesek potrdila, preden lahko zabeležite ali povežete strošek."
+    ]
+  },
+  "suggest": {
+    "title": "Izberite kategorijo stroška",
+    "steps": [
+      "Na potrdilu pojdite na <strong>Kategorija stroška</strong>.",
+      "Izberite <strong>Predlagaj kategorijo</strong>, da vprašate model vaše ekipe, nato predlog sprejmite, potem ko ga preverite z izvirnikom. Ali izberite <strong>Izberi kategorijo</strong> in nato <strong>Shrani kategorijo</strong>."
+    ],
+    "after": [
+      "Kategorija se uporabi za strošek, ko ga zabeležite ali povežete. Kategorije najprej dodajte v <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Kategorije in oznake</strong>. Če datoteke ni mogoče prebrati ali model ni na voljo, izberite kategorijo sami."
+    ]
+  },
+  "matching": {
+    "title": "Povežite potrdilo z odhodkom, ki ste ga že zabeležili",
+    "steps": [
+      "Odprite potrdilo, ki ni zabeleženo, in izberite <strong>Poišči obstoječi strošek</strong>. Ali odprite odhodni strošek v <strong>Transakcije</strong> in izberite <strong>Poišči potrdilo</strong>.",
+      "Izberite ustrezen zapis in izberite <strong>Poveži potrdilo</strong>. Znesek in valuta se morata ujemati, in če oba navajata dobavitelja, mora biti isti."
+    ],
+    "after": [
+      "Postavke potrdila morajo sešteti, obdobje gotovine pa mora biti odprto. Povezava ne spremeni nobenega stanja ali ujemanja z banko, izvirnik pa ostane na potrdilu.",
+      "Za razveljavitev odprite potrdilo, izberite <strong>Prekini povezavo potrdila</strong> in navedite <strong>Razlog</strong>. Za zaprto obdobje najprej znova odprite izpisek pod <strong>Uskladitev z banko</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Oddajte lastno potrdilo",
+    "text": [
+      "Vsak, ki ima dostop do <strong>Moja plača in stroški</strong>, lahko pošlje potrdilo knjigovodstvu."
+    ],
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Moja plača in stroški</strong> in na <strong>Potrdilih</strong> izberite <strong>Dodaj potrdilo</strong>.",
+      "Priložite datoteko in izpolnite podatke. Pod <strong>Kdo je plačal?</strong> izberite <strong>Plačal sem sam</strong> ali <strong>Podjetje (kartica ali račun)</strong>.",
+      "Izberite <strong>Pošlji knjigovodstvu</strong>. Potrdilo prikaže <strong>Poslano knjigovodstvu</strong>, nato <strong>Sprejeto</strong> ali <strong>Vrnjeno vam</strong>.",
+      "Če je vrnjeno, ga popravite in znova izberite <strong>Pošlji knjigovodstvu</strong>. <strong>Prejšnje oddaje</strong> prikaže prejšnje podatke in razlog. Izvirna datoteka ostane priložena."
+    ],
+    "after": [
+      "Če Finance ne more potrditi, da je bilo vaše potrdilo shranjeno, izberite <strong>Preveri</strong>, preden ga znova pošljete.",
+      "Knjigovodja odpre <strong>Finance</strong> › <strong>Potrdila</strong> › <strong>Potrdila za preverjanje</strong>, nato izbere <strong>Sprejmi potrdilo</strong> ali <strong>Vrni v popravek</strong> in vpiše <strong>Kaj je treba popraviti?</strong> Sprejeto potrdilo se prikaže na <strong>Potrdilih</strong>; <strong>Odpri potrdilo</strong> ga odpre.",
+      "Za plačilne liste glejte <financePayroll>Plače</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Preverite, ali je neprijavljeno shranjevanje uspelo",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Konec meseca</strong> in izberite <strong>Poišči operacijo Financ</strong>.",
+      "Vnesite <strong>Ključ operacije</strong> ali izberite enega od navedenih ključev neprijavljenih shranjevanj.",
+      "Izberite <strong>Išči zapise</strong>. Finance pokaže, kdaj je bila zabeležena, z <strong>Odpri zapis</strong>, ali sporoči, da operacija ni na voljo."
+    ],
+    "after": [
+      "Gumb se prikaže samo, če imate dovoljenje ekipe za obnovitev operacij. Potrebujete tudi dovoljenje za ogled zapisa."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Ujeto",
+        "meaning": "Vnos je povezan s postavko na izpisku banke."
+      },
+      {
+        "term": "Neujeto",
+        "meaning": "Vnos še ni povezan s postavko izpiska banke."
+      },
+      {
+        "term": "Čaka na vnos",
+        "meaning": "Potrdilo je shranjeno, vendar nima zabeleženega ali povezanega stroška."
+      },
+      {
+        "term": "Razveljavljeno",
+        "meaning": "Potrdilo je bilo preklicano. Ostane v evidenci."
+      },
+      {
+        "term": "Zapade",
+        "meaning": "Načrtovan vnos, ki čaka, da ga zabeležite ali preskočite."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Skrbnik lahko ločeno dovoli dodajanje in urejanje potrdil, beleženje stroškov ter razveljavitev potrdil.",
+      "Kadar program ali agent zahteva spremembo blagajniške knjige, jo odobri oseba: glejte <financeAgents>Xero, agenti in odobritve</financeAgents>.",
+      "Za preverjanje knjig z banko glejte <financeBank>Banka in uskladitev</financeBank>."
+    ]
+  }
+}

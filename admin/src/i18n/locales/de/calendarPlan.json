@@ -1,0 +1,486 @@
+{
+  "tab": {
+    "label": "Teile des Kalenders",
+    "mine": "Meine",
+    "team": "Team",
+    "shifts": "Schichten",
+    "setup": "Einrichten"
+  },
+  "view": {
+    "label": "Angezeigter Zeitraum",
+    "day": "Tag",
+    "week": "Woche",
+    "month": "Monat",
+    "list": "Liste"
+  },
+  "step": {
+    "day": {
+      "back": "Vorheriger Tag",
+      "on": "Nächster Tag"
+    },
+    "week": {
+      "back": "Vorherige Woche",
+      "on": "Nächste Woche"
+    },
+    "month": {
+      "back": "Vorheriger Monat",
+      "on": "Nächster Monat"
+    },
+    "list": {
+      "back": "Vorherige vier Wochen",
+      "on": "Nächste vier Wochen"
+    }
+  },
+  "today": "Heute",
+  "you": "Sie",
+  "someone": "Jemand",
+  "everyone": "Alle",
+  "none": "Keine",
+  "untitled": "Ohne Titel",
+  "open": "Öffnen",
+  "cancel": "Abbrechen",
+  "remove": "Entfernen",
+  "removeOne": "{{name}} entfernen",
+  "moreActions": "Weitere Aktionen",
+  "error": "Das konnte nicht geladen werden.",
+  "loading": "Wird geladen…",
+  "between": "{{start}} – {{end}}",
+  "until": "Bis {{time}}",
+  "allDay": "Ganztägig",
+  "break": "{{time}} Pause",
+  "when": {
+    "allDay": "{{day}}, ganztägig",
+    "timed": "{{day}}, {{start}} – {{end}}"
+  },
+  "duration": {
+    "minutes": "{{minutes}} Min.",
+    "hours": "{{hours}} Std.",
+    "both": "{{hours}} Std. {{minutes}} Min."
+  },
+  "kind": {
+    "label": "Was es ist",
+    "event": "Termin",
+    "shift": "Schicht",
+    "journey": "Fahrt",
+    "block": "Zeit reserviert",
+    "busy": "Beschäftigt",
+    "due": "Fällig",
+    "off": "Abwesend"
+  },
+  "calendar": {
+    "mine": "Ihr Kalender",
+    "schedule": "Schichten",
+    "mineHelp": "Ihr Team sieht Sie dann als beschäftigt. Ob es sieht, worum es geht, hängt von Ihrer Freigabe unter Einrichten ab.",
+    "notYours": "Ein Kalender, den Sie nicht öffnen können. Sie sehen ihn, weil Sie darin vorkommen."
+  },
+  "free": {
+    "none": "Keine freie Zeit",
+    "left": "{{time}} frei"
+  },
+  "newOn": "Am {{day}} etwas eintragen",
+  "openDay": "{{day}} öffnen",
+  "dayWith_one": "{{day}}, {{count}} Eintrag geplant",
+  "dayWith_other": "{{day}}, {{count}} Einträge geplant",
+  "more_one": "{{count}} weitere",
+  "more_other": "{{count}} weitere",
+  "draft": "Entwurf",
+  "draftNote": "Ein Entwurf. Niemand wurde informiert, und er kostet niemandes Zeit, bis er veröffentlicht ist.",
+  "leads": "Leitet",
+  "drives": "Fährt",
+  "travelTime": "{{time}} Fahrtzeit",
+  "mark": {
+    "unanswered": "Wartet auf Ihre Antwort",
+    "open_one": "Noch {{count}} Person gesucht",
+    "open_other": "Noch {{count}} Personen gesucht"
+  },
+  "standing": {
+    "none": "Noch keine Antwort",
+    "accepted": "Kann es übernehmen",
+    "declined": "Kann nicht",
+    "started": "Begonnen",
+    "finished": "Beendet",
+    "from": "ab {{time}}",
+    "until": "bis {{time}}"
+  },
+  "list": {
+    "empty": "An diesen Tagen ist nichts geplant.",
+    "free": "Nichts geplant."
+  },
+  "ownStep": {
+    "attention": "{{account}} braucht Sie, bevor dessen Termine hier erscheinen.",
+    "connect": "Verbinden Sie Google oder Outlook, damit auch Ihre Termine hier erscheinen.",
+    "hours": "Legen Sie Ihre Arbeitszeiten fest, um zu sehen, wie viel von jedem Tag frei ist.",
+    "do": {
+      "attention": "Beheben",
+      "connect": "Kalender verbinden",
+      "hours": "Arbeitszeiten festlegen"
+    }
+  },
+  "plan": {
+    "title": "Zu planen",
+    "answer": "Schichten zum Antworten",
+    "nothing": "Jedes bald fällige Ticket hat seine Zeit, und es gibt nichts zu beantworten.",
+    "late": "Überfällig",
+    "due": "Fällig in der nächsten Woche",
+    "later": "Später",
+    "dueOn": "Fällig am {{day}}",
+    "wasDue": "War fällig am {{day}}",
+    "plan": "Zeit planen",
+    "planTicket": "Zeit planen für {{title}}",
+    "all_one": "Zeige {{count}}",
+    "all_other": "Alle {{count}} zeigen"
+  },
+  "answer": {
+    "ask": "Können Sie diese Schicht übernehmen?",
+    "accept": "Ich kann",
+    "decline": "Ich kann nicht",
+    "cannot": "Ich kann es nicht",
+    "canAfterAll": "Ich kann es doch",
+    "take": "Diese Schicht übernehmen",
+    "needsPeople": "Für diese Schicht werden noch Leute gesucht.",
+    "start": "Start",
+    "finish": "Fertig",
+    "undo": "Rückgängig",
+    "whyTitle": "Sie können diese Schicht nicht übernehmen",
+    "whyHelp": "Wer die Schichten plant, wird informiert. Sie bleiben eingetragen, bis die Planung sie ändert.",
+    "why": "Grund, wenn Sie einen nennen wollen",
+    "is": {
+      "accepted": "Sie haben gesagt, dass Sie diese Schicht übernehmen können.",
+      "declined": "Sie haben gesagt, dass Sie diese Schicht nicht übernehmen können.",
+      "started": "Sie haben begonnen.",
+      "finished": "Sie sind fertig."
+    }
+  },
+  "connected": {
+    "owner": "Ihr verbundener Kalender",
+    "note": "Änderungen machen Sie in Google oder Outlook, dort wird er geführt.",
+    "offNote": "Sie sind in dieser Zeit als abwesend eingetragen."
+  },
+  "rows": {
+    "label": "Eine Zeile pro",
+    "by": {
+      "person": "Person",
+      "crew": "Trupp",
+      "project": "Projekt",
+      "place": "Ort",
+      "bookable": "Fahrzeug oder Raum"
+    },
+    "none": {
+      "person": "Noch niemand",
+      "crew": "Kein Trupp",
+      "project": "Kein Projekt",
+      "place": "Kein Ort",
+      "bookable": "Nichts belegt"
+    },
+    "open": "Braucht Leute",
+    "allTaken": "Alles ist abgedeckt",
+    "openCount_one": "{{count}} Schicht",
+    "openCount_other": "{{count}} Schichten",
+    "hours": "{{planned}} von {{hours}}",
+    "add": "Eine Schicht am {{day}} hinzufügen",
+    "shifts_one": "{{count}} Schicht",
+    "shifts_other": "{{count}} Schichten",
+    "nothing": "Nichts geplant"
+  },
+  "shifts": {
+    "none": "Keine Schichten an diesen Tagen",
+    "noneHelp": "Halten Sie fest, wer wo und wann arbeitet. Die Leute sehen ihre Schichten in ihrem eigenen Kalender und können sie beantworten.",
+    "noneYet": "Schichten erscheinen hier, sobald sie jemand plant.",
+    "noneOnDay": "An diesem Tag gibt es keine Schichten."
+  },
+  "publish": {
+    "waiting_one": "{{count}} Entwurf, über den niemand informiert wurde.",
+    "waiting_other": "{{count}} Entwürfe, über die niemand informiert wurde.",
+    "publish_one": "Veröffentlichen",
+    "publish_other": "{{count}} veröffentlichen",
+    "done_one": "{{count}} Schicht veröffentlicht",
+    "done_other": "{{count}} Schichten veröffentlicht",
+    "told_one": "{{count}} Person wurde informiert.",
+    "told_other": "{{count}} Personen wurden informiert."
+  },
+  "copy": {
+    "open": "Diese Woche kopieren",
+    "title": "{{week}} kopieren",
+    "about": "Dieselben Schichten, Personen und Fahrten, zu denselben Zeiten. Die Kopien sind Entwürfe, bis Sie sie veröffentlichen.",
+    "onto": "In diese Wochen kopieren",
+    "copy_one": "In {{count}} Woche kopieren",
+    "copy_other": "In {{count}} Wochen kopieren",
+    "done_one": "{{count}} Schicht kopiert",
+    "done_other": "{{count}} Schichten kopiert",
+    "asDrafts": "Es sind Entwürfe. Bisher wurde niemand informiert."
+  },
+  "check": {
+    "label": "Ein Blick lohnt sich",
+    "count_one": "{{count}} Punkt zum Prüfen",
+    "count_other": "{{count}} Punkte zum Prüfen",
+    "other": "„{{title}}“ um {{time}}",
+    "something": "Etwas, das Zeit braucht",
+    "somethingElse": "etwas anderes",
+    "double_booked": "{{name}}: auch bei {{other}} eingetragen.",
+    "away": "{{name}}: zu dieser Zeit abwesend.",
+    "busy": "{{name}}: im eigenen Kalender beschäftigt.",
+    "outside_hours": "{{name}}: außerhalb der Arbeitszeit.",
+    "short_one": "Noch {{count}} Person gesucht.",
+    "short_other": "Noch {{count}} Personen gesucht.",
+    "declined": "{{name}}: hat gesagt, dass es nicht geht.",
+    "no_journey": "{{name}}: keine Fahrt zwischen {{other}} und hier geplant.",
+    "late_journey": "{{name}}: {{time}} zu wenig, um von {{other}} hierher zu kommen.",
+    "rest": "{{name}}: seit {{other}} nur {{time}} Ruhe.",
+    "bookable_taken": "{{thing}}: auch von {{other}} belegt.",
+    "seats_one": "{{count}} Platz zu wenig.",
+    "seats_other": "{{count}} Plätze zu wenig."
+  },
+  "new": {
+    "any": "Neu",
+    "event": "Neuer Termin",
+    "shift": "Neue Schicht",
+    "journey": "Neue Fahrt",
+    "block": "Zeit reservieren"
+  },
+  "edit": {
+    "event": "Termin ändern",
+    "shift": "Schicht ändern",
+    "journey": "Fahrt ändern",
+    "block": "Reservierte Zeit ändern",
+    "edit": "Ändern",
+    "duplicate": "Duplizieren",
+    "remove": "Entfernen",
+    "removeAsk": "„{{title}}“ entfernen?",
+    "removeQuiet": "Es wird aus dem Kalender entfernt. Niemand wird informiert.",
+    "removeTold": "Es wird aus dem Kalender entfernt, und die Personen darin werden informiert."
+  },
+  "example": {
+    "event": "Sicherheitseinweisung",
+    "shift": "Küche einbauen",
+    "journey": "Fahrt zum Lager",
+    "block": "Angebot vorbereiten"
+  },
+  "field": {
+    "title": "Titel",
+    "when": "Wann",
+    "start": "Beginn",
+    "startTime": "Startzeit",
+    "end": "Ende",
+    "endTime": "Endzeit",
+    "from": "Von",
+    "to": "Nach",
+    "place": "Ort",
+    "distance": "Entfernung in km",
+    "people": "Personen",
+    "who": "Wer",
+    "addPerson": "Person hinzufügen",
+    "everyone": "Alle im Team",
+    "crew": "Trupp",
+    "lead": "Wer leitet",
+    "driver": "Wer fährt",
+    "headcount": "Benötigte Personen",
+    "headcountHelp": "Leer lassen, wenn die genannten Personen reichen.",
+    "break": "Pause in Minuten",
+    "away": "Diese Personen sind abwesend",
+    "notes": "Notizen",
+    "project": "Projekt",
+    "ticket": "Ticket",
+    "customer": "Kunde",
+    "bookables": "Fahrzeuge, Räume und Geräte",
+    "calendar": "Kalender",
+    "shift": "Schicht"
+  },
+  "place": {
+    "elsewhere": "Woanders",
+    "write": "Adresse, Raum oder Link",
+    "keep": "Diesen Ort für das nächste Mal behalten",
+    "address": "Adresse",
+    "directions": "Wegbeschreibung",
+    "notesHelp": "Torcode, Ansprechperson, Parkplatz. Alle auf einer Schicht hier sehen es."
+  },
+  "ticket": {
+    "none": "Kein Ticket mit diesem Namen.",
+    "find": "Ticket suchen",
+    "done": "Erledigt"
+  },
+  "customer": {
+    "one": "Kunde",
+    "gone": "Ein Kunde, der nicht mehr da ist",
+    "find": "Kunden suchen",
+    "none": "Kein Kunde mit diesem Namen."
+  },
+  "bookable": {
+    "add": "Fahrzeug, Raum oder Gerät hinzufügen",
+    "what": "Was es ist",
+    "details": "Details",
+    "kind": {
+      "vehicle": "Fahrzeuge",
+      "equipment": "Geräte",
+      "room": "Räume"
+    },
+    "one": {
+      "vehicle": "Fahrzeug",
+      "equipment": "Gerät",
+      "room": "Raum"
+    },
+    "detail": {
+      "vehicle": "Kennzeichen",
+      "equipment": "Seriennummer",
+      "room": "Wo er ist"
+    },
+    "seats": {
+      "vehicle": "Sitzplätze",
+      "room": "Plätze"
+    },
+    "notesHelp": "Wo die Schlüssel liegen, was vor der Nutzung zu prüfen ist."
+  },
+  "travel": {
+    "there": "Anfahrt",
+    "back": "Rückfahrt",
+    "minutes": "Minuten",
+    "from": "Losfahren von",
+    "to": "Zurückfahren nach",
+    "nobody": "Noch nicht festgelegt",
+    "way": "{{from}} nach {{to}}",
+    "km": "{{km}} km",
+    "drives": "{{name}} fährt"
+  },
+  "repeat": {
+    "label": "Wiederholung",
+    "every": {
+      "never": "Nie",
+      "day": "Jeden Tag",
+      "week": "Jede Woche",
+      "month": "Jeden Monat",
+      "rota": "Arbeitstage und freie Tage"
+    },
+    "interval": {
+      "day": "Alle wie viele Tage",
+      "week": "Alle wie viele Wochen",
+      "month": "Alle wie viele Monate"
+    },
+    "on": "Arbeitstage",
+    "off": "Freie Tage",
+    "until": "Letzter Tag",
+    "days": "An diesen Tagen",
+    "position": "{{position}} von {{count}}, der letzte am {{day}}",
+    "previous": "Vorherige",
+    "next": "Nächste"
+  },
+  "extra": {
+    "label": "Ergänzen",
+    "links": "Projekt, Ticket oder Kunde",
+    "bookables": "Fahrzeuge, Räume und Geräte",
+    "travel": "Anfahrt und Rückfahrt",
+    "repeat": "Wiederholung",
+    "notes": "Notizen"
+  },
+  "scope": {
+    "ask": "Das wiederholt sich. Was soll geändert werden?",
+    "askRemove": "Das wiederholt sich. Was soll entfernt werden?",
+    "one": "Nur diese Wiederholung",
+    "following": "Diese und alle folgenden",
+    "all": "Alle"
+  },
+  "save": {
+    "draft": "Als Entwurf speichern",
+    "publish": "Veröffentlichen",
+    "save": "Speichern",
+    "add": "Hinzufügen"
+  },
+  "saved": {
+    "added": "Zum Kalender hinzugefügt"
+  },
+  "problem": {
+    "title": "Geben Sie einen Titel an.",
+    "time": "Das Ende muss nach dem Beginn liegen.",
+    "repeat": "Prüfen Sie die Wiederholung: Sie braucht einen letzten Tag nach dem ersten, höchstens ein Jahr später und mindestens einen Tag.",
+    "travel": "Prüfen Sie die Fahrt: Jede Strecke braucht ihre Minuten.",
+    "other": "Etwas im Formular kann nicht gespeichert werden. Prüfen Sie die Zahlen.",
+    "failed": "Das wurde nicht gespeichert. Versuchen Sie es erneut."
+  },
+  "history": {
+    "label": "Verlauf",
+    "created": "Hinzugefügt von {{name}}, {{when}}",
+    "changed": "Zuletzt geändert von {{name}}, {{when}}",
+    "published": "Veröffentlicht {{when}}"
+  },
+  "planned": {
+    "title": "Geplant",
+    "when": "Welche",
+    "ahead": "Bevorstehend",
+    "past": "Vergangen",
+    "none": {
+      "ahead": "Nichts geplant.",
+      "past": "Nichts vor heute."
+    },
+    "more": "Mehr anzeigen"
+  },
+  "setup": {
+    "label": "Was eingerichtet werden soll",
+    "own": "Ihr Kalender",
+    "calendars": "Kalender",
+    "crews": "Trupps",
+    "places": "Orte",
+    "bookables": "Fahrzeuge und Räume"
+  },
+  "planners": {
+    "title": "Wer darf sie ändern",
+    "help": "Alle im Team sehen einen Teamkalender. Sie können das Ändern auf wenige Personen beschränken, etwa auf die, die die Schichten planen.",
+    "who": "Wer {{name}} ändern darf",
+    "all": "Alle",
+    "only": "Nur diese Personen"
+  },
+  "crew": {
+    "members": "Personen",
+    "membersHelp": "Eine Schicht für diesen Trupp bekommt diese Personen. Wenn Sie sie hier ändern, ändern sich auch seine künftigen Schichten.",
+    "place": "Fährt los von",
+    "bookables": "Nimmt meist",
+    "colour": "Farbe",
+    "colourHelp": "Seine Schichten werden in dieser Farbe gezeichnet.",
+    "notesHelp": "Wofür der Trupp da ist oder was Planende wissen sollten."
+  },
+  "resource": {
+    "name": "Name",
+    "rename": "Umbenennen",
+    "open": "{{name}} öffnen",
+    "gone": "Er ist nicht mehr da",
+    "goneHelp": "Jemand hat ihn entfernt. Schichten, in denen er vorkam, behalten ihre Zeit und Personen.",
+    "removeAsk": "{{name}} entfernen?",
+    "one": {
+      "crews": "Trupp",
+      "places": "Ort",
+      "bookables": "Fahrzeug oder Raum"
+    },
+    "new": {
+      "crews": "Neuer Trupp",
+      "places": "Neuer Ort",
+      "bookables": "Neues Fahrzeug oder neuer Raum"
+    },
+    "add": {
+      "crews": "Trupp hinzufügen",
+      "places": "Ort hinzufügen",
+      "bookables": "Hinzufügen"
+    },
+    "remove": {
+      "crews": "Trupp entfernen",
+      "places": "Ort entfernen",
+      "bookables": "Entfernen"
+    },
+    "removeHelp": {
+      "crews": "Seine Schichten bleiben, mit den Personen, die schon darauf sind.",
+      "places": "Seine Schichten bleiben, mit seinem Namen und seiner Adresse darin.",
+      "bookables": "Seine Schichten bleiben, nehmen es aber nicht mehr in Anspruch."
+    },
+    "none": {
+      "crews": "Noch keine Trupps",
+      "places": "Noch keine Orte",
+      "bookables": "Noch keine Fahrzeuge oder Räume"
+    },
+    "noneHelp": {
+      "crews": "Ein Trupp sind Personen, die zusammenarbeiten. Setzen Sie den Trupp auf eine Schicht, ist jede Person darin dabei.",
+      "places": "Halten Sie die Baustellen, Kundengebäude und Lager fest, zu denen Sie immer wieder fahren, mit Adresse und Zugang.",
+      "bookables": "Halten Sie fest, was nur eine Schicht zur Zeit haben kann: Transporter, Werkzeug, Besprechungsräume. Nessie warnt, wenn zwei dasselbe wollen."
+    },
+    "example": {
+      "crews": "Monteure Nord",
+      "places": "Baustelle Hafenstraße",
+      "bookables": "Weißer Transporter"
+    }
+  }
+}

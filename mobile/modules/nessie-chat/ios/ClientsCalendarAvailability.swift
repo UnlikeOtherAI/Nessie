@@ -1,9 +1,9 @@
+import NessieUI
 import SwiftUI
 
+/// What the team sees of the reader's own time: how much of their calendar, the hours they work, their days off.
 struct ClientsCalendarAvailability: View {
   let api: ChatAPI
-  /// This visit gave the person their first hours, so the section says so.
-  let setForYou: Bool
   let changed: () -> Void
   static let offKey = "person.timeOff"
   static let visibilityKey = "calendar.teamVisibility"
@@ -12,90 +12,117 @@ struct ClientsCalendarAvailability: View {
   @State private var days: [String: [String: String]] = [:]
   @State private var entries: [[String: String]] = []
   @State private var visibility = "busy"
+  /// This visit gave the person their first hours, so the section says so.
+  @State private var setForYou = false
   @State private var ready = false
   @State private var busy = false
   @State private var problem: String?
+  @State private var showsHours = false
+  @State private var showsOff = false
   @State private var start = ClientsCalendarClock.add(1, to: ClientsCalendarClock.local.startOfDay(for: Date()))
   @State private var end = ClientsCalendarClock.add(2, to: ClientsCalendarClock.local.startOfDay(for: Date()))
   private let choices = ["guests", "everything", "busy", "nothing"]
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if ready {
-        Section {
-          Picker(calendarText("calendarSharing.title"), selection: Binding(get: { visibility }, set: { value in
-            save(Self.visibilityKey, value) { visibility = value }
-          })) {
-            ForEach(choices, id: \.self) { Text(calendarText("calendarSharing." + $0)).tag($0) }
-          }
-          Text(calendarText("calendarSharing." + visibility + "Help"))
-          Text(calendarText("calendarSharing.alwaysShown"))
+        NessieSection(footer: calendarText("calendarSharing.alwaysShown")) {
+          PlanChoice(
+            label: calendarText("calendarSharing.title"), value: visibility,
+            options: choices.map {
+              NessieOption(
+                $0, calendarText("calendarSharing." + $0), detail: calendarText("calendarSharing." + $0 + "Help"))
+            }, icon: .eye
+          ) { value in save(Self.visibilityKey, value) { visibility = value } }
+          PlanNote(calendarText("calendarSharing." + visibility + "Help")).padding(.vertical, NessieSpace.s12)
         }
-        Section {
-          if setForYou { Text(calendarText("hours.setForYou")).font(.subheadline) }
-          DisclosureGroup(calendarText("hours.title")) {
-            ForEach(ClientsCalendarClock.weekdays.indices, id: \.self) { index in
-              let key = ClientsCalendarClock.weekdays[index]
-              let name = ClientsCalendarClock.local.weekdaySymbols[(index + 1) % 7]
-              Toggle(name, isOn: Binding(get: { days[key] != nil }, set: {
-                days[key] = $0 ? ["start": "09:00", "end": "17:00"] : nil
-              }))
-              if days[key] != nil {
-                DatePicker(calendarText("timeOff.from"), selection: clock(key, "start"), displayedComponents: .hourAndMinute)
-                DatePicker(calendarText("timeOff.until"), selection: clock(key, "end"), displayedComponents: .hourAndMinute)
-              }
-            }
-            // The person's time zone is held once: choosing one here chooses it everywhere.
-            Picker(calendarText("hours.zone"), selection: Binding(get: { zone }, set: { value in
-              save(ClientsCalendarHours.zoneKey, ["timeZone": value]) { zone = value }
-            })) {
-              ForEach(Array(Set(TimeZone.knownTimeZoneIdentifiers + [zone])).sorted(), id: \.self) { Text($0).tag($0) }
-            }
-            if !validHours { Text(calendarText("hours.invalid")) }
-            Button(calendarText("nessie.save")) {
-              save(ClientsCalendarHours.key, ClientsCalendarHours.week(days)) {}
-            }.disabled(!validHours)
-          }
+        NessieSection {
+          NessieDisclosure(
+            calendarText("hours.title"), detail: setForYou ? calendarText("hours.setForYou") : nil,
+            isExpanded: $showsHours
+          ) { hours }
         }
-        Section {
-          DisclosureGroup(calendarText("timeOff.title")) {
-            Text(calendarText("timeOff.shown"))
-            ForEach(entries.filter { (ClientsCalendarClock.date($0["end"] ?? "") ?? .distantPast) > Date() }, id: \.self) { entry in
-              if let start = ClientsCalendarClock.date(entry["start"] ?? ""),
-                let end = ClientsCalendarClock.date(entry["end"] ?? ""), end > start {
-                HStack {
-                  Text(ClientsCalendarClock.times(start..<end))
-                  Spacer()
-                  Button(calendarText("timeOff.remove"), role: .destructive) {
-                    saveEntries(entries.filter { $0["id"] != entry["id"] })
-                  }
-                }
-              }
-            }
-            DatePicker(calendarText("timeOff.from"), selection: $start)
-            DatePicker(calendarText("timeOff.until"), selection: $end)
-            Button(calendarText("timeOff.add")) {
-              let next = retained + [["id": UUID().uuidString.lowercased(), "start": start.ISO8601Format(), "end": end.ISO8601Format()]]
-              saveEntries(next.sorted { ($0["start"] ?? "") < ($1["start"] ?? "") })
-            }.disabled(!validOff || retained.count >= 50)
-            if !validOff { Text(calendarText("timeOff.invalid")) }
-          }
+        NessieSection {
+          NessieDisclosure(calendarText("timeOff.title"), isExpanded: $showsOff) { timeOff }
         }
-      }
-      if !ready && problem == nil {
-        ProgressView(calendarText("loading")).task { await load() }
+      } else if problem == nil {
+        NessieSpinner(calendarText("loading"))
       }
       if let problem {
-        Text(problem).foregroundStyle(.red)
-        if !ready { Button(calendarText("tryAgain")) { Task { await load() } } }
+        NessieErrorState(problem, layout: .inline, retry: ready ? nil : { Task { await load() } })
       }
     }
     .disabled(busy)
+    .planTask(api) { if !ready { await load() } }
   }
 
+  @ViewBuilder private var hours: some View {
+    let names = ClientsCalendarClock.local.weekdaySymbols
+    ForEach(Array(ClientsCalendarClock.weekdays.enumerated()), id: \.element) { index, key in
+      NessieSwitchRow(names[(index + 1) % 7], isOn: Binding(get: { days[key] != nil }, set: {
+        days[key] = $0 ? ["start": "09:00", "end": "17:00"] : nil
+      }))
+      if days[key] != nil {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: NessieSpace.s16) { spans(key) }
+          VStack(spacing: NessieSpace.s8) { spans(key) }
+        }
+        .nessiePageMargin()
+      }
+    }
+    // The person's time zone is held once: choosing one here chooses it everywhere.
+    PlanChoice(
+      label: calendarText("hours.zone"), value: zone,
+      options: Set(TimeZone.knownTimeZoneIdentifiers + [zone]).sorted().map { NessieOption($0, $0) }, icon: .globe
+    ) { value in save(ClientsCalendarHours.zoneKey, ["timeZone": value]) { zone = value } }
+    if !validHours { NessieErrorState(calendarText("hours.invalid"), layout: .inline) }
+    NessieButton(calendarText("nessie.save"), variant: .primary, fullWidth: true, isLoading: busy) {
+      save(ClientsCalendarHours.key, ClientsCalendarHours.week(days)) {}
+    }
+    .disabled(!validHours)
+    .padding(.vertical, NessieSpace.s12)
+    .nessiePageMargin()
+  }
+
+  @ViewBuilder private func spans(_ key: String) -> some View {
+    NessieDateField(calendarText("timeOff.from"), selection: clock(key, "start"), mode: .time)
+    NessieDateField(calendarText("timeOff.until"), selection: clock(key, "end"), mode: .time)
+  }
+
+  @ViewBuilder private var timeOff: some View {
+    PlanNote(calendarText("timeOff.shown")).padding(.vertical, NessieSpace.s8)
+    ForEach(entries.filter { ending($0) > Date() }, id: \.self) { entry in
+      if let start = ClientsCalendarClock.date(entry["start"] ?? ""), ending(entry) > start {
+        HStack(spacing: NessieSpace.s0) {
+          NessieListRow(PlanClock.away(start, ending(entry)), leading: .icon(.sun))
+          NessieIconButton(.trash, label: calendarText("timeOff.remove")) {
+            saveEntries(entries.filter { $0["id"] != entry["id"] })
+          }
+        }
+      }
+    }
+    VStack(spacing: NessieSpace.s8) {
+      NessieDateField(calendarText("timeOff.from"), selection: $start, mode: .dateTime)
+      NessieDateField(calendarText("timeOff.until"), selection: $end, mode: .dateTime)
+      if !validOff { NessieErrorState(calendarText("timeOff.invalid"), layout: .inline) }
+      NessieButton(calendarText("timeOff.add"), icon: .plus, fullWidth: true, isLoading: busy) {
+        let next = retained + [
+          ["id": UUID().uuidString.lowercased(), "start": start.ISO8601Format(), "end": end.ISO8601Format()]
+        ]
+        saveEntries(next.sorted { ($0["start"] ?? "") < ($1["start"] ?? "") })
+      }
+      .disabled(!validOff || retained.count >= 50)
+    }
+    .padding(.vertical, NessieSpace.s12)
+    .nessiePageMargin()
+  }
+
+  private func ending(_ entry: [String: String]) -> Date {
+    ClientsCalendarClock.date(entry["end"] ?? "") ?? .distantPast
+  }
   private var validOff: Bool { end > start && end.timeIntervalSince(start) <= 366 * 86400 }
   private var retained: [[String: String]] {
-    entries.filter { (ClientsCalendarClock.date($0["end"] ?? "") ?? .distantPast) > Date().addingTimeInterval(-7 * 86400) }
+    entries.filter { ending($0) > Date().addingTimeInterval(-7 * 86400) }
   }
   private var validHours: Bool {
     !days.isEmpty && days.values.allSatisfy { ($0["start"] ?? "") < ($0["end"] ?? "") }
@@ -104,10 +131,11 @@ struct ClientsCalendarAvailability: View {
     Binding(get: {
       let fields = (days[day]?[field] ?? "09:00").split(separator: ":").compactMap { Int($0) }
       guard fields.count == 2 else { return Date() }
-      return ClientsCalendarClock.local.date(bySettingHour: fields[0], minute: fields[1], second: 0, of: Date()) ?? Date()
+      let now = Date()
+      return ClientsCalendarClock.local.date(bySettingHour: fields[0], minute: fields[1], second: 0, of: now) ?? now
     }, set: { value in
       let clock = ClientsCalendarClock.local.dateComponents([.hour, .minute], from: value)
-      days[day]?[field] = String(format: "%02d:%02d", clock.hour!, clock.minute!)
+      days[day]?[field] = String(format: "%02d:%02d", clock.hour ?? 0, clock.minute ?? 0)
     })
   }
   @MainActor private func load() async {
@@ -128,6 +156,11 @@ struct ClientsCalendarAvailability: View {
       }
       problem = nil
       ready = true
+      if await ClientsCalendarHours.startUsual(reply, api: api) {
+        setForYou = true
+        showsHours = true
+        changed()
+      }
     } catch { if !Task.isCancelled { problem = calendarReason(error, loading: true) } }
   }
   private func saveEntries(_ next: [[String: String]]) {

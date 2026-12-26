@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { NessieCalendarSchema } from './nessie-calendar.js'
+import { NessieCalendarEventSchema, NessieCalendarSchema, NessieEventKindSchema } from './nessie-calendar.js'
 import { PersonColourSchema } from './person-settings.js'
 import { WorkingHoursSchema } from './working-hours.js'
 
@@ -42,8 +42,10 @@ export const parseCalendarVisibility = (stored: unknown, present: boolean): Cale
   return parsed.success ? parsed.data : 'nothing'
 }
 
-/** The longest range one read covers: a week view, with room for a month. */
-export const TEAM_CALENDAR_MAX_RANGE_DAYS = 31
+/** The longest range one read covers: the six whole weeks a month is drawn in. */
+export const TEAM_CALENDAR_MAX_RANGE_DAYS = 42
+/** That range in time: local days, so one of them may be an hour longer when the clocks go back. */
+export const TEAM_CALENDAR_MAX_RANGE_MS = (TEAM_CALENDAR_MAX_RANGE_DAYS * 24 + 1) * 60 * 60 * 1000
 
 /** The most people one read can be narrowed to by name. */
 export const TEAM_CALENDAR_MAX_PEOPLE = 100
@@ -68,7 +70,7 @@ export const TeamCalendarQuerySchema = z.object({
   const to = Date.parse(value.to)
   if (!(to > from)) {
     context.addIssue({ code: 'custom', message: 'The range must end after it starts.', path: ['to'] })
-  } else if (to - from > TEAM_CALENDAR_MAX_RANGE_DAYS * 24 * 60 * 60 * 1000) {
+  } else if (to - from > TEAM_CALENDAR_MAX_RANGE_MS) {
     context.addIssue({ code: 'custom', message: `The range is at most ${TEAM_CALENDAR_MAX_RANGE_DAYS} days.`, path: ['to'] })
   }
 })
@@ -124,6 +126,14 @@ export const TeamCalendarEventSchema = z.object({
    */
   people: z.array(z.string()).max(100).optional(),
   everyone: z.literal(true).optional(),
+  /**
+   * For an event of a calendar kept in Nessie, shown with its title: the event
+   * itself, so it can be opened, what kind it is, and which way a shift's
+   * journey goes: it is named after its shift. Never on a busy block.
+   */
+  eventId: z.string().optional(),
+  kind: NessieEventKindSchema.optional(),
+  leg: z.enum(['there', 'back']).optional(),
   /**
    * One meeting on more than one person's row in this answer: events carrying
    * the same `meeting` are one meeting. Present only on an event shown with
@@ -231,6 +241,12 @@ export const TeamCalendarWeekSchema = z.object({
    * range. Absent in an answer from before they existed.
    */
   calendars: z.array(NessieCalendarSchema).default([]),
+  /**
+   * Every published event of a calendar kept in Nessie that takes the
+   * reader's own time, whole, whether or not they can read the calendar it is
+   * on: a person named on something may always read it.
+   */
+  mine: z.array(NessieCalendarEventSchema).default([]),
 }).strict()
 export type TeamCalendarWeek = z.infer<typeof TeamCalendarWeekSchema>
 

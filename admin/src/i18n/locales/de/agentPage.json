@@ -7,6 +7,7 @@
     "inProject": "Im Projekt",
     "inProjects": "In den Projekten",
     "modelUnavailable": "Sein Modell ist nicht mehr verfügbar, daher kann keine neue Arbeit begonnen werden.",
+    "modelFailing": "Sein KI-Modell antwortet nicht, daher schlägt seine Arbeit fehl. Sobald das Modell wieder funktioniert, macht er von selbst weiter.",
     "needsAttention": "Braucht Aufmerksamkeit",
     "noChannels": "Noch in keinem Kanal, den Sie sehen können. Fügen Sie es von den Mitgliedern dieses Kanals zu einem Kanal hinzu.",
     "oneScheduleStopped": "Ein Auslöser wird nicht mehr ausgeführt.",

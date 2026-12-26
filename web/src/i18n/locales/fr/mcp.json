@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Donner un outil à un agent",
-      "projection": "Connecter un serveur ne remet ses outils à personne. Lorsqu’une instance est installée, Nessie la sonde et projette chaque outil qu’elle annonce dans le registre des outils, que l’administration affiche à <code>/admin/advanced/tools</code> — outils intégrés, outils MCP, outils de lots et outils d’ordinateur réunis dans une seule liste, chacun avec sa source et son statut.",
+      "projection": "Le fait de connecter un serveur ne transmet ses outils à personne. Quand une instance est installée, Nessie la sonde et ajoute chaque outil qu’elle annonce au registre des outils. Les propriétaires et les administrateurs le voient sous <strong>Admin</strong>, <strong>Avancé</strong>, <strong>Registre des outils</strong> : outils intégrés, outils MCP, outils de paquets et outils d’ordinateur dans une seule liste, chacun avec sa source et son statut.",
       "status": "Un outil projeté a l’un de trois statuts : <code>active</code>, <code>pending_review</code> ou <code>disabled</code>. Les outils issus d’une installation de périmètre partagé arrivent en <code>pending_review</code> et doivent être approuvés sur cette page avant qu’un agent ne les voie ; les outils issus de votre propre installation de périmètre <code>user</code> sont actifs immédiatement, car la seule personne concernée est vous. La relecture est récurrente, et non une formalité ponctuelle : si une sonde ultérieure constate que la description ou le schéma d’un outil a dérivé, il repasse en <code>pending_review</code> et n’est plus proposé tant que quelqu’un n’a pas examiné la modification.",
       "whoMayCall": "Les agents qui peuvent ensuite appeler un outil actif sont déterminés de deux façons :",
       "callItems": [
@@ -71,7 +71,7 @@
         "Sinon, l’outil est activé par défaut pour les agents à portée de son périmètre, et les agents individuels sont désactivés dans le panneau de détail de l’outil."
       ],
       "grants": "Un octroi nomme exactement un mandant — un rôle ou un agent, jamais les deux — et un refus l’emporte sur une autorisation. Pour une connexion de périmètre <code>user</code>, la question ne se pose pas : tout agent avec lequel cette personne parle peut l’utiliser, et une désactivation explicite est la seule chose qui le retient.",
-      "wrongPlace": "Un point facile à chercher au mauvais endroit : <code>/settings/accounts</code> dans l’administration concerne les <em>comptes connectés</em> — Slack, les boîtes de messagerie, les abonnements aux modèles et les liens OAuth vers Linear, Jira, GitHub et Trello qui alimentent les tableaux externes. Les connecteurs MCP se trouvent à <code>/admin/apps</code>, et les outils qu’ils produisent à <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Les connecteurs sont faciles à chercher au mauvais endroit. <strong>Comptes connectés</strong> dans vos paramètres contient Slack, les boîtes e-mail, les abonnements aux modèles et les connexions à Linear, Jira, GitHub et Trello qui alimentent les tableaux externes. Les connecteurs MCP se trouvent sous <strong>Applications</strong>, et les outils qu’ils produisent sont dans <strong>Registre des outils</strong>."
     },
     "approvals": {
       "heading": "Barrières d’approbation sur les appels d’outils",
@@ -79,9 +79,8 @@
       "intro": "Il existe deux barrières distinctes, et elles se configurent différemment.",
       "items": [
         "<strong>Les barrières structurelles</strong> sont une propriété de certains outils intégrés et ne sont pas configurables. L’envoi de courrier depuis la boîte d’un agent ou depuis une boîte connectée, l’envoi d’un brouillon Gmail, la déconnexion d’un compte de messagerie, la création, la modification ou l’annulation d’un événement de calendrier, et une action de navigateur qui écrirait sur un site où le navigateur n’est pas connecté, sont tous soumis à cette barrière. Elles disposent d’une fenêtre de 24 heures pour recevoir une réponse, au lieu des 30 minutes habituelles.",
-        "<strong>Les barrières de politique</strong> proviennent des règles de politique portant sur le couple <code>tool</code>/<code>invoke</code>. Une règle qui autorise une invocation peut porter <code>requiresApproval</code> ; sans approbation vérifiée, l’évaluation renvoie <code>APPROVAL_REQUIRED</code> au lieu d’exécuter. Les règles sont évaluées en refus d’abord et ordonnées par périmètre."
-      ],
-      "gap": "Quel écran d’administration rédige une règle de politique <code>requiresApproval</code> pour un outil — le modèle de données et l’application sont tous deux en place, mais nous n’avons pas pu confirmer l’écran qui écrit une telle règle."
+        "<strong>Les barrières de politique</strong> viennent des règles de politique sur le couple <code>tool</code>/<code>invoke</code>. Une règle qui autorise un appel peut porter <code>requiresApproval</code> ; sans approbation vérifiée, l’évaluation renvoie <code>APPROVAL_REQUIRED</code> au lieu d’exécuter. Les règles sont évaluées en priorité pour les refus, et ordonnées par portée. Aucun écran de Nessie n’écrit ce paramètre : un opérateur de la plateforme ajoute une telle règle par l’API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Ouvrez <strong>Apps</strong> et choisissez <strong>Vérifiée par Nessie</strong>. Sous <strong>Toutes les applications prises en charge par Nessie</strong>, vous pouvez rechercher chaque service que Nessie connecte ; <strong>Charger la suite</strong> affiche le reste de la liste. <strong>Créée par Nessie</strong> désigne une application que Nessie exécute lui-même, <strong>Intégrée à Nessie</strong> l’un des connecteurs propres à Nessie et <strong>Vérifiée par Nessie</strong> le connecteur propre d’un éditeur : Nessie a vérifié que l’éditeur le publie et comment vous vous connectez, mais ne l’a pas essayé avec un vrai compte.",
       "audience": "Lorsque vous connectez une application, choisissez qui peut utiliser le compte. La sélection personnalisée permet d’ajouter des personnes, des projets ou tous les projets. Vous pouvez modifier cet accès dans l’onglet Comptes de l’application.",
       "accounts": "Toute application peut contenir autant de comptes connectés que nécessaire, même au sein d’une même audience. Saisissez un libellé de compte facultatif lors de la connexion — par exemple Test ou Production — ou modifiez-le plus tard via Modifier l’audience. Pour Odoo, Google Analytics, Stripe et Fermentea, chaque compte dispose également d’un commutateur <strong>Outils de base</strong> et <strong>Tous les outils</strong> sous <strong>Comptes</strong> : le premier donne aux agents les outils du quotidien, le second ajoute toutes les opérations que documente le service.",
-      "required": "Chaque membre connecte un compte personnel à chaque application obligatoire. Les administrateurs d’équipe peuvent imposer une application à leur équipe. Les administrateurs de l’organisation peuvent aussi l’imposer à toute l’organisation ou à un projet. À la connexion ou après avoir actualisé la page, choisissez Connecter à côté de chaque application obligatoire. Les numéros de priorité les plus bas apparaissent en premier."
+      "required": "Chaque membre connecte un compte personnel pour chaque application requise. Les administrateurs d’équipe peuvent exiger une application pour l’équipe. Les administrateurs de l’organisation peuvent aussi l’exiger pour l’organisation ou pour un projet. À la connexion ou après une actualisation, choisissez Connecter à côté de chaque application requise. Les numéros de priorité les plus bas apparaissent en premier. Voir <connections>Connexions</connections> pour ce que chaque personne connecte et où."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google : Gmail, Agenda, Drive, Docs, Sheets et Slides",
       "purpose": "Connectez votre compte Google pour que les agents avec qui vous échangez puissent travailler avec votre Gmail, Google Agenda, Meet, vos contacts, Drive, Docs, Sheets et Slides. Vous choisissez chaque autorisation, et les agents n’utilisent votre compte que dans vos propres conversations.",
       "where": "Dans vos paramètres, sélectionnez <strong>Google</strong>. Dans <strong>Applications</strong>, Gmail, Google Drive, Google Docs, Google Sheets et Google Slides y mènent aussi : sélectionnez <strong>Connecter</strong>, puis <strong>Gérer les services Google</strong>.",
-      "before": "Utilisez votre propre compte Google. Dans une organisation Google Workspace, votre administrateur décide des autorisations que chacun peut accorder.",
-      "steps": [
-        "Sous <strong>Autorisations</strong>, activez ce que les agents peuvent faire, par exemple <strong>Trouver et lire vos fichiers Google Drive</strong>, <strong>Créer des Google Docs et y ajouter du texte</strong> ou <strong>Ajouter et modifier des lignes dans vos Google Sheets</strong>.",
-        "Sélectionnez <strong>Accorder les autorisations sélectionnées</strong>, ou <strong>Accorder toutes les autorisations</strong> pour toute la liste.",
-        "Approuvez les autorisations sur l’écran de consentement de Google. Vous revenez dans Nessie, où votre compte apparaît.",
-        "Pour ajouter une autorisation plus tard, ouvrez le compte et sélectionnez <strong>Autoriser</strong> à côté. Pour en arrêter une sans déconnecter le compte, sélectionnez <strong>Bloquer</strong>."
-      ],
-      "goodToKnow": "Les agents agissent en votre nom et ne voient que ce que votre compte Google peut ouvrir. Avant qu’un agent crée un document Google, y ajoute du texte ou modifie une feuille Google, Nessie vous montre le texte exact ou chaque cellule et attend votre accord. Les agents ne modifient, ne déplacent, ne partagent et ne suppriment aucun fichier dans Drive. Si un agent a besoin d’une autorisation que vous n’avez pas accordée, il place un bouton vers vos paramètres Google dans votre conversation avec votre Assistant personnel. Une autorisation marquée <strong>Pas encore disponible</strong> n’est pas encore activée sur votre installation Nessie ; la personne qui la gère peut l’activer."
+      "more": "Vous accordez chaque autorisation vous-même, et Nessie vous demande avant qu’un agent écrive dans un document ou une feuille Google. Les agents ne modifient, ne déplacent, ne partagent ni ne suppriment de fichiers dans Drive. Pour les étapes, les autorisations et la marche à suivre quand l’une d’elles manque, lisez <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Deux façons de se connecter",
-      "browser": "Une application capable d’ouvrir un navigateur — ChatGPT, Claude, Claude Code, Codex — utilise le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique du client à <code>POST /mcp/oauth/register</code>, jetons de renouvellement et indicateurs de ressource. L’application envoie la personne vers <code>/settings/security</code>, elle choisit ce que l’application peut faire et lesquelles de ses équipes elle atteint, et le navigateur revient vers l’application avec un code. Son jeton d’accès dure une heure, et chaque jeton de renouvellement n’est utilisable qu’une fois ; la connexion reste valable jusqu’à sa révocation ou jusqu’à 90 jours sans utilisation.",
+      "browser": "Une application qui peut ouvrir un navigateur (ChatGPT, Claude, Claude Code, Codex) utilise le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique du client à <code>POST /mcp/oauth/register</code>, jetons d’actualisation et indicateurs de ressource. L’application envoie la personne vers ses paramètres <strong>Sécurité</strong>, elle choisit ce que l’application peut faire et lesquelles de ses équipes elle atteint, et le navigateur revient à l’application avec un code. Son jeton d’accès dure une heure, et chaque jeton d’actualisation ne fonctionne qu’une fois ; la connexion dure jusqu’à sa révocation ou jusqu’à 90 jours sans utilisation.",
       "device": "Un agent en ligne de commande ne contrôle aucun navigateur et ne peut héberger aucune URL de rappel ; il s’appaire donc avec le flux d’autorisation par appareil (RFC 8628).",
       "steps": [
         "L’agent appelle <code>POST /mcp/auth/device</code> avec un <code>clientName</code> et les <code>scopes</code> souhaités. Il reçoit un <code>device_code</code>, un <code>user_code</code> court, un <code>verification_uri</code> et un <code>verification_uri_complete</code> avec le code déjà dans la requête, ainsi que l’<code>interval</code> d’interrogation et un <code>expires_in</code>. Il affiche l’URI.",
-        "Une personne ouvre cette URI en étant connectée, à <code>/settings/security</code>. Elle voit quel agent demande l’accès, au nom de quel compte il agirait, jusqu’à quand, et exactement ce qu’il pourrait faire — et elle choisit <strong>Autoriser</strong> ou <strong>Ne pas autoriser</strong>.",
+        "La personne ouvre cette adresse pendant sa session, dans ses paramètres <strong>Sécurité</strong>. Elle voit quel agent demande l’accès, pour le compte de qui il agirait, jusqu’à quelle date, et exactement ce qu’il pourrait faire ; elle choisit <strong>Autoriser</strong> ou <strong>Ne pas autoriser</strong>.",
         "L’agent interroge <code>POST /mcp/auth/token</code> avec le <code>deviceCode</code>, en tenant compte de <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> et <code>access_denied</code>. En cas de succès, il reçoit <code>{ access_token, token_type, scope, expires_at }</code>. Un agent démarré avec <code>\"refresh\": true</code> reçoit aussi <code>refresh_token</code> et <code>expires_in</code>, se renouvelle sur la même route et conserve sa connexion tant qu’elle est utilisée."
       ],
-      "humanStep": "Toutes les autorisations demandées sont sélectionnées. Décochez cette option pour les choisir une par une, ou cochez tout puis retirez celles que vous ne souhaitez pas accorder. En mode de sélection individuelle, aucune autorisation n’est cochée au départ. Dans tous les cas, une étape humaine intervient, car l’identifiant hérite des droits d’une personne, et une personne doit donc choisir de les prêter. Rien ici ne crée un accès à partir de rien. La connexion peut aussi être désactivée pour toute une organisation à <code>/admin/security?tab=programs</code>, et cette réponse est vérifiée lorsque quelqu’un autorise une connexion, et non lorsqu’un agent en démarre une."
+      "humanStep": "Si l’application ne demande aucune autorisation d’approbation, <strong>Toutes les autorisations demandées</strong> est coché. Décochez-le pour choisir les autorisations une à une, à partir d’une liste vide. Si l’application demande aussi des autorisations d’approbation, cette case n’apparaît pas : chaque autorisation est listée, les autorisations d’approbation décochées et les autres cochées. <strong>Tout cocher</strong> et <strong>Tout effacer</strong> modifient toutes les autorisations sauf celles d’approbation. Dans les deux cas, une étape humaine est requise, car l’identifiant hérite des droits d’une personne ; une personne doit choisir de les lui prêter. Rien ici ne crée un accès à partir de rien. La connexion peut aussi être désactivée pour toute une organisation sous <strong>Admin › Sécurité › Nessie MCP</strong>, et cette réponse est vérifiée quand quelqu’un autorise une connexion, et non quand un agent en démarre une."
     },
     "discovery": {
       "heading": "Découverte",
@@ -397,7 +389,7 @@
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
         "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier <code>AGENTS.md</code> et <code>personality.md</code> des agents que vous avez actuellement le droit de modifier. Une personne approuve la publication.",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
-        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
+        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie, et planifier les créneaux et les trajets pour les personnes concernées.",
         "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, consulter les préférences de modèle Dev et lire les synthèses de rétrospectives d’ingénierie fondées sur les traces.",
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, mettre à jour les préférences de modèle Dev lorsque cela est autorisé, demander des imports conservés et révoquer les autorisations d’import. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique requiert sa propre autorisation.",
         "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser les CSV bancaires, rechercher les justificatifs correspondants et télécharger les rapports enregistrés.",
@@ -406,7 +398,9 @@
         "mailWrite": "Organiser le courrier de ces boîtes, préparer des brouillons et agir sur un e-mail",
         "mailSend": "Envoyer depuis ces boîtes sans demander à chaque fois. Chaque e-mail peut être annulé pendant 15 secondes",
         "channelsRead": "Votre résumé des non-lus, les fils, canaux et messages directs",
-        "channelsWrite": "Marquer des conversations comme lues et publier des messages en votre nom"
+        "channelsWrite": "Marquer des conversations comme lues et publier des messages en votre nom",
+        "approvalsRead": "Demandes en attente de votre décision dans l’équipe",
+        "approvalsWrite": "Approuver ou refuser ces demandes en votre nom"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
@@ -436,6 +430,186 @@
         "Les rapports de newsletter sont en lecture seule. Déterminer les nouveaux destinataires avant l’envoi.",
         "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement des montants, la validation des relevés et l'émission ou l'envoi de factures requièrent toujours une personne."
       ]
+    },
+    "sections": {
+      "heading": "Domaines et sections d’outils",
+      "intro": "Nessie regroupe ses outils MCP en domaines, puis chaque domaine en sections, pour qu’une application ne charge que ce dont elle a besoin. L’application liste les sections, en lit une, puis exécute un outil de celle-ci. Exécuter un outil demande l’autorisation ci-dessous, la partie correspondante de Nessie dans cette équipe lorsqu’elle est nommée, et votre propre accès à l’enregistrement.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> liste les domaines, les sections, les guides pour les tâches longues et les autorisations pas encore accordées. Il peut aussi faire une recherche.",
+        "<code>nessie_tool_section_get</code> lit le guide d’une section et les noms de ses outils, ou le format d’entrée d’outils nommés.",
+        "<code>nessie_skill_get</code> lit un guide de section ou un guide pour une tâche longue, avec le format des outils qu’il nomme.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> et <code>nessie_tool_run_delete</code> exécutent un outil, selon qu’il lit, modifie ou supprime.",
+        "<code>nessie_team_list</code> liste les équipes connectées, et <code>nessie_team_target</code> donne l’adresse de l’une d’elles."
+      ],
+      "columns": {
+        "section": "Section",
+        "covers": "Ce qu’elle couvre",
+        "read": "Pour lire",
+        "change": "Pour modifier",
+        "needs": "Partie d’équipe requise"
+      },
+      "none": "Aucune",
+      "areas": {
+        "projects": "Projets",
+        "clients": "Des clients",
+        "admin": "Admin",
+        "computers": "Ordinateurs",
+        "finance": "Finance"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projets et tickets",
+          "covers": "Projets, tableaux, tickets, listes de contrôle, évaluations, étiquettes, types, dépendances, préparation à la qualité et corrections d’ingénierie."
+        },
+        "documents": {
+          "title": "Documents",
+          "covers": "Espaces de connaissances, documents, fichiers, maquettes, partage par lien public et demandes de publication."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Feuilles, plages, formules, recherche de cellules, lignes, colonnes et mise en forme."
+        },
+        "tables": {
+          "title": "Tableaux",
+          "covers": "Tables d’équipe : lignes, colonnes, vues enregistrées et import ou export CSV ou Excel. Présent uniquement lorsque les bases de données d’équipe sont activées."
+        },
+        "mail": {
+          "title": "Courrier",
+          "covers": "Boîtes e-mail connectées : recherche, lecture, classement, brouillon, envoi avec annulation, et classement des e-mails dans Nessie."
+        },
+        "channelsInbox": {
+          "title": "Boîte de réception des canaux",
+          "covers": "Non lus, salons, messages directs, fils et recherche ; marquer comme lu et répondre."
+        },
+        "calendar": {
+          "title": "Calendrier",
+          "covers": "Qui est occupé, absent ou libre, vos horaires et congés, réunions, créneaux et calendriers Nessie."
+        },
+        "clientsInbox": {
+          "title": "Clients : boîte de réception",
+          "covers": "Conversations clients par e-mail, SMS, Facebook, Instagram et chat : répondre, traduire et définir les étapes de vente."
+        },
+        "clientsOutbox": {
+          "title": "Clients : boîte d’envoi",
+          "covers": "Relire, modifier, programmer et envoyer les e-mails et SMS préparés. Un e-mail avec un document pas encore partagé, ou venant d’une boîte privée, est envoyé par une personne."
+        },
+        "clientsSignatures": {
+          "title": "Clients : signatures e-mail",
+          "covers": "La signature de l’entreprise, ses champs, les valeurs des membres et les réglages par défaut des boîtes."
+        },
+        "clientsContacts": {
+          "title": "Clients : contacts",
+          "covers": "Clients, listes de contacts, liens d’identité et fusions de doublons."
+        },
+        "clientsCrm": {
+          "title": "Clients : CRM",
+          "covers": "Fiches CRM, champs, relations, journaux, profils, décisions et suggestions."
+        },
+        "clientsImports": {
+          "title": "Clients : imports",
+          "covers": "Sources d’import, ainsi que la mise en attente, le mappage et l’exécution des imports de contacts."
+        },
+        "clientsFollowups": {
+          "title": "Clients : relances",
+          "covers": "Tâches de relance sur les clients."
+        },
+        "clientsOutreach": {
+          "title": "Clients : envois groupés",
+          "covers": "Lots d’envois groupés et modèles de messages réutilisables, y compris l’envoi et l’annulation."
+        },
+        "clientsNewsletters": {
+          "title": "Clients : newsletters",
+          "covers": "Conception, envoi et programmation des newsletters, ainsi que de leurs audiences, ressources et réglages."
+        },
+        "clientsForms": {
+          "title": "Clients : formulaires",
+          "covers": "Formulaires d’inscription à la newsletter, formulaires de contact du site, inscriptions et envois."
+        },
+        "clientsChannels": {
+          "title": "Clients : canaux",
+          "covers": "Comptes e-mail clients, Facebook et Instagram, chats du site, accès, agents et services."
+        },
+        "clientsPhone": {
+          "title": "Clients : téléphone",
+          "covers": "Demande et achat de numéros, qui y répond, passage et transfert d’appels."
+        },
+        "financeCash": {
+          "title": "Finances : caisse et justificatifs",
+          "covers": "Mouvements de caisse, reçus, relevés bancaires et catégories."
+        },
+        "financeBilling": {
+          "title": "Finances : facturation et factures",
+          "covers": "Clients financiers, factures, avoirs, PDF, règlements et litiges. Certains détails demandent aussi l’autorisation de lecture du tableau, des Clients ou de la messagerie."
+        },
+        "financePayables": {
+          "title": "Finances : factures fournisseurs",
+          "covers": "Factures fournisseurs et modifications proposées."
+        },
+        "financeLedger": {
+          "title": "Finances : grand livre et comptabilité",
+          "covers": "Écritures et relevés du grand livre, ainsi qu’écritures et clôtures proposées."
+        },
+        "financeReports": {
+          "title": "Finances : rapports et change",
+          "covers": "Rapports de caisse, exports, échéanciers des créances, réglages de reporting et taux de change."
+        },
+        "approvals": {
+          "title": "Approbations",
+          "covers": "Demandes en attente de décision, y compris la publication de documents et les projets d’instructions d’agent. Les projets d’agent demandent aussi <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agents",
+          "covers": "Agents et leurs réglages, accès, ordinateurs, compétences, mémoire, salons, déclencheurs, sous-agents et modèles."
+        },
+        "builds": {
+          "title": "Dev : builds",
+          "covers": "Capacité des machines de build, délais de file d’attente et progression des builds."
+        },
+        "codingSessions": {
+          "title": "Sessions de codage",
+          "covers": "Sessions de codage sur les ordinateurs connectés, leur lancement et leur organisation, préférences de modèle et traces de rétrospective."
+        },
+        "website": {
+          "title": "Site web",
+          "covers": "Un navigateur hébergé sur le site web enregistré de votre équipe."
+        },
+        "team": {
+          "title": "Équipe",
+          "covers": "Remplacement de l’avatar de l’équipe. Aucune portée n’est nécessaire, seulement la case <strong>Remplacer l’avatar de l’équipe</strong> sur l’écran d’approbation."
+        }
+      },
+      "filing": "Certaines modifications touchent un autre domaine et demandent aussi cette autorisation : classer un e-mail dans un tableau, un espace de documents ou les Finances, et créer un ticket à partir d’une conversation client.",
+      "teamAddress": "Un programme qui ne doit travailler que dans une seule équipe peut utiliser l’adresse propre à cette équipe : <code>/mcp/teams/</code> suivi de l’identifiant de l’équipe, sur le même hôte. <code>nessie_team_target</code> la renvoie, et l’identifiant d’une autre équipe y est refusé. L’équipe doit être une de celles accordées à la connexion.",
+      "chatgpt": "<code>/mcp/chatgpt</code> sert un catalogue plus court pour l’application ChatGPT de Nessie. Toutes ces adresses n’acceptent que <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Connecter une application demandée par un agent",
+    "text": [
+      "Quand un agent avec qui vous parlez a besoin d’une application, il peut afficher une carte <strong>Connecter une application</strong> dans la conversation."
+    ],
+    "steps": [
+      "Vérifiez quel agent demande et ce que la carte dit qu’il utilisera. Choisissez ensuite le bouton <strong>Connecter</strong> et le nom de l’application.",
+      "Terminez la connexion du fournisseur. Si le navigateur a bloqué la fenêtre, choisissez <strong>Ouvrir la connexion ↗</strong>. Si l’application demande une clé, saisissez-la et choisissez <strong>Enregistrer et vérifier la clé</strong>.",
+      "Si la carte indique <strong>Choisir les éléments à connecter</strong>, choisissez l’organisation dans laquelle l’agent doit travailler."
+    ],
+    "after": [
+      "La connexion est destinée à votre usage personnel, et seule la personne qui a fait la demande peut utiliser la carte. Une demande expire au bout de 30 minutes. Demandez de nouveau à l’agent pour obtenir une nouvelle carte. Une carte qui indique <strong>Connexion impossible</strong> propose <strong>Réessayer</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Ajouter une application qui n’est pas dans la boutique",
+    "text": [
+      "Si un fournisseur vous donne l’adresse d’un serveur MCP distant, vous pouvez l’ajouter vous-même."
+    ],
+    "steps": [
+      "Ouvrez <strong>Applications</strong> et choisissez <strong>Ajouter une application personnalisée</strong>.",
+      "Collez l’adresse sécurisée dans <strong>Adresse de l’application</strong>, donnez-lui un <strong>Nom</strong> si vous le souhaitez, puis choisissez <strong>Ajouter l’application</strong>.",
+      "Nessie vérifie comment l’application se connecte et affiche les informations de connexion avant de créer un compte.",
+      "Choisissez <strong>Connecter pour vous</strong>, ou <strong>Connecter pour un projet ou un canal</strong> pour la configurer pour un public partagé, puis terminez la connexion."
+    ],
+    "after": [
+      "Ajoutez seulement des adresses d’un fournisseur de confiance : les agents à qui vous donnez l’application peuvent lui envoyer des informations. Sur une connexion partagée, les nouvelles fonctionnalités ne peuvent pas être utilisées tant qu’un propriétaire ou un administrateur de l’organisation ne les a pas examinées avec <strong>Examiner les nouvelles fonctionnalités</strong>, dans l’onglet <strong>Gérer</strong> de l’application."
+    ]
   }
 }

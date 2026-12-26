@@ -6,6 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 import { AGENT_PAIRING_SETTING_KEY, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { createUoaAssuranceResolver, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 
+import { registerBillingAccessHook } from '../src/lib/billing-access-hook.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { agentConnectionTeams } from '../src/services/mcp-agent/agent-teams.js'
@@ -51,11 +52,16 @@ const separateIdentity: UoaSessionIdentity = {
   assuranceCredentialId: EXTRA_GRANT_ID,
 }
 
-const createFixture = async (options: { allTeams: boolean; includeSeparate?: boolean }) => {
+const createFixture = async (options: {
+  allTeams: boolean
+  includeSeparate?: boolean
+  billingPausedExternalOrgs?: Set<string>
+}) => {
   const pausedOrgIds = new Set<string>([ORGS.paused.id])
   const blockedOrgIds: string[] = []
   const admitted: AuthorizedActionContext[] = []
   const renewedTargets: string[] = []
+  const billingCheckedOrgs: string[] = []
   const expiresAt = new Date(Date.now() + 60_000)
 
   const standingProof = {
@@ -179,10 +185,34 @@ const createFixture = async (options: { allTeams: boolean; includeSeparate?: boo
       uoaIdentity: standingIdentity,
       scopes: ['boards_read'],
       allTeams: options.allTeams,
+      hasAdditionalTeams: options.includeSeparate === true,
       reachedOrgIds: [],
       blockedOrgIds,
     } as never
   })
+  if (options.billingPausedExternalOrgs) {
+    const pausedBilling = options.billingPausedExternalOrgs
+    registerBillingAccessHook(app, prisma, {
+      readAccess: async (_db, subjectActor) => {
+        const extOrg = subjectActor.actionContext.uoaIdentity!.organizationId
+        billingCheckedOrgs.push(extOrg)
+        const allowed = !pausedBilling.has(extOrg)
+        return {
+          schema_version: 1,
+          generated_at: new Date().toISOString(),
+          subject: {
+            product: 'nessie',
+            organisation_id: extOrg,
+            team_id: subjectActor.actionContext.uoaIdentity!.teamId,
+            user_id: subjectActor.actionContext.uoaIdentity!.subject,
+          },
+          can_manage_billing: false,
+          access: { allowed, status: allowed ? 'paid' : 'payment_required', deadline: null },
+          consumables: { available: allowed },
+        }
+      },
+    })
+  }
 
   registerMcpEndpointRoutes(app, {
     prisma,
@@ -252,7 +282,7 @@ const createFixture = async (options: { allTeams: boolean; includeSeparate?: boo
     return JSON.parse(data.slice(6)).result
   }
 
-  return { app, send, rpc, admitted, renewedTargets, pausedOrgIds, blockedOrgIds }
+  return { app, send, rpc, admitted, renewedTargets, billingCheckedOrgs, pausedOrgIds, blockedOrgIds }
 }
 
 test('all-teams connection discovers eligible cross-org teams, filters paused/blocked orgs, supports batches and isolates targets', async t => {
@@ -376,4 +406,82 @@ test('agentConnectionTeams degrades gracefully when public team-name lookup is u
     if (previousBase === undefined) delete process.env.UOA_BASE_URL
     else process.env.UOA_BASE_URL = previousBase
   }
+})
+
+test('multi-org MCP enforces billing access on the admitted target organisation, never the home org alone', async t => {
+  // Case 1: all-teams connection whose HOME org is paused still reaches an active sibling org.
+  const homePaused = await createFixture({ allTeams: true, billingPausedExternalOrgs: new Set([ORGS.home.ext]) })
+  t.after(() => homePaused.app.close())
+  const listed = JSON.parse((await homePaused.rpc('tools/call', { name: 'nessie_team_list', arguments: {} })).content[0].text)
+  assert.deepEqual(listed.teams.map((team: { id: string }) => team.id),
+    [ORGS.home.extTeam, ORGS.erp.extTeam, ORGS.print.extTeam])
+  const erpRes = await homePaused.rpc('tools/call', {
+    name: 'nessie_tool_run_read',
+    arguments: { name: 'nessie_board_list', teamId: ORGS.erp.extTeam, arguments: { projectId: ORGS.erp.project } },
+  })
+  assert.equal(JSON.parse(erpRes.content[0].text).error, 'Project not found, or not one this account can reach.')
+  assert.equal(homePaused.admitted.at(-1)?.tenant.organizationId, ORGS.erp.id)
+  const homeBlocked = await homePaused.rpc('tools/call', {
+    name: 'nessie_tool_run_read',
+    arguments: { name: 'nessie_board_list', teamId: ORGS.home.extTeam, arguments: { projectId: ORGS.home.project } },
+  })
+  assert.equal(homeBlocked.isError, true)
+  assert.equal(JSON.parse(homeBlocked.content[0].text).code, 'BILLING_ACCESS_REQUIRED')
+  assert.equal(homePaused.admitted.length, 1)
+  const fixedHome = await homePaused.send({ jsonrpc: '2.0', id: 2, method: 'tools/call',
+    params: { name: 'nessie_board_list', arguments: { projectId: ORGS.home.project } } }, `/mcp/teams/${ORGS.home.extTeam}`)
+  assert.equal(fixedHome.status, 402)
+  assert.equal(JSON.parse(fixedHome.raw).error.code, 'BILLING_ACCESS_REQUIRED')
+  const fixedErp = await homePaused.rpc('tools/call', {
+    name: 'nessie_tool_run_read',
+    arguments: { name: 'nessie_board_list', arguments: { projectId: ORGS.erp.project } },
+  }, `/mcp/teams/${ORGS.erp.extTeam}`)
+  assert.equal(JSON.parse(fixedErp.content[0].text).error, 'Project not found, or not one this account can reach.')
+
+  // Case 2: active HOME org cannot bypass a billing hold on a paused target org.
+  const targetPaused = await createFixture({ allTeams: true, billingPausedExternalOrgs: new Set([ORGS.erp.ext]) })
+  t.after(() => targetPaused.app.close())
+  const blockedErp = await targetPaused.rpc('tools/call', {
+    name: 'nessie_tool_run_read',
+    arguments: { name: 'nessie_board_list', teamId: ORGS.erp.extTeam, arguments: { projectId: ORGS.erp.project } },
+  })
+  assert.equal(blockedErp.isError, true)
+  assert.equal(JSON.parse(blockedErp.content[0].text).code, 'BILLING_ACCESS_REQUIRED')
+  assert.equal(targetPaused.admitted.length, 0)
+  const fixedPausedErp = await targetPaused.send({ jsonrpc: '2.0', id: 3, method: 'tools/call',
+    params: { name: 'nessie_board_list', arguments: { projectId: ORGS.erp.project } } }, `/mcp/teams/${ORGS.erp.extTeam}`)
+  assert.equal(fixedPausedErp.status, 402)
+
+  // Case 3: explicit multi-team connection (allTeams: false) enforces target org billing too.
+  const multiSelected = await createFixture({
+    allTeams: false,
+    includeSeparate: true,
+    billingPausedExternalOrgs: new Set([ORGS.home.ext]),
+  })
+  t.after(() => multiSelected.app.close())
+  const separateOk = await multiSelected.rpc('tools/call', {
+    name: 'nessie_tool_run_read',
+    arguments: { name: 'nessie_board_list', teamId: ORGS.separate.extTeam, arguments: { projectId: ORGS.separate.project } },
+  })
+  assert.equal(JSON.parse(separateOk.content[0].text).error, 'Project not found, or not one this account can reach.')
+  assert.equal(multiSelected.admitted.at(-1)?.tenant.organizationId, ORGS.separate.id)
+  const selectedHomeBlocked = await multiSelected.rpc('tools/call', {
+    name: 'nessie_tool_run_read',
+    arguments: { name: 'nessie_board_list', teamId: ORGS.home.extTeam, arguments: { projectId: ORGS.home.project } },
+  })
+  assert.equal(selectedHomeBlocked.isError, true)
+  assert.equal(JSON.parse(selectedHomeBlocked.content[0].text).code, 'BILLING_ACCESS_REQUIRED')
+  const fixedMultiHome = await multiSelected.send({ jsonrpc: '2.0', id: 5, method: 'tools/call',
+    params: { name: 'nessie_board_list', arguments: { projectId: ORGS.home.project } } },
+    `/mcp/teams/${ORGS.home.extTeam}`)
+  assert.equal(fixedMultiHome.status, 402)
+  assert.equal(JSON.parse(fixedMultiHome.raw).error.code, 'BILLING_ACCESS_REQUIRED')
+
+  // Case 4: single-team connection with paused home org returns HTTP 402 at the hook.
+  const singlePaused = await createFixture({ allTeams: false, billingPausedExternalOrgs: new Set([ORGS.home.ext]) })
+  t.after(() => singlePaused.app.close())
+  const singleRes = await singlePaused.send({ jsonrpc: '2.0', id: 4, method: 'tools/call',
+    params: { name: 'nessie_team_list', arguments: {} } })
+  assert.equal(singleRes.status, 402)
+  assert.equal(JSON.parse(singleRes.raw).error.code, 'BILLING_ACCESS_REQUIRED')
 })

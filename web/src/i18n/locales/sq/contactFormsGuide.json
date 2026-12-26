@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Një formular kontakti lejon njerëzit të shkruajnë te ekipi yt nga faqja jote e internetit, një aplikacion ose një lidhje. Çdo mesazh mbahet në Nessie, dërguesi shtohet në CRM-in tënd dhe në listën e vetë formularit, dhe një kuti postare e ekipit mund të njoftohet për të."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Formularët e kontaktit</strong> liston formularët e ekipit, me <strong>Formular i ri kontakti</strong> në krye.",
+      "Çdo formular ka tre skeda: <strong>Formulari</strong>, <strong>Shto në faqen tënde</strong> dhe <strong>Mesazhet</strong>.",
+      "Një formular që është aktiv në një faqe interneti listohet gjithashtu te <strong>Kanalet</strong>, ndërsa <strong>Shfaq te Kanalet</strong> është e ndezur."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Të gjithë në ekip mund të krijojnë dhe ndryshojnë formularët e ekipit.",
+      "Për t'u njoftuar për mesazhet me email, dhe për të dërguar konfirmimin e marketingut, lidh një kuti postare të ekipit. Shih <email>Adresat e emailit të kompanisë</email>.",
+      "Për të pasur dërguesit të shtuar në CRM-in tënd, ekipi yt ka nevojë për CRM-in e vet. Pa të, mesazhi mbahet prapë. Shih <crm>Kontaktet dhe CRM-i</crm>."
+    ]
+  },
+  "build": {
+    "title": "Ndërto një formular",
+    "steps": [
+      "Shtyp <strong>Formular i ri kontakti</strong>.",
+      "Jepi një <strong>Emër</strong> për ekipin tënd, zgjidh <strong>Personat bashkohen</strong> (listën e vet të re, ose listën e një formulari tjetër kontakti) dhe <strong>Gjuhën</strong>, pastaj shtyp <strong>Krijo formularin</strong>.",
+      "Te skeda <strong>Formulari</strong>, shkruaj atë që thotë formulari: titullin, rreshtin nën titull, butonin dhe fjalët që shfaqen pas dërgimit. Një cilësim bosh përdor fjalët e shfaqura me gri.",
+      "Vendos <strong>Fushat</strong>. Zgjidh <strong>Shto një fushë…</strong>, jepi çdo fushe një <strong>Etiketë</strong> dhe <strong>Lloj</strong>, shëno <strong>E detyrueshme</strong> nëse duhet të plotësohet, dhe lëviz fushat lart ose poshtë.",
+      "Nën <strong>Njofto këtë kuti postare</strong>, zgjidh kush merr një email për çdo mesazh, ose lëri <strong>Askush nuk merr email</strong>.",
+      "Nën <strong>Ata shkojnë te</strong>, zgjidh faqen e falënderimit të Nessie ose një faqe në faqen tënde. Kjo zbatohet kur faqja jote e dërgon formularin drejtpërdrejt.",
+      "Kontrollo <strong>Pamjen paraprake</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Zgjidh fushat",
+    "text": [
+      "Këto janë llojet e fushave:"
+    ],
+    "items": [
+      "<strong>Email</strong>, adresa e emailit të dërguesit.",
+      "<strong>Tekst</strong> dhe <strong>Mesazhi</strong>, një rresht ose një shënim më i gjatë.",
+      "<strong>Telefon</strong>.",
+      "<strong>Lista rënëse</strong> dhe <strong>Butona radio</strong>, një zgjedhje nga opsionet e tua. Shkruaj një opsion në çdo rresht.",
+      "<strong>Kuti me shenjë</strong> dhe <strong>Disa kuti me shenjë</strong>.",
+      "<strong>Kuti me shenjë për marketing</strong>, që kërkon pëlqimin për të dërguar marketing."
+    ],
+    "after": [
+      "<strong>Ruhet te</strong> emëron fushën e CRM-it ku shkruhet një përgjigje. Një fushë mund të jetë edhe <strong>Mbahet vetëm me mesazhin</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Kërko pëlqimin për marketing",
+    "text": [
+      "Kutia e shenjës për marketing nuk është kurrë e detyrueshme. Të shkruarit te ti nuk është pëlqim për marketing, kështu që një formular plotëson vetëm listat që kërkojnë pëlqim.",
+      "Dikush që shënon kutinë merr një email konfirmimi. Fushatat drejtuar listës arrijnë tek ai vetëm pasi shtyp lidhjen e saj. Nëse nuk e shtyp brenda 30 ditëve, mesazhi shfaq <strong>Kurrë nuk u konfirmua</strong>."
+    ]
+  },
+  "install": {
+    "title": "Shto formularin në faqen tënde",
+    "steps": [
+      "Hap formularin dhe zgjidh <strong>Shto në faqen tënde</strong>.",
+      "Nën <strong>Kodi i integrimit</strong>, shtyp <strong>Kopjo kodin</strong> dhe ngjite në faqen tënde aty ku duhet të shfaqet formulari.",
+      "Ose ndaj <strong>Lidhjen e formularit</strong>, që hap formularin në një faqe të vetën. Përshtatet për një aplikacion, një mesazh ose një kod QR.",
+      "Nëse një zhvillues ose një asistent kodimi e bën punën, shtyp <strong>Kopjo përshkrimin</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Çfarë sheh vizitori",
+    "text": [
+      "Vizitori plotëson fushat tuaja dhe shtyp butonin tënd. Formulari pastaj shfaq fjalët e tua pas dërgimit në vend të fushave. Një formular i thjeshtë i postuar nga faqja jote i dërgon ato te faqja e falënderimit të Nessie ose te faqja që ke zgjedhur.",
+      "Nëse një fushë e detyrueshme është e zbrazët ose adresa e emailit nuk është e vlefshme, formulari e thotë këtë. Nëse shumë mesazhe vijnë nga një adresë, ai i kërkon të provojnë më vonë.",
+      "Për të ndaluar robotët, çdo formular ka një fushë të fshehur kurthi, një kontroll që shfletuesi e bën vetë dhe kufizime për sa shpesh mund të dërgojë një vend."
+    ]
+  },
+  "messages": {
+    "title": "Lexo mesazhet",
+    "steps": [
+      "Hap formularin dhe zgjidh <strong>Mesazhet</strong>.",
+      "Kërko, ose përdor <strong>Shfaq</strong> për të listuar <strong>Të gjitha</strong>, <strong>Të palexuara</strong> ose <strong>Kërkuan marketing</strong>.",
+      "Shtyp një mesazh. Prej tij mund të <strong>Përgjigjesh me email</strong>, <strong>Hap regjistrin</strong> në CRM, ose <strong>Fshi mesazhin</strong>."
+    ],
+    "after": [
+      "Fshirja e një mesazhi e heq për të gjithë. Regjistri në CRM dhe vendi i tij në listë mbeten.",
+      "Emaili te kutia postare e ekipit liston çdo përgjigje, dhe përgjigjja ndaj tij shkruhet te personi."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Pranon mesazhe",
+        "meaning": "Formulari funksionon."
+      },
+      {
+        "term": "Nuk pranon mesazhe",
+        "meaning": "Lista e formularit u fshi. Zgjidh një listë tjetër te skeda <strong>Formulari</strong>."
+      },
+      {
+        "term": "Konfirmimi u dërgua",
+        "meaning": "Personi ka shënuar kutinë e marketingut dhe nuk e ka konfirmuar ende."
+      },
+      {
+        "term": "Marketingu i konfirmuar",
+        "meaning": "Personi e konfirmoi me email."
+      },
+      {
+        "term": "Kurrë nuk u konfirmua",
+        "meaning": "Konfirmimi nuk u shtyp në kohë."
+      },
+      {
+        "term": "Adresë e përkohshme",
+        "meaning": "Adresa vjen nga një shërbim email i përkohshëm."
+      },
+      {
+        "term": "Dërguar shumë shpejt",
+        "meaning": "Formulari u plotësua më shpejt nga sa zakonisht bën një person."
+      },
+      {
+        "term": "Dërguar shumë herë",
+        "meaning": "E njëjta adresë ka shkruar më parë te formularët e kontaktit të ekipit brenda ditës së fundit."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një ekip mund të ketë deri në 50 formularë kontakti.",
+      "Një përgjigje me një rresht mund të ketë deri në 500 karaktere, dhe një mesazh deri në 5.000.",
+      "Mesazhet fshihen pas një viti. Regjistrat në CRM mbeten.",
+      "Fshirja e një formulari e ndal atë në faqen tënde dhe lidhjen e tij, dhe fshin mesazhet e tij. Personat që janë tashmë në listën e tij mbeten aty.",
+      "Për të mbledhur regjistrime në buletin, përdor një formular regjistrimi. Shih <newsletters>Buletinet</newsletters>."
+    ]
+  }
+}

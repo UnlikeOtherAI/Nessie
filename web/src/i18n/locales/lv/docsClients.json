@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Konfigurējiet darba devējus un nodaļas",
+  "finance": {
+    "title": "Finansēm ir savas rokasgrāmatas",
     "text": [
-      "Sadaļā <strong>Administrēšana › Finanšas › Darba devēji un nodaļas</strong> pievienojiet darba devēju un pirms juridisko datu ievadīšanas norādiet tā valsti. Sadaļā <strong>Algu aprēķins</strong> norādiet spēkā stāšanās datumu un to, vai otrs darbiniekam jāapstiprina. Pievienojiet nodaļas un to izmaksu kodus.",
-      "Sadaļā Administrēšana › Finanses › Piekļuve pilnvarots komandas administrators vai platformas administrators izvēlas komandas dalībnieku un atzīmē viņa algu uzskaites lomas. Apstiprinātājam izvēlieties konkrētas nodaļas vai visas nodaļas. Lai noņemtu lomu, noņemiet atzīmi un saglabājiet.",
-      "<strong>Algu aprēķina administrators</strong> sagatavo algas aprēķinu. <strong>Algas aprēķina apstiprinātājs</strong> pārskata viņam piešķirtās nodaļas. Piešķiriet abas lomas, kad nepieciešams, un atsevišķas atļaujas tādiem uzdevumiem kā algas eksportēšana. Ja esat vienīgais komandas administrators, sadaļā Administrēšana › Finanses › Piekļuve › Algu aprēķina lomas izvēlieties <strong>sevi</strong>. Lai sagatavotu algu aprēķinu, izvēlieties <strong>Algu aprēķina administrators</strong>, bet darba devēju un apstiprināšanas iestatījumu konfigurēšanai izvēlieties <strong>Algu aprēķina iestatīšana</strong>. Lai pats apstiprinātu aprēķinu, izvēlieties arī <strong>Algas aprēķina apstiprinātājs</strong> un pēc tam <strong>Saglabāt lomu</strong>. Pirms aprēķina sākšanas sadaļā Finanšu iestatījumi › Algas › Apstiprināšana izslēdziet <strong>Jāapstiprina otrai personai</strong>. Finanšu sadaļas redzamība nedod piekļuvi algu datiem."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Reģistrējiet nostrādātās stundas un prombūtnes",
-    "text": [
-      "Sadaļā <strong>Finanšas › Algu aprēķins › Laiks un prombūtnes</strong> atlasiet algas periodu un personu. Reģistrējiet katrai dienai tās nostrādātās stundas vai atvaļinājumu. Pirms ierakstu izmantošanas algu aprēķinā pārbaudiet un apstipriniet ierakstus.",
-      "Lai reģistrētu savu darba laiku, atveriet sadaļu <strong>Finanšas › Mana alga un izdevumi › Laiks un prombūtnes</strong>.",
-      "Izvēlieties <strong>Ienesest stundas</strong>, lai ielīmētu rindas vai augšupielādētu failu. Salāgojiet algas numuru, datumu un stundas. Papildstundu kolonnām piešķiriet nosaukumus saskaņotajiem tarifam. Pārskatiet katru rindu un importējiet. Atrodiet sākotnējo failu un atceltu neizmantojušu importu algas aprēķinu vēsturē. Lai iestatītu tarifu, atveriet personas līgumu un izvēlieties <strong>Stundu tarifam un laikam</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importējiet personas vai algas summas",
-    "text": [
-      "Sadaļā <strong>Algu aprēķina personas</strong> izvēlieties <strong>Importēt personas</strong>. Lai importētu summas no jūsu algo pakalpojumu sniedzēja, atveriet melnraksta algas aprēķinu un izvēlieties <strong>Ienesest summas</strong>. Savelciet kolonnas atbilstoši, pārbaudiet rindas un piemērojiet importu.",
-      "Atveriet <strong>Algu aprēķina personas › Imports › iepriekšējie importi</strong>, lai atrastu sākotnējo failu vai atceltu personu importu, kura ieraksti vēl nav izmantoti. Pēc importa atveriet importēto personu, lai saistītu viņu ar izvēlētās komandas dalībnieku. Lai vēlāk mainītu saisti, atveriet viņa <strong>Līgumu</strong> un izvēlieties <strong>Mainīt komandas dalībnieku</strong>.",
-      "Pārlūkojot importēšanas rindu, kas izveido jaunu personu, varat izvēlēties pašreizējās komandas dalībnieku, lai saistītu viņa pieteikšanos."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Atradiet savas algas lapas",
-    "text": [
-      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Algas lapas</strong> apstipriniet savu personību, lai skatītu un lejupielādētu izsniegtās algas lapas.",
-      "Pilnvarots algas personāls var atvērt izsniegtās algas lapas no pabeigta algas aprēķina un apstiprināt savu personību, kad to prasa."
-    ]
-  },
-  "financePayroll": {
-    "title": "Aprēķināt darba algu",
-    "steps": [
-      "Finanšu sadaļā atveriet darbinieku sarakstu. Ievadiet darbinieka numuru un līguma nosacījumus ar to spēkā stāšanās datumu. Pievienojot cilvēku algām, ievadiet viņa vārdu tā, kādam tam jāparādās algas lapās. Saistīt pieteikšanos ir neobligāti. Vārdu vēlāk varat labot ar pamatojumu. Izdotās algas lapas saglabā vārdu, ar kuru tika izdotas.",
-      "Algas sadaļā izvēlieties <strong>Sākt algu aprēķinu</strong> un atlasiet darba devēju. Pārbaudiet ieteiktos nedēļas vai mēneša datumus un pēc nepieciešamības noregulējiet periodu un faktisko izmaksas datumu laukā <strong>Algas izmaksas diena</strong>. Apvienotās Karalistes algas aprēķina gadījumā pārbaudiet atsevišķo datumu <strong>Algas izmaksas datums Lielbritānijas nodokļiem</strong>, ko izmanto PAYE. Ja nepieciešams, mainiet PAYE datumu.",
-      "Atveriet katra darbinieka ierakstu, lai pārskatītu ienākumus, ieturējumus un darba devēja iemaksas. Manuāli ievadītām summām norādiet avotu. Lai izmantotu konfigurētu regulāru pozīciju, izvēlieties <strong>Pievienot regulāru algas pozīciju</strong>, atlasiet pozīciju un ievadiet tās summu.",
-      "Atveriet <strong>Kas mainījās</strong>, lai salīdzinātu algas izmaksu pēc nodokļiem ar iepriekšējo pabeigto aprēķinu tam pašam darba devējam un valūtai. Atveriet <strong>Kopsummas</strong>, lai redzētu apakšsummas pa nodaļām. Pārskatā ir iekļautas tikai tās personas un kopsummas, kurām jums ir piekļuve.",
-      "Pirms apstiprināšanas iekļaujiet visus, kas atbilst algas aprēķina periodam, vai reģistrējiet iemeslu katrai izslēgtai personai. Kad izslēdzat cilvēku no aprēķina, norādiet, vai viņam par šo periodu nav pienākošas algas, vai arī viņam tiks samaksāts vēlāk, un pievienojiet piezīmi.",
-      "Ievērojiet algas aprēķina apstiprināšanas noteikumu. Pabeidziet algas aprēķinu, lai izsniegtu algas lapas. Lai labotu pabeigtu algas aprēķinu, atveriet to un izveidojiet korekciju starpībai."
-    ],
-    "after": [
-      "Atveriet <strong>Nepieciešama uzmanība</strong> lapā Algas aprēķins, lai atrastu algas aprēķinus, kurus varat apstiprināt vai pabeigt. Ja aprēķins prasa otru apstiprinātāju, lūdziet citai personai ar algu apstiprināšanas lomu to pārskatīt.",
-      "Atliktas algas gadījumā sadaļā <strong>Nepieciešama uzmanība</strong> atveriet sākotnējā perioda papildu aprēķinu. Pārskatiet jau izsniegtās algas lapiņas par datumiem, kas pārklājas, un to labojumus. Izvēlieties <strong>Ievadīt atlikušo algu</strong> vai <strong>Apstiprināt, ka algas lapiņas aptver visu algu</strong>, un norādiet iemeslu. Pabeidziet papildu aprēķinu, lai noņemtu atgādinājumu.",
-      "Lai labotu iepriekšējus nosacījumus, atveriet personas <strong>Līgumu</strong> un izvēlieties <strong>Labot kļūdu</strong>. Atlasiet versiju, ievadiet pareizos datus un norādiet iemeslu. Pārskatiet tur uzskaitītos fiksētos algas aprēķinus. Pabeigtam algas aprēķinam izvēlieties <strong>Sagatavot korekciju</strong>, lai atvērtu melnrakstu starpībai.",
-      "Pēc izmaksas ārpus Nessie atveriet cilni <strong>Izmaksas</strong> pabeigtā aprēķina un izvēlieties <strong>Atzīmēt kā apmaksātu</strong>. Noņemiet atzīmes pie cilvēkiem, kurus vēl neesat apmaksājuši. Ievadiet datumu un vietu, no kuras veikāt maksājumu, pēc tam pievienojiet maksājuma atsauci, ja tāda ir, un saglabājiet. Lai atceltu ierakstu, norādiet iemeslu. Oriģināls paliks vēsturē. Maksājuma datumam izmanto finanšu grāmatas pārskatu laika joslu. Kamēr tā nav iestatīta, izmanto UTC.",
-      "Par 27 ES valstīm un Apvienoto Karalisti eksportējiet darba dokumentus grāmatvedim. Ja eksportā iekļauta arī jūsu alga, apstipriniet savu identitāti. Izmantojiet parasto algas pakalpojumu sniedzēju vai iesniegšanas kārtību, lai iesniegtu atskaites."
-    ]
-  },
-  "teamFinance": {
-    "title": "Darbs ar komandas finansēm",
-    "text": [
-      "Izvēlieties savu komandu un galvenajā navigācijā atveriet <strong>Finanses</strong>. Katrai komandai ir savi ieraksti. Jūsu piekļuve šai komandai nosaka, ko varat redzēt un mainīt. Tālrunī atveriet sadaļu Finanses no ciļņu joslas vai sadaļas Klienti. Lai pārslēgtos uz citu uzņēmumu, izvēlieties Pārskats.",
-      "Finanšu iestatījumos atveriet sadaļu Piekļuve. Pilnvarots komandas administrators dalībniekam var piešķirt kases grāmatas lasītāja vai grāmatveža lomu.",
-      "Lai meklētu vai sašaurinātu rezultātus, atveriet filtrus blakus saraksta nosaukumam. Skaitlis uz ikonas norāda aktīvo filtru skaitu.",
-      "Pieskarieties datuma laukam vai noklikšķiniet uz tā, lai atvērtu kalendāru. Datuma laukā izvēlieties dienu, bet mēneša laukā izvēlieties mēnesi.",
-      "Iestatīšanas laikā izvēlieties <strong>Skatīt piemēru</strong>, lai apskatītu izdomātus ierakstus. Komandas kasē reģistrējat naudu, kas jau ir pārvietota. Pat pārskaitījuma ieraksts tikai atspoguļo kustību jūsu grāmatās.",
-      "Ja pievienota programma pieprasa mainīt Xero grāmatvedības īpašumtiesības, atveriet <strong>Lietotnes</strong> › <strong>Xero</strong> › <strong>Pārskats</strong>. Atlasiet komandas savienojumu, pārbaudiet Xero organizāciju un apstipriniet vai noraidiet pieprasījumu. Nessie finanses darbojas arī bez Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Konfigurējiet darba devējus un nodaļas</financePayrollSetup>",
-      "<financePayroll>Aprēķināt darba algu</financePayroll>",
-      "<financePayrollTime>Reģistrējiet nostrādātās stundas un prombūtnes</financePayrollTime>",
-      "<financePayrollImport>Importējiet personas vai algas summas</financePayrollImport>",
-      "<financePayrollPayslips>Atradiet savas algas lapas</financePayrollPayslips>",
-      "<financePayrollDetails>Pārbaudiet savus algas datus</financePayrollDetails>",
-      "<financeClientBalance>Pārbaudiet klienta atlikumu</financeClientBalance>",
-      "<financeAccounts>Pārskatīt kontus un labot darījumus</financeAccounts>",
-      "<financeCategories>Darījumu kategorizēšana un atzīmēšana</financeCategories>",
-      "<financeReceipts>Ievadīt un reģistrēt izdevumu čeku</financeReceipts>",
-      "<financeReceiptMatching>Saistiet čeku ar reģistrētu izdevumu</financeReceiptMatching>",
-      "<financeSupplierBills>Izsekojiet piegādātāju rēķinus un maksājumus</financeSupplierBills>",
-      "<financeBank>Saskaņot bankas izrakstu</financeBank>",
-      "<financeTemplates>Atkārtoti izmantojiet darījumu un pārskaitījumu veidnes</financeTemplates>",
-      "<financeSchedules>Ieplānot periodisku ierakstu</financeSchedules>",
-      "<financeCashReports>Pārskatiet naudas pārskatus un iesaldējiet grāmatveža eksportu</financeCashReports>",
-      "<financeReporting>Iestatiet pārskatu iestatījumus un valūtas kursus</financeReporting>",
-      "<financeInvoices>Sagatavot un izrakstīt rēķinu vai kredītrēķinu</financeInvoices>",
-      "<financePayments>Piemērot maksājumus un izsekot strīdīgos rēķinus</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Pārskatīt kontus un labot darījumus",
-    "steps": [
-      "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>. Ievadiet tā nosaukumu, valūtu, sākuma datumu un sākuma atlikumu. Jaunus ierakstus veidojiet aktīvā kontā.",
-      "Tālrunī atveriet filtrus, lai mainītu datumu diapazonu vai notīrītu meklēšanas lauku. Lai pārslēgtos uz citu uzņēmumu, finanšu pārskatā atveriet uzņēmumu sarakstu.",
-      "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
-      "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu.",
-      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>.",
-      "Lai pārbaudītu saglabātu darbību, atveriet <strong>Finanses</strong> › <strong>Mēneša slēgšana</strong> › <strong>Atrast finanšu darbību</strong> un ievadiet sākotnējo darbības atslēgu. Vajadzīga atlasītās komandas darbību atgūšanas atļauja un tiesības skatīt saistīto ierakstu."
-    ]
-  },
-  "financeCategories": {
-    "title": "Darījumu kategorizēšana un atzīmēšana",
-    "steps": [
-      "Atveriet <strong>Administrācija › Finanšu iestatījumi</strong> › <strong>Kategorijas un atzīmes</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
-      "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture.",
-      "Vēsturē ir redzams, kurš mainīja kategoriju vai atzīmi, ja vārds ir pieejams."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Ievadīt un reģistrēt izdevumu čeku",
-    "steps": [
-      "Filtrējiet kvītis pēc statusa. Lai atjauninātu darījumu sarakstu, lietojiet datumu diapazonu.",
-      "Finanšu sadaļā atveriet savu algu un izdevumus, pievienojiet čeku, norādiet maksātāju un nosūtiet čeku grāmatvedībai. Šeit varat sekot tā statusam. Grāmatvedis pārbaudāmo čeku var pieņemt vai atdot atpakaļ, norādot iemeslu. Lai lejupielādētu izsniegto algas lapiņu, atveriet algas lapiņas un apstipriniet savu identitāti. Čeku sadaļā redzams, cik darbinieku čeku vēl jāpārbauda. Pēc čeka apstiprināšanas varat to atvērt kases grāmatā. Pēc atgriezta čeka atkārtotas iesniegšanas jūs un grāmatvedis čeka informācijā varat atvērt <strong>Iepriekšējie iesniegumi</strong>, lai skatītu agrākos datus un atgriešanas iemeslu. Sākotnējais fails paliek pievienots. Ja iOS vai Android lietotnē neesat pārliecināts, vai čeks ir nosūtīts, pirms atkārtotas sūtīšanas pārbaudiet tā statusu.",
-      "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo XML, PDF, JPEG vai PNG failu, līdz 10 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā. Čeku var arī nofotografēt ar tālruni. Pirms saglabāšanas priekšskatījumā pārbaudiet, vai datums un kopsumma ir salasāmi. Varat nolasīt tirgotāju, datumu, valūtu, kopsummu un norādīto PVN. Pirms saglabāšanas pārbaudiet datus un trūkstošos ievadiet manuāli.",
-      "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
-      "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",
-      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>."
-    ],
-    "after": [
-      "Administrators var atsevišķi piešķirt tiesības pievienot un rediģēt kvītis, reģistrēt izdevumus un anulēt kvītis. Ja sadaļā Finanses ir iespēja atkārtoti atvērt dublikātu, tiek atvērta jūsu augšupielādētā kvīts.",
-      "Lai sadalītu nereģistrētu čeku pozīcijās, atveriet <strong>Pozīcijas</strong> un izvēlieties <strong>Pievienot čeka pozīciju</strong> vai <strong>Rediģēt pozīcijas</strong>. Pirms čeka reģistrēšanas vai saistīšanas pārbaudiet, vai pozīciju summa atbilst saglabātajai čeka summai. Ja šis fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>, lai atvērtu oriģinālu un pārbaudītu tā datus.",
-      "Atlasiet oriģinālo failu, lai to priekšskatītu vai lejupielādētu. Ja čekā norādītā vienības cena ietver PVN, izvēlieties cenu ar PVN un ievadiet čekā norādīto cenu.",
-      "Izvēlieties <strong>Ieteikt kategoriju</strong>, lai lūgtu komandas modelim ieteikt izdevumu kategoriju. Salīdziniet ieteikumu ar oriģinālu un tad pieņemiet to vai izvēlieties citu kategoriju. Kategorija tiek piemērota izdevumiem, kad tos iegrāmatojat vai piesaistāt. Vispirms pievienojiet izdevumu kategorijas sadaļā <strong>Finanses</strong> › <strong>Iestatījumi</strong>. Ja failu nevar nolasīt vai MI modelis nav pieejams, izvēlieties kategoriju pats."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Saistiet čeku ar reģistrētu izdevumu",
-    "steps": [
-      "Sadaļā <strong>Finanses</strong> › <strong>Čeki</strong> atveriet saglabātu, neiegrāmatotu čeku un izvēlieties <strong>Atrast esošu izdevumu</strong>. Varat sākt arī no izejoša izdevuma sadaļā <strong>Darījumi</strong> un izvēlēties <strong>Atrast čeku</strong>.",
-      "Izvēlieties atbilstošo ierakstu un nospiediet <strong>Saistīt čeku</strong>. Summai un valūtai jāsakrīt. Ja abos ierakstos ir norādīts piegādātājs, tam jābūt vienam un tam pašam. Oriģinālais fails paliek pie čeka, un izdevums saglabā savu atlikumu un bankas atbilstību.",
-      "Lai labotu saiti, atveriet čeku, nospiediet <strong>Atsaistīt čeku</strong> un norādiet iemeslu. Pēc tam, ja nepieciešams, izvēlieties citu izdevumu. Slēgtam periodam vispirms atveriet to atkārtoti sadaļā <strong>Banku saskaņošana</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Izsekojiet piegādātāju rēķinus un maksājumus",
-    "steps": [
-      "Sadaļā Piegādātāji atveriet rēķinus, lai redzētu neapmaksātos rēķinus maksājuma termiņa secībā. Filtrējiet pēc termiņa, lai redzētu perioda kopējo parādu katrā valūtā. Atlasiet rēķinu, lai skatītu tā informāciju.",
-      "Katram piegādātājam ar vienādu nosaukumu izmantojiet atšķirīgu atsauci.",
-      "Atveriet <strong>Finanses</strong> › <strong>Piegādātāji</strong>, izvēlieties piegādātāju un izmantojiet <strong>Saglabāt rēķinu</strong>. Ievadiet rēķina datus un saglabājiet. Lai oriģinālu glabātu kopā ar rēķinu, izvēlieties neiegrāmatotu <strong>Avota čeku</strong> ar tādu pašu summu un valūtu. Tajā jānorāda tas pats piegādātājs vai jābūt tukšam piegādātāja laukam. Atveriet avota čeku, lai lejupielādētu oriģinālu.",
-      "Atveriet saglabāto rēķinu sadaļā <strong>Piegādātāju rēķini</strong>. Lai samazinātu neapmaksāto summu, izvēlieties <strong>Reģistrēt piegādātāja kredītu</strong> un ievadiet kredītu līdz neapmaksātajai summai. Par jau samaksātu naudu izvēlieties <strong>Reģistrēt jau veikto maksājumu</strong> un atlasiet aktīvu kontu rēķina valūtā. Varat reģistrēt daļēju maksājumu. Saglabājot, tiek pievienots izejošs naudas ieraksts.",
-      "Lai labotu maksājuma ierakstu, vispirms noņemiet jebkuru bankas atbilstību no tā naudas ieraksta. Piegādātāja rēķinā izvēlieties <strong>Atcelt maksājuma ierakstu</strong>, ievadiet iemeslu un izmantojiet datumu atvērtā periodā. Maksājums un labojums paliek rēķina vēsturē.",
-      "Lai labotu piegādātāja kredītrēķinu, <strong>atceliet tā ierakstu rēķina vēsturē</strong>. Pirms <strong>rēķina anulēšanas</strong> atceliet saistītos maksājumus un kredītrēķinus. Rēķins, sākotnējais dokuments un darbību vēsture tiek saglabāti.",
-      "Ja pievienota programma ierosina izmaiņas, atveriet piegādātāju vai rēķinu. Pārbaudiet summas un naudas kustību, pēc tam apstipriniet vai noraidiet priekšlikumu.",
-      "Saistiet reģistrēto debeta darījumu ar rēķinu. Noņemot saiti, sākotnējais ieraksts tiek saglabāts."
-    ]
-  },
-  "financeBank": {
-    "title": "Saskaņot bankas izrakstu",
-    "steps": [
-      "Sadaļā <strong>Administrācija › Finanšu iestatījumi › Banku savienojumi</strong> pievienojiet pirmo bankas savienojumu. Meklējiet banku visās atbalstītajās valstīs vai izvēlieties valsti, lai skatītu tās bankas. Atlasiet banku un finAPI apstipriniet tikai lasīšanas piekļuvi. Pēc atgriešanās tabulā būs redzama banka un tās konti.",
-      "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> › <strong>Importēt izrakstu</strong>. Izvēlieties kontu, ievadiet izraksta beigu datumu un bankas noslēguma atlikumu un pievienojiet oriģinālo UTF-8 CSV failu. Varat arī sadaļā <strong>Konti</strong> atvērt kontu un izvēlēties <strong>Bankas saskaņošana</strong>. Tas pats konts paliek atlasīts gan importēšanas laikā, gan atgriežoties iepriekšējā skatā.",
-      "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
-      "Lai reģistrētu periodu bez bankas darījumiem, augšupielādējiet CSV failu, kurā ir tikai iepriekš norādītie kolonnu virsraksti. Ievadiet beigu datumu atvērtā periodā, kuram šajā kontā vēl nav saglabāts izraksts. Ievadiet iepriekšējā izraksta beigu atlikumu vai konta sākuma atlikumu, ja šis ir pirmais izraksts. Izvēlieties <strong>Pārskatīt importu</strong>, tad <strong>Importēt izrakstu</strong>.",
-      "Izvēlieties <strong>Pārskatīt importu</strong> un pārbaudiet nederīgās, dublētās vai konfliktējošās rindas. Izlabojiet kļūdas CSV failā un importējiet atkārtoti. Atveriet nesaskaņoto rindu un izvēlieties <strong>Sasaistīt darījumu</strong> ierakstam tajā pašā kontā ar tādu pašu summu un zīmi.",
-      "Ja vienā bankas izraksta rindā ir vairāki ieraksti, piemēram, pārskaitījums un tā komisijas maksa, šajā rindā izvēlieties <strong>Apvienot darījumus</strong>. Atlasiet vismaz divus piemērotus ierakstus tajā pašā kontā un valūtā, kuru summas ar zīmēm kopā precīzi atbilst rindas summai. Izvēlieties <strong>Sasaistīt atlasītos darījumus</strong> un apstipriniet.",
-      "Atveriet programmas pieprasījumu no saites uz attiecīgo izraksta rindu. Salīdziniet <strong>Pirms</strong> un <strong>Pēc</strong>, lai pārbaudītu skarto ierakstu datumus un summas. Lai apstiprinātu pieprasījumu, tajā izvēlieties <strong>Sasaistīt atlasītos darījumus</strong>.",
-      "Izvēlieties <strong>Slēgt izrakstu</strong>, kad visas rindas un darījumi līdz beigu datumam ir sasaistīti un atlikumi sakrīt. Lai veiktu labojumu, pēdējam slēgtajam izrakstam izmantojiet <strong>Atvērt izrakstu atkārtoti</strong> un ievadiet iemeslu. Varat apskatīt tā vēsturi un lejupielādēt saglabāto oriģinālu.",
-      "Atveriet izraksta rindu un sasaistes vēsturē pārskatiet darījumus pirms un pēc izmaiņām, lietotāja ID un izmaiņu laiku.",
-      "Atveriet pieslēgtās programmas nosūtīto priekšlikuma saiti. Pārbaudiet bankas izraksta rindas vai atlikumus, pēc tam apstipriniet vai noraidiet izmaiņas."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Atkārtoti izmantojiet darījumu un pārskaitījumu veidnes",
-    "steps": [
-      "Sadaļā <strong>Finanses</strong> › <strong>Darījumi</strong> atveriet <strong>Darījumu veidnes</strong> un izvēlieties <strong>Jauna veidne</strong>. Izvēlieties ienākumus, izdevumus vai pārskaitījumu. Saglabājiet kontu un aprakstu kopā ar visiem noklusējumiem, ko vēlaties atkārtoti izmantot. Pārskaitījuma gadījumā izvēlieties galamērķa kontu.",
-      "Izvēlieties <strong>Izmantot veidni</strong>, lai atvērtu jaunu ierakstu ar šiem noklusējumiem. Pirms ieraksta reģistrēšanas pārbaudiet datumu un faktiskās summas. Pārskaitījumam starp valūtām ievadiet <strong>Saņemtā summa</strong> galamērķa valūtā. Neobligātā <strong>Pārskaitījuma maksa</strong> tiek reģistrēta atsevišķi kā izdevums.",
-      "Lai atkārtotu pārskaitījumu pēc grafika, atveriet <strong>Plānotie ieraksti</strong> › <strong>Jauns grafiks</strong> un sadaļā <strong>Plānotā darījuma veids</strong> izvēlieties <strong>Pārskaitījums</strong>. Iestatiet atkārtošanas biežumu. Kad pienāk datums, izvēlieties <strong>Reģistrēt ierakstu</strong> un pirms reģistrēšanas pārbaudiet informāciju."
-    ],
-    "after": [
-      "Varat arī atvērt <strong>Darījumu veidnes</strong> no izvēlnes Finanses. Atveriet saglabātu veidni un izvēlieties <strong>Rediģēt veidni</strong>, lai mainītu tās noklusējuma iestatījumus, vai <strong>Arhivēt veidni</strong>, lai noņemtu to no pieejamo veidņu saraksta."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Ieplānot periodisku ierakstu",
-    "steps": [
-      "Atveriet <strong>Finanses</strong> › <strong>Plānotie ieraksti</strong> › <strong>Jauns grafiks</strong>. Izvēlieties aktīvo kontu un ievadiet pozitīvu summu ienākošajam maksājumam vai negatīvu summu izejošajam.",
-      "Iestatiet biežumu un pirmo datumu. Grafiku varat izbeigt noteiktā datumā vai pēc noteikta atkārtojumu skaita. Pirms saglabāšanas pārbaudiet <strong>Nākamie atkārtojumi</strong>.",
-      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus.",
-      "Savienota lietotne var lūgt reģistrēt ierakstu, kam pienācis termiņš. Atveriet grafiku no pieprasījuma un pirms lēmuma pārbaudiet datumu, kontus un summas. Pabeigtais pieprasījums ļauj atvērt reģistrēto darījumu."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Jaunajos eksportos ir iekļauts perioda sākuma un beigu naudas atlikums. Storno ierakstiem izmanto sākotnējā ieraksta datuma valūtas kursu. Debitoru parādu perioda beigas nosaka pārskata laika josla."
-    ],
-    "title": "Pārskatiet naudas pārskatus un iesaldējiet grāmatveža eksportu",
-    "steps": [
-      "Sadaļā <strong>Finanses</strong> atrodiet <strong>Naudas atlikumi</strong> un izvēlieties <strong>Pārskati</strong>. Iestatiet <strong>No</strong> un <strong>Līdz</strong>, pēc izvēles izvēlieties pārskata valūtu un nospiediet <strong>Piemērot periodu</strong>.",
-      "Pārbaudiet kontu atlikumus līdz beigu datumam, ieskaitot arhivētos kontus. <strong>Naudas plūsma</strong> parāda ienākumus, maksājumus un neto kustību katrā sākotnējā valūtā. Pārskaitījumi parādās avota ierakstos un neietilpst naudas plūsmas kopsummās. Labojumi tiek skaitīti labojuma datumā.",
-      "Izvēlieties valūtas kopsummu, lai filtrētu <strong>Avota ieraksti</strong>, un atveriet ierakstu, lai redzētu tā informāciju. Konvertētās kopsummas izmanto saglabātos kursus precīzam ieraksta datumam un rāda izslēgto ierakstu skaitu.",
-      "Sadaļā <strong>Grāmatveža eksports</strong> izvēlieties <strong>Iesaldēt eksportu</strong>. Iesaldētais eksports ir saglabāta kopija. Blakus saglabātajam laikspiedolam lejupielādējiet CSV vai JSON. Lai vēlāk lejupielādētu tos pašus datus, atkārtoti atveriet to pašu periodu un izmantojiet saglabāto eksportu. Eksports aptver izvēlētajam periodam atbilstošos naudas ierakstus.",
-      "<strong>Mēneša slēgšana</strong> → ZIP. Pirms kopīgošanas failā manifest.json pārbaudiet modeļa versiju, pievienotos oriģinālus un trūkstošos dokumentus. Lai pievienotu iesniegšanas apliecinājumu, augšupielādējiet to komandas uzdevumā un piesaistiet mēneša slēgšanas lapā."
-    ],
-    "after": [
-      "Eksportā ir informācija par bankas izrakstiem, kas beidzas izvēlētajā periodā, un saites uz to oriģinālajiem ierakstiem. Ja tie ir pieejami, eksportā iekļauti debitoru parādi un piegādātāju rēķini līdz beigu datumam. Eksportā norādītas visas sadaļas, kuras nevarēja iekļaut. Lai lejupielādētu saglabātu eksportu ar debitoru parādiem, jums nepieciešama piekļuve šiem ierakstiem.",
-      "Komandai, kurai ir reģistrēti debitoru parādi, pirms naudas konta pievienošanas var iesaldēt eksportu. Nepieciešama atļauja skatīt un izveidot kases ierakstus un lasīt komandas debitoru parādus.",
-      "Sadaļā <strong>Mēneša beigās</strong> pilnvarotie eksportētāji var lejupielādēt atsevišķu algas ZIP. Algas failos ir algas pozīciju kopsummas, izmaksu saraksts un algas lapas. Ja jums ir arī naudas līdzekļu eksportēšanas piekļuve, varat izvēlēties iekļaut algas naudas līdzekļu ZIP. Pabeigtā algas aprēķina izmaksā pogas Lejupielādēt grāmatvedim CSV saglabā algas pozīcijas un jebkuras neiekļautās personas ar to piezīmēm."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Grāmatvedības pārskati",
-    "text": [
-      "Atveriet Finanses → Pārskati → Grāmatvedības pārskati un izvēlieties periodu. Atveriet kontu, lai redzētu ierakstus, kas veido tā atlikumu. Pārskatos un lejupielādēs ir iegrāmatotie ieraksti līdz parādītajam kārtas numuram."
-    ]
-  },
-  "financeReporting": {
-    "title": "Iestatiet pārskatu iestatījumus un valūtas kursus",
-    "steps": [
-      "Sadaļā <strong>Administrācija › Finanšu iestatījumi</strong> › <strong>Pārskati</strong> iestatiet pārskata valūtu, laika joslu un finanšu gada sākumu.",
-      "Lai saglabātu valūtas kursu, sadaļā <strong>Pārskati</strong> izvēlieties <strong>Pievienot valūtas kursu</strong>. Ievadiet avota un mērķa valūtu, kursa datumu, kursu un avotu. Lai aizstātu saglabāto vērtību, izmantojiet <strong>Labot kursu</strong>. Iepriekšējās versijas paliek vēsturē.",
-      "Izmantojiet <strong>Priekšskatīt konvertāciju</strong>, lai pārbaudītu valūtu pāri, datumu un summu. Nessie konvertē tikai tad, ja saglabātais kurss atbilst šim virzienam un datumam. Sākotnējā summa un valūta paliek tādas, kādas ir reģistrētas."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Sagatavot un izrakstīt rēķinu vai kredītrēķinu",
-    "steps": [
-      "Sadaļā <strong>Administrācija › Finanšu iestatījumi</strong> iestatiet <strong>Izdevējs un numurēšana</strong>. Atveriet <strong>Rēķini › Jauns rēķins</strong>, izvēlieties saglabātu komandas klientu, kuram izrakstīt rēķinu, aizpildiet dokumentu un saglabājiet to. Lai sagatavotu kredītrēķinu, atveriet izrakstīto rēķinu un izvēlieties <strong>Pārskatīt kredītrēķinu</strong>.",
-      "Atveriet saglabāto melnrakstu un izvēlieties <strong>Pārskatīt saglabāto rēķinu</strong>. Pārbaudiet datus un izvēlieties <strong>Sagatavot numurētu dokumentu</strong>. Izmantojiet <strong>Atvērt numurēto sagatavi</strong> vai atrodiet to sadaļā <strong>Sagatavotie dokumenti</strong>, pēc tam izvēlieties <strong>Lejupielādēt fiksēto PDF</strong>.",
-      "Sagatavē izvēlieties <strong>Saistīt oriģinālo pierādījumu</strong> un izvēlieties oriģinālo JSON no komandas biļetes, ko varat lasīt. Pārbaudiet, vai tajā ir norādīts, kad saņēmējam tieši šis PDF ir nosūtīts vai kad viņam tas bija pieejams. Pārskatiet datus un izvēlieties <strong>Reģistrēt šo pierādījumu</strong>.",
-      "Čehijas dokumentiem, kuriem nepieciešamas deklarācijas, katra atbildīgā persona var izmantot <strong>Lejupielādēt manu deklarāciju</strong>, pēc tam pievienot savu oriģinālo JSON komandas biļetei un reģistrēt savu akceptu. Abas lomas aptver divus atsevišķus pienākumus: atbildību par darījumu un atbildību par grāmatvedības ierakstu.",
-      "Kad nepieciešamais pierādījums ir reģistrēts, izvēlieties <strong>Pabeigt izrakstīšanu</strong> un <strong>Apstiprināt izrakstīšanu</strong>. Rezultāta pārbaudei izmantojiet <strong>Atvērt izrakstīto dokumentu</strong>. Numurētā sagatave tiek uzskatīta par izrakstītu pēc apstiprināšanas un tad, kad Nessie reģistrē izrakstīšanu.",
-      "Sadaļā Finanses atveriet izrakstīto kredītrēķinu. Piesaistiet pieejamo kredītu rēķinam vai reģistrējiet jau veikto atmaksu."
-    ],
-    "after": [
-      "Sadaļā <strong>Admin › Finance settings › Business entities</strong> izvēlieties jebkura uzņēmuma <strong>Invoice settings</strong> (vai pārslēdziet uzņēmumus sadaļā <strong>Issuer and numbering</strong>). Katram komandas uzņēmumam ir savas adreses, likumā noteiktās norādes, 2026. gada noteikumi visām 27 ES valstīm un Apvienotajai Karalistei, PNG vai JPEG logotips, veidne, akcenta krāsa, bankas rekvizīti, numerācijas sērijas, melnraksti un izrakstītie rēķini. Pirms saglabāšanas pārbaudiet izkārtojumu sadaļā <strong>Appearance &amp; logo</strong> ar pogu <strong>Download sample PDF</strong>. Pievienota programma arī var lasīt, saglabāt un dzēst melnrakstus jebkurā no šiem uzņēmumiem, ja tā norāda uzņēmumu.",
-      "Lai nosūtītu e-pastā laboto PDF no numurētās sagatavošanas, dokumenta izrakstīšanas datumā (UTC) izvēlieties <strong>Sūtīt PDF e-pastā</strong>. Izvēlieties Mail pastkasti, kas kopīga ar komandu, un pārbaudiet saglabāto saņēmēju, PDF un ziņojumu. Izvēlieties <strong>Pārskatīt e-pastu</strong>, pēc tam <strong>Nosūtīt e-pastu</strong>. Ja rezultāts nav skaidrs, izvēlieties <strong>Pārbaudīt nosūtīšanas statusu</strong>. Mail servera pieņemšana saglabā nosūtīšanas pierādījumus. Atgriezieties sagatavošanā, lai apstiprinātu izrakstīšanu."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Pārbaudiet klienta atlikumu",
-    "text": [
-      "Atveriet sadaļu <strong>Klienti</strong>, izvēlieties klientu un atveriet sadaļu <strong>Finanses</strong>.",
-      "<strong>Rēķinu atlikums</strong> parāda summu, kas vēl jāsamaksā par izrakstītajiem rēķiniem. <strong>Neto atlikums</strong> no tās atskaita tā paša debitora reģistrēto saņemto maksājumu un kredītu pieejamās, vēl neattiecinātās summas. Katra valūta tiek rādīta atsevišķi. Negatīvs neto atlikums nozīmē, ka klientam ir kredīta atlikums. Ja nepieciešamie ieraksti nav pieejami, neto atlikums nav pieejams.",
-      "Ja tam pašam debitoram ir atvērts rēķins par 120 GBP un reģistrēts neattiecināts maksājums par 50 GBP, rēķinu atlikums ir 120 GBP un neto atlikums ir 70 GBP.",
-      "Kavētās summas skatiet sadaļā <strong>Līgumā noteiktie maksājumu termiņi</strong>. Ja reģistrētās summas pieļauj tikai vienu sadalījumu strīdīgajā un neapstrīdētajā daļā, neapstrīdētā summa, kurai termiņš beidzies, tiek rādīta kā kavēta. Ja ir iespējami vairāki sadalījumi, atlikušās summas sadalījums paliek nenoteikts."
-    ]
-  },
-  "financePayments": {
-    "title": "Piemērot maksājumus un izsekot strīdīgos rēķinus",
-    "steps": [
-      "Sadaļā <strong>Finanses</strong> › <strong>Reģistrētie maksājumi un atmaksas</strong> izvēlieties <strong>Reģistrēt saņemto naudu</strong>, ja nauda jau ir saņemta. Norādiet sākotnējo parādnieku, summu, valūtu un datumu un identificējiet sākotnējo izrakstu vai kvīti. Pārskatiet un apstipriniet ierakstu.",
-      "Atveriet kvīti un izvēlieties <strong>Piešķirt rēķinam</strong>. Atlasiet izrakstīto rēķinu un summu. Lai labotu piešķiršanu, izvēlieties <strong>Atcelt pilnu piešķiršanu</strong> un pēc tam, ja nepieciešams, veiciet jaunu piešķiršanu. Lai reģistrētu iepriekš atgriezto naudu no nepiešķirtās summas, izmantojiet <strong>Reģistrēt novērotu atmaksu</strong>.",
-      "Atveriet izrakstīto rēķinu sadaļā <strong>Rēķini</strong>. Izvēlieties <strong>Reģistrēt strīdu</strong> un norādiet summu, datumu, iemeslu un avotu. Kad strīds ir atrisināts, izvēlieties <strong>Atrisināt strīdu</strong> un reģistrējiet atrisināšanas datumu, iemeslu un avotu.",
-      "Sadaļā <strong>Finanses</strong> › <strong>Reģistrētie maksājumi un atmaksas</strong> pārskatiet neizskatītos pieprasījumus reģistrēt saņemtu naudu, piemērot rēķinam maksājumu vai kredītu, pilnībā atcelt attiecinājumu vai reģistrēt jau veiktu atmaksu. Pārbaudiet debitoru, summu un datumu, tad apstipriniet vai noraidiet pieprasījumu. Ja grāmatvedības ieraksti ir mainījušies, pieprasiet jaunu pārskatīšanu.",
-      "<strong>Līgumiskais grafiks</strong> sadaļā <strong>Finanses</strong> izmanto reģistrētos termiņus, piešķīrumus un strīdus, lai parādītu, kas ir jāmaksā. Tajā redzami saskaņotie datumi un summas."
+      "Rēķini, naudas grāmata, bankas saskaņošana, piegādātāju rēķini, algas un pārskati ir aprakstīti <finance>Finanšu rokasgrāmatās</finance>."
     ]
   },
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [
-      "Klienti ir vieta, kur dzīvo katra saruna ar klientu neatkarīgi no kanāla, pa kuru tā ienāca: e-pasts, īsziņa, WhatsApp, Facebook, Instagram vai tērzēšana jūsu tīmekļa vietnē. Jūsu komanda un aģenti strādā vienā iesūtnē, tāpēc persona var redzēt, ko teica aģents, pārņemt sarunu un to atdot atpakaļ."
+      "Klienti ir vieta, kur atrodas sarunas ar klientiem neatkarīgi no kanāla, pa kuru tās sākās: e-pasts, īsziņa, WhatsApp, Facebook, Instagram, Apple Messages for Business vai tērzēšana jūsu vietnē. Jūsu komanda un aģenti strādā vienā iesūtnē, tāpēc cilvēks var redzēt, ko teica aģents, pārņemt sarunu un atdot to atpakaļ."
     ]
   },
   "where": {
     "title": "Kur to atrast",
     "items": [
       "Datorā atveriet <strong>Clients</strong>, lai skatītu <strong>Dashboard</strong>. Tālruņa lietotnēs pieskarieties <strong>Clients</strong> ciļņu joslā vai sadaļā <strong>More</strong> un pēc tam izvēlnē izvēlieties lapu.",
-      "Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru.",
-      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli. Koplietotajā kalendārā redzami dalībnieki.",
-      "Tālruņa lietotnēs klientu izvēlnē pieskarieties trim punktiem blakus pastkastei, lai atvērtu tās iestatījumus. Zem kalendāra sarakstā ir paskaidrots, ko nozīmē katra krāsa.",
-      "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Iesūtne</strong> atver <strong>Pievienot kanālu</strong>.",
-      "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",
-      "Visas komandas iestatījumi atrodas zem <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong> un <strong>Valodas un tulkošana</strong>."
+      "Klientu izvēlnē ir <strong>Inbox</strong> ar <strong>All</strong>, <strong>Mine</strong> un <strong>Unassigned</strong>, tad jūsu kanāli sadaļā <strong>Accounts</strong> un viena rinda katram posmam sadaļā <strong>Lifecycle</strong>. Ja piederat vairākām komandām, parādās arī grupa <strong>Teams</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Inbox</strong> atver <strong>Pievienot kanālu</strong>.",
+      "<strong>Tasks</strong> izvēlnes augšdaļā uzskaita sekojamos uzdevumus, ko jūsu komandai jāveic. <strong>Calendars</strong>, <strong>Izejošās ziņas</strong>, <strong>Newsletter</strong>, <strong>Sazināšanās</strong>, <strong>Contacts</strong> un <strong>Businesses</strong> ir savas grupas, un <strong>Pastkastes</strong> parādās, kad ir savienota pastkaste.",
+      "Iestatījumi atrodas sadaļā <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong>, <strong>Email tracking</strong>, <strong>Klientu ieraksti</strong> (tajā ir <strong>Pārdošanas dzīves cikls</strong>) un <strong>Valodas un tulkošana</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Sarunas sāk ienākt, kad kanāls ir savienots. To var izdarīt ikviens komandā, sev vai komandai; skatiet <channels>Klientu kanāli</channels>."
+      "Sarunas sāk ienākt, kad kanāls ir savienots. To var izdarīt ikviens komandā, sev vai komandai; skatiet <channels>Klientu kanāli</channels>.",
+      "Ziņas no vietnes veidlapām aprakstītas <contactForms>kontaktu veidlapās</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Sāciet dienu pārskatā",
     "text": [
-      "<strong>Pārskats</strong> rāda, cik klientu ir katrā dzīves cikla posmā, kontaktus, kas var būt viena un tā pati persona, atvērtās sarunas, kurš komandā ir tiešsaistē un cik sarunu nesen tika atvērtas un slēgtas. Katrs skaitlis atver sarakstu, kas aiz tā slēpjas. Jauna komanda šeit redz īsu iestatīšanas ceļvedi: <strong>Savienot kanālu</strong>, pēc tam <strong>Izlemt, kas atbild</strong>."
+      "Atveriet <strong>Klienti</strong> › <strong>Dashboard</strong>, lai redzētu, kur atrodas jūsu klienti un kas gaida. Komandai bez kanāla šeit ir īss uzstādīšanas ceļvedis: <strong>Connect a channel</strong>, tad <strong>Decide who answers</strong>."
+    ],
+    "items": [
+      "<strong>Lifecycle</strong>: cik klientu ir katrā posmā. Nospiediet posmu, lai redzētu šos cilvēkus.",
+      "Kontakti, kas, iespējams, ir viens un tas pats cilvēks, lai tos varētu apvienot.",
+      "<strong>Inbox</strong>: atvērtās sarunas, ar cilnēm <strong>Open</strong>, <strong>Assigned</strong> un <strong>Unassigned</strong>. Nospiediet rindu, lai to izlasītu, vai <strong>View all</strong>.",
+      "<strong>Team members</strong>: kas ir tiešsaistē, prom vai bezsaistē un cik atvērtu sarunu ir katram cilvēkam.",
+      "<strong>Conversations</strong>: cik atvērtas un slēgtas pēdējo 7, 14 vai 30 dienu laikā (14, ja nemaināt), salīdzinot ar iepriekšējo periodu. Slēgts nozīmē atrisināts vai slēgts pēc neaktivitātes."
+    ],
+    "after": [
+      "Līnijā augšā redzams, kad skaitļi pēdējo reizi atjaunināti; nospiediet <strong>Atsvaidzināt</strong>, lai tos nolasītu vēlreiz. Ja esat vairākās komandās, izvēlieties komandu vai <strong>Visas komandas</strong>. Komandas administratori ar CRM saņem arī <strong>Edit lifecycle stages</strong>."
     ]
   },
   "reply": {
     "title": "Atbildiet uz sarunu",
     "steps": [
-      "Atveriet <strong>Iesūtne</strong> › <strong>Nepiešķirtie</strong>, lai redzētu to, ko neviens nav pārņēmis, vai <strong>Mani</strong>, lai redzētu savas. Izmantojiet <strong>Rādīt</strong>, lai kārtotu pēc <strong>Gaida visilgāk</strong>.",
+      "Atveriet <strong>Inbox</strong> › <strong>Unassigned</strong>, lai redzētu, ko neviens nav paņēmis, vai <strong>Mine</strong> savām sarunām. Visilgāk gaidītās ir pirmās.",
       "Atveriet sarunu. Klienta informācija ir blakus: viņa ieraksts, citi kanāli, e-pasta adreses un numuri.",
       "Ja pārņemat nepiešķirtu komandas sarunu, atveriet piešķīrēja izvēlni un izvēlieties <strong>Assign to me</strong>.",
       "Rakstiet lodziņā zem <strong>Atbilde</strong> un nospiediet <strong>Sūtīt</strong>. Ierakstiet /, lai ievietotu saglabātu atbildi. E-pastā <strong>Melnraksts ar MI</strong> uzraksta pirmo versiju, ko jūs rediģējat.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Ja melnrakstā teikts, ka sūtīšana kopīgos dokumentu vai video no <strong>Dokumenti</strong>, nosūtot vai ieplānojot tiek izveidota saite, ko var atvērt ikviens. Lai šo saiti atceltu, atveriet <publicDocument>dokumenta kopīgošanas iestatījumus</publicDocument> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
-      "Organizācijas īpašnieks vai administrators kājeni iestata sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>E-pasta paraksti</strong>. Sāciet no dizaina vai izvēlieties <strong>Mainīt dizainu</strong>, pēc tam izvēlieties izkārtojumu, logotipu, akcentkrāsu, atdalītāju, saistīto baneri un sīko drukātu. Parakstā atlasiet attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>. Ieslēdziet <strong>Izmantot katrā e-pasta adresē</strong>, lai tas kļūtu par uzņēmuma noklusējumu. Katra adrese var izdarīt savu izvēli sadaļā <strong>Lietot uzņēmuma parakstu</strong>.",
-      "Ja iespējams, izmantojiet paraksta attēlus, kas ir mazāki par 100 KB. Augšupielādes ierobežojums ir 500 KB katram attēlam.",
-      "Savus parakstu datus aizpildiet sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>.",
-      "Organizācijas administratori var pievienot parakstus visiem, bet komandas administratori – savai komandai. Izvēlieties šai komandai paredzēto parakstu savā profilā vai rakstot e-pastu.",
+      "Organizācijas īpašnieks vai administrators raksta uzņēmuma parakstu, bet jūs aizpildāt savus datus: skatiet <emailAddresses>Iestatiet uzņēmuma e-pasta adreses un parakstus</emailAddresses>.",
       "Ja piegāde nav apstiprināta, pirms citas vēstules rakstīšanas pārbaudiet nosūtītās vēstules savā e-pasta pakalpojumā.",
       "Ja melnrakstu nevar droši rediģēt vai izmaiņas nav apstiprinātas, pirms jauna e-pasta rakstīšanas pārbaudiet melnrakstu pakalpojumā Gmail.",
       "Aģenta ieteiktajā e-pasta ziņojumā izvēlieties “Rediģēt”. Pirms sūtīšanas pārbaudiet saņēmējus un parakstu.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Lasiet un atbildiet jebkurā valodā",
     "text": [
-      "Iestatiet valodas, ko runājat, sadaļā <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Valodas un tulkošana</strong>, un to, vai jaunās sarunas tiek tulkotas automātiski vai tad, kad lūdzat. Sarunā <strong>Tulkot ziņu</strong> parāda ziņu jūsu valodā, un <strong>Rādīt oriģinālu</strong> atgriež atpakaļ. Rakstiet atbildi savā valodā: atbildes lodziņš saka, kādā valodā klients to saņems, un Nessie to pārtulko, pirms tā tiek nosūtīta."
+      "Tulkošana ir ieslēgta katrai komandai, un tulkošanai tiek izmantoti komandas kredīti. Sadaļā <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Languages & translation</strong> katrs cilvēks iestata <strong>Your languages</strong>: <strong>Languages you speak</strong>, <strong>Translate customer messages into</strong> un <strong>Default for new conversations</strong>. Ar to var paturēt oriģinālās ziņas, tulkot, kad to pieprasāt, vai tulkot automātiski. Izmaiņas tiek saglabātas, kamēr tās veicat."
+    ],
+    "steps": [
+      "Komandas administrators vai organizācijas administrators sadaļā <strong>Šī komanda</strong> izvēlas <strong>Translation level</strong>, tad ieslēdz <strong>AI translation</strong>.",
+      "Lai ierakstītu, ko klients runā, atveriet personu vai kontaktu, kas vēl nav CRM, un ejiet uz <strong>Valodas</strong>. Aizpildiet <strong>Runā</strong>. Ja ir divas vai vairākas valodas, izvēlieties <strong>Atbildēt valodā</strong>. Tam vajadzīga atļauja pārvaldīt kontakta kanālus.",
+      "Ieslēdziet <strong>Apkalpot šo klientu var tikai personas, kas runā vienā no šīm valodām</strong>, lai ierobežotu, kas var pārņemt sarunu. Pārējiem tiek paziņots, ka klientam nepieciešams operators, kas runā vienā no viņu valodām.",
+      "Sarunā atveriet valodu pogu galvenē un izvēlieties <strong>Tulkot šo sarunu</strong> vai <strong>Rādīt šo sarunu oriģinālajās valodās</strong>. <strong>Tulkot ziņu</strong> tulko vienu ziņu, un <strong>Rādīt oriģinālu</strong> atgriež oriģinālu.",
+      "Uzrakstiet atbildi savā valodā. Atbildes lodziņš parāda, kādā valodā klients to saņems, un Nessie to tulko, kamēr sūtāt, bez pārskatīšanas soļa. Ziņa pēc tam rāda, ko klients saņēma, un jūsu oriģinālu."
+    ],
+    "after": [
+      "Ja atbildi nevar pārtulkot, nekas netiek nosūtīts. Piezīmes un AI e-pasta melnraksti netiek tulkoti."
     ]
   },
   "savedReplies": {
     "title": "Atkārtoti izmantojiet atbildes ar saglabātām atbildēm",
     "text": [
-      "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Saglabātās atbildes</strong> satur īsas atbildes, ko jūsu komanda bieži sniedz. Jebkurā atbildē ierakstiet / vai nospiediet saglabāto atbilžu pogu, lai ievietotu vienu. Visu, ko esat uzrakstījis, var saglabāt ar <strong>Saglabāt uzrakstīto kā atbildi…</strong>; tā tiek saglabāta kā melnraksts un parādās sarakstā, kad tā ir publicēta."
+      "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Saglabātās atbildes</strong> satur īsas atbildes, ko jūsu komanda bieži sniedz. Jebkurā atbildē ierakstiet / vai nospiediet saglabāto atbilžu pogu, lai ievietotu vienu. Tur redzamas tikai publicētas atbildes. Visu, ko esat uzrakstījis, var saglabāt ar <strong>Saglabāt uzrakstīto kā atbildi…</strong>; tā tiek saglabāta kā melnraksts un parādās sarakstā, kad tiek publicēta."
+    ],
+    "steps": [
+      "Atbildes atrodas komandas Docs telpā. Ja tādas vēl nav, nospiediet <strong>Izveidot atbilžu telpu</strong> un dodiet tai nosaukumu. Ja ir vairākas, izvēlieties to sadaļā <strong>Atbilžu telpa</strong>.",
+      "Nospiediet <strong>Jauna atbilde</strong>, ievadiet nosaukumu un atbildes tekstu un nospiediet <strong>Saglabāt atbildi</strong>. Šeit uzrakstītā atbilde tiek publicēta uzreiz.",
+      "Lai atnestu atbildes no citurienes, nospiediet <strong>Importēt</strong> un izvēlieties JSON failu ar līdz 1000 atbildēm un 2 MB. Importētās atbildes paliek melnraksti, līdz kāds tās publicē.",
+      "Lai atrastu atbildi, izmantojiet <strong>Meklēt atbildes</strong>. Nospiediet rindu, lai to rediģētu, vai <strong>Atvērt Docs</strong> visai telpai."
+    ],
+    "after": [
+      "Pirms atbildes saglabāšanas noņemiet klienta datus. Lai pievienotu vai importētu atbildes, jums jābūt telpas rakstīšanas piekļuvei."
     ]
   },
   "tasks": {
     "title": "Sekojiet turpmākajiem soļiem sadaļā Uzdevumi",
     "text": [
-      "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda apsolīja klientam: piezvanīt piektdien, nosūtīt piedāvājumu. Pievienojiet vienu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot turpmāko soli</strong>. Filtrējiet pēc <strong>Piešķirts</strong> un <strong>Rādīt</strong> — <strong>Atvērts</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong> — un atveriet uzdevumu, lai <strong>Atzīmēt kā pabeigtu</strong>, izvēlētos jaunu datumu vai iestatītu atgādinājumu. Lai iPhone vai Android tālrunī atsvaidzinātu uzdevumu sarakstu, pavelciet to uz leju."
+      "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda ir apsolījusi klientam: piezvanīt atpakaļ piektdien, nosūtīt piedāvājumu."
+    ],
+    "steps": [
+      "Pievienojiet uzdevumu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot pēcpārbaudi</strong>. Norādiet, kas ir <strong>Nākamais solis</strong>, kam tas ir <strong>Piešķirts</strong> un <strong>Jauns datums</strong>. <strong>Iestatīt atgādinājumu</strong> sākumā ir ieslēgts; izvēlieties <strong>Atgādinājuma laiks</strong>. Laiki izmanto jūsu pārlūkprogrammas laika joslu.",
+      "Sadaļā <strong>Uzdevumi</strong> filtrējiet pēc <strong>Piešķirts</strong> (<strong>Mani</strong>, <strong>Visi</strong> vai viena persona) un <strong>Rādīt</strong> (<strong>Open</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong>). Nokavētie datumi ir atzīmēti.",
+      "Atveriet uzdevumu, lai redzētu, kam tas ir piešķirts, kad tas jāizpilda, tā atgādinājumu un saiti uz ierakstu. Nospiediet <strong>Atzīmēt kā izpildītu</strong> vai <strong>Izvēlēties jaunu datumu</strong> un pēc izvēles paskaidrojiet, kāpēc, tad <strong>Saglabāt datumu</strong>.",
+      "Lai atmestu uzdevumu, nospiediet <strong>Atcelt uzdevumu</strong>, norādiet iemeslu un nospiediet <strong>Apstiprināt atcelšanu</strong>. <strong>Vēsture</strong> rāda, kad tas tika izveidots un kas mainījās."
+    ],
+    "after": [
+      "Atgādinājums ir paziņojums Nessie iekšienē personai, kam uzdevums ir piešķirts. Klientam nekas netiek nosūtīts. Datuma maiņa aizstāj iepriekšējo neizlasīto atgādinājumu.",
+      "iPhone un Android ierīcēs velciet uzdevumu sarakstu uz leju, lai to atsvaidzinātu."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Jūs atbildējāt un gaidāt viņu."
       },
       {
+        "term": "Atlikts",
+        "meaning": "Atlikts uz vēlāku laiku. Jauna klienta ziņa to atgriež sadaļā Nepieciešama atbilde."
+      },
+      {
+        "term": "Nepieciešama maršrutēšana",
+        "meaning": "Tiek turēts, līdz to maršrutē. Aģents uz to automātiski neatbild."
+      },
+      {
         "term": "Atrisināta",
         "meaning": "Kāds komandā to atzīmēja kā pabeigtu."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Ikviens komandā var savienot kanālu, sev vai komandai; Facebook un Instagram nepieciešams organizācijas īpašnieks vai administrators. Kanālā, kas savienots kā <strong>Komanda</strong>, ikviens komandā var atbildēt neatkarīgi no tā, kam sarunu piešķirts.",
       "Aģents vienā sarunā nosūta tikai ierobežotu automātisko atbilžu skaitu stundā un dienā, tad pauzē un par to saka.",
-      "Facebook, Instagram un WhatsApp ļauj atbildēt tikai 24 stundu laikā pēc klienta pēdējās ziņas. Atbildes lodziņš jums parāda, kad šis logs ir aizvēries.",
+      "Facebook, Instagram un WhatsApp ierobežo, kad varat atbildēt. Aģentiem un ikvienam WhatsApp ir 24 stundas pēc klienta pēdējās ziņas. Facebook un Instagram cilvēks var atbildēt līdz septiņām dienām, ja jūsu Nessie serverī ir Meta cilvēka aģenta funkcija. Atbildes lodziņš rāda, kad logs aizveras; pēc tam var pievienot tikai piezīmi.",
       "Sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> jūsu personīgie kanāli redzami blakus komandas kanāliem, atzīmēti ar <strong>Tikai jums</strong>. Atveriet personīgās pastkastes izvēlni un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, lai to pārvaldītu.",
-      "Pastkastes iestatījumos varat piešķirt piekļuvi konkrētam aģentam, nodot īpašumtiesības citai personai vai kopīgot pastkasti ar savu komandu; skatiet <share>Kanāla kopīgošana ar komandu</share>. Jaunajam Gmail īpašniekam ir jāpierakstās."
+      "Pastkastes iestatījumos varat piešķirt piekļuvi konkrētam aģentam, nodot īpašumtiesības citai personai vai kopīgot pastkasti ar savu komandu; skatiet <share>Kanāla kopīgošana ar komandu</share>. Jaunajam Gmail īpašniekam ir jāpierakstās.",
+      "Savienota AI lietotne var strādāt arī ar Klientiem; skatiet <connect>savienot AI lietotni</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Cilvēki ar piekļuvi darbību lasīšanai var tās atvērt bez aģentu pārvaldības vadīklām. Darbību vēsturē nav ziņu rakstīšanas lauka."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Virsgrāmata",
-    "text": [
-      "Atveriet <strong>Administrācija › Finanšu iestatījumi › Virsgrāmatas iestatīšana</strong> un izvēlieties valūtu un sākuma datumu. Šeit pievienojiet kontus. Sadaļā <strong>Finance › General ledger</strong> iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu.",
-      "Programmu priekšlikumus pārskatiet virsgrāmatā. Pirms perioda slēgšanas pārbaudiet neiegrāmatotos dokumentus un vēlākus labojumus iegrāmatojiet atvērtā periodā."
+  "calendars": {
+    "title": "Kalendāri blakus jūsu sarunām",
+    "items": [
+      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>, lai atrastu <strong>Jūsu dienas</strong>, <strong>Komanda</strong> un <strong>Maiņas</strong>. Pēc noklusējuma sadaļa ir sakļauta, un šajā ierīcē tiek atcerēta jūsu izvēle. Koplietotajā kalendārā redzami dalībnieki.",
+      "Zem kalendāra saraksts skaidro, ko nozīmē katra krāsa.",
+      "Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Pārbaudiet savus algas datus",
+  "findConversation": {
+    "title": "Atrodiet vajadzīgo sarunu",
+    "steps": [
+      "Atveriet <strong>Inbox</strong> un izvēlieties <strong>Mani</strong>, <strong>Nepiešķirtie</strong> vai <strong>All</strong>.",
+      "Poga saraksta augšdaļā rāda stāvokli un kārtošanu, sākumā <strong>Open</strong> un <strong>Ilgākais gaidījums</strong>. Izvēlieties stāvokli: <strong>Open</strong>, <strong>Nepieciešama atbilde</strong>, <strong>Gaida klientu</strong>, <strong>Atlikts</strong>, <strong>Nepieciešama maršrutēšana</strong>, <strong>Atrisināta</strong>, <strong>Aizvērta pēc neaktivitātes</strong> vai <strong>Visi stāvokļi</strong>.",
+      "Izvēlieties <strong>Ilgākais gaidījums</strong>, <strong>Jaunākās</strong> vai <strong>Vecākās</strong>, lai iestatītu kārtošanu, vai ieslēdziet <strong>Neatbildēts</strong>.",
+      "Nospiediet meklēšanas ikonu, ierakstiet <strong>Meklēt sarunas</strong> un nospiediet Enter. Meklēšanu aizveriet ar X."
+    ],
+    "after": [
+      "Katrs pielietotais filtrs parādās kā čips virs saraksta, piemēram, komanda, piešķirtais, konts, kontakts, posms vai jūsu meklējums. Noņemiet čipu, lai paplašinātu sarakstu. Ja nekas neatbilst, redzat <strong>No conversations match this view.</strong>",
+      "Ja zem <strong>Accounts</strong> izvēlaties vienu kontu, tā adrese parādās virs saraksta ar <strong>Kanāla iestatījumi</strong>. Jūsu kārtošana tiek atcerēta šajā pārlūkprogrammā."
+    ]
+  },
+  "newMessage": {
+    "title": "Ziņas klientam, kas nav rakstījis pirmais",
     "text": [
-      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Mani dati</strong> apstipriniet savu personību, lai skatītu savus pašreizējos algas datus. Izvēlieties <strong>Paziņot algai par izmaiņām</strong>, atlasiet kategoriju un nosūtiet pieprasījumu. Pārbaudiet rezultātu sadaļā <strong>Izmaiņu pieprasījumi</strong>. Algas personāls var pārskatīt šos pieprasījumus no sadaļas <strong>Algu aprēķina personas</strong>.",
-      "Pieprasījumā aprakstiet vajadzīgo labojumu un norādiet spēkā stāšanās datumu, ja tas ir zināms. Neizskatītu pieprasījumu var atsaukt."
+      "Poga Iesūtnes saraksta augšdaļā ir <strong>Jauns e-pasts</strong> vai <strong>Jauna īsziņa</strong>, vai <strong>Jauns ziņojums</strong>, ja jūsu komanda var sūtīt abus. Tā parādās, ja komandā ir e-pasta konts vai teksta numurs, ko var izmantot sūtīšanai. Lai izmantotu konkrētu, vispirms atlasiet to sadaļā <strong>Accounts</strong>."
+    ],
+    "steps": [
+      "E-pastam izvēlieties <strong>No</strong>, ievadiet <strong>E-pasta adrese</strong>, <strong>Tēma</strong> un <strong>Ziņojums</strong>, pievienojiet failus, ja vajag, un nospiediet <strong>Sūtīt</strong>.",
+      "Īsziņai izvēlieties <strong>No</strong>, ievadiet <strong>Mobilā numura</strong> numuru ar valsts kodu, piemēram, +44 7700 900123, uzrakstiet <strong>Ziņojums</strong> (līdz 1600 rakstzīmēm) un nospiediet <strong>Sūtīt</strong>. Komanda par to maksā no savu priekšapmaksas kredītiem."
+    ],
+    "after": [
+      "Pēc nosūtīšanas saruna ir jūsu. Ierakstītais līdz tam tiek saglabāts kā melnraksts.",
+      "Ja priekšapmaksas kredīta nepietiek, pievienojiet kredītu un mēģiniet vēlreiz. Ja klientam jau ir saruna, nekas netiek nosūtīts, un varat atvērt to.",
+      "Lai iestatītu sūtītāju, skatiet <emailAddresses>e-pasta adreses</emailAddresses> un <phoneNumbers>tālruņa numurus</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Izvēlieties kanālu, pievienojiet failus un pārbaudiet piegādi",
+    "items": [
+      "Rinda virs atbildes lodziņa ir <strong>No</strong> un konts, no kura atbilde tiek sūtīta. Ja klients ir rakstījis vairākos kanālos, atveriet šo rindu, lai izvēlētos; tā sākas ar kanālu, ko klients izmantoja visbiežāk nesen.",
+      "<strong>Pievienot failus</strong> ir pieejams e-pastam un Facebook. Instagram un īsziņas šeit pievienotus failus neņem.",
+      "Daži kanāli ierobežo ziņas garumu. Tuvojoties ierobežojumam, parādās skaitītājs.",
+      "Zem katras nosūtītās ziņas redzat <strong>Gaida nosūtīšanu</strong>, <strong>Sūta</strong>, <strong>Nosūtīts</strong>, <strong>Piegādāts</strong>, <strong>Izlasīts</strong>, <strong>Piegāde nav apstiprināta</strong> vai <strong>Nosūtīšana neizdevās</strong>, ciktāl kanāls to ziņo. E-pasts nedod piegādes apstiprinājumu, tāpēc tas tiek rādīts kā nosūtīts.",
+      "Ja piegāde nav apstiprināta, nospiediet <strong>Pārbaudīt piegādi</strong> zem atbildes lodziņa. Tiek pārbaudīts vēlreiz, bez otrās kopijas nosūtīšanas. Ja nosūtīšana neizdevās, rāda iemeslu, un <strong>Rediģēt un mēģināt vēlreiz</strong> ieliek ziņu atpakaļ.",
+      "Lai nosūtītu, nospiediet Ctrl un Enter vai Mac datorā Command un Enter."
+    ]
+  },
+  "salesStages": {
+    "title": "Nosauciet savus pārdošanas posmus",
+    "text": [
+      "Komandas administratori posmus iestata sadaļā <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Klientu ieraksti</strong> › <strong>Pārdošanas dzīves cikls</strong>. Visi pārējie tos var lasīt. Posmi, kas saglabāti jūsu CRM ierakstos, ir atsevišķs saraksts; skatiet <crm>CRM rokasgrāmatu</crm>."
+    ],
+    "steps": [
+      "Katram posmam iestatiet <strong>Posma nosaukums</strong>, <strong>Krāsa</strong>, <strong>Seja</strong> un <strong>Kad izmantot šo posmu</strong>. Pēdējais ir tas, ko aģents lasa, nosakot, kurā posmā atrodas attiecības.",
+      "Izmantojiet <strong>Pārvietot uz augšu</strong> un <strong>Pārvietot uz leju</strong>, lai sakārtotu posmus, un <strong>Pievienot posmu</strong> jaunam.",
+      "Lai izslēgtu posmu, nospiediet <strong>Arhivēt posmu</strong> un izvēlieties <strong>Pārcelt esošās piešķirtības uz</strong> vai <strong>Arhivēt tikai, ja nav izmantots</strong>. <strong>Nav sazinājies</strong> un <strong>Sazinājies · Auksts</strong> nevar arhivēt.",
+      "Nospiediet <strong>Saglabāt izmaiņas</strong>. Ja cits administrators tikmēr ir mainījis posmus, varat atkārtot savu tekstu vai paturēt pašreizējos iestatījumus."
+    ]
+  },
+  "phones": {
+    "title": "Klienti tālruņa lietotnēs",
+    "items": [
+      "iPhone, iPad un Android ierīcēs Klienti atveras kā vietējie ekrāni, tostarp Dashboard, Inbox, Outbox, kontakti, uzņēmumi, jaunumu vēstules, kontaktu veidlapas, outreach, pasts un kalendārs.",
+      "Lai atvērtu pastkastes iestatījumus, pieskarieties trim punktiņiem blakus pastkastei Klientu izvēlnē."
     ]
   }
 }

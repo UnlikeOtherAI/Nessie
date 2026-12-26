@@ -29,19 +29,6 @@ func newsletterDate(_ value: String) -> String {
   newsletterInstant(value)?.formatted(date:.abbreviated,time:.shortened) ?? value
 }
 
-extension ChatValue {
-  var newsletterJSON: Any {
-    switch self {
-    case .object(let object): return object.mapValues(\.newsletterJSON)
-    case .array(let array): return array.map(\.newsletterJSON)
-    case .string(let text): return text
-    case .number(let number): return number
-    case .flag(let flag): return flag
-    case .null: return NSNull()
-    }
-  }
-}
-
 struct NewsletterLocation {
   let route: String
   var url: URLComponents { URLComponents(string: route) ?? URLComponents() }

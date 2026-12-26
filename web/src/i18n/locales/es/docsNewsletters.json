@@ -21,7 +21,7 @@
       "Un buzón de equipo desde el que enviar, conectado en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Las respuestas vuelven a él.",
       "Una lista de contactos en el equipo seleccionado. Consulta <lists>Contactos y el CRM</lists>. Comprueba que puedes leer los destinatarios y enviar desde el buzón antes de programar una campaña.",
       "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo.",
-      "También puedes gestionar las direcciones de envío directamente desde la configuración del boletín.",
+      "También puedes gestionar las direcciones de envío en <strong>Boletín</strong> › <strong>Ajustes</strong>, en <strong>Envío</strong>.",
       "Si no hay ningún remitente disponible, conecta un buzón desde el borrador o el formulario de suscripción."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Ve a <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Campañas</strong> y pulsa <strong>Nueva campaña</strong>.",
       "Ponle un <strong>Nombre</strong> para tu equipo, elige a quién <strong>Enviar a</strong> y, en <strong>Empezar desde</strong>, escoge un diseño, una maqueta, una de tus plantillas o una campaña anterior. Pulsa <strong>Crear campaña</strong>.",
-      "La página de la campaña enumera lo que todavía falta en <strong>Revisar antes de enviar</strong>. Elige la dirección <strong>De</strong> y escribe el <strong>Asunto</strong> y el <strong>Texto de vista previa</strong>.",
+      "La página de la campaña enumera lo que todavía falta en <strong>Revisa antes de enviar</strong>. Elige la dirección <strong>De</strong>, rellena junto a ella el <strong>Nombre</strong> del remitente, y escribe el <strong>Asunto</strong> y el <strong>Texto de vista previa</strong>. <strong>Enviar…</strong> sigue no disponible hasta que se rellene el nombre.",
       "Pulsa <strong>Redactar el correo</strong>. Se abre el editor.",
       "Añade bloques de la lista de la izquierda y define las fuentes y los colores en <strong>Estilo del correo</strong>. Se guarda a medida que avanzas. Pulsa <strong>Listo</strong> para volver atrás.",
       "Pulsa <strong>Enviar una prueba a mi bandeja</strong> y léelo como lo leerá un destinatario.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Recibe mensajes con un formulario de contacto",
-    "steps": [
-      "Ve a <strong>Contactos</strong> › <strong>Formularios de contacto</strong> y pulsa <strong>Nuevo formulario de contacto</strong>.",
-      "Elige la lista a la que se unen las personas y el <strong>Idioma</strong>, y luego pulsa <strong>Crear formulario</strong>.",
-      "En la pestaña <strong>Formulario</strong>, define los <strong>Campos</strong> —correo, nombre, teléfono, mensaje, opciones, casillas— y, en <strong>Avisar a este buzón</strong>, elige quién recibe un correo por cada mensaje.",
-      "Copia el código de <strong>Añadir a tu web</strong>, o comparte el enlace."
-    ],
-    "after": [
-      "Cada mensaje se guarda en la pestaña <strong>Mensajes</strong>, y la persona se vincula a un registro de tu CRM o se añade como uno nuevo. La casilla de marketing nunca es obligatoria. Quien la marca recibe un correo de confirmación, y las campañas solo le llegan después de confirmar."
+    "text": [
+      "Un formulario de contacto va en tu sitio web o funciona como un enlace. Cada mensaje se conserva, su remitente se añade a tu CRM y a la lista del formulario, y se puede avisar a un buzón del equipo. Encuentra los formularios en <strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong>. <contactForms>Formularios de contacto</contactForms> explica cómo crear uno, añadirlo a tu sitio y leer sus mensajes."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Cualquiera del equipo puede escribir y enviar a las listas del equipo, desde un buzón desde el que tenga permiso para enviar.",
       "Tus propias imágenes proceden de una carpeta de Documentos que eliges en <strong>Ajustes</strong> › <strong>Imágenes</strong>. Las imágenes de archivo de Nessie no necesitan carpeta.",
       "Los botones, los enlaces, el pie y el texto sobre una franja o tarjeta de color toman un color que se lee bien sobre lo que hay detrás, salvo que elijas tú un color.",
-      "Para evitar bots en tus formularios, añade Cloudflare Turnstile o hCaptcha en <strong>Ajustes</strong> › <strong>Protección contra spam</strong>."
+      "Para añadir a tus formularios una comprobación antibots de tu propio proveedor, consulta <strong>Protección contra el spam</strong> en <strong>Ajustes</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Configurar los ajustes del boletín",
+    "text": [
+      "Abre <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Ajustes</strong>. Los ajustes se aplican al equipo seleccionado. Los avisos de nuevos suscriptores los eliges tú."
+    ],
+    "items": [
+      "<strong>Envío</strong>: en <strong>Direcciones desde las que enviar</strong>, consulta los buzones del equipo desde los que puedes enviar, o conecta uno. Introduce tu <strong>Dirección postal</strong>. Aparece impresa en el pie de cada correo, como exige la ley.",
+      "<strong>Imágenes</strong>: pulsa <strong>Elegir una carpeta</strong>, elige una carpeta en Documentos y pulsa <strong>Usar esta carpeta</strong>. Las subidas desde el editor también van allí.",
+      "<strong>Protección contra el spam</strong>: los formularios ya tienen protección integrada. Para añadir Cloudflare Turnstile o hCaptcha, elige un <strong>Proveedor de verificación</strong>, introduce la <strong>Clave del sitio</strong> y la <strong>Clave secreta</strong> de tu propia cuenta, y pulsa <strong>Guardar protección</strong>. La clave secreta no se vuelve a mostrar. En Turnstile, añade a los nombres de host del widget todos los sitios en los que vaya el formulario. Después activa <strong>Verificación anti-bots</strong> en <strong>Protección</strong> en cada formulario de alta que deba pedirla."
+    ],
+    "after": [
+      "El enlace de baja de un correo abre una página donde el lector elige <strong>Esta lista de correo</strong> o todos los boletines de tu equipo, puede indicar el motivo y pulsa <strong>Darse de baja</strong>. Surte efecto al momento. Después, la página ofrece <strong>Suscribirme de nuevo</strong> por si fue un error."
     ]
   }
 }

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Nastavili boste obrazec za prijavo, se sami vpisali na njegov seznam, oblikovali e-pošto, jo preizkusili, poslali in prebrali rezultate. Primer je Juniper Café, ki pošilja novice o svojem pomladnem jedilniku. Vaš prvi bralec ste vi, zato nič ne doseže nikogar drugega."
+    ],
+    "items": [
+      "Poštni predal ekipe za pošiljanje. Lastnik ali skrbnik organizacije ga doda; glejte <mailbox>Dodajte naslov ekipe</mailbox>.",
+      "Zapisi strank, nastavljeni za vašo ekipo, kar se zgodi samodejno. Glejte <crm>Kontakti in CRM</crm>, če stran pravi drugače.",
+      "Vaš lasten e-poštni naslov, s katerim se boste prijavili."
+    ]
+  },
+  "sender": {
+    "title": "1. Nastavite pošiljatelja",
+    "steps": [
+      "Odprite <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Nastavitve</strong> in poiščite <strong>Pošiljanje</strong>. Vaš poštni predal ekipe je naveden pod <strong>Naslovi za pošiljanje</strong>.",
+      "Vpišite poštni naslov kavarne pod <strong>Poštni naslov</strong> in kliknite zunaj polja. Nessie ga natisne v nogi vsake e-pošte in pojavi se <strong>Shranjeno.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Ustvarite obrazec za prijavo in se pridružite",
+    "steps": [
+      "Odprite <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Obrazci za prijavo</strong> in pritisnite <strong>Nov obrazec za prijavo</strong>. Pod <strong>Ime</strong> vpišite <strong>Juniper novice</strong>, pri <strong>Ljudje se pridružijo</strong> pustite njihov lastni nov seznam in pritisnite <strong>Ustvari obrazec</strong>.",
+      "Na zavihku <strong>Obrazec</strong> preverite, da <strong>Potrditveni e-poštni naslov pošiljatelja</strong> kaže vaš poštni predal ekipe; če ne, ga izberite.",
+      "Odprite <strong>Dodajte na svoje spletno mesto</strong> in pod <strong>Povezava do obrazca</strong> pritisnite <strong>Odprto</strong>. Na strani vpišite svoj e-poštni naslov in ga pošljite, nato pritisnite gumb v e-pošti, ki prispe. Zdaj ste na seznamu, zavihek <strong>Prijave</strong> obrazca pa vas po kratkem čakanju pokaže kot <strong>Na seznamu</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Oblikujte e-pošto",
+    "steps": [
+      "Odprite <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Kampanje</strong> in pritisnite <strong>Nova kampanja</strong>. Pod <strong>Ime</strong> vpišite <strong>Pomladni jedilnik</strong> in pod <strong>Pošlji na</strong> izberite svoj novi seznam.",
+      "Pod <strong>Začni z</strong> izberite <strong>Zasnove</strong> in pritisnite <strong>Prebrskaj 51 zasnov</strong>. Izberite <strong>Hrana in pijača</strong>, odprite zasnovo, ki vam je všeč, pritisnite <strong>Uporabi to zasnovo</strong> in nato <strong>Ustvari kampanjo</strong>.",
+      "Na strani kampanje pod <strong>Preverite pred pošiljanjem</strong> poiščite <strong>Od</strong>: pod <strong>Address</strong> izberite svoj poštni predal in pod <strong>Ime</strong> vpišite <strong>Juniper Café</strong>. Nato nastavite <strong>Zadevno vrstico</strong> na <strong>Naš pomladni jedilnik je tukaj</strong>.",
+      "Pritisnite <strong>Uredi e-pošto</strong>. Izberite naslov zasnove, vpišite svojega, na primer <strong>Pomlad na mizi</strong>, in pritisnite <strong>Opravljeno</strong>. Graditelj se shranjuje sproti."
+    ],
+    "after": [
+      "Pred pošiljanjem pravim bralcem zamenjajte vse druge vzorčne besede v zasnovi."
+    ]
+  },
+  "send": {
+    "title": "4. Preizkusite, pošljite in preberite rezultate",
+    "steps": [
+      "Pritisnite <strong>Pošlji preizkus v moj nabiralnik</strong>. Nessie pove, na kateri naslov je šel. Odprite e-pošto in jo preberite, kot bi jo bralec.",
+      "Pritisnite <strong>Pošlji…</strong>. Nessie ugotovi, kdo jo dobi, nato pritisnite <strong>Pošlji 1 osebi</strong>. Poslane e-pošte ni mogoče preklicati.",
+      "Odprite e-pošto, ki prispe na naslov, s katerim ste se prijavili, in kliknite povezavo v njej. Nato znova odprite kampanjo pod <strong>Kampanje</strong> in preberite <strong>Pregled</strong>, ki kaže odprtja, klike, odjave in neuspele dostave."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Kampanja je označena z <strong>Poslano</strong>, <strong>Prejemniki</strong> pa navajajo vaš naslov in kaj ste naredili. Odprtja in kliki se lahko prikažejo šele čez nekaj časa."
+    ],
+    "items": [
+      "<strong>Ni potrditvene e-pošte.</strong> Poglejte v mapo z neželeno pošto in preverite poštni predal, izbran pod <strong>Potrditveni e-poštni naslov pošiljatelja</strong>. Zavihek <strong>Prijave</strong> lahko potrditveno e-pošto pošlje znova. Glejte <signups>Zbirajte prijave na svojem spletnem mestu</signups>.",
+      "<strong>Ne morete pritisniti Pošlji.</strong> Stran pravi <strong>Še je potrebno</strong> in navede, kaj manjka: seznam, pošiljatelja, zadevo ali e-pošto."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<site>Dodajte obrazec za prijavo na svoje spletno mesto</site>",
+      "<builder>Uporabite več blokov graditelja</builder>",
+      "<contact>Sprejemajte sporočila s kontaktnim obrazcem</contact>",
+      "<workflow>Avtomatizirajte rutino s potekom dela</workflow>"
+    ]
+  }
+}

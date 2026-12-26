@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "À quoi sert DeepTest",
+    "text": [
+      "DeepTest examine le code d’un dépôt à la recherche de failles de sécurité et montre le code à l’origine de chacune. Vous connectez un dépôt, les modèles d’IA de DeepTest le lisent, et un second examinateur d’IA indépendant conteste les constats graves avant que vous les voyiez. DeepTest ne modifie jamais votre code."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Choisissez <strong>Dev</strong>, puis <strong>DeepTest</strong>.",
+      "Les projets de sécurité figurent aussi dans le menu <strong>Projets</strong>, marqués d’un triangle d’avertissement. Un cadenas indique que votre identité n’a pas encore été vérifiée.",
+      "Sur iPhone et Android, DeepTest se trouve sous <strong>Plus</strong>, puis <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Une liste des points faibles de vos logiciels est dangereuse entre de mauvaises mains. DeepTest vérifie donc qui l’utilise, et votre organisation accepte les logiciels sur lesquels il peut servir. Vous devez être connecté avec UnlikeOtherAI Authenticator, et DeepTest doit être configuré sur votre serveur Nessie.",
+      "Tant que vous n’avez pas l’accès, la page propose <strong>Ouvrir le rapport d’exemple</strong> : un examen terminé d’un faux service de paiement, avec sept constats, pour vous montrer à quoi ressemble un examen."
+    ],
+    "steps": [
+      "Choisissez <strong>Vérifier avec Stripe</strong> et transmettez à Stripe une photo de votre passeport, de votre permis de conduire ou de votre carte d’identité, ainsi qu’un selfie. Vous le faites une seule fois. La page indique que Stripe vérifie vos documents et qu’elle se met à jour seule lorsque la vérification est terminée.",
+      "Si la vérification échoue, la page indique la raison (la photo n’a pas pu être lue, le selfie ne correspondait pas, le document a expiré, ou la vérification a été fermée avant la fin). Choisissez <strong>Réessayer avec Stripe</strong>.",
+      "Choisissez <strong>Lire et signer</strong> pour ouvrir l’accord. Une seule personne habilitée signe pour toute l’organisation, une seule fois. Il indique que l’organisation n’utilisera DeepTest que sur des logiciels qu’elle possède ou pour lesquels elle a une autorisation écrite de test.",
+      "Saisissez <strong>Votre fonction chez</strong> votre organisation, cochez les deux cases et appuyez sur le bouton <strong>Signer pour</strong>, qui se termine par le nom de votre organisation.",
+      "Si une autre personne doit signer, choisissez <strong>Demander à quelqu’un d’autre de signer</strong>, sélectionnez la personne et choisissez <strong>Envoyer la demande</strong>. Nessie lui envoie un message avec un lien. Elle vérifie son identité, puis lit et signe."
+    ],
+    "after": [
+      "<strong>Lire l’accord</strong> l’ouvre à tout moment. Lorsque votre identité est vérifiée et l’accord signé, vous pouvez démarrer un projet de sécurité."
+    ]
+  },
+  "create": {
+    "title": "Créer un projet de sécurité",
+    "text": [
+      "Chaque projet de sécurité examine un seul dépôt. La création d’un projet comporte quatre étapes : dépôt, autorisation, personnes et prêt."
+    ],
+    "steps": [
+      "Choisissez <strong>Nouveau projet</strong>. La fenêtre du nouveau projet s’ouvre sur <strong>Où se trouve le code ?</strong>",
+      "Laissez <strong>Un autre serveur Git</strong> sélectionné. Il fonctionne avec tout dépôt que vous pouvez atteindre avec une adresse et un jeton, y compris les dépôts sur GitHub et GitLab. Les choix GitHub et GitLab indiquent qu’aucun compte n’est connecté.",
+      "Saisissez l’<strong>Adresse du dépôt</strong> (l’adresse que vous utiliseriez pour le cloner), un <strong>Jeton d’accès en lecture seule</strong> qui peut lire ce seul dépôt, et la <strong>Branche</strong>. Choisissez <strong>Continuer</strong>.",
+      "Cochez la déclaration selon laquelle votre organisation possède le dépôt, ou dispose de l’autorisation écrite de son propriétaire pour le tester. Votre nom vérifié et la date sont enregistrés avec elle. Choisissez <strong>Continuer</strong>.",
+      "Donnez au projet un <strong>Nom du projet</strong>, ajoutez les <strong>Personnes autorisées à l’ouvrir</strong> et choisissez <strong>Créer le projet</strong>.",
+      "Choisissez <strong>Ouvrir le projet</strong>."
+    ],
+    "after": [
+      "La création du projet tente aussi de lancer son premier examen. Si le projet affiche encore <strong>Pas encore examiné</strong>, choisissez <strong>Lancer un examen</strong>."
+    ]
+  },
+  "review": {
+    "title": "Suivre un examen",
+    "steps": [
+      "Ouvrez le projet. L’état en haut indique où en est l’examen.",
+      "Pendant qu’un examen tourne, surveillez <strong>Vérifications effectuées</strong> pour voir son avancement. Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme.",
+      "Vous pouvez quitter la page. L’examen continue, et l’examen d’un grand dépôt peut prendre des heures.",
+      "Lorsqu’un examen est terminé, choisissez <strong>Revérifier</strong> pour en lancer un autre. Choisissez <strong>Examens</strong> pour voir chaque examen du dépôt, son heure de début, son résultat et le nombre de constats."
+    ],
+    "after": [
+      "La page d’accueil de DeepTest comporte un onglet <strong>Projets</strong> qui liste chaque projet de sécurité avec son dernier examen, la part du dépôt vérifiée et les constats ouverts."
+    ]
+  },
+  "findings": {
+    "title": "Lire les constats",
+    "steps": [
+      "Ouvrez le projet et choisissez <strong>Constats</strong>. Chaque ligne indique une gravité, le constat, le niveau de confiance de DeepTest et son ticket.",
+      "Choisissez un constat. La page commence par ce qui ne va pas, puis <strong>Emplacement</strong>, <strong>Trouvé le</strong> et <strong>Règle enfreinte</strong>.",
+      "Lisez <strong>Ce que DeepTest a trouvé</strong> et les <strong>Preuves</strong>, le code sur lequel repose le constat. La page indique si le code correspond au commit examiné ou s’il n’a pas pu être comparé.",
+      "Lisez <strong>Pourquoi c’est important</strong> et <strong>Comment le corriger</strong>.",
+      "Vérifiez le <strong>Second avis</strong>. Les constats inférieurs à Élevée ne sont pas transmis à un second examinateur."
+    ],
+    "terms": [
+      {
+        "term": "Critique",
+        "meaning": "N’importe qui peut l’utiliser dès maintenant pour atteindre des données ou de l’argent."
+      },
+      {
+        "term": "Élevée",
+        "meaning": "Une faille grave qui exige un certain accès ou une certaine compétence pour être exploitée."
+      },
+      {
+        "term": "Moyenne",
+        "meaning": "Dommage limité, ou difficile à atteindre."
+      },
+      {
+        "term": "Faible",
+        "meaning": "Affaiblit une protection sans ouvrir de porte d’entrée."
+      },
+      {
+        "term": "Confirmé",
+        "meaning": "Le code le prouve. Pour les constats critiques et élevés, un second examinateur a aussi donné son accord."
+      },
+      {
+        "term": "Probable",
+        "meaning": "Le code le laisse penser, mais une étape ne peut pas être prouvée à partir du seul code."
+      },
+      {
+        "term": "À vérifier par vous",
+        "meaning": "DeepTest n’a pas pu trancher. Une personne qui connaît le système doit regarder."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Transformer un constat en ticket",
+    "text": [
+      "Un constat ne devient un ticket que lorsqu’une personne en fait la demande."
+    ],
+    "steps": [
+      "Ouvrez le constat.",
+      "Choisissez <strong>Ticket</strong> dans l’en-tête. Nessie crée un ticket sur le tableau du projet de sécurité et ouvre le tableau sur ce ticket.",
+      "Plus tard, choisissez <strong>Ouvrir le ticket</strong> sur le même constat pour y revenir."
+    ],
+    "after": [
+      "La colonne des tickets affiche <strong>À faire</strong>, <strong>En cours</strong> ou <strong>Corrigé, non revérifié</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Voir ce qui a été vérifié",
+    "steps": [
+      "Ouvrez le projet et choisissez <strong>Ce qui a été vérifié</strong>.",
+      "Lisez <strong>Fichiers</strong>. Les fichiers <strong>Vérifiés</strong> sont des fichiers source auxquels chaque règle a été appliquée, <strong>Lus pour le contexte</strong> couvre la configuration, la documentation et les tests, et <strong>Exclu</strong> couvre les dépendances, le code généré, les images et les autres fichiers sans rien à examiner.",
+      "Lisez <strong>Règles</strong>. Pour chaque règle, il indique les emplacements vérifiés, réussis, échoués et non tranchés.",
+      "Lisez <strong>Ce que cet examen ne peut pas vous dire</strong> avant de considérer un résultat sans constat comme une preuve."
+    ]
+  },
+  "people": {
+    "title": "Choisir qui peut ouvrir un projet",
+    "steps": [
+      "Ouvrez le projet et appuyez sur le bouton <strong>Membres</strong>, qui indique leur nombre.",
+      "Pour ajouter quelqu’un, trouvez-le sous <strong>Personnes autorisées à l’ouvrir</strong> et choisissez <strong>Ajouter au projet</strong>.",
+      "Pour retirer quelqu’un, choisissez <strong>Retirer du projet</strong> à côté de son nom. Un projet doit garder au moins une personne."
+    ],
+    "after": [
+      "Chaque personne ajoutée vérifie son identité avant que le projet ne lui soit ouvert. Une personne ajoutée à un projet sans avoir été vérifiée ne voit qu’une page lui demandant de vérifier son identité.",
+      "L’onglet <strong>Accès</strong> de la page d’accueil de DeepTest affiche l’accord signé, votre propre identité et chaque personne d’un projet de sécurité, avec l’indication de sa vérification."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Pas encore examiné",
+        "meaning": "Aucun examen du dépôt de ce projet n’a été lancé."
+      },
+      {
+        "term": "Préparation",
+        "meaning": "DeepTest récupère le dépôt et détermine ce qu’il faut vérifier."
+      },
+      {
+        "term": "Examen en cours",
+        "meaning": "Un examen est en cours."
+      },
+      {
+        "term": "Terminée",
+        "meaning": "Le dernier examen est terminé."
+      },
+      {
+        "term": "Attend votre réponse",
+        "meaning": "L’examen s’est arrêté et a besoin d’une action de votre part, par exemple d’un nouvel accès au dépôt."
+      },
+      {
+        "term": "Arrêté",
+        "meaning": "L’examen a été arrêté."
+      },
+      {
+        "term": "Échoué",
+        "meaning": "L’examen ne s’est pas terminé."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "DeepTest ne fait que lire le dépôt. Il ne pousse jamais de modifications, n’ouvre jamais de demandes de fusion et ne change jamais de réglages. Le code qu’il lit est envoyé aux fournisseurs d’IA nommés dans l’accord, et il n’envoie rien à vos serveurs, sauf si votre organisation signe une autorisation de test distincte.",
+      "Nessie conserve le jeton d’accès chiffré et ne l’utilise que pour récupérer le code destiné aux examens.",
+      "Seuls les membres d’un projet de sécurité voient ses constats, et chacun doit être vérifié. Les administrateurs de l’équipe et de l’organisation qui ne sont pas dans le projet ne le peuvent pas. Les constats n’apparaissent jamais dans la recherche, dans <strong>Canaux</strong> ni dans les autres projets.",
+      "Stripe conserve les photos de la vérification d’identité. Nessie n’est informée que du résultat : votre nom vérifié et la date.",
+      "Les projets de sécurité appartiennent à l’équipe sélectionnée. Votre identité vérifiée et l’accord signé valent pour toute l’organisation."
+    ]
+  }
+}

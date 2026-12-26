@@ -1395,6 +1395,8 @@
       },
       "stalls": {
         "waiting_person": "Čeká na odpověď člověka",
+        "model_unavailable": "AI model agenta není dostupný",
+        "failing": "Poslední běh agenta selhal",
         "waiting_machine": "Čeká na počítač",
         "blocked": "Čeká na jiný tiket",
         "merged": "Sloučeno, ale stále Probíhá",

@@ -12,7 +12,7 @@
       "Žinutės meniu nukopijuokite nuorodą, kuri atveria žinutę reikiamos komandos pokalbyje, arba pažymėkite žinutę kaip neskaitytą sau.",
       "Atverkite <strong>Gautuosius</strong> skilties <strong>Kanalai</strong> viršuje ir matysite neskaitytus pagal projektus, <strong>Tiesioginius</strong> ir <strong>Bendrus</strong>. Palieskite žinutę, kad atvertumėte ją pokalbyje. Skaičiuojami tik kanalai, kuriems priklausote. Kaskart prisijungus prie kanalo skaitiklis prasideda nuo nulio.",
       "Skiltyje <strong>Kanalai</strong> prie kiekvienos suskleistos kategorijos rodomas bendras joje esančių neskaitytų elementų skaičius.",
-      "Telefono programėlėse atverkite <strong>Kanalai</strong> ir bakstelėkite virš apatinių skirtukų plūduriuojantį <strong>+</strong>. Pasirinkite <strong>Žinutė</strong>, <strong>Projektas</strong>, <strong>Kanalas</strong> arba <strong>Agentas</strong>. Parinktis <strong>Užduotis</strong> rodoma, jei turite projektą, kuriame galite kurti užduotis.",
+      "Telefono programose atidarykite <strong>Kanalai</strong> ir paspauskite plaukiojantį <strong>+</strong> virš apatinių skirtukų. Pasirinkite <strong>Žinutę</strong> arba <strong>Kanalą</strong>. <strong>Projektas</strong>, <strong>Agentas</strong> ir <strong>Užduotis</strong> rodomi, jei galite juos kurti.",
       "Mobiliojoje programėlėje apatinėje naršymo juostoje bakstelėkite <strong>Daugiau</strong>. Kol meniu atidarytas, pliuso mygtukas paslėptas.",
       "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis. Paprašykite asistento surasti žmogų dabartiniame komandos narių sąraše.",
       "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Sekite darbą, kurį sudaro keli žingsniai",
     "items": [
-      "Darbui, kurį agentas turėtų tęsti per kelis paleidimus, žinutės laukelyje pasirinkite <strong>Nustatyti tikslą</strong>. Aprašykite, kas reikštų užbaigimą, ir išsiųskite žinutę. Tikslo kortelėje rodoma būsena ir siūlomi <strong>Pristabdyti</strong>, <strong>Tęsti</strong> arba <strong>Stabdyti</strong>, kai jie galimi. Jei reikalavimai pasikeičia, tame pačiame pokalbyje išsiųskite papildomą žinutę.",
+      "Tikslas – tai darbas, kurį norite, kad agentas tęstų kelis vykdymus, kol jis bus baigtas.",
       "Kai agentas paskelbia darbų kortelę, perskaitykite užbaigtų žingsnių skaičių ir išskleiskite likusius, kad pamatytumėte, kas dar liko. Kortelė atnaujinama agentui atliekant darbus."
+    ],
+    "steps": [
+      "Pokalbyje su agentu parašykite, ko norite ir kas bus laikoma baigtu.",
+      "Žinučių lauke, o ne Siųsti, paspauskite <strong>Nustatyti tikslą</strong>. Taip jūsų žinutė išsiunčiama kaip tikslas.",
+      "Stebėkite tikslo kortelę. Ji rodo būseną, kliūtį, jei yra, ir tai, kas turi įvykti, kad tikslas būtų laikomas baigtu.",
+      "Paspauskite <strong>Pristabdyti</strong>, kad jį sulaikytumėte, <strong>Tęsti</strong>, kad tęstumėte, arba <strong>Stabdyti</strong>, kad jį baigtumėte. Kortelėje rodoma tik tai, kas tinka.",
+      "Norėdami pakeisti tikslą, paklauskite tame pačiame pokalbyje."
+    ],
+    "ticket": "Darbui su užduotimi atidarykite užduotį ir prie agento darbo paspauskite <strong>Vykdyti kaip tikslą</strong>. Reikia leidimo redaguoti užduoties lentą.",
+    "states": [
+      "<strong>Aktyvi</strong>: agentas dirba jo link.",
+      "<strong>Laukia</strong>: jis laukia ko nors, pavyzdžiui, atsakymo ar patvirtinimo.",
+      "<strong>Pristabdyta</strong>: kas nors ją sulaikė. Paspauskite <strong>Tęsti</strong>.",
+      "<strong>Užblokuota</strong>: toliau eiti negali. Kortelėje parašyta, kodėl.",
+      "<strong>Baigta</strong> arba <strong>Atšaukta</strong>: tikslas baigėsi."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Prieš veiksmą, kuriam reikia žmogaus, agentas sustoja ir paskelbia kortelę pokalbyje, kuriame dirba. Kortelėje parašyta, ką jis nori daryti ir kodėl.",
     "steps": [
       "Perskaitykite kortelę. Jei siūloma, pasirinkite <strong>Rodyti išsamią informaciją</strong>, kad patikrintumėte, ką agentas nori atlikti. Jei jis prašo paskelbti bilieto komentarą su ekrano kopijomis, prieš patvirtindami patikrinkite komentarą ir vaizdus.",
-      "Paspauskite <strong>Patvirtinti</strong> arba laiškui — <strong>Siųsti</strong>, kad leistumėte veikti toliau. Agentas tęsia ten, kur sustojo.",
+      "Paspauskite <strong>Patvirtinti</strong>, kad leistumėte tęsti. Laiškui mygtukas yra <strong>Siųsti</strong>, o kai agentas parašė laišką iš savo adreso, – <strong>Siųsti el. laišką</strong>. Agentas tęsia ten, kur sustojo.",
       "Paspauskite <strong>Atšaukti</strong>, kad atsisakytumėte siūlomo veiksmo. Jei norite kitokio pakeitimo, paaiškinkite jį pokalbyje, kad agentas galėtų paruošti naują pasiūlymą."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agento kūrėjo pasiūlymas turi <strong>Priimti</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
       "Jei turite patvirtinti, bet nematote to pokalbio, kortelė atkeliauja ir į jūsų Asmeninio asistento pokalbį.",
       "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams.",
-      "Atskiro patvirtinimų sąrašo nėra. Jie visada yra tame pokalbyje, iš kurio atsirado.",
+      "Nessie nėra atskiro patvirtinimų sąrašo. Jie yra pokalbyje, iš kurio atsirado. Kortelė laiškui iš agento adreso užsidaro, kai į ją atsakote, o veiksmų žurnale išlieka sprendimas. Prijungta programa, jei tam leidote, gali išvardyti jūsų laukiančius sprendimų ir juos priimti; žr. <connect>Prijungti programą</connect>.",
       "Į patvirtinimo ar leidimo kortelę atsakykite pačioje kortelėje esančiais mygtukais. Jei kortelė prašo prisijungti prie paslaugų teikėjo, tai padarykite iš kortelės.",
       "Puslapį arba užduočių sąrašą iš skelbimo kortelės galite atidaryti ir po sprendimo."
     ],
@@ -276,7 +291,7 @@
     "title": "Kai kas nors nepavyksta",
     "items": [
       "Jei vykdymas nepavyksta, agentas pokalbyje paaiškina žodžiais, kodėl: modelis užimtas, prisijungimo duomenis reikia atnaujinti, pokalbis per ilgas jo modeliui.",
-      "Agento puslapyje jos rodomos skiltyje <strong>Veikla</strong> → <strong>Nepavykę vykdymai</strong>.",
+      "Agento puslapyje jos rodomos skiltyje <strong>Veikla</strong> → <strong>Nepavykusios užduotys</strong>.",
       "Dauguma gedimų nurodo, kas gali juos ištaisyti. Kai ištaisoma, paklauskite dar kartą."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Balso skambučiai su agentu",
     "intro": "Pradėkite tiesioginį balso pokalbį su agentu iš pokalbio antraštės. Garsas siunčiamas tiesiogiai tarp jūsų įrenginio ir Fish Audio, OpenAI arba Google, o teksto transkripcija įrašoma pokalbyje.",
     "steps": [
-      "Atidarykite pokalbį su norimu agentu ir paspauskite skambučio mygtuką antraštėje. Telefono programėlėse paprašius leiskite naudoti mikrofoną.",
-      "Apie → Modelis → Daugiau parinkčių → Balsas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Skambučio metu naudokite Grįžti į pokalbį, kad matytumėte patvirtinimus, korteles ar atsakymus nenutraukdami garso."
+      "Atidarykite pokalbį su agentu ir antraštėje paspauskite skambučio mygtuką. Telefono programose, kai bus paprašyta, leiskite naudoti mikrofoną.",
+      "Kalbėkite. Tai, ką kalbate jūs ir agentas, skambučio metu rodoma kaip tekstas pokalbyje.",
+      "Paspauskite <strong>Grįžti į pokalbį</strong>, kad pamatytumėte patvirtinimus, korteles ar atsakymus, neužbaigdami skambučio. Paspauskite <strong>Baigti skambutį</strong>, kad padėtumėte ragelį."
     ],
     "notes": [
       "Neapdorotas mikrofono ir garsiakalbio garsas siunčiamas tiesiai Fish Audio, OpenAI arba Google ir niekada nėra saugomas ar perduodamas kaip garsas Nessie sistemoje.",
@@ -333,6 +348,13 @@
       "Jei ryšys nutrūksta prieš patvirtinant paskutinį paketą, Nessie išsaugo gautą tekstą ir pažymi įrašą bei failą kaip dalinius.",
       "Skambutis trunka tol, kol yra kreditų už jį sumokėti. Jei jie pasibaigia skambučio metu, maždaug minutę prieš pabaigą išgirsite tris trumpus pyptelėjimus, agentas atsisveikins, o skambučio įraše bus nurodyta, kad baigėsi kreditai.",
       "„iPhone“, „iPad“ ir „Android“ programėlės skambina tuo pačiu balsu kaip žiniatinklyje: „Fish Audio“, „OpenAI“ arba „Google“, pagal agento nustatymą."
+    ],
+    "voice": "Balsui pasirinkti atidarykite agento puslapį: <strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Balsas</strong>. Sąrašas suskirstytas į grupes: <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> ir <strong>Google voice (gemini-4-live)</strong>; <strong>Diegimo numatytasis</strong> palieka pasirinkimą jūsų Nessie. Skambučiams į telefono numerį taikoma atskira nuostata, <agentPhone>Telefono balsas</agentPhone>."
+  },
+  "respond": {
+    "title": "Kaip agentai atsako",
+    "text": [
+      "Kiekvienas kanalas nusprendžia, kada jo agentai atsako be paminėjimo, skiltyje <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong>. Kaip tai nustatyti, žr. <channels>Kanalai ir tiesioginės žinutės</channels>."
     ]
   }
 }

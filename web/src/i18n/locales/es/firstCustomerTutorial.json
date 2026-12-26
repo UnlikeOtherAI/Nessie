@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Pon un globo de chat en tu web, deja que un agente responda a un visitante con tus propias notas y, después, toma la conversación y responde tú. Tendrás un canal que funciona, cuyos mensajes llegan a la bandeja de Clientes. El ejemplo es una cafetería llamada Juniper Café."
+    ],
+    "items": [
+      "Una web que puedas editar, o alguien que pueda pegar una línea de código en ella.",
+      "Un espacio en Documentos con la <strong>Visibilidad</strong> en <strong>Organización</strong>, que tenga una página publicada con tu horario. Consulta <space>Crea un espacio</space> y <publish>Escribe y publica</publish>.",
+      "Cualquier miembro del equipo puede hacer el resto de estos pasos."
+    ]
+  },
+  "create": {
+    "title": "1. Crea el chat",
+    "steps": [
+      "Abre <strong>Clientes</strong> y pulsa <strong>+</strong> junto a <strong>Bandeja de entrada</strong>. Se abre el diálogo <strong>Añadir un canal</strong>.",
+      "En <strong>Chat web</strong>, pulsa <strong>Añadir chat web</strong>. Un formulario corto sustituye la lista de canales.",
+      "Ponle el nombre <strong>Juniper Café website</strong>, escribe la dirección de tu web en <strong>¿Para qué sitio web es?</strong> y pulsa <strong>Crear</strong>. Escribe la dirección exactamente como la ven los visitantes, sin https://, porque www.juniper.example y juniper.example cuentan como dos sitios. Se abre la página de diseño del chat con una vista previa."
+    ]
+  },
+  "agent": {
+    "title": "2. Deja que un agente responda",
+    "text": [
+      "Nessie tiene un agente de Soporte integrado. Solo responde desde las carpetas que le das y pasa el chat a tu equipo cuando la respuesta no está allí."
+    ],
+    "steps": [
+      "En <strong>Quién responde</strong>, pulsa <strong>Dejar que Soporte responda automáticamente</strong>. Soporte aparece en <strong>Agentes</strong> con el rol <strong>Responde automáticamente</strong>.",
+      "En <strong>Responde desde estas carpetas</strong>, elige tu espacio en <strong>Añadir carpeta</strong>. Su nombre aparece encima de la lista."
+    ]
+  },
+  "install": {
+    "title": "3. Ponlo en tu web",
+    "steps": [
+      "En <strong>Ponlo en tu web</strong>, pulsa <strong>Copiar código</strong> y pega la línea en tu sitio justo antes de la etiqueta de cierre del body, y después publica el sitio. Quien gestione el sitio puede hacerlo por ti.",
+      "Abre tu web, haz clic en el globo de chat y envía <strong>¿Abrís los domingos?</strong>. La respuesta de Soporte aparece en el chat, y el estado de la página de diseño cambia para indicar que el chat está activo en tu sitio."
+    ]
+  },
+  "answer": {
+    "title": "4. Respóndela tú mismo",
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Bandeja de entrada</strong> › <strong>Sin asignar</strong> y abre la conversación. Una línea en la parte superior de la conversación indica que las respuestas automáticas están activadas.",
+      "Pulsa <strong>Hacerme cargo</strong>. El agente deja de responder en esta conversación.",
+      "En <strong>Responder</strong>, escribe <strong>Sí, abrimos los domingos de nueve a dos.</strong> y pulsa <strong>Enviar</strong>. El visitante ve tu mensaje en el chat de tu web."
+    ],
+    "after": [
+      "Para devolver la conversación a Soporte, pulsa <strong>Reanudar respuestas automáticas</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funcionó",
+    "text": [
+      "La pregunta del visitante, la respuesta del agente y tu respuesta están todas en una misma conversación en <strong>Bandeja de entrada</strong>. Si falta algo:"
+    ],
+    "items": [
+      "<strong>No aparece el globo en tu web.</strong> La dirección en <strong>Mantenlo seguro</strong> debe coincidir exactamente con el sitio. Cuando se rechaza una página, la página de diseño la indica y ofrece un botón para añadirla. <website>Pon un chat en tu web</website> tiene más información.",
+      "<strong>Soporte no responde.</strong> El estado de la página de diseño indica cuándo no hay ninguna carpeta elegida o ningún agente responde. Comprueba que la página de tu espacio esté publicada, para que Nessie pueda buscar en ella."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<services>Quién puede responder y qué pueden hacer los agentes</services>",
+      "<inbox>Asigna, resuelve y escribe conversaciones</inbox>",
+      "<crm>Lleva un registro de las personas que escriben</crm>",
+      "<outreach>Envía un mensaje a una lista de contactos</outreach>"
+    ]
+  }
+}

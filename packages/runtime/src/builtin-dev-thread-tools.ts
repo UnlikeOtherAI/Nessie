@@ -59,7 +59,10 @@ export const DEV_THREAD_TOOLS = [
     ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
     'Open or recover the ticket’s pull request for the pushed revision.',
-    'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. Retry with the same head after a lost reply.',
+    'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
+    + 'If the session opened the pull request itself, this links it to the ticket, also while the session works. Then Nessie '
+    + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
+    + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
@@ -87,8 +90,9 @@ export const DEV_THREAD_TOOLS = [
     + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
-    'Read a page of activity from a linked ticket thread. ticketUsage counts the tokens the ticket has used so far, by '
-    + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum.',
+    'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
+    + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
+    + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId.',
     { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,

@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Fjármál er þar sem teymi heldur bókhaldið sitt: reikninga, kvittanir, bankayfirlit, reikninga birgja, reikninga til viðskiptavina og laun. Hvert teymi hefur sínar eigin skrár og ekkert er deilt milli teyma.",
+      "Fjármál skráir peninga. Að skrá færslu eða greiðslu hreyfir engan pening í bankanum þínum."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "text": [
+      "Veldu teymið þitt og opnaðu síðan <strong>Fjármál</strong> í aðalleiðsögninni. Þú sérð aðeins valmyndaratriðin sem þú hefur aðgang að."
+    ],
+    "items": [
+      "<strong>Fjármál</strong> (yfirlitið) og <strong>Launin mín og útgjöld</strong>.",
+      "<strong>Peningar inn og út</strong>: <strong>Kvittanir</strong>, <strong>Færslur</strong>, <strong>Reikningar</strong>, <strong>Birgjar og reikningar</strong> og <strong>Bankaafstemming</strong>.",
+      "<strong>Sala</strong>: <strong>Reikningar</strong>, <strong>Kreditreikningar</strong>, <strong>Móttekar greiðslur</strong> og <strong>Viðskiptavinir</strong>.",
+      "<strong>Fólk og laun</strong> og <strong>Bókun</strong>: laun, mánaðarlok, samræmi, skýrslur og höfuðbókin.",
+      "<strong>Fjármálastillingar</strong>: einnig undir <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Samþykktu skilmála Fjármála",
+    "text": [
+      "Hver manneskja samþykkir skilmálana einu sinni áður en hún notar Fjármál, þar á meðal <strong>Launin mín og útgjöld</strong>, <strong>Fjármálastillingar</strong> og Fjármálaverkfærin sem umboðsmaður notar fyrir þig."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong>. Glugginn <strong>Skilmálar Fjármála og fjármálastjóra og lagalegur fyrirvari</strong> opnast.",
+      "Lestu skilmálana og skrunaðu neðst. Fyrirvararnir fjórir undir þeim verða aðgengilegir.",
+      "Hakaðu í alla fjóra fyrirvarana. <strong>Samþykkja og halda áfram</strong> verður aðgengilegt.",
+      "Veldu <strong>Samþykkja og halda áfram</strong>. Fjármál opnast. Ef þú velur <strong>Hafna og fara</strong> ferðu aftur í Rásir."
+    ],
+    "after": [
+      "Fyrirvararnir fjórir segja að Nessie sé hugbúnaður og gervigreindartól og sé ekki viðurkennt fyrirtæki, skattaráðgjafi, endurskoðandi eða bókhaldsfyrirtæki; að þú og fyrirtækið þitt yfirfarið tölurnar og berið ábyrgð á skilum og greiðslum; að gervigreind, útreikningar og gögn frá þriðja aðila geta verið röng, svo hæfur aðili þarf að yfirfara þau; og að þú samþykkir takmörkun ábyrgðar í 1. grein.",
+      "Enska og tékkneska textinn eru þeir gildu. Þegar ný útgáfa skilmálanna er birt er beðið um að þú samþykkir hana aftur."
+    ]
+  },
+  "access": {
+    "title": "Veldu hverjir mega nota bækurnar",
+    "text": [
+      "Að vera eigandi eða stjórnandi teymis opnar ekki sjálfkrafa skrár Fjármála. Aðgangur að sjóðbók og launaaðgangur eru veittir sérstaklega."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Aðgangur</strong>.",
+      "Veldu manneskju undir <strong>Liðsmaður</strong>.",
+      "Undir <strong>Hlutverk í sjóðbók</strong> velurðu <strong>Lesandi sjóðbókar</strong> eða <strong>Bókari</strong>. Veldu <strong>Ekkert hlutverk úthlutað</strong> til að fjarlægja hlutverkið.",
+      "Veldu <strong>Vista hlutverk</strong>."
+    ],
+    "after": [
+      "<strong>Lesandi sjóðbókar</strong> getur skoðað sjóðbókina. <strong>Bókari</strong> getur líka skráð færslur, breytt kvittunum og afstemmt bankafærslur. Ógilding kvittunar og aftenging banka krefjast sérstakrar heimildar sem hlutverkið Bókari nær ekki yfir; stjórnandi kerfisins bætir henni við í Aðgangsreglum.",
+      "Hlutverkseyðublaðið birtist aðeins eiganda eða stjórnanda teymis sem stjórnandi kerfisins hefur heimilað að framselja þessar heimildir. Þú getur ekki úthlutað sjálfum þér hlutverki í sjóðbók, og gestir eru ekki á listanum.",
+      "<strong>Launahlutverk</strong> eru á sama skjá: <strong>Launastjóri</strong>, <strong>Samþykkjandi launa</strong>, <strong>Uppsetning launa</strong> og <strong>Endurskoðandi (aðeins lesaðgangur)</strong>. Eini virki eigandi eða stjórnandi teymisins getur valið <strong>Þú</strong> fyrir hlutverk launastjóra, samþykkjanda og uppsetningar. Sjá <financePayroll>Laun</financePayroll>.",
+      "Stjórnandi kerfisins stýrir heimildum fyrir reikninga, kreditreikninga, drög, útgefendur og uppgjör í Aðgangsreglum. Skráning greiðslu og tenging hennar við reikning krefst heimilda fyrir uppgjör."
+    ]
+  },
+  "overview": {
+    "title": "Lestu yfirlit Fjármála",
+    "text": [
+      "<strong>Fjármál</strong> › <strong>Fjármál</strong> sýnir hvað bíður og hvað þú átt. Það hefur hnappa til að <strong>Bæta við kvittun</strong> og, ef þú mátt búa til reikninga, <strong>Nýr reikningur</strong>."
+    ],
+    "items": [
+      "<strong>Á að gera</strong> telur <strong>Kvittanir sem bíða skráningar</strong> og <strong>Ópöruðar bankalínur</strong>, hvort tveggja með tölu. Þegar ekkert bíður segir þar að kvittanir og bankalínur þínar séu uppfærðar.",
+      "<strong>Sjóðstöður</strong> sýnir stöður til dagsetningarinnar sem er prentuð fyrir ofan þær, með hnappi fyrir <strong>Skýrslur</strong>.",
+      "Ef þú sérð reikninga tekur yfirlitið líka saman stöður reikninga og <strong>Samningsbundna gjalddaga</strong>. Sjá <financeInvoicing>Reikningagerð</financeInvoicing>."
+    ],
+    "after": [
+      "Nýtt teymi sér í staðinn fyrstu skrefin: <strong>Bættu við reikningnum sem þú greiðir af</strong>, <strong>Skráðu fyrstu kvittunina þína eða fluttu inn bankayfirlit</strong> og <strong>Settu upp reikningagerð þegar þú ert tilbúinn að rukka viðskiptavin</strong>.",
+      "Án aðgangs að bókunum geturðu samt skilað kvittunum og séð þín eigin laun undir <strong>Launin mín og útgjöld</strong>. Fjármál er líka prófað með takmörkuðum fjölda teyma, og þar sem það er ekki opið teyminu þínu segir yfirlitið það."
+    ]
+  },
+  "entities": {
+    "title": "Settu upp rekstrareiningar þínar",
+    "text": [
+      "Rekstrareining er fyrirtæki, einyrki, samstarf eða persónulegt bókhald. Bættu einni við fyrir hvert fyrirtæki sem teymið heldur bókhald fyrir."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Rekstrareiningar</strong>.",
+      "Veldu <strong>Bæta við rekstrareiningu</strong>. Eyðublaðið opnast.",
+      "Sláðu inn <strong>Heiti einingar</strong>, <strong>Land</strong> (ESB-land eða Bretland), <strong>Tegund einingar</strong> og <strong>Gjaldmiðil</strong>. Gjaldmiðillinn fyllist sjálfkrafa út frá landinu.",
+      "Bættu við skráningar- og skattaupplýsingum sem eiga við. Hakaðu í <strong>Gera að sjálfgefnu</strong> ef þetta er aðalfyrirtækið.",
+      "Veldu <strong>Vista einingu</strong>. Fyrirtækið birtist á listanum."
+    ],
+    "after": [
+      "Á listanum geturðu opnað <strong>Reikningsstillingar</strong>, opnað skilaáætlun fyrirtækisins, valið <strong>Gera að sjálfgefnu</strong> eða <strong>Geyma</strong>. Ekki er hægt að breyta vistuðu fyrirtæki á þessum skjá. Fyrsta fyrirtækið sem þú bætir við tekur við þeim skrám sem voru geymdar áður.",
+      "<strong>Reikningar</strong>, <strong>Færslur</strong>, <strong>Kvittanir</strong>, birgjar og bankaafstemming sýna bækur sjálfgefna fyrirtækisins. Ef þú velur annað fyrirtæki á yfirlitinu breytast reikningsstillingarnar og reikninga- og samræmissýnin, ekki sjóðbókin. <strong>Gera að sjálfgefnu</strong> breytir því hvaða sjóðbók allt teymið sér."
+    ]
+  },
+  "phone": {
+    "title": "Notaðu Fjármál í símanum",
+    "text": [
+      "Í símanum opnarðu Fjármál úr flipastikunni eða úr Viðskiptavinum."
+    ],
+    "items": [
+      "Opnaðu <strong>Síur</strong> við titil listans til að leita eða þrengja niðurstöðurnar. Talan á tákninu sýnir hversu margar síur eru virkar.",
+      "Þegar þú bætir við kvittun í iPhone eða Android síma notar <strong>Taka mynd af kvittun</strong> myndavélina.",
+      "Fyrirtækin þín eru undir <strong>Rekstrareiningar</strong> á yfirlitinu."
+    ]
+  },
+  "assistant": {
+    "title": "Fáðu hjálp á Fjármálasíðu",
+    "text": [
+      "Hver Fjármálasíða hefur <strong>Hjálp</strong>-spjald sem útskýrir síðuna. Þú getur sýnt það eða falið. Þar sem spjallaðstoðarmaðurinn er kveiktur getur hann útskýrt skrefin og hjálpað þér að finna síðu. Hann getur ekki lesið nöfnin, fjárhæðirnar eða skrárnar sem birtast á skjánum þínum."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Sjóðbók",
+        "meaning": "Reikningar teymisins og peningarnir sem eru skráðir inn á þá og út af þeim."
+      },
+      {
+        "term": "Rekstrareining",
+        "meaning": "Eitt fyrirtæki sem bækur teymisins eru haldnar fyrir."
+      },
+      {
+        "term": "Sjálfgefið fyrirtæki",
+        "meaning": "Fyrirtækið sem sjóðbók teymisins sér."
+      },
+      {
+        "term": "Afstemma",
+        "meaning": "Athuga að yfirlit bankans og þínar skrár stemmi."
+      },
+      {
+        "term": "Bókfært",
+        "meaning": "Skráð í bækurnar. Bókaða færslu er leiðrétt með gagnstæðri færslu, ekki eytt."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Leiðbeiningar um Fjármál",
+    "items": [
+      "<financeCash>Sjóðbók</financeCash>: reikningar, færslur og kvittanir.",
+      "<financeBank>Banki og afstemming</financeBank>: bankatengingar og yfirlit.",
+      "<financeSuppliers>Birgjar og reikningar</financeSuppliers>: það sem þú skuldar.",
+      "<financeInvoicing>Reikningagerð</financeInvoicing>: reikningar, kreditreikningar og móttekar greiðslur.",
+      "<financeLedger>Höfuðbók og skýrslur</financeLedger>: dagbækur, yfirlit og mánaðarlok.",
+      "<financePayroll>Laun</financePayroll>: fólk, launakeyrslur og launaseðlar.",
+      "<financeCompliance>Samræmi</financeCompliance>: skilafrestir og skrár.",
+      "<financeAgents>Xero, umboðsmenn og samþykktir</financeAgents>: yfirferð á því sem umboðsmenn og tengd forrit biðja um að gera."
+    ]
+  }
+}

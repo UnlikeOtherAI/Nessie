@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Prijunkite savo Google paskyrą, ir agentai, su kuriais kalbatės, gali dirbti su Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets ir Slides jūsų vardu: rasti el. laišką ir parašyti atsakymo juodraštį, patikrinti, kada esate laisvi, perskaityti failą Drive ar pridėti eilučių į skaičiuoklę. Kiekvieną leidimą pasirenkate patys. Laiško siuntimas ir dokumento ar skaičiuoklės keitimas laukia jūsų patvirtinimo."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Jūsų nustatymai</strong> → <strong>Google</strong>: prijunkite paskyrą, pasirinkite, ką agentai gali daryti, ir atidarykite kiekvieną paskyrą.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> arba <strong>Google Slides</strong> → <strong>Prijungti</strong>, tada <strong>Tvarkyti Google paslaugas</strong>. Atsidaro tas pats puslapis.",
+      "Pokalbyje: kai agentui reikia paskyros ar leidimo, kurio nesuteikėte, kortelė su antraštėmis <strong>Reikia Google paskyros</strong> arba <strong>Reikia leidimo</strong> nukreips jus ten su mygtukais <strong>Prijungti Google</strong> arba <strong>Tvarkyti Google paslaugas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Google prisijungimas turi būti nustatytas jūsų Nessie. Jei puslapyje rašoma, kad Google nepasiekiama, paklauskite to, kas ją administruoja.",
+      "Naudokite savo Google paskyrą. Google Workspace organizacijoje administratorius gali apriboti, kokius leidimus galite suteikti.",
+      "Leidimas, pažymėtas <strong>Not available yet</strong>, jūsų Nessie dar neįjungtas. Tai turi įjungti tas, kas ją administruoja, kol kas nors galės jį suteikti. Drive, Docs, Sheets ir Slides pagal numatytuosius nustatymus neįjungti.",
+      "Jūsų asmeninis asistentas gali naudoti Google, kai tik suteikiate leidimą. Bet kuriam kitam agentui reikia įjungti jo Google įrankius skiltyje <strong>Prieiga</strong> jo puslapyje."
+    ]
+  },
+  "connect": {
+    "title": "Prijunkite paskyrą",
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Google</strong>. Jei jau turite paskyrą sąraše ir norite kitos, pasirinkite <strong>Prijungti Google</strong>.",
+      "Kiekvienas leidimas iš pradžių įjungtas. Išjunkite tuos, kurių nenorite.",
+      "Pasirinkite <strong>Suteikti pasirinktus leidimus</strong> arba <strong>Suteikti visus leidimus</strong> visiems prieinamiems.",
+      "Patvirtinkite Google sutikimo ekrane. Grįšite į Nessie, ir jūsų paskyra bus sąraše."
+    ],
+    "after": [
+      "Kad vėliau pakeistumėte prieigą, atidarykite paskyrą. Skiltyje <strong>Leidimai</strong> pasirinkite <strong>Suteikti</strong>, kad paprašytumėte Google leidimo, arba <strong>Blokuoti</strong>, kad vieną leidimą išjungtumėte Nessie, neatjungdami paskyros."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Pasirinkite, kurie agentai gali naudoti jūsų Gmail",
+    "text": [
+      "Gmail turi savo agentų sąrašą, be jūsų leidimų. Jūsų asmeninis asistentas leidžiamas, kai prisijungiate."
+    ],
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Google</strong>, tada atidarykite savo paskyrą.",
+      "Skiltyje <strong>Agentai su prieiga</strong> įjunkite kiekvieną agentą, kuris gali naudotis šiuo paštu. Agentui taip pat turi būti įjungti jo Gmail įrankiai."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets ir Slides sąrašo neturi: agentas su įjungtais Google įrankiais gali jais naudotis jūsų pokalbiuose."
+    ]
+  },
+  "products": {
+    "title": "Ką agentai gali daryti kiekviename produkte",
+    "items": [
+      "<strong>Gmail</strong>: ieškoti jūsų el. laiškų, skaityti žinutes, gijas ir priedus, išsaugoti priedą Nessie, rašyti ir taisyti juodraščius, siųsti juos, kai patvirtinate, ir žymėti, archyvuoti, pažymėti kaip perskaitytą arba perkelti giją į šiukšlinę.",
+      "<strong>Google Calendar</strong>: išvardyti jūsų kalendorius, skaityti įvykius, matyti, kada esate užimti, kurti, keisti ir atšaukti įvykius bei atsakyti į kvietimus.",
+      "<strong>Google Meet</strong>: sukurti Meet nuorodą skambučiui arba kalendoriaus įvykiui. Žr. <calls>Skambučiai</calls>.",
+      "<strong>Kontaktai</strong>: rasti jūsų paminėtą vardą jūsų kontaktuose ir organizacijos kataloge, kad gautų el. pašto adresą.",
+      "<strong>Google Drive</strong>: ieškoti jūsų failų, matyti jų duomenis, skaityti jų tekstą ir išsaugoti failo kopiją Nessie. Drive niekas nekeičiama, nekeliama, nebendrinama ir neištrinama.",
+      "<strong>Google Docs</strong>: skaityti dokumentą, sukurti naują ir į jį įrašyti tekstą.",
+      "<strong>Google Sheets</strong>: skaityti langelius ir lapus, pridėti eilučių ir pakeisti reikšmes intervale.",
+      "<strong>Google Slides</strong>: skaityti pristatymo tekstą ir pranešėjo pastabas."
+    ],
+    "after": [
+      "Kai suteiktas leidimas <strong>Skaityti savo el. laiškus</strong>, galite patys skaityti savo Gmail Nessie: paspauskite <strong>Atidaryti paštą</strong> paskyros puslapyje."
+    ]
+  },
+  "approvals": {
+    "title": "Kas laukia jūsų patvirtinimo",
+    "items": [
+      "Laiško siuntimas visada laukia jūsų. Jokia nuostata to neišjungia.",
+      "Dokumento kūrimas, teksto įrašymas į jį, eilučių pridėjimas ir langelių pakeitimas kiekvienas laukia jūsų. Kortelėje rodomas tikslus tekstas arba langeliai, o patvirtinus įrašoma būtent tai.",
+      "Kalendoriaus įvykio su svečiais kūrimas, įvykio svečių sąrašo keitimas ir įvykio atšaukimas laukia jūsų.",
+      "Įvykis be svečių, įvykio pakeitimas, kuris nepaliečia svečių sąrašo, ir jūsų atsakymas į kvietimą nelaukia. Google vis tiek gali pranešti svečiams apie pakeitimą.",
+      "El. laiškų juodraščių rašymas ir tvarkymas, Meet nuorodos kūrimas ir failo išsaugojimas Nessie nelaukia."
+    ],
+    "after": [
+      "Kad agentas tvarkytų kalendoriaus pakeitimus už jus be klausimo, atidarykite savo paskyrą ir naudokite <strong>Kalendoriaus pagalba</strong> → <strong>Leiskite agentui tvarkyti kalendoriaus veiksmus…</strong>. Pasirinkite <strong>Veikti, kai paprašau, be patvirtinimo</strong> arba <strong>Spręsti pagal mano parašytą pastabą</strong> ir aprašykite, ką jis gali spręsti. Tai taikoma jūsų pateiktoms užklausoms, niekada tvarkaraščiams ar automatizavimui ir niekada el. laiškų siuntimui."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Suteikta",
+        "meaning": "Google tai leidžia, ir agentai gali tai naudoti."
+      },
+      {
+        "term": "Užblokuota čia",
+        "meaning": "Google tai leidžia, bet jūs tai išjungėte Nessie. Google negali atimti vieno leidimo, todėl, kad jį pašalintumėte Google, atjunkite paskyrą."
+      },
+      {
+        "term": "Atmesta Google",
+        "meaning": "Nessie to paprašė, bet jūs neleidote Google sutikimo ekrane. Pasirinkite <strong>Bandyti dar kartą</strong>."
+      },
+      {
+        "term": "Dar neprieinama",
+        "meaning": "Tas, kas administruoja jūsų Nessie, to neįjungė, todėl to negalima suteikti."
+      },
+      {
+        "term": "Reikia iš naujo patvirtinti",
+        "meaning": "Google nebepriima išsaugoto prisijungimo. Prisijunkite iš naujo."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Atkurkite prieigą arba keiskite Google paskyras",
+    "items": [
+      "Jei jūsų paskyroje rašoma <strong>Reikia iš naujo patvirtinti</strong>, ją atidarykite ir skiltyje <strong>Būsena ir duomenys</strong> pasirinkite <strong>Prisijungti prie Google iš naujo</strong>.",
+      "Leidimas, pažymėtas <strong>Užblokuota čia</strong>, po kito prisijungimo prie Google lieka užblokuotas. Pasirinkite <strong>Atblokuoti</strong>, kad agentai vėl galėtų juo naudotis.",
+      "Norėdami pridėti kitą paskyrą, atidarykite <strong>Jūsų nustatymai</strong> → <strong>Google</strong> ir pasirinkite <strong>Prijungti Google</strong>. Jei paskyrų daugiau nei viena, pasakykite agentui, kurį adresą naudoti, jei jis to paklaus.",
+      "Kad Nessie nebenaudotų paskyros, ją atidarykite ir skiltyje <strong>Būsena ir duomenys</strong> pasirinkite <strong>Atjungti</strong>. <strong>Ištrinti importuotus duomenis (Delete imported data)</strong> yra atskiras veiksmas, kuris pašalina tai, kas buvo importuota."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Agentai mato tik tai, ką gali atidaryti jūsų Google paskyra. Jie tai naudoja, kai paprašote, arba pagal tvarkaraštį, kurį patys nustatėte, o tai, ką jie perskaito, rodoma tik jums.",
+      "Ryšys priklauso jums komandoje, kurioje jį sukūrėte. Kitoje komandoje prisijunkite iš naujo.",
+      "Agentas skaito failus iki 20 MB kaip tekstą. Didesnis failas arba paveikslėlis parodo tik savo duomenis. Nessie išsaugota failo kopija gali būti iki 25 MB, taip pat ir išsaugotas el. laiško priedas.",
+      "Vienas skaičiuoklės pakeitimas ribojamas 500 eilučių, 2 000 langelių ir 20 000 ženklų. Vienas dokumento papildymas ribojamas 20 000 ženklų.",
+      "Agentai, dirbantys su užduotimi, negali naudotis jūsų Drive, Docs, Sheets ar Slides."
+    ]
+  }
+}

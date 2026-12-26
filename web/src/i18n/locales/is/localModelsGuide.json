@@ -30,7 +30,7 @@
     "items": [
       "<strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong> › <strong>Gervigreind á eigin tölvum fólks</strong>: hvort fólk megi yfirhöfuð nota gervigreind á eigin tölvum. Aðeins eigendur og stjórnendur fyrirtækisins.",
       "Á Mac og Windows skaltu opna Nessie Computer, velja teymið efst og opna síðan flipann <strong>AI</strong>. Finndu Claude Code og Codex undir <strong>On this computer</strong> og netþjónana undir <strong>Model servers</strong>.",
-      "Flipinn <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>, undir <strong>Tölvurnar þínar</strong>: þar velurðu það.",
+      "Flipinn <strong>Um</strong> hjá umboðsmanninum › <strong>Líkan</strong>, undir <strong>Tölvurnar þínar</strong>: hér velurðu það.",
       "<strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Veitandi gervigreindarinnsendinga</strong>: staðbundin líkön hverrar tölvu, með <strong>Gera hlé á staðbundnum líkönum</strong> og <strong>Aftengja staðbundin líkön</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Skráðu þig einu sinni inn í Codex eða Claude Code á tölvunni: keyrðu <code>codex</code> eða <code>claude</code> í flugstöð.",
       "Opnaðu Nessie Computer, veldu teymið og opnaðu <strong>Gervigreind</strong>. Undir <strong>Á þessari tölvu</strong> sýnir forritið reikninginn sem það er innskráð á, og rofinn þess er kveiktur.",
-      "Í Nessie opnarðu <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>. Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og nafn tölvunnar.",
-      "Lestu skýringuna undir reitnum — fyrirspurnir og svör fara til OpenAI eða Anthropic samkvæmt áskrift þinni — og vistaðu."
+      "Í Nessie opnarðu flipann <strong>Um</strong> hjá umboðsmanninum › <strong>Líkan</strong>. Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og heiti tölvunnar.",
+      "Lestu athugasemdina undir reitnum: fyrirspurnir þínar og svör fara til OpenAI eða Anthropic samkvæmt áskriftinni þinni. Valið vistast sjálfkrafa."
     ],
     "after": [
       "Nánari upplýsingar, þar með talið hvað á að gera þegar útskráð: <agents>Keyrðu hann á Codex eða Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Veldu það fyrir umboðsmann",
     "steps": [
-      "Opnaðu flipann <strong>Stillingar</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
+      "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
       "Opnaðu líkanareitinn. Undir <strong>Tölvurnar þínar</strong> velurðu líkanið; líkan frá þjóni sem þú bættir við er nefnt eftir þjóninum, til dæmis „Studio GPU · qwen3:8b“. Ef þú skrifar í reitinn leitarðu eftir hvoru heitinu sem er.",
-      "Vistaðu. Síða umboðsmannsins sýnir þá hvar hann keyrir."
+      "Valið vistast sjálfkrafa."
     ],
     "after": [
-      "Það er engin samþykkisbeiðni á tölvunni: að velja og vista er samþykkið, og aðeins eigandi tölvunnar getur gert það."
+      "Það er engin samþykkt á tölvunni: að velja líkanið er samþykktin, og aðeins eigandi tölvunnar getur gert það."
     ]
   },
   "check": {
     "title": "Athugaðu að það virki",
     "steps": [
       "Spurðu umboðsmanninn eitthvað stutt í samtali hans.",
-      "Athugaðu að hann svari, og að haus samtalsins eða síða hans nefni tölvuna sem hann keyrir á.",
+      "Athugaðu að það svari. Bentu á punktinn við hlið nafns umboðsmannsins í samtalinu: þar stendur <strong>Staðbundið líkan á netinu</strong>.",
       "Ef hann svarar ekki skaltu lesa skilaboðin undir líkanareitnum hans, <strong>Gervigreind sem keyrir á þessari tölvu</strong> á tölvunni í <strong>Stjórnun</strong> › <strong>Tölvur</strong>, og <strong>Veitandi gervigreindarinnsendinga</strong> í stillingunum þínum. Orðin eru útskýrð hér að neðan."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Teymisumboðsmaður sem keyrir á tölvunni þinni svarar liðsfélögum þínum aðeins á meðan þú deilir þeirri tölvu með öllu teyminu: <strong>Allir í</strong> teyminu þínu, í valmynd <strong>Aðgangur</strong> tölvunnar í tölvulistanum eða á flipanum <strong>Fólk</strong>. Liðsfélagar þínir sjá þá „Keyrir á“ tölvuna, deilda með teyminu þínu. Slökktu á deilingunni og næsta skilaboð þeirra bíða þín.",
       "Allir deila afkastagetu tölvunnar. Líkanaþjónn svarar einni beiðni í einu, nema eigandi hans hækki þá tölu. Claude Code eða Codex á tölvu svarar fjórum í einu og ChatGPT-áskrift tveimur. Beiðnir umfram það bíða í röð; enginn fer fyrst."
+    ]
+  },
+  "pause": {
+    "title": "Settu í bið, haltu áfram eða aftengdu",
+    "text": [
+      "Notaðu þetta þegar þú vilt nota líkön tölvunnar í eigin vinnu, eða þegar umboðsmenn eiga að hætta að nota þau."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Veitandi gervigreindarinnsendinga</strong> og finndu tölvuna undir <strong>Local Ollama</strong>. Líkön frá hinum líkanaþjónunum þínum eru líka skráð þar.",
+      "Ýttu á <strong>Gera hlé á staðbundnum líkönum</strong>. Nessie hættir að senda beiðnir á öll staðbundin líkön á tölvunni þar til þú heldur áfram.",
+      "Ýttu á <strong>Halda áfram með staðbundin líkön</strong> þegar tölvan er tilbúin að taka við beiðnum á ný."
+    ],
+    "items": [
+      "<strong>Aftengja staðbundin líkön</strong> biður þig um staðfestingu. Umboðsmenn hætta þá að nota staðbundin líkön tölvunnar, og tölvan helst tengd við Nessie með hinum heimildunum sínum. Röðin sýnir þá <strong>Afturkallað — tengdu hana aftur áður en umboðsmaður getur notað hana.</strong>",
+      "Undir <strong>Ítarlegt</strong> stillir <strong>Beiðnir í einu</strong> hversu margar beiðnir tölvan svarar samtímis, frá 1 til 16. Öll staðbundin líkön hennar deila þeirri tölu.",
+      "Sömu stýringar eru á síðu tölvunnar sjálfrar: <strong>Stjórnun</strong> › <strong>Computers</strong>, opnaðu tölvuna og síðan <strong>Slökkva eða kveikja</strong> undir <strong>Gervigreind sem keyrir á þessari tölvu</strong>. Claude Code og Codex eru með hlé- og aftengihnappa þar.",
+      "Í síma- og spjaldtölvuforritunum finnurðu þá undir <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong>.",
+      "ChatGPT áskriftir hafa sína eigin hnappa <strong>Gera hlé á ChatGPT</strong> og <strong>Aftengja ChatGPT frá Nessie</strong>.",
+      "Ef <strong>Halda áfram með staðbundin líkön</strong> er grátt og röðin segir <strong>Staðfestu á þessari tölvu að fyrri Ollama beiðnin sé hætt áður en staðbundin líkön eru ræst aftur.</strong>, gat Nessie ekki séð hvort fyrri beiðni lauk. Gakktu úr skugga um að hún sé hætt, til dæmis með því að loka Ollama og opna það aftur, keyrðu síðan þessa skipun á tölvunni og haltu áfram."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Veldu <strong>Bæta við ChatGPT-áskrift</strong>. Gefðu tengingunni nafn sem þú þekkir, til dæmis „ChatGPT OR Main“ eða „Vinnureikningur“.",
       "Veldu <strong>Sign in with ChatGPT</strong> og fylgdu staðfestingu sem uppsett útgáfa þín sýnir.",
       "Vafrinn þinn opnar innskráningu OpenAI. Veldu reikninginn með áskriftinni sem þú vilt nota og ljúktu við innskráninguna.",
-      "Farðu aftur í Nessie Computer. Þegar áskriftin sýnir <strong>Innskráð</strong>, opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Gervigreindaráskriftir</strong> í Nessie.",
+      "Farðu aftur í Nessie Computer. Þegar áskriftin sýnir <strong>Innskráð</strong>, opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Veitandi gervigreindarinnsendinga</strong> í Nessie.",
       "Finndu nefndu ChatGPT-tenginguna þína og veldu <strong>Líkan</strong> hennar. Listinn kemur af reikningnum sem er skráður inn á tölvunni þinni; Sol, Terra eða Luna birtast til dæmis aðeins ef reikningurinn býður þau."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Staðbundinn enskur raddinnsláttur",
     "text": [
       "Í innfædda Nessie-forritinu skaltu opna <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ef <strong>Local English dictation</strong> er tiltækt í tækinu þínu skaltu hlaða niður líkaninu og leyfa hljóðnemaaðgang þegar þú tekur upp í fyrsta sinn. Notaðu hljóðnemann í samtali til að lesa inn og farðu yfir textann áður en þú sendir.",
+      "Líkanið er 663 MB niðurhal og aðeins á ensku. Það þarf að minnsta kosti 2 GB af lausu plássi og 64 bita tæki með að minnsta kosti 8 GB minni. Á tæki sem uppfyllir þetta ekki segir forritið það og býður ekki niðurhalið.",
       "Á Mac- og Windows-smíðum með <strong>Nessie Dictation</strong> í avatarvalmyndinni skaltu velja það til að opna uppskriftargluggann. Á Mac geturðu einnig leitað undir <strong>Nessie</strong> › <strong>Tools</strong> að <strong>Dictation</strong>. Notaðu innfædda forritið til að setja upp staðbundna uppskrift úr vafranum.",
       "Greining keyrir á tækinu þínu. Niðurhal heldur áfram meðan forritið er opið og heldur áfram þegar þú opnar það aftur. Forritið athugar skrárnar áður en líkanið er gert tiltækt.",
       "Þegar staðbundinn upplestur er slökktur sendir líkan teymisins upptökuna til talþjónustu teymisins. Farðu yfir textann áður en þú sendir hann.",
-      "Í síma eða spjaldtölvu geturðu fjarlægt niðurhalaða líkanið á sömu síðu til að losa um pláss og hlaðið því niður aftur síðar."
+      "Á síma eða spjaldtölvu er <strong>Voice and audio</strong> með <strong>Opna diktun og sögu</strong>. Það opnar skjáinn <strong>Dictation</strong>, þar sem þú sækir líkanið og kveikir eða slekkur á diktun með <strong>Virkja diktun</strong>.",
+      "Á Mac og Windows velurðu <strong>Slökkva á staðbundinni diktun</strong> undir <strong>Voice and audio</strong> til að hætta að nota líkanið, og <strong>Kveikja á staðbundinni diktun</strong> til að fara aftur. Til að eyða niðurhölduðu líkani opnarðu <strong>Settings</strong> › <strong>Models</strong> í diktunarglugganum og ýtir á <strong>Fjarlægja</strong> við hliðina á því."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Ef uppsett Nessie-forrit býður upp á <strong>Keyboard setup</strong> í Dictation skaltu fyrst hlaða niður líkaninu og leyfa hljóðnemaaðgang í Nessie. Opnaðu <strong>Keyboard setup</strong> til að virkja lyklaborðið.",
       "Á Android skaltu virkja <strong>Nessie Dictation</strong> í lyklaborðsstillingum símans og velja það í textareit. Ýttu á <strong>Dictate</strong>, talaðu og ýttu síðan á <strong>Stop and insert</strong>. Ef þú sérð <strong>Allow microphone</strong> eða <strong>Set up dictation</strong> skaltu opna það til að ljúka uppsetningu í Nessie.",
       "Á iPhone skaltu bæta <strong>Nessie Dictation</strong> við undir <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> og kveikja á <strong>Allow Full Access</strong> fyrir uppskrift. Veldu það með hnappi hnattlíkansins í venjulegum textareit. Veldu <strong>Dictate in Nessie</strong>, taktu upp í Nessie og farðu síðan aftur og ýttu á uppskriftina innan tveggja mínútna til að setja hana inn."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Notaðu símann þinn sem lyklaborð fyrir tölvu",
+    "text": [
+      "Talaðu eða skrifaðu í símann þinn og orðin birtast í því forriti sem er virkt á tölvu. Android sími tengist um Bluetooth eins og lyklaborð. iPhone eða iPad sendir textann yfir staðarnetið þitt í diktunargluggann í Nessie á Mac eða Windows PC.",
+      "Opnaðu diktunarskjáinn í Nessie forritinu: <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong> › <strong>Voice and audio</strong> › <strong>Opna diktun og sögu</strong>. Ýttu síðan á <strong>Tölvulyklaborð</strong>.",
+      "Til að dikta <dictation>sækirðu enska líkanið</dictation> í símann fyrst. Þú getur skrifað án þess."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: tengdu um Bluetooth",
+    "text": [
+      "Þú þarft Android 9 eða nýrra og tölvu með Bluetooth. Þú setur ekkert upp á tölvunni."
+    ],
+    "steps": [
+      "Kveiktu á Bluetooth í símanum og á tölvunni.",
+      "Á skjánum <strong>Tölvulyklaborð</strong> ýtirðu á <strong>Ræsa lyklaborð</strong> og leyfir heimildirnar sem Android biður um.",
+      "Fyrir tölvu sem þú hefur ekki parað, ýtirðu á <strong>Gera sýnilegt í 2 mínútur</strong>, bætir símanum við í Bluetooth-stillingum tölvunnar og samþykkir pörunarbeiðnirnar.",
+      "Aftur í Nessie velurðu tölvuna þína af listanum.",
+      "Á tölvunni velurðu bandaríska lyklaborðsuppsetningu og slekkur á Caps Lock og innsláttaraðferðum. Kveiktu síðan á <strong>Ég valdi staðlaða bandaríska lyklaborðsuppsetningu, slökkti á Caps Lock og gerði innsláttaraðferðir óvirkar í þessari tölvu.</strong>",
+      "Smelltu á textareitinn á tölvunni.",
+      "Haltu stóra hnappnum inni til að tala, eða ýttu á hann til að byrja og aftur til að ljúka. Athugaðu og breyttu textanum í reitnum, og ýttu síðan á <strong>Skrifa á tölvu</strong>."
+    ],
+    "items": [
+      "Aðeins prentanleg tákn bandarísku uppsetningarinnar er hægt að skrifa. Ef textinn inniheldur áherslur, emoji, línuskil eða tabúlutöflur, er ekkert sent.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> og örvahnapparnir ýta á þessa takka á tölvunni.",
+      "Hafðu skjáinn opinn meðan þú skrifar. Nessie sér ekki reitinn á tölvunni, svo athugaðu hann áður en þú sendir eitthvað aftur."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone og iPad: skrifaðu yfir netið þitt",
+    "text": [
+      "Þú þarft Mac eða Windows PC með diktunarglugga Nessie, á sama Wi-Fi neti og síminn. Sjá <desktop>Nessie skjáborðsforritið</desktop>."
+    ],
+    "steps": [
+      "Opnaðu diktunargluggann á tölvunni og farðu í <strong>Settings</strong> › <strong>Phone</strong>. Kveiktu á <strong>Phone as keyboard</strong> og ýttu á <strong>Sýna pörunarkóða</strong>.",
+      "Á skjá símans <strong>Tölvulyklaborð</strong> ýtirðu á <strong>Skanna pörunarkóða</strong> og beinir myndavélinni að kóðanum.",
+      "Ef þú getur ekki skannað hann, ýtirðu á <strong>Slá inn kóðann handvirkt</strong> og velur tölvuna. Athugaðu að báðir skjáir sýni sama fingrafarið, skrifaðu 6 stafa kóðann og ýttu á <strong>Para</strong>.",
+      "Smelltu á textareitinn á tölvunni.",
+      "Haltu stóra hnappnum inni til að tala, eða ýttu á hann til að byrja og aftur til að ljúka. Textinn er skrifaður á tölvunni um leið og hann er þekktur. Þú getur líka skrifað í reitinn og ýtt á <strong>Skrifa á tölvu</strong>."
+    ],
+    "items": [
+      "Hver pörunarkóði virkar einu sinni, í tvær mínútur. Leyfðu aðgang að staðarneti í símanum þegar hann biður um það.",
+      "Á Mac leyfirðu forritinu undir <strong>Kerfisstillingar</strong> › <strong>Persónuvernd og öryggi</strong> › <strong>Aðgengi</strong>, annars getur það ekki skrifað.",
+      "Textinn fer í forritið sem er fremst á tölvunni, aldrei í Nessie sjálft. Hann fer í gegnum klippiborð tölvunnar, sem geymir hann síðan.",
+      "Talið þitt er breytt í texta í símanum og textinn fer beint í tölvuna yfir netið þitt.",
+      "Til að aftengja ýtirðu á <strong>Gleymdu tölvunni</strong> í símanum, eða <strong>Fjarlægja</strong> við hliðina á símanum undir <strong>Paraðir símar</strong> á tölvunni."
     ]
   },
   "dictationAppearance": "Í Windows og á Mac velurðu þema undir Stillingarnar þínar → Útlit → Litir. Glugginn fyrir raddinnslátt og upptökustikan uppfærast á meðan þau eru opin. Raddinnsláttur sem er opnaður úr Nessie á iOS eða Android notar einnig sama þema.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Notaðu <strong>History</strong> til að finna og afrita uppskrift. Til að breyta hversu lengi hún er geymd skaltu opna <strong>Settings</strong>. Á studdum Apple-smíðum sýnir ferilssíðan hvort texti sé samstilltur í gegnum iCloud. Eyðingar samstillast líka. Hljóð helst í tækinu.",
-      "Á Mac og Windows geta samhæfð staðbundin forrit notað uppskriftarþjónustuna. Í <strong>Voice and audio</strong> › <strong>Other apps</strong> skaltu slökkva á aðgangi eða búa til nýjan lykil."
+      "Á Mac og Windows geta samhæfð staðbundin forrit notað diktunarþjónustuna. Opnaðu <strong>Voice and audio</strong> og finndu <strong>Önnur forrit á þessari tölvu</strong>. Slökktu á <strong>Deila með öðrum forritum</strong> til að hætta að deila, eða veldu <strong>Búa til nýjan lykil</strong> til að loka fyrir forrit sem nota þann núverandi. <strong>Sýna aðgangslykil</strong> sýnir lykilinn."
     ],
     "text": [
       "Þegar þú sérð <strong>Enable in any app</strong> á Mac eða Windows geturðu sett upp uppskrift í forritinu við bendilinn þinn."

@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Pagina Calendar cu un calendar al echipei sub forma unui rând deasupra persoanelor, cu un eveniment, și același eveniment pe rândul unei persoane pe care o numește.",
       "caption": "Un calendar al echipei este un rând deasupra persoanelor. Evenimentele sale ocupă timp de la persoanele pe care le numesc."
+    },
+    "calendarMine": {
+      "alt": "Săptămâna unei persoane pe pagina Calendar: întâlniri, o tură cu deplasarea și timpul rezervat în orele fiecărei zile, cât din fiecare zi este liber și, alături, o listă de sarcini de planificat.",
+      "caption": "Tot ce vă ocupă timpul, cu sarcinile care mai au nevoie de timp."
+    },
+    "calendarShifts": {
+      "alt": "Partea Ture din pagina Calendar: un rând pentru fiecare persoană și o coloană pentru fiecare zi a săptămânii, cu ture care arată ora, locul și brigada, dintre care două sunt ciorne.",
+      "caption": "O săptămână de ture. Cele punctate sunt ciorne despre care nimeni nu a fost anunțat."
     }
   },
   "sections": {
@@ -48,7 +56,7 @@
       "title": "Unde o găsiți",
       "items": [
         "<strong>Admin</strong> în bara din stânga → <strong>Persoane</strong>.",
-        "<strong>Admin</strong> → <strong>Prezentare generală</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
+        "<strong>Admin</strong> → <strong>Persoane</strong> → <strong>Prezentare generală</strong>, la <strong>Persoane și organizație</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
       ],
       "after": [
         "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane."
@@ -134,6 +142,8 @@
       "items": [
         "<strong>Owner</strong> și <strong>Admin</strong> sunt roluri de management. Proprietarii și administratorii organizației pot administra organizația și, pentru facturarea găzduită, pot gestiona plățile acesteia. Un rol de management de echipă se aplică acelei echipe.",
         "<strong>Member</strong> este rolul obișnuit pentru cineva care lucrează în echipă. <strong>Viewer</strong>, acolo unde este oferit, oferă un acces mai limitat.",
+        "Proprietarii și administratorii organizației au aceleași permisiuni de administrare. Doar proprietarul poate să <handOver>transfere proprietatea</handOver>. Proprietarul nu poate fi eliminat, dezactivat sau trecut pe alt rol în mod obișnuit.",
+        "Un <strong>Guest</strong> este cineva din afara echipei, care lucrează doar în proiectele alese. Vedeți <guests>Invitați un oaspete</guests>.",
         "<strong>Echipele la nivel de organizație</strong> includ pe toți membrii organizației, inclusiv viitorii membri. Proprietarii și administratorii lor provin din organizație, așa că People nu are o listă separată de membri pentru acea echipă."
       ],
       "after": [
@@ -147,16 +157,51 @@
         "Pentru a-i restabili cuiva accesul, un proprietar sau administrator activează comutatorul, deschide persoana la <strong>Toți din organizație</strong> și apasă <strong>Reactivează în organizație</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planificați-vă ziua, săptămâna și luna",
+      "text": [
+        "<strong>Zilele dvs.</strong> din <strong>Calendar</strong> adună într-un singur loc tot ce vă ocupă timpul: întâlniri din Google sau Outlook, ture, deplasări, timpul pe care l-ați rezervat, zilele libere și sarcinile din ziua în care trebuie terminate. Fiecare zi arată cât din timpul dvs. de lucru mai este liber.",
+        "Ce adăugați aici ajunge în propriul dvs. calendar. Echipa vede atunci doar că sunteți ocupați, iar ce faceți exact vede doar în măsura aleasă la <strong>Configurare</strong>."
+      ],
+      "steps": [
+        "Deschideți <strong>Clienți</strong> și apăsați <strong>Zilele dvs.</strong> din secțiunea <strong>Calendare</strong>. Alegeți <strong>Zi</strong>, <strong>Săptămână</strong>, <strong>Lună</strong> sau <strong>Listă</strong>.",
+        "<strong>De planificat</strong> arată sarcinile dvs. fără timp rezervat pentru ele, cele întârziate primele. Trageți una pe o oră sau apăsați <strong>Planificați timp</strong>, și Nessie vă propune următoarea oră liberă.",
+        "Apăsați o oră goală ca să adăugați ceva: <strong>Timp rezervat</strong> pentru lucrul pe care vreți să-l terminați sau <strong>Eveniment</strong> pentru o programare. Trageți-l ca să-l mutați sau trageți de marginea de jos ca să-l faceți mai lung.",
+        "Apăsați orice ca să-l deschideți. Vedeți locul, persoanele, deplasarea și notițele, cu legături către proiectul, sarcina și clientul său."
+      ],
+      "after": [
+        "O tură pe care v-a dat-o cineva așteaptă sub <strong>Ture de confirmat</strong>. Apăsați <strong>Pot</strong> sau <strong>Nu pot</strong>. În ziua turei, deschideți-o și apăsați <strong>Start</strong> și <strong>Finalizare</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planificați ture, brigăzi și deplasări",
+      "text": [
+        "<strong>Ture</strong> sunt pentru munca ce trebuie să fie undeva la o oră stabilită: montatori, șoferi, îngrijitori, programul unui magazin. O tură spune cine merge, unde și când, pentru ce proiect, sarcină sau client, cu ce vehicul merge și cum ajunge acolo.",
+        "O tură salvată ca ciornă nu ocupă timpul nimănui și nimeni nu este anunțat. <strong>Publicați</strong> îi anunță pe cei din ea, iar apoi tura apare în zilele lor."
+      ],
+      "steps": [
+        "În <strong>Calendar</strong>, apăsați <strong>Configurare</strong> și adăugați <strong>Brigăzi</strong>, <strong>Locuri</strong> și <strong>Vehicule și săli</strong>. Merită făcut pentru ce folosiți în fiecare săptămână. Pentru restul, scrieți locul și alegeți persoanele pe măsură ce lucrați.",
+        "Apăsați <strong>Ture</strong>, apoi <strong>Tură nouă</strong>. Dați-i un titlu și o oră, alegeți brigada sau persoanele și scrieți unde este.",
+        "Adăugați ce mai are nevoie. <strong>Deplasare</strong> planifică drumul dus și întors. <strong>Vehicule, săli și echipamente</strong> păstrează o dubă pentru ea. <strong>Proiect, sarcină sau client</strong> o leagă de lucrare. <strong>Repetă</strong> o face să revină în fiecare săptămână sau în zile de lucru și zile libere.",
+        "Cât timp încă planificați, apăsați <strong>Salvați ca ciornă</strong>. Când săptămâna este gata, apăsați <strong>Publicați</strong> deasupra ei, iar toți sunt anunțați o singură dată.",
+        "Vedeți aceeași săptămână după <strong>Persoană</strong>, <strong>Brigadă</strong>, <strong>Proiect</strong>, <strong>Loc</strong> sau <strong>Vehicul sau sală</strong>. Trageți o tură pe altă zi sau pe alt rând ca s-o mutați. <strong>Copiați săptămâna aceasta</strong> planifică săptămânile următoare în același fel."
+      ],
+      "after": [
+        "Nessie semnalează ce merită privit: cineva are două ture deodată, este plecat sau în afara programului de lucru, o deplasare este prea scurtă, există prea puțin repaus, o dubă este rezervată de două ori sau sunt prea puțini oameni. Vă avertizează și nu vă oprește niciodată.",
+        "Cel care a planificat o tură este anunțat când cineva de pe ea nu poate veni. Dacă o tură mai are nevoie de oameni, oricine din echipă poate apăsa <strong>Preluați această tură</strong>.",
+        "Ce este planificat pentru un proiect, o sarcină sau un client apare și pe pagina lui, la <strong>Planificate</strong>."
+      ]
+    },
     "calendar": {
       "title": "Vedeți cine este liber și programați o întâlnire",
       "text": [
-        "<strong>Calendar</strong> arată timpul echipei dvs. pe o singură pagină: un rând pentru fiecare persoană, cu orele zilei una lângă alta. Un bloc colorat este timpul în care persoana respectivă este ocupată. Timpul hașurat este timpul în care este plecată sau nu lucrează. Un bloc verde din primul rând, <strong>Liber pentru toți</strong>, este timpul în care toți cei de pe ecran lucrează și sunt liberi.",
+        "<strong>Echipa</strong> din <strong>Calendar</strong> arată timpul echipei dvs. pe o singură pagină: un rând pentru fiecare persoană, cu orele zilei una lângă alta. Un bloc colorat este timpul în care persoana respectivă este ocupată. Timpul hașurat este timpul în care este plecată sau nu lucrează. Un bloc verde din primul rând, <strong>Liber pentru toți</strong>, este timpul în care toți cei de pe ecran lucrează și sunt liberi.",
         "Fiecare persoană alege ce vede echipa din calendarul ei: <strong>Titluri, locuri și invitați</strong>, <strong>Titluri și locuri</strong>, <strong>Doar ocupat</strong> sau <strong>Nimic</strong>. Nimeni nu poate schimba această alegere pentru altcineva, nici proprietarul sau administratorul. Programul de lucru și concediile se afișează mereu."
       ],
       "steps": [
-        "Deschideți <strong>Clienți</strong> și apăsați <strong>Prezentare generală</strong> din secțiunea <strong>Calendare</strong>. Sub <strong>Calendarul dvs.</strong>, apăsați <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>, ca să apară și timpul dvs. Contul dvs. apare apoi sub <strong>Calendare</strong>: apăsați-l ca să deschideți propria săptămână.",
-        "Alegeți <strong>Zi</strong> sau <strong>Săptămână</strong>. Apăsați <strong>Toți</strong> ca să alegeți persoanele afișate sau apăsați un nume ca să vedeți săptămâna acelei persoane.",
-        "Verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>. Programul de lucru este în fusul dvs. orar.",
+        "Deschideți <strong>Clienți</strong> și apăsați <strong>Echipa</strong> din secțiunea <strong>Calendare</strong>. Ca să vedeți și timpul dvs., apăsați <strong>Configurare</strong> și apoi <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>. Contul dvs. apare apoi sub <strong>Calendare</strong>: apăsați-l ca să deschideți propria săptămână.",
+        "Alegeți <strong>Zi</strong>, <strong>Săptămână</strong> sau <strong>Lună</strong>. Vederea lunară arată cât de ocupată este fiecare zi și cine lipsește. Apăsați pe o zi ca să vedeți orele ei. Apăsați <strong>Toți</strong> ca să alegeți persoanele afișate sau apăsați un nume ca să vedeți săptămâna acelei persoane.",
+        "Sub <strong>Configurare</strong>, verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>. Programul de lucru este în fusul dvs. orar.",
         "Alegeți cât durează întâlnirea, <strong>30 min</strong>, <strong>1 h</strong> sau <strong>2 h</strong>, apoi apăsați un bloc verde din <strong>Liber pentru toți</strong> sau apăsați <strong>Programați o întâlnire</strong>.",
         "Dați întâlnirii un titlu, verificați invitații și apăsați <strong>Creați și invitați</strong>. Întâlnirea se adaugă în calendarul dvs., iar calendarul dvs. trimite invitațiile."
       ],
@@ -169,13 +214,13 @@
       "title": "Țineți un calendar în Nessie",
       "text": [
         "Unele lucruri nu se află în niciun calendar Google sau Outlook: zilele de sărbătoare ale companiei, un program de gardă, o sală de ședințe, o lansare. Țineți-le într-un calendar din Nessie. Un <strong>Calendar al echipei</strong> este pentru toți din echipă, iar un <strong>Calendar al proiectului</strong> este pentru oamenii unui singur proiect.",
-        "Un eveniment ocupă timp doar de la persoanele pe care le numește. Bifați <strong>Toți din echipă</strong> pentru o zi de sărbătoare a companiei sau nu bifați pe nimeni pentru o dată care este doar un memento. Nu se trimite nimic nimănui."
+        "Un eveniment ocupă timp doar de la persoanele pe care le numește. Bifați <strong>Toți din echipă</strong> pentru o zi de sărbătoare a companiei sau nu numiți pe nimeni pentru o dată care este doar un memento. Nu se trimite nimic nimănui."
       ],
       "steps": [
-        "În <strong>Calendar</strong>, derulați până la <strong>Calendare păstrate în Nessie</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>.",
-        "Calendarul apare ca un rând deasupra persoanelor. Apăsați semnul plus de lângă numele lui ca să adăugați un eveniment. Apare și sub <strong>Calendare</strong> în meniu: apăsați-l acolo ca să vedeți doar acel calendar.",
-        "Dați evenimentului un titlu și o oră, bifați persoanele de la care ia timp și apăsați <strong>Salvați evenimentul</strong>. Bifați <strong>Sunt plecați în acest timp, de exemplu în concediu</strong> ca să-i arătați ca plecați.",
-        "Apăsați un eveniment ca să-l modificați sau să-l eliminați. Lângă numele unui calendar, <strong>Redenumiți</strong> îi dă un nume nou, iar <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale."
+        "În <strong>Calendar</strong>, apăsați <strong>Configurare</strong> și apoi <strong>Calendare</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>.",
+        "Pe fila <strong>Echipa</strong>, calendarul apare ca un rând deasupra persoanelor. Apăsați semnul plus de lângă numele lui ca să adăugați un eveniment. Apare și sub <strong>Calendare</strong> în meniu: apăsați-l acolo ca să vedeți doar acel calendar.",
+        "Dați evenimentului un titlu și o oră, bifați persoanele de la care ia timp și apăsați <strong>Publicați</strong>. Bifați <strong>Acești oameni sunt plecați</strong> pentru un concediu, ca să-i arătați ca plecați. Apăsați <strong>Repetă</strong> pentru ceva care revine în fiecare săptămână sau lună.",
+        "Apăsați un eveniment ca să-l deschideți, apoi <strong>Modificați</strong> sau <strong>Eliminați</strong>. Sub <strong>Configurare</strong>, <strong>Redenumiți</strong> îi dă un nume nou calendarului, <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale, iar <strong>Cine le poate modifica</strong> limitează calendarul echipei la câteva persoane."
       ],
       "after": [
         "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>."
@@ -334,8 +379,95 @@
     },
     "enterprise": {
       "title": "Folosește o adresă proprie pentru echipă",
+      "text": [
+        "Proprietarii și administratorii organizației pot indica un domeniu al lor către o singură echipă, pe un Nessie care autentifică persoanele cu UnlikeOtherAI. Vedeți <ownAddress>Folosiți propria adresă de echipă</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Probleme de autentificare",
+      "text": [
+        "Când Nessie vă deconectează sau nu vă lasă să intrați, mesajul spune de ce."
+      ],
+      "terms": [
+        {
+          "term": "Acest dispozitiv a fost deconectat",
+          "meaning": "Cineva a încheiat această sesiune, poate chiar dumneavoastră de pe alt dispozitiv. Autentificați-vă din nou. Vedeți <sessions>Deconectați un dispozitiv</sessions>."
+        },
+        {
+          "term": "Nu s-a putut confirma accesul dvs. la această echipă",
+          "meaning": "Serviciul de autentificare nu a putut confirma accesul dumneavoastră. Autentificați-vă din nou."
+        },
+        {
+          "term": "Accesul dumneavoastră la această organizație a fost oprit",
+          "meaning": "Cereți unuia dintre proprietarii sau administratorii ei să-l pornească din nou sau autentificați-vă cu un alt cont."
+        },
+        {
+          "term": "Nu mai sunteți membru al acestei organizații",
+          "meaning": "Serviciul dumneavoastră de autentificare nu vă mai trece ca membru. Cereți unui proprietar sau administrator al organizației."
+        },
+        {
+          "term": "Autentificarea a fost anulată, sau autentificarea a expirat",
+          "meaning": "Începeți din nou autentificarea."
+        },
+        {
+          "term": "Accesul la această echipă nu a fost acordat",
+          "meaning": "Cereți administratorului echipei."
+        },
+        {
+          "term": "Nu putem verifica acum accesul la echipă, sau serviciul de autentificare nu a răspuns",
+          "meaning": "Așteptați puțin și încercați din nou."
+        },
+        {
+          "term": "Această echipă cere o altă verificare a autentificării",
+          "meaning": "Autentificați-vă din nou pentru acea echipă."
+        },
+        {
+          "term": "Nu mai sunteți autentificat pe acest dispozitiv",
+          "meaning": "Adăugați din nou contul cu <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Dacă mesajul spune că aplicația nu poate finaliza autentificarea organizației dumneavoastră, deschideți linkul de autentificare al organizației într-un browser web."
+      ]
+    },
+    "approval": {
+      "title": "Invitații în așteptarea aprobării",
+      "text": [
+        "Unele organizații cer ca un administrator să aprobe o invitație. Atunci apare <strong>În așteptarea aprobării unui administrator al organizației.</strong> și nu poate fi retrimisă sau anulată din Nessie.",
+        "Aprobarea se dă la furnizorul dumneavoastră de autentificare, nu în Nessie. Pagina <strong>Prezentare generală</strong> arată câte invitații așteaptă aprobarea."
+      ]
+    },
+    "handOver": {
+      "title": "Transferați proprietatea",
+      "text": [
+        "Doar proprietarul poate face asta, și doar unei persoane active."
+      ],
       "steps": [
-        "În Admin → Enterprise, salvează domeniul, adaugă înregistrările DNS afișate și testează DNS. Adresa inițială a echipei funcționează în continuare."
+        "Deschideți <strong>Admin</strong> → <strong>Persoane</strong> → <strong>Toți din organizație</strong>.",
+        "Deschideți persoana care va deveni proprietar și apăsați <strong>Transferați proprietatea</strong>.",
+        "Citiți întrebarea și apăsați din nou <strong>Transferați proprietatea</strong>."
+      ],
+      "after": [
+        "Persoana devine proprietarul organizației. Dumneavoastră deveniți <strong>Admin</strong> și păstrați aceleași drepturi de administrare."
+      ]
+    },
+    "notConnected": {
+      "title": "O echipă care nu este conectată",
+      "text": [
+        "Dacă o echipă nu mai este legată de furnizorul dumneavoastră de autentificare, membrii ei nu pot fi listați și nu se poate deschide. Autentificarea din nou nu ajută.",
+        "Nu există în Nessie un buton pentru a o reconecta. Un administrator trebuie să recreeze echipa la furnizorul dumneavoastră de autentificare."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Gestionați accesul automat",
+      "items": [
+        "Opriți <strong>Adăugați persoane automat</strong> ca să puneți pe pauză toate domeniile deodată. Confirmați cu <strong>Pune pe pauză adăugarea persoanelor</strong>.",
+        "Un domeniu arată <strong>Așteaptă DNS</strong>, <strong>Verificat — încă nepornit</strong>, <strong>Activ</strong>, <strong>Pus pe pauză</strong> sau <strong>Eliberat</strong>. Furnizorii de e-mail personal nu pot fi folosiți, iar fiecare subdomeniu se verifică separat.",
+        "Dacă o înregistrare DNS nu mai funcționează, apăsați <strong>Emiteți o înregistrare nouă</strong>.",
+        "Apăsați <strong>Adăugați persoanele care sunt deja aici</strong> ca să adăugați persoanele potrivite care s-au alăturat mai devreme. Rularea arată câte au fost verificate, potrivite, adăugate, câte aveau deja acces sau au eșuat. <strong>Oprește adăugarea</strong> o încheie, iar <strong>Rulează din nou</strong> o repetă.",
+        "Dacă furnizorul dumneavoastră de autentificare nu mai acceptă administratorul care a configurat un domeniu, apăsați <strong>Autorizați din nou</strong>, apoi numele echipei.",
+        "<strong>Eliminați domeniul</strong> oprește regula. Persoanele își păstrează accesul, iar domeniul poate fi adăugat din nou.",
+        "Un administrator al unei echipe poate porni <strong>Adăugați în această echipă persoanele din acest domeniu</strong>."
       ]
     }
   }

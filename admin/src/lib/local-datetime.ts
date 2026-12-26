@@ -16,6 +16,23 @@ export const fromLocalInput = (value: string): string | null => {
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
+const nearestMidnight = (iso: string): string => {
+  const date = new Date(Date.parse(iso) + 12 * 3600_000)
+  date.setHours(0, 0, 0, 0)
+  return date.toISOString()
+}
+
+/**
+ * Whole days are kept as their author's: from their midnight to a later one.
+ * Somebody in another zone reads them as the same days of their own, so a
+ * holiday from Monday to Tuesday says so in Prague and in London.
+ */
+export const ownDays = <T extends { start: string; end: string }>(days: T): T => {
+  const start = nearestMidnight(days.start)
+  const end = nearestMidnight(days.end)
+  return start < end ? { ...days, start, end } : days
+}
+
 export const localMorning = (now: number, days: number): string => {
   const date = new Date(now)
   date.setDate(date.getDate() + days)

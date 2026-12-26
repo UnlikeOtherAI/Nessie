@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "En kontaktformular lader folk skrive til dit team fra din hjemmeside, en app eller et link. Hver besked gemmes i Nessie, afsenderen tilføjes til dit CRM og til formularens egen liste, og en teampostkasse kan få besked om den."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformularer</strong> lister teamets formularer med <strong>Ny kontaktformular</strong> øverst.",
+      "Hver formular har tre faner: <strong>Formular</strong>, <strong>Føj til din side</strong> og <strong>Beskeder</strong>.",
+      "En formular, der er aktiv på en hjemmeside, står også under <strong>Kanaler</strong>, så længe <strong>Vis under Kanaler</strong> er slået til."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Alle i teamet kan oprette og ændre teamets formularer.",
+      "For at få besked om beskeder på mail og for at sende markedsføringsbekræftelsen, forbind en teampostkasse. Se <email>Virksomhedsmailadresser</email>.",
+      "For at afsendere bliver tilføjet til dit CRM, skal dit team have sit CRM. Uden det gemmes beskeden stadig. Se <crm>Kontakter og CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Byg en formular",
+    "steps": [
+      "Tryk på <strong>Ny kontaktformular</strong>.",
+      "Giv den et <strong>Navn</strong> for dit team, vælg <strong>Personer tilmelder sig</strong> (sin egen nye liste eller en anden kontaktformulars liste) og <strong>Sprog</strong>, og tryk derefter på <strong>Opret formular</strong>.",
+      "På fanen <strong>Formular</strong> skriver du, hvad formularen siger: titlen, linjen under titlen, knappen og ordene, der vises efter afsendelse. En tom indstilling bruger ordene vist med grå.",
+      "Angiv <strong>Felter</strong>. Vælg <strong>Tilføj et felt…</strong>, giv hvert felt en <strong>Etiket</strong> og en <strong>Type</strong>, markér det som <strong>Påkrævet</strong>, hvis det skal besvares, og flyt felter op eller ned.",
+      "Under <strong>Send besked til denne postkasse</strong> vælger du, hvem der får en mail for hver besked, eller lader <strong>Ingen får en mail</strong> stå.",
+      "Under <strong>Brugerne lander på</strong> vælger du Nessies takkeside eller en side på din hjemmeside. Det gælder, når din side sender formularen direkte.",
+      "Kontrollér <strong>Forhåndsvisning</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Vælg felterne",
+    "text": [
+      "Disse er felttyperne:"
+    ],
+    "items": [
+      "<strong>Mail</strong>, afsenderens mailadresse.",
+      "<strong>Tekst</strong> og <strong>Besked</strong>, en enkelt linje eller en længere note.",
+      "<strong>Telefon</strong>.",
+      "<strong>Rullemenu</strong> og <strong>Radioknapper</strong>, ét valg fra dine muligheder. Skriv én mulighed pr. linje.",
+      "<strong>Afkrydsningsfelt</strong> og <strong>Flere afkrydsningsfelter</strong>.",
+      "<strong>Afkrydsningsfelt for markedsføring</strong>, som beder om samtykke til at sende markedsføring."
+    ],
+    "after": [
+      "<strong>Gemmes i</strong> angiver det CRM-felt, et svar skrives til. Et felt kan også være <strong>Gemmes kun med beskeden</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Bed om samtykke til markedsføring",
+    "text": [
+      "Afkrydsningsfeltet for markedsføring er aldrig påkrævet. At skrive til dig er ikke en accept af markedsføring, så en formular fylder kun lister, der kræver samtykke.",
+      "Den, der sætter flueben i feltet, får en bekræftelsesmail. Kampagner til listen når dem først, når de trykker på dens link. Trykker de ikke på det inden for 30 dage, viser beskeden <strong>Aldrig bekræftet</strong>."
+    ]
+  },
+  "install": {
+    "title": "Føj formularen til din hjemmeside",
+    "steps": [
+      "Åbn formularen, og vælg <strong>Føj til din side</strong>.",
+      "Under <strong>Indlejringskode</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, hvor formularen skal vises.",
+      "Eller del <strong>Link til formularen</strong>, som åbner formularen på en egen side. Det passer til en app, en besked eller en QR-kode.",
+      "Udfører en udvikler eller en kodningsassistent arbejdet, trykker du på <strong>Kopiér briefen</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Hvad den besøgende ser",
+    "text": [
+      "Den besøgende udfylder dine felter og trykker på din knap. Formularen viser derefter dine ord efter afsendelse i stedet for felterne. En simpel formular, der sendes fra din egen side, sender dem til Nessies takkeside eller den side, du valgte.",
+      "Er et påkrævet felt tomt, eller mailadressen ikke gyldig, siger formularen det. Kommer der for mange beskeder fra én adresse, beder den dem prøve igen senere.",
+      "For at stoppe bots har hver formular et skjult felt som fælde, en kontrol browseren udfører af sig selv, og grænser for, hvor ofte ét sted kan sende."
+    ]
+  },
+  "messages": {
+    "title": "Læs beskederne",
+    "steps": [
+      "Åbn formularen, og vælg <strong>Beskeder</strong>.",
+      "Søg, eller brug <strong>Vis</strong> til at liste <strong>Alle</strong>, <strong>Ulæste</strong> eller <strong>Har bedt om markedsføring</strong>.",
+      "Tryk på en besked. Derfra kan du <strong>Svar på mail</strong>, <strong>Åbn post</strong> i CRM'et eller <strong>Slet besked</strong>."
+    ],
+    "after": [
+      "Sletter du en besked, fjernes den for alle. CRM-posten og dens plads på listen bliver.",
+      "Mailen til din teampostkasse lister hvert svar, og et svar på den skrives til personen."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Modtager beskeder",
+        "meaning": "Formularen virker."
+      },
+      {
+        "term": "Modtager ikke beskeder",
+        "meaning": "Formularens liste blev slettet. Vælg en anden liste på fanen <strong>Formular</strong>."
+      },
+      {
+        "term": "Bekræftelse sendt",
+        "meaning": "Personen har sat flueben i markedsføringsfeltet og har endnu ikke bekræftet."
+      },
+      {
+        "term": "Markedsføring bekræftet",
+        "meaning": "Personen bekræftede via mail."
+      },
+      {
+        "term": "Aldrig bekræftet",
+        "meaning": "Bekræftelsen blev ikke trykket i tide."
+      },
+      {
+        "term": "Engangsadresse",
+        "meaning": "Adressen kommer fra en midlertidig mailtjeneste."
+      },
+      {
+        "term": "Sendt usædvanligt hurtigt",
+        "meaning": "Formularen blev udfyldt hurtigere, end en person normalt gør."
+      },
+      {
+        "term": "Sendt mange gange",
+        "meaning": "Den samme adresse har skrevet til teamets kontaktformularer før inden for det sidste døgn."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Et team kan have op til 50 kontaktformularer.",
+      "Et svar på én linje kan være op til 500 tegn, og en besked op til 5.000.",
+      "Beskeder slettes efter et år. CRM-posterne bliver.",
+      "Sletter du en formular, stopper den på din hjemmeside og på sit link, og dens beskeder slettes. Personer, der allerede står på dens liste, bliver der.",
+      "For i stedet at indsamle tilmeldinger til nyhedsbreve, brug en tilmeldingsformular. Se <newsletters>Nyhedsbreve</newsletters>."
+    ]
+  }
+}

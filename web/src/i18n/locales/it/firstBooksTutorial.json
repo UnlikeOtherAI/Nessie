@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Terrai un piccolo libro di cassa per la caffetteria Juniper Corner: un conto bancario, £240,00 in entrata, £86,40 in uscita con la sua ricevuta, e un estratto conto bancario abbinato e chiuso. Alla fine il saldo contabile e il saldo bancario coincideranno a £653,60.",
+      "Sono registrazioni reali nei libri del tuo team. Per esercitarti, usa un team dedicato alle prove."
+    ],
+    "items": [
+      "Un team che ha Finanze. Finanze è in prova con un numero limitato di team.",
+      "Il ruolo <strong>Contabile</strong>. Vedi <access>chi può usare i libri</access>.",
+      "Un file della ricevuta per l’acquisto da £86,40: PDF, JPEG o PNG, fino a 10 MiB. Per esercitarti va bene qualsiasi immagine chiara.",
+      "Se il team ha già un libro di cassa, usa solo il nuovo conto e non toccare gli altri."
+    ]
+  },
+  "record": {
+    "title": "1. Aggiungi un conto e registra due movimenti",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Account</strong>. Se compaiono i termini Finanze, leggili, spunta le quattro dichiarazioni e scegli <strong>Accetta e continua</strong>. Scegli <strong>Aggiungi conto</strong>, inserisci <strong>Conto corrente</strong> come <strong>Nome</strong>, scegli <strong>GBP</strong> come <strong>Valuta</strong>, lascia la <strong>Data</strong> di oggi, inserisci <strong>500.00</strong> come <strong>Saldo iniziale</strong> e scegli <strong>Aggiungi conto</strong>. Il conto compare con il suo saldo.",
+      "Apri <strong>Finanze</strong> › <strong>Transazioni</strong> e scegli <strong>Registra movimento</strong>. Scegli <strong>Conto corrente</strong> sotto <strong>Account</strong>, lascia la <strong>Data</strong> di oggi, inserisci <strong>Ordine catering</strong> come <strong>Descrizione</strong> e <strong>240.00</strong> come <strong>Importo</strong>, poi scegli <strong>Registra movimento</strong>. Nessie indica che è salvato nel libro di cassa del team.",
+      "Registra un secondo movimento nello stesso modo: <strong>Chicchi di caffè</strong>, importo <strong>-86.40</strong>. Il segno meno lo rende denaro in uscita."
+    ],
+    "after": [
+      "Il conto ora contiene £653,60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Allega la ricevuta",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong> e scegli <strong>Aggiungi giustificativo</strong>. Scegli <strong>Scegli file</strong> sotto <strong>File originale</strong> e seleziona la tua ricevuta. Inserisci <strong>Chicchi di caffè</strong> come <strong>Descrizione</strong>, oggi come <strong>Data</strong>, <strong>GBP</strong> e <strong>86.40</strong>, poi scegli <strong>Aggiungi giustificativo</strong>. La ricevuta viene archiviata come <strong>Da registrare</strong>.",
+      "Apri la ricevuta, scegli <strong>Cerca una spesa registrata</strong>, seleziona la voce <strong>Chicchi di caffè</strong> e scegli <strong>Collega ricevuta</strong>. La ricevuta passa a <strong>Registrato</strong>. Nessun saldo cambia."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importa l’estratto conto bancario",
+    "text": [
+      "Normalmente scarichi questo file dalla tua banca. Per l’esercitazione, usa le due righe qui sotto e sostituisci <code>YYYY-MM-DD</code> con la data di oggi."
+    ],
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> e scegli <strong>Importa estratto conto</strong>. Scegli <strong>Conto corrente</strong>, inserisci oggi come <strong>Data di chiusura dell’estratto conto</strong> e <strong>653.60</strong> come <strong>Saldo finale della banca</strong>. Scegli <strong>Incolla testo CSV</strong>, incolla le righe in <strong>Testo CSV</strong> e scegli <strong>Verifica importazione</strong>. Entrambe le righe sono contrassegnate come <strong>Nuova riga</strong>. Scegli <strong>Importa estratto conto</strong>. Si apre l’estratto conto."
+    ]
+  },
+  "close": {
+    "title": "4. Abbina le righe e chiudi l’estratto conto",
+    "steps": [
+      "Sull’estratto conto, scegli <strong>Verifica righe da riconciliare</strong>. Apri la riga <strong>Ordine catering</strong>, seleziona la registrazione sotto <strong>Movimenti compatibili</strong> e scegli <strong>Abbina movimento</strong>. La riga ora è abbinata.",
+      "Torna indietro e fai lo stesso per <strong>Chicchi di caffè</strong>. <strong>Righe da riconciliare</strong> è vuoto.",
+      "Apri la scheda <strong>Estratti conto</strong> e seleziona l’estratto conto. La <strong>Differenza</strong> è zero. Scegli <strong>Chiudi estratto conto</strong> e conferma. L’estratto conto passa da <strong>Aperto</strong> a <strong>Chiuso</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifica che abbia funzionato",
+    "text": [
+      "L’estratto conto indica <strong>Chiuso</strong>, il suo <strong>Saldo contabile</strong> è £653,60 e la <strong>Differenza</strong> è zero."
+    ],
+    "items": [
+      "Se <strong>Verifica importazione</strong> segnala una riga, controlla che ogni data sia quella di oggi, scritta come anno, mese, giorno con trattini, e che gli importi usino il punto decimale. Vedi <statements>importare un estratto conto</statements>.",
+      "Se manca <strong>Chiudi estratto conto</strong>, qualcosa fino alla data finale è ancora non abbinato oppure la differenza non è zero. Ogni movimento registrato su questo conto fino a quella data deve avere anche la sua riga nell’estratto conto. Vedi <closing>chiudere un estratto conto</closing>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<categories>Classifica e marca i movimenti</categories>.",
+      "<receipts>Archivia una ricevuta e registra la spesa da essa</receipts>, quando il denaro non è ancora stato inserito.",
+      "<schedules>Pianifica una registrazione ricorrente</schedules>, oppure <reopen>riapri un estratto conto</reopen> per correggerlo.",
+      "<invoiceTutorial>Invia la tua prima fattura e registra il suo pagamento</invoiceTutorial>."
+    ]
+  }
+}

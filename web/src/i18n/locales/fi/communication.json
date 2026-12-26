@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanavat.</strong> Avoimia kanavia, joihin kuka tahansa tiimissä voi liittyä, ja suojattuja kanavia, jotka vain niiden jäsenet voivat avata.",
       "<strong>Ketjut.</strong> Vastaukset ovat sen viestin alla, johon ne vastaavat, omalla lukemattomien laskurillaan, jotta päächat pysyy luettavana.",
-      "<strong>Yksityisviestit.</strong> Kirjoita yhdelle henkilölle tai pienelle ryhmälle ja muuta keskustelu ryhmäksi, kun joku muu tarvitsee mukaan.",
+      "<strong>Yksityisviestit.</strong> Kirjoita yhdelle ihmiselle tai pienelle ryhmälle. Jos haluat tuoda mukaan lisää ihmisiä, aloita kanava.",
       "<strong>Maininnat ja ilmoitukset.</strong> Mainitse henkilö tai agentti. Lukemattomien laskurit ja kello näyttävät, mikä odottaa, ja maininta tavoittaa tietokoneesi tai puhelimesi ilmoituksena.",
       "<strong>Tiedostot.</strong> Pudota tiedosto viestiin. Jokainen keskustelu pitää tiedostonsa yhdellä välilehdellä, ja yksi painallus tallentaa tiedoston Dokumentteihin.",
       "<strong>Reaktiot, muokkaus ja haku.</strong> Reagoi emojilla, muokkaa tai poista kirjoittamasi ja hae kanavan viesteistä.",
-      "<strong>Puhelut.</strong> Aloita puhelu keskustelusta, ja se soi niiden laitteissa, jotka ovat siinä mukana. Itse puhelu pyörii tiimisi käyttämässä kokouspalvelussa, kuten Google Meetissä tai Jitsissä.",
+      "<strong>Puhelut.</strong> Aloita puhelu keskustelusta, ja se soittaa keskustelun ihmisille. Itse puhelu käy tiimisi käyttämässä kokouspalvelussa, kuten Google Meetissä, Jitsissä tai Microsoft Teamsissa.",
       "<strong>Webhookit.</strong> Muut järjestelmäsi voivat julkaista kanavalle: koontiversio valmistui, tilaus saapui."
     ]
   },

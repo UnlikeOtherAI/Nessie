@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "X’se tagħmel",
+    "text": [
+      "Int se taħdem mudell żgħir fuq il-Mac jew il-PC Windows tiegħek b’Ollama, tagħżlu għal aġent privat wieħed, u tiċċekkja li l-kompjuter tiegħek kiteb it-tweġiba. Nessie xorta tibgħat it-talba, u għalhekk dak li l-aġent jeħtieġ jaqra għaliha jivvjaġġa lejn il-kompjuter tiegħek."
+    ],
+    "items": [
+      "Kompjuter diġà konness mat-tim tiegħek b’Nessie Computer, mixgħul. Ara <firstComputer>Konnetti Nessie Computer</firstComputer>.",
+      "Spazju bla użu u memorja biżżejjed għall-mudell. L-eżempju, <code>qwen3:8b</code>, huwa tniżżil ta’ madwar 5 GB.",
+      "Aġent privat tiegħek stess. Dan it-tutorjal isejjaħlu <strong>Għajnuna tal-kafè</strong>. Biex toħloq wieħed, ara <firstAgent>Oħloq l-ewwel aġent tiegħek</firstAgent>.",
+      "L-IA fuq il-kompjuters ta’ persuni tkun permessa fl-organizzazzjoni tiegħek. Sid jew amministratur tal-organizzazzjoni jixgħelha darba: ara <allow>Ħalli l-IA fuq il-kompjuters ta’ persuni</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Oħroġ il-mudell għaddej",
+    "steps": [
+      "Fuq il-kompjuter konness tiegħek, installa Ollama mill-<ollama>paġna tat-tniżżil ta’ Ollama</ollama> u iftaħha. Ollama mbagħad taħdem fl-isfond.",
+      "Iftaħ Terminal fuq Mac jew PowerShell fuq Windows, ikteb <code>ollama pull qwen3:8b</code> u agħfas Enter. Il-mudell jitniżżel, u l-kmand jgħid li rnexxa meta jispiċċa."
+    ]
+  },
+  "offer": {
+    "title": "2. Iċċekkja li Nessie Computer tarah",
+    "steps": [
+      "Iftaħ Nessie Computer, agħżel it-tim tiegħek fil-quċċata u iftaħ it-tab <strong>AI</strong>.",
+      "Taħt <strong>Servers tal-mudelli</strong>, fittex <strong>Ollama</strong>. Juri <strong>Online</strong>, l-indirizz fuq dan il-kompjuter u <code>qwen3:8b</code>. Ma tridx iddaħħalha int: Nessie Computer isibha fuq il-port normali tagħha."
+    ],
+    "after": [
+      "Jekk il-mudell ma jidhirx, agħfas <strong>Iċċekkja l-konnessjonijiet</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Agħżlu għal aġent wieħed",
+    "steps": [
+      "F’Nessie, iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Tiegħi</strong> u agħżel <strong>Għajnuna tal-kafè</strong>. Il-paġna tal-aġent tinfetaħ fuq it-tab <strong>Dwar</strong> tagħha.",
+      "Taħt <strong>Mudell</strong>, iftaħ il-kamp tal-mudell u ikteb <code>qwen3</code>. Il-mudell jidher taħt <strong>Il-kompjuters tiegħek</strong>.",
+      "Agħżlu. L-għażla tinħażen minnufih, u jinbidel dan l-aġent biss."
+    ]
+  },
+  "talk": {
+    "title": "4. Kellem lill-aġent",
+    "steps": [
+      "Agħfas <strong>Iftaħ konversazzjoni</strong> fuq il-paġna tal-aġent. Pallina ħadra ħdejn isem l-aġent fil-quċċata tgħid <strong>Mudell lokali online</strong> meta tgħaddi fuqha bil-mouse.",
+      "Ikteb “Ikteb linja qasira għal-lavanja tal-lbiċ tal-lum, £3 il-biċċa.” u ibgħatha. L-aġent iwieġeb. L-ewwel tweġiba tista’ tieħu aktar ħin filwaqt li l-mudell jitgħabba."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Immedjatament wara t-tweġiba, ikteb <code>ollama ps</code> fl-istess tieqa tat-terminal. Telenka <code>qwen3:8b</code> bħala mgħobbi, għax il-kompjuter tiegħek għadu kif tħaddmu. Aġent imwaħħal fuq mudell fuq il-kompjuter tiegħek qatt ma jaqa’ għal mudell tal-cloud, u għalhekk it-tweġiba ġiet minn hemm."
+    ],
+    "items": [
+      "Il-mudell mhuwiex taħt <strong>Il-kompjuters tiegħek</strong>. Iċċekkja li l-kompjuter huwa mixgħul b’Nessie Computer u Ollama miftuħa, u li l-IA fuq il-kompjuters ta’ persuni hija permessa. Imbagħad agħfas <strong>Iċċekkja l-konnessjonijiet</strong> fit-tab <strong>AI</strong> u erġa’ ittella’ l-paġna tal-aġent.",
+      "Ma tasal ebda tweġiba u l-pallina ħdejn isem l-aġent issir ħamra, b’<strong>Mudell lokali offline</strong> meta tgħaddi fuqha bil-mouse. Iftaħ Ollama u Nessie Computer fuq dak il-kompjuter, u ara <words>X’tfisser il-kliem</words>."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<share>Ħalli t-tim tiegħek juża l-mudell</share>.",
+      "<server>Konnetti server ieħor tal-mudelli</server>.",
+      "<models>Qabbel il-mudelli u ara l-ispiża</models>."
+    ]
+  }
+}

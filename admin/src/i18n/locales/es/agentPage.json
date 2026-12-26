@@ -7,6 +7,7 @@
     "inProject": "en el proyecto",
     "inProjects": "en los proyectos",
     "modelUnavailable": "Su modelo ya no está disponible, por lo que no puede iniciar nuevos trabajos.",
+    "modelFailing": "Su modelo de IA no responde, por lo que su trabajo falla. Seguirá por su cuenta cuando el modelo vuelva a funcionar.",
     "needsAttention": "necesita atencion",
     "noChannels": "No en ningún canal que puedas ver todavía. Agréguelo a un canal de los miembros de ese canal.",
     "oneScheduleStopped": "Un activador ha dejado de ejecutarse.",

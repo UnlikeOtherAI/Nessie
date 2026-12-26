@@ -253,6 +253,8 @@ extension ChatAlertsView {
       return reason.isEmpty
         ? String(format: L("Something to know about a conversation of %@"), actor)
         : String(format: L("Something to know about %@: %@"), actor, reason)
+    case "calendar_shift":
+      return CalendarAlert.sentence(alert["calendarShift"], actor: actor)
     case "safeguarding_case":
       return L("A safeguarding case is waiting for review")
     case "sms_application_decision":
@@ -400,6 +402,11 @@ extension ChatAlertsView {
         return String(format: L("%@ no longer lets Nessie read the calendar of %@. Allow the calendar again."), provider, account)
       }
       return String(format: L("Your %@ account %@ stopped working. Sign in again to reconnect it."), provider, account)
+    case "agent_model_health":
+      let agent = alert["actorDisplayName"].text
+      return agent.isEmpty
+        ? L("One of your agents can’t work: its AI model isn’t answering")
+        : String(format: L("%@ can’t work: its AI model isn’t answering"), agent)
     case "executor_session":
       let s = alert["executorSession"]
       guard s != .null else { return L("A coding session needs your attention") }

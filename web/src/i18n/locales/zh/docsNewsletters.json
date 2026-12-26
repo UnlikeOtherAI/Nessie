@@ -21,7 +21,7 @@
       "一个用于发送的团队邮箱，需在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接。回复会返回到该邮箱。",
       "所选团队中的联系人列表。请参阅 <lists>Contacts and the CRM</lists>。安排活动前，确认你可以读取收件人并从该邮箱发送邮件。",
       "在<strong>新闻简报</strong> › <strong>设置</strong> › <strong>发送</strong>下填写你的邮寄地址。它会印在每封电子邮件的页脚中。",
-      "你也可以直接通过简报设置管理发件人地址。",
+      "你也可以在<strong>新闻简报</strong> › <strong>设置</strong>下的<strong>发送中</strong>里管理发件地址。",
       "如果没有可用的发件人，请从草稿或注册表单连接邮箱。"
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "前往<strong>客户</strong> › <strong>新闻简报</strong> › <strong>营销活动</strong>，然后按下<strong>新建营销活动</strong>。",
       "为其填写便于团队识别的<strong>名称</strong>，选择<strong>发送给</strong>的对象，并在<strong>从以下开始</strong>下选择设计、版式、你的模板之一或过去的营销活动。按下<strong>创建营销活动</strong>。",
-      "营销活动页面会在<strong>发送前检查</strong>下列出仍需完成的事项。选择<strong>发件人</strong>地址，并填写<strong>主题</strong>和<strong>预览文字</strong>。",
+      "活动页面会在<strong>发送前检查</strong>下列出仍需完成的内容。选择<strong>发件人</strong>地址，在旁边填写发件人<strong>名称</strong>，并撰写<strong>Subject</strong>和<strong>Preview text</strong>。在填写名称之前，<strong>发送…</strong>保持不可用。",
       "按下<strong>撰写邮件</strong>。编辑器随即打开。",
       "从左侧添加模块，并在<strong>邮件样式</strong>下设置字体和颜色。编辑内容会自动保存。按下<strong>完成</strong>即可返回。",
       "按下<strong>将测试邮件发送到我的收件箱</strong>，并以收件人的视角阅读它。",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "用联系表单接收消息",
-    "steps": [
-      "前往<strong>联系人</strong> › <strong>联系表单</strong>，然后按下<strong>新建联系表单</strong>。",
-      "选择人们加入的列表以及<strong>语言</strong>，然后按下<strong>创建表单</strong>。",
-      "在<strong>表单</strong>选项卡上设置<strong>字段</strong>——电子邮箱、姓名、电话、消息、选项、复选框——并在<strong>通知此邮箱</strong>下，选择每条消息应向谁发送邮件。",
-      "从<strong>添加到你的网站</strong>中复制代码，或分享链接。"
-    ],
-    "after": [
-      "每条消息都会保存在<strong>消息</strong>选项卡中，该人会被匹配到你 CRM 中的某条记录，或作为新记录添加。营销复选框绝不会是必填项。勾选它的人会收到确认邮件，营销活动只会在其确认之后才会发送给他们。"
+    "text": [
+      "联系表单可放在你的网站上，也可作为链接使用。每条消息都会保留，其发件人会添加到你的 CRM 和该表单的列表中，并且可以通知团队邮箱。表单位于<strong>客户</strong> › <strong>联系人</strong> › <strong>联系表单</strong>下。<contactForms>联系表单</contactForms>说明如何创建表单、将其添加到网站以及阅读其消息。"
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "团队中的任何人都可以撰写并发送给团队的列表，只要使用他们获准发送的邮箱。",
       "你的图片来自“文档”中的一个文件夹，你在<strong>设置</strong> › <strong>图片</strong>中选择该文件夹。Nessie 的素材图片无需文件夹。",
       "按钮、链接、页脚以及彩色色带或卡片上的文字，会采用与其背景可以清楚区分的颜色，除非你自己选择了颜色。",
-      "若要阻止机器人提交你的表单，请在<strong>设置</strong> › <strong>垃圾信息防护</strong>下添加 Cloudflare Turnstile 或 hCaptcha。"
+      "若要为表单添加你自己服务商的机器人验证，请参见<strong>设置</strong>下的<strong>垃圾信息防护</strong>。"
+    ]
+  },
+  "settings": {
+    "title": "设置新闻简报选项",
+    "text": [
+      "打开<strong>客户</strong> › <strong>新闻简报</strong> › <strong>设置</strong>。这些设置适用于所选团队。新订阅者提醒由你自行选择。"
+    ],
+    "items": [
+      "<strong>发送中</strong>：在<strong>发件地址</strong>下，查看你可以发送的团队邮箱，或连接一个邮箱。填写你的<strong>邮寄地址</strong>。依照法律要求，它会印在每封电子邮件的页脚中。",
+      "<strong>图片</strong>：按<strong>选择文件夹</strong>，在文档中选择一个文件夹，然后按<strong>使用此文件夹</strong>。从编辑器上传的内容也会存放在那里。",
+      "<strong>垃圾信息防护</strong>：表单已内置防护。若要添加 Cloudflare Turnstile 或 hCaptcha，请选择<strong>Challenge provider</strong>，从你自己的账户中输入<strong>Site key</strong>和<strong>密钥名称</strong>，然后按<strong>保存防护</strong>。密钥将不再显示。对于 Turnstile，请将表单所在的每个站点添加到小部件的主机名中。然后在每个应该启用它的注册表单上，于<strong>Protection</strong>下开启<strong>Managed challenge</strong>。"
+    ],
+    "after": [
+      "邮件中的退订链接会打开一个页面，读者可以选择<strong>This mailing list</strong>或你团队的所有新闻简报，可说明原因，然后按<strong>Unsubscribe</strong>。退订立即生效。之后页面会提供<strong>Subscribe again</strong>，以防是误操作。"
     ]
   }
 }

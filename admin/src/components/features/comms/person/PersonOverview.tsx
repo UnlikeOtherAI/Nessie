@@ -1,7 +1,7 @@
 import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { CrmObject, CrmRecord } from '@nessie/schemas'
+import { calendarRecordKey, type CrmObject, type CrmRecord } from '@nessie/schemas'
 import { crmRecordPath } from '../../../../facades/comms-crm/records'
 import { useCrmJournal, useCrmRelationshipContext } from '../../../../facades/comms-crm/journal'
 import { clientTaskPath, useClientTaskPreview } from '../../../../facades/comms/client-tasks'
@@ -10,6 +10,7 @@ import { Icon } from '../../../primitives/icons'
 import { QueryState } from '../../../shared/QueryState'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
+import { PlannedEvents } from '../../calendar/PlannedEvents'
 import { clientTaskCreatePath } from '../tasks/ClientTaskList'
 import { PersonTimelineEntry } from './PersonTimeline'
 
@@ -65,6 +66,7 @@ export const PersonOverview = ({ schema, record, onSection }: {
         <button className="admin-button admin-button-secondary justify-self-start"
           onClick={() => onSection('tasks')}>{t('personJournal.allFollowUps')}</button>
       </Section>
+      <PlannedEvents start={{ client: reference }} thing={{ record: calendarRecordKey(reference) }} />
     </div>
     <div className="grid content-start gap-6">
       <Section title={t('personJournal.latest')} actions={

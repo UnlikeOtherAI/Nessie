@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Čemu so skladnost in registri",
+    "text": [
+      "<strong>Skladnost in registri</strong> na enem seznamu hranijo roke za oddajo za vaša podjetja, ekipo opomnijo, preden zapadejo, in beležijo spremembe v uradnih poslovnih registrih. Ne pripravi in ne pošlje nobene vloge."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "V <strong>Finance</strong> izberite <strong>Skladnost in registri</strong> v meniju Finance.",
+      "S seznama podjetij v <strong>Finančne nastavitve</strong> › <strong>Poslovni subjekti</strong> in s izbirnika podjetja na pregledu Financ jo lahko odprete za eno podjetje."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Najprej dodajte svoja podjetja z državo, registrsko številko in registracijo za DDV: glejte <finance>Finance: začnite tukaj</finance>. Stran lahko bere vsak, ki ima dostop do blagajniške knjige. Dodajanje, ustvarjanje ali spreminjanje česarkoli zahteva vlogo <strong>Knjigovodja</strong> ali enakovredno dovoljenje."
+    ]
+  },
+  "deadlines": {
+    "title": "Ustvarite roke za podjetje",
+    "steps": [
+      "Na zavihku <strong>Roki</strong> izberite eno podjetje pod <strong>Filtriraj po subjektu</strong>.",
+      "Izberite <strong>Davčno leto</strong> (2025, 2026 ali 2027).",
+      "Izberite <strong>Ustvari koledar za 2026</strong>, pri čemer namesto 2026 vpišete svoje leto."
+    ],
+    "after": [
+      "Nessie ustvari roke glede na državo podjetja, vrsto, registracijo za DDV in poslovno leto ter začne spremljati njegov glavni nacionalni register. Datume preverite z računovodjo: prihajajo iz Nessiejevega seznama pravil in vaš primer je lahko drugačen, na primer zaradi podaljšanja.",
+      "Ponovno ustvarjanje istega leta ohrani datume, ki ste jih prilagodili."
+    ]
+  },
+  "add": {
+    "title": "Dodajte svoj rok",
+    "steps": [
+      "Izberite <strong>Dodaj opomnik / rok</strong>.",
+      "Vnesite <strong>Poslovni subjekt</strong>, <strong>Naslov</strong>, <strong>Organ</strong> in <strong>Datum zapadlosti</strong>. Izberite <strong>Kategorijo</strong>, <strong>Format izvoza</strong> in <strong>Ponovitev</strong> ter po želji dodajte opombe.",
+      "V polju <strong>Opomni dni prej (ločeno z vejicami)</strong> pustite 30, 14, 7, 3, 1 ali vnesite do 12 številk od 0 do 365.",
+      "Izberite <strong>Shrani rok</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Spremenite datum ali označite vlogo kot oddano",
+    "steps": [
+      "Če želite premakniti datum ali spremeniti njegove opomnike, izberite <strong>Prilagodi datum in opomnike</strong>, vnesite nov <strong>Datum zapadlosti</strong> in <strong>Razlog za prilagoditev</strong>, nato izberite <strong>Shrani spremembe</strong>.",
+      "Ko je vloga oddana, izberite <strong>Označi kot oddano</strong>."
+    ],
+    "after": [
+      "Prilagojen rok prikaže nov datum in zakonsko določen datum. <strong>Označi kot oddano</strong> to samo zabeleži v Nessie, ustavi njegove opomnike in na tej strani se ne da razveljaviti. Če želite vlogo kot dokazilo ohraniti tudi sami, jo povežite z zahtevkom na strani konca meseca: glejte <ledger>Glavna knjiga, poročila in konec meseca</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Opomniki",
+    "text": [
+      "Na dneve opomnikov Nessie pošlje obvestilo članom ekipe, ki lahko uporabljajo Finance. Izberite obvestilo, da odprete roke tega podjetja."
+    ]
+  },
+  "registers": {
+    "title": "Spremljajte nacionalni register",
+    "steps": [
+      "Odprite <strong>Nacionalni registri</strong> in izberite <strong>Spremljaj register</strong>.",
+      "Izberite <strong>Poslovni subjekt</strong> in vnesite njegov <strong>Zunanji ID podjetja</strong>, to je njegova številka v tem registru.",
+      "Izberite <strong>Način spremljanja</strong> in nato <strong>Shrani spremljanje</strong>."
+    ],
+    "after": [
+      "Nessie sam lahko preveri češki register ARES, britanski Companies House, francoski Annuaire des Entreprises in finski PRH (<strong>Samodejni API</strong>), približno vsakih šest ur; <strong>Preveri zdaj</strong> preveri takoj. Za druge države uporabite <strong>Odpri portal</strong>, poiščite podjetje in izberite <strong>Zabeleži preverjanje registra</strong>, da vnesete uradni naziv, status, status DDV in naslednje roke. Če samodejno preverjanje ne uspe, ga zabeležite ročno na enak način."
+    ]
+  },
+  "changes": {
+    "title": "Preglejte spremembe v registru",
+    "text": [
+      "Kadar se preverjanje razlikuje od prejšnjega, se pod <strong>Nedavne spremembe v registru</strong> prikaže z oznako <strong>Potrebuje pregled</strong>, s starimi in novimi vrednostmi. Prvo preverjanje podjetja navede vsako najdeno vrednost.",
+      "Nessie spremembo uveljavi takoj: posodobi uradni naziv podjetja in podatke DDV ter datume rokov za računovodske izkaze in potrditvene izjave. <strong>Potrdi prejem</strong> samo zabeleži, da ste jo videli, zato preverite podjetje in njegove roke ter popravite, kar ni prav."
+    ]
+  },
+  "catalogue": {
+    "title": "Poglejte, kaj zahteva vsaka država",
+    "text": [
+      "Zavihek <strong>Izvozi za 28 držav</strong> za 27 držav EU in Združeno kraljestvo navede davčni organ, vloge z obliko, pogostostjo in pravilom roka ter uradne registre s povezavo do vsakega portala. Izberite državo pod <strong>Država</strong>, da vidite samo eno. Imena in pravila so v angleščini.",
+      "Seznam je referenca. Ne ustvarja in ne prenaša datotek za vloge. To naredi vaš računovodja ali vaša programska oprema za vloge."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Zapadli roki",
+        "meaning": "Odprti roki, katerih datum je mimo."
+      },
+      {
+        "term": "Zapade v 30 dneh",
+        "meaning": "Odprti roki, ki prihajajo v naslednjem mesecu."
+      },
+      {
+        "term": "Nepregledane spremembe",
+        "meaning": "Spremembe v registru, ki jih nihče ni potrdil."
+      },
+      {
+        "term": "Aktivni nadzori",
+        "meaning": "Registri, ki se spremljajo."
+      },
+      {
+        "term": "Oddano",
+        "meaning": "Nekdo je označil vlogo kot oddano."
+      },
+      {
+        "term": "Sinhronizirano iz registra",
+        "meaning": "Datum je prišel iz preverjanja registra."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Roki in registri pripadajo izbrani ekipi in vsak enemu podjetju.",
+      "Nessie ne oddaja vlog, opomnik pa ni zagotovilo, da je seznam rokov popoln."
+    ]
+  }
+}

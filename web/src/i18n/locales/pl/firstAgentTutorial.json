@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Stworzysz agenta, który pisze opisy na tablicę kredową dla małej kawiarni, dodasz go do kanału i dostaniesz jego pierwszą odpowiedź. Na koniec masz wspólnego agenta, o którego zespół może zapytać ponownie także jutro."
+    ],
+    "items": [
+      "Bądź zalogowany do swojego zespołu. Zob. <signIn>logowanie do zespołu</signIn>.",
+      "Bądź właścicielem albo administratorem organizacji, bo tylko oni mogą dodać agenta do kanału. Zob. <roles>poziomy dostępu</roles>.",
+      "Miej kredyty albo własny model, na którym agenci będą działać. Utworzenie agenta w Projektancie agentów zużywa kredyty. Zob. <billing>rozliczenia</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Utwórz agenta",
+    "steps": [
+      "Naciśnij <strong>Utwórz</strong> i wybierz <strong>Agent</strong>. Nowa strona agenta otworzy się na zakładce <strong>Utwórz</strong>, z czatem Projektanta agentów obok pustego <strong>Szkicu</strong>.",
+      "W czacie wpisz poniższy tekst i naciśnij <strong>Wyślij</strong>: „Nazwij go Menu writer. Pisze opisy na tablicę dla potraw w naszej kawiarni. Najwyżej dwa przyjazne zdania i nigdy nie wymyśla składników. Udostępnij go zespołowi.” Projektant agentów uzupełni <strong>Szkic</strong>. Jeśli zada pytanie, odpowiedz na nie.",
+      "Przeczytaj <strong>Szkic</strong>. Powinien pokazywać nazwę Menu writer i <strong>Udostępnione zespołowi</strong>. Jeśli pokazuje <strong>Tylko ty</strong>, poproś Projektanta agentów, aby udostępnił agenta zespołowi.",
+      "Naciśnij <strong>Utwórz agenta</strong>. Otworzy się twoja własna rozmowa z Menu writer."
+    ]
+  },
+  "add": {
+    "title": "2. Dodaj go do kanału",
+    "steps": [
+      "Naciśnij <strong>Utwórz</strong> i wybierz <strong>Kanał</strong>. Wpisz <code>kitchen</code> jako <strong>Nazwę</strong>, zostaw <strong>Widoczność</strong> na <strong>Publiczny</strong> i naciśnij <strong>Utwórz kanał</strong>. Nowy kanał się otworzy.",
+      "Naciśnij <strong>Szczegóły</strong> w nagłówku kanału i wybierz <strong>Agenci</strong>. W sekcji <strong>Dodaj do tego kanału</strong> naciśnij <strong>Dodaj</strong> przy Menu writer. Wymaga to właściciela albo administratora organizacji. Menu writer pojawi się teraz wśród agentów w kanale."
+    ]
+  },
+  "ask": {
+    "title": "3. Poproś go o coś",
+    "steps": [
+      "Wróć do rozmowy #kitchen. W polu wiadomości wpisz @, wybierz Menu writer z listy i dodaj: „Dzisiejsza zupa to pieczony pomidor z bazylią. Proszę, napisz linijkę na tablicę.” Naciśnij <strong>Wyślij wiadomość</strong>. Twoja wiadomość pojawi się z nazwą Menu writer.",
+      "Poczekaj na odpowiedź. Pojawi się pod twoją wiadomością, w kanale albo jako wątek. Jeśli to wątek, otwórz odpowiedzi pod swoją wiadomością. Powinieneś zobaczyć jedno lub dwa zdania o zupie."
+    ],
+    "after": [
+      "Aby zmienić brzmienie, odpowiedz pod odpowiedzią i ponownie wspomnij Menu writer, na przykład: „@Menu writer krócej, proszę.”"
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Skończysz, gdy Menu writer odpowie w #kitchen. Jeśli nic nie przyjdzie, sprawdź te dwie rzeczy."
+    ],
+    "items": [
+      "Menu writer nie jest w kanale. Otwórz <strong>Szczegóły</strong>, potem <strong>Agenci</strong> i dodaj go. Jeśli nie można nacisnąć przycisku <strong>Dodaj</strong>, poproś właściciela albo administratora organizacji. Zob. <settings>ustawienia kanału</settings>.",
+      "Nazwa została wpisana ręcznie, a nie wybrana z listy, więc jest zwykłym tekstem. Wpisz @ jeszcze raz, wybierz Menu writer i wyślij wiadomość ponownie. Zob. <respond>jak agenci odpowiadają</respond>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<scheduled>Ustaw agenta, by wykonywał zadanie według harmonogramu</scheduled>.",
+      "<instructions>Zmień, co ma robić</instructions>.",
+      "<access>Wybierz, z czego może korzystać</access>, na przykład z wyszukiwania w sieci albo z twoich dokumentów.",
+      "<conversations>Pracuj z agentami w rozmowach i kanałach</conversations>."
+    ]
+  }
+}

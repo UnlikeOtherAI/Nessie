@@ -16,6 +16,7 @@
   "start": {
     "title": "Aan de slag",
     "text": "Open in Nessie Admin Siteagents voor het geselecteerde team, registreer de exacte beveiligde origin van de site en kopieer het installatiescript. Voeg dat ene script toe aan de site om de chat te tonen. Nessie gebruikt dezelfde integratie in de eigen Help-lade, waar mensen kunnen wisselen tussen paginahulp en Chat.",
-    "setUp": "Een siteagent instellen"
+    "setUp": "Een siteagent instellen",
+    "guide": "Lees <guide>hoe je een site-agent instelt en laat draaien</guide>."
   }
 }

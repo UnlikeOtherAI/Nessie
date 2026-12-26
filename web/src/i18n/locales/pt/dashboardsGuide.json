@@ -173,5 +173,30 @@
     "after": [
       "Apenas as pessoas com permissão para excluir o painel veem esta ação. Excluí-lo remove permanentemente o painel, sua conversa compartilhada e suas atualizações agendadas."
     ]
+  },
+  "dataSources": {
+    "title": "De onde vêm os dados do painel",
+    "text": [
+      "Um widget lê de uma fonte. Há três tipos de dados que um painel pode usar."
+    ],
+    "items": [
+      "Os tickets do próprio projeto. Peça ao Designer de painéis; não é preciso nenhuma ligação nem token.",
+      "Um serviço ligado, lido por HTTPS. Pode ser atualizado de forma programada.",
+      "Um ficheiro que anexa na conversa. É uma importação estática: mostra o ficheiro tal como estava e não é atualizado."
+    ],
+    "after": [
+      "Se acrescentar um widget você mesmo e não houver nada para escolher, o painel diz <strong>Ainda não há fontes de dados ligadas</strong>. Peça ao Designer de painéis que crie uma fonte, ou escolha <strong>Abrir Apps e ligações</strong> para <connections>ligar uma aplicação</connections> primeiro.",
+      "Quando um painel está aberto ao lado de uma conversa, as <strong>Notas das fontes</strong> por baixo dele listam cada fonte que pode ver e marcam-na como <strong>Fonte HTTPS</strong> ou <strong>importação estática</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Mudar o nome de um painel",
+    "steps": [
+      "Abra o painel e escolha o nome no topo.",
+      "Escreva o novo nome e carregue em Enter. Escape mantém o nome antigo. Nas aplicações para telemóvel e tablet, escolha <strong>Mudar o nome do painel</strong> no menu no canto superior direito."
+    ],
+    "after": [
+      "Mudar o nome é para a pessoa que criou o painel e para os proprietários e administradores da organização. Os painéis de um projeto arquivado não podem ser renomeados."
+    ]
   }
 }

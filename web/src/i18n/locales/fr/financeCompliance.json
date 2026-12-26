@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "À quoi servent la conformité et les registres",
+    "text": [
+      "<strong>Conformité et registres</strong> réunit dans une seule liste les échéances de dépôt de vos entreprises, rappelle l’équipe avant qu’elles n’arrivent et enregistre les changements dans les registres officiels des entreprises. Il ne prépare ni n’envoie aucune déclaration."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Dans <strong>Finances</strong>, choisissez <strong>Conformité et registres</strong> dans le menu Finances.",
+      "Depuis la liste des entreprises dans <strong>Paramètres financiers</strong> › <strong>Entités</strong>, et depuis le sélecteur d’entreprise de la vue d’ensemble de Finances, vous pouvez l’ouvrir pour une seule entreprise."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Ajoutez d’abord vos entreprises, avec leur pays, leur numéro d’immatriculation et leur immatriculation à la TVA : voir <finance>Finances : pour commencer</finance>. Toute personne qui a accès au livre de caisse peut lire cette page. Ajouter, générer ou modifier quoi que ce soit exige le rôle <strong>Comptable</strong> ou une autorisation équivalente."
+    ]
+  },
+  "deadlines": {
+    "title": "Générer les échéances d’une entreprise",
+    "steps": [
+      "Sur l’onglet <strong>Échéances</strong>, choisissez une entreprise dans <strong>Filtrer par entité</strong>.",
+      "Choisissez l’<strong>Année fiscale</strong> (2025, 2026 ou 2027).",
+      "Choisissez <strong>Générer le calendrier 2026</strong>, en remplaçant 2026 par votre année."
+    ],
+    "after": [
+      "Nessie crée les échéances à partir du pays, du type, de l’immatriculation à la TVA et de l’exercice de l’entreprise, et commence à surveiller son principal registre national. Vérifiez les dates avec votre expert-comptable : elles viennent de la liste de règles de Nessie, et votre cas peut être différent, par exemple avec un report.",
+      "Générer à nouveau la même année conserve les dates que vous avez ajustées."
+    ]
+  },
+  "add": {
+    "title": "Ajouter votre propre échéance",
+    "steps": [
+      "Choisissez <strong>Ajouter un rappel / échéance</strong>.",
+      "Saisissez l’<strong>Entité juridique</strong>, le <strong>Titre</strong>, l’<strong>Autorité</strong> et la <strong>Date d’échéance</strong>. Choisissez la <strong>Catégorie</strong>, le <strong>Format d’export</strong> et la <strong>Périodicité</strong>, et ajoutez des notes si vous le souhaitez.",
+      "Dans <strong>Jours de rappel avant (séparés par virgules)</strong>, gardez 30, 14, 7, 3, 1 ou saisissez jusqu’à 12 nombres de 0 à 365.",
+      "Choisissez <strong>Enregistrer l’échéance</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Changer une date ou marquer un dépôt comme fait",
+    "steps": [
+      "Pour déplacer une date ou modifier ses rappels, choisissez <strong>Ajuster date et rappels</strong>, saisissez la nouvelle <strong>Date d’échéance</strong> et un <strong>Motif de l’ajustement</strong>, puis choisissez <strong>Enregistrer les modifications</strong>.",
+      "Lorsque le dépôt a été fait, choisissez <strong>Marquer déposé</strong>."
+    ],
+    "after": [
+      "Une échéance ajustée affiche sa nouvelle date et la date légale. <strong>Marquer déposé</strong> l’enregistre seulement dans Nessie, arrête ses rappels et ne peut pas être annulé sur cette page. Pour garder le dépôt lui-même comme preuve, rattachez-le depuis un ticket sur la page de clôture mensuelle : voir <ledger>Grand livre général, rapports et clôture mensuelle</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Rappels",
+    "text": [
+      "Les jours de rappel, Nessie envoie une alerte aux membres de l’équipe qui peuvent utiliser Finances. Choisissez l’alerte pour ouvrir les échéances de cette entreprise."
+    ]
+  },
+  "registers": {
+    "title": "Surveiller un registre national",
+    "steps": [
+      "Ouvrez <strong>Registres nationaux</strong> et choisissez <strong>Surveiller un registre</strong>.",
+      "Choisissez l’<strong>Entité juridique</strong> et saisissez son <strong>Identifiant externe</strong>, c’est-à-dire son numéro dans ce registre.",
+      "Choisissez un <strong>Mode de suivi</strong>, puis <strong>Enregistrer le suivi</strong>."
+    ],
+    "after": [
+      "Nessie peut vérifier lui-même le registre tchèque ARES, Companies House au Royaume-Uni, l’Annuaire des Entreprises en France et le PRH en Finlande (<strong>API auto</strong>), environ toutes les six heures ; <strong>Vérifier maintenant</strong> lance une vérification immédiate. Pour les autres pays, utilisez <strong>Ouvrir le portail</strong>, recherchez l’entreprise et choisissez <strong>Saisir une vérification</strong> pour saisir la raison sociale, le statut, le statut de TVA et les prochaines échéances. Si une vérification automatique échoue, saisissez-la à la main de la même façon."
+    ]
+  },
+  "changes": {
+    "title": "Relire les changements de registre",
+    "text": [
+      "Lorsqu’une vérification diffère de la précédente, elle apparaît sous <strong>Changements récents</strong>, marquée <strong>À relire</strong>, avec les anciennes et les nouvelles valeurs. La première vérification d’une entreprise liste chaque valeur trouvée.",
+      "Nessie applique la modification immédiatement : il met à jour la raison sociale de l’entreprise, ses données de TVA et les dates d’échéance des comptes ou de la déclaration de confirmation. <strong>Confirmer</strong> indique seulement que vous l’avez vu ; vérifiez donc l’entreprise et ses échéances, et corrigez ce qui est faux."
+    ]
+  },
+  "catalogue": {
+    "title": "Voir ce que chaque pays demande",
+    "text": [
+      "L’onglet <strong>Exports 28 pays</strong> liste, pour les 27 pays de l’UE et le Royaume-Uni, l’administration fiscale, les déclarations avec leur format, leur périodicité et leur règle d’échéance, ainsi que les registres officiels avec un lien vers chaque portail. Choisissez un pays dans <strong>Pays</strong> pour n’en voir qu’un. Les noms et les règles sont en anglais.",
+      "La liste est une référence. Elle ne crée ni ne télécharge les fichiers de déclaration. Votre expert-comptable ou votre logiciel de déclaration s’en charge."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Échéances en retard",
+        "meaning": "Échéances ouvertes dont la date est passée."
+      },
+      {
+        "term": "Échéance dans 30 jours",
+        "meaning": "Échéances ouvertes qui arrivent dans le mois qui suit."
+      },
+      {
+        "term": "Changements non relus",
+        "meaning": "Changements de registre que personne n’a confirmés."
+      },
+      {
+        "term": "Suivis actifs",
+        "meaning": "Registres surveillés."
+      },
+      {
+        "term": "Déposé",
+        "meaning": "Quelqu’un a marqué la déclaration comme déposée."
+      },
+      {
+        "term": "Synchronisé depuis le registre",
+        "meaning": "La date provient d’une vérification de registre."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les échéances et les registres appartiennent à l’équipe sélectionnée, et chacun à une seule entreprise.",
+      "Nessie ne dépose aucune déclaration, et un rappel ne garantit pas que la liste des échéances est complète."
+    ]
+  }
+}

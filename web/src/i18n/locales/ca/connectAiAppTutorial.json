@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Connectaràs Claude a Nessie, triaràs què pot fer, li preguntaràs quins projectes té el teu equip i li demanaràs que crei un tiquet. També trobaràs on desconnectar-lo."
+    ],
+    "items": [
+      "Un compte de Nessie en un equip que tingui com a mínim un projecte el tauler del qual pots canviar. Si no en tens cap, fes primer <project>el teu primer projecte</project>.",
+      "Un compte de Claude que et permeti afegir un connector. En un pla Team o Enterprise, un propietari l’afegeix per a tothom; consulta <claude>connectar Claude</claude>.",
+      "Una organització que permeti els programes connectats. Els seus administradors poden <organisation>desactivar-ho</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Afegeix Nessie a Claude",
+    "steps": [
+      "A Claude al web o a Claude Desktop, obre Personalitza › Connectors, selecciona Afegeix i tria l’opció de connector web personalitzat. Claude mostra un formulari per al connector nou.",
+      "Posa-li el nom Nessie, escriu com a URL l’adreça que es mostra sota aquests passos i selecciona Continua. Claude mostra la configuració que ha trobat.",
+      "Tria Inicia la sessió ara i Registra automàticament per al client OAuth, i després acaba d’afegir el connector. El teu navegador obre Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Permet la connexió a Nessie",
+    "steps": [
+      "Si Nessie pregunta on revisar la connexió, tria <strong>Continua al navegador</strong>, i inicia la sessió si et ho demana.",
+      "Si veus <strong>A quin equip vols connectar-te?</strong>, tria l’equip que té el teu projecte. S’obre la finestra <strong>Connecta un programa</strong>.",
+      "Comprova el compte, l’equip i l’adreça on tornaràs, i que els permisos inclouen <strong>Llegeix taulers</strong> i <strong>Canvia taulers</strong>. Deixa les altres opcions tal com estan.",
+      "Selecciona <strong>Permet</strong>. Tornes a Claude, que ara té Nessie com a connector."
+    ],
+    "after": [
+      "Permet una connexió només quan l’hagis iniciat tu mateix. Claude pot fer llavors en aquest equip el que pot fer el teu propi compte, dins dels permisos d’aquella pantalla."
+    ]
+  },
+  "ask": {
+    "title": "3. Pregunta per la feina del teu equip",
+    "steps": [
+      "Inicia un xat nou a Claude i envia «Llista els meus projectes de Nessie». Si Claude demana permís abans d’usar una eina, permet-ho. La resposta enumera els projectes que pots veure en aquest equip."
+    ]
+  },
+  "change": {
+    "title": "4. Fes que Claude creï un tiquet",
+    "steps": [
+      "Al mateix xat, envia «Crea un tiquet anomenat Reserva el neteja-finestres al projecte Reforma de la botiga», fent servir el nom d’un dels teus projectes. Claude diu quin tiquet ha creat.",
+      "A Nessie, obre el tauler d’aquell projecte. El tiquet nou hi és, i el vostre equip el veu com qualsevol altre."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Troba on desconnectar-lo",
+    "steps": [
+      "A Nessie, obre el menú del compte, tria <strong>La teva configuració</strong> › <strong>Seguretat</strong> i selecciona <strong>Nessie MCP</strong>. La llista té per títol <strong>Programes amb la teva sessió</strong>.",
+      "Busca Claude a la llista. <strong>Revoca</strong> a la seva fila acaba l’accés de l’aplicació a l’instant, sense tornar a preguntar, així que prem-lo només quan vulguis desconnectar-lo."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "El tiquet és al tauler del projecte, i Claude apareix sota <strong>Programes amb la teva sessió</strong> com a <strong>Activa</strong>.",
+      "Si Nessie diu <strong>Aquesta sol·licitud de connexió ha caducat o ja s’ha respost.</strong>, la pantalla d’aprovació ha esperat més de deu minuts o ja s’ha fet servir. Torna a començar des de Claude. Si Claude diu que falta un permís, revoca la connexió, torna a connectar-te i marca aquell permís. Consulta <trouble>si alguna cosa va malament</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "Consulta <can>què pot fer una aplicació connectada</can>.",
+      "Connecta <chatgpt>ChatGPT</chatgpt> en lloc d’aquesta aplicació, o també.",
+      "<teams>Afegeix un altre equip</teams> a la connexió."
+    ]
+  }
+}

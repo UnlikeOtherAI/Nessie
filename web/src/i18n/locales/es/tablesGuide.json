@@ -63,6 +63,22 @@
         "<strong>Otra persona cambió la fila antes.</strong> La celda muestra el valor más reciente y un mensaje indica quién lo cambió. <strong>Usar la mía</strong> vuelve a poner tu valor."
       ]
     },
+    "column": {
+      "title": "Configura una columna",
+      "steps": [
+        "Pulsa <strong>+</strong> al final del encabezado para añadir una columna. Para cambiar una, abre su menú y elige <strong>Editar columna</strong>. <strong>Insertar una columna a la izquierda</strong> e <strong>Insertar una columna a la derecha</strong> añaden una junto a ella.",
+        "Escribe el <strong>Nombre</strong> y elige el <strong>Tipo</strong>.",
+        "En un Número o un Número entero puedes indicar una <strong>Unidad</strong>, como £ o kg, y en un Número los <strong>Decimales</strong>, de 0 a 10. En una Opción, enumera las <strong>Opciones</strong> con <strong>Añadir una opción</strong>, y usa las flechas para ordenarlas.",
+        "En <strong>Qué contiene</strong>, indica qué va en la columna.",
+        "Activa <strong>No puede estar vacía</strong> o <strong>Sin duplicados</strong> si los necesitas.",
+        "Pulsa <strong>Añadir columna</strong> o <strong>Guardar</strong>."
+      ],
+      "after": [
+        "Si las filas existentes lo impiden, Nessie indica cuántas son y ofrece <strong>Mostrar estas filas</strong>. Un cambio de tipo que vaciaría valores lo indica en el botón antes de pulsarlo. Una opción que aún usan filas no se puede quitar hasta que cambies esas filas.",
+        "<strong>Para los agentes</strong>, al editar una columna, muestra la clave con la que la llaman los agentes.",
+        "<strong>Ocultar</strong> en el menú de la columna la quita de la cuadrícula sin eliminarla; el botón <strong>Columnas</strong> la devuelve."
+      ]
+    },
     "filter": {
       "title": "Filtrar, ordenar y resumir",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Columnas</strong> muestra y oculta columnas.",
         "<strong>Resumir</strong> agrupa las filas por una a tres columnas y muestra, para cada grupo, el <strong>Número de filas</strong> y, si lo quieres, totales, medias, el valor más bajo o más alto, o cuántos valores distintos tiene una columna. Haz clic en un grupo para ver sus filas.",
         "<strong>Buscar en esta tabla</strong> encuentra las filas en las que alguna columna de texto contiene lo que escribes.",
-        "La línea bajo la cuadrícula puede mostrar un total por columna: <strong>Añadir un total</strong>, y luego elige Rellenas, Vacío, Valores distintos, Total, Media, Mínimo o Máximo. Cuenta las filas que muestran el filtro y la búsqueda."
+        "La línea bajo la cuadrícula puede mostrar un total por columna: <strong>Añadir un total</strong>, y luego elige Rellenas, Vacío, Valores distintos, Total, Media, Mínimo o Máximo. Cuenta las filas que muestran el filtro y la búsqueda.",
+        "<strong>Fechas en un filtro.</strong> Una columna de fecha también puede ser <strong>esta semana</strong>, <strong>este mes</strong>, <strong>el mes pasado</strong> o <strong>en los últimos… días</strong>.",
+        "<strong>Fechas en un resumen.</strong> Cuando agrupas por una columna de fecha, elige <strong>por día</strong>, <strong>por semana</strong>, <strong>por mes</strong> o <strong>por año</strong>. Empieza por mes."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Si la frase no es lo que querías, pulsa <strong>Cambiarlo</strong> y ajusta las condiciones haciendo clic. <strong>Montarlo a mano</strong> abre el mismo constructor sin preguntar nada. Una pregunta solo lee la tabla, así que nunca cambia una fila.",
         "Nessie usa el modelo de IA de tu equipo para convertir la pregunta en una consulta. Envía al modelo las columnas de esta tabla y de tus otras tablas, nunca las filas."
+      ]
+    },
+    "askCode": {
+      "title": "Edita una pregunta como código",
+      "text": [
+        "El editor de código escribe la pregunta completa. Puede expresar condiciones que el constructor no puede dibujar, como un grupo dentro de otro grupo."
+      ],
+      "steps": [
+        "En <strong>Hacer una pregunta</strong>, pulsa el botón ⋯ en la parte superior del panel y elige <strong>Editar como código (avanzado)</strong>.",
+        "Cambia el texto bajo <strong>Como código</strong>. Las columnas se nombran con las claves que usan los agentes, que aparecen bajo <strong>Para los agentes</strong> al editar una columna.",
+        "Pulsa <strong>Aplicar</strong>. Si algo está mal, las frases bajo el editor indican qué y dónde, y nada cambia.",
+        "Pulsa <strong>Ejecutar</strong>."
+      ],
+      "after": [
+        "Si el constructor puede mostrar tu pregunta, se abre con ella. Si no, la pregunta se queda como código y <strong>Ejecutar</strong> la usa tal como está escrita. <strong>Cerrar el código</strong> cierra el editor, y <strong>Montarlo a mano</strong> abre el constructor en su lugar."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Quien pueda ver una tabla puede cambiar también sus filas y sus columnas. El historial y deshacer son la red de seguridad.",
         "Para cambiar quién puede ver una tabla, abre su menú <strong>Más</strong>, elige <strong>Ajustes de la tabla</strong> y cambia <strong>Quién puede verla y cambiarla</strong>. Abrir a todo el equipo la tabla de un proyecto solo se ofrece a quien puede cambiar ese proyecto, y solo lo puede hacer una persona, nunca un agente.",
         "Una tabla que alguien no puede ver no aparece en su lista. Los equipos nunca ven las tablas de otros equipos."
+      ]
+    },
+    "manage": {
+      "title": "Busca, renombra, enlaza o elimina una tabla",
+      "steps": [
+        "En <strong>Documentos</strong>, abre <strong>Tablas</strong>, escribe en <strong>Buscar una tabla por su nombre</strong> y luego abre la tabla.",
+        "Para renombrarla, pulsa su nombre arriba, escribe el nuevo y pulsa Intro. El nombre también se puede cambiar en <strong>Más</strong> → <strong>Ajustes de la tabla</strong>.",
+        "Para enviar a alguien a ella, elige <strong>Más</strong> → <strong>Copiar enlace</strong>. Aun así necesita acceso a la tabla para abrirla.",
+        "Para eliminarla, elige <strong>Más</strong> → <strong>Eliminar tabla</strong> y confirma."
+      ],
+      "after": [
+        "Una tabla eliminada se puede restaurar durante 30 días desde <strong>Eliminadas recientemente</strong>."
       ]
     },
     "agents": {

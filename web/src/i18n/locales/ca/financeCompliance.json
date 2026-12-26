@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen el compliment i els registres",
+    "text": [
+      "<strong>Compliance i registres</strong> manté els terminis de presentació de les teves empreses en una sola llista, recorda els terminis a l’equip abans que venguin i registra els canvis als registres oficials d’empreses. No prepara ni envia cap declaració."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "A <strong>Finances</strong>, tria <strong>Compliance i registres</strong> al menú de Finances.",
+      "Des de la llista d’empreses a <strong>Configuració de finances</strong> › <strong>Entitats empresarials</strong>, i des del selector d’empresa de la visió general de Finances, la pots obrir per a una sola empresa."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Afegeix primer les teves empreses, amb el seu país, número de registre i registre d’IVA: vegeu <finance>Finances: comença aquí</finance>. Qualsevol persona amb accés al llibre de caixa pot llegir aquesta pàgina. Afegir, generar o canviar qualsevol cosa requereix el rol de <strong>Comptable</strong> o un permís equivalent."
+    ]
+  },
+  "deadlines": {
+    "title": "Genera els terminis d’una empresa",
+    "steps": [
+      "A la pestanya <strong>Terminis</strong>, tria una empresa a <strong>Filtra per entitat</strong>.",
+      "Tria l’<strong>Exercici fiscal</strong> (2025, 2026 o 2027).",
+      "Tria <strong>Genera el calendari de 2026</strong>, amb el teu any en lloc de 2026."
+    ],
+    "after": [
+      "Nessie crea els terminis a partir del país, el tipus, el registre d’IVA i l’exercici de l’empresa, i comença a vigilar el seu principal registre nacional. Comprova les dates amb el teu comptable: vénen de la llista de normes de Nessie i el teu cas pot ser diferent, per exemple amb una pròrroga.",
+      "Tornar a generar el mateix any manté les dates que hagis ajustat."
+    ]
+  },
+  "add": {
+    "title": "Afegeix un termini propi",
+    "steps": [
+      "Tria <strong>Afegeix recordatori / termini</strong>.",
+      "Escriu l’<strong>Entitat empresarial</strong>, el <strong>Títol</strong>, l’<strong>Autoritat</strong> i la <strong>Data de venciment</strong>. Tria la <strong>Categoria</strong>, el <strong>Format d’exportació</strong> i la <strong>Periodicitat</strong>, i afegeix notes si vols.",
+      "A <strong>Dies de recordatori abans (separats per comes)</strong>, deixa 30, 14, 7, 3, 1 o escriu fins a 12 números de 0 a 365.",
+      "Tria <strong>Desa el termini</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Canvia una data o marca una presentació com a feta",
+    "steps": [
+      "Per moure una data o canviar-ne els recordatoris, tria <strong>Ajusta la data i els recordatoris</strong>, escriu la nova <strong>Data de venciment</strong> i un <strong>Motiu de l’ajust</strong>, i després tria <strong>Desa els canvis</strong>.",
+      "Quan s’hagi fet la presentació, tria <strong>Marca com a presentada</strong>."
+    ],
+    "after": [
+      "Un termini ajustat mostra la seva nova data i la data legal. <strong>Marca com a presentada</strong> només ho registra a Nessie, atura els seus recordatoris i no es pot desfer en aquesta pàgina. Per conservar la presentació mateixa com a prova, enllaça-la des d’un tiquet a la pàgina de final de mes: vegeu <ledger>Llibre major general, informes i final de mes</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Recordatoris",
+    "text": [
+      "Els dies de recordatori, Nessie envia un avís als membres de l’equip que poden usar Finances. Tria l’avís per obrir els terminis d’aquella empresa."
+    ]
+  },
+  "registers": {
+    "title": "Vigila un registre nacional",
+    "steps": [
+      "Obre <strong>Registres nacionals</strong> i tria <strong>Supervisa el registre</strong>.",
+      "Tria l’<strong>Entitat empresarial</strong> i escriu el seu <strong>ID d’empresa extern</strong>, el seu número en aquell registre.",
+      "Tria un <strong>Mode de supervisió</strong> i després <strong>Desa la supervisió</strong>."
+    ],
+    "after": [
+      "Nessie pot consultar per si mateix el registre ARES de la República Txeca, Companies House del Regne Unit, l’Annuaire des Entreprises de França i el PRH de Finlàndia (<strong>Auto API</strong>), aproximadament cada sis hores; <strong>Comprova ara</strong> ho fa de seguida. Per a altres països, fes servir <strong>Obre el portal</strong>, cerca l’empresa i tria <strong>Registra la comprovació del registre</strong> per introduir el nom legal, l’estat, l’estat d’IVA i les properes dates de venciment. Si una comprovació automàtica falla, registra’n una a mà de la mateixa manera."
+    ]
+  },
+  "changes": {
+    "title": "Revisa els canvis de registre",
+    "text": [
+      "Quan una comprovació és diferent de l’anterior, apareix a <strong>Canvis recents del registre</strong> marcada com a <strong>Cal revisar</strong>, amb els valors antics i nous. La primera comprovació d’una empresa llista tots els valors trobats.",
+      "Nessie aplica el canvi de seguida: actualitza el nom legal de l’empresa i les dades d’IVA, i les dates de venciment dels comptes o de la declaració de confirmació. <strong>Confirma la lectura</strong> només registra que ho has vist, així que comprova l’empresa i els seus terminis, i corregeix el que sigui incorrecte."
+    ]
+  },
+  "catalogue": {
+    "title": "Consulta què demana cada país",
+    "text": [
+      "La pestanya <strong>Exportacions de 28 països</strong> enumera, per als 27 països de la UE i el Regne Unit, l’autoritat tributària, les presentacions amb el seu format, la freqüència i la norma de data de venciment, i els registres oficials amb un enllaç a cada portal. Tria un país a <strong>País</strong> per veure només un. Els noms i les normes són en anglès.",
+      "La llista és una referència. No crea ni descarrega els fitxers de presentació. Ho fa el teu comptable o el teu programari de presentació."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Terminis vençuts",
+        "meaning": "Terminis oberts amb la data ja passada."
+      },
+      {
+        "term": "Venç en 30 dies",
+        "meaning": "Terminis oberts que venen el mes següent."
+      },
+      {
+        "term": "Canvis sense revisar",
+        "meaning": "Canvis de registre que ningú no ha confirmat."
+      },
+      {
+        "term": "Supervisions actives",
+        "meaning": "Registres que s’estan vigilant."
+      },
+      {
+        "term": "Presentada",
+        "meaning": "Algú ha marcat la presentació com a feta."
+      },
+      {
+        "term": "Sincronitzat amb el registre",
+        "meaning": "La data ve d’una comprovació del registre."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Els terminis i els registres pertanyen a l’equip seleccionat i a una sola empresa cadascun.",
+      "Nessie no presenta declaracions, i un recordatori no garanteix que la llista de terminis sigui completa."
+    ]
+  }
+}

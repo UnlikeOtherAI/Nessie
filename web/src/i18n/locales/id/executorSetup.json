@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Baris perintah dari kode sumber",
     "heading": "macOS",
-    "body": "Memerlukan Apple silicon dan macOS 15 atau lebih baru. Buka DMG, seret Nessie Computer ke Applications, lalu buka. Izinkan layanan pembantu di latar belakang melalui Pengaturan Sistem saat diminta."
+    "body": "Memerlukan Apple silicon dan macOS 15 atau lebih baru. Buka DMG, seret Nessie Computer ke Applications, lalu buka aplikasinya. Izinkan helper latar belakangnya di Pengaturan Sistem jika diminta. Aplikasi ini tidak mendukung Mac Intel. Di Mac Intel dengan macOS 12 atau lebih baru, Anda dapat membangun baris perintah dari sumbernya menggunakan tautan di bawah; pekerjaan yang membutuhkan mesin virtual sandbox harus dijalankan di komputer lain."
   },
   "windows": {
     "heading": "Nessie Computer untuk Windows",
@@ -27,7 +27,7 @@
       "Masukkan kode lalu pilih <strong>Lanjutkan</strong>. Periksa nama komputer dan tim yang dipilih, lalu pilih <strong>Hubungkan</strong>. Kode hanya berfungsi sekali dan kedaluwarsa setelah sepuluh menit. Jika kedaluwarsa, pilih <strong>Dapatkan kode baru</strong> di Nessie Computer.",
       "Biarkan Nessie Computer tetap terbuka dan mesin tetap aktif saat Nessie menguji koneksi. Saat melihat <strong>Komputer terhubung</strong>, tinjau folder dan program yang ditampilkan."
     ],
-    "desktop": "Di Nessie Desktop pada Windows atau Linux, jika tab instalasi menawarkan <strong>Hubungkan komputer ini</strong>, pilih untuk menghubungkan mesin yang sedang Anda gunakan."
+    "desktop": "Di Nessie Desktop pada Windows, jika tab pemasangan menawarkan <strong>Hubungkan komputer ini</strong>, pilih itu untuk menghubungkan mesin yang sedang Anda pakai."
   },
   "startupHeading": "Peluncuran, status, dan pembaruan",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Masalah",
         "meaning": "Buka Nessie Computer pada mesin yang terdampak lalu baca pesan untuk tim tersebut. Jika perubahan pengaturan lokal gagal, gunakan <strong>Coba lagi</strong> saat diminta."
+      },
+      {
+        "term": "Menyelesaikan",
+        "meaning": "Komputer sedang menyelesaikan pekerjaan yang sudah ada dan tidak menerima pekerjaan baru."
+      },
+      {
+        "term": "Belum selesai",
+        "meaning": "Nessie Computer di komputer itu belum menghubungi sejak ditambahkan. Biarkan aplikasi terbuka di sana; halaman ini diperbarui dengan sendirinya."
       }
     ],
     "after": [
       "Jika Anda menambahkan tim yang sudah terhubung, Nessie Computer membuka koneksi yang ada dan mempertahankan izinnya. Jika Anda membatalkan pemasangan saat offline, Anda dapat menutup dialog. Pembatalan selesai saat koneksi kembali."
     ]
   },
-  "startup": "Di Mac dan Windows, gunakan <strong>Pengaturan</strong> › <strong>Buka Nessie Computer saat saya login</strong> jika ingin aplikasi mulai saat login. <strong>Mulai ulang tim jika berhenti</strong> memulai ulang koneksi yang terhenti. Tim yang Anda jeda tetap dijeda sampai Anda melanjutkannya."
+  "startup": "Di Mac dan Windows, gunakan <strong>Pengaturan</strong> › <strong>Buka Nessie Computer saat saya login</strong> jika ingin aplikasi mulai saat login. <strong>Mulai ulang tim jika berhenti</strong> memulai ulang koneksi yang terhenti. Tim yang Anda jeda tetap dijeda sampai Anda melanjutkannya.",
+  "share": {
+    "title": "Bagikan komputer saat Anda menghubungkannya",
+    "text": [
+      "Setelah <strong>Komputer terhubung</strong>, pilih <strong>Lanjutkan</strong>. Langkah berikutnya menanyakan apakah komputer dibagikan kepada tim Anda. Sejauh ini hanya Anda yang dapat memakainya."
+    ],
+    "steps": [
+      "Agar seluruh tim dapat memakainya, nyalakan <strong>Semua orang di</strong> diikuti nama tim Anda.",
+      "Atau, di bawah <strong>Atau sebutkan orang</strong>, tambahkan orang yang boleh memakainya. Masing-masing mendapat <strong>Boleh menggunakan</strong>.",
+      "Pilih <strong>Simpan dan pilih agen</strong>. Nessie menyimpan pembagian dan membuka tab <strong>Agen</strong> komputer, tempat Anda memilih agen mana yang boleh memakainya.",
+      "Untuk menyimpannya hanya untuk diri sendiri, pilih <strong>Hanya saya untuk sekarang</strong>. Halaman komputer akan terbuka."
+    ],
+    "after": [
+      "Anda dapat mengubah ini nanti di tab <strong>Orang</strong> komputer. Jika pembagian tidak dapat disimpan, langkah ini akan memberi tahu, dan Anda dapat mencoba lagi atau membagikannya nanti dari halaman komputer."
+    ]
+  }
 }

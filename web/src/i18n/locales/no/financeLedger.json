@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Hovedboken inneholder teamets regnskap: kontoplanen, journalene som er bokført i den, og periodene du har avsluttet. Rapportene viser kontantbeholdningen og regnskapsstillingen din, og ved månedsslutt kan du laste ned en pakke med registreringer til regnskapsføreren din.",
+      "Kontantposter, fakturaer og leverandørregninger kommer først med i regnskapsoppstillingene når du har bokført dem i hovedboken."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Hovedbokoppsett</strong>, for å sette opp regnskapet og kontoene.",
+      "<strong>Økonomi</strong> › <strong>Hovedbok</strong>, med <strong>Kontoplan</strong>, <strong>Journaler og aktivitet</strong>, <strong>Kildegjennomgang</strong> og <strong>Periodeavslutning</strong>.",
+      "<strong>Økonomi</strong> › <strong>Rapporter</strong>, med <strong>Kontantrapporter</strong> og <strong>Regnskapsrapporter</strong>. Oversikten for Økonomi har også en knapp for <strong>Rapporter</strong>.",
+      "<strong>Økonomi</strong> › <strong>Månedsavslutning</strong>.",
+      "<strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Rapportering</strong>, for rapporteringsvaluta og valutakurser."
+    ],
+    "after": [
+      "Nessie-appene for iPhone, iPad og Android har egne skjermer for hovedbok, oppstillinger og månedsavslutning."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Godta vilkårene for Økonomi og kontroller tilgangen din under <finance>Økonomi: start her</finance>. Hva du kan se og gjøre i hovedboken, avhenger av tilgangen din til Økonomi i det valgte teamet.",
+      "Registrer pengene først: se <financeCash>kontantboken</financeCash>, <financeInvoicing>fakturering</financeInvoicing> og <financeSuppliers>leverandører og regninger</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Sett opp regnskapet",
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Hovedbokoppsett</strong>.",
+      "Velg <strong>Regnskapsvaluta</strong> og <strong>Første regnskapsdato</strong>, og velg deretter <strong>Sett opp regnskap</strong>. Du kan ikke endre noen av dem etterpå.",
+      "Legg til kontoene dine, og bokfør deretter åpningsbalansene med dato på første regnskapsdato."
+    ]
+  },
+  "accounts": {
+    "title": "Bygg kontoplanen",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Hovedbok</strong> › <strong>Kontoplan</strong>, og velg <strong>Legg til konto</strong>.",
+      "Skriv inn <strong>Kontokode</strong> og <strong>Kontonavn</strong>, og velg <strong>Kontotype</strong>: <strong>Eiendel</strong>, <strong>Gjeld</strong>, <strong>Egenkapital</strong>, <strong>Inntekt</strong> eller <strong>Utgift</strong>.",
+      "Velg en rad for en konto for å se journalene som bruker den."
+    ]
+  },
+  "journals": {
+    "title": "Bokfør og reverser journaler",
+    "steps": [
+      "Åpne <strong>Hovedbok</strong> › <strong>Journaler og aktivitet</strong>, og velg <strong>Ny journal</strong>. Du trenger minst to kontoer.",
+      "Velg <strong>Journaltype</strong>: <strong>Åpningsbalanser</strong>, <strong>Manuell journal</strong>, <strong>Periodisering</strong> eller <strong>Justering</strong>. Åpningsbalanser må ha dato på første regnskapsdato.",
+      "Skriv inn <strong>Regnskapsdato</strong> og en beskrivelse, og fyll deretter ut hver linje med en konto, debet eller kredit og et beløp. Bruk <strong>Legg til linje</strong> for flere. Summene for debet og kredit må stemme.",
+      "Velg <strong>Bokfør journal</strong>."
+    ],
+    "after": [
+      "For å rette en bokført journal åpner du den og velger <strong>Reverser journal</strong>. Oppgi en dato i en åpen periode og årsaken. Reverseringen bokfører hver linje på motsatt side, og den opprinnelige journalen blir stående i historikken."
+    ]
+  },
+  "sources": {
+    "title": "Bokfør lagrede registreringer i hovedboken",
+    "text": [
+      "Kildegjennomgang viser Økonomi-registreringene du har lagret: <strong>Kontantransaksjon</strong>, <strong>Utstedt faktura eller kreditnota</strong>, <strong>Kundebetaling</strong>, <strong>Kunderefusjon</strong>, <strong>Leverandørregning</strong> og <strong>Justering av leverandørregning</strong>. Endre <strong>Registreringstype</strong> i filtrene for å se hver type."
+    ],
+    "steps": [
+      "Åpne <strong>Hovedbok</strong> › <strong>Kildegjennomgang</strong>.",
+      "På en registrering merket <strong>Klar for gjennomgang</strong> velger du <strong>Gjennomgå for bokføring</strong>.",
+      "Kontroller beskrivelsen, velg en konto og side for hver linje, og sørg for at debet og kredit stemmer med registreringens beløp.",
+      "Velg <strong>Bokfør journal</strong>."
+    ],
+    "after": [
+      "En registrering i en annen valuta viser <strong>Trenger en nøyaktig kurs</strong> til du lagrer en kurs for datoen i <strong>Økonomiinnstillinger</strong> › <strong>Rapportering</strong>.",
+      "For en kontantransaksjon, kundebetaling eller refusjon kan Nessie foreslå registreringer som passer. Hvis to beskriver de samme pengene, velger du treffet under <strong>Samme betaling eller refusjon</strong>, slik at den bokføres én gang. For å bokføre registreringen separat velger du <strong>Bokfør denne registreringen alene</strong> og oppgir en årsak.",
+      "Hvis registreringens dato er i en lukket periode, oppgir du en regnskapsdato i en åpen periode og <strong>Årsak til justeringen</strong>. Journalen beholder den opprinnelige datoen og årsaken.",
+      "Endringer i hovedboken som foreslås av en agent eller et tilkoblet program, venter under <strong>Godkjenninger i hovedboken</strong>. Se <financeAgents>Xero, CFO-agenten og godkjenninger i økonomi</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Avslutte en regnskapsperiode",
+    "text": [
+      "Avslutning låser datoen du velger og alle tidligere datoer, permanent. Gjennomgå rapportene og de ubokførte registreringene først."
+    ],
+    "steps": [
+      "Åpne <strong>Hovedbok</strong> › <strong>Periodeavslutning</strong>.",
+      "Skriv inn <strong>Avslutt til og med (inkludert)</strong>. Nessie viser hvor mange kildeposter som fortsatt ikke er bokført frem til den datoen.",
+      "Velg <strong>Kildegjennomgang</strong> for å kontrollere dem. Hvis noen gjenstår ubokført, og du avslutter likevel, huker du av for <strong>Jeg har gjennomgått de ubokførte kilderegistreringene for denne avslutningen.</strong>",
+      "Skriv inn årsaken, og velg <strong>Avslutt periode</strong>."
+    ],
+    "after": [
+      "Bokfør en registrering du finner senere med en dato i en åpen periode, som en justering."
+    ]
+  },
+  "cashReports": {
+    "title": "Se over kontantsaldoer og kontantstrøm",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Rapporter</strong> › <strong>Kontantrapporter</strong>.",
+      "I filtrene setter du <strong>Fra</strong> og <strong>Til</strong>, velger en rapporteringsvaluta hvis du vil ha omregnede summer, og velger <strong>Bruk periode</strong>.",
+      "Kontroller saldoene til og med sluttdatoen, også for arkiverte kontoer.",
+      "Velg en valuta under <strong>Kontantstrøm</strong> for å filtrere <strong>Kildeposter</strong>, og åpne en post for å se registreringen."
+    ],
+    "after": [
+      "<strong>Kontantstrøm</strong> viser inn- og utbetalinger og netto bevegelse i hver opprinnelige valuta. Overføringer vises i kildepostene og holdes utenfor summene for kontantstrøm. Rettelser telles på datoen for rettelsen.",
+      "Omregnede summer bruker kursen som er lagret for hver postens bokføringsdato, og sier hvor mange poster som er utelatt. Knappen <strong>Innstillinger</strong> ved siden av meldingen åpner <strong>Økonomiinnstillinger</strong> › <strong>Rapportering</strong>, der du kan legge til de manglende kursene."
+    ]
+  },
+  "statements": {
+    "title": "Les regnskapsrapportene",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Rapporter</strong> › <strong>Regnskapsrapporter</strong>, og velg perioden i filtrene.",
+      "Velg <strong>Prøvebalanse</strong>, <strong>Resultatregnskap</strong> eller <strong>Balanse</strong>.",
+      "Åpne en kontoraden for å se postene, og åpne en postering for å se journalen. Velg <strong>Tilbake til rapportene</strong> for å gå tilbake.",
+      "Velg <strong>Behold denne versjonen i lenken</strong> for å låse datoene og journalposisjonen, slik at senere posteringer ikke endrer tallene på den lenken.",
+      "Last ned versjonen på skjermen som <strong>CSV</strong> eller <strong>JSON</strong>."
+    ],
+    "after": [
+      "Rapportene inneholder bare bokførte journaler, til journalposisjonen som vises. <strong>Gjennomgå kilderegistreringer</strong> tar deg til registreringene for de samme datoene."
+    ]
+  },
+  "monthEnd": {
+    "title": "Avslutt måneden og send regnskapsføreren registreringene",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Månedsavslutning</strong>, og velg <strong>Måned</strong>. Forrige måned er valgt fra start.",
+      "Fullfør kontrollene: <strong>Kvitteringer som venter på registrering</strong>, <strong>Ikke-matchede banklinjer</strong> og <strong>Ubokførte kilder til og med månedsslutt</strong>. Velg en rad for å åpne det som gjenstår.",
+      "Velg <strong>Periodeavslutning</strong> hvis du vil låse måneden i hovedboken.",
+      "For å ta med en innleveringskvittering eller et annet bevis, legger du det ved en oppgave i dette teamet, velger <strong>Koble innleveringsbevis fra en oppgave</strong> og velger filen.",
+      "Hvis et landsvalg vises under <strong>Pakke for</strong>, velger du et land eller <strong>Intern gjennomgang</strong>. Landspakker dekker måneder i 2026.",
+      "Hvis du kan eksportere lønn, huker du av for <strong>Ta med ferdigstilt lønn</strong> for å legge den i samme ZIP-fil.",
+      "Velg <strong>Last ned månedlig ZIP-fil</strong>."
+    ],
+    "after": [
+      "Åpne <code>manifest.json</code> i ZIP-filen før du deler den. Den lister hva som er tatt med, og de kjente hullene, for eksempel manglende verdier eller originalfiler. En stor pakke kommer som nummererte filer med en indeks: hold dem i én mappe, og åpne .001-filen i 7-Zip.",
+      "Pakken inneholder arbeidspapirer fra dette teamets registreringer. Regnskapsføreren din leverer eventuelle påkrevde skjemaer separat, og Nessie leverer ingenting. Autoriserte lønnsansvarlige kan også laste ned lønnsarbeidspapirer selv: se <financePayroll>Lønn</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Frys en kontanteksport til regnskapsføreren",
+    "steps": [
+      "Under <strong>Økonomi</strong> › <strong>Rapporter</strong> › <strong>Kontantrapporter</strong> bruker du perioden.",
+      "Under <strong>Regnskapsførerens eksport</strong> velger du <strong>Frys eksport</strong>.",
+      "Velg <strong>CSV</strong> eller <strong>JSON</strong> ved siden av det lagrede tidspunktet. For å laste ned de samme dataene senere bruker du samme periode og den lagrede eksporten."
+    ],
+    "after": [
+      "En frosset eksport beholder åpnings- og sluttsaldoene, kontantposter, kurser, detaljer fra kontoutskriften og lenker til originalene. Kundefordringer og leverandørregninger til og med sluttdatoen er tatt med når du kan lese dem, og filen lister opp alle deler den har utelatt. For å laste ned en eksport som inneholder kundefordringer, trenger du tilgang til dem.",
+      "Et team som har registrert kundefordringer, kan fryse en eksport før det legger til en kontantkonto, hvis du har lov til å se og opprette kontantregistreringer og lese kundefordringene."
+    ]
+  },
+  "reporting": {
+    "title": "Angi rapporteringsinnstillinger og valutakurser",
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Rapportering</strong>.",
+      "Velg <strong>Rapporteringsvaluta</strong>, <strong>Tidssone for rapportering</strong> og måneden og dagen regnskapsåret starter, og velg deretter <strong>Lagre rapporteringsinnstillinger</strong>.",
+      "For å lagre en valutakurs velger du <strong>Legg til valutakurs</strong>. Skriv inn de to valutaene, kursdatoen, kursen og kilden, og velg deretter <strong>Lagre valutakurs</strong>.",
+      "For å erstatte en lagret kurs åpner du den og velger <strong>Korriger kurs</strong>. Tidligere versjoner blir stående i historikken.",
+      "Bruk <strong>Forhåndsvis konvertering</strong> for å kontrollere et valutapar, en dato og et beløp."
+    ],
+    "after": [
+      "Nessie konverterer bare når en lagret kurs stemmer med retningen og den nøyaktige datoen. Det opprinnelige beløpet og valutaen beholdes slik de ble registrert. Et regnskapsår kan ikke starte 29. februar."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "I regnskapet",
+        "meaning": "Registreringen har en journal i hovedboken."
+      },
+      {
+        "term": "Klar for gjennomgang",
+        "meaning": "Registreringen er lagret og venter på at du skal bokføre den."
+      },
+      {
+        "term": "Trenger en nøyaktig kurs",
+        "meaning": "Ingen lagret valutakurs stemmer med registreringens valuta og dato."
+      },
+      {
+        "term": "Før åpningsdato",
+        "meaning": "Registreringen er datert før din første regnskapsdato."
+      },
+      {
+        "term": "I en lukket periode",
+        "meaning": "Registreringens dato er låst, så den bokføres som en justering."
+      },
+      {
+        "term": "Bokført etter denne rapporten",
+        "meaning": "Journalen ble bokført etter versjonen av rapporten du leser."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Regnskapet tilhører det valgte teamet. Ingenting deles med et annet team.",
+      "Kontantrapporter bygges fra kontantposter, og regnskapsrapporter fra bokførte journaler, så tallene kan avvike.",
+      "Kontantrapporter er ikke en oppstilling av lovpålagt resultat eller skatt som skal betales."
+    ]
+  }
+}

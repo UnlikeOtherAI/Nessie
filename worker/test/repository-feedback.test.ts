@@ -152,7 +152,7 @@ test('the final PR confirmation shares the host read deadline', async t => {
     if (path === '/graphql') deadline.abort(new Error('Host deadline passed'))
     return reply
   }), /Host deadline passed/)
-  assert.equal(host.calls.filter(path => path === '/repos/demo/app/pulls/12').length, 1)
+  assert.equal(host.calls.filter(path => path === '/repositories/987/pulls/12').length, 1)
 })
 
 test('a provider rate-limit reset stops the remaining reads and reports when to resume', async () => {

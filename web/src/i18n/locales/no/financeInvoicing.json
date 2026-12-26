@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Økonomi tar vare på fakturaene og kreditnotaene dine, og registrerer hva kundene har betalt. Du skriver et utkast, reserverer et nummer med en fast PDF, sender den, bekrefter at den er utstedt, og bruker deretter hver betaling på fakturaene den dekker. Det kunden fortsatt skylder, følger av disse postene.",
+      "Økonomi registrerer penger som allerede er flyttet. Den belaster ikke en kunde og tar ikke penger fra en bankkonto."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Økonomi</strong> › <strong>Fakturaer</strong>, med visningene <strong>Alle utstedte</strong>, <strong>Utkast</strong> og <strong>Klar for utstedelse</strong>.",
+      "<strong>Økonomi</strong> › <strong>Kreditnotaer</strong> og <strong>Økonomi</strong> › <strong>Mottatte betalinger</strong>.",
+      "<strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Utsteder og nummerering</strong>, for virksomhetsopplysningene dine og nummerseriene.",
+      "En kundes post under <strong>Clients</strong> › <strong>Økonomi</strong>, for det den kunden skylder."
+    ],
+    "after": [
+      "Nessie-appene for iPhone, iPad og Android har egne skjermer for fakturaer, kreditnotaer og mottatte betalinger."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Godta vilkårene for Økonomi og sjekk tilgangen din. <finance>Økonomi: start her</finance> forklarer begge deler.",
+      "Legg til hvert firma, enkeltpersonforetak eller annen virksomhet du fakturerer for, som en <finance>juridisk enhet</finance>.",
+      "Sett opp teamets <crm>kundeposter</crm>. En faktura faktureres til en kunde fra disse postene."
+    ]
+  },
+  "issuer": {
+    "title": "Sett opp utstederen, logoen og nummerserien",
+    "text": [
+      "Hver juridisk enhet beholder sine egne virksomhetsopplysninger, logo, oppsett, bankopplysninger, nummerserier, utkast og utstedte fakturaer. For å åpne oppsettet for én enhet velger du <strong>Fakturainnstillinger</strong> på Økonomi-oversikten eller under <strong>Økonomiinnstillinger</strong> › <strong>Juridiske enheter</strong>."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Utsteder og nummerering</strong>. Hvis teamet har mer enn én virksomhet, velger du den du setter opp under <strong>Juridisk enhet</strong>.",
+      "Hvis ingenting er lagret ennå, kan du velge <strong>Fyll ut fra juridisk enhet</strong> for å starte fra enhetens post.",
+      "Under <strong>Virksomhetsdetaljer</strong> skriver du inn det juridiske navnet, juridisk form, adresse, registreringer og kontakt- og registeropplysningene som skal stå på dokumentene dine.",
+      "Under <strong>Skatt og regler</strong> kontrollerer du landet, velger valutaen og registrerer mva-registreringen med datoene den gjelder fra. Skriv bare inn datoer du kan vise. En ukjent sluttdato og ingen sluttdato er to ulike svar.",
+      "Under <strong>Utseende og logo</strong> laster du opp en PNG- eller JPEG-logo på opptil 2 MiB, mellom 16 og 4 096 piksler på hver side. Velg plassering og størrelse, <strong>Fakturamal</strong> (<strong>Classic</strong>, <strong>Moderne</strong>, <strong>Minimal</strong> eller <strong>Ledelse</strong>), papirstørrelse, aksentfarge, fakturaspråk og kolonnene som skal vises.",
+      "Under <strong>Bank- og betalingsopplysninger</strong> skriver du inn kontoen, betalingsinstruksene, standard antall forfallsdager og standard betalingsvilkår.",
+      "Velg <strong>Last ned eksempel-PDF</strong> for å sjekke oppsettet, og deretter <strong>Lagre utstederopplysninger</strong>.",
+      "Under <strong>Nummerering</strong> velger du dokumenttype, et prefiks av bokstavene A til Z, tallene 0 til 9, / eller -, og det første ubrukte nummeret. Velg <strong>Opprett nummerserie</strong>. Fakturaer og kreditnotaer trenger hver sin serie."
+    ],
+    "after": [
+      "Du kan lagre ufullstendige opplysninger, men å lagre dem lar deg ikke utstede et dokument. Endringer i logo og oppsett gjelder for fakturaer som utstedes senere. Dokumenter som allerede er utstedt, forblir som de var. Nummer brukes aldri to ganger.",
+      "Å redigere disse opplysningene og opprette en serie krever hver sin tillatelse. Spør en administrator i teamet om <strong>Økonomiinnstillinger</strong> › <strong>Tilgang</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Hva landsreglene dekker",
+    "text": [
+      "Utstedelseslandet følger den juridiske enheten. Nessie har faktureringsregler for de 27 EU-landene og Storbritannia. Utstedelses- og leveringsdatoene for et dokument må ligge i 2026 eller 2027, eller i 2026 hvis du bruker et av de to eldre regelsettene for Storbritannia eller Tsjekkia som er merket 2026. Når du velger et land, viser et kort under <strong>Skatt og regler</strong> valutaen, standard og redusert mva-sats, format for mva-nummer, foretaksregisteret, hvor lenge poster må oppbevares, og status for elektronisk fakturering i 2026."
+    ],
+    "items": [
+      "Reglene dekker fakturaer med standard sats, redusert sats, nullsats og unntak, fakturaer fra en virksomhet som ikke er mva-registrert, omvendt avgiftsplikt mellom EU-virksomheter, eksport utenfor mva-området, og lokal mva-omregning på en faktura i fremmed valuta.",
+      "Alternativer merket <strong>(ikke støttet)</strong>, som kontantregnskap, forenklet sats, marginordninger, mva-grupper, selvfakturering og Nord-Irland, kan ikke brukes til å utstede et dokument.",
+      "Storbritannia: mva med standard sats krever også en datert skatteunderlagspolicy med dokumentasjon. Denne siden viser om en er registrert, og kan ikke legge den til. Uten den kan du ikke utstede en faktura for Storbritannia med standard sats.",
+      "Tsjekkia: personene som er ansvarlige for transaksjonen og for regnskapsposten, registrerer hver sin erklæring før et dokument kan utstedes.",
+      "Der et land krever strukturerte elektroniske fakturaer, sier kortet det. Sjekk dette før du stoler på en PDF der."
+    ]
+  },
+  "drafts": {
+    "title": "Skriv et fakturautkast",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Fakturaer</strong> og velg <strong>Ny faktura</strong>. Den samme knappen finnes på Økonomi-oversikten. Standardverdiene for utsteder kan fylle ut valuta, utstedelsesdato, forfallsdato og betalingsvilkår.",
+      "Under <strong>Parter</strong> velger du <strong>Velg hvem som skal faktureres</strong>. Legg til en betaler hvis noen andre betaler, og en leveringskontakt hvis du skal sende PDF-en på e-post. Leveringskontakten trenger en e-postadresse.",
+      "For navnet på dokumentet skriver du det inn, eller velger <strong>Kopier gjeldende navn til dette utkastet</strong>.",
+      "Under <strong>Dokument</strong> kontrollerer du valuta, planlagte utstedelses- og forfallsdatoer, betalingsvilkår og utstederopplysningene.",
+      "Under <strong>Lines</strong> velger du <strong>Legg til linje</strong>. Gi hver linje en beskrivelse, antall, enhetspris, rabatt (0 hvis det ikke er noen) og skatteberegning: <strong>Ingen skatteberegning</strong>, <strong>Skatt lagt til nettobeløp</strong> eller <strong>Skatt inkludert i pris</strong>.",
+      "For å beholde en støttefil sammen med utkastet, åpne <strong>Koblet dokumentasjon</strong>, velg en eksisterende fil du kan lese, forhåndsvis den og velg <strong>Koble til denne filen</strong>."
+    ],
+    "after": [
+      "Det finnes ingen lagreknapp. Endringer lagres når alle påkrevde felt er gyldige, og meldingen over utkastet sier om de er lagret. Hvis en tidligere lagring har ukjent utfall, velg <strong>Sjekk lagringsstatus</strong>. Hvis noen andre har lagret en annen versjon, velg <strong>Fortsett fra lagret versjon</strong> og kopier tilbake endringene du fortsatt vil ha fra dem som ligger lagret nedenfor.",
+      "Et utkast oppretter ingen faktura og ingen utestående beløp. For å fjerne et utkast, velg <strong>Slett utkast</strong> under <strong>Handlinger</strong>. Et slettet utkast kan ikke gjenopprettes.",
+      "Agenter og tilkoblede programmer kan forberede Økonomi-arbeid for at du skal sjekke det. Se <financeAgents>Xero, CFO-agenten og godkjenninger i Økonomi</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Klargjør en nummerert faktura og bekreft utstedelsen",
+    "steps": [
+      "Åpne det lagrede utkastet og velg <strong>Gjennomgå lagret faktura</strong>. Svar på spørsmålene om mottakeren, leveransen, skatt og datoene, og velg nummerserien. Velg <strong>Sjekk disse opplysningene</strong>.",
+      "Velg <strong>Klargjør nummerert dokument</strong>. Dette reserverer nummeret og låser opplysningene du gjennomgikk. Fakturaen er ennå ikke utstedt.",
+      "Velg <strong>Åpne nummerert klargjøring</strong>, eller finn den senere under <strong>Klar for utstedelse</strong>. Velg <strong>Last ned fast PDF</strong>.",
+      "Send PDF-en, eller gi kunden tilgang til den på utstedelsesdatoen som står på den (UTC). Du kan sende den på e-post fra Nessie, som beskrevet nedenfor.",
+      "Hvis du sendte den på en annen måte, velg <strong>Koble original dokumentasjon</strong> og velg en JSON-erklæring knyttet til en oppgave i dette teamet. Den registrerer når og hvordan mottakeren fikk den nøyaktige PDF-en, eller kunne få tilgang til den. <strong>Last ned tom mal for dokumentasjon</strong> gir deg formatet å fylle ut. Velg deretter <strong>Registrer denne dokumentasjonen</strong>.",
+      "For et tsjekkisk dokument som krever erklæringer, bruker hver ansvarlig person <strong>Last ned min erklæring</strong>, legger ved JSON-filen sin til en oppgave i teamet, og registrerer sin egen godkjenning.",
+      "Velg <strong>Fullfør utstedelse</strong>, og deretter <strong>Bekreft utstedelse</strong>. Bruk <strong>Åpne utstedt dokument</strong> for å sjekke resultatet."
+    ],
+    "after": [
+      "Økonomi regner fakturaen som utstedt først når du har bekreftet. Å bekrefte sender ingenting. Utstedelse krever en registrert overføring eller mottakerens tilgang på utstedelsesdatoen, så planlegg å sende PDF-en den dagen.",
+      "En utstedt faktura vises under <strong>Alle utstedte</strong>. Åpne den for å se beløpene, eventuelle tvister og <strong>Last ned PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Send PDF-en på e-post",
+    "text": [
+      "Du trenger en postboks i <strong>Mail</strong> som er delt med teamet, en mottakerkontakt med e-postadresse på utkastet, og i dag må være fakturadatoen på PDF-en (UTC)."
+    ],
+    "steps": [
+      "I den nummererte forberedelsen laster du ned den fastlåste PDF-en og velger deretter <strong>Send PDF-en på e-post</strong>.",
+      "Velg en teampostboks, og kontroller mottaker, emne, vedlegg og melding.",
+      "Velg <strong>Gjennomgå e-post</strong>, og deretter <strong>Send e-post</strong>.",
+      "Hvis mailserveren har godtatt e-posten, men Økonomi ikke har lagret den ennå, velger du <strong>Registrer sending</strong>. Gå deretter tilbake til forberedelsen og bekreft utstedelsen."
+    ],
+    "after": [
+      "Hvis resultatet er uklart, velger du <strong>Sjekk sendestatus</strong> før du sender en ny kopi. Mailserveren kan ha godtatt den allerede."
+    ]
+  },
+  "credits": {
+    "title": "Kreditere eller annullere en faktura",
+    "text": [
+      "En utstedt faktura rettes med en kreditnota. For å annullere en faktura krediterer du hele det gjenværende beløpet. Den opprinnelige fakturaen og eventuelle betalinger blir stående i historikken."
+    ],
+    "steps": [
+      "Åpne den utstedte fakturaen og velg <strong>Gjennomgå kreditnota</strong>.",
+      "Oppgi årsaken, velg linjene du reduserer, og skriv inn hver reduksjon. Velg <strong>Sjekk disse opplysningene</strong>.",
+      "Velg <strong>Lag nummerert dokument</strong>, og last ned, send og fullfør det på samme måte som en faktura.",
+      "Åpne den utstedte kreditnotaen fra <strong>Økonomi</strong> › <strong>Kreditnotaer</strong>. Velg <strong>Knytt til en faktura</strong> for å bruke krediten, eller <strong>Registrer en observert refusjon</strong> for penger du allerede har tilbakebetalt."
+    ],
+    "after": [
+      "Å utstede en kreditnota, bruke den og tilbakebetale penger er separate trinn. Kreditt du ikke har knyttet til en faktura, betaler ikke en faktura, og en refusjonsregistrering sender ingen penger."
+    ]
+  },
+  "payments": {
+    "title": "Registrere en betaling og knytte den til fakturaer",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Mottatte betalinger</strong>, og velg <strong>Registrer mottatte penger</strong>.",
+      "Velg den opprinnelige skyldneren, altså kunden som skylder pengene. Hvis noen andre har betalt, skriver du inn hvem som faktisk betalte.",
+      "Skriv inn beløpet, valutaen og transaksjonsdatoen. Velg <strong>Velg dokumentasjon</strong>, skriv inn referansen fra kontoutskriften eller kvitteringen, og velg <strong>Bruk denne referansen</strong>.",
+      "Velg <strong>Gjennomgå registrering</strong>, og deretter <strong>Bekreft registrering</strong>.",
+      "Åpne betalingen og velg <strong>Knytt til en faktura</strong>. Velg fakturaen, skriv inn hele eller deler av beløpet og datoen, og gjennomgå og bekreft. Hvis du vet hvor mye av knytningen som er omtvistet, skriver du det inn. La feltet stå tomt når du ikke vet."
+    ],
+    "after": [
+      "Ingenting knyttes automatisk. Penger du ikke har knyttet, er fortsatt tilgjengelige, og du kan bare bruke dem på fakturaer med samme skyldner, utsteder og valuta.",
+      "For å rette en knytning velger du <strong>Reverser hele knytningen</strong>, oppgir årsaken og knytter på nytt. For å registrere penger du allerede har sendt tilbake av det ubrukte beløpet, velger du <strong>Registrer en observert refusjon</strong>.",
+      "Hvis Nessie ikke kan bekrefte resultatet av en registrering, velger du <strong>Sjekk opprinnelig resultat</strong> før du prøver igjen, slik at ingenting registreres to ganger."
+    ]
+  },
+  "disputes": {
+    "title": "Registrere og løse en tvist",
+    "steps": [
+      "Åpne den utstedte fakturaen fra <strong>Økonomi</strong> › <strong>Fakturaer</strong>, og velg <strong>Registrer tvist</strong>.",
+      "Skriv inn de omtvistede beløpene per linje, virkningsdatoen, årsaken og hvor den ble meldt, for eksempel i en e-post eller et anrop.",
+      "Når saken er avgjort, velger du <strong>Løs tvist</strong> og registrerer datoen, årsaken og kilden."
+    ]
+  },
+  "balance": {
+    "title": "Sjekk saldoen til en kunde",
+    "text": [
+      "Åpne kunden under <strong>Clients</strong>, og velg <strong>Økonomi</strong>.",
+      "<strong>Fakturasaldo</strong> er beløpet som fortsatt skyldes på utstedte fakturaer. <strong>Nettoposisjon</strong> trekker fra betalinger og kreditter som er registrert for samme skyldner, og som du ikke har knyttet ennå. En negativ nettoposisjon betyr at kunden har kreditt. Hver valuta vises på en egen linje. Hvis ikke alle nødvendige registreringer finnes, sier Nessie at nettoposisjonen ikke er tilgjengelig.",
+      "For eksempel gir en åpen faktura på £120 og en betaling på £50 som ikke er knyttet ennå, en fakturasaldo på £120 og en nettoposisjon på £70."
+    ]
+  },
+  "schedule": {
+    "title": "Se hva som forfaller og forfalt",
+    "text": [
+      "<strong>Avtalte forfallsdatoer</strong>, på oversikten for Økonomi og i kundens Økonomi-visning, grupperer det som skyldes etter datoene som er avtalt på fakturaene dine. Den bruker registrerte forfallsdatoer, knytninger og tvister. Beløp merkes <strong>Forfalt</strong>, <strong>Omtvistet</strong> eller <strong>Ingen forfallsdato</strong>.",
+      "Et ikke-omtvistet beløp som er forbi forfallsdatoen, regnes som forfalt når registreringene bare tillater én måte å dele saldoen mellom omtvistet og ikke-omtvistet på. Hvis flere delinger er mulige, forblir delingen uavklart."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "En faktura du skriver. Den har ikke noe nummer, og ingenting skyldes."
+      },
+      {
+        "term": "Venter på utstedelse",
+        "meaning": "Nummeret er reservert og PDF-en er fastlåst, men utstedelsen er ikke registrert ennå."
+      },
+      {
+        "term": "Utstedt",
+        "meaning": "Økonomi har registrert dokumentet som utstedt."
+      },
+      {
+        "term": "Utestående",
+        "meaning": "Det som gjenstår av en faktura etter betalingene og kreditene som er knyttet til den."
+      },
+      {
+        "term": "Tilgjengelig for knytning eller refusjon",
+        "meaning": "Den delen av en betaling eller kreditt som du ikke har brukt eller tilbakebetalt ennå."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Økonomi lager ikke betalingslenker og sender ikke betalingspåminnelser automatisk.",
+      "Saldoene dekker det som er registrert i Nessie. Regnskap som føres andre steder, og betalinger som ingen har registrert, er ikke med.",
+      "En listeside er én side med registreringer, så ikke les den som en sum.",
+      "Økonomi viser bare registreringene for det valgte teamet som tilgangen din tillater. Hver virksomhetsenhets registreringer holdes adskilt."
+    ]
+  }
+}

@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Línea de comandos desde el código fuente",
     "heading": "macOS",
-    "body": "Requiere Apple silicon y macOS 15 o posterior. Abra el DMG, arrastre Nessie Computer a Aplicaciones y ábralo. Cuando se solicite, permita el servicio en segundo plano en Ajustes del Sistema."
+    "body": "Requiere un Mac con Apple silicon y macOS 15 o posterior. Abre el DMG, arrastra Nessie Computer a Aplicaciones y ábrelo. Permite su ayudante en segundo plano en Ajustes del Sistema cuando se te pida. La aplicación no es compatible con Mac Intel. En un Mac Intel con macOS 12 o posterior, puedes compilar la herramienta de línea de comandos desde el código fuente con el enlace de abajo; el trabajo que necesita una máquina virtual con sandbox debe ejecutarse en otro ordenador."
   },
   "windows": {
     "heading": "Nessie Computer para Windows",
@@ -27,7 +27,7 @@
       "Introduce el código y elige <strong>Continuar</strong>. Comprueba el nombre del ordenador y el equipo seleccionado y, después, elige <strong>Conectar</strong>. El código funciona una sola vez y caduca después de diez minutos. Si caduca, elige <strong>Obtener un código nuevo</strong> en Nessie Computer.",
       "Mantén Nessie Computer abierto y la máquina activa mientras Nessie prueba la conexión. Cuando veas <strong>Ordenador conectado</strong>, revisa las carpetas y los programas mostrados."
     ],
-    "desktop": "En Nessie Desktop para Windows o Linux, si la pestaña de instalación ofrece <strong>Conectar este ordenador</strong>, selecciónala para conectar la máquina que estás usando."
+    "desktop": "En Nessie Desktop en Windows, si la pestaña de instalación ofrece <strong>Conectar este ordenador</strong>, elígela para conectar el equipo que estás usando."
   },
   "startupHeading": "Inicio, estado y actualizaciones",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problema",
         "meaning": "Abre Nessie Computer en la máquina afectada y lee el mensaje de ese equipo. Si falla un cambio de configuración local, usa <strong>Volver a intentarlo</strong> cuando se te solicite."
+      },
+      {
+        "term": "Terminando",
+        "meaning": "Está terminando el trabajo que tiene y no acepta nada nuevo."
+      },
+      {
+        "term": "Pendiente",
+        "meaning": "El Nessie Computer de ese equipo no se ha comunicado desde que se añadió. Mantén la aplicación abierta allí; esta página se actualiza sola."
       }
     ],
     "after": [
       "Si añades un equipo que ya está conectado, Nessie Computer abre su conexión existente y conserva sus permisos. Si cancelas la vinculación sin conexión, puedes cerrar el cuadro de diálogo. La cancelación termina cuando vuelve la conexión."
     ]
   },
-  "startup": "En Mac y Windows, usa <strong>Configuración</strong> › <strong>Abrir Nessie Computer al iniciar sesión</strong> si quieres que se inicie al entrar. <strong>Reiniciar un equipo si se detiene</strong> reinicia una conexión interrumpida. Un equipo que pauses seguirá pausado hasta que lo reanudes."
+  "startup": "En Mac y Windows, usa <strong>Configuración</strong> › <strong>Abrir Nessie Computer al iniciar sesión</strong> si quieres que se inicie al entrar. <strong>Reiniciar un equipo si se detiene</strong> reinicia una conexión interrumpida. Un equipo que pauses seguirá pausado hasta que lo reanudes.",
+  "share": {
+    "title": "Comparte un ordenador mientras lo conectas",
+    "text": [
+      "Tras <strong>Ordenador conectado</strong>, elige <strong>Continuar</strong>. El siguiente paso pregunta si quieres compartir el ordenador con tu equipo. De momento, solo tú puedes usarlo."
+    ],
+    "steps": [
+      "Para que todo el equipo lo use, activa <strong>Todos en</strong> seguido del nombre de tu equipo.",
+      "O, en <strong>O nombra a personas</strong>, añade las personas que deben usarlo. Cada una obtiene <strong>Puede usar</strong>.",
+      "Elige <strong>Guardar y elegir agentes</strong>. Nessie guarda el uso compartido y abre la pestaña <strong>Agentes</strong> del ordenador, donde eliges qué agentes pueden usarlo.",
+      "Para dejarlo solo para ti, elige <strong>Solo yo por ahora</strong>. Se abre la página del ordenador."
+    ],
+    "after": [
+      "Puedes cambiarlo más tarde en la pestaña <strong>Personas</strong> del ordenador. Si no se puede guardar el uso compartido, el paso lo indica y puedes volver a intentarlo o compartirlo más tarde desde la página del ordenador."
+    ]
+  }
 }

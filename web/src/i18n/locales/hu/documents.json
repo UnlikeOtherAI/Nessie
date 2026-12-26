@@ -36,10 +36,25 @@
       "steps": [
         "Nyisd meg a felső sávban a <strong>Keresés</strong> lehetőséget, és írj be legalább két karaktert.",
         "Válaszd a <strong>Teljes szöveg</strong> lehetőséget a beírt szavak kereséséhez, vagy a <strong>Szemantikus</strong> lehetőséget, hogy ahol elérhető, a jelentés szerinti találatok is bekerüljenek.",
-        "Nyiss meg egy dokumentumot a <strong>Tudás</strong> találatai közül. A keresés a kiválasztott csapatot és a hozzáférésedet használja."
+        "Nyisson meg egy dokumentumot a <strong>Dokumentumok</strong> találatai közül. A keresés a kiválasztott csapatot és az Ön hozzáférését használja."
       ],
       "after": [
-        "Ha egy feltöltött fájl hiányzik a találatokból, kattints jobb gombbal a sorára, és nyisd meg az <strong>Információk lekérése</strong> lehetőséget. A <strong>Kereshető</strong> mező megmutatja, hogy a Nessie indexelte-e, vagy miért nem sikerült."
+        "Ha egy feltöltött fájl nem szerepel a találatok között, nyissa meg az <getInfo>Információ</getInfo> részt, és nézze meg, indexelte-e a Nessie, vagy miért nem tudta."
+      ]
+    },
+    "getInfo": {
+      "title": "Megnézni, ki látja a fájlt, és megtalálja-e a keresés",
+      "steps": [
+        "Kattintson jobb gombbal egy dokumentumra, fájlra, mappára vagy térre, és válassza az <strong>Információ</strong> lehetőséget, vagy jelölje ki, és nyomja meg a Ctrl+I billentyűket (Macen a Cmd+I billentyűket).",
+        "Olvassa el a részleteket. A <strong>Hol</strong> melletti útvonalra nyomva lépjen a mappába, vagy nyomja meg a <strong>Share</strong> gombot a hozzáférés módosításához."
+      ],
+      "items": [
+        "A <strong>Kind</strong>, a <strong>Size</strong>, a <strong>Created</strong> és a <strong>Modified</strong> az elemet írja le. Egy mappánál megjelenik a <strong>Contains</strong> is, vagyis mi van benne.",
+        "A <strong>On disk</strong> akkor jelenik meg, ha az elem több tárhelyet foglal, mint a mérete, például mert a korábbi verziók megmaradnak.",
+        "A <strong>Megosztás</strong> egyszerű szavakkal megmondja, ki láthatja.",
+        "A <strong>Keresés</strong> a <strong>Kereshető</strong>, az <strong>Indexelés…</strong> vagy a <strong>Keresés előkészítése…</strong> állapotot mutatja. Mappánál megszámolja, mi kereshető, mi van még indexelés alatt, és mi nincs indexelve.",
+        "Az <strong>Indexing failed</strong> azt jelenti, hogy a Nessie nem tudta beolvasni. Nyomja meg a <strong>Retry</strong> gombot, vagy ha szerkesztheti az elemet, válassza az <strong>Retry indexing</strong> lehetőséget az elem menüjéből.",
+        "A <strong>Not indexed</strong> megadja az okot: a dokumentum még vázlat, a fájl olyan típusú, amelyben nem lehet keresni, 128 MiB-nál nagyobb, nem talált benne szöveget, vagy a táblázatnak még nincs mentett verziója."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Dokumentum írása és közzététele",
       "steps": [
         "Nyissa meg a dokumentumot, és nyomja meg a <strong>Szerkesztés</strong> gombot.",
-        "Írjon. A címsorok, listák, táblázatok, hivatkozások és képek mind működnek, a módosításai pedig gépelés közben mentődnek.",
+        "Írjon. A már létező dokumentumban a módosításai gépelés közben mentődnek.",
         "Ha készen áll mások számára, nyomja meg a <strong>Közzététel</strong> gombot, vagy tartsa piszkozatként. A szerkesztés befejezéséhez nyomja meg a <strong>Kész</strong> gombot."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Piszkozatok.</strong> A <strong>Piszkozat</strong> jelöléssel ellátott dokumentum még nincs közzétéve. A keresés csak közzététel után találja meg. A módosítások a közzétételig ugyanabba a piszkozatba kerülnek.",
         "<strong>Címkék.</strong> A szöveg alatt írjon címkéket; vessző vagy szóköz mindegyiket olyan címkévé alakítja, amellyel dokumentumokat lehet keresni.",
         "<strong>Hivatkozások dokumentumok között.</strong> Írja be a <strong>[[</strong> jelet és egy cím kezdetét, hogy másik dokumentumra hivatkozzon. Ha az még nem létezik, a Nessie felajánlja a létrehozását. A dokumentum az <strong>Erre hivatkozik</strong> alatt sorolja fel azokat a dokumentumokat, amelyek hivatkoznak rá.",
-        "<strong>Mellékletek.</strong> A dokumentum alján lévő <strong>Melléklet hozzáadása</strong> gomb fájlt csatol hozzá anélkül, hogy a mappába tenné.",
-        "<strong>Asszisztens.</strong> A jobb felső sarokban lévő <strong>Asszisztens</strong> gomb egy ügynököt nyit meg a dokumentum mellett. Olvassa azt a dokumentumot, amelyen Ön van, és ugyanazon a Szerkesztés- és mentésen keresztül szerkeszheti Önnek."
+        "<strong>Page assistant.</strong> A jobb felső sarokban lévő <strong>Oldalasszisztens</strong> gomb a dokumentum mellett megnyit egy ügynököt. Ez azt a dokumentumot olvassa, amelyen Ön van, és az Ön által is használt Edit and save útján szerkesztheti helyettünk."
+      ]
+    },
+    "format": {
+      "title": "Szöveg formázása",
+      "text": [
+        "A szöveg fölötti sávban ezek vannak: <strong>Bold</strong>, <strong>Italic</strong>, <strong>Heading 1</strong>, <strong>Heading 2</strong>, <strong>Bullet list</strong>, <strong>Numbered list</strong>, <strong>Quote</strong>, <strong>Inline code</strong>, <strong>Code block</strong>, <strong>Link</strong> és <strong>Link document</strong>."
+      ],
+      "items": [
+        "Webes hivatkozás hozzáadásához jelölje ki a szavakat, nyomja meg a <strong>Link</strong> gombot, írja be a címet, és nyomja meg az Enter billentyűt. Üres cím esetén a hivatkozás eltávolításra kerül.",
+        "A sávon nincs gomb táblázatok és képek beszúrásához. A dokumentumban már meglévő táblázatok és képek ezzel együtt láthatók.",
+        "Egy új dokumentum addig nincs mentve, amíg meg nem nyomja a <strong>Publish</strong> vagy a <strong>Save as draft</strong> gombot. Megjegyzést is fűzhet a módosításhoz, amely megmondja, mi változott.",
+        "Egy mentett dokumentumban a <strong>További dokumentumműveletek</strong> → <strong>Name this version…</strong> lehetőséggel nevet adhat a jelenlegi szövegnek."
+      ]
+    },
+    "attachments": {
+      "title": "Fájl csatolása egy dokumentumhoz",
+      "steps": [
+        "Nyissa meg a dokumentumot.",
+        "Nyomja meg az <strong>Add attachment</strong> gombot, és válasszon ki egy fájlt.",
+        "A fájl a szöveg alatt, a <strong>Attachments</strong> részben jelenik meg, a csatolt fájlok számával együtt."
+      ],
+      "items": [
+        "A <strong>List view</strong> és a <strong>Grid view</strong> között válthat. A listából előnézetet nyithat, letölthet egy fájlt, vagy törölheti. A törlés előtt rákérdez.",
+        "Ha a dokumentumhoz már van melléklet, egy másik fájlt is áthúzhat a listára.",
+        "A melléklet a dokumentumhoz tartozik. Nem jelenik meg a mappában. Hozzáadásához és törléséhez szerkesztési jog kell."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Előnézetek.</strong> A PDF-ek, képek, videók, hangfájlok és szövegfájlok a Dokumentumokban nyílnak meg. A többi Office-fájl, könyv és hosszú fájl kereshető szöveges előnézetként nyílik meg; az eredeti elrendezéshez töltse le a fájlt.",
         "<strong>Word-dokumentumok.</strong> Töltsön fel egy .docx-fájlt, hogy annak szövege és alapvető szerkezete szerkeszthető Nessie-dokumentumba kerüljön. A formázás eltérhet. Az eredeti fájl a dokumentum szerkesztése után is letölthető marad.",
         "<strong>Spreadsheet-fájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető spreadsheetté válik. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
-        "<strong>Szövegfájlok.</strong> A Markdown-, HTML- és egyszerű szövegfájlok helyben szerkeszthetők a <strong>Markdown szerkesztése</strong>, <strong>HTML szerkesztése</strong> vagy <strong>Szövegfájl szerkesztése</strong> gombbal.",
+        "<strong>Szövegfájlok.</strong> Nyisson meg egy Markdown-fájlt, és a módosításhoz nyomja meg a <strong>Szerkesztés</strong> gombot. Egy HTML-fájl a kódjával és az oldallal nyílik meg, amelyet a <websiteCode>az oldal kódja</websiteCode> részben írunk le.",
         "<strong>Egy fájl új verziója.</strong> Ha másik alkalmazásban szerkesztesz egy fájlt, válaszd a fájl menüjében az <strong>Új verzió feltöltése…</strong> lehetőséget, és válaszd ki a módosított fájlt. A hivatkozása és verzióelőzményei megmaradnak.",
         "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>View archive contents</strong> gombbal mutatja a tartalmát. A <strong>Unarchive</strong> egy új mappába teszi mellé. A ZIP-fájlt megtarthatod későbbi letöltéshez. Az eredeti archívum kicsomagolás után is a helyén marad."
+      ]
+    },
+    "longFile": {
+      "title": "Keresés egy hosszú fájlban",
+      "text": [
+        "A könyvek, a hosszú fájlok és a nem importált Office-fájlok <strong>Readable preview</strong> néven nyílnak meg: a fájl szövege részekre osztva."
+      ],
+      "steps": [
+        "Írja be a <strong>Search this file</strong> mezőbe, és nyomja meg a <strong>Keresés</strong> gombot.",
+        "Egy találat mellett nyomja meg a <strong>Read part</strong> gombot a rész megnyitásához, vagy írjon számot a <strong>Part</strong> mezőbe, és nyomja meg a <strong>Ugrás</strong> gombot."
+      ],
+      "after": [
+        "Ha a Nessie nem tudta befejezni az előnézet előkészítését, nyomja meg a <strong>Retry preparation</strong> gombot. A 128 MiB-nál nagyobb fájlnak nincs előnézete: töltse le helyette."
+      ]
+    },
+    "workbooks": {
+      "title": "Excel-fájl követése sorról sorra a kutatáshoz",
+      "text": [
+        "Ha egy .xlsx fájlt a <strong>Upload…</strong> gombbal tölt fel, táblázat lesz belőle. Az Excel-fájl, amely még fájlként van meg, például egy beszélgetésből mentve, <strong>Munkafüzet előnézete</strong> néven nyílik meg. Válasszon egy <strong>Munkalap</strong> munkalapot, vagy írjon számot a <strong>Go to row</strong> mezőbe, és nyomja meg a <strong>Ugrás</strong> gombot. Az eredeti fájl nem változik."
+      ],
+      "steps": [
+        "A <strong>Sorok feldolgozása</strong> gombbal kötegelt feladatot állíthat be, amely végigdolgozza a fájlt. Lásd: <taskSets>kötegelt feladatok</taskSets>.",
+        "Nyomja meg a <strong>Link progress spreadsheet</strong> gombot, és válassza ki azt a táblázatot, amelybe az ügynökei rögzítik a kutatásukat. Első munkalapján a <strong>Forrássor</strong> és a <strong>Kutatás állapota</strong> oszlopnak kell lennie, és kell egy mentett verziónak is. A fájl szerkesztéséhez jogosultság kell.",
+        "A <strong>Refresh progress</strong> gombbal beolvashatja a legutóbbi mentett verziót. Az előnézet minden sor mellett mutatja az állapotot."
+      ],
+      "items": [
+        "A <strong>Forrássor</strong> az eredeti Excel-fájl sorának száma, a fejlécet az 1. sorként számolva.",
+        "A <strong>Kutatás állapota</strong> értéke lehet: Not started, Researching, Completed, Duplicate, Retry, Blocked vagy Skipped.",
+        "A <strong>Download annotated copy</strong> a munkalap értékeit menti a haladással kiegészítve. A formázás, a képletek és a többi munkalap az eredeti letöltésben marad.",
+        "CSV, TSV, SQLite, JSON vagy JSONL fájlnál a <strong>További fájlműveletek</strong> alatt van a <strong>Feldolgozás kötegelt feladattal</strong> lehetőség."
+      ]
+    },
+    "storage": {
+      "title": "Mit tegyen, ha megtelt a tárhely",
+      "text": [
+        "A Dokumentumok alján lévő sáv mutatja, mennyi tárhelyet használ a szervezete, és ha van beállított korlát, azt is."
+      ],
+      "items": [
+        "Ha a tárhely majdnem megtelt, a feltöltésnél figyelmeztetés jelenik meg: <strong>This may exceed your storage</strong>, és megmondja, mennyi maradt.",
+        "Egy nem elférő fájlnál a <strong>Not uploaded — storage is full</strong> üzenet jelenik meg, a mögötte várakozó fájloknál pedig a <strong>Skipped — storage is full</strong>. Egy másolatnál a <strong>Nincs másolás — megtelt a tárhely</strong> látszik.",
+        "Ha helyet szeretne felszabadítani, törölje a már nem szükséges feltöltött fájlokat. Verzióik is törlődnek a tárhelyről. Egy dokumentum archiválása megtartja, amit tárol.",
+        "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> → <strong>Operations usage</strong> alatt, a <strong>Tárhelykvóták</strong> részben emelheti a korlátot. Üres korlát azt jelenti, hogy nincs korlát."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframe-ek",
       "text": [
         "A wireframe egy weboldal vagy alkalmazás egyszerű vázlata: mi van az egyes oldalakon, és hogyan kapcsolódnak egymáshoz az oldalak, még mielőtt bárki színeket választana. Válaszd az <strong>Új</strong> → <strong>Wireframe</strong> lehetőséget, és írd le úgy, ahogyan egy weboldalt leírnál. Az oldalak egymás után jelennek meg, ahogy elkészülnek.",
-        "Kövesd az előnézet hivatkozásait, vagy válassz oldalt a mellette lévő listából. A <strong>Point & ask</strong>, az <strong>Undo</strong> és a <strong>Redo</strong> ugyanúgy működik, mint a weboldalaknál. A <strong>Cards</strong> és a <strong>Lines</strong> mindenki számára megváltoztatja, hogyan van megrajzolva a wireframe, a <strong>Fullscreen</strong> pedig egy oldalt külön mutat.",
+        "Kövesse a hivatkozásokat az előnézetben, vagy válasszon egy oldalt a mellette lévő listából. A <strong>Point & ask</strong>, az <strong>Undo</strong> és a <strong>Redo</strong> úgy működik, mint egy weboldalon. A <strong>Cards</strong> és a <strong>Lines</strong> mindenkinek megváltoztatja a drótvázlat megjelenítését, aki megnyitja, a <strong>Fullscreen</strong> pedig egy oldalt önállóan mutat meg. Keskeny képernyőn nyomja meg a <strong>Fájlok</strong> gombot az oldalak listájának megnyitásához.",
         "A beszélgetés csak neked privát. A mentett módosítások mindenki számára megjelennek, aki meg tudja nyitni a wireframe-et."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Ki mit láthat",
       "text": [
-        "Az határozza meg, ki láthat egy dokumentumot, hogy hol található. Nyissa meg az <strong>Információk</strong> részt, vagy a menüjében a <strong>Megosztás…</strong> lehetőséget, hogy bármely dokumentumnál egyszerű szavakkal lássa a választ."
+        "Az dönti el, ki láthat egy dokumentumot, hogy hol van. Nyissa meg az <strong>Információ</strong> részt, vagy a menüjében a <strong>Megosztás</strong> lehetőséget, és egyszerű szavakkal megtudhatja bármelyik dokumentum esetén."
       ],
       "items": [
         "<strong>Saját dokumentumok</strong> — csak Ön, valamint azok, akikkel dokumentumot oszt meg.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Dokumentum megosztása a Saját dokumentumokból",
       "steps": [
-        "Kattintson jobb gombbal a dokumentumra, fájlra vagy mappára, és válassza a <strong>Megosztás…</strong> lehetőséget.",
+        "Kattintson jobb gombbal a dokumentumra, fájlra vagy mappára, és válassza a <strong>Megosztás</strong> lehetőséget.",
         "Válasszon személyt a <strong>Személy hozzáadása…</strong> mezőben.",
         "Válassza a <strong>Megtekintheti</strong> lehetőséget, hogy olvashassa és letölthesse, vagy a <strong>Szerkesztheti</strong> lehetőséget, hogy módosíthassa is.",
         "Nyomja meg a <strong>Kész</strong> gombot. Azonnal látják a <strong>Velem megosztva</strong> alatt; senkinek nem kell jóváhagynia."
@@ -216,6 +297,31 @@
       "after": [
         "Aki szerkesztheti az Ön dokumentumát, azt sem tudja megosztani, áthelyezni, közzétenni vagy törölni. A módosításai verzióként mentődnek az ő nevén, és Ön teszi közzé őket. A mappa megosztása a később hozzáadott elemekre is vonatkozik. A megosztást a dokumentumhoz tartozó csapatban kezelheti. A címzettek csak azokat a dokumentumokat és mappaneveket láthatják, amelyekhez hozzáférnek. A megosztott dokumentumok nem jelennek meg a másik személy keresésében.",
         "Ha közvetlenül megosztasz egy dokumentumot valakivel, a nevében futó cél a megosztás ideje alatt elolvashatja a dokumentum szövegét. A címzett a célhoz tartozó beszélgetésben olvashatja a mentett választ, amíg a megosztás érvényes, és hozzáfér a többi forráshoz."
+      ]
+    },
+    "removeShared": {
+      "title": "Valami eltávolítása a Velem megosztva listából",
+      "steps": [
+        "Nyissa meg a <strong>Velem megosztva</strong> részt, és kattintson jobb gombbal az elemre.",
+        "Válassza a <strong>Eltávolítás a Velem megosztva közül</strong> lehetőséget."
+      ],
+      "after": [
+        "Ezzel azonnal megszűnik az Ön számára a megosztás, újra kérdezés nélkül. Ha vissza szeretné kapni az elemet, kérje meg azt a személyt, aki megosztotta, hogy ossza meg Önnel újra."
+      ]
+    },
+    "projectRead": {
+      "title": "Közzétett verzió olvasásának engedélyezése a projekt számára",
+      "text": [
+        "A projektben közzétett dokumentum csak azokra korlátozható, akik olvashatják azt, amiből készült, például egy magán beszélgetésre, amelyet egy ügynök használt. A közzététel önmagában nem nyitja meg mindenki számára a projektben."
+      ],
+      "steps": [
+        "Nyissa meg a közzétett dokumentumot.",
+        "A cím alatt nyomja meg a <strong>Hagyja, hogy … olvassa ezt</strong> gombot, amely a projekt nevét viseli.",
+        "Olvassa el a megjelenített szöveget, amelyet pontosan a projekt fog látni, majd nyomja meg a <strong>Megosztás</strong> gombot."
+      ],
+      "after": [
+        "A projekt minden tagja ezután olvashatja ezt a közzétett szöveget, az e-mail-válaszok pedig, amelyekhez engedélyt adott, idézhetik. A vázlatok és a fájlok, amelyekből készült, privátak maradnak. Egy új közzétett verzióhoz új átnézés kell.",
+        "A visszavonáshoz nyomja meg a <strong>Megosztás leállítása</strong> gombot ugyanebben a párbeszédablakban. Ehhez tudnia kell kezelni a dokumentumot, és olvasnia kell mindent, amiből készült."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Dokumentumot vagy fájlt oszthat meg olyan személlyel, akinek nincs Nessie-fiókja. Megoszthat csapat- vagy projektdokumentumot, amelyet megnyithat és szerkeszthet, vagy saját dokumentumot a <strong>Saját dokumentumok</strong>ban, ha a csapata engedélyezi a hivatkozással történő megosztást. Érzékeny dokumentumokat és ügynökhöz tartozó privát dokumentumokat így nem lehet megosztani."
       ],
       "steps": [
-        "A Dokumentumokban vagy egy ügynök fájljai között kattintson a jobb gombbal a fájlra, majd válassza a Megosztás lehetőséget.",
+        "A Dokumentumokban vagy egy ügynök fájljai között kattintson jobb gombbal a fájlra, és válassza a <strong>Megosztás</strong> lehetőséget.",
         "Korlátozza a letöltések számát (alapértelmezésben három), állítson be lejárati időt, vagy tegye elérhetővé a hivatkozást bárki, illetve egyetlen címzett számára. A kijelölt címzettnek az e-mailben kapott kódot kell megadnia. A hivatkozás az első letöltés után egy órával lejár.",
-        "Hozza létre a hivatkozást, majd másolja ki vagy küldje el e-mailben. A címzett megnyitja az oldalt, és a Letöltés gombra kattint. A megosztást ugyanitt megszüntetheti."
+        "Hozza létre a hivatkozást, majd másolja vagy küldje el e-mailben a párbeszédablakból. A címzett megnyitja az oldalt, és kiválasztja a <strong>Letöltés</strong> lehetőséget. Ugyanebben a párbeszédablakban leállíthatja a megosztást."
       ],
       "after": [
         "Egy hivatkozás a dokumentum későbbi verzióit is megmutathatja. Nem nyílik meg többé, ha a dokumentumot archiválják, törlik vagy érzékennyé teszik. A dokumentum másik csapatba mozgatása visszavonja a hivatkozást.",
-        "A szervezet tulajdonosa vagy adminisztrátora a kiválasztott csapatban megnyithatja a <strong>Biztonság</strong> → <strong>Dokumentummegosztás</strong> menüt. A linkmegosztás kikapcsolása ott blokkolja a meglévő hivatkozásokat, amíg a beállítás ki van kapcsolva. Egy adott URL végleges megszüntetéséhez válaszd az adott hivatkozásnál a <strong>Megosztás leállítása</strong> lehetőséget. A dokumentum újbóli megosztása új URL-t hoz létre."
+        "A szervezet tulajdonosa vagy adminisztrátora a kiválasztott csapatban megnyithatja a <strong>Biztonság</strong> → <strong>Dokumentummegosztás</strong> menüt. A linkmegosztás kikapcsolása ott blokkolja a meglévő hivatkozásokat, amíg a beállítás ki van kapcsolva. Egy adott URL végleges megszüntetéséhez válaszd az adott hivatkozásnál a <strong>Megosztás leállítása</strong> lehetőséget. A dokumentum újbóli megosztása új URL-t hoz létre.",
+        "A <strong>Document sharing</strong> alatt a <strong>Minden csapatnak ugyanaz</strong> beállítás megakadályozza, hogy a csapatok a szervezettől eltérően válasszanak. A kiválasztott csapatban hivatkozással megosztott dokumentumok listája is itt van, mindegyik mellett a <strong>Megosztás leállítása</strong> gombbal."
+      ],
+      "items": [
+        "Az írott dokumentumnak van egy <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> kapcsolója is, amely bárkinek megmutatja, aki ismeri a címet, bejelentkezés nélkül. Weboldalnál a kapcsoló az első, a letöltési lehetőségek pedig a <strong>A letöltendő fájl küldése helyette</strong> alatt vannak.",
+        "A táblázatokat, mappákat és drótvázlatokat egyelőre nem lehet hivatkozással megosztani. A párbeszédablak ezt megmondja, és azt is, ha a szervezete kikapcsolta a hivatkozással való megosztást.",
+        "A hivatkozással rendelkező elem a mappájában és az <strong>Információ</strong> részben <strong>Hivatkozással megosztva</strong> jelölést kap.",
+        "Ha a hivatkozás létezik, de már nem nyitható meg, a kapcsoló <strong>Keep this link</strong> feliratot mutat. Kapcsolja ki, hogy visszavonja a címet.",
+        "A címzettnek nincs szüksége fiókra. Ha a hivatkozás egyetlen címre korlátozott, megnyomja az <strong>Kódot küldjön e-mailben</strong> gombot, beírja a postafiókjából kapott <strong>Letöltési kód</strong> kódot, és megnyomja a <strong>Letöltés</strong> gombot. A képeket tartalmazó írott dokumentum ZIP-fájlként töltődik le."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "Az <strong>Átnevezés</strong> (F2) helyben változtatja meg a nevét.",
         "Az <strong>Áthelyezés…</strong> mappaválasztót nyit. Elemeket mappára is húzhat. Ha az áthelyezés megváltoztatná, ki láthatja, a Nessie megmondja, ki fogja látni utána, és előbb megkérdezi.",
         "A <strong>Törlés</strong> egy dokumentumnál vagy kis mappánál egyszer kérdez rá. Ha egy mappában több van, vagy egyszerre több elemet töröl, másodszor is rákérdez, mert az mindenki számára törli a benne lévő mindent. A törlés nem vonható vissza."
+      ]
+    },
+    "copyItems": {
+      "title": "Dokumentumok másolása másik mappába",
+      "text": [
+        "Másolhat a legfelső szintű mappák között: Saját dokumentumok, projektmappák, terek és az ügynökök dokumentumai. Egy-egy mappán belül elemeket áthelyezhet, de nem másolhat."
+      ],
+      "steps": [
+        "Kattintson jobb gombbal az elemre, és válassza az <strong>Áthelyezés…</strong> lehetőséget, vagy előbb jelöljön ki többet.",
+        "Nyisson meg egy másik legfelső szintű mappát, és válassza ki, hová kerüljenek az elemek.",
+        "Nézze meg, kik látják majd őket ott, majd nyomja meg a <strong>Másolás ide</strong> gombot. Az <strong>Áthelyezés ide</strong> gomb ehelyett áthelyezi őket."
+      ],
+      "items": [
+        "Az elemeket a másik mappába is áthúzhatja, ekkor a <strong>Áthelyezés ide</strong> vagy a <strong>Másolás ide</strong> kérdés jelenik meg. Az elengedéskor tartsa lenyomva az Alt billentyűt (Macen az Option billentyűt), hogy azonnal másoljon. Ha csak olvasni tudja az eredetieket, húzással lehet másolni őket.",
+        "A másolat új dokumentum a jelenlegi szöveggel, címkéivel és mellékleteivel. Nincs verziótörténete, megjegyzései, jegyzetei és megosztása. Közzétett dokumentumból a közzétett szöveg másolódik.",
+        "A Nessie visszautasítja az átvitelt, ha az korlátozott tartalmat több embernek mutatna meg, és ha nincs elég hely, a <strong>Nincs másolás — megtelt a tárhely</strong> üzenetet mutatja."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Dokumentum archiválása",
+      "steps": [
+        "Nyissa meg a dokumentumot.",
+        "Nyomja meg a <strong>További dokumentumműveletek</strong> gombot, és válassza a <strong>Dokumentum archiválása</strong> lehetőséget.",
+        "Erősítse meg a <strong>Dokumentum archiválása</strong> gombbal."
+      ],
+      "after": [
+        "A dokumentum kikerül a mappájából, a verziótörténete pedig megmarad. A Dokumentumokban nincs gomb, amely visszahozná, ezért csak azt archiválja, amellyel végzett. A menü akkor jelenik meg, ha kezelheti a dokumentumot."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "Egy ZIP legfeljebb 500 elemet és 60 MiB-ot tartalmazhat. Beleteszi a kiválasztott, olvasható mappák tartalmát. A dokumentumok Markdown- vagy HTML-fájlként, a táblázatok .xlsx-ként, a drótvázak .wf.zip-ként, a fájlok pedig eredeti formátumukban érkeznek. Ha a kijelölés túl nagy, töltsd le kisebb kötegekben."
       ]
     },
+    "keyboard": {
+      "title": "Billentyűzettel való munka",
+      "text": [
+        "Az <strong>Oszlopok</strong> és a <strong>Lista</strong> nézetben jelöljön ki egy elemet, és használja az alábbi billentyűket. Ahol a Ctrl szerepel, Macen használja a Cmd billentyűt."
+      ],
+      "items": [
+        "A Fel és a Le nyíl mozgatja a kijelölést, a Shift billentyűvel tartományt jelölhet ki. A Home és az End az első, illetve az utolsó elemre ugrik.",
+        "Az Enter megnyitja az elemet. A jobbra nyíl megnyit egy mappát, a balra nyíl pedig visszalép.",
+        "Írja be a név elejét, és a rendszer oda ugrik.",
+        "Az F2 átnevez, a Delete törli, rákérdezés után, az Escape pedig törli a kijelölést.",
+        "A Ctrl+A mindent kijelöl, a Ctrl+I megnyitja az <strong>Információ</strong> részt, a Ctrl+Shift+N pedig új mappát hoz létre. Egy böngésző a Ctrl+Shift+N billentyűt magának tarthatja meg.",
+        "A Shift+F10 vagy a Menü billentyű megnyitja az elem menüjét."
+      ]
+    },
     "phone": {
       "title": "A telefonján",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Új dokumentumot a + gombbal hozhat létre. A menü mappákat, számolótáblákat, táblázatokat és drótvázakat hoz létre, számolótáblát importál és fájlokat tölt fel.",
-        "Koppintson egy sorra, hogy írhasson bele. A felette lévő gombok a kijelölt szavakat vagy a következőként begépelt szöveget formázzák. Dokumentumokat tehet közzé, és elnevezheti a verziókat. A még el nem mentett szavak a telefonon maradnak. Az a dokumentum, amelynek tartalmát az alkalmazás nem tudja szerkeszteni, csak megtekinthető.",
+        "Koppintson egy sorra, hogy írjon bele. A felette lévő gombok a kijelölt szavakat vagy a következőként beírt szöveget formázzák. A szerkesztő emellett kínálja a <strong>Feladatlista</strong>, az <strong>Elválasztó</strong>, a <strong>Táblázat</strong>, az <strong>Aláhúzás</strong> és az <strong>Áthúzás</strong> lehetőségeket is. Dokumentumokat közzétehet, és elnevezheti a verziókat.",
         "Az alkalmazásokban számolótáblák hozhatók létre, importálhatók és szerkeszthetők. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
         "A szövegfájlok szerkeszthetők. A hang és a videó a fájl saját oldalán játszható le. A PDF-ek és képek a telefon nézegetőjében nyílnak meg. A HTML-fájlnak <strong>Preview</strong> és <strong>Code</strong> nézete van, és amit a Code nézetben módosít, magától mentődik. Az alkalmazás maga rajzolja meg az oldalt, és soha nem futtatja annak szkriptjeit, ezért böngészőben másképp nézhet ki; ha ott szeretné megnyitni, a <strong>Letöltés</strong> gombbal mentse el a fájlt. Az SVG-fájlokat is kirajzolja, a drótvázak pedig működő oldalakkal és hivatkozásokkal nyílnak meg. Koppintson egy SVG-fájlra a nagyításhoz.",
         "A drótvázon vagy HTML-fájlon a <strong>Szerkesztés ügynökkel</strong> csevegést nyit egy ügynökkel, aki módosítani tudja. A csevegés csak az Öné. Aki meg tudja nyitni a fájlt, látja, ami mentve van. Minden más a <strong>Továbbiak</strong> menüben, a <strong>Részletek</strong> alatt van: verziók, megjegyzések, megosztás, drótváznál pedig <strong>Cards</strong> vagy <strong>Lines</strong>.",
         "Jegyzet hozzáadásához tartsa lenyomva az ujját, hogy szavakat jelöljön ki egy bekezdésben, majd koppintson a <strong>Jegyzet hozzáadása</strong> gombra. Koppintson egy megjelölt szakaszra a jegyzet elolvasásához és a válaszadáshoz. Ha a kijelölés sortörésen nyúlik át, a jegyzet az előtte lévő szavakhoz kapcsolódik. Kódblokk szavait nem jelölheti ki jegyzethez.",
-        "A <strong>Verziótörténet</strong> két oszlop helyett egyetlen szöveget mutat. Az eltávolított szavak mínuszjelet kapnak, és át vannak húzva. A hozzáadott szavak pluszjelet kapnak, és alá vannak húzva."
+        "A <strong>Verziótörténet</strong> két oszlop helyett egyetlen szöveget mutat. Az eltávolított szavak mínuszjelet kapnak, és át vannak húzva. A hozzáadott szavak pluszjelet kapnak, és alá vannak húzva.",
+        "Ha a dokumentum olyan tartalmat tartalmaz, amelyet az alkalmazás nem tud megőrizni, olvasásra nyílik meg. Az <strong>Edit anyway</strong> gomb először rákérdez, mert a mentés eltávolítja azt, amit a szerkesztő nem tud megtartani.",
+        "A nem mentett szavak a telefonon maradnak. Ezek az <strong>Eszközön mentetlen szavak</strong> néven jelennek meg, ahol a <strong>Szavaim visszaállítása</strong> gomb visszahozza őket.",
+        "Egy elem menüjében van a <strong>Áthelyezés vagy másolás</strong>. A <strong>Megosztás</strong> tartalmazza a nyilvános és a letöltési hivatkozásokat, a közzétett projektdokumentum pedig felajánlja a <strong>A projekt olvashatja ezt</strong> lehetőséget.",
+        "Egy Excel-fájlnál megjelenik a <strong>Munkafüzet előnézete</strong>, a <strong>Sorok feldolgozása</strong> és a hozzá kapcsolt haladási táblázat."
+      ]
+    },
+    "ownWindow": {
+      "title": "Dokumentum megnyitása saját ablakban",
+      "text": [
+        "A <desktop>Nessie asztali alkalmazásban</desktop> egy dokumentum vagy fájl megnyitása saját ablakot kap, a nevével a címsorában. Ugyanazok a mellékletek, verziótörténet, megjegyzések és szerkesztő tartozik hozzá, oldalsáv nélkül. Böngészőben a dokumentumok a mappái mellett nyílnak meg."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "A mentett verziók és a létrehozás addig maradnak, amíg a dokumentum létezik. Az átnevezéseket, áthelyezéseket, archiválásokat és közzétételeket 31 napig őrizzük, és a lista megmondja, mely dátumtól tud válaszolni. A megrövidített lista ezt kimondja; sosem tűnik teljesnek."
       ]
     },
+    "research": {
+      "title": "Kutatás a DeepWaterrel",
+      "text": [
+        "A DeepWater egy kérdést kutat, és jelentést ír, amelyet a Dokumentumokban nyithat meg. Indítsa a beszélgetés üzenetmezője melletti <strong>Kutatás</strong> gombbal, vagy a <strong>Dokumentumok</strong> alatt. Lásd: <deepwater>Kutatás a DeepWater-rel</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Ügynökök és dokumentumok",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Lássa, ki van egy dokumentumban",
       "text": [
         "Amikor mások — emberek vagy ügynökök — ugyanazt a dokumentumot vagy spreadsheetet nyitják meg, képük megjelenik a tetején, a szövegben pedig jelölve van, hol tartanak. Vigye a kurzort egy képre, hogy lássa, hol vannak."
+      ]
+    },
+    "connected": {
+      "title": "Mit tehet a ChatGPT vagy a Claude a dokumentumaival",
+      "text": [
+        "Az Ön által csatlakoztatott program az Ön nevében működik, az Ön által megadott jogosultságok keretein belül. Lásd: <connect>ChatGPT és Claude csatlakoztatása</connect>."
+      ],
+      "items": [
+        "A ChatGPT és a Claude listázhat és olvashat dokumentumokat, létrehozhat és szerkeszthet vázlatokat, és módosíthat táblázatokat.",
+        "A Claude és a Nessie teljes csatlakozójához kapcsolt más programok dokumentumokban is kereshetnek, jóváhagyásra kérhetik egy vázlat közzétételét, fájlokat tölthetnek fel, szerkeszthetik a drótvázlatokat, és táblázatokkal dolgozhatnak.",
+        "Láthatják, hogyan vannak hivatkozással megosztva a dokumentumok, és ha Önnek joga van hozzá, leállíthatnak egy hivatkozást. Létrehozni nem tudnak hivatkozást."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Jó tudni",
       "items": [
         "A dokumentumok egy csapathoz tartoznak. Másik csapatból semmi sem jelenik meg itt, még a szervezet tulajdonosainak és adminisztrátorainak sem.",
-        "Egy törölt dokumentum nem állítható vissza. Egy archivált dokumentum eltűnik a mappájából, de a verziói megmaradnak.",
+        "A törölt dokumentum nem állítható helyre. Egy <archive>archivált</archive> dokumentum megőrzi a verzióit, de a Dokumentumokban nincs gomb, amely visszahozná.",
         "Az ügynökök ugyanazt a hozzáférést követik, mint az emberek. Egy ügynök, akit nem engednek be egy térbe, nem olvashatja annak tartalmát, bárki kérje is.",
         "A csatlakoztatott MI-alkalmazások, például a ChatGPT és a Claude, az Ön nevében olvashatják és szerkeszthetik a dokumentumait. Lásd: <connect>ChatGPT és Claude csatlakoztatása</connect>."
-      ]
-    },
-    "research": {
-      "title": "Kutatás a DeepWaterrel",
-      "text": [
-        "Nyisd meg a <strong>Kutatás</strong> lehetőséget a beszélgetés vagy válaszszál üzenetmezője mellett, illetve a <strong>Dokumentumok</strong> alatt. Ha nem érhető el, kövesd a beállítási útmutatót; a szervezet tulajdonosa vagy rendszergazdája engedélyezheti a csapatnak."
-      ],
-      "steps": [
-        "Add meg a kérdést és a hátteret, majd tervezz a DeepWaterrel. A tervezőnek válaszolva pontosítsd a fejezeteket. Indítás előtt ellenőrizd a javaslatait.",
-        "Válaszd ki a kutatás mélységét, a fejezetek részletességét és a jelentés nyelvét. A speciális beállítások között találod a keresés minőségét, a forrásnyelveket, az időszerűséget és az írásstílust. A mélység a kutatómunka mértékét szabja meg; a fejezetek részletessége nem jelent pontos szószámot. A módosítások a következő válasszal vagy az indításkor kerülnek elküldésre.",
-        "Válassz teljes jelentést vagy csak összefoglalót, és indítsd el a kutatást. A kártya a beszélgetésben frissül. A mentett összefoglalót megnyithatod, miközben a teljes jelentés készül. Nyisd meg az eredményt a Dokumentumokban a hivatkozások ellenőrzéséhez, vagy töltsd le a jelentést és a forrásokat."
-      ],
-      "items": [
-        "A megszakítás leállítást kér; várd meg a visszaigazolást. A leállított kutatás nem folytatható. Az importálás újrapróbálása újra elmenti a meglévő eredményt, nem ismétli meg a kutatást. Ha a hozzáférésed megváltozott, az üzenet útmutatása szerint indíts új kutatást.",
-        "A még el nem indított kutatási megbízásod privát. A research.deepwater.live oldalon való közzététel alapértelmezetten ki van kapcsolva; bekapcsolva a kész jelentés nyilvános lesz.",
-        "A jelentés részletességénél a Disszertáció kimerítő fejezeteket, bővebb kidolgozást és a bizonyítékok felülvizsgálatát választja. Ez tovább tarthat, rögzített terjedelem nélkül. A kutatás mélysége külön beállítás marad. A Csak összefoglaló kihagyja a végleges jelentést, a disszertációt is. A Bízza a DeepWaterre lehetőség mindkét részletességi beállítást visszaadja a tervezőnek."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Az Új menü: Mappa, Dokumentum, Spreadsheet, Weboldal, Wireframe és Feltöltés.",
-      "caption": "Az Új mappát, dokumentumot, spreadsheetet, weboldalt vagy wireframe-et ad hozzá, vagy fájlokat tölt fel."
+      "caption": "Az Új mappát, dokumentumot, táblázatot, weboldalt, táblázatot vagy drótvázlatot ad hozzá, vagy fájlokat tölt fel."
     },
     "website": {
       "alt": "Egy kávézó weboldala a Web Designerrel folytatott csevegés mellett megnyitva. Az oldal címsora ki van jelölve, és a „Rövidítsd le ezt, és igazítsd középre” üzenet küldésre vár.",
@@ -442,7 +608,7 @@
       "caption": "Megosztás a Saját dokumentumokból: válasszon személyt, és hogy megtekintheti-e vagy szerkesztheti."
     },
     "menu": {
-      "alt": "Egy dokumentum menüje: Megnyitás, Szerkesztés, Információk, Megosztás, Verziótörténet, Átnevezés, Áthelyezés, Hivatkozás másolása és Törlés.",
+      "alt": "A dokumentum menüje: Megnyitás, Szerkesztés, Információ, Megosztás, Verziótörténet, Átnevezés, Áthelyezés, Hivatkozás másolása és Törlés.",
       "caption": "Kattintson jobb gombbal bármely dokumentumra vagy mappára a menüjéhez."
     },
     "select": {

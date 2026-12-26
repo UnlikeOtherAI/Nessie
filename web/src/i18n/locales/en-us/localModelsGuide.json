@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>AI models</strong> › <strong>AI on people’s own computers</strong>: whether people may use AI on their own computers at all. Organization owners and admins only.",
       "On Mac and Windows, open Nessie Computer, choose the team at the top, then open the <strong>AI</strong> tab. Find Claude Code and Codex under <strong>On this computer</strong>, and the servers under <strong>Model servers</strong>.",
-      "The agent's <strong>Settings</strong> tab › <strong>Model</strong>, under <strong>Your computers</strong>: where you choose it.",
+      "The agent’s <strong>About</strong> tab › <strong>Model</strong>, under <strong>Your computers</strong>: where you choose it.",
       "<strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>: each computer's local models, with <strong>Pause local models</strong> and <strong>Disconnect local models</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "On the computer, sign in to Codex or Claude Code once: run <code>codex</code> or <code>claude</code> in a terminal.",
       "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows the account it is signed in to, and its switch is on.",
-      "In Nessie, open the agent's <strong>Settings</strong> › <strong>Model</strong>. Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> and the computer's name.",
-      "Read the note under the field — your prompts and replies go to OpenAI or Anthropic under your plan — and save."
+      "In Nessie, open the agent’s <strong>About</strong> tab › <strong>Model</strong>. Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> and the computer’s name.",
+      "Read the note under the field: your prompts and replies go to OpenAI or Anthropic under your plan. The choice saves by itself."
     ],
     "after": [
       "More detail, including what to do when it is signed out: <agents>Run it on Codex or Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Choose it for an agent",
     "steps": [
-      "Open the agent's <strong>Settings</strong> tab and go to <strong>Model</strong>.",
+      "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
       "Open the model field. Under <strong>Your computers</strong>, choose the model; a model from a server you added is named after the server, such as “Studio GPU · qwen3:8b”. Typing in the field searches by either name.",
-      "Save. The agent's page then says where it runs."
+      "The choice saves by itself."
     ],
     "after": [
-      "There is no approval on the computer: choosing and saving is the approval, and only the computer's owner can do it."
+      "There is no approval on the computer: choosing the model is the approval, and only the computer’s owner can do it."
     ]
   },
   "check": {
     "title": "Check that it works",
     "steps": [
       "Ask the agent something short in its conversation.",
-      "Check that it answers, and that the conversation header or its page names the computer it runs on.",
+      "Check that it answers. Point at the dot beside the agent’s name in the conversation: it reads <strong>Local model online</strong>.",
       "If it does not answer, read the message under its model field, the computer's <strong>AI that runs on this computer</strong> in <strong>Admin</strong> › <strong>Computers</strong>, and <strong>AI inference provider</strong> in your settings. The words are explained below."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "A team agent running on your computer answers your teammates only while you share that computer with everyone in the team: <strong>Everyone in</strong> your team, in the computer's <strong>Access</strong> menu in the Computers list or on its <strong>People</strong> tab. Your teammates then see “Runs on” the computer, shared with your team. Turn the share off and their next message waits for you.",
       "Everyone shares the computer's capacity. A model server answers one request at a time unless its owner raises that. Claude Code or Codex on a computer answers four at once, and a ChatGPT plan two. Requests beyond that wait their turn; nobody goes first."
+    ]
+  },
+  "pause": {
+    "title": "Pause, resume or disconnect",
+    "text": [
+      "Use these when you want a computer’s models for your own work, or when agents should stop using them."
+    ],
+    "steps": [
+      "Open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong> and find the computer under <strong>Local Ollama</strong>. Models from your other model servers are listed there too.",
+      "Press <strong>Pause local models</strong>. Nessie stops sending requests to every local model on that computer until you resume.",
+      "Press <strong>Resume local models</strong> when the computer is ready to take requests again."
+    ],
+    "items": [
+      "<strong>Disconnect local models</strong> asks you to confirm. Agents then stop using that computer’s local models, and the computer stays connected to Nessie with its other permissions. The row then reads <strong>Revoked — connect it again before an agent can use it.</strong>",
+      "Under <strong>Advanced</strong>, <strong>Requests at once</strong> sets how many requests the computer answers at the same time, from 1 to 16. All its local models share that number.",
+      "The same controls are on the computer’s own page: <strong>Admin</strong> › <strong>Computers</strong>, open the computer, then <strong>Turn them off or on</strong> under <strong>AI that runs on this computer</strong>. Claude Code and Codex have their pause and disconnect buttons there.",
+      "In the phone and tablet apps, you find them under <strong>Admin</strong> › <strong>AI models</strong>.",
+      "ChatGPT plans have their own <strong>Pause ChatGPT</strong> and <strong>Disconnect ChatGPT from Nessie</strong> buttons.",
+      "If <strong>Resume local models</strong> is grayed out and the row says <strong>Confirm on this computer that the previous Ollama request has stopped before resuming local models.</strong>, Nessie could not tell whether an earlier request ended. Make sure it has stopped, for example by quitting Ollama and opening it again, then run this command on that computer and resume."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Choose <strong>Add a ChatGPT plan</strong>. Give the connection a name you recognize, such as “ChatGPT OR Main” or “Work account”.",
       "Choose <strong>Sign in with ChatGPT</strong> and follow any confirmation shown by your installed version.",
       "Your browser opens OpenAI’s sign-in. Choose the account with the plan you want to use and finish signing in.",
-      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, open Nessie’s <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI plans</strong>.",
+      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, open Nessie’s <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>.",
       "Find your named ChatGPT connection and choose its <strong>Model</strong>. The list comes from the account signed in on your computer; for example, Sol, Terra or Luna appear only if that account offers them."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Local English dictation",
     "text": [
       "In the native Nessie app, open <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. If <strong>Local English dictation</strong> is available on your device, download its model and allow microphone access when you first record. Use the microphone in a conversation to dictate and review the text before sending.",
+      "The model is a 663 MB download and English only. It needs at least 2 GB of free space and a 64-bit device with at least 8 GB of memory. On a device that does not meet this, the app says so and does not offer the download.",
       "On Mac and Windows builds with <strong>Nessie Dictation</strong> in the avatar menu, choose it to open the dictation window. On Mac you can also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Use a native app to set up local dictation from the browser.",
       "Recognition runs on your device. A download continues while the app is open and resumes when you reopen it. The app checks the files before making the model available.",
       "With local dictation off, the team model sends your recording to your team’s speech service. Review the text before sending.",
-      "On a phone or tablet, you can remove the downloaded model on the same page to free up space, and download it again later."
+      "On a phone or tablet, <strong>Voice and audio</strong> has <strong>Open dictation and history</strong>. It opens the <strong>Dictation</strong> screen, where you download the model and turn dictation on or off with <strong>Enable dictation</strong>.",
+      "On Mac and Windows, choose <strong>Turn off local dictation</strong> under <strong>Voice and audio</strong> to stop using the model, and <strong>Turn on local dictation</strong> to go back. To delete a downloaded model, open <strong>Settings</strong> › <strong>Models</strong> in the Dictation window and press <strong>Remove</strong> beside it."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "If your installed Nessie app offers <strong>Keyboard setup</strong> in Dictation, download the model and allow microphone access in Nessie first. Open <strong>Keyboard setup</strong> to enable the keyboard.",
       "On Android, enable <strong>Nessie Dictation</strong> in the phone’s keyboard settings and select it in a text field. Tap <strong>Dictate</strong>, speak, then tap <strong>Stop and insert</strong>. If you see <strong>Allow microphone</strong> or <strong>Set up dictation</strong>, open it to finish setup in Nessie.",
       "On iPhone, add <strong>Nessie Dictation</strong> under <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> and turn on <strong>Allow Full Access</strong> for dictation. Select it with the globe key in a normal text field. Choose <strong>Dictate in Nessie</strong>, record in Nessie, then return and tap the transcript within two minutes to insert it."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Use your phone as a keyboard for a computer",
+    "text": [
+      "Speak or type on your phone and the words appear in whichever app has focus on a computer. An Android phone connects over Bluetooth like a keyboard. An iPhone or iPad sends the text over your local network to Nessie’s dictation window on a Mac or Windows PC.",
+      "Open the dictation screen in the Nessie app: <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong> › <strong>Open dictation and history</strong>. Then press <strong>Computer keyboard</strong>.",
+      "To dictate, <dictation>download the English model</dictation> on the phone first. You can type without it."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: connect over Bluetooth",
+    "text": [
+      "You need Android 9 or later and a computer with Bluetooth. You install nothing on the computer."
+    ],
+    "steps": [
+      "Turn on Bluetooth on the phone and on the computer.",
+      "On the <strong>Computer keyboard</strong> screen, press <strong>Start keyboard</strong> and allow the permissions Android asks for.",
+      "For a computer you have not paired with, press <strong>Make visible for 2 minutes</strong>, add the phone in the computer’s Bluetooth settings and approve the pairing prompts.",
+      "Back in Nessie, choose your computer from the list.",
+      "On the computer, select the US keyboard layout and turn off Caps Lock and input methods. Then switch on <strong>I selected the standard US keyboard layout, turned off Caps Lock and disabled input methods on this computer.</strong>",
+      "Click the text field on the computer.",
+      "Hold the large button to talk, or tap it to start and tap again to finish. Check and edit the text in the box, then press <strong>Type on computer</strong>."
+    ],
+    "items": [
+      "Only the printable characters of the US layout can be typed. If the text contains accents, emoji, line breaks, or tabs, nothing is sent.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong>, and the arrow buttons press those keys on the computer.",
+      "Keep the screen open while typing. Nessie cannot see the field on the computer, so check it before you send anything a second time."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone and iPad: type over your network",
+    "text": [
+      "You need a Mac or Windows PC with Nessie’s dictation window, on the same Wi-Fi network as the phone. See <desktop>The Nessie desktop app</desktop>."
+    ],
+    "steps": [
+      "On the computer, open the Dictation window and go to <strong>Settings</strong> › <strong>Phone</strong>. Switch on <strong>Phone as keyboard</strong> and press <strong>Show pairing code</strong>.",
+      "On the phone’s <strong>Computer keyboard</strong> screen, press <strong>Scan pairing code</strong> and point the camera at the code.",
+      "If you cannot scan it, press <strong>Enter code by hand</strong> and choose the computer. Check that both screens show the same fingerprint, type the 6-digit code and press <strong>Pair</strong>.",
+      "Click the text field on the computer.",
+      "Hold the large button to talk, or tap it to start and tap again to finish. The text is typed on the computer as soon as it is recognized. You can also type in the box and press <strong>Type on computer</strong>."
+    ],
+    "items": [
+      "Each pairing code works once, for two minutes. Allow local network access on the phone when it asks.",
+      "On a Mac, allow the app under <strong>System Settings</strong> › <strong>Privacy & Security</strong> › <strong>Accessibility</strong>, or it cannot type.",
+      "Text goes to the app in front on the computer, never into Nessie itself. It passes through the computer’s clipboard, which keeps it afterwards.",
+      "Your speech is turned into text on the phone, and the text goes straight to the computer over your network.",
+      "To unpair, press <strong>Forget computer</strong> on the phone, or <strong>Remove</strong> beside the phone under <strong>Paired phones</strong> on the computer."
     ]
   },
   "dictationAppearance": "On Windows and Mac, choose a theme in Your settings → Appearance → Colors. The Dictation window and recording bar update while they’re open. Dictation opened from Nessie on iOS or Android uses the same theme too.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Use <strong>History</strong> to find and copy a transcript. To change how long it’s kept, open <strong>Settings</strong>. On supported Apple builds, the history screen shows whether text is syncing through iCloud. Deletions sync too. Audio stays on the device.",
-      "On Mac and Windows, compatible local apps can use the dictation service. In <strong>Voice and audio</strong> › <strong>Other apps</strong>, turn access off or make a new key."
+      "On Mac and Windows, compatible local apps can use the dictation service. Open <strong>Voice and audio</strong> and find <strong>Other apps on this computer</strong>. Switch off <strong>Share with other apps</strong> to stop sharing, or choose <strong>Make a new key</strong> to cut off apps that use the current one. <strong>Show access key</strong> reveals the key."
     ],
     "text": [
       "When you see <strong>Enable in any app</strong> on Mac or Windows, you can set up dictation in the app at your cursor."

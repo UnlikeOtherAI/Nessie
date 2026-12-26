@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Finance è dove un team tiene i suoi libri: conti, ricevute, estratti conto bancari, fatture passive, fatture emesse e buste paga. Ogni team ha i propri registri e nulla è condiviso tra team.",
+      "Finance registra il denaro. Registrare un movimento o un pagamento non sposta alcun denaro in banca."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "text": [
+      "Seleziona il tuo team, poi apri <strong>Finanze</strong> nella navigazione principale. Vedi solo le voci del menu a cui hai accesso."
+    ],
+    "items": [
+      "<strong>Finanze</strong> (la panoramica) e <strong>Le mie buste paga e spese</strong>.",
+      "<strong>Entrate e uscite</strong>: <strong>Ricevute</strong>, <strong>Transazioni</strong>, <strong>Account</strong>, <strong>Fornitori e fatture passive</strong> e <strong>Riconciliazione bancaria</strong>.",
+      "<strong>Vendite</strong>: <strong>Fatture</strong>, <strong>Note di credito</strong>, <strong>Pagamenti ricevuti</strong> e <strong>Clienti</strong>.",
+      "<strong>Personale e retribuzioni</strong> e <strong>Contabilità</strong>: buste paga, chiusura mensile, conformità, report e libro mastro generale.",
+      "<strong>Impostazioni finanziarie</strong>: anche sotto <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Accetta le condizioni di Finance",
+    "text": [
+      "Ogni persona accetta le condizioni una volta sola prima di usare Finance, comprese <strong>Le mie buste paga e spese</strong>, <strong>Impostazioni finanziarie</strong> e gli strumenti di Finance che un agente usa per te."
+    ],
+    "steps": [
+      "Apri <strong>Finanze</strong>. Si apre la finestra <strong>Condizioni d’uso e avviso legale per Finanza e agente CFO</strong>.",
+      "Leggi le condizioni e scorri fino in fondo. Diventano disponibili le quattro dichiarazioni sotto.",
+      "Spunta tutte e quattro le dichiarazioni. Diventa disponibile <strong>Accetta e continua</strong>.",
+      "Scegli <strong>Accetta e continua</strong>. Si apre Finance. Se scegli <strong>Rifiuta ed esci</strong>, torni a Canali."
+    ],
+    "after": [
+      "Le quattro dichiarazioni dicono che Nessie è uno strumento software e di intelligenza artificiale e non è una società autorizzata, un consulente fiscale, un revisore o uno studio contabile; che tu e la tua azienda controllate i numeri e siete responsabili dei depositi e dei pagamenti; che l’IA, i calcoli e i dati di terzi possono essere sbagliati, quindi una persona competente deve verificarli; e che accetti la limitazione di responsabilità della Clausola 1.",
+      "Fanno fede i testi inglese e ceco. Quando viene pubblicata una nuova versione delle condizioni, ti viene chiesto di accettarla di nuovo."
+    ]
+  },
+  "access": {
+    "title": "Scegli chi può usare i libri",
+    "text": [
+      "Essere proprietario o amministratore del team non apre da solo i registri di Finance. L’accesso al libro di cassa e quello alle paghe vengono concessi separatamente."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Accesso</strong>.",
+      "Scegli una persona sotto <strong>Membro del team</strong>.",
+      "Sotto <strong>Ruolo nel libro di cassa</strong>, scegli <strong>Lettore del libro di cassa</strong> oppure <strong>Contabile</strong>. Scegli <strong>Nessun ruolo assegnato</strong> per togliere il ruolo.",
+      "Scegli <strong>Salva ruolo</strong>."
+    ],
+    "after": [
+      "Un <strong>Lettore del libro di cassa</strong> può vedere il libro di cassa. Un <strong>Contabile</strong> può anche registrare movimenti, modificare ricevute e riconciliare le registrazioni bancarie. Annullare una ricevuta e disconnettere una banca richiedono un permesso separato che il ruolo Contabile non include; un amministratore della piattaforma lo aggiunge in Regole di accesso.",
+      "Il modulo dei ruoli è mostrato solo a un proprietario o amministratore del team a cui un amministratore della piattaforma ha consentito di trasmettere questi permessi. Non puoi assegnare a te stesso un ruolo del libro di cassa, e gli ospiti non sono elencati.",
+      "<strong>Ruoli per le paghe</strong> sono nella stessa schermata: <strong>Responsabile paghe</strong>, <strong>Approvatore paghe</strong>, <strong>Configurazione paghe</strong> e <strong>Contabile (sola lettura)</strong>. L’unico proprietario o amministratore attivo di un team può scegliere <strong>Te stesso</strong> per i ruoli di responsabile, approvatore e configurazione. Vedi <financePayroll>Buste paga</financePayroll>.",
+      "Un amministratore della piattaforma gestisce in Regole di accesso i permessi per fatture, note di credito, bozze, emittenti e regolamenti. Registrare un pagamento e applicarlo a una fattura richiedono permessi sui regolamenti."
+    ]
+  },
+  "overview": {
+    "title": "Leggi la panoramica di Finance",
+    "text": [
+      "<strong>Finanze</strong> › <strong>Finanze</strong> mostra ciò che è in attesa e ciò che possiedi. Ha i pulsanti <strong>Aggiungi giustificativo</strong> e, se puoi creare fatture, <strong>Nuova fattura</strong>."
+    ],
+    "items": [
+      "<strong>Da fare</strong> elenca <strong>Ricevute da registrare</strong> e <strong>Movimenti bancari da riconciliare</strong>, ciascuno con un conteggio. Quando non c’è nulla in attesa, indica che le tue ricevute e i movimenti bancari sono aggiornati.",
+      "<strong>Saldi di cassa</strong> mostra i saldi fino alla data stampata sopra di essi, con un pulsante <strong>Report</strong>.",
+      "Se puoi vedere le fatture, la panoramica riassume anche i saldi delle fatture e le <strong>Scadenze contrattuali</strong>. Vedi <financeInvoicing>Fatturazione</financeInvoicing>."
+    ],
+    "after": [
+      "Un nuovo team vede invece i primi passi: <strong>Aggiungi il conto che usi per pagare</strong>, <strong>Registra la prima ricevuta o importa un estratto conto</strong> e <strong>Configura la fatturazione quando devi emettere una fattura per un cliente</strong>.",
+      "Senza accesso ai libri puoi comunque consegnare ricevute e vedere le tue buste paga in <strong>Le mie buste paga e spese</strong>. Finance è anche in prova con un numero limitato di team, e dove non è aperta al tuo, la panoramica lo dice."
+    ]
+  },
+  "entities": {
+    "title": "Configura le tue entità aziendali",
+    "text": [
+      "Un’entità aziendale è una società, un libero professionista, una società di persone o un insieme di libri personali. Aggiungine una per ogni attività di cui il team tiene i registri."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Entità</strong>.",
+      "Scegli <strong>Aggiungi entità aziendale</strong>. Si apre il modulo.",
+      "Inserisci <strong>Nome dell’entità</strong>, <strong>Paese</strong> (un paese UE o il Regno Unito), <strong>Tipo di entità</strong> e <strong>Valuta</strong>. La valuta viene compilata in base al paese.",
+      "Aggiungi i dati di registrazione e fiscali che si applicano. Spunta <strong>Imposta come entità predefinita</strong> se questa è l’attività principale.",
+      "Scegli <strong>Salva entità</strong>. L’attività compare nell’elenco."
+    ],
+    "after": [
+      "Nell’elenco puoi aprire le <strong>Impostazioni fatturazione</strong>, aprire il calendario di conformità dell’attività, scegliere <strong>Imposta come predefinita</strong> oppure <strong>Archivia</strong>. Non c’è modo di modificare un’attività salvata da questa schermata. La prima attività che aggiungi assume i registri tenuti prima.",
+      "<strong>Account</strong>, <strong>Transazioni</strong>, <strong>Ricevute</strong>, fornitori e riconciliazione bancaria mostrano i libri dell’attività predefinita. Scegliere un’altra attività nella panoramica cambia le impostazioni di fatturazione e le viste di fatture e conformità, non il libro di cassa. <strong>Imposta come predefinita</strong> cambia quale libro di cassa vede l’intero team."
+    ]
+  },
+  "phone": {
+    "title": "Usa Finance sul telefono",
+    "text": [
+      "Sul telefono, apri Finance dalla barra in basso o da Clienti."
+    ],
+    "items": [
+      "Apri <strong>Filtri</strong> accanto al titolo di un elenco per cercare o restringere i risultati. Il numero sull’icona indica quanti filtri sono attivi.",
+      "Quando aggiungi una ricevuta su un iPhone o su un telefono Android, <strong>Fotografa la ricevuta</strong> usa la fotocamera.",
+      "Le tue attività sono sotto <strong>Entità</strong> nella panoramica."
+    ]
+  },
+  "assistant": {
+    "title": "Ottieni aiuto in una pagina di Finance",
+    "text": [
+      "Ogni pagina di Finance ha un pannello <strong>Aiuto</strong> che la spiega. Puoi mostrarlo o nasconderlo. Dove la chat dell’assistente è attiva, può spiegare i passaggi e aiutarti a trovare una pagina. Non può leggere i nomi, gli importi o i file mostrati sullo schermo."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Libro di cassa",
+        "meaning": "I conti del tuo team e il denaro registrato in entrata e in uscita."
+      },
+      {
+        "term": "Entità aziendale",
+        "meaning": "Un’attività di cui il tuo team tiene i libri."
+      },
+      {
+        "term": "Attività predefinita",
+        "meaning": "L’attività il cui libro di cassa vede il team."
+      },
+      {
+        "term": "Riconciliare",
+        "meaning": "Verificare che l’estratto conto della banca e i tuoi registri coincidano."
+      },
+      {
+        "term": "Contabilizzato",
+        "meaning": "Registrato nei libri. Un movimento contabilizzato si corregge con una registrazione opposta, non si cancella."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Le guide di Finance",
+    "items": [
+      "<financeCash>Libro di cassa</financeCash>: conti, movimenti e ricevute.",
+      "<financeBank>Banca e riconciliazione</financeBank>: collegamenti bancari ed estratti conto.",
+      "<financeSuppliers>Fornitori e fatture passive</financeSuppliers>: ciò che devi.",
+      "<financeInvoicing>Fatturazione</financeInvoicing>: fatture, note di credito e pagamenti ricevuti.",
+      "<financeLedger>Libro mastro generale e report</financeLedger>: giornali, estratti e chiusura mensile.",
+      "<financePayroll>Buste paga</financePayroll>: persone, cicli di pagamento e cedolini.",
+      "<financeCompliance>Conformità</financeCompliance>: scadenze e registri.",
+      "<financeAgents>Xero, agenti e approvazioni</financeAgents>: verifica ciò che agenti e programmi collegati chiedono di fare."
+    ]
+  }
+}

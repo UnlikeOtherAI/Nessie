@@ -1,0 +1,207 @@
+{
+  "intro": "A szervezete tartja a csapatait, és minden csapat a saját munkáját tartja. A szervezet tulajdonosai és rendszergazdái ezen az oldalon hoznak létre csapatokat, adnak nekik nevet és címet, állítják be, hogyan néz ki a szervezet, és archiválják azt a csapatot, amelyre már nincs szükség.",
+  "how": {
+    "title": "Hogyan illeszkedik egymáshoz a szervezet, a csapatok és a projektek",
+    "text": [
+      "A szervezetének egy vagy több csapata van. Minden csapatnak megvannak a saját projektjei, beszélgetései, ügynökei, dokumentumai és kapcsolatai. Egy projekt egyetlen csapaton belül él.",
+      "A csapatok elkülönülnek. Amit egy csapat létrehoz, az nem látszik egy másik csapatban, még egy szervezeti tulajdonos vagy rendszergazda számára sem. Másik csapatban való munkához váltson át rá. A szervezet megosztja az embereit, a tulajdonosait és rendszergazdáit, a beállításait és a számlázását."
+    ],
+    "items": [
+      "A szervezet <strong>Tulajdonosa</strong> vagy <strong>Adminja</strong> kezeli a szervezetet és a csapatait. Mindkettőnek ugyanazok a kezelési jogai vannak. Csak a tulajdonos adhatja át a tulajdonjogot.",
+      "Egy csapat tulajdonosa vagy adminja kezeli annak a csapatnak az embereit: a tagjait, vendégeit és felügyelt tagjait. Lásd: <people>Személyek és bejelentkezés</people>.",
+      "A <strong>számlázási kezelő</strong> látja a szervezet közös kreditegyenlegét, és fizethet. Lásd: <billing>Számlázás</billing>."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Személyek</strong> menüpontot, majd a <strong>Személyek és szervezet</strong> alatt az <strong>Áttekintés</strong>, a <strong>Csapatok</strong> vagy a <strong>Szervezet</strong> részt.",
+      "Csapat létrehozásához nyissa meg az aktuális csapat nevét vagy képét a <strong>Csapatok</strong> megnyitásához, majd válassza a <strong>Csapat vagy család hozzáadása</strong> lehetőséget."
+    ],
+    "after": [
+      "Az <strong>Áttekintés</strong> és a <strong>Szervezet</strong> a szervezet tulajdonosainak és rendszergazdáinak szól. Más személyek láthatják a csapatok listáját, de nem módosíthatják."
+    ]
+  },
+  "overview": {
+    "title": "Nézze meg, mi igényel döntést",
+    "text": [
+      "Az <strong>Áttekintés</strong> csak azokat a dolgokat sorolja fel, amelyek döntésre várnak. Nyomja meg a sort, hogy megnyissa azt az oldalt, ahol eldöntheti."
+    ],
+    "items": [
+      "Olyan meghívók, amelyeket senki nem fogadott el, beleértve azokat is, amelyek a bejelentkezési szolgáltatónál jóváhagyásra várnak.",
+      "Olyan ütemezések, amelyek már nem futnak.",
+      "Olyan jegyek, amelyek egy offline számítógépre várnak.",
+      "Figyelmet igénylő céges vagy csapatfiókok.",
+      "Olyan automatikus csapat-hozzáférési szabályok, amelyeket újra engedélyezni kell.",
+      "A DeepCRM már nem frissíti egy csapat ügynökeszközeit.",
+      "Olyan ügynökök, amelyek még egy kikapcsolt modellt használnak.",
+      "Elfogyott kreditek vagy olyan automatikus feltöltés, amely figyelmet igényel."
+    ],
+    "after": [
+      "Ha semmi sem vár, az oldal ezt írja: <strong>Semmi sem igényel döntést</strong>. Ha nem tud ellenőrizni valamit, ezt megmondja, így az üres lista nem tévedhető össze azzal, hogy minden rendben van."
+    ]
+  },
+  "create": {
+    "title": "Csapat létrehozása",
+    "text": [
+      "A szervezet tulajdonosai és rendszergazdái csapatot adhatnak ahhoz a szervezethez, amelyben vannak. Ehhez olyan Nessie kell, amely az UnlikeOtherAI-val jelentkezteti be a személyeket."
+    ],
+    "steps": [
+      "Nyissa meg az aktuális csapat nevét vagy képét, majd válassza a <strong>Csapat vagy család hozzáadása</strong> lehetőséget.",
+      "Válassza a szervezete nevét viselő <strong>Ebben a szervezetben</strong> fület.",
+      "Adja meg a <strong>Nevet</strong>. Ellenőrizze a <strong>Címet</strong>, vagy írja be a sajátját.",
+      "Nyomja meg a <strong>Csapat létrehozása</strong> gombot."
+    ],
+    "after": [
+      "A Nessie megnyitja az új csapatot. Ha ehelyett külön szervezetet szeretne létrehozni, lásd: <install>Első lépések a Nessie Cloudban</install>."
+    ]
+  },
+  "address": {
+    "title": "Csapat átnevezése és címének módosítása",
+    "text": [
+      "Nyissa meg az Admin <strong>Csapatok</strong> részét, és nyomja meg a csapatot. Az <strong>Általános</strong> fülön található a neve, a címe, a képe és a hívásszolgáltatója."
+    ],
+    "steps": [
+      "Váltson arra a csapatra, amelyet módosítani szeretne. Az UnlikeOtherAI-val a csapatot csak belülről lehet átnevezni.",
+      "Írja be az új <strong>Csapat neve</strong> mezőt, majd nyomja meg az Enter billentyűt, vagy lépjen egy másik mezőre. A név mentődik.",
+      "A cím módosításához írjon be új <strong>Csapat címe</strong> értéket. Olvassa el a régi és az új címet megmutató sort, majd nyomja meg a <strong>Cím módosítása</strong> gombot."
+    ],
+    "items": [
+      "A régi cím azonnal megszűnik működni, amint módosítja.",
+      "A cím 2–63 karakter: betűk, számok és kötőjelek. Betűvel vagy számmal kezdődik és végződik, nem tartalmaz két kötőjelet egymás mellett, és nem csak számokból áll. Néhány szó foglalt.",
+      "A név az UnlikeOtherAI-csapatához tartozik, ezért ha itt nevezi át, az a többi UnlikeOtherAI-termékben is átneveződik."
+    ]
+  },
+  "picture": {
+    "title": "Csapatkép beállítása",
+    "steps": [
+      "Váltson át a csapatra, nyissa meg a <strong>Csapatok</strong> részből az Adminban, és keresse meg a <strong>Csapat profilképe</strong> részt az <strong>Általános</strong> fülön.",
+      "Nyomja meg a <strong>Kép feltöltése</strong> gombot, és válasszon legfeljebb 1 MB-os PNG, JPEG vagy WebP képet. Négyzetes képek a legjobbak.",
+      "Ha vissza szeretne térni a generált képhez, nyomja meg az <strong>Eltávolítás</strong> gombot."
+    ],
+    "after": [
+      "Ezt csak a szervezet tulajdonosai és rendszergazdái módosíthatják. A képet az UnlikeOtherAI tárolja, ezért a csapatnál más UnlikeOtherAI-termékekben is megjelenik. A szervezet logójától független."
+    ]
+  },
+  "calls": {
+    "title": "Válassza ki, hol nyílnak meg a csapat hívásai",
+    "text": [
+      "A csapat <strong>Általános</strong> fülén a <strong>Hívások</strong> alatt válassza a <strong>Google Meet</strong>, a <strong>Jitsi</strong> vagy a <strong>Microsoft Teams</strong> lehetőséget. Olyan szolgáltató nem választható, amelyet az Ön Nessie-jéhez nem állítottak be. Lásd: <calls>Hívások</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Nézze meg, mit írt felül egy csapat",
+    "text": [
+      "A <strong>Felülírások</strong> fül egy csapatban érvényes beállításokat mutatja, megjelölve, honnan származnak, és hogy zárolva vannak-e. Nyomja meg a sort, hogy megnyissa azt az oldalt, ahol az adott beállítást módosítja."
+    ],
+    "steps": [
+      "Váltson át a csapatra. Ha egy másik csapat fülén van, először át kell váltania.",
+      "Nyissa meg a csapatot a <strong>Csapatok</strong> részből, és válassza a <strong>Felülírások</strong> lehetőséget."
+    ],
+    "items": [
+      "<strong>Modellek</strong>: a <strong>Hol futnak a modellek</strong> és a <strong>Helyi számítógépek</strong>.",
+      "<strong>Ügynökök</strong>: az <strong>Ügynökportré-stílus</strong> és az <strong>Időzóna</strong>.",
+      "<strong>Kapcsolatok</strong>: a <strong>Csatlakoztatott postafiókok</strong>, a <strong>Böngészőhozzáférés</strong> és a <strong>Kezdőlap</strong>.",
+      "<strong>Dokumentumok</strong>: a <strong>Dokumentummegosztás</strong>.",
+      "<strong>Titkok</strong>: az <strong>Elérhető kulcsok</strong>."
+    ],
+    "after": [
+      "A szürke sor megmondja, ki nyithatja meg az adott beállítást."
+    ]
+  },
+  "profile": {
+    "title": "Állítsa be a szervezet nevét, logóját és időzónáját",
+    "steps": [
+      "Nyissa meg az <strong>Szervezet</strong> részt az Adminban. A <strong>Profil</strong> fülön lesz.",
+      "Módosítsa a <strong>Szervezet neve</strong> mezőt, majd nyomja meg az Enter billentyűt, vagy lépjen egy másik mezőre.",
+      "A <strong>Logó</strong> alatt nyomja meg a <strong>Logó feltöltése</strong> vagy a <strong>Logó cseréje</strong> gombot, igazítsa a képet, majd nyomja meg a <strong>Logó mentése</strong> gombot. Négyzetes PNG vagy JPG a legjobb.",
+      "Az <strong>Időzóna</strong> alatt válasszon alapértelmezést a szervezetnek, és ha szeretné, a csapatának, amelyben van, külön is."
+    ],
+    "after": [
+      "A logó az oldalsávon és a bejelentkező képernyőn látszik. Az UnlikeOtherAI-val a szervezet itt végzett átnevezése minden helyen átnevezi, ahol ez a fiók használatban van.",
+      "Az alapértelmezett időzóna azokra vonatkozik, akik nem állítottak be sajátot, és azokra a feladatokra, amelyeket senki nem indított el, például egy ütemezésre. Senki saját időzónáját nem változtatja meg."
+    ]
+  },
+  "theme": {
+    "title": "Adjon a szervezetének saját színeket",
+    "text": [
+      "A szervezeti téma mindenkinek fel van ajánlva a szervezetben, és az alapértelmezés azoknak, akik nem választottak témát. Az emberek továbbra is bármely más témát kiválaszthatják a <yourSettings>Beállításaikban</yourSettings>."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Szervezet</strong> részt az Adminban, és válassza a <strong>Megjelenés</strong> fület.",
+      "A <strong>Megjelenés</strong> alatt válassza a <strong>Világos</strong> vagy a <strong>Sötét</strong> lehetőséget.",
+      "Válassza a <strong>Kiemelő szín</strong>t, majd a <strong>Háttér</strong>t. Kapcsolja ki a <strong>Származtatás a kiemelő színből</strong> opciót, ha az <strong>Oldalsáv</strong> színét magának szeretné kiválasztani.",
+      "Olvassa el a mezők mellett az <strong>Ellenőrzi</strong> részt."
+    ],
+    "after": [
+      "Az alkalmazás ezen az oldalon a saját színeit mutatja, és amikor elhagyja, visszajön az Ön saját témája. A szervezeti téma megtartásához válassza ki a <yourSettings>Beállításaiban</yourSettings> a Megjelenés alatt.",
+      "A módosítások mentéskor azonnal mentődnek. Az a kombináció, amely nem felel meg egy blokkoló ellenőrzésnek, például ha a kiemelő szín nem tűnik ki a háttér előtt, nem mentődik addig, amíg ki nem javítja. Az <strong>Ellenőrzi</strong> figyelmeztet azokra is, amelyek megengedettek, de nehezen olvashatók.",
+      "A szokásos témákhoz való visszatéréshez nyomja meg a <strong>Téma eltávolítása</strong> gombot. Mindenki, aki nem választott témát, visszakerül a Sandstone témához."
+    ]
+  },
+  "ownAddress": {
+    "title": "Saját csapatcím használata",
+    "text": [
+      "Egy Ön által birtokolt domaint egy csapatra irányíthat. Ha megnyitják, az emberek a csapat szokásos címére kerülnek, amely továbbra is működik."
+    ],
+    "steps": [
+      "Váltson át a csapatra. Nyissa meg az <strong>Admin</strong> → <strong>Vállalat</strong> menüpontot, vagy a <strong>Szervezet</strong> → <strong>Profil</strong> → <strong>Egyéni domain ehhez a csapathoz</strong> részt.",
+      "Írja be a domaint protokoll, port vagy útvonal nélkül, és nyomja meg a <strong>Domain mentése</strong> gombot.",
+      "A domainszolgáltatójánál adja hozzá azokat a CNAME és TXT rekordokat, amelyeket a Nessie megjelenít. Használja a csak DNS módot. Gyökér domain esetén használjon lapított CNAME-t vagy ALIAS-t.",
+      "Nyomja meg a <strong>DNS tesztelése</strong> gombot. Ha mindkét rekord helyes, az oldal ezt írja: <strong>Mindkét DNS-rekord helyes.</strong>, és megmutatja a csatlakoztatott címet."
+    ],
+    "after": [
+      "A DNS-változások eltarthatnak egy ideig, amíg eljutnak minden feloldóhoz. Ha egy teszt nem sikerül, az oldal megmondja, melyik rekordot kell javítani. A domain használatának megszüntetéséhez nyomja meg a <strong>Domain leválasztása</strong> gombot.",
+      "Csak a szervezet tulajdonosai és rendszergazdái látják ezt az oldalt, UnlikeOtherAI-bejelentkezésű Nessie-n. Ha az oldal azt írja, hogy az egyéni domainek nincsenek beállítva, az Ön Nessie-je nem kínálja őket."
+    ]
+  },
+  "delete": {
+    "title": "Csapat törlése",
+    "text": [
+      "A csapat törlése archiválja, és leállítja a számlázását. Mindenki elveszíti a hozzáférését, beleértve a csatlakoztatott számítógépeket és a személyek nevében bejelentkezett programokat is. Az UnlikeOtherAI-ban és minden hozzá kapcsolt termékben is archiválja a csapatot.",
+      "Semmi sem törlődik véglegesen. A csapat végleges törlésre van jelölve, és ez a törlés fel van függesztve."
+    ],
+    "steps": [
+      "Váltson át a törölni kívánt csapatra.",
+      "Nyissa meg az <strong>Admin</strong> → <strong>Speciális</strong> menüpontot, és válassza a <strong>Veszélyes terület</strong> lehetőséget.",
+      "Nyomja meg a <strong>Csapat törlése</strong> gombot, majd az <strong>Igen, folytatás</strong> gombot.",
+      "Olvassa el a második kérdést, és nyomja meg az <strong>Igen, csapat törlése</strong> gombot. Ha bármelyik kérdésnél meg akar állni, nyomja meg a <strong>Csapat megtartása</strong> gombot."
+    ],
+    "after": [
+      "Ezt csak az UnlikeOtherAI-val bejelentkezett szervezeti tulajdonos vagy rendszergazda teheti meg. A csapat saját adminjai megnyithatják a <strong>Veszélyes terület</strong> részt, de nem törölhetik a csapatot."
+    ]
+  },
+  "archived": {
+    "title": "Miután a csapat archiválva lett",
+    "text": [
+      "A Nessie az <strong>Archiválás</strong> szót mutatja a csapat nevével együtt, amíg leállítja a számlázást. Ez eltarthat néhány percig. Ezután megerősíti, hogy a csapat archiválva van, mindenki ki lett jelentkeztetve, és a számlázás leállt. Nyomja meg a <strong>Tovább a bejelentkezéshez</strong> gombot.",
+      "Ha az <strong>Az archiválás nincs megerősítve</strong> üzenetet látja, a számlázás és a hozzáférés még aktív lehet. Ellenőrizze a kapcsolatát, és nyomja meg az <strong>Újrapróbálás</strong> gombot. A <strong>Kilépés megerősítés nélkül</strong> gomb megerősítés nélkül visz a bejelentkezéshez.",
+      "A többi csapat és a szervezetre kiterjedő előfizetések nem érintettek. A már megtörtént befizetések, egyenlegek és jogi nyilvántartások megmaradnak."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Szervezet",
+        "meaning": "A vállalata vagy csoportja. Ez tartja a csapatokat, a személyeket és a számlázást."
+      },
+      {
+        "term": "Csapat",
+        "meaning": "Külön munkaterület a saját projektjeivel, beszélgetéseivel és ügynökeivel."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Egyetlen csapaton belüli munkadarab."
+      },
+      {
+        "term": "Szervezetre kiterjedő",
+        "meaning": "Olyan csapat, amelynek a szervezet minden tagja tagja, beleértve a később csatlakozókat is."
+      },
+      {
+        "term": "Szervezet állítja be, Szervezet zárolta",
+        "meaning": "A <strong>Felülírások</strong> fülön: honnan származik egy érték, és módosíthatja-e a csapat."
+      }
+    ]
+  }
+}

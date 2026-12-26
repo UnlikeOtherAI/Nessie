@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Finans, bir ekibin defterlerini tuttuğu yerdir: hesaplar, makbuzlar, banka ekstreleri, tedarikçi faturaları, faturalar ve bordro. Her ekibin kendi kayıtları vardır ve ekipler arasında hiçbir şey paylaşılmaz.",
+      "Finans para kayıtlarını tutar. Bir işlem ya da ödeme kaydetmek, bankanızda hiçbir parayı hareket ettirmez."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "text": [
+      "Ekibinizi seçin, sonra ana gezinmede <strong>Finans</strong>’ı açın. Yalnızca erişiminiz olan menü girişlerini görürsünüz."
+    ],
+    "items": [
+      "<strong>Finans</strong> (genel bakış) ve <strong>Maaşım ve giderlerim</strong>.",
+      "<strong>Gelen ve giden para</strong>: <strong>Makbuzlar</strong>, <strong>İşlemler</strong>, <strong>Hesaplar</strong>, <strong>Tedarikçiler ve faturalar</strong> ve <strong>Banka mutabakatı</strong>.",
+      "<strong>Satış</strong>: <strong>Faturalar</strong>, <strong>Kredi notları</strong>, <strong>Alınan ödemeler</strong> ve <strong>Clients</strong>.",
+      "<strong>İnsanlar ve maaş</strong> ile <strong>Defterler</strong>: bordro, ay sonu, uyumluluk, raporlar ve genel defter.",
+      "<strong>Finans ayarları</strong>: ayrıca <strong>Yönetici</strong> › <strong>Finans ayarları</strong> altında."
+    ]
+  },
+  "terms": {
+    "title": "Finans şartlarını kabul edin",
+    "text": [
+      "Her kişi Finans’ı kullanmadan önce şartları bir kez kabul eder. Buna <strong>Maaşım ve giderlerim</strong>, <strong>Finans ayarları</strong> ve bir ajanın sizin adınıza kullandığı Finans araçları dahildir."
+    ],
+    "steps": [
+      "<strong>Finans</strong>’ı açın. <strong>Finans ve CFO Ajan Şartları ile Yasal Feragatname</strong> penceresi açılır.",
+      "Şartları okuyun ve en alta kaydırın. Altındaki dört beyan etkinleşir.",
+      "Dört beyanın hepsini işaretleyin. <strong>Kabul et ve devam et</strong> etkinleşir.",
+      "<strong>Kabul et ve devam et</strong>’i seçin. Finans açılır. <strong>Reddet ve çık</strong>’ı seçerseniz Kanallar’a dönersiniz."
+    ],
+    "after": [
+      "Dört beyan, Nessie’nin bir yazılım ve yapay zekâ aracı olduğunu, yetkili bir firma, vergi danışmanı, denetçi ya da muhasebe firması olmadığını söyler; rakamları sizin ve işletmenizin kontrol ettiğini, bildirim ve ödemeden sizin ve işletmenizin sorumlu olduğunu söyler; yapay zekânın, hesapların ve üçüncü taraf verilerinin yanlış olabileceğini, bu yüzden yetkin bir kişinin bunları incelemesi gerektiğini söyler; ve 1. Maddedeki sorumluluk sınırını kabul ettiğinizi söyler.",
+      "Geçerli metinler İngilizce ve Çekçe olanlardır. Şartların yeni bir sürümü yayımlandığında sizden yeniden kabul etmeniz istenir."
+    ]
+  },
+  "access": {
+    "title": "Defterleri kimin kullanabileceğini seçin",
+    "text": [
+      "Ekibin sahibi ya da yöneticisi olmak tek başına Finans kayıtlarını açmaz. Kasa defteri erişimi ve bordro erişimi ayrı ayrı verilir."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Erişim</strong>’i açın.",
+      "<strong>Ekip üyesi</strong> altından bir kişi seçin.",
+      "<strong>Kasa defteri rolü</strong> altında <strong>Kasa defteri okuyucusu</strong> ya da <strong>Muhasebeci</strong> seçin. Rolü kaldırmak için <strong>Atanmış rol yok</strong>’u seçin.",
+      "<strong>Rolü kaydet</strong>’i seçin."
+    ],
+    "after": [
+      "Bir <strong>Kasa defteri okuyucusu</strong> kasa defterine bakabilir. Bir <strong>Muhasebeci</strong> ayrıca işlem kaydedebilir, makbuzları düzenleyebilir ve banka kayıtlarını mutabakata bağlayabilir. Bir makbuzu iptal etmek ve bir bankanın bağlantısını kesmek ayrı bir izin gerektirir; Muhasebeci rolü bunu içermez. Bu izni bir platform yöneticisi Erişim kuralları bölümünden ekler.",
+      "Rol formu yalnızca, bir platform yöneticisinin bu izinleri devretmesine izin verdiği ekip sahibine ya da yöneticisine gösterilir. Kendinize kasa defteri rolü atayamazsınız ve misafirler listelenmez.",
+      "<strong>Bordro rolleri</strong> aynı ekrandadır: <strong>Bordro yöneticisi</strong>, <strong>Bordro onaylayıcısı</strong>, <strong>Bordro kurulumu</strong> ve <strong>Mali müşavir (yalnızca okuma)</strong>. Bir ekibin tek aktif sahibi ya da yöneticisi, yönetici, onaylayıcı ve kurulum rolleri için <strong>Siz</strong> seçeneğini seçebilir. Bkz. <financePayroll>Bordro</financePayroll>.",
+      "Bir platform yöneticisi, faturalar, kredi notları, taslaklar, düzenleyiciler ve tahsilatlar için izinleri Erişim kuralları bölümünde yönetir. Bir ödeme kaydetmek ve bunu bir faturaya uygulamak, tahsilatlar için izin gerektirir."
+    ]
+  },
+  "overview": {
+    "title": "Finans genel bakışını okuyun",
+    "text": [
+      "<strong>Finans</strong> › <strong>Finans</strong> bekleyen şeyleri ve elinizde tuttuklarınızı gösterir. <strong>Makbuz ekle</strong> düğmesi vardır; fatura oluşturabiliyorsanız <strong>Yeni fatura</strong> düğmesi de vardır."
+    ],
+    "items": [
+      "<strong>Yapılacak</strong>, <strong>Kayıt bekleyen makbuzlar</strong> ve <strong>Eşleşmeyen banka satırları</strong>nı, her biri bir sayıyla birlikte listeler. Bekleyen bir şey yoksa makbuzlarınızın ve banka satırlarınızın güncel olduğunu söyler.",
+      "<strong>Kasa bakiyeleri</strong>, üstünde yazan tarihe kadar olan bakiyeleri, bir <strong>Raporlar</strong> düğmesiyle birlikte gösterir.",
+      "Faturaları görebiliyorsanız genel bakış fatura bakiyelerinin özetini ve <strong>Sözleşmeye bağlı vadeler</strong>i de gösterir. Bkz. <financeInvoicing>Faturalandırma</financeInvoicing>."
+    ],
+    "after": [
+      "Yeni bir ekip bunun yerine ilk adımları görür: <strong>Ödeme yaptığınız hesabı ekleyin</strong>, <strong>İlk makbuzunuzu kaydedin ya da bir banka ekstresi içe aktarın</strong> ve <strong>Bir müşteriye fatura kesmeye hazır olduğunuzda faturalandırmayı kurun</strong>.",
+      "Defterlere erişiminiz olmasa da makbuzları teslim edebilir ve <strong>Maaşım ve giderlerim</strong> altında kendi maaşınızı görebilirsiniz. Finans ayrıca sınırlı sayıda ekiple denenmektedir; ekibiniz için açık değilse genel bakış bunu söyler."
+    ]
+  },
+  "entities": {
+    "title": "İşletme birimlerinizi kurun",
+    "text": [
+      "Bir işletme birimi, bir şirket, şahıs işletmesi, ortaklık ya da kişisel defter setidir. Ekibinizin kayıt tuttuğu her işletme için bir tane ekleyin."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>İşletme birimleri</strong>’ni açın.",
+      "<strong>İşletme birimi ekle</strong>’yi seçin. Form açılır.",
+      "<strong>Birim adı</strong>, <strong>Ülke</strong> (bir AB ülkesi ya da Birleşik Krallık), <strong>Birim türü</strong> ve <strong>Para birimi</strong>’ni girin. Para birimi ülkeye göre doldurulur.",
+      "Geçerli olan sicil ve vergi bilgilerini ekleyin. Bu ana işletmeyse <strong>Birimi varsayılan olarak ayarla</strong>’yı işaretleyin.",
+      "<strong>Birimi kaydet</strong>’i seçin. İşletme listede görünür."
+    ],
+    "after": [
+      "Listede <strong>Fatura ayarları</strong>’nı açabilir, işletmenin uyumluluk takvimini açabilir, <strong>Varsayılan yap</strong> ya da <strong>Arşivle</strong>’yi seçebilirsiniz. Bu ekranda kaydedilmiş bir işletmeyi düzenlemenin yolu yoktur. Eklediğiniz ilk işletme, bundan önce tutulan kayıtları devralır.",
+      "<strong>Hesaplar</strong>, <strong>İşlemler</strong>, <strong>Makbuzlar</strong>, tedarikçiler ve banka mutabakatı, varsayılan işletmenin defterlerini gösterir. Genel bakışta başka bir işletme seçmek fatura ayarlarını ve fatura ile uyumluluk görünümlerini değiştirir, kasa defterini değil. <strong>Varsayılan yap</strong>, tüm ekibin hangi kasa defterini göreceğini değiştirir."
+    ]
+  },
+  "phone": {
+    "title": "Finans’ı telefonunuzda kullanın",
+    "text": [
+      "Telefonunuzda, Finans’ı sekme çubuğundan ya da Clients’tan açın."
+    ],
+    "items": [
+      "Bir liste başlığının yanındaki <strong>filtreler</strong>i açarak sonuçları arayın ya da daraltın. Simgedeki sayı kaç filtrenin etkin olduğunu gösterir.",
+      "Bir iPhone ya da Android telefonda makbuz eklediğinizde <strong>Makbuz fotoğrafı çek</strong> kamerayı kullanır.",
+      "İşletmeleriniz genel bakıştaki <strong>İşletme birimleri</strong> altındadır."
+    ]
+  },
+  "assistant": {
+    "title": "Bir Finans sayfasında yardım alın",
+    "text": [
+      "Her Finans sayfasında, sayfayı açıklayan bir <strong>Yardım</strong> paneli vardır. Bunu gösterebilir ya da gizleyebilirsiniz. Asistan sohbeti açık olduğunda adımları açıklayabilir ve bir sayfayı bulmanıza yardım edebilir. Ekranınızda gösterilen adları, tutarları ya da dosyaları okuyamaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Kasa defteri",
+        "meaning": "Ekibinizin hesapları ve bunlara giren ve çıkan para."
+      },
+      {
+        "term": "İşletme birimi",
+        "meaning": "Ekibinizin defterlerini tuttuğu tek bir işletme."
+      },
+      {
+        "term": "Varsayılan işletme",
+        "meaning": "Ekibin kasa defterini gördüğü işletme."
+      },
+      {
+        "term": "Mutabakat yapmak",
+        "meaning": "Bankanın ekstresi ile kendi kayıtlarınızın uyuştuğunu kontrol etmek."
+      },
+      {
+        "term": "Deftere işlendi",
+        "meaning": "Deftere kaydedildi. Deftere işlenmiş bir kayıt silinmez; ters bir kayıtla düzeltilir."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Finans rehberleri",
+    "items": [
+      "<financeCash>Kasa defteri</financeCash>: hesaplar, işlemler ve makbuzlar.",
+      "<financeBank>Banka ve mutabakat</financeBank>: banka bağlantıları ve ekstreler.",
+      "<financeSuppliers>Tedarikçiler ve faturalar</financeSuppliers>: borçlarınız.",
+      "<financeInvoicing>Faturalandırma</financeInvoicing>: faturalar, kredi notları ve alınan ödemeler.",
+      "<financeLedger>Genel defter ve raporlar</financeLedger>: yevmiye kayıtları, ekstreler ve ay sonu.",
+      "<financePayroll>Bordro</financePayroll>: kişiler, maaş dönemleri ve bordrolar.",
+      "<financeCompliance>Uyumluluk</financeCompliance>: son tarihler ve kayıtlar.",
+      "<financeAgents>Xero, ajanlar ve onaylar</financeAgents>: ajanların ve bağlı programların yapmak istediklerini incelemek."
+    ]
+  }
+}

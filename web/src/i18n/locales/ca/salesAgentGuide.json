@@ -48,7 +48,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "L'agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Compartits</strong>, i després les seves pestanyes <strong>Accés</strong> i <strong>Configuració</strong>.",
+      "L’agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Compartits</strong>, després la seva pestanya <strong>Quant a</strong>, i <strong>Avançat</strong> → <strong>Accés</strong>.",
       "La font: <strong>Docs</strong>, la carpeta amb la teva llista, i després <strong>Compartició &amp; configuració</strong>.",
       "El canal: <strong>Admin</strong> › <strong>Clients</strong>, i després la pàgina del canal.",
       "El resultat: <strong>Clients</strong> › <strong>Safata de sortida</strong> › <strong>Per revisar</strong>, i els registres a <strong>Clients</strong> › <strong>Contactes</strong> i <strong>Empreses</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Obre <strong>Docs</strong> i la carpeta que conté la llista i el document de la teva oferta.",
       "Obre <strong>Compartició &amp; configuració</strong>. Sota <strong>Agents amb accés</strong>, selecciona l'agent i espera fins que desaparegui <strong>S'està desant…</strong>.",
-      "A la pestanya <strong>Accés</strong> de l'agent, comprova que les eines <strong>Base de coneixement</strong> i <strong>Spreadsheets</strong> estan activades. Sense elles, l'agent no pot obrir la carpeta que li has donat."
+      "Sota <strong>Avançat</strong> → <strong>Accés</strong> de l’agent, comprova que les eines <strong>Base de coneixement</strong> i <strong>Spreadsheets</strong> estan activades. Sense elles, l’agent no pot obrir la carpeta que li han donat."
     ],
     "after": [
       "Comparteix només la carpeta que necessita la feina, no un espai sencer. L'agent només veu el que comparteixes amb ell."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Deixa que investigui",
     "text": [
-      "A la pestanya <strong>Accés</strong> de l'agent, cerca les eines per a <strong>web</strong> i activa <strong>Web Search</strong> i <strong>Web Fetch</strong>. Això és suficient per llegir els llocs web d'empreses, els directoris i els registres públics d'empreses."
+      "Sota <strong>Avançat</strong> → <strong>Accés</strong> de l’agent, cerca a les eines <strong>web</strong> i activa <strong>Web Search</strong> i <strong>Web Fetch</strong>. Amb això n’hi ha prou per llegir llocs web d’empreses, directoris i registres públics d’empreses."
     ],
     "after": [
       "Un lloc web que requereix inici de sessió o que no mostra el seu contingut en una simple descàrrega necessita un navegador. És una concessió separada d'un propietari o administrador: consulta <browsers>Agents amb navegadors</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Deixa que guardi el que troba",
     "steps": [
-      "A la pestanya <strong>Accés</strong> de l'agent, troba la secció <strong>DeepCRM</strong>.",
+      "Sota <strong>Avançat</strong> → <strong>Accés</strong> de l’agent, troba la secció <strong>DeepCRM</strong>.",
       "Activa els grups per llegir registres i per crear i actualitzar registres i notes. Deixa desactivada l'eliminació.",
       "Una eina marcada com a <strong>Desactivada fins que un propietari o administrador la concedeixi</strong> necessita que un d'ells l'activi."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "Preparar no envia res. Tot l'equip pot llegir la Safata de sortida, però només una persona que pot respondre en aquell canal pot enviar-ne els missatges.",
+      "Preparar no envia res. Tot l'equip pot llegir la Safata de sortida, però només una persona que pot respondre en aquell canal pot enviar-ne els missatges. Encara que la tasca sigui privada, la targeta d’aprovació indica que tot l’equip pot llegir els esborranys.",
       "La recerca de l'agent s'executa amb el seu model i fa servir els crèdits del teu equip, tret que el seu model s'executi en un ordinador teu: consulta <localModels>Models d'IA als teus propis ordinadors</localModels>.",
       "Els missatges de la Safata de sortida són per a una persona cadascun. Per enviar el mateix missatge a una llista sencera, fes servir un lot de contacte: consulta <outreach>Contacte i la Safata de sortida</outreach>.",
       "L'agent llegeix la Safata de sortida dels seus canals a cada llista, inclòs el que s'ha enviat, si ha arribat i si el client ha respost. Per revisar els registres de clients cada setmana, fes servir una programació privada. El propietari ha de tenir accés als registres i aprovar la tasca i el lloc on l’agent publicarà el resultat.",

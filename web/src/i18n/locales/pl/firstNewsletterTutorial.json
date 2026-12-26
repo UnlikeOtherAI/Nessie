@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Utworzysz formularz zapisu, sam dołączysz do jego listy, zaprojektujesz e-mail, przetestujesz go, wyślesz i odczytasz wyniki. Przykładem jest Juniper Café, która wysyła wiadomości o swoim wiosennym menu. Twoim pierwszym czytelnikiem jesteś ty, więc nic nie trafi do nikogo innego."
+    ],
+    "items": [
+      "Skrzynka pocztowa zespołu, z której wysyłasz. Dodaje ją właściciel albo administrator organizacji; zob. <mailbox>Dodaj adres zespołu</mailbox>.",
+      "Zapisy klientów ustawione dla twojego zespołu, co dzieje się automatycznie. Zob. <crm>Kontakty i CRM</crm>, jeśli strona mówi inaczej.",
+      "Własny adres e-mail, którym się zapiszesz."
+    ]
+  },
+  "sender": {
+    "title": "1. Ustaw nadawcę",
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Ustawienia</strong> i znajdź <strong>Wysyłanie</strong>. Twoja skrzynka zespołu jest wymieniona w sekcji <strong>Adresy nadawcy</strong>.",
+      "Wpisz adres pocztowy kawiarni w polu <strong>Adres pocztowy</strong> i kliknij poza polem. Nessie wypisze go w stopce każdego e-maila, a pojawi się <strong>Zapisano.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Utwórz formularz zapisu i zapisz się",
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Formularze zapisu</strong> i naciśnij <strong>Nowy formularz zapisu</strong>. Wpisz <strong>Nowości Juniper</strong> w polu <strong>Nazwę</strong>, zostaw <strong>Osoby dołączają</strong> na jej własnej, nowej liście i naciśnij <strong>Utwórz formularz</strong>.",
+      "Na karcie <strong>Formularz</strong> sprawdź, czy <strong>E-mail potwierdzający od</strong> pokazuje twoją skrzynkę zespołu, a jeśli nie, wybierz ją.",
+      "Otwórz <strong>Dodaj do swojej strony</strong> i w sekcji <strong>Odnośnik do formularza</strong> naciśnij <strong>Otwórz</strong>. Wpisz swój adres e-mail na stronie i wyślij go, a potem naciśnij przycisk w e-mailu, który przyjdzie. Jesteś teraz na liście, a po krótkiej chwili karta <strong>Zapisy</strong> formularza pokaże cię jako <strong>Na liście</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Zaprojektuj e-mail",
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanie</strong> i naciśnij <strong>Nowa kampania</strong>. Wpisz <strong>Wiosenne menu</strong> w polu <strong>Nazwę</strong> i wybierz swoją nową listę w sekcji <strong>Wyślij do</strong>.",
+      "W sekcji <strong>Zacznij od</strong> wybierz <strong>Projekty</strong> i naciśnij <strong>Przeglądaj 51 projektów</strong>. Wybierz <strong>Jedzenie i napoje</strong>, otwórz projekt, który ci się podoba, naciśnij <strong>Użyj tego projektu</strong>, a potem <strong>Utwórz kampanię</strong>.",
+      "Na stronie kampanii, w sekcji <strong>Sprawdź przed wysłaniem</strong>, znajdź <strong>Od</strong>: wybierz swoją skrzynkę w polu <strong>Adres</strong> i wpisz <strong>Juniper Café</strong> w polu <strong>Nazwę</strong>. Następnie ustaw <strong>Temat wiadomości</strong> na <strong>Nasze wiosenne menu już jest</strong>.",
+      "Naciśnij <strong>Edytuj e-mail</strong>. Zaznacz nagłówek projektu, wpisz własny, na przykład <strong>Wiosna na stole</strong>, i naciśnij <strong>Gotowe</strong>. Kreator zapisuje zmiany na bieżąco."
+    ],
+    "after": [
+      "Zamień wszystkie inne przykładowe słowa w projekcie, zanim wyślesz go do prawdziwych czytelników."
+    ]
+  },
+  "send": {
+    "title": "4. Sprawdź, wyślij i odczytaj wyniki",
+    "steps": [
+      "Naciśnij <strong>Wyślij test na moją skrzynkę</strong>. Nessie mówi, na jaki adres został wysłany. Otwórz e-mail i przeczytaj go tak, jak czytałby go odbiorca.",
+      "Naciśnij <strong>Wyślij…</strong>. Nessie ustala, kto go dostanie, a potem naciśnij <strong>Wyślij do 1 osoby</strong>. Wysłanego e-maila nie da się cofnąć.",
+      "Otwórz e-mail, który przyjdzie na adres, którym się zapisałeś, i kliknij w nim odnośnik. Potem otwórz kampanię ponownie w sekcji <strong>Kampanie</strong> i przeczytaj <strong>Przegląd</strong>, który pokazuje otwarcia, kliknięcia, rezygnacje z listy i odbicia."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Kampania jest oznaczona jako <strong>Wysłane</strong>, a <strong>Odbiorcy</strong> wymieniają twój adres i to, co zrobiłeś. Otwarcia i kliknięcia mogą pojawić się po chwili."
+    ],
+    "items": [
+      "<strong>Brak e-maila potwierdzającego.</strong> Zajrzyj do folderu spam i sprawdź skrzynkę wybraną w sekcji <strong>E-mail potwierdzający od</strong>. Karta <strong>Zapisy</strong> może wysłać potwierdzenie ponownie. Zob. <signups>Zbieraj zapisy na swojej stronie</signups>.",
+      "<strong>Nie możesz nacisnąć Wyślij.</strong> Strona mówi <strong>Nadal potrzebne</strong> i nazywa, czego brakuje: listy, nadawcy, tematu albo e-maila."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<site>Umieść formularz zapisu na swojej stronie</site>",
+      "<builder>Użyj większej liczby bloków kreatora</builder>",
+      "<contact>Przyjmuj wiadomości przez formularz kontaktowy</contact>",
+      "<workflow>Zautomatyzuj rutynę za pomocą przepływu pracy</workflow>"
+    ]
+  }
+}

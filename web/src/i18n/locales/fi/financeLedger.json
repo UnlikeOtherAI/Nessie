@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Pääkirja sisältää tiimisi kirjanpidon: tilikartan, siihen kirjatut kirjauserät ja sulkemasi kaudet. Raportit näyttävät kassasi ja taloudellisen tilanteesi, ja kuukauden lopussa voit ladata kirjanpitäjällesi kirjauspaketin.",
+      "Kassakirjaukset, laskut ja toimittajalaskut näkyvät tilinpäätöksissä vasta, kun vieet ne pääkirjaan."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Pääkirjan asetukset</strong>, kirjanpidon ja tilien perustamiseen.",
+      "<strong>Talous</strong> › <strong>Pääkirja</strong>, sisältäen <strong>Tilikartta</strong>, <strong>Kirjauserät ja toiminta</strong>, <strong>Lähteiden tarkistus</strong> ja <strong>Kauden sulkeminen</strong>.",
+      "<strong>Talous</strong> › <strong>Raportit</strong>, sisältäen <strong>Kassaraportit</strong> ja <strong>Kirjanpitoraportit</strong>. Talouden yleiskatsauksessa on myös <strong>Raportit</strong>-painike.",
+      "<strong>Talous</strong> › <strong>Kuukauden lopetus</strong>.",
+      "<strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Raportointi</strong>, raportointivaluutan ja valuuttakurssien asettamiseen."
+    ],
+    "after": [
+      "Nessien iPhonelle, iPadille ja Androidille tarkoitetuissa sovelluksissa on omat pääkirja-, tiliote- ja kuukauden lopetus -näkymänsä."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Hyväksy Talouden ehdot ja tarkista käyttöoikeutesi kohdassa <finance>Talous: aloita tästä</finance>. Mitä voit nähdä ja tehdä pääkirjassa, riippuu valitun tiimin Talous-käyttöoikeudesta.",
+      "Kirjaa ensin raha: katso <financeCash>kassakirja</financeCash>, <financeInvoicing>laskutus</financeInvoicing> ja <financeSuppliers>toimittajat ja laskut</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Perusta kirjanpito",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Pääkirjan asetukset</strong>.",
+      "Valitse <strong>Kirjanpidon valuutta</strong> ja <strong>Ensimmäinen kirjanpitopäivä</strong> ja valitse sitten <strong>Perusta kirjanpito</strong>. Et voi muuttaa kumpaakaan myöhemmin.",
+      "Lisää tilisi ja kirjaa alkusaldot, jotka on päivätty ensimmäiselle kirjanpitopäivälle."
+    ]
+  },
+  "accounts": {
+    "title": "Rakenna tilikartta",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Pääkirja</strong> › <strong>Tilikartta</strong> ja valitse <strong>Lisää tili</strong>.",
+      "Kirjoita <strong>Tilinumero</strong> ja <strong>Tilin nimi</strong> ja valitse <strong>Tilin tyyppi</strong>: <strong>Omaisuus</strong>, <strong>Velka</strong>, <strong>Oma pääoma</strong>, <strong>Tulo</strong> tai <strong>Meno</strong>.",
+      "Valitse tilin rivi nähdäksesi kirjauserät, jotka käyttävät sitä."
+    ]
+  },
+  "journals": {
+    "title": "Vie ja peruuta kirjauserät",
+    "steps": [
+      "Avaa <strong>Pääkirja</strong> › <strong>Kirjauserät ja toiminta</strong> ja valitse <strong>Uusi kirjauserä</strong>. Tarvitset vähintään kaksi tiliä.",
+      "Valitse <strong>Kirjauserän tyyppi</strong>: <strong>Alkusaldot</strong>, <strong>Manuaalinen kirjauserä</strong>, <strong>Periodisointi</strong> tai <strong>Oikaisu</strong>. Alkusaldot on päivättävä ensimmäiselle kirjanpitopäivälle.",
+      "Kirjoita <strong>Kirjanpitopäivä</strong> ja kuvaus ja täytä jokainen rivi tilillä, debetillä tai kreditillä ja summalla. Lisää rivejä valitsemalla <strong>Lisää rivi</strong>. Debet- ja kreditsummien on täsmättävä.",
+      "Valitse <strong>Vie kirjauserä</strong>."
+    ],
+    "after": [
+      "Oikaise viety kirjauserä avaamalla se ja valitsemalla <strong>Peru kirjauserä</strong>. Anna päivä avoimelta kaudelta ja syy. Peruutus vie jokaisen rivin vastakkaiselle puolelle, ja alkuperäinen säilyy historiassa."
+    ]
+  },
+  "sources": {
+    "title": "Vie tallennetut kirjaukset pääkirjaan",
+    "text": [
+      "Lähteiden tarkistus listaa tallentamasi Talous-kirjaukset: <strong>Kassatapahtuma</strong>, <strong>Annettu lasku tai hyvityslasku</strong>, <strong>Asiakkaan maksu</strong>, <strong>Asiakkaan palautus</strong>, <strong>Toimittajalasku</strong> ja <strong>Toimittajalaskun oikaisu</strong>. Vaihda <strong>Kirjaustyyppi</strong> suodattimissa nähdäksesi jokaisen tyypin."
+    ],
+    "steps": [
+      "Avaa <strong>Pääkirja</strong> › <strong>Lähteiden tarkistus</strong>.",
+      "Valitse kirjaus, jonka merkinnässä lukee <strong>Valmis tarkistettavaksi</strong>, ja valitse sitten <strong>Tarkista vientiä varten</strong>.",
+      "Tarkista kuvaus, valitse jokaiselle riville tili ja puoli ja varmista, että debet- ja kreditsummat vastaavat kirjauksen summaa.",
+      "Valitse <strong>Vie kirjauserä</strong>."
+    ],
+    "after": [
+      "Muussa valuutassa oleva kirjaus näyttää merkinnän <strong>Tarvitsee tarkan kurssin</strong>, kunnes tallennat sille päivän kurssin kohdassa <strong>Talousasetukset</strong> › <strong>Raportointi</strong>.",
+      "Kassatapahtumalle, asiakkaan maksulle tai palautukselle Nessie voi ehdottaa vastaavia kirjauksia. Jos kaksi kuvaa samaa rahaa, valitse vastaavuus kohdasta <strong>Sama maksu tai palautus</strong>, jotta se viedään kerran. Jos haluat viedä kirjauksen erikseen, valitse <strong>Vie tämä kirjaus erikseen</strong> ja anna syy.",
+      "Jos kirjauksen päivä on suljetussa kaudessa, anna kirjanpitopäivä avoimelta kaudelta ja <strong>Oikaisun syy</strong>. Kirjauserä säilyttää alkuperäisen päivän ja syyn.",
+      "Agentin tai yhdistetyn ohjelman ehdottamat pääkirjamuutokset odottavat kohdassa <strong>Pääkirjan hyväksynnät</strong>. Katso <financeAgents>Xero, CFO-agentti ja talouden hyväksynnät</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Sulje kirjanpitokausi",
+    "text": [
+      "Sulkeminen lukitsee valitsemasi päivän ja kaikki sitä aiemmat päivät pysyvästi. Tarkista ensin raportit ja käsittelemättömät kirjaukset."
+    ],
+    "steps": [
+      "Avaa <strong>Pääkirja</strong> › <strong>Kauden sulkeminen</strong>.",
+      "Kirjoita <strong>Sulje kauteen asti (mukaan lukien)</strong>. Nessie näyttää, kuinka monta lähdekirjausta on tuolle päivälle asti vielä käsittelemättä.",
+      "Tarkista ne valitsemalla <strong>Lähteiden tarkistus</strong>. Jos osa on yhä käsittelemättä ja suljet kuitenkin, valitse <strong>Olen tarkistanut tämän sulkemisen käsittelemättömät lähdekirjaukset.</strong>",
+      "Kirjoita syy ja valitse <strong>Sulje kausi</strong>."
+    ],
+    "after": [
+      "Kirjaa myöhemmin löytämäsi kirjaus oikaisuna avoimen kauden päivällä."
+    ]
+  },
+  "cashReports": {
+    "title": "Tarkista kassasaldot ja kassavirta",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Raportit</strong> › <strong>Kassaraportit</strong>.",
+      "Aseta suodattimissa <strong>Alkaen</strong> ja <strong>Asti</strong>, valitse raportointivaluutta, jos haluat muunnetut summat, ja valitse <strong>Käytä kautta</strong>.",
+      "Tarkista saldot loppupäivään asti, arkistoidut tilit mukaan lukien.",
+      "Valitse valuutta kohdasta <strong>Kassavirta</strong> suodattaaksesi <strong>Lähdekirjaukset</strong>-luettelon, ja avaa kirjaus nähdäksesi sen tietueen."
+    ],
+    "after": [
+      "<strong>Kassavirta</strong> näyttää saadut maksut, maksetut summat ja nettoliikkeen kunkin alkuperäisen valuutan mukaan. Siirrot näkyvät lähdekirjauksissa, mutta eivät kassavirran summissa. Korjaukset lasketaan oikaisun päivälle.",
+      "Muunnetut summat käyttävät kunkin kirjauksen kirjauspäivälle tallennettua kurssia ja kertovat, kuinka monta kirjausta jätettiin pois. Tuon ilmoituksen vieressä oleva <strong>Asetukset</strong>-painike avaa kohdan <strong>Talousasetukset</strong> › <strong>Raportointi</strong>, jossa voit lisätä puuttuvat kurssit."
+    ]
+  },
+  "statements": {
+    "title": "Lue kirjanpitoraportit",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Raportit</strong> › <strong>Kirjanpitoraportit</strong> ja aseta kausi suodattimissa.",
+      "Valitse <strong>Koeoikaisu</strong>, <strong>Tuloslaskelma</strong> tai <strong>Tase</strong>.",
+      "Avaa tilin rivi nähdäksesi sen kirjaukset ja avaa kirjaus nähdäksesi sen kirjauserän. Palaa valitsemalla <strong>Takaisin tilinpäätöksiin</strong>.",
+      "Valitse <strong>Säilytä tämä versio linkissä</strong>, jolloin päivät ja kirjauserän paikka lukittuvat. Myöhemmät kirjaukset eivät silloin muuta linkin lukuja.",
+      "Lataa näytöllä oleva versio <strong>CSV</strong>- tai <strong>JSON</strong>-muodossa."
+    ],
+    "after": [
+      "Tilinpäätökset sisältävät vain viedyt kirjauserät, näytettyyn kirjauserien paikkaan asti. <strong>Tarkista lähdekirjaukset</strong> vie samojen päivien tietueisiin."
+    ]
+  },
+  "monthEnd": {
+    "title": "Sulje kuukausi ja lähetä tilitoimistolle tietueet",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Kuukauden lopetus</strong> ja valitse <strong>Kuukausi</strong>. Edellinen kuukausi on valittuna alussa.",
+      "Hoida tarkistukset: <strong>Kuitit odottavat kirjausta</strong>, <strong>Kohdistamattomat pankkirivit</strong> ja <strong>Käsittelemättömät lähteet kuun loppuun asti</strong>. Valitse rivi avataksesi jäljellä olevat kohteet.",
+      "Valitse <strong>Kauden sulkeminen</strong>, jos haluat lukita kuukauden pääkirjassa.",
+      "Jos haluat liittää mukaan ilmoituksen vastaanottokuittauksen tai muun todisteen, liitä se tämän tiimin tikettiin, valitse <strong>Linkitä ilmoituksen todiste tiketistä</strong> ja valitse tiedosto.",
+      "Jos kohdassa <strong>Paketti maalle</strong> näkyy maavalinta, valitse maa tai <strong>Sisäinen tarkistus</strong>. Maakohtaiset paketit kattavat vuoden 2026 kuukaudet.",
+      "Jos voit viedä palkkatiedot, valitse <strong>Sisällytä vahvistetut palkat</strong>, jotta ne ovat samassa ZIP-tiedostossa.",
+      "Valitse <strong>Lataa kuukauden ZIP</strong>."
+    ],
+    "after": [
+      "Avaa <code>manifest.json</code> ZIP-tiedostosta ennen kuin jaat sen. Se listaa, mitä siihen kuuluu, ja tunnetut puutteet, kuten puuttuvat arvot tai alkuperäiset tiedostot. Suuri paketti tulee numeroituina tiedostoina ja hakemistona: pidä ne samassa kansiossa ja avaa .001-tiedosto 7-Zipillä.",
+      "Paketti sisältää työpapereita tämän tiimin kirjauksista. Tilitoimistosi tekee tarvittavat ilmoitukset erikseen, eikä Nessie tee niitä. Valtuutettu palkkahenkilöstö voi ladata palkkatyöpaperit myös itse: katso <financePayroll>Palkat</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Lukitse kassaviienti tilitoimistolle",
+    "steps": [
+      "Valitse kohdassa <strong>Talous</strong> › <strong>Raportit</strong> › <strong>Kassaraportit</strong> kausi.",
+      "Valitse kohdasta <strong>Tilitoimiston viienti</strong> <strong>Lukitse viienti</strong>.",
+      "Valitse tallennetun ajan vierestä <strong>CSV</strong> tai <strong>JSON</strong>. Lataa sama data myöhemmin valitsemalla sama kausi ja käyttämällä tallennettua vientiä."
+    ],
+    "after": [
+      "Lukittu viienti säilyttää alku- ja loppusaldot, kassakirjaukset, kurssit, pankkitiliotteen tiedot ja linkit alkuperäisiin. Saatavat ja toimittajalaskut loppupäivään asti sisältyvät, kun voit lukea ne. Tiedosto luettelee kaikki osiot, jotka se jätti pois. Jos haluat ladata viennin, johon kuuluu saatavia, tarvitset niihin käyttöoikeuden.",
+      "Tiimi, jolla on kirjattuja saatavia, voi lukita viennin ennen kassatilin lisäämistä, jos saat katsella ja luoda kassakirjauksia ja lukea saatavia."
+    ]
+  },
+  "reporting": {
+    "title": "Määritä raportointiasetukset ja valuuttakurssit",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Raportointi</strong>.",
+      "Valitse <strong>Raportointivaluutta</strong>, <strong>Raportoinnin aikavyöhyke</strong> sekä kuukausi ja päivä, jolloin tilikautesi alkaa, ja valitse sitten <strong>Tallenna raportointiasetukset</strong>.",
+      "Tallentaaksesi muunnoskurssin valitse <strong>Lisää valuuttakurssi</strong>. Kirjoita kaksi valuuttaa, kurssipäivä, kurssi ja sen lähde ja valitse sitten <strong>Tallenna valuuttakurssi</strong>.",
+      "Korvataksesi tallennetun kurssin avaa se ja valitse <strong>Korjaa kurssi</strong>. Aiemmat versiot säilyvät historiassa.",
+      "Tarkista valuuttapari, päivä ja summa valitsemalla <strong>Esikatsele muunnos</strong>."
+    ],
+    "after": [
+      "Nessie muuntaa vain, kun tallennettu kurssi vastaa suuntaa ja tarkkaa päivää. Alkuperäinen summa ja valuutta säilyvät sellaisina kuin ne on kirjattu. Tilikausi ei voi alkaa 29. helmikuuta."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Kirjanpidossa",
+        "meaning": "Kirjauksella on kirjauserä pääkirjassa."
+      },
+      {
+        "term": "Valmis tarkistettavaksi",
+        "meaning": "Kirjaus on tallennettu, ja se odottaa, että viet sen."
+      },
+      {
+        "term": "Tarvitsee tarkan kurssin",
+        "meaning": "Mikään tallennettu valuuttakurssi ei vastaa kirjauksen valuuttaa ja päivää."
+      },
+      {
+        "term": "Ennen avauspäivää",
+        "meaning": "Kirjaus on päivätty ennen ensimmäistä kirjanpitopäivääsi."
+      },
+      {
+        "term": "Suljetussa kaudessa",
+        "meaning": "Kirjauksen päivä on lukittu, joten se viedään oikaisuna."
+      },
+      {
+        "term": "Viety tämän raportin jälkeen",
+        "meaning": "Kirjauserä on viety raportin version jälkeen, jota luet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Kirjanpito kuuluu valitulle tiimille. Mitään ei jaeta toisen tiimin kanssa.",
+      "Kassaraportit rakennetaan kassakirjauksista ja tilinpäätökset viedyistä kirjauserista, joten niiden luvut voivat erota.",
+      "Kassaraportit eivät ole lakisääteisen voiton tai maksettavan veron laskelma."
+    ]
+  }
+}

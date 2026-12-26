@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy munkadarabhoz csatornát indít a Juniper Studiónál, egy kitalált tervezőstúdiónál, bevon oda két munkatársat, rövid beszélgetést folytat ott, és felhívja őket. A végén a csatornában ott lesz az üzenete egy szálban kapott válasszal, elküldött egy közvetlen üzenetet, és elindított egy hívást."
+    ],
+    "items": [
+      "Egy csapat két munkatárssal, itt Sam és Priya, akik elfogadták a meghívójukat. Lásd: <firstTeam>Állítsa be a csapatát, és hívjon meg embereket</firstTeam>.",
+      "Egy csapat, amelynél a hívások Jitsit használnak, ehhez nincs szükség fiókra. A szervezeti tulajdonos vagy adminisztrátor a csapat oldalán, a <strong>Hívások</strong> alatt választja ki. Lásd: <callService>A hívásszolgáltatás kiválasztása</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Hozza létre a csatornát",
+    "steps": [
+      "Nyissa meg a <strong>Csatornák</strong> menüpontot a bal oldali sávban. A <strong>Megosztott csatornák</strong> mellett nyomja meg a plusz jelet, majd a <strong>Csatorna létrehozása</strong> gombot. Megnyílik a <strong>Csatorna létrehozása</strong> ablak.",
+      "A <strong>Nevet</strong> mezőbe írja be: <strong>client-website</strong>, a <strong>Láthatóságát</strong> hagyja <strong>Nyilvános</strong> értéken, és nyomja meg a <strong>Csatorna létrehozása</strong> gombot. A csatorna megnyílik, és Ön lesz az első tagja."
+    ]
+  },
+  "people": {
+    "title": "2. Adja hozzá munkatársait",
+    "steps": [
+      "A csatorna fejlécében nyomja meg a <strong>Tagok (1)</strong> gombot. A <strong>Részletek</strong> a <strong>Személyek</strong> fülön nyílik meg.",
+      "Nyomja meg a <strong>Személyek hozzáadása</strong> gombot, majd Sam és Priya mellett a <strong>Hozzáadás</strong> gombot."
+    ],
+    "after": [
+      "Zárja be a <strong>Részletek</strong> részt. A fejlécben most három tag szerepel, a csatorna pedig megjelenik Sam és Priya listájában a <strong>Megosztott csatornák</strong> alatt."
+    ]
+  },
+  "talk": {
+    "title": "3. Írjon üzenetet, és válaszoljon szálban",
+    "steps": [
+      "Az üzenetmezőbe írja be a <strong>@</strong> jelet, és válassza ki a listából a Sam nevet, majd írja be: <strong>El tudná küldeni az új fotókat a főoldalra?</strong>, és nyomja meg az Enter billentyűt. Az üzenete megjelenik a csatornában, az említés pedig felhívja Sam figyelmét.",
+      "Vigye az egérmutatót az üzenete fölé, és nyomja meg a <strong>Válasz a szálban</strong> gombot. A <strong>Szál</strong> panel megnyílik a csatorna mellett.",
+      "A panelbe írja be: <strong>Pénteken kellenek.</strong>, és nyomja meg az Enter billentyűt. Az első üzenete alatti sáv jelzi, hogy egy válasz van."
+    ],
+    "after": [
+      "A szál a kérdéssel együtt tartja a követést, így a csatorna olvasható marad."
+    ]
+  },
+  "direct": {
+    "title": "4. Küldjön közvetlen üzenetet",
+    "steps": [
+      "A <strong>Közvetlen üzenetek</strong> mellett nyomja meg a plusz jelet, majd az <strong>Új csevegés indítása</strong> lehetőséget. Megnyílik az <strong>Új üzenet</strong> oldal.",
+      "A <strong>Címzett</strong> mezőben keressen rá Priyára, és válassza ki. Írja be: <strong>Megnézné a színeket, mielőtt Sam elküldi a fotókat?</strong>, és nyomja meg az Enter billentyűt. A beszélgetés megjelenik a <strong>Közvetlen üzenetek</strong> alatt."
+    ]
+  },
+  "call": {
+    "title": "5. Indítson hívást",
+    "steps": [
+      "Nyissa meg újra a <strong>client-website</strong> csatornát, és nyomja meg a fejlécben a <strong>Hívás indítása</strong> gombot. Megnyílik a <strong>Hívás elindult</strong> ablak, és Sam és Priya hívása csörögni kezd.",
+      "Nyomja meg a <strong>Csatlakozás a híváshoz</strong> gombot a találkozó megnyitásához."
+    ],
+    "after": [
+      "Minden munkatárs a Nessie bármely megnyitott képernyőjén látja a <strong>Bejövő hívás</strong> ablakot. A csatlakozáshoz az <strong>Elfogadás</strong>, az elutasításhoz az <strong>Elutasítás</strong> gombot nyomják meg. A <strong>Hívás elindult</strong> ablak minden választ a <strong>Válaszok</strong> alatt mutat."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "A <strong>client-website</strong> három tagot tartalmaz, és megmutatja az üzenetét a szálával együtt. A Priyának küldött üzenete a <strong>Közvetlen üzenetek</strong> alatt van."
+    ],
+    "items": [
+      "Sam vagy Priya nem jelenik meg a felajánlott személyek között, amikor hozzáad valakit: még nem fogadták el a meghívásukat. Lásd: <pending>Nézze meg, kik vannak a csapatában</pending>.",
+      "A <strong>Hívás indítása</strong> gomb ezt írja: <strong>Adjon hozzá még egy személyt a hívás indításához</strong>. Előbb adjon valakit a csatornához.",
+      "A hívás nem indul el, és egy fiók összekapcsolását kéri: a csapata Google Meetet vagy Microsoft Teamst használ. Válassza a Jitsit, vagy <callAccount>kapcsolja össze a fiókot</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<firstAgent>Hozzon létre első ügynökét, és adjon neki feladatot</firstAgent>.",
+      "<settings>Módosítsa a csatorna beállításait</settings>, például a témáját, azt, hogy ki láthatja, és kik vannak benne.",
+      "<respond>Hogyan válaszolnak az ügynökök</respond>: arról szól, mi történik, miután egy ügynök a csatornában van.",
+      "<calls>Hívások</calls>: a nem fogadott hívásokról és a többi hívásszolgáltatásról."
+    ]
+  }
+}

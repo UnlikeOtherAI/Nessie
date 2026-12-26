@@ -1,0 +1,179 @@
+{
+  "title": "Folosiți Nessie Desktop pe un Mac sau pe un PC cu Windows",
+  "summary": "Instalați aplicația desktop Nessie, aflați ce adaugă față de browser și actualizați-o, instalați-o în companie sau eliminați-o.",
+  "navLabel": "Aplicația desktop",
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Nessie Desktop este Nessie într-o fereastră proprie, pe computerul dvs. Vă conectați la aceeași echipă și vedeți aceleași conversații, agenți, documente și panouri ca în browser.",
+      "Adaugă câteva lucruri pe care un tab de browser nu le poate face și poate lăsa agenții să lucreze pe computerul pe care este instalată."
+    ]
+  },
+  "adds": {
+    "title": "Ce adaugă față de browser",
+    "items": [
+      "<nessie>Nessie Computer vine împreună cu el</nessie>, așa că nu trebuie să descărcați nimic altceva ca să conectați acest computer.",
+      "<strong>Deschideți browserul pe acest dispozitiv</strong> din meniul contului deschide un <browser>browser pe computerul dvs., pe care agenții îl pot folosi</browser>.",
+      "<dictation>Nessie Dictation</dictation> transformă vorbirea în engleză în text pe computerul dvs.",
+      "Documentele <documents>se deschid în ferestre proprii</documents>.",
+      "Pe Mac are propriile <menus>comenzi din bara de meniu</menus> și <alerts>notificări</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Luați aplicația de pe <download>pagina de descărcare</download>. Este făcută pentru:"
+    ],
+    "items": [
+      "Mac-uri cu cip Apple silicon, cu macOS 15 sau mai nou.",
+      "PC-uri Windows pe 64 de biți."
+    ],
+    "after": [
+      "Nu există aplicație desktop pentru Mac-urile Intel sau pentru Linux. Acolo Nessie funcționează în browser."
+    ]
+  },
+  "mac": {
+    "title": "Instalați-o pe un Mac",
+    "steps": [
+      "Pe <download>pagina de descărcare</download>, descărcați Nessie pentru Mac.",
+      "Deschideți fișierul descărcat și trageți Nessie în dosarul Aplicații.",
+      "Deschideți Nessie din Aplicații și conectați-vă. Conectarea se deschide în browserul obișnuit și vă întoarce în aplicație."
+    ],
+    "after": [
+      "Dacă ați închis browserul sau v-ați răzgândit, alegeți <strong>Anulează conectarea</strong> în aplicație și începeți din nou."
+    ]
+  },
+  "windows": {
+    "title": "Instalați-o pe Windows",
+    "steps": [
+      "Pe <download>pagina de descărcare</download>, descărcați Nessie pentru Windows.",
+      "Rulați fișierul descărcat. Se instalează pentru contul dvs. de Windows și nu are nevoie de administrator.",
+      "Deschideți Nessie și conectați-vă. Conectarea se deschide în browserul obișnuit și vă întoarce în aplicație."
+    ]
+  },
+  "menus": {
+    "title": "Comenzi din bara de meniu pe un Mac",
+    "text": [
+      "Meniurile din partea de sus a ecranului includ aceste comenzi:"
+    ],
+    "items": [
+      "<strong>Instrumente</strong>, în meniul <strong>Nessie</strong>: <strong>Dictare</strong> și <strong>Deschide browserul</strong>.",
+      "<strong>Fereastră</strong>: <strong>Deschide browserul</strong>.",
+      "<strong>Mail</strong>: <strong>E-mail nou</strong>, <strong>Răspunde</strong>, <strong>Răspunde tuturor</strong>, <strong>Redirecționează</strong>, <strong>Arhivează</strong>, <strong>Marchează ca necitit</strong> și <strong>Marchează</strong>, fiecare cu o scurtătură de la tastatură afișată lângă el. Funcționează cât timp fereastra principală Nessie este în față."
+    ],
+    "after": [
+      "Nessie Desktop nu are pictogramă proprie lângă ceasul Windows sau printre pictogramele din dreapta barei de meniu de pe Mac. O pictogramă cu un plus acolo aparține <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Conectați acest computer pentru agenții dvs.",
+    "text": [
+      "Agenții nu au computer propriu. Nessie Desktop include ce le trebuie ca să folosească computerul dvs. Decideți ce echipe și ce persoane îl pot folosi. Pașii diferă între Mac și Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Pe un Mac",
+    "steps": [
+      "În Nessie Desktop, deschideți <strong>Computere</strong> și alegeți <strong>Adăugați un computer</strong>.",
+      "Alegeți <strong>Da, este instalat</strong>, apoi <strong>Adăugați acest computer? Deschideți Nessie Computer</strong>.",
+      "În Nessie Computer, alegeți <strong>Adaugă o altă echipă</strong>. Apare un cod de opt cifre.",
+      "Apăsați <strong>Copiază</strong>, lipiți codul în Nessie și urmați pașii ca să <strong>Conectați</strong>."
+    ],
+    "after": [
+      "Nessie Computer este locul în care alegeți dosarele, programele și site-urile pe care le pot folosi agenții. Vedeți <setup>conectarea unei echipe</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Pe Windows",
+    "steps": [
+      "În Nessie Desktop, deschideți <strong>Computere</strong> și alegeți <strong>Adăugați un computer</strong>.",
+      "Alegeți <strong>Conectați acest computer</strong>.",
+      "Alegeți dosarul pe care agenții îl pot citi.",
+      "Când Nessie spune <strong>Computer conectat</strong>, alegeți <strong>Continuă</strong> și decideți cine altcineva îl poate folosi."
+    ],
+    "after": [
+      "Un computer conectat în acest fel funcționează doar cât timp Nessie Desktop rulează. După ce închideți și redeschideți aplicația, deschideți computerul în <strong>Computere</strong>, alegeți <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>, apoi <strong>Pornește computerul</strong>.",
+      "Pentru un computer care trebuie să rămână disponibil sau ca să permiteți programe și mai multe dosare, instalați <setup>Nessie Computer</setup> și conectați-l pe acesta."
+    ]
+  },
+  "browser": {
+    "title": "Deschideți un browser pe care îl pot folosi agenții",
+    "steps": [
+      "Alegeți poza dvs. ca să deschideți meniul contului.",
+      "Alegeți <strong>Deschideți browserul pe acest dispozitiv</strong>."
+    ],
+    "after": [
+      "<browser>Browserele</browser> explică cum alegeți un browser pentru un agent și ce poate face acolo."
+    ]
+  },
+  "dictation": {
+    "title": "Dictați pe acest computer",
+    "text": [
+      "Deschideți meniul contului și alegeți <strong>Nessie Dictation</strong>. Pe Mac puteți alege și <strong>Dictare</strong> din <strong>Instrumente</strong>, din meniul <strong>Nessie</strong>. Configurarea, scurtăturile și confidențialitatea sunt descrise în <dictation>dictarea pe computerul dvs.</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Documente în ferestre proprii",
+    "text": [
+      "Când deschideți un document din navigatorul de documente, acesta se deschide într-o fereastră separată, ca să-l puteți păstra alături de o conversație sau de un panou. Dosarele se deschid în continuare în fereastra principală. Într-un browser web, documentul se deschide în schimb lângă listă."
+    ]
+  },
+  "alerts": {
+    "title": "Notificări pe un Mac",
+    "steps": [
+      "În Nessie Desktop, deschideți <strong>Setările dvs.</strong>, apoi <strong>Notificări</strong>.",
+      "Activați <strong>Push activat</strong> și permiteți cererea din macOS.",
+      "Dacă nu sosește nimic, verificați că Nessie este permis la <strong>Setări sistem</strong> → <strong>Notificări</strong> pe Mac."
+    ],
+    "after": [
+      "Numărul de pe pictograma Nessie din Dock numără mesajele necitite, lucrul atribuit și cunoștințele publicate. Notificările și numărul nu se mai actualizează după ce închideți aplicația."
+    ]
+  },
+  "updates": {
+    "title": "Mențineți-o actualizată",
+    "text": [
+      "Modificările aduse lui Nessie ajung în aplicație în același fel ca în browser: când aplicația se reîncarcă.",
+      "Aplicația are și versiuni proprii. Când găsește una mai nouă, întreabă <strong>Actualizați Nessie?</strong> Alegeți <strong>Actualizează acum</strong>, <strong>Amintește-mi mâine</strong> sau <strong>Sari peste această versiune</strong>. Actualizarea repornește aplicația.",
+      "Puteți descărca și cea mai recentă versiune de pe <download>pagina de descărcare</download> și o puteți instala peste cea pe care o aveți. O aplicație instalată din fișierul MSI nu se actualizează singură."
+    ]
+  },
+  "deploy": {
+    "title": "Instalarea în toată compania",
+    "text": [
+      "Pentru Windows, <download>pagina de descărcare</download> oferă un fișier MSI pentru instrumentele de distribuire a software-ului, astfel încât un administrator să poată instala Nessie pe mai multe PC-uri.",
+      "Instrumentul dvs. de distribuire trebuie să livreze și versiunile ulterioare, pentru că instalarea MSI nu se actualizează singură."
+    ]
+  },
+  "remove": {
+    "title": "Eliminați-o",
+    "steps": [
+      "Dacă ați conectat acest computer, deschideți-l în <strong>Computere</strong> și alegeți mai întâi <strong>Elimină din Nessie</strong>. Dezinstalarea aplicației singure nu scoate computerul din Nessie.",
+      "Închideți Nessie.",
+      "Pe Mac, trageți Nessie din Aplicații în Coș. Pe Windows, dezinstalați Nessie din lista aplicațiilor instalate din Setările Windows."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Aplicația în care lucrați, instalată pe un Mac sau pe un PC cu Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Partea care le permite agenților să folosească un computer. Vine împreună cu Nessie Desktop și este și o aplicație separată pentru computerele pe care nu aveți nevoie de Nessie în sine."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Un tip de program de instalare Windows, pe care instrumentele de distribuire ale companiilor îl pot instala pentru dvs."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Datele echipei dvs. funcționează la fel ca în browser. Echipa selectată decide ce vedeți.",
+      "Descărcările pentru Mac și Windows sunt semnate de UnlikeOtherAI s.r.o., iar aplicația pentru Mac este verificată de Apple."
+    ]
+  }
+}

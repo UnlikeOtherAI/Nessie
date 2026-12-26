@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Mutabakat, kasa defterinizle bankanın birbiriyle uyuştuğunu gösterir. Bir ekstre içe aktarırsınız, her satırı kayıtlı bir kayıtla eşleştirirsiniz ve dönemi kapatırsınız. Ayrıca bir bankayı bağlayarak bakiyelerini ve son işlemlerini görüntüleyebilirsiniz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong>; sekmeleri <strong>Eşleşmeyen satırlar</strong>, <strong>Eşleşen satırlar</strong> ve <strong>Ekstreler</strong>.",
+      "<strong>Finans</strong> › <strong>Hesaplar</strong> altındaki bir hesaptan <strong>Banka mutabakatı</strong>’nı seçin.",
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Banka bağlantıları</strong>, ya da <strong>Hesaplar</strong> ve <strong>Banka mutabakatı</strong> sayfalarındaki <strong>Banka bağlantıları</strong> düğmesi."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Hesabı <financeCash>kasa defterine</financeCash> ekleyin. Eşleştirme, içe aktarma ve banka bağlamak için <strong>Muhasebeci</strong> rolü gerekir; okuyucu rolü yalnızca bakabilir. Ekibinizin birden fazla işletmesi varsa bu sayfalar varsayılan işletmeyi gösterir."
+    ]
+  },
+  "connect": {
+    "title": "Bakiyeleri görmek için bir banka bağlayın",
+    "text": [
+      "Bağlantı yalnızca okunabilir. Kasa defterinize kayıt ya da bir ekstreye satır eklemez; bu yüzden hâlâ içe aktarılan bir dosyayla mutabakat yaparsınız."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Banka bağlantıları</strong>’nı açın.",
+      "<strong>İlk banka bağlantınızı ekleyin</strong> ya da <strong>Banka bağlantısı ekle</strong>’yi seçin.",
+      "<strong>Ülke veya banka ara</strong>’yı kullanın ya da bir ülke ya da <strong>Tüm bankalar</strong>’ı seçin ve bankanızı işaretleyin.",
+      "finAPI’de yalnızca okuma erişimini onaylayın. Geri döndüğünüzde tabloda <strong>Banka</strong>, <strong>Bağlı hesaplar</strong> ve <strong>Durum</strong> görünür.",
+      "Son işlemleri görmek için bağlantıyı açın; son 30 günden en fazla 100 işlem gösterilir. Bunları güncellemek için <strong>Banka verilerini yenile</strong>’yi seçin."
+    ],
+    "after": [
+      "Durumlar şunlardır: <strong>Banka onayı bekleniyor</strong>, <strong>Onay bağlantısının süresi doldu</strong>, <strong>Banka onayı kontrol ediliyor</strong>, <strong>Bağlandı</strong> ve <strong>Bağlantı kesiliyor</strong>. Bağlantıyı başlatan kişi, tamamlamak için <strong>Bankada devam et</strong> ya da <strong>Bağlantıyı denetle</strong> seçeneğini kullanabilir.",
+      "<strong>Bağlantıyı kes</strong>, erişimi durdurur ve kayıtlı bakiyeleri ve işlemleri ekibinizden siler. Bunun için Muhasebeci rolünün içermediği ayrı bir izin gerekir.",
+      "Kurulumunuzda banka bağlantıları ayarlanmamışsa Finans, sağlayıcının kullanılamadığını söyler."
+    ]
+  },
+  "import": {
+    "title": "Bir ekstre içe aktarın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong>’nı açın ve <strong>Ekstre içe aktar</strong>’ı seçin.",
+      "<strong>Hesap</strong>’ı seçin ve <strong>Ekstre bitiş tarihi</strong> ile <strong>Banka kapanış bakiyesi</strong>’ni girin.",
+      "<strong>Ekstre CSV dosyası</strong>’nı ekleyin ya da <strong>Bunun yerine CSV yapıştır</strong>’ı seçin. Dosya en fazla 512 KB ve 1.000 satır olabilir; UTF-8 olarak kaydedilmelidir.",
+      "<strong>İçe aktarımı gözden geçir</strong>’i seçin. Her satır <strong>Yeni satır</strong> ya da <strong>Zaten kayıtlı</strong> olarak işaretlenir ve hatalar listelenir. Gerekirse dosyayı düzeltin ve yeniden gözden geçirin.",
+      "<strong>Ekstre içe aktar</strong>’ı seçin. Yeni satırlar <strong>Eşleşmeyen satırlar</strong> altında görünür."
+    ],
+    "after": [
+      "Sütunlar <code>reference,date,description,amount</code> biçimindedir; tarihler <code>YYYY-MM-DD</code> biçiminde, tutarlarda ise ondalık ayırıcı nokta olur. Gelen para pozitif, giden para negatiftir.",
+      "Hareketsiz bir dönem için yalnızca sütun başlıklarını içeren bir dosya yükleyin. Bitiş tarihi olarak, o hesap için henüz ekstresi olmayan açık bir dönemi kullanın; kapanış bakiyesi olarak önceki ekstrenin kapanış bakiyesini, ilk ekstre için ise hesabın açılış bakiyesini girin.",
+      "Aynı dosya zaten kayıtlıysa <strong>Ekstreyi görüntüle</strong>’yi seçin."
+    ]
+  },
+  "match": {
+    "title": "Ekstre satırlarını eşleştirin",
+    "steps": [
+      "<strong>Eşleşmeyen satırlar</strong> altında bir satırı açın. <strong>Uygun işlemler</strong>, aynı hesaptaki ve aynı işaretli tutara sahip kayıtlardır.",
+      "Kaydı seçin ve açılan pencerede <strong>İşlemi eşleştir</strong>’i seçin.",
+      "Bir satır birkaç kaydı kapsıyorsa, örneğin bir transfer ve onun ücreti gibi, <strong>İşlemleri birleştir</strong>’i seçin. Satıra tam olarak eşit toplanan iki ya da daha fazla eşleşmemiş kaydı seçin.",
+      "<strong>Seçilen işlemleri eşleştir</strong>’i seçin ve onaylayın. Satır <strong>Eşleşen satırlar</strong>’a taşınır."
+    ],
+    "after": [
+      "Hiçbiri uymuyorsa <strong>İşlemleri aç</strong>’ı seçin ve önce kaydı girin. Bir eşleştirmeyi geri almak için satırı açın ve <strong>Eşleştirmeyi kaldır</strong>’ı seçin. Kapalı bir ekstrede önce onu yeniden açmanız gerekir."
+    ]
+  },
+  "close": {
+    "title": "Bir ekstreyi kapatın",
+    "steps": [
+      "<strong>Ekstreler</strong> sekmesini açın ve ekstreyi seçin. <strong>Defter bakiyesi</strong>, <strong>Fark</strong> ve hâlâ eşleşmeyen kalemleri gösterir.",
+      "Kalan her şeyi çözmek için <strong>Eşleşmeyen satırları gözden geçir</strong>’i kullanın.",
+      "Bitiş tarihine kadar her satır ve her işlem eşleştiğinde ve fark sıfır olduğunda <strong>Ekstreyi kapat</strong>’ı seçin. Durumu <strong>Açık</strong>’tan <strong>Kapalı</strong>’ya döner."
+    ],
+    "after": [
+      "Bitiş tarihi ya da kapanış bakiyesi yanlışsa <strong>Ekstre bilgilerini düzelt</strong>’i seçin ve bir <strong>Gerekçe</strong> yazın. <strong>Özgün CSV’yi indir</strong>, içe aktardığınız dosyayı verir."
+    ]
+  },
+  "reopen": {
+    "title": "Kapalı bir ekstreyi yeniden açın",
+    "steps": [
+      "Hesabın en son kapalı ekstresini açın. Önce daha sonraki ekstreleri yeniden açın.",
+      "<strong>Ekstreyi yeniden aç</strong>’ı seçin, bir <strong>Gerekçe</strong> girin ve onaylayın. Artık o dönemdeki eşleştirmeleri ve kayıtları değiştirebilirsiniz.",
+      "Tutarlı olduğunda ekstreyi yeniden kapatın."
+    ],
+    "after": [
+      "<strong>Ekstre geçmişi</strong>, neyin değiştiğini saklar."
+    ]
+  },
+  "history": {
+    "title": "Bir eşleştirmeyi kimin değiştirdiğini görün",
+    "steps": [
+      "Ekstre satırını açın.",
+      "<strong>Eşleştirme geçmişi</strong>’ni açın. Her değişiklik için <strong>Önce</strong> ve <strong>Sonra</strong> değerlerini, kullanıcı kimliğini ve zamanı gösterir.",
+      "Bir kaydı açmak için <strong>İşlemi görüntüle</strong>’yi seçin."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Ekstre satırı",
+        "meaning": "Bankanın dosyasındaki tek bir satır."
+      },
+      {
+        "term": "Eşleşti",
+        "meaning": "Satır bir ya da daha fazla kasa defteri kaydına bağlıdır."
+      },
+      {
+        "term": "Defter bakiyesi",
+        "meaning": "Kasa defterinizin ekstrenin bitiş tarihinde gösterdiği bakiye."
+      },
+      {
+        "term": "Fark",
+        "meaning": "Banka kapanış bakiyesi ile defter bakiyesi arasındaki açık."
+      },
+      {
+        "term": "Kapalı",
+        "meaning": "Dönem bitti. Ekstre yeniden açılana kadar eşleştirmeleri kilitlidir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir program ya da ajan bir eşleştirmeyi ya da bir ekstreyi değiştirmek isterse bir kişi onaylar: bkz. <financeAgents>Xero, ajanlar ve onaylar</financeAgents>."
+    ]
+  }
+}

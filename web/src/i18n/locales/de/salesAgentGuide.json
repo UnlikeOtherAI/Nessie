@@ -48,7 +48,7 @@
   "where": {
     "title": "Wo Sie es finden",
     "items": [
-      "Der Agent: <strong>Admin</strong> › <strong>Agenten</strong> › <strong>Geteilt</strong>, dann seine Tabs <strong>Zugriff</strong> und <strong>Einstellungen</strong>.",
+      "Der Agent: <strong>Admin</strong> › <strong>Agenten</strong> › <strong>Geteilt</strong>, dann sein Reiter <strong>Über</strong> und <strong>Erweitert</strong> → <strong>Zugriff</strong>.",
       "Die Quelle: <strong>Docs</strong>, der Ordner mit Ihrer Liste, dann <strong>Teilen & Einstellungen</strong>.",
       "Der Kanal: <strong>Admin</strong> › <strong>Clients</strong>, dann die Seite des Kanals.",
       "Das Ergebnis: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Zu prüfen</strong>, und die Datensätze unter <strong>Clients</strong> › <strong>Kontakte</strong> und <strong>Unternehmen</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Öffnen Sie <strong>Docs</strong> und den Ordner mit der Liste und Ihrem Angebotsdokument.",
       "Öffnen Sie <strong>Teilen & Einstellungen</strong>. Wählen Sie unter <strong>Agenten mit Zugriff</strong> den Agenten aus und warten Sie, bis <strong>Wird gespeichert…</strong> verschwindet.",
-      "Prüfen Sie auf dem Tab <strong>Zugriff</strong> des Agenten, ob die Werkzeuge <strong>Wissensbasis</strong> und <strong>Spreadsheets</strong> eingeschaltet sind. Ohne sie kann der Agent den Ordner nicht öffnen, den er bekommen hat."
+      "Prüfen Sie unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten, dass die Werkzeuge <strong>Wissensdatenbank</strong> und <strong>Spreadsheets</strong> eingeschaltet sind. Ohne sie kann der Agent den Ordner nicht öffnen, den er bekommen hat."
     ],
     "after": [
       "Teilen Sie nur den einen Ordner, den die Aufgabe braucht, nicht einen ganzen Bereich. Der Agent sieht nur, was Sie mit ihm teilen."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Ihn recherchieren lassen",
     "text": [
-      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten nach den Werkzeugen mit <strong>Web</strong> und schalten Sie <strong>Websuche</strong> und <strong>Web-Abruf</strong> ein. Das reicht, um Unternehmenswebsites, Verzeichnisse und öffentliche Unternehmensregister zu lesen."
+      "Suchen Sie unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten nach den Werkzeugen für <strong>web</strong> und schalten Sie <strong>Websuche</strong> und <strong>Web-Abruf</strong> ein. Das genügt, um Firmenwebsites, Verzeichnisse und öffentliche Handelsregister zu lesen."
     ],
     "after": [
       "Eine Website, die eine Anmeldung verlangt oder ihren Inhalt bei einem einfachen Abruf nicht zeigt, braucht einen Browser. Das ist eine eigene Freigabe eines Inhabers oder Administrators: siehe <browsers>Agenten mit Browser</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Ihn behalten lassen, was er findet",
     "steps": [
-      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten den Abschnitt <strong>DeepCRM</strong>.",
+      "Suchen Sie unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten den Abschnitt <strong>DeepCRM</strong>.",
       "Schalten Sie die Gruppen zum Lesen von Datensätzen sowie zum Anlegen und Aktualisieren von Datensätzen und Notizen ein. Das Löschen lassen Sie aus.",
       "Ein Werkzeug mit der Markierung <strong>Aus, bis ein Inhaber oder Administrator es freigibt</strong> braucht eine von diesen Personen, um es einzuschalten."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Vorbereiten sendet nichts. Jede Person im Team kann die Outbox lesen, aber nur eine Person, die auf diesem Kanal antworten kann, kann ihre Nachrichten senden.",
+      "Vorbereiten sendet nichts. Jede Person im Team kann die Outbox lesen, aber nur eine Person, die auf diesem Kanal antworten kann, kann ihre Nachrichten senden. Auch bei einem privaten Auftrag steht auf der Freigabekarte, dass das ganze Team die Entwürfe lesen kann.",
       "Die Recherche des Agenten läuft auf seinem Modell und verbraucht die Credits Ihres Teams, es sei denn, sein Modell läuft auf einem Ihrer Computer: siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
       "Outbox-Nachrichten sind jeweils für eine Person bestimmt. Um dieselbe Nachricht an eine ganze Liste zu senden, nutzen Sie einen Outreach-Stapel: siehe <outreach>Outreach und die Outbox</outreach>.",
       "Der Agent liest die Outbox seiner Kanäle in jeder Liste, auch was gesendet wurde, ob es angekommen ist und ob der Kunde geantwortet hat. Verwenden Sie für eine wöchentliche Prüfung von Kundendatensätzen einen privaten Zeitplan. Die Person, der er gehört, muss auf die Datensätze zugreifen können und die Aufgabe sowie den Ort für die Ergebnisse freigeben.",

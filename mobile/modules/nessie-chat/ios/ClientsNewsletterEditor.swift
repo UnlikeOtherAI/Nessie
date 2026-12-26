@@ -70,7 +70,7 @@ struct NewsletterEditor: View {
             TextField(newsletterText("template.name"), text: $template)
             Button(newsletterText("template.save")) {
               store.perform {
-                try await store.api.get(newsletterAPI + "/templates", "POST", ["name":template, "content":document.newsletterJSON])
+                try await store.api.get(newsletterAPI + "/templates", "POST", ["name":template, "content":document.json])
                 template = ""
                 store.notice = newsletterText("settings.saved")
               }
@@ -247,7 +247,7 @@ struct NewsletterEditor: View {
           let intro = previewText
           if saved != snapshot {
             let response = try await store.api.get(store.base + "/content","PUT",
-              ["baseRevision":revision,"content":snapshot.newsletterJSON])
+              ["baseRevision":revision,"content":snapshot.json])
             revision = response["contentRevision"].count
             saved = snapshot
           }

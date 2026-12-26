@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Finance uchovává vaše faktury a dobropisy a eviduje, co klienti zaplatili. Napíšete koncept, rezervujete číslo s pevným PDF, odešlete ho, potvrdíte, že je vystaven, a pak přiřadíte každou platbu k fakturám, které kryje. Co každý klient ještě dluží, vyplývá z těchto záznamů.",
+      "Finance eviduje peníze, které se už pohnuly. Klientovi nic neúčtuje a z bankovního účtu peníze neodebírá."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Finance</strong> › <strong>Faktury</strong> s pohledy <strong>Všechny vystavené</strong>, <strong>Koncepty</strong> a <strong>Připravené k vystavení</strong>.",
+      "<strong>Finance</strong> › <strong>Dobropisy</strong> a <strong>Finance</strong> › <strong>Přijaté platby</strong>.",
+      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>, pro údaje o vašem podniku a číselné řady.",
+      "Záznam klienta v <strong>Klienti</strong> › <strong>Finance</strong>, kde vidíte, co ten klient dluží."
+    ],
+    "after": [
+      "Aplikace Nessie pro iPhone, iPad a Android mají vlastní obrazovky pro faktury, dobropisy a přijaté platby."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Přijměte podmínky Financí a zkontrolujte svůj přístup. <finance>Finance: začínáme</finance> vysvětluje obojí.",
+      "Každou firmu, OSVČ nebo jiný podnik, za který fakturujete, přidejte jako <finance>podnikatelský subjekt</finance>.",
+      "Nastavte <crm>zákaznické záznamy</crm> týmu. Faktura se klientovi účtuje podle těchto záznamů."
+    ]
+  },
+  "issuer": {
+    "title": "Nastavte vystavitele, logo a číselné řady",
+    "text": [
+      "Každý podnikatelský subjekt si ponechává vlastní firemní údaje, logo, rozvržení, bankovní údaje, číselné řady, koncepty a vystavené faktury. Nastavení jednoho subjektu otevřete tlačítkem <strong>Nastavení fakturace</strong> na přehledu Financí nebo pod <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong>."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více podniků, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
+      "Pokud zatím nic uloženo není, můžete zvolit <strong>Předvyplnit z obchodního subjektu</strong> a začít od záznamu subjektu.",
+      "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, registrace a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
+      "Pod <strong>Daně a pravidla</strong> zkontrolujte zemi, zvolte měnu a zapište registraci DPH s daty, po která platí. Zadávejte jen data, která umíte doložit. Neznámé datum konce a žádné datum konce jsou dvě různé odpovědi.",
+      "Pod <strong>Vzhled a logo</strong> nahrajte logo ve formátu PNG nebo JPEG do 2 MiB, s délkou strany od 16 do 4 096 pixelů. Zvolte jeho umístění a velikost, <strong>Šablonu faktury</strong> (<strong>Klasický</strong>, <strong>Moderní</strong>, <strong>Minimální</strong> nebo <strong>Pro vedení</strong>), formát papíru, barvu zdůraznění, jazyk faktury a sloupce, které se mají zobrazit.",
+      "Pod <strong>Bankovní a platební údaje</strong> zadejte účet, platební pokyny, výchozí počet dní splatnosti a výchozí platební podmínky.",
+      "Chcete-li zkontrolovat rozvržení, zvolte <strong>Stáhnout ukázkové PDF</strong>, pak <strong>Uložit údaje vystavovatele</strong>.",
+      "Pod <strong>Číslování</strong> zvolte typ dokladu, předponu složenou z písmen A až Z, číslic 0 až 9, znaků / nebo -, a první nepoužité číslo. Zvolte <strong>Vytvořit číselnou řadu</strong>. Faktury a dobropisy potřebují oddělené řady."
+    ],
+    "after": [
+      "Neúplné údaje můžete uložit, ale uložení vám nedovolí doklad vystavit. Změny loga a rozvržení se uplatní na faktury vystavené později. Již vystavené doklady zůstanou beze změny. Čísla se nikdy nepoužijí dvakrát.",
+      "Úprava těchto údajů a vytvoření řady vyžaduje oprávnění. Zeptejte se správce týmu na <strong>Nastavení financí</strong> › <strong>Přístup</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Co pokrývají pravidla jednotlivých zemí",
+    "text": [
+      "Země vystavení se řídí podnikatelským subjektem. Nessie má pravidla fakturace pro 27 zemí EU a Spojené království. Datum vystavení a datum dodání dokladu musí spadat do roku 2026 nebo 2027, nebo do roku 2026, pokud použijete jednu ze dvou starších sad pravidel pro Spojené království nebo Českou republiku označených 2026. Když zvolíte zemi, karta v <strong>Daně a pravidla</strong> ukáže její měnu, základní a snížené sazby DPH, formát čísla DPH, obchodní rejstřík, jak dlouho se musí uchovávat záznamy, a její stav elektronického fakturování pro rok 2026."
+    ],
+    "items": [
+      "Pravidla pokrývají faktury se základní, sníženou, nulovou a osvobozenou sazbou, faktury od podnikatele, který není registrovaný k DPH, přenesenou daňovou povinnost mezi podnikateli v EU, vývoz mimo působnost DPH a místní přepočet DPH u faktury v cizí měně.",
+      "Možnosti označené <strong>(nepodporováno)</strong>, například účetnictví na hotovostní bázi, paušální režim, marže, skupiny DPH, samofakturace a Severní Irsko, nelze použít k vystavení dokladu.",
+      "Spojené království: základní sazba DPH také vyžaduje datované zásady určení okamžiku plnění s důkazem. Tato stránka ukáže, zda je zaznamenána, a nemůže ji doplnit. Bez ní nelze vystavit fakturu pro Spojené království se základní sazbou.",
+      "Česká republika: osoby odpovědné za transakci a za účetní zápis každá zaznamenají prohlášení, než lze doklad vystavit.",
+      "Kde země vyžaduje strukturované elektronické faktury, karta to uvede. Před spoléháním na PDF tam to zkontrolujte."
+    ]
+  },
+  "drafts": {
+    "title": "Napište koncept faktury",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Faktury</strong> a zvolte <strong>Nová faktura</strong>. Stejné tlačítko je na přehledu Financí. Výchozí hodnoty vystavitele mohou doplnit měnu, datum vystavení, datum splatnosti a platební podmínky.",
+      "Pod <strong>Strany</strong> zvolte <strong>Vybrat odběratele</strong>. Přidejte plátce, pokud platí někdo jiný, a kontakt pro doručení, pokud budete PDF posílat e-mailem. Kontakt pro doručení potřebuje e-mailovou adresu.",
+      "Pro jméno na dokumentu je zadejte, nebo zvolte <strong>Zkopírovat aktuální jméno do konceptu</strong>.",
+      "V <strong>Dokument</strong> zkontrolujte měnu, zamýšlená data vystavení a splatnosti, platební podmínky a údaje vystavitele.",
+      "V <strong>Čáry</strong> zvolte <strong>Přidat položku</strong>. U každé položky zadejte popis, množství, jednotkovou cenu, slevu (0, pokud žádná není) a výpočet daně: <strong>Bez výpočtu daně</strong>, <strong>Daň přičtená k základu</strong> nebo <strong>Daň zahrnutá v ceně</strong>.",
+      "Chcete-li ke konceptu přiložit podpůrný soubor, otevřete <strong>Připojené podklady</strong>, vyberte existující soubor, který můžete přečíst, zobrazte jeho náhled a zvolte <strong>Připojit tento soubor</strong>."
+    ],
+    "after": [
+      "Tlačítko Uložit není. Změny se uloží, jakmile jsou vyplněna všechna povinná pole, a zpráva nad konceptem říká, zda jsou uloženy. Pokud má dřívější uložení neznámý výsledek, zvolte <strong>Zkontrolovat stav uložení</strong>. Pokud někdo uložil jinou verzi, zvolte <strong>Pokračovat z uložené verze</strong> a zkopírujte zpět změny, které ještě chcete, z těch uchovaných níže.",
+      "Koncept nevytváří fakturu ani žádnou dlužnou částku. Chcete-li ho odstranit, zvolte v <strong>Akce</strong> možnost <strong>Smazat koncept</strong>. Smazaný koncept nelze obnovit.",
+      "Agenti a připojené programy mohou pro vás připravit práci s Financemi ke kontrole. Viz <financeAgents>Xero, agent CFO a schvalování financí</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Připravte očíslovanou fakturu a potvrďte vystavení",
+    "steps": [
+      "Otevřete uložený koncept a zvolte <strong>Zkontrolovat uloženou fakturu</strong>. Odpovězte na otázky o příjemci, plnění, daních a datech a vyberte číselnou řadu. Zvolte <strong>Ověřit tyto údaje</strong>.",
+      "Zvolte <strong>Připravit očíslovaný doklad</strong>. Tím se číslo rezervuje a zafixují údaje, které jste zkontrolovali. Faktura zatím není vystavena.",
+      "Zvolte <strong>Otevřít očíslovaný doklad</strong>, nebo ho najdete později pod <strong>Připravené k vystavení</strong>. Zvolte <strong>Stáhnout neměnné PDF</strong>.",
+      "Pošlete PDF nebo dejte klientovi přístup k němu k datu vystavení, které je na něm vytištěno (UTC). Můžete ho odeslat e-mailem z Nessie, jak je popsáno níže.",
+      "Pokud jste ho odeslali jinak, zvolte <strong>Připojit původní důkaz</strong> a vyberte JSON výpis připojený k úkolu v tomto týmu. Zaznamenává, kdy a jak příjemce dostal přesně to PDF nebo k němu získal přístup. <strong>Stáhnout prázdnou šablonu důkazu</strong> vám dá tvar, který vyplníte. Pak zvolte <strong>Uložit tento důkaz</strong>.",
+      "U českého dokladu, který vyžaduje prohlášení, každá odpovědná osoba použije <strong>Stáhnout moje prohlášení</strong>, připojí svůj soubor JSON k úkolu týmu a zaznamená vlastní přijetí.",
+      "Zvolte <strong>Dokončit vystavení</strong>, pak <strong>Potvrdit vystavení</strong>. Výsledek zkontrolujte pomocí <strong>Otevřít vystavený doklad</strong>."
+    ],
+    "after": [
+      "Finance počítá fakturu jako vystavenou až poté, co ji potvrdíte. Potvrzení nic neodešle. Vystavení vyžaduje zaznamenané odeslání nebo přístup příjemce k dokladu k datu vystavení, takže PDF plánujte odeslat ten den.",
+      "Vystavená faktura se objeví pod <strong>Všechny vystavené</strong>. Otevřete ji a uvidíte částky, její reklamace a <strong>Stáhnout PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Odeslat PDF e-mailem",
+    "text": [
+      "Potřebujete schránku v <strong>Mail</strong>, která je sdílená s týmem, kontakt pro doručení s e-mailovou adresou na konceptu a dnešní datum musí být datem vystavení na PDF (UTC)."
+    ],
+    "steps": [
+      "V očíslované přípravě stáhněte opravené PDF a potom zvolte <strong>Odeslat PDF e-mailem</strong>.",
+      "Zvolte sdílenou schránku a zkontrolujte příjemce, předmět, přílohu a zprávu.",
+      "Zvolte <strong>Zkontrolovat e-mail</strong> a potom <strong>Odeslat e-mail</strong>.",
+      "Pokud poštovní server e-mail přijal, ale Finance ho zatím neuložila, zvolte <strong>Zaznamenat odeslání</strong>. Potom se vraťte k přípravě a potvrďte vystavení."
+    ],
+    "after": [
+      "Pokud výsledek není jasný, zvolte <strong>Zkontrolovat stav odeslání</strong>, než pošlete další kopii. Poštovní server ji možná už přijal."
+    ]
+  },
+  "credits": {
+    "title": "Oprava nebo zrušení faktury",
+    "text": [
+      "Vystavenou fakturu opravíte opravným dokladem. Chcete-li ji zrušit, opravte celou zbývající částku. Původní faktura a všechny platby zůstanou v historii."
+    ],
+    "steps": [
+      "Otevřete vystavenou fakturu a zvolte <strong>Zkontrolovat opravný doklad</strong>.",
+      "Uveďte důvod, vyberte položky, které snižujete, a zadejte každé snížení. Zvolte <strong>Ověřit tyto údaje</strong>.",
+      "Zvolte <strong>Připravit očíslovaný doklad</strong> a potom jej stáhněte, odešlete a dokončete stejně jako fakturu.",
+      "Otevřete vystavený opravný doklad v <strong>Finance</strong> › <strong>Dobropisy</strong>. Zvolte <strong>Přiřadit k faktuře</strong>, chcete-li kredit použít, nebo <strong>Zaznamenat provedené vrácení</strong> u peněz, které jste již vrátili."
+    ],
+    "after": [
+      "Vystavení opravného dokladu, jeho použití a vrácení peněz jsou samostatné kroky. Kredit, který není přiřazen, fakturu nezaplatí a záznam o vrácení neposílá žádné peníze."
+    ]
+  },
+  "payments": {
+    "title": "Zaznamenat platbu a přiřadit ji k fakturám",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Přijaté platby</strong> a zvolte <strong>Zaznamenat přijaté peníze</strong>.",
+      "Zvolte původního dlužníka, tedy klienta, který peníze dluží. Pokud platil někdo jiný, zadejte, kdo skutečně zaplatil.",
+      "Zadejte částku, měnu a datum transakce. Zvolte <strong>Vybrat podklad</strong>, napište referenci z bankovního výpisu nebo pokladního dokladu a zvolte <strong>Použít tuto referenci</strong>.",
+      "Zvolte <strong>Zkontrolovat záznam</strong> a potom <strong>Potvrdit záznam</strong>.",
+      "Otevřete platbu a zvolte <strong>Přiřadit k faktuře</strong>. Vyberte fakturu, zadejte celou nebo část částky a datum, potom zkontrolujte a potvrďte. Pokud víte, kolik z tohoto přiřazení je sporné, zadejte to. Pokud to nevíte, pole nechte prázdné."
+    ],
+    "after": [
+      "Nic se nepřiřazuje automaticky. Peníze, které nejsou přiřazeny, zůstávají k dispozici a můžete je použít jen na faktury stejného dlužníka, vystavovatele a měny.",
+      "Chcete-li přiřazení opravit, zvolte <strong>Zrušit celé přiřazení</strong>, uveďte důvod a přiřaďte znovu. Chcete-li zaznamenat peníze, které jste již vrátili z nepoužité částky, zvolte <strong>Zaznamenat provedené vrácení</strong>.",
+      "Pokud Nessie nedokáže potvrdit výsledek záznamu, zvolte <strong>Ověřit původní výsledek</strong>, než to zkusíte znovu, aby se nic nezaznamenalo dvakrát."
+    ]
+  },
+  "disputes": {
+    "title": "Zaznamenat a uzavřít spor",
+    "steps": [
+      "Otevřete vystavenou fakturu v <strong>Finance</strong> › <strong>Faktury</strong> a zvolte <strong>Zaznamenat spor</strong>.",
+      "Zadejte sporné částky po položkách, datum účinnosti, důvod a kde byl spor nahlášen, například e-mailem nebo telefonátem.",
+      "Když je spor vyřešen, zvolte <strong>Uzavřít spor</strong> a zaznamenejte datum, důvod a zdroj."
+    ]
+  },
+  "balance": {
+    "title": "Zkontrolujte zůstatek klienta",
+    "text": [
+      "Otevřete klienta v <strong>Klienti</strong> a zvolte <strong>Finance</strong>.",
+      "<strong>Zůstatek faktur</strong> je částka, kterou ještě dlužíte u vystavených faktur. <strong>Čistý zůstatek</strong> odečte platby a kredity zaznamenané pro stejného dlužníka, které jste ještě nepřiřadili. Záporný čistý zůstatek znamená, že klient má přeplatek. Každá měna je na samostatném řádku. Pokud nejsou k dispozici všechny potřebné záznamy, Nessie uvede, že čistý zůstatek není k dispozici.",
+      "Například otevřená faktura na 120 liber a platba 50 liber, která ještě není přiřazena, dávají zůstatek faktur 120 liber a čistý zůstatek 70 liber."
+    ]
+  },
+  "schedule": {
+    "title": "Zjistěte, co je splatné a po termínu",
+    "text": [
+      "<strong>Smluvní splatnosti</strong> na přehledu Finance a v zobrazení Finance u klienta seskupují, co se dluží podle dat dohodnutých na vašich fakturách. Vychází ze zaznamenaných dat splatnosti, přiřazení a sporů. Částky jsou označeny jako <strong>Po termínu</strong>, <strong>Sporné</strong> nebo <strong>Bez data splatnosti</strong>.",
+      "Nesporná částka po splatnosti se počítá jako po termínu, pokud záznamy umožňují jediné rozdělení zůstatku na sporný a nesporný. Pokud je možných více rozdělení, zůstane rozdělení nevyřešené."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Koncept",
+        "meaning": "Faktura, kterou připravujete. Nemá číslo a nic se neplatí."
+      },
+      {
+        "term": "Čeká na vystavení",
+        "meaning": "Číslo je rezervováno a PDF je pevné, ale vystavení ještě není zaznamenáno."
+      },
+      {
+        "term": "Vystaveno",
+        "meaning": "Finance zaznamenala doklad jako vystavený."
+      },
+      {
+        "term": "Neuhrazeno",
+        "meaning": "Co zbývá z faktury po platbách a kreditech přiřazených k této faktuře."
+      },
+      {
+        "term": "K dispozici k přiřazení nebo vrácení",
+        "meaning": "Část platby nebo kreditu, kterou jste ještě nepřiřadili nebo nevrátili."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Finance automaticky nevytváří platební odkazy ani neposílá upomínky k platbě.",
+      "Zůstatky zahrnují to, co je zaznamenáno v Nessie. Účetnictví vedené jinde a platby, které nikdo nezaznamenal, zahrnuty nejsou.",
+      "Stránka seznamu je jedna stránka záznamů, takže ji nečtěte jako součet.",
+      "Finance zobrazuje jen záznamy vybraného týmu, ke kterým máte přístup. Záznamy každé obchodní jednotky jsou oddělené."
+    ]
+  }
+}

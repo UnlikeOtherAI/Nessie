@@ -66,7 +66,7 @@ export const storeEmailLinkPreview = async (
 }
 
 export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedActionContext,
-  body: string, person?: EmailMediaPerson): Promise<void> => {
+  body: string, person?: EmailMediaPerson, beforePublish?: () => Promise<void>): Promise<void> => {
   const organizationId = actor.tenant.organizationId
   const teamId = selectedTeamIdOf(actor.tenant)
   const userId = actor.actor.actorId
@@ -74,7 +74,7 @@ export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedA
     db: deps.prisma, files: deps.fileService, publicAssetUrl: deps.publicAssetUrl,
     documentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(),
     readPicture: readEmailPictureForPerson(deps.prisma, actor, teamId),
-  }, { organizationId, teamId, body, actor: person ?? { kind: 'existing-links', userId } })
+  }, { organizationId, teamId, body, actor: person ?? { kind: 'existing-links', userId } }, beforePublish)
   if (!result.ok) throw new EmailMediaError(result.refusals)
 }
 

@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du sender én e-post til en kort liste med kontakter, sjekker hvem som får den før den sendes, og ser hva som ble sendt. Eksemplet er kafeen Juniper Café som forteller tre stamgjester at den er stengt på mandag."
+    ],
+    "items": [
+      "En e-postkanal i det valgte teamet som kan sende. For å lage en, <share>del en e-postadresse med teamet ditt</share> eller <email>koble til en</email>.",
+      "For å opprette og sende en batch må du administrere den kanalen, eller være eier eller administrator i organisasjonen.",
+      "Kundeposter satt opp for teamet ditt, noe som skjer av seg selv. Se <crm>Kontakter og CRM</crm> hvis en side sier noe annet.",
+      "Tre e-postadresser du kan åpne, slik at du kan se meldingen komme frem."
+    ]
+  },
+  "contacts": {
+    "title": "1. Legg kontaktene til i en liste",
+    "steps": [
+      "Åpne <strong>Clients</strong>, trykk på <strong>+</strong> ved siden av <strong>Kontakter</strong> og velg <strong>Legg til kontakter</strong>. Under <strong>Hvordan</strong> velger du <strong>Lim inn tekst</strong>.",
+      "I <strong>Tekst med personer i</strong> skriver du tre linjer, hver med et navn og en av adressene dine: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> og <strong>Tom Reed</strong>. Trykk på <strong>Finn kontakter</strong>. Nessie viser personene den leste, med en hake ved hver.",
+      "Under <strong>Legg til i liste</strong> velger du <strong>Ny liste…</strong> og skriver <strong>Café-stamgjester</strong> under <strong>Listenavn</strong>. Trykk på <strong>Legg til 3 i Café-stamgjester</strong>, deretter <strong>Ferdig</strong>."
+    ],
+    "after": [
+      "Listen vises under <strong>Kontakter</strong>. Å legge til personer sender ingen melding."
+    ]
+  },
+  "write": {
+    "title": "2. Skriv meldingen",
+    "text": [
+      "En stenging er noe folk må vite, så denne batchen bruker formålet <strong>Tjeneste</strong>. Bruk <strong>Markedsføring</strong> for tilbud og nyheter; den når bare personer der samtykke til markedsføring er bekreftet."
+    ],
+    "steps": [
+      "Åpne <strong>Clients</strong> › <strong>Utsendelser</strong> › <strong>Batcher</strong> og trykk på <strong>Ny batch</strong>.",
+      "Skriv <strong>Stengt mandag</strong> under <strong>Navn</strong>, velg e-postkanalen din under <strong>Send fra</strong>, velg <strong>Café-stamgjester</strong> under <strong>Til</strong> og sett <strong>Formål</strong> til <strong>Tjeneste</strong>.",
+      "La <strong>Mal</strong> stå på <strong>Skriv en egen melding</strong>. Skriv <strong>Stengt på mandag</strong> som <strong>Emne</strong>, og skriv i meldingen <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Trykk på <strong>Opprett utkast</strong>. Batch-siden åpnes og lagrer endringene dine mens du gjør dem."
+    ]
+  },
+  "send": {
+    "title": "3. Gjennomgå og send",
+    "steps": [
+      "Trykk på <strong>Gjennomgå…</strong>. Nessie leser listen og viser hvem som får meldingen, hvem som ikke får den og hvorfor, et eksempel med et ekte fornavn i, og den anslåtte kostnaden.",
+      "Les eksemplet, og trykk deretter på <strong>Send til 3 personer</strong>. En sendt melding kan ikke tas tilbake."
+    ],
+    "after": [
+      "Meldingene sendes noen få i minuttet, og du kan forlate siden."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Batch-siden teller hva som ble sendt, og <strong>Mottakere</strong> viser hver person med hva som skjedde. Når alle tre sier <strong>Sendt</strong>, se i de tre innboksene dine. Sendt betyr at meldingen ble overlevert til e-postleverandøren din; e-post bekrefter ikke levering."
+    ],
+    "items": [
+      "<strong>Kanalen din står ikke under Send fra.</strong> Den kan ikke sende ennå, eller du kan ikke svare på den. <channel>Koble til en e-postadresse</channel> forklarer hvordan en adresse for teamet begynner å sende.",
+      "<strong>Noen står med Ikke sendt.</strong> Grunnen står ved navnet, for eksempel manglende nummer eller adresse, eller at personen fikk en annen batch de siste 24 timene. <follow>Følg en batch mens den sendes</follow> har mer."
+    ]
+  },
+  "next": {
+    "title": "Det neste",
+    "items": [
+      "<templates>Behold formuleringer i maler</templates>",
+      "<outbox>Sjekk meldinger en agent har forberedt, én om gangen</outbox>",
+      "<inbox>Svar på svarene i Clients-innboksen</inbox>",
+      "<newsletter>Send ditt første nyhetsbrev</newsletter>"
+    ]
+  }
+}

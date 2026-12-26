@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Das Kassenbuch enthält die Konten Ihres Teams, das Geld, das auf diese Konten ein- und ausgeht, und die Belege zu jeder Ausgabe. Sie erhalten einen Saldo, den Sie mit Ihrer Bank abgleichen können."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "text": [
+      "Öffnen Sie <strong>Finanzen</strong> und wählen Sie unter <strong>Einnahmen und Ausgaben</strong>:"
+    ],
+    "items": [
+      "<strong>Konten</strong> für Konten und Salden.",
+      "<strong>Transaktionen</strong> für Geld, das ein-, ausgeht oder zwischen Konten fließt. Die Schaltflächen <strong>Transaktionsvorlagen</strong> und <strong>Geplante Buchungen</strong> öffnen diese Listen.",
+      "<strong>Belege</strong> für Belege.",
+      "<strong>Mein Gehalt und meine Auslagen</strong>, um einen eigenen Beleg einzureichen."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Akzeptieren Sie die Bedingungen für Finanzen und haben Sie eine Rolle für das Kassenbuch: siehe <finance>Finanzen</finance>. Ein Leser kann nur ansehen; eine Buchhalterin oder ein Buchhalter kann erfassen und bearbeiten.",
+      "Hat Ihr Team mehr als einen Betrieb, zeigt das Kassenbuch den Standardbetrieb."
+    ]
+  },
+  "accounts": {
+    "title": "Konten hinzufügen und verwalten",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Konten</strong> und wählen Sie <strong>Konto hinzufügen</strong>.",
+      "Geben Sie den <strong>Namen</strong>, die <strong>Währung</strong>, das <strong>Datum</strong> und den <strong>Anfangssaldo</strong> ein. Die Währung kann später nicht geändert werden.",
+      "Wählen Sie <strong>Konto hinzufügen</strong>. Das Konto erscheint mit seinem Saldo.",
+      "Öffnen Sie ein Konto, um seinen <strong>Status</strong>, den <strong>Anfangssaldo</strong>, den <strong>Saldo</strong> und die Buchungen zu sehen. Um den Saldo an einem früheren Tag zu sehen, setzen Sie <strong>Bis</strong> in den Filtern und wenden sie an. Er wird als <strong>Kontostand zum gewählten Datum</strong> angezeigt.",
+      "Wählen Sie <strong>Konto verwalten</strong>, um <strong>Konto umbenennen</strong>, <strong>Konto archivieren</strong> oder <strong>Konto reaktivieren</strong> zu wählen. Beenden Sie die anstehenden Pläne des Kontos, bevor Sie es archivieren."
+    ],
+    "after": [
+      "Ein archiviertes Konto behält seinen Verlauf und seinen Saldo. Reaktivieren Sie es, um wieder darauf zu buchen."
+    ]
+  },
+  "record": {
+    "title": "Geld ein- oder ausgehend oder zwischen Konten erfassen",
+    "text": [
+      "Eine Transaktion erfasst Geld, das schon bewegt wurde."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong> und wählen Sie <strong>Transaktion buchen</strong>. Sie können auch von einem Konto aus beginnen.",
+      "Wählen Sie das <strong>Konto</strong> und geben Sie <strong>Datum</strong>, <strong>Beschreibung</strong> und <strong>Betrag</strong> ein. Nutzen Sie einen positiven Betrag für Geld, das eingeht, und einen negativen Betrag für Geld, das abgeht.",
+      "Wenn Sie möchten, wählen Sie einen <strong>Lieferanten</strong> oder einen <strong>Ausgabenbeleg</strong>.",
+      "Wählen Sie <strong>Transaktion buchen</strong>. Finanzen bestätigt, dass sie im Kassenbuch des Teams gespeichert ist."
+    ],
+    "after": [
+      "Für Geld, das zwischen Ihren eigenen Konten bewegt wird, wählen Sie <strong>Umbuchung erfassen</strong>. Wählen Sie <strong>Konto</strong> und <strong>Zielkonto</strong>, und geben Sie dann <strong>Datum</strong>, <strong>Beschreibung</strong> und <strong>Betrag</strong> ein. Wenn die Währungen abweichen, geben Sie außerdem den <strong>Empfangenen Betrag</strong> ein. Eine optionale <strong>Überweisungsgebühr</strong> wird gesondert als Ausgabe erfasst. Die Umbuchung erfasst nur die Bewegung; führen Sie sie bei Ihrer Bank aus."
+    ]
+  },
+  "reverse": {
+    "title": "Eine Transaktion korrigieren",
+    "steps": [
+      "Öffnen Sie die Buchung unter <strong>Transaktionen</strong> oder von ihrem Konto aus.",
+      "Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong>.",
+      "Geben Sie <strong>Datum</strong> und den <strong>Stornogrund</strong> ein und bestätigen Sie. Finanzen legt eine Gegenbuchung an und behält das Original."
+    ],
+    "after": [
+      "Das Stornieren einer Umbuchung hebt beide Konten und eine erfasste Gebühr auf.",
+      "Entfernen Sie zuerst eine Zuordnung zum Kontoauszug und prüfen Sie bei einer Umbuchung beide Konten. In einem geschlossenen Zeitraum öffnen Sie zuerst den Kontoauszug wieder. Stammt die Buchung aus einem Beleg, öffnen Sie stattdessen den Beleg und annullieren ihn."
+    ]
+  },
+  "categories": {
+    "title": "Transaktionen kategorisieren und mit Tags versehen",
+    "text": [
+      "Kategorien sagen, wofür Geld ausgegeben wurde. Schlagwörter fügen eigene Bezeichnungen hinzu."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Kategorien und Schlagwörter</strong>. Wählen Sie <strong>Kategorie hinzufügen</strong> und geben Sie einen <strong>Namen</strong> und einen <strong>Typ</strong> ein (<strong>Ausgabe</strong>, <strong>Erträge</strong> oder <strong>Überweisungsgebühr</strong>), oder wählen Sie <strong>Schlagwort hinzufügen</strong>.",
+      "Öffnen Sie eine Transaktion und wählen Sie unter <strong>Kategorien und Schlagwörter</strong> die Option <strong>Kategorien und Schlagwörter bearbeiten</strong>.",
+      "Wählen Sie eine Kategorie und fügen Sie Schlagwörter hinzu. Um den Betrag auf Kategorien aufzuteilen, wählen Sie <strong>Teilbetrag hinzufügen</strong>. Die Teile haben dasselbe Vorzeichen und ergeben in ihrer Währung zusammen den Transaktionsbetrag.",
+      "Wählen Sie <strong>Zuordnung speichern</strong>. Der <strong>Verlauf der Zuordnungen</strong> zeigt frühere Werte und, wenn ihr Name bekannt ist, wer sie geändert hat."
+    ],
+    "after": [
+      "Umbuchungen zwischen Ihren eigenen Konten können mit Schlagwörtern versehen, aber nicht kategorisiert werden.",
+      "In den Einstellungen können Sie eine Kategorie oder ein Schlagwort <strong>Umbenennen</strong>, <strong>Archivieren</strong> oder <strong>Wiederherstellen</strong>. Archivierte bleiben bei früheren Transaktionen erhalten, können aber nicht erneut vergeben werden. Wählen Sie einen Namen, um die passenden Transaktionen zu sehen."
+    ]
+  },
+  "templates": {
+    "title": "Eine Transaktion mit einer Vorlage wiederverwenden",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong>, wählen Sie <strong>Transaktionsvorlagen</strong> und dann <strong>Neue Vorlage</strong>.",
+      "Wählen Sie die <strong>Transaktionsart</strong>: <strong>Erträge</strong>, <strong>Ausgabe</strong> oder <strong>Umbuchung</strong>. Geben Sie einen <strong>Namen</strong>, das <strong>Konto</strong> und die Voreinstellungen ein, die Sie wiederverwenden möchten. Eine Umbuchung hat außerdem ein <strong>Zielkonto</strong>.",
+      "Speichern Sie sie. Die Vorlage erscheint in der Liste.",
+      "Öffnen Sie sie und wählen Sie <strong>Vorlage verwenden</strong>. Eine neue Buchung öffnet sich mit diesen Werten. Prüfen Sie Datum und Beträge und erfassen Sie sie dann."
+    ],
+    "after": [
+      "Öffnen Sie eine Vorlage und wählen Sie <strong>Vorlage bearbeiten</strong>, um sie zu ändern, oder <strong>Vorlage archivieren</strong>, um sie von der Liste zu nehmen. Bereits erfasste Transaktionen bleiben erhalten."
+    ]
+  },
+  "schedules": {
+    "title": "Eine wiederkehrende Buchung planen",
+    "text": [
+      "Ein Plan erinnert Sie, wann eine Buchung fällig ist. Nichts wird erfasst, bis Sie es bestätigen."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong>, wählen Sie <strong>Geplante Buchungen</strong> und dann <strong>Neuer Zeitplan</strong>.",
+      "Wählen Sie die <strong>Art der geplanten Transaktion</strong> (<strong>Buchung</strong> oder <strong>Umbuchung</strong>), das <strong>Konto</strong>, die <strong>Beschreibung</strong> und den <strong>Betrag</strong>. Bei einer Buchung ist ein negativer Betrag Geld, das abgeht.",
+      "Legen Sie das erste <strong>Datum</strong>, die <strong>Zeiteinheit</strong> (<strong>Tage</strong>, <strong>Wochen</strong>, <strong>Monate</strong> oder <strong>Jahre</strong>) und <strong>Wiederholen alle</strong> fest.",
+      "Wählen Sie unter <strong>Endet</strong> <strong>Ohne Enddatum</strong>, <strong>An einem Enddatum</strong> oder <strong>Nach einer Anzahl von Terminen</strong>.",
+      "Prüfen Sie die <strong>Nächsten Termine</strong> und speichern Sie.",
+      "Wenn eine Buchung fällig ist, öffnen Sie den Plan und wählen Sie <strong>Buchung erfassen</strong>, dann bestätigen Sie Beschreibung und Betrag. Oder wählen Sie <strong>Buchung überspringen</strong>."
+    ],
+    "after": [
+      "Bei monatlichen und jährlichen Plänen bietet <strong>Wenn der Tag fehlt</strong> <strong>Letzten Tag des Monats verwenden</strong> oder <strong>Diesen Monat überspringen</strong> an. Die <strong>Zeitzone</strong> beginnt als UTC; geben Sie Ihre eigene ein, etwa Europe/Berlin.",
+      "Sie können <strong>Plan bearbeiten</strong> wählen, um anstehende Termine zu ändern, <strong>Plan pausieren</strong>, <strong>Plan fortsetzen</strong> oder <strong>Planung aufheben</strong>. Wenn Sie fortsetzen, wählen Sie <strong>Verpasste Termine zur Prüfung behalten</strong> oder <strong>Frühere Termine überspringen</strong>. Der <strong>Terminverlauf</strong> zeigt, was mit jedem Termin geschehen ist."
+    ]
+  },
+  "receipts": {
+    "title": "Einen Beleg ablegen und die Ausgabe erfassen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong> und wählen Sie <strong>Beleg hinzufügen</strong>.",
+      "Hängen Sie die <strong>Originaldatei</strong> mit <strong>Datei wählen</strong> an: XML, PDF, JPEG oder PNG, bis zu 10 MiB. Auf dem Telefon können Sie <strong>Beleg fotografieren</strong> nutzen. Prüfen Sie, dass Datum und Summe lesbar sind.",
+      "Wenn Sie möchten, wählen Sie <strong>Belegdaten auslesen</strong>, um Händler, Datum, Währung, Summe und die aufgedruckte Umsatzsteuer einzutragen. Dafür wird das Modell Ihres Teams verwendet, es kann Kosten verursachen und funktioniert nicht bei XML. Prüfen Sie jeden Wert.",
+      "Geben Sie die <strong>Beschreibung</strong>, das <strong>Datum</strong>, die <strong>Währung</strong> und den <strong>Betrag</strong> aus dem Beleg ein, dazu einen <strong>Gespeicherten Lieferanten</strong> und weitere Angaben, und speichern Sie. Ist die Datei schon abgelegt, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>.",
+      "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein <strong>Konto</strong> in der Währung des Belegs und das <strong>Zahlungsdatum</strong>. Die Ausgabe wird erfasst und der Beleg wechselt zu <strong>Erfasst</strong>."
+    ],
+    "after": [
+      "Die Reiter <strong>Buchung ausstehend</strong>, <strong>Erfasst</strong>, <strong>Storniert</strong> und <strong>Alle Buchungen</strong> filtern die Liste. Wählen Sie die Originaldatei, um sie anzusehen oder herunterzuladen. <strong>Beleg bearbeiten</strong> ändert einen Beleg, der noch nicht erfasst ist.",
+      "Um einen Beleg rückgängig zu machen, entfernen Sie zuerst eine Zuordnung zum Bankabgleich, öffnen Sie den Beleg und wählen Sie <strong>Beleg stornieren</strong>. Geben Sie einen <strong>Grund</strong> ein und, wenn eine Ausgabe erfasst wurde, ein <strong>Korrekturdatum</strong>. Das Original bleibt im <strong>Belegverlauf</strong>. Zum Stornieren braucht es eine eigene Berechtigung.",
+      "Ein Beleg, der an eine Lieferantenrechnung angehängt ist, wird über die Rechnung bearbeitet. Siehe <financeSuppliers>Lieferanten und Rechnungen</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Einen Beleg aufschlüsseln",
+    "steps": [
+      "Öffnen Sie einen Beleg, der noch nicht erfasst ist, und gehen Sie zu <strong>Positionen</strong>.",
+      "Wählen Sie <strong>Belegposition hinzufügen</strong> oder <strong>Positionen bearbeiten</strong>.",
+      "Geben Sie bei jeder Position Menge und Einzelpreis ein, wählen Sie, ob der <strong>Preis auf dem Beleg</strong> <strong>Ohne MwSt.</strong> oder <strong>Mit MwSt.</strong> ist, und legen Sie die <strong>Steuerbehandlung</strong> und den <strong>Steuersatz (%)</strong> fest.",
+      "Speichern Sie. Die Positionen müssen zusammen den Belegbetrag ergeben, bevor Sie die Ausgabe erfassen oder verknüpfen können."
+    ]
+  },
+  "suggest": {
+    "title": "Die Ausgabenkategorie wählen",
+    "steps": [
+      "Gehen Sie auf dem Beleg zu <strong>Ausgabenkategorie</strong>.",
+      "Wählen Sie <strong>Kategorie vorschlagen</strong>, um das Modell Ihres Teams zu fragen, und übernehmen Sie den Vorschlag, nachdem Sie ihn mit dem Original geprüft haben. Oder wählen Sie <strong>Kategorie auswählen</strong> und dann <strong>Kategorie speichern</strong>."
+    ],
+    "after": [
+      "Die Kategorie wird der Ausgabe beim Erfassen oder Verknüpfen zugewiesen. Legen Sie Kategorien zuerst unter <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Kategorien und Schlagwörter</strong> an. Wenn die Datei nicht gelesen werden kann oder kein Modell verfügbar ist, wählen Sie die Kategorie selbst."
+    ]
+  },
+  "matching": {
+    "title": "Einen Beleg mit einer bereits erfassten Ausgabe verknüpfen",
+    "steps": [
+      "Öffnen Sie einen nicht erfassten Beleg und wählen Sie <strong>Vorhandene Ausgabe suchen</strong>. Oder öffnen Sie eine ausgehende Ausgabe unter <strong>Transaktionen</strong> und wählen Sie <strong>Beleg suchen</strong>.",
+      "Wählen Sie den passenden Datensatz und wählen Sie <strong>Beleg verknüpfen</strong>. Betrag und Währung müssen übereinstimmen, und wenn beide einen Lieferanten nennen, muss es derselbe sein."
+    ],
+    "after": [
+      "Die Belegpositionen müssen sich summieren, und der Kassenzeitraum muss offen sein. Die Verknüpfung ändert keinen Saldo und keine Zuordnung zum Bankabgleich, und das Original bleibt auf dem Beleg.",
+      "Um sie rückgängig zu machen, öffnen Sie den Beleg, wählen Sie <strong>Belegverknüpfung lösen</strong> und geben einen <strong>Grund</strong> an. Bei einem geschlossenen Zeitraum öffnen Sie zuerst den Kontoauszug unter <strong>Bankabgleich</strong> wieder."
+    ]
+  },
+  "employee": {
+    "title": "Einen eigenen Beleg einreichen",
+    "text": [
+      "Wer Zugriff auf <strong>Mein Gehalt und meine Auslagen</strong> hat, kann einen Beleg an die Buchhaltung senden."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong> und wählen Sie unter <strong>Belege</strong> die Option <strong>Beleg hinzufügen</strong>.",
+      "Hängen Sie die Datei an und füllen Sie die Angaben aus. Wählen Sie unter <strong>Wer hat bezahlt?</strong> <strong>Ich selbst</strong> oder <strong>Das Unternehmen (Karte oder Konto)</strong>.",
+      "Wählen Sie <strong>An die Buchhaltung senden</strong>. Der Beleg zeigt <strong>An die Buchhaltung gesendet</strong> und danach <strong>Angenommen</strong> oder <strong>Zur Korrektur zurückgegeben</strong>.",
+      "Wird er zurückgegeben, korrigieren Sie ihn und wählen Sie erneut <strong>An die Buchhaltung senden</strong>. <strong>Frühere Einreichungen</strong> zeigt die früheren Angaben und den Grund. Die Originaldatei bleibt angehängt."
+    ],
+    "after": [
+      "Wenn Finanzen nicht bestätigen kann, dass Ihr Beleg gespeichert wurde, wählen Sie <strong>Prüfen</strong>, bevor Sie ihn erneut senden.",
+      "Eine Buchhalterin oder ein Buchhalter öffnet <strong>Finanzen</strong> › <strong>Belege</strong> › <strong>Belege zur Prüfung</strong> und wählt dann <strong>Beleg annehmen</strong> oder <strong>Zur Korrektur zurückgeben</strong> und schreibt, <strong>Was muss korrigiert werden?</strong> Ein angenommener Beleg erscheint unter <strong>Belege</strong>; <strong>Beleg öffnen</strong> öffnet ihn.",
+      "Zu Gehaltsabrechnungen siehe <financePayroll>Lohn und Gehalt</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Prüfen, ob ein unbestätigtes Speichern durchgegangen ist",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> und wählen Sie <strong>Finanzvorgang nachschlagen</strong>.",
+      "Geben Sie den <strong>Vorgangsschlüssel</strong> ein oder wählen Sie einen der aufgelisteten Schlüssel unbestätigter Speicherungen.",
+      "Wählen Sie <strong>Datensätze suchen</strong>. Finanzen zeigt, wann er erfasst wurde, mit <strong>Datensatz öffnen</strong>, oder sagt, dass der Vorgang nicht verfügbar ist."
+    ],
+    "after": [
+      "Die Schaltfläche erscheint nur, wenn Sie die Berechtigung zur Wiederherstellung von Vorgängen Ihres Teams haben. Sie brauchen außerdem die Berechtigung, den Datensatz anzusehen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Zugeordnet",
+        "meaning": "Die Buchung ist mit einer Zeile auf einem Kontoauszug verknüpft."
+      },
+      {
+        "term": "Nicht zugeordnet",
+        "meaning": "Die Buchung ist noch nicht mit einer Zeile eines Kontoauszugs verknüpft."
+      },
+      {
+        "term": "Buchung ausstehend",
+        "meaning": "Ein Beleg, der abgelegt ist, aber keine Ausgabe erfasst oder verknüpft hat."
+      },
+      {
+        "term": "Storniert",
+        "meaning": "Ein Beleg, der annulliert wurde. Er bleibt im Bestand."
+      },
+      {
+        "term": "Fällig",
+        "meaning": "Eine geplante Buchung, die darauf wartet, dass Sie sie erfassen oder überspringen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Administrator kann den Zugriff zum Hinzufügen und Bearbeiten von Belegen, zum Erfassen von Ausgaben und zum Stornieren von Belegen getrennt vergeben.",
+      "Wenn ein Programm oder Agent das Kassenbuch ändern will, gibt eine Person es frei. Siehe <financeAgents>Xero, Agenten und Freigaben</financeAgents>.",
+      "Um die Bücher mit Ihrer Bank abzugleichen, siehe <financeBank>Bank und Abgleich</financeBank>."
+    ]
+  }
+}

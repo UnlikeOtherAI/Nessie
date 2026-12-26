@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Što ćete raditi",
+    "text": [
+      "Stvorit ćete agenta koji piše opise za ploču s kredom u malom kafiću, stavit ga u kanal i dobiti njegov prvi odgovor. Na kraju imate zajedničkog agenta kojeg vaš tim može ponovno pitati sutra."
+    ],
+    "items": [
+      "Budite prijavljeni u svoj tim. Pogledajte <signIn>prijavu u tim</signIn>.",
+      "Budite vlasnik ili administrator organizacije, jer samo oni mogu dodati agenta u kanal. Pogledajte <roles>razine pristupa</roles>.",
+      "Imajte kredite ili vlastiti model na kojem agenti rade. Stvaranje agenta s Dizajnerom agenata troši kredite. Pogledajte <billing>naplatu</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Stvorite agenta",
+    "steps": [
+      "Odaberite <strong>Stvori</strong> i odaberite <strong>Agent</strong>. Stranica novog agenta otvara se na kartici <strong>Stvori</strong>, s chatom Dizajnera agenata pokraj praznog <strong>Nacrta</strong>.",
+      "U chatu upišite sljedeće i odaberite <strong>Pošalji</strong>: „Nazovi ga Pisac jelovnika. Piše opise za ploču s kredom za hranu u našem kafiću. Najviše dvije prijateljske rečenice i nikad ne izmišlja sastojke. Podijeli ga s timom.” Dizajner agenata popunjava <strong>Nacrt</strong>. Ako vas nešto pita, odgovorite.",
+      "Pročitajte <strong>Nacrt</strong>. Trebao bi pokazivati naziv Pisac jelovnika i <strong>Dijeljeno s timom</strong>. Ako piše <strong>Samo vi</strong>, zamolite Dizajnera agenata da podijeli agenta s timom.",
+      "Odaberite <strong>Stvori agenta</strong>. Otvara se vaš vlastiti razgovor s Piscem jelovnika."
+    ]
+  },
+  "add": {
+    "title": "2. Stavite ga u kanal",
+    "steps": [
+      "Odaberite <strong>Stvori</strong> i odaberite <strong>Kanal</strong>. U polje <strong>Naziv</strong> upišite <code>kitchen</code>, ostavite <strong>Vidljivost</strong> na <strong>Javno</strong> i odaberite <strong>Stvori kanal</strong>. Novi kanal se otvara.",
+      "Odaberite <strong>Detalji</strong> u zaglavlju kanala i odaberite <strong>Agenti</strong>. Pod <strong>Dodaj u ovaj kanal</strong> odaberite <strong>Dodaj</strong> pored Pisca jelovnika. Za to su potrebni vlasnik ili administrator organizacije. Pisac jelovnika sada se pojavljuje među agentima u kanalu."
+    ]
+  },
+  "ask": {
+    "title": "3. Zamolite ga nešto",
+    "steps": [
+      "Vratite se na razgovor #kitchen. U polje za poruku upišite @, s popisa odaberite Pisac jelovnika i dodajte: „Današnja juha je pečena rajčica s bosiljkom. Molim, napišite redak za ploču.” Odaberite <strong>Pošalji poruku</strong>. Vaša poruka prikazuje ime Pisca jelovnika.",
+      "Pričekajte odgovor. Pojavljuje se ispod vaše poruke, u kanalu ili kao nit. Ako je to nit, otvorite odgovore ispod svoje poruke. Trebali biste vidjeti jednu ili dvije rečenice o juhi."
+    ],
+    "after": [
+      "Da promijenite formulaciju, odgovorite ispod odgovora i ponovno spomenite Pisca jelovnika, na primjer: „@Pisac jelovnika kraće, molim.”"
+    ]
+  },
+  "check": {
+    "title": "Provjerite je li radilo",
+    "text": [
+      "Gotovi ste kad je Pisac jelovnika odgovorio u #kitchen. Ako ništa ne stigne, provjerite ove dvije stvari."
+    ],
+    "items": [
+      "Pisac jelovnika nije u kanalu. Otvorite <strong>Detalji</strong>, zatim <strong>Agenti</strong>, i dodajte ga. Ako se gumb <strong>Dodaj</strong> ne može odabrati, zamolite vlasnika ili administratora organizacije. Pogledajte <settings>postavke kanala</settings>.",
+      "Ime je upisano ručno, a ne odabrano s popisa, pa je obični tekst. Ponovno upišite @, odaberite Pisac jelovnika i ponovno pošaljite poruku. Pogledajte <respond>kako agenti odgovaraju</respond>."
+    ]
+  },
+  "next": {
+    "title": "Što slijedi",
+    "items": [
+      "<scheduled>Neka agent nešto radi prema rasporedu</scheduled>.",
+      "<instructions>Promijenite što mu se nalaže da radi</instructions>.",
+      "<access>Odaberite što smije koristiti</access>, primjerice web-pretraživanje ili svoje dokumente.",
+      "<conversations>Radite s agentima u razgovorima i kanalima</conversations>."
+    ]
+  }
+}

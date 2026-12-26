@@ -3,7 +3,11 @@ import test from 'node:test'
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
 import { mapMessagesToResponses } from '@nessie/runtime/responses-input'
 
-import { MAX_REVIEWS_WITHOUT_WORK, resolveLoopCompletion } from './loop-completion.js'
+import {
+  MAX_COMPLETION_REVIEWS_PER_RUN,
+  MAX_REVIEWS_WITHOUT_WORK,
+  resolveLoopCompletion,
+} from './loop-completion.js'
 
 /**
  * The completion boundary's one structural stop: a run sent back again and
@@ -64,7 +68,7 @@ test('a run that only re-answers is reviewed up to the limit in a row, then publ
   assert.equal(run.followUp.attempts, MAX_REVIEWS_WITHOUT_WORK)
 })
 
-test('tool work between reviews starts the count again', async () => {
+test('tool work resets the consecutive streak, while total reviews per run still stay bounded', async () => {
   const run = boundary([])
   for (let round = 1; round < MAX_REVIEWS_WITHOUT_WORK; round += 1) {
     assert.deepEqual(await run.step(answer(`uz to mam lol (${round})`)), { kind: 'continue' })
@@ -72,14 +76,18 @@ test('tool work between reviews starts the count again', async () => {
   assert.equal(run.followUp.withoutWork, MAX_REVIEWS_WITHOUT_WORK - 1)
   assert.deepEqual(await run.step(toolCall()), { kind: 'tools' })
   assert.equal(run.followUp.withoutWork, 0)
-  // The whole limit is available again after the work, and only then is an answer let through.
-  for (let round = 1; round <= MAX_REVIEWS_WITHOUT_WORK; round += 1) {
+  // After tool work, remaining reviews up to MAX_COMPLETION_REVIEWS_PER_RUN are allowed,
+  // then the answer is published as it stands even if tool work runs again.
+  const remaining = MAX_COMPLETION_REVIEWS_PER_RUN - (MAX_REVIEWS_WITHOUT_WORK - 1)
+  for (let round = 1; round <= remaining; round += 1) {
     assert.deepEqual(await run.step(answer(`další pokus (${round})`)), { kind: 'continue' })
   }
-  assert.equal(run.reviewed.length, 2 * MAX_REVIEWS_WITHOUT_WORK - 1)
+  assert.equal(run.reviewed.length, MAX_COMPLETION_REVIEWS_PER_RUN)
+  assert.deepEqual(await run.step(toolCall()), { kind: 'tools' })
+  assert.equal(run.followUp.withoutWork, 0)
   assert.deepEqual(await run.step(answer('poslední')), { kind: 'finish', text: 'poslední' })
-  assert.equal(run.reviewed.length, 2 * MAX_REVIEWS_WITHOUT_WORK - 1)
-  assert.equal(run.followUp.attempts, 2 * MAX_REVIEWS_WITHOUT_WORK - 1)
+  assert.equal(run.reviewed.length, MAX_COMPLETION_REVIEWS_PER_RUN)
+  assert.equal(run.followUp.attempts, MAX_COMPLETION_REVIEWS_PER_RUN)
 })
 
 test('an accepted answer finishes as before, however many reviews came first', async () => {

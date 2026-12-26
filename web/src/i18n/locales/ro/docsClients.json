@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Configurați angajatorii și departamentele",
+  "finance": {
+    "title": "Finanțele au ghiduri proprii",
     "text": [
-      "În <strong>Admin › Finanțe › Angajatori și departamente</strong>, adăugați un angajator și alegeți țara acestuia înainte de a introduce detaliile sale legale. În <strong>Salarii</strong>, setați data intrării în vigoare și dacă o a doua persoană trebuie să approveze. Adăugați departamentele și codurile de cost aferente.",
-      "În Administrare › Finanțe › Acces, un administrator de echipă autorizat sau un administrator al platformei poate selecta un membru al echipei și bifa rolurile de salarizare. Pentru aprobări, selectați anumite departamente sau toate departamentele. Pentru a retrage un rol, debifați-l și salvați.",
-      "Un <strong>administrator al salarizării</strong> pregătește execuția de salarizare. Un <strong>aprobator al salarizării</strong> verifică departamentele la care este repartizat. Atribuiți ambele roluri când este necesar și acordați permisiuni separate pentru sarcini precum exportul salariilor. Dacă sunteți singurul administrator al echipei, <strong>selectați-vă</strong> în Administrare › Finanțe › Acces › Roluri de salarizare. Alegeți <strong>administrator al salarizării</strong> pentru a pregăti un calcul salarial și <strong>Configurare salarizare</strong> pentru a configura angajatorii și preferințele de aprobare. Pentru a aproba personal calculul, selectați și <strong>aprobator al salarizării</strong>, apoi <strong>Salvați rolul</strong>. Înainte de a începe calculul, deschideți Setări financiare › Salarizare › Aprobare și dezactivați <strong>Este necesară aprobarea unei a doua persoane</strong>. Afișarea secțiunii Finanțe nu permite accesul la salarii."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Înregistrați orele și absențele",
-    "text": [
-      "În <strong>Finanțe › Salarii › Timp și absențe</strong>, selectați o perioadă de salarizare și o persoană. Înregistrați orele sau concediile acesteia pentru fiecare zi. Verificați și aprobați înregistrările înainte de a le folosi la calculul salariilor.",
-      "Pentru a vă înregistra propriile ore de lucru, deschideți <strong>Finanțe › Salariul și cheltuielile mele › Timp și absențe</strong>.",
-      "Alegeți <strong>Introduceți orele</strong> pentru a lipi rânduri sau a încărca un fișier. Potriviti numărul de angajat, data și orele. Numiți coloanele de ore suplimentare după tarifele convenite. Verificați fiecare rând și importați. Găsiți fișierul original și anulați un import netouchat în istoricul execuțiilor de salarizare. Pentru a seta un tarif, deschideți contractul persoanei și alegeți <strong>Tarife orare și timp</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importați persoane sau sume de plată",
-    "text": [
-      "În <strong>Persoane din salarizare</strong>, alegeți <strong>Importați persoane</strong>. Pentru sumele provenite de la furnizorul dumneavoastră de servicii de salarizare, deschideți o execuție de salarizare în lucru și alegeți <strong>Introduceți sume</strong>. Potriviti coloanele, verificați rândurile și aplicați importul.",
-      "Deschideți <strong>Persoane din salarizare › Import › Importuri anterioare</strong> pentru a găsi fișierul original sau pentru a anula un import de persoane ale căror înregistrări nu sunt încă utilizate. După import, deschideți persoana importată pentru a o lega de un membru al echipei selectate. Pentru a schimba legarea mai târziu, deschideți <strong>Contractul</strong> acesteia și alegeți <strong>Schimbați membrul echipei</strong>.",
-      "Când revizuiți un rând de import care creează o persoană nouă, puteți selecta un membru al echipei actuale pentru a îi lega contul de conectare."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Găsiți fluturașii de salariu",
-    "text": [
-      "În <strong>Finanțe › Salariul și cheltuielile mele › Fluturași de salariu</strong>, confirmați-vă identitatea pentru a vedea și descărca fluturașii de salariu emiși.",
-      "Personalul autorizat de salarizare poate deschide fluturașii de salariu emiși din execuția finalizată și își confirmă identitatea când este solicitat."
-    ]
-  },
-  "financePayroll": {
-    "title": "Calculul salariilor",
-    "steps": [
-      "În Finanțe, deschideți lista angajaților. Adăugați numărul de angajat și condițiile contractului cu data intrării în vigoare. Când adăugați pe cineva la salarizare, introduceți numele așa cum trebuie să apară pe fluturașii de salariu. Legarea contului de conectare este opțională. Puteți corecta numele mai târziu, cu o motivare. Fluturașii de salariu emiși păstrează numele cu care au fost emiși.",
-      "În Salarizare, alegeți <strong>Începeți un calcul salarial</strong> și selectați angajatorul. Verificați datele săptămânale sau lunare sugerate și ajustați perioada sau data plății efective în câmpul <strong>Ziua plății</strong>, dacă este necesar. Pentru salarizarea din Regatul Unit, verificați și câmpul separat <strong>Data plății în scopuri fiscale în Regatul Unit</strong>, folosit pentru PAYE. Modificați data pentru PAYE dacă este necesar.",
-      "Deschideți fișa fiecărei persoane pentru a verifica veniturile, reținerile și contribuțiile angajatorului. Când introduceți manual sume, indicați sursa lor. Pentru a folosi un element recurent deja configurat, alegeți <strong>Adăugați un element salarial recurent</strong>, selectați elementul și introduceți suma.",
-      "Deschideți <strong>Ce s-a schimbat</strong> pentru a compara salariul net cu cel din calculul finalizat anterior pentru același angajator și aceeași monedă. În <strong>Totaluri</strong> găsiți subtotalurile pe departamente. Verificarea afișează doar persoanele și totalurile la care aveți acces.",
-      "Înainte de aprobare includeți pe toți cei care îndeplinesc condițiile pentru execuție sau înregistrați un motiv pentru fiecare excludere. Când lasă pe cineva în afara unei execuții, precizați dacă nu i se datorează niciun salariu pentru perioadă sau va fi plătit mai târziu și adăugați o notă.",
-      "Respectați regula de aprobare a execuției de salarizare. Finalizați execuția pentru a emite fluturașii de salariu. Pentru a corecta o execuție finalizată, deschideți-o și creați o rectificare pentru diferență."
-    ],
-    "after": [
-      "Deschideți <strong>Necesită atenție</strong> din pagina Salarizare pentru a găsi execuțiile de salarizare pe care le puteți aproba sau finaliza. Când o execuție necesită un al doilea aprobator, cereți altei persoane cu rolul de aprobare a salarizării să o verifice.",
-      "Pentru plata amânată, deschideți din <strong>Necesită atenție</strong> calculul suplimentar pentru perioada inițială. Verificați fluturașii deja emiși pentru date care se suprapun și corecțiile lor. Alegeți <strong>Introduceți plata rămasă</strong> sau <strong>Confirmați că fluturașii acoperă întreaga plată</strong> și notați motivul. Finalizați calculul suplimentar pentru a elimina mementoul.",
-      "Pentru a corecta elemente anterioare, deschideți <strong>Contractul</strong> persoanei și alegeți <strong>Corectați o eroare</strong>. Selectați versiunea, introduceți detaliile corecte și indicați un motiv. Verificați execuțiile de salarizare blocate listate acolo. Pentru o execuție finalizată, alegeți <strong>Pregătiți o rectificare</strong> pentru a deschide o schiță pentru diferență.",
-      "După ce ați plătit în afara Nessie, deschideți <strong>Plăți</strong> în execuția finalizată și alegeți <strong>Marcați ca plătit</strong>. Debifați persoanele pe care nu le-ați plătit încă. Introduceți data și din unde ați plătit, apoi adăugați o referință a plății, dacă aveți una, și salvați. Pentru a anula înregistrarea, indicați un motiv. Originalul rămâne în Istoric. Data plății folosește fusul orar de raportare al registrului financiar. Până la configurare se folosește UTC.",
-      "Pentru cele 27 de țări ale UE și Regatul Unit, exportați documentele de lucru pentru contabil. Dacă exportul include propriul salariu, confirmați-vă identitatea. Depuneți declarațiile prin furnizorul obișnuit de servicii de salarizare sau prin procedura de depunere pe care o folosiți în mod curent."
-    ]
-  },
-  "teamFinance": {
-    "title": "Lucrul cu finanțele echipei",
-    "text": [
-      "Selectați echipa și deschideți <strong>Finanțe</strong> din navigarea principală. Fiecare echipă are propriile înregistrări. Accesul dumneavoastră în echipă determină ce puteți vedea și modifica. Pe telefon, deschideți Finanțe din bara de file sau din secțiunea Clienți. Pentru a schimba firma, selectați Prezentare generală.",
-      "Deschideți secțiunea Acces din setările financiare. Un administrator de echipă autorizat poate acorda unui membru acces de citire la registrul de casă sau rolul de contabil.",
-      "Deschideți filtrele de lângă titlul listei pentru a căuta sau a restrânge rezultatele. Numărul de pe pictogramă arată câte filtre sunt active.",
-      "Atingeți sau faceți clic pe câmpul pentru dată ca să deschideți calendarul. Alegeți o zi pentru o dată exactă sau o lună dacă vi se cere să alegeți luna.",
-      "În timpul configurării, selectați <strong>Vedeți un exemplu</strong> pentru a vedea înregistrări fictive. În registrul de casă al echipei înregistrați banii care au fost deja mișcați. Chiar și o înregistrare de transfer doar consemnează mișcarea în evidențele dumneavoastră.",
-      "Dacă un program conectat cere schimbarea titularului registrelor Xero, deschide <strong>Aplicații</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong>. Alege conexiunea echipei, verifică organizația Xero și confirmă sau respinge cererea. Finanțele Nessie funcționează și fără Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Configurați angajatorii și departamentele</financePayrollSetup>",
-      "<financePayroll>Calculul salariilor</financePayroll>",
-      "<financePayrollTime>Înregistrați orele și absențele</financePayrollTime>",
-      "<financePayrollImport>Importați persoane sau sume de plată</financePayrollImport>",
-      "<financePayrollPayslips>Găsiți fluturașii de salariu</financePayrollPayslips>",
-      "<financePayrollDetails>Verificați datele dvs. de salarizare</financePayrollDetails>",
-      "<financeClientBalance>Verifică soldul unui client</financeClientBalance>",
-      "<financeAccounts>Verificați conturile și corectați tranzacțiile</financeAccounts>",
-      "<financeCategories>Clasificați și etichetați tranzacțiile</financeCategories>",
-      "<financeReceipts>Depuneți și contabilizați o chitanță de cheltuială</financeReceipts>",
-      "<financeReceiptMatching>Asociați o chitanță cu o cheltuială înregistrată</financeReceiptMatching>",
-      "<financeSupplierBills>Urmăriți facturile și plățile furnizorilor</financeSupplierBills>",
-      "<financeBank>Reconciliați un extras bancar</financeBank>",
-      "<financeTemplates>Refolosiți șabloanele de tranzacții și transferuri</financeTemplates>",
-      "<financeSchedules>Programați o înregistrare recurentă</financeSchedules>",
-      "<financeCashReports>Revizuiți rapoartele de numerar și înghețați un export pentru contabil</financeCashReports>",
-      "<financeReporting>Setați preferințele de raportare și cursurile de schimb</financeReporting>",
-      "<financeInvoices>Pregătiți și emiteți o factură sau o notă de credit</financeInvoices>",
-      "<financePayments>Aplicați plățile și urmăriți facturile contestate</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Verificați conturile și corectați tranzacțiile",
-    "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong> și alegeți <strong>Adaugă cont</strong>. Introduceți numele, moneda, data de deschidere și soldul de deschidere. Folosiți un cont activ pentru înregistrările noi.",
-      "Pe telefon, deschide filtrele pentru a schimba intervalul de date sau a șterge căutarea. Pentru a schimba firma, deschide lista de firme din prezentarea generală a finanțelor.",
-      "Deschideți un cont pentru a-i verifica tranzacțiile. Setați <strong>Până la</strong> pentru a vedea soldul de la data respectivă a înregistrării. Alegeți <strong>Gestionează contul</strong> pentru a redenumi, arhiva sau reactiva contul. Încheiați programările rămase înainte de arhivare. Contul își păstrează istoricul și soldul.",
-      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta.",
-      "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>.",
-      "Pentru a verifica o operațiune salvată, deschideți <strong>Finanțe</strong> › <strong>Închiderea lunii</strong> › <strong>Caută o operațiune financiară</strong> și introduceți cheia originală. Aveți nevoie de permisiunea de recuperare a operațiunilor în echipa selectată și de acces la înregistrarea aferentă."
-    ]
-  },
-  "financeCategories": {
-    "title": "Clasificați și etichetați tranzacțiile",
-    "steps": [
-      "Deschideți <strong>Administrare › Setări financiare</strong> › <strong>Categorii și etichete</strong> pentru a adăuga, redenumi, arhiva sau restaura o categorie ori o etichetă. Elementele arhivate rămân asociate tranzacțiilor existente, dar nu mai pot fi atribuite unor tranzacții noi. Deschideți o categorie sau o etichetă pentru a vedea tranzacțiile corespunzătoare.",
-      "În <strong>Tranzacții</strong>, deschideți o înregistrare pentru a atribui categorii și etichete. Pentru a o împărți între categorii, introduceți sume care, în moneda tranzacției, totalizează suma originală, cu semnul aferent. Înregistrarea păstrează istoricul acestor modificări.",
-      "Istoricul arată cine a modificat o categorie sau o etichetă, dacă numele este disponibil."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Depuneți și contabilizați o chitanță de cheltuială",
-    "steps": [
-      "Filtrați chitanțele după stare. În tranzacții, aplicați un interval de date pentru a actualiza lista.",
-      "În Finanțe, deschideți Salariul și cheltuielile mele, adăugați un bon, indicați cine a plătit și trimiteți-l la contabilitate. Aici îi puteți urmări starea. Contabilul poate accepta bonul aflat la verificare sau îl poate returna cu un motiv. Pentru a descărca un fluturaș de salariu emis, deschideți fluturașii și confirmați-vă identitatea. Secțiunea de chitanțe arată câte chitanțe ale angajaților așteaptă verificarea. După ce acceptați o chitanță, o puteți deschide în registrul de casă. După retrimiterea unui bon returnat, atât angajatul, cât și contabilul pot deschide <strong>Trimiteri anterioare</strong> în detaliile bonului pentru a vedea datele anterioare și motivul returnării. Fișierul original rămâne atașat. Pe iOS și Android, dacă nu știi sigur dacă s-a trimis bonul, verifică-i starea înainte de a-l trimite din nou.",
-      "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format XML, PDF, JPEG sau PNG, de până la 10 MiB. Introduceți suma și moneda indicate pe chitanță. Poți cere o sugestie și atunci când adaugi chitanța. Puteți și să fotografiați chitanța cu telefonul. Înainte de a salva, verificați în previzualizare dacă data și suma totală sunt lizibile. Puteți cere citirea comerciantului, datei, monedei, totalului și TVA-ului indicat. Verificați valorile și completați datele lipsă înainte de salvare.",
-      "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un cont activ în moneda chitanței și introduceți data reală a plății. Puteți descărca originalul din chitanță.",
-      "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>.",
-      "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>."
-    ],
-    "after": [
-      "Un administrator poate acorda separat permisiuni pentru adăugarea și editarea chitanțelor, înregistrarea cheltuielilor și anularea chitanțelor. Dacă secțiunea Finanțe oferă opțiunea de a redeschide un duplicat, se deschide chitanța pe care ați încărcat-o.",
-      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile.",
-      "Selectați fișierul original pentru a-l previzualiza sau descărca. Dacă prețul unitar tipărit include TVA, alegeți prețul cu TVA și introduceți prețul tipărit.",
-      "Alegeți <strong>Sugerați o categorie</strong> pentru a cere modelului echipei o categorie de cheltuieli. și sugerează una dintre categoriile dvs. de cheltuieli. Comparați sugestia cu originalul, apoi acceptați-o sau alegeți altă categorie. Categoria se aplică cheltuielii când o înregistrați sau o asociați. Adăugați mai întâi categorii de cheltuieli în <strong>Finanțe</strong> › <strong>Preferințe</strong>. Dacă fișierul nu poate fi citit sau nu este disponibil niciun model AI, alegeți dvs. categoria."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Asociați o chitanță cu o cheltuială înregistrată",
-    "steps": [
-      "În <strong>Finanțe</strong> › <strong>Chitanțe</strong>, deschideți o chitanță salvată, necontabilizată, și alegeți <strong>Găsiți o cheltuială existentă</strong>. Puteți începe și dintr-o cheltuială de ieșire din <strong>Tranzacții</strong> și alegeți <strong>Găsiți o chitanță</strong>.",
-      "Selectați înregistrarea corespunzătoare și alegeți <strong>Asociați chitanța</strong>. Suma și moneda trebuie să coincidă. Dacă ambele înregistrări indică un furnizor, acesta trebuie să fie același. Fișierul original rămâne atașat chitanței, iar cheltuiala își păstrează soldul și corelarea cu extrasul bancar.",
-      "Pentru a corecta o asociere, deschideți chitanța, alegeți <strong>Dezasociați chitanța</strong> și indicați un motiv. Apoi alegeți o altă cheltuială, dacă este cazul. Pentru o perioadă închisă, redeschideți-o mai întâi din <strong>Reconcilierea bancară</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Urmăriți facturile și plățile furnizorilor",
-    "steps": [
-      "În Furnizori, deschideți Facturi pentru a vedea facturile neachitate în ordinea scadenței. Filtrați după scadență pentru a vedea totalul datorat în fiecare monedă pentru perioada aleasă. Selectați o factură pentru detalii.",
-      "Folosiți o referință distinctă pentru fiecare furnizor cu același nume.",
-      "Deschideți <strong>Finanțe</strong> › <strong>Furnizori</strong>, alegeți furnizorul și folosiți <strong>Salvați factura</strong>. Introduceți detaliile facturii și salvați. Pentru a păstra originalul împreună cu factura, alegeți o <strong>Chitanță sursă</strong> necontabilizată, cu aceeași sumă și monedă. Aceasta trebuie să indice același furnizor sau să aibă furnizorul necompletat. Deschideți chitanța sursă pentru a descărca originalul.",
-      "Deschideți factura salvată din <strong>Facturi de la furnizori</strong>. Pentru a reduce suma datorată, alegeți <strong>Înregistrați o reducere de la furnizor</strong> și introduceți o reducere de cel mult suma restantă. Pentru sumele deja plătite, alegeți <strong>Înregistrați o plată deja efectuată</strong> și selectați un cont activ în moneda facturii. Puteți înregistra o plată parțială. La salvare se adaugă o intrare de numerar de ieșire.",
-      "Pentru a corecta o înregistrare de plată, eliminați mai întâi orice corelare bancară din intrarea de numerar aferentă. În factura furnizorului, alegeți <strong>Stornați înregistrarea plății</strong>, introduceți un motiv și folosiți o dată dintr-o perioadă deschisă. Plata și corecția rămân în istoricul facturii.",
-      "Pentru a corecta o notă de credit de la furnizor, <strong>stornați-o din istoricul facturii</strong>. Înainte de <strong>a anula factura</strong>, stornați plățile și notele de credit asociate. Factura, documentul original și istoricul se păstrează.",
-      "Când un program conectat propune o modificare, deschideți furnizorul sau factura. Verificați sumele și eventualele mișcări de bani, apoi aprobați sau respingeți propunerea.",
-      "Asociați debitul înregistrat cu factura. La dezasociere se păstrează tranzacția inițială."
-    ]
-  },
-  "financeBank": {
-    "title": "Reconciliați un extras bancar",
-    "steps": [
-      "În <strong>Administrare › Setări financiare › Conexiuni bancare</strong>, adăugați prima conexiune bancară. Căutați banca în toate țările acceptate sau alegeți o țară pentru a vedea băncile sale. Selectați banca și aprobați accesul doar pentru citire în finAPI. La întoarcere, banca și conturile sale vor apărea în tabel.",
-      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8. Poți deschide contul și din <strong>Conturi</strong>, apoi alege <strong>Reconciliere bancară</strong>. Același cont rămâne selectat în timpul importului și când revii.",
-      "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
-      "Pentru o perioadă fără mișcări bancare, încarcă un fișier CSV care conține doar anteturile de coloană de mai sus. Introdu o dată de încheiere din perioada deschisă pentru care contul nu are deja un extras salvat. Introdu soldul final din extrasul anterior sau soldul inițial al contului, dacă acesta este primul extras. Alege <strong>Verifică importul</strong>, apoi <strong>Import extras</strong>.",
-      "Alegeți <strong>Verifică importul</strong> și controlați rândurile invalide, duplicate sau conflictuale. Corectați erorile din CSV și reluați importul. Deschideți o linie neasociată și alegeți <strong>Asociază tranzacția</strong> pentru o înregistrare din același cont, cu aceeași sumă cu semn.",
-      "Dacă o linie din extras cuprinde mai multe înregistrări, cum ar fi un transfer și comisionul aferent, alege <strong>Combină tranzacțiile</strong> pe acea linie. Selectează cel puțin două înregistrări eligibile din același cont și în aceeași monedă, ale căror sume cu semn dau exact suma de pe linie. Alege <strong>Asociază tranzacțiile selectate</strong> și confirmă.",
-      "Deschide cererea programului prin linkul către linia din extras. Compară <strong>Înainte</strong> și <strong>După</strong> pentru a verifica datele și sumele înregistrărilor vizate. În cerere, alege <strong>Asociază tranzacțiile selectate</strong> pentru a o confirma.",
-      "Alegeți <strong>Închide extrasul</strong> după ce toate liniile și tranzacțiile până la data de sfârșit sunt asociate și soldurile coincid. Pentru o corecție, folosiți <strong>Redeschide extrasul</strong> pe ultimul extras închis și introduceți un motiv. Puteți verifica istoricul și descărca originalul păstrat.",
-      "Deschide un rând din extras și consultă istoricul reconcilierilor pentru a vedea tranzacțiile înainte și după modificare, ID-ul utilizatorului și ora modificării.",
-      "Deschide linkul către propunerea programului conectat. Verifică pozițiile din extrasul bancar sau soldurile, apoi aprobă ori respinge modificarea."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Refolosiți șabloanele de tranzacții și transferuri",
-    "steps": [
-      "În <strong>Finanțe</strong> › <strong>Tranzacții</strong>, deschideți <strong>Șabloanele tranzacțiilor</strong> și alegeți <strong>Șablon nou</strong>. Alegeți venit, cheltuială sau transfer. Salvați contul și descrierea, împreună cu valorile implicite pe care doriți să le refolosiți. Pentru un transfer, alegeți contul de destinație.",
-      "Alegeți <strong>Folosiți șablonul</strong> pentru a deschide o intrare nouă cu aceste valori implicite. Verificați data și sumele efective înainte de a o înregistra. Pentru un transfer între monede, introduceți <strong>Suma primită</strong> în moneda de destinație. Un <strong>Comision de transfer</strong> opțional se înregistrează separat, ca o cheltuială.",
-      "Pentru a repeta un transfer conform unui program, deschideți <strong>Înregistrări programate</strong> › <strong>Program nou</strong> și alegeți <strong>Transfer</strong> la <strong>Tipul tranzacției programate</strong>. Setați recurența. Când sosește data, alegeți <strong>Înregistrați intrarea</strong> și verificați detaliile înainte de a o înregistra."
-    ],
-    "after": [
-      "Puteți deschide, de asemenea, <strong>Șabloane de tranzacții</strong> din meniul Finanțe. Deschideți un șablon salvat și alegeți <strong>Editați șablonul</strong> pentru a modifica valorile implicite sau <strong>Arhivați șablonul</strong> pentru a-l elimina din lista șabloanelor disponibile."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Programați o înregistrare recurentă",
-    "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Înregistrări programate</strong> › <strong>Program nou</strong>. Alegeți un cont activ și introduceți o sumă pozitivă pentru banii intrați sau o sumă negativă pentru banii ieșiți.",
-      "Setați frecvența și prima dată. Puteți încheia programarea la o dată sau după un număr de apariții. Verificați <strong>Următoarele apariții</strong> înainte de salvare.",
-      "Când o înregistrare devine scadentă, alegeți <strong>Înregistrează intrarea</strong> și confirmați suma și descrierea reale pentru a o contabiliza, sau alegeți <strong>Omite intrarea</strong>. Folosiți comenzile programării pentru a edita înregistrările viitoare, a le suspenda, a le relua sau a anula programarea. La reluare, alegeți dacă doriți să verificați sau să omiteți datele ratate.",
-      "O aplicație conectată îți poate cere să înregistrezi o operațiune ajunsă la termen. Deschide programarea din cerere și verifică data, conturile și sumele înainte de a decide. Din cererea finalizată poți deschide tranzacția înregistrată."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Exporturile noi includ soldurile de numerar la începutul și la sfârșitul perioadei. Stornările folosesc cursul de schimb de la data înregistrării inițiale. Limita de raportare a creanțelor urmează fusul orar al raportului."
-    ],
-    "title": "Revizuiți rapoartele de numerar și înghețați un export pentru contabil",
-    "steps": [
-      "În <strong>Finanțe</strong>, găsiți <strong>Soldurile de numerar</strong> și alegeți <strong>Rapoarte</strong>. Setați <strong>De la</strong> și <strong>Până la</strong>, opțional alegeți o monedă de raportare și selectați <strong>Aplicați perioada</strong>.",
-      "Verificați soldurile conturilor până la data de final, inclusiv conturile arhivate. <strong>Fluxul de numerar</strong> arată încasările, plățile și mișcarea netă în fiecare monedă originală. Transferurile apar în înregistrările sursă și rămân în afara totalurilor fluxului de numerar. Corecțiile se iau în calcul la data corecției.",
-      "Alegeți un total pe monedă pentru a filtra <strong>Înregistrările sursă</strong>, apoi deschideți o înregistrare pentru a-i vedea detaliile. Totalurile convertite folosesc cursurile salvate pentru data exactă a înregistrării și arată câte înregistrări au fost excluse.",
-      "Sub <strong>Exportul pentru contabil</strong>, alegeți <strong>Înghețați exportul</strong>. Descărcați CSV sau JSON lângă marca temporală salvată. Pentru a descărca ulterior aceleași date, redeschideți aceeași perioadă și folosiți exportul salvat. Exportul acoperă înregistrările de numerar pentru perioada selectată.",
-      "<strong>Închidere lunară</strong> → ZIP. Înainte de a-l trimite, verificați în manifest.json versiunea modelului, originalele incluse și documentele lipsă. Pentru a include o confirmare a depunerii, încarc-o într-un tichet al echipei și asociaz-o la închiderea lunii."
-    ],
-    "after": [
-      "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
-      "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei.",
-      "În <strong>Sfârșitul lunii</strong>, utilizatorii cu drepturi de export pot descărca o arhivă ZIP separată de salarizare. Fișierele de salarizare includ totalurile pe elemente salariale, lista de plăți și fluturașii de salariu. Dacă aveți și acces la exportul de numerar, puteți alege să includeți salarizarea în arhiva ZIP de numerar. Într-o execuție de salarizare finalizată, Download for accountant salvează un CSV cu elementele de salarizare și orice persoane excluse, împreună cu notele acestora."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Rapoarte contabile",
-    "text": [
-      "Deschide Finanțe → Rapoarte → Rapoarte contabile și alege o perioadă. Deschide un cont pentru a vedea înregistrările care formează soldul. Rapoartele și fișierele descărcate includ înregistrările contabile până la numărul afișat."
-    ]
-  },
-  "financeReporting": {
-    "title": "Setați preferințele de raportare și cursurile de schimb",
-    "steps": [
-      "În <strong>Administrare › Setări financiare</strong> › <strong>Raportare</strong>, setați o monedă de raportare, un fus orar și începutul anului financiar.",
-      "Pentru a salva un curs de schimb, alegeți <strong>Adăugați cursul de schimb</strong> în <strong>Raportare</strong>. Introduceți moneda sursă și cea țintă, data cursului, cursul și sursa. Folosiți <strong>Corectați cursul</strong> pentru a înlocui o valoare salvată. Versiunile anterioare rămân în istoric.",
-      "Folosiți <strong>Previzualizați conversia</strong> pentru a verifica o pereche de monede, data și suma. Nessie convertește doar atunci când un curs salvat corespunde acelei direcții și datei. Suma originală și moneda rămân cele înregistrate."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Pregătiți și emiteți o factură sau o notă de credit",
-    "steps": [
-      "Configurați <strong>Emitent și numerotare</strong> în <strong>Administrare › Setări financiare</strong>. Deschideți <strong>Facturi › Factură nouă</strong>, alegeți un client salvat al echipei pentru facturare, completați documentul și salvați-l. Pentru a pregăti o notă de credit, deschideți factura emisă și alegeți <strong>Verifică nota de credit</strong>.",
-      "Deschideți ciorna salvată și alegeți <strong>Verifică factura salvată</strong>. Verificați datele și alegeți <strong>Pregătește documentul numerotat</strong>. Folosiți <strong>Deschide pregătirea numerotată</strong> sau căutați-o la <strong>Documente pregătite</strong>, apoi alegeți <strong>Descarcă PDF-ul fix</strong>.",
-      "În pregătire, alegeți <strong>Asociază dovada originală</strong> și selectați JSON-ul original dintr-un tichet al echipei pe care îl puteți citi. Verificați că acesta înregistrează momentul în care destinatarul a primit exact PDF-ul sau a putut accesa documentul. Verificați datele și alegeți <strong>Înregistrează această dovadă</strong>.",
-      "Pentru documentele cehe care necesită declarații, fiecare persoană responsabilă poate folosi <strong>Descarcă declarația mea</strong>, apoi poate atașa JSON-ul original la un tichet al echipei și își poate înregistra propria acceptare. Cele două roluri acoperă două obligații distincte: responsabilitatea pentru tranzacție și responsabilitatea pentru înregistrarea contabilă.",
-      "Când dovada necesară este înregistrată, alegeți <strong>Finalizează emiterea</strong> și <strong>Confirmă emiterea</strong>. Folosiți <strong>Deschide documentul emis</strong> pentru a verifica rezultatul. Pregătirea numerotată se consideră emisă după ce confirmați și Nessie înregistrează emiterea.",
-      "În Finanțe, deschideți nota de credit emisă. Alocați creditul disponibil unei facturi sau înregistrați o rambursare deja efectuată."
-    ],
-    "after": [
-      "În <strong>Admin › Finance settings › Business entities</strong>, alegeți <strong>Invoice settings</strong> pentru orice firmă (sau comutați firmele în <strong>Issuer and numbering</strong>). Fiecare entitate din echipă își păstrează propriile adrese, mențiuni legale, regulile din 2026 pentru toate cele 27 de state UE și Regatul Unit, sigla PNG sau JPEG, șablonul, culoarea de accent, detaliile bancare, seriile de numerotare, ciornele și facturile emise. Alegeți <strong>Download sample PDF</strong> în <strong>Appearance &amp; logo</strong> pentru a verifica aspectul înainte de salvare. Și un program conectat poate citi, salva și șterge ciorne în oricare dintre aceste firme atunci când indică firma.",
-      "Pentru a trimite prin e-mail PDF-ul fix din pregătirea numerotată, alegeți <strong>Trimiteți PDF-ul prin e-mail</strong> la data emiterii (UTC). Selectați o cutie poștală Mail partajată cu echipa și verificați destinatarul salvat, PDF-ul și mesajul. Alegeți <strong>Verificați e-mailul</strong>, apoi <strong>Trimiteți e-mailul</strong>. Dacă rezultatul nu este clar, alegeți <strong>Verificați starea trimiterii</strong>. Acceptarea de către serverul Mail înregistrează dovada transmiterii. Reveniți la pregătire pentru a confirma emiterea."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Verifică soldul unui client",
-    "text": [
-      "Deschide <strong>Clienți</strong>, selectează clientul, apoi deschide <strong>Finanțe</strong>.",
-      "<strong>Soldul facturilor</strong> arată suma rămasă de plată din facturile emise. <strong>Soldul net</strong> scade sumele disponibile și încă nealocate din încasările înregistrate și creditele aceluiași debitor. Fiecare monedă este afișată separat. Un sold net negativ este un credit în favoarea clientului. Dacă lipsesc înregistrările necesare, soldul net nu este disponibil.",
-      "O factură deschisă de 120 GBP și o încasare înregistrată și nealocată de 50 GBP pentru același debitor dau un sold al facturilor de 120 GBP și un sold net de 70 GBP.",
-      "Vezi restanțele în secțiunea <strong>Scadențe contractuale</strong>. Dacă sumele înregistrate permit o singură împărțire între partea contestată și cea necontestată, partea necontestată a cărei scadență a trecut apare ca restantă. Dacă sunt posibile mai multe împărțiri, cea a soldului rămas rămâne nedeterminată."
-    ]
-  },
-  "financePayments": {
-    "title": "Aplicați plățile și urmăriți facturile contestate",
-    "steps": [
-      "În <strong>Finanțe</strong> › <strong>Încasări și rambursări înregistrate</strong>, alegeți <strong>Înregistrați banii primiți</strong> pentru sumele deja încasate. Introduceți debitorul inițial, suma, moneda și data, apoi identificați extrasul sau chitanța originală. Verificați înregistrarea și confirmați-o.",
-      "Deschideți chitanța și alegeți <strong>Alocați unei facturi</strong>. Selectați factura emisă și suma. Pentru a corecta o alocare, alegeți <strong>Anulați alocarea integrală</strong>, apoi realizați o nouă alocare, dacă este necesar. Folosiți <strong>Înregistrați o rambursare constatată</strong> pentru sumele restituite anterior, din suma nealocată.",
-      "Deschideți o factură emisă în <strong>Facturi</strong>. Alegeți <strong>Înregistrați contestația</strong> și indicați suma, data, motivul și sursa. Când contestația este soluționată, alegeți <strong>Soluționați contestația</strong> și înregistrați data, motivul și sursa soluționării.",
-      "În <strong>Finanțe</strong> › <strong>Încasări și rambursări înregistrate</strong>, examinează cererile în așteptare pentru înregistrarea sumelor primite, aplicarea unei plăți sau a unui credit la o factură, anularea integrală a unei alocări ori înregistrarea unei rambursări deja efectuate. Verifică debitorul, suma și data, apoi confirmă sau respinge cererea. Dacă înregistrările contabile s-au schimbat, solicită o nouă revizuire.",
-      "<strong>Calendarul contractual</strong> din <strong>Finanțe</strong> utilizează scadențele înregistrate, alocările și contestațiile pentru a indica ce este de plătit. Afișează datele și sumele convenite."
+      "Facturile, registrul de casă, reconcilierea bancară, facturile furnizorilor, salariile și rapoartele sunt descrise în <finance>ghidurile pentru Finanțe</finance>."
     ]
   },
   "purpose": {
     "title": "La ce servește",
     "text": [
-      "Clienți este locul în care trăiește fiecare conversație cu un client, indiferent de canalul pe care a sosit: e-mail, mesaj text, WhatsApp, Facebook, Instagram sau chatul de pe site-ul dvs. Echipa dvs. și agenții lucrează în aceeași căsuță de intrare, așa că o persoană poate vedea ce a spus un agent, poate prelua o conversație și o poate preda înapoi."
+      "Clienții este locul în care trăiesc conversațiile cu clienții, indiferent de canalul pe care au venit: e-mail, mesaj text, WhatsApp, Facebook, Instagram, Apple Messages for Business sau chatul de pe site-ul dvs. Echipa dvs. și agenții dvs. lucrează în aceeași căsuță de mesaje, astfel încât o persoană poate vedea ce a spus un agent, poate prelua o conversație și o poate preda înapoi."
     ]
   },
   "where": {
     "title": "Unde îl găsiți",
     "items": [
       "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. În aplicațiile pentru telefon, atingeți <strong>Clients</strong> în bara de file sau sub <strong>More</strong>, apoi alegeți o pagină din meniu.",
-      "Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile.",
-      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții.",
-      "În aplicațiile pentru telefon, atingeți cele trei puncte de lângă o cutie poștală din meniul clienților pentru a-i deschide setările. Sub calendar, o listă explică ce înseamnă fiecare culoare.",
-      "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
-      "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
-      "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
+      "Meniul Clienți are <strong>Mesaje primite</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi canalele dvs. sub <strong>Conturi</strong> și câte un rând pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Dacă faceți parte din mai multe echipe, apare și un grup <strong>Teams</strong>. Canalele dvs. personale sunt marcate <strong>Doar dvs.</strong>, iar + de lângă <strong>Mesaje primite</strong> deschide <strong>Adaugă canal</strong>.",
+      "<strong>Sarcini</strong>, aproape de partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs. <strong>Calendare</strong>, <strong>Cutia de ieșire</strong>, <strong>Buletin informativ</strong>, <strong>Outreach</strong>, <strong>Contacte</strong> și <strong>Companii</strong> au propriile grupuri, iar <strong>Căsuțe de e-mail</strong> apare odată ce este conectată o căsuță.",
+      "Setările sunt sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong>, <strong>Urmărirea e-mailurilor</strong>, <strong>Fișe de clienți</strong> (care include <strong>Ciclul de vânzare</strong>) și <strong>Limbi și traducere</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Conversațiile sosesc după ce un canal este conectat. Oricine din echipă poate conecta unul, pentru sine sau pentru echipă; vedeți <channels>Canalele cu clienții</channels>."
+      "Conversațiile sosesc după ce un canal este conectat. Oricine din echipă poate conecta unul, pentru sine sau pentru echipă; vedeți <channels>Canalele cu clienții</channels>.",
+      "Mesajele din formularele de pe site sunt descrise în <contactForms>formularele de contact</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Începeți ziua din Tablou de bord",
     "text": [
-      "<strong>Tablou de bord</strong> arată câți clienți se află în fiecare etapă a ciclului de viață, persoanele de contact care ar putea fi aceeași persoană, conversațiile deschise, cine din echipă este online și câte conversații s-au deschis și închis recent. Fiecare cifră deschide lista din spatele ei. O echipă nouă vede aici, în schimb, un scurt ghid de configurare: <strong>Conectați un canal</strong>, apoi <strong>Decideți cine răspunde</strong>."
+      "Deschideți <strong>Clienți</strong> › <strong>Tablou de bord</strong> ca să vedeți unde se află clienții dvs. și ce așteaptă. O echipă fără canal încă vede aici un scurt ghid de configurare: <strong>Conectează un canal</strong>, apoi <strong>Decide cine răspunde</strong>."
+    ],
+    "items": [
+      "<strong>Ciclu de viață</strong>: câți clienți se află în fiecare etapă. Apăsați o etapă ca să vedeți acele persoane.",
+      "Contacte care ar putea fi aceeași persoană, ca să le puteți îmbina.",
+      "<strong>Mesaje primite</strong>: conversații deschise, cu file pentru <strong>Open</strong>, <strong>Atribuite</strong> și <strong>Neatribuit</strong>. Apăsați un rând ca să-l citiți sau <strong>Vezi tot</strong>.",
+      "<strong>Membrii echipei</strong>: cine este online, plecat sau offline și câte conversații deschise are fiecare persoană.",
+      "<strong>Conversații</strong>: câte au fost deschise și închise în ultimele 7, 14 sau 30 de zile (14, dacă nu schimbați), comparativ cu perioada anterioară. Închise înseamnă rezolvate sau închise după inactivitate."
+    ],
+    "after": [
+      "Linia de sus spune când au fost actualizate cifrele. Apăsați <strong>Reîmprospătați</strong> ca să le citiți din nou. Cu mai multe echipe, alegeți o echipă sau <strong>Toate echipele</strong>. Administratorii echipei cu CRM primesc și <strong>Editează etapele ciclului de viață</strong>."
     ]
   },
   "reply": {
     "title": "Răspundeți unei conversații",
     "steps": [
-      "Deschideți <strong>Căsuța de intrare</strong> › <strong>Neatribuit</strong> ca să vedeți ce nu a preluat nimeni, sau <strong>Ale mele</strong> pentru ale dvs. Folosiți <strong>Afișați</strong> ca să sortați după <strong>Așteaptă cel mai mult</strong>.",
+      "Deschideți <strong>Mesaje primite</strong> › <strong>Neatribuit</strong> ca să vedeți ce nu a preluat nimeni, sau <strong>Ale mele</strong> pentru ale dvs. Cele care așteaptă cel mai mult apar primele.",
       "Deschideți o conversație. Detaliile clientului sunt alături: fișa lui, celelalte canale ale sale și adresele de e-mail și numerele de telefon.",
       "Dacă luați o conversație de echipă nealocată, deschideți meniul destinatarului și alegeți <strong>Assign to me</strong>.",
       "Scrieți în caseta de sub <strong>Răspunde</strong> și apăsați <strong>Trimite</strong>. Tastați / ca să inserați un răspuns salvat. La e-mail, <strong>Redactează cu AI</strong> scrie o primă versiune pe care o editați.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Dacă ciorna spune că trimiterea va partaja un document sau un videoclip din <strong>Documente</strong>, trimiterea sau programarea creează un link pe care îl poate deschide oricine. Ca să dezactivați acest link, deschideți <publicDocument>setările de partajare ale documentului</publicDocument> și dezactivați <strong>Oricine are linkul poate vedea</strong>.",
-      "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnături de e-mail</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
-      "Folosește imagini de semnătură sub 100 KB, dacă este posibil. Limita de încărcare este de 500 KB pentru fiecare imagine.",
-      "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
-      "Administratorii organizației pot adăuga semnături pentru toți, iar administratorii echipei pentru propria echipă. Alege semnătura pentru această echipă în profil sau când scrii un e-mail.",
+      "Un proprietar sau administrator al organizației scrie semnătura companiei, iar dvs. completați propriile date: vedeți <emailAddresses>Configurarea adreselor de e-mail ale companiei și a semnăturilor</emailAddresses>.",
       "Dacă livrarea nu este confirmată, verifică mesajele trimise în serviciul tău de e-mail înainte de a scrie alt mesaj.",
       "Dacă nu poți edita schița în siguranță sau modificarea nu este confirmată, verifică schița în Gmail înainte de a începe un e-mail nou.",
       "Alege Editează în e-mailul propus de agent. Verifică destinatarii și semnătura înainte de trimitere.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Citiți și răspundeți în orice limbă",
     "text": [
-      "Setați limbile pe care le vorbiți sub <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Limbi și traducere</strong>, precum și dacă conversațiile noi se traduc automat sau doar când cereți. Într-o conversație, <strong>Traduceți mesajul</strong> arată un mesaj în limba dumneavoastră, iar <strong>Afișează originalul</strong> revine. Scrieți răspunsul în propria limbă: caseta de răspuns spune în ce limbă îl primește clientul, iar Nessie îl traduce înainte să fie trimis."
+      "Traducerea este activată pentru fiecare echipă, iar traducerea folosește creditele echipei. Sub <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Limbi și traducere</strong>, fiecare persoană setează <strong>Limbile dvs.</strong>: <strong>Limbile pe care le vorbiți</strong>, <strong>Traduce mesajele clienților în</strong> și <strong>Implicit pentru conversațiile noi</strong>, care pot păstra mesajele originale, pot traduce când cereți sau pot traduce automat. Modificările se salvează pe măsură ce le faceți."
+    ],
+    "steps": [
+      "Un administrator al echipei sau al organizației alege un <strong>Nivel de traducere</strong> sub <strong>Această echipă</strong>, apoi activează <strong>Traducere AI</strong>.",
+      "Ca să notați ce limbă vorbește un client, deschideți persoana sau un contact care nu este încă în CRM și mergeți la <strong>Limbi</strong>. Completați <strong>Vorbește</strong>. Cu două sau mai multe limbi, alegeți <strong>Răspunde în</strong>. Pentru asta aveți nevoie de permisiunea de a gestiona canalele contactului.",
+      "Activați <strong>Doar persoanele care vorbesc una dintre aceste limbi pot gestiona acest client</strong> ca să limitați cine poate prelua conversația. Ceilalți sunt informați că acest client necesită un operator care vorbește una dintre limbile lor.",
+      "Într-o conversație, deschideți butonul cu limbile din antet și alegeți <strong>Traduce această conversație</strong> sau <strong>Arată această conversație în limbile originale</strong>. <strong>Traduceți mesajul</strong> traduce un singur mesaj, iar <strong>Arată originalul</strong> revine.",
+      "Scrieți răspunsul în limba dvs. Caseta de răspuns arată în ce limbă primește clientul răspunsul, iar Nessie îl traduce pe măsură ce îl trimiteți, fără un pas de verificare. Mesajul arată apoi ce a primit clientul și originalul dvs."
+    ],
+    "after": [
+      "Dacă răspunsul nu poate fi tradus, nu se trimite nimic. Notele și ciornele de e-mail AI nu se traduc."
     ]
   },
   "savedReplies": {
     "title": "Refolosiți răspunsurile cu răspunsuri salvate",
     "text": [
-      "<strong>Admin</strong> › <strong>Clienți</strong> › <strong>Răspunsuri salvate</strong> păstrează răspunsuri scurte pe care echipa dvs. le dă des. La orice răspuns, tastați / sau apăsați butonul de răspunsuri salvate ca să inserați unul. Orice ați scris poate fi păstrat cu <strong>Salvați ce ați scris ca răspuns…</strong>; se salvează ca ciornă și apare în listă după ce este publicat."
+      "<strong>Admin</strong> › <strong>Clienți</strong> › <strong>Răspunsuri salvate</strong> păstrează răspunsurile scurte pe care echipa dvs. le dă des. În orice răspuns, tastați / sau apăsați butonul cu răspunsuri salvate ca să inserați unul. Acolo apar doar răspunsurile publicate. Orice ați scris poate fi păstrat cu <strong>Salvează ce ați scris ca răspuns…</strong>; se salvează ca ciornă și apare în listă odată ce este publicată."
+    ],
+    "steps": [
+      "Răspunsurile stau într-un spațiu Documente al echipei. Dacă nu există încă unul, apăsați <strong>Creează spațiul pentru răspunsuri</strong> și dați-i un nume. Dacă există mai multe, alegeți-l sub <strong>Spațiul pentru răspunsuri</strong>.",
+      "Apăsați <strong>Răspuns nou</strong>, dați-i un titlu și textul răspunsului și apăsați <strong>Salvează răspunsul</strong>. Un răspuns scris aici este publicat imediat.",
+      "Ca să aduceți răspunsuri de altundeva, apăsați <strong>Importă</strong> și alegeți un fișier JSON cu cel mult 1.000 de răspunsuri și 2 MB. Răspunsurile importate rămân ciorne până când cineva le publică.",
+      "Folosiți <strong>Caută răspunsuri</strong> ca să găsiți unul. Apăsați un rând ca să-l editați sau <strong>Deschide în Documente</strong> pentru tot spațiul."
+    ],
+    "after": [
+      "Înlăturați datele clienților înainte să salvați un răspuns. Ca să adăugați sau să importați răspunsuri, aveți nevoie de acces de scriere în spațiu."
     ]
   },
   "tasks": {
     "title": "Țineți evidența urmăririlor în Sarcini",
     "text": [
-      "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta. Adăugați una din fișa unei persoane sau a unei firme cu <strong>Pașii următori</strong> sau <strong>Adăugați urmărire</strong>. Filtrați după <strong>Atribuit către</strong> și <strong>Afișați</strong> — <strong>Deschide</strong>, <strong>Întârziat</strong> sau <strong>Istoric</strong> — și deschideți o sarcină ca să <strong>Marchează ca gata</strong>, alegeți o dată nouă sau puneți un memento. Pe iPhone și Android, trageți în jos lista de sarcini pentru a o actualiza."
+      "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta."
+    ],
+    "steps": [
+      "Adăugați una din fișa unei persoane sau a unei companii cu <strong>Pașii următori</strong> sau <strong>Adaugă urmărire</strong>. Spuneți care este <strong>Pasul următor</strong>, cui i-a fost <strong>Atribuit</strong> și <strong>Data nouă</strong>. <strong>Setează un memento</strong> este activat la început; alegeți <strong>Ora mementoului</strong>. Orele folosesc fusul orar al browserului dvs.",
+      "În <strong>Sarcini</strong>, filtrați după <strong>Atribuit</strong> (<strong>Ale mele</strong>, <strong>Toată lumea</strong> sau o persoană) și <strong>Afișați</strong> (<strong>Open</strong>, <strong>Restante</strong> sau <strong>Istoric</strong>). Datele depășite sunt marcate.",
+      "Deschideți o sarcină ca să vedeți cui i-a fost atribuită, când este scadentă, mementoul ei și un link către fișă. Apăsați <strong>Marchează ca finalizată</strong>, sau <strong>Alege o dată nouă</strong>, opțional spuneți de ce, apoi <strong>Salvează data</strong>.",
+      "Ca să renunțați la o sarcină, apăsați <strong>Anulează sarcina</strong>, scrieți un motiv și apăsați <strong>Confirmă anularea</strong>. <strong>Istoric</strong> arată când a fost creată și ce s-a schimbat."
+    ],
+    "after": [
+      "Un memento este o alertă în interiorul Nessie pentru persoana căreia i-a fost atribuită sarcina. Nimic nu se trimite clientului. Schimbarea datei înlocuiește un memento anterior care nu a fost citit.",
+      "Pe iPhone și Android, trageți în jos lista de sarcini ca să o reîncărcați."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Ați răspuns și așteptați după el."
       },
       {
+        "term": "Amânat",
+        "meaning": "Pus deoparte pentru mai târziu. Un mesaj nou de la client îl aduce înapoi la Needs reply."
+      },
+      {
+        "term": "Necesită direcționare",
+        "meaning": "Reținut până este direcționat. Un agent nu răspunde automat la el."
+      },
+      {
         "term": "Resolved",
         "meaning": "Cineva din echipă a marcat-o ca rezolvată."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Oricine din echipă poate conecta un canal, pentru sine sau pentru echipă; Facebook și Instagram necesită un proprietar sau administrator al organizației. Pe un canal conectat ca <strong>Echipă</strong>, toți din echipă pot răspunde, indiferent cui este atribuită conversația.",
       "Un agent trimite doar un număr limitat de răspunsuri automate pe oră și pe zi către o singură conversație, apoi se oprește și spune acest lucru.",
-      "Facebook, Instagram și WhatsApp permit un răspuns doar în 24 de ore de la ultimul mesaj al clientului. Caseta de răspuns vă arată când s-a închis acest interval.",
+      "Facebook, Instagram și WhatsApp limitează când puteți răspunde. Agenții și toată lumea de pe WhatsApp au 24 de ore de la ultimul mesaj al clientului. Pe Facebook și Instagram, o persoană poate răspunde până la șapte zile, acolo unde serverul dvs. Nessie are funcția de agent uman a Meta. Caseta de răspuns arată când se închide fereastra; după aceea puteți doar adăuga o notă.",
       "În Clienți, deschideți <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>. Canalele dvs. personale apar lângă canalele echipei, marcate cu <strong>Doar dvs.</strong> Deschideți meniul unei cutii poștale și alegeți <strong>Deschideți setările cutiei poștale</strong> pentru a o gestiona.",
-      "În setările cutiei poștale puteți da acces unui anumit agent, puteți transfera proprietatea altei persoane sau puteți partaja cutia cu echipa; vedeți <share>Partajați un canal cu echipa dvs.</share>. Noul proprietar al contului Gmail trebuie să se conecteze."
+      "În setările cutiei poștale puteți da acces unui anumit agent, puteți transfera proprietatea altei persoane sau puteți partaja cutia cu echipa; vedeți <share>Partajați un canal cu echipa dvs.</share>. Noul proprietar al contului Gmail trebuie să se conecteze.",
+      "O aplicație AI conectată poate lucra și cu Clienții; vedeți <connect>conectarea unei aplicații AI</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Persoanele cu acces la activitatea de citire o pot deschide fără controalele pentru gestionarea agenților. Istoricul activității nu are un compozitor de mesaje."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Registru contabil general",
-    "text": [
-      "Deschide <strong>Administrare › Setări financiare › Configurarea registrului general</strong> și alege moneda și data de început. Adaugă conturile aici. În <strong>Finance › General ledger</strong>, înregistrează soldurile inițiale pentru acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată.",
-      "Verifică propunerile programelor în registrul general. Verifică documentele neînregistrate înainte de închidere și înregistrează ajustările ulterioare într-o perioadă deschisă."
+  "calendars": {
+    "title": "Calendare lângă conversațiile dvs.",
+    "items": [
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>, unde găsiți <strong>Zilele dvs.</strong>, <strong>Echipa</strong> și <strong>Ture</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții.",
+      "Sub calendar, o listă explică ce înseamnă fiecare culoare.",
+      "Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Verificați datele dvs. de salarizare",
+  "findConversation": {
+    "title": "Găsiți conversația de care aveți nevoie",
+    "steps": [
+      "Deschideți <strong>Mesaje primite</strong> și alegeți <strong>Ale mele</strong>, <strong>Neatribuit</strong> sau <strong>Toate</strong>.",
+      "Butonul din partea de sus a listei arată starea și ordinea, la început <strong>Open</strong> și <strong>Cele mai vechi în așteptare</strong>. Alegeți o stare: <strong>Open</strong>, <strong>Needs reply</strong>, <strong>Se așteaptă clientul</strong>, <strong>Amânat</strong>, <strong>Needs routing</strong>, <strong>Resolved</strong>, <strong>Închis după inactivitate</strong> sau <strong>Toate stările</strong>.",
+      "Alegeți <strong>Cele mai vechi în așteptare</strong>, <strong>Cele mai noi</strong> sau <strong>Cele mai vechi</strong> ca să setați ordinea, sau activați <strong>Fără răspuns</strong>.",
+      "Apăsați pictograma de căutare, scrieți în <strong>Caută conversații</strong> și apăsați Enter. Închideți căutarea cu X."
+    ],
+    "after": [
+      "Fiecare filtru aplicat apare ca un cip deasupra listei, de exemplu o echipă, un responsabil, un cont, un contact, o etapă sau căutarea dvs. Înlăturați un cip ca să lărgiți lista. Când nimic nu se potrivește, vedeți <strong>Nicio conversație nu se potrivește cu această vizualizare.</strong>",
+      "Dacă selectați un singur cont sub <strong>Conturi</strong>, adresa lui apare deasupra listei, cu <strong>Setările canalului</strong>. Ordinea dvs. este reținută în acest browser."
+    ]
+  },
+  "newMessage": {
+    "title": "Scrieți unui client care nu a scris primul",
     "text": [
-      "În <strong>Finanțe › Salariul și cheltuielile mele › Detaliile mele</strong>, confirmați-vă identitatea pentru a vedea detaliile actuale ale salarizării. Alegeți <strong>Anunțați echipei de salarizare că s-a schimbat ceva</strong>, selectați o categorie și trimiteți cererea. Verificați rezultatul la <strong>Cereri de modificare</strong>. Personalul de salarizare poate verifica aceste cereri din <strong>Persoane din salarizare</strong>.",
-      "Descrieți ce trebuie schimbat și adăugați data de intrare în vigoare dacă o cunoașteți. Puteți retrage o cerere aflată încă în așteptare."
+      "Butonul din partea de sus a listei Mesaje primite spune <strong>E-mail nou</strong> sau <strong>Mesaj text nou</strong>, ori <strong>Mesaj nou</strong> când echipa dvs. poate trimite ambele. Apare când un cont de e-mail sau un număr de text din echipa dvs. poate trimite. Ca să folosiți unul anume, selectați-l mai întâi sub <strong>Conturi</strong>."
+    ],
+    "steps": [
+      "Pentru un e-mail, alegeți <strong>De la</strong>, scrieți <strong>Adresa de e-mail</strong>, <strong>Subiectul</strong> și <strong>Mesajul</strong>, adăugați fișiere dacă aveți nevoie și apăsați <strong>Trimite</strong>.",
+      "Pentru un mesaj text, alegeți <strong>De la</strong>, scrieți <strong>Număr de telefon mobil</strong> cu prefixul de țară, de exemplu +44 7700 900123, scrieți <strong>Mesajul</strong> (până la 1,600 de caractere) și apăsați <strong>Trimite</strong>. Echipa îl plătește din creditele sale prepaid."
+    ],
+    "after": [
+      "Conversația este a dvs. odată ce a fost trimisă. Ce ați scris se păstrează ca ciornă până atunci.",
+      "Dacă nu există suficient credit prepaid, adăugați credit și încercați din nou. Dacă clientul are deja o conversație, nu se trimite nimic și puteți deschide în schimb acea conversație.",
+      "Ca să configurați expeditorul, vedeți <emailAddresses>adresele de e-mail</emailAddresses> și <phoneNumbers>numerele de telefon</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Alegeți canalul, adăugați fișiere și verificați livrarea",
+    "items": [
+      "Linia de deasupra casetei de răspuns arată <strong>De la</strong> și contul de pe care pleacă răspunsul. Când un client a scris pe mai multe canale, deschideți linia ca să alegeți; începe cu canalul pe care l-a folosit cel mai recent.",
+      "<strong>Atașează fișiere</strong> este disponibil pe e-mail și Facebook. Instagram și mesajele text nu acceptă aici fișiere atașate.",
+      "Unele canale limitează cât de lung poate fi un mesaj. Apare un contor pe măsură ce vă apropiați de limită.",
+      "Sub fiecare mesaj trimis vedeți <strong>În așteptarea trimiterii</strong>, <strong>Se trimite</strong>, <strong>Trimis</strong>, <strong>Livrat</strong>, <strong>Văzut</strong>, <strong>Livrare neconfirmată</strong> sau <strong>Trimitere eșuată</strong>, în măsura în care canalul le raportează. E-mailul nu oferă confirmare de livrare, deci apare ca trimis.",
+      "Dacă livrarea este neconfirmată, apăsați <strong>Verifică livrarea</strong> sub caseta de răspuns. Verifică din nou fără să trimită o a doua copie. Dacă trimiterea a eșuat, motivul este afișat, iar <strong>Editează și încearcă din nou</strong> readuce mesajul în casetă.",
+      "Apăsați Ctrl și Enter, sau Command și Enter pe Mac, ca să trimiteți."
+    ]
+  },
+  "salesStages": {
+    "title": "Denumiți etapele de vânzare",
+    "text": [
+      "Administratorii echipei setează etapele la <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Fișe de clienți</strong> › <strong>Ciclul de vânzare</strong>. Ceilalți le pot citi. Etapele păstrate pe fișele din CRM-ul dvs. sunt o listă separată; vedeți <crm>ghidul CRM</crm>."
+    ],
+    "steps": [
+      "Pentru fiecare etapă, setați <strong>Numele etapei</strong>, <strong>Culoarea</strong>, <strong>Emoji</strong> și <strong>Când să folosiți această etapă</strong>. Ultimul este ce citește agentul când decide în ce etapă se află o relație.",
+      "Folosiți <strong>Mută în sus</strong> și <strong>Mută în jos</strong> ca să ordonați etapele și <strong>Adaugă etapă</strong> pentru una nouă.",
+      "Ca să scoateți din uz o etapă, apăsați <strong>Arhivează etapa</strong> și alegeți <strong>Mută atribuirile curente la</strong>, sau <strong>Arhivează doar dacă nu este folosită</strong>. <strong>Necontactat</strong> și <strong>Contactat · Rece</strong> nu pot fi arhivate.",
+      "Apăsați <strong>Salvează modificările</strong>. Dacă alt administrator a schimbat între timp etapele, puteți reaplica textul sau păstra setările curente."
+    ]
+  },
+  "phones": {
+    "title": "Folosiți Clienții în aplicațiile de telefon",
+    "items": [
+      "Pe iPhone, iPad și Android, Clienții se deschid ca ecrane native, inclusiv Tabloul de bord, Mesajele primite, Cutia de ieșire, contactele, companiile, buletinele informative, formularele de contact, Outreach, e-mailul și calendarul.",
+      "Atingeți cele trei puncte de lângă o căsuță de e-mail din meniul Clienți ca să deschideți setările ei."
     ]
   }
 }

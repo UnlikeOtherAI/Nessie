@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Rašymai eina į kopiją, o paskatina juos tik asmuo",
       "draft": "Agentas niekada nerašo į jūsų failus. <code>file.write</code> sukuria ribotą kopijavimo-rašant medį po Nessie Computer savo būsenos katalogu, susietą su vykdymu, o vėlesni to vykdymo skaitymai ir sąrašai mato juodraštį. Svečio darbas, įskaitant kodavimo sesijas, naudoja tą patį kopijavimo-rašant laikiną katalogą.",
-      "promote": "Juodraščio pritaikymas tikram darbo aplankui yra viena operacija — <code>workspace.promote</code> — ir tai vienintelis rašymas serveryje sistemoje. Jai nėra jokios schemos, skirtos modeliui: joks agentas, joks asistentas ir joks iškvietėjo nurodytas kelias negali paversti juodraščio serverio rašymu. Vietoj to asmuo atidaro <strong>Jūsų peržiūrėti juodraščiai</strong>, paspaudžia <strong>Peržiūrėti paskatinimą</strong> ir patvirtina dabartiniu slaptažodžiu. Tada serveris patikrina patvirtintą peržiūros suvestinę, manifesto suvestinę, kilmės vykdymą, naudotoją ir agentą, autorizacijos peržiūrą, operacijos leidimą ir aktyvią vietinę politiką prieš sukurdamas komandą. Mašinoje Nessie Computer pats perkuria manifestą ir atmeta suvestinę, kuri pasikeitė — todėl po peržiūros atliktas redagavimas negali įsmukti su peržiūros patvirtinimu.",
+      "promote": "Juodraščio perkėlimas į tikrąją darbo erdvę yra viena operacija — <code>workspace.promote</code> — ir tai vienintelis rašymas į kompiuterio sistemą. Modeliui skirtos schemos visai nėra: joks agentas, asistentas ar iškvietėjo nurodytas kelias negali paversti juodraščio rašymu į sistemą. Vietoj to asmuo atidaro <strong>Jūsų peržiūrėti juodraščiai</strong>, paspaudžia <strong>Peržiūrėti ir pritaikyti</strong> ir patvirtina dabartiniu slaptažodžiu. Serveris tada patikrina patvirtintą peržiūros kontrolinę sumą, manifesto kontrolinę sumą, pradinį vykdymą, naudotoją ir agentą, prieigos versiją, operacijos leidimą ir aktyvią vietinę politiką, prieš sukurdamas komandą. Kompiuteris pats iš naujo sudaro manifestą ir atsisako kontrolinės sumos, kuri pasikeitė — todėl redagavimas po peržiūros negali patekti su peržiūros patvirtinimu.",
       "apply": "Pats pritaikymas yra pagrįstas deskriptoriais ir įrašomas žurnale. Vietinis pagalbininkas gauna darbo aplanko šaknį ir juodraštį kaip jau atidarytus katalogų deskriptorius, o ne kaip kelius; jis tikrina kiekvieną komponentą operacijomis be nuorodų sekimo, atmeta simbolines nuorodas, kietąsias nuorodas, specialiuosius failus ir kertamas montavimo ribas, ir laiko visą-arba-atkurti žurnalą, todėl gedimas arba pabaigia patikrintą manifestą, arba atkuria pradinį prieš bet ką kitą paleidžiant."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Ką suteikia operatorius ir kaip jis tai atima",
       "exact": "Leidimas naudoti kompiuterį nėra vienas jungiklis. Agentas gali kviesti operaciją tik tada, kai turi leidimą tam <em>tiksliam</em> kompiuteriui ir tai <em>tiksliai</em> operacijai, <em>ir</em> įprasta loginė įrankio politika tai leidžia, <em>ir</em> vykdymo apimtis sutampa, <em>ir</em> paties mašinos vietinė politika tai leidžia. Vienam kompiuteriui suteikta operacija todėl nieko neleidžia kitame, ir niekas nesiekia toliau nei tai, ką mašinos savininkas tame leidžia.",
       "immediate": "Agento prieiga ir bendrinimas įsigalioja iš karto pačiame puslapyje, be patvirtinimo tęsinio, slaptažodžio užklausos ar naujo autentifikavimo žingsnio. Kompiuterio skirtuke <strong>Agentai</strong> valdytojas tiesiogiai įjungia ar išjungia agento prieigą mašinai; skirtuke <strong>Žmonės</strong> jie suteikia asmeniui Gali naudoti ar Administratorius, arba išplečia naudojimą projektui ar visiems dabartinėje komandoje tuo pačiu būdu. Savo asmeninio asistento pokalbyje — tik ten, niekada bendrame kanale, planuotame darbe ar kito agento vykdyme — asistentas gali vietoj to paruošti agento prieigos ar priskyrimo pakeitimą, o tai paskelbia patvirtinimo kortelę tame pokalbyje; nieko nesikeičia, kol nepaspausite ant jos Suteikti prieigą, o pokalbio tekstas niekada nėra patvirtinimas.",
-      "password": "Du pakeitimai vis dar reikalauja, kad patvirtinimo momentu iš naujo įvestumėte dabartinį slaptažodį: asistento paruoštas priskyrimas, kuris mašiną suteikia asmeniui, o ne agentui; ir nuolatinė politika, leidžianti kolegoms paleisti komandas jame kaip jo savininkui — be priežiūros užduočių darbo politika. Kompiuterio atjungimas ar pašalinimas tyčia nieko nereikalauja, nes avarinis jungiklis niekada neturi būti sunkiau pasiekiamas nei tai, ką jis sustabdo. Peržiūrėto juodraščio paskatinimas visada reikalauja. Audito pėdsakas atskirai įrašo veikiantį asmenį ir asistento dalyvavimą.",
+      "password": "Du pakeitimai vis dar reikalauja, kad patvirtinimo metu įvestumėte dabartinį slaptažodį: asistento paruoštas priskyrimas, kuris kompiuterį suteikia asmeniui, o ne agentui, ir peržiūrėto juodraščio perkėlimas. Kompiuterio atjungimas ar pašalinimas sąmoningai to neprašo, nes jungiklis, kuris sustabdo, niekada neturi būti sunkiau pasiekiamas nei tai, ką sustabdo. Audito žurnale atskirai įrašomas veikiantis asmuo ir asistento dalyvavimas.",
       "states": "Kompiuteris juda per nedidelį, aiškų būsenų rinkinį:",
       "lifecycle": "Kompiuterio puslapyje atidarykite <strong>Išjungti arba pašalinti</strong>. Naudokite <strong>Išjungti dabar</strong>, kad sustabdytumėte naują darbą, ir <strong>Įjungti</strong>, kad tęstumėte. <strong>Atjungti</strong> užbaigia susiejimą. <strong>Pašalinti iš Nessie</strong> taip pat pašalina kompiuterį iš sąrašo. Jei jį pristabdėte kompiuteryje, tęskite ten."
     }
@@ -258,6 +258,46 @@
       "Atidarykite eilutę, kad pamatytumėte <strong>Apžvalgą</strong>, kompiuterio ryšio būseną ir ką jis gali atlikti. Naudokite antraštės <strong>Seansai</strong>, kad rastumėte seansus visuose savo kompiuteriuose.",
       "Projekto kompiuteriams atidarykite projekto <strong>Nustatymai</strong> › <strong>Kompiuteriai</strong>. Jei vietinio aplanko pakeitimui reikia jūsų patvirtinimo, virš sąrašo naudokite <strong>Peržiūrėti pakeitimus</strong>.",
       "<strong>Prisijungęs</strong> reiškia, kad mašina prijungta. Kompiuterio puslapyje patikrinkite <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad sužinotumėte apie prieigą. Jei mašina yra <strong>Neprisijungusi</strong> arba <strong>Išjungta</strong>, vykdykite <recovery>Grąžinti kompiuterį į tinklą</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Patikrinkite ir pervardykite kompiuterį",
+    "text": [
+      "Kiekvienas kompiuteris turi savo puslapį su skirtukais <strong>Apžvalga</strong>, <strong>Agentai</strong>, <strong>Žmonės</strong>, <strong>Seansai</strong> ir <strong>Veikla</strong>, o kai matote dokumentų sinchronizavimą — dar ir <strong>Sinchronizavimas</strong>. Puslapio viršuje rodoma, ar kompiuteris prisijungęs, jo operacinė sistema, kada jis buvo matytas paskutinį kartą ir kaip galite juo naudotis."
+    ],
+    "steps": [
+      "Atidarykite kompiuterį iš <strong>Kompiuteriai</strong>.",
+      "Norėdami jį pervardyti, paspauskite pavadinimą puslapio viršuje, įveskite naują pavadinimą ir patvirtinkite. Pervardyti gali tik kompiuterio administratoriai.",
+      "Perskaitykite skirtuke <strong>Apžvalga</strong> skyrių <strong>Dabar</strong>: kompiuterio būseną ir kiek seansų vyksta. <strong>Žiūrėti seansus</strong> juos atidaro.",
+      "Perskaitykite <strong>Nustatyta Nessie</strong>, kad pamatytumėte pavadinimą, <strong>Agentai, kurie gali jį naudoti</strong> ir <strong>Kas gali jį naudoti</strong>. Administratoriai gali juos pakeisti su <strong>Pasirinkti agentus</strong> ir <strong>Keisti</strong>.",
+      "Perskaitykite skyrių, kurio antraštė <strong>Nustatyta kompiuteryje</strong>, o po ja — kompiuterio pavadinimas: ką leista pačiame kompiuteryje. Tai <strong>Aplankai, kuriuos agentai gali skaityti</strong>, <strong>Programos, kurias agentai gali paleisti (komandinės eilutės įrankiai)</strong>, <strong>Programėlės, kurias agentai gali naudoti</strong> ir <strong>DI, veikiantis šiame kompiuteryje</strong>. Šiuos dalykus keičiate Nessie Computer tame kompiuteryje, o ne Nessie, ir sąrašus mato tik kompiuterio administratoriai."
+    ],
+    "after": [
+      "Nessie Desktop programoje kompiuteris, kuriuo naudojatės, taip pat siūlo <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Pažiūrėkite, ką kompiuteris yra atlikęs",
+    "steps": [
+      "Atidarykite kompiuterį ir pasirinkite <strong>Veikla</strong>.",
+      "Skyriuje <strong>Laukia jūsų patvirtinimo</strong> pasirinkite <strong>Peržiūrėti pakeitimus</strong>, kad pamatytumėte, ką agentas pakeitė jūsų aplanko kopijoje. Tikri failai lieka nepakitę, kol nepatvirtinate.",
+      "Skyriuje <strong>Neseniai</strong>, kurį mato kompiuterio administratoriai, perskaitykite, kas buvo paleista: <strong>Naršyklė jūsų Chrome</strong>, <strong>Kodavimo seansas</strong> ar <strong>Darbas aplankų kopijose</strong>, ir ar tai pradeda veikti, veikia, baigta, nepavyko, prarado ryšį ar reikia peržiūrėti.",
+      "Pasirinkite <strong>Atidaryti pokalbį</strong>, kad pamatytumėte, kur darbas buvo užsakytas."
+    ]
+  },
+  "localApps": {
+    "title": "Naudokite vietines programas kompiuteryje",
+    "text": [
+      "Vietinės programos — tai kitos kompiuteryje esančios programos, siūlančios įrankius agentams, pavyzdžiui Kelpie, T3 Code ir įrankių serveriai, jau nustatyti Claude Code ar Codex, veikiantys pačioje mašinoje. Naujai prijungtoje komandoje kiekviena įdiegta vietinė programa įjungta, kol kas nors jos neišjungia. Anksčiau prijungta komanda išlaiko tik tai, ką nurodė jos savininkas. Kompiuteris siūlo ne daugiau kaip aštuonias."
+    ],
+    "steps": [
+      "Nessie Computer tame kompiuteryje atidarykite <strong>Prieiga</strong> › <strong>Vietinės programos</strong> ir išjunkite tai, ko agentai neturėtų naudoti.",
+      "Nessie administratoriai kompiuterio <strong>Apžvalgoje</strong> mato, kurios vietinės programos yra prieinamos, o kurios neįdiegtos arba nepavyko paleisti.",
+      "Pokalbyje pasirinkite <strong>Paleisti kompiuteryje</strong>. Pasirinkite <strong>Agentas</strong>, nustatykite <strong>Ką ji gali daryti</strong> į <strong>Vietinės programos šiame kompiuteryje</strong>, pasirinkite <strong>Kompiuteris</strong>, parašykite <strong>Instrukcija</strong> ir pasirinkite <strong>Pradėti kompiuterio vykdymą</strong>.",
+      "Kol agentas turi vietines programas, žinučių lauke rodomas kompiuterio pavadinimas ir laikas, kada jos baigsis. Pasirinkite <strong>Baigti</strong>, kad sustabdytumėte anksčiau."
+    ],
+    "after": [
+      "Agentas išlaiko vietines programas jūsų vėlesnėms žinutėms tame pokalbyje. Tai nutrūksta, kai pasirinkote <strong>Baigti</strong>, po dviejų valandų nenaudojimo ar dvylikos valandų iš viso, arba kai kompiuteris išjungiamas ar atjungiamas, arba kai jūsų prieiga panaikinama. <strong>Baigti</strong> mato tik asmuo, kuris tai pradėjo. Programos nustatymai lieka kompiuteryje, o Nessie gauna tik programos pavadinimą."
     ]
   }
 }

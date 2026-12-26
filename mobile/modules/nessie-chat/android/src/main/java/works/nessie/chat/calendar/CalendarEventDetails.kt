@@ -5,7 +5,7 @@ import java.text.DateFormat
 import org.json.JSONObject
 import works.nessie.ui.*
 
-internal fun PageSession.eventTitle(event: JSONObject) = event.text("title").ifBlank {
+internal fun PageSession.eventTitle(event: JSONObject) = planTitle(event).ifBlank {
     when {
         event.optBoolean("away") -> cal("away")
         event.optBoolean("free") -> cal("free")

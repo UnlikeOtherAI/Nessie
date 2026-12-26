@@ -16,6 +16,7 @@ import { LocalInferenceDispatchError } from './local-inference-dispatch.js'
 import { WorkIdleError } from '../work-idle.js'
 import { isInteractiveRun } from './continuation.js'
 import { noteSubscriptionFailure } from './subscription-health.js'
+import { noteModelFailure } from './model-health.js'
 import { tellRequesterDeepWaterWakeFailed } from '../../control/deepwater-wake-failure.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { hasInvestigation } from './investigation-receipts.js'
@@ -96,6 +97,7 @@ export const handleRunExecutionFailure = async (
   // subscription's visible health, so a repeatedly broken provider/model choice
   // is visible on Your settings › Connected accounts › AI plans instead of only in the worker log.
   const modelRefused = await noteSubscriptionFailure(deps, context, { error: input.error, messageText })
+  await noteModelFailure(deps, payload, context, failureReason)
 
   // Every run failure is logged, not only the unattended ones.
   //
@@ -293,6 +295,8 @@ export const handleRunExecutionFailure = async (
       eventType: 'run.failed',
       payload: {
         message: messageText,
+        // The class, so a reader never has to parse the message (docs/standards/ticket-stalls.md).
+        reason: failureReason,
       },
       taskId: context.task.id,
     },

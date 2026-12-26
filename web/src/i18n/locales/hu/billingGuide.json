@@ -3,7 +3,7 @@
     "title": "Ki láthatja a számlázást",
     "text": [
       "Nyisd meg az <strong>Admin</strong> → <strong>Jóváírások és számlázás</strong> menüt, vagy kövesd a számlázási hivatkozást egy riasztásban vagy hozzáférési értesítésben.",
-      "A szervezet tulajdonosai és adminisztrátorai a szervezet összes csapatának számláját, jóváírásait, előfizetéseit és fizetési előzményeit láthatják. Ha csak egy csapatot kezelsz, válts arra a csapatra, és nyisd meg a <strong>Jóváírások és számlázás</strong> menüt a <strong>Csapathasználat</strong> megtekintéséhez. A megosztott egyenleget vagy a fizetéseket csak a szervezet számlázási kezelői láthatják."
+      "A szervezet tulajdonosai és rendszergazdái láthatják a számlát, a kreditjeket, az előfizetéseket és a fizetési előzményeket a szervezet összes csapatára. Ha csak egy csapatot kezel, váltson arra a csapatra, és nyissa meg a <strong>Jóváírások és számlázás</strong> részt, hogy lássa a <strong>Csapathasználat</strong> részt. A szervezet tulajdonosai és rendszergazdái a szervezet számlázási felelősei: csak ők láthatják a közös egyenleget, és csak ők fizethetnek."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Ha a Nessie App Store-verzióját használod, a fizetéshez nyisd meg a csapatodat webböngészőben."
     ]
   },
+  "trial": {
+    "title": "Használja az ingyenes próbaidőszakot",
+    "text": [
+      "Új szervezet az azt létrehozó személy számára ingyenes próbaidőszakkal indul. A próbaidőszak csak az ő helyére vonatkozik: a fizetős munka, például az MI és a felhős böngészők továbbra is kreditet igényel.",
+      "A <strong>Riasztások</strong> között megjelenő emlékeztető megnevezi azt a napot, amikor a próbaidőszak véget ér, és felajánlja a <strong>Számlázás beállítása</strong> gombot. Csak a számlázást kezelő személyek látják. Elrejthetik, és másnap újra megjelenik."
+    ],
+    "items": [
+      "Ha a próbaidőszak alatt bárkit meghív, az ingyenes időszak véget ér. Mielőtt a meghívás működne, minden jelenlegi és az új helyért fizetni kell. A meghívás elküldésekor kérdezzük, nem az elfogadásakor.",
+      "Ha a próbaidőszak fizetés nélkül ér véget, egy értesítés veszi át a csapata oldalainak helyét. A számlázási felelősök innen beállíthatják a számlázást; mindenki más arra kapja az utasítást, hogy kérjen szervezettulajdonost vagy rendszergazdát. A csapat munkája megmarad.",
+      "Az ingyenes napok később nem kerülnek felszámításra."
+    ]
+  },
   "seats": {
     "title": "Felhasználói helyek és meghívók",
     "text": [
       "A helyekre vonatkozó követelmények a csomagodtól függenek. Rögzített helyszámú csomagnál egy meghívónak szüksége lehet szabad helyre. Ha a Nessie szerint nincs szabad hely, vond vissza egy használaton kívüli meghívót, vagy kérj támogatást további helyekhez.",
-      "Ha a küldéshez vagy az újraküldéshez fizetés kell, kövesd a meghívóban megjelenő következő lépést. A szervezet tulajdonosa vagy adminisztrátora megnyithatja a <strong>Jóváírások és számlázás</strong> menüt, elvégezheti a fizetést, majd visszatérhet a meghívó újraküldéséhez."
+      "Ha a küldéshez vagy az újraküldéshez fizetés kell, kövesd a meghívóban megjelenő következő lépést. A szervezet tulajdonosa vagy adminisztrátora megnyithatja a <strong>Jóváírások és számlázás</strong> menüt, elvégezheti a fizetést, majd visszatérhet a meghívó újraküldéséhez.",
+      "Hogy Ön választ-e a helyek számáról, a csomagtól függ. A <strong>Megvásárolandó helyek</strong> csak rögzített helyekkel rendelkező csomagnál jelenik meg. A számlázási ciklus a helyeket <strong>Rögzített helyek</strong> vagy <strong>Automatikus helyek</strong> néven nevezi meg, és megmutatja, hogy a hónap egyes részein hány volt érvényben. Egy <guests>vendég</guests> ugyanúgy fizetős helyet használ, mint bármelyik tag."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Ha elfogynak a jóváírások, a jóváírást igénylő munka szünetel. Ahol felajánlja a rendszer, használd a <strong>Jóváírás kérése</strong> lehetőséget a számlázási kezelő értesítéséhez, vagy keresd meg a csapat adminisztrátorát. Amint újra van jóváírás, próbáld meg magad újra a műveletet."
     ]
   },
+  "usage": {
+    "title": "Nézze meg, mi lett felszámítva és felhasználva",
+    "text": [
+      "A <strong>Jóváírások és számlázás</strong> mást mutat azoknak, akik a szervezet számlázását kezelik, és a csapat saját adminisztrátorainak."
+    ],
+    "items": [
+      "A szervezet tulajdonosai és rendszergazdái látják az <strong>Eddigi számlázás</strong> részt a tételeivel, és a <strong>Jóváírás-egyenleg</strong> részt az éppen folyamatban lévő munkára lefoglalt összeggel. Minden adat megmutatja, mikor történt.",
+      "Egy hónap részleteinek megtekintéséhez nyomja meg a <strong>Számlázási ciklusok megtekintése</strong> gombot, majd a <strong>Ciklus megtekintése</strong> gombot. Itt láthatók az előfizetési tételek, a <strong>Használati díjak</strong> az egyes tételek által elhasznált kredittel, a nyitó és záró egyenleg, valamint minden dokumentum, beleértve a <strong>Használati bontás</strong> részt, ha elérhető.",
+      "A csapat tulajdonosai és rendszergazdái, akik nem kezelik a szervezet számlázását, a csapatuk <strong>Csapathasználat</strong> címmel ellátott oldalát látják, benne a <strong>Rögzített tevékenység</strong>, a forrásonkénti <strong>Rögzített kreditfelhasználás</strong> és a <strong>Megőrzött csapat-kreditelőzmény</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditkeretek",
     "text": [
-      "A kreditkeretek soha nem állítják le a fizetős munkát; csak a kreditek elfogyása állítja le. Egy futásra vagy egy ügynök alapértelmezéseként megadott kreditcél javaslat: az ügynök igyekszik belül maradni rajta, és a munkát akkor is befejezi.",
-      "A tulajdonosok, az adminisztrátorok és a számlázásért felelősök minden keretet és annak felhasználását a <strong>Admin</strong> → <strong>Üzemi használat</strong> alatt látják. Ha egy régebbi keret azt írja, hogy a határánál leállítja a fizetős munkát, válasszon másik szabályt a sorában, vagy nyomja meg a <strong>Törlés</strong> gombot."
+      "A kreditkeretek sosem állítják meg a fizetős munkát; csak a kreditek elfogyása. Egy ügynöknek futásonként lehet alapértelmezett kreditcélja. Ez tanács: az ügynök igyekszik ezen belül maradni, és mégis befejezi a munkát. A webalkalmazásban nincs ehhez mező, ezért kérje meg a Személyi asszisztenst, hogy állítsa be, vagy használjon egy csatlakoztatott alkalmazást, amely módosíthat ügynököket.",
+      "A tulajdonosok, rendszergazdák és számlázási felelősök minden keretet és annak költését látják az <strong>Admin</strong> → <strong>Működési használat</strong> alatt, a <strong>Használat és korlátok</strong> című oldalon. Ha egy régebbi keret azt mondja, hogy a limitjénél leállítja a fizetős munkát, a számlázási felelős a sorában kiválaszthatja az <strong>Öröklés</strong> vagy a <strong>Nincs korlát ezen a szinten</strong> lehetőséget, vagy megnyomhatja a <strong>Törlés</strong> gombot."
+    ]
+  },
+  "storage": {
+    "title": "Tárolt fájlok korlátozása",
+    "text": [
+      "A tárolt fájloknak saját tárhelykorlátjuk van, a kreditektől függetlenül. A szervezet tulajdonosai és rendszergazdái állítják be."
+    ],
+    "steps": [
+      "Váltson a kívánt csapatra, majd nyissa meg az <strong>Admin</strong> → <strong>Működési használat</strong> részt, és keresse meg a <strong>Tárhelykvóták</strong> részt.",
+      "Minden sor megmutatja, mennyi van tárolva: a szervezetre, a kiválasztott csapatra és annak minden projektjére.",
+      "Egy sor melletti mezőbe írjon korlátot GB-ban, majd lépjen ki a mezőből. Magától mentődik. Üresen hagyva korlátlan."
+    ],
+    "after": [
+      "Minden új fájlra egy korlát vonatkozik: a csapatéra, ha van, különben a projektére, különben a szervezetére. Az a fájl, amely ezt a korlátot túllépné, elutasításra kerül. A kreditkeretek nem módosítják a tárhelykorlátokat."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Ha egy ajánlat megváltozik, nyomd meg a <strong>Frissített lehetőségek áttekintése</strong> gombot, és válassz újra. Ha az automatikus feltöltés leáll, ellenőrizd a fizetési módot és a következő lépést jelző számlázási riasztást."
     ]
   },
+  "addOns": {
+    "title": "Előfizetések és kiegészítők kezelése",
+    "text": [
+      "Ha a <strong>Jóváírások és számlázás</strong> alatt megjelenik az <strong>Előfizetések és kiegészítők</strong> rész, a szervezet tulajdonosai és adminisztrátorai áttekinthetik az elérhető ajánlatokat és a jelenlegi előfizetéseket. Ha le szeretnél mondani egy kiegészítőt, ellenőrizd a <strong>Lejárat</strong> mezőt, majd nyomd meg a <strong>Lemondás megerősítése</strong> gombot."
+    ]
+  },
   "history": {
     "title": "Számlázási ciklus áttekintése vagy számla letöltése",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Ha az előzmények egyeztetése még folyamatban van, nyomd meg az <strong>Előzmények frissítése</strong> gombot az újraellenőrzéshez. Ha külön <strong>Élő számlázás</strong> és <strong>Sandbox · tesztfizetések</strong> előzményeket látsz, válaszd ki a szükségeset."
-    ]
-  },
-  "addOns": {
-    "title": "Előfizetések és kiegészítők kezelése",
-    "text": [
-      "Ha a <strong>Jóváírások és számlázás</strong> alatt megjelenik az <strong>Előfizetések és kiegészítők</strong> rész, a szervezet tulajdonosai és adminisztrátorai áttekinthetik az elérhető ajánlatokat és a jelenlegi előfizetéseket. Ha le szeretnél mondani egy kiegészítőt, ellenőrizd a <strong>Lejárat</strong> mezőt, majd nyomd meg a <strong>Lemondás megerősítése</strong> gombot."
     ]
   },
   "recovery": {

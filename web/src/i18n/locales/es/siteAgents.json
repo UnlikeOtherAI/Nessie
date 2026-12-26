@@ -16,6 +16,7 @@
   "start": {
     "title": "Primeros pasos",
     "text": "En Nessie Admin, abre Agentes de sitio para el equipo seleccionado, registra el origen seguro exacto del sitio y copia su script de instalación. Añade ese único script al sitio para mostrar el chat. Nessie usa la misma integración en su panel de Ayuda, donde las personas pueden alternar entre la ayuda de la página y el Chat.",
-    "setUp": "Configurar un agente de sitio"
+    "setUp": "Configurar un agente de sitio",
+    "guide": "Lee <guide>cómo configurar y ejecutar un agente de sitio</guide>."
   }
 }

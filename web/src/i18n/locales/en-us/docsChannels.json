@@ -2,7 +2,7 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "A channel is an address your customers write to: a chat bubble on your website, your Facebook Page or Instagram account, an email address, a mobile number or a WhatsApp Business number. Connect it once, for yourself or for your team, and its messages arrive in the Clients inbox, where you, your team and the agents you put on the channel answer them."
+      "A channel is an address your customers write to: a chat bubble on your website, your Facebook Page or Instagram account, an email address, a mobile number, a WhatsApp Business number, or, on a server set up for it, Apple Messages for Business. Connect it once, and its messages arrive in the Clients inbox, where you, your team and the agents you put on the channel answer them."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> lists every channel, with <strong>Add channel</strong> at the top.",
       "In the Clients menu, each channel has its own row under <strong>Inbox</strong> › <strong>Accounts</strong>, and your personal channels are marked <strong>Only you</strong>. The + beside <strong>Inbox</strong> also opens <strong>Add channel</strong>.",
-      "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>. Open your own address under Email addresses to manage its settings. Only organization owners and admins can manage team email addresses and phone numbers."
+      "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>. Open your own address under Email addresses to manage its settings. Only organization owners and admins can manage team email addresses and phone numbers. See <phoneNumbers>Phone numbers</phoneNumbers> and <emailAddresses>Email addresses and signatures</emailAddresses>."
     ]
   },
   "before": {
     "title": "Before you start",
     "items": [
-      "Anyone in the team can add a website chat, an email address, a mobile number or a WhatsApp number. Facebook and Instagram need an organization owner or admin.",
+      "Anyone in the team can add a website chat, an email address, or a WhatsApp number. Facebook, Instagram, and Apple Messages for Business need an organization owner or admin.",
       "For Facebook and Instagram: a Facebook Page you manage with the Messaging task, and, for Instagram, a professional account linked to that Page.",
       "For email: an address you can sign in to. Organization owners and admins can also add a team mailbox connected under <strong>Admin</strong> › <strong>Email addresses</strong>.",
-      "For a mobile number: a number an organization owner or admin has added under <strong>Admin</strong> › <strong>Phone numbers</strong>, for you or for your team.",
-      "For WhatsApp: a WhatsApp Business number you can verify when you sign in with Meta."
+      "For a mobile number: an organization owner or admin first adds it under <strong>Admin</strong> › <strong>Phone numbers</strong>. You can add your own personal number. A team number can be added by someone who manages the team or that number’s channel.",
+      "For WhatsApp: a WhatsApp Business number you can verify when you sign in with Meta.",
+      "For Apple Messages for Business: an Apple-approved brand that whoever runs your Nessie server has set up for your team."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Add a phone number",
     "text": [
-      "An organization owner or admin adds a number under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>. Choose the country where you want the number and the legal business applying for it.",
-      "Search for the country by name. Each result shows its flag, the number types on offer and labeled icons for calls or SMS. By default, a country appears if at least one type accepts your current business address. Turn on <strong>Show all countries</strong> above the list to include countries that require a local address or whose rules are unconfirmed.",
-      "If a number supports both calls and texts, the wizard selects that option first. You can also choose calls only or texts only if offered. Then choose a number type from those offered (mobile, local, national or toll-free).",
-      "Check which business address and documents the country requires for that number type. Give the physical business address. Supply a separate proof-of-address file if requested. You can reuse an existing registration document for the same legal business if the destination accepts it.",
-      "Before approval, <strong>Preview numbers</strong> shows up to three examples. The preview reserves no numbers. After any required approval, choose from all matching numbers available at purchase and check the monthly price before confirming.",
-      "Calls start switched off. To use a number for calls, choose who answers and authorize voice charges separately. For a number that receives texts, select the team and use <strong>Where should incoming texts go?</strong> to send texts to <strong>Clients inbox</strong> or an agent."
+      "An organization owner or admin adds numbers under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>. <phoneNumbers>Phone numbers</phoneNumbers> explains the application, the identity check, who answers calls and what calls cost. To read and answer a number’s texts in Clients, add it as a channel:"
     ],
     "steps": [
       "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "The agent gets them each time a customer’s message arrives on this channel, kept apart from what the customer wrote. They do not reach it anywhere else.",
       "They can be up to 4,000 characters. Clear the box to remove them.",
-      "The agent’s <strong>Access</strong>, under <strong>Clients channels</strong>, lists every channel it is on and whether it has instructions there."
+      "The agent’s <strong>Advanced</strong> → <strong>Access</strong>, under <strong>Clients channels</strong>, lists every channel it is on and whether it has instructions there."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "A WhatsApp number you connect here is for conversations. It is not offered for Outreach templates under <strong>Submit for approval</strong>.",
+      "A WhatsApp number you connect here is for conversations. It cannot submit Outreach wording for approval or send WhatsApp batches.",
       "WhatsApp replies are available for 24 hours after the customer’s last message. On Facebook and Instagram, check <strong>Replies</strong> on the channel page. It shows when people on your team can reply for up to seven days.",
       "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
       "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> If setup was interrupted, open the number and select <strong>Finish setup</strong>. If an existing channel says <strong>Needs reconnecting</strong>, select <strong>Reconnect</strong> and choose the same number in Meta to keep the channel’s history.",
       "<strong>SMS.</strong> In <strong>Admin</strong> › <strong>Phone numbers</strong>, open the number and check its <strong>Details</strong>. If messaging setup was interrupted, use <strong>Continue setup</strong> when offered. If the provider hasn’t confirmed the result, use <strong>Check status</strong> before retrying. If a team text fails for lack of prepaid credit, add credit to the assigned team before trying again.",
       "<strong>Website chat.</strong> Open the chat’s design page and check <strong>Show on your website</strong> under <strong>Put it on your website</strong>. If it is on and visitors still cannot see the chat, use <strong>Copy code</strong> to check that the site has the embed for this chat. Open the published page and send a test message. Check that it appears in <strong>Clients</strong> › <strong>Inbox</strong> under that chat’s account."
+    ]
+  },
+  "apple": {
+    "title": "Connect Apple Messages for Business",
+    "text": [
+      "Answer customers who write to your brand in Apple’s Messages app. A card for it appears in <strong>Add channel</strong> for organization owners and admins, and only when your Nessie server has been set up for your brand."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> and press <strong>Add channel</strong>.",
+      "On <strong>Apple Messages for Business</strong>, press <strong>Connect</strong>."
+    ],
+    "after": [
+      "The customer has to write first, from your website, your app or your listing in Apple Maps. Replies are text. If the customer closes the conversation, you cannot reply until they write again. Send a test from a real Apple device before you tell customers about it."
+    ]
+  },
+  "manage": {
+    "title": "Reorder, rename and disconnect channels",
+    "items": [
+      "<strong>Reorder.</strong> Under <strong>Inbox</strong> › <strong>Accounts</strong> in the Clients menu, drag a connected mailbox to a new place. With the keyboard, press Space to pick it up, move it with the arrow keys, and press Space to drop it, or press Escape to cancel. This appears when you have more than one.",
+      "<strong>Rename.</strong> Open an email channel and press <strong>Edit</strong>. The name is what your team sees in Clients. The address does not change.",
+      "<strong>Disconnect.</strong> Open the channel, press <strong>Disconnect channel</strong> and confirm. Nessie stops receiving and sending messages for it. Conversations already in the Inbox stay. The button is offered to people who may disconnect the channel.",
+      "To stop showing a website chat, turn off <strong>Show on your website</strong> on its design page."
     ]
   }
 }

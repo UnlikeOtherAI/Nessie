@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs izveidosiet divu soļu darbplūsmu kafejnīcai: Nessie nolasa piegādātāja publisko tīmekļa lapu, un tad aģents kanālā publicē īsu tās kopsavilkumu. Jūs to pārbaudīsiet, palaidīsiet vienreiz un izlasīsiet palaišanu."
+    ],
+    "items": [
+      "Jums jābūt organizācijas īpašniekam vai administratoram, jo tikai viņi veido un palaiž darbplūsmas. Skatiet <roles>Piekļuves līmeņi</roles>.",
+      "Kopīgs aģents, nevis privāts, kas pievienots kanālam. Skatiet <firstAgent>Izveidojiet savu pirmo aģentu</firstAgent> un <sharing>Kas to var izmantot un kas var to mainīt</sharing>.",
+      "Kanāls kopsavilkumam. Skatiet <firstChannel>Sāciet kanālu un sarunājieties ar komandu</firstChannel>.",
+      "Publiskas tīmekļa lapas adrese, ko uzraudzīt, piemēram, piegādātāja jaunumu lapa."
+    ]
+  },
+  "draw": {
+    "title": "1. Uzzīmējiet darbplūsmu",
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Workflows</strong> un izvēlieties <strong>Jauna darbplūsma</strong>. Dizainers atveras ar tukšu audeklu.",
+      "Augšā nosaukuma laukā ierakstiet <strong>Piegādātāju jaunumi</strong>.",
+      "Audekla kreisajā pusē izvēlieties <strong>Rīki</strong>, tad <strong>Tīmekļa ielāde</strong>. Atlasiet jauno soli un sadaļā <strong>Soļa iestatījumi</strong> laukā <strong>URL</strong> ierakstiet savas lapas adresi, sākot ar https://.",
+      "Nospiediet <strong>+</strong> pie Tīmekļa ielādes soļa izvades, tad <strong>Aģenti</strong> un savu aģentu. Aģenta solis parādās aiz tā, jau savienots.",
+      "Atlasiet aģenta soli. Zem <strong>Kanālu</strong> izvēlieties savu kanālu. Laukā <strong>Norādījums</strong> ierakstiet <em>Apkopojiet šo lapu trīs īsās rindās kafejnīcas komandai:</em> un tad nokopējiet zīmi, kas redzama zem <strong>Izmantot iepriekšējā soļa izvadi</strong> Tīmekļa ielādei, un ielīmējiet to teksta beigās.",
+      "Izvēlieties <strong>Izveidot darbplūsmu</strong>. Poga pazūd, un no šī brīža darbplūsma saglabājas pati."
+    ],
+    "after": [
+      "Zīme ir tā, kas nodod lapas tekstu aģentam. Skatiet <draw>Uzzīmējiet darbplūsmu</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Pārbaudiet to",
+    "text": [
+      "Testa palaišana ir īsta palaišana: jūsu aģents strādā un publicē kanālā."
+    ],
+    "steps": [
+      "Izvēlieties <strong>Testa palaišana</strong>. Nessie saglabā darbplūsmu, instalē to un sāk palaišanu.",
+      "Kad palaišana beidzas, atlasiet katru soli un skatiet zem <strong>Pēdējā testa palaišana</strong>. Abi rāda <strong>Pabeigts</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Palaidiet to un izlasiet palaišanu",
+    "text": [
+      "Testa palaišana jau instalēja darbplūsmu, tāpēc nekas nav jāinstalē ar roku. Instalācija ir kopija, kas tiek palaista."
+    ],
+    "steps": [
+      "Atgriezieties pie <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Workflows</strong>, atveriet <strong>Piegādātāju jaunumi</strong> un tad tā instalāciju. Izvēlieties <strong>Sākt palaišanu</strong>.",
+      "Zem <strong>Izpildes</strong> atveriet jaunāko palaišanu. Redzat tās <strong>Palaišanas izvadi</strong> un to, ko katrs solis darīja."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Palaišana ir <strong>Pabeigts</strong>, un aģenta trīs rindas par lapu parādās jūsu kanālā. Ja palaišana neizdevās:"
+    ],
+    "items": [
+      "Ja aģenta solis rāda <strong>Aģenta uzdevuma mērķis šai darbplūsmas palaišanai nav pieejams.</strong>, aģents nav šajā kanālā. Pievienojiet to no kanāla <strong>Details</strong> → <strong>Aģenti</strong> un palaidiet vēlreiz.",
+      "Ja Tīmekļa ielādes solis neizdevās, pārbaudiet, vai adrese laukā <strong>URL</strong> atveras bez pierakstīšanās. Kļūda ir uz paša soļa; skatiet <failed>Izlabojiet neizdevušos vai bloķētu palaišanu</failed>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<triggers>Sāciet to automātiski</triggers>: pievienojiet grafiku, lai tā darbojas katru rītu.",
+      "<install>Instalējiet un palaidiet to</install>: pauzējiet vai atspējojiet instalāciju.",
+      "<batch>Partijas darbi</batch>, lai apstrādātu sarakstu pa vienam vienumam.",
+      "<scheduled>Liciet aģentam kaut ko darīt pēc grafika</scheduled>."
+    ]
+  }
+}

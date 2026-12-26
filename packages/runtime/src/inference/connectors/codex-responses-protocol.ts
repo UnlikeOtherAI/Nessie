@@ -45,6 +45,9 @@ export const usageFromCodex = (usage: unknown): InvocationUsage => {
   const fullInput = num(record.input_tokens)
   const cached = num(details.cached_tokens) ?? 0
   return {
+    // Both spellings carry `cached_tokens` for readers of either field;
+    // `calculateEstimatedCost` and `recomputeTokenLedgerCosts` price reused
+    // input once (`cacheReadTokens` first, falling back to `cachedInputTokens`).
     cacheReadTokens: num(details.cached_tokens),
     cachedInputTokens: num(details.cached_tokens),
     // Responses input_tokens includes cached input. Keep InvocationUsage's

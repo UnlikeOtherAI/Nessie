@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will let a café's agent write an email to a customer that leaves only after you say so, approve one, decline another, and find both decisions. Nessie asks before every email an agent writes from its own address. You switch that ability on, and there is no separate approval setting to choose."
+    ],
+    "items": [
+      "Have an agent that you created. This tutorial uses Menu writer from <firstAgent>Create your first agent</firstAgent>.",
+      "Email must be set up on your Nessie. If it is not, the agent’s <email>email settings</email> say <strong>Email is not available here yet.</strong>",
+      "Be an organization owner or admin to read the audit log in the last step. See <roles>access levels</roles>.",
+      "Have an email address of your own to stand in for the customer."
+    ]
+  },
+  "allow": {
+    "title": "1. Let the agent write email",
+    "steps": [
+      "Open <strong>Admin</strong>, then <strong>Agents</strong>, choose <strong>Shared</strong> and select Menu writer. Choose <strong>Advanced</strong>, then <strong>Access</strong>, and go to <strong>Email</strong>. You see the agent’s email address.",
+      "Switch on <strong>Receive email</strong>. People in your team can now write to the agent, and the next switch becomes available.",
+      "Switch on <strong>Can write emails for you to send</strong>. Under it you read <strong>You press Send on each one.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Ask for an email and approve it",
+    "steps": [
+      "At the top of the agent’s page, press <strong>Open conversation</strong>. Send this, putting your own address where it says [your address]: “Email [your address] with the subject Your catering order. Say we will deliver 20 lunches on Friday at 12:00, and sign it from the café.”",
+      "Wait for the card headed <strong>Email to send</strong>. Read who it goes to, the subject and the message. Nothing has been sent yet.",
+      "Press <strong>Send email</strong>. The card closes, Menu writer carries on and the email goes to your address."
+    ],
+    "after": [
+      "A card nobody answers expires after 30 minutes, and nothing is sent."
+    ]
+  },
+  "decline": {
+    "title": "3. Decline one",
+    "steps": [
+      "In the same conversation, send: “Email the same address again to say that delivery is free from now on.” A new <strong>Email to send</strong> card appears.",
+      "Press <strong>Cancel</strong>. The card closes and the email is not sent. To get a different message, tell Menu writer what to change."
+    ]
+  },
+  "history": {
+    "title": "4. Find your decisions",
+    "text": [
+      "The card does not stay in the conversation after you answer it. The audit log keeps the record."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong>, then <strong>Security</strong>, then <strong>Audit log</strong>. This needs an organization owner or admin.",
+      "Find the entries <strong>Approval approved</strong> and <strong>Approval rejected</strong>. You can narrow the list with <strong>What</strong>. Press an entry to see who decided and when."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "You have finished when the first email is in your inbox, the second never arrives and the audit log shows both decisions. If no card appears, check these."
+    ],
+    "items": [
+      "The agent says it cannot send email. Check that <strong>Receive email</strong> and <strong>Can write emails for you to send</strong> are both on. See <email>its email address</email>.",
+      "You did not create the agent. The card is for the agent’s owner to answer. See <ownership>who can change an agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<cards>Answer what an agent asks</cards>, including other kinds of card.",
+      "<audit>Search the audit log</audit>.",
+      "<customer>Answer customers from one inbox</customer>."
+    ]
+  }
+}

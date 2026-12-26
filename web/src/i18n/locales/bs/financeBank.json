@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Usklađivanje pokazuje da se vaša blagajnička knjiga i banka slažu. Uvezete izvod, uparite svaki red sa evidentiranim unosom i zatvorite period. Možete i povezati banku da pregledate njena salda i nedavne transakcije."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong>, sa karticama <strong>Nepodudarni redovi</strong>, <strong>Podudarni redovi</strong> i <strong>Izvodi</strong>.",
+      "Sa računa pod <strong>Finansije</strong> › <strong>Računi</strong>, izaberite <strong>Bankovno usklađivanje</strong>.",
+      "<strong>Admin</strong> › <strong>Postavke finansija</strong> › <strong>Bankovne veze</strong>, ili dugme <strong>Bankovne veze</strong> na <strong>Računima</strong> i <strong>Bankovnom usklađivanju</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Dodajte račun u <financeCash>blagajničku knjigu</financeCash>. Podudaranje, uvoz i povezivanje banke traže ulogu <strong>Knjigovođa</strong>; čitalac može samo gledati. Ako vaš tim ima više poslova, ove stranice prikazuju zadani posao."
+    ]
+  },
+  "connect": {
+    "title": "Povežite banku da vidite njena salda",
+    "text": [
+      "Veza je samo za čitanje. Ne dodaje unose u vašu blagajničku knjigu niti redove u izvod, pa i dalje usklađujete sa uvezenom datotekom."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Postavke finansija</strong> › <strong>Bankovne veze</strong>.",
+      "Izaberite <strong>Dodajte prvu bankovnu vezu</strong> ili <strong>Dodaj bankovnu vezu</strong>.",
+      "Koristite <strong>Pretraži zemlje ili banke</strong>, ili izaberite zemlju ili <strong>Sve banke</strong>, pa izaberite svoju banku.",
+      "Odobrite pristup samo za čitanje u finAPI. Kada se vratite, tabela prikazuje <strong>Banku</strong>, <strong>Povezane naloge</strong> i <strong>Status</strong>.",
+      "Otvorite vezu da vidite nedavne transakcije, do 100 iz posljednjih 30 dana. Izaberite <strong>Osvježi podatke banke</strong> da ih ažurirate."
+    ],
+    "after": [
+      "Statusi su <strong>Čeka saglasnost banke</strong>, <strong>Veza za saglasnost istekla</strong>, <strong>Provjera saglasnosti banke</strong>, <strong>Povezano</strong> i <strong>Prekida se veza</strong>. Osoba koja je pokrenula vezu može koristiti <strong>Nastavi u banci</strong> ili <strong>Provjeri vezu</strong> da je završi.",
+      "<strong>Prekini vezu</strong> zaustavlja pristup i uklanja sačuvana salda i transakcije iz vašeg tima. Za to treba posebna dozvola koju uloga Knjigovođa ne obuhvata.",
+      "Gdje bankovne veze nisu postavljene na vašoj instalaciji, Finansije kažu da pružalac usluge nije dostupan."
+    ]
+  },
+  "import": {
+    "title": "Uvezite izvod",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> i izaberite <strong>Uvezi izvod</strong>.",
+      "Izaberite <strong>Račun</strong> i unesite <strong>Datum kraja izvoda</strong> i <strong>Bankovni zaključni saldo</strong>.",
+      "Dodajte <strong>CSV datoteku izvoda</strong>, ili izaberite <strong>Umjesto toga nalijepi CSV</strong>. Datoteka može imati do 512 KB i 1.000 redova, sačuvana kao UTF-8.",
+      "Izaberite <strong>Pregledaj uvoz</strong>. Svaki red je označen sa <strong>Novi red</strong> ili <strong>Već sačuvano</strong>, a greške su navedene. Ispravite datoteku i ponovo je pregledajte ako treba.",
+      "Izaberite <strong>Uvezi izvod</strong>. Novi redovi se pojavljuju pod <strong>Nepodudarni redovi</strong>."
+    ],
+    "after": [
+      "Kolone su <code>reference,date,description,amount</code>, sa datumima kao <code>YYYY-MM-DD</code> i decimalnom tačkom u iznosima. Novac koji ulazi je pozitivan, a novac koji izlazi je negativan.",
+      "Za period bez aktivnosti, otpremite datoteku samo sa zaglavljima kolona. Koristite datum kraja u otvorenom periodu za koji taj račun još nema izvod, i zaključni saldo prethodnog izvoda, ili početni saldo računa za prvi izvod.",
+      "Ako je ista datoteka već sačuvana, izaberite <strong>Pogledaj izvod</strong>."
+    ]
+  },
+  "match": {
+    "title": "Uparite redove izvoda",
+    "steps": [
+      "Pod <strong>Nepodudarni redovi</strong>, otvorite red. <strong>Prihvatljive transakcije</strong> su unosi na istom računu sa istim iznosom sa znakom.",
+      "Izaberite unos i u prozoru koji se otvori izaberite <strong>Podudari transakciju</strong>.",
+      "Ako jedan red obuhvata više unosa, na primjer prenos i njegovu naknadu, izaberite <strong>Spoji transakcije</strong>. Izaberite dva ili više nepodudarnih unosa čiji zbir tačno odgovara redu.",
+      "Izaberite <strong>Podudari odabrane transakcije</strong> i potvrdite. Red prelazi na <strong>Podudarni redovi</strong>."
+    ],
+    "after": [
+      "Ako ništa ne odgovara, izaberite <strong>Otvori Transakcije</strong> i prvo evidentirajte unos. Da poništite podudaranje, otvorite red i izaberite <strong>Ukloni podudaranje</strong>. U zatvorenom izvodu prvo ga morate ponovo otvoriti."
+    ]
+  },
+  "close": {
+    "title": "Zatvorite izvod",
+    "steps": [
+      "Otvorite karticu <strong>Izvodi</strong> i izaberite izvod. Prikazuje <strong>Knjigovodstveno stanje</strong>, <strong>Razliku</strong> i ono što je još nepodudarno.",
+      "Koristite <strong>Pregledaj nepodudarne redove</strong> da riješite ono što je ostalo.",
+      "Kada su svaki red i svaka transakcija do datuma kraja podudarni i razlika je nula, izaberite <strong>Zatvori izvod</strong>. Mijenja se sa <strong>Otvoreno</strong> na <strong>Zatvoreno</strong>."
+    ],
+    "after": [
+      "Ako su datum kraja ili zaključni saldo pogrešni, izaberite <strong>Ispravi podatke izvoda</strong> i navedite <strong>Razlog</strong>. <strong>Preuzmi originalni CSV</strong> vam daje datoteku koju ste uvezli."
+    ]
+  },
+  "reopen": {
+    "title": "Ponovo otvorite zatvoreni izvod",
+    "steps": [
+      "Otvorite posljednji zatvoreni izvod za račun. Prvo ponovo otvorite sve kasnije.",
+      "Izaberite <strong>Ponovo otvori izvod</strong>, unesite <strong>Razlog</strong> i potvrdite. Sada možete mijenjati podudaranja i unose u tom periodu.",
+      "Kada se slaže, ponovo zatvorite izvod."
+    ],
+    "after": [
+      "<strong>Historija izvoda</strong> čuva šta se promijenilo."
+    ]
+  },
+  "history": {
+    "title": "Pogledajte ko je promijenio podudaranje",
+    "steps": [
+      "Otvorite red izvoda.",
+      "Otvorite <strong>Historija podudaranja</strong>. Prikazuje <strong>Prije</strong> i <strong>Poslije</strong> za svaku promjenu, ID korisnika i vrijeme.",
+      "Izaberite <strong>Pogledaj transakciju</strong> da otvorite unos."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Red izvoda",
+        "meaning": "Jedan red iz datoteke banke."
+      },
+      {
+        "term": "Podudarno",
+        "meaning": "Red je vezan za jedan ili više unosa blagajničke knjige."
+      },
+      {
+        "term": "Knjigovodstveno stanje",
+        "meaning": "Saldo koji vaša blagajnička knjiga prikazuje na datum kraja izvoda."
+      },
+      {
+        "term": "Razlika",
+        "meaning": "Razlika između zaključnog salda banke i knjigovodstvenog stanja."
+      },
+      {
+        "term": "Zatvoreno",
+        "meaning": "Period je završen. Njegova podudaranja su zaključana dok se izvod ponovo ne otvori."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Kada program ili agent traži promjenu podudaranja ili izvoda, osoba je odobrava: pogledajte <financeAgents>Xero, agenti i odobrenja</financeAgents>."
+    ]
+  }
+}

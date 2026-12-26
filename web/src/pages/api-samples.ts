@@ -105,3 +105,35 @@ export const postResponse = `{
     "pendingAgentInvites": []
   }
 }`
+
+export const channelWebhookRequest = `curl -sS -X POST "$CHANNEL_WEBHOOK_URL" \\
+  -H 'Content-Type: application/json' \\
+  -H 'Idempotency-Key: build-1842' \\
+  -d '{"title":"Build finished","text":"Build 1842 passed."}'`
+
+export const triggerKeyRequest = `curl -sS -X POST https://api.nessie.works/api/triggers/webhook \\
+  -H "Authorization: Bearer $TRIGGER_KEY" \\
+  -H 'Content-Type: application/json' \\
+  -H 'X-Nessie-Delivery-Id: order-5531' \\
+  -d '{"order":"5531","status":"paid"}'`
+
+export const triggerSignedRequest = `BODY='{"order":"5531","status":"paid"}'
+SIGNATURE=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SIGNING_SECRET" -r | cut -d ' ' -f 1)
+curl -sS -X POST "https://api.nessie.works/api/triggers/$TRIGGER_ID/webhook" \\
+  -H 'Content-Type: application/json' \\
+  -H "X-Nessie-Signature: sha256=$SIGNATURE" \\
+  -d "$BODY"`
+
+export const triggerAccepted = `{
+  "data": {
+    "accepted": true,
+    "dedupeKey": "order-5531",
+    "existing": false,
+    "triggerId": "TRIGGER_ID"
+  }
+}`
+
+export const eventRequest = `curl -sS -X POST https://api.nessie.works/api/v1/workflows/events \\
+  -H "Authorization: Bearer $SESSION_TOKEN" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"eventType":"shop.order_paid","payload":{"order":"5531"},"dedupeKey":"order-5531"}'`

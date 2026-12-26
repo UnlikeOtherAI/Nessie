@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "ما الذي ستفعله",
+    "text": [
+      "ستُعدّ نموذج اشتراك، وتنضم أنت إلى قائمته، وتصمم بريداً إلكترونياً، وتختبره، وترسله، وتقرأ النتائج. المثال هو مقهى Juniper الذي يرسل أخبار قائمة الربيع. قارئك الأول هو أنت، لذلك لن يصل شيء إلى أي شخص آخر."
+    ],
+    "items": [
+      "صندوق بريد للفريق ترسل منه. يضيفه مالك المؤسسة أو مسؤولها؛ انظر <mailbox>إضافة عنوان للفريق</mailbox>.",
+      "سجلات عملاء مُعدّة لفريقك، وهذا يحدث تلقائياً. انظر <crm>جهات الاتصال و CRM</crm> إذا قالت صفحة غير ذلك.",
+      "عنوان بريد إلكتروني خاص بك للاشتراك به."
+    ]
+  },
+  "sender": {
+    "title": "1. أعدّ المرسل",
+    "steps": [
+      "افتح <strong>العملاء</strong> › <strong>Newsletter</strong> › <strong>الإعدادات</strong> وابحث عن <strong>جارٍ الإرسال</strong>. يظهر صندوق بريد فريقك تحت <strong>عناوين الإرسال منها</strong>.",
+      "أدخل العنوان البريدي للمقهى تحت <strong>العنوان البريدي</strong>، ثم انقر خارج المربع. يطبعه Nessie في تذييل كل بريد إلكتروني، ويظهر <strong>تم الحفظ.</strong>."
+    ]
+  },
+  "signup": {
+    "title": "2. أنشئ نموذج اشتراك وانضم إليه",
+    "steps": [
+      "افتح <strong>العملاء</strong> › <strong>Newsletter</strong> › <strong>Signup forms</strong> واضغط <strong>New signup form</strong>. أدخل <strong>Juniper news</strong> تحت <strong>الاسم</strong>، واترك <strong>People join</strong> على قائمته الجديدة الخاصة، واضغط <strong>Create form</strong>.",
+      "في تبويب <strong>Form</strong>، تحقق أن <strong>بريد التأكيد من</strong> يعرض صندوق بريد فريقك، واختره إذا لم يكن كذلك.",
+      "افتح <strong>Add to your site</strong>، وتحت <strong>Link to the form</strong>، اضغط <strong>Open</strong>. أدخل بريدك الإلكتروني في الصفحة وأرسله، ثم اضغط الزر في الرسالة التي تصل. أنت الآن في القائمة، ويعرض تبويب <strong>Signups</strong> في النموذج أنك <strong>In the list</strong> بعد لحظة انتظار قصيرة."
+    ]
+  },
+  "design": {
+    "title": "3. صمّم البريد الإلكتروني",
+    "steps": [
+      "افتح <strong>العملاء</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> واضغط <strong>New campaign</strong>. أدخل <strong>قائمة الربيع</strong> تحت <strong>الاسم</strong>، واختر قائمتك الجديدة تحت <strong>Send to</strong>.",
+      "تحت <strong>Start from</strong>، اختر <strong>Designs</strong> واضغط <strong>Browse 51 designs</strong>. اختر <strong>Food and drink</strong>، وافتح تصميماً يعجبك، واضغط <strong>Use this design</strong> ثم <strong>Create campaign</strong>.",
+      "في صفحة الحملة، تحت <strong>Check before sending</strong>، ابحث عن <strong>From</strong>: اختر صندوق بريدك تحت <strong>Address</strong>، وأدخل <strong>Juniper Café</strong> تحت <strong>الاسم</strong>. ثم اجعل <strong>Subject line</strong> هو <strong>Our spring menu is here</strong>.",
+      "اضغط <strong>Edit the email</strong>. حدّد عنوان التصميم الرئيسي، واكتب عنوانك الخاص، مثل <strong>Spring on the table</strong>، واضغط <strong>Done</strong>. يحفظ المنشئ تلقائياً أثناء العمل."
+    ],
+    "after": [
+      "استبدل أي كلمات نموذجية أخرى في التصميم قبل أن ترسله إلى قراء حقيقيين."
+    ]
+  },
+  "send": {
+    "title": "4. اختبر البريد وأرسله واقرأ النتائج",
+    "steps": [
+      "اضغط <strong>Send a test to my inbox</strong>. يقول Nessie إلى أي عنوان أُرسلت. افتح البريد واقرأه كما يقرؤه القارئ.",
+      "اضغط <strong>Send…</strong>. يحدد Nessie من سيستلمه، ثم اضغط <strong>Send to 1 person</strong>. لا يمكن استرجاع بريد أُرسل.",
+      "افتح البريد الذي يصل إلى العنوان الذي اشتركت به، واضغط رابطاً فيه. ثم افتح الحملة مرة أخرى تحت <strong>Campaigns</strong>، واقرأ <strong>Overview</strong>، الذي يعرض عمليات الفتح والنقرات وإلغاءات الاشتراك والرسائل المرتدة."
+    ]
+  },
+  "check": {
+    "title": "تحقق أن العملية نجحت",
+    "text": [
+      "الحملة موسومة بـ<strong>Sent</strong>، ويسرد <strong>Recipients</strong> عنوانك وما فعلته. قد تستغرق عمليات الفتح والنقرات وقتاً حتى تظهر."
+    ],
+    "items": [
+      "<strong>لا يوجد بريد تأكيد.</strong> ابحث في مجلد الرسائل غير المرغوب فيها، وتحقق من الصندوق المختار تحت <strong>بريد التأكيد من</strong>. يستطيع تبويب <strong>Signups</strong> إرسال التأكيد مرة أخرى. انظر <signups>اجمع الاشتراكات في موقعك</signups>.",
+      "<strong>لا تستطيع الضغط على Send.</strong> تقول الصفحة <strong>Still needed</strong> وتسمي ما هو ناقص: قائمة، أو مرسل، أو موضوع، أو البريد نفسه."
+    ]
+  },
+  "next": {
+    "title": "الخطوات التالية",
+    "items": [
+      "<site>ضع نموذج الاشتراك على موقعك</site>",
+      "<builder>استخدم كتل المنشئ الأخرى</builder>",
+      "<contact>استقبل الرسائل بنموذج اتصال</contact>",
+      "<workflow>أتمت مهمة روتينية بسير عمل</workflow>"
+    ]
+  }
+}

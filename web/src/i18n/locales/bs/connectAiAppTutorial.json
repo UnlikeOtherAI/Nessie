@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Povezaćete Claude s Nessiejem, izabrati šta sme raditi, pitati ga koji projekti postoje u vašem timu i zatražiti da kreira jedan tiket. Pronaći ćete i gdje se prekida veza."
+    ],
+    "items": [
+      "Nessie nalog u timu koji ima bar jedan projekat čiju tablu smijete mijenjati. Ako nemate nijedan, prvo uradite <project>vaš prvi projekat</project>.",
+      "Claude nalog koji vam dozvoljava dodavanje konektora. Na planu Team ili Enterprise, vlasnik ga dodaje za sve; pogledajte <claude>povezivanje Claudea</claude>.",
+      "Organizacija koja dozvoljava povezane programe. Njeni administratori mogu to <organisation>isključiti</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Dodajte Nessie u Claude",
+    "steps": [
+      "U Claude-u na webu ili u Claude Desktop-u otvorite Prilagodi › Konektori, izaberite Dodaj i izaberite opciju prilagođenog web konektora. Claude prikazuje obrazac za novi konektor.",
+      "Nazovite ga Nessie, unesite adresu prikazanu ispod ovih koraka kao njegov URL i izaberite Nastavi. Claude prikazuje postavke koje je pronašao.",
+      "Izaberite Prijavi se odmah i Registruj automatski za OAuth klijenta, zatim završite dodavanje konektora. Vaš pregledač otvara Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Dozvolite vezu u Nessieju",
+    "steps": [
+      "Ako Nessie pita gdje da pregledate vezu, izaberite <strong>Nastavi u pregledaču</strong> i prijavite se ako se traži.",
+      "Ako vidite <strong>Koji tim želite povezati?</strong>, izaberite tim u kojem je vaš projekat. Otvara se prozor <strong>Poveži program</strong>.",
+      "Provjerite nalog, tim i adresu na koju ćete se vratiti, i da dozvole uključuju <strong>Čitanje ploča</strong> i <strong>Mijenjanje ploča</strong>. Ostale izbore ostavite kakvi jesu.",
+      "Izaberite <strong>Dozvoli</strong>. Vraćate se u Claude, koji sada ima Nessie kao konektor."
+    ],
+    "after": [
+      "Dozvolite vezu samo kada ste je sami upravo pokrenuli. Claude tada može u ovom timu raditi ono što može vaš nalog, u okviru dozvola na tom ekranu."
+    ]
+  },
+  "ask": {
+    "title": "3. Pitajte o poslu vašeg tima",
+    "steps": [
+      "Pokrenite novi razgovor u Claude-u i pošaljite „Ispiši moje Nessie projekte”. Ako Claude pita prije nego upotrijebi alat, dozvolite mu. Odgovor navodi projekte koje vidite u tom timu."
+    ]
+  },
+  "change": {
+    "title": "4. Neka Claude kreira tiket",
+    "steps": [
+      "U istom razgovoru pošaljite „Kreiraj tiket pod nazivom Zakaži čistača prozora u projektu Adaptacija prodavnice”, koristeći naziv jednog od vaših projekata. Claude kaže koji je tiket kreirao.",
+      "U Nessieju otvorite tablu tog projekta. Novi tiket je tamo i vaš tim ga vidi kao i svaki drugi."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Pronađite gdje se prekida veza",
+    "steps": [
+      "U Nessieju otvorite meni naloga, izaberite <strong>Vaše postavke</strong> › <strong>Sigurnost</strong> i izaberite <strong>Nessie MCP</strong>. Spisak nosi naslov <strong>Programi prijavljeni na vaše ime</strong>.",
+      "Pronađite Claude u spisku. <strong>Opozovi</strong> u njegovom redu odmah prekida pristup, bez ponovnog pitanja, pa ga pritisnite samo kada želite prekinuti vezu."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je radilo",
+    "text": [
+      "Tiket je na tabli projekta, a Claude se pojavljuje pod <strong>Programi prijavljeni na vaše ime</strong> kao <strong>Aktivno</strong>.",
+      "Ako Nessie kaže <strong>Ovaj zahtjev za povezivanje je istekao ili je već odgovoreno.</strong>, ekran za odobrenje čekao je više od deset minuta ili je već iskorišten. Počnite ponovo iz Claude-a. Ako Claude kaže da nedostaje dozvola, opozovite vezu, ponovo se povežite i označite tu dozvolu. Pogledajte <trouble>ako nešto pođe po zlu</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Šta slijedi",
+    "items": [
+      "Pogledajte <can>šta povezana aplikacija može da radi</can>.",
+      "Povežite <chatgpt>ChatGPT</chatgpt> umjesto njega ili pored njega.",
+      "<teams>Dodajte još jedan tim</teams> u vezu."
+    ]
+  }
+}

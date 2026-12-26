@@ -9,9 +9,9 @@
     "title": "Waar je ze vindt",
     "items": [
       "<strong>Projecten</strong> in de hoofdnavigatie toont de projecten van je team. Klap er één uit om bij zijn <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> en <strong>Instellingen</strong> te komen.",
-      "<strong>Alle projecten bekijken</strong> onder de lijst toont projecten in je huidige team, inclusief openbare projecten waarvan je geen lid bent.",
+      "<strong>Alle projecten bekijken</strong>, onder de lijst, opent de pagina <strong>Alle projecten</strong>. Die toont de openbare projecten van je huidige team, ook die waar je geen lid van bent, en de projecten waar je wel in zit. Beschermde projecten waar je niet in zit, worden niet getoond, tenzij je eigenaar of beheerder van de organisatie bent.",
       "<strong>Nieuw project</strong>, onder de lijst, en <strong>Nieuw aanmaken</strong> → <strong>Project</strong> starten er allebei een.",
-      "Gebruik op een telefoon het uitgevouwen project in <strong>Projecten</strong> om de sectie te kiezen."
+      "Gebruik op een telefoon het uitgeklapte project onder <strong>Projecten</strong> om het onderdeel te kiezen; zie <phone>Borden en projecten op een telefoon</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Wacht op het antwoord van een persoon</strong>: een agent heeft een vraag gesteld of heeft een goedkeuring nodig.",
       "<strong>Wacht op een ander ticket</strong>: een ticket waarvan het afhangt is nog niet af.",
       "<strong>Samengevoegd, maar nog Bezig</strong>: de code is samengevoegd, maar het ticket is niet gesloten.",
+      "<strong>Het AI-model van de agent is niet beschikbaar</strong> of <strong>De laatste run van de agent is mislukt</strong>: de agent probeerde aan het ticket te werken, maar kon dat niet. Hij probeert het binnen een uur opnieuw.",
       "<strong>De agent is nog niet begonnen</strong> of <strong>De agent is er niet meer mee bezig</strong>: het ticket hoort bij een agent, maar er loopt geen werk.",
       "<strong>Niets zet het in beweging</strong>: een agent werkt aan het ticket, maar er is al minstens een uur niets gebeurd en niets is gepland.",
       "<strong>Geen activiteit</strong>: niemand heeft het ticket in drie dagen aangeraakt."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Projecten die met een ander team zijn gedeeld",
     "text": [
-      "Als een bord in een project met een ander team is gedeeld, verschijnt de kleine afbeelding van dat team naast de projectnaam in lijsten en boven aan het project. Een ontvangen bord toont de afbeelding van het team waar het vandaan komt."
+      "Wanneer een bord in een project met een ander team wordt gedeeld, verschijnt de kleine afbeelding van dat team naast de naam van het project in lijsten en bovenaan het project. Een bord dat je hebt ontvangen, toont de afbeelding van het team waar het vandaan komt. Delen is iets wat iemand bewust doet; zie <share>Een bord met een ander team delen</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Naam, beschrijving en afbeelding",
     "text": [
-      "Wijzig onder <strong>Instellingen</strong> → <strong>Algemeen</strong> de <strong>Naam</strong>, <strong>Beschrijving</strong> of <strong>Projectafbeelding</strong> van het project. Kies een emoji of upload een afbeelding. Wijzigingen worden meteen opgeslagen."
+      "Wijzig de <strong>Naam</strong>, <strong>Beschrijving</strong> of <strong>Projectafbeelding</strong> van het project onder <strong>Instellingen</strong> → <strong>Algemeen</strong>. Het menu op de rij van het project in <strong>Projecten</strong> opent dezelfde pagina met <strong>Projectinstellingen</strong>. Wijzigingen worden opgeslagen terwijl je ze maakt."
+    ],
+    "steps": [
+      "Open de <strong>Instellingen</strong> → <strong>Algemeen</strong> van het project.",
+      "Om het te hernoemen, typ je de nieuwe <strong>Naam</strong>.",
+      "Voor een emoji als afbeelding, kies je <strong>Emoji kiezen</strong>, of <strong>Emoji wijzigen</strong> als er al een is, en kies je er een.",
+      "Voor een foto kies je <strong>Foto uploaden</strong>, of <strong>Foto vervangen</strong>. Sleep de afbeelding om haar te positioneren, zoom met de schuifregelaar en kies <strong>Foto gebruiken</strong>."
+    ],
+    "after": [
+      "Een project heeft een emoji of een foto, niet beide: als je de ene kiest, vervangt die de andere. Foto's kunnen PNG- of JPG-bestanden zijn, en vierkante afbeeldingen werken het best."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Verificatie op de live site",
-    "text": "Kies in de projectinstellingen de uitgerolde HTTPS-site en eventueel een testbord in het team. Het ticket blijft open totdat de controles slagen."
+    "text": [
+      "Live-verificatie houdt een ticket uit Klaar totdat een controle op de gepubliceerde site is geslaagd. Een samengevoegde wijziging telt zo pas als af wanneer ze werkt waar mensen haar gebruiken."
+    ],
+    "steps": [
+      "Open de <strong>Settings</strong> van het project → <strong>Live verification</strong>.",
+      "Vul onder <strong>Gepubliceerde site</strong> het HTTPS-adres van de gepubliceerde API in. Die moet melden welke revisie hij draait.",
+      "Als controles tickets gaan aanmaken, kies dan een <strong>Testproject (optioneel)</strong> en een <strong>Testbord</strong>.",
+      "Vul de <strong>Forgejo-repository</strong> alleen in als je samenvoegingen in Forgejo met de hand wilt vastleggen.",
+      "Kies <strong>Save</strong>."
+    ],
+    "after": [
+      "Om deze instellingen op te slaan moet je teameigenaar of -beheerder zijn die het project ook kan wijzigen. Zodra de eerste site is opgeslagen, vereist het project live-verificatie. <strong>Doel wissen</strong> verwijdert de site, en tickets die een controle vereisen, wachten tot je er weer een instelt."
+    ]
   },
   "qualityReadiness": {
     "title": "Ontbrekende software-traceerbaarheid en engineeringsignalen",
     "text": [
       "Bij softwareprojecten toont <strong>Overzicht</strong> vier rustige operationele kaarten wanneer iets aandacht vraagt — <strong>Actie vereist</strong>, <strong>Live engineeringpuls</strong>, <strong>Klant- en productiedruk</strong> en <strong>Herhaalde agentfouten</strong> (met directe acties <strong>Markeer als nageleefd</strong> en <strong>Intrekken</strong>) — plus ontbrekende controles voor bugtracking, crashrapportage (zoals Sentry), servermonitoring, productanalyse of klantfeedback, een live-verificatiedoel en <code>development.md</code>. Elke rij linkt direct naar het instelscherm.",
       "Kies <strong>Niet nodig</strong> bij onderdelen die niet gelden, of verberg de controles voor niet-softwareprojecten. Herstel genegeerde onderdelen of schakel controles in voor een nieuw project via <strong>Instellingen</strong> → <strong>Algemeen</strong>. Zie <cto>CTO & engineering</cto> voor de volledige gids voor draaiboeken, retro’s en MCP."
+    ]
+  },
+  "star": {
+    "title": "Een project met ster markeren",
+    "text": [
+      "Met een ster blijven de projecten die je het meest gebruikt bovenaan <strong>Projecten</strong>. Sterren zijn van jou; ze veranderen niet wat iemand anders ziet."
+    ],
+    "steps": [
+      "Kies in <strong>Projecten</strong> de ster op de rij van het project. In de telefoon- en tablet-apps open je het menu op de rij en voeg je het daar toe aan <strong>Met ster</strong>.",
+      "Het project verschuift naar <strong>Met ster</strong>, boven de andere projecten.",
+      "Om de ster te verwijderen, open je het menu op de rij van het project in <strong>Met ster</strong> en kies je om het uit <strong>Met ster</strong> te verwijderen."
+    ],
+    "after": [
+      "Een gearchiveerd project heeft geen ster."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Een gast uitnodigen voor een project",
+    "text": [
+      "Een gast is iemand van buiten het team die alleen werkt in de projecten die jij kiest. Eigenaren en beheerders van het team kunnen er vanuit het project een uitnodigen; <guests>Een gast uitnodigen voor gekozen projecten</guests> legt uit wat een gast kan zien."
+    ],
+    "steps": [
+      "Open de <strong>Instellingen</strong> → <strong>Mensen</strong> van het project en kies <strong>Gast uitnodigen</strong>.",
+      "Vul hun e-mailadres in, controleer of de juiste projecten zijn aangevinkt en kies <strong>Uitnodiging verzenden</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Een computer met een project delen",
+    "text": [
+      "Een computer die met Nessie Computer is verbonden, kan met een project worden gedeeld, zodat de leden die voor het werk van dat project kunnen gebruiken. <computers>Nessie Computer</computers> legt uit hoe je er een verbindt."
+    ],
+    "steps": [
+      "Open de <strong>Instellingen</strong> → <strong>Computers</strong> van het project en kies <strong>Een computer delen</strong>.",
+      "Kies een van de computers die je hebt verbonden. Die opent op het tabblad <strong>Mensen</strong>. Voor een computer die iemand anders als beheerder met je heeft gedeeld, kies je <strong>Alle computers</strong> en open je hem vanaf daar.",
+      "Kies onder <strong>Projecten</strong> het project bij <strong>Kies een project</strong> en daarna <strong>Project toevoegen</strong>."
+    ],
+    "after": [
+      "Een computer met een project delen laat ook de beheerders van het team hem beheren. Om te stoppen, kies je <strong>Verwijderen</strong> naast het project op hetzelfde tabblad."
+    ]
+  },
+  "liveEvals": {
+    "title": "Een live-controle aan een ticket toevoegen",
+    "steps": [
+      "Open het ticket en zoek <strong>Controles</strong>.",
+      "Schrijf de controle in <strong>Nieuwe controle</strong>.",
+      "Kies een <strong>Controlemethode</strong>.",
+      "Kies <strong>Controle toevoegen</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Checklist",
+        "meaning": "Een gewone controle die een persoon of agent aanvinkt. Het is geen live-controle."
+      },
+      {
+        "term": "HTTPS-antwoord",
+        "meaning": "Nessie vraagt het <strong>Aanvraagpad</strong> op de gepubliceerde site op en zoekt naar de <strong>Verwachte antwoordtekst</strong> in een geslaagd antwoord."
+      },
+      {
+        "term": "Een sandbox-ticket aanmaken en archiveren",
+        "meaning": "Nessie maakt via de gepubliceerde site een tijdelijk ticket aan op het testbord, leest het en archiveert het. Dit werkt alleen wanneer de gepubliceerde site dezelfde Nessie is waarin je werkt."
+      },
+      {
+        "term": "Waargenomen verloop",
+        "meaning": "Iemand anders dan de schrijver van de wijziging probeert het en legt vast wat er gebeurde. Onder <strong>Mogelijk geblokkeerde stap</strong> kun je aangeven dat het <strong>Een persoon moet klikken</strong>, <strong>Een apparaat nodig heeft</strong> of <strong>Een extern account of sleutel nodig heeft</strong>."
+      }
+    ],
+    "after": [
+      "Iedereen die het project kan wijzigen, kan een live-controle toevoegen. Die wijzigen of verwijderen is voor teameigenaren en -beheerders. Een ticket dat al in Klaar staat, moet eerst worden heropend. Een live-controle zorgt ervoor dat het ticket verificatie vereist, ook voordat het project een gepubliceerde site heeft."
+    ]
+  },
+  "liveResults": {
+    "title": "De controle uitvoeren en het resultaat lezen",
+    "text": [
+      "Het vak <strong>Live-verificatie</strong> op het ticket toont de status, de gepubliceerde site, de samengevoegde en gepubliceerde commits, en het resultaat van elke controle."
+    ],
+    "steps": [
+      "Wacht tot de gepubliceerde site de samengevoegde wijziging toont en kies dan <strong>Opnieuw controleren</strong>. Iedereen die het ticket kan bewerken, kan dit doen.",
+      "Kies bij een waargenomen verloop het resultaat, schrijf het <strong>Waargenomen resultaat</strong> en kies <strong>Resultaat vastleggen</strong>. Teameigenaren en -beheerders, en de toegewezen testagent, kunnen het vastleggen.",
+      "Als een stap geblokkeerd is, voer je die stap zelf uit, kies je <strong>Opnieuw controleren</strong> en leg je het nieuwe resultaat vast."
+    ],
+    "terms": [
+      {
+        "term": "Verificatie instellen",
+        "meaning": "Het project heeft nog geen gepubliceerde site. Het ticket blijft uit Klaar."
+      },
+      {
+        "term": "Wachten op publicatie",
+        "meaning": "De site toont de samengevoegde wijziging nog niet."
+      },
+      {
+        "term": "Wacht op live-verificatie",
+        "meaning": "De gepubliceerde revisie is bevestigd. De live-controles moeten nog slagen."
+      },
+      {
+        "term": "Live-controle mislukt",
+        "meaning": "Het ticket staat weer op Bezig. Lees de fout voordat je een oplossing voorbereidt."
+      },
+      {
+        "term": "Live geblokkeerd",
+        "meaning": "Iemand moet een stap afronden. Het ticket blijft uit Klaar."
+      },
+      {
+        "term": "Live geverifieerd",
+        "meaning": "De controles zijn geslaagd en het ticket kan naar Klaar."
+      }
+    ],
+    "after": [
+      "Teameigenaren en -beheerders zien ook <strong>Samenvoeging en tester vastleggen</strong> op het ticket. Daar kiezen ze de <strong>Schrijvende agent</strong> en een <strong>Onafhankelijke testagent</strong>, en daarna <strong>Tester toewijzen</strong>. Een agent die de wijziging heeft geschreven, kan die niet testen.",
+      "Voor een ticket waarvan het werk niet via een gekoppelde repository is geleverd, en in een project met een ingestelde Forgejo-repository, kunnen zij ook de <strong>Samengevoegde Forgejo-pull request</strong> en de volledige <strong>Samengevoegde commit</strong> invullen, en daarna <strong>Samenvoeging vastleggen</strong> kiezen. Het ticket toont wie het heeft vastgelegd en zegt <strong>Samenvoeging niet bevestigd door de host</strong>."
     ]
   }
 }

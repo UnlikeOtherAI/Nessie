@@ -71,6 +71,7 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
   const deps = {
     prisma,
     encryptionKeyRing: 'nessie-calendars-test-key',
+    realtimeHub: { publishWs: async () => undefined },
     requireActorContext: () => actor,
     requireUserActor: () => true,
     taskVisibilityFor: async (context: AuthorizedActionContext) => projectTaskVisibilityFor(prisma, {

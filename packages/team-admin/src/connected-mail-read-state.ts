@@ -1,13 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import { markMailboxMessagesRead, parseMailboxThreadToken } from '@nessie/agent-mail'
-import { GmailApiError, markGmailMessagesRead } from '@nessie/comms-google'
+import { markGmailMessagesRead } from '@nessie/comms-google'
 import { organiseMicrosoftThreads } from '@nessie/comms-microsoft'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { safeFetch } from '@nessie/runtime'
 
 import { ConnectedMailError, mailboxForActor, microsoftClient, microsoftCredential, readConnectedMailConversation,
   type Actor, type ConnectedMailDeps } from './connected-mail.js'
-import { microsoftFailure } from './connected-mail-core.js'
+import { gmailReadFailure, microsoftFailure } from './connected-mail-core.js'
 import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
 import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
@@ -53,9 +53,7 @@ export const markConnectedMailConversationRead = async (
           credential.credential.accessToken, input.messageIds.slice(offset, offset + 50))
       }
     } catch (error) {
-      if (error instanceof GmailApiError && error.status === 401) throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-      if (error instanceof GmailApiError && error.scopeMissing) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-      throw new ConnectedMailError('PROVIDER_FAILED')
+      throw await gmailReadFailure(prisma, input.accountId, error, deps, 'mark')
     }
     return
   }

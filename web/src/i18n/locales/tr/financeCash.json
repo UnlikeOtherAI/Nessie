@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Kasa defteri, ekibinizin hesaplarını, bu hesaplara giren ve çıkan parayı ve her gideri destekleyen makbuzları tutar. Bankanızla karşılaştırabileceğiniz bir bakiye verir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "text": [
+      "<strong>Finans</strong>’ı açın, sonra <strong>Gelen ve giden para</strong> altında:"
+    ],
+    "items": [
+      "Hesaplar ve bakiyeler için <strong>Hesaplar</strong>.",
+      "Giren, çıkan ve hesaplar arası para için <strong>İşlemler</strong>. <strong>İşlem şablonları</strong> ve <strong>Planlanmış kayıtlar</strong> düğmeleri bu listeleri açar.",
+      "Makbuzlar için <strong>Makbuzlar</strong>.",
+      "Kendi makbuzunuzu teslim etmek için <strong>Maaşım ve giderlerim</strong>."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Finans şartlarını kabul edin ve bir kasa defteri rolüne sahip olun: bkz. <finance>Finans</finance>. Okuyucu bakabilir; muhasebeci kayıt yapabilir ve düzenleyebilir.",
+      "Ekibinizin birden fazla işletmesi varsa kasa defteri varsayılan işletmeyi gösterir."
+    ]
+  },
+  "accounts": {
+    "title": "Hesapları ekleyin ve yönetin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Hesaplar</strong>’ı açın ve <strong>Hesap ekle</strong>’yi seçin.",
+      "<strong>Ad</strong>, <strong>Para birimi</strong>, <strong>Tarih</strong> ve <strong>Açılış bakiyesi</strong>’ni girin. Para birimi daha sonra değiştirilemez.",
+      "<strong>Hesap ekle</strong>’yi seçin. Hesap, bakiyesiyle birlikte görünür.",
+      "Bir hesabı açarak <strong>Durum</strong>, <strong>Açılış bakiyesi</strong>, <strong>Bakiye</strong> ve işlemlerini görün. Daha önceki bir günün bakiyesini görmek için filtrelerde <strong>Bu tarihe kadar</strong> ayarlayın ve uygulayın. <strong>Seçilen tarihe kadar bakiye</strong> olarak görünür.",
+      "<strong>Hesabı yönet</strong>’i seçerek <strong>Hesabın adını değiştir</strong>, <strong>Hesabı arşivle</strong> ya da <strong>Hesabı yeniden etkinleştir</strong> seçeneğine gidin. Arşivlemeden önce hesabın yaklaşan planlarını sonlandırın."
+    ],
+    "after": [
+      "Arşivlenmiş bir hesap geçmişini ve bakiyesini korur. Üzerine yeniden kayıt yapmak için hesabı yeniden etkinleştirin."
+    ]
+  },
+  "record": {
+    "title": "Gelen, giden ya da hesaplar arası para kaydedin",
+    "text": [
+      "Bir işlem, zaten hareket etmiş parayı kaydeder."
+    ],
+    "steps": [
+      "<strong>Finans</strong> › <strong>İşlemler</strong>’i açın ve <strong>İşlemi kaydet</strong>’i seçin. Bir hesaptan da başlayabilirsiniz.",
+      "<strong>Hesap</strong>’ı seçin ve <strong>Tarih</strong>, <strong>Açıklama</strong> ve <strong>Tutar</strong> girin. Gelen para için pozitif, giden para için negatif tutar kullanın.",
+      "İsterseniz bir <strong>Tedarikçi</strong> ya da bir <strong>Gider makbuzu</strong> seçin.",
+      "<strong>İşlemi kaydet</strong>’i seçin. Finans, kaydın ekibin kasa defterine kaydedildiğini onaylar."
+    ],
+    "after": [
+      "Kendi hesaplarınız arasında taşınan para için <strong>Transferi kaydet</strong>’i seçin. <strong>Hesap</strong> ve <strong>Hedef hesap</strong>’ı seçin, sonra <strong>Tarih</strong>, <strong>Açıklama</strong> ve <strong>Tutar</strong>’ı girin. Para birimleri farklıysa <strong>Alınan tutar</strong>’ı da girin. İsteğe bağlı <strong>Transfer ücreti</strong> ayrı bir gider olarak kaydedilir. Transfer yalnızca hareketi kaydeder; işlemi bankanızda yapın."
+    ]
+  },
+  "reverse": {
+    "title": "Bir işlemi düzeltin",
+    "steps": [
+      "Kaydı <strong>İşlemler</strong>’den ya da hesabından açın.",
+      "<strong>İşlemi ters çevir</strong> ya da <strong>Transferi ters çevir</strong>’i seçin.",
+      "<strong>Tarih</strong> ve <strong>Ters kayıt gerekçesi</strong>’ni girin ve onaylayın. Finans, ters yönde bir kayıt ekler ve özgün kaydı saklar."
+    ],
+    "after": [
+      "Bir transferi ters çevirmek, her iki hesabı ve kaydedilmiş ücreti dengeler.",
+      "Önce bir banka ekstresi eşleştirmesini kaldırın; transfer için her iki hesabı da kontrol edin. Kapalı bir dönemde önce ekstreyi yeniden açın. Kayıt bir makbuzdan geldiyse, bunun yerine makbuzu açın ve iptal edin."
+    ]
+  },
+  "categories": {
+    "title": "İşlemleri kategorilere ayırma ve etiketleme",
+    "text": [
+      "Kategoriler paranın ne için kullanıldığını söyler. Etiketler ise kendi notlarınızı ekler."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Kategoriler ve etiketler</strong>’i açın. <strong>Kategori ekle</strong>’yi seçin, bir <strong>Ad</strong> ve bir <strong>Tür</strong> girin (<strong>Gider</strong>, <strong>Gelir</strong> ya da <strong>Transfer ücreti</strong>); ya da <strong>Etiket ekle</strong>’yi seçin.",
+      "Bir işlemi açın ve <strong>Kategoriler ve etiketler</strong> altında <strong>Kategorileri ve etiketleri düzenle</strong>’yi seçin.",
+      "Bir kategori seçin ve istediğiniz etiketleri ekleyin. Tutarı kategoriler arasında bölmek için <strong>Bölme ekle</strong>’yi seçin. Parçalar aynı işarete sahip olmalı ve işlemin para biriminde işlem tutarına eşit toplanmalıdır.",
+      "<strong>Sınıflandırmayı kaydet</strong>’i seçin. <strong>Sınıflandırma geçmişi</strong>, önceki değerleri ve adı biliniyorsa bunları kimin değiştirdiğini gösterir."
+    ],
+    "after": [
+      "Kendi hesaplarınız arasındaki transferlere etiket eklenebilir ama kategori verilemez.",
+      "Ayarlarda bir kategoriyi ya da etiketi <strong>Yeniden adlandır</strong>, <strong>Arşivle</strong> ya da <strong>Geri yükle</strong> olarak değiştirebilirsiniz. Arşivlenenler geçmiş işlemlerde kalır ama yeniden atanamaz. Eşleşen işlemleri görmek için bir ada seçin."
+    ]
+  },
+  "templates": {
+    "title": "Bir şablonla işlemi yeniden kullanın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>İşlemler</strong>’i açın, <strong>İşlem şablonları</strong>’nı, sonra <strong>Yeni şablon</strong>’u seçin.",
+      "<strong>İşlem türü</strong>nü seçin: <strong>Gelir</strong>, <strong>Gider</strong> ya da <strong>Transfer</strong>. Bir <strong>Ad</strong>, <strong>Hesap</strong> ve yeniden kullanmak istediğiniz varsayılanları girin. Transferin ayrıca bir <strong>Hedef hesap</strong>ı vardır.",
+      "Kaydedin. Şablon listelenir.",
+      "Açın ve <strong>Şablonu kullan</strong>’ı seçin. Bu değerlerle yeni bir kayıt açılır. Tarihi ve tutarları kontrol edin, sonra kaydedin."
+    ],
+    "after": [
+      "Bir şablonu değiştirmek için açın ve <strong>Şablonu düzenle</strong>’yi, listeden kaldırmak için <strong>Şablonu arşivle</strong>’yi seçin. Şimdiye kadar kaydedilmiş işlemler kalır."
+    ]
+  },
+  "schedules": {
+    "title": "Tekrarlanan bir kaydı planlayın",
+    "text": [
+      "Bir plan, bir kaydın ne zaman yapılacağını size hatırlatır. Siz onaylayana kadar hiçbir şey kaydedilmez."
+    ],
+    "steps": [
+      "<strong>Finans</strong> › <strong>İşlemler</strong>’i açın, <strong>Planlanmış kayıtlar</strong>’ı, sonra <strong>Yeni plan</strong>’ı seçin.",
+      "<strong>Planlanmış işlem türü</strong>nü (<strong>Kayıt</strong> ya da <strong>Transfer</strong>), <strong>Hesap</strong>’ı, <strong>Açıklama</strong>’yı ve <strong>Tutar</strong>’ı seçin. Bir kayıt için negatif tutar giden paradır.",
+      "İlk <strong>Tarih</strong>’i, <strong>Sıklık</strong>’ı (<strong>Gün</strong>, <strong>Hafta</strong>, <strong>Ay</strong> ya da <strong>Yıl</strong>) ve <strong>Her şuna tekrarla</strong>’yı ayarlayın.",
+      "<strong>Bitiş</strong> altında <strong>Bitiş tarihi yok</strong>, <strong>Bir bitiş tarihinde</strong> ya da <strong>Belirli sayıda tekrardan sonra</strong>’yı seçin.",
+      "<strong>Sonraki tekrarlar</strong>’ı kontrol edin ve kaydedin.",
+      "Bir kayıt zamanı geldiğinde planı açın ve <strong>Kaydı işle</strong>’yi seçin, sonra açıklamayı ve tutarı onaylayın. Ya da <strong>Kaydı atla</strong>’yı seçin."
+    ],
+    "after": [
+      "Aylık ve yıllık planlar için <strong>Gün yoksa</strong> seçeneği <strong>Ayın son gününü kullan</strong> ya da <strong>O ayı atla</strong> sunar. <strong>Saat dilimi</strong> UTC ile başlar; Europe/London gibi kendi diliminizi girin.",
+      "Yaklaşan tarihleri değiştirmek için <strong>Planı düzenle</strong>, <strong>Planı duraklat</strong>, <strong>Planı sürdür</strong> ya da <strong>Planı iptal et</strong>’i seçebilirsiniz. Devam ettirdiğinizde <strong>Kaçırılan tarihleri inceleme için tut</strong> ya da <strong>Önceki tarihleri atla</strong>’yı seçin. <strong>Tekrar geçmişi</strong>, her tarihte neler olduğunu gösterir."
+    ]
+  },
+  "receipts": {
+    "title": "Bir makbuzu saklayın ve gideri kaydedin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong>’ı açın ve <strong>Makbuz ekle</strong>’yi seçin.",
+      "<strong>Dosya seç</strong> ile <strong>Özgün dosya</strong>yı ekleyin: XML, PDF, JPEG ya da PNG, en fazla 10 MiB. Telefonda <strong>Makbuz fotoğrafı çek</strong>’i kullanabilirsiniz. Tarihin ve toplamın okunaklı olduğunu kontrol edin.",
+      "İsterseniz <strong>Makbuz bilgilerini oku</strong>’yu seçin; satıcıyı, tarihi, para birimini, toplamı ve basılı KDV’yi doldurur. Ekibinizin modelini kullanır, ücret doğurabilir ve XML için çalışmaz. Her değeri kontrol edin.",
+      "Makbuzda gösterilen <strong>Açıklama</strong>, <strong>Tarih</strong>, <strong>Para birimi</strong> ve <strong>Tutar</strong>’ı, varsa <strong>Kayıtlı tedarikçi</strong> ve diğer bilgilerle birlikte girin, sonra kaydedin. Dosya zaten saklanmışsa <strong>Saklanan makbuzu aç</strong>’ı seçin.",
+      "Kaydedilen makbuzu açın ve <strong>Gideri kaydet</strong>’i seçin. Makbuzun para biriminde bir <strong>Hesap</strong> ve bir <strong>Ödeme tarihi</strong> seçin. Gider kaydedilir ve makbuz <strong>Kaydedildi</strong> durumuna geçer."
+    ],
+    "after": [
+      "<strong>Kayıt bekleyen</strong>, <strong>Kaydedildi</strong>, <strong>İptal edildi</strong> ve <strong>Tüm kayıtlar</strong> sekmeleri listeyi süzer. Görüntülemek ya da indirmek için özgün dosyayı seçin. <strong>Makbuzu düzenle</strong>, henüz kaydedilmemiş bir makbuzu değiştirir.",
+      "Bir makbuzu geri almak için varsa banka eşleştirmesini kaldırın, makbuzu açın ve <strong>Makbuzu iptal et</strong>’i seçin. <strong>Gerekçe</strong> girin; bir gider kaydedildiyse <strong>Düzeltme tarihi</strong> de girin. Özgün kayıt <strong>Makbuz geçmişi</strong>’nde kalır. İptal etmek için ayrı bir izin gerekir.",
+      "Bir tedarikçi faturasına bağlı makbuz, faturadan yönetilir. Bkz. <financeSuppliers>Tedarikçiler ve faturalar</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Bir makbuzu kalemlere ayırın",
+    "steps": [
+      "Henüz kaydedilmemiş bir makbuzu açın ve <strong>Kalem satırları</strong>’na gidin.",
+      "<strong>Makbuz satırı ekle</strong> ya da <strong>Satırları düzenle</strong>’yi seçin.",
+      "Her satır için miktarı ve birim fiyatı girin; <strong>Makbuzdaki fiyat</strong>ın <strong>KDV hariç</strong> mi yoksa <strong>KDV dahil</strong> mi olduğunu seçin ve <strong>Vergi uygulaması</strong> ile <strong>Vergi oranı (%)</strong>’nı ayarlayın.",
+      "Kaydedin. Gideri kaydedebilmeniz ya da bağlayabilmeniz için satırların makbuz tutarına eşit toplanması gerekir."
+    ]
+  },
+  "suggest": {
+    "title": "Gider kategorisini seçin",
+    "steps": [
+      "Makbuzda <strong>Gider kategorisi</strong>’ne gidin.",
+      "Ekibinizin modeline sormak için <strong>Kategori öner</strong>’i seçin, sonra öneriyi özgün belgeyle karşılaştırıp kabul edin. Ya da <strong>Bir kategori seçin</strong>’i ve ardından <strong>Kategoriyi kaydet</strong>’i seçin."
+    ],
+    "after": [
+      "Kategori, gideri kaydettiğinizde ya da bağladığınızda ona uygulanır. Önce kategorileri <strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Kategoriler ve etiketler</strong> bölümünde ekleyin. Dosya okunamazsa ya da kullanılabilir bir model yoksa kategoriyi kendiniz seçin."
+    ]
+  },
+  "matching": {
+    "title": "Zaten kaydettiğiniz bir gidere makbuz bağlayın",
+    "steps": [
+      "Kaydedilmemiş bir makbuzu açın ve <strong>Mevcut bir gider bul</strong>’u seçin. Ya da <strong>İşlemler</strong> altında giden bir gideri açın ve <strong>Makbuz bul</strong>’u seçin.",
+      "Eşleşen kaydı seçin ve <strong>Makbuzu bağla</strong>’yı seçin. Tutar ve para birimi uyuşmalıdır; ikisi de bir tedarikçi belirtiyorsa aynı tedarikçi olmalıdır."
+    ],
+    "after": [
+      "Makbuz kalemleri toplanmalı ve kasa dönemi açık olmalıdır. Bağlamak hiçbir bakiyeyi ya da banka eşleştirmesini değiştirmez; özgün dosya makbuzda kalır.",
+      "Geri almak için makbuzu açın, <strong>Makbuzun bağlantısını kaldır</strong>’ı seçin ve bir <strong>Gerekçe</strong> verin. Kapalı bir dönem için önce <strong>Banka mutabakatı</strong> altında ekstreyi yeniden açın."
+    ]
+  },
+  "employee": {
+    "title": "Kendi makbuzunuzu teslim edin",
+    "text": [
+      "<strong>Maaşım ve giderlerim</strong>’a erişimi olan herkes muhasebeye makbuz gönderebilir."
+    ],
+    "steps": [
+      "<strong>Finans</strong> › <strong>Maaşım ve giderlerim</strong>’ı açın ve <strong>Makbuzlar</strong> altında <strong>Makbuz ekle</strong>’yi seçin.",
+      "Dosyayı ekleyin ve ayrıntıları doldurun. <strong>Kim ödedi?</strong> altında <strong>Ödemeyi ben yaptım</strong> ya da <strong>Şirket (kart ya da hesap)</strong> seçeneğini seçin.",
+      "<strong>Muhasebeye gönder</strong>’i seçin. Makbuz önce <strong>Muhasebeye gönderildi</strong>, sonra <strong>Kabul edildi</strong> ya da <strong>Size geri gönderildi</strong> olarak görünür.",
+      "Geri gönderilirse düzeltin ve yeniden <strong>Muhasebeye gönder</strong>’i seçin. <strong>Önceki gönderimler</strong>, önceki ayrıntıları ve gerekçeyi gösterir. Özgün dosya eklenmiş kalır."
+    ],
+    "after": [
+      "Finans makbuzunuzun kaydedildiğini doğrulayamazsa, yeniden göndermeden önce <strong>Denetle</strong>’yi seçin.",
+      "Bir muhasebeci <strong>Finans</strong> › <strong>Makbuzlar</strong> › <strong>İncelenecek makbuzlar</strong>’ı açar, sonra <strong>Makbuzu kabul et</strong> ya da <strong>Düzeltme için geri gönder</strong>’i seçer ve <strong>Neyin düzeltilmesi gerekiyor?</strong> alanını doldurur. Kabul edilen makbuz <strong>Makbuzlar</strong>’da görünür; <strong>Makbuzu aç</strong> onu açar.",
+      "Bordro için bkz. <financePayroll>Bordro</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Onaylanmamış bir kaydın gerçekleşip gerçekleşmediğini denetleyin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Ay sonu</strong>’nu açın ve <strong>Bir Finans işlemini sorgula</strong>’yı seçin.",
+      "<strong>İşlem anahtarı</strong>nı girin ya da onaylanmamış kayıtların listelenen anahtarlarından birini seçin.",
+      "<strong>Kayıtlarda ara</strong>’yı seçin. Finans, kaydın ne zaman yapıldığını <strong>Kaydı aç</strong> ile gösterir ya da işlemin kullanılamadığını söyler."
+    ],
+    "after": [
+      "Düğme yalnızca ekibinizin işlem kurtarma iznine sahipseniz görünür. Kaydı görüntülemek için de izne ihtiyacınız vardır."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Eşleşti",
+        "meaning": "Kayıt, bir banka ekstresindeki bir satıra bağlıdır."
+      },
+      {
+        "term": "Eşleşmedi",
+        "meaning": "Kayıt henüz bir banka ekstresi satırına bağlı değildir."
+      },
+      {
+        "term": "Kayıt bekleyen",
+        "meaning": "Dosyaya alınmış ama kaydedilmiş ya da bağlanmış bir gideri olmayan makbuz."
+      },
+      {
+        "term": "İptal edildi",
+        "meaning": "İptal edilmiş bir makbuz. Kayıtta kalır."
+      },
+      {
+        "term": "Vadesi gelen",
+        "meaning": "Kaydetmeniz ya da atlamanız beklenen planlı bir kayıt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir yönetici, makbuz ekleme ve düzenleme, gider kaydetme ve makbuz iptal etme için ayrı erişim verebilir.",
+      "Bir program ya da ajan kasa defterini değiştirmek isterse bir kişi onaylar: bkz. <financeAgents>Xero, ajanlar ve onaylar</financeAgents>.",
+      "Defterleri bankanızla kontrol etmek için bkz. <financeBank>Banka ve mutabakat</financeBank>."
+    ]
+  }
+}

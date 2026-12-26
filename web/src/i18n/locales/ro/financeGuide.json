@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Finance este locul unde o echipă își ține registrele: conturi, chitanțe, extrase bancare, facturi de la furnizori, facturi emise și salarizare. Fiecare echipă are propriile evidențe, iar nimic nu este partajat între echipe.",
+      "Finance înregistrează banii. Înregistrarea unei tranzacții sau a unei plăți nu mută niciun ban la banca dvs."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "text": [
+      "Selectați echipa dvs., apoi deschideți <strong>Finanțe</strong> din navigarea principală. Vedeți doar intrările de meniu la care aveți acces."
+    ],
+    "items": [
+      "<strong>Finanțe</strong> (prezentarea generală) și <strong>Salariul și cheltuielile mele</strong>.",
+      "<strong>Bani intrați și ieșiți</strong>: <strong>Chitanțe</strong>, <strong>Tranzacții</strong>, <strong>Conturi</strong>, <strong>Furnizori și facturi</strong> și <strong>Reconciliere bancară</strong>.",
+      "<strong>Vânzări</strong>: <strong>Facturi</strong>, <strong>Note de credit</strong>, <strong>Plăți primite</strong> și <strong>Clienți</strong>.",
+      "<strong>Oameni și salarii</strong> și <strong>Programează</strong>: salarizare, sfârșitul lunii, conformitate, rapoarte și registrul general.",
+      "<strong>Setările financiare</strong>: se găsesc și la <strong>Admin</strong> › <strong>Setările financiare</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Acceptați termenii Finance",
+    "text": [
+      "Fiecare persoană acceptă termenii o singură dată, înainte să folosească Finance, inclusiv <strong>Salariul și cheltuielile mele</strong>, <strong>Setările financiare</strong> și instrumentele Finance pe care le folosește un agent pentru dvs."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong>. Se deschide fereastra <strong>Termenii Finance și CFO și declinarea de răspundere legală</strong>.",
+      "Citiți termenii și derulați până jos. Cele patru declarații de sub ei devin disponibile.",
+      "Bifați toate cele patru declarații. <strong>Acceptați și continuați</strong> devine disponibil.",
+      "Alegeți <strong>Acceptați și continuați</strong>. Finance se deschide. Dacă alegeți <strong>Refuzați și ieșiți</strong>, reveniți la Canale."
+    ],
+    "after": [
+      "Cele patru declarații spun că Nessie este un instrument software și de IA și nu este o firmă autorizată, un consilier fiscal, un auditor sau o firmă de contabilitate; că dvs. și afacerea dvs. verificați cifrele și sunteți responsabili pentru depunerea și plata declarațiilor; că IA, calculele și datele de la terți pot fi greșite, așa că o persoană competentă trebuie să le verifice; și că acceptați limitarea răspunderii din Clauza 1.",
+      "Textele în engleză și cehă sunt cele oficiale. Când se publică o versiune nouă a termenilor, vi se cere să-i acceptați din nou."
+    ]
+  },
+  "access": {
+    "title": "Alegeți cine poate folosi registrele",
+    "text": [
+      "Faptul că sunteți proprietar sau administrator al echipei nu deschide singur evidențele Finance. Accesul la registrul de casă și cel la salarizare se acordă separat."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Acces</strong>.",
+      "Alegeți o persoană sub <strong>Membru al echipei</strong>.",
+      "Sub <strong>Rol în registrul de casă</strong>, alegeți <strong>Cititor al registrului de casă</strong> sau <strong>Contabil</strong>. Alegeți <strong>Niciun rol atribuit</strong> ca să scoateți rolul.",
+      "Alegeți <strong>Salvați rolul</strong>."
+    ],
+    "after": [
+      "Un <strong>Cititor al registrului de casă</strong> poate vedea registrul de casă. Un <strong>Contabil</strong> poate, în plus, înregistra tranzacții, edita chitanțe și reconcilia intrările bancare. Anularea unei chitanțe și deconectarea unei bănci necesită o permisiune separată, pe care rolul Contabil nu o include; un administrator al platformei o adaugă în Regulile de acces.",
+      "Formularul de roluri este arătat doar unui proprietar sau administrator al echipei căruia un administrator al platformei i-a permis să transmită aceste permisiuni. Nu vă puteți atribui singur un rol în registrul de casă, iar oaspeții nu sunt listați.",
+      "<strong>Roluri de salarizare</strong> se află pe același ecran: <strong>administrator al salarizării</strong>, <strong>aprobator al salarizării</strong>, <strong>Configurare salarizare</strong> și <strong>Contabil (doar citire)</strong>. Singurul proprietar sau administrator activ al unei echipe poate alege <strong>Dvs. înșivă</strong> pentru rolurile de administrator, aprobator și configurare. Vezi <financePayroll>Salarizare</financePayroll>.",
+      "Un administrator al platformei gestionează în Regulile de acces permisiunile pentru facturi, note de credit, ciorne, emitenți și decontări. Înregistrarea unei plăți și aplicarea ei la o factură necesită permisiuni pentru decontări."
+    ]
+  },
+  "overview": {
+    "title": "Citiți prezentarea generală Finance",
+    "text": [
+      "<strong>Finanțe</strong> › <strong>Finanțe</strong> arată ce așteaptă și ce dețineți. Are butoane pentru <strong>Adăugați chitanța</strong> și, dacă puteți crea facturi, <strong>Factură nouă</strong>."
+    ],
+    "items": [
+      "<strong>De făcut</strong> listează <strong>Chitanțe în așteptarea înregistrării</strong> și <strong>Linii bancare nepotrivite</strong>, fiecare cu un număr. Când nu așteaptă nimic, arată că chitanțele și liniile bancare sunt la zi.",
+      "<strong>Soldurile de casă</strong> arată soldurile până la data tipărită deasupra lor, cu un buton <strong>Rapoarte</strong>.",
+      "Dacă puteți vedea facturi, prezentarea generală rezumă și soldurile facturilor și <strong>Scadențele contractuale</strong>. Vezi <financeInvoicing>Facturare</financeInvoicing>."
+    ],
+    "after": [
+      "O echipă nouă vede în schimb primii pași: <strong>Adăugați contul din care plătiți</strong>, <strong>Înregistrați prima chitanță sau importați un extras bancar</strong> și <strong>Configurați facturarea când sunteți gata să facturați un client</strong>.",
+      "Fără acces la registre, puteți totuși depune chitanțe și vedea salariul propriu sub <strong>Salariul și cheltuielile mele</strong>. Finance este testat și cu un număr limitat de echipe, iar acolo unde nu este deschis pentru echipa dvs., prezentarea generală o spune."
+    ]
+  },
+  "entities": {
+    "title": "Configurați entitățile de afaceri",
+    "text": [
+      "O entitate de afaceri este o companie, un comerciant persoană fizică, un parteneriat sau un set personal de registre. Adăugați una pentru fiecare afacere pentru care echipa dvs. ține evidențe."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Entități de afaceri</strong>.",
+      "Alegeți <strong>Adăugați entitate de afaceri</strong>. Se deschide formularul.",
+      "Introduceți <strong>Numele entității</strong>, <strong>Țara</strong> (o țară din UE sau Regatul Unit), <strong>Tipul entității</strong> și <strong>Moneda</strong>. Moneda se completează din țară.",
+      "Adăugați datele de înregistrare și fiscale care se aplică. Bifați <strong>Setați ca entitate implicită</strong> dacă aceasta este afacerea principală.",
+      "Alegeți <strong>Salvați entitatea</strong>. Afacerea apare în listă."
+    ],
+    "after": [
+      "În listă puteți deschide <strong>Setările facturii</strong>, puteți deschide calendarul de conformitate al afacerii sau alege <strong>Setați ca implicit</strong> ori <strong>Arhivează</strong>. Nu există o modalitate de a edita o afacere salvată pe acest ecran. Prima afacere pe care o adăugați preia înregistrările ținute înainte de ea.",
+      "<strong>Conturile</strong>, <strong>Tranzacțiile</strong>, <strong>Chitanțele</strong>, furnizorii și reconcilierea bancară arată registrele afacerii implicite. Alegerea altei afaceri din prezentarea generală schimbă setările facturilor și vederile de facturi și conformitate, nu registrul de casă. <strong>Setați ca implicit</strong> schimbă ce registru de casă vede întreaga echipă."
+    ]
+  },
+  "phone": {
+    "title": "Folosiți Finance pe telefon",
+    "text": [
+      "Pe telefon, deschideți Finance din bara de file sau din Clients."
+    ],
+    "items": [
+      "Deschideți <strong>Filtre</strong> de lângă titlul unei liste ca să căutați sau să restrângeți rezultatele. Numărul de pe pictogramă arată câte filtre sunt active.",
+      "Când adăugați o chitanță pe un iPhone sau pe un telefon Android, <strong>Faceți o fotografie a chitanței</strong> folosește camera.",
+      "Afacerile dvs. sunt sub <strong>Entități de afaceri</strong> din prezentarea generală."
+    ]
+  },
+  "assistant": {
+    "title": "Primiți ajutor pe o pagină Finance",
+    "text": [
+      "Fiecare pagină Finance are un panou <strong>Ajutor</strong> care explică pagina. Îl puteți arăta sau ascunde. Acolo unde chatul asistentului este pornit, poate explica pașii și vă poate ajuta să găsiți o pagină. Nu poate citi numele, sumele sau fișierele afișate pe ecran."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Registrul de casă",
+        "meaning": "Conturile echipei dvs. și banii înregistrați intrați și ieșiți din ele."
+      },
+      {
+        "term": "Entitate de afaceri",
+        "meaning": "O singură afacere ale cărei registre le ține echipa dvs."
+      },
+      {
+        "term": "Afacere implicită",
+        "meaning": "Afacerea al cărei registru de casă îl vede echipa."
+      },
+      {
+        "term": "Reconciliați",
+        "meaning": "Verificați dacă extrasul băncii și evidențele dvs. sunt de acord."
+      },
+      {
+        "term": "Contabilizată",
+        "meaning": "Înregistrată în registre. O înregistrare contabilizată se corectează printr-o înregistrare opusă, nu se șterge."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Ghidurile Finance",
+    "items": [
+      "<financeCash>Registrul de casă</financeCash>: conturi, tranzacții și chitanțe.",
+      "<financeBank>Banca și reconcilierea</financeBank>: conexiuni bancare și extrase.",
+      "<financeSuppliers>Furnizori și facturi</financeSuppliers>: ce datorați.",
+      "<financeInvoicing>Facturare</financeInvoicing>: facturi, note de credit și plăți primite.",
+      "<financeLedger>Registrul general și rapoarte</financeLedger>: jurnale, extrase și sfârșitul lunii.",
+      "<financePayroll>Salarizare</financePayroll>: persoane, rulaje de salarizare și state de plată.",
+      "<financeCompliance>Conformitate</financeCompliance>: termene și registre.",
+      "<financeAgents>Xero, agenți și aprobări</financeAgents>: verificarea a ce cer agenții și programele conectate să facă."
+    ]
+  }
+}

@@ -6,12 +6,11 @@
       "<strong>Vraag het in het gesprek.</strong> Vertel een agent wat hij moet doen en wanneer — „elke maandag om 8:00, vat de tickets van vorige week samen” — en hij slaat de planning zelf op.",
       "Pagina van de agent → <strong>Triggers</strong>: wat deze agent wekt. Een eigenaar of beheerder van de organisatie ziet de teamtriggers ervan en zijn eigen privétriggers; ieder ander ziet de triggers die hij in zijn eigen gesprekken met de agent heeft ingesteld. Eenmalige planningen die al zijn uitgevoerd, staan onder <strong>Klaar</strong>. <strong>Vraag … om een nieuwe planning</strong> opent je gesprek met de agent, die zelf een planning kan instellen. Een eigenaar of beheerder van de organisatie krijgt ook <strong>Zelf een trigger toevoegen</strong>, dat het formulier opent voor elk type trigger.",
       "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Planningen en triggers</strong> — de triggers waartoe je toegang hebt, met filters op agent, project, type en status.",
-      "Open op je telefoon of tablet Workflows en tik op Importeren. Kies een .workflow.json-bestand, controleer de naam en tik nogmaals op Importeren. De workflow wordt geopend als concept.",
-      "Open op je telefoon of tablet een workflow in de ontwerper. Versleep een stap om die te verplaatsen. Tik op de uitgang van de eerste stap en kies de volgende stap in de lijst om ze te verbinden.",
+      "<workflows>Workflows</workflows> en <batchJobs>batchtaken</batchJobs> hebben eigen tabbladen naast de triggers onder <strong>Automatiseringen</strong>.",
       "Een ander gesprek met je <strong>Personal Assistant</strong> dan het hoofdgesprek → <strong>Triggers</strong>: de triggers die je hebt ingesteld en die daar posten. Alleen jij ziet ze.",
       "Wanneer het alleen jij en een agent zijn, open je een willekeurig gesprek, behalve het hoofdgesprek van de agent, en kies je <strong>Triggers</strong> om de triggers te zien die daar posten. Al het andere dat daar post, staat onder <strong>Plaatst hier ook</strong>.",
       "In een kanaal open je <strong>Details</strong> → <strong>Automatiseringen</strong> om te zien wat voor dat kanaal is ingesteld.",
-      "De kolominstellingen van een projectbord, een documentmap en de e-mailinstellingen van een postbus bieden de triggers die daarbij horen: ticketwijziging, documentwijziging en e-mail ontvangen."
+      "Een documentmap en de e-mailinstellingen van een mailbox bieden de triggers die daar horen: documentwijziging en e-mail ontvangen. Een projectbord biedt <strong>Instellen met Project Manager</strong> voor <tickets>werk aan tickets</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Planning</strong> — eenmalig op een vast tijdstip, of volgens een herhalend schema zoals <strong>Werkdagen 9:00</strong>, in de tijdzone die je kiest.",
       "<strong>Interval</strong> — elke zoveel minuten, vanaf een eerste run die je kiest, eventueel tot een tijdstip dat je instelt bij <strong>Stoppen na</strong>.",
       "<strong>Gebeurtenis</strong> — wanneer er iets gebeurt in Nessie, zoals een taak die van status verandert, een workflow die eindigt, een nieuwe reactie op de Facebook-pagina of het Instagram-account van het team, of ontvangers die een nieuwsbrief openen.",
-      "<strong>Webhook</strong> — wanneer een andere dienst Nessie aanroept met de eigen sleutel van deze trigger. Kies niet-vertrouwde invoer om gegevens te sorteren zonder de agent te starten. Verdachte invoer wacht op controle. Als je de categorie en referentie opslaat in DeepCRM, kunnen je automatiseringen starten.",
+      "<strong>Webhook</strong>: wanneer een andere dienst Nessie aanroept met de eigen sleutel van deze trigger. Voor gegevens van mensen of diensten die je niet vertrouwt, zie <untrusted>Onvertrouwde invoer sorteren</untrusted>.",
       "<strong>Ticketwijziging</strong> — wanneer iemand een ticket aan de agent toewijst of het in een kolom voor het starten van werk zet. Elk ticket krijgt zijn eigen werkthread. Het kaartje <strong>Werk gestart</strong> en het nieuws erover komen in een gesprek per project: dat van de eigenaar bij een privéagent, of dat van degene die het werk startte bij een gedeelde agent.",
       "<strong>Documentwijziging</strong> — nadat iemand een projectdocument heeft opgeslagen dat de agent volgt. Hij bekijkt de wijziging in een thread.",
       "<strong>E-mail ontvangen</strong> — wanneer post in een postbus binnenkomt: <strong>E-mail beoordelen</strong>, <strong>Antwoord voorbereiden</strong> of <strong>Automatisch antwoorden</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Updates van een agent per e-mail ontvangen",
     "steps": [
-      "Open op de pagina van een gedeelde agent <strong>Toegang</strong> en schakel <strong>E-mail mij wat hij verstuurt</strong> in. De schakelaar is beschikbaar voor agents die abonnees mogen e-mailen.",
+      "Open op de pagina van een gedeelde agent <strong>Geavanceerd</strong> → <strong>Toegang</strong> en zet <strong>E-mail mij wat hij verstuurt</strong> aan. De schakelaar is beschikbaar voor agents die abonnees mogen e-mailen.",
       "Wanneer de agent een update naar abonnees verstuurt, komt die van het eigen e-mailadres van de agent. Gebruikt de update materiaal dat niet alle abonnees kunnen lezen, dan vraagt de agent in het gesprek om controle voordat hij de update verstuurt.",
-      "Ga terug naar <strong>Toegang</strong> en schakel de optie uit om je updates te stoppen. Elke teamgenoot beheert de eigen inschrijving."
+      "Ga terug naar <strong>Geavanceerd</strong> → <strong>Toegang</strong> en zet de schakelaar uit om je updates te stoppen. Elke teamgenoot beheert zijn eigen abonnement."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Triggers op je Personal Assistant zijn alleen van jou. Ze posten in je eigen gesprek met die assistent, tenzij je hem vraagt werk of een bericht in te plannen voor een kanaal waarvan je lid bent.",
       "De pagina van een trigger linkt onder <strong>Bestemming</strong> naar het gesprek waarin hij post, tenzij dat het hoofdgesprek van de agent is of een gesprek dat je niet kunt openen. Staat dat gesprek onder <strong>Doorlopend</strong>, gebruik dan <strong>Updates naar een nieuw gesprek verplaatsen</strong> in het menu ervan; wil je één routine of een eenmalige herinnering verplaatsen, zeg het dan tegen de agent. Zie <conversations>werken met een agent</conversations>.",
       "Behalve je Personal Assistant nemen ingebouwde agents geen triggers aan via het formulier. Je kunt een ingebouwde agent in een gesprek nog steeds vragen werk in te plannen: vraag bijvoorbeeld Dashboard Designer een dashboard volgens schema bij te werken. Gebruik voor een webhook, een gebeurtenis of een ander soort trigger je Personal Assistant of een van je eigen agents.",
-      "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>. Voer de workflow uit in de editor om de voorbeelduitvoer van de stappen voor het geselecteerde team te vernieuwen. Open een batchtaak in het team waarin je deze hebt gemaakt. De workflowcatalogus telt de installaties die je in het geselecteerde team kunt zien.",
+      "Open een batchtaak in het team waarin je hem hebt aangemaakt. De lijst met workflows telt alleen de installaties die je in het gekozen team kunt zien.",
       "Wanneer een workflow een geblokkeerde stap bereikt, wacht hij. Een beheerder kan de uitvoering openen en de stap deblokkeren of overslaan. Na het annuleren van de uitvoering starten wachtende stappen niet meer.",
       "Als een gebeurtenis een workflow start met een agentstap die een persoon moet starten, mislukt de uitvoering. Open de uitvoering om de reden te bekijken. Start handmatig een nieuwe uitvoering met je eigen rechten.",
       "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
     ]
   },
-  "repository": "Kies eerst een projectkanaal. Als de installatie te lang duurt en wordt afgebroken, wacht dan 90 seconden en vraag de CTO opnieuw verbinding te maken voordat je de afzender herstelt of de geheime sleutel vervangt. Kies bij Triggers GitHub of Forgejo en start lokale apps op je Nessie Computer. Zodra de CTO reageert, antwoord je zelf op het startbericht met de repository, het pull request en het ticket. Sla voor Forgejo lokaal een toepassingstoken op met fj auth add-token. Gebruik een Nessie Computer met de repository-app en rechten om webhooks te beheren. Open de trigger en hervat deze na de ondertekende test. De test start geen werk. Vraag de CTO de verbinding te herstellen of de geheime sleutel te vervangen. Na activering controleert Nessie de repository en stuurt updates van reviews en controles naar de oorspronkelijke T3 Code-sessie. Regelmatige controles halen gemiste updates op. Bekijk de resultaten in de geschiedenis van de trigger. De trigger ontvangt gebeurtenissen van alle pull requests in de repository. De gekozen PR dient alleen ter verificatie. Verwijder na het wissen van de trigger de aangegeven webhook apart in de repository.",
   "sentry": {
     "title": "Sentry-issues omzetten in bugtickets",
     "steps": [
@@ -164,7 +162,7 @@
       "Kies het <strong>Nessie-project</strong>, het <strong>Bord</strong> en het <strong>Tickettype</strong> Bug. Voer onder <strong>Sentry-projecten naar epics sturen</strong> bij elk Sentry-project de slug in en kies de bijbehorende epic.",
       "Houd <strong>Nieuwe en opnieuw opgedoken issues</strong> aan om het verkeer te beperken. <strong>Elke foutgebeurtenis</strong> vereist Sentry Business of Enterprise en een abonnement op foutwebhooks.",
       "Maak in Sentry een interne integratie aan. Plak het clientgeheim in <strong>Sentry-clientgeheim</strong> en druk daarna op <strong>Trigger aanmaken</strong>. Kopieer de resulterende <strong>Webhook-URL</strong> naar Sentry en abonneer je op issue-webhooks.",
-      "Verbind in Nessie onder <strong>Apps</strong> een door het project gedeeld Sentry-integratietoken dat alleen mag lezen, en geef de agent zijn gecontroleerde leestools. Zet op het tabblad <strong>Toegang</strong> van de agent <strong>Ticket lezen</strong> en <strong>Ticket bijwerken</strong> aan. Gebruik een kanaal van het doelproject en zeg de agent dat hij de bestaande beschrijving moet bewaren wanneer hij bevindingen toevoegt."
+      "Koppel in Nessie onder <strong>Apps</strong> een alleen-lezen Sentry-integratietoken dat met het project wordt gedeeld, en geef de agent zijn beoordeelde leesfuncties. Zet onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent <strong>Ticket lezen</strong> en <strong>Ticket bijwerken</strong> aan. Gebruik een kanaal van het doelproject en vertel de agent dat hij de bestaande beschrijving moet behouden bij het toevoegen van bevindingen."
     ],
     "limits": "Elk Sentry-issue krijgt één ticket en een eerste analyse. Herhaalde gebeurtenissen werken de ontvangstbevestiging bij zonder een nieuwe modelrun; opnieuw opgedoken fouten krijgen per issue één vervolgbeurt per UTC-dag. Wijzigingen die mensen in het ticket aanbrengen, blijven staan. Veel verschillende issues kunnen toch veel analyses veroorzaken, gebruik daarom waar nodig de uitgavenlimieten van je agent en team.",
     "recovery": "Controleer de leveringsgeschiedenis van de trigger als een ticket niet verschijnt. Herstel de toegang of repareer de bestemming, dan kan de bewaarde levering opnieuw worden geprobeerd. Test vanuit Sentry; Nu uitvoeren is niet beschikbaar. Om het geheim te vervangen, plak je het nieuwe geheim en druk je op Clientgeheim opslaan. Het opgeslagen geheim wordt nooit opnieuw getoond."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Pauze na fouten",
     "text": "Een geplande trigger pauzeert na drie opeenvolgende fouten. Bekijk de fout bij Triggers en hervat na de oplossing."
+  },
+  "events": {
+    "title": "Kies de gebeurtenis",
+    "text": [
+      "Een gebeurtenistrigger wekt een agent wanneer er iets gebeurt. Kies die in het formulier voor je eigen of een gedeelde agent, onder <strong>Wat gebeurt er</strong>. Je Personal Assistant en <workflows>workflows</workflows> hebben kortere formulieren."
+    ],
+    "terms": [
+      {
+        "term": "E-mail ontvangen",
+        "meaning": "Er komt post binnen in een mailbox. Deze staat in de lijst zodra er een mailbox is die je kunt gebruiken."
+      },
+      {
+        "term": "Iemand reageert op een bericht",
+        "meaning": "Elke nieuwe openbare reactie op één Facebook-pagina of Instagram-account, in de eigen draad van dat bericht. Koppel het account onder <strong>Clients</strong> → <strong>Kanalen</strong>, kies het bij <strong>Kanaal</strong> en kies daarna <strong>Antwoorden voorstellen ter goedkeuring</strong> of <strong>Automatisch antwoorden</strong>."
+      },
+      {
+        "term": "Ontvangers openen, klikken of schrijven zich uit voor een nieuwsbrief",
+        "meaning": "Wat ontvangers hebben gedaan sinds de agent voor het laatst werd geïnformeerd, met een draad per campagne. De nieuwsbrieven die hij volgt, kies je onder <strong>Clients</strong> → <strong>Nieuwsbrief</strong>."
+      },
+      {
+        "term": "Nieuw GitHub-issue",
+        "meaning": "Kies het <strong>Project</strong> en de <strong>GitHub-bron</strong> en schrijf de <strong>Instructies</strong>. De repository moet onder <strong>Gekoppelde bronnen</strong> in de instellingen van het bord zijn gekoppeld met <strong>Lezen en schrijven</strong>, en de agent moet al in een openbaar kanaal van dat project zitten. Bestaande issues worden overgeslagen. Labels, reacties en sluiten worden teruggeschreven naar GitHub; prioriteit blijft in Nessie."
+      },
+      {
+        "term": "Technische triage voor Support",
+        "meaning": "De agent beoordeelt issues die Support aan een ticket koppelt, terwijl Support de klant antwoordt. Kies het <strong>Kanaal</strong>, het <strong>Project</strong> en het <strong>Bord</strong>."
+      },
+      {
+        "term": "Een andere gebeurtenis (geavanceerd)",
+        "meaning": "Schrijf de <strong>Instructies</strong>, open dan <strong>Geavanceerd</strong> en zet de <strong>Gebeurtenisnamen</strong> erin, één per regel. Het <strong>Gebeurtenisfilter (JSON)</strong> is optioneel."
+      }
+    ],
+    "after": [
+      "Deze gebeurtenissen gelden altijd voor het hele team en hebben geen <strong>Nu uitvoeren</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Wek een agent wanneer een document verandert",
+    "steps": [
+      "Open in <documents>Documenten</documents> het menu van een map, document of bestand en kies <strong>Laat een agent weten wanneer dit verandert…</strong>. Je kunt ook de pagina van de agent openen → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong> → <strong>Documentwijziging</strong>.",
+      "Kies het openbare projectkanaal en de <strong>Ruimte</strong>. Beperk het met <strong>Map</strong>, <strong>Pagina's</strong> (tot 50) of <strong>Labels</strong>.",
+      "Kies onder <strong>Wek de agent bij</strong> <strong>Documenten</strong>, <strong>Bestanden</strong> of beide.",
+      "Kies onder <strong>Wek hem bij</strong> <strong>Elke keer opslaan</strong> of <strong>Een publicatie</strong>. Zet <strong>Ook wekken bij opslaan door een andere agent</strong> aan als je die ook wilt.",
+      "Stel het <strong>Rustvenster (seconden)</strong> in. Dat is 180, tenzij je het wijzigt. Je kunt kiezen van 10 tot 3600. Alle opslagacties binnen dat venster wekken de agent één keer.",
+      "Schrijf de <strong>Instructies</strong> en maak de trigger aan."
+    ],
+    "items": [
+      "Het menu-item verschijnt in een ruimte die iedereen in het kanaal kan lezen, voor mensen die triggers mogen maken.",
+      "Spreadsheets wekken de agent nooit, en de eigen opslagacties van de agent ook niet.",
+      "De agent beoordeelt elk document in een eigen draad. Het document laat zien dat het ter beoordeling is verstuurd en later dat het is beoordeeld.",
+      "Als de agent de toegang verliest, of de ruimte kleiner wordt dan het kanaal, stopt de trigger. Los de toegang op en kies <strong>Hervatten</strong>. Er is geen <strong>Nu uitvoeren</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Begin werk vanuit een ticket",
+    "steps": [
+      "Kies op het bord <strong>Configureren</strong> → <strong>Bordinstellingen…</strong> → <strong>Algemeen</strong> → <strong>Instellen met Project Manager</strong>. Wil je het formulier zelf invullen, open dan de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong> → <strong>Ticketwijziging</strong>.",
+      "Kies het <strong>Bord</strong> en, als je wilt, de <strong>Tickettypen</strong>.",
+      "Zet <strong>Start wanneer een ticket aan deze agent is toegewezen</strong> aan, vink kolommen aan onder <strong>Start werk wanneer een ticket in</strong> de kolom komt, of beide.",
+      "Kies onder <strong>Werk eindigt wanneer een ticket in</strong> de kolommen die het werk afronden.",
+      "Schrijf de <strong>Workflowinstructies</strong> en maak de trigger aan."
+    ],
+    "items": [
+      "Alleen iemand die het bord mag bewerken, start werk door een ticket te verplaatsen. Een verplaatsing door een agent, een API-token of een gekoppeld bord start niets.",
+      "<strong>Wijs het ticket aan de agent toe wanneer het werk start</strong> neemt een ticket over dat niemand heeft.",
+      "Wil je alleen met de hand starten, kies dan <strong>Alleen wanneer ik Nu uitvoeren bevestig</strong>. Open daarna het ticket, kies <strong>Nu uitvoeren</strong> naast de regel en bevestig met <strong>Dit ticket starten</strong>.",
+      "Voor een privé-agent kies je een <strong>Werkproject</strong>. Het werk start pas wanneer iemand de agent aan een ticket toewijst.",
+      "Een kolom die een regel gebruikt, toont het label <strong>Agentworkflow</strong>. Zie <boards>een workflow instellen met Project Manager</boards>.",
+      "De agent heeft ticketgereedschap nodig om aan het ticket te werken, en dat staat uit tot je het toekent. Open zijn <strong>Geavanceerd</strong> → <strong>Toegang</strong> en controleer of <strong>Ticket lezen</strong>, <strong>Reageren op ticket</strong> en <strong>Ticket verplaatsen</strong> aan staan.",
+      "De agent kan ook documenten in het project opslaan en de controles en checkliststappen van het ticket afvinken. Een document dat hij heeft opgeslagen, vind je meteen op de woorden erin. Zoeken op betekenis vindt het nadat iemand het de volgende keer opslaat."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Geef ticketwerk een computer",
+    "text": [
+      "Ticketwerk dat code of een terminal nodig heeft, draait op een <computers>Nessie Computer</computers>. De agent moet aan een privécomputer worden toegevoegd."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Computers</strong> en open de computer.",
+      "Voeg op het tabblad <strong>Agents</strong> de agent toe."
+    ],
+    "after": [
+      "Als je de agent verwijdert, stopt hij met nieuwe opdrachten en sluiten zijn ticketsessies op die computer. Is de computer offline, dan sluiten ze zodra de computer weer verbinding maakt. Er is geen limiet op uren of kosten die het werk stopt."
+    ]
+  },
+  "workflowStart": {
+    "title": "Start een workflow vanuit een trigger",
+    "steps": [
+      "Open de <workflows>workflow</workflows> en daarna de installatie ervan.",
+      "Kies onder <strong>Triggers</strong> de optie <strong>Trigger toevoegen</strong>. Je kunt ook elders een nieuwe trigger maken en <strong>Doeltype</strong> op <strong>Workflow</strong> zetten.",
+      "Kies <strong>Planning</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Gebeurtenis</strong> of <strong>Handmatig</strong> en vul het in."
+    ],
+    "after": [
+      "Een workflowtrigger geldt voor het hele team. Een automatisch gestarte run kan geen agentstap uitvoeren die een persoon nodig heeft: start die workflow zelf."
+    ]
+  },
+  "untrusted": {
+    "title": "Sorteer niet-vertrouwde invoer",
+    "text": [
+      "Gebruik dit voor een webhook die tekst van onbekenden ontvangt, zoals een openbaar formulier. Jev controleert en sorteert elke binnenkomende melding zonder de agent te starten, links te openen of je bestanden te lezen."
+    ],
+    "steps": [
+      "Open de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong> en kies <strong>Webhook</strong>.",
+      "Kies onder <strong>Webhookbron</strong> de optie <strong>Niet-vertrouwde invoer</strong>.",
+      "Vul 2 tot 8 categorieën in, gescheiden door komma's.",
+      "Wil je een registratie van duidelijke invoer bewaren, vink dan <strong>Maak een DeepCRM-record voor duidelijke invoer</strong> aan en vul <strong>Objectslug</strong>, <strong>Slug van titelveld</strong> en <strong>Slug van categorieveld</strong> in. Je CRM-automatiseringen kunnen dan draaien.",
+      "Maak de trigger aan en geef het adres aan de afzender. Lees wat er binnenkomt in de meldingsgeschiedenis van de trigger."
+    ],
+    "terms": [
+      {
+        "term": "Gesorteerd",
+        "meaning": "De invoer was duidelijk en heeft een categorie."
+      },
+      {
+        "term": "Mogelijke manipulatie en Controle nodig",
+        "meaning": "Dit blijft in de meldingsgeschiedenis staan zodat jij het kunt bekijken."
+      },
+      {
+        "term": "Oorspronkelijke invoer bekijken · 7 dagen bewaard",
+        "meaning": "Opent wat er is verstuurd. Daarna is het origineel niet meer beschikbaar."
+      }
+    ],
+    "after": [
+      "De trigger is altijd privé en start nooit een run. De categorieën en de CRM-velden liggen vast zodra hij is aangemaakt.",
+      "Hij accepteert JSON tot 16 KiB en 30 nieuwe meldingen per minuut. Identieke meldingen worden één keer geteld."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Stuur GitHub- of Forgejo-beoordelingen terug naar een codeersessie",
+    "text": [
+      "Deze trigger stuurt updates over beoordeling en CI van een pull request terug naar de T3 Code-sessie die eraan werkt."
+    ],
+    "steps": [
+      "Controleer dat de Nessie Computer van jou is, dat je toegang hebt tot het project en dat je eigenaar of beheerder van de organisatie bent. De agent heeft de Project operator-toestemming en toegang tot de computer nodig, en moet in het kanaal zitten.",
+      "Meld je op die computer vanaf de opdrachtregel aan bij GitHub of Forgejo, met een account dat de webhooks van de repository mag beheren. Voor Forgejo sla je een applicatietoken op.",
+      "Open de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong>, kies <strong>Webhook</strong> en daarna <strong>GitHub / Forgejo</strong> onder <strong>Webhookbron</strong>.",
+      "Kies een projectkanaal en start <strong>Lokale apps</strong> op je Nessie Computer.",
+      "Wanneer de CTO reageert, antwoord je zelf op het startbericht met de repository, de pull request en het ticket.",
+      "Wacht tot de ondertekende test is gecontroleerd, open dan de trigger en kies <strong>Hervatten</strong>. De test start geen werk."
+    ],
+    "items": [
+      "Als de installatie een time-out geeft, wacht dan 90 seconden en vraag de CTO om opnieuw te verbinden voordat je de afzender herstelt of het geheim vervangt.",
+      "De trigger ontvangt gebeurtenissen voor elke pull request in de repository. Die je hebt opgegeven, wordt gebruikt om de verbinding te controleren.",
+      "Nessie controleert de repository ook regelmatig, om updates terug te halen die het heeft gemist.",
+      "De meldingsgeschiedenis van de trigger laat zien wat er is binnengekomen en of de computer het kon verifiëren.",
+      "Nadat je de trigger hebt verwijderd, verwijder je zelf de webhook die erin staat uit de repository."
+    ]
+  },
+  "takeOver": {
+    "title": "Een trigger opnieuw autoriseren of overnemen",
+    "steps": [
+      "Open een trigger met de markering <strong>Opnieuw autoriseren nodig</strong> en lees waarom hij is gestopt.",
+      "Los de oorzaak op en kies daarna <strong>Opnieuw autoriseren</strong>.",
+      "Heeft iemand anders een trigger voor het hele team geautoriseerd, dan zegt Nessie dat. Kies <strong>Overnemen en opnieuw autoriseren</strong> om hem opnieuw te starten met de toegang van de agent. Voor een Sentry-webhook gebruikt overnemen jouw toegang tot het doelproject."
+    ],
+    "after": [
+      "Alleen een eigenaar of beheerder van de organisatie kan dit doen, in het team waarin de trigger is ingesteld."
+    ]
   }
 }

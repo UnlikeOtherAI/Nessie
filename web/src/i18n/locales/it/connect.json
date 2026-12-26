@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Accedi con il tuo solito account Nessie, scegli un team e controlla le autorizzazioni che concedi a ChatGPT. In quel team puoi chiedergli di trovare un progetto, aggiornare un ticket, elencare e leggere i documenti, creare o modificare una bozza di documento, modificare un foglio di calcolo, cercare la scheda di un cliente, leggere i messaggi in arrivo dai clienti o preparare la bozza di una newsletter. Puoi anche preparare un messaggio di follow-up nella posta in uscita o cercare un canale o un numero di telefono già in uso nel team.",
     "dev": "Se concedi a ChatGPT l’accesso in lettura a Dev, puoi verificare lo stato di una sessione di programmazione o chiedere «Quale macchina sta lavorando su quale ticket?». Per avviare o modificare una sessione, apri Nessie.",
-    "limits": "L’app per ChatGPT non può inviare messaggi di primo contatto, acquistare numeri di telefono, effettuare pagamenti o avviare sessioni di programmazione o agenti. Per collegarla direttamente, aggiungi un nuovo server personalizzato in ChatGPT.",
+    "limits": "I passaggi qui sotto usano l’indirizzo dell’app Nessie per ChatGPT, che termina con <code>/mcp/chatgpt</code> e offre un insieme più ridotto di strumenti: non può inviare campagne, acquistare numeri di telefono, effettuare pagamenti né avviare sessioni di codifica o agenti. L’indirizzo generale sotto <address>L’indirizzo</address> è un altro, per i connettori personalizzati, con tutte le sezioni di strumenti. Per collegare tu stesso l’app ChatGPT, aggiungi un nuovo server personalizzato in ChatGPT.",
     "steps": [
       "Apri <plugins>Plugin di ChatGPT</plugins>, seleziona il pulsante più, poi <strong>Aggiungi server MCP personalizzato</strong>.",
       "Chiamalo <strong>Nessie</strong>, e in <strong>Connessione</strong> inserisci <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Cosa decidi quando ti colleghi",
     "intro": "Nel browser, scegli il team in base al nome dell’organizzazione e all’immagine o alle iniziali del team. In <strong>Connect a program</strong>, controlla l'account, il team e l'indirizzo di ritorno. Continua solo se hai appena iniziato la connessione in quella app.",
     "items": [
-      "<strong>Cosa può fare.</strong> Tutti i permessi richiesti sono selezionati. Deseleziona la casella per sceglierli singolarmente, oppure selezionali tutti e rimuovi quelli che non vuoi concedere. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuno.",
+      "<strong>Cosa può fare.</strong> Se l’app non chiede permessi di approvazione, è spuntata <strong>Tutti i permessi richiesti</strong>. Deselezionala per scegliere i permessi uno per uno, partendo da un elenco vuoto. Se l’app chiede anche permessi di approvazione, quella casella non viene mostrata: ogni permesso è elencato, con quelli di approvazione non spuntati e gli altri spuntati. <strong>Seleziona tutti</strong> e <strong>Rimuovi tutti</strong> cambiano ogni permesso tranne quelli di approvazione. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuna richiesta.",
       "<strong>Quali team.</strong> Per le connessioni che offrono una scelta, inizia con il tuo team attuale o seleziona <strong>All my teams</strong>. Questo include i team a cui ti unisci in seguito. L'app funziona in un team alla volta e le regole di ogni team si applicano."
     ],
     "lifetime": "Un collegamento dura finché non lo revochi, o finché l’app non lo usa per 90 giorni. Ogni volta che l’app lo usa, i 90 giorni ricominciano da capo."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Cosa può fare",
     "items": [
-      "<strong>Ticket:</strong> trovare progetti e bacheche, creare, modificare e spostare ticket, commentare, allegare file, collegare documenti che puoi leggere e gestire etichette, tipi di ticket e liste di controllo.",
+      "<strong>Progetti e ticket:</strong> trova progetti e bacheche, crea, modifica e sposta ticket, commenta, allega file, collega documenti che puoi leggere, e gestisci etichette, tipi di ticket e checklist.",
       "<strong>Documenti:</strong> leggere i tuoi spazi di conoscenza, redigere e modificare documenti e spreadsheet, e chiederti di pubblicarne uno.",
-      "<strong>Clienti:</strong> leggi conversazioni e contatti dei clienti consentiti, gestisci conversazioni e liste, e prepara newsletter o outreach. Le risposte dei clienti e l'invio di outreach richiedono <strong>Message customers</strong>. L'invio di newsletter resta con una persona.",
-      "<strong>Agenti:</strong> leggi gli agenti che puoi vedere e come è configurato ciascuno. Con <strong>Creare e modificare agenti</strong>, puoi anche creare agenti e cambiare quelli che puoi modificare."
+      "<strong>Tabelle:</strong> leggi e modifica le tabelle del tuo team e importa o esporta file CSV o Excel, dove i database del team sono attivi.",
+      "<strong>Posta:</strong> cerca e leggi le caselle che spunti, e organizza, prepara bozze o invia solo dove lo consenti anche tu.",
+      "<strong>Canali:</strong> leggi e cerca i messaggi non letti, i thread e i messaggi diretti, segnali come letti e scrivi messaggi a tuo nome.",
+      "<strong>Calendario:</strong> vedi quando le persone sono libere nella misura in cui lo condividono, cambi i tuoi orari e le tue assenze, e programmi riunioni ed eventi dei calendari di Nessie.",
+      "<strong>Clienti:</strong> leggi e gestisci le conversazioni, i contatti, gli elenchi e i canali consentiti e, con <strong>Scrivere ai clienti</strong>, invia risposte, campagne e newsletter, incluse le bozze preparate nella Outbox. Un’email da una casella privata, o con un documento non ancora condiviso, la devi inviare tu.",
+      "<strong>Finanza:</strong> leggi i registri e i report che consentono i tuoi permessi di Finanza e prepara registrazioni e bozze di fatture, mentre gli estratti conto li importa una persona e le operazioni finanziarie le approva sempre una persona.",
+      "<strong>Approvazioni:</strong> vedi le richieste in attesa per te e, se lo consenti, le approvi o le rifiuti per tuo conto.",
+      "<strong>Agenti:</strong> leggi gli agenti che puoi vedere e la configurazione di ciascuno e, con <strong>Creare e modificare agenti</strong>, crei anche agenti e modifichi quelli che puoi cambiare.",
+      "<strong>Sessioni di codifica:</strong> leggi le conversazioni di codifica sui computer collegati e, se lo consenti, avvii e controlli il lavoro di codifica.",
+      "<strong>Sito web:</strong> usa le pagine del sito registrato del tuo team in un browser ospitato."
     ],
     "phoneVerification": "Per verificare il tuo numero di telefono, apri il link che ti dà l’app e inserisci il codice ricevuto via SMS in Nessie.",
-    "start": "Inizia una conversazione con qualcosa come «elenca i miei progetti Nessie»."
+    "start": "Inizia una conversazione con qualcosa come «elenca i miei progetti Nessie».",
+    "sections": "Ciò a cui un’app può accedere dipende anche dal tuo accesso e dalle parti di Nessie che hai nel team. <sections>Domini e sezioni degli strumenti</sections> elenca ogni sezione e il permesso che richiede."
   },
   "tools": {
     "heading": "Come un’app trova gli strumenti",

@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Tööriista andmine agendile",
-      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui instants paigaldatakse, proovib Nessie seda ja projitseerib iga tööriista, mida ta kuulutab, tööriistaregistrisse; seda näitab admin aadressil <code>/admin/advanced/tools</code> — sisseehitatud tööriistad, MCP tööriistad, paketi tööriistad ja arvuti tööriistad ühes loendis, igaühel oma allika ja olekuga.",
+      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui instants paigaldatakse, proovib Nessie seda ja lisab iga tema reklaamitud tööriista tööriistade registrisse. Omanikud ja administraatorid näevad seda jaotises <strong>Admin</strong>, <strong>Täpsemalt</strong>, <strong>Tööriistade register</strong>: sisseehitatud tööriistad, MCP-tööriistad, paketi tööriistad ja arvutitööriistad ühes loendis, igaühel allikas ja olek.",
       "status": "Projitseeritud tööriistal on üks kolmest olekust: <code>active</code>, <code>pending_review</code> või <code>disabled</code>. Jagatud ulatuse paigaldusest tulevad tööriistad saabuvad olekus <code>pending_review</code> ja need tuleb sellel lehel heaks kiita enne, kui agent neid näeb; sinu enda <code>user</code>-ulatuse paigaldusest tulevad tööriistad on kohe aktiivsed, sest ainus inimene, keda need puudutavad, oled sina. Ülevaatus on korduv, mitte ühekordne tseremoonia: kui hilisem proovimine leiab, et tööriista kirjeldus või skeem on kõrvale kaldunud, läheb ta tagasi olekusse <code>pending_review</code> ja seda ei pakuta enne, kui keegi muutust vaatab.",
       "whoMayCall": "Mis agendid siis aktiivset tööriista kutsuda tohivad, otsustatakse kahel viisil:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Muidu on tööriist vaikimisi sisse lülitatud selle ulatuse agentidele, kes on ulatuses, ja üksikud agendid lülitatakse tööriista üksikasjapaneelil välja."
       ],
       "grants": "Luba nimetab täpselt ühe põhimõtteliselt isiku — rolli või agendi, mitte mõlemat — ning keeld võidab lubamist. <code>user</code>-ulatuse ühenduse puhul küsimust ei teki: iga agent, millega see inimene räägib, saab seda kasutada, ja ainult selgesõnaline väljalülitamine seda ära võtab.",
-      "wrongPlace": "Üks asi, mida on lihtne valesti kohast otsida: admini <code>/settings/accounts</code> on <em>ühendatud kontod</em> — Slack, postkastid, mudelitellimused ja OAuthi lingid Linearile, Jirale, GitHubile ja Trellole, mis toetavad väliseid tahvleid. MCP konnektorid asuvad aadressil <code>/admin/apps</code> ja nende toodetud tööriistad aadressil <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Ühendusi on kerge valesti otsida. <strong>Ühendatud kontod</strong> sinu seadetes sisaldab Slacki, postkaste, mudelitellimusi ning sisselogimisi Linearisse, Jirasse, GitHubi ja Trellosse, mis toetavad välised tahvleid. MCP-ühendused asuvad jaotises <strong>Apps</strong> ja nende loodud tööriistad jaotises <strong>Tööriistade register</strong>."
     },
     "approvals": {
       "heading": "Kinnitusväravad tööriistakutsetel",
@@ -79,9 +79,8 @@
       "intro": "On kaks erinevat väravat ja neid seadistatakse erinevalt.",
       "items": [
         "<strong>Struktuurilised väravad</strong> on teatud sisseehitatud tööriistade omadus ega ole seadistatavad. Kirjade saatmine agendi enda postkastist või ühendatud postkastist, Gmaili mustandi saatmine, postkonto lahtiühendamine, kalendrisündmuse loomine, muutmine või tühistamine ning brauseritoiming, mis kirjutaks saidile, millesse brauser pole sisse logitud, on kõik nii väravatatud. Neile antakse 24-tunnine aken vastamiseks, mitte tavalised 30 minutit.",
-        "<strong>Poliitikaväravad</strong> tulevad poliitikareeglitest paarile <code>tool</code>/<code>invoke</code>. Reegel, mis lubab kutset, võib kanda <code>requiresApproval</code> ja ilma kontrollitud kinnituseta tagastab hindamine <code>APPROVAL_REQUIRED</code> selle asemel, et käivituda. Reeglid hinnatakse esmalt keelavate reeglite järgi ja järjestatakse ulatuse järgi."
-      ],
-      "gap": "Millist administreerimisekraani kirjutab tööriista jaoks <code>requiresApproval</code> poliitikareegli — andmemudel ja jõustamine on mõlemad olemas, kuid me ei ole suutnud kinnitada ekraani, mis sellise reegli kirjutab."
+        "<strong>Poliitikaväravad</strong> tulevad paari <code>tool</code>/<code>invoke</code> poliitikareeglitest. Reegel, mis väljakutse lubab, võib sisaldada <code>requiresApproval</code>, ja ilma kinnitatud heakskiiduta tagastab hindamine <code>APPROVAL_REQUIRED</code>, selle asemel et käivitada. Reegleid hinnatakse esmalt keelust ja järjestatakse ulatuse järgi. Nessie ükski ekraan seda seadet ei kirjuta: platformi operaator lisab sellise reegli API kaudu."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud.",
       "audience": "Rakenduse ühendamisel vali, kes saab kontot kasutada. Kohandatud valikuga saad lisada inimesi, projekte või kõik projektid. Hiljem saad juurdepääsu muuta rakenduse kontode vahekaardil.",
       "accounts": "Iga rakendus võib hoida nii palju ühendatud kontosid, kui vajad, isegi sama sihtrühma piires. Sisesta ühendamisel valikuline konto silt — näiteks Test või Toodang — või muuda seda hiljem valikuga Muuda sihtrühma. Teenuste Odoo, Google Analytics, Stripe ja Fermentea puhul on igal kontol jaotises <strong>Accounts</strong> ka lüliti <strong>Basic tools</strong> ja <strong>Full toolset</strong> vahel: Basic annab agentidele igapäevased tööriistad ja Full lisab kõik toimingud, mida teenus dokumenteerib.",
-      "required": "Iga liige ühendab iga kohustusliku rakendusega oma konto. Tiimi haldur saab muuta rakenduse tiimile kohustuslikuks, organisatsiooni haldur ka organisatsioonile või projektile. Pärast sisselogimist või lehe värskendamist vali iga kohustusliku rakenduse kõrval „Ühenda“. Väiksema prioriteedinumbriga rakendused kuvatakse eespool."
+      "required": "Iga liige ühendab iga nõutava rakenduse jaoks isikliku konto. Meeskonna administraatorid saavad nõuda rakendust meeskonnale. Organisatsiooni administraatorid saavad seda nõuda ka organisatsioonile või projektile. Sisselogimisel või pärast värskendamist vali iga nõutava rakenduse kõrval Ühenda. Madalama prioriteedinumbriga read tulevad esimesena. Vaata, mida iga inimene ühendab ja kuhu, jaotisest <connections>Ühendused</connections>."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
       "purpose": "Ühendage oma Google’i konto, et agendid, kellega räägite, saaksid töötada teie Gmaili, Google Calendari, Meeti, kontaktide, Drive’i, Docsi, Sheetsi ja Slidesiga. Iga loa valite ise ning agendid kasutavad teie kontot ainult teie enda vestlustes.",
       "where": "Valige seadetes <strong>Google</strong>. Ka jaotises <strong>Apps</strong> viivad sinna Gmail, Google Drive, Google Docs, Google Sheets ja Google Slides: valige <strong>Connect</strong> ja seejärel <strong>Manage Google services</strong>.",
-      "before": "Kasutage oma Google’i kontot. Google Workspace’i organisatsioonis otsustab administraator, milliseid lube võib anda.",
-      "steps": [
-        "Lülitage jaotises <strong>Permissions</strong> sisse, mida agendid tohivad teha, näiteks <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> või <strong>Add and change rows in your Google Sheets</strong>.",
-        "Valige <strong>Grant selected permissions</strong> või kogu loendi jaoks <strong>Grant all permissions</strong>.",
-        "Kinnitage load Google’i nõusolekukuval. Naasete Nessiesse, kus teie konto on loendis.",
-        "Hiljem loa lisamiseks avage konto ja valige selle kõrval <strong>Grant</strong>. Loa peatamiseks ühendust katkestamata valige <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agendid tegutsevad teie nimel ja näevad ainult seda, mida teie Google’i konto avada saab. Enne kui agent loob Google’i dokumendi, lisab sellele teksti või muudab Google’i tabelit, näitab Nessie teile täpset teksti või iga lahtrit ja ootab teie heakskiitu. Agendid ei muuda, teisalda, jaga ega kustuta Drive’is faile. Kui agent vajab luba, mida te pole andnud, paneb ta teie vestlusse isikliku assistendiga nupu teie Google’i seadetesse. Luba märkega <strong>Not available yet</strong> pole teie Nessie paigalduses veel sisse lülitatud; selle haldaja saab selle lubada."
+      "more": "Iga õiguse annad ise ja Nessie küsib luba, enne kui agent kirjutab Google'i dokumenti või tabelisse. Agendid ei muuda, ei teisalda, ei jaga ega kustuta faile Drive'is. Sammud, õigused ja tegevused, kui mõni õigus puudub, leiad jaotisest <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Kaks viisi ühendada",
-      "browser": "Rakendus, mis saab brauseri avada — ChatGPT, Claude, Claude Code, Codex — kasutab MCP autoriseerimisprofiili: OAuth 2.1 koos PKCE-ga (S256), dünaamilist kliendi registreerimist aadressil <code>POST /mcp/oauth/register</code>, värskendustokeneid ja ressursi näitajaid. Rakendus suunab inimese aadressile <code>/settings/security</code>, nad valivad, mida see tohib teha ja milliste nende meeskondadeni see ulatub, ning brauser läheb koodiga tagasi rakendusse. Selle juurdepääsutoken kehtib tund aega, iga värskendustoken töötab ainult üks kord; ühendus kehtib, kuni see tühistatakse või on 90 päeva kasutamata.",
+      "browser": "Rakendus, mis saab avada brauseri (ChatGPT, Claude, Claude Code, Codex), kasutab MCP autoriseerimisprofiili: OAuth 2.1 koos PKCE-ga (S256), dünaamiline kliendi registreerimine aadressil <code>POST /mcp/oauth/register</code>, värskendustokenid ja ressursi näitajad. Rakendus saadab inimese oma <strong>Turvalisus</strong>-seadetesse, nad valivad, mida see tohib teha ja milliste nende meeskondadeni see ulatub, ning brauser viib nad koodiga tagasi rakendusse. Selle juurdepääsutoken kehtib tund aega ja iga värskendustoken töötab ainult üks kord; ühendus kehtib, kuni see tühistatakse või kui seda pole 90 päeva kasutatud.",
       "device": "Käsurea agent ei kontrolli brauserit ega saa pidada tagasikutsumise URL-i, seega ühendab ta end selle asemel seadme autoriseerimise loaga (RFC 8628).",
       "steps": [
         "Agent kutsub <code>POST /mcp/auth/device</code> koos <code>clientName</code> ja soovitud <code>scopes</code>-iga. Ta saab tagasi <code>device_code</code>, lühikese <code>user_code</code>, <code>verification_uri</code> ja <code>verification_uri_complete</code>, kus kood on juba päringus, ning küsitluse <code>interval</code> ja <code>expires_in</code>. Ta prindib URI.",
-        "Inimene avab selle URI-i sisse logituna aadressil <code>/settings/security</code>. Nad näevad, milline agent küsib, kelle konto nime all see töötaks, kuni millal, ja täpselt, mida see suudaks teha — ja valivad <strong>Luba</strong> või <strong>Ära luba</strong>.",
+        "Inimene avab selle URI-aadressi sisse logituna oma <strong>Turvalisus</strong>-seadetes. Nad näevad, milline agent küsib, kelle konto nimel see tegutseks, kui kauaks ja täpselt, mida see suudaks teha, ning valivad <strong>Luba</strong> või <strong>Ära luba</strong>.",
         "Agent küsitleb <code>POST /mcp/auth/token</code> koos <code>deviceCode</code>-iga, arvestades <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code>. Edukalt saab ta <code>{ access_token, token_type, scope, expires_at }</code>. Agent, kes alustas valikuga <code>\"refresh\": true</code>, saab ka <code>refresh_token</code> ja <code>expires_in</code>, värskendab samal marsruudil ning säilitab ühenduse, kuni seda kasutatakse."
       ],
-      "humanStep": "Alguses on valitud kõik küsitud õigused. Ükshaaval valimiseks eemaldage märge või valige kõik ja eemaldage õigused, mida te anda ei soovi. Ükshaaval valides pole alguses ükski õigus märgitud. Igal juhul on inimese samm, sest volitus pärib inimese õigused, seega peab inimene valima, et neid laenata. Siin ei teki juurdepääsu nullist. Ühendamise saab organisatsiooni jaoks terviklikult välja lülitada aadressil <code>/admin/security?tab=programs</code>, ja seda vastust kontrollitakse siis, kui keegi ühendust lubab, mitte siis, kui agent selle alustab."
+      "humanStep": "Kui rakendus kinnitusõigusi ei küsi, on linnuke <strong>Kõik nõutud õigused</strong> juures. Eemalda linnuke, et valida õigused ükshaaval, alustades tühjast loendist. Kui rakendus küsib ka kinnitusõigusi, seda valikut ei näidata: iga õigus on loetletud, kinnitusõigused on märkimata ja ülejäänud märgitud. <strong>Vali kõik</strong> ja <strong>Tühjenda kõik</strong> muudavad kõiki õigusi peale kinnitusõiguste. Mõlemal juhul on vaja inimese sammu, sest volitus pärib inimese õigused, nii et inimene peab otsustama, kas need anda. Siin ei looda midagi tühjalt kohalt. Ühendamise võib kogu organisatsiooni jaoks välja lülitada jaotises <strong>Admin › Security › Nessie MCP</strong>, ja seda vastust kontrollitakse siis, kui keegi ühenduse lubab, mitte siis, kui agent selle alustab."
     },
     "discovery": {
       "heading": "Avastamine",
@@ -397,7 +389,7 @@
         "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
         "agentsWrite": "Loo ja halda agente, sealhulgas oskusi, alagentesid, kanaleid, käivitajaid ja tööriistu. Muuda nende agentide <code>AGENTS.md</code> ja <code>personality.md</code> faile, keda sul on praegu õigus muuta. Avaldamine nõuab heakskiitu.",
         "calendarRead": "Sinu meeskonna kalender niivõrd, kui iga inimene seda näitab, ajad, mil inimesed on koos vabad, ning sinu enda tööajad ja puhkus",
-        "calendarWrite": "Muuda saadavust ja nähtavust, planeeri kohtumisi, kuhu kutsutakse külalisi, ning loo, muuda või kustuta kalendreid ja üritusi, mis on salvestatud Nessiesse.",
+        "calendarWrite": "Muuda saadavust ja nähtavust, planeeri kohtumisi, kuhu kutsutakse külalisi, loo, muuda või kustuta kalendreid ja üritusi, mis on salvestatud Nessiesse, ning planeeri vahetusi ja sõite nendes osalevatele inimestele.",
         "codingSessionsRead": "Loe programmeerimisvestlusi ja lubatud faile ühendatud arvutites, vaata Dev mudeli eelistusi ning loe jäljepõhiste arenduse retrospektiivide kokkuvõtteid.",
         "codingSessionsExecute": "Käivita ja juhi programmeerimistööd, uuenda lubatud juhtudel Dev mudeli eelistusi, taotle säilitatud importe ja tühista impordiõigused. Programmeerimistöö võib muuta faile või käivitada käske. Ajaloo lugemiseks on vaja eraldi luba.",
         "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”. Vaata panga CSV-failide eelvaadet, leia sobivaid kviitungeid ja laadi alla salvestatud aruandeid.",
@@ -406,7 +398,9 @@
         "mailWrite": "Posti korrastamine neis postkastides, mustandid ja toimingud e-kirjaga",
         "mailSend": "Saatmine neist postkastidest iga kord küsimata. Iga kirja saab 15 sekundi jooksul tagasi võtta",
         "channelsRead": "Lugemata ülevaade, lõimed, kanalid ja otsesõnumid",
-        "channelsWrite": "Vestluste loetuks märkimine ja sõnumite postitamine sinu nimel"
+        "channelsWrite": "Vestluste loetuks märkimine ja sõnumite postitamine sinu nimel",
+        "approvalsRead": "Meeskonnas sinu otsust ootavad taotlused",
+        "approvalsWrite": "Nende taotluste kinnitamine või tagasilükkamine sinu nimel"
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."
@@ -436,6 +430,186 @@
         "Uudiskirja aruanded on ainult lugemiseks. Enne kohaletoimetamist lahenda uus sihtrühm.",
         "Kiida dokumentide avaldamine Nessies heaks. Rahandustoimingud, nagu rahaliste tehingute registreerimine, aruannete kinnitamine ning arvete või krediitde väljastamine ja saatmine, nõuavad endiselt inimest."
       ]
+    },
+    "sections": {
+      "heading": "Tööriistade valdkonnad ja jaotised",
+      "intro": "Nessie rühmitab oma MCP-tööriistad valdkondadeks ja iga valdkonna jaotisteks, nii et rakendus laadib ainult vajaliku. Rakendus loetleb jaotised, loeb ühe neist ja käivitab sealt tööriista. Tööriista käivitamiseks on vaja allpool olevat õigust, nimetatud Nessie osa vastavat meeskonnas ja sinu enda juurdepääsu kirjele.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> loetleb valdkonnad, jaotised, pikemate tööde juhendid ja veel andmata õigused. Saab ka otsida.",
+        "<code>nessie_tool_section_get</code> loeb ühe jaotise juhendi ja tööriistade nimed või nimetatud tööriistade sisendvormingud.",
+        "<code>nessie_skill_get</code> loeb jaotise juhendi või pikema töö juhendi koos nimetatud tööriistade vormingutega.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> ja <code>nessie_tool_run_delete</code> käivitavad tööriista, olenevalt sellest, kas see loeb, muudab või kustutab.",
+        "<code>nessie_team_list</code> loetleb ühendatud meeskonnad ja <code>nessie_team_target</code> annab ühe neist aadressi."
+      ],
+      "columns": {
+        "section": "Jaotis",
+        "covers": "Mida see katab",
+        "read": "Lugemiseks",
+        "change": "Muutmiseks",
+        "needs": "Vajalik meeskonna osa"
+      },
+      "none": "Puudub",
+      "areas": {
+        "projects": "Projektid",
+        "clients": "Kliendid",
+        "admin": "Admin",
+        "computers": "Arvutid",
+        "finance": "Rahandus"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projektid ja piletid",
+          "covers": "Projektid, tahvlid, piletid, kontrollnimekirjad, hindamised, sildid, tüübid, sõltuvused, kvaliteedivalmiduse ja inseneriparandused."
+        },
+        "documents": {
+          "title": "Dokumendid",
+          "covers": "Teadmusruumid, dokumendid, failid, raamistikud, avaliku lingi jagamine ja avaldamise taotlused."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Tabelid, vahemikud, valemid, lahtrite otsing, read, veerud ja vormindus."
+        },
+        "tables": {
+          "title": "Andmetabelid",
+          "covers": "Meeskonna andmetabelid: read, veerud, salvestatud vaated ning CSV- või Exceli import ja eksport. Ainult seal, kus meeskonna andmebaasid on lubatud."
+        },
+        "mail": {
+          "title": "Post",
+          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega ning kirjade salvestamine Nessie'sse."
+        },
+        "channelsInbox": {
+          "title": "Kanalite postkast",
+          "covers": "Lugemata sõnumid, ruumid, otsesõnumid, lõimed ja otsing; märgi loetuks ja vasta."
+        },
+        "calendar": {
+          "title": "Kalender",
+          "covers": "Kes on hõivatud, eemal või vabad, sinu tööajad ja puhkus, kohtumised, vahetused ja Nessie kalendrid."
+        },
+        "clientsInbox": {
+          "title": "Kliendid: postkast",
+          "covers": "Klientide vestlused e-posti, tekstisõnumite, Facebooki, Instagrami ja vestluse kaudu: vasta, tõlgi ja määra müügietapid."
+        },
+        "clientsOutbox": {
+          "title": "Kliendid: väljuv",
+          "covers": "Vaata üle, muuda, planeeri ja saada ette valmistatud e-kirjad ja tekstisõnumid. E-kirja, millel on veel jagamata dokument või mis tuleb erapostkastist, saadab inimene."
+        },
+        "clientsSignatures": {
+          "title": "Kliendid: e-posti allkirjad",
+          "covers": "Ettevõtte allkiri, selle väljad, liikmete väärtused ja postkastide vaikeseaded."
+        },
+        "clientsContacts": {
+          "title": "Kliendid: kontaktid",
+          "covers": "Kliendid, kontaktiloendid, isikuseosed ja topeltkirjete ühendamine."
+        },
+        "clientsCrm": {
+          "title": "Kliendid: CRM",
+          "covers": "CRM-kirjed, väljad, seosed, päevikud, profiilid, otsused ja soovitused."
+        },
+        "clientsImports": {
+          "title": "Kliendid: impordid",
+          "covers": "Impordiallikad ning kontaktide impordi ettevalmistamine, vastendamine ja käivitamine."
+        },
+        "clientsFollowups": {
+          "title": "Kliendid: järelkontroll",
+          "covers": "Klientide järelkontrolli ülesanded."
+        },
+        "clientsOutreach": {
+          "title": "Kliendid: väljaminev suhtlus",
+          "covers": "Väljaminevate sõnumite partiid ja korduvkasutatavad sõnumimallid, sh saatmine ja tühistamine."
+        },
+        "clientsNewsletters": {
+          "title": "Kliendid: uudiskirjad",
+          "covers": "Uudiskirjade kujundamine, saatmine ja ajastamine ning nende sihtrühmad, materjalid ja seaded."
+        },
+        "clientsForms": {
+          "title": "Kliendid: vormid",
+          "covers": "Uudiskirjaga liitumise vormid, veebisaidi kontaktvormid, registreerumised ja esitused."
+        },
+        "clientsChannels": {
+          "title": "Kliendid: kanalid",
+          "covers": "Klientide e-posti kontod, Facebook ja Instagram, veebivestlused, juurdepääs, agendid ja teenused."
+        },
+        "clientsPhone": {
+          "title": "Kliendid: telefon",
+          "covers": "Numbrite taotlemine ja ostmine, kes neile vastavad, kõnede tegemine ja ümbersuunamine."
+        },
+        "financeCash": {
+          "title": "Rahandus: sularaha ja kviitungid",
+          "covers": "Rahaliikumised, kviitungid, pangakontoväljavõtted ja kategooriad."
+        },
+        "financeBilling": {
+          "title": "Rahandus: arveldus ja arvete väljastamine",
+          "covers": "Rahanduse kliendid, arved, kreeditarved, PDF-id, arveldused ja vaidlused. Mõned üksikasjad nõuavad ka tahvli, kliendi või posti lugemisõigust."
+        },
+        "financePayables": {
+          "title": "Rahandus: tarnijaarved",
+          "covers": "Tarnijaarved ja nende kohta tehtavad muudatuste ettepanekud."
+        },
+        "financeLedger": {
+          "title": "Rahandus: pearaamat ja raamatud",
+          "covers": "Pearaamatu sündmused ja väljavõtted ning ettepanekud päevikukannete ja sulgemiste kohta."
+        },
+        "financeReports": {
+          "title": "Rahandus: aruanded ja valuutakursid",
+          "covers": "Rahaaruanded, eksportid, nõuete graafikud, aruandlusseaded ja vahetuskursid."
+        },
+        "approvals": {
+          "title": "Kinnitused",
+          "covers": "Otsust ootavad taotlused, sh dokumentide avaldamine ja agendi juhiste mustandid. Agendi mustandid vajavad ka <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agendid",
+          "covers": "Agendid ja nende seaded, juurdepääs, arvutid, oskused, mälu, ruumid, päästikud, alamagendid ja mallid."
+        },
+        "builds": {
+          "title": "Dev: ehitused",
+          "covers": "Ehitustöötajate võimsus, järjekorra viivitused ja ehituse edenemine."
+        },
+        "codingSessions": {
+          "title": "Kodeerimissessioonid",
+          "covers": "Kodeerimissessioonid ühendatud arvutites, nende käivitamine ja korraldamine, mudelieelistused ja tagasivaate jäljed."
+        },
+        "website": {
+          "title": "Veebisait",
+          "covers": "Hostitud brauser sinu meeskonna registreeritud veebisaidil."
+        },
+        "team": {
+          "title": "Meeskond",
+          "covers": "Meeskonna avatari asendamine. See ei vaja ulatust, ainult linnukest <strong>Asenda meeskonna avatar</strong> kinnitusekraanil."
+        }
+      },
+      "filing": "Mõned muudatused ulatuvad teise valdkonda ja vajavad ka selle luba: posti teisaldamine tahvlile, dokumendiruumi või rahandusse ning pileti tegemine kliendivestlusest.",
+      "teamAddress": "Programm, mis peab töötama ainult ühes meeskonnas, võib kasutada selle meeskonna oma aadressi: <code>/mcp/teams/</code> ja meeskonna id samal hostil. <code>nessie_team_target</code> tagastab selle ja teise meeskonna id lükatakse seal tagasi. Meeskond peab olema see, mille jaoks ühendus anti.",
+      "chatgpt": "<code>/mcp/chatgpt</code> pakub Nessie ChatGPT rakendusele lühemat tööriistaloendit. Kõik need aadressid võtavad vastu ainult <code>POST</code>-päringuid."
     }
+  },
+  "agentRequest": {
+    "title": "Ühenda rakendus, mida agent küsib",
+    "text": [
+      "Kui sinuga vestlev agent vajab rakendust, võib ta vestlusesse panna kaardi <strong>Ühenda rakendus</strong>."
+    ],
+    "steps": [
+      "Vaata, milline agent küsib ja mida kaart ütleb, et ta kasutab. Seejärel vali nupp <strong>Ühenda</strong> ja rakenduse nimi.",
+      "Lõpeta teenusepakkuja sisselogimine. Kui brauser blokeeris akna, vali <strong>Open sign-in ↗</strong>. Kui rakendus nõuab võtit, sisesta see ja vali <strong>Salvesta ja kinnita võti</strong>.",
+      "Kui kaart ütleb <strong>Vali, mida ühendada</strong>, vali organisatsioon, kus agent peaks töötama."
+    ],
+    "after": [
+      "Ühendus on sinu enda kasutuseks ja kaarti saab kasutada ainult see, kes palus. Taotlus aegub 30 minuti pärast. Uue kaardi saamiseks palu agendil uuesti. Kaart, kus on <strong>Ühendamine ebaõnnestus</strong>, pakub nuppu <strong>Try again</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Lisa rakendus, mida poes ei ole",
+    "text": [
+      "Kui teenusepakkuja annab sulle kaugserveri MCP aadressi, saad selle ise lisada."
+    ],
+    "steps": [
+      "Ava <strong>Apps</strong> ja vali <strong>Lisa kohandatud rakendus</strong>.",
+      "Kleebi turvaline aadress väljale <strong>Rakenduse aadress</strong>, anna sellele soovi korral <strong>Nimi</strong> ja vali <strong>Lisa rakendus</strong>.",
+      "Nessie kontrollib, kuidas rakendus ühendub, ja näitab sulle sisselogimise üksikasju enne konto loomist.",
+      "Vali <strong>Connect for you</strong> või <strong>Ühenda projekti või kanali jaoks</strong>, kui seadistad selle jagatud kasutajaskonnale, ning lõpeta sisselogimine."
+    ],
+    "after": [
+      "Lisa ainult sellise teenusepakkuja aadresse, keda usaldad: agendid, kellele rakenduse annad, võivad sinna teavet saata. Jagatud ühenduse korral ei saa uusi võimalusi kasutada enne, kui organisatsiooni omanik või administraator need üle vaatab nupuga <strong>Vaata uued võimalused üle</strong> rakenduse vahekaardil <strong>Halda</strong>."
+    ]
   }
 }

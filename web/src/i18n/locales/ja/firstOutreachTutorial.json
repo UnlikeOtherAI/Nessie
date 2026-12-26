@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "このチュートリアルでやること",
+    "text": [
+      "短い連絡先リストに1通のメールを送り、送信前に誰に届くかを確認して、送信された内容を見ます。例は、カフェのJuniper Caféが、常連の3人に月曜日は休業すると伝える場合です。"
+    ],
+    "items": [
+      "選択中のチームにある、送信できるメールチャンネル。作るには、<share>メールアドレスをチームと共有する</share>か、<email>メールアドレスを接続する</email>を行います。",
+      "バッチを作成して送信するには、そのチャンネルを管理できるか、組織のオーナーまたは管理者である必要があります。",
+      "チームのための顧客の記録。これは自動的に設定されます。ページに別の説明がある場合は、<crm>連絡先とCRM</crm>を参照してください。",
+      "メッセージが届くのを確認できるよう、自分で開けるメールアドレスを3つ。"
+    ]
+  },
+  "contacts": {
+    "title": "1. 連絡先をリストに追加する",
+    "steps": [
+      "<strong>Clients</strong>を開き、<strong>連絡先</strong>の横にある<strong>+</strong>を押して、<strong>連絡先を追加</strong>を選びます。<strong>方法</strong>の下で、<strong>テキストを貼り付け</strong>を選びます。",
+      "<strong>人物を含むテキスト</strong>に、1行に1人ずつ、名前とご自身のアドレスのどれか1つを入力して3行にします。名前は<strong>Sam Hill</strong>、<strong>Priya Nair</strong>、<strong>Tom Reed</strong>です。<strong>連絡先を検索</strong>を押します。Nessieは読み取った人物を、それぞれの横にチェックを付けて表示します。",
+      "<strong>リストに追加</strong>の下で<strong>新しいリスト…</strong>を選び、<strong>リスト名</strong>に<strong>カフェの常連</strong>と入力します。<strong>カフェの常連に3件を追加</strong>を押し、次に<strong>完了</strong>を押します。"
+    ],
+    "after": [
+      "リストが<strong>連絡先</strong>の下に表示されます。人を追加してもメッセージは送られません。"
+    ]
+  },
+  "write": {
+    "title": "2. メッセージを書く",
+    "text": [
+      "休業は人が知っておく必要があるお知らせなので、このバッチでは<strong>Service</strong>の目的を使います。割引やお知らせには<strong>マーケティング</strong>を使います。マーケティングの同意が確認されている人にだけ届きます。"
+    ],
+    "steps": [
+      "<strong>Clients</strong> › <strong>アウトリーチ</strong> › <strong>Batches</strong>を開き、<strong>New batch</strong>を押します。",
+      "<strong>名前</strong>に<strong>月曜休業</strong>と入力し、<strong>送信元</strong>でメールチャンネルを選び、<strong>宛先</strong>で<strong>カフェの常連</strong>を選んで、<strong>目的</strong>を<strong>Service</strong>にします。",
+      "<strong>テンプレート</strong>は<strong>自分でメッセージを書く</strong>のままにします。<strong>件名</strong>に<strong>月曜は休業です</strong>と入力し、メッセージ欄に<code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>と入力します。",
+      "<strong>下書きを作成</strong>を押します。バッチのページが開き、変更は操作するたびに保存されます。"
+    ]
+  },
+  "send": {
+    "title": "3. 確認して送信する",
+    "steps": [
+      "<strong>確認…</strong>を押します。Nessieがリストを読み、誰にメッセージが届き、誰に届かないか、その理由、本物の名前が入った見本、推定費用を表示します。",
+      "見本を読んでから、<strong>3人に送信</strong>を押します。送信したメッセージは取り消せません。"
+    ],
+    "after": [
+      "メッセージは1分に数件ずつ送られます。ページを離れても構いません。"
+    ]
+  },
+  "check": {
+    "title": "うまくいったか確認する",
+    "text": [
+      "バッチのページには送信された数が表示され、<strong>受信者</strong>には一人ひとりの結果が一覧で表示されます。3人すべてに<strong>送信済み</strong>と表示されたら、3つの受信トレイを確認します。送信済みとは、メッセージがメールプロバイダーに渡されたことを意味します。メールでは、届いたことは確認できません。"
+    ],
+    "items": [
+      "<strong>送信元に自分のチャンネルが表示されない。</strong>まだ送信できないか、そのチャンネルで返信できません。<channel>メールアドレスを接続する</channel>に、チームのアドレスがどのように送信を始めるかが説明されています。",
+      "<strong>送信されなかったと表示される。</strong>名前の横に理由が表示されます。番号やアドレスがない、または過去24時間に別のバッチを受け取っている、などです。<follow>バッチの送信中に経過を見る</follow>に詳しい説明があります。"
+    ]
+  },
+  "next": {
+    "title": "次にすること",
+    "items": [
+      "<templates>文面をテンプレートに保存する</templates>",
+      "<outbox>エージェントが用意したメッセージを1件ずつ確認する</outbox>",
+      "<inbox>Clientsの受信トレイで返信に答える</inbox>",
+      "<newsletter>最初のニュースレターを送る</newsletter>"
+    ]
+  }
+}

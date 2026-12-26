@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të krijoni një agjent që shkruan përshkrimet e tabelës për një kafene të vogël, do ta vendosni në një kanal dhe do të merrni përgjigjen e parë. Në fund keni një agjent të përbashkët që ekipi juaj mund ta pyesë përsëri nesër."
+    ],
+    "items": [
+      "Jeni i kyçur në ekipin tuaj. Shihni <signIn>hyrjen në ekipin tuaj</signIn>.",
+      "Jeni pronar ose administrator i organizatës, sepse vetëm ata mund të shtojnë një agjent në një kanal. Shihni <roles>nivelet e qasjes</roles>.",
+      "Keni kredite ose një model të vetin që agjentët të punojnë me të. Krijimi i agjentit me Agent Designer përdor kredite. Shihni <billing>faturimin</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Krijoni agjentin",
+    "steps": [
+      "Zgjidhni <strong>Krijo</strong> dhe zgjidhni <strong>Agjent</strong>. Faqja e re e agjentit hapet te skeda <strong>Krijo</strong>, me bisedën e Agent Designer pranë një <strong>Drafti</strong> bosh.",
+      "Te biseda, shkruani të mëposhtmen dhe zgjidhni <strong>Dërgo</strong>: “Emërtoje Shkruesi i menusë. Shkruan përshkrime për tabelën e ushqimit në kafenenë tonë. Jo më shumë se dy fjali miqësore, dhe nuk shpik kurrë përbërës. Ndajeni me ekipin.” Agent Designer e plotëson <strong>Draftin</strong>. Nëse ju bën një pyetje, përgjigjuni asaj.",
+      "Lexoni <strong>Draftin</strong>. Duhet të tregojë emrin Shkruesi i menusë dhe <strong>Të ndara me ekipin</strong>. Nëse shfaq <strong>Vetëm ju</strong>, kërkojini Agent Designer ta ndajë agjentin me ekipin.",
+      "Zgjidhni <strong>Krijo agjentin</strong>. Biseda juaj private me Shkruesin e menusë hapet."
+    ]
+  },
+  "add": {
+    "title": "2. Vendoseni në një kanal",
+    "steps": [
+      "Zgjidhni <strong>Krijo</strong> dhe zgjidhni <strong>Kanalin</strong>. Te <strong>Emër</strong>, shkruani <code>kitchen</code>, lëreni <strong>Dukshmërinë</strong> te <strong>Publik</strong> dhe zgjidhni <strong>Krijo kanal</strong>. Kanali i ri hapet.",
+      "Zgjidhni <strong>Detajet</strong> te koka e kanalit dhe zgjidhni <strong>Agjentët</strong>. Nën <strong>Shto në këtë kanal</strong>, zgjidhni <strong>Shto</strong> pranë Shkruesit të menusë. Kjo kërkon një pronar ose administrator të organizatës. Shkruesi i menusë tani shfaqet mes agjentëve të kanalit."
+    ]
+  },
+  "ask": {
+    "title": "3. Kërkojini diçka",
+    "steps": [
+      "Kthehuni te biseda #kitchen. Te kutia e mesazhit, shkruani @, zgjidhni Shkruesi i menusë nga lista dhe shtoni: “Supa e sotme është domate e pjekur me borzilok. Ju lutem shkruani rreshtin për tabelën.” Zgjidhni <strong>Dërgo mesazhin</strong>. Mesazhi juaj shfaqet me emrin e Shkruesit të menusë brenda.",
+      "Prisni përgjigjen. Ajo shfaqet nën mesazhin tuaj, ose në kanal ose si fije. Nëse është fije, hapni përgjigjet nën mesazhin tuaj. Duhet të shihni një ose dy fjali për supën."
+    ],
+    "after": [
+      "Për të ndryshuar fjalët, përgjigjuni nën përgjigjen dhe përmendni përsëri Shkruesin e menusë, për shembull: “@Shkruesi i menusë, më shkurtër, ju lutem.”"
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Keni mbaruar kur Shkruesi i menusë ka përgjigjur në #kitchen. Nëse nuk vjen asgjë, kontrolloni këto dy gjëra."
+    ],
+    "items": [
+      "Shkruesi i menusë nuk është në kanal. Hapni <strong>Detajet</strong>, pastaj <strong>Agjentët</strong>, dhe shtojeni. Nëse butoni <strong>Shto</strong> nuk mund të shtypet, kërkoni një pronari ose administratori të organizatës. Shihni <settings>cilësimet e një kanali</settings>.",
+      "Emri u shkrua me dorë dhe nuk u zgjodh nga lista, prandaj është tekst i thjeshtë. Shkruani përsëri @, zgjidhni Shkruesi i menusë dhe dërgoni mesazhin përsëri. Shihni <respond>si i përgjigjen agjentët</respond>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vijon",
+    "items": [
+      "<scheduled>Bëni që një agjent të kryejë diçka sipas orarit</scheduled>.",
+      "<instructions>Ndryshoni atë që i thuhet të bëjë</instructions>.",
+      "<access>Zgjidhni çfarë mund të përdorë</access>, si kërkimin në web ose dokumentet tuaja.",
+      "<conversations>Punoni me agjentët në biseda dhe kanale</conversations>."
+    ]
+  }
+}

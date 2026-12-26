@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous ferez publier par un agent un court résumé dans le canal #cuisine d’un café, chaque matin de semaine. À la fin, vous aurez une programmation testée une fois, et vous saurez où sont listées ses exécutions."
+    ],
+    "items": [
+      "Un agent déjà présent dans un canal. Ce tutoriel utilise Rédacteur de menu dans #cuisine, créé dans <firstAgent>Créer votre premier agent</firstAgent>.",
+      "Être propriétaire ou administrateur de l’organisation. Il faut cela pour lancer la programmation à la main depuis la page de l’agent. Voir <roles>niveaux d’accès</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Demander la programmation",
+    "steps": [
+      "Ouvrez le canal #cuisine et envoyez un message ordinaire, par exemple : « Il nous manque du basilic. Qui peut en commander ? » Le résumé a maintenant quelque chose à rapporter.",
+      "Tapez @, choisissez Rédacteur de menu dans la liste et ajoutez : « Chaque jour de semaine à 8 h 00, publie ici un court résumé de ce qui a été écrit dans ce canal depuis le dernier jour ouvré, et liste les questions restées sans réponse. Appelle la programmation Résumé cuisine. » Cliquez sur <strong>Envoyer le message</strong>.",
+      "Lisez la réponse. Rédacteur de menu indique que la programmation est enregistrée et quand elle tournera la prochaine fois. S’il pose une question, par exemple sur votre fuseau horaire, répondez-y."
+    ],
+    "after": [
+      "Comme vous l’avez demandée, la programmation est privée : elle s’exécute avec votre accès, et vous seul la voyez et pouvez la modifier."
+    ]
+  },
+  "review": {
+    "title": "2. Vérifier ce qui a été enregistré",
+    "steps": [
+      "Ouvrez <strong>Admin</strong>, puis <strong>Agents</strong>, choisissez <strong>Partagés</strong> et sélectionnez Rédacteur de menu. Sa page s’ouvre.",
+      "Choisissez <strong>Déclencheurs</strong>. Un déclencheur appelé Résumé cuisine apparaît dans la liste.",
+      "Cliquez sur son nom. La page du déclencheur indique quand il s’exécute et sa <strong>Prochaine exécution</strong>, qui doit être 8 h 00 le prochain jour de semaine."
+    ]
+  },
+  "test": {
+    "title": "3. Lancer une fois",
+    "steps": [
+      "Sur la page du déclencheur, cliquez sur <strong>Exécuter maintenant</strong>. Une ligne sous <strong>Livraisons récentes</strong> montre la tentative, et <strong>Transmis</strong> signifie que Rédacteur de menu a commencé le travail.",
+      "Retournez dans #cuisine et attendez la publication. Elle devrait mentionner la question sur le basilic comme restée sans réponse."
+    ],
+    "after": [
+      "Chaque exécution suivante est ajoutée à <strong>Livraisons récentes</strong>, sur la même page."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "La programmation fonctionne quand <strong>Livraisons récentes</strong> affiche votre exécution de test et que le résumé figure dans #cuisine. Sinon, vérifiez ces points."
+    ],
+    "items": [
+      "La livraison indique <strong>Échoué</strong> ou <strong>Ignoré</strong>. Lisez la raison à côté. Voir <history>pourquoi un déclencheur a tourné ou non</history>.",
+      "Il n’y a pas de déclencheur Résumé cuisine. Rédacteur de menu n’a pas enregistré la programmation. Renvoyez la demande avec le jour, l’heure et ce qu’il faut publier. Voir <conversation>programmer depuis une conversation</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<manage>Mettre en pause, modifier ou supprimer le déclencheur</manage>. Mettez-le en pause maintenant si vous ne l’avez créé que pour essayer.",
+      "<types>Voir ce qui peut aussi réveiller un agent</types>.",
+      "<approvals>Obliger un agent à demander avant d’agir</approvals>."
+    ]
+  }
+}

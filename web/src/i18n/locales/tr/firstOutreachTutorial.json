@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Kısa bir kişi listesine tek bir e-posta göndereceksiniz, gönderilmeden önce kimin alacağını denetleyeceksiniz ve ne gönderildiğini göreceksiniz. Örnek, pazartesi günü kapalı olduğunu üç düzenli müşterisine bildiren Juniper Café."
+    ],
+    "items": [
+      "Seçili takımınızda gönderebilen bir e-posta kanalı. Bir tane oluşturmak için <share>takımınızla bir e-posta adresi paylaşın</share> veya <email>bir tane bağlayın</email>.",
+      "Bir grubu oluşturmak ve göndermek için o kanalı yönetmeniz veya kuruluş sahibi ya da yöneticisi olmanız gerekir.",
+      "Takımınız için kurulmuş müşteri kayıtları; bu otomatik olur. Bir sayfa aksini söylerse <crm>Kişiler ve CRM</crm> bölümüne bakın.",
+      "Mesajın ulaştığını görebilmeniz için açabildiğiniz üç e-posta adresi."
+    ]
+  },
+  "contacts": {
+    "title": "1. Kişileri bir listeye ekleyin",
+    "steps": [
+      "<strong>Clients</strong>'ı açın, <strong>Kişiler</strong>'in yanındaki <strong>+</strong> düğmesine basın ve <strong>Kişi ekleyin</strong>'i seçin. <strong>Yöntem</strong> altında <strong>Metni yapıştır</strong>'ı seçin.",
+      "<strong>İçinde kişiler olan metin</strong> alanına üç satır yazın; her satırda bir ad ve sizin adreslerinizden biri olsun: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> ve <strong>Tom Reed</strong>. <strong>Kişileri bul</strong>'a basın. Nessie okuduğu kişileri, her birinin yanında bir işaretle gösterir.",
+      "<strong>Listeye ekle</strong> altında <strong>Yeni liste…</strong>'yi seçin ve <strong>Liste adı</strong> altına <strong>Kafe düzenlileri</strong> yazın. <strong>Kafe düzenlileri'ne 3 kişi ekle</strong>'ye basın, ardından <strong>Tamamlandı</strong>."
+    ],
+    "after": [
+      "Liste <strong>Kişiler</strong> altında görünür. Kişi eklemek kimseye mesaj göndermez."
+    ]
+  },
+  "write": {
+    "title": "2. Mesajı yazın",
+    "text": [
+      "Kapanış, insanların bilmesi gereken bir şeydir; bu yüzden bu grup <strong>Hizmet</strong> amacını kullanır. Teklifler ve haberler için <strong>Pazarlama</strong>'yı kullanın; bu yalnızca pazarlama iznini onaylamış kişilere ulaşır."
+    ],
+    "steps": [
+      "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Gruplar</strong>'ı açın ve <strong>Yeni grup</strong>'a basın.",
+      "<strong>Ad</strong> alanına <strong>Pazartesi kapanışı</strong> yazın, <strong>Gönderen</strong> altında e-posta kanalınızı seçin, <strong>Kime</strong> altında <strong>Kafe düzenlileri</strong>'ni seçin ve <strong>Amaç</strong>'ı <strong>Hizmet</strong> olarak ayarlayın.",
+      "<strong>Şablon</strong>'u <strong>Kendi mesajımı yazayım</strong> olarak bırakın. <strong>Konu</strong> alanına <strong>Pazartesi kapalıyız</strong> yazın ve mesaja şunu yazın: <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "<strong>Taslak oluştur</strong>'a basın. Grup sayfası açılır ve yaptığınız değişiklikleri siz yaptıkça kaydeder."
+    ]
+  },
+  "send": {
+    "title": "3. Gözden geçirin ve gönderin",
+    "steps": [
+      "<strong>İncele…</strong>'ye basın. Nessie listeyi okur, sonra mesajı kimin aldığını, kimin neden almadığını, gerçek bir ad içeren bir örneği ve tahmini maliyeti gösterir.",
+      "Örneği okuyun, ardından <strong>3 kişiye gönder</strong>'e basın. Gönderilmiş bir mesaj geri alınamaz."
+    ],
+    "after": [
+      "Mesajlar dakikada birkaç tane olarak gider ve sayfadan ayrılabilirsiniz."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Grup sayfası gönderilenleri sayar ve <strong>Alıcılar</strong> her kişiyi ne olduğuyla birlikte listeler. Üçü de <strong>Gönderildi</strong> dediğinde üç gelen kutunuza bakın. Gönderildi, mesajın e-posta sağlayıcınıza teslim edildiği anlamına gelir; e-posta teslimi onaylamaz."
+    ],
+    "items": [
+      "<strong>Kanalınız Gönderen altında listelenmiyor.</strong> Henüz gönderemez veya bu kanalda yanıt veremezsiniz. <channel>Bir e-posta adresi bağlayın</channel> bölümü, takım adresinin göndermeye nasıl başladığını anlatır.",
+      "<strong>Biri Gönderilmedi diyor.</strong> Nedeni adının yanında yazar; örneğin numara veya adres yok ya da son 24 saatte başka bir grup almış. Daha fazlası için <follow>Bir grubu gönderim sırasında izleyin</follow>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<templates>Metinleri şablonlarda saklayın</templates>",
+      "<outbox>Bir ajanın hazırladığı mesajları tek tek denetleyin</outbox>",
+      "<inbox>Clients gelen kutusundaki yanıtlara cevap verin</inbox>",
+      "<newsletter>İlk bülteninizi gönderin</newsletter>"
+    ]
+  }
+}

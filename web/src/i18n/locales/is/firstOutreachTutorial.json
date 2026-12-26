@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú sendir einn tölvupóst á stuttan lista tengiliða, athugar hver fær hann áður en hann fer, og sérð hvað var sent. Dæmið er kaffihúsið Juniper Café sem segir þremur fastakúnnum að það sé lokað á mánudag."
+    ],
+    "items": [
+      "Tölvupóstrás í völdu teyminu þínu sem getur sent. Til að búa hana til, <share>deildu netfangi með teyminu þínu</share> eða <email>tengdu eitt</email>.",
+      "Til að búa til og senda hóp þarftu að sjá um þá rás, eða vera eigandi eða stjórnandi stofnunar.",
+      "Viðskiptavinaskrár settar upp fyrir teymið þitt, sem gerist sjálfkrafa. Sjá <crm>Tengiliðir og CRM</crm> ef síða segir annað.",
+      "Þrjú netföng sem þú getur opnað, svo þú getir séð skilaboðin berast."
+    ]
+  },
+  "contacts": {
+    "title": "1. Bættu tengiliðunum á lista",
+    "steps": [
+      "Opnaðu <strong>Clients</strong>, ýttu á <strong>+</strong> við hliðina á <strong>Tengiliðir</strong> og veldu <strong>Bættu við tengiliðum</strong>. Undir <strong>How</strong> velurðu <strong>Paste text</strong>.",
+      "Í <strong>Text with people in it</strong> skrifarðu þrjár línur, hverja með nafni og einu af netföngunum þínum: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> og <strong>Tom Reed</strong>. Ýttu á <strong>Find contacts</strong>. Nessie sýnir fólkið sem það las, með hakmerki við hvert.",
+      "Undir <strong>Bæta á lista</strong> velurðu <strong>New list…</strong> og skrifar <strong>Fastakúnnar kaffihússins</strong> undir <strong>List name</strong>. Ýttu á <strong>Add 3 to Fastakúnnar kaffihússins</strong>, síðan <strong>Lokið</strong>."
+    ],
+    "after": [
+      "Listinn birtist undir <strong>Tengiliðir</strong>. Að bæta fólki við sendir engum skilaboð."
+    ]
+  },
+  "write": {
+    "title": "2. Skrifaðu skilaboðin",
+    "text": [
+      "Lokun er eitthvað sem fólk þarf að vita, svo þessi hópur notar tilganginn <strong>Service</strong>. Notaðu <strong>Markaðsmál</strong> fyrir tilboð og fréttir; þau ná aðeins til fólks sem hefur staðfest samþykki fyrir markaðsefni."
+    ],
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Útsendingar</strong> › <strong>Hópar</strong> og ýttu á <strong>Nýr hópur</strong>.",
+      "Skrifaðu <strong>Monday closure</strong> undir <strong>Heiti</strong>, veldu tölvupóstrásina þína undir <strong>Send from</strong>, veldu <strong>Fastakúnnar kaffihússins</strong> undir <strong>Til</strong> og stilltu <strong>Purpose</strong> á <strong>Service</strong>.",
+      "Láttu <strong>Template</strong> vera á <strong>Write my own message</strong>. Skrifaðu <strong>Closed on Monday</strong> sem <strong>Subject</strong> og í skilaboðin skrifarðu <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Ýttu á <strong>Búa til drög</strong>. Síða hópsins opnast og vistar breytingarnar jafnóðum."
+    ]
+  },
+  "send": {
+    "title": "3. Yfirfarðu og sendu",
+    "steps": [
+      "Ýttu á <strong>Yfirfara…</strong>. Nessie les listann og sýnir síðan hver fær skilaboðin, hver fær þau ekki og hvers vegna, sýnishorn með raunverulegu eiginnafni í, og áætlaðan kostnað.",
+      "Lestu sýnishornið og ýttu síðan á <strong>Senda til 3 aðila</strong>. Sent skilaboð er ekki hægt að taka til baka."
+    ],
+    "after": [
+      "Skilaboðin fara út nokkur á mínútu og þú mátt yfirgefa síðuna."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Síða hópsins telur hvað var sent, og <strong>Móttakendur</strong> sýnir hvern og einn með því sem gerðist. Þegar allir þrír segja <strong>Sent</strong>, athugaðu pósthólfin þrjú. Sent þýðir að skilaboðin voru afhent tölvupóstþjónustunni þinni; tölvupóstur staðfestir ekki afhendingu."
+    ],
+    "items": [
+      "<strong>Rásin þín er ekki skráð undir Send from.</strong> Hún getur ekki sent ennþá, eða þú getur ekki svarað á henni. <channel>Tengdu netfang</channel> útskýrir hvernig netfang teymis byrjar að senda.",
+      "<strong>Einhver segir Not sent.</strong> Ástæðan er við hliðina á nafninu, svo sem ekkert símanúmer eða netfang, eða að viðkomandi fékk annan hóp síðasta sólarhringinn. <follow>Fylgstu með hópi meðan hann sendist</follow> hefur meira."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<templates>Geymdu orðalag í sniðmátum</templates>",
+      "<outbox>Athugaðu skilaboð sem umboðsmaður útbjó, eitt í einu</outbox>",
+      "<inbox>Svaraðu svörunum í pósthólfi Clients</inbox>",
+      "<newsletter>Sendu fyrsta fréttabréfið þitt</newsletter>"
+    ]
+  }
+}

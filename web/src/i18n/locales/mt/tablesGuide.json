@@ -63,6 +63,22 @@
         "<strong>Xi ħadd ieħor bidel ir-ringiela qabel.</strong> Iċ-ċellola turi l-aħħar valur u messaġġ jgħid min bidlu. <strong>Uża tiegħi</strong> iqiegħed il-valur tiegħek lura."
       ]
     },
+    "column": {
+      "title": "Issettja kolonna",
+      "steps": [
+        "Ipprema <strong>+</strong> fl-aħħar tal-intestatura biex iżżid kolonna. Biex tibdel waħda, iftaħ il-menu tagħha u agħżel <strong>Editja kolonna</strong>. <strong>Daħħal kolonna fuq ix-xellug</strong> u <strong>Daħħal kolonna fuq il-lemin</strong> jiżdiedu waħda ħdejha.",
+        "Ikteb l-<strong>Isem</strong> u agħżel it-<strong>Tip</strong>.",
+        "Għal Numru jew Numru sħiħ tista’ tagħti <strong>Unità</strong>, bħal £ jew kg, u għal Numru l-<strong>Postijiet deċimali</strong>, minn 0 sa 10. Għal Għażla, elenka l-<strong>Għażliet</strong> b’<strong>Żid għażla</strong>, u uża l-vuċijiet biex tqiegħedhom fl-ordni.",
+        "Taħt <strong>Dak li fih</strong>, għid x’għandu jmur fil-kolonna.",
+        "Ixgħel <strong>Ma tistax tkun vojta</strong> jew <strong>Ebda duplikati</strong> jekk tkun teħtieġhom.",
+        "Ipprema <strong>Żid kolonna</strong> jew <strong>Save</strong>."
+      ],
+      "after": [
+        "Jekk ringieli eżistenti jkunu fil-mogħdija, Nessie tgħid kemm huma u toffri <strong>Uri dawn ir-ringieli</strong>. Bidla ta’ tip li tvojtta l-valuri tgħid dan fuq il-buttuna qabel ma tippreminha. Għażla li ringieli għadhom jużaw ma tistax titneħħa sakemm tbiddel dawk ir-ringieli.",
+        "<strong>Għall-aġenti</strong>, meta teditja kolonna, juri ċ-ċavetta li bihom l-aġenti jsejħulha.",
+        "<strong>Aħbi</strong> fil-menu tal-kolonna jneħħieha mill-griglja mingħajr ma jħassarha; il-buttuna <strong>Kolonni</strong> terġa’ tgħobbha."
+      ]
+    },
     "filter": {
       "title": "Iffiltra, ordna u agħmel sommarju",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolonni</strong> juri u jaħbi kolonni.",
         "<strong>Sommarju</strong> jgħaqqad ir-ringieli skont kolonna waħda sa tlieta, u għal kull grupp juri l-<strong>Għadd tar-ringieli</strong> u, jekk trid, it-totali, il-medji, il-valur l-aktar baxx jew l-aktar għoli, jew kemm valuri differenti għandha kolonna. Ikklikkja grupp biex tara r-ringieli tiegħu.",
         "<strong>Fittex f'din it-tabella</strong> isib ringieli fejn xi kolonna tat-test fiha dak li tikteb.",
-        "Il-linja taħt il-grilja tista' turi total għal kull kolonna: <strong>Żid total</strong>, imbagħad agħżel Mimli, Vojt, Valuri differenti, Total, Medja, Baxx jew Għoli. Tgħodd ir-ringieli li juri l-filtru u t-tfittxija."
+        "Il-linja taħt il-grilja tista' turi total għal kull kolonna: <strong>Żid total</strong>, imbagħad agħżel Mimli, Vojt, Valuri differenti, Total, Medja, Baxx jew Għoli. Tgħodd ir-ringieli li juri l-filtru u t-tfittxija.",
+        "<strong>Dati f’filtru.</strong> Kolonna tad-data tista’ wkoll tkun <strong>din il-ġimgħa</strong>, <strong>dan ix-xahar</strong>, <strong>ix-xahar li għadda</strong> jew <strong>fl-aħħar… jiem</strong>.",
+        "<strong>Dati f’sommarju.</strong> Meta tiggruppa b’kolonna tad-data, agħżel <strong>b’kull jum</strong>, <strong>b’kull ġimgħa</strong>, <strong>b’kull xahar</strong> jew <strong>b’kull sena</strong>. Jibda b’kull xahar."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Jekk is-sentenza mhijiex dik li kont tfisser, agħfas <strong>Ibdel</strong> u aġġusta l-kundizzjonijiet billi tikklikkja. <strong>Ibni b'idejk</strong> jiftaħ l-istess builder mingħajr ma jistaqsi xejn. Mistoqsija taqra biss it-tabella, għalhekk qatt ma tbiddel ringiela.",
         "Nessie juża l-mudell tal-AI tat-tim tiegħek biex idawwar il-mistoqsija f'query. Jibgħat lill-mudell il-kolonni ta' din it-tabella u tat-tabelli l-oħra tiegħek, qatt ir-ringieli."
+      ]
+    },
+    "askCode": {
+      "title": "Editja mistoqsija bħala kodiċi",
+      "text": [
+        "L-editur tal-kodiċi jikteb il-mistoqsija b’mod sħiħ. Jista’ jesprimi kundizzjonijiet li l-builder ma jistax juri, bħal grupp ġewwa grupp."
+      ],
+      "steps": [
+        "Fi <strong>Agħmel mistoqsija</strong>, ipprema l-buttuna ⋯ fil-quċċata tal-panew u agħżel <strong>Editja bħala kodiċi (avvanzat)</strong>.",
+        "Ibdel it-test taħt <strong>Bħala kodiċi</strong>. Il-kolonni jissemmew biċ-ċwievet li jużaw l-aġenti, murija taħt <strong>Għall-aġenti</strong> meta teditja kolonna.",
+        "Ipprema <strong>Applika</strong>. Jekk xi ħaġa tkun ħażina, is-sentenzi taħt l-editur jgħidu x’inhi u fejn, u ebda ħaġa ma tinbidel.",
+        "Ipprema <strong>Mexxi</strong>."
+      ],
+      "after": [
+        "Jekk il-builder jista’ juri l-mistoqsija tiegħek, tiftaħ magħha. Jekk le, il-mistoqsija tibqa’ bħala kodiċi u <strong>Mexxi</strong> tużaha kif miktuba. <strong>Agħlaq il-kodiċi</strong> jagħlaq l-editur, u <strong>Ibnieha bl-id</strong> jiftaħ minflok il-builder."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Kulmin jista' jara tabella jista' jbiddel ir-ringieli u l-kolonni tagħha. L-istorja u l-annullament huma r-rete tas-sigurtà.",
         "Biex tbiddel min jista' jara tabella, iftaħ il-menu <strong>Aktar</strong> tagħha, agħżel <strong>Impostazzjonijiet tat-tabella</strong> u ibdel <strong>Min jista' jara u jibdel?</strong>. Il-ftuħ ta' tabella ta' proġett għat-tim kollu jiġi offrut biss lil min jista' jibdel dak il-proġett, u biss lil persuna, qatt lil aġent.",
         "Tabella li ħadd ma jistax jarha ma tidhirx fil-lista tiegħu. Timijiet qatt ma jaraw it-tabelli ta' timijiet oħra."
+      ]
+    },
+    "manage": {
+      "title": "Sib, erġa’ semmi, ikkollega jew ħassar tabella",
+      "steps": [
+        "Fi <strong>Dokumenti</strong>, iftaħ <strong>Tabelli</strong> u ikteb fi <strong>Sib tabella bl-isem</strong>, imbagħad iftaħ it-tabella.",
+        "Biex terġa’ tgħid ismha, ipprema l-isem fuq il-quċċata, ikteb dak il-ġdid u ipprema Enter. L-isem jista’ jinbidel ukoll f’<strong>Aktar</strong> → <strong>Settings tat-tabella</strong>.",
+        "Biex tibgħat lil xi ħadd għaliha, agħżel <strong>Aktar</strong> → <strong>Ikkopja l-link</strong>. Huma għadhom jeħtieġu aċċess għat-tabella biex jiftħuha.",
+        "Biex tħassarha, agħżel <strong>Aktar</strong> → <strong>Ħassar it-tabella</strong> u ikkonferma."
+      ],
+      "after": [
+        "Tabella mħassra tista’ terġa’ tinġieb lura għal 30 jum minn <strong>Imħassra reċentement</strong>."
       ]
     },
     "agents": {

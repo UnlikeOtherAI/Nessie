@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Necháte agenta, aby každé pracovní ráno zveřejnil krátké shrnutí v kanálu #kuchyne kavárny. Na konci budete mít plán, který jste jednou vyzkoušeli, a budete vědět, kde jsou vypsány jeho běhy."
+    ],
+    "items": [
+      "Agent, který už je v kanálu. Tento návod používá agenta Pisatel jídelníčku v #kuchyne z <firstAgent>Vytvořte prvního agenta</firstAgent>.",
+      "Být vlastník nebo správce organizace. Potřebujete to, abyste plán mohli spustit ručně na stránce agenta. Viz <roles>úrovně přístupu</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Požádejte o plán",
+    "steps": [
+      "Otevřete kanál #kuchyne a pošlete běžnou zprávu, například: „Dochází nám bazalka. Kdo může objednat další?“ Shrnutí teď má o čem informovat.",
+      "Napište @, z seznamu vyberte Pisatel jídelníčku a přidejte: „Každý pracovní den v 8:00 sem zveřejni krátké shrnutí toho, co se v tomto kanálu napsalo od posledního pracovního dne, a vypiš všechny otázky, na které nikdo neodpověděl. Plán pojmenuj Shrnutí kuchyně.“ Stiskněte <strong>Odeslat zprávu</strong>.",
+      "Přečtěte si odpověď. Pisatel jídelníčku napíše, že plán je uložen, a kdy se spustí příště. Pokud se na něco zeptá, například na vaše časové pásmo, odpovězte."
+    ],
+    "after": [
+      "Protože jste si plán vyžádali, je soukromý: běží s vaším přístupem a vidíte ho jen vy a jen vy ho můžete změnit."
+    ]
+  },
+  "review": {
+    "title": "2. Zkontrolujte, co se uložilo",
+    "steps": [
+      "Otevřete <strong>Správa</strong>, pak <strong>Agenti</strong>, zvolte <strong>Sdílení</strong> a vyberte Pisatel jídelníčku. Otevře se jeho stránka.",
+      "Zvolte <strong>Spouštěče</strong>. Je tam uvedený spouštěč Shrnutí kuchyně.",
+      "Stiskněte jeho název. Stránka spouštěče ukazuje, kdy běží, a jeho <strong>Další spuštění</strong>, které má být 8:00 nejbližšího pracovního dne."
+    ]
+  },
+  "test": {
+    "title": "3. Spusťte ho jednou",
+    "steps": [
+      "Na stránce spouštěče stiskněte <strong>Spustit nyní</strong>. Řádek pod položkou <strong>Nedávná doručení</strong> ukazuje pokus a <strong>Doručeno</strong> znamená, že Pisatel jídelníčku začal pracovat.",
+      "Vraťte se do #kuchyne a počkejte na příspěvek. Měl by zmínit otázku na bazalku jako nezodpovězenou."
+    ],
+    "after": [
+      "Každý další běh se přidá do <strong>Nedávná doručení</strong> na téže stránce."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Plán funguje, když <strong>Nedávná doručení</strong> ukazuje vaše zkušební spuštění a shrnutí je v #kuchyne. Pokud není, zkontrolujte tyto body."
+    ],
+    "items": [
+      "Doručení říká <strong>Nezdařilo se</strong> nebo <strong>Přeskočeno</strong>. Přečtěte si vedle něj důvod. Viz <history>proč spouštěč běžel, nebo neběžel</history>.",
+      "Spouštěč Shrnutí kuchyně neexistuje. Pisatel jídelníčku plán neuložil. Pošlete žádost znovu s dnem, časem a tím, co se má zveřejnit. Viz <conversation>plán z konverzace</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<manage>Pozastavte, změňte nebo smažte spouštěč</manage>. Pokud jste ho vytvořili jen na zkoušku, pozastavte ho hned.",
+      "<types>Podívejte se, co dalšího může agenta probudit</types>.",
+      "<approvals>Nechte agenta, aby se před jednáním zeptal</approvals>."
+    ]
+  }
+}

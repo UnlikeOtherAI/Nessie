@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie bauen für ein Café einen Workflow mit zwei Schritten: Nessie liest die öffentliche Webseite eines Lieferanten, dann schreibt ein Agent eine kurze Zusammenfassung davon in einen Kanal. Sie testen ihn, führen ihn einmal aus und lesen den Lauf."
+    ],
+    "items": [
+      "Sie müssen Inhaber oder Administrator der Organisation sein, denn nur sie erstellen und starten Workflows. Siehe <roles>Zugriffsstufen</roles>.",
+      "Ein geteilter Agent, kein privater, der einem Kanal hinzugefügt wurde. Siehe <firstAgent>Ihren ersten Agenten erstellen</firstAgent> und <sharing>Wer ihn nutzen und wer ihn ändern kann</sharing>.",
+      "Ein Kanal für die Zusammenfassung. Siehe <firstChannel>Einen Kanal starten und mit Ihrem Team sprechen</firstChannel>.",
+      "Die Adresse einer öffentlichen Webseite, die beobachtet werden soll, etwa die Nachrichtenseite eines Lieferanten."
+    ]
+  },
+  "draw": {
+    "title": "1. Workflow zeichnen",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Arbeitsabläufe</strong> und wählen Sie <strong>Neuer Workflow</strong>. Der Designer öffnet sich mit einer leeren Fläche.",
+      "Tippen Sie im Namensfeld oben <strong>Lieferanten-News</strong> ein.",
+      "Wählen Sie links auf der Fläche <strong>Tools</strong> und dann <strong>Web-Abruf</strong>. Markieren Sie den neuen Schritt und tippen Sie unter <strong>Schritt-Einstellungen</strong> bei <strong>URL</strong> die Adresse Ihrer Seite ein, beginnend mit https://.",
+      "Wählen Sie das <strong>+</strong> am Ausgang des Schritts Web-Abruf, dann <strong>Agenten</strong> und Ihren Agenten. Der Agentenschritt erscheint danach, bereits verbunden.",
+      "Markieren Sie den Agentenschritt. Wählen Sie unter <strong>Kanal</strong> Ihren Kanal. Schreiben Sie bei <strong>Anweisung</strong> <em>Fasse diese Seite in drei kurzen Zeilen für das Café-Team zusammen:</em> und kopieren Sie dann das Token, das unter <strong>Ausgabe eines vorherigen Schritts verwenden</strong> für Web-Abruf angezeigt wird, an dessen Ende.",
+      "Wählen Sie <strong>Workflow erstellen</strong>. Die Schaltfläche verschwindet, und der Workflow speichert sich ab jetzt selbst."
+    ],
+    "after": [
+      "Das Token übergibt dem Agenten den Text der Seite. Siehe <draw>Einen Workflow zeichnen</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Testen",
+    "text": [
+      "Ein Testlauf ist ein echter Lauf: Ihr Agent arbeitet und schreibt im Kanal."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Testlauf</strong>. Nessie speichert den Workflow, installiert ihn und startet einen Lauf.",
+      "Wenn der Lauf endet, markieren Sie jeden Schritt und sehen unter <strong>Letzter Testlauf</strong> nach. Beide zeigen <strong>Abgeschlossen</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Ausführen und den Lauf lesen",
+    "text": [
+      "Der Testlauf hat den Workflow schon installiert, es ist also nichts von Hand zu installieren. Eine Installation ist die Kopie, die läuft."
+    ],
+    "steps": [
+      "Gehen Sie zurück zu <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Arbeitsabläufe</strong>, öffnen Sie <strong>Lieferanten-News</strong> und dann dessen Installation. Wählen Sie <strong>Lauf starten</strong>.",
+      "Öffnen Sie unter <strong>Läufe</strong> den neuesten Lauf. Sie sehen dessen <strong>Laufausgabe</strong> und was jeder Schritt getan hat."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Der Lauf ist <strong>Abgeschlossen</strong>, und die drei Zeilen des Agenten über die Seite erscheinen in Ihrem Kanal. Ist der Lauf fehlgeschlagen:"
+    ],
+    "items": [
+      "Wenn der Agentenschritt <strong>Das Ziel der Agentenaufgabe ist für diesen Workflowlauf nicht verfügbar.</strong> meldet, ist der Agent nicht in diesem Kanal. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals hinzu und starten Sie den Lauf erneut.",
+      "Wenn der Schritt Web-Abruf fehlgeschlagen ist, prüfen Sie, ob sich die Adresse unter <strong>URL</strong> ohne Anmeldung öffnet. Der Fehler steht am Schritt; siehe <failed>Einen fehlgeschlagenen oder blockierten Lauf beheben</failed>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<triggers>Automatisch starten</triggers>: Fügen Sie einen Zeitplan hinzu, damit er jeden Morgen läuft.",
+      "<install>Installieren und ausführen</install>: eine Installation pausieren oder deaktivieren.",
+      "<batch>Stapelaufträge</batch> zum Abarbeiten einer Liste, einen Eintrag nach dem anderen.",
+      "<scheduled>Einen Agenten etwas nach Zeitplan erledigen lassen</scheduled>."
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import type { TicketWriter } from '../../src/run/dev-ticket-writer.js'
+import { repositoryRoot } from '../../src/run/dev-ticket-workspace.js'
 
 export const HEAD = 'a'.repeat(40)
 export const BASE = 'b'.repeat(40)
@@ -43,7 +44,7 @@ export function feedbackHost(writer: TicketWriter) {
       return { data: { node: { number: writer.prNumber, headRefOid: state.pull.head.sha,
         baseRefOid: state.pull.base.sha, mergeQueueEntry: state.queue ? { id: 'queue' } : null } } }
     }
-    const root = '/repos/' + writer.intent.repository.repository
+    const root = repositoryRoot(writer.intent.repository)
     assert.ok(resource?.startsWith(root))
     const relative = resource.slice(root.length)
     const pr = '/pulls/' + writer.prNumber

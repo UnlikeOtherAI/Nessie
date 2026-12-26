@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Arbeitgeber und Abteilungen",
+  "finance": {
+    "title": "Finanzen haben eigene Anleitungen",
     "text": [
-      "Öffnen Sie unter Verwaltung › Finanzen die <strong>Arbeitgeber und Abteilungen</strong>. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter <strong>Lohnabrechnung</strong> legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel.",
-      "Wählen Sie unter Verwaltung › Finanzen › Zugriff ein Teammitglied und dessen Lohnabrechnungsrollen aus. Ein dafür berechtigter Teamadministrator oder ein Plattformadministrator kann die Auswahl speichern. Wählen Sie für die Freigabe einzelne oder alle Abteilungen. Zum Entziehen einer Rolle entfernen Sie den Haken und speichern die Änderung.",
-      "Ein <strong>Leitung der Lohnabrechnung</strong> bereitet die Lohnabrechnung vor. Ein <strong>Freigabe der Lohnabrechnung</strong> prüft die ihm zugewiesenen Abteilungen. Weisen Sie beide Rollen bei Bedarf zu und vergeben Sie separate Berechtigungen für Aufgaben wie den Export der Lohnabrechnung. Wenn Sie das Team allein verwalten, wählen Sie unter Verwaltung › Finanzen › Zugriff › Lohnabrechnungsrollen <strong>Sie selbst</strong>. Wählen Sie <strong>Leitung der Lohnabrechnung</strong>, um einen Abrechnungslauf vorzubereiten, und <strong>Einrichtung der Lohnabrechnung</strong>, um Arbeitgeber und Freigaberegeln einzurichten. Um den Lauf selbst freizugeben, wählen Sie zusätzlich <strong>Freigabe der Lohnabrechnung</strong> und dann <strong>Rolle speichern</strong>. Deaktivieren Sie vor dem Start unter Finanzeinstellungen › Lohnabrechnung › Freigabe die Option <strong>Eine zweite Person muss zustimmen</strong>. Ein sichtbarer Finanzbereich gewährt keinen Zugriff auf Gehälter."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Arbeitszeit und Abwesenheiten erfassen",
-    "text": [
-      "Wählen Sie unter <strong>Finanzen › Lohnabrechnung › Arbeitszeit und Abwesenheiten</strong> einen Abrechnungszeitraum und eine Person aus. Erfassen Sie deren Stunden oder Urlaub für jeden einzelnen Tag. Prüfen Sie die Einträge und geben Sie sie frei, bevor Sie sie in der Lohnabrechnung verwenden.",
-      "Öffnen Sie <strong>Finanzen › Mein Gehalt und meine Auslagen › Arbeitszeit und Abwesenheiten</strong>, um Ihre eigenen Stunden zu erfassen.",
-      "Wählen Sie <strong>Stunden importieren</strong> und fügen Sie Zeilen ein oder laden Sie eine Datei hoch. Ordnen Sie Personalnummer, Datum und Stunden zu. Benennen Sie Zusatzstundenspalten nach den vereinbarten Sätzen. Prüfen und importieren Sie die Zeilen. Im Abrechnungsverlauf finden Sie die Quelldatei und können einen unveränderten Import rückgängig machen. Die Stundensätze erreichen Sie im Vertrag über <strong>Stundensätze und Arbeitszeit</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Beschäftigte oder Beträge importieren",
-    "text": [
-      "Wählen Sie unter <strong>Beschäftigte</strong> die Option <strong>Beschäftigte importieren</strong>. Für Beträge von Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>. Ordnen Sie die Spalten zu, prüfen Sie die Zeilen und führen Sie den Import aus.",
-      "Öffnen Sie unter <strong>Beschäftigte › Beschäftigte importieren › Frühere Importe</strong> die Originaldatei oder machen Sie einen Beschäftigtenimport rückgängig, dessen Datensätze noch nicht verwendet werden. Öffnen Sie nach dem Import die importierte Person, um sie mit einem Teammitglied aus dem ausgewählten Team zu verknüpfen. Um die Verknüpfung später zu ändern, öffnen Sie den <strong>Vergütung und Vertrag</strong> der Person und wählen <strong>Teammitglied ändern</strong>.",
-      "Wenn Sie eine Importzeile prüfen, durch die eine neue Person angelegt wird, können Sie ein Mitglied des aktuellen Teams auswählen und die Anmeldung verknüpfen."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Ihre Gehaltsabrechnungen finden",
-    "text": [
-      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Gehaltsabrechnungen</strong> Ihre Identität, um Ihre ausgestellten Gehaltsabrechnungen anzuzeigen und herunterzuladen.",
-      "Berechtigtes Personal der Lohnabrechnung kann ausgestellte Gehaltsabrechnungen aus dem abgeschlossenen Abrechnungslauf öffnen und bei Aufforderung seine Identität bestätigen."
-    ]
-  },
-  "financePayroll": {
-    "title": "Löhne abrechnen",
-    "steps": [
-      "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum. Geben Sie beim Hinzufügen einer Person zur Lohnabrechnung den Namen so ein, wie er auf den Abrechnungen erscheinen soll. Das Verknüpfen der Anmeldung ist optional. Sie können den Namen später mit einer Begründung korrigieren. Ausgestellte Abrechnungen behalten den Namen bei, mit dem sie ausgestellt wurden.",
-      "Wählen Sie in der Lohnabrechnung <strong>Abrechnungslauf starten</strong> und geben Sie den Arbeitgeber an. Prüfen Sie die vorgeschlagenen wöchentlichen oder monatlichen Termine und passen Sie bei Bedarf den Zeitraum sowie den tatsächlichen <strong>Zahltag</strong> an. Für die britische Lohnabrechnung überprüfen Sie den separaten <strong>Zahltag für die britische Lohnsteuer</strong>, der für PAYE verwendet wird. Ändern Sie das PAYE-Datum bei Bedarf.",
-      "Öffnen Sie den Eintrag der jeweiligen Person, um Bezüge, Abzüge und Arbeitgeberbeiträge zu prüfen. Geben Sie bei manueller Eingabe die Quelle an. Um einen konfigurierten regulären Lohnbestandteil zu verwenden, wählen Sie <strong>Regulären Lohnbestandteil hinzufügen</strong>, wählen Sie den Bestandteil aus und geben Sie dessen Betrag ein.",
-      "Öffnen Sie <strong>Änderungen</strong>, um den Auszahlungsbetrag mit dem vorherigen abgeschlossenen Lauf für denselben Arbeitgeber und dieselbe Währung zu vergleichen. Öffnen Sie <strong>Summen</strong>, um Zwischensummen nach Abteilung anzuzeigen. Die Prüfung umfasst nur die Personen und Summen, auf die Sie zugreifen können.",
-      "Beziehen Sie vor der Freigabe alle Personen ein, die für den Abrechnungslauf in Frage kommen, oder erfassen Sie für jeden Ausschluss eine Begründung. Wenn Sie jemanden von einem Lauf ausschließen, geben Sie an, ob für die Person für diesen Zeitraum keine Lohnzahlung zusteht oder ob sie später bezahlt wird, und fügen Sie eine Notiz hinzu.",
-      "Befolgen Sie die Freigaberegel des Abrechnungslaufs. Schließen Sie den Lauf ab, um die Gehaltsabrechnungen auszustellen. Um einen abgeschlossenen Lauf zu korrigieren, öffnen Sie ihn und erstellen eine Korrektur für die Differenz."
-    ],
-    "after": [
-      "Öffnen Sie auf der Seite Lohnabrechnung <strong>Handlungsbedarf</strong>, um die Abrechnungsläufe zu finden, die Sie freigeben oder abschließen können. Wenn ein Lauf eine zweite Person zur Freigabe erfordert, bitten Sie eine andere Person mit der Rolle zur Freigabe der Lohnabrechnung, ihn zu prüfen.",
-      "Öffnen Sie bei aufgeschobenem Lohn unter <strong>Handlungsbedarf</strong> den Folgelauf für den ursprünglichen Zeitraum. Prüfen Sie bereits ausgestellte Abrechnungen für überlappende Zeiträume und ihre Korrekturen. Wählen Sie <strong>Restlichen Lohn erfassen</strong> oder <strong>Vollständige Abdeckung durch Abrechnungen bestätigen</strong> und geben Sie den Grund an. Schließen Sie den Folgelauf ab, damit die Erinnerung erlischt.",
-      "Um frühere Vertragsbedingungen zu korrigieren, öffnen Sie den <strong>Vergütung und Vertrag</strong> der Person und wählen <strong>Einen Fehler korrigieren</strong>. Wählen Sie die Version aus, geben Sie die korrekten Angaben ein und nennen Sie eine Begründung. Prüfen Sie dort die aufgeführten gesperrten Abrechnungsläufe. Wählen Sie für einen abgeschlossenen Lauf <strong>Korrektur vorbereiten</strong>, um einen Entwurf für die Differenz zu öffnen.",
-      "Öffnen Sie nach der Auszahlung außerhalb von Nessie im abgeschlossenen Abrechnungslauf <strong>Zahlungen</strong> und wählen Sie <strong>Als bezahlt markieren</strong>. Entfernen Sie das Häkchen bei Personen, die Sie noch nicht bezahlt haben. Geben Sie das Datum und eine Bezeichnung für das verwendete Konto ein. Ergänzen Sie die Zahlungsreferenz, falls vorhanden, und speichern Sie den Eintrag. Zum Rückgängigmachen geben Sie einen Grund an. Der ursprüngliche Eintrag bleibt im Zahlungsverlauf erhalten. Für das Zahlungsdatum gilt die Berichtszeitzone des Finanzbuchs. Bis zur Einrichtung gilt UTC.",
-      "Für die 27 EU-Länder und das Vereinigte Königreich können Sie Arbeitsunterlagen für die Buchhaltung exportieren. Enthält der Export Ihr eigenes Gehalt, bestätigen Sie dafür Ihre Identität. Verwenden Sie Ihren üblichen Lohnabrechnungsdienstleister oder Ihr Meldeverfahren, um Meldungen einzureichen."
-    ]
-  },
-  "teamFinance": {
-    "title": "Mit den Finanzen des Teams arbeiten",
-    "text": [
-      "Wählen Sie Ihr Team und öffnen Sie in der Hauptnavigation <strong>Finanzen</strong>. Jedes Team hat eigene Datensätze. Ihre Zugriffsrechte in diesem Team bestimmen, was Sie sehen und ändern können. Öffnen Sie auf dem Smartphone Finanzen über die Tableiste oder unter Klienten. Um das Unternehmen zu wechseln, wählen Sie Übersicht.",
-      "Öffnen Sie in den Finanzeinstellungen den Bereich Zugriff. Ein berechtigter Teamadministrator kann einem Mitglied Lesezugriff oder die Buchhaltungsrolle für das Kassenbuch geben.",
-      "Öffnen Sie die Filter neben dem Listentitel, um zu suchen oder die Ergebnisse einzugrenzen. Die Zahl am Symbol zeigt die Anzahl der aktiven Filter.",
-      "Tippen oder klicken Sie auf ein Datumsfeld, um den Kalender zu öffnen. Wählen Sie einen Tag oder, wenn das Feld einen Monat verlangt, einen Monat.",
-      "Wählen Sie bei der Einrichtung <strong>Beispiel ansehen</strong>, um Beispieldaten anzusehen. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung.",
-      "Wenn ein verbundenes Programm eine Änderung der Buchführungsverantwortung in Xero anfragt, öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong>. Wählen Sie die Teamverbindung und prüfen Sie die Xero-Organisation. Bestätigen Sie die Anfrage oder lehnen Sie sie ab. Nessie Finanzen funktioniert auch ohne Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Arbeitgeber und Abteilungen einrichten</financePayrollSetup>",
-      "<financePayroll>Löhne abrechnen</financePayroll>",
-      "<financePayrollTime>Arbeitszeit und Abwesenheiten erfassen</financePayrollTime>",
-      "<financePayrollImport>Beschäftigte oder Beträge importieren</financePayrollImport>",
-      "<financePayrollPayslips>Ihre Gehaltsabrechnungen finden</financePayrollPayslips>",
-      "<financePayrollDetails>Eigene Lohndaten prüfen</financePayrollDetails>",
-      "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
-      "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
-      "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
-      "<financeReceipts>Einen Ausgabenbeleg ablegen und verbuchen</financeReceipts>",
-      "<financeReceiptMatching>Einen Beleg mit einer erfassten Ausgabe verknüpfen</financeReceiptMatching>",
-      "<financeSupplierBills>Lieferantenrechnungen und Zahlungen nachverfolgen</financeSupplierBills>",
-      "<financeBank>Einen Kontoauszug abgleichen</financeBank>",
-      "<financeTemplates>Transaktions- und Umbuchungsvorlagen wiederverwenden</financeTemplates>",
-      "<financeSchedules>Eine wiederkehrende Buchung planen</financeSchedules>",
-      "<financeCashReports>Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben</financeCashReports>",
-      "<financeReporting>Berichtseinstellungen und Wechselkurse festlegen</financeReporting>",
-      "<financeInvoices>Eine Rechnung oder Rechnungskorrektur vorbereiten und ausstellen</financeInvoices>",
-      "<financePayments>Zahlungen zuordnen und strittige Rechnungen nachverfolgen</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Konten prüfen und Buchungen korrigieren",
-    "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Konten</strong> und wählen Sie <strong>Konto hinzufügen</strong>. Geben Sie Name, Währung, Eröffnungsdatum und Eröffnungssaldo ein. Verwenden Sie für neue Buchungen ein aktives Konto.",
-      "Öffnen Sie auf dem Smartphone die Filter, um den Zeitraum zu ändern oder die Suche zu löschen. Unter Geschäftseinheiten in der Finanzübersicht können Sie das Unternehmen wechseln.",
-      "Öffnen Sie ein Konto, um seine Transaktionen zu prüfen. Stellen Sie <strong>Bis</strong> ein, um den Saldo zum jeweiligen Buchungsdatum anzuzeigen. Wählen Sie <strong>Konto verwalten</strong>, um es umzubenennen, zu archivieren oder wieder zu aktivieren. Beenden Sie vor dem Archivieren alle verbleibenden Zeitpläne. Das Konto behält seinen Verlauf und seinen Saldo.",
-      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren.",
-      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>.",
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
-    ]
-  },
-  "financeCategories": {
-    "title": "Transaktionen kategorisieren und mit Tags versehen",
-    "steps": [
-      "Öffnen Sie <strong>Administration › Finanzeinstellungen</strong> › <strong>Kategorien und Tags</strong>, um eine Kategorie oder ein Tag hinzuzufügen, umzubenennen, zu archivieren oder wiederherzustellen. Archivierte Einträge bleiben bei bestehenden Transaktionen erhalten, können aber nicht mehr neu zugewiesen werden. Öffnen Sie eine Kategorie oder ein Tag, um die zugehörigen Transaktionen anzuzeigen.",
-      "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen.",
-      "Im Verlauf sehen Sie, wer eine Kategorie oder ein Tag geändert hat, sofern der Name verfügbar ist."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Einen Ausgabenbeleg ablegen und verbuchen",
-    "steps": [
-      "Filtern Sie Belege nach Status. Wenden Sie unter Transaktionen einen Zeitraum an, um die Liste zu aktualisieren.",
-      "Öffnen Sie unter Finanzen den Bereich Mein Gehalt und meine Auslagen. Fügen Sie einen Beleg hinzu, geben Sie an, wer bezahlt hat, und senden Sie ihn an die Buchhaltung. Hier sehen Sie den Status. Unter Belege zur Prüfung kann die Buchhaltung den Beleg annehmen oder mit Begründung zurückgeben. Zum Herunterladen einer ausgestellten Gehaltsabrechnung öffnen Sie Gehaltsabrechnungen und bestätigen Ihre Identität. Unter Belege sehen Sie, wie viele Mitarbeiterbelege noch zu prüfen sind. Nach der Annahme können Sie den Beleg im Kassenbuch öffnen. Nach dem erneuten Einreichen eines zurückgegebenen Belegs können Sie und die Buchhaltung unter <strong>Frühere Einreichungen</strong> am Beleg die früheren Angaben und den Rückgabegrund einsehen. Die Originaldatei bleibt angehängt. Wenn du auf iOS oder Android nicht sicher bist, ob der Beleg gesendet wurde, prüfe vor dem erneuten Senden seinen Status.",
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als XML, PDF, JPEG oder PNG mit bis zu 10 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern. Sie können den Beleg auch mit dem Handy fotografieren. Prüfen Sie vor dem Speichern in der Vorschau, ob Datum und Gesamtbetrag lesbar sind. Mit „Belegdaten auslesen“ übernehmen Sie Händler, Datum, Währung, Gesamtbetrag und ausgewiesene Mehrwertsteuer. Prüfen Sie die Werte vor dem Speichern und ergänzen Sie fehlende Angaben.",
-      "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
-      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten.",
-      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>."
-    ],
-    "after": [
-      "Die Administration kann getrennte Berechtigungen zum Hinzufügen und Bearbeiten von Belegen, zum Erfassen von Ausgaben und zum Stornieren von Belegen vergeben. Wenn Finanzen anbietet, einen doppelten Beleg erneut zu öffnen, öffnet sich der von Ihnen hochgeladene Beleg.",
-      "Um einen nicht verbuchten Beleg aufzugliedern, öffnen Sie <strong>Positionen</strong> und wählen Sie <strong>Belegposition hinzufügen</strong> oder <strong>Positionen bearbeiten</strong>. Prüfen Sie, ob die Positionen den gespeicherten Belegbetrag ergeben, bevor Sie den Beleg erfassen oder verknüpfen. Wenn dieselbe Datei bereits aufbewahrt wurde, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>, um das Original zu öffnen und dessen Angaben zu prüfen.",
-      "Wählen Sie die Originaldatei aus, um sie anzusehen oder herunterzuladen. Ist die Mehrwertsteuer im aufgedruckten Einzelpreis enthalten, wählen Sie Mit MwSt. und geben Sie diesen Preis ein.",
-      "Wählen Sie <strong>Kategorie vorschlagen</strong>, damit das Modell Ihres Teams eine Ausgabenkategorie vorschlägt. Vergleichen Sie den Vorschlag mit dem Original und übernehmen Sie ihn oder wählen Sie eine andere Kategorie. Die Kategorie wird übernommen, wenn Sie die Ausgabe erfassen oder verknüpfen. Legen Sie Ausgabenkategorien zuerst unter <strong>Finanzen</strong> › <strong>Einstellungen</strong> an. Kann die Datei nicht gelesen werden oder ist kein KI-Modell verfügbar, wählen Sie die Kategorie selbst."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Einen Beleg mit einer erfassten Ausgabe verknüpfen",
-    "steps": [
-      "Öffnen Sie unter <strong>Finanzen</strong> › <strong>Belege</strong> einen gespeicherten, nicht festgeschriebenen Beleg und wählen Sie <strong>Vorhandene Ausgabe suchen</strong>. Sie können auch bei einer ausgehenden Ausgabe unter <strong>Transaktionen</strong> beginnen und <strong>Beleg suchen</strong> wählen.",
-      "Wählen Sie den passenden Datensatz aus und klicken Sie auf <strong>Beleg verknüpfen</strong>. Betrag und Währung müssen übereinstimmen. Nennen beide Datensätze einen Lieferanten, muss es derselbe Lieferant sein. Die Originaldatei bleibt am Beleg erhalten, und die Ausgabe behält ihren Saldo und ihre Bankzuordnung.",
-      "Um eine Verknüpfung zu korrigieren, öffnen Sie den Beleg, wählen Sie <strong>Belegverknüpfung lösen</strong> und geben Sie einen Grund an. Wählen Sie bei Bedarf anschließend eine andere Ausgabe. Für einen abgeschlossenen Zeitraum öffnen Sie diesen zuerst unter <strong>Bankabgleich</strong> wieder."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
-    "steps": [
-      "Öffnen Sie unter Lieferanten den Reiter Rechnungen. Die offenen Rechnungen sind nach Fälligkeit sortiert. Filtern Sie nach Fälligkeitsdatum, um die offene Summe je Währung für diesen Zeitraum zu sehen. Wählen Sie eine Rechnung, um die Details zu öffnen.",
-      "Verwenden Sie für jeden Lieferanten mit demselben Namen eine eigene Referenz.",
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
-      "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
-      "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten.",
-      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten.",
-      "Wenn ein verbundenes Programm eine Änderung vorschlägt, öffnen Sie den Lieferanten oder die Rechnung. Prüfen Sie die Beträge und die Kontobewegung und geben Sie den Vorschlag frei oder lehnen Sie ihn ab.",
-      "Verknüpfen Sie die erfasste Abbuchung mit der Rechnung. Beim Lösen der Verknüpfung bleibt die ursprüngliche Buchung erhalten."
-    ]
-  },
-  "financeBank": {
-    "title": "Einen Kontoauszug abgleichen",
-    "steps": [
-      "Wählen Sie unter <strong>Administration › Finanzeinstellungen › Bankverbindungen</strong> die Option Erste Bankverbindung hinzufügen. Suchen Sie Ihre Bank in allen unterstützten Ländern oder wählen Sie ein Land, um dessen Banken zu sehen. Wählen Sie die Bank und bestätigen Sie den Lesezugriff in finAPI. Nach Ihrer Rückkehr zeigt die Tabelle die Bank und ihre Konten.",
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an. Sie können das Konto auch unter <strong>Konten</strong> öffnen und dann <strong>Bankabgleich</strong> wählen. Dasselbe Konto bleibt beim Import und beim Zurückgehen ausgewählt.",
-      "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
-      "Laden Sie für einen Zeitraum ohne Kontobewegungen eine CSV-Datei hoch, die nur die genannten Spaltenüberschriften enthält. Wählen Sie einen Stichtag im offenen Zeitraum, für den auf diesem Konto noch kein Auszug gespeichert ist. Geben Sie den Endsaldo des vorherigen Auszugs ein. Beim ersten Auszug verwenden Sie den Anfangssaldo des Kontos. Wählen Sie <strong>Import prüfen</strong> und anschließend <strong>Kontoauszug importieren</strong>.",
-      "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
-      "Wenn eine Auszugszeile mehrere Buchungen zusammenfasst, etwa eine Überweisung und die zugehörige Gebühr, wählen Sie in der Zeile <strong>Buchungen kombinieren</strong>. Wählen Sie mindestens zwei passende Buchungen desselben Kontos in derselben Währung aus, deren Beträge mit Vorzeichen zusammen genau den Betrag der Zeile ergeben. Wählen Sie <strong>Ausgewählte Buchungen zuordnen</strong> und bestätigen Sie.",
-      "Öffnen Sie die Anfrage des Programms über den Link zur betreffenden Auszugszeile. Vergleichen Sie <strong>Vorher</strong> und <strong>Nachher</strong> und prüfen Sie Datum und Betrag der betroffenen Buchungen. Wählen Sie in der Anfrage <strong>Ausgewählte Buchungen zuordnen</strong>, um sie zu bestätigen.",
-      "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
-      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt.",
-      "Öffnen Sie den Link zum Vorschlag aus dem verbundenen Programm. Prüfen Sie die Buchungszeilen oder Salden und bestätigen Sie die Änderung oder lehnen Sie sie ab."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Transaktions- und Umbuchungsvorlagen wiederverwenden",
-    "steps": [
-      "Öffnen Sie unter <strong>Finanzen</strong> › <strong>Transaktionen</strong> die <strong>Transaktionsvorlagen</strong> und wählen Sie <strong>Neue Vorlage</strong>. Wählen Sie Einnahme, Ausgabe oder Umbuchung. Speichern Sie das Konto und die Beschreibung zusammen mit allen Standardwerten, die Sie wiederverwenden möchten. Bei einer Umbuchung wählen Sie das Zielkonto.",
-      "Wählen Sie <strong>Vorlage verwenden</strong>, um eine neue Buchung mit diesen Standardwerten zu öffnen. Prüfen Sie Datum und tatsächliche Beträge, bevor Sie die Buchung erfassen. Bei einer Umbuchung über Währungsgrenzen hinweg geben Sie den Betrag in der Zielwährung im Feld <strong>Empfangener Betrag</strong> ein. Eine optionale <strong>Umbuchungsgebühr</strong> wird separat als Ausgabe erfasst.",
-      "Um eine Umbuchung regelmäßig zu wiederholen, öffnen Sie <strong>Geplante Buchungen</strong> › <strong>Neuer Plan</strong> und wählen Sie unter <strong>Art der geplanten Transaktion</strong> die Option <strong>Umbuchung</strong>. Legen Sie die Wiederholung fest. Wenn das Datum fällig ist, wählen Sie <strong>Buchung erfassen</strong> und prüfen die Details, bevor Sie die Buchung erfassen."
-    ],
-    "after": [
-      "Sie können <strong>Transaktionsvorlagen</strong> auch über das Finanzmenü öffnen. Öffnen Sie eine gespeicherte Vorlage und wählen Sie <strong>Vorlage bearbeiten</strong>, um die Vorgaben zu ändern, oder <strong>Vorlage archivieren</strong>, um sie aus der Auswahl zu nehmen."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Eine wiederkehrende Buchung planen",
-    "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Geplante Buchungen</strong> › <strong>Neuer Zeitplan</strong>. Wählen Sie ein aktives Konto und geben Sie für Zahlungseingänge einen positiven Betrag oder für Zahlungsausgänge einen negativen Betrag ein.",
-      "Legen Sie Rhythmus und erstes Datum fest. Sie können den Zeitplan an einem Datum oder nach einer bestimmten Anzahl von Terminen enden lassen. Prüfen Sie vor dem Speichern <strong>Nächste Termine</strong>.",
-      "Wenn eine Buchung fällig ist, wählen Sie <strong>Buchung erfassen</strong> und bestätigen Sie den tatsächlichen Betrag und die Beschreibung, um sie zu verbuchen, oder wählen Sie <strong>Buchung überspringen</strong>. Mit den Steuerelementen des Zeitplans bearbeiten Sie künftige Buchungen, pausieren, fortsetzen oder den Zeitplan abbrechen. Beim Fortsetzen wählen Sie, ob verpasste Termine geprüft oder übersprungen werden sollen.",
-      "Eine verbundene App kann Sie bitten, eine fällige Buchung zu erfassen. Öffnen Sie den Zeitplan aus der Anfrage und prüfen Sie Datum, Konten und Beträge vor Ihrer Entscheidung. Die abgeschlossene Anfrage verlinkt zur erfassten Transaktion."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Neue Exporte enthalten Anfangs- und Schlussbestände für den Zeitraum. Stornos verwenden den Wechselkurs vom Datum der ursprünglichen Buchung. Der Stichtag für Forderungen richtet sich nach der Zeitzone des Berichts."
-    ],
-    "title": "Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben",
-    "steps": [
-      "Suchen Sie unter <strong>Finanzen</strong> die <strong>Kontostände</strong> und wählen Sie <strong>Berichte</strong>. Legen Sie <strong>Von</strong> und <strong>Bis</strong> fest, wählen Sie optional eine Berichtswährung und dann <strong>Zeitraum anwenden</strong>.",
-      "Prüfen Sie die Kontostände bis zum Enddatum, einschließlich archivierter Konten. <strong>Zahlungsströme</strong> zeigen Einzahlungen, Zahlungen und die Nettobewegung in jeder Originalwährung. Umbuchungen erscheinen in den zugrunde liegenden Buchungen und bleiben außerhalb der Summen der Zahlungsströme. Korrekturen zählen am Datum der Korrektur.",
-      "Wählen Sie eine Währungssumme, um <strong>Zugrunde liegende Buchungen</strong> zu filtern, und öffnen Sie dann eine Buchung, um deren Details anzuzeigen. Umgerechnete Summen verwenden die gespeicherten Kurse für das genaue Buchungsdatum und zeigen an, wie viele Buchungen ausgeschlossen wurden.",
-      "Wählen Sie unter <strong>Export für die Buchhaltung</strong> die Option <strong>Festen Export speichern</strong>. Ein Export für die Buchhaltung ist eine festgeschriebene Kopie. Laden Sie CSV oder JSON neben dem gespeicherten Zeitstempel herunter. Um dieselben Daten später erneut herunterzuladen, öffnen Sie denselben Zeitraum erneut und verwenden den gespeicherten Export. Der Export umfasst die Kassenbuchungen für den ausgewählten Zeitraum.",
-      "<strong>Monatsabschluss</strong> → ZIP. Prüfen Sie vor der Weitergabe in manifest.json die Modellversion, die enthaltenen Originale und die fehlenden Belege. Um eine Einreichungsbestätigung beizufügen, laden Sie sie in ein Team-Ticket hoch und verknüpfen Sie sie im Monatsabschluss."
-    ],
-    "after": [
-      "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
-      "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen.",
-      "Mit einer Berechtigung für den Export der Lohnabrechnung können autorisierte Exportierende eine separate ZIP-Datei zur Lohnabrechnung herunterladen. Die Dateien zur Lohnabrechnung enthalten Summen der Lohnbestandteile, die Zahlungsliste und die Gehaltsabrechnungen. Wenn Sie zusätzlich Zugriff auf den Export der Kasse haben, können Sie auswählen, ob die Lohnabrechnung in die Kassen-ZIP-Datei aufgenommen werden soll. In einem abgeschlossenen Abrechnungslauf speichert die Schaltfläche <strong>Monatsabschluss</strong> eine CSV mit den Lohnbestandteilen und allen ausgeschlossenen Personen inklusive ihrer Notizen."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Buchhaltungsberichte",
-    "text": [
-      "Öffne Finanzen → Berichte → Buchhaltungsberichte und wähle einen Zeitraum. Öffne ein Konto, um die Buchungen hinter dem Saldo zu sehen. Berichte und Downloads enthalten die Buchungen bis zur angezeigten Buchungsnummer."
-    ]
-  },
-  "financeReporting": {
-    "title": "Berichtseinstellungen und Wechselkurse festlegen",
-    "steps": [
-      "Legen Sie unter <strong>Administration › Finanzeinstellungen</strong> › <strong>Berichtswesen</strong> eine Berichtswährung, eine Zeitzone und den Beginn des Geschäftsjahres fest.",
-      "Um einen Umrechnungskurs zu speichern, wählen Sie unter <strong>Berichtswesen</strong> die Option <strong>Wechselkurs hinzufügen</strong>. Geben Sie die Ausgangs- und Zielwährung, das Kursdatum, den Kurs und die Quelle ein. Mit <strong>Kurs korrigieren</strong> ersetzen Sie einen gespeicherten Wert. Frühere Versionen bleiben im Verlauf erhalten.",
-      "Mit <strong>Umrechnung anzeigen</strong> überprüfen Sie ein Währungspaar, ein Datum und einen Betrag. Nessie rechnet nur um, wenn ein gespeicherter Kurs zu dieser Richtung und diesem Datum passt. Betrag und Währung des Originals bleiben wie erfasst erhalten."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Eine Rechnung oder Rechnungskorrektur vorbereiten und ausstellen",
-    "steps": [
-      "Richten Sie unter <strong>Administration › Finanzeinstellungen</strong> <strong>Aussteller und Nummerierung</strong> ein. Öffnen Sie <strong>Rechnungen › Neue Rechnung</strong>, wählen Sie einen gespeicherten Kunden des Teams zur Abrechnung, füllen Sie das Dokument aus und speichern Sie es. Für eine Rechnungskorrektur öffnen Sie die ausgestellte Rechnung und wählen Sie <strong>Rechnungskorrektur prüfen</strong>.",
-      "Öffnen Sie den gespeicherten Entwurf und wählen Sie <strong>Gespeicherte Rechnung prüfen</strong>. Kontrollieren Sie die Angaben und wählen Sie <strong>Nummerierten Beleg vorbereiten</strong>. Verwenden Sie <strong>Nummerierte Vorbereitung öffnen</strong> oder finden Sie den Beleg unter <strong>Vorbereitete Belege</strong> und wählen Sie <strong>Festgeschriebene PDF herunterladen</strong>.",
-      "Wählen Sie in der Vorbereitung <strong>Originalnachweis verknüpfen</strong> und wählen Sie den originalen JSON-Nachweis aus einem Ticket des Teams, das Sie einsehen können. Prüfen Sie, ob er festhält, wann dem Empfänger das exakte PDF gesendet wurde oder wann er darauf zugreifen konnte. Kontrollieren Sie die Angaben und wählen Sie <strong>Diesen Nachweis erfassen</strong>.",
-      "Bei tschechischen Dokumenten, die Erklärungen erfordern, kann jede verantwortliche Person <strong>Meine Erklärung herunterladen</strong> verwenden, ihre originale JSON-Datei an ein Team-Ticket anhängen und ihre eigene Annahme erfassen. Die beiden Rollen decken zwei getrennte Verantwortlichkeiten ab: die für den Geschäftsvorfall und die für die Buchung.",
-      "Wenn der erforderliche Nachweis erfasst ist, wählen Sie <strong>Ausstellung abschließen</strong> und <strong>Ausstellung bestätigen</strong>. Mit <strong>Ausgestellten Beleg öffnen</strong> prüfen Sie das Ergebnis. Die nummerierte Vorbereitung gilt als ausgestellt, sobald Sie bestätigen und Nessie die Ausstellung erfasst.",
-      "Öffnen Sie in Finanzen die ausgestellte Gutschrift. Ordnen Sie den verfügbaren Betrag einer Rechnung zu oder erfassen Sie eine bereits erfolgte Rückzahlung."
-    ],
-    "after": [
-      "Wählen Sie unter <strong>Admin › Finanzeinstellungen › Geschäftseinheiten</strong> bei jedem Unternehmen <strong>Rechnungseinstellungen</strong> (oder wechseln Sie direkt unter <strong>Aussteller und Nummernkreise</strong>). Jede Geschäftseinheit im Team führt eigene Adressen, Pflichtangaben, 2026-Regeln für alle 27 EU-Staaten und das Vereinigte Königreich, PNG- oder JPEG-Logo, Vorlage, Akzentfarbe, Bankdaten, Nummernkreise, Entwürfe und ausgestellte Rechnungen. Wählen Sie unter <strong>Design &amp; Logo</strong> die Option <strong>Beispiel-PDF herunterladen</strong>, um das Layout vor dem Speichern zu prüfen. Ein verbundenes Programm kann ebenfalls Entwürfe in jedem dieser Unternehmen lesen, speichern und löschen, wenn es das Unternehmen angibt.",
-      "Um die festgeschriebene PDF-Datei aus der nummerierten Vorbereitung per E-Mail zu versenden, wählen Sie am Ausstellungsdatum des Dokuments (UTC) <strong>PDF per E-Mail senden</strong>. Wählen Sie ein mit dem Team geteiltes Mail-Postfach aus und prüfen Sie den gespeicherten Empfänger, die PDF-Datei und die Nachricht. Wählen Sie <strong>E-Mail prüfen</strong> und danach <strong>E-Mail senden</strong>. Ist das Ergebnis unklar, wählen Sie <strong>Versandstatus prüfen</strong>. Die Annahme durch den Mailserver dokumentiert den Versandnachweis. Kehren Sie zur Vorbereitung zurück, um die Ausstellung zu bestätigen."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Den Saldo eines Kunden prüfen",
-    "text": [
-      "Öffnen Sie <strong>Kunden</strong>, wählen Sie den Kunden aus und öffnen Sie <strong>Finanzen</strong>.",
-      "Der <strong>Offene Rechnungsbetrag</strong> zeigt, wie viel auf ausgestellten Rechnungen noch offen ist. Der <strong>Nettosaldo</strong> zieht die verfügbaren, noch nicht zugeordneten Beträge aus Zahlungseingängen und Gutschriften desselben Schuldners ab. Jede Währung wird separat ausgewiesen. Ein negativer Nettosaldo ist ein Guthaben des Kunden. Fehlen die erforderlichen Belege, ist der Nettosaldo nicht verfügbar.",
-      "Bei einer offenen Rechnung über 120 GBP und einem erfassten, noch nicht zugeordneten Zahlungseingang von 50 GBP desselben Schuldners beträgt der offene Rechnungsbetrag 120 GBP und der Nettosaldo 70 GBP.",
-      "Überfällige Beträge finden Sie unter <strong>Vertragliche Fälligkeiten</strong>. Ergibt sich aus den erfassten Beträgen genau eine Aufteilung in einen strittigen und einen unstrittigen Teil, erscheint der unstrittige Betrag nach Ablauf der Zahlungsfrist als überfällig. Bei mehreren möglichen Aufteilungen bleibt die Aufteilung des Restbetrags ungeklärt."
-    ]
-  },
-  "financePayments": {
-    "title": "Zahlungen zuordnen und strittige Rechnungen nachverfolgen",
-    "steps": [
-      "Wählen Sie unter <strong>Finanzen</strong> › <strong>Erfasste Zahlungseingänge und Erstattungen</strong> die Option <strong>Eingegangenes Geld erfassen</strong> für bereits eingegangene Zahlungen. Geben Sie den ursprünglichen Schuldner, Betrag, Währung und Datum ein und vermerken Sie den zugrunde liegenden Kontoauszug oder Beleg. Prüfen und bestätigen Sie den Eintrag.",
-      "Öffnen Sie den Zahlungseingang und wählen Sie <strong>Einer Rechnung zuordnen</strong>. Wählen Sie die ausgestellte Rechnung und den Betrag aus. Um eine Zuordnung zu korrigieren, wählen Sie <strong>Gesamte Zuordnung aufheben</strong> und legen Sie bei Bedarf eine neue Zuordnung an. Verwenden Sie <strong>Erfolgte Erstattung erfassen</strong> für bereits zurückgegebenes Geld aus dem nicht zugeordneten Betrag.",
-      "Öffnen Sie unter <strong>Rechnungen</strong> eine ausgestellte Rechnung. Wählen Sie <strong>Streitfall erfassen</strong> und geben Sie Betrag, Datum, Grund und Quelle an. Wenn der Streitfall beigelegt ist, wählen Sie <strong>Streitfall abschließen</strong> und erfassen Sie das Auflösungsdatum, den Grund und die Quelle.",
-      "Prüfen Sie unter <strong>Finanzen</strong> › <strong>Erfasste Zahlungseingänge und Erstattungen</strong> offene Anfragen, um einen Zahlungseingang zu erfassen, eine Zahlung oder Gutschrift einer Rechnung zuzuordnen, eine Zuordnung vollständig rückgängig zu machen oder eine bereits erfolgte Rückzahlung zu erfassen. Prüfen Sie Schuldner, Betrag und Datum und bestätigen Sie die Anfrage oder lehnen Sie sie ab. Wenn sich die Buchungen geändert haben, fordern Sie eine neue Prüfung an.",
-      "Unter <strong>Finanzen</strong> zeigt <strong>Vertragliche Fälligkeiten</strong> anhand der erfassten Fälligkeitstermine, Zuordnungen und Streitfälle an, was fällig ist. Dargestellt werden die vereinbarten Termine und Beträge."
+      "Rechnungen, das Kassenbuch, der Bankabgleich, Lieferantenrechnungen, Lohnabrechnung und Berichte werden in <finance>den Finanz-Anleitungen</finance> behandelt."
     ]
   },
   "purpose": {
     "title": "Wofür es da ist",
     "text": [
-      "Clients ist der Ort, an dem jede Unterhaltung mit einem Kunden liegt, über welchen Kanal sie auch hereinkam: E-Mail, SMS, WhatsApp, Facebook, Instagram oder der Chat auf Ihrer Website. Ihr Team und Ihre Agenten arbeiten im selben Posteingang, sodass eine Person sehen kann, was ein Agent gesagt hat, eine Unterhaltung übernehmen und zurückgeben kann."
+      "In Clients liegen die Unterhaltungen mit Ihren Kunden, egal über welchen Kanal sie kamen: E-Mail, Textnachricht, WhatsApp, Facebook, Instagram, Apple Messages for Business oder der Chat auf Ihrer Website. Ihr Team und Ihre Agenten arbeiten im selben Posteingang. So kann jemand sehen, was ein Agent geschrieben hat, eine Unterhaltung übernehmen und wieder zurückgeben."
     ]
   },
   "where": {
     "title": "Wo Sie es finden",
     "items": [
       "Öffnen Sie am Computer <strong>Klienten</strong>, um zur <strong>Übersicht</strong> zu gelangen. Tippe in den Telefon-Apps in der Tableiste oder unter <strong>Mehr</strong> auf <strong>Klienten</strong> und wähle dann eine Seite aus dem Menü.",
-      "Wenn die Erstellung eines Termins nicht bestätigt wurde, prüfe deinen Kalender, bevor du die Einladungen erneut sendest.",
-      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong>. Der Bereich ist standardmäßig eingeklappt und merkt sich Ihre Auswahl auf diesem Gerät. Ein geteilter Kalender zeigt die Teilnehmenden.",
-      "Tippen Sie in den Smartphone-Apps im Kundenmenü auf die drei Punkte neben einem Postfach, um seine Einstellungen zu öffnen. Unter dem Kalender erklärt eine Liste, was die einzelnen Farben bedeuten.",
-      "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert, und das + neben <strong>Posteingang</strong> öffnet <strong>Kanal hinzufügen</strong>.",
-      "<strong>Aufgaben</strong>, oben im Menü, listet die Nachfassaktionen auf, die Ihr Team erledigen muss.",
-      "Einstellungen für das ganze Team finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong> und <strong>Sprachen & Übersetzung</strong>."
+      "Das Clients-Menü hat <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>. Darunter folgen Ihre Kanäle unter <strong>Konten</strong> und eine Zeile pro Phase unter <strong>Lebenszyklus</strong>. Wenn Sie mehreren Teams angehören, erscheint auch eine Gruppe <strong>Teams</strong>. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert, und das + neben <strong>Posteingang</strong> öffnet <strong>Kanal hinzufügen</strong>.",
+      "<strong>Aufgaben</strong> weit oben im Menü listet die Nachverfolgungen auf, die Ihr Team erledigen muss. <strong>Kalender</strong>, <strong>Postausgang</strong>, <strong>Newsletter</strong>, <strong>Outreach</strong>, <strong>Kontakte</strong> und <strong>Unternehmen</strong> haben jeweils eigene Gruppen. <strong>Postfächer</strong> erscheint, sobald ein Postfach verbunden ist.",
+      "Die Einstellungen finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong>, <strong>E-Mail-Tracking</strong>, <strong>Kundendatensätze</strong> (dazu gehören <strong>Vertriebsphasen</strong>) und <strong>Sprachen und Übersetzung</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Unterhaltungen kommen an, sobald ein Kanal verbunden ist. Jede Person im Team kann einen verbinden, für sich selbst oder für das Team. Siehe <channels>Kundenkanäle</channels>."
+      "Unterhaltungen kommen an, sobald ein Kanal verbunden ist. Jede Person im Team kann einen verbinden, für sich selbst oder für das Team. Siehe <channels>Kundenkanäle</channels>.",
+      "Nachrichten aus Website-Formularen werden unter <contactForms>Kontaktformulare</contactForms> behandelt."
     ]
   },
   "dashboard": {
     "title": "Den Tag auf dem Dashboard beginnen",
     "text": [
-      "Das <strong>Dashboard</strong> zeigt, wie viele Kunden in jeder Lebenszyklus-Phase stehen, Kontakte, die dieselbe Person sein könnten, die offenen Unterhaltungen, wer im Team gerade online ist und wie viele Unterhaltungen in letzter Zeit geöffnet und geschlossen wurden. Jede Zahl öffnet die Liste dahinter. Ein neues Team sieht hier stattdessen eine kurze Einrichtungsanleitung: <strong>Kanal verbinden</strong>, danach <strong>Festlegen, wer antwortet</strong>."
+      "Öffnen Sie <strong>Clients</strong> › <strong>Dashboard</strong>, um zu sehen, wo Ihre Kunden stehen und was wartet. Ein Team ohne Kanal sieht hier eine kurze Einrichtungsanleitung: <strong>Kanal verbinden</strong> und dann <strong>Entscheiden, wer antwortet</strong>."
+    ],
+    "items": [
+      "<strong>Lebenszyklus</strong>: wie viele Kunden in jeder Phase sind. Drücken Sie auf eine Phase, um diese Personen zu sehen.",
+      "Kontakte, die dieselbe Person sein könnten, damit Sie sie zusammenführen können.",
+      "<strong>Posteingang</strong>: offene Unterhaltungen mit den Reitern <strong>Offen</strong>, <strong>Zugewiesen</strong> und <strong>Nicht zugewiesen</strong>. Drücken Sie auf eine Zeile, um sie zu lesen, oder auf <strong>Alle anzeigen</strong>.",
+      "<strong>Teammitglieder</strong>: wer online, abwesend oder offline ist und wie viele offene Unterhaltungen jede Person hat.",
+      "<strong>Unterhaltungen</strong>: wie viele in den letzten 7, 14 oder 30 Tagen eröffnet und geschlossen wurden (14, sofern Sie nichts ändern), verglichen mit dem Zeitraum davor. Geschlossen heißt gelöst oder nach Inaktivität geschlossen."
+    ],
+    "after": [
+      "Die Zeile oben zeigt, wann die Zahlen zuletzt aktualisiert wurden. Drücken Sie <strong>Aktualisieren</strong>, um sie erneut zu laden. Bei mehreren Teams wählen Sie ein Team oder <strong>Alle Teams</strong>. Team-Administratoren mit einem CRM erhalten außerdem <strong>Lebenszyklusphasen bearbeiten</strong>."
     ]
   },
   "reply": {
     "title": "Eine Unterhaltung beantworten",
     "steps": [
-      "Öffnen Sie <strong>Posteingang</strong> › <strong>Nicht zugewiesen</strong>, um zu sehen, was niemand übernommen hat, oder <strong>Meine</strong> für Ihre eigenen. Nutzen Sie <strong>Anzeigen</strong>, um nach <strong>Am längsten wartend</strong> zu sortieren.",
+      "Öffnen Sie <strong>Posteingang</strong> › <strong>Nicht zugewiesen</strong>, um zu sehen, was niemand übernommen hat, oder <strong>Meine</strong> für Ihre eigenen. Die am längsten wartenden stehen zuerst.",
       "Öffnen Sie eine Unterhaltung. Die Angaben des Kunden stehen daneben: sein Datensatz, seine anderen Kanäle sowie seine E-Mail-Adressen und Nummern.",
       "Wenn Sie eine nicht zugewiesene Teamunterhaltung übernehmen, öffnen Sie das Menü für die zuständige Person und wählen Sie <strong>Mir zuweisen</strong>.",
       "Schreiben Sie in das Feld unter <strong>Antworten</strong> und drücken Sie <strong>Senden</strong>. Tippen Sie / ein, um eine gespeicherte Antwort einzufügen. Bei E-Mail schreibt <strong>Mit KI entwerfen</strong> eine erste Fassung, die Sie bearbeiten können.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Wenn der Entwurf angibt, dass das Senden ein Dokument oder Video aus <strong>Dokumente</strong> teilt, erstellt das Senden oder Planen einen Link, den jede Person öffnen kann. Damit dieser Link nicht mehr funktioniert, öffnen Sie <publicDocument>die Teilen-Einstellungen des Dokuments</publicDocument> und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus.",
-      "Ein Inhaber oder Admin der Organisation richtet die Fußzeile unter <strong>Verwaltung</strong> › <strong>E-Mail-Adressen</strong> › <strong>E-Mail-Signaturen</strong> ein. Beginnen Sie mit einem Design oder verwenden Sie <strong>Design ändern</strong>, dann wählen Sie Layout, Logo, Akzentfarbe, Trennlinie, verlinktes Banner und Kleingedrucktes. Wählen Sie in den Signaturangaben ein Bild aus, um <strong>Link hinzufügen</strong> oder <strong>Bild beschreiben</strong> zu verwenden. Schalten Sie <strong>Für alle E-Mail-Adressen verwenden</strong> ein, damit sie zur Firmenvorgabe wird. Jede Adresse kann unter <strong>Firmensignatur verwenden</strong> eine eigene Wahl treffen.",
-      "Verwende möglichst Signaturbilder unter 100 KB. Pro Bild kannst du höchstens 500 KB hochladen.",
-      "Tragen Sie Ihre eigenen Signaturangaben unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein.",
-      "Organisationsadmins können Signaturen für alle hinzufügen, Teamadmins für ihr eigenes Team. Wählen Sie Ihre Signatur für dieses Team im Profil oder beim Schreiben einer E-Mail.",
+      "Ein Besitzer oder Administrator der Organisation schreibt die Firmensignatur, und Sie tragen Ihre eigenen Angaben ein. Siehe <emailAddresses>Firmen-E-Mail-Adressen und Signaturen einrichten</emailAddresses>.",
       "Ist die Zustellung unklar, prüfe den Ordner für gesendete Nachrichten bei deinem Anbieter, bevor du eine weitere E-Mail schreibst.",
       "Lässt sich ein Entwurf nicht sicher bearbeiten oder ist die Änderung unbestätigt, prüfe ihn in Gmail, bevor du eine neue E-Mail beginnst.",
       "Wähle bei der vom Agenten vorgeschlagenen E-Mail „Bearbeiten“. Prüfe vor dem Senden die Empfänger und die Signatur.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "In jeder Sprache lesen und antworten",
     "text": [
-      "Legen Sie die Sprachen, die Sie sprechen, unter <strong>Admin</strong> › <strong>Clients</strong> › <strong>Sprachen & Übersetzung</strong> fest, ebenso ob neue Unterhaltungen automatisch oder auf Anfrage übersetzt werden. In einer Unterhaltung zeigt <strong>Nachricht übersetzen</strong> eine Nachricht in Ihrer Sprache, und <strong>Original anzeigen</strong> führt zurück. Schreiben Sie Ihre Antwort in Ihrer eigenen Sprache: Das Antwortfeld sagt, in welcher Sprache der Kunde sie erhält, und Nessie übersetzt sie, bevor sie gesendet wird."
+      "Die Übersetzung wird für jedes Team eingeschaltet, und sie verbraucht das Guthaben des Teams. Unter <strong>Admin</strong> › <strong>Clients</strong> › <strong>Sprachen und Übersetzung</strong> legt jede Person <strong>Ihre Sprachen</strong> fest: <strong>Sprachen, die Sie sprechen</strong>, <strong>Kundennachrichten übersetzen in</strong> und <strong>Standard für neue Unterhaltungen</strong>. Dort kann man die Originalnachrichten behalten, auf Anfrage übersetzen oder automatisch übersetzen lassen. Änderungen werden sofort gespeichert."
+    ],
+    "steps": [
+      "Ein Team-Administrator oder Administrator der Organisation wählt unter <strong>Dieses Team</strong> eine <strong>Übersetzungsstufe</strong> und schaltet dann <strong>KI-Übersetzung</strong> ein.",
+      "Um festzuhalten, welche Sprache ein Kunde spricht, öffnen Sie die Person oder einen Kontakt, der noch nicht im CRM ist, und gehen Sie zu <strong>Sprachen</strong>. Tragen Sie unter <strong>Spricht</strong> ein. Bei zwei oder mehr Sprachen wählen Sie <strong>Antworten auf</strong>. Dafür brauchen Sie die Berechtigung, die Kanäle des Kontakts zu verwalten.",
+      "Schalten Sie <strong>Nur wer eine dieser Sprachen spricht, darf diesen Kunden betreuen</strong> ein, um einzuschränken, wer die Unterhaltung übernehmen kann. Anderen wird mitgeteilt, dass der Kunde einen Mitarbeiter braucht, der eine der Sprachen spricht.",
+      "Öffnen Sie in einer Unterhaltung im Kopfbereich die Schaltfläche für Sprachen und wählen Sie <strong>Diese Unterhaltung übersetzen</strong> oder <strong>Unterhaltung in den Originalsprachen anzeigen</strong>. <strong>Nachricht übersetzen</strong> übersetzt eine einzelne Nachricht, und <strong>Original anzeigen</strong> bringt sie zurück.",
+      "Schreiben Sie Ihre Antwort in Ihrer eigenen Sprache. Das Antwortfeld zeigt, in welcher Sprache der Kunde sie erhält. Nessie übersetzt beim Senden, ohne einen Prüfschritt. Danach zeigt die Nachricht, was der Kunde erhalten hat, und Ihr Original."
+    ],
+    "after": [
+      "Wenn die Antwort nicht übersetzt werden kann, wird nichts gesendet. Notizen und KI-Entwürfe für E-Mails werden nicht übersetzt."
     ]
   },
   "savedReplies": {
     "title": "Antworten mit gespeicherten Antworten wiederverwenden",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Gespeicherte Antworten</strong> enthält kurze Antworten, die Ihr Team oft gibt. In jeder Antwort tippen Sie / oder drücken die Schaltfläche für gespeicherte Antworten, um eine einzufügen. Alles, was Sie geschrieben haben, lässt sich mit <strong>Geschriebenes als Antwort speichern…</strong> aufbewahren; es wird als Entwurf gespeichert und erscheint in der Liste, sobald er veröffentlicht ist."
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Gespeicherte Antworten</strong> enthält kurze Antworten, die Ihr Team oft gibt. Geben Sie in jeder Antwort / ein oder drücken Sie die Schaltfläche für gespeicherte Antworten, um eine einzufügen. Dort erscheinen nur veröffentlichte Antworten. Was Sie geschrieben haben, können Sie mit <strong>Ihren Text als Antwort speichern…</strong> behalten. Es wird als Entwurf gespeichert und erscheint in der Liste, sobald es veröffentlicht ist."
+    ],
+    "steps": [
+      "Antworten liegen in einem Dokumentenbereich des Teams. Gibt es noch keinen, drücken Sie <strong>Bereich für Antworten anlegen</strong> und geben Sie ihm einen Namen. Bei mehreren wählen Sie ihn unter <strong>Antwortenbereich</strong>.",
+      "Drücken Sie <strong>Neue Antwort</strong>, geben Sie einen Titel und den Antworttext ein und drücken Sie <strong>Antwort speichern</strong>. Eine hier geschriebene Antwort wird sofort veröffentlicht.",
+      "Um Antworten aus anderen Quellen zu übernehmen, drücken Sie <strong>Importieren</strong> und wählen eine JSON-Datei mit bis zu 1.000 Antworten und 2 MB. Importierte Antworten bleiben Entwürfe, bis sie jemand veröffentlicht.",
+      "Mit <strong>Antworten suchen</strong> finden Sie eine Antwort. Drücken Sie auf eine Zeile, um sie zu bearbeiten, oder auf <strong>In Dokumenten öffnen</strong> für den ganzen Bereich."
+    ],
+    "after": [
+      "Entfernen Sie Kundendaten, bevor Sie eine Antwort speichern. Zum Hinzufügen oder Importieren von Antworten brauchen Sie Schreibzugriff auf den Bereich."
     ]
   },
   "tasks": {
     "title": "Nachfassaktionen unter Aufgaben im Blick behalten",
     "text": [
-      "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot senden. Fügen Sie eine aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassen hinzufügen</strong> hinzu. Filtern Sie nach <strong>Zugewiesen an</strong> und <strong>Anzeigen</strong> – <strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong> – und öffnen Sie eine Aufgabe, um sie <strong>als erledigt markieren</strong>, ein neues Datum zu wählen oder eine Erinnerung zu setzen. Ziehen Sie auf dem iPhone und auf Android-Geräten die Aufgabenliste nach unten, um sie zu aktualisieren."
+      "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot schicken."
+    ],
+    "steps": [
+      "Fügen Sie eine Aufgabe aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassaufgabe hinzufügen</strong> hinzu. Geben Sie an, was der <strong>Nächster Schritt</strong> ist, wem er <strong>Zugewiesen an</strong> wird und das <strong>Neues Datum</strong>. <strong>Erinnerung festlegen</strong> ist zu Beginn eingeschaltet. Wählen Sie die <strong>Erinnerungszeit</strong>. Zeiten verwenden die Zeitzone Ihres Browsers.",
+      "Unter <strong>Aufgaben</strong> filtern Sie nach <strong>Zugewiesen an</strong> (<strong>Meine</strong>, <strong>Alle</strong> oder eine Person) und <strong>Anzeigen</strong> (<strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong>). Überfällige Termine sind markiert.",
+      "Öffnen Sie eine Aufgabe, um zu sehen, wem sie zugewiesen ist, wann sie fällig ist, welche Erinnerung gilt und einen Link zum Datensatz. Drücken Sie <strong>Als erledigt markieren</strong> oder <strong>Neues Datum wählen</strong>, nennen Sie optional den Grund und drücken Sie dann <strong>Datum speichern</strong>.",
+      "Um eine Aufgabe zu verwerfen, drücken Sie <strong>Aufgabe abbrechen</strong>, geben einen Grund an und drücken <strong>Abbruch bestätigen</strong>. Unter <strong>Verlauf</strong> sehen Sie, wann sie erstellt wurde und was sich geändert hat."
+    ],
+    "after": [
+      "Eine Erinnerung ist ein Hinweis innerhalb von Nessie für die Person, der die Aufgabe zugewiesen ist. Dem Kunden wird nichts gesendet. Eine Änderung des Datums ersetzt eine frühere Erinnerung, die noch nicht gelesen wurde.",
+      "Auf iPhone und Android ziehen Sie in der Aufgabenliste nach unten, um sie zu aktualisieren."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Sie haben geantwortet und warten auf ihn."
       },
       {
+        "term": "Zurückgestellt",
+        "meaning": "Für später beiseitegelegt. Eine neue Nachricht des Kunden bringt sie zurück zu Antwort erforderlich."
+      },
+      {
+        "term": "Zuordnung erforderlich",
+        "meaning": "Wird zurückgehalten, bis sie zugeordnet ist. Ein Agent beantwortet sie nicht automatisch."
+      },
+      {
         "term": "Gelöst",
         "meaning": "Jemand im Team hat sie als erledigt markiert."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Jede Person im Team kann einen Kanal verbinden, für sich selbst oder für das Team. Facebook und Instagram erfordern einen Inhaber oder Administrator der Organisation. Bei einem als <strong>Team</strong> verbundenen Kanal kann jede Person im Team antworten, unabhängig davon, wem die Unterhaltung zugewiesen ist.",
       "Ein Agent sendet pro Stunde und pro Tag nur eine begrenzte Anzahl automatischer Antworten an eine Unterhaltung, pausiert dann und sagt das.",
-      "Facebook, Instagram und WhatsApp erlauben eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Das Antwortfeld zeigt Ihnen, wann dieses Fenster geschlossen ist.",
+      "Facebook, Instagram und WhatsApp begrenzen, wann Sie antworten können. Agenten und alle bei WhatsApp haben 24 Stunden ab der letzten Nachricht des Kunden. Bei Facebook und Instagram kann eine Person bis zu sieben Tage antworten, wenn Ihr Nessie-Server die Funktion für menschliche Agenten von Meta hat. Das Antwortfeld zeigt, wann das Zeitfenster schließt. Danach können Sie nur noch eine Notiz hinzufügen.",
       "Unter <strong>Posteingang</strong> › <strong>Konten</strong> erscheinen Ihre persönlichen Kanäle neben den Team-Kanälen, markiert mit <strong>Nur Sie</strong>. Öffnen Sie das Menü eines persönlichen Postfachs und wählen Sie <strong>Postfacheinstellungen öffnen</strong>, um es zu verwalten.",
-      "In den Postfacheinstellungen können Sie einem bestimmten Agenten Zugriff geben, die Inhaberschaft an eine andere Person übertragen oder das Postfach mit dem Team teilen. Siehe <share>Einen Kanal mit Ihrem Team teilen</share>. Ein neuer Gmail-Inhaber muss sich anmelden."
+      "In den Postfacheinstellungen können Sie einem bestimmten Agenten Zugriff geben, die Inhaberschaft an eine andere Person übertragen oder das Postfach mit dem Team teilen. Siehe <share>Einen Kanal mit Ihrem Team teilen</share>. Ein neuer Gmail-Inhaber muss sich anmelden.",
+      "Eine verbundene KI-App kann auch mit Clients arbeiten. Siehe <connect>eine KI-App verbinden</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Personen mit Leseberechtigung für die Aktivität können sie ohne Verwaltungsoptionen für Agents öffnen. Im Aktivitätsverlauf gibt es kein Nachrichtenfeld."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Hauptbuch",
-    "text": [
-      "Öffnen Sie <strong>Administration › Finanzeinstellungen › Hauptbuch einrichten</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie hier die Konten an. Buchen Sie unter <strong>Finanzen › Hauptbuch</strong> die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
-      "Prüfen Sie Vorschläge von Programmen im Hauptbuch. Kontrollieren Sie vor dem Abschluss die noch nicht gebuchten Belege und erfassen Sie spätere Korrekturen in einer offenen Periode."
+  "calendars": {
+    "title": "Kalender neben Ihren Unterhaltungen",
+    "items": [
+      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong> für <strong>Ihre Tage</strong>, <strong>Team</strong> und <strong>Schichten</strong>. Der Bereich ist zuerst eingeklappt und merkt sich Ihre Wahl auf diesem Gerät. Ein geteilter Kalender zeigt seine Teilnehmenden.",
+      "Unter dem Kalender erklärt eine Liste, was jede Farbe bedeutet.",
+      "Wenn die Erstellung eines Termins nicht bestätigt wurde, prüfe deinen Kalender, bevor du die Einladungen erneut sendest."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Eigene Lohndaten prüfen",
+  "findConversation": {
+    "title": "Die gesuchte Unterhaltung finden",
+    "steps": [
+      "Öffnen Sie <strong>Posteingang</strong> und wählen Sie <strong>Meine</strong>, <strong>Nicht zugewiesen</strong> oder <strong>Alle</strong>.",
+      "Die Schaltfläche oben in der Liste zeigt Status und Reihenfolge, zunächst <strong>Offen</strong> und <strong>Am längsten wartend</strong>. Wählen Sie einen Status: <strong>Offen</strong>, <strong>Antwort erforderlich</strong>, <strong>Warten auf Kunden</strong>, <strong>Zurückgestellt</strong>, <strong>Zuordnung erforderlich</strong>, <strong>Gelöst</strong>, <strong>Wegen Inaktivität geschlossen</strong> oder <strong>Alle Status</strong>.",
+      "Wählen Sie <strong>Am längsten wartend</strong>, <strong>Neueste</strong> oder <strong>Älteste</strong>, um die Reihenfolge festzulegen, oder schalten Sie <strong>Unbeantwortet</strong> ein.",
+      "Drücken Sie das Suchsymbol, geben Sie unter <strong>Unterhaltungen durchsuchen</strong> ein und drücken Sie die Eingabetaste. Mit dem X schließen Sie die Suche."
+    ],
+    "after": [
+      "Jeder angewendete Filter erscheint als Marke über der Liste, etwa ein Team, eine zugewiesene Person, ein Konto, ein Kontakt, eine Phase oder Ihre Suche. Entfernen Sie eine Marke, um die Liste zu erweitern. Wenn nichts passt, sehen Sie <strong>Keine Konversationen für diese Ansicht.</strong>",
+      "Wenn Sie unter <strong>Konten</strong> ein einzelnes Konto auswählen, erscheint seine Adresse über der Liste mit <strong>Kanaleinstellungen</strong>. Ihre Reihenfolge wird in diesem Browser gespeichert."
+    ]
+  },
+  "newMessage": {
+    "title": "Einem Kunden schreiben, der nicht zuerst geschrieben hat",
     "text": [
-      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Meine Angaben</strong> Ihre Identität, um Ihre aktuellen Daten zur Lohnabrechnung anzuzeigen. Wählen Sie <strong>Änderung an die Lohnbuchhaltung melden</strong>, wählen Sie eine Kategorie aus und senden Sie die Anfrage ab. Prüfen Sie das Ergebnis unter <strong>Änderungsanfragen</strong>. Das Personal der Lohnabrechnung prüft diese Anfragen unter <strong>Beschäftigte</strong>.",
-      "Beschreiben Sie im Antrag, was sich ändern soll, und geben Sie, falls bekannt, das Gültigkeitsdatum an. Einen offenen Antrag können Sie zurückziehen."
+      "Die Schaltfläche oben in der Liste des Posteingangs heißt <strong>Neue E-Mail</strong> oder <strong>Neue SMS</strong> oder <strong>Neue Nachricht</strong>, wenn Ihr Team beides senden kann. Sie erscheint, wenn ein E-Mail-Konto oder eine Textnummer Ihres Teams senden kann. Um eine bestimmte zu verwenden, wählen Sie sie zuerst unter <strong>Konten</strong> aus."
+    ],
+    "steps": [
+      "Für eine E-Mail wählen Sie <strong>Von</strong>, geben die <strong>E-Mail-Adresse</strong>, den <strong>Betreff</strong> und die <strong>Nachricht</strong> ein, fügen bei Bedarf Dateien hinzu und drücken <strong>Senden</strong>.",
+      "Für eine Textnachricht wählen Sie <strong>Von</strong>, geben die <strong>Mobilnummer</strong> mit Ländervorwahl ein, zum Beispiel +44 7700 900123, schreiben die <strong>Nachricht</strong> (bis zu 1.600 Zeichen) und drücken <strong>Senden</strong>. Das Team bezahlt dafür aus seinem Vorausguthaben."
+    ],
+    "after": [
+      "Sobald die Nachricht gesendet ist, gehört die Unterhaltung Ihnen. Bis dahin wird Ihr Text als Entwurf gespeichert.",
+      "Wenn das Vorausguthaben nicht reicht, laden Sie Guthaben auf und versuchen Sie es erneut. Hat der Kunde schon eine Unterhaltung, wird nichts gesendet, und Sie können stattdessen diese Unterhaltung öffnen.",
+      "Zur Einrichtung des Absenders siehe <emailAddresses>E-Mail-Adressen</emailAddresses> und <phoneNumbers>Telefonnummern</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Kanal wählen, Dateien anhängen und Zustellung prüfen",
+    "items": [
+      "Die Zeile über dem Antwortfeld zeigt unter <strong>Von</strong> das Konto, von dem Ihre Antwort kommt. Hat ein Kunde über mehrere Kanäle geschrieben, öffnen Sie diese Zeile, um zu wählen. Sie beginnt mit dem Kanal, den der Kunde zuletzt am meisten genutzt hat.",
+      "<strong>Dateien anhängen</strong> ist bei E-Mail und Facebook verfügbar. Instagram und Textnachrichten nehmen hier keine angehängten Dateien an.",
+      "Manche Kanäle begrenzen, wie lang eine Nachricht sein darf. Ein Zähler erscheint, wenn Sie sich der Grenze nähern.",
+      "Unter jeder von Ihnen gesendeten Nachricht sehen Sie <strong>Warten auf Versand</strong>, <strong>Wird gesendet</strong>, <strong>Gesendet</strong>, <strong>Zugestellt</strong>, <strong>Gesehen</strong>, <strong>Zustellung unbestätigt</strong> oder <strong>Senden fehlgeschlagen</strong>, soweit der Kanal dies meldet. E-Mail liefert keine Zustellbestätigung, daher wird sie als gesendet angezeigt.",
+      "Ist die Zustellung unbestätigt, drücken Sie unter dem Antwortfeld <strong>Zustellung prüfen</strong>. Es wird erneut geprüft, ohne eine zweite Kopie zu senden. Ist das Senden fehlgeschlagen, wird der Grund angezeigt, und mit <strong>Bearbeiten und erneut versuchen</strong> kommt die Nachricht zurück ins Feld.",
+      "Drücken Sie Strg und Eingabetaste, auf einem Mac Befehlstaste und Eingabetaste, um zu senden."
+    ]
+  },
+  "salesStages": {
+    "title": "Ihre Vertriebsphasen benennen",
+    "text": [
+      "Team-Administratoren legen die Phasen unter <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kundendatensätze</strong> › <strong>Vertriebsphasen</strong> fest. Alle anderen können sie lesen. Die Phasen, die in Ihren Datensätzen im CRM gespeichert sind, sind eine eigene Liste. Siehe <crm>die CRM-Anleitung</crm>."
+    ],
+    "steps": [
+      "Legen Sie für jede Phase den <strong>Phasenname</strong>, die <strong>Farbe</strong>, das <strong>Symbol</strong> und <strong>Wann diese Phase gilt</strong> fest. Der letzte Punkt liest der Agent, wenn er entscheidet, in welcher Phase eine Beziehung steht.",
+      "Verwenden Sie <strong>Nach oben</strong> und <strong>Nach unten</strong>, um die Phasen zu ordnen, und <strong>Phase hinzufügen</strong> für eine neue.",
+      "Um eine Phase auszumustern, drücken Sie <strong>Phase archivieren</strong> und wählen <strong>Bestehende Zuordnungen verschieben nach</strong> oder <strong>Nur bei ungenutzter Phase archivieren</strong>. <strong>Unkontaktiert</strong> und <strong>Kontaktiert · Kalt</strong> können nicht archiviert werden.",
+      "Drücken Sie <strong>Änderungen speichern</strong>. Hat ein anderer Administrator die Phasen inzwischen geändert, können Sie Ihren Text erneut übernehmen oder die aktuellen Einstellungen behalten."
+    ]
+  },
+  "phones": {
+    "title": "Clients in den Handy-Apps verwenden",
+    "items": [
+      "Auf iPhone, iPad und Android öffnet sich Clients als native Bildschirme, darunter das Dashboard, der Posteingang, der Postausgang, Kontakte, Unternehmen, Newsletter, Kontaktformulare, Outreach, Mail und Kalender.",
+      "Tippen Sie im Clients-Menü auf die drei Punkte neben einem Postfach, um dessen Einstellungen zu öffnen."
     ]
   }
 }

@@ -63,6 +63,22 @@
         "<strong>Jemand anderes hat die Zeile zuerst geändert.</strong> Die Zelle zeigt den neuesten Wert, und eine Meldung nennt, wer ihn geändert hat. <strong>Meins verwenden</strong> setzt Ihren Wert wieder ein."
       ]
     },
+    "column": {
+      "title": "Eine Spalte einrichten",
+      "steps": [
+        "Wählen Sie am Ende der Kopfzeile <strong>+</strong>, um eine Spalte hinzuzufügen. Um eine Spalte zu ändern, öffnen Sie ihr Menü und wählen <strong>Spalte bearbeiten</strong>. <strong>Spalte links einfügen</strong> und <strong>Spalte rechts einfügen</strong> fügen daneben eine Spalte hinzu.",
+        "Geben Sie den <strong>Namen</strong> ein und wählen Sie den <strong>Typ</strong>.",
+        "Bei einer Zahl oder einer Ganzzahl können Sie eine <strong>Einheit</strong> angeben, etwa £ oder kg, und bei einer Zahl die <strong>Nachkommastellen</strong> von 0 bis 10. Bei einer Auswahl listen Sie die <strong>Auswahlmöglichkeiten</strong> mit <strong>Option hinzufügen</strong> auf und ordnen sie mit den Pfeilen.",
+        "Schreiben Sie unter <strong>Was sie enthält</strong>, was in die Spalte gehört.",
+        "Schalten Sie <strong>Darf nicht leer sein</strong> oder <strong>Keine Duplikate</strong> ein, wenn Sie das brauchen.",
+        "Wählen Sie <strong>Spalte hinzufügen</strong> oder <strong>Speichern</strong>."
+      ],
+      "after": [
+        "Stehen bestehende Zeilen im Weg, nennt Nessie deren Anzahl und bietet <strong>Diese Zeilen anzeigen</strong> an. Eine Typänderung, die Werte leeren würde, sagt das schon auf der Schaltfläche, bevor Sie sie wählen. Eine Auswahl, die Zeilen noch verwenden, kann erst entfernt werden, wenn Sie diese Zeilen geändert haben.",
+        "<strong>Für Agenten</strong> zeigt beim Bearbeiten einer Spalte den Schlüssel, mit dem Agenten sie aufrufen.",
+        "<strong>Ausblenden</strong> im Menü der Spalte nimmt sie aus dem Raster, ohne sie zu löschen; die Schaltfläche <strong>Spalten</strong> holt sie zurück."
+      ]
+    },
     "filter": {
       "title": "Filtern, sortieren und zusammenfassen",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Spalten</strong> blendet Spalten ein und aus.",
         "<strong>Zusammenfassen</strong> gruppiert die Zeilen nach einer bis drei Spalten und zeigt für jede Gruppe die <strong>Anzahl der Zeilen</strong> und, falls gewünscht, Summen, Durchschnitte, den kleinsten oder größten Wert oder wie viele verschiedene Werte eine Spalte hat. Klicken Sie auf eine Gruppe, um ihre Zeilen zu sehen.",
         "<strong>Diese Tabelle durchsuchen</strong> findet Zeilen, in denen eine Textspalte enthält, was Sie eingeben.",
-        "Die Zeile unter dem Raster kann für jede Spalte eine Summe zeigen: <strong>Summe hinzufügen</strong>, dann wählen Sie Ausgefüllt, Leer, Verschiedene Werte, Summe, Durchschnitt, Kleinster oder Größter. Gezählt werden die Zeilen, die Filter und Suche zeigen."
+        "Die Zeile unter dem Raster kann für jede Spalte eine Summe zeigen: <strong>Summe hinzufügen</strong>, dann wählen Sie Ausgefüllt, Leer, Verschiedene Werte, Summe, Durchschnitt, Kleinster oder Größter. Gezählt werden die Zeilen, die Filter und Suche zeigen.",
+        "<strong>Datum im Filter.</strong> Eine Datumsspalte bietet außerdem <strong>diese Woche</strong>, <strong>diesen Monat</strong>, <strong>letzten Monat</strong> oder <strong>in den letzten … Tagen</strong>.",
+        "<strong>Datum in einer Zusammenfassung.</strong> Wenn Sie nach einer Datumsspalte gruppieren, wählen Sie <strong>nach Tag</strong>, <strong>nach Woche</strong>, <strong>nach Monat</strong> oder <strong>nach Jahr</strong>. Standardmäßig wird nach Monat gruppiert."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Wenn der Satz nicht das ist, was Sie meinten, drücken Sie <strong>Ändern</strong> und passen Sie die Bedingungen per Klick an. <strong>Selbst zusammenstellen</strong> öffnet denselben Baukasten, ohne etwas abzufragen. Eine Frage liest die Tabelle nur, sie ändert also nie eine Zeile.",
         "Nessie nutzt das KI-Modell Ihres Teams, um die Frage in eine Abfrage zu übersetzen. Dem Modell werden die Spalten dieser und Ihrer anderen Tabellen geschickt, nie die Zeilen."
+      ]
+    },
+    "askCode": {
+      "title": "Eine Frage als Code bearbeiten",
+      "text": [
+        "Der Code-Editor schreibt die Frage vollständig aus. Er kann Bedingungen ausdrücken, die der Baukasten nicht darstellen kann, etwa eine Gruppe innerhalb einer Gruppe."
+      ],
+      "steps": [
+        "Wählen Sie bei <strong>Eine Frage stellen</strong> die Schaltfläche ⋯ oben im Bereich und dann <strong>Als Code bearbeiten (erweitert)</strong>.",
+        "Ändern Sie den Text unter <strong>Als Code</strong>. Spalten werden über die Schlüssel benannt, die Agenten verwenden; sie stehen unter <strong>Für Agenten</strong>, wenn Sie eine Spalte bearbeiten.",
+        "Wählen Sie <strong>Übernehmen</strong>. Ist etwas falsch, sagen Sätze unter dem Editor, was und wo, und nichts ändert sich.",
+        "Wählen Sie <strong>Ausführen</strong>."
+      ],
+      "after": [
+        "Kann der Baukasten Ihre Frage darstellen, öffnet er sich damit. Wenn nicht, bleibt die Frage als Code, und <strong>Ausführen</strong> verwendet sie so, wie sie geschrieben ist. <strong>Code schließen</strong> schließt den Editor, und <strong>Selbst zusammenstellen</strong> öffnet stattdessen den Baukasten."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Wer eine Tabelle sehen kann, kann auch ihre Zeilen und Spalten ändern. Verlauf und Rückgängig sind das Sicherheitsnetz.",
         "Um festzulegen, wer eine Tabelle sehen kann, öffnen Sie ihr Menü <strong>Mehr</strong>, wählen <strong>Tabelleneinstellungen</strong> und ändern <strong>Wer sie sehen und ändern kann</strong>. Eine Tabelle eines Projekts für das ganze Team zu öffnen, wird nur jemandem angeboten, der dieses Projekt ändern darf, und nur eine Person kann das tun, nie ein Agent.",
         "Eine Tabelle, die jemand nicht sehen kann, erscheint nicht in dessen Liste. Teams sehen nie die Tabellen anderer Teams."
+      ]
+    },
+    "manage": {
+      "title": "Eine Tabelle suchen, umbenennen, verlinken oder löschen",
+      "steps": [
+        "Öffnen Sie in <strong>Docs</strong> die <strong>Tabellen</strong> und geben Sie bei <strong>Tabelle nach Namen suchen</strong> etwas ein, dann öffnen Sie die Tabelle.",
+        "Um sie umzubenennen, klicken Sie oben auf ihren Namen, tippen den neuen ein und drücken die Eingabetaste. Der Name lässt sich auch unter <strong>Mehr</strong> → <strong>Tabelleneinstellungen</strong> ändern.",
+        "Um jemandem einen Link zu schicken, wählen Sie <strong>Mehr</strong> → <strong>Link kopieren</strong>. Die Person braucht trotzdem Zugriff auf die Tabelle, um sie zu öffnen.",
+        "Um sie zu löschen, wählen Sie <strong>Mehr</strong> → <strong>Tabelle löschen</strong> und bestätigen Sie."
+      ],
+      "after": [
+        "Eine gelöschte Tabelle lässt sich 30 Tage lang unter <strong>Kürzlich gelöscht</strong> wiederherstellen."
       ]
     },
     "agents": {

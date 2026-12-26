@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Mire való a bérszámfejtés",
+    "text": [
+      "A bérszámfejtés nyilvántartja, kit fizet és milyen feltételekkel, összeállítja az egyes bérfutásokat, ellenőriztetni és jóváhagyatni lehet velük, és kiadja a bérjegyzékeket. A pénzt a bankjából fizeti ki, a bevallásait pedig Ön vagy a bérszámfejtő szolgáltatója nyújtja be; a Nessie egyiket sem teszi meg."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A csapatában nyissa meg a <strong>Pénzügyek</strong> menüpontot. A <strong>Bérszámfejtés</strong> alatt találja a bérfutásokat, a <strong>Bérszámfejtett személyek</strong> alatt a személyeket és a szerződéseket, a <strong>Munkaidő és hiányzások</strong> alatt pedig az órákat és a szabadságot.",
+      "Saját bérjegyzékei, adatai és órái a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> alatt vannak.",
+      "A munkáltatók, az osztályok, a jóváhagyási szabályok és a bérszámfejtési szerepkörök a <strong>Pénzügyi beállítások</strong> alatt vannak, amelyet a Pénzügyek menüből vagy az <strong>Admin</strong> alatt nyithat meg."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Fogadja el a Pénzügyi feltételeket, és ellenőrizze, hogy a Pénzügyek megnyitható-e Önnek: lásd a <finance>Pénzügyek: kezdje itt</finance> oldalt. Aki a menüben látja a Pénzügyeket, az sem fér hozzá a bérekhez, amíg nincs bérszámfejtési szerepköre."
+    ]
+  },
+  "setup": {
+    "title": "Munkáltatók és osztályok beállítása",
+    "text": [
+      "A <strong>Bérszámfejtés beállítása</strong> szerepkörre van szüksége. Minden munkáltató egy olyan üzlet, amely embereket fizet."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyi beállítások</strong> › <strong>Munkáltatók és osztályok beállítása</strong> menüpontot, és válassza a <strong>Munkáltató hozzáadása</strong> lehetőséget.",
+      "Válassza az <strong>Ország</strong> mezőt (az EU 27 országa vagy az Egyesült Királyság egyike), majd a <strong>Folytatás</strong> lehetőséget. A munkáltató országa később nem módosítható; ehelyett adjon hozzá másik munkáltatót.",
+      "Adja meg a <strong>Jogi név</strong>, a <strong>Bérszámfejtési nyilvántartási szám</strong> és a <strong>Bérszámfejtő szolgáltató</strong> mezőt, majd válassza a <strong>Folytatás</strong> lehetőséget.",
+      "Állítsa be a <strong>Bérciklus</strong> mezőt (havi vagy heti), a kifizetés napját, azt, hogy mi történjen, ha a <strong>Ha a kifizetés napja hétvégére esik</strong>, és az <strong>Érvényes ettől</strong> dátumot, majd válassza a <strong>Mentés</strong> lehetőséget.",
+      "A részlegek hozzáadásához nyissa meg újra a munkáltatót: adja meg a <strong>Nevet</strong> és a <strong>Költséghelyi kódot</strong>, majd válassza a <strong>Részleg hozzáadása</strong> lehetőséget. Ha olyan részleget töröl, amelyhez személyek tartoznak, a rendszer megkérdezi, hová helyezze át őket."
+    ],
+    "after": [
+      "A <strong>Pénzügyi beállítások</strong> › <strong>Bérszámfejtés</strong> alatt kapcsolja be vagy ki az <strong>Második személynek jóvá kell hagynia</strong> beállítást, adja meg az <strong>Az előzőtől eltérő (%)</strong> értéket, és mentse a <strong>Rendszeres tételek</strong> részt (keresetek, levonások vagy munkáltatói költségek, amelyeket névvel adhat a bérfutásokhoz). Minden bérfutás megtartja azt a jóváhagyási szabályt, amellyel elindult."
+    ]
+  },
+  "roles": {
+    "title": "Szerepkörök",
+    "text": [
+      "A bérszámfejtési szerepkörök elkülönülnek a pénztárkönyvi szerepkörektől. Szerepkör adásához nyissa meg a <strong>Pénzügyi beállítások</strong> › <strong>Hozzáférés</strong> menüpontot, keresse meg a <strong>Bérszámfejtési szerepkörök</strong> részt, a <strong>Csapattag</strong> mezőben válassza ki a személyt, jelölje be a szerepköröket, és válassza a <strong>Szerepkör mentése</strong> lehetőséget. Jóváhagyó esetén adja meg azokat az osztályokat is, amelyeket lefed, vagy a <strong>Minden osztály, beleértve a részleg nélküli személyeket</strong> lehetőséget. Szerepkör eltávolításához törölje a jelölést, és mentse.",
+      "A csapat adminisztrátora, akinek bérszámfejtési meghatalmazást adtak, vagy a platform adminisztrátora adhat szerepköröket. Bérszerepkör adása azt is lehetővé teheti, hogy az illető lássa, mások mennyi bért kapnak."
+    ],
+    "terms": [
+      {
+        "term": "Bérszámfejtő",
+        "meaning": "Előkészíti a bérszámfejtést: a személyeket, a szerződéseket és a bérfutásokat."
+      },
+      {
+        "term": "Bérszámfejtési jóváhagyó",
+        "meaning": "Átnézi és jóváhagyja a bérfutásokat a hozzá rendelt osztályokra."
+      },
+      {
+        "term": "Bérszámfejtés beállítása",
+        "meaning": "Munkáltatókat, osztályokat, jóváhagyási szabályokat és rendszeres tételeket állít be."
+      },
+      {
+        "term": "Könyvelő (csak olvasás)",
+        "meaning": "Bérszámfejtési nyilvántartásokat olvas, de nem módosít rajtuk."
+      }
+    ],
+    "after": [
+      "Egy személy több szerepkört is kaphat. A munkapapírok letöltéséhez külön exportengedély kell."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Ha Ön az egyetlen adminisztrátor",
+    "text": [
+      "Ha Ön a csapat egyetlen tulajdonosa vagy adminisztrátora, bérszámfejtési szerepköröket adhat saját magának."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyi beállítások</strong> › <strong>Hozzáférés</strong> menüpontot, és a <strong>Bérszámfejtési szerepkörök</strong> alatt a csapattag mezőben válassza a <strong>Saját magam</strong> lehetőséget.",
+      "A bérfutások előkészítéséhez jelölje be a <strong>Bérszámfejtő</strong> szerepkört, a munkáltatók beállításához pedig a <strong>Bérszámfejtés beállítása</strong> szerepkört. Saját futásainak jóváhagyásához jelölje be a <strong>Bérszámfejtési jóváhagyó</strong> szerepkört is.",
+      "Válassza a <strong>Szerepkör mentése</strong> lehetőséget.",
+      "Az első bérfutás indítása előtt nyissa meg a <strong>Pénzügyi beállítások</strong> › <strong>Bérszámfejtés</strong> menüpontot, és kapcsolja ki az <strong>Második személynek jóvá kell hagynia</strong> beállítást."
+    ],
+    "after": [
+      "Ha ez a beállítás be van kapcsolva, az a személy, aki a futást előkészítette, nem hagyhatja jóvá. A beállítás módosítása a már meglévő futásokat nem változtatja meg."
+    ]
+  },
+  "people": {
+    "title": "Adja hozzá a fizetett személyeket",
+    "steps": [
+      "A <strong>Pénzügyek</strong> menüben nyissa meg a <strong>Bérszámfejtett személyek</strong> menüpontot, és válassza a <strong>Személy hozzáadása</strong> lehetőséget.",
+      "Válassza ki a munkáltatót, adja meg a <strong>Bérszámfejtési szám</strong> és a <strong>Név a bérjegyzéken</strong> mezőt, és ha szeretné, használja a <strong>Csapattag hozzákapcsolása (nem kötelező)</strong> lehetőséget, hogy a személy bejelentkezhessen és láthassa a saját adatait. Válassza a <strong>Személy hozzáadása</strong> lehetőséget.",
+      "A személy oldalán válassza a <strong>Bér vagy szerződés módosítása</strong> lehetőséget. Adja meg azt a dátumot, amelytől a feltételek hatályosak, a munkakört, az országot, a pénznemet, a <strong>Bérfizetés gyakorisága</strong> mezőt, az <strong>Alapbér bérszámfejtési időszakonként</strong> mezőt és egy okot, majd válassza a <strong>Szerződési feltételek mentése</strong> lehetőséget."
+    ],
+    "after": [
+      "Ha később módosítani kell a bérjegyzéken szereplő nevet, válassza a <strong>Bérjegyzék nevének szerkesztése</strong> lehetőséget, és adjon meg egy okot. A már kiadott bérjegyzékek a kiadáskor használt nevet tartják meg.",
+      "A hozzákapcsolt tag azokat a bérjegyzékeket látja, amelyek a kapcsolódás alatt lettek véglegesítve. A <strong>Csapattag módosítása</strong> megváltoztatja a kapcsolatot, a kapcsolat megszüntetése pedig véget vet a hozzáférésének."
+    ]
+  },
+  "payRuns": {
+    "title": "Bérszámfejtés",
+    "steps": [
+      "A <strong>Bérszámfejtés</strong> menüben válassza a <strong>Bérfutás indítása</strong> lehetőséget, és jelölje ki a munkáltatót. Ellenőrizze a javasolt heti vagy havi dátumokat, szükség esetén igazítsa az időszakot és a <strong>Kifizetés napja</strong> mezőt, majd válassza ki a pénznemet. Brit bérszámfejtésnél ellenőrizze az <strong>Adófizetési dátum (Egyesült Királyság)</strong> mezőt is, amelyet a PAYE-hez használnak.",
+      "Nyissa meg minden személy adatlapját, és rögzítse a bérét. Válassza az <strong>Összegek kézi megadása</strong> lehetőséget, és írja le, honnan származnak az adatok. Ahol a Nessie ki tudja számolni, használja a <strong>Bér kiszámítása</strong> lehetőséget, vagy hozzon be összegeket fájlból. Rendszeres tétel használatához válassza a <strong>Rendszeres bérelem hozzáadása</strong> lehetőséget, és adja meg az összegét.",
+      "A <strong>Mi változott</strong> részben összehasonlíthatja a kifizetett bért ugyanazon munkáltató és pénznem előző lezárt futásával, az <strong>Összesítések</strong> részben pedig a részlegek részösszegeit látja. Csak azokat a személyeket és összegeket látja, amelyekhez hozzáférése van.",
+      "Jóváhagyás előtt vegye fel az összes jogosult személyt, vagy indokkal hagyja ki őket: <strong>Erre az időszakra nem jár bér</strong> vagy <strong>Később lesz kifizetve</strong>, és adjon hozzá megjegyzést.",
+      "Válassza a <strong>Bérfutás jóváhagyása</strong> lehetőséget, és erősítse meg, hogy ellenőrizte az összegeket.",
+      "Válassza a <strong>Befejezés és bérjegyzékek kiadása</strong> lehetőséget. Ez zárolja az adatokat, és kiadja a bérjegyzékeket."
+    ],
+    "after": [
+      "A Bérszámfejtés oldal <strong>Figyelmet igényel</strong> fülén találhatók azok a futások, amelyek az Ön jóváhagyására várnak, a jóváhagyott, befejezésre kész futások, és azok a személyek, akiknek hiányoznak az adatai.",
+      "Halasztott bérhez nyissa meg az eredeti időszak utánkövetését a <strong>Figyelmet igényel</strong> fülről. Ha egy bérjegyzék már lefedi az átfedő dátumokat, nézze át, majd válassza a <strong>Fennmaradó bér rögzítése</strong> vagy a <strong>Megerősítem, hogy a bérjegyzékek lefedik az összes bért</strong> lehetőséget, és rögzítse az okot."
+    ]
+  },
+  "time": {
+    "title": "Munkaidők és hiányzások rögzítése",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Munkaidő és hiányzások</strong> menüpontot, és válassza ki a <strong>Bérszámfejtési időszak</strong> mezőt és egy személyt.",
+      "Minden napra adja meg a normál órákat, a többletórákat vagy a hiányzást, és válassza a <strong>Nap mentése</strong> lehetőséget. Az óradíjakat a személy szerződésén, a <strong>Óradíjak és munkaidő</strong> alatt állíthatja be.",
+      "Ellenőrizze a bejegyzéseket, és válassza az <strong>Órák jóváhagyása bérhez</strong> lehetőséget."
+    ],
+    "after": [
+      "Saját munkaidejének rögzítéséhez nyissa meg a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> › <strong>Munkaidő és hiányzások</strong> menüpontot, és ha kész, válassza a <strong>Saját óráim megerősítése</strong> lehetőséget. A fül akkor jelenik meg, ha van Önre vonatkozó bérszámfejtési időszak.",
+      "A bérfutás által már használt bérszámfejtési időszak zárolva van.",
+      "Órák fájlból való betöltéséhez válassza a <strong>Órák behozása</strong> lehetőséget, majd kövesse <import>az alábbi importálási lépéseket</import>. Egyeztesse a bérszámfejtési számot, a dátumot és az órákat, és minden többletóra-oszlopot az elfogadott díjtétel szerint nevezzen el."
+    ]
+  },
+  "import": {
+    "title": "Személyek, órák vagy bérösszegek importálása",
+    "text": [
+      "Illesszen be cellákat, vagy válasszon fejlécekkel rendelkező UTF-8 CSV-, TSV- vagy egylapos XLSX-fájlt. Egy fájl legfeljebb 200 sort, 32 oszlopot és 256 KiB-ot tartalmazhat. Először mentse a képleteket értékekként."
+    ],
+    "steps": [
+      "Személyek és szerződések esetén nyissa meg a <strong>Bérszámfejtett személyek</strong> menüpontot, és válassza a <strong>Személyek importálása</strong> lehetőséget. A bérszámfejtő szolgáltatójától kapott összegekhez nyisson meg egy piszkozatként mentett bérfutást, és válassza az <strong>Összegek behozása</strong> lehetőséget.",
+      "Válassza ki a fájlt vagy illessze be a cellákat, majd válassza az <strong>Oszlopok egyeztetése</strong> lehetőséget, és állítsa be, mit tartalmaz minden oszlop.",
+      "Válassza az <strong>Ellenőrzés</strong> lehetőséget, javítsa vagy hagyja ki a Nessie által jelzett sorokat, majd válassza az <strong>Importálás</strong> lehetőséget. Új személyt létrehozó sorhoz a jelenlegi csapat egy tagját is hozzákapcsolhatja."
+    ],
+    "after": [
+      "A <strong>Korábbi importok</strong> megőrzik az eredeti fájlokat. A személyek importálását visszavonhatja, amíg az adatait semmi sem használja. Egy futás előzménye felsorolja az összeg- és óraimportjait; ha a behozott tételek nem változtak, és a futás még piszkozat, válassza az <strong>Ennek az importnak a visszavonása</strong> lehetőséget."
+    ]
+  },
+  "corrections": {
+    "title": "Hiba javítása",
+    "text": [
+      "Attól függően válasszon, mi volt a hiba: a szerződési feltételek vagy egy befejezett futás összegei."
+    ],
+    "steps": [
+      "Hibás feltételek esetén nyissa meg a személyt a <strong>Bérszámfejtett személyek</strong> alatt, és válassza a <strong>Hiba javítása</strong> lehetőséget. Válassza ki a változatot, adja meg a helyes adatokat, és írjon okot. A Nessie felsorolja a régi feltételeket használó zárolt bérfutásokat; befejezett futás esetén válassza a <strong>Javítás előkészítése</strong> lehetőséget.",
+      "Hibás összegek esetén nyissa meg a befejezett futást, válassza az <strong>Ennek a futásnak a javítása</strong> lehetőséget, adjon meg okot, és válassza a <strong>Javítás létrehozása</strong> lehetőséget.",
+      "A javítási piszkozatban csak a különbséget adja meg; egy tétel csökkentéséhez negatív összeget írjon be. Ezután hagyja jóvá és fejezze be, mint bármely más futást."
+    ],
+    "after": [
+      "Az eredeti bérjegyzékek a kiadott állapotban maradnak. Ha a feltételek egy dátumtól változtak, és nem voltak hibásak, a <strong>Hiba javítása</strong> helyett a <strong>Egy dátumtól változott</strong> lehetőséget válassza."
+    ]
+  },
+  "payments": {
+    "title": "Rögzítse, kik kaptak már fizetést",
+    "text": [
+      "Először fizessen a bankjából. A Nessie nem küld pénzt."
+    ],
+    "steps": [
+      "Nyissa meg a befejezett futást, és a <strong>Fizetések</strong> fület. Ha a bankjához szeretné, válassza a <strong>Fizetési lista letöltése</strong> lehetőséget.",
+      "Válassza a <strong>Fizetettnek jelölés</strong> lehetőséget, és törölje a jelölést azoknál, akiknek még nem fizetett.",
+      "Adja meg a dátumot, a használt számla megnevezését és ha van, a fizetési hivatkozást, majd válassza a <strong>Fizetésrögzítés mentése</strong> lehetőséget. Ezekbe a mezőkbe ne írjon teljes számlaszámot."
+    ],
+    "after": [
+      "Egy rekord visszavonásához válassza a <strong>„Fizetettnek jelölés” visszavonása</strong> lehetőséget, és adjon meg okot. Az eredeti a <strong>Fizetési előzmények</strong> alatt marad. A fizetés dátuma a Pénzügyi könyv jelentési időzónáját használja; ez UTC, amíg nincs beállítva. A hatóságoknak fizetendő adót és biztosítást itt nem rögzítjük."
+    ]
+  },
+  "payslips": {
+    "title": "Bérjegyzékeinek megtalálása",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> › <strong>Bérjegyzékek</strong> menüpontot.",
+      "Az <strong>Erősítse meg, hogy Ön az</strong> résznél válassza a <strong>Kód küldése</strong> lehetőséget, és adja meg a bejelentkezési szolgáltatásból kapott hatjegyű kódot, valamint a hitelesítőkódot, ha kérik.",
+      "Egy bérszámfejtési időszak megnyitásával megtekintheti a bérjegyzéket, vagy válassza a <strong>Bérjegyzék letöltése</strong> lehetőséget."
+    ],
+    "after": [
+      "A fül akkor jelenik meg, amikor a bejelentkezéséhez kapcsolt bérjegyzékeket már kiadták. A bérszámfejtők befejezett futásból mások bérjegyzékeit nyithatják meg; a sajátjukat itt nyitják meg."
+    ]
+  },
+  "myDetails": {
+    "title": "Ellenőrizze béradatait",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> › <strong>Saját adataim</strong> menüpontot, és igazolja a személyazonosságát.",
+      "Változás bejelentéséhez válassza a <strong>Bérszámfejtésnek jelezze, hogy változás történt</strong> lehetőséget, jelölje ki a <strong>Név a bérjegyzéken</strong>, az <strong>Adó vagy biztosítás</strong> vagy a <strong>Valami más</strong> lehetőséget, írja le, mi legyen az új adat, és ha tudja, adjon meg dátumot, majd válassza a <strong>Küldés a bérszámfejtésnek</strong> lehetőséget.",
+      "A kérések állapotát a <strong>Módosítási kérelmek</strong> alatt követheti. Ha a kérés még várakozik, a <strong>Visszavonás</strong> lehetőséggel visszavonhatja."
+    ],
+    "after": [
+      "A kérést csak a bérszámfejtő csapat láthatja. Bank- vagy lakcímváltozásnál a szokásos biztonságos csatornán keresse a bérszámfejtést. A bérszámfejtők a kéréseket a <strong>Bérszámfejtett személyek</strong> alatt nézik át."
+    ]
+  },
+  "countryRules": {
+    "title": "Mit számol ki a Nessie országonként",
+    "text": [
+      "Mindig megadhatja a bérszámfejtő szolgáltatója számait. A Nessie az EU 27 országára és az Egyesült Királyságra is tartalmaz számítási szabályokat, de ezek mindegyike 2026-ra egy szűk, gyakori esetet fed le (az Egyesült Királyságban a 2026–27-es adóévre). Az, hogy egy ország szerepel a listán, nem jelenti azt, hogy az alkalmazottja beleillik.",
+      "A számításhoz teljes naptári hónap kell, Írország és az Egyesült Királyság esetén pedig teljes hét, valamint olyan alapbér, amely az adott kifizetés teljes bruttó készpénzbére. Több országnál az is szükséges, hogy a kifizetés napja az elszámolt hónapba essen. Az Egyesült Királyság szabályai a nem igazgatóknak a heti vagy havi rendes bért veszik figyelembe, a nyugdíjakat, kölcsönöket és rendszertelen kifizetéseket pedig kihagyják. A német szabályok Bajorországot, az I. adóosztályt és egy egészségbiztosítót fednek le."
+    ],
+    "steps": [
+      "A személy oldalán nyissa meg az <strong>Adó- és biztosítási adatok</strong> részt, válaszoljon az országára vonatkozó kérdésekre, írja le, honnan származnak az adatok, és válassza az <strong>Adatok mentése</strong> lehetőséget.",
+      "Egy piszkozatként mentett futásban nyissa meg a személyt, és a <strong>Bér kiszámítása</strong> alatt válassza a <strong>Számítás előnézete</strong> lehetőséget.",
+      "Ellenőrizze az összegeket, és válassza az <strong>Ezen összegek használata</strong> lehetőséget. Ha a Nessie nem tud számolni, megmondja az okát, vagy felsorolja a hiányzó adatokat; ilyenkor a szolgáltató összegeit kézzel írja be."
+    ],
+    "after": [
+      "A kiszámított összegeket jóváhagyás előtt ellenőrizze. Egyes szabályok 2026-nak csak egy részére érvényesek. Javító futásban nincs számítás. A Nessie nem küld bevallást, és nem fizet adóhatóságnak."
+    ]
+  },
+  "papers": {
+    "title": "Adja át könyvelőjének a munkapapírokat",
+    "text": [
+      "A korlátozás nélküli bérexport-hozzáféréssel rendelkező bérszámfejtő vagy könyvelő a befejezett futásnál a <strong>Letöltés könyvelőnek</strong> vagy a <strong>Futás ZIP letöltése</strong> lehetőséget használhatja. Ha a letöltés az Ön saját bérét is tartalmazza, előbb igazolja a személyazonosságát. Egy egész hónaphoz a hónap vége oldalon használja a <strong>Bérszámfejtési munkapapírok letöltése</strong> lehetőséget: lásd <ledger>Főkönyv, jelentések és hónap vége</ledger>."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Piszkozat",
+        "meaning": "A futás előkészítés alatt áll, és a számai még változhatnak."
+      },
+      {
+        "term": "Jóváhagyva",
+        "meaning": "A jóváhagyó aláírta a futást; a befejezésre vár."
+      },
+      {
+        "term": "Befejezett",
+        "meaning": "A bérjegyzékek kiadásra kerültek, és a számok zárolva vannak."
+      },
+      {
+        "term": "Adatok hiányoznak",
+        "meaning": "A személyből hiányoznak a feltételek vagy az összegek."
+      },
+      {
+        "term": "Kézzel megadva",
+        "meaning": "Egy személy begépelte az összegeket."
+      },
+      {
+        "term": "A Nessie számolta ki",
+        "meaning": "A Nessie az országi szabályok alapján számolta ki az összegeket."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A bérszámfejtés a kiválasztott csapathoz tartozik. Minden csapatnak saját munkáltatói, személyei és futásai vannak.",
+      "A Nessie nem mozgat pénzt, nem küld bevallást, és nem nyújt be semmit hatóságnál.",
+      "A bérszámfejtési nyilvántartásokat a törvény által előírt ideig Önnek kell megőriznie; hogy ez mennyi, kérdezze meg a könyvelőjét."
+    ]
+  }
+}

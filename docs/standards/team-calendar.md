@@ -1,6 +1,6 @@
 # Team calendar: visibility and shared week read
 
-Authoritative standard for calendar visibility, working hours, time off, team week, and group meetings. Work: Clients › Calendars › **Calendar**; family: Calendar ([family build contract](../plans/2026-11-17-family-teams/build.md)).
+Authoritative standard for calendar visibility, working hours, time off, team week, and group meetings. Work: Clients › Calendars › **Calendar › Team**; family: Calendar ([family build contract](../plans/2026-11-17-family-teams/build.md)).
 
 ## The choice is the owner's, and only the owner's
 
@@ -22,13 +22,13 @@ Personal-only settings, shown **even when calendar is hidden**; only person-scop
 | Working hours | `person.workingHours` (`working-hours.ts`) | per weekday: `{start, end}` (`end > start`) or `null`, ≥1 working day; joined by `readWorkingHours` with `clock.timeZone` ([person settings](person-settings.md#time-zone)) |
 | Time off | `person.timeOff` (`time-off.ts`) | ≤50 stretches, `{id, start, end}` (`end > start`, ≤366 days); no reason ("Away" only); `id` owner-only; `withTimeOffAdded` prunes ended >1 wk ago |
 
-- `WorkingHoursEditor` auto-saves Mon–Fri 09:00–17:00 on first open with no row; subsequent edits save live. Never opened → unset (lane unshaded; finder reports `hoursNotSet`). Zone select shares Settings › Profile's `clock.timeZone`.
+- Opening any part of the calendar with no row auto-saves Mon–Fri 09:00–17:00 (web `useFirstWorkingHours`, on the page; iOS `ClientsCalendarHours.startUsual`; Android `rememberFirstHours`); Set up says so once and later edits save live. Never opened → unset (lane unshaded; finder reports `hoursNotSet`). Zone select shares Settings › Profile's `clock.timeZone`.
 - Google OOO / MS "away" set `away: true` (including on busy blocks). Google working-location markers omitted.
 - `workingIntervals` resolves instants in owner's zone across DST (stateless); differing zones render in reader's time with offset label.
 
 ## The team's week: `GET /api/v1/comms/calendar/team-week?from&to&people`
 
-Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `readTeamCalendarWeek` (`packages/team-admin/src/team-calendar-week.ts`, shared with worker). `from`/`to` instants ≤31 d apart (`TeamCalendarQuerySchema`). Returns `TeamCalendarWeekSchema`: people (with owner `colour` or `null`, [person settings](person-settings.md), hours, time off), `roster`, `calendars`, dated tickets.
+Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `readTeamCalendarWeek` (`packages/team-admin/src/team-calendar-week.ts`, shared with worker). `from`/`to` instants ≤42 d apart (`TeamCalendarQuerySchema`). Returns `TeamCalendarWeekSchema`: people (with owner `colour` or `null`, [person settings](person-settings.md), hours, time off), `roster`, `calendars`, dated tickets.
 
 1. **Selected team only:** none → `409 TEAM_REQUIRED`. Roster = UOA `prepareTeamMembershipSnapshot` (bound org, read as reader; upstream fail → `503`) or active local `TeamMember` rows; non-member → `403`. Reads only `CommsConnection.teamId` in selected team.
 2. **`people` narrows only:** CSV user ids, max 100 (invalid → `400`). Outsiders select nobody. `roster` still lists all (id, name, colour; reader first).
@@ -40,7 +40,7 @@ Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `
    - `nothing`: `calendar: 'hidden'`, no events, provider not called.
    - Provider-private (Google `visibility`, MS `sensitivity`) → busy block for everyone except owner.
 4. **Free time is never a block:** omitted when reduced to busy/private; shown events carry `free: true`.
-5. **Unknown ≠ empty:** any failing account (auth, error, range too large) marks whole person `unavailable` with no events (only error name logged).
+5. **Unknown ≠ empty:** any failing account (auth, error, range too large) marks whole person `unavailable` with no events (only error name logged). Events kept in Nessie for that person stay on the row ([in the team's week](nessie-calendars.md#in-the-teams-week)); the row stays unknown beside them.
 6. **Missing calendar visibility:** MS mail-only = `needs_permission` to owner, `not_connected` to others; teammates never see another person's accounts.
 7. **No provider storage:** live read via `loadCommsSyncCredential`; header `cache-control: private, no-store`.
 8. **Dated tickets:** `dueDate` in range, non-archived/cancelled, via `projectTaskVisibilityWhere`. Family "Add to the family calendar" calls `POST /api/v1/tasks`.
@@ -49,14 +49,15 @@ No bell alert exists yet for failing personal comms connections ([capability hea
 
 ## The Calendar page
 
-`/calendar` (`TeamCalendarPage`, `admin/src/components/features/team-calendar/`), Clients sidebar › Calendars › Overview (above Outbox; not a rail section so native apps need no release).
+The **Team** tab of the Calendar: `/calendar?tab=team` (`TeamCalendarView`, `admin/src/components/features/team-calendar/`), Clients sidebar › Calendars › Team (above Outbox; not a rail section so native apps need no release). The tabs beside it (Mine, Shifts, Set up) are in [calendars kept in Nessie](nessie-calendars.md#on-the-page).
 
-- Views: day (07:00–20:00, widened to hour by events outside) and week (7 d). URL params: `view`, `day`, `people`, `length`, `calendar`. Clicking a name opens that person's week.
-- Lanes (`availability.ts`, pure): busy in owner colour (titled if allowed), free outlined, away/non-working hatched, hidden/missing/unavailable states labeled + "Not counted as free"; today status under each name (away/busy/not working/free + until). Density: 38 px rows, 11 px text.
+- Views: day (07:00–20:00, widened to hour by events outside), week (7 d) and month. URL params: `view`, `day`, `people`, `length`, `calendar`. Clicking a name opens that person's week.
+- Month (`TeamMonth.tsx`; rules in `month.ts`, `CalendarTeamMonth.swift` and `CalendarTeamMonth.kt`): the same rows, one square a day. A square fills by the share of that day's working hours that is taken (8 h for somebody with no hours, or on a day off), is hatched when they are away or do not work, and opens the day. A shared calendar's square counts its events. Days are 26 px wide, 44 px under a finger, and scroll sideways under names that stay. The apps draw a month grid naming who is away and what is planned, then one line per person.
+- Lanes (`availability.ts`, pure): busy in owner colour (titled if allowed), free outlined, away/non-working hatched, hidden/missing/unavailable states labeled + "Not counted as free" (with Nessie events on such a row: drawn inside a dashed edge, reason under the name); today status under each name (away/busy/not working/free + until). Density: 38 px rows, 11 px text.
 - Phone: hour 56 px, week day 196 px, sticky names, horizontal scroll opens at hour before now (or working morning); no page sideways scroll; day view adds 7-day tap strip.
 - Colours assigned over whole roster (`personColours`) so filtering preserves colours. Shares `days.ts`, `useOwnCalendar`, sharing choice with family Calendar.
-- Sidebar group (`calendarsMenuGroup`, `admin/src/layouts/admin-shell/clients-menu/calendars-menu-group.ts`): Overview + reader's own accounts + readable Nessie calendars (`GET /api/v1/comms/calendars`, `useCalendarDirectory`). Account row → `?account=<id>&view=week&people=<reader>`. Calendar row → `?calendar=<id>&view=week` (own lane + referenced people, hides Free for all, offers Show all calendars). Starts collapsed; choice persisted per device.
-- Doorways: Clients › Calendars › Overview; Settings › Connected accounts › Email › "Open the team's calendar"; `/calendar?schedule=1&guest=<address>` (opens Schedule a meeting once with guest prefilled).
+- Sidebar group (`calendarsMenuGroup`, `admin/src/layouts/admin-shell/clients-menu/calendars-menu-group.ts`): Your days, Team, Shifts + reader's own accounts + readable Nessie calendars (`GET /api/v1/comms/calendars`, `useCalendarDirectory`). Account row → `?tab=team&account=<id>&view=week&people=<reader>`. Calendar row → `?tab=team&calendar=<id>&view=week` (own lane + referenced people, hides Free for all, offers Show all calendars). Starts collapsed; choice persisted per device.
+- Doorways: Clients › Calendars › Team; Settings › Connected accounts › Email › "Open the team's calendar"; `/calendar?schedule=1&guest=<address>` (opens Schedule a meeting once with guest prefilled).
 
 ## Calendars kept in Nessie
 
@@ -92,7 +93,7 @@ Titled events carry: `online` (Meet/Teams/URL place; non-link place = in person)
 `calendar_events_list` with `scope: "team"` (`worker/src/run/pa-tools/team-week-read.ts`) calls `readTeamCalendarWeek` with `resolveActingMember` live role, run team, and `projectTaskVisibilityFor`.
 
 - Grant: PA holds it; ordinary agents need `calendar_read` ([Nessie recruits](nessie-recruits.md#access)) or Access switch.
-- Args: `timeMin`/`timeMax` (default coming wk, ≤31 d), `people` (roster user ids), `freeMinutes` (adds `freeTime` using asker's fallback hours); refuses `calendarId` and `query`.
+- Args: `timeMin`/`timeMax` (default coming wk, ≤42 d), `people` (roster user ids), `freeMinutes` (adds `freeTime` using asker's fallback hours); refuses `calendarId` and `query`.
 - Run with no acting person reads nothing.
 - Disclosure stamps: `user` (own events/calendar), `team` (teammate data, projectless tickets, team calendar), `project` (project tickets/calendar; org owner/admin exempt on titles/notes) — see [disclosure boundaries](disclosure-boundaries.md#a-teammates-calendar-shown-by-its-owners-choice).
 - Writes (`calendar_event_create`, `_update`, `_cancel`): own calendar only; ask first when notifying guests.

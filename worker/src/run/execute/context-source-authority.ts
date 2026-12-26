@@ -8,7 +8,7 @@ import {
   DEV_SECTION_SCOPE, partitionByDisclosure, resolveRoomSharedMessages, viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
-  loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
+  knowledgeVersionBodyHolds, loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
 import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
@@ -168,7 +168,7 @@ export const authorizeContextSources = async (
       if (!row || !space || row.page.deletedAt || !homeReadable
         || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
         || String(row.versionNumber) !== source.version
-        || (row.sourceContentHash ?? hashJsonValue(row.body)) !== source.hash
+        || !knowledgeVersionBodyHolds(row, source)
         || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
     }
   }

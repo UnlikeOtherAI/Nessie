@@ -155,6 +155,10 @@
     "supervisorConcern": "Něco, o čem byste měli vědět – {{name}}: {{reason}}",
     "supervisorConcernUnknown": "Něco, o čem byste měli vědět, v konverzaci: {{name}}",
     "safeguardingCase": "Na posouzení čeká případ ochrany osoby",
+    "agentModel": {
+      "named": "{{agent}} nemůže pracovat: jeho AI model neodpovídá",
+      "unnamed": "Jeden z vašich agentů nemůže pracovat: jeho AI model neodpovídá"
+    },
     "connectionHealth": {
       "unknown": "Jeden z vašich e-mailových nebo kalendářových účtů přestal fungovat. Otevřete ho a znovu ho připojte.",
       "sign_in_again": "Váš účet {{provider}} {{account}} přestal fungovat. Znovu se přihlaste a připojte ho.",
@@ -164,6 +168,15 @@
         "google": "Google",
         "microsoft": "Microsoft"
       }
+    },
+    "calendarShift": {
+      "published": "Nové ve vašem kalendáři: {{what}}",
+      "changed": "Změněno ve vašem kalendáři: {{what}}",
+      "removed": "Odebráno z vašeho kalendáře: {{what}}",
+      "declined": "{{actor}} to nezvládne: {{what}}",
+      "taken": "Místo obsazeno: {{what}} ({{actor}})",
+      "andMore": "{{what}} a ještě {{more}}",
+      "unknown": "Ve vašem kalendáři se něco změnilo"
     }
   }
 }

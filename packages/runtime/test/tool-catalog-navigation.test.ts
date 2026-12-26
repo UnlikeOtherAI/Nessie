@@ -49,8 +49,11 @@ test('an operation supplied as a capability retains its exact namespace and supp
 
 test('reference IDs are opened as guidance and cannot load or release an operation', () => {
   const catalog = new ToolCatalog([operation('email_read')], undefined, [guide])
-  for (const action of ['load', 'release']) {
-    const error = refusal(catalog, { action, operationIds: ['email_read', 'reference:policy'] })
+  for (const args of [
+    { action: 'load', operationIds: ['reference:policy'] },
+    { action: 'release', operationIds: ['email_read', 'reference:policy'] },
+  ]) {
+    const error = refusal(catalog, args)
     assert.equal(error.reason, 'wrong_namespace')
     assert.deepEqual(error.matches.map((entry) => entry.kind), ['reference'])
     assert.deepEqual(error.recovery, [{ action: 'open', capabilityId: 'mail', groupId: 'policy' }])
@@ -142,6 +145,25 @@ test('dynamic discovery adds and withdraws recovery metadata with the current ca
   assert.deepEqual(withdrawn.availableChildren.map((entry) => entry.id), ['mail'])
 })
 
+test('one wrong name in a load does not cost the operations that were named right', () => {
+  const catalog = new ToolCatalog([operation('email_read'), operation('email_send')], undefined, [guide])
+  const result = catalog.execute({ action: 'load',
+    operationIds: ['email_read', 'emails_list', 'reference:policy', 'emails_list', 'email_send'] })
+  assert.equal(result.success, true)
+  assert.deepEqual(result.loaded, ['email_read', 'email_send'], 'only real operations enter the disclosure receipt')
+  assert.deepEqual(catalog.snapshot().activeIds, ['email_read', 'email_send'])
+  const receipt = JSON.parse(result.output) as Record<string, unknown>
+  assert.deepEqual([receipt.unknown, receipt.unknownCount, receipt.omittedCount],
+    [['emails_list', 'reference:policy'], 2, 0])
+  assert.match(String(receipt.unknownAdvice), /search/)
+  const clean = JSON.parse(catalog.execute({ action: 'load', operationIds: ['email_read'] }).output) as object
+  assert.ok(!('unknown' in clean) && !('unknownAdvice' in clean))
+  const long = catalog.execute({ action: 'load', operationIds: ['email_read',
+    ...Array.from({ length: 20 }, (_, index) => `${'\u0000'.repeat(9_000)}${index}`)] })
+  assert.equal(long.success, true)
+  assert.ok(new TextEncoder().encode(long.output).length <= 8_000)
+})
+
 test('long and escaped unknown IDs remain bounded without producing repaired IDs', () => {
   const catalog = new ToolCatalog([operation('email_read')])
   const error = refusal(catalog, { action: 'load', operationIds: Array.from({ length: 20 },
@@ -150,6 +172,13 @@ test('long and escaped unknown IDs remain bounded without producing repaired IDs
   assert.ok(error.omittedCount! > 0)
   assert.equal(error.requestedIdTruncated, true)
   assert.deepEqual(error.recovery, [{ action: 'list' }])
+})
+
+test('an empty capabilityId is ignored on search while still refused on open', () => {
+  const catalog = new ToolCatalog([operation('email_read')])
+  const search = catalog.execute({ action: 'search', capabilityId: '', query: 'email' })
+  assert.equal(search.success, true)
+  assert.equal(refusal(catalog, { action: 'open', capabilityId: '' }).reason, 'unknown_id')
 })
 
 test('an oversized metadata ID cannot leave recovery pagination on a nonadvancing cursor', () => {

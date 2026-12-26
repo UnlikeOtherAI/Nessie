@@ -150,5 +150,89 @@
     "text": [
       "Jekk djalogu tal-ħolqien jgħid li t-talba qed tistenna riżultat, uża <strong>Erġa’ pprova</strong> f’dak id-djalogu. Nessie tiċċekkja l-istess talba u żżomm id-dettalji tagħha msakkra sakemm tkun taf ir-riżultat. Stenna r-riżultat oriġinali qabel tibda rekord ġdid."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importa kuntatti minn spreadsheet",
+    "text": [
+      "Uża dan għal lista li diġà żżomm f’spreadsheet. Jeħtieġ li r-rekords tal-klijenti jkunu issettjati għat-tim magħżul."
+    ],
+    "steps": [
+      "Iftaħ <strong>Żid kuntatti</strong>, agħżel <strong>Importa</strong> u mbagħad <strong>Fajl</strong>. Tella’ fajl CSV, XLSX, XLS jew ODS b’ringiela tal-intestatura, jew agħżel <strong>Uża spreadsheet miżmum fid-Dokumenti</strong>, sibu u agħżlu. Spreadsheet miżmum jinqara kif kien meta nħażen; bidliet sussegwenti ma jiġux inklużi.",
+      "Jekk Nessie ma jistax jgħid x’fihom il-kolonni, jitlobk tgħid <strong>X’fih kull kolonna.</strong> Agħżel kamp, <strong>Ħalli barra</strong> jew <strong>Dettal ġdid…</strong> għal kull kolonna. Waħda mill-kolonni trid iżżomm l-isem. Uża <strong>Ibdel il-folja jew ir-ringiela tal-intestatura</strong> jekk qrat dik ħażina.",
+      "Iċċekkja n-nies sabu. Neħħi l-immarka minn kull min ma tridx, fittex b’<strong>Fittex f’dawn in-nies</strong>, u fetaħ <strong>Uriehom</strong> biex tara r-ringieli li ma jistgħux jiżdiedu, bħal indirizz tal-email ħażin jew numru tat-telefon mingħajr il-kodiċi tal-pajjiż. <strong>Ibdel</strong> ħdejn il-kolonni jerġa’ jmur għall-ixprunar.",
+      "Agħżel lista taħt <strong>Żid f’lista</strong> jekk trid, imbagħad agħfas <strong>Żid … kuntatt</strong>. In-nies diġà fil-kuntatti tiegħek ma jiżdiedux darbtejn, u jingħaqdu mal-lista xorta.",
+      "Meta jispiċċa, <strong>Ara liema</strong> jelenka x’ġara għal kull ringiela. <strong>Iftaħ persuna</strong> juri r-rekord, <strong>Erġa’ ipprova din ir-ringiela</strong> tipprova għal waħda inċerta darba oħra, u <strong>Niżżel CSV tal-problemi</strong> jsalva r-ringieli li kellhom problemi."
+    ],
+    "after": [
+      "Importazzjoni waħda tieħu fajl ta’ sa 8 MB, 10,000 ringiela, 100 kolonna u 20 folja tal-ħidma.",
+      "Jekk tagħlaq id-dialog waqt li jkun qed iżid, l-importazzjoni titwaqqaf għal ftit. Erġa’ fetaħ <strong>Żid kuntatti</strong> biex tagħżel <strong>Kompli l-importazzjoni</strong> jew <strong>Ħalli l-bqija barra</strong>. Ringieli li għamilt staging jitneħħew meta l-importazzjoni tispiċċa jew titwaqqaf, jew wara 24 siegħa.",
+      "Ringiela inċerta tista’ diġà jkollha rekord. Iċċekkja s-CRM tiegħek qabel timportaha darba oħra.",
+      "Jekk is-CRM għandu japprova dettal ġdid l-ewwel, xejn ma jinkiteb sakemm tapprovah hemmhekk u terġa’ tipprova.",
+      "L-importazzjonijiet jistgħu jintbagħtu wkoll permezz tal-<api>API</api>, li taħdem bħalek, bil-permessi tiegħek u bl-istess passi u limiti. <connect>App ta’ AI konnessa</connect> tista’ tmexxi waħda wkoll."
+    ]
+  },
+  "peopleList": {
+    "title": "Sib in-nies fil-lista",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Persuni</strong> juri l-<strong>Isem</strong>, il-<strong>Kanali</strong>, l-<strong>Stadju taċ-ċiklu tal-ħajja</strong>, l-<strong>Email</strong>, it-<strong>Telefon</strong> ta’ kull persuna u kemm konversazzjonijiet huma <strong>Miftuħa</strong>."
+    ],
+    "items": [
+      "<strong>Fittex persuni</strong> jħares lejn l-ismijiet, l-indirizzi tal-email u n-numri tat-telefon. Jinħeba waqt li tkun qed tfittex skont l-istadju.",
+      "B’aktar minn tim wieħed, agħżel tim jew <strong>It-timijiet kollha</strong>. F’tim wieħed, <strong>L-istadji kollha taċ-ċiklu tal-ħajja</strong> jnaqqas il-lista għal stadju.",
+      "Kuntatti li għadhom mhux fis-CRM tiegħek jidhru l-ewwel, imbagħad dawk <strong>Fis-CRM tiegħek</strong>. <strong>Uri kollha</strong> jiftaħ dawk li jifdal.",
+      "Meta l-lista turi kont wieħed biss, chip <strong>Milħuq permezz ta’</strong> jismu.",
+      "Kull ringiela għandha <strong>Żid f’lista</strong>. Il-paġna għandha <strong>Żid kuntatti</strong> u <strong>Imħassar</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Żid kampi personalizzati",
+    "text": [
+      "Il-kampi personalizzati jżommu dak li r-rekord standard ma jżommx, bħal numru ta’ sħubija jew data ta’ kuntratt. Iftaħ <strong>Kampi</strong> fil-quċċata ta’ <strong>Persuni</strong>, <strong>Negozji</strong> jew <strong>Postijiet</strong>. Biss is-sidien u l-amministraturi tat-tim jistgħu jiżduhom jew ibiddluhom."
+    ],
+    "steps": [
+      "Agħfas <strong>Żid kamp</strong>, agħtih <strong>Isem</strong> u agħżel <strong>Tip</strong>, pereżempju <strong>Test</strong>, <strong>Numru</strong>, <strong>Data</strong>, <strong>Iva / le</strong>, <strong>Għażla minn lista</strong> jew <strong>Rabta ma’ rekord</strong>.",
+      "Għal lista ta’ għażliet, żidhom b’<strong>Żid għażla</strong>. Ixgħel <strong>Jista’ jżomm aktar minn valur wieħed</strong> jekk rekord wieħed jista’ jkollu bżonn diversi.",
+      "Żid <strong>Test ta’ għajnuna</strong> biex tispjega l-kamp lil min jimlih, imbagħad agħfas <strong>Save</strong>."
+    ],
+    "after": [
+      "It-tip ta’ kamp ma jistax jinbidel wara li jinħoloq, u l-għażliet eżistenti ma jistgħux jitneħħew. <strong>Arkivja</strong> jaħbi kamp; il-valuri tiegħu jibqgħu fl-istorja tas-CRM. Xi kampi jiġu mmaniġġjati mis-CRM u huma biss għall-qari."
+    ]
+  },
+  "crmStages": {
+    "title": "Ibdel l-istadji taċ-ċiklu tal-ħajja fuq rekords",
+    "text": [
+      "L-istadji fuq ir-rekord ta’ persuna huma tas-CRM tiegħek. Huma separati mill-istadji tal-bejgħ użati mill-Kaxxa tad-dħul u l-Outbox, deskritti fi <clients>il-gwida ta’ Clients</clients>."
+    ],
+    "steps": [
+      "Iftaħ l-għażla <strong>Stadju taċ-ċiklu tal-ħajja</strong> fuq rekord u agħżel <strong>Editja dawk l-istadji taċ-ċiklu tal-ħajja</strong>, jekk tingħatalek din l-għażla.",
+      "Ibdel isem stadju, agħżel l-ikona u l-kulur tiegħu, neħħih, jew agħfas <strong>Żid stadju</strong>. Jistgħu jkunu sa 30.",
+      "Il-bidliet tiegħek jinħażnu hekk kif tagħmilhom. L-istadji mneħħija jibqgħu fuq rekords storiċi."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Għaqqad kuntatt li għadu mhux fis-CRM",
+    "text": [
+      "Meta xi ħadd ikun kiteb minn indirizz jew numru ġdid, tista’ tgħaqqad dak il-kuntatt ma’ dak li diġà għandek, qabel jew mingħajr ma toħloq rekord."
+    ],
+    "steps": [
+      "Iftaħ <strong>Għadu mhux fis-CRM tiegħek</strong> u agħfas <strong>Qabbad</strong> biex tiftaħ il-kuntatt. Tista’ wkoll <strong>Qabbad ma’ persuna</strong> jew <strong>Oħloq persuna</strong> hemm.",
+      "Taħt <strong>Emails u numri</strong>, agħfas <strong>Ingħaqad ma’…</strong> u fittex bl-isem, bl-indirizz jew bin-numru għall-kuntatt li hu l-istess persuna.",
+      "Agħżel <strong>Żomm dan il-kuntatt</strong> jew <strong>Żomm dan ir-rekord</strong>. Immarka <strong>Ingħaqad ukoll ir-rekords fid-DeepCRM</strong> jekk it-tnejn għandhom rekord li trid tgħaqqad, imbagħad agħfas <strong>Ingħaqad</strong>."
+    ],
+    "after": [
+      "<strong>Neħħi l-għaqda</strong> tħassar l-għaqda. L-istorja tal-kuntatt turi x’ngħaqad. Biss maniġer ta’ kull kanal li minnu daħlu l-kuntatti jista’ jgħaqqadhom.",
+      "Biex tifred indirizz jew numru wieħed, iftaħ il-menu tiegħu u agħżel <strong>Ċaqlaq għal kuntatt ġdid</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Ibrawżja tipi oħra ta’ rekords",
+    "text": [
+      "Is-CRM tiegħek jista’ jżomm tipi oħra ta’ rekords minbarra persuni, negozji u postijiet. Liema tipi jeżistu jiddependi fuq is-CRM tat-tim tiegħek."
+    ],
+    "steps": [
+      "Iftaħ rekord, mur fuq <strong>Dettalji</strong> u agħfas <strong>Iftaħ id-direttorju tar-rekords</strong>. L-amministraturi jistgħu wkoll jiftħu <strong>Kampi</strong>, imbagħad <strong>Dejta personalizzata</strong> u <strong>Tipi ta’ rekord</strong>, u jagħżlu tip.",
+      "Uża <strong>Fittex rekords</strong> biex issib wieħed, jew <strong>Oħloq rekord</strong> biex iżżid wieħed.",
+      "Taħt <strong>Uri r-rekords</strong>, aqleb bejn ir-rekords <strong>Attiva</strong> u <strong>Imħassar</strong>."
+    ]
   }
 }

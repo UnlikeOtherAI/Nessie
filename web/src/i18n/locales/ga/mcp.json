@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Uirlis a thabhairt do ghníomhaire",
-      "projection": "Ní thugann nasc freastalaí a chuid uirlisí do dhuine ar bith. Nuair a shuiteáiltear cás, déanann Nessie tástáil air agus tionscnaíonn sé gach uirlis a fhógraíonn sé isteach sa chlár uirlisí, is é sin a thaispeánann an riarachán ag <code>/admin/advanced/tools</code> — uirlisí ionsuite, uirlisí MCP, uirlisí cnuasaigh agus uirlisí ríomhaire i liosta amháin, agus foinse agus stádas ag gach ceann.",
+      "projection": "Ní thugann nasc freastalaí a uirlisí do dhuine ar bith. Nuair a shuitear sampla, déanann Nessie tástáil air agus tugann sí isteach gach uirlis a fhógraíonn sé sa chlár uirlisí. Feiceann úinéirí agus riarthóirí é faoi <strong>Admin</strong>, <strong>Ardchéimnithe</strong>, <strong>Clár na n-uirlisí</strong>: uirlisí incorpraithe, uirlisí MCP, uirlisí bundle agus uirlisí ríomhaire i liosta amháin, gach ceann lena fhoinse agus lena stádas.",
       "status": "Tá ceann de thrí stádas ag uirlis tionscnaithe: <code>active</code>, <code>pending_review</code> nó <code>disabled</code>. Tagann uirlisí ó shuiteáil scóipe comhroinnte mar <code>pending_review</code> agus caithfear iad a cheadú ar an leathanach sin sula bhfeiceann gníomhaire iad; tá uirlisí ó do shuiteáil scóipe <code>user</code> féin gníomhach láithreach, mar is tusa an t-aon duine a bhfuil tú nochtaithe dó. Is athfhillteach an athbhreithniú, ní searmanas aonuaire: má fhaigheann tástáil níos déanaí go ndeachaigh cur síos nó scéimre uirlise ar iarraidh, téann sé ar ais go <code>pending_review</code> agus stopann sé de bheith á thairiscint go dtí go bhféachann duine ar an athrú.",
       "whoMayCall": "Socraítear ar dhá bhealach cé na gníomhairí a fhéadfaidh uirlis ghníomhach a ghlaoch ansin:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Murab ea, tá an uirlis ar siúl de réir réamhshocraithe do ghníomhairí atá laistigh de raon a scóipe, agus cuirtear gníomhairí aonair as feidhm ar phainéal mionsonraí na huirlise."
       ],
       "grants": "Ainmníonn deonú príomhshimplí amháin go díreach — ról nó gníomhaire, ní an dá cheann — agus buaiceann diúltú ar cheadú. Maidir le nasc scóipe <code>user</code> ní thagann an cheist aníos: is féidir le gach gníomhaire a labhraíonn an duine sin leis é a úsáid, agus is é lasc go díreach as an rud amháin a choinníonn é siar.",
-      "wrongPlace": "Rud amháin is furasta a lorg san áit mhícheart: is é <code>/settings/accounts</code> sa riarachán <em>cuntais nasctha</em> — Slack, boscaí poist, síntiúis samhla agus na naisc OAuth le Linear, Jira, GitHub agus Trello a thacaíonn le cláir sheachtracha. Tá naisc MCP ag <code>/admin/apps</code>, agus tá na huirlisí a tháirgeann siad ag <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Is furasta naisc a lorg san áit mhícheart. Tá <strong>Cuntais nasctha</strong> i do shocruithe ina bhfuil Slack, boscaí poist, síntiúsáin mhúnla agus na sínithe isteach do Linear, Jira, GitHub agus Trello a thacaíonn le boird sheachtracha. Tá naisc MCP faoi <strong>Apps</strong>, agus tá na huirlisí a tháirgeann siad i <strong>Clár na n-uirlisí</strong>."
     },
     "approvals": {
       "heading": "Geataí ceadaithe ar ghlaonna uirlisí",
@@ -79,9 +79,8 @@
       "intro": "Tá dhá gheata dhifriúla ann, agus cumraítear iad ar bhealaí éagsúla.",
       "items": [
         "Is maoin de uirlisí ionsuite áirithe iad <strong>geataí struchtúracha</strong> agus ní féidir iad a chumrú. Tá geata ar sheoladh ríomhphoist ó bhosca poist gníomhaire nó ó cheann nasctha, ar sheoladh dréachta Gmail, ar dhínascadh cuntais ríomhphoist, ar imeacht féilire a chruthú, a athrú nó a chealú, agus ar ghníomh brabhsálaí a scríobhfadh chuig suíomh nach bhfuil an brabhsálaí logáilte isteach ann. Faigheann siad fuinneog 24 uair an chloig chun freagra a thabhairt in ionad na 30 nóiméad de ghnáth.",
-        "Tagann <strong>geataí polasaí</strong> ó rialacha polasaí ar an bpéire <code>tool</code>/<code>invoke</code>. Is féidir le riail a cheadaíonn glao <code>requiresApproval</code> a iompar, agus gan ceadú fíoraithe filleann an mheasúnú <code>APPROVAL_REQUIRED</code> in ionad rith. Déantar rialacha a mheasúnú diúltú ar dtús agus iad ordaithe de réir scóipe."
-      ],
-      "gap": "Cé an scáileán riarachán a scríobhann riail polasaí <code>requiresApproval</code> d’uirlis — tá an tsamhail sonraí agus an fhorfheidhmiú araon ann, ach ní fhéadfaimid an scáileán a scríobhann a leithéid de riail a dhearbhú."
+        "Tagann <strong>Geataí polasaí</strong> ó rialacha polasaí ar an phéire <code>tool</code>/<code>invoke</code>. Nuair a thugann riail cead do ghlaoch, féadfaidh <code>requiresApproval</code> a bheith ag an riail sin, agus gan dearbhú ceadaithe filleann an mheasúnú <code>APPROVAL_REQUIRED</code> in ionad rith. Déantar na rialacha a mheasúnú, diúltú ar dtús, agus iad ordaithe de réir scóip. Ní scríobhann aon scáileán i Nessie an socrú seo: cuireann oibreoir ardáin riail den sórt sin leis tríd an API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas.",
       "audience": "Agus aip á nascadh agat, roghnaigh cé atá in ann an cuntas a úsáid. Le rogha shaincheaptha is féidir leat daoine, tionscadail nó gach tionscadal a chur leis. Is féidir an rochtain a athrú níos déanaí ar chluaisín cuntas na haipe.",
       "accounts": "Féadann an méid cuntas nasctha a theastaíonn uait a bheith ag aon aip, fiú laistigh den lucht féachana céanna. Cuir isteach lipéad cuntais roghnach agus tú ag nascadh — mar Tástáil nó Beo — nó cuir in eagar é níos déanaí trí Cuir lucht féachana in eagar. Le haghaidh Odoo, Google Analytics, Stripe agus Fermentea, tá lasc <strong>Basic tools</strong> agus <strong>Full toolset</strong> ag gach cuntas freisin faoi <strong>Accounts</strong>: tugann Basic na gnáthuirlisí do ghníomhairí, agus cuireann Full gach oibríocht a dhoiciméadaíonn an tseirbhís leis.",
-      "required": "Nascann gach ball cuntas pearsanta le gach aip éigeantach. Is féidir le riarthóirí foirne aip a dhéanamh éigeantach don fhoireann. Is féidir le riarthóirí eagraíochta í a éileamh don eagraíocht nó do thionscadal freisin. Tar éis duit síniú isteach nó an leathanach a athnuachan, roghnaigh Nasc in aice le gach aip éigeantach. Taispeántar na huimhreacha tosaíochta is ísle ar dtús."
+      "required": "Nascann gach ball cuntas pearsanta do gach aip riachtanach. Is féidir le riarthóirí foirne aip a éileamh don fhoireann. Is féidir le riarthóirí eagraíochta é a éileamh don eagraíocht nó do thionscadal freisin. Ag síniú isteach nó tar éis athnuachana, roghnaigh Nasc in aice le gach aip riachtanach. Taispeántar uimhreacha tosaíochta níos ísle ar dtús. Féach <connections>Naisc</connections> le haghaidh an méid a nascann gach duine agus cá háit."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets agus Slides",
       "purpose": "Ceangail do chuntas Google ionas gur féidir leis na gníomhairí a labhraíonn tú leo oibriú le do Gmail, Google Calendar, Meet, teagmhálacha, Drive, Docs, Sheets agus Slides. Roghnaíonn tú gach cead, agus ní úsáideann gníomhairí do chuntas ach i do chomhráite féin.",
       "where": "I do shocruithe, roghnaigh <strong>Google</strong>. In <strong>Apps</strong>, téann Gmail, Google Drive, Google Docs, Google Sheets agus Google Slides ann freisin: roghnaigh <strong>Connect</strong>, ansin <strong>Manage Google services</strong>.",
-      "before": "Úsáid do chuntas Google féin. In eagraíocht Google Workspace, socraíonn do riarthóir na ceadanna is féidir le daoine a thabhairt.",
-      "steps": [
-        "Faoi <strong>Permissions</strong>, cas air an méid is féidir le gníomhairí a dhéanamh, mar shampla <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> nó <strong>Add and change rows in your Google Sheets</strong>.",
-        "Roghnaigh <strong>Grant selected permissions</strong>, nó <strong>Grant all permissions</strong> don liosta ar fad.",
-        "Faomh na ceadanna ar scáileán toilithe Google. Filleann tú ar Nessie, áit a bhfuil do chuntas liostaithe.",
-        "Chun cead a chur leis níos déanaí, oscail an cuntas agus roghnaigh <strong>Grant</strong> lena thaobh. Chun ceann a stopadh gan dícheangal, roghnaigh <strong>Block</strong>."
-      ],
-      "goodToKnow": "Oibríonn gníomhairí mar thusa agus ní fheiceann siad ach an méid is féidir le do chuntas Google a oscailt. Sula gcruthaíonn gníomhaire Google Doc, sula gcuireann sé téacs le ceann, nó sula n-athraíonn sé Google Sheet, taispeánann Nessie an téacs cruinn nó gach cill duit agus fanann sé le do cheadú. Ní athraíonn, ní bhogann, ní roinneann agus ní scriosann gníomhairí comhaid in Drive. Má theastaíonn cead nach bhfuil tugtha agat ó ghníomhaire, cuireann sé cnaipe chuig do shocruithe Google i do chomhrá le do Chúntóir Pearsanta. Níl cead marcáilte <strong>Not available yet</strong> casta air i do shuiteáil Nessie fós; is féidir le cibé duine a ritheann í é a chumasú."
+      "more": "Tugann tú cead duit féin do gach cead ar leith, agus iarrann Nessie cead sula scríobhann gníomhaire i nDoiciméad nó i Scarbhileog Google. Ní athraíonn gníomhaithe, ní bhogann, ní roinneann ná ní scriosann siad comhaid i Drive. Maidir leis na céimeanna, na ceadanna agus cad atá le déanamh nuair a bhíonn ceann ar iarraidh, léigh <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dhá bhealach chun nascadh",
-      "browser": "Úsáideann aip ar féidir léi brabhsálaí a oscailt — ChatGPT, Claude, Claude Code, Codex — próifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliant dinimiciúil ag <code>POST /mcp/oauth/register</code>, comharthaí athnuachana agus léirithe acmhainne. Seolann an aip an duine chuig <code>/settings/security</code>, roghnaíonn siadsan cad is féidir leis a dhéanamh agus cé dá bhfoirne a shroicheann sé, agus filleann an brabhsálaí ar an aip le cód. Maireann a chomhartha rochtana uair an chloig, agus ní úsáidtear gach comhartha athnuachana ach uair amháin; maireann an nasc go dtí go gcúlghairfear é nó go bhfuil sé 90 lá gan úsáid.",
+      "browser": "Úsáideann aip ar féidir léi brabhsálaí a oscailt (ChatGPT, Claude, Claude Code, Codex) an phróifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliaint dinimiciúil ag <code>POST /mcp/oauth/register</code>, athnuachan tóicíní agus tagairtí acmhainne. Seolann an aip an duine chuig a socruithe <strong>Slándála</strong>, roghnaíonn sé cad is féidir leis an aip a dhéanamh agus na foirne dá gcuid a bhaineann sí amach, agus filleann an brabhsálaí ar an aip le cód. Maireann a tóicín rochtana uair an chloig, agus oibríonn gach tóicín athnuachana uair amháin; maireann an nasc go dtí go gcúlghairtear é nó go mbíonn sé 90 lá gan úsáid.",
       "device": "Ní rialaíonn gníomhaire líne ordaithe brabhsálaí agus ní féidir leis URL glaonna ar ais a óstáil, mar sin péireálann sé leis an deonú údaraithe gléis (RFC 8628) ina ionad.",
       "steps": [
         "Glaonn an gníomhaire <code>POST /mcp/auth/device</code> le <code>clientName</code> agus na <code>scopes</code> a theastaíonn uaidh. Faigheann sé <code>device_code</code>, <code>user_code</code> gearr, <code>verification_uri</code> agus <code>verification_uri_complete</code> leis an gcód cheana sa chuardach, chomh maith leis an <code>interval</code> vótála agus <code>expires_in</code>. Priontálann sé an URI.",
-        "Osclaíonn duine an URI sin agus é logáilte isteach, ag <code>/settings/security</code>. Feiceann siad cén gníomhaire atá ag iarraidh, cé a chuntas a oibreodh sé mar, go dtí cathain, agus go díreach cad a bheidh sé in ann a dhéanamh — agus roghnaíonn siad <strong>Ceadaigh</strong> nó <strong>Ná ceadaigh</strong>.",
+        "Oscaileann duine an URI sin agus é sínithe isteach, faoina socruithe <strong>Slándála</strong>. Feiceann siad cén gníomhaire a iarrann, cé acu cuntas a d’oibreodh sé ann, go dtí cathain, agus go díreach cad is féidir leis a dhéanamh, agus roghnaíonn siad <strong>Allow</strong> nó <strong>Ná ceadaigh</strong>.",
         "Vótálann an gníomhaire <code>POST /mcp/auth/token</code> leis an <code>deviceCode</code>, ag urramú <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> agus <code>access_denied</code>. Ar an rath faigheann sé <code>{ access_token, token_type, scope, expires_at }</code>. Faigheann gníomhaire a thosaigh le <code>\"refresh\": true</code> <code>refresh_token</code> agus <code>expires_in</code> freisin, athnuaíonn sé ag an gcéanna críochphointe, agus coinníonn sé a nasc fad a úsáidtear é."
       ],
-      "humanStep": "Bíonn gach cead a iarrtar roghnaithe ar dtús. Bain an tic chun iad a roghnú ceann ar cheann, nó roghnaigh iad go léir agus bain na cinn nach mian leat a thabhairt. Nuair a roghnaíonn tú ceadanna ceann ar cheann, níl aon chead roghnaithe ar dtús. Ar aon chuma tá céim dhaonna ann, mar tagann an dintiúr le cearta duine, mar sin caithfidh duine a roghnú iad a thabhairt ar iasacht. Ní chruthaíonn rud ar bith anseo rochtain as nialas. Is féidir nascadh a chasadh as go hiomlán d’eagraíocht ar fad ag <code>/admin/security?tab=programs</code>, agus seiceáiltear an freagra sin nuair a cheadaíonn duine nasc, ní nuair a thosaíonn gníomhaire ar cheann."
+      "humanStep": "Mura n-iarrann an aip aon chead formheasa, tá <strong>Gach cead iarrtha</strong> marcáilte. Dímharcáil é chun ceadanna a roghnú ar leith, ag tosú ó liosta folamh. Mura n-iarrann an aip ceadanna formheasa, ní thaispeántar an bosca sin: liostaítear gach cead, na ceadanna formheasa dímharcáilte agus na cinn eile marcáilte. Athraíonn <strong>Marcáil uile</strong> agus <strong>Glan uile</strong> gach cead ach na ceadanna formheasa. I ngach cás tá céim dhaonna ann, toisc go n-oidhreacht an credential cearta an duine, agus caithfidh duine roghnú iad a thabhairt ar iasacht. Ní chruthaíonn aon rud anseo rochtain as aer. Is féidir nascadh a mhúchadh d’eagraíocht iomlán faoi <strong>Admin › Security › Nessie MCP</strong>, agus seiceáiltear an freagra sin nuair a cheadaíonn duine nasc, ní nuair a thosaíonn gníomhaire ceann."
     },
     "discovery": {
       "heading": "Aimsiú",
@@ -397,7 +389,7 @@
         "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
         "agentsWrite": "Cruthaigh agus bainistigh gníomhairí, lena n-áirítear scileanna, fho-ghníomhairí, chainéil, treisrithe agus uirlisí. Cuir <code>AGENTS.md</code> agus <code>personality.md</code> in eagar do ghníomhairí a bhfuil cead agat iad a chur in eagar faoi láthair. Teastaíonn formheas le haghaidh foilsithe.",
         "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
-        "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, agus cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie.",
+        "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie, agus pleanáil seiftí agus turais do na daoine atá orthu.",
         "codingSessionsRead": "Léigh comhráite códála agus comhaid cheadaithe ar ríomhairí nasctha, scrúdaigh sainroghanna samhla Dev, agus léigh achoimrí athbhreithnithe siarghabhálaigh innealtóireachta bunaithe ar rianta.",
         "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, nuashonraigh sainroghanna samhla Dev nuair a cheadaítear é, iarr iompórtálacha coinnithe agus cealaigh deontais iompórtála. Is féidir le hobair chódála comhaid a athrú nó orduithe a rith. Teastaíonn cead ar leith chun stair a léamh.",
         "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin. Réamhamharc ar CSVanna bainc, aimsigh admhálacha meaitseála agus íoslódáil tuairiscí sábháilte.",
@@ -406,7 +398,9 @@
         "mailWrite": "Post sna boscaí sin a eagrú, dréachtaí a ullmhú agus gníomhú ar ríomhphost",
         "mailSend": "Seoladh ó na boscaí sin gan fiafraí gach uair. Is féidir gach ríomhphost a chealú ar feadh 15 soicind",
         "channelsRead": "Do achoimre neamhléite, snáitheanna, cainéil agus teachtaireachtaí díreacha",
-        "channelsWrite": "Comhráite a mharcáil léite agus teachtaireachtaí a phostáil i d’ainm"
+        "channelsWrite": "Comhráite a mharcáil léite agus teachtaireachtaí a phostáil i d’ainm",
+        "approvalsRead": "Iarrataí ag fanacht le do chinneadh san fhoireann",
+        "approvalsWrite": "Iarrataí a fhormheas nó a dhiúltú thar do cheann"
       },
       "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
       "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."
@@ -436,6 +430,186 @@
         "Tá tuairiscí nuachtlitir le léamh amháin. Réitigh an lucht éisteachta nua sula seoltar.",
         "Ceadaigh poiblíú doiciméad i Nessie. Teastaíonn duine fós le haghaidh gníomhartha Airgeadais ar nós airgead a thaifeadadh, ráitis a shíníú, agus sonraí a eisiúint nó a sheoladh."
       ]
+    },
+    "sections": {
+      "heading": "Fearainn uirlisí agus rannóga",
+      "intro": "Grúpálann Nessie a huirlisí MCP i bhfearainn, agus grúpálann sí gach fearann i rannóga, ionas nach luchtaíonn aip ach an méid a theastaíonn uaithi. Liostaíonn an aip na rannóga, léann sí ceann amháin, agus rithfidh sí uirlis as. Le huirlis a rith is gá an cead thíos, cuid Nessie sa fhoireann sin nuair a ainmnítear ceann, agus do rochtain féin ar an taifead.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> liostaíonn fearainn, rannóga, treoracha le haghaidh poist níos faide agus na ceadanna nach bhfuil tugtha fós. Is féidir léi cuardach freisin.",
+        "<code>nessie_tool_section_get</code> léann treoir rannóige amháin agus ainmneacha na n-uirlisí, nó formáidí ionchuir na n-uirlisí ainmnithe.",
+        "<code>nessie_skill_get</code> léann treoir rannóige nó treoir le haghaidh jab níos faide, leis na formáidí de na huirlisí a ainmnítear inti.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> agus <code>nessie_tool_run_delete</code> rithfidh siad uirlis, de réir an léann sí, athraíonn sí nó scriosann sí.",
+        "<code>nessie_team_list</code> liostaíonn na foirne nasctha, agus <code>nessie_team_target</code> tugann seoladh do cheann acu."
+      ],
+      "columns": {
+        "section": "Rannóg",
+        "covers": "Cad a chlúdaíonn sé",
+        "read": "Le léamh",
+        "change": "Le hathrú",
+        "needs": "Cuid den fhoireann riachtanach"
+      },
+      "none": "Níl aon cheann",
+      "areas": {
+        "projects": "Tionscadail",
+        "clients": "Custaiméirí",
+        "admin": "Riarachán",
+        "computers": "Ríomhairí",
+        "finance": "Airgeadas"
+      },
+      "rows": {
+        "projects": {
+          "title": "Tionscadail agus ticéid",
+          "covers": "Tionscadail, boird, ticéid, seiceálacha, meastóireachtaí, lipéid, cineálacha, spleáchais, réidheacht cáilíochta agus ceartúcháin innealtóireachta."
+        },
+        "documents": {
+          "title": "Doiciméid",
+          "covers": "Spásanna eolais, doiciméid, comhaid, creataí sreinn, comhroinnt nasc phoiblí agus iarrataí foilsithe."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Scarbhileoga, raonta, foirmlí, cuardach cealla, sraitheanna, colúin agus formáidiú."
+        },
+        "tables": {
+          "title": "Tablaí",
+          "covers": "Tábla foirne: sraitheanna, colúin, radharcanna sábháilte, agus iompórtáil agus easpórtáil CSV nó Excel. Ní thaispeántar ach nuair a bhíonn bunachair sonraí foirne cumasaithe."
+        },
+        "mail": {
+          "title": "Post",
+          "covers": "Boscaí poist nasctha: cuardach, léamh, eagrú, dréacht, seoladh le cúlghairm, agus comhad a chur i Nessie."
+        },
+        "channelsInbox": {
+          "title": "Bosca isteach na gcainéal",
+          "covers": "Gan léamh, seomraí, teachtaireachtaí díreacha, snáitheanna agus cuardach; marcáil mar léite agus freagair."
+        },
+        "calendar": {
+          "title": "Féilire",
+          "covers": "Cé atá gnóthach, as baile nó saor, do uaireanta agus do shaoire, cruinnithe, seiftí agus féilirí Nessie."
+        },
+        "clientsInbox": {
+          "title": "Cliaint: Bosca isteach",
+          "covers": "Comhráite le custaiméirí ar ríomhphost, téacs, Facebook, Instagram agus comhrá: freagair, aistrigh agus socraigh céimeanna díolacháin."
+        },
+        "clientsOutbox": {
+          "title": "Cliaint: Bosca amach",
+          "covers": "Athbhreithnigh, cuir in eagar, sceidealaigh agus seol ríomhphoist agus téacsanna ullmhaithe. Seolann duine ríomhphost le doiciméad nach bhfuil roinnte fós, nó ó bhosca poist príobháideach."
+        },
+        "clientsSignatures": {
+          "title": "Cliaint: Sínithe ríomhphoist",
+          "covers": "Sínithe an chuideachta, a réimsí, luachanna na mball agus réamhshocruithe na mbosca poist."
+        },
+        "clientsContacts": {
+          "title": "Cliaint: Teagmhálacha",
+          "covers": "Custaiméirí, liostaí teagmhála, naisc aitheantais agus cumasca dúbailtí."
+        },
+        "clientsCrm": {
+          "title": "Cliaint: CRM",
+          "covers": "Taifid CRM, réimsí, gaolta, dialanna, próifílí, cinntí agus moltaí."
+        },
+        "clientsImports": {
+          "title": "Cliaint: Allmhairiú",
+          "covers": "Foinsí allmhairiúcháin, agus stáitseáil, mapáil agus rith allmhairiú teagmhálacha."
+        },
+        "clientsFollowups": {
+          "title": "Cliaint: Leanúint suas",
+          "covers": "Tascanna leanúnacha ar chustaiméirí."
+        },
+        "clientsOutreach": {
+          "title": "Cliaint: Teagmháil amach",
+          "covers": "Baisceanna teagmhála agus teimpléid teachtaireachta in-athúsáidte, lena n-áirítear seoladh agus cealú."
+        },
+        "clientsNewsletters": {
+          "title": "Cliaint: Nuachtlitreacha",
+          "covers": "Nuachtlitreacha a dhearadh, a sheoladh agus a sceidealú, agus a lucht féachana, a sócmhainní agus a socruithe."
+        },
+        "clientsForms": {
+          "title": "Cliaint: Foirmeacha",
+          "covers": "Foirmeacha clárúcháin nuachtlitreach, foirmeacha teagmhála suíomh gréasáin, clárúcháin agus cuir isteach."
+        },
+        "clientsChannels": {
+          "title": "Cliaint: Cainéil",
+          "covers": "Cuntais ríomhphoist custaiméirí, Facebook agus Instagram, comhráite suíomh gréasáin, rochtain, gníomhairí agus seirbhísí."
+        },
+        "clientsPhone": {
+          "title": "Cliaint: Fón",
+          "covers": "Uimhreacha a iarraidh agus a cheannach, cé a fhreagraíonn iad, glaonna a chur agus a aistriú."
+        },
+        "financeCash": {
+          "title": "Airgead: Airgead tirim agus admhálacha",
+          "covers": "Gluaiseachtaí airgid tirim, admhálacha, ráitis bhainc agus catagóirí."
+        },
+        "financeBilling": {
+          "title": "Airgead: Billeáil agus sonraisc",
+          "covers": "Custaiméirí airgeadais, sonraisc, creidmheasa, PDFanna, socruithe agus díospóidí. Teastaíonn cead léamh ó bhord, ó Cliaint nó ó phost freisin le haghaidh roinnt sonraí."
+        },
+        "financePayables": {
+          "title": "Airgead: Billí soláthraithe",
+          "covers": "Billí soláthraithe agus athruithe molta orthu."
+        },
+        "financeLedger": {
+          "title": "Airgead: Leabhar mór ginearálta agus leabhair",
+          "covers": "Imeachtaí agus ráitis leabhair mhóir, agus iriseoirí agus dúnadh molta."
+        },
+        "financeReports": {
+          "title": "Airgead: Tuarascálacha agus malartú airgeadra",
+          "covers": "Tuarascálacha airgid tirim, easpórtálacha, sceidil infhaighte, socruithe tuairiscithe agus rátaí malartaithe."
+        },
+        "approvals": {
+          "title": "Ceaduithe",
+          "covers": "Iarrataí ag fanacht le cinneadh, lena n-áirítear foilsiú doiciméad agus dréacht treoracha gníomhaire. Teastaíonn <code>agents_write</code> le haghaidh dréacht gníomhaire freisin."
+        },
+        "agents": {
+          "title": "Gníomhairí",
+          "covers": "Gníomhairí agus a socruithe, a rochtain, ríomhairí, scileanna, cuimhne, seomraí, triggers, fo-ghníomhairí agus teimpléid."
+        },
+        "builds": {
+          "title": "Dev: Tógálacha",
+          "covers": "Acmhainn an oibrí tógála, moill ciúise agus dul chun cinn na dtógálacha."
+        },
+        "codingSessions": {
+          "title": "Seisiúin chódála",
+          "covers": "Seisiúin chódála ar ríomhairí nasctha, iad a sheoladh agus a eagrú, sainroghanna múnla agus rianta athbhreithnithe."
+        },
+        "website": {
+          "title": "Suíomh gréasáin",
+          "covers": "Brabhsálaí óstaithe ar shuíomh gréasáin cláraithe na foirne."
+        },
+        "team": {
+          "title": "Foireann",
+          "covers": "Abhatár na foirne a athsholáthar. Ní theastaíonn scóip uaidh, ach an marc <strong>Replace the team avatar</strong> ar scáileán an fhormheasa."
+        }
+      },
+      "filing": "Sroicheann roinnt athruithe isteach i réimse eile agus teastaíonn an cead sin uathu freisin: post a chomhad i mbord, i spás doiciméad nó in Airgead, agus ticéad a dhéanamh as comhrá custaiméara.",
+      "teamAddress": "Clár nach gcaithfidh oibriú ach i bhfoireann amháin, is féidir leis seoladh na foirne sin a úsáid: <code>/mcp/teams/</code> agus id na foirne ina dhiaidh, ar an óstach céanna. Tugann <code>nessie_team_target</code> ar ais é, agus diúltaítear id foirne eile ansiúd. Ní mór an fhoireann a bheith ceann a tugadh don nasc.",
+      "chatgpt": "Freastalaíonn <code>/mcp/chatgpt</code> ar chatalóg níos giorra d’aip ChatGPT Nessie. Glacann na seoltaí seo go léir le <code>POST</code> amháin."
     }
+  },
+  "agentRequest": {
+    "title": "Nasc aip a iarrann gníomhaire",
+    "text": [
+      "Nuair a iarrann gníomhaire a bhfuil tú ag caint leis aip, is féidir leis cárta <strong>Connect an app</strong> a chur sa chomhrá."
+    ],
+    "steps": [
+      "Seiceáil cén gníomhaire a iarrann agus cad a deir an cárta go n-úsáidfidh sé. Ansin roghnaigh an cnaipe a deir <strong>Nasc</strong> agus ainm na haipe.",
+      "Críochnaigh sínithe isteach an soláthraí. Mura ndearna an brabhsálaí an fhuinneog a bhlocáil, roghnaigh <strong>Open sign-in ↗</strong>. Má theastaíonn eochair ón aip, cuir isteach í agus roghnaigh <strong>Save and verify key</strong>.",
+      "Má deir an cárta <strong>Choose what to connect</strong>, roghnaigh cén eagraíocht ina gcaithfidh an gníomhaire oibriú."
+    ],
+    "after": [
+      "Is le haghaidh do chuid úsáide féin an nasc, agus ní féidir ach leis an duine a d’iarr an cárta a úsáid. Imíonn iarratas i gceann 30 nóiméad. Iarr ar an ngníomhaire arís chun cárta nua a fháil. Cárta a deir <strong>Could not connect</strong> tairgeann sé <strong>Try again</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Cuir aip leis nach bhfuil sa siopa",
+    "text": [
+      "Má thugann soláthraí seoladh freastalaí MCP cianda duit, is féidir leat é a chur leis thú féin."
+    ],
+    "steps": [
+      "Oscail <strong>Apps</strong> agus roghnaigh <strong>Add a custom app</strong>.",
+      "Greamaigh an seoladh slán i <strong>App address</strong>, tabhair <strong>Ainm</strong> dó más maith leat, agus roghnaigh <strong>Add app</strong>.",
+      "Seiceálann Nessie conas a nascann an aip, agus taispeánann sí na sonraí sínithe isteach duit sula gcruthaítear cuntas.",
+      "Roghnaigh <strong>Connect for you</strong>, nó <strong>Nasc le haghaidh tionscadail nó cainéil</strong> chun é a shocrú do lucht féachana roinnte, agus críochnaigh an sínithe isteach."
+    ],
+    "after": [
+      "Cuir isteach seoltaí ó sholáthraí a bhfuil muinín agat as amháin: is féidir leis na gníomhairí a thugann tú don aip faisnéis a sheoladh chuige. Ar nasc roinnte, ní féidir cumais nua a úsáid go dtí go ndéanann úinéir nó riarthóir na heagraíochta athbhreithniú orthu le <strong>Review new capabilities</strong> ar an gcluaisín <strong>Manage</strong> den aip."
+    ]
   }
 }

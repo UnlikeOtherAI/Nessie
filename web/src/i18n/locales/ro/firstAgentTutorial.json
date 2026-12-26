@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți crea un agent care scrie descrierile de pe tabla unei cafenele mici, îl veți pune într-un canal și veți primi primul răspuns. La final aveți un agent partajat pe care echipa îl poate întreba din nou mâine."
+    ],
+    "items": [
+      "Fiți conectat la echipa dumneavoastră. Vedeți <signIn>cum vă conectați la echipa dumneavoastră</signIn>.",
+      "Fiți proprietar sau administrator al organizației, pentru că doar ei pot adăuga un agent într-un canal. Vedeți <roles>nivelurile de acces</roles>.",
+      "Aveți credite sau un model propriu pe care să ruleze agenții. Crearea agentului cu Agent Designer folosește credite. Vedeți <billing>facturarea</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Creați agentul",
+    "steps": [
+      "Apăsați <strong>Creați</strong> și alegeți <strong>Agent</strong>. Pagina noului agent se deschide pe fila <strong>Creați</strong>, cu chatul Agent Designer alături de o <strong>Ciornă</strong> goală.",
+      "În chat, scrieți următorul text și apăsați <strong>Trimite</strong>: „Numește-l Scriitorul de meniu. Scrie descrieri pentru tabla cafenelei noastre, la mâncare. Cel mult două propoziții prietenoase și nu inventează niciodată ingrediente. Partajează-l cu echipa.” Agent Designer completează <strong>Ciornă</strong>. Dacă vă pune o întrebare, răspundeți la ea.",
+      "Citiți <strong>Ciornă</strong>. Ar trebui să arate numele Scriitorul de meniu și <strong>Partajat cu echipa</strong>. Dacă arată <strong>Doar dvs.</strong>, cereți Agent Designer să partajeze agentul cu echipa.",
+      "Apăsați <strong>Creați agent</strong>. Se deschide propria dumneavoastră conversație cu Scriitorul de meniu."
+    ]
+  },
+  "add": {
+    "title": "2. Puneți-l într-un canal",
+    "steps": [
+      "Apăsați <strong>Creați</strong> și alegeți <strong>Canal</strong>. La <strong>Nume</strong>, scrieți <code>kitchen</code>, lăsați <strong>Vizibilitate</strong> pe <strong>Public</strong> și apăsați <strong>Creați canal</strong>. Canalul nou se deschide.",
+      "Apăsați <strong>Detalii</strong> din antetul canalului și alegeți <strong>Agenți</strong>. Sub <strong>Adăugați în acest canal</strong>, apăsați <strong>Adaugă</strong> lângă Scriitorul de meniu. Pentru asta este nevoie de un proprietar sau administrator al organizației. Scriitorul de meniu apare acum printre agenții din canal."
+    ]
+  },
+  "ask": {
+    "title": "3. Întrebați-l ceva",
+    "steps": [
+      "Reveniți la conversația #kitchen. În caseta de mesaj, scrieți @, alegeți Scriitorul de meniu din listă și adăugați: „Supa de azi este cu roșii coapte și busuioc. Vă rog scrieți rândul pentru tablă.” Apăsați <strong>Trimite mesajul</strong>. Mesajul dumneavoastră apare cu numele Scriitorului de meniu în el.",
+      "Așteptați răspunsul. Apare sub mesajul dumneavoastră, fie în canal, fie ca fir de discuție. Dacă este un fir de discuție, deschideți răspunsurile de sub mesajul dumneavoastră. Ar trebui să vedeți una sau două propoziții despre supă."
+    ],
+    "after": [
+      "Ca să schimbați formularea, răspundeți sub răspuns și menționați din nou Scriitorul de meniu, de exemplu: „@Scriitorul de meniu mai scurt, vă rog.”"
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Ați terminat când Scriitorul de meniu a răspuns în #kitchen. Dacă nu ajunge nimic, verificați aceste două lucruri."
+    ],
+    "items": [
+      "Scriitorul de meniu nu este în canal. Deschideți <strong>Detalii</strong>, apoi <strong>Agenți</strong>, și adăugați-l. Dacă butonul <strong>Adaugă</strong> nu poate fi apăsat, cereți unui proprietar sau administrator al organizației. Vedeți <settings>setările unui canal</settings>.",
+      "Numele a fost scris de mână și nu ales din listă, deci este text simplu. Scrieți din nou @, alegeți Scriitorul de meniu și trimiteți din nou mesajul. Vedeți <respond>cum răspund agenții</respond>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<scheduled>Dați unui agent o sarcină după un program</scheduled>.",
+      "<instructions>Schimbați ce i se cere să facă</instructions>.",
+      "<access>Alegeți ce are voie să folosească</access>, cum ar fi căutarea pe web sau documentele dumneavoastră.",
+      "<conversations>Lucrați cu agenții în conversații și canale</conversations>."
+    ]
+  }
+}

@@ -12,7 +12,7 @@
       "En el menú del mensaje, copia su enlace para abrirlo en el equipo y la conversación correspondientes, o márcalo como no leído para ti.",
       "Abre la <strong>Bandeja de entrada</strong> arriba en <strong>Canales</strong> para ver lo no leído por proyecto, <strong>Directos</strong> y <strong>Compartidos</strong>. Toca un mensaje para abrirlo en la conversación. Solo cuentan los canales a los que perteneces. Cada vez que entras en un canal, su contador empieza en cero.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
-      "En las apps para teléfono, abre <strong>Canales</strong> y toca el botón flotante <strong>+</strong> sobre las pestañas inferiores. Elige <strong>Mensaje</strong>, <strong>Proyecto</strong>, <strong>Canal</strong> o <strong>Agente</strong>. La opción <strong>Ticket</strong> aparece si tienes un proyecto en el que puedes crear tickets.",
+      "En las aplicaciones de teléfono, abre <strong>Canales</strong> y pulsa el botón <strong>+</strong> flotante sobre las pestañas inferiores. Elige <strong>Mensaje</strong> o <strong>Canal</strong>. <strong>Proyecto</strong>, <strong>Agente</strong> y <strong>Ticket</strong> aparecen si puedes crearlos.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Asistente personal</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Sigue el trabajo que requiere varios pasos",
     "items": [
-      "Para que el agente siga trabajando en algo entre ejecuciones, elige <strong>Fijar objetivo</strong> en el cuadro de mensaje. Describe qué debe considerarse terminado y envía el mensaje. La tarjeta del objetivo muestra su estado y ofrece <strong>Pausar</strong>, <strong>Reanudar</strong> o <strong>Detener</strong>, según corresponda. Envía un mensaje de seguimiento en la misma conversación si cambian los requisitos.",
+      "Un objetivo es un trabajo que quieres que el agente siga durante varias ejecuciones hasta terminarlo.",
       "Cuando el agente publique una tarjeta de tareas, lee el número de pasos completados y despliega los pasos restantes para ver qué falta. La tarjeta se actualiza mientras el agente avanza en la tarea."
+    ],
+    "steps": [
+      "En una conversación con un agente, escribe qué quieres y qué contaría como terminado.",
+      "Pulsa <strong>Fijar objetivo</strong> en el cuadro de mensaje en lugar de Enviar. Así tu mensaje se envía como objetivo.",
+      "Mira la tarjeta del objetivo. Muestra el estado, cualquier bloqueo y lo que debe cumplirse para que el objetivo cuente como terminado.",
+      "Pulsa <strong>Pausar</strong> para retenerlo, <strong>Reanudar</strong> para seguir o <strong>Detener</strong> para terminarlo. La tarjeta solo ofrece lo que corresponde.",
+      "Para cambiar el objetivo, pídelo en la misma conversación."
+    ],
+    "ticket": "Para trabajar en un ticket, abre el ticket y pulsa <strong>Ejecutar como objetivo</strong> en el trabajo del agente. Necesitas permiso para editar el tablero del ticket.",
+    "states": [
+      "<strong>Activa</strong>: el agente trabaja hacia él.",
+      "<strong>Pendiente</strong>: espera algo, como una respuesta o una aprobación.",
+      "<strong>En pausa</strong>: alguien lo ha retenido. Pulsa <strong>Reanudar</strong>.",
+      "<strong>Bloqueada</strong>: no puede seguir. La tarjeta explica por qué.",
+      "<strong>Completado</strong> o <strong>Cancelado</strong>: ha terminado."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Antes de una acción que necesita a una persona, el agente se detiene y publica una tarjeta en la conversación en la que trabaja. La tarjeta dice qué quiere hacer y por qué.",
     "steps": [
       "Lee la tarjeta. Usa <strong>Mostrar detalles</strong>, cuando esté disponible, para revisar qué quiere hacer el agente. Si pide publicar un comentario en un ticket con capturas de pantalla, comprueba el comentario y las imágenes antes de aprobarlo.",
-      "Pulsa <strong>Aprobar</strong>, o <strong>Enviar</strong> en el caso de un correo, para que siga adelante. El agente continúa donde se quedó.",
+      "Pulsa <strong>Aprobar</strong> para que siga adelante. En un correo, el botón es <strong>Enviar</strong>, o <strong>Enviar correo</strong> cuando el agente lo escribió desde su propia dirección. El agente continúa donde se detuvo.",
       "Pulsa <strong>Cancelar</strong> para rechazar la acción propuesta. Si quieres un cambio diferente, explícalo en la conversación para que el agente pueda preparar una nueva propuesta."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Algunas tarjetas ofrecen más de una respuesta. La propuesta del Diseñador de agentes, por ejemplo, tiene <strong>Aceptar</strong>, <strong>Editar</strong> y <strong>Rechazar</strong>.",
       "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación con el Asistente personal.",
       "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>No volver a preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
-      "No hay una lista aparte de aprobaciones. Siempre están en la conversación de la que proceden.",
+      "En Nessie no hay una lista aparte de aprobaciones. Están en la conversación de la que proceden. La tarjeta de un correo enviado desde la dirección del agente se cierra en cuanto respondes, y el registro de auditoría guarda la decisión. Un programa que hayas conectado puede listar y decidir las que esperan por ti, si lo permitiste; consulta <connect>Conectar una aplicación</connect>.",
       "Responde a una tarjeta de aprobación o de permiso con los controles de la propia tarjeta. Si una tarjeta le pide iniciar sesión con un proveedor, hágalo desde la tarjeta.",
       "Puedes abrir la página o la lista de tareas desde la tarjeta de publicación incluso después de decidir."
     ],
@@ -276,7 +291,7 @@
     "title": "Cuando algo sale mal",
     "items": [
       "Si una ejecución falla, el agente explica en la conversación por qué, con palabras: un modelo ocupado, una credencial que hay que actualizar, una conversación demasiado larga para su modelo.",
-      "La página del agente las enumera en <strong>Actividad</strong> → <strong>Ejecuciones fallidas</strong>.",
+      "La página del agente las enumera en <strong>Actividad</strong> → <strong>Tareas que fallaron</strong>.",
       "La mayoría de los fallos indican quién puede resolverlos. Pregunta de nuevo cuando estén resueltos."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Llamadas de voz con un agente",
     "intro": "Inicia una conversación de voz en directo con un agente desde la cabecera de la conversación. El audio viaja directamente entre tu dispositivo y Fish Audio, OpenAI o Google, mientras la transcripción se guarda en la conversación.",
     "steps": [
-      "Abre una conversación con el agente al que quieras llamar y pulsa el botón de llamada en la cabecera. En las apps para teléfono, permite el acceso al micrófono cuando se te pida.",
-      "Acerca de → Modelo → Más opciones → Voz — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Usa Volver al chat durante la llamada para revisar aprobaciones, tarjetas o respuestas sin cortar el audio."
+      "Abre tu conversación con el agente y pulsa el botón de llamada en la cabecera. En las aplicaciones de teléfono, permite el acceso al micrófono cuando se te pida.",
+      "Habla. Lo que tú y el agente decís aparece en la conversación como texto mientras habláis.",
+      "Pulsa <strong>Volver al chat</strong> para ver aprobaciones, tarjetas o respuestas sin terminar la llamada. Pulsa <strong>Finalizar llamada</strong> para colgar."
     ],
     "notes": [
       "El audio sin procesar del micrófono y del altavoz va directo a Fish Audio, OpenAI o Google y Nessie nunca lo almacena ni lo retransmite como audio.",
@@ -333,6 +348,13 @@
       "Si la conexión se interrumpe antes de confirmar el último lote, Nessie conserva el texto recibido y marca el registro y el archivo descargable como parciales.",
       "Una llamada dura mientras haya créditos para pagarla. Si se agotan durante la llamada, oirás tres pitidos cortos aproximadamente un minuto antes del final, el agente se despedirá y el registro de la llamada indicará que se agotaron los créditos.",
       "Las apps para iPhone, iPad y Android llaman con la misma voz que la web: Fish Audio, OpenAI o Google, según la configuración del agente."
+    ],
+    "voice": "Para elegir la voz, abre la página del agente, <strong>Acerca de</strong> → <strong>Modelo</strong> → <strong>Más opciones</strong> → <strong>Voz</strong>. La lista se agrupa en <strong>Fish Audio (Live 3)</strong>, <strong>Voz de OpenAI (gpt-live-1.1)</strong> y <strong>Voz de Google (gemini-4-live)</strong>; <strong>Predeterminada del despliegue</strong> deja la elección a tu Nessie. Las llamadas a un número de teléfono usan un ajuste aparte, <agentPhone>Voz del teléfono</agentPhone>."
+  },
+  "respond": {
+    "title": "Cuando responden los agentes",
+    "text": [
+      "Cada canal decide cuándo responden sus agentes sin que los mencionen, en <strong>Detalles</strong> → <strong>Respuestas de los agentes</strong>. Consulta <channels>Canales y mensajes directos</channels> para saber cómo configurarlo."
     ]
   }
 }

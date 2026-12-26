@@ -223,6 +223,8 @@ export function isAndroidNativePage(address: string, info = readNativeShellInfo(
     const section = isNativeFamilyAddress(address)
     return section !== null && info?.platform === 'android' && nativeFamilySections(info).has(section)
   }
+  // The builds that take their addresses from the web draw the calendar as it was before it had shifts.
+  if (/^\/calendar(?:[/?]|$)/.test(address)) return false
   if ((address === '/projects' || address.startsWith('/projects/'))
     && info?.androidPages === 2 && !info.nativeProjects?.length) return false
   const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')

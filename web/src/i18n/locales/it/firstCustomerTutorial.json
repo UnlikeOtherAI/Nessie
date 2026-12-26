@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Metterai una bolla di chat sul tuo sito web, lascerai che un agente risponda a un visitatore con le tue note, poi prenderai in carico la conversazione e risponderai tu. Avrai un canale funzionante i cui messaggi arrivano nella posta in arrivo dei Clienti. L’esempio è una caffetteria chiamata Juniper Café."
+    ],
+    "items": [
+      "Un sito web che puoi modificare, oppure qualcuno che può incollarvi una riga di codice.",
+      "Uno spazio in Documenti con <strong>Visibilità</strong> impostata su <strong>Organizzazione</strong>, che contiene una pagina pubblicata con i tuoi orari di apertura. Vedi <space>Crea uno spazio</space> e <publish>Scrivi e pubblica</publish>.",
+      "Qualsiasi membro del team può fare il resto di questi passaggi."
+    ]
+  },
+  "create": {
+    "title": "1. Crea la chat",
+    "steps": [
+      "Apri <strong>Clienti</strong> e premi <strong>+</strong> accanto a <strong>Posta in arrivo</strong>. Si apre la finestra <strong>Aggiungi un canale</strong>.",
+      "Su <strong>Chat del sito web</strong>, premi <strong>Aggiungi chat del sito web</strong>. Un breve modulo sostituisce l’elenco dei canali.",
+      "Chiamalo <strong>Juniper Café sito web</strong>, inserisci l’indirizzo del tuo sito sotto <strong>Per quale sito web è?</strong> e premi <strong>Crea</strong>. Scrivi l’indirizzo esattamente come lo vedono i visitatori, senza https://, perché www.juniper.example e juniper.example contano come due siti. Si apre la pagina di progettazione della chat, con un’anteprima."
+    ]
+  },
+  "agent": {
+    "title": "2. Lascia che un agente risponda",
+    "text": [
+      "Nessie ha un agente Assistenza integrato. Risponde solo dalle cartelle che gli dai e passa la chat al tuo team quando la risposta non c’è."
+    ],
+    "steps": [
+      "Sotto <strong>Chi risponde</strong>, premi <strong>Lascia che Assistenza risponda automaticamente</strong>. Assistenza compare sotto <strong>Agenti</strong> con il ruolo <strong>Risponde automaticamente</strong>.",
+      "Sotto <strong>Risponde da queste cartelle</strong>, scegli il tuo spazio sotto <strong>Aggiungi cartella</strong>. Il suo nome compare sopra l’elenco."
+    ]
+  },
+  "install": {
+    "title": "3. Mettila sul tuo sito web",
+    "steps": [
+      "Sotto <strong>Mettilo sul tuo sito</strong>, premi <strong>Copia codice</strong> e incolla la riga nel tuo sito appena prima del tag di chiusura del body, poi pubblica il sito. Chi gestisce il sito può farlo per te.",
+      "Apri il tuo sito web, clicca sulla bolla della chat e invia <strong>Siete aperti di domenica?</strong>. La risposta di Assistenza compare nella chat, e lo stato della pagina di progettazione cambia indicando che la chat è attiva sul tuo sito."
+    ]
+  },
+  "answer": {
+    "title": "4. Rispondi tu",
+    "steps": [
+      "Apri <strong>Clienti</strong> › <strong>Posta in arrivo</strong> › <strong>Non assegnati</strong> e apri la conversazione. In cima alla conversazione c’è una riga che dice che le risposte automatiche sono attive.",
+      "Premi <strong>Prendi in carico</strong>. L’agente smette di rispondere in questa conversazione.",
+      "Sotto <strong>Rispondi</strong>, scrivi <strong>Sì, siamo aperti di domenica dalle nove alle due.</strong> e premi <strong>Invia</strong>. Il visitatore vede il tuo messaggio nella chat sul tuo sito."
+    ],
+    "after": [
+      "Per riconsegnare la conversazione ad Assistenza, premi <strong>Riprendi le risposte automatiche</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifica che abbia funzionato",
+    "text": [
+      "La domanda del visitatore, la risposta dell’agente e la tua risposta sono tutte in una sola conversazione sotto <strong>Posta in arrivo</strong>. Se manca qualcosa:"
+    ],
+    "items": [
+      "<strong>Nessuna bolla sul tuo sito web.</strong> L’indirizzo sotto <strong>Al sicuro</strong> deve corrispondere esattamente al sito. Quando una pagina viene rifiutata, la pagina di progettazione lo indica e offre un pulsante per aggiungerla. <website>Metti una chat sul tuo sito web</website> spiega di più.",
+      "<strong>Nessuna risposta da Assistenza.</strong> Lo stato della pagina di progettazione indica quando non è scelta nessuna cartella o nessun agente risponde. Controlla che la pagina nel tuo spazio sia pubblicata, così Nessie può cercarla."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<services>Chi può rispondere e cosa possono fare gli agenti</services>",
+      "<inbox>Assegna, risolvi e scrivi le conversazioni</inbox>",
+      "<crm>Tieni un registro delle persone che scrivono</crm>",
+      "<outreach>Invia un solo messaggio a un elenco di contatti</outreach>"
+    ]
+  }
+}

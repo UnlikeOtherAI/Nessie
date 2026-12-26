@@ -1,0 +1,501 @@
+{
+  "tab": {
+    "label": "Parties du calendrier",
+    "mine": "Mon calendrier",
+    "team": "Équipe",
+    "shifts": "Planning",
+    "setup": "Configuration"
+  },
+  "view": {
+    "label": "Période affichée",
+    "day": "Jour",
+    "week": "Semaine",
+    "month": "Mois",
+    "list": "Liste"
+  },
+  "step": {
+    "day": {
+      "back": "Jour précédent",
+      "on": "Jour suivant"
+    },
+    "week": {
+      "back": "Semaine précédente",
+      "on": "Semaine suivante"
+    },
+    "month": {
+      "back": "Mois précédent",
+      "on": "Mois suivant"
+    },
+    "list": {
+      "back": "Quatre semaines précédentes",
+      "on": "Quatre semaines suivantes"
+    }
+  },
+  "today": "Aujourd’hui",
+  "you": "Vous",
+  "someone": "Quelqu’un",
+  "everyone": "Tout le monde",
+  "none": "Aucun",
+  "untitled": "Sans titre",
+  "open": "Ouvrir",
+  "cancel": "Annuler",
+  "remove": "Supprimer",
+  "removeOne": "Supprimer {{name}}",
+  "moreActions": "Plus d’actions",
+  "error": "Impossible de charger ceci.",
+  "loading": "Chargement…",
+  "between": "{{start}} – {{end}}",
+  "until": "Jusqu’à {{time}}",
+  "allDay": "Toute la journée",
+  "break": "Pause de {{time}}",
+  "when": {
+    "allDay": "{{day}}, toute la journée",
+    "timed": "{{day}}, {{start}} – {{end}}"
+  },
+  "duration": {
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h",
+    "both": "{{hours}} h {{minutes}} min"
+  },
+  "kind": {
+    "label": "Ce que c’est",
+    "event": "Événement",
+    "shift": "Créneau",
+    "journey": "Trajet",
+    "block": "Temps réservé",
+    "busy": "Occupé",
+    "due": "Échéance",
+    "off": "Absent"
+  },
+  "calendar": {
+    "mine": "Votre calendrier",
+    "schedule": "Planning",
+    "mineHelp": "Votre équipe vous voit alors comme occupé. Qu’elle voie ce que c’est dépend de votre choix de partage dans Configuration.",
+    "notYours": "Un calendrier que vous ne pouvez pas ouvrir. Vous le voyez parce que vous y figurez."
+  },
+  "free": {
+    "none": "Aucun temps libre",
+    "left": "{{time}} libre"
+  },
+  "newOn": "Ajouter quelque chose le {{day}}",
+  "openDay": "Ouvrir le {{day}}",
+  "dayWith_one": "{{day}} : {{count}} chose prévue",
+  "dayWith_many": "{{day}} : {{count}} choses prévues",
+  "dayWith_other": "{{day}} : {{count}} choses prévues",
+  "more_one": "{{count}} de plus",
+  "more_many": "{{count}} de plus",
+  "more_other": "{{count}} de plus",
+  "draft": "Brouillon",
+  "draftNote": "Un brouillon. Personne n’a été prévenu, et il ne prend le temps de personne tant qu’il n’est pas publié.",
+  "leads": "Responsable",
+  "drives": "Conduite",
+  "travelTime": "{{time}} de trajet",
+  "mark": {
+    "unanswered": "En attente de votre réponse",
+    "open_one": "{{count}} personne de plus nécessaire",
+    "open_many": "{{count}} personnes de plus nécessaires",
+    "open_other": "{{count}} personnes de plus nécessaires"
+  },
+  "standing": {
+    "none": "Pas encore de réponse",
+    "accepted": "Peut le faire",
+    "declined": "Ne peut pas le faire",
+    "started": "Commencé",
+    "finished": "Terminé",
+    "from": "à partir de {{time}}",
+    "until": "jusqu’à {{time}}"
+  },
+  "list": {
+    "empty": "Rien de prévu sur ces jours.",
+    "free": "Rien de prévu."
+  },
+  "ownStep": {
+    "attention": "{{account}} doit être vérifié avant que ses événements apparaissent ici.",
+    "connect": "Connectez Google ou Outlook pour voir aussi vos rendez-vous ici.",
+    "hours": "Réglez vos horaires de travail pour voir combien de chaque journée est libre.",
+    "do": {
+      "attention": "Corriger",
+      "connect": "Connecter un calendrier",
+      "hours": "Régler les horaires de travail"
+    }
+  },
+  "plan": {
+    "title": "À planifier",
+    "answer": "Créneaux à confirmer",
+    "nothing": "Chaque ticket bientôt dû a son temps, et il n’y a rien à confirmer.",
+    "late": "En retard",
+    "due": "Échéance dans la semaine",
+    "later": "Plus tard",
+    "dueOn": "Échéance le {{day}}",
+    "wasDue": "Échéance dépassée le {{day}}",
+    "plan": "Planifier le temps",
+    "planTicket": "Planifier du temps pour {{title}}",
+    "all_one": "Afficher {{count}}",
+    "all_many": "Afficher les {{count}}",
+    "all_other": "Afficher les {{count}}"
+  },
+  "answer": {
+    "ask": "Pouvez-vous prendre ce créneau ?",
+    "accept": "Je peux",
+    "decline": "Je ne peux pas",
+    "cannot": "Je ne peux pas le faire",
+    "canAfterAll": "Finalement, je peux",
+    "take": "Prendre ce créneau",
+    "needsPeople": "Ce créneau a encore besoin de monde.",
+    "start": "Commencer",
+    "finish": "Terminer",
+    "undo": "Annuler",
+    "whyTitle": "Vous ne pouvez pas prendre ce créneau",
+    "whyHelp": "La personne qui planifie les créneaux est prévenue. Vous restez dessus jusqu’à ce qu’elle le change.",
+    "why": "Raison, si vous voulez en donner une",
+    "is": {
+      "accepted": "Vous avez dit pouvoir prendre ce créneau.",
+      "declined": "Vous avez dit ne pas pouvoir prendre ce créneau.",
+      "started": "Vous avez commencé.",
+      "finished": "Vous avez terminé."
+    }
+  },
+  "connected": {
+    "owner": "Votre calendrier connecté",
+    "note": "Modifiez-le dans Google ou Outlook, où il est conservé.",
+    "offNote": "Vous êtes marqué comme absent pendant ce temps."
+  },
+  "rows": {
+    "label": "Une ligne pour chaque",
+    "by": {
+      "person": "Personne",
+      "crew": "Équipe de terrain",
+      "project": "Projet",
+      "place": "Lieu",
+      "bookable": "Véhicule ou salle"
+    },
+    "none": {
+      "person": "Personne pour l’instant",
+      "crew": "Aucune équipe de terrain",
+      "project": "Aucun projet",
+      "place": "Aucun lieu",
+      "bookable": "Rien de réservé"
+    },
+    "open": "Besoin de monde",
+    "allTaken": "Tout est couvert",
+    "openCount_one": "{{count}} créneau",
+    "openCount_many": "{{count}} créneaux",
+    "openCount_other": "{{count}} créneaux",
+    "hours": "{{planned}} sur {{hours}}",
+    "add": "Ajouter un créneau le {{day}}",
+    "shifts_one": "{{count}} créneau",
+    "shifts_many": "{{count}} créneaux",
+    "shifts_other": "{{count}} créneaux",
+    "nothing": "Rien de prévu"
+  },
+  "shifts": {
+    "none": "Aucun créneau sur ces jours",
+    "noneHelp": "Indiquez qui travaille où et quand. Les personnes voient leurs créneaux dans leur propre calendrier et peuvent y répondre.",
+    "noneYet": "Les créneaux apparaissent ici dès que quelqu’un les planifie.",
+    "noneOnDay": "Aucun créneau ce jour-là."
+  },
+  "publish": {
+    "waiting_one": "{{count}} brouillon dont personne n’a été prévenu.",
+    "waiting_many": "{{count}} brouillons dont personne n’a été prévenu.",
+    "waiting_other": "{{count}} brouillons dont personne n’a été prévenu.",
+    "publish_one": "Publier",
+    "publish_many": "Publier {{count}}",
+    "publish_other": "Publier {{count}}",
+    "done_one": "{{count}} créneau publié",
+    "done_many": "{{count}} créneaux publiés",
+    "done_other": "{{count}} créneaux publiés",
+    "told_one": "{{count}} personne a été prévenue.",
+    "told_many": "{{count}} personnes ont été prévenues.",
+    "told_other": "{{count}} personnes ont été prévenues."
+  },
+  "copy": {
+    "open": "Copier cette semaine",
+    "title": "Copier {{week}}",
+    "about": "Les mêmes créneaux, personnes et trajets, aux mêmes heures. Les copies restent des brouillons tant que vous ne les publiez pas.",
+    "onto": "Semaines où copier",
+    "copy_one": "Copier sur {{count}} semaine",
+    "copy_many": "Copier sur {{count}} semaines",
+    "copy_other": "Copier sur {{count}} semaines",
+    "done_one": "{{count}} créneau copié",
+    "done_many": "{{count}} créneaux copiés",
+    "done_other": "{{count}} créneaux copiés",
+    "asDrafts": "Ce sont des brouillons. Personne n’a encore été prévenu."
+  },
+  "check": {
+    "label": "À vérifier",
+    "count_one": "{{count}} point à vérifier",
+    "count_many": "{{count}} points à vérifier",
+    "count_other": "{{count}} points à vérifier",
+    "other": "« {{title}} » à {{time}}",
+    "something": "Quelque chose qui prend du temps",
+    "somethingElse": "autre chose",
+    "double_booked": "{{name}} : aussi sur {{other}}.",
+    "away": "{{name}} : absent à ce moment-là.",
+    "busy": "{{name}} : occupé dans son propre calendrier.",
+    "outside_hours": "{{name}} : hors de ses horaires de travail.",
+    "short_one": "{{count}} personne de plus nécessaire.",
+    "short_many": "{{count}} personnes de plus nécessaires.",
+    "short_other": "{{count}} personnes de plus nécessaires.",
+    "declined": "{{name}} : a dit ne pas pouvoir.",
+    "no_journey": "{{name}} : aucun trajet prévu entre {{other}} et ici.",
+    "late_journey": "{{name}} : {{time}} de trop peu pour arriver ici depuis {{other}}.",
+    "rest": "{{name}} : seulement {{time}} de repos depuis {{other}}.",
+    "bookable_taken": "{{thing}} : aussi réservé par {{other}}.",
+    "seats_one": "{{count}} place de trop peu.",
+    "seats_many": "{{count}} places de trop peu.",
+    "seats_other": "{{count}} places de trop peu."
+  },
+  "new": {
+    "any": "Nouveau",
+    "event": "Nouvel événement",
+    "shift": "Nouveau créneau",
+    "journey": "Nouveau trajet",
+    "block": "Réserver du temps"
+  },
+  "edit": {
+    "event": "Modifier l’événement",
+    "shift": "Modifier le créneau",
+    "journey": "Modifier le trajet",
+    "block": "Modifier le temps réservé",
+    "edit": "Modifier",
+    "duplicate": "Dupliquer",
+    "remove": "Supprimer",
+    "removeAsk": "Supprimer « {{title}} » ?",
+    "removeQuiet": "Il disparaît du calendrier. Personne n’est prévenu.",
+    "removeTold": "Il disparaît du calendrier, et les personnes concernées sont prévenues."
+  },
+  "example": {
+    "event": "Consignes de sécurité",
+    "shift": "Installer la cuisine",
+    "journey": "Trajet vers le dépôt",
+    "block": "Préparer le devis"
+  },
+  "field": {
+    "title": "Titre",
+    "when": "Quand",
+    "start": "Début",
+    "startTime": "Heure de début",
+    "end": "Fin",
+    "endTime": "Heure de fin",
+    "from": "De",
+    "to": "À",
+    "place": "Lieu",
+    "distance": "Distance en km",
+    "people": "Personnes",
+    "who": "Qui",
+    "addPerson": "Ajouter une personne",
+    "everyone": "Toute l’équipe",
+    "crew": "Équipe de terrain",
+    "lead": "Qui est responsable",
+    "driver": "Qui conduit",
+    "headcount": "Personnes nécessaires",
+    "headcountHelp": "Laissez vide quand les personnes nommées suffisent.",
+    "break": "Pause en minutes",
+    "away": "Ces personnes sont absentes",
+    "notes": "Notes",
+    "project": "Projet",
+    "ticket": "Ticket",
+    "customer": "Client",
+    "bookables": "Véhicules, salles et matériel",
+    "calendar": "Calendrier",
+    "shift": "Créneau"
+  },
+  "place": {
+    "elsewhere": "Ailleurs",
+    "write": "Adresse, salle ou lien",
+    "keep": "Garder ce lieu pour la prochaine fois",
+    "address": "Adresse",
+    "directions": "Itinéraire",
+    "notesHelp": "Code d’accès, personne à demander, où se garer. Toutes les personnes d’un créneau ici le voient."
+  },
+  "ticket": {
+    "none": "Aucun ticket de ce nom.",
+    "find": "Chercher un ticket",
+    "done": "Terminé"
+  },
+  "customer": {
+    "one": "Client",
+    "gone": "Un client qui n’est plus là",
+    "find": "Chercher un client",
+    "none": "Aucun client de ce nom."
+  },
+  "bookable": {
+    "add": "Ajouter un véhicule, une salle ou du matériel",
+    "what": "De quoi il s’agit",
+    "details": "Détails",
+    "kind": {
+      "vehicle": "Véhicules",
+      "equipment": "Matériel",
+      "room": "Salles"
+    },
+    "one": {
+      "vehicle": "Véhicule",
+      "equipment": "Matériel",
+      "room": "Salle"
+    },
+    "detail": {
+      "vehicle": "Immatriculation",
+      "equipment": "Numéro de série",
+      "room": "Où elle se trouve"
+    },
+    "seats": {
+      "vehicle": "Places",
+      "room": "Personnes qu’elle accueille"
+    },
+    "notesHelp": "Où sont les clés, ce qu’il faut vérifier avant de s’en servir."
+  },
+  "travel": {
+    "there": "Trajet aller",
+    "back": "Trajet retour",
+    "minutes": "Minutes",
+    "from": "Départ de",
+    "to": "Retour vers",
+    "nobody": "Pas encore décidé",
+    "way": "De {{from}} à {{to}}",
+    "km": "{{km}} km",
+    "drives": "{{name}} conduit"
+  },
+  "repeat": {
+    "label": "Répétition",
+    "every": {
+      "never": "Jamais",
+      "day": "Chaque jour",
+      "week": "Chaque semaine",
+      "month": "Chaque mois",
+      "rota": "Jours travaillés, jours de repos"
+    },
+    "interval": {
+      "day": "Tous les combien de jours",
+      "week": "Toutes les combien de semaines",
+      "month": "Tous les combien de mois"
+    },
+    "on": "Jours travaillés",
+    "off": "Jours de repos",
+    "until": "Dernier jour",
+    "days": "Ces jours-là",
+    "position": "{{position}} sur {{count}}, le dernier le {{day}}",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "extra": {
+    "label": "Ajouter",
+    "links": "Projet, ticket ou client",
+    "bookables": "Véhicules, salles et matériel",
+    "travel": "Trajets",
+    "repeat": "Répéter",
+    "notes": "Notes"
+  },
+  "scope": {
+    "ask": "Il se répète. Que faut-il modifier ?",
+    "askRemove": "Il se répète. Que faut-il supprimer ?",
+    "one": "Celui-ci seulement",
+    "following": "Celui-ci et les suivants",
+    "all": "Tous"
+  },
+  "save": {
+    "draft": "Enregistrer le brouillon",
+    "publish": "Publier",
+    "save": "Enregistrer",
+    "add": "Ajouter"
+  },
+  "saved": {
+    "added": "Ajouté au calendrier"
+  },
+  "problem": {
+    "title": "Donnez-lui un titre.",
+    "time": "Il doit se terminer après son début.",
+    "repeat": "Vérifiez la répétition : elle a besoin d’un dernier jour après le premier, à un an au plus, et d’au moins un jour.",
+    "travel": "Vérifiez le trajet : chaque sens a besoin de ses minutes.",
+    "other": "Un champ du formulaire ne peut pas être enregistré. Vérifiez les nombres.",
+    "failed": "Cela n’a pas été enregistré. Réessayez."
+  },
+  "history": {
+    "label": "Historique",
+    "created": "Ajouté par {{name}}, {{when}}",
+    "changed": "Dernière modification par {{name}}, {{when}}",
+    "published": "Publié {{when}}"
+  },
+  "planned": {
+    "title": "Prévu",
+    "when": "Lesquels",
+    "ahead": "À venir",
+    "past": "Passés",
+    "none": {
+      "ahead": "Rien de prévu.",
+      "past": "Rien avant aujourd’hui."
+    },
+    "more": "Afficher plus"
+  },
+  "setup": {
+    "label": "Ce qu’il faut configurer",
+    "own": "Votre calendrier",
+    "calendars": "Calendriers",
+    "crews": "Équipes de terrain",
+    "places": "Lieux",
+    "bookables": "Véhicules et salles"
+  },
+  "planners": {
+    "title": "Qui peut les modifier",
+    "help": "Toute l’équipe voit un calendrier d’équipe. Vous pouvez en réserver la modification à quelques personnes, par exemple à celle qui planifie les créneaux.",
+    "who": "Qui peut modifier {{name}}",
+    "all": "Tout le monde",
+    "only": "Seulement ces personnes"
+  },
+  "crew": {
+    "members": "Personnes",
+    "membersHelp": "Un créneau donné à cette équipe compte ces personnes. Les modifier ici modifie aussi ses créneaux à venir.",
+    "place": "Part de",
+    "bookables": "Prend d’habitude",
+    "colour": "Couleur",
+    "colourHelp": "Ses créneaux sont dessinés dans cette couleur.",
+    "notesHelp": "À quoi sert l’équipe, ou ce qu’un planificateur doit savoir."
+  },
+  "resource": {
+    "name": "Nom",
+    "rename": "Renommer",
+    "open": "Ouvrir {{name}}",
+    "gone": "Il n’est plus là",
+    "goneHelp": "Quelqu’un l’a supprimé. Les créneaux auxquels il était rattaché gardent leur temps et leurs personnes.",
+    "removeAsk": "Supprimer {{name}} ?",
+    "one": {
+      "crews": "Équipe de terrain",
+      "places": "Lieu",
+      "bookables": "Véhicule ou salle"
+    },
+    "new": {
+      "crews": "Nouvelle équipe de terrain",
+      "places": "Nouveau lieu",
+      "bookables": "Nouveau véhicule ou salle"
+    },
+    "add": {
+      "crews": "Ajouter une équipe de terrain",
+      "places": "Ajouter un lieu",
+      "bookables": "Ajouter"
+    },
+    "remove": {
+      "crews": "Supprimer l’équipe de terrain",
+      "places": "Supprimer le lieu",
+      "bookables": "Supprimer"
+    },
+    "removeHelp": {
+      "crews": "Ses créneaux restent, avec les personnes déjà inscrites.",
+      "places": "Ses créneaux restent, avec son nom et son adresse inscrits dessus.",
+      "bookables": "Ses créneaux restent, mais ne le réservent plus."
+    },
+    "none": {
+      "crews": "Aucune équipe de terrain pour l’instant",
+      "places": "Aucun lieu pour l’instant",
+      "bookables": "Aucun véhicule ni salle pour l’instant"
+    },
+    "noneHelp": {
+      "crews": "Une équipe de terrain regroupe des personnes qui travaillent ensemble. Mettez l’équipe sur un créneau et tout le monde en fait partie.",
+      "places": "Gardez les chantiers, bâtiments de clients et dépôts où vous retournez, avec leur adresse et la manière d’y entrer.",
+      "bookables": "Gardez ce qu’un seul créneau peut avoir à la fois : camionnettes, outils, salles de réunion. Nessie prévient quand deux créneaux veulent le même."
+    },
+    "example": {
+      "crews": "Poseurs nord",
+      "places": "Chantier rue du Port",
+      "bookables": "Camionnette blanche"
+    }
+  }
+}

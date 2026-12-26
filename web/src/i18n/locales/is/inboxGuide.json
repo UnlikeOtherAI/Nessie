@@ -8,17 +8,23 @@
   "where": {
     "title": "Hvar það er",
     "items": [
-      "Opnaðu <strong>Rásir</strong>. <strong>Innhólf</strong> er fyrsti hluti valmyndarinnar, fyrir ofan <strong>Stjörnumerkt</strong>, <strong>Verkefni</strong>, <strong>Rásir</strong> og <strong>Bein skilaboð</strong>.",
+      "Opnaðu <strong>Rásir</strong>. <strong>Innhólf</strong> er fyrsti hluti valmyndarinnar, fyrir ofan <strong>Stjörnumerkt</strong>, <strong>Verkefni</strong>, <strong>Sameiginlegar rásir</strong> og <strong>Beint spjall</strong>.",
       "<strong>Þræðir</strong> og ólesin skilaboð eru nú inni í <strong>Innhólfi</strong>, ekki í sérstökum línum efst í valmyndinni. Gamlir tenglar á póst, þræði og ólesið opnast þar.",
-      "Veldu <strong>Opna póst</strong> undir <strong>Þínar stillingar</strong> → <strong>Tengdir reikningar</strong> eða <strong>Stjórnun</strong> → <strong>Netföng</strong>."
+      "Veldu <strong>Opna póst</strong> undir <strong>Þínar stillingar</strong> → <strong>Tengdir reikningar</strong> eða <strong>Stjórnun</strong> → <strong>Netföng</strong>.",
+      "Þegar pósthólf er tengt er sami póstur líka undir <clients>Clients</clients> › <strong>Pósthólf</strong> › <strong>All</strong>."
     ]
   },
   "connect": {
     "title": "Tengja tölvupóstreikning",
+    "text": [
+      "Þú getur byrjað á <strong>Stillingarnar þínar</strong> → <strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> → <strong>Tengja pósthólf</strong>, eða úr <strong>Clients</strong> › <strong>Pósthólf</strong> með <strong>Connect a mailbox</strong>. Á meðan ekkert pósthólf er tengt birtist <strong>Tengja tölvupóst</strong> líka undir <strong>Innhólf</strong> í <strong>Rásir</strong>."
+    ],
     "steps": [
-      "Ýttu á <strong>+</strong> við <strong>Innhólf</strong> og veldu <strong>Tengja pósthólf</strong>.",
-      "Veldu Gmail, Microsoft 365 eða annað netfang. Gmail og Microsoft 365 biðja þig að skrá þig inn hjá þjónustuveitunni. Önnur netföng nota IMAP- og SMTP-þjóna og lykilorð.",
-      "Pósthólfið birtist undir <strong>Innhólfi</strong>. Í <strong>⋯</strong>-valmyndinni eru <strong>Stillingar pósthólfs</strong> og <strong>Samstilla núna</strong>."
+      "Ef þú færð spurninguna <strong>Hvar er netfangið þitt?</strong>, veldu <strong>Gmail</strong>, <strong>iCloud Mail</strong> eða <strong>Annað netfang</strong>. Annars skrifarðu netfangið þitt og ýtir á <strong>Halda áfram</strong>. Nessie flettir upp stillingunum.",
+      "Fyrir Google eða Microsoft skráirðu þig örugglega inn hjá þjónustuveitunni. Fyrir önnur netföng skrifarðu lykilorðið þitt. Sumar þjónustuveitur, þar á meðal iCloud, þurfa lykilorð fyrir forrit, sem þú býrð til á reikningnum þínum hjá þeirri veitu.",
+      "Gefðu tengingunni nafn ef þú vilt, og ýttu síðan á <strong>Tengja</strong>.",
+      "Ef ekki er hægt að finna stillingarnar, skrifarðu <strong>Póstþjónn</strong>, eða velur <strong>Settu inn allar stillingar</strong> og fyllir út <strong>Tölvupóstur</strong>, <strong>Notandanafn</strong>, <strong>Lykilorð</strong> og innkomandi og útgáfandi <strong>Póstþjónn</strong>, <strong>Port</strong> og <strong>Öryggi</strong>. Láttu tengi og öryggi vera á <strong>Sjálfvirkt</strong> til að prófa venjulegu stillingarnar. Aðeins dulkóðaðar tengingar eru studdar.",
+      "Pósthólfið birtist undir <strong>Innhólf</strong>. Til að velja hvaða umboðsmenn mega nota það, opnarðu síðu aðgangsins úr <strong>Stillingarnar þínar</strong> → <strong>Tengdir reikningar</strong> og ferð í <strong>Agents with access</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Umboðsmaður les pósthólf fyrst eftir að hann hefur fengið aðgang að því.",
       "Það sem umboðsmaður les úr <strong>Aðeins þú</strong> pósthólfi er ekki sýnt samstarfsfólki.",
       "Hægt er að afturkalla eyðingu úr <strong>Rusli</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Breyttu, prófaðu eða aftengdu pósthólf",
+    "items": [
+      "Opnaðu síðu aðgangs pósthólfsins úr <strong>Stillingarnar þínar</strong> → <strong>Tengdir reikningar</strong>. Þessir stýringar eru fyrir póstþjóna sem þú slóst inn með lykilorði.",
+      "<strong>Breyta</strong> breytir heitinu, lykilorðinu eða þjónunum og athugar nýju innskráninguna áður en vistað er. Skildu lykilorðið eftir autt til að halda því.",
+      "<strong>Prófa</strong> athugar tenginguna og segir <strong>The mailbox connection works.</strong> eða hvers vegna ekki.",
+      "<strong>Aftengja</strong> fjarlægir aðgang umboðsmanna þinna samstundis. Ekkert í pósthólfinu sjálfu er snert.",
+      "Sá sem tengdi einkapósthólf sér um það. Fyrir sameiginlegt pósthólf sér eigandi eða stjórnandi um það."
+    ]
+  },
+  "problems": {
+    "title": "Þegar pósthólf þarfnast athygli",
+    "text": [
+      "Viðvörunarmerki með texta <strong>Þarfnast athygli</strong> birtist á pósthólfinu í valmyndinni. Undir <strong>Pósthólf</strong> gæti pósthólfið sýnt <strong>Útskráð</strong> með <strong>Tengja aftur</strong>, eða <strong>Athuga stillingar pósthólfs</strong> þegar aðgangur að pósti er óvirkur eða lestur er ekki leyfður."
+    ],
+    "items": [
+      "<strong>Skráðu þig aftur inn til að halda samstillingu áfram.</strong>: tengdu pósthólfið aftur.",
+      "<strong>Samstilling pósthólfs er óvirk.</strong> eða <strong>Þetta pósthólf leyfir ekki lestur.</strong>: athugaðu stillingar pósthólfsins.",
+      "Hraðatakmörkun eða tímamörk hjá þjónustuveitunni: bíddu aðeins og endurnýjaðu.",
+      "Ef það segir að yfirlit möppunnar hafi breyst, endurnýjaðu. Ef þjónustuveitan styður ekki leitarsíu, fjarlægðu hana.",
+      "Hafnað lykilorð eða hafnað örugg tenging birtist meðan þú tengir eða prófar. Athugaðu lykilorðið, eða notaðu lykilorð fyrir forrit.",
+      "Ef stofnunin þín leyfir ekki þessu forriti aðgang að tölvupósti, spurðu tölvupóststjórnandann þinn."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail drög sem þurfa Gmail",
+    "items": [
+      "Gmail drög með viðhengjum, eða með efni sem Nessie getur ekki breytt á öruggan hátt, þarf að senda úr Gmail. Notaðu <strong>Opna Gmail til að senda þessi drög</strong>.",
+      "Ef fyrri útgáfa gæti þegar verið Gmail drög, reyndu aftur með upprunalega textanum til að endurheimta hana, eða veldu <strong>Búa til ný Gmail drög</strong> áður en þú sendir breytingarnar þínar.",
+      "Ef ekki er hægt að staðfesta uppfærslu drags eða sendingu, athugaðu Gmail drögin þín eða Sent póst. Nessie sendir það ekki aftur. Byrjaðu þá nýjan tölvupóst."
     ]
   }
 }

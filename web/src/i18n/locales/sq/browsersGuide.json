@@ -11,21 +11,54 @@
       "Për të ndërruar kompjuterin, hapeni përsëri zgjedhësin dhe zgjidhni një tjetër. <strong>Pastro zgjedhjen e shfletuesit</strong> e heq zgjedhjen për mesazhet e ardhshme. Përdorni <strong>Aktiviteti në këtë bisedë</strong> për të kontrolluar një punë shfletuesi ose shtypni <strong>Ndalo</strong> ndërsa po punon."
     ]
   },
+  "manage": {
+    "title": "Menaxho shfletuesit e tu të lidhur",
+    "text": [
+      "Çdo Mac ose kompjuter Windows ku je i identifikuar në Nessie, dhe çdo shfletues Kelpie i identifikuar me llogarinë tënde, shfaqet këtu për ty. Vetëm ti mund ta shohësh këtë listë."
+    ],
+    "steps": [
+      "Hap <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Shfletuesit</strong>. Nga <strong>Zgjidh një shfletues</strong>, mund të shtypësh edhe <strong>Menaxho shfletuesit e tu</strong>.",
+      "Te <strong>Shfletuesit e tu</strong>, shtyp <strong>Shkëput</strong> pranë një shfletuesi që nuk dëshiron më që Nessie ta përdorë, dhe konfirmo. Ai nuk pranon më punë nga Nessie, dhe puna që po kryhet atje ndalet.",
+      "Për ta lejuar përsëri të punojë, shtyp <strong>Lejo lidhjen</strong>. Shfaqet si jashtë linje derisa ai kompjuter të lidhet sërish.",
+      "Te <strong>Aktiviteti i shfletuesve tuaj</strong>, kontrollo çfarë kanë bërë shfletuesit e tu në ekipin ku je, dhe shtyp <strong>Ndalo</strong> pranë punës që vazhdon ende."
+    ],
+    "terms": [
+      {
+        "term": "Gati",
+        "meaning": "Shfletuesi është i lidhur dhe mund të marrë punë."
+      },
+      {
+        "term": "I disponueshëm për hapje",
+        "meaning": "Kompjuteri është i identifikuar dhe Nessie mund të hapë dritaren e shfletuesit kur duhet."
+      },
+      {
+        "term": "I pezulluar, I shkyçur, Jashtë linje",
+        "meaning": "Shfletuesi nuk mund të marrë punë tani. Rifillo, identifikohu ose hap aplikacionin në atë kompjuter."
+      },
+      {
+        "term": "I shkëputur",
+        "meaning": "Ti e shkëpute. Shtyp <strong>Lejo lidhjen</strong> për ta përdorur përsëri."
+      }
+    ],
+    "after": [
+      "Ndalimi i punës nuk zhbën atë që ka ndodhur tashmë në një faqe interneti."
+    ]
+  },
   "where": {
     "title": "Ku e gjeni",
     "items": [
       "<strong>Në bisedë.</strong> Ndërsa agjenti përdor shfletuesin e tij, një pamje e drejtpërdrejtë e tij ndodhet në këndin e poshtëm djathtas të bisedës, mbi kutinë e mesazheve.",
       "<strong>Kolona Shfletuesi.</strong> Shtypni <strong>Shfletuesi</strong> te shiriti në të djathtë të një bisede me agjentin. Në telefon, <strong>Shfletuesi</strong> ndodhet te koka e bisedës.",
       "<strong>Shfletuesi juaj.</strong> Hapni bisedën tuaj me veten dhe shtypni <strong>Shfletuesi</strong>. Këtu hyni në llogaritë që përdorin agjentët tuaj.",
-      "<strong>Kush mund të përdorë një shfletues.</strong> Hapni agjentin, pastaj <strong>Qasja</strong>, dhe gjeni ndërruesin <strong>Shfletuesi</strong> nën <strong>Shfletuesi në cloud</strong>."
+      "<strong>Kush mund ta përdorë një shfletues.</strong> Hap agjentin, pastaj <strong>Të avancuara</strong> → <strong>Qasja</strong>, dhe gjej çelësin <strong>Shfletuesi</strong> nën <strong>Shfletuesi në cloud</strong>."
     ]
   },
   "before": {
     "title": "Para se të përdorni shfletuesin në renë kompjuterike",
     "steps": [
-      "Një superpërdorues i gjithë instancës Nessie konfiguron llogarinë e përbashkët Browserbase te <strong>Superpërdoruesit → Shfletuesit në re</strong>. Nuk ju duhet çelës API. Kontrolloni gjendjen e parapaguar te <strong>Faturimi</strong>. Koha në shfletues faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin mujor fiks.",
+      "Një superpërdorues i instancës Nessie e konfiguron llogarinë e përbashkët të Browserbase nën <strong>Superpërdoruesit → Shfletuesit në cloud</strong>. Nessie e siguron atë llogari, kështu që ti nuk lidh një të tillë dhe nuk të duhet çelës API. Kontrollo bilancin paraprak te <strong>Kredite dhe faturimi</strong>. Koha e shfletuesit faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin e fiksuar mujor.",
       "Nëse shfletuesi njofton se faturimi kërkon vëmendje, zgjidhni <strong>Hap faturimin</strong> ose kontaktoni administratorin e organizatës suaj.",
-      "Aktivizoni <strong>Shfletuesin</strong> te skeda <strong>Qasja</strong> e agjentit. Një agjent pa të nuk hap kurrë një shfletues.",
+      "Ndiz <strong>Shfletuesi</strong> nën <strong>Të avancuara</strong> → <strong>Qasja</strong> të agjentit për të lejuar shfletimin e paguar në cloud.",
       "Hyni një herë në llogaritë që duhet të përdorë agjenti, si përshkruhet te <signIn>Hyrjet dhe fjalëkalimet</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Nëse kontrolli skadoi, shtypni përsëri <strong>Merr kontrollin</strong>. Nëse një dritare tjetër e juaja ka kontrollin, shtypni <strong>Merr kontrollin këtu</strong> për ta zhvendosur."
     ]
   },
+  "controls": {
+    "title": "Përdor kontrollet e shfletuesit",
+    "text": [
+      "Kolona Shfletuesi tregon skedat me të cilat u la shfletuesi dhe kur u pa herën e fundit. Shtyp <strong>Hap shfletuesin</strong> për t'i sjellë përsëri. Për ta drejtuar faqen, shtyp <strong>Ekran i plotë</strong> dhe merr kontrollin. Shiriti atje ka:"
+    ],
+    "items": [
+      "<strong>Prapa</strong>, <strong>Përpara</strong> dhe <strong>Rifresko</strong>.",
+      "Një listë skedash, kur janë hapur më shumë se një.",
+      "Fushën e adresës. Pranon vetëm adresa <code>https</code>; shtyp Enter për të shkuar.",
+      "<strong>Madhësia e dritares</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>E gjerë</strong>, <strong>Tablet</strong> ose <strong>Telefon</strong>. Nëse dikush tjetër po e përdor shfletuesin, madhësia mund të ndryshojë kur të mbetesh vetëm ti në të.",
+      "<strong>Kreu</strong>, që të çon te faqja kryesore."
+    ],
+    "after": [
+      "Një shfletues i ri hapet në faqen kryesore. Për ta vendosur tënden, hap <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Shfletuesit</strong> dhe plotëso <strong>Faqja kryesore</strong>. Pronarët dhe administratorët e organizatës i vendosin faqet kryesore të organizatës dhe të ekipit te <strong>Lidhjet e kompanisë</strong>, dhe mund t'i kyçin ato. Lëre fushën bosh për të përdorur nivelin mbi të."
+    ]
+  },
   "handoff": {
     "title": "Identifikohuni kur agjenti ju dorëzon shfletuesin",
     "steps": [
@@ -85,12 +134,52 @@
       "Zgjidhni butonin <strong>Ktheja te</strong> me emrin e agjentit tuaj. Kjo i përgjigjet kartës që agjenti të mund të vazhdojë."
     ]
   },
+  "reset": {
+    "title": "Dil dhe rivendos një shfletues",
+    "text": [
+      "Rivendosja heq çdo hyrje të ruajtur në shfletues dhe e nis përsëri pa skeda të ruajtura. Nuk mund të heqësh vetëm një faqe."
+    ],
+    "steps": [
+      "Për shfletuesin tënd personal ose shfletuesin e ekipit, hap bisedën me vetveten, shtyp <strong>Shfletuesi</strong> dhe zgjidh <strong>Personal</strong> ose <strong>Ekipi</strong>. Për shfletuesin e një agjenti, mund të hapësh edhe agjentin, pastaj <strong>Të avancuara</strong> → <strong>Qasja</strong>.",
+      "Mbyll shfletuesin nëse është i hapur.",
+      "Shtyp <strong>Dil dhe rivendos</strong> dhe konfirmo."
+    ],
+    "items": [
+      "Vetëm ti mund ta rivendosësh shfletuesin tënd personal.",
+      "Shfletuesin e ekipit mund ta rivendosë kushdo që është identifikuar në një faqe në të, ose një pronar ose administrator i organizatës. Rivendosja prek çdo agjent të ekipit.",
+      "Rivendosja nuk të nxjerr nga llogaritë e vetë shërbimeve. Për këtë, përdor faqen e sigurisë të secilit shërbim.",
+      "<strong>Hyrjet tuaja në shfletues</strong>, nën <strong>Llogaritë e lidhura</strong> › <strong>Shfletuesit</strong>, liston shërbimet ku je identifikuar dhe cili shfletues mban secilën prej tyre."
+    ]
+  },
   "signIn": {
     "title": "Hyrjet dhe fjalëkalimet",
     "items": [
       "<strong>Hyni një herë.</strong> Hapni bisedën tuaj me veten, shtypni <strong>Shfletuesi</strong>, zgjidhni <strong>Ekipi</strong> dhe hyni në llogarinë si gjithmonë. Nessie ju kërkon të konfirmoni që hyrja ndahet me gjithë ekipin. Që atëherë, agjentët me qasje në shfletues punojnë në atë llogari.",
       "<strong>Personalja mbetet personale.</strong> Zgjidhni <strong>Personale</strong> për llogaritë tuaja. Ato përdoren vetëm në bisedat tuaja private me agjentët tuaj.",
       "<strong>Fjalëkalimet mbeten te njerëzit.</strong> Kur një faqe ka nevojë për një fjalëkalim ose kod, agjenti ju e kërkon me një kartelë në bisedë. Ajo që shkruani shkon drejt e në fushën e asaj faqeje; agjenti nuk e sheh kurrë, dhe nuk ruhet në bisedë."
+    ]
+  },
+  "which": {
+    "title": "Zgjidh shfletuesin tënd personal, shfletuesin e ekipit ose një dritare private",
+    "text": [
+      "Në bisedën me vetveten, shtyp <strong>Shfletuesi</strong> dhe zgjidh një opsion para se të shtypësh <strong>Hap shfletuesin</strong>. <strong>Personal</strong> është i zgjedhur që në fillim."
+    ],
+    "terms": [
+      {
+        "term": "Personal",
+        "meaning": "Shfletuesi yt në këtë ekip. Faqet ku identifikohesh mbeten të identifikuara për Asistentin tënd Personal dhe agjentët e tu personalë në bisedat e tua private, dhe për askënd tjetër."
+      },
+      {
+        "term": "Ekipi",
+        "meaning": "Shfletuesi i ekipit. Çdo agjent i këtij ekipi mund të përdorë faqet ku identifikohesh. Para se të marrësh kontrollin, Nessie pyet <strong>Ta ndajmë hyrjet tuaja me gjithë ekipin?</strong> Shtyp <strong>Ndaje me ekipin</strong> për të vazhduar."
+      },
+      {
+        "term": "Private",
+        "meaning": "Një dritare për një faqe që nuk e beson. Asgjë nuk ruhet: as hyrje dhe as skeda."
+      }
+    ],
+    "after": [
+      "Kur të mbarosh punën në një shfletues që e hape vetë, shtyp <strong>U krye</strong>."
     ]
   },
   "words": {

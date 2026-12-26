@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Kanał to wspólny pokój na temat, na pewną pracę albo dla grupy osób. Wiadomość bezpośrednia to prywatna rozmowa z jedną osobą albo z kilkoma. Agenci mogą brać udział w obu, więc odpowiedź na pytanie zostaje tam, gdzie widzi ją twój zespół.",
+      "Ta strona dotyczy czatu zespołu. Praca z agentem ma <agentChat>własny przewodnik</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "text": [
+      "Otwórz <strong>Kanały</strong>. Menu obok wymienia twoje pokoje w sekcjach <strong>Projekty</strong>, <strong>Kanały udostępnione</strong> i <strong>Bezpośrednie</strong>. Pokoje, które oznaczysz gwiazdką, są w <strong>Oznaczone gwiazdką</strong>, a <strong>Skrzynka</strong> zawiera <strong>Wątki</strong> i <strong>Nieprzeczytane wiadomości</strong>."
+    ],
+    "items": [
+      "Aby rozpocząć kanał, naciśnij <strong>Utwórz</strong> i wybierz <strong>Kanał</strong>, albo naciśnij <strong>Utwórz kanał</strong> obok <strong>Kanały udostępnione</strong>.",
+      "Aby rozpocząć kanał w projekcie, wybierz <strong>Dodaj kanał do projektu</strong> pod tym projektem.",
+      "Aby napisać do kogoś, naciśnij <strong>Utwórz</strong> i wybierz <strong>Wiadomość</strong>, albo naciśnij <strong>Rozpocznij nowy czat</strong> obok <strong>Bezpośrednie</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Musisz być zalogowany do zespołu, w którym chcesz rozmawiać. Kanały należą do jednego zespołu, więc zmiana zespołu zmienia listę.",
+      "<guests>Goście</guests> widzą tylko kanały projektów, do których zostali zaproszeni, i własne wiadomości bezpośrednie. Gość może utworzyć kanał tylko w jednym ze swoich projektów."
+    ]
+  },
+  "createChannel": {
+    "title": "Utwórz kanał",
+    "steps": [
+      "Naciśnij <strong>Utwórz</strong> i wybierz <strong>Kanał</strong>. Otworzy się okno <strong>Utwórz kanał</strong>.",
+      "Wpisz <strong>Nazwę</strong>. Używaj małych liter, cyfr i myślników. Spacje zamieniają się w myślniki.",
+      "W sekcji <strong>Widoczność</strong> wybierz <strong>Publiczny</strong> albo <strong>Chroniony</strong>.",
+      "Naciśnij <strong>Utwórz kanał</strong>. Kanał się otwiera, a ty jesteś jego pierwszym członkiem."
+    ],
+    "items": [
+      "<strong>Publiczny.</strong> Każdy w twoim zespole może znaleźć kanał, przeczytać go i do niego dołączyć.",
+      "<strong>Chroniony.</strong> Osoby spoza kanału mogą znaleźć jego nazwę i poprosić o dołączenie. Nie mogą czytać jego wiadomości, widzieć opisu ani tego, kto jest w środku."
+    ],
+    "after": [
+      "Nazwa kanału może być użyta raz wśród kanałów udostępnionych i raz w każdym projekcie. Każdy zespół zaczyna od #general i #random."
+    ]
+  },
+  "join": {
+    "title": "Dołącz do kanału albo poproś o dostęp",
+    "text": [
+      "Każdy publiczny kanał twojego zespołu jest wymieniony w <strong>Kanały udostępnione</strong> albo w swoim projekcie, niezależnie od tego, czy do niego dołączyłeś. Możesz go najpierw przeczytać."
+    ],
+    "steps": [
+      "Otwórz publiczny kanał.",
+      "Naciśnij w nagłówku <strong>Dołącz</strong>. Od teraz możesz pisać w kanale."
+    ],
+    "after": [
+      "Chroniony kanał, do którego nie należysz, pokazuje kłódkę. Otwórz go i naciśnij <strong>Poproś o dostęp</strong>. Każdy członek tego kanału może nacisnąć <strong>Przyznaj dostęp</strong>, a prośba i odpowiedź są zapisane w rozmowie. Członek może też dodać cię bezpośrednio."
+    ]
+  },
+  "write": {
+    "title": "Pisz wiadomości i reaguj na nie",
+    "steps": [
+      "Otwórz kanał i pisz w polu wiadomości.",
+      "Naciśnij Enter, aby wysłać, albo naciśnij <strong>Wyślij wiadomość</strong>. Shift i Enter razem zaczynają nowy wiersz."
+    ],
+    "items": [
+      "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>.",
+      "<strong>Wspomnij o kanale.</strong> Wpisz # i wybierz kanał.",
+      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu.",
+      "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć."
+    ],
+    "after": [
+      "Jeśli wspomniany agent nie jest w kanale, nie odpowie, dopóki go nie dodasz. Nessie proponuje dodanie go i odpowiedź."
+    ]
+  },
+  "change": {
+    "title": "Edytuj albo usuń wiadomość",
+    "text": [
+      "Najedź na wiadomość, aby zobaczyć jej działania, albo otwórz jej menu na ekranie dotykowym. Możesz też <strong>Copy message</strong>, <strong>Copy link to message</strong> i, jeśli jesteś członkiem, <strong>Mark as unread</strong>."
+    ],
+    "steps": [
+      "Przy swojej wiadomości naciśnij <strong>Edytuj wiadomość</strong>.",
+      "Zmień tekst i naciśnij <strong>Zapisz</strong>. Wiadomość zostaje oznaczona jako edytowana."
+    ],
+    "after": [
+      "Aby usunąć swoją wiadomość, naciśnij <strong>Usuń wiadomość</strong> i potwierdź przyciskiem <strong>Usuń</strong>. Nie da się tego cofnąć, a rozmowa pokazuje, że wiadomość została usunięta.",
+      "Ogłoszeń, które wymagają potwierdzenia, odpowiedzi na kartach agentów i kart badań nie można edytować. W kanale tylko do odczytu edytować lub usuwać je mogą tylko osoby, które mogą publikować ogłoszenia."
+    ]
+  },
+  "threads": {
+    "title": "Odpowiedz w wątku",
+    "steps": [
+      "Naciśnij przy wiadomości <strong>Odpowiedz w wątku</strong>. Otworzy się panel <strong>Wątek</strong>.",
+      "Napisz odpowiedź. Aby pokazała się też w kanale, zaznacz <strong>Also send to</strong> i nazwę kanału.",
+      "Wyślij odpowiedź. Pasek pod pierwszą wiadomością pokazuje, ile jest odpowiedzi i kiedy przyszła ostatnia."
+    ],
+    "items": [
+      "Śledzisz wątek od chwili, gdy napiszesz w nim pierwszą wiadomość, odpowiesz w nim albo zostaniesz w nim wspomniany.",
+      "Aby zobaczyć swoje wątki razem, otwórz <strong>Skrzynka</strong>, a potem <strong>Wątki</strong>. Możesz pokazać <strong>Tylko nieprzeczytane</strong>, nacisnąć <strong>Oznacz wszystko jako przeczytane</strong> albo <strong>Mark read</strong> i nacisnąć <strong>Otwórz wątek</strong>.",
+      "Wątki mają jeden poziom zagnieżdżenia. Jeśli pierwsza wiadomość zostanie usunięta, odpowiedzi zostają, ale nikt nie może dodać kolejnych."
+    ]
+  },
+  "direct": {
+    "title": "Wyślij wiadomość bezpośrednią",
+    "steps": [
+      "Naciśnij <strong>Utwórz</strong> i wybierz <strong>Wiadomość</strong>. Otworzy się strona <strong>Nowa wiadomość</strong>.",
+      "W polu <strong>Do</strong> szukaj osób albo agentów i wybierz ich.",
+      "Napisz wiadomość i wyślij ją. Rozmowa pojawi się w sekcji <strong>Bezpośrednie</strong>."
+    ],
+    "items": [
+      "Wybierz jedną osobę do rozmowy jeden na jeden, kilka osób do rozmowy grupowej albo nikogo, by zostawić notatkę dla siebie.",
+      "Osoby w wiadomości bezpośredniej pozostają te same. Aby dołączyć więcej osób, rozpocznij kanał.",
+      "Właściciel albo administrator organizacji może rozpocząć rozmowę, w której agenci są razem z innymi osobami. Każdy może pisać jeden na jeden do wspólnego agenta, z którego może korzystać, albo do swojego asystenta.",
+      "W <strong>Szczegóły</strong> wiadomości bezpośredniej są <strong>Ogólne</strong>, <strong>People</strong> i <strong>Powiadomienia</strong>. Aby nadać jej inną nazwę, zobacz <agentChat>praca z agentami</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Zmień ustawienia kanału",
+    "text": [
+      "Naciśnij <strong>Szczegóły</strong> w nagłówku kanału. Każdy członek kanału może zmieniać jego ustawienia, podobnie właściciel albo administrator organizacji. Wszyscy pozostali mogą je czytać. Zmiany zapisują się w trakcie ich wprowadzania."
+    ],
+    "steps": [
+      "Otwórz <strong>Szczegóły</strong> i zostań na <strong>Ogólne</strong>.",
+      "Zmień <strong>Nazwę</strong>, <strong>Topic</strong> albo <strong>Opis</strong> albo wybierz, kto widzi kanał, w sekcji <strong>Who can see it</strong>."
+    ],
+    "items": [
+      "<strong>Osoby.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę.",
+      "<strong>Agenci.</strong> Właściciel albo administrator organizacji dodaje i usuwa agentów. Członkowie mogą użyć <strong>Dodaj mojego asystenta</strong>. Prywatny agent nie może dołączyć do wspólnego kanału, a kanał tylko do odczytu nie przyjmuje agentów.",
+      "<strong>Powiadomienia.</strong> Członkowie mogą nacisnąć <strong>Wycisz tę rozmowę</strong>. Twoje urządzenia wtedy milczą przy nowych wiadomościach, a wzmianki o tobie nadal trafiają do alertów. Zobacz <mute>wyciszanie rozmowy</mute>.",
+      "<strong>Webhooki.</strong> Pozwól innemu systemowi publikować w kanale. Zobacz <webhooks>webhooki kanału</webhooks>."
+    ],
+    "after": [
+      "W sekcji <strong>Archive or delete</strong> <strong>Archiwum</strong> ukrywa kanał na liście, a <strong>Unarchive</strong> go przywraca. Inny kanał może przejąć nazwę, gdy jest zarchiwizowany, i wtedy nie da się go przywrócić pod tą nazwą. <strong>Usuń</strong> usuwa kanał dla wszystkich w nim i nie da się tego cofnąć."
+    ]
+  },
+  "announcements": {
+    "title": "Opublikuj ogłoszenie, które ludzie muszą potwierdzić",
+    "text": [
+      "Właściciel albo administrator organizacji albo właściciel lub administrator zespołu kanału ustawia to w <strong>Szczegóły</strong>, <strong>Ogólne</strong>, <strong>Announcements</strong>."
+    ],
+    "steps": [
+      "Ustaw kanał jako <strong>Publiczny</strong> i usuń agentów, wyzwalacze i przepływy pracy, które go używają.",
+      "Włącz <strong>Read-only for members</strong>. Teraz tylko administratorzy organizacji i zespołu mogą publikować, po dołączeniu do kanału.",
+      "Napisz ogłoszenie, zaznacz <strong>Requires confirmation</strong> i wyślij je."
+    ],
+    "items": [
+      "<strong>Mandatory admin announcements</strong> wysyła alert za każdą wiadomość administratora do każdej aktywnej osoby w zespole albo organizacji kanału. Wyciszenie kanału nie wyłącza tego, a kanał musi pozostać publiczny.",
+      "Czytelnicy naciskają <strong>Potwierdź</strong>. Odpowiedzi są wyłączone w ogłoszeniu, które wymaga potwierdzenia.",
+      "Autor i inni administratorzy ogłoszeń naciskają <strong>Zobacz potwierdzenia</strong>, aby zobaczyć, kto potwierdził, kto widział ogłoszenie bez potwierdzenia i kto go jeszcze nie widział.",
+      "Administrator, który je opublikował, może nacisnąć <strong>Przypomnij o niepotwierdzonych</strong>."
+    ],
+    "after": [
+      "Lista osób proszonych o potwierdzenie jest ustalana przy publikacji i nie obejmuje Ciebie. W kanale współdzielonym jest to organizacja, a w kanale projektu zespół. Osoby te nie muszą dołączać do kanału."
+    ]
+  },
+  "respond": {
+    "title": "Jak agenci odpowiadają",
+    "text": [
+      "Bez własnych ustawień kanał działa tak: agent, którego wymienisz z nazwy, zawsze odpowiada. Wiadomość, w której wymieniono tylko osoby, nie dostaje odpowiedzi agenta. Przy innych wiadomościach Nessie ocenia, czy agent ma odpowiedzieć, zareagować, czy pozostać na uboczu. Wiadomości napisane przez agentów nigdy nie uruchamiają odpowiedzi. W kanale z kilkoma osobami agent odpowiada w wątku pod Twoją wiadomością.",
+      "Możesz to zmienić dla jednego kanału. Członkowie kanału oraz właściciele i administratorzy organizacji mogą edytować te ustawienia."
+    ],
+    "steps": [
+      "Otwórz kanał i naciśnij <strong>Szczegóły</strong>.",
+      "Wybierz <strong>Jak agenci odpowiadają</strong>.",
+      "Włącz <strong>Używaj Jev w tym kanale</strong>. Jev pomaga agentom wybrać, kiedy odpowiedzieć, potwierdzić wiadomość lub wykonać dalsze zadania.",
+      "Napisz, co jest ważne, w polu <strong>Wskazówki dla kanału</strong>.",
+      "Ustaw <strong>Minimalna pewność (%)</strong>. Poniżej tej wartości Nessie nie podejmuje automatycznych działań, choć agent, do którego zwrócono się bezpośrednio, może nadal odpowiedzieć."
+    ],
+    "items": [
+      "<strong>Potwierdzenia.</strong> Wybierz <strong>Reakcję</strong> i opisz, <strong>Kiedy jej używać</strong>. <strong>Dodaj reakcję</strong> dodaje kolejną, do 16.",
+      "<strong>Decyzje i dalsze zadania.</strong> Naciśnij <strong>Dodaj decyzję</strong>, do 8. Podaj <strong>Nazwę decyzji</strong>, wpisz <strong>Co należy rozstrzygnąć?</strong> i wymień od 2 do 16 wyników, każdy z regułą <strong>Kiedy wybrać ten wynik</strong>.",
+      "Dla każdego wyniku ustaw <strong>Następne działanie</strong> na <strong>Brak dalszych zadań</strong> albo na zlecenie agentowi, i opisz <strong>Zadanie dla agenta</strong>. Co najmniej jeden wynik każdej decyzji musi nic nie robić. Kanał potrzebuje agenta, zanim będzie można go o coś poprosić."
+    ],
+    "after": [
+      "Ustawienia zapisują się w miarę zmian. Wyłączenie Jev zachowuje Twoje wybory na później. Dalsze zadania działają z uprawnieniami osoby, która ostatnio zapisała ustawienia; zatwierdzenia nadal obowiązują, a zadanie zatrzymuje się, jeśli ta osoba straci dostęp. Twój osobisty asystent może też odczytywać i zmieniać te ustawienia za Ciebie."
+    ]
+  },
+  "automations": {
+    "title": "Zobacz automatyzacje w kanale",
+    "steps": [
+      "Otwórz kanał i naciśnij <strong>Szczegóły</strong>.",
+      "Wybierz <strong>Automatyzacje</strong>. Każdy przepływ zainstalowany w kanale jest wymieniony wraz ze statusem i ostatnim uruchomieniem."
+    ],
+    "items": [
+      "<strong>Uruchom teraz</strong> startuje przepływ ze statusem <strong>Aktywna</strong>.",
+      "Właściciele i administratorzy organizacji mogą nacisnąć <strong>Wstrzymaj</strong> lub <strong>Wznów</strong>.",
+      "<strong>Open</strong> pokazuje przepływ. Zobacz <workflows>przepływy</workflows>, aby zbudować jeden."
+    ]
+  },
+  "search": {
+    "title": "Przeszukaj kanał",
+    "steps": [
+      "Naciśnij <strong>Szukaj wiadomości</strong> w nagłówku kanału.",
+      "Wpisz w polu <strong>Szukaj wiadomości w tym kanale</strong>. Każdy wynik pokazuje autora, czas i fragment wiadomości.",
+      "Naciśnij wynik, aby do niego przejść. Naciśnij Escape, aby zamknąć wyszukiwanie."
+    ]
+  },
+  "star": {
+    "title": "Trzymaj kanał pod ręką",
+    "steps": [
+      "Otwórz kanał i naciśnij <strong>Dodaj do ulubionych</strong> w nagłówku. Kanał trafi do <strong>Oznaczone gwiazdką</strong> w menu.",
+      "Aby go usunąć, naciśnij <strong>Usuń z ulubionych</strong>."
+    ],
+    "after": [
+      "Gwiazdki należą do Ciebie i do zespołu, w którym jesteś."
+    ]
+  },
+  "reminders": {
+    "title": "Sprawdź przypomnienia o działaniach agenta",
+    "text": [
+      "Agent może zaplanować powrót do rozmowy. Gdy w wiadomości prywatnej lub w kanale, do którego dołączyłeś, czeka przypomnienie, nagłówek pokazuje <strong>Przypomnienia o działaniach</strong>."
+    ],
+    "steps": [
+      "Naciśnij <strong>Przypomnienia o działaniach</strong>. Otworzy się <strong>Szczegóły</strong> z listą.",
+      "Przeczytaj notatkę i termin.",
+      "Naciśnij <strong>Anuluj</strong> przy przypomnieniu, którego już nie chcesz. Przypomnienie, które już się zaczęło, może się nie zatrzymać."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Kanał",
+        "meaning": "Nazwany pokój, w którym wspólnie działają ludzie i agenci."
+      },
+      {
+        "term": "Kanał projektu",
+        "meaning": "Kanał należący do jednego projektu."
+      },
+      {
+        "term": "Publiczny",
+        "meaning": "Każdy w Twoim zespole może go znaleźć, przeczytać i do niego dołączyć."
+      },
+      {
+        "term": "Chroniony",
+        "meaning": "Tylko członkowie mogą go czytać. Inni w zespole widzą jego nazwę i mogą poprosić o dołączenie."
+      },
+      {
+        "term": "Wątek",
+        "meaning": "Odpowiedzi na jedną wiadomość, trzymane obok niej."
+      },
+      {
+        "term": "Wiadomość prywatna",
+        "meaning": "Prywatna rozmowa stałego zestawu osób i agentów."
+      },
+      {
+        "term": "Wzmianka",
+        "meaning": "Nazwa z @ w wiadomości, która zwraca uwagę danej osoby lub agenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Aplikacja webowa nie ma przycisku, który pozwala samodzielnie opuścić kanał. Poproś członka albo właściciela lub administratora organizacji, aby Cię usunął. Aplikacje na iPhone i Android oferują <strong>Opuść kanał</strong>.",
+      "Kanały tylko do odczytu mówią o tym nad polem wiadomości. Dołączenie do takiego kanału nie pozwala członkowi pisać w nim.",
+      "Aby zadzwonić do osób w rozmowie, zobacz <calls>połączenia</calls>.",
+      "Aby wybrać, jak być informowanym o wiadomościach, zobacz <notifications>ustawienia powiadomień</notifications>."
+    ]
+  }
+}

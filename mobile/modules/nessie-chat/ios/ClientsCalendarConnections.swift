@@ -1,6 +1,8 @@
 import AuthenticationServices
+import NessieUI
 import SwiftUI
 
+/// The reader's own calendar accounts: which are read, and the way to connect one or give back a lost permission.
 struct ClientsCalendarConnections: View {
   let api: ChatAPI
   let accounts: [ChatValue]
@@ -13,32 +15,44 @@ struct ClientsCalendarConnections: View {
   @State private var problem: String?
 
   var body: some View {
-    Section(calendarText("yours.title")) {
-      ForEach(accounts, id: \.id) { account in
-        Button(account["account"].text) { openAccount(account) }
-        let status = account["state"].text
-        if let key = ["needs_permission": "yours.needsPermission", "needs_reauthorization": "yours.needsReconnect",
-                      "unavailable": "yours.unavailable"][status] {
-          Text(calendarText(key, ["account": account["account"].text]))
-          if status != "unavailable" {
-            Button(calendarText(status == "needs_permission" ? "yours.allowCalendar" : "yours.reconnect")) {
-              connect(account["provider"].text, id: account.id)
-            }
-          }
-        }
-      }
-      if accounts.isEmpty && loaded {
-        Text(calendarText(offered.isEmpty ? "yours.noProvider" : "yours.notConnected"))
+    NessieSection(calendarText("yours.title")) {
+      ForEach(accounts, id: \.id, content: row)
+      if accounts.isEmpty, loaded {
+        PlanNote(calendarText(offered.isEmpty ? "yours.noProvider" : "yours.notConnected"))
+          .padding(.vertical, NessieSpace.s12)
         ForEach(offered, id: \.self) { provider in
-          Button(calendarText(provider == "google" ? "yours.connectGoogle" : "yours.connectMicrosoft")) { connect(provider) }
+          NessieListRow(
+            calendarText(provider == "google" ? "yours.connectGoogle" : "yours.connectMicrosoft"),
+            leading: .icon(.link), accessory: .chevron
+          ) { connect(provider) }
         }
       }
-      if let problem { Text(problem).foregroundStyle(.red) }
-      if !loaded && problem != nil { Button(calendarText("tryAgain")) { Task { await load() } } }
+      if let problem {
+        NessieErrorState(problem, layout: .inline, retry: loaded ? nil : { Task { await load() } })
+      }
     }
     .disabled(working)
-    .task { await load() }
+    .planTask(api) { await load() }
   }
+
+  @ViewBuilder private func row(_ account: ChatValue) -> some View {
+    let state = account["state"].text
+    let said = ["needs_permission": "yours.needsPermission", "needs_reauthorization": "yours.needsReconnect",
+                "unavailable": "yours.unavailable"][state]
+    NessieListRow(
+      account["account"].text, subtitle: said.map { calendarText($0, ["account": account["account"].text]) },
+      leading: .icon(.calendar, tone: said == nil ? .neutral : .warning), accessory: .chevron, subtitleLines: 4
+    ) { openAccount(account) }
+    if said != nil, state != "unavailable" {
+      NessieButton(
+        calendarText(state == "needs_permission" ? "yours.allowCalendar" : "yours.reconnect"), size: .compact,
+        isLoading: working
+      ) { connect(account["provider"].text, id: account.id) }
+        .padding(.bottom, NessieSpace.s8)
+        .nessiePageMargin()
+    }
+  }
+
   @MainActor private func load() async {
     do {
       let result = try await api.get("/api/v1/comms/providers")
@@ -49,6 +63,7 @@ struct ClientsCalendarConnections: View {
       problem = nil
     } catch { if !Task.isCancelled { problem = calendarReason(error, loading: true) } }
   }
+
   private func connect(_ provider: String, id: String? = nil) {
     guard !working, ["google", "microsoft"].contains(provider) else { return }
     working = true

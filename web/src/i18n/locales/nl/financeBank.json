@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Bankafstemming laat zien dat je kasboek en de bank overeenkomen. Je importeert een afschrift, koppelt elke regel aan een geboekte registratie en sluit de periode af. Je kunt ook een bank koppelen om de saldi en recente transacties te bekijken."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Financiën</strong> › <strong>Bankafstemming</strong>, met de tabbladen <strong>Niet-gekoppelde regels</strong>, <strong>Gekoppelde regels</strong> en <strong>Afschriften</strong>.",
+      "Vanaf een account onder <strong>Financiën</strong> › <strong>Accounts</strong> kies je <strong>Bankafstemming</strong>.",
+      "<strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Bankkoppelingen</strong>, of de knop <strong>Bankkoppelingen</strong> op <strong>Accounts</strong> en <strong>Bankafstemming</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Voeg het account toe in het <financeCash>kasboek</financeCash>. Koppelen, importeren en een bank koppelen vraagt de rol <strong>Boekhouder</strong>; een lezer kan alleen kijken. Heeft je team meer dan één bedrijf, dan tonen deze pagina's het standaardbedrijf."
+    ]
+  },
+  "connect": {
+    "title": "Een bank koppelen om de saldi te bekijken",
+    "text": [
+      "Een koppeling is alleen-lezen. Ze voegt geen boekingen toe aan je kasboek en geen regels aan een afschrift, dus je stemt nog steeds af met een geïmporteerd bestand."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Bankkoppelingen</strong>.",
+      "Kies <strong>Voeg je eerste bankkoppeling toe</strong> of <strong>Bankkoppeling toevoegen</strong>.",
+      "Gebruik <strong>Landen of banken zoeken</strong>, of kies een land of <strong>Alle banken</strong>, en selecteer je bank.",
+      "Keur alleen-lezentoegang goed in finAPI. Wanneer je terugkeert, toont de tabel de <strong>Bank</strong>, <strong>Gekoppelde accounts</strong> en <strong>Status</strong>.",
+      "Open de koppeling om recente transacties te zien, tot 100 uit de laatste 30 dagen. Kies <strong>Bankgegevens vernieuwen</strong> om ze bij te werken."
+    ],
+    "after": [
+      "De statussen zijn <strong>Wacht op toestemming van de bank</strong>, <strong>Toestemmingslink verlopen</strong>, <strong>Toestemming van de bank controleren</strong>, <strong>Verbonden</strong> en <strong>Verbinding verbreken</strong>. De persoon die een koppeling is begonnen, kan <strong>Doorgaan bij de bank</strong> of <strong>Verbinding controleren</strong> gebruiken om hem af te ronden.",
+      "<strong>Verbinding verbreken</strong> stopt de toegang en verwijdert de opgeslagen saldi en transacties uit je team. Daarvoor is een aparte bevoegdheid nodig die de rol Boekhouder niet heeft.",
+      "Als bankkoppelingen niet zijn ingesteld op je installatie, meldt Finance dat de aanbieder niet beschikbaar is."
+    ]
+  },
+  "import": {
+    "title": "Een afschrift importeren",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> en kies <strong>Afschrift importeren</strong>.",
+      "Kies het <strong>Account</strong> en vul de <strong>Einddatum afschrift</strong> en het <strong>Bankeindsaldo</strong> in.",
+      "Voeg het <strong>CSV-bestand van het afschrift</strong> toe, of kies <strong>CSV in plaats daarvan plakken</strong>. Het bestand mag maximaal 512 KB en 1.000 rijen zijn, opgeslagen als UTF-8.",
+      "Kies <strong>Import controleren</strong>. Elke rij is gemarkeerd als <strong>Nieuwe regel</strong> of <strong>Al opgeslagen</strong>, en fouten worden vermeld. Corrigeer het bestand en controleer het opnieuw als dat nodig is.",
+      "Kies <strong>Afschrift importeren</strong>. De nieuwe regels verschijnen onder <strong>Niet-gekoppelde regels</strong>."
+    ],
+    "after": [
+      "De kolommen zijn <code>reference,date,description,amount</code>, met datums als <code>YYYY-MM-DD</code> en een decimale punt in bedragen. Geld dat binnenkomt is positief en geld dat uitgaat is negatief.",
+      "Voor een periode zonder activiteit upload je een bestand met alleen de kolomkoppen. Gebruik een einddatum in de open periode waarvoor voor dat account nog geen afschrift bestaat, en het eindsaldo van het vorige afschrift, of het beginsaldo van het account voor het eerste afschrift.",
+      "Als hetzelfde bestand al is opgeslagen, kies je <strong>Afschrift bekijken</strong>."
+    ]
+  },
+  "match": {
+    "title": "Regels van een afschrift koppelen",
+    "steps": [
+      "Open onder <strong>Niet-gekoppelde regels</strong> een regel. <strong>In aanmerking komende transacties</strong> zijn boekingen op hetzelfde account met hetzelfde bedrag met teken.",
+      "Selecteer de boeking en kies <strong>Transactie koppelen</strong> in het venster dat opent.",
+      "Als één regel meerdere boekingen dekt, zoals een overboeking en de kosten ervan, kies je <strong>Transacties samenvoegen</strong>. Selecteer twee of meer niet-gekoppelde boekingen die precies optellen tot de regel.",
+      "Kies <strong>Geselecteerde transacties koppelen</strong> en bevestig. De regel gaat naar <strong>Gekoppelde regels</strong>."
+    ],
+    "after": [
+      "Als niets past, kies je <strong>Transacties openen</strong> en leg je eerst de boeking vast. Om een koppeling ongedaan te maken, open je de regel en kies je <strong>Koppeling verwijderen</strong>. In een gesloten afschrift moet je het eerst heropenen."
+    ]
+  },
+  "close": {
+    "title": "Een afschrift afsluiten",
+    "steps": [
+      "Open het tabblad <strong>Afschriften</strong> en selecteer het afschrift. Het toont het <strong>Boekensaldo</strong>, het <strong>Verschil</strong> en wat nog niet is gekoppeld.",
+      "Gebruik <strong>Niet-gekoppelde regels controleren</strong> om wat overblijft af te handelen.",
+      "Wanneer elke regel en elke transactie tot de einddatum is gekoppeld en het verschil nul is, kies je <strong>Afschrift afsluiten</strong>. De status wijzigt van <strong>Open</strong> naar <strong>Gesloten</strong>."
+    ],
+    "after": [
+      "Als de einddatum of het eindsaldo onjuist is, kies je <strong>Gegevens van het afschrift corrigeren</strong> en geef je een <strong>Reden</strong>. <strong>Oorspronkelijke CSV downloaden</strong> geeft je het bestand dat je hebt geïmporteerd."
+    ]
+  },
+  "reopen": {
+    "title": "Een gesloten afschrift heropenen",
+    "steps": [
+      "Open het laatste gesloten afschrift van het account. Heropen eerst de latere.",
+      "Kies <strong>Afschrift heropenen</strong>, vul een <strong>Reden</strong> in en bevestig. Je kunt nu koppelingen en boekingen in die periode wijzigen.",
+      "Sluit het afschrift weer af zodra het klopt."
+    ],
+    "after": [
+      "<strong>Geschiedenis van het afschrift</strong> bewaart wat er is veranderd."
+    ]
+  },
+  "history": {
+    "title": "Zie wie een koppeling heeft gewijzigd",
+    "steps": [
+      "Open de regel van het afschrift.",
+      "Open <strong>Geschiedenis van koppelingen</strong>. Die toont voor elke wijziging <strong>Voor</strong> en <strong>Na</strong>, de gebruikers-ID en het tijdstip.",
+      "Kies <strong>Transactie bekijken</strong> om een boeking te openen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Regel van het afschrift",
+        "meaning": "Eén rij uit het bestand van de bank."
+      },
+      {
+        "term": "Gekoppeld",
+        "meaning": "De regel is gekoppeld aan een of meer boekingen in het kasboek."
+      },
+      {
+        "term": "Boekensaldo",
+        "meaning": "Het saldo dat je kasboek toont op de einddatum van het afschrift."
+      },
+      {
+        "term": "Verschil",
+        "meaning": "Het verschil tussen het eindsaldo van de bank en het boekensaldo."
+      },
+      {
+        "term": "Gesloten",
+        "meaning": "De periode is afgerond. De koppelingen ervan zijn vergrendeld tot het afschrift weer wordt geopend."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Wanneer een programma of agent een koppeling of een afschrift wil wijzigen, keurt een persoon dat goed: zie <financeAgents>Xero, agents en goedkeuringen</financeAgents>."
+    ]
+  }
+}

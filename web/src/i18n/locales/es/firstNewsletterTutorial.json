@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Lo que vas a hacer",
+    "text": [
+      "Vas a configurar un formulario de suscripción, suscribirte tú mismo a su lista, diseñar un correo, probarlo, enviarlo y leer los resultados. El ejemplo es Juniper Café anunciando su carta de primavera. Tu primer lector eres tú, así que el correo no llega a nadie más."
+    ],
+    "items": [
+      "Un buzón de equipo desde el que enviar. Un propietario o administrador de la organización lo añade; consulta <mailbox>Añadir una dirección del equipo</mailbox>.",
+      "Registros de clientes configurados para tu equipo, lo que ocurre automáticamente. Consulta <crm>Contactos y el CRM</crm> si una página dice otra cosa.",
+      "Una dirección de correo propia con la que suscribirte."
+    ]
+  },
+  "sender": {
+    "title": "1. Configura el remitente",
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Ajustes</strong> y busca <strong>Envío</strong>. Tu buzón de equipo aparece en <strong>Direcciones desde las que enviar</strong>.",
+      "Escribe la dirección postal de la cafetería en <strong>Dirección postal</strong> y haz clic fuera del recuadro. Nessie la imprime en el pie de cada correo, y aparece <strong>Guardado.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Crea un formulario de suscripción y suscríbete",
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Formularios de suscripción</strong> y pulsa <strong>Nuevo formulario de suscripción</strong>. Escribe <strong>Juniper news</strong> en <strong>Nombre</strong>, deja <strong>Lista</strong> en una lista nueva propia y pulsa <strong>Crear formulario</strong>.",
+      "En la pestaña <strong>Formulario</strong>, comprueba que <strong>Correo de confirmación desde</strong> muestre tu buzón de equipo; si no lo muestra, elígelo.",
+      "Abre <strong>Añadir a tu sitio</strong> y, en <strong>Enlace al formulario</strong>, pulsa <strong>Abierto</strong>. Escribe tu propia dirección de correo en la página y envíala, y después pulsa el botón del correo que llegue. Ya estás en la lista, y la pestaña <strong>Suscripciones</strong> del formulario te muestra como <strong>En la lista</strong> tras una breve espera."
+    ]
+  },
+  "design": {
+    "title": "3. Diseña el correo",
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Campañas</strong> y pulsa <strong>Nueva campaña</strong>. Escribe <strong>Carta de primavera</strong> en <strong>Nombre</strong> y elige tu lista nueva en <strong>Enviar a</strong>.",
+      "En <strong>Empezar desde</strong>, elige <strong>Diseños</strong> y pulsa <strong>Explorar 51 diseños</strong>. Elige <strong>Comida y bebida</strong>, abre un diseño que te guste, pulsa <strong>Usar este diseño</strong> y después <strong>Crear campaña</strong>.",
+      "En la página de la campaña, en <strong>Revisa antes de enviar</strong>, busca <strong>De</strong>: elige tu buzón en <strong>Dirección</strong> y escribe <strong>Juniper Café</strong> en <strong>Nombre</strong>. Después pon en <strong>Línea de asunto</strong> <strong>Nuestra carta de primavera ya está aquí</strong>.",
+      "Pulsa <strong>Editar el correo</strong>. Selecciona el titular del diseño, escribe el tuyo, por ejemplo <strong>Primavera en la mesa</strong>, y pulsa <strong>Hecho</strong>. El editor guarda mientras trabajas."
+    ],
+    "after": [
+      "Sustituye las demás palabras de ejemplo del diseño antes de enviarlo a lectores reales."
+    ]
+  },
+  "send": {
+    "title": "4. Prueba, envía y lee los resultados",
+    "steps": [
+      "Pulsa <strong>Enviarme una prueba</strong>. Nessie indica a qué dirección se envió. Abre el correo y léelo como lo leería un lector.",
+      "Pulsa <strong>Enviar…</strong>. Nessie calcula quién lo recibe; pulsa <strong>Enviar a 1 persona</strong>. Un correo enviado no se puede retirar.",
+      "Abre el correo que llega a la dirección con la que te suscribiste y haz clic en un enlace. Después abre la campaña de nuevo en <strong>Campañas</strong> y lee <strong>Resumen</strong>, que muestra aperturas, clics, bajas y rebotes."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que ha funcionado",
+    "text": [
+      "La campaña aparece marcada como <strong>Enviados</strong>, y <strong>Destinatarios</strong> muestra tu dirección y lo que hiciste. Las aperturas y los clics pueden tardar en aparecer."
+    ],
+    "items": [
+      "<strong>No llega el correo de confirmación.</strong> Mira en la carpeta de spam y comprueba el buzón elegido en <strong>Correo de confirmación desde</strong>. La pestaña <strong>Suscripciones</strong> puede volver a enviar la confirmación. Consulta <signups>Recoger suscripciones en tu sitio web</signups>.",
+      "<strong>No puedes pulsar Enviar.</strong> La página dice <strong>Falta</strong> y nombra lo que falta: una lista, un remitente, un asunto o el correo."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<site>Pon el formulario de suscripción en tu sitio web</site>",
+      "<builder>Usa más bloques del editor</builder>",
+      "<contact>Recibe mensajes con un formulario de contacto</contact>",
+      "<workflow>Automatiza una rutina con un flujo de trabajo</workflow>"
+    ]
+  }
+}

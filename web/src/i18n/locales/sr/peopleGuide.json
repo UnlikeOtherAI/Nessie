@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Stranica Kalendar sa kalendarom tima kao redom iznad ljudi, koji sadrži jedan događaj, i isti događaj u redu osobe koju navodi.",
       "caption": "Kalendar tima je red iznad ljudi. Njegovi događaji oduzimaju vreme ljudima koje navode."
+    },
+    "calendarMine": {
+      "alt": "Sedmica jedne osobe na stranici Kalendar: sastanci, smena sa putovanjem i odvojenim vremenom u satima svakog dana, koliko je svakog dana slobodno i pored toga spisak zadataka za planiranje.",
+      "caption": "Sve što zauzima vaše vreme, sa zadacima kojima je još potrebno vreme."
+    },
+    "calendarShifts": {
+      "alt": "Deo Smene na stranici Kalendar: red za svaku osobu i kolona za svaki dan u sedmici, sa smenama koje pokazuju vreme, mesto i ekipu, dve od njih kao nacrti.",
+      "caption": "Jedna sedmica smena. Isprekidani su nacrti o kojima još niko nije obavešten."
     }
   },
   "sections": {
@@ -48,7 +56,7 @@
       "title": "Gde to pronaći",
       "items": [
         "<strong>Admin</strong> u levoj traci → <strong>Ljudi</strong>.",
-        "<strong>Admin</strong> → <strong>Pregled</strong>: kada čekaju pozivnice, njihov red otvara Ljude na kartici <strong>Pozivnice na čekanju</strong>."
+        "<strong>Admin</strong> → <strong>Osobe</strong> → <strong>Pregled</strong> pod <strong>Ljudi i organizacija</strong>: kada čekaju pozivnice, njihov red otvara Ljude na <strong>Pozivnice na čekanju</strong>."
       ],
       "after": [
         "Stranica uvek prikazuje tim u kojem radite. Da biste videli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude."
@@ -134,6 +142,8 @@
       "items": [
         "<strong>Vlasnik</strong> i <strong>Administrator</strong> upravljačke su uloge. Vlasnici i administratori organizacije mogu upravljati organizacijom i, za hosting plaćanje, njezinim plaćanjima. Uloga upravljanja timom primjenjuje se na taj tim.",
         "<strong>Član</strong> je uobičajena uloga za osobu koja radi u timu. <strong>Pregledavatelj</strong>, ako je ponuđen, daje ograničeniji pristup.",
+        "Vlasnici i administratori organizacije imaju iste dozvole za upravljanje. Samo vlasnik može da <handOver>preda vlasništvo</handOver>. Vlasnik se na uobičajen način ne može ukloniti, deaktivirati niti dobiti drugu ulogu.",
+        "<strong>Gost</strong> je neko izvan tima ko radi samo na izabranim projektima. Pogledajte <guests>Pozovite gosta</guests>.",
         "Timovi <strong>za cijelu organizaciju</strong> uključuju sve osobe u organizaciji, uključujući buduće članove. Njihovi vlasnici i administratori dolaze iz organizacije pa Osobe nemaju zaseban spisak članstva za taj tim."
       ],
       "after": [
@@ -147,16 +157,51 @@
         "Da biste nekome vratili pristup, vlasnik ili administrator uključuje prekidač, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovo aktiviraj u organizaciji</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Isplanirajte dan, sedmicu i mesec",
+      "text": [
+        "<strong>Moje</strong> u <strong>Kalendaru</strong> stavlja sve što zauzima vaše vreme na jedno mesto: sastanke iz Google-a ili Outlook-a, smene, putovanja, odvojeno vreme, slobodne dane i zadatke na dan kada treba da budu gotovi. Svaki dan pokazuje koliko vašeg radnog vremena je još slobodno.",
+        "Ono što ovde dodate je u vašem kalendaru. Tim vas tada vidi kao zauzetog, a šta je u njemu, vidi samo onoliko koliko ste izabrali pod <strong>Podešavanje</strong>."
+      ],
+      "steps": [
+        "Otvorite <strong>Klijenti</strong> i pritisnite <strong>Vaši dani</strong> pod <strong>Kalendari</strong>. Izaberite <strong>Dan</strong>, <strong>Sedmica</strong>, <strong>Mesec</strong> ili <strong>Lista</strong>.",
+        "<strong>Za planiranje</strong> prikazuje vaše zadatke bez odvojenog vremena, najkasnije prvo. Prevucite jedan na neki sat ili pritisnite <strong>Isplaniraj vreme</strong>, pa vam Nessie predloži sledeći slobodan.",
+        "Pritisnite prazan sat da dodate nešto: <strong>Odvojeno vreme</strong> za posao koji želite da završite ili <strong>Događaj</strong> za termin. Prevucite ga da ga pomerite ili prevucite njegovu donju ivicu da ga produžite.",
+        "Pritisnite bilo šta da to otvorite. Vidite mesto, ljude, putovanje i beleške, sa vezama ka njegovom projektu, zadatku i klijentu."
+      ],
+      "after": [
+        "Smena koju vam je neko dodelio čeka pod <strong>Smene za odgovor</strong>. Pritisnite <strong>Mogu</strong> ili <strong>Ne mogu</strong>. Na dan smene otvorite je i pritisnite <strong>Početak</strong> i <strong>Kraj</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planirajte smene, ekipe i putovanja",
+      "text": [
+        "<strong>Smene</strong> su za posao koji mora da bude na nekom mestu u zadato vreme: monteri, vozači, negovatelji, raspored za prodavnicu. Smena kaže ko ide, gde i kada, za koji projekat, zadatak ili klijenta, kojim vozilom ide i kako stiže do tamo.",
+        "Smena koju sačuvate kao nacrt ne zauzima ničije vreme i niko ne dobija obaveštenje. <strong>Objavi</strong> obaveštava ljude u njoj, a onda se smena prikazuje u njihovim danima."
+      ],
+      "steps": [
+        "Na <strong>Kalendaru</strong> pritisnite <strong>Podešavanje</strong> i dodajte svoje <strong>Ekipe</strong>, <strong>Mesta</strong> i <strong>Vozila i prostorije</strong>. Isplati se to uraditi za ono što koristite svake sedmice. Za ostalo upišite mesto i izaberite ljude dok radite.",
+        "Pritisnite <strong>Smene</strong>, pa <strong>Nova smena</strong>. Dajte joj naslov i vreme, izaberite ekipu ili ljude i navedite gde je.",
+        "Dodajte šta joj još treba. <strong>Putovanje</strong> planira put do mesta i nazad. <strong>Vozila, prostorije i oprema</strong> rezerviše kombi za nju. <strong>Projekat, zadatak ili klijent</strong> je povezuje sa poslom. <strong>Ponavljaj</strong> je čini da se vraća svake sedmice ili u dane rada i dane odmora.",
+        "Pritisnite <strong>Sačuvaj kao nacrt</strong> dok još planirate. Kada sedmica bude spremna, pritisnite <strong>Objavi</strong> iznad nje i svi se obaveste jednom.",
+        "Pogledajte istu sedmicu po <strong>Osobi</strong>, <strong>Ekipi</strong>, <strong>Projektu</strong>, <strong>Mestu</strong> ili <strong>Vozilu ili prostoriji</strong>. Prevucite smenu na drugi dan ili u drugi red da je pomerite. <strong>Kopiraj ovu sedmicu</strong> isto planira naredne sedmice."
+      ],
+      "after": [
+        "Nessie obeležava ono što vredi pogledati: neko na dve smene istovremeno, odsutan ili van radnog vremena, putovanje koje je prekratko, premalo odmora, kombi zauzet dva puta ili premalo ljudi. Upozori vas i nikada vas ne zaustavlja.",
+        "Onaj ko je planirao smenu dobija obaveštenje kada neko na njoj ne može da je obavi. Ako smeni još trebaju ljudi, bilo ko u timu može da pritisne <strong>Preuzmi ovu smenu</strong>.",
+        "Ono što je isplanirano za projekat, zadatak ili klijenta prikazuje se i na njegovoj stranici, pod <strong>Planirano</strong>."
+      ]
+    },
     "calendar": {
       "title": "Pogledajte ko je slobodan i zakažite sastanak",
       "text": [
-        "<strong>Kalendar</strong> na jednoj stranici prikazuje vreme vašeg tima: red za svaku osobu, sa satima dana poredanim preko. Obojeni blok je vreme u kojem je ta osoba zauzeta. Šrafirano vreme je vreme u kojem je odsutna ili ne radi. Zeleni blok u prvom redu, <strong>Svi slobodni</strong>, označava vreme u kojem su svi prikazani zaposleni i slobodni.",
+        "<strong>Tim</strong> na <strong>Kalendaru</strong> prikazuje vreme vašeg tima na jednoj stranici: red za svaku osobu, sa satima dana poredanim preko. Obojeni blok je vreme kada je ta osoba zauzeta. Šrafirano vreme je vreme kada je odsutna ili ne radi. Zeleni blok u prvom redu, <strong>Svi slobodni</strong>, je vreme kada su svi na ekranu na poslu i slobodni.",
         "Svaka osoba bira šta tim vidi iz njenog kalendara: <strong>Naslovi, mesta i gosti</strong>, <strong>Naslovi i mesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Niko ne može tu izmenu da napravi umesto nekoga, ni vlasnik ni administrator. Radno vreme i odsustva uvek se prikazuju."
       ],
       "steps": [
-        "Otvorite <strong>Klijenti</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong> da bi se prikazalo i vaše vreme. Vaš nalog se zatim prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoju nedelju.",
-        "Izaberite <strong>Dan</strong> ili <strong>Sedmica</strong>. Pritisnite <strong>Svi</strong> da izaberete osobe koje želite da vidite, ili pritisnite neko ime da vidite sedmicu te osobe.",
-        "Proverite <strong>Vaše radno vreme</strong>. Početno je od ponedeljka do petka, od 09:00 do 17:00: promenite vremena ili isključite dan u kojem ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>. Radno vreme važi u vašoj vremenskoj zoni.",
+        "Otvorite <strong>Klijenti</strong> i pritisnite <strong>Tim</strong> pod <strong>Kalendari</strong>. Da bi se prikazalo i vaše vreme, pritisnite <strong>Podešavanje</strong>, pa <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong>. Vaš nalog se zatim prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoju sedmicu.",
+        "Izaberite <strong>Dan</strong>, <strong>Sedmica</strong> ili <strong>Mesec</strong>. Mesečni prikaz pokazuje koliko je koji dan popunjen i ko je odsutan. Pritisnite dan da vidite njegove sate. Pritisnite <strong>Svi</strong> da izaberete osobe koje želite da vidite, ili pritisnite neko ime da vidite sedmicu te osobe.",
+        "Pod <strong>Podešavanje</strong> proverite <strong>Vaše radno vreme</strong>. Početno je od ponedeljka do petka, od 09:00 do 17:00: promenite vremena ili isključite dan u kojem ne radite. Odmor dodajte pod <strong>Odsustva</strong>. Radno vreme važi u vašoj vremenskoj zoni.",
         "Izaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
         "Dajte sastanku naslov, proverite goste i pritisnite <strong>Kreiraj i pozovi</strong>. Sastanak se upisuje u vaš kalendar, a vaš kalendar šalje pozivnice."
       ],
@@ -169,13 +214,13 @@
       "title": "Držite kalendar u Nessie",
       "text": [
         "Neke stvari nisu ni u Google ni u Outlook kalendaru: praznici kompanije, dežurni raspored, sala za sastanke, lansiranje. Držite ih u kalendaru u Nessie. <strong>Kalendar tima</strong> je za sve u timu, a <strong>Kalendar projekta</strong> je za ljude jednog projekta.",
-        "Događaj oduzima vreme samo ljudima koje navodi. Označite <strong>Svi u timu</strong> za praznik kompanije, ili nikoga za datum koji je samo podsetnik. Ništa se ne šalje nikome."
+        "Događaj oduzima vreme samo ljudima koje navodi. Označite <strong>Svi u timu</strong> za praznik kompanije ili nikoga ne navodite za datum koji je samo podsetnik. Ništa se ne šalje nikome."
       ],
       "steps": [
-        "Na <strong>Kalendar</strong>, skrolujte do <strong>Kalendari u Nessie</strong>. Upišite ime pod <strong>Novi kalendar</strong>, izaberite <strong>Ceo tim</strong> ili projekat i pritisnite <strong>Kreiraj kalendar</strong>.",
-        "Kalendar se pojavljuje kao red iznad ljudi. Pritisnite plus pored njegovog imena da dodate događaj. Takođe se nalazi pod <strong>Kalendari</strong> u meniju: pritisnite ga tamo da vidite samo taj kalendar.",
-        "Dajte događaju naslov i vreme, označite ljude kojima oduzima vreme i pritisnite <strong>Sačuvaj događaj</strong>. Označite <strong>Odsutni su tokom njega, na primer na odmoru</strong> da te ljude prikažete kao odsutne.",
-        "Pritisnite događaj da ga promenite ili uklonite. Pored imena kalendara, <strong>Preimenuj</strong> mu daje novo ime, a <strong>Ukloni</strong> ga uklanja zajedno sa događajima."
+        "Na <strong>Kalendaru</strong> pritisnite <strong>Podešavanje</strong>, a zatim <strong>Kalendari</strong>. Upišite ime pod <strong>Novi kalendar</strong>, izaberite <strong>Ceo tim</strong> ili projekat i pritisnite <strong>Kreiraj kalendar</strong>.",
+        "Na <strong>Tim</strong> kalendar se pojavljuje kao red iznad ljudi. Pritisnite plus pored njegovog imena da dodate događaj. Takođe je naveden pod <strong>Kalendari</strong> u meniju: pritisnite ga tamo da vidite samo taj kalendar.",
+        "Dajte događaju naslov i vreme, dodajte ljude od kojih oduzima vreme i pritisnite <strong>Objavi</strong>. Označite <strong>Ti ljudi su odsutni</strong> za odmor, da se prikažu kao odsutni. Pritisnite <strong>Ponavljaj</strong> za nešto što se vraća svake sedmice ili meseca.",
+        "Pritisnite događaj da ga otvorite, pa <strong>Izmeni</strong> ili <strong>Ukloni</strong>. Pod <strong>Podešavanje</strong>, <strong>Preimenuj</strong> daje kalendaru novo ime, <strong>Ukloni</strong> ga uklanja zajedno sa događajima, a <strong>Ko može da ih menja</strong> ograničava timski kalendar na nekoliko ljudi."
       ],
       "after": [
         "Nemate Google ili Outlook kalendar? Pritisnite <strong>Čuvajte svoj kalendar u Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, koliko vi birate, a vi se računate u <strong>Svi slobodni</strong>."
@@ -334,8 +379,95 @@
     },
     "enterprise": {
       "title": "Сопствена адреса тима",
+      "text": [
+        "Vlasnici i administratori organizacije mogu da usmere domen koji poseduju na jedan tim, na Nessie-ju koji prijavljuje ljude preko UnlikeOtherAI. Pogledajte <ownAddress>Koristite sopstvenu adresu tima</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemi sa prijavom",
+      "text": [
+        "Kada vas Nessie odjavi ili vas ne pusti unutra, poruka kaže zašto."
+      ],
+      "terms": [
+        {
+          "term": "Ovaj uređaj je odjavljen",
+          "meaning": "Neko je završio ovu sesiju, možda vi sa drugog uređaja. Prijavite se ponovo. Pogledajte <sessions>Odjavite uređaj</sessions>."
+        },
+        {
+          "term": "Nismo mogli da potvrdimo vaš pristup ovom timu",
+          "meaning": "Servis za prijavu nije mogao da potvrdi vaš pristup. Prijavite se ponovo."
+        },
+        {
+          "term": "Vaš pristup ovoj organizaciji je isključen",
+          "meaning": "Zamolite nekog od njenih vlasnika ili administratora da ga ponovo uključi, ili se prijavite drugim nalogom."
+        },
+        {
+          "term": "Više niste član ove organizacije",
+          "meaning": "Vaš servis za prijavu vas više ne navodi kao člana. Zamolite vlasnika ili administratora organizacije."
+        },
+        {
+          "term": "Prijava je otkazana ili je istekla",
+          "meaning": "Počnite ponovo da se prijavljujete."
+        },
+        {
+          "term": "Pristup ovom timu nije odobren",
+          "meaning": "Zamolite administratora tima."
+        },
+        {
+          "term": "Trenutno ne možemo da proverimo pristup timu, ili servis za prijavu nije odgovorio",
+          "meaning": "Sačekajte malo i pokušajte ponovo."
+        },
+        {
+          "term": "Ovaj tim zahteva još jednu proveru prijave",
+          "meaning": "Prijavite se ponovo za taj tim."
+        },
+        {
+          "term": "Više niste prijavljeni na ovom uređaju",
+          "meaning": "Dodajte nalog ponovo pomoću <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Ako poruka kaže da aplikacija ne može da završi prijavu za vašu organizaciju, otvorite link za prijavu vaše organizacije u veb pregledaču."
+      ]
+    },
+    "approval": {
+      "title": "Pozivnice koje čekaju odobrenje",
+      "text": [
+        "Neke organizacije zahtevaju da administrator odobri pozivnicu. Tada se prikazuje <strong>Čeka odobrenje administratora organizacije.</strong> i ne može se ponovo poslati niti otkazati iz Nessie-ja.",
+        "Odobrenje se daje kod vašeg provajdera za prijavu, a ne u Nessie-ju. Stranica <strong>Pregled</strong> pokazuje koliko pozivnica čeka na to."
+      ]
+    },
+    "handOver": {
+      "title": "Predaj vlasništvo",
+      "text": [
+        "Ovo može da uradi samo vlasnik, i to samo aktivnoj osobi."
+      ],
       "steps": [
-        "У одељку Admin → Enterprise сачувајте домен, додајте приказане DNS записе и проверите DNS. Првобитна адреса тима и даље ради."
+        "Otvorite <strong>Admin</strong> → <strong>Osobe</strong> → <strong>Svi u organizaciji</strong>.",
+        "Otvorite osobu koja će postati vlasnik i pritisnite <strong>Predaj vlasništvo</strong>.",
+        "Pročitajte pitanje i ponovo pritisnite <strong>Predaj vlasništvo</strong>."
+      ],
+      "after": [
+        "Ta osoba postaje vlasnik organizacije. Vi postajete <strong>Admin</strong> i zadržavate isti pristup za upravljanje."
+      ]
+    },
+    "notConnected": {
+      "title": "Tim koji nije povezan",
+      "text": [
+        "Ako tim više nije povezan sa vašim provajderom za prijavu, njegovi članovi se ne mogu navesti i tim se ne može otvoriti. Ponovna prijava ne pomaže.",
+        "U Nessie-ju ne postoji dugme za ponovno povezivanje. Administrator mora ponovo da napravi tim kod vašeg provajdera za prijavu."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Upravljajte automatskim pristupom",
+      "items": [
+        "Isključite <strong>Dodaj ljude automatski</strong> da biste odjednom pauzirali sve domene. Potvrdite sa <strong>Pauziraj dodavanje ljudi</strong>.",
+        "Domen prikazuje <strong>Čeka se DNS</strong>, <strong>Potvrđen — još nije uključen</strong>, <strong>Uključeno</strong>, <strong>Pauzirano</strong> ili <strong>Oslobođeno</strong>. Lični provajderi e-pošte ne mogu se koristiti, a svaki poddomen se potvrđuje posebno.",
+        "Ako DNS zapis više ne radi, pritisnite <strong>Izdaj novi zapis</strong>.",
+        "Pritisnite <strong>Dodaj ljude koji su već tu</strong> da dodate odgovarajuće ljude koji su se ranije pridružili. Pokretanje pokazuje koliko je proverenih, uparenih, dodatih, koliko ih već ima pristup ili je neuspelo. <strong>Zaustavi dodavanje</strong> ga završava, a <strong>Pokreni ponovo</strong> ga ponavlja.",
+        "Ako vaš provajder za prijavu više ne prihvata administratora koji je podesio domen, pritisnite <strong>Ponovo autorizuj</strong>, pa naziv tima.",
+        "<strong>Ukloni domen</strong> zaustavlja pravilo. Ljudi zadržavaju pristup, a domen možete ponovo dodati.",
+        "Administrator jednog tima može uključiti <strong>Dodaj ljude sa ovog domena u ovaj tim</strong>."
       ]
     }
   }

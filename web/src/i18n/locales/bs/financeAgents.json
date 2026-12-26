@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Šta agenti i povezani programi mogu raditi sa Finansijama",
+    "text": [
+      "Agenti u Nessie mogu pripremiti finansijski rad iz vaše pošte, datoteka i sistema za računovodstvo. Program koji povežete, na primjer Claude ili ChatGPT, može čitati vaše evidencije Finansija i pripremati izmjene. Sve što evidentira novac čeka osobu, osim ako ste programu dali dozvolu da umjesto vas odlučuje o odobrenjima."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "Zahtjevi za odobrenje nalaze se na stranici Finansija evidencije koju bi promijenili: pogledajte <approvals>Pregledajte i odobrite zahtjev</approvals>.",
+      "Agent <strong>CFO</strong> nalazi se u <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Ugrađeni</strong>.",
+      "Xero se nalazi u <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Prihvatite uslove Finansija i provjerite svoj pristup Finansijama: pogledajte <finance>Finansije: počnite ovdje</finance>. Agent ili program nikada ne dobija više pristupa nego osoba u čije ime djeluje."
+    ]
+  },
+  "approvals": {
+    "title": "Pregledajte i odobrite zahtjev",
+    "text": [
+      "Kada povezani program pripremi unos novca, odobrenje ili izdat dokument, ništa se ne mijenja dok osoba ne odobri. Program vam obično daje vezu do zahtjeva."
+    ],
+    "items": [
+      "<strong>Odobrenja blagajničke knjige</strong>: na <cash>Računima, Transakcijama, transakciji, potvrdi ili zakazanom unosu</cash>, i na <bank>bankovnom usklađivanju</bank> za zahtjeve za izvod i poklapanje.",
+      "<strong>Odobrenja obaveza</strong>: na <suppliers>dobavljaču ili računu</suppliers>.",
+      "<strong>Odobrenja glavne knjige</strong>: na <ledger>Glavnoj knjizi</ledger>.",
+      "Fakture, kreditne notice, dokazi, slanje PDF-a e-poštom, primljena plaćanja, raspodjele, povrati, sporovi, izdavalac i serije brojeva: na <invoicing>stranici tog nacrta, dokumenta, plaćanja ili postavki izdavaoca</invoicing>.",
+      "Vlasništvo Xero knjiga: pod <strong>Zahtjevi za vlasništvo</strong> u <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pregled</strong>."
+    ],
+    "after": [
+      "Otvorite zahtjev i provjerite iznose, konta, datume, dobavljača ili klijenta i datoteke koje prikazuje. Izaberite <strong>Odobri</strong> da ga izvršite, ili <strong>Odbij</strong>. Zahtjev tada piše <strong>Odobreno</strong> ili <strong>Odbijeno</strong>; onaj koji je povučen ili ostavljen predugo piše <strong>Otkazan</strong> ili <strong>Istekao</strong>.",
+      "Odobravanje traži istu dozvolu za Finansije kao i sama radnja koju biste sami uradili. Odobravanje prenosa ažurira samo blagajničku knjigu i ne šalje novac."
+    ]
+  },
+  "connectXero": {
+    "title": "Povežite Xero",
+    "text": [
+      "Xero je opcionalan: Finansije u Nessie rade i bez njega. Povežite ga kada želite da agent radi u vašim Xero knjigama."
+    ],
+    "steps": [
+      "Otvorite <strong>Apps</strong> › <strong>Xero</strong> i izaberite <strong>Poveži</strong>.",
+      "Prijavite se u Xero sami i izaberite organizaciju.",
+      "Otvorite agenta koji treba da koristi Xero i na njegovoj kartici <strong>Alati</strong> dozvolite Xero alate koji su mu potrebni."
+    ],
+    "after": [
+      "Xero alati čitaju organizaciju, kontni plan, porezne stope, kontakte i račune dobavljača. Mogu praviti kontakte, praviti i uređivati nacrte računa dobavljača i priložiti datoteku do 10 MB uz račun. Ovi alati ne odobravaju niti plaćaju račune. Na zajedničkoj vezi svaka osoba se prijavljuje svojim Xero računom."
+    ]
+  },
+  "books": {
+    "title": "Recite koji tim posjeduje Xero knjige",
+    "text": [
+      "Izjava o vlasništvu rezerviše prodajne evidencije jedne Xero organizacije za jedan Nessie tim. Ne dozvoljava nikome da čita ili mijenja te evidencije, a agentima nije potrebna za korištenje Xero alata. Potrebne su vam dozvole Finansije knjige Pregled i Admin za tim; ako ih nemate, stranica nudi <strong>Pravila pristupa</strong>."
+    ],
+    "steps": [
+      "Otvorite <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pregled</strong> i pod <strong>Vlasništvo knjiga</strong> izaberite <strong>Veza</strong>.",
+      "Izaberite <strong>Pregledaj vlasništvo</strong> i provjerite tim, Xero knjige i vezu.",
+      "Označite <strong>Potvrđujem da sve relevantne prodajne evidencije u ovim Xero knjigama pripadaju ovom Nessie timu.</strong> Izaberite <strong>Sačuvaj izjavu</strong>, zatim <strong>Potvrdi vlasništvo</strong>."
+    ],
+    "after": [
+      "Samo jedan Nessie tim na instalaciji može držati iste Xero knjige. <strong>Ukini izjavu</strong> je završava; historija se čuva."
+    ]
+  },
+  "cfo": {
+    "title": "Angažujte agenta CFO",
+    "text": [
+      "<strong>CFO</strong> je ugrađeni agent za knjigovodstvo. On ponovo gradi i vodi knjige firme iz stvarnih evidencija, kao što su pošta, historija narudžbi i sistem za računovodstvo koji povežete. Nije računovođa niti poreski savjetnik."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Ugrađeni</strong>, izaberite <strong>CFO</strong> i <strong>Otvori razgovor</strong>.",
+      "Recite za koju firmu, period, sistem za računovodstvo i zemlje se rad odnosi.",
+      "Odgovorite da li želite samo nacrte, što priprema evidencije za vaš pregled, ili potpunu pripremu evidencija, što također izvodi računovodstvene korake koje se dogovorite.",
+      "Odgovarajte na njegova pitanja kako se pojavljuju. On upisuje vaše odluke u pravilnik da ne bi pitao dvaput i vodi registar svake nabavke."
+    ],
+    "after": [
+      "CFO prije početka provjerava aktuelna pravila za vašu zemlju i bilježi svoje izvore. Drugi agent ponovo računa njegove brojke prije nego što ih upotrijebi. Prije svake isplate prikazuje vam primaoca, iznos, valutu, račun i svrhu i čeka vaš odgovor; ovo je uputstvo koje prati, a ne brava u softveru, pa provjerite kojem pristupu ima. Ne prijavljuje se kao vi i ne podnosi poreske prijave: to radite vi ili vaš računovođa.",
+      "Da mu dodate stalna pravila, objavite dokument pod nazivom <strong>finance.md</strong> u prostoru Dokumenata koji vaš tim vidi. <strong>finance.md</strong> u projektu zamjenjuje onaj iz tima. Držite ga kratkim: učitava se samo početak dugog dokumenta."
+    ]
+  },
+  "files": {
+    "title": "Pitajte agenta o brojkama Finansija",
+    "text": [
+      "Agenti u Nessie, uključujući CFO, ne mogu čitati niti mijenjati evidencije na stranicama Finansija. Dajte im datoteku."
+    ],
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Izvještaji</strong>, izaberite period i <strong>Primijeni period</strong>.",
+      "Pod <strong>Izvoz za računovođu</strong>, izaberite <strong>Zamrzni izvoz</strong>, zatim preuzmite <strong>CSV</strong>.",
+      "Priložite datoteku u privatnom razgovoru sa agentom i postavite pitanje, na primjer koji računi kasne ili sažetak po dobavljaču."
+    ],
+    "after": [
+      "Izvoz obuhvata period koji ste izabrali i navodi sve dijelove koje je izostavio, zato recite koji period mislite. Svako ko može čitati razgovor može otvoriti datoteku."
+    ]
+  },
+  "programs": {
+    "title": "Koristite Finansije iz povezanog programa",
+    "text": [
+      "Povežite Claude, ChatGPT ili drugi program kako je opisano u <connect>Povežite aplikaciju sa Nessie</connect>. Radi u jednom timu u isto vrijeme, kao vi."
+    ],
+    "terms": [
+      {
+        "term": "Čitanje Finansija",
+        "meaning": "Program može čitati blagajničku knjigu, priznanice, bankovne izvode, izvještaje, nacrte faktura, fakture, kreditne notice i plaćanja koja vaše dozvole dopuštaju. Podaci o klijentima takođe zahtijevaju <strong>Read Clients</strong>."
+      },
+      {
+        "term": "Pripremanje evidencija Finansija",
+        "meaning": "Može sačuvati priznanice, dobavljače, kategorije, zakazane unose, podudaranja, postavke izvještaja, izvoze i nacrte faktura i pripremati zahtjeve za vaše odobrenje."
+      },
+      {
+        "term": "Odlučivanje o odobrenjima umjesto vas",
+        "meaning": "Može odobravati ili odbijati zahtjeve u vaše ime, uključujući zahtjeve Finansija. Isključite ovo ako želite da svaku evidenciju novca odobravate vi."
+      }
+    ],
+    "after": [
+      "Samo sa Čitanjem Finansija i Pripremanjem evidencija Finansija, ovo ostaje na osobi: evidentiranje novca, knjiženje ili poništavanje priznanice, potpisivanje izvoda, dobavljački računi i njihova plaćanja, unosi u glavnoj knjizi i zatvaranje perioda, i izdavanje i slanje faktura e-poštom. Program za njih otvara zahtjev.",
+      "Pomoćnik u pregledaču na stranici Finansija može vidjeti samo naslov stranice i navigaciju Finansija, a ne vaše evidencije."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Na čekanju",
+        "meaning": "Čeka odluku osobe."
+      },
+      {
+        "term": "Odobreno",
+        "meaning": "Osoba se složila i promjena je napravljena."
+      },
+      {
+        "term": "Odbijeno",
+        "meaning": "Zahtjev je odbijen; ništa se nije promijenilo."
+      },
+      {
+        "term": "Istekao",
+        "meaning": "Niko nije odlučio na vrijeme."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Evidencije Finansija pripadaju izabranom timu, i nijedan zahtjev ne prelazi u drugi tim.",
+      "Nessie ne premješta novac. Evidentiranje plaćanja ili odobravanje prenosa samo mijenja knjige.",
+      "Provjerite brojke koje agent proizvede prije nego im se oslonite ili ih proslijedite."
+    ]
+  }
+}

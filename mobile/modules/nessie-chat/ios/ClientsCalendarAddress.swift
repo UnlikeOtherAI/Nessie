@@ -13,10 +13,6 @@ func calendarReason(_ error: Error, loading: Bool = false) -> String {
   return loading ? L("Something went wrong") : calendarText("saveFailed")
 }
 
-func calendarName(_ calendar: ChatValue) -> String {
-  calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : calendar.label
-}
-
 func calendarPerson(_ person: ChatValue) -> String {
   if person["self"].yes { return calendarText("you") }
   return person.label.isEmpty ? calendarText("unknownUser") : person.label
@@ -50,19 +46,36 @@ enum ClientsCalendarClock {
   static func range(_ value: ChatValue) -> Range<Date>? {
     guard let start = date(value["start"].text), let end = date(value["end"].text),
       end > start else { return nil }
-    return start..<end
+    return value["allDay"].yes ? ownDays(start..<end) : start..<end
   }
-  static func times(_ range: Range<Date>, includingDate: Bool = true) -> String {
-    let formatter = DateIntervalFormatter()
-    formatter.dateStyle = includingDate ? .short : .none
-    formatter.timeStyle = .short
-    return formatter.string(from: range.lowerBound, to: range.upperBound)
+  /// Whole days are kept as their author's: from their midnight to a later one. Somebody in another zone reads them as
+  /// the same days of their own, so a holiday from Monday to Tuesday says so in Prague and in London.
+  static func ownDays(_ days: Range<Date>) -> Range<Date> {
+    func nearestMidnight(_ at: Date) -> Date { local.startOfDay(for: at.addingTimeInterval(12 * 3600)) }
+    let start = nearestMidnight(days.lowerBound)
+    let end = nearestMidnight(days.upperBound)
+    return start < end ? start..<end : days
   }
   static func roundedNow(_ seconds: Double) -> Date {
     Date(timeIntervalSince1970: ceil(Date().timeIntervalSince1970 / seconds) * seconds)
   }
   static func dayRange(_ day: Date) -> Range<Date> {
     day..<add(1, to: day)
+  }
+  static func hour(_ hour: Int, of day: Date) -> Date {
+    local.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+  }
+  static func monday(of day: Date) -> Date {
+    let start = local.startOfDay(for: day)
+    return add(-((local.component(.weekday, from: start) + 5) % 7), to: start)
+  }
+  /// What is left of a stretch once something is on it.
+  static func subtract(_ block: Range<Date>, from slot: Range<Date>) -> [Range<Date>] {
+    guard slot.overlaps(block) else { return [slot] }
+    var left: [Range<Date>] = []
+    if block.lowerBound > slot.lowerBound { left.append(slot.lowerBound..<block.lowerBound) }
+    if block.upperBound < slot.upperBound { left.append(block.upperBound..<slot.upperBound) }
+    return left
   }
 
   /// Working intervals expressed in the worker's zone and clipped to the viewer's range.
@@ -103,16 +116,10 @@ enum ClientsCalendarClock {
       }
       let taken = person["timeOff"].items + person["events"].items.filter { !$0["free"].yes }
       for block in taken.compactMap(Self.range) {
-        slots = slots.flatMap { slot -> [Range<Date>] in
-          guard slot.overlaps(block) else { return [slot] }
-          var left: [Range<Date>] = []
-          if block.lowerBound > slot.lowerBound { left.append(slot.lowerBound..<block.lowerBound) }
-          if block.upperBound < slot.upperBound { left.append(block.upperBound..<slot.upperBound) }
-          return left
-        }
+        slots = slots.flatMap { subtract(block, from: $0) }
       }
     }
-    return Array(slots.filter { $0.upperBound.timeIntervalSince($0.lowerBound) >= Double(minutes * 60) }.prefix(50))
+    return slots.filter { $0.upperBound.timeIntervalSince($0.lowerBound) >= Double(minutes * 60) }
   }
 
   static func status(_ person: ChatValue, now: Date) -> String? {
@@ -120,8 +127,9 @@ enum ClientsCalendarClock {
     let events = connected ? person["events"].items : []
     let off = person["timeOff"].items
     func until(_ key: String, _ instant: Date) -> String {
-      let time = instant.formatted(date: local.isDate(instant, inSameDayAs: now) ? .omitted : .abbreviated, time: .shortened)
-      return calendarText(key, ["time": time])
+      let today = local.isDate(instant, inSameDayAs: now)
+      let style = Date.FormatStyle(date: today ? .omitted : .abbreviated, time: .shortened, locale: chatLocale())
+      return calendarText(key, ["time": instant.formatted(style)])
     }
     func covering(_ blocks: [Range<Date>]) -> Date? {
       var end = now
@@ -153,12 +161,14 @@ struct ClientsCalendarAddress {
   let route: String
   private var items: [URLQueryItem] { URLComponents(string: route)?.queryItems ?? [] }
   subscript(_ name: String) -> String? { items.first { $0.name == name }?.value }
-  var week: Bool { self["view"] == "week" }
   var minutes: Int { [30, 120].contains(Int(self["length"] ?? "") ?? 0) ? Int(self["length"]!)! : 60 }
   var day: Date { ClientsCalendarClock.local.startOfDay(for: self["day"].flatMap(ClientsCalendarClock.date) ?? Date()) }
-  var monday: Date { ClientsCalendarClock.add(-((ClientsCalendarClock.local.component(.weekday, from: day) + 5) % 7), to: day) }
-  var days: [Date] { week ? (0..<7).map { ClientsCalendarClock.add($0, to: monday) } : [day] }
-  var range: Range<Date> { days[0]..<ClientsCalendarClock.add(1, to: days.last!) }
+  static let views = ["day", "week", "month"]
+  var plan: PlanRange {
+    PlanRange(["view": Self.views.first { $0 == self["view"] } ?? "day", "day": ClientsCalendarClock.dayKey(day)])
+  }
+  /// A month says something of the days beside it too.
+  var range: Range<Date> { plan.view == "month" ? plan.read : plan.span }
   var people: [String] {
     var seen = Set<String>()
     return (self["people"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }

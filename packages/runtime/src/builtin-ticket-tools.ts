@@ -94,7 +94,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
-    description: `Read a ticket found with ticket_search or ticket_list. Returns its key, full detail, type, the tickets it depends on and those that depend on it, assignment, labels, origin, linked document pageIds you can read, file and comment counts (ticket_attachment_list and ticket_comment_list) and Eval progress (ticket_evals_read). ${MARKDOWN}`,
+    description: `Read a ticket found with ticket_search or ticket_list. Returns its key, full detail, type, the tickets it depends on and those that depend on it, its linked pull requests and whether each is open, merged or closed, assignment, labels, origin, linked document pageIds you can read, file and comment counts (ticket_attachment_list and ticket_comment_list) and Eval progress (ticket_evals_read). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
@@ -201,8 +201,8 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_comment_list', category: 'projects', label: 'Read Ticket Comments', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read the comments on one ticket.', safe: true,
-    description: `Read a ticket’s comments, oldest first. Each says whether a person, an agent or someone in an external system wrote it, with their id; pass nextCursor back as cursor for more. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { ticketId: UUID, cursor: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, required: ['ticketId'] },
+    description: `Read a ticket’s comments, oldest first by default; pass order="newest" with a small limit on follow-up checks to read only the latest comments. Each says whether a person, an agent or someone in an external system wrote it, with their id; pass nextCursor back as cursor for more. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, cursor: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 }, order: { type: 'string', enum: ['oldest', 'newest'], description: 'oldest (default) or newest.' } }, required: ['ticketId'] },
   },
   {
     id: 'ticket_comment_add', category: 'projects', label: 'Comment on Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,

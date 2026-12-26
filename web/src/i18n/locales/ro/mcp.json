@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Acordarea unui instrument unui agent",
-      "projection": "Conectarea unui server nu oferă instrumentele sale nimănui. Când o instanță este instalată, Nessie o testează și proiectează fiecare instrument pe care îl anunță în registrul de instrumente, pe care administrarea îl arată la <code>/admin/advanced/tools</code> — instrumente încorporate, instrumente MCP, instrumente de pachet și instrumente de calculator, toate într-o singură listă, fiecare cu sursa și starea lui.",
+      "projection": "Conectarea unui server nu predă uneltele lui nimănui. Când o instanță este instalată, Nessie o verifică și trece fiecare unealtă pe care o anunță în registrul uneltelor. Proprietarii și administratorii o văd la <strong>Admin</strong>, <strong>Avansat</strong>, <strong>Registrul uneltelor</strong>: uneltele integrate, uneltele MCP, uneltele pachetelor și uneltele calculatorului, într-o singură listă, fiecare cu sursa și starea ei.",
       "status": "Un instrument proiectat are una dintre trei stări: <code>active</code>, <code>pending_review</code> sau <code>disabled</code>. Instrumentele dintr-o instalare cu domeniu partajat sosesc ca <code>pending_review</code> și trebuie aprobate pe acea pagină înainte ca un agent să le vadă; instrumentele din propria dvs. instalare cu domeniul <code>user</code> sunt active imediat, pentru că singura persoană expusă sunteți dumneavoastră. Verificarea se repetă, nu este o ceremonie unică: dacă un test ulterior constată că descrierea sau schema unui instrument s-a abătut, acesta revine la <code>pending_review</code> și nu mai este oferit până când cineva nu se uită la schimbare.",
       "whoMayCall": "Care agenți pot apoi apela un instrument activ se decide în două moduri:",
       "callItems": [
@@ -71,7 +71,7 @@
         "În caz contrar, instrumentul este activat implicit pentru agenții aflați în raza domeniului său, iar agenții individuali se dezactivează din panoul de detalii al instrumentului."
       ],
       "grants": "Un grant numește exact un principal — un rol sau un agent, niciodată ambele — iar o refuzare bate o permitere. Pentru o conexiune cu domeniul <code>user</code>, întrebarea nu se pune: orice agent cu care vorbește persoana respectivă o poate folosi, iar o dezactivare explicită este singurul lucru care o reține.",
-      "wrongPlace": "Un lucru ușor de căutat în locul greșit: <code>/settings/accounts</code> din administrare este <em>conturile conectate</em> — Slack, cutii poștale, abonamente la modele și legăturile OAuth cu Linear, Jira, GitHub și Trello care susțin panourile externe. Conectorii MCP se află la <code>/admin/apps</code>, iar instrumentele pe care le produc se află la <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Conectorii sunt ușor de căutat în locul greșit. <strong>Conturi conectate</strong> din setările dvs. conține Slack, căsuțele de e-mail, abonamentele la modele și autentificările la Linear, Jira, GitHub și Trello, care stau la baza panourilor externe. Conectorii MCP se află la <strong>Apps</strong>, iar uneltele pe care le produc sunt în <strong>Registrul uneltelor</strong>."
     },
     "approvals": {
       "heading": "Porți de aprobare pentru apelurile de instrumente",
@@ -79,9 +79,8 @@
       "intro": "Există două porți distincte, iar ele se configurează diferit.",
       "items": [
         "<strong>Porțile structurale</strong> sunt o proprietate a anumitor instrumente încorporate și nu sunt configurabile. Trimiterea de e-mail din propria cutie poștală a unui agent sau dintr-una conectată, trimiterea unei ciorne Gmail, deconectarea unui cont de e-mail, crearea, modificarea sau anularea unui eveniment din calendar și o acțiune de browser care ar scrie pe un site la care browserul nu este autentificat sunt toate controlate astfel. Au o fereastră de 24 de ore pentru a fi aprobate, în loc de cele obișnuite 30 de minute.",
-        "<strong>Porțile de politică</strong> vin din regulile de politică de pe perechea <code>tool</code>/<code>invoke</code>. O regulă care permite o invocare poate avea <code>requiresApproval</code>, iar fără o aprobare verificată evaluarea returnează <code>APPROVAL_REQUIRED</code> în loc să ruleze. Regulile se evaluează întâi refuzul și sunt ordonate după domeniu."
-      ],
-      "gap": "Ce ecran de administrare scrie o regulă de politică <code>requiresApproval</code> pentru un instrument — modelul de date și aplicarea există amândouă, dar nu am putut confirma ecranul care scrie o asemenea regulă."
+        "<strong>Porțile de politică</strong> vin din regulile de politică pentru perechea <code>tool</code>/<code>invoke</code>. O regulă care permite o invocare poate avea <code>requiresApproval</code>, iar fără o aprobare verificată evaluarea returnează <code>APPROVAL_REQUIRED</code> în loc să ruleze. Regulile se evaluează mai întâi refuzul și sunt ordonate după domeniu. Niciun ecran din Nessie nu scrie această setare: un operator al platformei adaugă o astfel de regulă prin API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Deschideți <strong>Apps</strong> și alegeți <strong>Verified by Nessie</strong>. În <strong>Every app Nessie supports</strong> puteți căuta orice serviciu pe care îl conectează Nessie; <strong>Load more</strong> afișează restul listei. <strong>Made by Nessie</strong> marchează o aplicație pe care Nessie o rulează singur, <strong>Built into Nessie</strong> unul dintre conectorii proprii Nessie, iar <strong>Reviewed by Nessie</strong> conectorul propriu al unui furnizor: Nessie a verificat că furnizorul îl publică și cum vă conectați, dar nu l-a încercat cu un cont real.",
       "audience": "Când conectezi o aplicație, alege cine poate folosi contul. Selecția personalizată îți permite să adaugi persoane, proiecte sau toate proiectele. Poți modifica ulterior accesul în fila de conturi a aplicației.",
       "accounts": "Orice aplicație poate avea câte conturi conectate ai nevoie, chiar și în cadrul aceluiași public. Când conectezi, introdu o etichetă opțională pentru cont — de exemplu Test sau Producție — sau modific-o ulterior prin Editează publicul. Pentru Odoo, Google Analytics, Stripe și Fermentea, fiecare cont are și un comutator <strong>Basic tools</strong> și <strong>Full toolset</strong> în <strong>Accounts</strong>: Basic oferă agenților instrumentele de zi cu zi, iar Full adaugă fiecare operațiune documentată de serviciu.",
-      "required": "Fiecare membru conectează un cont personal la fiecare aplicație obligatorie. Administratorii echipei pot impune o aplicație echipei, iar administratorii organizației o pot impune și întregii organizații sau unui proiect. După autentificare sau reîncărcarea paginii, alege Conectează lângă fiecare aplicație obligatorie. Numerele de prioritate mai mici apar primele."
+      "required": "Fiecare membru își conectează un cont personal pentru fiecare aplicație obligatorie. Administratorii echipei pot cere o aplicație pentru echipă. Administratorii organizației o pot cere și pentru organizație sau pentru un proiect. La autentificare sau după o reîmprospătare, alegeți Conectați lângă fiecare aplicație obligatorie. Numerele de prioritate mai mici apar primele. Vedeți <connections>Conexiuni</connections> pentru ce conectează fiecare persoană și unde."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets și Slides",
       "purpose": "Conectați-vă contul Google pentru ca agenții cu care vorbiți să poată lucra cu Gmail, Google Calendar, Meet, persoanele de contact, Drive, Docs, Sheets și Slides. Alegeți fiecare permisiune, iar agenții vă folosesc contul doar în propriile conversații.",
       "where": "În setări, selectați <strong>Google</strong>. În <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets și Google Slides duc tot acolo: selectați <strong>Connect</strong>, apoi <strong>Manage Google services</strong>.",
-      "before": "Folosiți propriul cont Google. Într-o organizație Google Workspace, administratorul decide ce permisiuni pot fi acordate.",
-      "steps": [
-        "La <strong>Permissions</strong>, activați ce pot face agenții, de exemplu <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> sau <strong>Add and change rows in your Google Sheets</strong>.",
-        "Selectați <strong>Grant selected permissions</strong> sau <strong>Grant all permissions</strong> pentru toată lista.",
-        "Aprobați permisiunile pe ecranul de consimțământ Google. Reveniți în Nessie, unde contul apare în listă.",
-        "Pentru a adăuga mai târziu o permisiune, deschideți contul și selectați <strong>Grant</strong> lângă ea. Pentru a opri una fără a deconecta contul, selectați <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agenții lucrează în numele dvs. și văd doar ce poate deschide contul dvs. Google. Înainte ca un agent să creeze un document Google, să adauge text în el sau să modifice o foaie Google, Nessie vă arată textul exact sau fiecare celulă și așteaptă aprobarea dvs. Agenții nu modifică, nu mută, nu partajează și nu șterg fișiere din Drive. Dacă un agent are nevoie de o permisiune pe care nu ați acordat-o, pune un buton către setările Google în conversația cu asistentul personal. O permisiune marcată <strong>Not available yet</strong> nu este încă activată în instalarea dvs. Nessie; cine o administrează o poate activa."
+      "more": "Acordați fiecare permisiune singur, iar Nessie întreabă înainte ca un agent să scrie într-un document sau o foaie Google. Agenții nu schimbă, nu mută, nu partajează și nu șterg fișiere din Drive. Pentru pași, permisiuni și ce de făcut când lipsește una, citiți <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Două moduri de a vă conecta",
-      "browser": "O aplicație care poate deschide un browser — ChatGPT, Claude, Claude Code, Codex — folosește profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clientului la <code>POST /mcp/oauth/register</code>, tokenuri de reîmprospătare și indicatori de resursă. Aplicația trimite persoana la <code>/settings/security</code>, aceasta alege ce poate face și care dintre echipele sale ajunge, iar browserul se întoarce în aplicație cu un cod. Tokenul său de acces durează o oră și este reîmprospătat, iar fiecare token de reîmprospătare funcționează o singură dată; conexiunea durează până o revocați sau până nu este folosită 90 de zile.",
+      "browser": "O aplicație care poate deschide un browser (ChatGPT, Claude, Claude Code, Codex) folosește profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clientului la <code>POST /mcp/oauth/register</code>, token-uri de reîmprospătare și indicatori de resursă. Aplicația trimite persoana la setările sale de <strong>Securitate</strong>, ea alege ce poate face și la care dintre echipele sale ajunge, iar browserul revine la aplicație cu un cod. Token-ul de acces este valabil o oră, iar fiecare token de reîmprospătare funcționează o singură dată; conexiunea ține până este revocată sau până rămâne nefolosită 90 de zile.",
       "device": "Un agent din linia de comandă nu controlează niciun browser și nu poate găzdui un URL de callback, deci se asociază în schimb cu acordarea prin cod de dispozitiv (RFC 8628).",
       "steps": [
         "Agentul apelează <code>POST /mcp/auth/device</code> cu un <code>clientName</code> și <code>scopes</code> pe care le dorește. Primește înapoi un <code>device_code</code>, un <code>user_code</code> scurt, un <code>verification_uri</code> și un <code>verification_uri_complete</code> cu codul deja în interogare, plus <code>interval</code> pentru sondare și un <code>expires_in</code>. Afișează URI-ul.",
-        "O persoană deschide acel URI autentificată, la <code>/settings/security</code>. Vede ce agent întreabă, în al cui cont ar lucra, până când, și exact ce ar putea face — și alege <strong>Permite</strong> sau <strong>Don’t allow</strong>.",
+        "Persoana deschide acel URI în timp ce este autentificată, în setările sale de <strong>Securitate</strong>. Vede ce agent cere acces, în al cui cont ar lucra, până când și exact ce ar putea face, și alege <strong>Allow</strong> sau <strong>Nu permiteți</strong>.",
         "Agentul sondează <code>POST /mcp/auth/token</code> cu <code>deviceCode</code>, respectând <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> și <code>access_denied</code>. La succes primește <code>{ access_token, token_type, scope, expires_at }</code>. Un agent care a pornit cu <code>\"refresh\": true</code> primește și <code>refresh_token</code> și <code>expires_in</code>, se reîmprospătează pe aceeași rută și își păstrează conexiunea câtă vreme este folosit."
       ],
-      "humanStep": "Inițial sunt selectate toate permisiunile solicitate. Debifați opțiunea pentru a le alege individual sau bifați-le pe toate și eliminați-le pe cele pe care nu doriți să le acordați. În modul de selecție individuală, la început nu este bifată nicio permisiune. În ambele cazuri există un pas uman, pentru că o credențială moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație la <code>/admin/security?tab=programs</code>, iar acest răspuns este verificat când cineva permite o conexiune, nu când un agent pornește una."
+      "humanStep": "Dacă aplicația nu cere permisiuni de aprobare, <strong>Toate permisiunile solicitate</strong> este bifată. Debifați-o ca să alegeți permisiunile una câte una, pornind de la o listă goală. Dacă aplicația cere și permisiuni de aprobare, această casetă nu apare: fiecare permisiune este listată, cele de aprobare nebifate, celelalte bifate. <strong>Bifați tot</strong> și <strong>Debifați tot</strong> schimbă fiecare permisiune, în afară de cele de aprobare. În ambele cazuri există un pas făcut de om, pentru că acreditarea moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație, la <strong>Admin › Securitate › Nessie MCP</strong>, iar răspunsul este verificat atunci când cineva permite o conexiune, nu când un agent pornește una."
     },
     "discovery": {
       "heading": "Descoperirea",
@@ -397,7 +389,7 @@
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
         "agentsWrite": "Creează și gestionează agenți, inclusiv abilități, sub-agenți, canale, declanșatoare și instrumente. Editați <code>AGENTS.md</code> și <code>personality.md</code> pentru agenții pe care aveți în prezent dreptul să îi editați. Publicarea necesită aprobare.",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
-        "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați și creați, editați sau ștergeți calendare și evenimente păstrate în Nessie.",
+        "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați, creați, editați sau ștergeți calendare și evenimente păstrate în Nessie, și planificați ture și deplasări pentru persoanele implicate.",
         "codingSessionsRead": "Citiți conversațiile de programare și fișierele permise de pe calculatoarele conectate, inspectați preferințele de modele din Dev și citiți rezumatele retrospectivelor de inginerie bazate pe trasee.",
         "codingSessionsExecute": "Inițiați și controlați activitatea de programare, actualizați preferințele de modele din Dev unde este permis, solicitați importuri reținute și revocați acordurile de import. Activitatea de programare poate modifica fișiere sau rula comenzi. Citirea istoricului necesită propria permisiune.",
         "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților. Previzualizați fișierele CSV bancare, căutați chitanțele corespunzătoare și descărcați rapoartele salvate.",
@@ -406,7 +398,9 @@
         "mailWrite": "Organizarea e-mailului din aceste căsuțe, ciorne și acțiuni asupra unui e-mail",
         "mailSend": "Trimiterea din aceste căsuțe fără întrebare de fiecare dată. Fiecare e-mail poate fi anulat 15 secunde",
         "channelsRead": "Rezumatul necititelor, firele, canalele și mesajele directe",
-        "channelsWrite": "Marcarea conversațiilor drept citite și publicarea de mesaje în numele dvs."
+        "channelsWrite": "Marcarea conversațiilor drept citite și publicarea de mesaje în numele dvs.",
+        "approvalsRead": "Cereri care așteaptă decizia dumneavoastră în echipă",
+        "approvalsWrite": "Aprobarea sau refuzul acelor cereri în numele dumneavoastră"
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
       "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."
@@ -436,6 +430,186 @@
         "Rapoartele despre buletinele de știri sunt doar pentru citire. Rezolvă publicul nou înainte de livrare.",
         "Aprobați publicarea documentelor în Nessie. Acțiunile financiare, cum ar fi înregistrarea banilor, validarea extraselor și emiterea sau trimiterea facturilor, continuă să necesite o persoană."
       ]
+    },
+    "sections": {
+      "heading": "Domenii și secțiuni de unelte",
+      "intro": "Nessie grupează uneltele MCP în domenii, iar fiecare domeniu în secțiuni, ca o aplicație să încarce doar ce are nevoie. Aplicația listează secțiunile, citește una și rulează o unealtă din ea. Rularea unei unelte cere permisiunea de mai jos, partea potrivită din Nessie din echipa respectivă, acolo unde este numită, și accesul dumneavoastră propriu la înregistrare.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> listează domeniile, secțiunile, ghidurile pentru joburi mai lungi și permisiunile încă neacordate. Poate și căuta.",
+        "<code>nessie_tool_section_get</code> citește ghidul unei secțiuni și numele uneltelor sale, sau formatele de intrare ale uneltelor numite.",
+        "<code>nessie_skill_get</code> citește un ghid de secțiune sau un ghid pentru un job mai lung, cu formatele uneltelor pe care le numește.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> și <code>nessie_tool_run_delete</code> rulează o unealtă, după cum citește, modifică sau șterge.",
+        "<code>nessie_team_list</code> listează echipele conectate, iar <code>nessie_team_target</code> dă adresa uneia dintre ele."
+      ],
+      "columns": {
+        "section": "Secțiune",
+        "covers": "Ce acoperă",
+        "read": "Pentru citire",
+        "change": "Pentru modificare",
+        "needs": "Parte necesară din echipă"
+      },
+      "none": "Niciuna",
+      "areas": {
+        "projects": "Proiecte",
+        "clients": "Clienți",
+        "admin": "Admin",
+        "computers": "Computere",
+        "finance": "Finanțe"
+      },
+      "rows": {
+        "projects": {
+          "title": "Proiecte și tichete",
+          "covers": "Proiecte, panouri, tichete, liste de verificare, evaluări, etichete, tipuri, dependențe, pregătirea calității și corecturile de inginerie."
+        },
+        "documents": {
+          "title": "Documente",
+          "covers": "Spații de cunoaștere, documente, fișiere, machete wireframe, partajarea prin link public și cererile de publicare."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheet-uri",
+          "covers": "Foi de calcul, intervale, formule, căutare în celule, rânduri, coloane și formatare."
+        },
+        "tables": {
+          "title": "Tabele",
+          "covers": "Tabelele echipei: rânduri, coloane, vizualizări salvate și import sau export CSV ori Excel. Apare doar acolo unde bazele de date ale echipei sunt activate."
+        },
+        "mail": {
+          "title": "Mail",
+          "covers": "Căsuțe de e-mail conectate: căutare, citire, organizare, ciorne, trimitere cu posibilitate de anulare și arhivarea e-mailului în Nessie."
+        },
+        "channelsInbox": {
+          "title": "Căsuța Canale",
+          "covers": "Necitite, camere, mesaje directe, fire de discuție și căutare; marcare ca citit și răspuns."
+        },
+        "calendar": {
+          "title": "Calendar",
+          "covers": "Cine este ocupat, plecat sau liber, programul și concediile dumneavoastră, întâlnirile, turele și calendarele Nessie."
+        },
+        "clientsInbox": {
+          "title": "Clienți: Mesaje primite",
+          "covers": "Conversații cu clienții prin e-mail, SMS, Facebook, Instagram și chat: răspuns, traducere și stabilirea etapelor de vânzare."
+        },
+        "clientsOutbox": {
+          "title": "Clienți: Ieșiri",
+          "covers": "Verificarea, editarea, programarea și trimiterea e-mailurilor și SMS-urilor pregătite. Un e-mail cu un document încă nepartajat sau trimis dintr-o căsuță privată este trimis de o persoană."
+        },
+        "clientsSignatures": {
+          "title": "Clienți: Semnături de e-mail",
+          "covers": "Semnătura companiei, câmpurile ei, valorile membrilor și implicitele căsuțelor de e-mail."
+        },
+        "clientsContacts": {
+          "title": "Clienți: Contacte",
+          "covers": "Clienți, liste de contacte, legăturile de identitate și unirea duplicatelor."
+        },
+        "clientsCrm": {
+          "title": "Clienți: CRM",
+          "covers": "Înregistrările CRM, câmpurile, relațiile, jurnalele, profilurile, deciziile și sugestiile."
+        },
+        "clientsImports": {
+          "title": "Clienți: Importuri",
+          "covers": "Surse de import și pregătirea, maparea și rularea importurilor de contacte."
+        },
+        "clientsFollowups": {
+          "title": "Clienți: Urmăriri",
+          "covers": "Sarcinile de urmărire a clienților."
+        },
+        "clientsOutreach": {
+          "title": "Clienți: Comunicare în masă",
+          "covers": "Loturile de comunicare în masă și șabloanele de mesaje refolosibile, inclusiv trimiterea și anularea."
+        },
+        "clientsNewsletters": {
+          "title": "Clienți: Buletine informative",
+          "covers": "Proiectarea, trimiterea și programarea buletinelor informative, precum și publicul, resursele și setările lor."
+        },
+        "clientsForms": {
+          "title": "Clienți: Formulare",
+          "covers": "Formularele de înscriere la buletine informative, formularele de contact de pe site, înscrierile și trimiterile."
+        },
+        "clientsChannels": {
+          "title": "Clienți: Canale",
+          "covers": "Conturile de e-mail ale clienților, Facebook și Instagram, chaturile de pe site, accesul, agenții și serviciile."
+        },
+        "clientsPhone": {
+          "title": "Clienți: Telefon",
+          "covers": "Solicitarea și cumpărarea numerelor, cine răspunde la ele, plasarea și transferul apelurilor."
+        },
+        "financeCash": {
+          "title": "Finanțe: Numerar și chitanțe",
+          "covers": "Mișcările de numerar, chitanțele, extrasele bancare și categoriile."
+        },
+        "financeBilling": {
+          "title": "Finanțe: Facturare și facturi",
+          "covers": "Clienții financiari, facturile, creditele, PDF-urile, decontările și disputele. Unele detalii cer și permisiune de citire pentru panou, Clienți sau e-mail."
+        },
+        "financePayables": {
+          "title": "Finanțe: Facturi de la furnizori",
+          "covers": "Facturile furnizorilor și modificările propuse pentru ele."
+        },
+        "financeLedger": {
+          "title": "Finanțe: Registrul general și cărțile",
+          "covers": "Evenimentele și extrasele din registrul general, plus jurnalele și închiderile propuse."
+        },
+        "financeReports": {
+          "title": "Finanțe: Rapoarte și curs valutar",
+          "covers": "Rapoarte de numerar, exporturi, grafice de creanțe, setările de raportare și cursurile de schimb."
+        },
+        "approvals": {
+          "title": "Aprobări",
+          "covers": "Cereri care așteaptă o decizie, inclusiv publicarea documentelor și ciornele de instrucțiuni pentru agenți. Ciornele agenților cer și <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agenți",
+          "covers": "Agenții și setările lor, accesul, calculatoarele, competențele, memoria, camerele, declanșatoarele, subagenții și șabloanele."
+        },
+        "builds": {
+          "title": "Dev: Builduri",
+          "covers": "Capacitatea workerilor de build, întârzierile din coadă și progresul build-urilor."
+        },
+        "codingSessions": {
+          "title": "Sesiuni de programare",
+          "covers": "Sesiuni de programare pe calculatoare conectate, lansarea și organizarea lor, preferințele de model și urmele retro."
+        },
+        "website": {
+          "title": "Site-ul web",
+          "covers": "Un browser găzduit pe site-ul web înregistrat al echipei dumneavoastră."
+        },
+        "team": {
+          "title": "Echipa",
+          "covers": "Înlocuirea avatarului echipei. Nu cere un domeniu, ci doar bifa <strong>Înlocuiește avatarul echipei</strong> de pe ecranul de aprobare."
+        }
+      },
+      "filing": "Unele modificări ating o altă zonă și cer și acea permisiune: trimiterea e-mailului într-un panou, într-un spațiu de documente sau în Finanțe, și crearea unui tichet dintr-o conversație cu un client.",
+      "teamAddress": "Un program care trebuie să lucreze într-o singură echipă poate folosi adresa acelei echipe: <code>/mcp/teams/</code> urmat de id-ul echipei, pe aceeași gazdă. <code>nessie_team_target</code> o returnează, iar id-ul unei alte echipe este refuzat acolo. Echipa trebuie să fie una pe care conexiunea a primit-o.",
+      "chatgpt": "<code>/mcp/chatgpt</code> servește un catalog mai scurt pentru aplicația Nessie ChatGPT. Toate aceste adrese acceptă doar <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Conectați o aplicație pe care o cere un agent",
+    "text": [
+      "Când un agent cu care vorbiți are nevoie de o aplicație, poate pune un card <strong>Conectați o aplicație</strong> în conversație."
+    ],
+    "steps": [
+      "Verificați ce agent cere și ce spune cardul că va folosi. Apoi alegeți butonul <strong>Conectați</strong> și numele aplicației.",
+      "Terminați autentificarea furnizorului. Dacă browserul a blocat fereastra, alegeți <strong>Open login ↗</strong>. Dacă aplicația cere o cheie, introduceți-o și alegeți <strong>Salvați și verificați cheia</strong>.",
+      "Dacă pe card scrie <strong>Alegeți ce să conectați</strong>, alegeți organizația în care ar trebui să lucreze agentul."
+    ],
+    "after": [
+      "Conexiunea este pentru uzul dumneavoastră, iar cardul îl poate folosi doar persoana care a cerut-o. O cerere expiră după 30 de minute. Cereți din nou agentului ca să primiți un card nou. Un card pe care scrie <strong>Could not connect</strong> oferă <strong>Încercați din nou</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Adăugați o aplicație care nu este în magazin",
+    "text": [
+      "Dacă un furnizor vă dă adresa unui server MCP la distanță, o puteți adăuga singur."
+    ],
+    "steps": [
+      "Deschideți <strong>Apps</strong> și alegeți <strong>Add a custom app</strong>.",
+      "Lipiți adresa securizată în <strong>App address</strong>, dați-i un <strong>Nume</strong> dacă doriți, apoi alegeți <strong>Add app</strong>.",
+      "Nessie verifică modul în care se conectează aplicația și vă arată datele de autentificare înainte de a crea un cont.",
+      "Alegeți <strong>Connect for you</strong>, sau <strong>Conectare pentru un proiect sau canal</strong> ca s-o configurați pentru un public comun, și terminați autentificarea."
+    ],
+    "after": [
+      "Adăugați doar adrese de la un furnizor de încredere: agenții cărora le dați aplicația îi pot trimite informații. Pe o conexiune comună, noile capacități nu pot fi folosite până când un proprietar sau un administrator al organizației nu le verifică, cu <strong>Review new capabilities</strong> din fila <strong>Manage</strong> a aplicației."
+    ]
   }
 }

@@ -47,6 +47,7 @@ import { registerEmailSignatureRoutes } from '../../routes/email-signature.js'
 import { registerGmailDraftRoutes } from '../../routes/gmail-drafts.js'
 import { registerMailboxConnectionRoutes } from '../../routes/mailbox-connections.js'
 import { registerMailboxRoutes } from '../../routes/mailbox.js'
+import { registerCalendarScheduleRoutes } from '../../routes/calendar-schedule.js'
 import { registerNessieCalendarRoutes } from '../../routes/nessie-calendars.js'
 import { registerNewsletterEmbedRoute } from '../../routes/newsletter-embed.js'
 import { registerNewsletterPublicRoutes } from '../../routes/newsletter-public.js'
@@ -137,4 +138,5 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerTeamCalendarRoutes(app, deps)
   registerTeamCalendarMeetingRoutes(app, deps)
   registerNessieCalendarRoutes(app, deps)
+  registerCalendarScheduleRoutes(app, deps)
 }

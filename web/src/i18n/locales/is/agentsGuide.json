@@ -3,7 +3,6 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Afhendingartengillinn opnar samtalið sem tók við beiðninni.",
       "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> → <strong>Agents</strong>. Notaðu <strong>Mine</strong> fyrir einkaaðstoðarmenn þína, <strong>Shared</strong> fyrir teymisaðstoðarmenn sem þú sérð og <strong>Built-in</strong> fyrir umboðsmenn sem fylgja Nessie.",
       "<strong>Nýr umboðsmaður</strong> efst á listanum, eða valmyndin <strong>Búa til</strong> → <strong>Umboðsmaður</strong>, býr til nýjan.",
       "Veldu umboðsmann á listanum til að opna síðu hans. Ef þar er <strong>Open conversation</strong> skaltu nota það til að tala við hann. Skiptu yfir í <strong>Agent Store</strong> á sama skjá til að finna umboðsmenn sem þú getur bætt við teymið.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Umboðsmennirnir þrír",
     "items": [
-      "<strong>Persónulegi aðstoðarmaðurinn þinn.</strong> Allir hafa einn. Samtal hans er einkamál þitt og þar vinnur hann samkvæmt þínum heimildum: þínum skjölum, þínum reikningum, þínum verkefnum.",
+      "<strong>Persónulegi aðstoðarmaðurinn þinn.</strong> Allir hafa einn. Samtal hans er einkamál þitt og þar vinnur hann með þínum heimildum: skjölunum þínum, aðgöngum þínum og verkefnum þínum. Sjá <assistant>persónulega aðstoðarmanninn þinn</assistant>.",
       "<strong>Innbyggðir umboðsmenn.</strong> Merktir <strong>Frá Nessie</strong> og eins í hverju teymi. Hver þeirra á í einkasamtali við þig, vinnur þar samkvæmt þínum heimildum og breytist aðeins þegar Nessie er uppfært.",
       "<strong>Þínir eigin umboðsmenn.</strong> Þeir sem teymið þitt býr til. Einkaumboðsmaður birtist undir <strong>Mínir</strong>; sameiginlegur undir <strong>Sameiginlegir</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
   },
   "hire": {
-    "advertising": "Ráddu auglýsingafulltrúann í umboðsmannaversluninni og opnaðu samtalið. Spurðu hvaða viðskiptavinum teymið þitt hefur aðgang að með UnlikeOtherAI-innskráningunni þinni. Veldu viðskiptavin áður en þú spyrð um herferð. Athugaðu reikning, upphæð og dagsetningar áður en þú samþykkir breytingu. Ef niðurstaðan er óljós skaltu biðja um athugun á herferðinni áður en þú reynir aftur. Skoðaðu auglýsinguna og raunverulegan markhóp fyrir birtingu. Á Amazon skaltu líka athuga vöruna og tilboðið. Hjá Amazon og Microsoft er fjárhæðin fyrir tímabilið tekin frá staðbundið. Dagleg útgjöld geta farið yfir meðaltalið og þjónustuaðilinn hefur ekki staðfest heildarþak. Til að hlaða upp mynd eða myndskeiði skaltu opna efni viðskiptavinarins úr samþykktu beiðninni. Biddu um viðvaranir teymisins og ákvarðanir úr endurskoðunarskrá þess. Í samþykkisbeiðninni er tengill á opinberar reglur þjónustuveitunnar um fjárhagsáætlanir. Ef herferðin breytist meðan þú ferð yfir hana skaltu biðja auglýsingafulltrúann að sýna þér núverandi útgáfu og gera nýja tillögu. Biddu fulltrúann að finna land eða tungumál fyrir drögin, breyta upplýsingum eða forsíðumynd herferðarinnar eða uppfæra texta fyrir tiltekið tungumál og miðil.",
+    "advertising": "<strong>Auglýsingaumboðsmaðurinn</strong> stýrir herferðum þeirra viðskiptavina sem þú hefur í AdGoes.live. Hann les gögnin þín með UnlikeOtherAI-innskráningunni þinni, þannig að þú lætur hann ekki hafa neinn lykil eða lykilorð seljanda, og hann biður þig um samþykki fyrir hverja breytingu.",
     "title": "Ráða umboðsmann sem Nessie býður",
     "intro": "Nessie býður umboðsmenn sem eru gerðir fyrir eitt verk. Sá fyrsti er <strong>Sölustjórinn</strong>: Hann finnur verkefni fyrir fyrirtækið og hjálpar til við að landa þeim eftir söluaðferð Nessie. Þegar þú ræður hann kemur hann inn í teymið þitt sem sameiginlegur umboðsmaður sem þú átt. Þú breytir fyrirmælum hans, líkani og verkfærum eins og hjá hverjum umboðsmanni sem þú bjóst sjálf(ur) til.",
     "steps": [
@@ -93,7 +92,31 @@
         "Hvert þeirra hefur sinn eigin rofa í <strong>Fyrstu skref</strong> fyrir þann sem má veita það eða taka það af."
       ],
       "note": "Sölustjórinn biður ekki um neitt af þessu."
-    }
+    },
+    "advertisingSteps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Verslun umboðsmanna</strong>. Á spjaldi <strong>Auglýsingaumboðsmannsins</strong>, ýttu á <strong>Ráða</strong> og opnaðu síðan samtal hans.",
+      "Spurðu hvaða viðskiptavini teymið þitt hefur aðgang að. Veldu einn áður en þú spyrð um herferð.",
+      "Byrjaðu á spurningu eða drögum, til dæmis herferðum þess viðskiptavinar og hvernig þær standa sig.",
+      "Þegar hann leggur til breytingu, lestu spjaldið. Athugaðu viðskiptavininn og nákvæmu breytinguna. Ef breytingin getur eytt peningum, athugaðu auglýsingareikninginn, dagsáætlunina, gjaldmiðilinn og tímabeltið.",
+      "Ýttu á <strong>Samþykkja</strong> til að leyfa þá einu breytingu, eða <strong>Hætta við</strong> til að hafna henni. Sérhver breyting þarf eigið samþykki.",
+      "Ef niðurstaðan er óljós eða rennur út á tíma, biddu umboðsmanninn um að athuga herferðina áður en þú reynir aftur."
+    ],
+    "advertisingTermsIntro": "Það sem samþykktarspjaldið sýnir:",
+    "advertisingTerms": [
+      "<strong>Viðskiptavinur</strong> og <strong>Auglýsingareikningur</strong>: hvers herferð þetta er og hvaða reikningur borgar.",
+      "<strong>Dagsáætlun</strong> og <strong>Hámark yfir allan tímann</strong>: dagstalan og, þar sem þjónustuveitan hefur það, mesta upphæðin sem má eyða.",
+      "<strong>Tímabelti</strong>, <strong>Byrjun</strong>, <strong>Endir</strong> eða <strong>Birtingardagar (með báðum endum)</strong>: hvenær hún keyrir, í tímabelti áætlunar auglýsingareikningsins. <strong>Endir (án endapunktsins)</strong> þýðir að birting hættir á því augnabliki.",
+      "<strong>Staðbundin frátekning</strong>: það sem Nessie heldur eftir fyrir alla áætlunina þar sem þjónustuveitan setur meðal dagsáætlun, eins og Amazon og Microsoft gera. Þetta er ekki hámark yfir allan tímann, og daglegar útgjöld geta farið yfir meðaltalið.",
+      "<strong>Auglýsing til yfirferðar</strong> og <strong>Virk markhópun</strong>: vistaða auglýsingin og markhópurinn sem þarf að yfirfara áður en auglýsing í bið er birt. Fyrir Amazon, athugaðu einnig skráninguna og boðið.",
+      "<strong>Skilmálar fjárhagsáætlunar þjónustuveitunnar</strong>: reglur þjónustuveitunnar sjálfrar, með tengli á opinbera stefnu hennar um fjárhagsáætlun."
+    ],
+    "advertisingNotes": [
+      "Til að hlaða upp mynd eða myndskeiði, notaðu <strong>Opna eignir viðskiptavinar</strong> á samþykkta beiðninni. Til að tengja auglýsingareikning, notaðu <strong>Halda áfram til þjónustuveitunnar</strong> á spjaldi hans.",
+      "Þú getur beðið um viðvaranir liðsins og ákvarðanir úr endurskoðun án þess að velja viðskiptavin. Til að staðfesta viðvörun samþykkir þú hana á spjaldi.",
+      "Ef herferðin breytist meðan þú yfirferð, biddu umboðsmanninn um að sýna núverandi útgáfu og leggja breytinguna fram aftur.",
+      "Hann getur fundið lönd og tungumál í drögum, breytt upplýsingum herferðar eða forsíðumyndinni, og uppfært vistað efni fyrir eitt tungumál og einn vettvang.",
+      "Til að kveikja eða slökkva á einstökum aðgerðum, opnaðu <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> → <strong>Verkfæri og forrit</strong> á ráðna umboðsmanninum og notaðu hlutann <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Finndu og deildu afritum í Agent Store",
@@ -131,7 +154,7 @@
       "<strong>Verkefni</strong> — endurnýtanlegir gátlistar sem hann vinnur í gegnum, þegar verkefni eru kveikt.",
       "<strong>Undirmenn</strong> — umboðsmennirnir sem hann getur falið vinnu.",
       "<strong>Kveikjur</strong> — allt sem vekur hann: tímaáætlanir, atburðir, vefkrókar og handvirkar ræsingar. Sjá <automations>kveikjur og sjálfvirkni</automations>.",
-      "<strong>Ítarlegt</strong> — það sem þú opnar sjaldan: <strong>Skjöl</strong> hans, <strong>Minningar</strong>, <strong>Aðgangur</strong> (hvað hann má nota og hver má nota hann) og <strong>Virkni</strong> (samtöl og keyrslur sem mistókust), síðan rofinn fyrir verkefni og eyðing hans."
+      "<strong>Ítarlegt</strong>: það sem þú opnar sjaldan, <strong>Skjöl</strong> hans, <strong>Minningar</strong> hans, <strong>Aðgangur</strong> hans (hvað hann má nota og hver má nota hann) og <strong>Virkni</strong> hans (<strong>Samtöl</strong>, <strong>Verkefni sem mistókust</strong> og <strong>Aðstoðarmenn sem hann ræsti</strong>), síðan rofinn fyrir verkefnalistann og eyðing hans."
     ],
     "header": "Efst á síðunni er <strong>Open conversation</strong> í boði fyrir umboðsmenn sem þú getur talað beint við. Ef þú getur skoðað sameiginlegan umboðsmann en ekki breytt honum skaltu nota <strong>Create a copy you own</strong> til að búa til þitt eigið afrit. Undir heitinu, á hverjum flipa, sérðu hvað umboðsmaðurinn er að gera og hver stjórnar honum. <strong>Stop</strong> birtist meðan hann vinnur.",
     "figureAlt": "Síða umboðsmanns á flipanum Um, með röð flipa frá Um til Ítarlegt",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins. Það sem umboðsmaðurinn lærir um óskir þínar í samtali geymist í minni hans. Þú breytir varanlegum fyrirmælum hans hér.",
       "Fyrirmælin mega vera eins löng og verkið krefst: umboðsmaðurinn les þau alltaf í heild. Þegar þau eru löng bendir <strong>Um</strong> á það, því styttri fyrirmæli skilja eftir meira rými fyrir sjálft verkið.",
-      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu) og röddina sem hann talar með í símtali. Vinnustíll hans er geymdur í <code>personality.md</code>.",
+      "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkomu</strong>: undir <strong>Hvernig umboðsmaðurinn talar við þig</strong> velurðu stíl, svo sem <strong>Stutt og beint</strong>, og breytir síðan orðalaginu. Vinnustíll hans er geymdur í <code>personality.md</code>. Röddin sem hann notar í símtölum er stillt undir <strong>Líkan</strong>.",
       "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
       "Ef <strong>About</strong> sýnir <strong>Restore required instructions</strong> hefur einhver sett skrá sem umboðsmaðurinn þarf í geymslu. Sá sem stjórnar umboðsmanninum getur valið <strong>Restore required file</strong> til að endurheimta hana með vistuðum ferli.",
       "Ef nýrri drög birtast á flipanum <strong>Um</strong> skaltu velja <strong>Opna drög</strong> til að fara yfir þau. Veldu <strong>Nota drög v…</strong> eða <strong>Halda núverandi útgáfu</strong> og staðfestu valið. Báðar útgáfur varðveitast í ferlinum. Til að velja útgáfu þarftu að geta breytt umboðsmanninum og lesið allar útgáfur skrárinnar.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Rödd hans í símanum",
-    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símarödd</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>. Í símtali við gest heilsar umboðsmaðurinn þeim sem hringir án þess að nota einkafyrirmæli sín."
+    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símaröddin</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Hún er aðskilin frá <strong>Rödd</strong>, einnig undir <strong>Fleiri valkostir</strong>, sem er röddin fyrir símtöl sem þú hringir úr forritinu. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>. Í gestasímtölum heilsar umboðsmaðurinn þeim sem hringir án þess að nota einkafyrirmæli sín."
   },
   "model": {
     "title": "Veldu líkan hans",
@@ -223,14 +246,15 @@
       "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
       "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hærra stig kostar meira fyrir sömu vinnu. Stig sem þú mátt ekki velja er grátt og segir hvers vegna; sjá <levelAccess>Hver getur valið stig</levelAccess>.",
       "Undir <strong>Hugsun</strong> heldurðu <strong>Staðlað</strong>, eða velur <strong>Hratt</strong> fyrir hraðari svör eða <strong>Ítarleg</strong> fyrir vandvirkari; sjá <thinking>Hugsun</thinking>.",
-      "Opnaðu <strong>Fleiri valkosti</strong> til að keyra umboðsmanninn á einu af þínum eigin líkönum í staðinn, til að stilla <strong>Áreynslu</strong> (hversu mikið líkanið hugsar) á þínu eigin líkani, og fyrir <strong>Vinnusamhengi</strong>, sem getur leyft umboðsmanninum að ákveða hvað hann heldur í huga í löngum verkefnum."
+      "Opnaðu <strong>Fleiri valkostir</strong> til að stilla <strong>Vinnusamhengi</strong> og <strong>Rödd</strong> símtalsins. Á einu af þínum eigin líkönum birtist einnig <strong>Hugsun</strong>, sem ákvarðar hversu mikið líkanið hugsar."
     ],
     "notes": [
       "Þú velur stig, aldrei líkan eftir nafni. Þeir sem reka Nessie velja líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þeir breyta því notar umboðsmaðurinn þinn nýja líkanið frá næstu keyrslu.",
-      "Claude getur enn hugsað þótt lægsta stig rökhugsunar sé valið.",
+      "Á þínu eigin líkani slekkur <strong>Slökkt</strong> á hugsun aðeins þar sem líkanið leyfir það. Sum líkön hugsa samt aðeins, á lægsta stillingu sinni.",
       "Hvaða líkan er á bak við stig fer einnig eftir því hvar líkön teymisins mega keyra; sjá <residency>Hvar líkön keyra</residency>. Keyri teymið aðeins á einum stað, segir línan undir stiginu það, til dæmis „Unnið innan Evrópusambandsins.“",
       "Til að keyra umboðsmann á gervigreindaráskrift sem þú greiðir nú þegar fyrir, tengdu hana undir <strong>Tengdir reikningar</strong>. Umboðsmaður getur einnig keyrt á líkani á þinni eigin tölvu; sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
       "Ef ekkert líkan er sett upp fyrir staðinn þar sem líkön teymisins mega keyra, segir líkanreiturinn það og nefnir staðinn. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda að velja annan stað.",
+      "Ef líkanið hættir að svara fær eigandi umboðsmannsins eina tilkynningu og flipinn <strong>Um</strong> hjá umboðsmanninum segir frá því. Umboðsmaðurinn heldur sjálfur áfram þegar líkanið virkar aftur; veldu annað líkan ef þú vilt ekki bíða.",
       "Til að keyra hann á líkani sem þú hýsir, með Ollama eða öðrum líkanaþjóni á þinni eigin tölvu eða staðarneti, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>. Staðbundin líkön detta aldrei yfir á skýjaveitu."
     ],
     "thinking": {
@@ -246,7 +270,7 @@
         "Þeir sem reka Nessie ákveða hvað Staðlað og Ítarleg þýða á hverju stigi. Val þitt heldur merkingu sinni þegar þú færir umboðsmanninn á annað stig.",
         "Ef stig hættir að bjóða val umboðsmannsins notar umboðsmaðurinn Staðlað, og líkanreiturinn hans segir það.",
         "Hratt eða Ítarleg birtist við hliðina á stiginu á flipanum <strong>Um</strong> hjá umboðsmanninum og í umboðsmannaspjaldi rásar, til dæmis <strong>Hátt · Ítarleg hugsun</strong>. Staðlað bætir engu við.",
-        "Á einu af þínum eigin líkönum er engin hugsunarstýring: <strong>Fleiri valkosti</strong> heldur <strong>Áreynslu</strong> á kvarða veitandans."
+        "Á einu af þínum eigin líkönum koma önnur valkostir fyrir <strong>Hugsun</strong> í staðinn: <strong>Fleiri valkostir</strong> sýnir <strong>Hugsun</strong> á kvarða þjónustuveitunnar sjálfrar, frá <strong>Slökkt</strong> upp í <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +345,22 @@
         "Aðeins eigandi tölvunnar getur valið hana, fyrir sína eigin umboðsmenn.",
         "Forritið keyrir aldrei verkfæri sjálft. Það leggur þau til, og Nessie keyrir þau með eigin heimildum umboðsmannsins, eins og með hvaða annað líkan sem er.",
         "Þú ert ekki beðinn um samhengisglugga: forritið sér um sinn eigin."
+      ]
+    },
+    "workingContext": {
+      "title": "Vinnusamhengi",
+      "text": [
+        "Undir <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> ákvarðar <strong>Vinnusamhengi</strong> hvernig umboðsmaðurinn heldur utan um það sem hann þarf að muna meðan á verki stendur. Það takmarkar ekki hvað verk má eyða."
+      ],
+      "terms": [
+        {
+          "term": "Staðlað",
+          "meaning": "Venjulega leiðin. Sérhver umboðsmaður byrjar hér."
+        },
+        {
+          "term": "Umboðsmaðurinn stýrir",
+          "meaning": "Umboðsmaðurinn ákveður hvað hann heldur eftir, styttir eða sækir aftur þegar hann vinnur. Þetta getur hjálpað við löng verk. Kostnaður og gæði ráðast af líkaninu."
+        }
       ]
     }
   },
@@ -397,7 +437,7 @@
       "<strong>Einkamál</strong> / <strong>Sameiginlegt</strong> — hver getur séð og notað umboðsmanninn.",
       "<strong>Í þinni eigu</strong> / <strong>Í eigu teymisins</strong> — hver getur breytt honum.",
       "<strong>Aðstoðarmaður</strong> — tímabundinn umboðsmaður sem annar umboðsmaður ræsti fyrir hluta vinnu sinnar.",
-      "<strong>Þarfnast athygli</strong> — á Um-flipanum: eitthvað kemur í veg fyrir að umboðsmaðurinn virki eins og skyldi, til dæmis líkan sem er ekki lengur í boði eða áætlun sem stöðvaðist. Það vísar í lagfæringuna."
+      "<strong>Þarfnast athygli</strong>: á flipanum Um stöðvar eitthvað umboðsmanninn í að vinna eins og hann á að gera, svo sem líkan sem er ekki lengur í boði eða kveikja sem hætti. Hún tengir á lagfæringuna; sjá <attention>Lagaðu það sem Þarfnast athygli bendir á</attention>."
     ]
   },
   "good": {
@@ -408,6 +448,177 @@
       "Sérhver tölvupóstur sem umboðsmaður skrifar bíður þess að manneskja ýti á <strong>Senda</strong>.",
       "Til að tala við umboðsmenn, stýra vinnu þeirra og svara því sem þeir spyrja um, sjá <conversations>að vinna með umboðsmanni</conversations>.",
       "Tengt forrit eins og ChatGPT eða Claude getur breytt umboðsmanni fyrir þig þegar þú leyfir <strong>Búa til og breyta umboðsmönnum</strong>; sjá <connectAgents>Breyta umboðsmanni úr tengdu forriti</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Fylgstu með rásum hans í Viðskiptavinum",
+    "text": [
+      "Á síðunni <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hjá umboðsmanninum sýnir <strong>Rásir í Viðskiptavinum</strong> hverja rás viðskiptavina sem hann vinnur á. Ýttu á rás til að opna síðu hennar, þar sem hlutverk hennar og fyrirmæli eru breytt."
+    ],
+    "items": [
+      "<strong>Þessi rás er aftengd.</strong> Ýttu á <strong>Opna rásina</strong> og tengdu hana aftur.",
+      "<strong>Þessi rás getur aðeins lesið skilaboð eins og er.</strong> Umboðsmaðurinn getur ekki sent svör þangað fyrr en þetta er lagað á síðu rásarinnar.",
+      "<strong>Aðgangur þessa umboðsmanns á þessari rás þarf endurnýjun.</strong> Ýttu á <strong>Opna rásina</strong> og endurnýjaðu hlutverk hans.",
+      "Línan fyrir vefspjall sýnir líka möppurnar sem hann svarar úr, sjálfvirk svör dagsins og hvort þau eru í bið.",
+      "Til að setja umboðsmanninn á aðra rás, ýttu á <strong>Bæta við annarri rás</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Leyfðu öllu teyminu að spjalla við sameiginlegan umboðsmann einn á einn",
+    "text": [
+      "Félagi hittir venjulega sameiginlegan umboðsmann í rás. Eigandi eða stjórnandi stofnunarinnar getur líka gefið hverri manneskju í teyminu einkaspjall við hann."
+    ],
+    "steps": [
+      "Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum, veldu <strong>Aðgangur</strong> og finndu <strong>Hver má nota hann</strong>.",
+      "Kveiktu á <strong>Fólk í teyminu getur spjallað við hann einn á einn</strong>."
+    ],
+    "after": [
+      "Hver manneskja fær sitt eigið spjall og umboðsmaðurinn vinnur þar með því sem hún getur séð. Enginn annar í teyminu sér það spjall.",
+      "Rofinn er fyrir sameiginlegan umboðsmann sem teymið þitt bjó til. Hann er ekki í boði fyrir innbyggða umboðsmenn eða aðstoðarmenn. Að setja umboðsmanninn í spjall með mörgum er enn á valdi eiganda eða stjórnanda stofnunarinnar.",
+      "Meðan rofinn er slökktur geta aðeins eigandi umboðsmannsins og eigendur og stjórnendur stofnunarinnar hafið slíkt spjall. Meðlimur undir eftirliti getur samt aðeins notað þá umboðsmenn sem stjórnendur leyfa."
+    ]
+  },
+  "needsAttention": {
+    "title": "Lagaðu það sem Þarfnast athygli bendir á",
+    "text": [
+      "Flipinn <strong>Um</strong> sýnir lista <strong>Þarfnast athygli</strong> þegar eitthvað stöðvar umboðsmanninn í að vinna eins og hann á að gera. Hver lína hefur tengil á staðinn þar sem þú lagar það."
+    ],
+    "terms": [
+      {
+        "term": "Líkanið hans er ekki lengur í boði, svo hann getur ekki hafið nýja vinnu.",
+        "meaning": "Ýttu á <strong>Veldu annað líkan</strong> og veldu stig eða líkan undir <strong>Líkan</strong>."
+      },
+      {
+        "term": "Netfang hans er í bið",
+        "meaning": "Ástæðan fylgir, ef hún er til staðar. Ýttu á <strong>Opna stillingar tölvupósts</strong>."
+      },
+      {
+        "term": "Kveikja hefur hætt að keyra.",
+        "meaning": "Eigendur og stjórnendur stofnunarinnar sjá þetta, með tölu þegar þær eru margar. Ýttu á <strong>Opna kveikjur</strong>, lagaðu orsökina og sjáðu síðan <automations>kveikjur og sjálfvirkni</automations>."
+      },
+      {
+        "term": "Verk sem hann hóf sjálfur mistókst.",
+        "meaning": "Ýttu á <strong>Sjá hvað fór úrskeiðis</strong>. Það opnar <strong>Virkni</strong>, sem segir hvers vegna."
+      }
+    ],
+    "after": [
+      "Ef umboðsmaðurinn er ekki í neinni rás sem þú sérð, er það sýnt undir <strong>Hvar hann vinnur</strong>. Bættu honum við úr rásinni."
+    ]
+  },
+  "memoryService": {
+    "title": "Tengdu minnisþjónustuna og athugaðu hana",
+    "text": [
+      "Lærðar minningar eru geymdar af sérstakri minnisþjónustu, sem sá sem keyrir Nessie þitt tengir. Þú þarft ekkert að setja upp í forritinu, og síðan <strong>Minningar</strong> segir ekki hvort þjónustan sé tengd."
+    ],
+    "steps": [
+      "Opnaðu <strong>Apps</strong>, veldu <strong>Verified by Nessie</strong> og veldu <strong>Minni</strong>.",
+      "Undir <strong>Connection</strong>, ýttu á <strong>Athuga tengingu</strong>. Nessie reynir eina lesingu og eina vistun sem þú og skrifar ekkert minni.",
+      "Lestu niðurstöðuna fyrir <strong>Lesa minningar</strong> og <strong>Vista minningar</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Virkar",
+        "meaning": "Sá hluti er tengdur."
+      },
+      {
+        "term": "Ekki sett upp í þessu Nessie",
+        "meaning": "Fólkið sem keyrir það hefur ekki tengt minnisþjónustu."
+      },
+      {
+        "term": "Þarfnast UnlikeOtherAI-innskráningar þinnar í þessu teymi",
+        "meaning": "Skráðu þig inn með UnlikeOtherAI í þessu teymi og athugaðu svo aftur."
+      },
+      {
+        "term": "Ekki tengt þessu Nessie: minnisþjónustan er slökkt eða hefur annað leyndarmál",
+        "meaning": "Spurðu fólkið sem keyrir Nessie þitt."
+      },
+      {
+        "term": "Minnisþjónustan hafnaði því",
+        "meaning": "Spurðu fólkið sem keyrir Nessie þitt."
+      },
+      {
+        "term": "Minnisþjónustan svaraði ekki; reyndu aftur fljótlega",
+        "meaning": "Bíddu aðeins og athugaðu aftur."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Lestu póst umboðsmanns",
+    "text": [
+      "Opnaðu <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> → <strong>Tölvupóstur</strong> hjá umboðsmanninum og ýttu á <strong>Opna innhólf</strong>. Þú getur lesið póstinn hér en ekki skrifað hann. Netfangið hans er efst."
+    ],
+    "items": [
+      "<strong>Innhólf</strong>, <strong>Sent</strong>, <strong>Sóttkví</strong> og <strong>Spam</strong> sýna mismunandi póst.",
+      "Í <strong>Innhólf</strong> og <strong>Sent</strong>, notaðu <strong>Leita í pósti</strong>, ýttu síðan á <strong>Search</strong>. Ýttu á niðurstöðu til að opna samtalið við þann skilaboð.",
+      "Ef þú stýrir umboðsmanninum er hvert móttekið skilaboð með hnöppum: <strong>Merkja sem ruslpóst</strong> eða <strong>Loka á sendanda</strong> í innhólfinu, <strong>Sleppa í innhólf</strong>, <strong>Merkja sem ruslpóst</strong> eða <strong>Loka á sendanda</strong> í sóttkví, og <strong>Endurheimta í innhólf</strong> eða <strong>Loka á sendanda</strong> í ruslpósti. Ef þú endurheimtir skilaboð er sendandinn líka leyfður.",
+      "Póstur í <strong>Spam</strong> eða <strong>Sóttkví</strong> er eytt sjö dögum eftir að hann kemur þangað. Skilaboð í haldi sýna dagsetninguna.",
+      "Ef síðan segir að þú getir ekki lesið tölvupóst umboðsmannsins, ýttu á <strong>Opna aðgang</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Af hverju skilaboð voru haldin",
+    "items": [
+      "<strong>Póstþjónustan fann spilliforrit í þessum skilaboðum.</strong>",
+      "<strong>Lén sendandans staðfesti ekki að hann sendi þetta.</strong>",
+      "<strong>Póstþjónustan merkti þetta sem ruslpóst.</strong>",
+      "<strong>Einhver merkti þetta sem ruslpóst.</strong>",
+      "<strong>Sendandinn er ekki í þessu teymi né á leyfðum lista.</strong>",
+      "<strong>Ekki tókst að staðfesta netfang sendandans.</strong>",
+      "<strong>Sendandinn er lokaður.</strong>",
+      "<strong>Of mörg skilaboð bárust á síðustu klukkustund.</strong>",
+      "<strong>Jev fann texta sem reynir að stýra umboðsmanninum eða taka yfir hann.</strong>",
+      "<strong>Of langt fyrir Jev til að yfirfara. Slepptu því aðeins ef þú treystir því.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Vinndu í gegnum verkefni umboðsmanns",
+    "text": [
+      "Verkefni er gátlisti sem umboðsmaður vinnur í gegnum, eitt skref í einu. Sniðmát er gátlisti sem þú geymir og ræsir aftur og aftur.",
+      "Opnaðu flipann <strong>Verkefni</strong> hjá umboðsmanninum. Ef verkefni eru slökkt sýnir flipinn rofann <strong>Virkja verkefni fyrir þennan umboðsmann</strong>. Hann er líka á flipanum <strong>Ítarlegt</strong>. Aðeins eigandi eða stjórnandi stofnunarinnar getur kveikt eða slökkt á honum."
+    ],
+    "steps": [
+      "Ýttu á <strong>Nýtt verkefni</strong>. Kveiktu á <strong>Vista sem sniðmát</strong> til að búa til sniðmát í staðinn.",
+      "Þar sem <strong>Sýnileika</strong> er í boði, veldu <strong>Aðeins þú</strong> eða <strong>Deilt með teymi</strong>.",
+      "Gefðu því titil, eða heiti og lýsingu fyrir sniðmát.",
+      "Undir <strong>Skref í röð</strong> gefurðu hverju skrefi <strong>Titil</strong> og <strong>Fyrirmæli</strong>. Notaðu <strong>Bæta við skrefi</strong> fyrir fleiri, og örvarnar til að breyta röðinni.",
+      "Ýttu á <strong>Búa til verkefni</strong> eða <strong>Búa til sniðmát</strong>. Það birtist á listanum með stöðu og framvindu."
+    ],
+    "after": [
+      "Allir sem sjá umboðsmanninn geta lesið skrefin í sameiginlegu verkefni, svo haltu lykilorðum og lyklum þar fyrir utan."
+    ]
+  },
+  "todoRun": {
+    "title": "Keyrðu verkefni og fylgstu með því",
+    "steps": [
+      "Ýttu á verkefni á listanum til að opna það.",
+      "Veldu <strong>Rás til að keyra í</strong> og ýttu á <strong>Keyra núna</strong>. Umboðsmaðurinn verður að vera í þeirri rás; einkaverkefni keyrir aðeins í þínu eigin samtali við hann.",
+      "Fylgstu með skrefunum. Hvert þeirra er <strong>Bíður</strong>, <strong>Í vinnslu</strong>, <strong>Lokið</strong>, <strong>Mistókst</strong> eða <strong>Sleppt</strong>. Þú getur stillt stöðu skrefs sjálf/ur ef þú bjóst verkefnið til, átt umboðsmanninn eða ert eigandi eða stjórnandi stofnunarinnar.",
+      "Ýttu á <strong>Opna þráð</strong> til að lesa samtalið, eða <strong>Hætta við verkefni</strong> til að stöðva það."
+    ],
+    "after": [
+      "Verkefni er <strong>Open</strong>, <strong>Í vinnslu</strong>, <strong>Lokið</strong> eða <strong>Cancelled</strong>. <strong>Búa til sniðmát</strong> á opnu verkefni vistar skrefin þess fyrir næst."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Notaðu og endurtaktu sniðmát",
+    "items": [
+      "<strong>Búa til verkefni úr sniðmáti</strong> ræsir nýtt verkefni úr <strong>Virku</strong> sniðmáti. Sniðmát getur líka verið <strong>Drög</strong> eða <strong>Geymt</strong>.",
+      "<strong>Breyta</strong> breytir sniðmátinu. Það vistast jafnóðum og þú skrifar. <strong>Geyma</strong> tekur það úr notkun.",
+      "<strong>Endurtaka samkvæmt áætlun</strong> keyrir það á nokkurra klukkustunda fresti. Veldu <strong>Rás</strong> og <strong>Á hverjum (klukkustundum)</strong>, ýttu síðan á <strong>Búa til áætlun</strong>. Eigendur og stjórnendur stofnunarinnar geta þetta.",
+      "Aðeins eigendur og stjórnendur stofnunarinnar geta stýrt sameiginlegum sniðmátum. Þín einkasniðmát eru þín til að breyta.",
+      "Umboðsmaður getur lagt til sameiginlegt sniðmát. Það sýnir <strong>lagt til af umboðsmanninum</strong> og <strong>bíður samþykkis</strong> þar til stjórnandi svarar spjaldinu í samtalinu. Sniðmát sem hann leggur til fyrir einkavinnu þína er strax nothæft."
+    ]
+  },
+  "phoneApps": {
+    "title": "Umboðsmenn í símaforritunum",
+    "text": [
+      "iPhone-, iPad- og Android-forritin eru með eigin skjái fyrir umboðsmenn. Opnaðu <strong>Stjórnun</strong>, í neðstu stikunni eða undir <strong>Meira</strong>, og síðan <strong>Umboðsmenn</strong>."
+    ],
+    "items": [
+      "Notaðu merkin <strong>Mín</strong>, <strong>Sameiginlegt</strong> og <strong>Innbyggt</strong>, og <strong>Nýr umboðsmaður</strong> til að bæta við einum. <strong>Verslun umboðsmanna</strong> er flipi við hliðina á <strong>Umboðsmenn</strong>.",
+      "Síða umboðsmanns er með sömu flipa og á vefnum. <strong>Skjöl</strong>, <strong>Minningar</strong>, <strong>Aðgangur</strong> og <strong>Virkni</strong> eru línur undir <strong>Ítarlegt</strong>.",
+      "Hjálp við að breyta umboðsmanni er <strong>Hönnunaraðstoðarmaður</strong> undir nafni hans, ekki hnappur í efstu stikunni.",
+      "<strong>Birta í Verslun umboðsmanna</strong>, tölvupósthólfið og <strong>Opna samtal</strong> eru þar líka."
     ]
   }
 }

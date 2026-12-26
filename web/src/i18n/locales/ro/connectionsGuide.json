@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Administratorii decid ce a conectat compania pentru agenții ei, ce aplicații pot sau trebuie să conecteze oamenii și ce unelte conectate pot folosi agenții. Această pagină acoperă aceste sarcini. Ca să conectați un serviciu pentru dvs., vedeți <connectApp>Conectați un serviciu din Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> → <strong>Conexiuni cu companiile</strong>: cutiile poștale partajate, pagina de pornire a browserului și aplicațiile blocate. Doar proprietarii și administratorii organizației.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: blocați o aplicație sau o faceți obligatorie.",
+      "<strong>Admin</strong> → <strong>Avansat</strong> → <strong>Registrul uneltelor</strong>: aprobați sau dezactivați unelte. Doar proprietarii și administratorii organizației."
+    ]
+  },
+  "company": {
+    "title": "Vedeți ce a conectat compania",
+    "text": [
+      "Sub <strong>Conturi</strong>, <strong>Conexiuni cu companiile</strong> listează conturile echipei în care lucrați și pe cele ale întregii organizații. Fiecare rând arată al cui este."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Conexiuni cu companiile</strong>.",
+      "Selectați un cont ca să-i deschideți pagina.",
+      "Folosiți <strong>Agenți cu acces</strong> ca să alegeți ce agenți pot lucra cu el, <strong>Verificați accesul</strong> ca să testați un agent pas cu pas și <strong>Folosit în</strong> ca să vedeți ce s-ar opri dacă contul ar fi eliminat."
+    ],
+    "after": [
+      "Ca să vedeți conexiunile altei echipe, comutați la acea echipă. Dacă o conexiune nu mai funcționează, vedeți <repair>Reparați sau deconectați un serviciu</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Conectați o cutie poștală partajată",
+    "text": [
+      "O cutie poștală partajată este una ca support@ sau hello@ pe care echipa o folosește deja. Agenții o citesc și răspund direct din ea; nimic nu se copiază în Nessie."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Conexiuni cu companiile</strong> și găsiți <strong>Cutii poștale partajate pentru</strong> echipa dvs.",
+      "Introduceți adresa cutiei poștale și continuați. Nessie caută setările serverului de e-mail. Conectați-vă la furnizor sau introduceți parola ori parola specifică aplicației pe care o cere.",
+      "Deschideți cutia poștală nouă din listă și activați agenții care o pot folosi."
+    ],
+    "after": [
+      "Un agent are nevoie și de instrumentele pentru cutii poștale activate în propria listă de unelte. Accesul la o cutie poștală spune ce cutie poate folosi; comutatorul de unelte spune dacă poate folosi cutiile poștale deloc.",
+      "O adresă de e-mail a companiei pe care o oferă Nessie se configurează în altă parte; vedeți <emailAddresses>Adresele de e-mail ale companiei</emailAddresses>. Pentru conturile Gmail și Drive, vedeți <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Setați pagina de pornire a browserului în cloud",
+    "text": [
+      "Nessie oferă browserul în cloud; nu există un cont de conectat. Secțiunea <strong>Browser</strong> din <strong>Conexiuni cu companiile</strong> spune dacă browserele în cloud sunt conectate și, dacă este stabilit un preț, cât costă un minut."
+    ],
+    "steps": [
+      "În secțiunea <strong>Browser</strong>, găsiți <strong>Pagina de pornire pentru întreaga organizație</strong> sau pagina de pornire a echipei dvs.",
+      "Introduceți o adresă web publică. Un browser se deschide acolo înainte ca un agent să meargă altundeva. Lăsați câmpul gol ca să urmați nivelul de deasupra."
+    ],
+    "after": [
+      "Timpul de browser se plătește cu credite prepaid; vedeți <billing>Credite și facturare</billing>. Pentru folosirea unui browser cu un agent, vedeți <browsers>Browsere</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Blocați o aplicație",
+    "text": [
+      "Membrii nu pot conecta singuri o aplicație blocată. Conturile deja conectate continuă să funcționeze până când le elimină cineva."
+    ],
+    "steps": [
+      "Deschideți <strong>Apps</strong>, deschideți aplicația și mergeți la <strong>Gestionare</strong>.",
+      "Apăsați <strong>Blocați pentru organizația dvs.</strong> și confirmați."
+    ],
+    "after": [
+      "Aplicațiile pe care le-ați blocat sunt listate sub <strong>Aplicații blocate</strong> din <strong>Conexiuni cu companiile</strong>, unde le puteți debloca. Cei care administrează o instalare Nessie pot bloca și o aplicație pentru fiecare organizație din ea, iar doar ei pot ridica acel blocaj.",
+      "O aplicație care spune că este blocată pentru organizația dvs. nu poate fi conectată deloc."
+    ]
+  },
+  "required": {
+    "title": "Faceți o aplicație obligatorie",
+    "text": [
+      "Fiecare persoană este rugată să conecteze o aplicație obligatorie cu propriul cont. Proprietarii și administratorii unei echipe pot face o aplicație obligatorie pentru echipa lor. Proprietarii și administratorii organizației o pot face obligatorie și pentru întreaga organizație sau pentru un proiect."
+    ],
+    "steps": [
+      "Deschideți <strong>Apps</strong> și deschideți aplicația.",
+      "Dacă aplicația are deja un cont, deschideți <strong>Conturi</strong>. Altfel, apăsați <strong>Connect for you</strong> și lăsați <strong>Cine o poate folosi</strong> la <strong>Doar dvs.</strong>.",
+      "Activați <strong>Obligatorie pentru întreaga echipă</strong>, <strong>Obligatorie pentru întreaga organizație</strong> sau <strong>Obligatorie pentru un proiect</strong>. Pentru un proiect, alegeți-l mai întâi.",
+      "Dacă doriți, schimbați <strong>Prioritate</strong>. Numerele mai mici apar primele în listă."
+    ],
+    "after": [
+      "Comutatorul se salvează imediat, indiferent dacă mergeți mai departe ca să conectați singur aplicația. Aplicațiile integrate în Nessie nu pot fi făcute obligatorii.",
+      "O persoană care nu a conectat o aplicație obligatorie vede <strong>Acțiuni necesare</strong> când se conectează sau reîncarcă pagina, cu <strong>Conectați</strong> lângă fiecare aplicație. O poate închide și o va vedea din nou. O cerință de proiect ajunge la membrii proiectului respectiv. Invitaților nu li se cere nimic."
+    ]
+  },
+  "registry": {
+    "title": "Parcurgeți registrul uneltelor",
+    "text": [
+      "Registrul listează fiecare unealtă pe care i-o poate da un agent: cele livrate de Nessie, cele care vin din aplicații conectate și cele dintr-o sesiune asociată."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Avansat</strong> → <strong>Registrul uneltelor</strong>.",
+      "Restrângeți lista cu filele <strong>Toate</strong>, <strong>Integrate</strong>, <strong>Personalizate</strong>, <strong>Apps</strong> și <strong>Sesiune</strong>, cu filtrul de stare sau cu <strong>Căutați unelte</strong>.",
+      "Selectați o unealtă ca să citiți ce face și ce agenți o pot folosi."
+    ]
+  },
+  "approve": {
+    "title": "Aprobați sau dezactivați o unealtă conectată",
+    "text": [
+      "O unealtă dintr-o aplicație conectată pentru o echipă, un proiect sau o organizație așteaptă verificare înainte ca orice agent s-o poată apela. Dacă aplicația schimbă mai târziu ce face o unealtă, ea așteaptă din nou. Uneltele integrate nu se verifică aici."
+    ],
+    "steps": [
+      "În registru, alegeți <strong>În așteptarea verificării</strong> în filtrul de stare.",
+      "Deschideți o unealtă, citiți ce face și apăsați <strong>Aprobă</strong> sau <strong>Dezactivează</strong>.",
+      "Ca să decideți mai multe odată, bifați-le în listă, apăsați <strong>Revizuiți uneltele selectate</strong>, apoi <strong>Aprobă selectatele</strong> sau <strong>Dezactivează selectatele</strong>."
+    ],
+    "after": [
+      "Verificați ce face fiecare unealtă înainte s-o aprobați. Unele pot modifica sau șterge date. Niciun agent nu poate apela o unealtă dezactivată. Fila <strong>Gestionare</strong> a unei aplicații oferă și revizuirea noilor ei capacități."
+    ]
+  },
+  "agents": {
+    "title": "Alegeți ce agenți primesc o unealtă",
+    "text": [
+      "Aprobarea unei unelte nu o dă întotdeauna unui agent. Ce faceți apoi depinde de ce arată pagina uneltei sub <strong>Accesul agentului</strong>."
+    ],
+    "items": [
+      "Dacă unealta este dezactivată implicit, activați rândul fiecărui agent care ar trebui să o aibă. Dezactivarea unui rând îi ia doar acea permisiune.",
+      "În rest, alegeți unealta pe pagina proprie a fiecărui agent, împreună cu celelalte unelte ale lui. Vedeți <agentAccess>Dați unui agent acces</agentAccess>."
+    ],
+    "after": [
+      "Pagina unei aplicații arată cine o poate folosi, sub <strong>Agenți cu acces</strong>. Asistentul personal are întotdeauna fiecare unealtă integrată pentru care este eligibil."
+    ]
+  },
+  "overrides": {
+    "title": "Vedeți ce setează o echipă pentru ea",
+    "text": [
+      "Deschideți <strong>Admin</strong> → <strong>Teams</strong>, deschideți echipa și alegeți <strong>Suprascrieri</strong>. Arată valorile aplicate echipei, inclusiv <strong>Căsuțe de e-mail conectate</strong>, <strong>Acces la browser</strong> și <strong>Pagina de pornire</strong>. Fiecare rând deschide pagina unde se schimbă setarea. Fila se completează doar pentru echipa în care lucrați. Vedeți <teams>Echipele și organizația dvs.</teams>."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "În așteptarea verificării",
+        "meaning": "Unealta așteaptă un administrator. Niciun agent nu o poate apela încă."
+      },
+      {
+        "term": "Activă",
+        "meaning": "Unealta este aprobată sau vine odată cu Nessie. Un agent căruia i se dă o poate apela."
+      },
+      {
+        "term": "Dezactivată",
+        "meaning": "Niciun agent nu poate apela unealta."
+      },
+      {
+        "term": "Blocată",
+        "meaning": "Membrii nu pot conecta singuri aplicația. Conturile existente continuă să funcționeze."
+      },
+      {
+        "term": "Obligatorie",
+        "meaning": "Fiecare persoană căreia îi ajunge cerința este rugată să conecteze propriul cont."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Conexiunile companiei sunt cele la care s-a conectat compania. Apps este catalogul serviciilor care pot fi conectate.",
+      "Conexiunile altei echipe nu se arată până nu comutați la ea.",
+      "Cererea unei aplicații obligatorii nu o conectează pentru nimeni: fiecare persoană se conectează cu propriul cont."
+    ]
+  }
+}

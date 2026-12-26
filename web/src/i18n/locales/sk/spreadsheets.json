@@ -30,15 +30,44 @@
         "Ak chcete tabuľku používať ako zoznam s typovanými stĺpcami, vyberte <strong>Vytvoriť z toho tabuľku</strong>. Pomocou <tables>Importovať do Tabuliek</tables> pracujte so samostatnou kópiou jej poslednej uloženej verzie."
       ]
     },
+    "openFile": {
+      "title": "Otvorte súbor, ktorý je už v Dokumentoch",
+      "text": [
+        "Súbor .xlsx, .csv alebo .tsv môže byť v Dokumentoch ako súbor, nie ako spreadsheet, napríklad ak bol uložený z konverzácie. Môžete ho tam čítať a premeniť ho na spreadsheet, aby ste ho mohli upravovať."
+      ],
+      "steps": [
+        "Otvorte ponuku súboru alebo otvorte súbor.",
+        "Vyberte <strong>Otvoriť ako spreadsheet</strong>. Nessie prečíta súbor a otvorí nový spreadsheet v tom istom priečinku."
+      ],
+      "after": [
+        "Pôvodný súbor zostane tam, kde je, nezmenený. Toto je iné ako nahratie súboru z počítača: to hneď vytvorí spreadsheet. Ak chcete vybrať súbor pre jeden priečinok, kliknite pravým tlačidlom na prázdnu časť priečinka a vyberte <strong>Z .xlsx, .csv alebo .tsv</strong>.",
+        "Musíte mať možnosť upravovať priečinok. Starý súbor .xls má túto možnosť sivú: uložte ho ako .xlsx a nahrajte ten."
+      ]
+    },
     "edit": {
       "title": "Práca v mriežke",
       "items": [
         "<strong>Vzorce a formátovanie.</strong> Vzorce, číselné formáty, písma, farby, okraje, ukotvené riadky a stĺpce a viac hárkov v jednom spreadsheete fungujú. <strong>Formát</strong> zobrazí alebo skryje panel formátovania.",
         "<strong>Triedenie.</strong> Vyberte rozsah a stlačte <strong>Zoradiť…</strong>. Zoraďte podľa jedného alebo viacerých stĺpcov a zaškrtnite <strong>Dáta majú riadok hlavičky</strong>, aby zostali nadpisy hore.",
-        "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré zaškrtnete, alebo podľa podmienky ako <strong>Väčšie než</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou vypisuje používané filtre; <strong>Zrušiť všetko</strong> ich odstráni.",
+        "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré označíte, alebo podľa podmienky, napríklad <strong>Väčšie ako</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou uvádza používané filtre; <strong>Zrušiť všetko</strong> ich odstráni. Po zmene hodnôt <strong>Použiť znova</strong> skontroluje riadky podľa filtrov znova.",
         "<strong>Hľadať &amp; nahradiť.</strong> Hľadajte v tomto hárku, vo všetkých hárkoch alebo v rozsahu, s možnosťami rozlišovať veľkosť písmen, zhodu celých buniek, hľadanie vo vzorcoch alebo regulárne výrazy.",
         "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou.",
         "<strong>Na telefóne alebo tablete.</strong> V aplikáciách bunku ťuknutím vyberiete a ďalším ťuknutím ju začnete upravovať. Ťahaním za okrúhle úchytky vyberiete rozsah, ťuknutím na hlavičku celý riadok alebo stĺpec. Keď píšete vzorec, ťuknutie na bunku doň vloží jej adresu. Šírku stĺpca zmeníte tak, že stĺpec vyberiete a potiahnete za úchytku na jeho hlavičke."
+      ]
+    },
+    "formulas": {
+      "title": "Používajte vzorce a viac hárkov",
+      "text": [
+        "Napíšte vzorec do bunky alebo do panela vzorcov nad mriežkou, začnite znakom =. Môže sa odvolávať na bunky na iných hárkoch."
+      ],
+      "items": [
+        "<strong>V prehliadači.</strong> Karty dole sú hárky. Tlačidlom plus pridajte hárok a dvojitým kliknutím na kartu ju premenujte.",
+        "Kliknite pravým tlačidlom na kartu alebo stlačte jej šípku, ak chcete hárok presunúť doľava alebo doprava, premenovať, zmeniť jeho farbu, duplikovať, skryť alebo odstrániť. Posledný viditeľný hárok sa nedá skryť ani odstrániť.",
+        "Tlačidlo zoznamu hárkov vedľa plusu zobrazí všetky hárky. Vyberte tam skrytý hárok, ak ho chcete znova zobraziť.",
+        "<strong>V aplikáciách.</strong> <strong>Hárky</strong> pod mriežkou obsahujú <strong>Pridať hárok</strong>, <strong>Premenovať…</strong>, <strong>Duplikovať</strong>, <strong>Farba karty</strong>, <strong>Presunúť doľava</strong>, <strong>Presunúť doprava</strong>, <strong>Skryť</strong>, <strong>Zobraziť</strong> a <strong>Odstrániť</strong>."
+      ],
+      "after": [
+        "Aplikácie vzorce nevypočítavajú samy. Vzorec, ktorý tam napíšete, sa zobrazí tak, ako ste ho napísali, kým Nessie nepošle späť výsledok, takže kým ste offline, zostane takto."
       ]
     },
     "together": {

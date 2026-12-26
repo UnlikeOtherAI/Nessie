@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Ställ in de e-postadresser ditt företag skriver från, till exempel en adress för försäljning eller support, välj vilka agenter som får använda dem och ge utgående e-post en företagssignatur."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-postadresser</strong> listar dina egna anslutna konton och, för organisationens ägare och administratörer, det valda teamets delade adresser. Tryck på en adress för att öppna dess sida.",
+      "Fliken <strong>E-postsignaturer</strong> på samma sida innehåller signaturerna. Den visas för organisationens ägare och administratörer och för personer som hanterar teamets signaturer.",
+      "Dina egna signaturuppgifter och ditt val finns under <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
+      "För att svara kunder från en adress lägger du till den i Clients. Se <channels>Kundkanaler</channels>. För att läsa din egen post, se <inbox>E-postinkorgen</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Anslut din egen adress",
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>E-postadresser</strong> och tryck på <strong>Anslut personlig e-post</strong>.",
+      "Skriv in din e-postadress och tryck på <strong>Fortsätt</strong>. Nessie slår upp serverinställningarna och frågar efter det som behövs för att logga in."
+    ],
+    "after": [
+      "En personlig adress är privat tills du delar den med ditt team."
+    ]
+  },
+  "team": {
+    "title": "Lägg till en teamadress",
+    "text": [
+      "Du måste vara organisationens ägare eller administratör, med teamet valt."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>E-postadresser</strong> och tryck på <strong>Lägg till adress</strong>.",
+      "Skriv in adressen, tryck på <strong>Fortsätt</strong> och logga in när du blir ombedd.",
+      "Under <strong>Vilka agenter kan använda den?</strong> slår du på de agenter som får arbeta i den, och trycker sedan på <strong>Fortsätt</strong>. Varje e-post en agent skickar från den väntar på ditt godkännande.",
+      "Under <strong>Svara kunder från den?</strong> trycker du på <strong>Lägg till i Clients</strong> för att placera den i teamets delade inkorg, eller på <strong>Inte nu</strong>."
+    ],
+    "after": [
+      "När adressen är ansluten behålls den även om du stänger dialogrutan. Du kan svara på de två frågorna senare, på adressens sida och i Clients.",
+      "Att svara från Clients-inkorgen är avstängt från början. Slå på det med <strong>Aktivera sändning</strong> på kanalens sida."
+    ]
+  },
+  "share": {
+    "title": "Dela en adress med ditt team",
+    "text": [
+      "För att göra en adress som du själv anslöt till teamets, öppna dess sida och tryck på <strong>Dela med</strong> och ditt teams namn. Delningen går bara åt ett håll. <share>Dela en kanal med ditt team</share> förklarar vad teamet får och vad som förblir privat."
+    ]
+  },
+  "page": {
+    "title": "Hantera en adress",
+    "text": [
+      "Adressens sida visar dess status och, beroende på kontot, dessa delar:"
+    ],
+    "items": [
+      "<strong>Åtgärder för inkommande post</strong>: vilka agenter som läser ny post, under <strong>Agenter som läser inkorgen</strong>.",
+      "Signaturinställningarna för den här adressen.",
+      "Agenterna som har åtkomst till den.",
+      "Var adressen används.",
+      "Reglage för att redigera eller koppla bort en brevlåda, för de personer som får använda dem."
+    ]
+  },
+  "signature": {
+    "title": "Skriv företagets signatur",
+    "text": [
+      "Organisationen har en företagssignatur som standard. Organisationens ägare och administratörer skriver den. En ändring gäller för varje adress som använder den, från nästa skickade e-post."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>.",
+      "Under <strong>Börja från en design</strong> väljer du <strong>Enkel</strong>, <strong>Logga till vänster</strong>, <strong>Med banderoll</strong> eller <strong>Kompakt</strong>. <strong>Byt design</strong> visar dem igen.",
+      "Skriv avslutningen. Använd <strong>Infoga fält</strong> för uppgifter som skiljer sig från person till person.",
+      "Lägg till en logotyp, en banderoll, länkar, en accentfärg, en avdelare eller små tryck. En bild får vara högst 500 KB.",
+      "Kontrollera förhandsvisningen, slå på eller av <strong>Använd på alla e-postadresser</strong> och tryck på <strong>Spara signatur</strong>."
+    ],
+    "after": [
+      "Under reglaget står det i Nessie på hur många adresser signaturen används."
+    ]
+  },
+  "fields": {
+    "title": "Bestäm vilka uppgifter folk fyller i",
+    "text": [
+      "Under <strong>Signaturfält</strong> på samma flik lägger du till ett fält, till exempel ett mobilnummer, med <strong>Lägg till fält</strong>. <strong>Befattning</strong> och <strong>Telefon</strong> finns redan från början. Ge fältet namnet på frågan personen ska svara på.",
+      "Nessie fyller i <code>{EMAIL}</code> med adressen som e-posten skickas från. Varje person skriver in de andra fälten under <strong>Dina inställningar</strong> › <strong>Profil</strong>. En rad vars fält är tomma utelämnas.",
+      "Just nu lämnas <code>{FULL_NAME}</code> tomt när en person signerar sitt eget e-postmeddelande i en organisation som loggar in med enkel inloggning (SSO), så lägg till ett eget fält för namnet."
+    ],
+    "after": [
+      "Om du tar bort ett fält tas allas svar på det bort också. Det går inte att ångra."
+    ]
+  },
+  "library": {
+    "title": "Ha fler än en signatur",
+    "text": [
+      "Listan <strong>E-postsignaturer</strong> överst på fliken innehåller <strong>Företagsstandard</strong>, <strong>Organisationssignaturer</strong> och <strong>Teamsignaturer</strong>. Välj <strong>Lägg till en signatur</strong> under den grupp du vill ha, ge den ett namn och spara. Om du tar bort en signatur får de som använde den företagsstandarden i stället."
+    ]
+  },
+  "mine": {
+    "title": "Välj din egen signatur",
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong> › <strong>Profil</strong> och hitta signaturavsnittet.",
+      "Under <strong>Min signatur för det här teamet</strong> väljer du en signatur. Den visas när det finns signaturer utöver företagsstandarden.",
+      "Fyll i <strong>Dina uppgifter</strong> och tryck på <strong>Spara uppgifter</strong>."
+    ],
+    "after": [
+      "När du skriver ett e-postmeddelande avgör reglaget <strong>Företagssignatur</strong> om just det e-postmeddelandet får signaturen."
+    ]
+  },
+  "address": {
+    "title": "Välj signatur för en adress",
+    "text": [
+      "På adressens sida slår du på eller av <strong>Använd företagssignaturen</strong>. <strong>Följ företagsinställningen</strong> återgår till företagets val.",
+      "Under <strong>När en agent svarar av sig själv</strong> väljer du <strong>Skriv under som en person</strong> och väljer <strong>Vems kontaktuppgifter</strong>, eller <strong>Skriv under som agenten</strong> och skriver <strong>Rad under agentens namn</strong>."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Bara organisationens ägare och administratörer kan lägga till teamadresser.",
+      "En teamadress hör till det team du hade valt när du lade till den. Den syns inte i andra team.",
+      "En senare ändring av en signatur ändrar inte e-post som redan skickats."
+    ]
+  }
+}

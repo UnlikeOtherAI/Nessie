@@ -1,0 +1,516 @@
+{
+  "tab": {
+    "label": "Části kalendáře",
+    "mine": "Moje",
+    "team": "Tým",
+    "shifts": "Směny",
+    "setup": "Nastavení"
+  },
+  "view": {
+    "label": "Zobrazený čas",
+    "day": "Den",
+    "week": "Týden",
+    "month": "Měsíc",
+    "list": "Seznam"
+  },
+  "step": {
+    "day": {
+      "back": "Předchozí den",
+      "on": "Další den"
+    },
+    "week": {
+      "back": "Předchozí týden",
+      "on": "Další týden"
+    },
+    "month": {
+      "back": "Předchozí měsíc",
+      "on": "Další měsíc"
+    },
+    "list": {
+      "back": "Předchozí čtyři týdny",
+      "on": "Další čtyři týdny"
+    }
+  },
+  "today": "Dnes",
+  "you": "Vy",
+  "someone": "Někdo",
+  "everyone": "Všichni",
+  "none": "Žádný",
+  "untitled": "Bez názvu",
+  "open": "Otevřít",
+  "cancel": "Zrušit",
+  "remove": "Odebrat",
+  "removeOne": "Odebrat {{name}}",
+  "moreActions": "Další akce",
+  "error": "Nepodařilo se to načíst.",
+  "loading": "Načítám…",
+  "between": "{{start}} – {{end}}",
+  "until": "Do {{time}}",
+  "allDay": "Celý den",
+  "break": "{{time}} přestávka",
+  "when": {
+    "allDay": "{{day}}, celý den",
+    "timed": "{{day}}, {{start}} – {{end}}"
+  },
+  "duration": {
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h",
+    "both": "{{hours}} h {{minutes}} min"
+  },
+  "kind": {
+    "label": "Co to je",
+    "event": "Událost",
+    "shift": "Směna",
+    "journey": "Cesta",
+    "block": "Vyhrazený čas",
+    "busy": "Zaneprázdněn",
+    "due": "Termín",
+    "off": "Pryč"
+  },
+  "calendar": {
+    "mine": "Váš kalendář",
+    "schedule": "Směny",
+    "mineHelp": "V tu dobu vás tým vidí jako zaneprázdněného. Zda uvidí, o co jde, záleží na volbě sdílení v části Nastavení.",
+    "notYours": "Kalendář, který nemůžete otevřít. Vidíte ho, protože jste na něm."
+  },
+  "free": {
+    "none": "Žádný volný čas",
+    "left": "{{time}} volno"
+  },
+  "newOn": "Přidat něco na {{day}}",
+  "openDay": "Otevřít {{day}}",
+  "dayWith_one": "{{day}}, {{count}} naplánovaná věc",
+  "dayWith_few": "{{day}}, {{count}} naplánované věci",
+  "dayWith_many": "{{day}}, {{count}} naplánované věci",
+  "dayWith_other": "{{day}}, {{count}} naplánovaných věcí",
+  "more_one": "Ještě {{count}}",
+  "more_few": "Ještě {{count}}",
+  "more_many": "Ještě {{count}}",
+  "more_other": "Ještě {{count}}",
+  "draft": "Koncept",
+  "draftNote": "Koncept. Nikdo o něm neví a nikomu nezabere čas, dokud se nezveřejní.",
+  "leads": "Vede",
+  "drives": "Řídí",
+  "travelTime": "{{time}} cesty",
+  "mark": {
+    "unanswered": "Čeká na vaši odpověď",
+    "open_one": "Chybí ještě {{count}} člověk.",
+    "open_few": "Chybí ještě {{count}} lidé.",
+    "open_many": "Chybí ještě {{count}} člověka.",
+    "open_other": "Chybí ještě {{count}} lidí."
+  },
+  "standing": {
+    "none": "Zatím bez odpovědi",
+    "accepted": "Zvládne to",
+    "declined": "Nezvládne to",
+    "started": "Začato",
+    "finished": "Hotovo",
+    "from": "od {{time}}",
+    "until": "do {{time}}"
+  },
+  "list": {
+    "empty": "V těchto dnech není nic naplánováno.",
+    "free": "Nic naplánováno není."
+  },
+  "ownStep": {
+    "attention": "{{account}} potřebuje vaši pozornost, než se jeho události ukážou tady.",
+    "connect": "Připojte Google nebo Outlook, ať tu uvidíte i své schůzky.",
+    "hours": "Nastavte si pracovní dobu, ať vidíte, kolik z každého dne je volno.",
+    "do": {
+      "attention": "Opravit",
+      "connect": "Připojit kalendář",
+      "hours": "Nastavit pracovní dobu"
+    }
+  },
+  "plan": {
+    "title": "K naplánování",
+    "answer": "Směny k odpovědi",
+    "nothing": "Každý úkol s blízkým termínem má svůj čas a není na co odpovídat.",
+    "late": "Po termínu",
+    "due": "Termín během příštího týdne",
+    "later": "Později",
+    "dueOn": "Termín {{day}}",
+    "wasDue": "Termín byl {{day}}",
+    "plan": "Naplánovat čas",
+    "planTicket": "Naplánovat čas pro {{title}}",
+    "all_one": "Zobrazit {{count}}",
+    "all_few": "Zobrazit {{count}}",
+    "all_many": "Zobrazit {{count}}",
+    "all_other": "Zobrazit všech {{count}}"
+  },
+  "answer": {
+    "ask": "Zvládnete tuto směnu?",
+    "accept": "Mohu",
+    "decline": "Nemohu",
+    "cannot": "Nemohu to",
+    "canAfterAll": "Přece jen mohu",
+    "take": "Převzít tuto směnu",
+    "needsPeople": "Této směně ještě chybí lidé.",
+    "start": "Začít",
+    "finish": "Dokončit",
+    "undo": "Vrátit",
+    "whyTitle": "Tuto směnu nezvládnete",
+    "whyHelp": "Ten, kdo směny plánuje, se to dozví. Zůstáváte na směně, dokud ji nezmění.",
+    "why": "Důvod, pokud ho chcete uvést",
+    "is": {
+      "accepted": "Řekli jste, že tuto směnu zvládnete.",
+      "declined": "Řekli jste, že tuto směnu nezvládnete.",
+      "started": "Zahájili jste.",
+      "finished": "Dokončili jste."
+    }
+  },
+  "connected": {
+    "owner": "Váš připojený kalendář",
+    "note": "Měňte ho v Google nebo v Outlooku, kde je uložený.",
+    "offNote": "V tu dobu jste označeni jako pryč."
+  },
+  "rows": {
+    "label": "Řádky podle",
+    "by": {
+      "person": "Osoba",
+      "crew": "Parta",
+      "project": "Projekt",
+      "place": "Místo",
+      "bookable": "Vozidlo nebo místnost"
+    },
+    "none": {
+      "person": "Zatím nikdo",
+      "crew": "Bez party",
+      "project": "Bez projektu",
+      "place": "Bez místa",
+      "bookable": "Nic není rezervováno"
+    },
+    "open": "Potřebuje lidi",
+    "allTaken": "Všechno je zajištěno",
+    "openCount_one": "{{count}} směna",
+    "openCount_few": "{{count}} směny",
+    "openCount_many": "{{count}} směny",
+    "openCount_other": "{{count}} směn",
+    "hours": "{{planned}} z {{hours}}",
+    "add": "Přidat směnu na {{day}}",
+    "shifts_one": "{{count}} směna",
+    "shifts_few": "{{count}} směny",
+    "shifts_many": "{{count}} směny",
+    "shifts_other": "{{count}} směn",
+    "nothing": "Nic není naplánováno"
+  },
+  "shifts": {
+    "none": "V těchto dnech nejsou žádné směny",
+    "noneHelp": "Řekněte, kdo kde a kdy pracuje. Lidé vidí své směny ve svém kalendáři a mohou na ně odpovědět.",
+    "noneYet": "Směny se tu ukážou, jakmile je někdo naplánuje.",
+    "noneOnDay": "V tento den nejsou žádné směny."
+  },
+  "publish": {
+    "waiting_one": "{{count}} koncept, o kterém nikdo neví.",
+    "waiting_few": "{{count}} koncepty, o kterých nikdo neví.",
+    "waiting_many": "{{count}} konceptu, o kterých nikdo neví.",
+    "waiting_other": "{{count}} konceptů, o kterých nikdo neví.",
+    "publish_one": "Zveřejnit",
+    "publish_few": "Zveřejnit {{count}}",
+    "publish_many": "Zveřejnit {{count}}",
+    "publish_other": "Zveřejnit {{count}}",
+    "done_one": "Zveřejněna {{count}} směna",
+    "done_few": "Zveřejněny {{count}} směny",
+    "done_many": "Zveřejněno {{count}} směny",
+    "done_other": "Zveřejněno {{count}} směn",
+    "told_one": "Byl informován {{count}} člověk.",
+    "told_few": "Byli informováni {{count}} lidé.",
+    "told_many": "Byli informováni {{count}} lidé.",
+    "told_other": "Bylo informováno {{count}} lidí."
+  },
+  "copy": {
+    "open": "Kopírovat tento týden",
+    "title": "Kopírovat {{week}}",
+    "about": "Stejné směny, lidé a cesty ve stejných časech. Kopie jsou koncepty, dokud je nezveřejníte.",
+    "onto": "Týdny, do kterých kopírovat",
+    "copy_one": "Kopírovat do {{count}} týdne",
+    "copy_few": "Kopírovat do {{count}} týdnů",
+    "copy_many": "Kopírovat do {{count}} týdne",
+    "copy_other": "Kopírovat do {{count}} týdnů",
+    "done_one": "Zkopírována {{count}} směna",
+    "done_few": "Zkopírovány {{count}} směny",
+    "done_many": "Zkopírováno {{count}} směny",
+    "done_other": "Zkopírováno {{count}} směn",
+    "asDrafts": "Jsou to koncepty. Zatím o nich nikdo neví."
+  },
+  "check": {
+    "label": "Stojí za pozornost",
+    "count_one": "{{count}} věc ke kontrole",
+    "count_few": "{{count}} věci ke kontrole",
+    "count_many": "{{count}} věci ke kontrole",
+    "count_other": "{{count}} věcí ke kontrole",
+    "other": "„{{title}}“ v {{time}}",
+    "something": "Něco, co zabírá čas",
+    "somethingElse": "něco jiného",
+    "double_booked": "{{name}}: má zároveň {{other}}.",
+    "away": "{{name}}: v tu dobu pryč.",
+    "busy": "{{name}}: ve svém kalendáři zaneprázdněn.",
+    "outside_hours": "{{name}}: mimo pracovní dobu.",
+    "short_one": "Chybí ještě {{count}} člověk.",
+    "short_few": "Chybí ještě {{count}} lidé.",
+    "short_many": "Chybí ještě {{count}} člověka.",
+    "short_other": "Chybí ještě {{count}} lidí.",
+    "declined": "{{name}}: účast odmítnuta.",
+    "no_journey": "{{name}}: mezi {{other}} a touto směnou není naplánovaná cesta.",
+    "late_journey": "{{name}}: na cestu z {{other}} sem chybí {{time}}.",
+    "rest": "{{name}}: od {{other}} má jen {{time}} odpočinku.",
+    "bookable_taken": "{{thing}}: také rezervováno pro {{other}}.",
+    "seats_one": "O {{count}} místo málo.",
+    "seats_few": "O {{count}} místa málo.",
+    "seats_many": "O {{count}} místa málo.",
+    "seats_other": "O {{count}} míst málo."
+  },
+  "new": {
+    "any": "Nové",
+    "event": "Nová událost",
+    "shift": "Nová směna",
+    "journey": "Nová cesta",
+    "block": "Vyhradit čas"
+  },
+  "edit": {
+    "event": "Změnit událost",
+    "shift": "Změnit směnu",
+    "journey": "Změnit cestu",
+    "block": "Změnit vyhrazený čas",
+    "edit": "Změnit",
+    "duplicate": "Duplikovat",
+    "remove": "Odebrat",
+    "removeAsk": "Odebrat „{{title}}“?",
+    "removeQuiet": "Zmizí z kalendáře. Nikdo o tom nedostane zprávu.",
+    "removeTold": "Zmizí z kalendáře a lidé na něm se o tom dozvědí."
+  },
+  "example": {
+    "event": "Školení o bezpečnosti",
+    "shift": "Montáž kuchyně",
+    "journey": "Jízda do skladu",
+    "block": "Připravit nabídku"
+  },
+  "field": {
+    "title": "Název",
+    "when": "Kdy",
+    "start": "Začátek",
+    "startTime": "Čas začátku",
+    "end": "Konec",
+    "endTime": "Čas konce",
+    "from": "Od",
+    "to": "Do",
+    "place": "Místo",
+    "distance": "Vzdálenost v km",
+    "people": "Lidé",
+    "who": "Kdo",
+    "addPerson": "Přidat člověka",
+    "everyone": "Všichni v týmu",
+    "crew": "Parta",
+    "lead": "Kdo vede",
+    "driver": "Kdo řídí",
+    "headcount": "Potřebný počet lidí",
+    "headcountHelp": "Nechte prázdné, pokud stačí lidé, které jste uvedli.",
+    "break": "Přestávka v minutách",
+    "away": "Tito lidé jsou pryč",
+    "notes": "Poznámky",
+    "project": "Projekt",
+    "ticket": "Úkol",
+    "customer": "Zákazník",
+    "bookables": "Vozidla, místnosti a vybavení",
+    "calendar": "Kalendář",
+    "shift": "Směna"
+  },
+  "place": {
+    "elsewhere": "Jinde",
+    "write": "Adresa, místnost nebo odkaz",
+    "keep": "Uložit toto místo na příště",
+    "address": "Adresa",
+    "directions": "Jak se tam dostat",
+    "notesHelp": "Kód od brány, koho se ptát, kde zaparkovat. Každý na směně tady to vidí."
+  },
+  "ticket": {
+    "none": "Úkol s tímto názvem neexistuje.",
+    "find": "Najít úkol",
+    "done": "Hotovo"
+  },
+  "customer": {
+    "one": "Zákazník",
+    "gone": "Zákazník, který tu už není",
+    "find": "Najít zákazníka",
+    "none": "Zákazník s tímto názvem neexistuje."
+  },
+  "bookable": {
+    "add": "Přidat vozidlo, místnost nebo vybavení",
+    "what": "Co to je",
+    "details": "Podrobnosti",
+    "kind": {
+      "vehicle": "Vozidla",
+      "equipment": "Vybavení",
+      "room": "Místnosti"
+    },
+    "one": {
+      "vehicle": "Vozidlo",
+      "equipment": "Vybavení",
+      "room": "Místnost"
+    },
+    "detail": {
+      "vehicle": "SPZ",
+      "equipment": "Sériové číslo",
+      "room": "Kde je"
+    },
+    "seats": {
+      "vehicle": "Sedadla",
+      "room": "Počet osob"
+    },
+    "notesHelp": "Kde jsou klíče, co zkontrolovat před použitím."
+  },
+  "travel": {
+    "there": "Cesta tam",
+    "back": "Cesta zpátky",
+    "minutes": "Minuty",
+    "from": "Vyjíždí z",
+    "to": "Vrací se do",
+    "nobody": "Nerozhodnuto",
+    "way": "{{from}} do {{to}}",
+    "km": "{{km}} km",
+    "drives": "{{name}} řídí"
+  },
+  "repeat": {
+    "label": "Opakuje se",
+    "every": {
+      "never": "Nikdy",
+      "day": "Každý den",
+      "week": "Každý týden",
+      "month": "Každý měsíc",
+      "rota": "Dny práce, dny volna"
+    },
+    "interval": {
+      "day": "Každý kolikátý den",
+      "week": "Každý kolikátý týden",
+      "month": "Každý kolikátý měsíc"
+    },
+    "on": "Dny práce",
+    "off": "Dny volna",
+    "until": "Poslední den",
+    "days": "V těchto dnech",
+    "position": "{{position}}. z {{count}}, poslední je {{day}}",
+    "previous": "Předchozí",
+    "next": "Další"
+  },
+  "extra": {
+    "label": "Přidat k tomu",
+    "links": "Projekt, úkol nebo zákazník",
+    "bookables": "Vozidla, místnosti a vybavení",
+    "travel": "Cesta",
+    "repeat": "Opakovat",
+    "notes": "Poznámky"
+  },
+  "scope": {
+    "ask": "Opakuje se. Co se má změnit?",
+    "askRemove": "Opakuje se. Co se má odebrat?",
+    "one": "Jen tuto",
+    "following": "Tuto a další",
+    "all": "Všechny"
+  },
+  "save": {
+    "draft": "Uložit jako koncept",
+    "publish": "Zveřejnit",
+    "save": "Uložit",
+    "add": "Přidat"
+  },
+  "saved": {
+    "added": "Přidáno do kalendáře"
+  },
+  "problem": {
+    "title": "Zadejte název.",
+    "time": "Musí končit až po začátku.",
+    "repeat": "Zkontrolujte opakování: poslední den musí být po prvním, nejvýše rok od něj, a musí být aspoň jeden den.",
+    "travel": "Zkontrolujte cestu: každá cesta potřebuje minuty.",
+    "other": "Něco ve formuláři nejde uložit. Zkontrolujte čísla.",
+    "failed": "Nepodařilo se uložit. Zkuste to znovu."
+  },
+  "history": {
+    "label": "Historie",
+    "created": "Přidáno: {{name}}, {{when}}",
+    "changed": "Naposledy změněno: {{name}}, {{when}}",
+    "published": "Zveřejněno {{when}}"
+  },
+  "planned": {
+    "title": "Naplánováno",
+    "when": "Které",
+    "ahead": "Nadcházející",
+    "past": "Minulé",
+    "none": {
+      "ahead": "Nic není naplánováno.",
+      "past": "Nic před dneškem."
+    },
+    "more": "Zobrazit více"
+  },
+  "setup": {
+    "label": "Co nastavit",
+    "own": "Váš kalendář",
+    "calendars": "Kalendáře",
+    "crews": "Party",
+    "places": "Místa",
+    "bookables": "Vozidla a místnosti"
+  },
+  "planners": {
+    "title": "Kdo je může měnit",
+    "help": "Tým vidí týmový kalendář. Změny můžete omezit na pár lidí, například na toho, kdo plánuje směny.",
+    "who": "Kdo může měnit {{name}}",
+    "all": "Všichni",
+    "only": "Jen tito lidé"
+  },
+  "crew": {
+    "members": "Lidé",
+    "membersHelp": "Směna přidělená této partě má tyto lidi. Když je tu změníte, změní se i její nadcházející směny.",
+    "place": "Vyjíždí z",
+    "bookables": "Obvykle bere",
+    "colour": "Barva",
+    "colourHelp": "Její směny se kreslí touto barvou.",
+    "notesHelp": "K čemu parta slouží, nebo co by měl plánovač vědět."
+  },
+  "resource": {
+    "name": "Název",
+    "rename": "Přejmenovat",
+    "open": "Otevřít {{name}}",
+    "gone": "Už tu není",
+    "goneHelp": "Někdo ho odebral. Směny, na kterých byl, si ponechají svůj čas a lidi.",
+    "removeAsk": "Odebrat {{name}}?",
+    "one": {
+      "crews": "Parta",
+      "places": "Místo",
+      "bookables": "Vozidlo nebo místnost"
+    },
+    "new": {
+      "crews": "Nová parta",
+      "places": "Nové místo",
+      "bookables": "Nové vozidlo nebo místnost"
+    },
+    "add": {
+      "crews": "Přidat partu",
+      "places": "Přidat místo",
+      "bookables": "Přidat"
+    },
+    "remove": {
+      "crews": "Odebrat partu",
+      "places": "Odebrat místo",
+      "bookables": "Odebrat"
+    },
+    "removeHelp": {
+      "crews": "Jeho směny zůstanou s lidmi, kteří na nich už jsou.",
+      "places": "Jeho směny zůstanou s napsaným názvem a adresou.",
+      "bookables": "Jeho směny zůstanou, ale už ho nebudou brát."
+    },
+    "none": {
+      "crews": "Zatím žádné party",
+      "places": "Zatím žádná místa",
+      "bookables": "Zatím žádná vozidla ani místnosti"
+    },
+    "noneHelp": {
+      "crews": "Parta jsou lidé, kteří pracují spolu. Když partu přidáte na směnu, jsou na ní všichni její členové.",
+      "places": "Ukládejte stavby, budovy zákazníků a sklady, kam se vracíte, s adresou a s tím, jak se dovnitř dostat.",
+      "bookables": "Ukládejte věci, které může mít v jednu chvíli jen jedna směna: dodávky, nářadí, zasedačky. Nessie upozorní, když je chtějí dvě."
+    },
+    "example": {
+      "crews": "Montéři sever",
+      "places": "Stavba Přístavní ulice",
+      "bookables": "Bílá dodávka"
+    }
+  }
+}

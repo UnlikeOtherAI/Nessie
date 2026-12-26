@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Il-Finanzi huwa fejn tim iżomm il-kotba tiegħu: kontijiet, riċevuti, dikjarazzjonijiet tal-bank, fatturi tal-fornituri, fatturi u pagi. Kull tim għandu r-records tiegħu, u ebda ħaġa ma tinqasam bejn it-timijiet.",
+      "Il-Finanzi jirreġistra l-flus. Irreġistrar ta’ tranżazzjoni jew ta’ ħlas ma jiċċaqlaq l-ebda flus fil-bank tiegħek."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "text": [
+      "Agħżel it-tim tiegħek, imbagħad iftaħ <strong>Finanzi</strong> fin-navigazzjoni ewlenija. Tara biss l-entrati tal-menu li għandek aċċess għalihom."
+    ],
+    "items": [
+      "<strong>Finanzi</strong> (il-ħarsa ġenerali) u <strong>Il-pagi u l-ispejjeż tiegħi</strong>.",
+      "<strong>Flus li jidħlu u joħorġu</strong>: <strong>Riċevuti</strong>, <strong>Tranżazzjonijiet</strong>, <strong>Kontijiet</strong>, <strong>Fornituri u fatturi</strong> u <strong>Konċiljazzjoni bankarja</strong>.",
+      "<strong>Bejgħ</strong>: <strong>Fatturi</strong>, <strong>Noti ta’ kreditu</strong>, <strong>Pagamenti mirċevuti</strong> u <strong>Clients</strong>.",
+      "<strong>Nies u pagi</strong> u <strong>Jibbukkja</strong>: pagi, tmiem tax-xahar, konformità, rapporti u l-ktieb ġenerali.",
+      "<strong>Impostazzjonijiet tal-finanzi</strong>: wkoll taħt <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Aċċetta t-termini tal-Finanzi",
+    "text": [
+      "Kull persuna taċċetta t-termini darba qabel tuża l-Finanzi, inklużi <strong>Il-pagi u l-ispejjeż tiegħi</strong>, <strong>Impostazzjonijiet tal-finanzi</strong> u l-għodod tal-Finanzi li aġent juża għalik."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong>. Tinfetaħ it-tieqa <strong>Termini tal-Finanzi u Ċaħda Legali għal Aġent CFO</strong>.",
+      "Aqra t-termini u mur sal-aħħar. L-erba’ dikjarazzjonijiet taħthom isiru disponibbli.",
+      "Immarka l-erba’ dikjarazzjonijiet kollha. <strong>Aċċetta u kompli</strong> isir disponibbli.",
+      "Agħżel <strong>Aċċetta u kompli</strong>. Il-Finanzi jinfetħu. Jekk tagħżel <strong>Ċaħad u ħalli</strong>, terġa’ lura għall-Kanali."
+    ],
+    "after": [
+      "L-erba’ dikjarazzjonijiet jgħidu li Nessie hija għodda ta’ software u AI u mhix kumpanija awtorizzata, konsulent tat-taxxa, awditur jew kumpanija tal-kontabilità; li int u n-negozju tiegħek iiċċekkjaw il-figuri u tkunu responsabbli għall-filing u għall-ħlas; li l-AI, il-kalkoli u d-dejta ta’ partijiet terzi jistgħu jkunu żbaljati, għalhekk persuna kompetenti trid tirrevedihom; u li taċċetta l-limitu tar-responsabbiltà fil-Klawżola 1.",
+      "It-testi bl-Ingliż u bl-Ċek huma dawk awtoritattivi. Meta tiġi ppubblikata verżjoni ġdida tat-termini, titlob terġa’ taċċetta."
+    ]
+  },
+  "access": {
+    "title": "Agħżel min jista’ juża l-kotba",
+    "text": [
+      "Li tkun sid jew amministratur tat-tim ma tiftaħx waħedha r-records tal-Finanzi. Aċċess għall-ktieb tal-flus u għall-pagi jingħata separatament."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Aċċess</strong>.",
+      "Agħżel persuna taħt <strong>Membru tat-tim</strong>.",
+      "Taħt <strong>Rwol tal-ktieb tal-flus</strong>, agħżel <strong>Qarrej tal-ktieb tal-flus</strong> jew <strong>Kontabbli</strong>. Agħżel <strong>L-ebda rwol assenjat</strong> biex tneħħi r-rwol.",
+      "Agħżel <strong>Issejvja r-rwol</strong>."
+    ],
+    "after": [
+      "<strong>Qarrej tal-ktieb tal-flus</strong> jista’ jara l-ktieb tal-flus. <strong>Kontabbli</strong> jista’ wkoll jirreġistra tranżazzjonijiet, jeditja riċevuti u jagħmel il-konċiljazzjoni tad-dħul tal-bank. L-ivvojdar ta’ riċevuta u l-iskonnessjoni ta’ bank jeħtieġu permess separat li r-rwol ta’ Kontabbli ma fihx; amministratur tal-pjattaforma jżidu f’Regoli ta’ aċċess.",
+      "Il-forma tar-rwol tidher biss lil sid jew amministratur tat-tim li amministratur tal-pjattaforma approva biex jgħaddi dawn il-permessi. Ma tistax tassenja rwol tal-ktieb tal-flus lilek innifsek, u l-gwests ma jidhrux fil-lista.",
+      "<strong>Rwoli tal-pagi</strong> jinsabu fl-istess skrin: <strong>Maniġer tal-pagi</strong>, <strong>Approvatur tal-pagi</strong>, <strong>Setup tal-pagi</strong> u <strong>Kontabbli (qari biss)</strong>. L-uniku sid jew amministratur attiv tat-tim jista’ jagħżel <strong>Int stess</strong> għar-rwoli ta’ maniġer, approvatur u setup. Ara <financePayroll>Pagi</financePayroll>.",
+      "Amministratur tal-pjattaforma jimmaniġġja l-permessi għall-fatturi, noti ta’ kreditu, abbozzi, emittenti u saldi f’Regoli ta’ aċċess. Irreġistrar ta’ ħlas u applikazzjoni tiegħu għal fattura jeħtieġu permessi fuq is-saldi."
+    ]
+  },
+  "overview": {
+    "title": "Aqra l-ħarsa ġenerali tal-Finanzi",
+    "text": [
+      "<strong>Finanzi</strong> › <strong>Finanzi</strong> juri dak li qed jistenna u dak li għandek. Għandu buttuni biex <strong>Żid riċevuta</strong> u, jekk tista’ toħloq fatturi, <strong>Fattura ġdida</strong>."
+    ],
+    "items": [
+      "<strong>X’hemm x’tagħmel</strong> telenka <strong>Riċevuti li jistennew dħul</strong> u <strong>Linji tal-bank mhux abbinati</strong>, kull wieħed bl-għadd tiegħu. Meta ma jkun hemm xejn li qed jistenna, jgħid li r-riċevuti u l-linji tal-bank huma aġġornati.",
+      "<strong>Bilanċi tal-flus</strong> juri l-bilanċi sad-data stampata fuqhom, b’buttuna <strong>Rapporti</strong>.",
+      "Jekk tara l-fatturi, il-ħarsa ġenerali tgħaqqad ukoll il-bilanċi tal-fatturi u l-<strong>Skeda kuntrattwali</strong>. Ara <financeInvoicing>Fatturazzjoni</financeInvoicing>."
+    ],
+    "after": [
+      "Tim ġdid jara minflok l-ewwel passi: <strong>Żid il-kont li minnu tħallas</strong>, <strong>Irreġistra l-ewwel riċevuta tiegħek jew importa dikjarazzjoni tal-bank</strong>, u <strong>Issettja l-fatturazzjoni meta tkun lest li tiffattura klijent</strong>.",
+      "Mingħajr aċċess għall-kotba tista’ xorta tressaq riċevuti u tara l-pagi tiegħek taħt <strong>Il-pagi u l-ispejjeż tiegħi</strong>. Il-Finanzi qed jiġu ppruvati wkoll ma’ għadd limitat ta’ timijiet, u fejn mhux miftuħ għal tiegħek, il-ħarsa ġenerali jgħid hekk."
+    ]
+  },
+  "entities": {
+    "title": "Issettja l-entitajiet tan-negozju tiegħek",
+    "text": [
+      "Entità tan-negozju hija kumpanija, negozjant waħdieni, sħubija jew sett privat ta’ kotba. Żid waħda għal kull negozju li għalih it-tim tiegħek iżomm records."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Entitajiet tan-negozju</strong>.",
+      "Agħżel <strong>Żid entità tan-negozju</strong>. Il-formola tinfetaħ.",
+      "Daħħal <strong>Isem tal-entità</strong>, <strong>Pajjiż</strong> (pajjiż tal-UE jew ir-Renju Unit), <strong>Tip ta’ entità</strong> u <strong>Munita</strong>. Il-munita timtela mill-pajjiż.",
+      "Żid id-dettalji tar-reġistrazzjoni u tat-taxxa li japplikaw. Immarka <strong>Agħmel din l-entità predefinita</strong> jekk dan huwa n-negozju prinċipali.",
+      "Agħżel <strong>Issejvja l-entità</strong>. In-negozju jidher fil-lista."
+    ],
+    "after": [
+      "Fil-lista tista’ tiftaħ <strong>Impostazzjonijiet tal-fatturi</strong>, tiftaħ il-kalendarju tal-konformità tan-negozju, tagħżel <strong>Agħmel predefinit</strong> jew <strong>Arkivja</strong>. M’hemmx mod li teditja negozju ssejvjat f’din il-paġna. L-ewwel negozju li tiżid jieħu r-records li nżammu qabel.",
+      "<strong>Kontijiet</strong>, <strong>Tranżazzjonijiet</strong>, <strong>Riċevuti</strong>, il-fornituri u l-konċiljazzjoni tal-bank juru l-kotba tan-negozju predefinit. Jekk tagħżel negozju ieħor fil-ħarsa ġenerali, jinbidel l-issettjar tal-fatturi u l-ħarsiet tal-fatturi u tal-konformità, mhux il-ktieb tal-flus. <strong>Agħmel predefinit</strong> ibiddel liema ktieb tal-flus jara t-tim kollu."
+    ]
+  },
+  "phone": {
+    "title": "Uża l-Finanzi fuq it-telefon tiegħek",
+    "text": [
+      "Fuq it-telefon tiegħek, iftaħ il-Finanzi mill-bar tat-tabs jew minn Clients."
+    ],
+    "items": [
+      "Iftaħ <strong>Filtri</strong> ħdejn it-titlu ta’ lista biex tfittex jew tnaqqas ir-riżultati. In-numru fuq l-ikona juri kemm filtri huma attivi.",
+      "Meta żżid riċevuta fuq iPhone jew telefon Android, <strong>Ħu ritratt tar-riċevuta</strong> juża l-kamera.",
+      "In-negozji tiegħek jinsabu taħt <strong>Entitajiet tan-negozju</strong> fuq il-ħarsa ġenerali."
+    ]
+  },
+  "assistant": {
+    "title": "Ikseb għajnuna f’paġna tal-Finanzi",
+    "text": [
+      "Kull paġna tal-Finanzi għandha pannell <strong>Għajnuna</strong> li jispjega l-paġna. Tista’ turih jew taħbih. Fejn is-chat tal-assistent ikun imdawwal, jista’ jispjega l-passi u jgħinek issib paġna. Ma jistax jaqra l-ismijiet, l-ammonti jew il-fajls li jidhru fuq l-iskrin tiegħek."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Ktieb tal-flus",
+        "meaning": "Il-kontijiet tat-tim tiegħek u l-flus irreġistrati li jidħlu u joħorġu minnhom."
+      },
+      {
+        "term": "Entità tan-negozju",
+        "meaning": "Negozju wieħed li l-kotba tiegħu jinżammu mit-tim tiegħek."
+      },
+      {
+        "term": "Negozju predefinit",
+        "meaning": "In-negozju li l-ktieb tal-flus tiegħu jara t-tim."
+      },
+      {
+        "term": "Ikkonċilja",
+        "meaning": "Iċċekkja li d-dikjarazzjoni tal-bank u r-records tiegħek jaqblu."
+      },
+      {
+        "term": "Ippostjat",
+        "meaning": "Irreġistrat fil-kotba. Rekord ippostjat jiġi kkoreġut b’dħul oppost, mhux imħassar."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Il-gwidi tal-Finanzi",
+    "items": [
+      "<financeCash>Ktieb tal-flus</financeCash>: kontijiet, tranżazzjonijiet u riċevuti.",
+      "<financeBank>Bank u konċiljazzjoni</financeBank>: konnessjonijiet tal-bank u dikjarazzjonijiet.",
+      "<financeSuppliers>Fornituri u fatturi</financeSuppliers>: x’inti tiddejn.",
+      "<financeInvoicing>Fatturazzjoni</financeInvoicing>: fatturi, noti ta’ kreditu u pagamenti mirċevuti.",
+      "<financeLedger>Ktieb ġenerali u rapporti</financeLedger>: ġurnali, dikjarazzjonijiet u tmiem tax-xahar.",
+      "<financePayroll>Pagi</financePayroll>: nies, ċikli tal-pagi u slips tal-pagi.",
+      "<financeCompliance>Konformità</financeCompliance>: skadenzi u reġistri.",
+      "<financeAgents>Xero, aġenti u approvazzjonijiet</financeAgents>: tirrevedi dak li l-aġenti u l-programmi konnessi jitolbu li jagħmlu."
+    ]
+  }
+}

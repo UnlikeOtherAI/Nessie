@@ -173,5 +173,30 @@
     "after": [
       "Bare personer med tillatelse til å slette dashbordet ser denne handlingen. Når du sletter det, fjernes dashbordet, den delte samtalen og de planlagte oppdateringene permanent."
     ]
+  },
+  "dataSources": {
+    "title": "Hvor dataene på dashbordet kommer fra",
+    "text": [
+      "En widget henter data fra en kilde. Et dashbord kan bruke tre typer data."
+    ],
+    "items": [
+      "Prosjektets egne oppgaver. Be Dashboard Designer; ingen tilkobling eller token er nødvendig.",
+      "En koblet tjeneste, lest over HTTPS. Den kan oppdateres etter en plan.",
+      "En fil du legger ved i samtalen. Det er en statisk import: den viser filen slik den var, og oppdateres ikke."
+    ],
+    "after": [
+      "Hvis du legger til en widget selv og det ikke er noe å velge mellom, sier panelet <strong>Ingen datakilder er koblet til ennå</strong>. Be Dashboard Designer om å opprette en kilde, eller velg <strong>Åpne Apps og tilkoblinger</strong> for å <connections>koble til en app</connections> først.",
+      "Når et dashbord er åpent ved siden av en samtale, lister <strong>Kildenotater</strong> under det hver kilde du kan se, og merker den <strong>HTTPS-kilde</strong> eller <strong>statisk import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Gi et dashbord nytt navn",
+    "steps": [
+      "Åpne dashbordet og velg navnet øverst.",
+      "Skriv det nye navnet og trykk på Enter. Esc beholder det gamle navnet. I apper for telefon og nettbrett velger du <strong>Gi dashbordet nytt navn</strong> i menyen øverst til høyre."
+    ],
+    "after": [
+      "Å gi nytt navn er for den som opprettet dashbordet, og for eiere og administratorer i organisasjonen. Dashbord i et arkivert prosjekt kan ikke få nytt navn."
+    ]
   }
 }

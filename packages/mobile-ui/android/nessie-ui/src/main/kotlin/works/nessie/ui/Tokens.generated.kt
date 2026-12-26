@@ -61,6 +61,7 @@ object NessieSize {
     val badge: Dp = 18.dp
     val pictureTile: Dp = 112.dp
     val dot: Dp = 8.dp
+    val dayNamed: Dp = 96.dp
     val borderWidth: Dp = 1.dp
     val focusRing: Dp = 3.dp
     val fab: Dp = 56.dp

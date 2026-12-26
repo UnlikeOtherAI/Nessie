@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Empleadores y departamentos",
+  "finance": {
+    "title": "Finanzas tiene sus propias guías",
     "text": [
-      "En Administración › Finanzas, abra <strong>Empleadores y departamentos</strong>. Elija el país antes de introducir los datos legales y el día de pago. Añada departamentos con sus códigos de coste. En <strong>Nóminas</strong>, indique desde cuándo se aplican los cambios y si debe aprobar una segunda persona. Cada nómina conserva su regla de aprobación.",
-      "En Administración › Finanzas › Acceso, seleccione un miembro del equipo y marque sus roles de nóminas. Puede guardar la asignación un administrador del equipo autorizado para delegarlos o un administrador de la plataforma. Para la aprobación, elija departamentos concretos o todos. Para retirar un rol, desmárquelo y guarde el cambio.",
-      "Un <strong>Responsable de nóminas</strong> prepara la nómina. Un <strong>Aprobación de nóminas</strong> revisa los departamentos a los que se le ha asignado. Asigne ambos roles cuando haga falta y conceda permisos aparte para tareas como exportar la nómina. Si es la única persona que administra el equipo, seleccione <strong>Tú</strong> en Administración › Finanzas › Acceso › Roles de nóminas. Elija <strong>Responsable de nóminas</strong> para preparar una nómina y <strong>Configuración de nóminas</strong> para configurar los empleadores y las preferencias de aprobación. Para aprobar la nómina personalmente, seleccione también <strong>Aprobación de nóminas</strong> y pulse <strong>Guardar rol</strong>. Antes de iniciarla, abra Configuración de Finanzas › Nóminas › Aprobación y desactive <strong>Debe aprobar una segunda persona</strong>. Ver la sección Finanzas no da acceso a los salarios."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Registre horas y ausencias",
-    "text": [
-      "En <strong>Finanzas › Nómina › Horas y ausencias</strong>, seleccione un periodo de pago y una persona. Registre sus horas o permisos para cada día. Revise y apruebe los registros antes de usarlos en nómina.",
-      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>.",
-      "Elige <strong>Importar horas</strong> y pega las filas o sube un archivo. Asigna el número de nómina, la fecha y las horas. Nombra las columnas de horas adicionales con sus tarifas acordadas. Revisa las filas e importa. En el historial de la nómina puedes descargar el original y deshacer una importación sin cambios. Para indicar una tarifa, abre el contrato y elige <strong>Tarifas por hora y jornada</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importe personal o importes",
-    "text": [
-      "En <strong>Personal en nómina</strong>, elija <strong>Importar personal</strong>. Para los importes de su proveedor de nómina, abra un proceso de nómina en borrador y elija <strong>Importar importes</strong>. Empareje las columnas, revise las filas y aplique la importación.",
-      "Abra <strong>Personal en nómina › Importar personal › Importaciones anteriores</strong> para encontrar el archivo original o deshacer una importación de personal cuyos registros sigan sin usarse. Tras importar, abra a la persona importada para vincularla con un miembro del equipo seleccionado. Para cambiar el vínculo más adelante, abra su <strong>Retribución y contrato</strong> y elija <strong>Cambiar miembro del equipo</strong>.",
-      "Cuando revise una fila de importación que crea una persona nueva, puede seleccionar a un miembro del equipo actual para vincular su inicio de sesión."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Encuentre sus nóminas",
-    "text": [
-      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas.",
-      "El personal de nóminas autorizado puede abrir las nóminas emitidas del proceso de pago finalizado y confirmar su identidad cuando se le solicite."
-    ]
-  },
-  "financePayroll": {
-    "title": "Procesar la nómina",
-    "steps": [
-      "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia. Cuando agregue a alguien a la nómina, escriba su nombre tal como debe aparecer en los recibos de nómina. Vincular su inicio de sesión es opcional. Puede corregir el nombre más tarde e indicar un motivo. Los recibos de nómina emitidos conservan el nombre con el que se emitieron.",
-      "En Nómina, elija <strong>Iniciar un proceso</strong> y seleccione al empleador. Revise las fechas semanales o mensuales sugeridas y ajuste el período y el <strong>Día de pago</strong> real si es necesario. Para la nómina del Reino Unido, compruebe el campo separado <strong>Fecha de pago a efectos fiscales en el Reino Unido</strong> que se utiliza para PAYE. Ajuste la fecha para PAYE si es necesario.",
-      "Abra el detalle de cada persona para revisar los devengos, las deducciones y las cotizaciones empresariales. Al introducir cifras a mano, registre la procedencia. Para usar un concepto habitual configurado, elija <strong>Añadir un concepto de pago habitual</strong>, seleccione el concepto e introduzca su importe.",
-      "Abra <strong>Qué ha cambiado</strong> para comparar el salario neto con el del proceso anterior finalizado para el mismo empleador y la misma divisa. Abra <strong>Totales</strong> para ver los subtotales por departamento. La revisión incluye solo las personas y los totales a los que puede acceder.",
-      "Antes de aprobar, incluya a todas las personas con derecho al proceso o registre un motivo por cada exclusión. Cuando deje a alguien fuera de un proceso, indique si no se le debe ningún pago por el período o si se le pagará más adelante, y agregue una nota.",
-      "Siga la regla de aprobación del proceso de nómina. Finalice el proceso para emitir las nóminas. Para corregir un proceso finalizado, ábralo y cree una corrección por la diferencia."
-    ],
-    "after": [
-      "Abra <strong>Requiere atención</strong> en la página Nómina para ver los procesos de pago que puede aprobar o finalizar. Cuando un proceso requiera un segundo aprobador, pida a otra persona con el rol de aprobación de nóminas que lo revise.",
-      "Para un pago aplazado, abra desde <strong>Requiere atención</strong> el seguimiento del periodo original. Revise las nóminas ya emitidas para fechas que se solapen y sus correcciones. Elija <strong>Introducir el salario pendiente</strong> o <strong>Confirmar que las nóminas cubren todo el salario</strong> y anote el motivo. Finalice el seguimiento para quitar el recordatorio.",
-      "Para corregir condiciones anteriores, abra el <strong>Retribución y contrato</strong> de la persona y elija <strong>Corregir un error</strong>. Seleccione la versión, introduzca los datos correctos e indique un motivo. Revise los procesos de pago bloqueados que se listan allí. Para un proceso finalizado, elija <strong>Preparar corrección</strong> para abrir un borrador por la diferencia.",
-      "Tras pagar fuera de Nessie, abre <strong>Pagos</strong> en la nómina finalizada y elige <strong>Marcar como pagado</strong>. Desmarca a quienes aún no hayas pagado. Indica la fecha y un nombre para la cuenta que usaste. Añade la referencia si la tienes y guarda el registro. Si necesitas deshacerlo, indica el motivo. El registro original queda en el historial de pagos. La fecha de pago se rige por la zona horaria de los informes del libro financiero. Hasta que se configure, se usa UTC.",
-      "Para los 27 países de la UE y el Reino Unido, exporta los documentos de trabajo para tu contable. Si la exportación incluye tu propio sueldo, confirma tu identidad. Utilice su proveedor habitual de nóminas o su procedimiento de presentación habitual para enviar las declaraciones."
-    ]
-  },
-  "teamFinance": {
-    "title": "Trabajar con las finanzas del equipo",
-    "text": [
-      "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar. En el teléfono, abra Finanzas desde la barra de pestañas o desde Clientes. Para cambiar de empresa, seleccione Resumen.",
-      "Abre Acceso en los ajustes de Finanzas. Un administrador autorizado del equipo puede asignar a un miembro el rol de lector del libro de caja o de contable.",
-      "Abra los filtros junto al título de la lista para buscar o acotar los resultados. El número del icono indica cuántos filtros están activos.",
-      "Toca o haz clic en el campo de fecha para abrir el calendario. Selecciona un día para una fecha concreta o un mes si el campo pide un mes.",
-      "Durante la configuración, selecciona <strong>Ver un ejemplo</strong> para explorar registros ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros.",
-      "Si un programa conectado solicita cambiar la titularidad de los libros de Xero, abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong>. Selecciona la conexión del equipo, comprueba la organización de Xero y confirma o rechaza la solicitud. Finanzas de Nessie funciona sin Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Configure las entidades empleadoras y los departamentos</financePayrollSetup>",
-      "<financePayroll>Procesar la nómina</financePayroll>",
-      "<financePayrollTime>Registre horas y ausencias</financePayrollTime>",
-      "<financePayrollImport>Importe personal o importes</financePayrollImport>",
-      "<financePayrollPayslips>Encuentre sus nóminas</financePayrollPayslips>",
-      "<financePayrollDetails>Consulta tus datos de nómina</financePayrollDetails>",
-      "<financeClientBalance>Consulta el saldo de un cliente</financeClientBalance>",
-      "<financeAccounts>Revisar cuentas y corregir movimientos</financeAccounts>",
-      "<financeCategories>Clasificar y etiquetar transacciones</financeCategories>",
-      "<financeReceipts>Archivar y contabilizar un justificante de gasto</financeReceipts>",
-      "<financeReceiptMatching>Vincular un recibo a un gasto registrado</financeReceiptMatching>",
-      "<financeSupplierBills>Controlar facturas y pagos de proveedores</financeSupplierBills>",
-      "<financeBank>Realizar la conciliación bancaria de un extracto</financeBank>",
-      "<financeTemplates>Reutilizar plantillas de transacciones y de transferencias</financeTemplates>",
-      "<financeSchedules>Programar un asiento recurrente</financeSchedules>",
-      "<financeCashReports>Revisar informes de tesorería y guardar una copia fija de la exportación para contabilidad</financeCashReports>",
-      "<financeReporting>Configurar preferencias de informes y tipos de cambio</financeReporting>",
-      "<financeInvoices>Preparar y emitir una factura o nota de crédito</financeInvoices>",
-      "<financePayments>Aplicar cobros y seguir facturas en disputa</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Revisar cuentas y corregir movimientos",
-    "steps": [
-      "Abra <strong>Finanzas</strong> › <strong>Cuentas</strong> y elija <strong>Añadir cuenta</strong>. Introduzca su nombre, moneda, fecha de apertura y saldo inicial. Utilice una cuenta activa para los nuevos asientos.",
-      "En el móvil, abre Filtros para cambiar el intervalo de fechas o borrar la búsqueda. Para cambiar de empresa, abre Entidades comerciales en el resumen de Finanzas.",
-      "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
-      "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo.",
-      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>.",
-      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Cierre de mes</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
-    ]
-  },
-  "financeCategories": {
-    "title": "Clasificar y etiquetar transacciones",
-    "steps": [
-      "Abra <strong>Administración › Ajustes de finanzas</strong> › <strong>Categorías y etiquetas</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
-      "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios.",
-      "El historial indica quién cambió una categoría o etiqueta si su nombre está disponible."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Archivar y contabilizar un justificante de gasto",
-    "steps": [
-      "Filtra los recibos por estado. En Transacciones, aplica un intervalo de fechas para actualizar la lista.",
-      "En Finanzas › Mi nómina y mis gastos, añade un recibo, indica quién pagó y envíalo a contabilidad. Consulta su estado aquí. En Recibos por revisar, contabilidad puede aceptarlo o devolverlo indicando el motivo. Para descargar una nómina emitida, abre Nóminas y confirma tu identidad. La sección de recibos muestra cuántos recibos del personal están pendientes de revisión. Tras aceptar uno, puedes abrirlo en el libro de caja. Tras reenviar un recibo devuelto, tanto usted como la persona responsable de la contabilidad pueden abrir <strong>Envíos anteriores</strong> en el recibo para ver los datos anteriores y el motivo de devolución. El archivo original sigue adjunto. En iOS y Android, si no sabes si se ha enviado un recibo, comprueba su estado antes de volver a enviarlo.",
-      "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el XML, PDF, JPEG o PNG original, de hasta 10 MiB. Introduzca el importe y la moneda que aparecen en el justificante. También puedes pedir una sugerencia al añadir el recibo. También puede fotografiar el recibo con el móvil. Antes de guardarlo, compruebe en la vista previa que se leen bien la fecha y el total. Elija Leer los datos del recibo para rellenar el comercio, la fecha, la moneda, el total y el IVA indicado. Revise los valores y complete los que falten antes de guardar.",
-      "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
-      "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>.",
-      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>."
-    ],
-    "after": [
-      "Un administrador puede conceder permisos por separado para añadir y editar recibos, registrar gastos o anular recibos. Si Finanzas ofrece volver a abrir un duplicado, abre el recibo que subiste tú.",
-      "Para desglosar en partidas un recibo sin contabilizar, abra <strong>Partidas</strong> y elija <strong>Añadir partida al recibo</strong> o <strong>Editar partidas</strong>. Compruebe que las partidas suman el importe del recibo guardado antes de registrarlo o vincularlo. Si el mismo archivo ya se había conservado, elija <strong>Abrir el recibo conservado</strong> para abrir el original y revisar sus datos.",
-      "Selecciona el archivo original para previsualizarlo o descargarlo. Si el precio unitario impreso incluye IVA, selecciona Con IVA e introduce el precio indicado.",
-      "Elige <strong>Sugerir categoría</strong> para pedirle al modelo de tu equipo una categoría de gastos. Compara la sugerencia con el original y acéptala o elige otra categoría. La categoría se aplica al gasto cuando lo registras o lo vinculas. Añade primero categorías de gasto en <strong>Finanzas</strong> › <strong>Preferencias</strong>. Si el archivo no se puede leer o no hay ningún modelo de IA disponible, elige tú la categoría."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Vincular un recibo a un gasto registrado",
-    "steps": [
-      "En <strong>Finanzas</strong> › <strong>Recibos</strong>, abra un recibo guardado sin contabilizar y elija <strong>Buscar un gasto registrado</strong>. También puede empezar desde un gasto saliente en <strong>Transacciones</strong> y elegir <strong>Buscar un recibo</strong>.",
-      "Seleccione el registro correspondiente y elija <strong>Vincular recibo</strong>. El importe y la divisa deben coincidir. Si ambos registros indican un proveedor, debe ser el mismo. El archivo original permanece en el recibo, y el gasto conserva su saldo y su correspondencia con el movimiento bancario.",
-      "Para corregir un vínculo, abra el recibo, elija <strong>Desvincular recibo</strong> e indique un motivo. Después, elija otro gasto si es necesario. Si el periodo está cerrado, reábralo primero en <strong>Conciliación bancaria</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Controlar facturas y pagos de proveedores",
-    "steps": [
-      "En Proveedores, abra Facturas para ver las facturas pendientes ordenadas por vencimiento. Filtre por fecha de vencimiento para ver el total adeudado en cada moneda durante ese periodo. Seleccione una factura para ver sus detalles.",
-      "Usa una referencia distinta para cada proveedor que tenga el mismo nombre.",
-      "Abra <strong>Finanzas</strong> › <strong>Proveedores</strong>, elija el proveedor y utilice <strong>Guardar factura</strong>. Introduzca los datos de la factura y guárdelos. Para conservar el original junto a la factura, elija un <strong>Justificante original</strong> sin contabilizar con el mismo importe y divisa. Debe indicar el mismo proveedor o dejarlo en blanco. Abra el justificante original para descargar el archivo.",
-      "Abra la factura guardada en <strong>Facturas de proveedores</strong>. Para reducir la deuda con el proveedor, elija <strong>Registrar un abono del proveedor</strong> e introduzca un importe de hasta el saldo pendiente. Si ya ha pagado, elija <strong>Registrar un pago ya realizado</strong> y seleccione una cuenta activa en la divisa de la factura. Puede registrar un pago parcial. Al guardar, se añade un movimiento de caja de salida.",
-      "Para corregir un registro de pago, primero elimine cualquier correspondencia bancaria de su movimiento de caja. En la factura del proveedor, elija <strong>Revertir el registro del pago</strong>, introduzca un motivo y utilice una fecha de un periodo abierto. El pago y la corrección se mantienen en el historial de la factura.",
-      "En la actividad de la factura, elige <strong>Revertir abono de proveedor</strong> para corregir un abono. Antes de anular una factura, revierte sus pagos y abonos. Después, elige <strong>Anular factura de proveedor</strong>. La factura, el justificante y el historial se conservan.",
-      "Cuando un programa conectado proponga un cambio, abre el proveedor o la factura. Revisa los importes y cualquier movimiento de efectivo y aprueba o rechaza la propuesta.",
-      "Vincula el cargo registrado a la factura. Al desvincularlo se conserva el movimiento original."
-    ]
-  },
-  "financeBank": {
-    "title": "Realizar la conciliación bancaria de un extracto",
-    "steps": [
-      "En <strong>Administración › Ajustes de finanzas › Conexiones bancarias</strong>, selecciona Añadir tu primera conexión bancaria. Busca tu banco en todos los países disponibles o elige un país para ver sus bancos. Selecciona el banco y autoriza el acceso de solo lectura en finAPI. Al volver, verás el banco y sus cuentas en la tabla.",
-      "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8. También puedes abrir la cuenta en <strong>Cuentas</strong> y elegir <strong>Conciliación bancaria</strong>. La misma cuenta sigue seleccionada durante la importación y al volver atrás.",
-      "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
-      "Para un período sin actividad bancaria, suba un CSV que solo contenga los encabezados indicados. Indique una fecha de cierre dentro del período abierto para la que todavía no haya un extracto guardado para esa cuenta. Introduzca el saldo final del extracto anterior o el saldo inicial de la cuenta si es su primer extracto. Elija <strong>Revisar importación</strong> y después <strong>Importar extracto</strong>.",
-      "Elija <strong>Revisar importación</strong> y compruebe las filas no válidas, duplicadas o en conflicto. Corrija los errores en el CSV y repita la importación. Abra una línea sin conciliar y elija <strong>Conciliar movimiento</strong> para seleccionar un asiento de la misma cuenta con el mismo importe, incluido su signo.",
-      "Si una línea del banco abarca varios asientos, como una transferencia y su comisión, elija <strong>Combinar movimientos</strong> en esa línea. Seleccione dos o más asientos admisibles de la misma cuenta y moneda cuyos importes con signo sumen exactamente el importe de la línea. Elija <strong>Conciliar movimientos seleccionados</strong> y confirme.",
-      "Abra la solicitud del programa desde el enlace a esa línea del extracto. Compare <strong>Antes</strong> y <strong>Después</strong> para comprobar las fechas y los importes de los asientos afectados. En la solicitud, elija <strong>Conciliar movimientos seleccionados</strong> para confirmarla.",
-      "Elija <strong>Cerrar extracto</strong> cuando todas las líneas y movimientos hasta la fecha de cierre estén conciliados y los saldos coincidan. Para realizar una corrección, use <strong>Reabrir extracto</strong> sobre el último extracto cerrado e indique un motivo. Puede consultar su historial y descargar el original conservado.",
-      "Abre una línea del extracto y consulta el Historial de conciliación para ver las transacciones antes y después del cambio, el ID de usuario y la hora del cambio.",
-      "Abre el enlace a la propuesta del programa conectado. Revisa las líneas del extracto o los saldos y aprueba o rechaza el cambio."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Reutilizar plantillas de transacciones y de transferencias",
-    "steps": [
-      "En <strong>Finanzas</strong> › <strong>Transacciones</strong>, abra <strong>Plantillas de transacciones</strong> y elija <strong>Nueva plantilla</strong>. Elija ingreso, gasto o transferencia. Guarde la cuenta y la descripción, junto con los valores predeterminados que desee reutilizar. En el caso de una transferencia, elija la cuenta de destino.",
-      "Elija <strong>Usar plantilla</strong> para abrir un nuevo asiento con esos valores predeterminados. Compruebe la fecha y los importes reales antes de registrarlo. En una transferencia entre divisas, introduzca el <strong>Importe recibido</strong> en la divisa de destino. Una <strong>Comisión de transferencia</strong> opcional se registra por separado como gasto.",
-      "Para repetir una transferencia con una periodicidad, abra <strong>Asientos programados</strong> › <strong>Nueva programación</strong> y elija <strong>Transferencia</strong> en <strong>Tipo de transacción programada</strong>. Defina la periodicidad. Cuando llegue la fecha, elija <strong>Registrar asiento</strong> y compruebe los datos antes de registrarlo."
-    ],
-    "after": [
-      "También puede abrir <strong>Plantillas de transacciones</strong> desde el menú Finanzas. Abra una plantilla guardada y elija <strong>Editar plantilla</strong> para cambiar sus valores predeterminados, o <strong>Archivar plantilla</strong> para quitarla de la lista de plantillas disponibles."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Programar un asiento recurrente",
-    "steps": [
-      "Abra <strong>Finanzas</strong> › <strong>Asientos programados</strong> › <strong>Nueva programación</strong>. Elija una cuenta activa e introduzca un importe positivo para las entradas de dinero o negativo para las salidas.",
-      "Defina la frecuencia y la primera fecha. Puede finalizar la programación en una fecha concreta o tras un número determinado de ocurrencias. Compruebe <strong>Próximas fechas</strong> antes de guardar.",
-      "Cuando un asiento venza, elija <strong>Registrar asiento</strong> y confirme el importe real y la descripción para contabilizarlo, o elija <strong>Omitir asiento</strong>. Utilice los controles de la programación para editar los asientos futuros, pausar, reanudar o cancelar la programación. Al reanudarla, elija si desea revisar u omitir las fechas perdidas.",
-      "Una aplicación conectada puede pedirte que registres un movimiento cuya fecha ya ha llegado. Abre la programación desde la solicitud y revisa la fecha, las cuentas y los importes antes de decidir. La solicitud completada enlaza con la transacción registrada."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Las nuevas exportaciones incluyen los saldos inicial y final del periodo. Las reversiones utilizan el tipo de cambio de la fecha del asiento original. El corte de las cuentas por cobrar sigue la zona horaria del informe."
-    ],
-    "title": "Revisar informes de tesorería y guardar una copia fija de la exportación para contabilidad",
-    "steps": [
-      "En <strong>Finanzas</strong>, busque <strong>Saldos de tesorería</strong> y elija <strong>Informes</strong>. Defina <strong>Desde</strong> y <strong>Hasta</strong>, elija opcionalmente una divisa de informe y seleccione <strong>Aplicar periodo</strong>.",
-      "Compruebe los saldos de las cuentas hasta la fecha de fin, incluidas las cuentas archivadas. El <strong>Flujo de caja</strong> muestra los cobros, los pagos y el movimiento neto en cada divisa original. Las transferencias aparecen en los movimientos de origen y quedan fuera de los totales del flujo de caja. Las correcciones se contabilizan en la fecha de corrección.",
-      "Elija un total en una divisa para filtrar los <strong>Movimientos de origen</strong> y, a continuación, abra un movimiento para ver sus detalles. Los totales convertidos utilizan los tipos de cambio guardados para la fecha exacta del movimiento y muestran cuántos movimientos se han excluido.",
-      "En <strong>Exportación para contabilidad</strong>, elija <strong>Guardar copia fija</strong>. Descargue CSV o JSON junto a la fecha y hora guardadas. Para descargar los mismos datos más adelante, vuelva a abrir el mismo periodo y utilice la exportación guardada. La exportación abarca los registros de tesorería del periodo seleccionado.",
-      "<strong>Cierre mensual</strong> → ZIP. Antes de compartirlo, compruebe en manifest.json la versión del modelo, los originales incluidos y los justificantes que faltan. Para incluir un justificante de presentación, súbelo a un ticket del equipo y vincúlalo desde el cierre de mes."
-    ],
-    "after": [
-      "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros.",
-      "Para un equipo con cuentas por cobrar registradas, puede congelar una exportación antes de añadir una cuenta de caja. Necesita permiso para ver y crear registros de caja, y para leer las cuentas por cobrar del equipo.",
-      "Con acceso a la exportación de nóminas, los usuarios autorizados para exportar pueden descargar un ZIP de nóminas por separado. Los archivos de nómina incluyen los totales por concepto de pago, la lista de pagos y las nóminas. Si también tiene acceso a la exportación de efectivo, puede elegir incluir la nómina en el ZIP de efectivo. En un proceso de pago finalizado, <strong>Cierre mensual</strong> guarda un CSV con los conceptos de pago y las personas excluidas junto con sus notas."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Informes contables",
-    "text": [
-      "Abre Finanzas → Informes → Informes contables y elige un periodo. Abre una cuenta para ver los asientos que explican su saldo. Los informes y los archivos descargados incluyen los asientos contabilizados hasta el número indicado."
-    ]
-  },
-  "financeReporting": {
-    "title": "Configurar preferencias de informes y tipos de cambio",
-    "steps": [
-      "En <strong>Administración › Ajustes de finanzas</strong> › <strong>Informes</strong>, defina una divisa de informes, la zona horaria y el inicio del ejercicio fiscal.",
-      "Para guardar un tipo de cambio, elija <strong>Añadir tipo de cambio</strong> en <strong>Informes</strong>. Introduzca las monedas de origen y de destino, la fecha del tipo, el tipo y la fuente. Use <strong>Corregir tipo de cambio</strong> para sustituir un valor guardado. Sus versiones anteriores se conservan en el historial.",
-      "Use <strong>Ver conversión</strong> para comprobar un par de monedas, una fecha y un importe. Nessie solo convierte cuando un tipo guardado coincide con esa dirección y fecha. El importe y la moneda originales se mantienen tal como se registraron."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Preparar y emitir una factura o nota de crédito",
-    "steps": [
-      "Configure <strong>Emisor y numeración</strong> en <strong>Administración › Ajustes de finanzas</strong>. Abra <strong>Facturas › Nueva factura</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
-      "Abra el borrador guardado y elija <strong>Revisar la factura guardada</strong>. Compruebe los datos y elija <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparación numerada</strong> o búsquelo en <strong>Documentos preparados</strong> y, a continuación, elija <strong>Descargar PDF definitivo</strong>.",
-      "En la preparación, elija <strong>Vincular evidencia original</strong> y seleccione el JSON original de un ticket del equipo que pueda leer. Compruebe que registra la fecha en que se envió al destinatario el PDF exacto o en que pudo acceder a él. Revise los datos y elija <strong>Registrar esta evidencia</strong>.",
-      "En los documentos sujetos a la normativa checa que requieren declaraciones, cada persona responsable puede usar <strong>Descargar mi declaración</strong> y, después, adjuntar su JSON original a un ticket del equipo y registrar su propia aceptación. Las dos funciones cubren, por separado, la responsabilidad sobre la operación y la responsabilidad sobre el asiento contable.",
-      "Cuando se haya registrado la evidencia requerida, elija <strong>Finalizar emisión</strong> y <strong>Confirmar emisión</strong>. Use <strong>Abrir documento emitido</strong> para comprobar el resultado. La preparación numerada se considera emitida una vez que confirme y Nessie registre la emisión.",
-      "En Finanzas, abre la nota de crédito emitida. Asigna el importe disponible a una factura o registra un reembolso ya efectuado."
-    ],
-    "after": [
-      "En <strong>Admin › Configuración de finanzas › Entidades empresariales</strong>, elija <strong>Configuración de facturas</strong> en cualquier empresa (o cambie de empresa dentro de <strong>Emisor y numeración</strong>). Cada entidad del equipo mantiene sus direcciones, menciones legales, reglas de 2026 para los 27 países de la UE y el Reino Unido, logotipo PNG o JPEG, plantilla, color de acento, datos bancarios, series de numeración, borradores y facturas emitidas. Use <strong>Descargar PDF de muestra</strong> en <strong>Apariencia y logotipo</strong> para revisar el diseño antes de guardar. Un programa conectado también puede leer, guardar y eliminar borradores en cualquiera de estas empresas si indica la empresa.",
-      "Para enviar por correo el PDF definitivo de la preparación numerada, elija <strong>Enviar el PDF por correo</strong> en la fecha de emisión del documento (UTC). Seleccione un buzón de Mail compartido con el equipo y compruebe el destinatario guardado, el PDF y el mensaje. Elija <strong>Revisar correo</strong> y, después, <strong>Enviar correo</strong>. Si el resultado no está claro, elija <strong>Comprobar estado de envío</strong>. La aceptación por parte del servidor de Mail registra la prueba de transmisión. Vuelva a la preparación para confirmar la emisión."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Consulta el saldo de un cliente",
-    "text": [
-      "Abre <strong>Clientes</strong>, selecciona al cliente y abre <strong>Finanzas</strong>.",
-      "El <strong>Saldo de facturas</strong> muestra el importe pendiente de las facturas emitidas. El <strong>Saldo neto</strong> resta los importes disponibles por aplicar de los cobros y abonos del mismo deudor. Cada moneda se muestra por separado. Un saldo neto negativo es un saldo a favor del cliente. Si faltan los registros necesarios, el saldo neto no está disponible.",
-      "Con una factura abierta de 120 GBP y un cobro registrado de 50 GBP pendiente de aplicar para el mismo deudor, el saldo de facturas es de 120 GBP y el saldo neto de 70 GBP.",
-      "Consulta los importes vencidos en <strong>Vencimientos contractuales</strong>. Si los importes registrados solo permiten un reparto entre las partes en disputa y sin disputa, la parte sin disputa que ha pasado su fecha de vencimiento figura como vencida. Si hay más de un reparto posible, el del saldo restante queda sin resolver."
-    ]
-  },
-  "financePayments": {
-    "title": "Aplicar cobros y seguir facturas en disputa",
-    "steps": [
-      "En <strong>Finanzas</strong> › <strong>Cobros y reembolsos registrados</strong>, elija <strong>Registrar dinero recibido</strong> para el dinero ya cobrado. Introduzca el deudor original, el importe, la moneda y la fecha, e identifique el extracto o recibo original. Revise y confirme el registro.",
-      "Abra el cobro y elija <strong>Asignar a una factura</strong>. Seleccione la factura emitida y el importe. Para corregir una asignación, elija <strong>Revertir asignación completa</strong> y, si es necesario, haga una nueva asignación. Use <strong>Registrar un reembolso observado</strong> para devolver el importe ya reembolsado a partir del importe no asignado.",
-      "Abra una factura emitida en <strong>Facturas</strong>. Elija <strong>Registrar disputa</strong> e indique el importe, la fecha, el motivo y la fuente. Cuando la disputa se resuelva, elija <strong>Resolver disputa</strong> y registre la fecha, el motivo y la fuente de la resolución.",
-      "En <strong>Finanzas</strong> › <strong>Cobros y reembolsos registrados</strong>, revisa las solicitudes pendientes para registrar dinero recibido, aplicar un pago o abono a una factura, revertir una asignación completa o registrar un reembolso ya realizado. Comprueba el deudor, el importe y la fecha y confirma o rechaza la solicitud. Si han cambiado los registros contables, solicita una nueva revisión.",
-      "Los <strong>Vencimientos contractuales</strong> de <strong>Finanzas</strong> utilizan las fechas de vencimiento registradas, las asignaciones y las disputas para mostrar qué está pendiente. Muestran las fechas e importes acordados."
+      "Las facturas, el libro de caja, la conciliación bancaria, las facturas de proveedores, la nómina y los informes se explican en <finance>las guías de Finanzas</finance>."
     ]
   },
   "purpose": {
     "title": "Para qué sirve",
     "text": [
-      "Clientes es donde vive cada conversación con un cliente, sea cual sea el canal por el que entró: correo, SMS, WhatsApp, Facebook, Instagram o el chat de tu web. Tu equipo y tus agentes trabajan en la misma bandeja, así que una persona puede ver lo que dijo un agente, tomar una conversación y devolverla."
+      "Clientes es donde viven las conversaciones con los clientes, sea cual sea el canal por el que llegaron: correo electrónico, SMS, WhatsApp, Facebook, Instagram, Apple Messages for Business o el chat de tu sitio web. Tu equipo y tus agentes trabajan en la misma bandeja, así que una persona puede ver lo que dijo un agente, tomar una conversación y devolvérsela."
     ]
   },
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
       "En el ordenador, abre <strong>Clientes</strong> para ver el <strong>Panel</strong>. En las apps para teléfono, toca <strong>Clientes</strong> en la barra de pestañas o en <strong>Más</strong> y elige una página del menú.",
-      "Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones.",
-      "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo. El calendario compartido muestra a los asistentes.",
-      "En las aplicaciones para teléfono, toca los tres puntos junto a un buzón en el menú de clientes para abrir su configuración. Debajo del calendario, una lista explica qué significa cada color.",
-      "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>. Tus canales personales aparecen marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
-      "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
-      "Los ajustes de todo el equipo están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong> e <strong>Idiomas y traducción</strong>."
+      "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>; después tus canales en <strong>Cuentas</strong> y una fila por etapa en <strong>Ciclo de vida</strong>. Si perteneces a más de un equipo, aparece también un grupo <strong>Equipos</strong>. Tus canales personales están marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
+      "<strong>Tareas</strong>, cerca de la parte superior del menú, enumera los seguimientos que tu equipo tiene que hacer. <strong>Calendarios</strong>, <strong>Bandeja de salida</strong>, <strong>Boletín</strong>, <strong>Outreach</strong>, <strong>Contactos</strong> y <strong>Empresas</strong> tienen sus propios grupos, y <strong>Buzones</strong> aparece en cuanto hay un buzón conectado.",
+      "Los ajustes están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong>, <strong>Seguimiento de correos</strong>, <strong>Fichas de clientes</strong> (que incluye <strong>Ciclo de ventas</strong>) e <strong>Idiomas y traducción</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Antes de empezar",
     "items": [
-      "Las conversaciones llegan una vez conectado un canal. Cualquiera del equipo puede conectar uno, para sí mismo o para el equipo; consulta <channels>Canales de clientes</channels>."
+      "Las conversaciones llegan una vez conectado un canal. Cualquiera del equipo puede conectar uno, para sí mismo o para el equipo; consulta <channels>Canales de clientes</channels>.",
+      "Los mensajes de los formularios de tu web se explican en <contactForms>formularios de contacto</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Empieza el día en el Panel",
     "text": [
-      "El <strong>Panel</strong> muestra cuántos clientes están en cada fase del ciclo de vida, los contactos que podrían ser la misma persona, las conversaciones abiertas, quién del equipo está en línea y cuántas conversaciones se abrieron y cerraron recientemente. Cada cifra abre la lista que hay detrás. Un equipo nuevo ve aquí una breve guía de configuración en su lugar: <strong>Conecta un canal</strong> y después <strong>Decide quién responde</strong>."
+      "Abre <strong>Clientes</strong> › <strong>Panel</strong> para ver en qué punto están tus clientes y qué espera. Un equipo sin ningún canal todavía ve aquí una breve guía de configuración: <strong>Conecta un canal</strong>, y después <strong>Decide quién responde</strong>."
+    ],
+    "items": [
+      "<strong>Ciclo de vida</strong>: cuántos clientes hay en cada etapa. Pulsa una etapa para ver a esas personas.",
+      "Contactos que podrían ser la misma persona, para que puedas fusionarlos.",
+      "<strong>Bandeja de entrada</strong>: conversaciones abiertas, con pestañas para <strong>Abierto</strong>, <strong>Asignadas</strong> y <strong>Sin asignar</strong>. Pulsa una fila para leerla, o <strong>Ver todo</strong>.",
+      "<strong>Miembros del equipo</strong>: quién está en línea, ausente o desconectado, y cuántas conversaciones abiertas tiene cada persona.",
+      "<strong>Conversaciones</strong>: cuántas se abrieron y cerraron en los últimos 7, 14 o 30 días (14 si no lo cambias), comparadas con el periodo anterior. Cerrada significa resuelta o cerrada por inactividad."
+    ],
+    "after": [
+      "La línea superior indica cuándo se actualizaron por última vez las cifras; pulsa <strong>Actualizar</strong> para volver a leerlas. Si tienes más de un equipo, elige un equipo o <strong>Todos los equipos</strong>. Los administradores de equipo que tengan un CRM también ven <strong>Editar etapas del ciclo de vida</strong>."
     ]
   },
   "reply": {
     "title": "Responde a una conversación",
     "steps": [
-      "Abre <strong>Bandeja de entrada</strong> › <strong>Sin asignar</strong> para ver lo que nadie ha tomado, o <strong>Mías</strong> para las tuyas. Usa <strong>Mostrar</strong> para ordenar por <strong>Esperando más tiempo</strong>.",
+      "Abre <strong>Bandeja de entrada</strong> › <strong>Sin asignar</strong> para ver lo que nadie ha tomado, o <strong>Mías</strong> para las tuyas. Las que llevan más tiempo esperando aparecen primero.",
       "Abre una conversación. Los datos del cliente están al lado: su registro, sus otros canales y sus correos y números.",
       "Si vas a hacerte cargo de una conversación de equipo sin asignar, abre el menú de asignación y elige <strong>Asignarme a mí</strong>.",
       "Escribe en el cuadro bajo <strong>Responder</strong> y pulsa <strong>Enviar</strong>. Escribe / para insertar una respuesta guardada. En el correo, <strong>Redactar con IA</strong> escribe una primera versión para que la edites.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Si el borrador indica que al enviar se compartirá un documento o un vídeo de <strong>Documentos</strong>, al enviar o programar se crea un enlace que cualquiera puede abrir. Para que ese enlace deje de funcionar, abre <publicDocument>los controles de uso compartido del documento</publicDocument> y desactiva <strong>Cualquiera con el enlace puede ver el documento</strong>.",
-      "Un propietario o administrador de la organización configura el pie en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firmas de correo</strong>. Parte de un diseño o usa <strong>Cambiar el diseño</strong>, y luego elige una disposición, un logotipo, un color de acento, un separador, un banner enlazado y la letra pequeña. Selecciona una imagen en los datos de la firma para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>. Activa <strong>Usar en todas las direcciones de correo</strong> para que sea la firma predeterminada de la empresa. Cada dirección puede elegir lo suyo en <strong>Usar la firma de la empresa</strong>.",
-      "Usa imágenes de firma de menos de 100 KB siempre que puedas. El límite de subida es de 500 KB por imagen.",
-      "Rellena tus propios datos de firma en <strong>Tus ajustes</strong> › <strong>Perfil</strong>.",
-      "Los administradores de la organización pueden añadir firmas para todos y los de equipo, para su propio equipo. Elige tu firma para ese equipo en tu perfil o al redactar un correo.",
+      "Un propietario o administrador de la organización escribe la firma de la empresa, y tú completas tus propios datos: consulta <emailAddresses>Configurar direcciones de correo de la empresa y firmas</emailAddresses>.",
       "Si no se ha confirmado la entrega, revisa la carpeta de enviados de tu proveedor antes de escribir otro correo.",
       "Si no puedes editar el borrador de forma segura o no se confirma la actualización, revísalo en Gmail antes de empezar otro correo.",
       "Elige Editar en el correo que propone el agente. Revisa los destinatarios y la firma antes de enviarlo.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Lee y responde en cualquier idioma",
     "text": [
-      "Configura los idiomas que hablas en <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Idiomas y traducción</strong>, y si las conversaciones nuevas se traducen automáticamente o cuando lo pides. En una conversación, <strong>Traducir mensaje</strong> muestra un mensaje en tu idioma, y <strong>Mostrar original</strong> vuelve atrás. Escribe tu respuesta en tu propio idioma: el cuadro de respuesta indica en qué idioma la recibe el cliente, y Nessie la traduce antes de enviarla."
+      "La traducción se activa para cada equipo, y traducir usa los créditos del equipo. En <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Idiomas y traducción</strong>, cada persona configura <strong>Tus idiomas</strong>: <strong>Idiomas que hablas</strong>, <strong>Traducir los mensajes de clientes al</strong> y <strong>Opción predeterminada para conversaciones nuevas</strong>, que puede conservar los mensajes originales, traducir cuando lo pidas o traducir automáticamente. Los cambios se guardan a medida que los haces."
+    ],
+    "steps": [
+      "Un administrador de equipo o de la organización elige un <strong>Nivel de traducción</strong> en <strong>Este equipo</strong> y después activa <strong>Traducción con IA</strong>.",
+      "Para anotar qué idioma habla un cliente, abre la persona, o un contacto que todavía no está en el CRM, y ve a <strong>Idiomas</strong>. Rellena <strong>Habla</strong>. Con dos idiomas o más, elige <strong>Responder en</strong>. Esto requiere permiso para gestionar los canales del contacto.",
+      "Activa <strong>Solo puede atender a este cliente quien hable uno de estos idiomas</strong> para limitar quién puede tomar la conversación. A los demás se les indica que el cliente necesita un operador que hable uno de sus idiomas.",
+      "En una conversación, abre el botón de idiomas de la cabecera y elige <strong>Traducir esta conversación</strong> o <strong>Mostrar la conversación en sus idiomas originales</strong>. <strong>Traducir mensaje</strong> traduce un mensaje y <strong>Mostrar original</strong> vuelve atrás.",
+      "Escribe tu respuesta en tu propio idioma. El cuadro de respuesta indica en qué idioma la recibirá el cliente, y Nessie la traduce mientras la envías, sin un paso de revisión. Después, el mensaje muestra lo que recibió el cliente y tu original."
+    ],
+    "after": [
+      "Si la respuesta no se puede traducir, no se envía nada. Las notas y los borradores de correo con IA no se traducen."
     ]
   },
   "savedReplies": {
     "title": "Reutiliza respuestas con respuestas guardadas",
     "text": [
-      "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Respuestas guardadas</strong> contiene respuestas breves que tu equipo da con frecuencia. En cualquier respuesta, escribe / o pulsa el botón de respuestas guardadas para insertar una. Lo que hayas escrito puede guardarse con <strong>Guardar lo escrito como respuesta…</strong>; se guarda como borrador y aparece en la lista una vez publicado."
+      "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Respuestas guardadas</strong> guarda las respuestas breves que tu equipo da a menudo. En cualquier respuesta, escribe / o pulsa el botón de respuestas guardadas para insertar una. Solo aparecen allí las respuestas publicadas. Lo que hayas escrito puede guardarse con <strong>Guardar lo que escribiste como respuesta…</strong>; se guarda como borrador y aparece en la lista cuando se publica."
+    ],
+    "steps": [
+      "Las respuestas viven en un espacio de Documentos del equipo. Si todavía no hay ninguno, pulsa <strong>Crear el espacio de respuestas</strong> y ponle un nombre. Si hay más de uno, elige el que quieras en <strong>Espacio de respuestas</strong>.",
+      "Pulsa <strong>Nueva respuesta</strong>, ponle un título y el texto de la respuesta, y pulsa <strong>Guardar respuesta</strong>. Una respuesta escrita aquí se publica al momento.",
+      "Para traer respuestas de otro sitio, pulsa <strong>Importar</strong> y elige un archivo JSON de hasta 1.000 respuestas y 2 MB. Las respuestas importadas siguen siendo borradores hasta que alguien las publique.",
+      "Usa <strong>Buscar respuestas</strong> para encontrar una. Pulsa una fila para editarla, o <strong>Abrir en Documentos</strong> para ver el espacio completo."
+    ],
+    "after": [
+      "Quita los datos del cliente antes de guardar una respuesta. Necesitas permiso de escritura en el espacio para añadir o importar respuestas."
     ]
   },
   "tasks": {
     "title": "Lleva el control de los seguimientos en Tareas",
     "text": [
-      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio. En iPhone y Android, desliza la lista de tareas hacia abajo para actualizarla."
+      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: devolver la llamada el viernes, enviar el presupuesto."
+    ],
+    "steps": [
+      "Añade una desde la ficha de una persona o empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Indica cuál es el <strong>Próximo paso</strong>, a quién está <strong>Asignado a</strong> y la <strong>Nueva fecha</strong>. <strong>Establecer un recordatorio</strong> está activado al principio; elige la <strong>Hora del recordatorio</strong>. Las horas usan la zona horaria de tu navegador.",
+      "En <strong>Tareas</strong>, filtra por <strong>Asignado a</strong> (<strong>Mías</strong>, <strong>Todos</strong> o una persona) y por <strong>Mostrar</strong> (<strong>Abierto</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>). Las fechas vencidas aparecen marcadas.",
+      "Abre una tarea para ver a quién está asignada, cuándo vence, su recordatorio y un enlace a la ficha. Pulsa <strong>Marcar como completada</strong>, o <strong>Elegir nueva fecha</strong> y, si quieres, indica por qué, y después <strong>Guardar fecha</strong>.",
+      "Para descartar una tarea, pulsa <strong>Cancelar tarea</strong>, indica un motivo y pulsa <strong>Confirmar cancelación</strong>. <strong>Historial</strong> muestra cuándo se creó y qué ha cambiado."
+    ],
+    "after": [
+      "Un recordatorio es un aviso dentro de Nessie para la persona a quien está asignada la tarea. No se envía nada al cliente. Cambiar la fecha sustituye un recordatorio anterior que todavía no se haya leído.",
+      "En iPhone y Android, desliza hacia abajo en la lista de tareas para actualizarla."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Tú respondiste y estás esperando su contestación."
       },
       {
+        "term": "Pospuesta",
+        "meaning": "Apartada para más tarde. Un mensaje nuevo del cliente la devuelve a Necesita respuesta."
+      },
+      {
+        "term": "Necesita asignación",
+        "meaning": "Retenida hasta que se asigne. Un agente no la responde automáticamente."
+      },
+      {
         "term": "Resuelta",
         "meaning": "Alguien del equipo la marcó como hecha."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Cualquiera del equipo puede conectar un canal, para sí mismo o para el equipo; Facebook e Instagram requieren un propietario o administrador de la organización. En un canal conectado como <strong>Equipo</strong>, todos en el equipo pueden responder, sea cual sea la persona asignada a la conversación.",
       "Un agente envía solo un número limitado de respuestas automáticas por hora y por día a una misma conversación; después se pausa y lo indica.",
-      "Facebook, Instagram y WhatsApp permiten responder solo dentro de las 24 horas posteriores al último mensaje del cliente. El cuadro de respuesta te indica cuándo se ha cerrado esa ventana.",
+      "Facebook, Instagram y WhatsApp limitan cuándo puedes responder. Los agentes, y todos en WhatsApp, tienen 24 horas desde el último mensaje del cliente. En Facebook e Instagram, una persona puede responder hasta siete días si tu servidor de Nessie tiene la función de agente humano de Meta. El cuadro de respuesta muestra cuándo se cierra la ventana; después solo puedes añadir una nota.",
       "En <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>, tus canales personales aparecen junto a los canales del equipo, marcados con <strong>Solo tú</strong>. Abre el menú de un buzón personal y elige <strong>Abrir ajustes del buzón</strong> para gestionarlo.",
-      "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o compartir el buzón con tu equipo; consulta <share>Compartir un canal con tu equipo</share>. El nuevo titular de Gmail debe iniciar sesión."
+      "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o compartir el buzón con tu equipo; consulta <share>Compartir un canal con tu equipo</share>. El nuevo titular de Gmail debe iniciar sesión.",
+      "Una aplicación de IA conectada también puede trabajar con Clientes; consulta <connect>conectar una aplicación de IA</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Las personas con acceso para leer la actividad pueden abrirla sin los controles para gestionar agentes. El historial de actividad no tiene un redactor de mensajes."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Libro mayor",
-    "text": [
-      "Abre <strong>Administración › Ajustes de finanzas › Configuración del libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas aquí. En <strong>Finanzas › Libro mayor</strong>, contabiliza los saldos iniciales con esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
-      "Revisa las propuestas de los programas en el libro mayor. Comprueba los registros sin contabilizar antes del cierre y contabiliza los ajustes posteriores en un período abierto."
+  "calendars": {
+    "title": "Calendarios junto a tus conversaciones",
+    "items": [
+      "Abre <strong>Calendarios</strong> justo encima de <strong>Bandeja de salida</strong> para <strong>Tus días</strong>, <strong>Equipo</strong> y <strong>Turnos</strong>. La sección empieza plegada y recuerda tu elección en este dispositivo. Un calendario compartido muestra a sus asistentes.",
+      "Debajo del calendario, una lista explica lo que significa cada color.",
+      "Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Consulta tus datos de nómina",
+  "findConversation": {
+    "title": "Encuentra la conversación que necesitas",
+    "steps": [
+      "Abre <strong>Bandeja de entrada</strong> y elige <strong>Mías</strong>, <strong>Sin asignar</strong> o <strong>Todas</strong>.",
+      "El botón de la parte superior de la lista muestra el estado y el orden; al principio, <strong>Abierto</strong> y <strong>Más tiempo en espera</strong>. Elige un estado: <strong>Abierto</strong>, <strong>Necesita respuesta</strong>, <strong>Esperando al cliente</strong>, <strong>Pospuesta</strong>, <strong>Necesita asignación</strong>, <strong>Resuelta</strong>, <strong>Cerrada por inactividad</strong> o <strong>Todos los estados</strong>.",
+      "Elige <strong>Más tiempo en espera</strong>, <strong>Más recientes</strong> o <strong>Más antiguas</strong> para fijar el orden, o activa <strong>Sin responder</strong>.",
+      "Pulsa el icono de búsqueda, escribe en <strong>Buscar conversaciones</strong> y pulsa Intro. Cierra la búsqueda con la X."
+    ],
+    "after": [
+      "Cada filtro que hayas aplicado aparece como una etiqueta encima de la lista, como un equipo, una persona asignada, una cuenta, un contacto, una etapa o tu búsqueda. Quita una etiqueta para ampliar la lista. Cuando nada coincide, ves <strong>No hay conversaciones para esta vista.</strong>",
+      "Si seleccionas una sola cuenta en <strong>Cuentas</strong>, su dirección aparece encima de la lista con <strong>Configuración del canal</strong>. Tu orden se recuerda en este navegador."
+    ]
+  },
+  "newMessage": {
+    "title": "Escribe a un cliente que no te ha escrito primero",
     "text": [
-      "En <strong>Finanzas › Mi nómina y mis gastos › Mis datos</strong>, confirme su identidad para ver sus datos de nómina actuales. Elija <strong>Informar de un cambio a nóminas</strong>, seleccione una categoría y envíe la solicitud. Compruebe el resultado en <strong>Solicitudes de cambio</strong>. El personal de nóminas puede revisar estas solicitudes desde <strong>Personal en nómina</strong>.",
-      "Indica en la solicitud qué debe cambiar y la fecha de efecto si la conoces. Puedes retirar la solicitud mientras esté pendiente."
+      "El botón de la parte superior de la lista de la Bandeja de entrada dice <strong>Nuevo correo</strong> o <strong>Nuevo SMS</strong>, o <strong>Mensaje nuevo</strong> cuando tu equipo puede enviar ambos. Aparece cuando una cuenta de correo o un número de SMS de tu equipo puede enviar. Para usar uno en concreto, selecciónalo antes en <strong>Cuentas</strong>."
+    ],
+    "steps": [
+      "Para un correo, elige <strong>De</strong>, escribe la <strong>Dirección de correo</strong>, el <strong>Asunto</strong> y el <strong>Mensaje</strong>, añade archivos si los necesitas, y pulsa <strong>Enviar</strong>.",
+      "Para un SMS, elige <strong>De</strong>, escribe el <strong>Número de móvil</strong> con su prefijo de país, por ejemplo +44 7700 900123, escribe el <strong>Mensaje</strong> (hasta 1.600 caracteres) y pulsa <strong>Enviar</strong>. El equipo lo paga con sus créditos prepagados."
+    ],
+    "after": [
+      "La conversación es tuya una vez enviada. Lo que escribiste se guarda como borrador hasta entonces.",
+      "Si no hay suficiente crédito prepagado, añade crédito y vuelve a intentarlo. Si el cliente ya tiene una conversación, no se envía nada y puedes abrir esa conversación en su lugar.",
+      "Para configurar el remitente, consulta <emailAddresses>direcciones de correo</emailAddresses> y <phoneNumbers>números de teléfono</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Elige el canal, añade archivos y comprueba la entrega",
+    "items": [
+      "La línea encima del cuadro de respuesta dice <strong>De</strong> y la cuenta desde la que sale tu respuesta. Cuando un cliente ha escrito por más de un canal, abre esa línea para elegir; empieza con el canal que usó más recientemente.",
+      "<strong>Adjuntar archivos</strong> está disponible en correo y Facebook. Instagram y los SMS no admiten aquí archivos adjuntos.",
+      "Algunos canales limitan la longitud de un mensaje. Aparece un contador a medida que te acercas al límite.",
+      "Bajo cada mensaje que enviaste ves <strong>Pendiente de envío</strong>, <strong>Enviando</strong>, <strong>Enviados</strong>, <strong>Entregados</strong>, <strong>Visto</strong>, <strong>Entrega sin confirmar</strong> o <strong>Error al enviar</strong>, en la medida en que el canal lo informa. El correo no da confirmación de entrega, así que aparece como enviado.",
+      "Si la entrega no está confirmada, pulsa <strong>Comprobar entrega</strong> debajo del cuadro de respuesta. Vuelve a comprobarlo sin enviar una segunda copia. Si el envío falló, se muestra el motivo y <strong>Editar e intentar de nuevo</strong> devuelve el mensaje al cuadro.",
+      "Pulsa Ctrl y Intro, o Comando y Intro en un Mac, para enviar."
+    ]
+  },
+  "salesStages": {
+    "title": "Pon nombre a tus etapas de venta",
+    "text": [
+      "Los administradores del equipo configuran las etapas en <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Fichas de clientes</strong> › <strong>Ciclo de ventas</strong>. Los demás pueden leerlas. Las etapas que figuran en las fichas de tu CRM son una lista aparte; consulta <crm>la guía del CRM</crm>."
+    ],
+    "steps": [
+      "Para cada etapa, define el <strong>Nombre de la etapa</strong>, el <strong>Color</strong>, la <strong>Cara</strong> y <strong>Cuándo usar esta etapa</strong>. Esta última es lo que lee el agente cuando decide en qué etapa está una relación.",
+      "Usa <strong>Subir</strong> y <strong>Bajar</strong> para ordenar las etapas, y <strong>Añadir etapa</strong> para crear una nueva.",
+      "Para retirar una etapa, pulsa <strong>Archivar etapa</strong> y elige <strong>Mover las asignaciones actuales a</strong>, o <strong>Archivar solo si no se usa</strong>. <strong>Sin contactar</strong> y <strong>Contactado · Frío</strong> no se pueden archivar.",
+      "Pulsa <strong>Guardar cambios</strong>. Si otro administrador cambió las etapas mientras tanto, puedes volver a aplicar tu texto o mantener los ajustes actuales."
+    ]
+  },
+  "phones": {
+    "title": "Usa Clientes en las aplicaciones del teléfono",
+    "items": [
+      "En iPhone, iPad y Android, Clientes se abre como pantallas nativas, con el Panel, la Bandeja de entrada, la Bandeja de salida, los contactos, las empresas, los boletines, los formularios de contacto, Outreach, el correo y el calendario.",
+      "Toca los tres puntos junto a un buzón en el menú de Clientes para abrir sus ajustes."
     ]
   }
 }

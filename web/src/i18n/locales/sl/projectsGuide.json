@@ -9,9 +9,9 @@
     "title": "Kje jih najdete",
     "items": [
       "<strong>Projekti</strong> v glavni navigaciji naštevajo projekte vaše ekipe. Razširite enega, da pridete do njegovega <strong>Pregleda</strong>, <strong>Tabel</strong>, <strong>Dokumentov</strong>, <strong>Nadzornih plošč</strong> in <strong>Nastavitev</strong>.",
-      "<strong>Prebrskaj vse projekte</strong> pod seznamom prikaže projekte v trenutni ekipi, vključno z javnimi projekti, ki se jim niste pridružili.",
+      "<strong>Prebrskaj vse projekte</strong> pod seznamom odpre stran <strong>Vsi projekti</strong>. Prikazuje javne projekte vaše trenutne ekipe, tudi tiste, ki se jim še niste pridružili, in projekte, v katerih ste. Zaščiteni projekti, v katerih niste, niso navedeni, razen če ste lastnik ali skrbnik organizacije.",
       "<strong>Nov projekt</strong>, pod seznamom, in <strong>Ustvari novo</strong> → <strong>Projekt</strong> začneta novega.",
-      "V telefonu uporabite razširjeni projekt v razdelku <strong>Projekti</strong>, da izberete njegov odsek."
+      "Na telefonu uporabite razširjeni projekt v <strong>Projekti</strong>, da izberete njegov razdelek; glejte <phone>Table in projekti na telefonu</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Čaka na odgovor osebe</strong>: agent je postavil vprašanje ali potrebuje odobritev.",
       "<strong>Čaka na drugo nalogo</strong>: naloga, od katere je odvisna, ni končana.",
       "<strong>Združeno, a še vedno V teku</strong>: koda je združena, naloga pa ni bila zaprta.",
+      "<strong>Model UI agenta ni na voljo</strong> ali <strong>Zadnji zagon agenta ni uspel</strong>: agent je poskusil delati na nalogi, vendar ni mogel. V eni uri bo poskusil znova.",
       "<strong>Agent še ni začel</strong> ali <strong>Agent je nehal delati na tem</strong>: naloga pripada agentu, vendar nobeno delo ne teče.",
       "<strong>Nič je ne premika</strong>: agent dela na nalogi, vendar se vsaj eno uro ni nič zgodilo in nič ni načrtovano.",
       "<strong>Ni aktivnosti</strong>: nihče se naloge tri dni ni dotaknil."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Projekti v skupni rabi z drugo ekipo",
     "text": [
-      "Ko je tabla projekta v skupni rabi z drugo ekipo, se mala slika te ekipe prikaže ob imenu projekta na seznamih in na vrhu projekta. Prejeta tabla prikazuje sliko ekipe, od katere prihaja."
+      "Ko je tabla v projektu deljena z drugo ekipo, se majhna slika te ekipe prikaže ob imenu projekta na seznamih in na vrhu projekta. Tabla, ki ste jo prejeli, kaže sliko ekipe, iz katere prihaja. Deljenje je dejanje, ki ga oseba opravi namenoma; glejte <share>Delite tablo z drugo ekipo</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Ime, opis in slika",
     "text": [
-      "Pod <strong>Nastavitve</strong> → <strong>Splošno</strong> spremenite <strong>Ime</strong>, <strong>Opis</strong> ali <strong>Slika projekta</strong>. Izberite emoji ali naložite sliko. Spremembe se shranjujejo sproti."
+      "<strong>Ime</strong> projekta, <strong>Opis</strong> ali <strong>Slika projekta</strong> spremenite pod <strong>Nastavitve</strong> → <strong>Splošno</strong>. Meni v vrstici projekta v <strong>Projekti</strong> odpre isto stran z <strong>Nastavitve projekta</strong>. Spremembe se shranijo takoj, ko jih naredite."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve</strong> → <strong>Splošno</strong> projekta.",
+      "Za preimenovanje vpišite novo <strong>Ime</strong>.",
+      "Za sliko z emotikonom izberite <strong>Izberite emotikon</strong> ali <strong>Spremenite emotikon</strong>, če ga že ima, in izberite enega.",
+      "Za fotografijo izberite <strong>Naloži fotografijo</strong> ali <strong>Zamenjaj fotografijo</strong>. Sliko povlecite, da jo postavite, z drsnikom povečajte in izberite <strong>Uporabi fotografijo</strong>."
+    ],
+    "after": [
+      "Projekt ima emotikon ali fotografijo, ne obojega: izbira ene zamenja drugo. Fotografije so lahko datoteke PNG ali JPG, najbolje delujejo kvadratne slike."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Preverjanje v objavljenem okolju",
-    "text": "V nastavitvah projekta izberite objavljeno spletno mesto HTTPS in po potrebi preskusno tablo ekipe. Zahtevek ostane odprt, dokler preverjanja ne uspejo."
+    "text": [
+      "Preverba v živo zadrži tiket izven stanja Končano, dokler preverjanje na objavljeni strani ni uspešno, zato združena sprememba šteje za dokončano šele, ko deluje tam, kjer jo ljudje uporabljajo."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve</strong> projekta → <strong>Preverba v živo</strong>.",
+      "Pod <strong>Objavljena stran</strong> vnesite naslov API-ja, objavljenega na HTTPS. Mora sporočiti, katero revizijo izvaja.",
+      "Če bodo preverjanja ustvarjala tikete, izberite <strong>Testni projekt (neobvezno)</strong> in <strong>Testno tablo</strong>.",
+      "<strong>Forgejo repozitorij</strong> izpolnite samo, če želite ročno beležiti združitve v Forgejo.",
+      "Izberite <strong>Shrani</strong>."
+    ],
+    "after": [
+      "Za shranjevanje teh nastavitev morate biti lastnik ali skrbnik ekipe, ki lahko tudi spremeni projekt. Ko je shranjena prva stran, projekt zahteva preverbo v živo. <strong>Počisti cilj</strong> odstrani stran, tikete, ki zahtevajo preverjanje, pa čakajo, dokler ne nastavite nove."
+    ]
   },
   "qualityReadiness": {
     "title": "Vrzeli pri sledljivosti kakovosti programske opreme in razvojni signali",
     "text": [
       "Pri programskih projektih <strong>Pregled</strong> prikaže štiri mirne delovne kartice, ko nekaj zahteva pozornost — <strong>Zahteva vaše ukrepanje</strong>, <strong>Utrip razvoja v živo</strong>, <strong>Pritisk strank in produkcije</strong> in <strong>Ponavljajoče se napake agentov</strong> (z dejanji <strong>Označi kot upoštevano</strong> in <strong>Upokoji</strong> z enim klikom) — ter manjkajoča preverjanja sledljivosti za sledenje napakam, poročanje o sesutjih (npr. Sentry), nadzor strežnikov, analitiko izdelka ali povratne informacije strank, cilj preverjanja v živo in <code>development.md</code>. Vsaka vrstica vodi neposredno na zaslon za nastavitev.",
       "Izberite <strong>Ni potrebno</strong> za neustrezno postavko ali skrijte preverjanja za neprogramski projekt. Skrite postavke obnovite ali vklopite preverjanja za nov projekt v <strong>Nastavitve</strong> → <strong>Splošno</strong>. Celoten vodnik po priročnikih, retrospektivah in MCP najdete na strani <cto>CTO in razvoj</cto>."
+    ]
+  },
+  "star": {
+    "title": "Označite projekt z zvezdico",
+    "text": [
+      "Označevanje z zvezdico ohrani projekte, ki jih najpogosteje uporabljate, na vrhu <strong>Projekti</strong>. Zvezdice so vaše; ne spreminjajo, kaj vidijo drugi."
+    ],
+    "steps": [
+      "V <strong>Projekti</strong> izberite zvezdico v vrstici projekta. V aplikacijah za telefon in tablico odprite meni v vrstici in ga tam dodajte med <strong>Označeno z zvezdico</strong>.",
+      "Projekt se premakne v <strong>Označen z zvezdico</strong>, nad druge projekte.",
+      "Če želite zvezdico odstraniti, v <strong>Označen z zvezdico</strong> odprite meni v vrstici projekta in izberite odstranitev iz <strong>Označen z zvezdico</strong>."
+    ],
+    "after": [
+      "Arhiviran projekt nima zvezdice."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Povabite gosta v projekt",
+    "text": [
+      "Gost je nekdo od zunaj ekipe, ki dela samo v projektih, ki jih izberete. Lastniki in skrbniki ekipe ga lahko povabijo iz projekta; <guests>Povabite gosta v izbrane projekte</guests> pove, kaj gost lahko vidi."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve</strong> projekta → <strong>Osebe</strong> in izberite <strong>Povabi gosta</strong>.",
+      "Vnesite njegov e-poštni naslov, preverite, ali so označeni pravi projekti, in izberite <strong>Pošlji povabilo</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Delite računalnik s projektom",
+    "text": [
+      "Računalnik, povezan z Nessie Computer, lahko delite s projektom, da ga njegovi člani uporabljajo za delo na tem projektu. <computers>Nessie Computer</computers> pojasni, kako povežete računalnik."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve</strong> projekta → <strong>Računalniki</strong> in izberite <strong>Delite računalnik</strong>.",
+      "Izberite enega od računalnikov, ki ste jih povezali. Odpre se na zavihku <strong>Osebe</strong>. Za računalnik, ki ga je kdo drug kot skrbnik delil z vami, izberite <strong>Vsi računalniki</strong> in ga odprite od tam.",
+      "Pod <strong>Projekti</strong> izberite projekt v <strong>Izberite projekt</strong> in nato <strong>Dodaj projekt</strong>."
+    ],
+    "after": [
+      "Deljenje računalnika s projektom omogoča tudi skrbnikom ekipe, da ga upravljajo. Če želite prenehati, na istem zavihku ob projektu izberite <strong>Odstrani</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Dodajte preverjanje v živo k tiketu",
+    "steps": [
+      "Odprite tiket in poiščite <strong>Preverjanja</strong>.",
+      "Preverjanje zapišite v <strong>Novo preverjanje</strong>.",
+      "Izberite <strong>Način preverjanja</strong>.",
+      "Izberite <strong>Dodaj preverjanje</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kontrolni seznam",
+        "meaning": "Običajno preverjanje, ki ga oseba ali agent označi. Ni preverjanje v živo."
+      },
+      {
+        "term": "Odgovor HTTPS",
+        "meaning": "Nessie na objavljeni strani zahteva <strong>Pot zahteve</strong> in v uspešnem odgovoru išče <strong>Pričakovano besedilo odgovora</strong>."
+      },
+      {
+        "term": "Ustvarite in arhivirajte peskovniški tiket",
+        "meaning": "Nessie na testni tabli prek objavljene strani ustvari pomožni tiket, ga prebere in arhivira. To deluje samo, kadar je objavljena stran enaka Nessie, v katerem delate."
+      },
+      {
+        "term": "Opazovani tok",
+        "meaning": "Nekdo, ki ni avtor spremembe, jo preizkusi in zabeleži, kaj se je zgodilo. Pod <strong>Možen blokiran korak</strong> lahko navedete, da lahko <strong>Potrebuje osebo, ki klikne</strong>, <strong>Potrebuje napravo</strong> ali <strong>Potrebuje zunanji račun ali ključ</strong>."
+      }
+    ],
+    "after": [
+      "Kdor lahko spremeni projekt, lahko doda preverjanje v živo. Spreminjanje ali odstranjevanje je za lastnike in skrbnike ekipe. Tiket, ki je že v stanju Končano, je treba najprej znova odpreti. Preverjanje v živo naredi, da tiket zahteva preverbo, tudi preden ima projekt objavljeno stran."
+    ]
+  },
+  "liveResults": {
+    "title": "Zaženite preverjanje in preberite rezultat",
+    "text": [
+      "Polje <strong>Preverba v živo</strong> na tiketu prikazuje stanje, objavljeno stran, združene in objavljene potrditve ter rezultat vsakega preverjanja."
+    ],
+    "steps": [
+      "Počakajte, da objavljena stran postreže združeno spremembo, nato izberite <strong>Preveri znova</strong>. To lahko naredi vsak, ki sme urejati tiket.",
+      "Za opazovani tok izberite izid, zapišite <strong>Opaženi rezultat</strong> in izberite <strong>Zabeleži rezultat</strong>. To lahko zabeležijo lastniki in skrbniki ekipe ter dodeljeni agent preizkuševalec.",
+      "Če je korak blokiran, ga opravite sami, izberite <strong>Preveri znova</strong> in zabeležite novi izid."
+    ],
+    "terms": [
+      {
+        "term": "Nastavite preverjanje",
+        "meaning": "Projekt še nima objavljene strani. Tiket ostane izven stanja Končano."
+      },
+      {
+        "term": "Čakanje na objavo",
+        "meaning": "Stran še ne streže združene spremembe."
+      },
+      {
+        "term": "Čaka na preverbo v živo",
+        "meaning": "Objavljena revizija je potrjena. Preverjanja v živo morajo še uspeti."
+      },
+      {
+        "term": "Preverjanje v živo ni uspelo",
+        "meaning": "Tiket se vrne v V teku. Pred pripravo popravka preberite napako."
+      },
+      {
+        "term": "Preverjanje v živo blokirano",
+        "meaning": "Nekdo mora dokončati korak. Tiket ostane izven stanja Končano."
+      },
+      {
+        "term": "Preverjeno v živo",
+        "meaning": "Preverjanja so uspela in tiket lahko preide v Končano."
+      }
+    ],
+    "after": [
+      "Lastniki in skrbniki ekipe na tiketu vidijo tudi <strong>Zapis združitve in preizkuševalec</strong>. Tam izberejo <strong>Agent avtor</strong> in <strong>Neodvisni agent preizkuševalec</strong>, nato <strong>Dodeli preizkuševalca</strong>. Agent, ki je napisal spremembo, je ne more preizkusiti.",
+      "Za tiket, čigar delo ni bilo dostavljeno prek povezanega repozitorija, in v projektu z nastavljenim repozitorijem Forgejo lahko vpišejo tudi <strong>Združeni zahtevek za spremembe v Forgejo</strong> in celotno <strong>Združeno potrditev</strong>, nato izberejo <strong>Zabeleži združitev</strong>. Tiket pokaže, kdo je zabeležil, in navede <strong>Združitev ni potrjena pri gostitelju</strong>."
     ]
   }
 }

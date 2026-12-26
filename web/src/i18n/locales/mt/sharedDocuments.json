@@ -27,7 +27,7 @@
       "items": [
         "<strong>Staqsi, u jsib id-dokument.</strong> Aġent ifittex fid-dokumenti li hu permess jaqra u jwieġeb minnhom.",
         "<strong>Araw jikteb.</strong> Meta aġent jikteb rapport, tara t-test jasal hekk kif jiktbu. Waqqfu fi kwalunkwe punt u ħadd ma jiġi ssejvjat.",
-        "<strong>Assistent ħdejn kull dokument.</strong> Agħfas <strong>Assistent</strong> fuq kull dokument miftuħ u itlob bidla; l-aġent jeditja l-paġna li qed tħares lejha.",
+        "<strong>Assistent ma’ kull dokument.</strong> Ikklikkja <strong>Assistent tal-paġna</strong> fuq kull dokument miftuħ u itlob bidla; l-aġent jeditja l-paġna li qed tara.",
         "<strong>Spreadsheets ħajjin.</strong> Aġent jimla jew inaddaf spreadsheet waqt li int tara ċ-ċelluli jinbidlu, u kulħadd jara min qed ikun fih."
       ]
     },
@@ -61,7 +61,7 @@
         "Iġbed ftit fajls fih: lista tal-prezzijiet, kuntratt, noti tax-xahar li għadda.",
         "F’konversazzjoni, itlob lill-Personal Assistant tiegħek biex jaqrahom u jikteb sommarju ta’ paġna waħda fl-istess folder. Araw jikteb.",
         "Iftaħ is-sommarju, agħfas <strong>Editja</strong> u ibdel linja. Imbagħad iftaħ <strong>Storja tal-verżjonijiet</strong> biex tara it-tnejn il-verżjonijiet.",
-        "Ikklikkja bil-lemin fuq is-sommarju, agħżel <strong>Kondiviżjoni…</strong> u aqsmu ma’ kollega."
+        "Ikklikkja bil-lemin fuq is-sommarju, agħżel <strong>Aqsam</strong> u aqsmu ma’ kollega."
       ],
       "after": [
         "Kull pass hu spjegat fil-gwidi: <documents>Dokumenti</documents>, <spreadsheets>Spreadsheets</spreadsheets> u <folderSync>Sinkronizza d-dokumenti mal-kompjuter tiegħek</folderSync>."

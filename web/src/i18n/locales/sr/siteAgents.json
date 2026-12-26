@@ -16,6 +16,7 @@
   "start": {
     "title": "Početak rada",
     "text": "U Nessie Admin otvorite Agente za sajt za izabrani tim, registrujte tačno bezbedno poreklo (origin) sajta i kopirajte njegovu instalacionu skriptu. Dodajte tu jednu skriptu u sajt da bi se čet prikazao. Nessie koristi istu integraciju u svojoj fioci Pomoć, gde ljudi mogu da biraju između pomoći na stranici i četa.",
-    "setUp": "Podesite agenta za sajt"
+    "setUp": "Podesite agenta za sajt",
+    "guide": "Pročitajte <guide>kako da podesite i pokrenete agenta sajta</guide>."
   }
 }

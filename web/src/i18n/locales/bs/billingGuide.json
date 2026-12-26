@@ -3,7 +3,7 @@
     "title": "Ko može vidjeti naplatu",
     "text": [
       "Otvorite <strong>Admin</strong> → <strong>Krediti i naplata</strong> ili slijedite vezu za naplatu u upozorenju ili obavještenju o pristupu.",
-      "Vlasnici i administratori organizacije mogu vidjeti račun, kredite, pretplate i historiju plaćanja za sve timove u organizaciji. Ako samo administrirate tim, prebacite se na taj tim i otvorite <strong>Krediti i naplata</strong> da vidite njegovu <strong>Upotrebu tima</strong>. Samo upravljači naplate organizacije mogu vidjeti zajedničko stanje ili vršiti plaćanja."
+      "Vlasnici i administratori organizacije mogu vidjeti račun, kredite, pretplate i historiju plaćanja za sve timove u organizaciji. Ako samo administrirate tim, pređite na taj tim i otvorite <strong>Krediti i naplata</strong> da vidite njegovo <strong>Korištenje tima</strong>. Vlasnici i administratori organizacije su menadžeri naplate organizacije: samo oni mogu vidjeti zajedničko stanje ili vršiti plaćanja."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Ako koristite Nessie iz App Storea, otvorite svoj tim u web pregledniku da izvršite plaćanja."
     ]
   },
+  "trial": {
+    "title": "Koristite besplatni probni period",
+    "text": [
+      "Nova organizacija počinje s besplatnim probnim periodom za osobu koja je napravi. Probni period pokriva samo njeno mjesto: plaćeni rad, kao što su AI i cloud pregledači, i dalje traži kredite.",
+      "Podsjetnik u <strong>Upozorenjima</strong> navodi dan kad probni period ističe i nudi <strong>Postavljanje naplate</strong>. Vide ga samo osobe koje upravljaju naplatom. Mogu ga odbaciti, i vraća se sljedećeg dana."
+    ],
+    "items": [
+      "Pozivanje bilo koga tokom probnog perioda završava besplatni period. Prije nego što pozivnica radi, potrebno je plaćanje za svako trenutno mjesto i novo. Pitaju vas kad šaljete pozivnicu, a ne kad je prihvaćena.",
+      "Kad probni period istekne bez plaćanja, obavijest zamjenjuje stranice vašeg tima. Menadžeri naplate mogu postaviti naplatu odatle; svi ostali dobijaju poruku da pitaju vlasnika ili administratora organizacije. Rad tima je sačuvan.",
+      "Besplatni dani se kasnije ne naplaćuju."
+    ]
+  },
   "seats": {
     "title": "Mjesta i pozivnice",
     "text": [
       "Zahtjevi za sjedišta zavise od vašeg plana. Na planu s fiksnim brojem sjedišta pozivu može trebati dostupno sjedište. Ako Nessie kaže da ih nema, otkažite neiskorišteni poziv ili se obratite podršci za više sjedišta.",
-      "Ako slanje ili ponovno slanje zahtijeva plaćanje, slijedite sljedeći korak prikazan u pozivu. Vlasnik ili administrator organizacije može otvoriti <strong>Krediti i naplata</strong>, dovršiti plaćanje, zatim se vratiti i ponovo poslati poziv."
+      "Ako slanje ili ponovno slanje zahtijeva plaćanje, slijedite sljedeći korak prikazan u pozivu. Vlasnik ili administrator organizacije može otvoriti <strong>Krediti i naplata</strong>, dovršiti plaćanje, zatim se vratiti i ponovo poslati poziv.",
+      "Da li birate broj mjesta zavisi od plana. <strong>Mjesta za kupovinu</strong> se prikazuje samo za plan s fiksnim mjestima. Ciklus naplate navodi mjesta kao <strong>Fiksna mjesta</strong> ili <strong>Automatska mjesta</strong> i pokazuje koliko se primjenjivalo tokom svakog dijela mjeseca. <guests>Gost</guests> koristi plaćeno mjesto, kao i svaki član."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Kada ponestane kredita, rad koji ih zahtijeva se pauzira. Upotrijebite <strong>Zatraži kredite</strong> gdje je ponuđeno da obavijestite upravljača naplate ili se obratite administratoru tima. Kada krediti budu dostupni, sami ponovite radnju."
     ]
   },
+  "usage": {
+    "title": "Pogledajte šta je naplaćeno i potrošeno",
+    "text": [
+      "<strong>Krediti i naplata</strong> prikazuje nešto drugo osobama koje upravljaju naplatom organizacije i administratorima tima."
+    ],
+    "items": [
+      "Vlasnici i administratori organizacije vide <strong>Dosad obračunato</strong> sa stavkama, i <strong>Stanje kredita</strong> s bilo kojim iznosom rezervisanim za rad koji je još u toku. Svaka cifra kaže kad je obračunata.",
+      "Da vidite jedan mjesec u detalju, pritisnite <strong>Prikaži cikluse naplate</strong>, pa <strong>Pogledaj ciklus</strong>. Prikazuje stavke pretplate, <strong>Troškovi korištenja</strong> s kreditima koje je svaka potrošila, početno i završno stanje, i sve dokumente, uključujući <strong>Raspodjelu korištenja</strong> kad je dostupna.",
+      "Vlasnici i administratori tima koji ne upravljaju naplatom organizacije vide stranicu s naslovom <strong>Korištenje tima</strong> za tim u kojem su, s <strong>Zabilježenom aktivnošću</strong>, <strong>Zabilježenim korištenjem kredita</strong> po izvoru i <strong>Sačuvanom historijom kredita tima</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Budžeti kredita",
     "text": [
-      "Budžeti kredita nikad ne zaustavljaju plaćeni rad; zaustavlja ga samo nestanak kredita. Cilj kredita postavljen za jedno pokretanje ili kao zadana vrijednost agenta je savjet: agent nastoji ostati u njemu i ipak završava posao.",
-      "Vlasnici, administratori i upravitelji naplate vide svaki budžet i koliko je potrošeno u <strong>Admin</strong> → <strong>Operativna potrošnja</strong>. Ako stariji budžet kaže da zaustavlja plaćeni rad na svom limitu, odaberite drugo pravilo u njegovom redu ili pritisnite <strong>Izbriši</strong>."
+      "Budžeti kredita nikad ne zaustavljaju plaćeni rad; zaustavlja ga samo ponestanak kredita. Agent može imati zadani cilj kredita za svako pokretanje. To je savjet: agent nastoji ostati unutar njega i ipak završi posao. Web aplikacija nema polje za to, pa zamolite svog Personalnog asistenta da ga postavi, ili koristite povezanu aplikaciju koja smije mijenjati agente.",
+      "Vlasnici, administratori i menadžeri naplate vide svaki budžet i koliko je potrošio pod <strong>Admin</strong> → <strong>Korištenje operacija</strong>, na stranici s naslovom <strong>Korištenje i ograničenja</strong>. Ako stariji budžet kaže da zaustavlja plaćeni rad na svojoj granici, menadžer naplate može izabrati <strong>Naslijedi</strong> ili <strong>Bez ograničenja na ovom nivou</strong> u njegovom redu, ili pritisnuti <strong>Obriši</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Ograničite sačuvane datoteke",
+    "text": [
+      "Sačuvane datoteke imaju vlastito ograničenje prostora, odvojeno od kredita. Postavljaju ga vlasnici i administratori organizacije."
+    ],
+    "steps": [
+      "Pređite na tim koji želite, zatim otvorite <strong>Admin</strong> → <strong>Korištenje operacija</strong> i pronađite <strong>Kvote za skladište</strong>.",
+      "Svaki red pokazuje koliko je sačuvano: za organizaciju, za izabrani tim i za svaki projekat tog tima.",
+      "Upišite ograničenje u GB pored reda i izađite iz polja. Čuva se samo od sebe. Ostavite prazno za neograničeno."
+    ],
+    "after": [
+      "Jedno ograničenje važi za svaku novu datoteku: ono tima ako ga ima, inače ono projekta, inače ono organizacije. Datoteka koja bi premašila to ograničenje se odbija. Budžeti kredita ne mijenjaju ograničenja skladišta."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Ako se ponuda promijeni, pritisnite <strong>Pregledaj ažurirane opcije</strong> i ponovo izaberite. Ako se automatska dopuna zaustavi, provjerite način plaćanja i upozorenje o naplati za sljedeći korak."
     ]
   },
+  "addOns": {
+    "title": "Upravljajte pretplatama i dodacima",
+    "text": [
+      "Kada se <strong>Pretplate i dodaci</strong> pojave u <strong>Krediti i naplata</strong>, vlasnici i administratori organizacije mogu pregledati dostupne ponude i trenutne pretplate. Ako odlučite otkazati dodatak, provjerite <strong>Završava</strong>, zatim pritisnite <strong>Potvrdi otkazivanje</strong>."
+    ]
+  },
   "history": {
     "title": "Pregledajte ciklus naplate ili preuzmite račun",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Ako se historija još usklađuje, pritisnite <strong>Osvježi historiju</strong> da provjerite ponovo. Ako vidite zasebne historije <strong>Aktivna naplata</strong> i <strong>Sandbox · probna plaćanja</strong>, izaberite onu koja vam treba."
-    ]
-  },
-  "addOns": {
-    "title": "Upravljajte pretplatama i dodacima",
-    "text": [
-      "Kada se <strong>Pretplate i dodaci</strong> pojave u <strong>Krediti i naplata</strong>, vlasnici i administratori organizacije mogu pregledati dostupne ponude i trenutne pretplate. Ako odlučite otkazati dodatak, provjerite <strong>Završava</strong>, zatim pritisnite <strong>Potvrdi otkazivanje</strong>."
     ]
   },
   "recovery": {

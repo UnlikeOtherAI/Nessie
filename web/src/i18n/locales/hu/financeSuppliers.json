@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Tartsa egy helyen a szállítóit és azok számláit, nézze meg, mi esedékes, és rögzítse, mi lett kifizetve. A Nessie a fizetéseket rögzíti; pénzt nem küld."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "text": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Szállítók és számlák</strong> menüpontot. Az oldal fejléce <strong>Szállítók</strong>, a fülei pedig <strong>Szállítók</strong> és <strong>Szállítói számlák</strong>."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Szállítók hozzáadásához és számlák rögzítéséhez a <strong>Könyvelő</strong> szerepkör kell. Fizetés rögzítéséhez a számla pénznemében kell egy számlája: lásd a <financeCash>pénztárkönyvet</financeCash>. Ha a csapatának egynél több üzlete van, az alapértelmezett üzletet látja."
+    ]
+  },
+  "suppliers": {
+    "title": "Szállító hozzáadása",
+    "steps": [
+      "A <strong>Szállítók</strong> lapon válassza a <strong>Szállító hozzáadása</strong> lehetőséget.",
+      "Adja meg a <strong>Nevet</strong>, és ha szeretné, a <strong>Hivatkozást</strong> is. Az azonos nevű szállítók megkülönböztetéséhez használjon egyedi hivatkozást.",
+      "Válassza a <strong>Szállító hozzáadása</strong> lehetőséget. Ha már létezik, válassza a <strong>Meglévő szállító megnyitása</strong> lehetőséget."
+    ]
+  },
+  "bills": {
+    "title": "Számla rögzítése",
+    "steps": [
+      "Nyissa meg a szállítót.",
+      "A <strong>Számla mentése</strong> alatt adja meg a szállítónál egyedi <strong>Hivatkozást</strong>, a <strong>Számla dátuma</strong>, a <strong>Lejárati dátum</strong>, a <strong>Pénznem</strong> és az <strong>Összeg</strong> mezőt.",
+      "Ha az eredetit is hozzá szeretné csatolni, válassza a <strong>Forrásbizonylat</strong> mezőben azt a bizonylatot, amelyet még nem rögzítettek, azonos összeggel és pénznemmel, és amely az adott szállítót nevezi meg vagy egyet sem.",
+      "Válassza a <strong>Számla mentése</strong> lehetőséget. A számla a még hátralévő összeggel jelenik meg. Az eredeti letöltéséhez nyissa meg a forrásbizonylatot."
+    ]
+  },
+  "payments": {
+    "title": "Fizetés vagy szállítói jóváírás rögzítése",
+    "steps": [
+      "Nyissa meg a számlát, és válassza a <strong>Már megtörtént fizetés rögzítése</strong> lehetőséget.",
+      "A <strong>Fizetés forrása</strong> alatt válassza az <strong>Új terhelés rögzítése</strong> lehetőséget, és adjon meg hivatkozást, dátumot, számlát és összeget. Ez kimenő pénzt ad a pénztárkönyvhöz. Ha a fizetés már szerepel, válassza a <strong>Rögzített terhelés összekapcsolása</strong> lehetőséget, majd a <strong>Terhelés keresése</strong> lehetőséget.",
+      "Mentse el. A hátralévő összeg csökken. Részletekben is fizethet.",
+      "Ha a szállító jóváírást adott, válassza a <strong>Szállítói jóváírás rögzítése</strong> lehetőséget, és adja meg a hivatkozást, a dátumot és az összeget a még fennálló összegig."
+    ],
+    "after": [
+      "Az itt rögzített fizetés javításához távolítsa el a banki egyezést a pénztári tételéről, majd a <strong>Számlatevékenység</strong> alatt válassza a <strong>Fizetésrögzítés stornózása</strong> lehetőséget, adja meg a <strong>Sztornó indoka</strong> mezőt, és egy nyitott időszakbeli dátumot. A számlának nem lehet archivált a számlája. A <strong>Szállítói jóváírás stornózása</strong> egy jóváírást javít.",
+      "A <strong>Fizetési kapcsolat leválasztása</strong> eltávolítja az összekapcsolt terhelést a számláról. A számla egyenlege visszaáll, a pénztári tétel pedig marad. Az <strong>Pénztári tétel megnyitása</strong> odavisz."
+    ]
+  },
+  "void": {
+    "title": "Számla visszavonása",
+    "steps": [
+      "Előbb stornózzon vagy válasszon le minden fizetést a számláról, és stornózzon minden jóváírást.",
+      "Válassza a <strong>Számla érvénytelenítése</strong> lehetőséget, adja meg az <strong>Érvénytelenítés indoka</strong> és a <strong>Dátum</strong> mezőt, majd erősítse meg."
+    ],
+    "after": [
+      "A számla, a forrásbizonylata és az előzményei nyilvántartásban maradnak."
+    ]
+  },
+  "unpaid": {
+    "title": "Megtekintheti, mi esedékes",
+    "steps": [
+      "Nyissa meg a <strong>Szállítói számlák</strong> fület. A <strong>Nyitott számlák</strong> lejárati dátum szerinti sorrendben jelennek meg.",
+      "Szűrjön a <strong>Lejárati dátum</strong> szerint a <strong>Feladó</strong> és az <strong>Eddig</strong> mezővel. A <strong>Nyitott összeg</strong> az adott időszakban pénznemenként mutatja az összeget.",
+      "Egy számla megnyitásához válassza ki azt."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Nyitott összeg",
+        "meaning": "Egy számlán még fizetendő összeg."
+      },
+      {
+        "term": "Szállítói jóváírás",
+        "meaning": "Összeg, amelyet a szállító levon abból, amivel Ön tartozik."
+      },
+      {
+        "term": "Rögzített terhelés",
+        "meaning": "A pénztárkönyvében már szereplő kimenő pénz."
+      },
+      {
+        "term": "Forrásbizonylat",
+        "meaning": "A számlához tartozó, archivált eredeti dokumentum."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Ha egy program vagy ügynök szállítót vagy számlát akar módosítani, egy személy hagyja jóvá: lásd <financeAgents>Xero, ügynökök és jóváhagyások</financeAgents>."
+    ]
+  }
+}

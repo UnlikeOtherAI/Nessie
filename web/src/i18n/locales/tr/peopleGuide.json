@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Takvim sayfasında, kişilerin üstünde bir ekip takvimi satırı ve içinde bir etkinlik var; aynı etkinlik, adını andığı kişinin satırında da görünüyor.",
       "caption": "Ekip takvimi, kişilerin üstünde bir satırdır. Etkinlikleri, adlarını andıkları kişilerin zamanını alır."
+    },
+    "calendarMine": {
+      "alt": "Takvim sayfasında bir kişinin haftası: toplantılar, yolculuğuyla birlikte bir vardiya ve her günün saatlerinde ayrılmış zaman, her günün ne kadarının boş olduğu ve yanında planlanacak ticket'ların bir listesi.",
+      "caption": "Zamanınızı alan her şey, hâlâ bir kısmına ihtiyaç duyan ticket'larla birlikte."
+    },
+    "calendarShifts": {
+      "alt": "Takvim sayfasının Vardiyalar bölümü: her kişi için bir satır, haftanın her günü için bir sütun; vardiyalar zamanlarını, yerlerini ve ekiplerini gösteriyor, ikisi taslak.",
+      "caption": "Bir haftanın vardiyaları. Kesik çizgililer, kimseye bildirilmemiş taslaklardır."
     }
   },
   "sections": {
@@ -48,7 +56,7 @@
       "title": "Nerede bulunur",
       "items": [
         "Sol menüde <strong>Yönetici</strong> → <strong>Kişiler</strong>.",
-        "<strong>Yönetici</strong> → <strong>Genel Bakış</strong>: bekleyen davetler olduğunda, satırları Kişiler sayfasını <strong>Bekleyen davetler</strong> sekmesinde açar."
+        "<strong>Yönetici</strong> → <strong>Kişiler</strong> → <strong>Genel bakış</strong>, <strong>Kişiler ve kuruluş</strong> altında: davetler beklediğinde satırı Kişiler’i <strong>Bekleyen davetler</strong> ile açar."
       ],
       "after": [
         "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın."
@@ -134,6 +142,8 @@
       "items": [
         "<strong>sahip</strong> ve <strong>yönetici</strong> olur management roles. Organisation sahipler ve yöneticiler ebilir administer kuruluş ve, for hosted billing, yönet its payments. A ekip management rol applies içiçinde that ekip.",
         "<strong>Member</strong> olur ordinary rol for someone çalışıyor içinde ekip. <strong>Viewer</strong>, where offered, grants more limited erişim.",
+        "Kuruluş sahipleri ve yöneticilerinin yönetim yetkileri aynıdır. Yalnızca sahip <handOver>sahipliği devredebilir</handOver>. Sahip, olağan yollarla kaldırılamaz, pasifleştirilemez ya da başka bir role atanamaz.",
+        "<strong>Misafir</strong>, ekip dışından ve yalnızca seçilen projelerde çalışan biridir. Bkz. <guests>Misafir davet edin</guests>.",
         "<strong>Organisation-wide</strong> teams içer everyone içinde kuruluş, including future members. Their sahipler ve yöneticiler come şuradan kuruluş, so kişiler has no separate membership list for that ekip."
       ],
       "after": [
@@ -147,16 +157,51 @@
         "Bir kişiye erişimini geri vermek için sahip ya da yönetici anahtarı açar, kişiyi <strong>Kuruluştaki herkes</strong> sekmesinde açar ve <strong>Kuruluşta yeniden etkinleştir</strong> düğmesine basar."
       ]
     },
+    "calendarMine": {
+      "title": "Gününüzü, haftanızı ve ayınızı planlayın",
+      "text": [
+        "<strong>Takvim</strong>'deki <strong>Benim</strong> bölümü zamanınızı alan her şeyi tek yerde toplar: Google ya da Outlook'tan toplantılar, vardiyalar, yolculuklar, ayrılan zaman, izin günleri ve son tarihi gelen ticket'lar. Her gün, çalışma saatlerinizin ne kadarının hâlâ boş olduğunu gösterir.",
+        "Buraya eklediğiniz her şey kendi takviminizde yer alır. Ekibiniz sizi o zamanlarda meşgul olarak görür ve yalnızca <strong>Kurulum</strong> altında seçtiğiniz kadarını görür."
+      ],
+      "steps": [
+        "<strong>Clients</strong> bölümünü açın ve <strong>Takvimler</strong>'in altındaki <strong>Günleriniz</strong>'e basın. <strong>Gün</strong>, <strong>Hafta</strong>, <strong>Ay</strong> ya da <strong>Liste</strong> seçin.",
+        "<strong>Planlanacak</strong> bölümü, kendilerine ayrılmış zamanı olmayan ticket'larınızı, geciken olanlar önce olacak şekilde tutar. Birini bir saatin üzerine sürükleyin ya da <strong>Zaman planla</strong>'ya basın; Nessie bir sonraki boş saati önerir.",
+        "Bir şey eklemek için boş bir saate basın: <strong>Ayrılan zaman</strong> tamamlamak istediğiniz iş için, <strong>Etkinlik</strong> bir randevu için. Taşımak için sürükleyin, ya da uzatmak için alt kenarını sürükleyin.",
+        "Açmak için herhangi bir şeye basın. Yerini, kişilerini, yolculuğunu ve notlarını; bağlı olduğu proje, ticket ve müşteriye giden bağlantılarla birlikte görürsünüz."
+      ],
+      "after": [
+        "Birinin size verdiği vardiya <strong>Yanıt bekleyen vardiyalar</strong> altında bekler. <strong>Yapabilirim</strong> ya da <strong>Yapamam</strong> düğmesine basın. Gününde vardiyayı açıp <strong>Başla</strong> ve <strong>Bitir</strong> düğmelerine basın."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Vardiyaları, ekipleri ve yolculukları planlayın",
+      "text": [
+        "<strong>Vardiyalar</strong>, belirli bir saatte bir yerde olması gereken işler içindir: teknisyenler, sürücüler, bakıcılar, bir mağazanın çalışma çizelgesi. Bir vardiya kimin gideceğini, nereye ve ne zaman gideceğini, hangi proje, ticket ya da müşteri için olduğunu, hangi aracı kullanacaklarını ve nasıl gideceklerini belirtir.",
+        "Taslak olarak kaydettiğiniz bir vardiya kimsenin zamanını almaz ve kimseye bildirilmez. <strong>Yayımla</strong> üzerindeki kişilere haber verir ve vardiya ancak o zaman kendi günlerinde görünür."
+      ],
+      "steps": [
+        "<strong>Takvim</strong> üzerinde <strong>Kurulum</strong>'a basın ve <strong>Saha ekipleri</strong>, <strong>Yerler</strong> ve <strong>Araçlar ve odalar</strong> ekleyin. Her hafta kullandıklarınız için buna değer. Gerisi için yeri yazın ve kişileri ilerledikçe seçin.",
+        "<strong>Vardiyalar</strong>'a, sonra <strong>Yeni vardiya</strong>'ya basın. Ona bir başlık ve saat verin, ekibi ya da kişileri seçin ve nerede olduğunu yazın.",
+        "Gerekenleri ekleyin. <strong>Yolculuk</strong>, gidiş ve dönüşü planlar. <strong>Araçlar, odalar ve ekipman</strong> onun için bir minibüs ayırır. <strong>Proje, ticket ya da müşteri</strong> onu işe bağlar. <strong>Tekrarla</strong> her hafta ya da çalışılan ve izinli günlerde geri gelmesini sağlar.",
+        "Hâlâ planlarken <strong>Taslak olarak kaydet</strong>'e basın. Hafta doğru olduğunda üstündeki <strong>Yayımla</strong>'ya basın; herkese bir kez bildirilir.",
+        "Aynı haftaya <strong>Kişi</strong>, <strong>Saha ekibi</strong>, <strong>Proje</strong>, <strong>Yer</strong> ya da <strong>Araç veya oda</strong> ile bakın. Bir vardiyayı başka bir güne ya da başka bir satıra sürükleyerek taşıyın. <strong>Bu haftayı kopyala</strong>, sonraki haftaları aynı şekilde planlar."
+      ],
+      "after": [
+        "Nessie bakmaya değer olanı işaretler: birinin aynı anda iki vardiyada olması, izinli olması ya da çalışma saatleri dışında olması, çok kısa bir yolculuk, yetersiz dinlenme, bir minibüsün iki kez ayrılması ya da yeterli kişi olmaması. Sizi uyarır ve asla engellemez.",
+        "Bir vardiyayı planlayan kişi, vardiyadaki biri yapamayınca haberdar edilir. Vardiya hâlâ kişiye ihtiyaç duyuyorsa, ekipteki herhangi biri <strong>Bu vardiyayı al</strong>'a basabilir.",
+        "Bir proje, ticket ya da müşteri için planlanan işler, kendi sayfasında da <strong>Planlanan</strong> altında listelenir."
+      ]
+    },
     "calendar": {
       "title": "Kimin boş olduğunu görün ve toplantı planlayın",
       "text": [
-        "<strong>Takvim</strong>, ekibinizin zamanını tek sayfada gösterir: her kişi için bir satır, satırlarda günün saatleri. Renkli blok, o kişinin meşgul olduğu zamandır. Çizgili alan, kişinin izinde olduğu ya da çalışmadığı zamandır. İlk satırdaki yeşil blok, <strong>Herkes boş</strong>, ekranda görünen herkesin çalıştığı ve boş olduğu zamandır.",
+        "<strong>Takvim</strong>'deki <strong>Ekip</strong> ekranı ekibinizin zamanını tek sayfada gösterir: her kişi için bir satır, satırlarda günün saatleri. Renkli blok, o kişinin meşgul olduğu zamandır. Çizgili alan, kişinin izinde olduğu ya da çalışmadığı zamandır. İlk satırdaki yeşil blok, <strong>Herkes boş</strong>, ekranda görünen herkesin çalıştığı ve boş olduğu zamandır.",
         "Her kişi ekibin takviminden neyi göreceğini seçer: <strong>Başlıklar, yerler ve katılımcılar</strong>, <strong>Başlıklar ve yerler</strong>, <strong>Yalnızca meşgul</strong> ya da <strong>Hiçbir şey</strong>. Kimse bu seçimi bir başkası için değiştiremez; sahip ya da yönetici de dahil. Çalışma saatleri ve izin günleri her zaman görünür."
       ],
       "steps": [
-        "<strong>Clients</strong> bölümünü açın ve <strong>Takvimler</strong>'in altındaki <strong>Genel görünüm</strong>'e basın. <strong>Sizin takviminiz</strong> altında, kendi zamanınızın da görünmesi için <strong>Google Calendar'ı bağla</strong> ya da <strong>Outlook'u bağla</strong> düğmesine basın. Bağladığınız hesap <strong>Takvimler</strong>'in altında listelenir: kendi haftanızı açmak için ona basın.",
-        "<strong>Gün</strong> ya da <strong>Hafta</strong> seçin. Gösterilecek kişileri seçmek için <strong>Herkes</strong>'e basın ya da birinin adına basarak o kişinin haftasını görün.",
-        "<strong>Çalışma saatleriniz</strong> bölümünü kontrol edin. Varsayılan olarak Pazartesi'den Cuma'ya, 09:00 ile 17:00 arasıdır: saatleri değiştirin ya da çalışmadığınız bir günün işaretini kaldırın. Tatillerinizi <strong>İzin</strong> altına ekleyin. Çalışma saatleri sizin saat diliminizdedir.",
+        "<strong>Clients</strong> bölümünü açın ve <strong>Takvimler</strong>'in altındaki <strong>Ekip</strong>'e basın. Kendi zamanınızın da görünmesi için <strong>Kurulum</strong>'a, ardından <strong>Google Calendar'ı bağla</strong> ya da <strong>Outlook'u bağla</strong>'ya basın. Hesabınız bundan sonra <strong>Takvimler</strong> altında listelenir: kendi haftanızı açmak için ona basın.",
+        "<strong>Gün</strong>, <strong>Hafta</strong> ya da <strong>Ay</strong> seçin. Ay görünümünde her günün ne kadar dolu olduğu ve kimin izinli olduğu görünür. Saatlerini görmek için bir güne basın. Gösterilecek kişileri seçmek için <strong>Herkes</strong>'e basın ya da birinin adına basarak o kişinin haftasını görün.",
+        "<strong>Kurulum</strong> altında <strong>Çalışma saatleriniz</strong> kısmını kontrol edin. Varsayılan olarak Pazartesi'den Cuma'ya, 09:00 ile 17:00 arasıdır: saatleri değiştirin ya da çalışmadığınız bir günün işaretini kaldırın. Tatilleri <strong>İzin</strong> altına ekleyin. Çalışma saatleri sizin saat diliminizdedir.",
         "Toplantının süresini seçin: <strong>30 dk</strong>, <strong>1 sa</strong> ya da <strong>2 sa</strong>. Ardından <strong>Herkes boş</strong> altındaki yeşil bloğa basın ya da <strong>Toplantı planla</strong> düğmesine basın.",
         "Toplantıya bir başlık verin, katılımcıları kontrol edin ve <strong>Oluştur ve davet et</strong> düğmesine basın. Toplantı kendi takviminize eklenir ve takviminiz davetleri gönderir."
       ],
@@ -169,13 +214,13 @@
       "title": "Nessie'de bir takvim tutun",
       "text": [
         "Bazı şeyler hiçbir kişinin Google ya da Outlook takvimine girmez: şirket tatilleri, nöbet listesi, bir toplantı odası, bir lansman. Bunları Nessie'deki bir takvimde tutun. <strong>Ekip takvimi</strong> ekipteki herkes içindir, <strong>Proje takvimi</strong> ise bir projenin kişileri içindir.",
-        "Bir etkinlik yalnızca adını andığı kişilerin zamanını alır. Şirket tatili için <strong>Ekipteki herkes</strong> kutusunu işaretleyin; yalnızca hatırlatma olan bir tarih için hiç kimseyi işaretlemeyin. Kimseye bir şey gönderilmez."
+        "Bir etkinlik yalnızca adı geçen kişilerin zamanını alır. Şirket tatili için <strong>Ekipteki herkes</strong> kutusunu işaretleyin; yalnızca hatırlatma olan bir tarih için kimseyi işaretlemeyin. Kimseye bir şey gönderilmez."
       ],
       "steps": [
-        "<strong>Takvim</strong>'de <strong>Nessie'de tutulan takvimler</strong> bölümüne kaydırın. <strong>Yeni takvim</strong> altına bir ad yazın, <strong>Tüm ekip</strong> ya da bir proje seçin ve <strong>Takvim oluştur</strong> düğmesine basın.",
-        "Takvim, kişilerin üstünde bir satır olarak görünür. Etkinlik eklemek için adının yanındaki artı işaretine basın. Menüde de <strong>Takvimler</strong>'in altında listelenir: yalnızca o takvimi görmek için ona basın.",
-        "Etkinliğe bir başlık ve bir saat verin, zamanını alan kişileri işaretleyin ve <strong>Etkinliği kaydet</strong> düğmesine basın. Bu kişileri izinde olarak göstermek için <strong>Tatil gibi bir nedenle izinde olurlar</strong> kutusunu işaretleyin.",
-        "Bir etkinliği değiştirmek ya da kaldırmak için ona basın. Bir takvimin adının yanında <strong>Yeniden adlandır</strong> ona yeni bir ad verir, <strong>Kaldır</strong> ise takvimi etkinlikleriyle birlikte kaldırır."
+        "<strong>Takvim</strong>'de <strong>Kurulum</strong>'a, sonra <strong>Takvimler</strong>'e basın. <strong>Yeni takvim</strong> altına bir ad yazın, <strong>Tüm ekip</strong> ya da bir proje seçin ve <strong>Takvim oluştur</strong>'a basın.",
+        "<strong>Ekip</strong> üzerinde takvim, kişilerin üstünde bir satır olarak görünür. Bir etkinlik eklemek için adının yanındaki artı işaretine basın. Menüde <strong>Takvimler</strong> altında da listelenir: yalnızca o takvimi görmek için oraya basın.",
+        "Etkinliğe bir başlık ve saat verin, zamanını alan kişileri ekleyin ve <strong>Yayımla</strong>'ya basın. Bir tatil için <strong>Bu kişiler izinli</strong> kutusunu işaretleyin; böylece izinli görünürler. Her hafta ya da ay tekrar eden bir şey için <strong>Tekrarla</strong>'ya basın.",
+        "Bir etkinliğe basarak açın, sonra <strong>Değiştir</strong> ya da <strong>Kaldır</strong>'a basın. <strong>Kurulum</strong> altında <strong>Yeniden adlandır</strong>, takvime yeni bir ad verir; <strong>Kaldır</strong>, takvimi etkinlikleriyle birlikte siler ve <strong>Kimler değiştirebilir</strong> bir ekip takvimini birkaç kişiyle sınırlar."
       ],
       "after": [
         "Google ya da Outlook takviminiz yok mu? <strong>Takvimini Nessie'de tut</strong> düğmesine basın. Ekibiniz, seçtiğiniz kadarıyla ne zaman meşgul olduğunuzu görür ve <strong>Herkes boş</strong> kapsamında sayılırsınız."
@@ -334,8 +379,95 @@
     },
     "enterprise": {
       "title": "Ekibiniz için kendi adresinizi kullanın",
+      "text": [
+        "Kuruluş sahipleri ve yöneticileri, UnlikeOtherAI ile oturum açtıran bir Nessie’de, sahip oldukları bir alan adını tek bir ekibe yönlendirebilir. Bkz. <ownAddress>Kendi ekip adresinizi kullanın</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Oturum açma sorunları",
+      "text": [
+        "Nessie sizi oturumdan çıkardığında ya da içeri almadığında, mesaj nedenini söyler."
+      ],
+      "terms": [
+        {
+          "term": "Bu cihazın oturumu kapatıldı",
+          "meaning": "Bu oturumu biri sonlandırdı, belki başka bir cihazdan siz. Yeniden oturum açın. Bkz. <sessions>Bir cihazın oturumunu kapatın</sessions>."
+        },
+        {
+          "term": "Bu ekipteki erişiminiz doğrulanamadı",
+          "meaning": "Oturum açma hizmeti erişiminizi doğrulayamadı. Yeniden oturum açın."
+        },
+        {
+          "term": "Bu kuruluşa erişiminiz kapatıldı",
+          "meaning": "Sahiplerinden ya da yöneticilerinden birinden yeniden açmasını isteyin ya da başka bir hesapla oturum açın."
+        },
+        {
+          "term": "Artık bu kuruluşun üyesi değilsiniz",
+          "meaning": "Oturum açma hizmetiniz sizi artık üye olarak listelemiyor. Kuruluşun bir sahibine ya da yöneticisine sorun."
+        },
+        {
+          "term": "Oturum açma iptal edildi ya da oturum açma süresi doldu",
+          "meaning": "Yeniden oturum açmaya başlayın."
+        },
+        {
+          "term": "Bu ekibe erişim verilmedi",
+          "meaning": "Ekip yöneticisine sorun."
+        },
+        {
+          "term": "Şu anda ekip erişimini denetleyemiyoruz ya da oturum açma hizmeti yanıt vermedi",
+          "meaning": "Bir süre bekleyip yeniden deneyin."
+        },
+        {
+          "term": "Bu ekip başka bir oturum açma doğrulaması istiyor",
+          "meaning": "O ekip için yeniden oturum açın."
+        },
+        {
+          "term": "Bu cihazda artık oturum açık değil",
+          "meaning": "Hesabı <strong>+</strong> ile yeniden ekleyin."
+        }
+      ],
+      "after": [
+        "Mesaj, uygulamanın kuruluşunuzun oturum açmasını tamamlayamadığını söylüyorsa, kuruluşunuzun oturum açma bağlantısını bir web tarayıcısında açın."
+      ]
+    },
+    "approval": {
+      "title": "Onay bekleyen davetler",
+      "text": [
+        "Bazı kuruluşlar bir davetin bir yönetici tarafından onaylanmasını ister. Bu davet <strong>Kuruluş yöneticisinin onaylaması bekleniyor.</strong> yazar ve Nessie’den yeniden gönderilemez ya da iptal edilemez.",
+        "Onay, Nessie’de değil, oturum açma sağlayıcınızda verilir. <strong>Genel bakış</strong> sayfası onay bekleyen davet sayısını gösterir."
+      ]
+    },
+    "handOver": {
+      "title": "Sahipliği devredin",
+      "text": [
+        "Bunu yalnızca sahip yapabilir ve yalnızca etkin bir kişiye yapabilir."
+      ],
       "steps": [
-        "Admin → Enterprise bölümünde alan adınızı kaydedin, gösterilen DNS kayıtlarını ekleyin ve DNS ayarlarını test edin. Ekibinizin eski adresi çalışmaya devam eder."
+        "<strong>Yönetici</strong> → <strong>Kişiler</strong> → <strong>Kuruluştaki herkes</strong> yolunu açın.",
+        "Sahip olacak kişiyi açın ve <strong>Sahipliği devret</strong> düğmesine basın.",
+        "Soruyu okuyun ve yeniden <strong>Sahipliği devret</strong> düğmesine basın."
+      ],
+      "after": [
+        "Kişi kuruluşun sahibi olur. Siz bir <strong>Yönetici</strong> olursunuz ve aynı yönetim erişimini korursunuz."
+      ]
+    },
+    "notConnected": {
+      "title": "Bağlı olmayan bir ekip",
+      "text": [
+        "Bir ekip artık oturum açma sağlayıcınıza bağlı değilse, üyeleri listelenemez ve açılamaz. Yeniden oturum açmak yardımcı olmaz.",
+        "Nessie’de bunu yeniden bağlayacak bir düğme yoktur. Bir yöneticinin ekibi oturum açma sağlayıcınızda yeniden oluşturması gerekir."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Otomatik erişimi yönetin",
+      "items": [
+        "Her alan adını aynı anda duraklatmak için <strong>Kişileri otomatik ekle</strong> seçeneğini kapatın. <strong>Kişi eklemeyi duraklat</strong> ile onaylayın.",
+        "Bir alan adı <strong>DNS bekleniyor</strong>, <strong>Doğrulandı, henüz açık değil</strong>, <strong>Açık</strong>, <strong>Duraklatıldı</strong> ya da <strong>Serbest bırakıldı</strong> gösterir. Kişisel e-posta sağlayıcıları kullanılamaz ve her alt alan ayrı ayrı doğrulanır.",
+        "Bir DNS kaydı artık çalışmıyorsa, <strong>Yeni kayıt yayınla</strong> düğmesine basın.",
+        "Daha önce katılmış eşleşen kişileri eklemek için <strong>Zaten buradaki kişileri ekle</strong> düğmesine basın. Çalıştırma, kaç kişinin denetlendiğini, eşleştiğini, eklendiğini, zaten erişimi olduğunu ya da başarısız olduğunu gösterir. <strong>Eklemeyi durdur</strong> bunu sonlandırır, <strong>Yeniden çalıştır</strong> ise tekrarlar.",
+        "Oturum açma sağlayıcınız bir alanı kuran yöneticiyi artık kabul etmiyorsa, <strong>Yeniden yetkilendir</strong> düğmesine ve ardından ekip adına basın.",
+        "<strong>Alanı kaldır</strong> kuralı durdurur. Kişiler erişimlerini korur ve alanı yeniden ekleyebilirsiniz.",
+        "Bir ekibin yöneticisi, <strong>Bu alandan gelen kişileri bu ekibe ekle</strong> seçeneğini açabilir."
       ]
     }
   }

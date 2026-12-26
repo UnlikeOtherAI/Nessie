@@ -3,7 +3,6 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "L’enllaç de traspàs obre la conversa que ha rebut la petició.",
       "Selecciona el teu equip i obre <strong>Admin</strong> → <strong>Agents</strong>. Fes servir <strong>Els meus</strong> per als agents privats, <strong>Compartits</strong> per als agents de l’equip que pots veure i <strong>Integrats</strong> per als agents inclosos amb Nessie.",
       "<strong>Agent nou</strong> a la part superior d'aquesta llista, o el menú <strong>Crea</strong> → <strong>Agent</strong>, en comença un de nou.",
       "Selecciona un agent de la llista per obrir-ne la pàgina. Si ofereix <strong>Obre la conversa</strong>, fes-la servir per parlar-hi. Canvia a <strong>Botiga d’agents</strong> des de la mateixa pantalla per trobar agents que puguis afegir al teu equip.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Els tres tipus d'agent",
     "items": [
-      "<strong>El teu Assistent personal.</strong> Tothom en té un. La seva conversa és privada per a tu, i allà treballa amb els teus permisos: els teus documents, els teus comptes, els teus projectes.",
+      "<strong>El teu Assistent personal.</strong> Tothom en té un. La seva conversa és privada per a tu, i allà treballa amb els teus permisos: els teus documents, els teus comptes, els teus projectes. Consulta <assistant>el teu Assistent personal</assistant>.",
       "<strong>Agents integrats.</strong> Estan marcats com a <strong>Proporcionat per Nessie</strong> i són iguals a tots els equips. Cadascun té una conversa privada amb tu, hi treballa amb els teus permisos i només canvia quan s'actualitza Nessie.",
       "<strong>Els teus propis agents.</strong> Els que crea el teu equip. Un agent privat apareix a <strong>Els meus</strong>; un de compartit, a <strong>Compartits</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Les eines integrades estan activades tret que les desactivis; les aplicacions connectades i les eines protegides estan desactivades."
   },
   "hire": {
-    "advertising": "Contracta l’agent de publicitat a la botiga d’agents i obre la conversa. Pregunta a quins clients pot accedir el teu equip amb la sessió d’UnlikeOtherAI. Selecciona el client abans de consultar una campanya. Revisa el compte, l’import i les dates abans d’aprovar un canvi. Si el resultat és incert, demana que comprovi la campanya abans de tornar-ho a provar. Abans de publicar, comproveu el contingut i la segmentació efectiva. A Amazon, reviseu també el producte i la puja. A Amazon i Microsoft, l’import del període és una reserva local. La despesa diària pot ser superior i el proveïdor no ha confirmat cap límit total. Per pujar una imatge o un vídeo, obriu els recursos del client des de la sol·licitud aprovada. Demana les alertes de l’equip i les decisions del seu registre d’auditoria. La sol·licitud d’aprovació inclou un enllaç a la política pressupostària oficial de la plataforma. Si la campanya canvia mentre la revises, demana a l’agent que et mostri la versió actual i et faci una proposta nova. Demana a l’agent que cerqui un país o idioma per a l’esborrany, editi les dades o la portada de la campanya o actualitzi el text d’un idioma i una plataforma.",
+    "advertising": "El <strong>Advertising Agent</strong> gestiona les campanyes dels clients que tens a AdGoes.live. Llegeix les teves dades amb el teu inici de sessió d’UnlikeOtherAI, de manera que no cal que li donis cap token ni contrasenya del proveïdor, i demana la teva aprovació abans de cada canvi.",
     "title": "Contracta un agent que ofereix Nessie",
     "intro": "Nessie ofereix agents fets per a una sola feina. El primer és el <strong>Director de vendes</strong>: busca feina per a l'empresa i ajuda a aconseguir-la, seguint el mètode de vendes de Nessie. En contractar-lo, s'afegeix al teu equip com a agent compartit del qual ets responsable. Canvies les seves instruccions, el model i les eines com les de qualsevol agent que hagis creat.",
     "steps": [
@@ -93,7 +92,31 @@
         "Cadascun té el seu propi interruptor a <strong>Primers passos</strong> per a qui el pugui concedir o retirar."
       ],
       "note": "El director de vendes no demana res d’això."
-    }
+    },
+    "advertisingSteps": [
+      "Obre <strong>Admin</strong> → <strong>Agent Store</strong>. A la targeta de l’<strong>Advertising Agent</strong>, prem <strong>Contracta</strong> i després obre’n la conversa.",
+      "Pregunta a quins clients pot accedir el teu equip. Tria’n un abans de preguntar per una campanya.",
+      "Comença amb una pregunta o un esborrany, per exemple les campanyes d’aquell client i com van.",
+      "Quan proposi un canvi, llegeix la targeta. Comprova el client i el canvi exacte. Si el canvi pot gastar diners, comprova el compte d’anuncis, el pressupost diari, la moneda i la zona horària.",
+      "Prem <strong>Aprova</strong> per permetre aquell canvi, o <strong>Cancel·la</strong> per refusar-lo. Cada canvi necessita la seva pròpia aprovació.",
+      "Si el resultat no és clar o caduca, demana a l’agent que revisi la campanya abans de tornar-ho a intentar."
+    ],
+    "advertisingTermsIntro": "Què mostra la targeta d’aprovació:",
+    "advertisingTerms": [
+      "<strong>Client</strong> i <strong>Compte d’anuncis</strong>: de qui és la campanya i quin compte paga.",
+      "<strong>Pressupost diari</strong> i <strong>Màxim de tota la vida</strong>: la xifra diària i, quan el proveïdor en té un, la quantitat màxima que pot gastar.",
+      "<strong>Zona horària</strong>, <strong>Inici</strong>, <strong>Fi</strong> o <strong>Dates d’entrega (inclosos)</strong>: quan s’executa, en la zona horària de la programació del compte d’anuncis. <strong>Fi (exclòs)</strong> vol dir que l’entrega s’atura en aquell moment.",
+      "<strong>Reserva local</strong>: el que Nessie reserva per a tota la programació quan el proveïdor fixa un pressupost diari mitjà, com fan Amazon i Microsoft. No és un límit de tota la vida, i la despesa diària pot superar la mitjana.",
+      "<strong>Creatiu per revisar</strong> i <strong>Segmentació efectiva</strong>: l’anunci i l’audiència desats que cal comprovar abans de publicar un anunci en pausa. Per a Amazon, comprova també la fitxa i la puja.",
+      "<strong>Condicions de pressupost del proveïdor</strong>: les normes del proveïdor, amb un enllaç a la seva política oficial de pressupostos."
+    ],
+    "advertisingNotes": [
+      "Per pujar una imatge o un vídeo, fes servir <strong>Obre els recursos del client</strong> a la sol·licitud aprovada. Per connectar un compte d’anuncis, fes servir <strong>Continua amb el proveïdor</strong> a la seva targeta.",
+      "Pots demanar les alertes de l’equip i les decisions d’auditoria sense triar un client. Per confirmar una alerta, l’aproves en una targeta.",
+      "Si la campanya canvia mentre la revisses, demana a l’agent que mostri la versió actual i que proposi el canvi de nou.",
+      "Pot trobar països i idiomes d’esborranys, editar els detalls de la campanya o la imatge de portada, i actualitzar el text desat per a un idioma i una plataforma.",
+      "Per activar o desactivar operacions individuals, obre a l’agent contractat <strong>Avançat</strong> → <strong>Accés</strong> → <strong>Eines i aplicacions</strong> i fes servir la secció <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Troba i comparteix còpies a la Botiga d’agents",
@@ -131,7 +154,7 @@
       "<strong>Tasques pendents</strong> — llistes de comprovació reutilitzables que treballa, quan les tasques pendents estan activades.",
       "<strong>Subagents</strong> — els agents a qui pot delegar feina.",
       "<strong>Disparadors</strong> — tot el que el desperta: programacions, esdeveniments, webhooks i inicis manuals. Consulta <automations>disparadors i automatitzacions</automations>.",
-      "<strong>Avançat</strong> — el que s’obre poques vegades: els seus <strong>Documents</strong>, les seves <strong>Memòries</strong>, el seu <strong>Accés</strong> (què pot fer servir i qui el pot fer servir) i la seva <strong>Activitat</strong> (converses i execucions que han fallat), després l’interruptor de tasques pendents i l’eliminació."
+      "<strong>Avançat</strong>: el que obres poques vegades, els seus <strong>Documents</strong>, les seves <strong>Memòries</strong>, el seu <strong>Accés</strong> (què pot fer servir i qui el pot fer servir) i la seva <strong>Activitat</strong> (<strong>Converses</strong>, <strong>Tasques que han fallat</strong> i <strong>Ajudants que ha iniciat</strong>), després l’interruptor de tasques pendents i l’eliminació."
     ],
     "header": "A la part superior de la pàgina, <strong>Obre la conversa</strong> està disponible per als agents amb qui pots parlar directament. Si pots veure un agent compartit però no el pots editar, fes servir <strong>Crea una còpia que sigui teva</strong> per crear la teva pròpia còpia. Sota el nom, a cada pestanya, pots veure què està fent l'agent i qui l'administra. <strong>Atura</strong> apareix mentre treballa.",
     "figureAlt": "La pàgina d’un agent a la pestanya Quant a, amb la fila de pestanyes des de Quant a fins a Avançat",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instruccions</strong>, a la pestanya <strong>Quant a</strong>, és on comença cada execució. Explica per a què serveix l’agent, com ha de treballar i quan ha de preguntar. Es desen com el document <code>AGENTS.md</code> de l’agent. Les preferències que l’agent aprèn durant una conversa queden a la memòria. Per canviar les instruccions permanents de l’agent, edita-les aquí.",
       "Les instruccions poden ser tan llargues com calgui per a la feina: l'agent sempre les llegeix senceres. Quan són llargues, <strong>Quant a</strong> ho indica, perquè unes instruccions més curtes deixen més espai per a la feina.",
-      "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: com parla l'agent amb les persones (tria un estil com <strong>Breu i directe</strong> i després edita la redacció) i la veu amb què parla en una trucada. El seu estil de treball es guarda a <code>personality.md</code>.",
+      "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: sota <strong>Com et parla l’agent</strong>, tria un estil com <strong>Breu i directe</strong>, i després edita el text. El seu estil de treball es guarda a <code>personality.md</code>. La veu que fa servir en les trucades es defineix sota <strong>Model</strong>.",
       "<strong>Avançat</strong> → <strong>Documents</strong> és l’espai de documents propi de l’agent. Hi posa material de referència, i el llegeix quan treballa. Un document es pot compartir més restringidament que l’agent.",
       "Si a <strong>Sobre l'agent</strong> apareix <strong>Cal restaurar les instruccions necessàries</strong>, algú ha arxivat un fitxer que l'agent necessita. La persona que administra l'agent pot triar <strong>Restaura el fitxer necessari</strong> per restaurar-lo amb l'historial desat.",
       "Si a <strong>Sobre l’agent</strong> hi ha un esborrany més recent, trieu <strong>Obre l’esborrany</strong> per revisar-lo. Seleccioneu <strong>Utilitza l’esborrany v…</strong> o <strong>Conserva la versió actual</strong> i confirmeu la tria. Totes dues versions queden a l’historial. Per triar una versió, cal que pugueu editar l’agent i llegir totes les versions del fitxer.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "La seva veu al telèfon",
-    "text": "<strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu telefònica</strong> tria el model i la veu amb què l’agent parla en una trucada telefònica. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>. En una trucada amb un convidat, l’agent saluda qui truca sense fer servir les seves instruccions privades."
+    "text": "<strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu del telèfon</strong> tria el model i la veu amb què l’agent parla en una trucada telefònica. És independent de <strong>Veu</strong>, també sota <strong>Més opcions</strong>, que és la veu per a les trucades que fas des de l’app. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>. En les trucades de convidats, l’agent saluda la persona que truca sense fer servir les seves instruccions privades."
   },
   "model": {
     "title": "Tria el seu model",
@@ -223,14 +246,15 @@
       "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
       "Sota <strong>Quant de capaç ha de ser?</strong>, tria un nivell, de <strong>Baix</strong> a <strong>Ultra</strong>. Cada nivell mostra el model en què funciona i, aproximadament, quantes respostes o tasques més llargues compra un nombre de crèdits; un nivell més alt costa més per a la mateixa feina. Un nivell que no pots triar apareix en gris i explica per què; consulta <levelAccess>Qui pot triar un nivell</levelAccess>.",
       "Sota <strong>Pensament</strong>, mantén <strong>Estàndard</strong>, o tria <strong>Ràpid</strong> per a respostes més ràpides o <strong>Profund</strong> per a respostes més curoses; consulta <thinking>Pensament</thinking>.",
-      "Obre <strong>Més opcions</strong> per executar l’agent en un dels teus propis models, per configurar el seu <strong>Esforç</strong> (quant pensa el model) amb el teu propi model, i per al <strong>Context de treball</strong>, que pot fer que l’agent decideixi què recordar en tasques llargues."
+      "Obre <strong>Més opcions</strong> per definir el <strong>Context de treball</strong> i la <strong>Veu</strong> de les trucades. En un dels teus propis models també apareix <strong>Pensament</strong>, que defineix com de intensament pensa aquest model."
     ],
     "notes": [
       "Tries un nivell, mai un model pel seu nom. Les persones que executen Nessie trien el model que hi ha darrere de cada nivell i com de fort pensa. Quan el canvien, el teu agent fa servir el model nou des de la seva propera execució.",
-      "Claude pot continuar pensant fins i tot amb el nivell més baix d’esforç de raonament.",
+      "En un model propi, <strong>Desactivat</strong> desactiva el pensament només quan el model ho permet. Alguns models encara pensen una mica, amb el seu nivell més baix.",
       "Els models darrere dels nivells també depenen d’on s’executen els models del teu equip; consulta <residency>On s’executen els models</residency>. Quan el teu equip funciona en una sola regió, la línia sota el nivell ho indica, per exemple «Processat a la Unió Europea».",
       "Per executar un agent amb un pla d’IA que ja pagues, enllaça’l a <strong>Comptes connectats</strong>. Un agent també pot executar-se en un model del teu propi ordinador; consulta <localModels>Models d’IA als teus ordinadors</localModels>.",
       "Si no hi ha cap model configurat per al lloc on s’executen els models del teu equip, el camp de model ho indica i en nomena el lloc. Tria un dels teus propis models, o demana a un propietari o administrador que triï un altre lloc.",
+      "Si el model deixa de respondre, el propietari de l’agent rep una notificació i la pestanya <strong>Quant a</strong> de l’agent ho indica. L’agent continua sol quan el model torna a funcionar; tria un altre model si no vols esperar.",
       "Per executar-lo en un model que allotges tu, amb Ollama o un altre servidor de models al teu ordinador o a la xarxa local, consulta <localModels>Models d’IA als teus ordinadors</localModels>. Els models locals mai no passen a un proveïdor al núvol."
     ],
     "thinking": {
@@ -246,7 +270,7 @@
         "Les persones que executen Nessie decideixen què volen dir Estàndard i Profund a cada nivell. La teva elecció conserva el seu significat quan canvies l’agent de nivell.",
         "Si un nivell deixa d’oferir l’elecció de l’agent, l’agent fa servir Estàndard, i el seu camp de model ho indica.",
         "Ràpid o Profund apareix al costat del nivell a la pestanya <strong>Quant a</strong> de l’agent i al calaix d’agents d’un canal, per exemple <strong>Alt · Pensament profund</strong>. Estàndard no hi afegeix res.",
-        "En un dels teus propis models no hi ha control de Pensament: <strong>Més opcions</strong> manté <strong>Esforç</strong>, a l’escala del proveïdor."
+        "En un dels teus propis models, les opcions de <strong>Pensament</strong> del nivell se substitueixen: <strong>Més opcions</strong> mostra <strong>Pensament</strong> en l’escala del proveïdor, des de <strong>Desactivat</strong> fins a <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +345,22 @@
         "Només el propietari de l'ordinador el pot triar, per als seus propis agents.",
         "El programa mai no executa eines per si mateix. Les proposa, i Nessie les executa amb els permisos propis de l'agent, igual que amb qualsevol altre model.",
         "No se't demana cap finestra de context: el programa la gestiona per si mateix."
+      ]
+    },
+    "workingContext": {
+      "title": "Context de treball",
+      "text": [
+        "Sota <strong>Model</strong> → <strong>Més opcions</strong>, <strong>Context de treball</strong> decideix com gestiona l’agent el que ha de tenir present durant una tasca. No limita el que pot gastar una tasca."
+      ],
+      "terms": [
+        {
+          "term": "Estàndard",
+          "meaning": "La manera habitual. Tots els agents comencen aquí."
+        },
+        {
+          "term": "Gestionat per l’agent",
+          "meaning": "L’agent decideix què guarda, què resumeix o què torna a obtenir mentre treballa. Això pot ajudar en tasques llargues. El cost i la qualitat depenen del model."
+        }
       ]
     }
   },
@@ -397,7 +437,7 @@
       "<strong>Privat</strong> / <strong>Compartit</strong> — qui pot veure i fer servir l'agent.",
       "<strong>Propietat teva</strong> / <strong>Propietat de l'equip</strong> — qui el pot canviar.",
       "<strong>Ajudant</strong> — un agent temporal que un altre agent ha iniciat per a una part de la seva feina.",
-      "<strong>Cal atenció</strong> — a la pestanya Quant a: alguna cosa impedeix que l’agent funcioni com hauria, com ara un model que ja no s’ofereix o un disparador que s’ha aturat. Enllaça amb la solució."
+      "<strong>Cal atenció</strong>: a la pestanya Quant a, alguna cosa impedeix que l’agent funcioni bé, com un model que ja no s’ofereix o un disparador que s’ha aturat. Enllaça a la solució; consulta <attention>Corregeix el que indica Cal atenció</attention>."
     ]
   },
   "good": {
@@ -408,6 +448,177 @@
       "Cada correu que escriu un agent espera que una persona premi <strong>Envia</strong>.",
       "Per parlar amb els agents, dirigir la seva feina i respondre el que demanen, consulta <conversations>treballar amb un agent</conversations>.",
       "Una aplicació connectada com ChatGPT o Claude pot canviar un agent per tu un cop permetis <strong>Crear i canviar agents</strong>; consulta <connectAgents>Canvia un agent des d’una aplicació connectada</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Vigila els seus canals de Clients",
+    "text": [
+      "A la pàgina <strong>Avançat</strong> → <strong>Accés</strong> de l’agent, <strong>Canals de Clients</strong> enumera cada canal de client amb què treballa. Prem un canal per obrir-ne la pàgina, on es canvien el seu rol i les seves instruccions."
+    ],
+    "items": [
+      "<strong>Aquest canal està desconnectat.</strong> Prem <strong>Obre el canal</strong> i torna’l a connectar.",
+      "<strong>Aquest canal només pot llegir missatges de moment.</strong> L’agent no hi pot enviar respostes fins que es corregeixi a la pàgina del canal.",
+      "<strong>L’accés d’aquest agent en aquest canal s’ha de renovar.</strong> Prem <strong>Obre el canal</strong> i renova’n el rol.",
+      "Una fila de xat de la web també mostra les carpetes de les quals respon, les respostes automàtiques d’avui i si estan en pausa.",
+      "Per posar l’agent en un altre canal, prem <strong>Afegeix a un altre canal</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Deixa que tot l’equip xategi amb un agent compartit d’un a un",
+    "text": [
+      "Un membre normalment es troba amb un agent compartit en un canal. Un propietari o administrador de l’organització també pot donar a cada persona de l’equip un xat privat amb ell."
+    ],
+    "steps": [
+      "Obre la pestanya <strong>Avançat</strong> de l’agent, tria <strong>Accés</strong> i busca <strong>Qui el pot fer servir</strong>.",
+      "Activa <strong>Les persones de l’equip poden xatejar-hi d’un a un</strong>."
+    ],
+    "after": [
+      "Cada persona té un xat propi, i l’agent hi treballa amb el que aquella persona pot veure. Ningú més de l’equip no veu aquell xat.",
+      "L’interruptor és per a un agent compartit que ha creat el teu equip. No s’ofereix per als agents integrats ni per als subagents. Posar l’agent en un xat amb diverses persones encara requereix un propietari o administrador de l’organització.",
+      "Mentre és desactivat, només el propietari de l’agent i els propietaris i administradors de l’organització poden iniciar aquest xat. Un membre supervisat encara només pot fer servir els agents que els seus administradors permeten."
+    ]
+  },
+  "needsAttention": {
+    "title": "Corregeix el que indica Cal atenció",
+    "text": [
+      "La pestanya <strong>Quant a</strong> mostra una llista de <strong>Cal atenció</strong> quan alguna cosa impedeix que l’agent funcioni bé. Cada línia té un enllaç al lloc on ho corregeixes."
+    ],
+    "terms": [
+      {
+        "term": "El seu model ja no està disponible, així que no pot iniciar feina nova.",
+        "meaning": "Prem <strong>Tria un altre model</strong> i tria un nivell o un model sota <strong>Model</strong>."
+      },
+      {
+        "term": "La seva adreça de correu està suspesa",
+        "meaning": "El motiu segueix, si n’hi ha. Prem <strong>Obre la configuració de correu</strong>."
+      },
+      {
+        "term": "Un disparador s’ha aturat.",
+        "meaning": "Ho veuen els propietaris i administradors de l’organització, amb un recompte quan n’hi ha diversos. Prem <strong>Obre els disparadors</strong>, corregeix la causa i després consulta <automations>disparadors i automatitzacions</automations>."
+      },
+      {
+        "term": "Una tasca que ha iniciat ella sola ha fallat.",
+        "meaning": "Prem <strong>Veure què ha fallat</strong>. S’obre <strong>Activitat</strong>, que diu per què."
+      }
+    ],
+    "after": [
+      "Si l’agent no és en cap canal que puguis veure, ho veuràs sota <strong>On treballa</strong>. Afegeix-lo des del canal."
+    ]
+  },
+  "memoryService": {
+    "title": "Connecta el servei de memòria i comprova’l",
+    "text": [
+      "Les memòries après les guarda un servei de memòria separat, que connecta qui gestiona el teu Nessie. No hi ha res per configurar a l’app, i la pàgina <strong>Memòries</strong> no indica si el servei està connectat."
+    ],
+    "steps": [
+      "Obre <strong>Apps</strong>, tria <strong>Verified by Nessie</strong> i selecciona <strong>Memòria</strong>.",
+      "Sota <strong>Connexió</strong>, prem <strong>Comprova la connexió</strong>. Nessie fa una lectura i un desat com a tu i no escriu cap memòria.",
+      "Llegeix el resultat de <strong>Lectura de memòries</strong> i <strong>Desat de memòries</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Funciona",
+        "meaning": "Aquesta part està connectada."
+      },
+      {
+        "term": "No configurat en aquest Nessie",
+        "meaning": "Les persones que el gestionen no han connectat cap servei de memòria."
+      },
+      {
+        "term": "Cal el teu inici de sessió d’UnlikeOtherAI en aquest equip",
+        "meaning": "Inicia sessió amb UnlikeOtherAI en aquest equip i després comprova-ho de nou."
+      },
+      {
+        "term": "No vinculat amb aquest Nessie: el servei de memòria està desactivat o té un secret diferent",
+        "meaning": "Pregunta a les persones que gestionen el teu Nessie."
+      },
+      {
+        "term": "El servei de memòria l’ha rebutjat",
+        "meaning": "Pregunta a les persones que gestionen el teu Nessie."
+      },
+      {
+        "term": "El servei de memòria no ha respost; torna-ho a provar aviat",
+        "meaning": "Espera una mica i comprova-ho de nou."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Llegeix el correu d’un agent",
+    "text": [
+      "Obre <strong>Avançat</strong> → <strong>Accés</strong> → <strong>Correu electrònic</strong> de l’agent i prem <strong>Obre la safata d’entrada</strong>. Aquí pots llegir el correu, però no escriure’n. La seva adreça és a dalt."
+    ],
+    "items": [
+      "<strong>Safata d’entrada</strong>, <strong>Enviats</strong>, <strong>Quarantena</strong> i <strong>Spam</strong> mostren correus diferents.",
+      "A <strong>Safata d’entrada</strong> i <strong>Enviats</strong>, fes servir <strong>Cerca correu</strong> i després prem <strong>Cerca</strong>. Prem un resultat per obrir-ne la conversa en aquell missatge.",
+      "Si gestiones l’agent, cada missatge rebut té botons: <strong>Marca com a spam</strong> o <strong>Bloqueja el remitent</strong> a la safata d’entrada, <strong>Allibera a la safata d’entrada</strong>, <strong>Marca com a spam</strong> o <strong>Bloqueja el remitent</strong> a la quarantena, i <strong>Restaura a la safata d’entrada</strong> o <strong>Bloqueja el remitent</strong> a spam. Restaurar un missatge també permet el seu remitent.",
+      "El correu de <strong>Spam</strong> o <strong>Quarantena</strong> s’elimina set dies després d’arribar-hi. Un missatge retingut mostra la data.",
+      "Si la pàgina diu que no pots llegir el correu de l’agent, prem <strong>Obre Accés</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Per què es va retenir un missatge",
+    "items": [
+      "<strong>El servei de correu ha trobat programari maliciós en aquest missatge.</strong>",
+      "<strong>El domini del remitent no ha confirmat que l’hagi enviat.</strong>",
+      "<strong>El servei de correu l’ha marcat com a spam.</strong>",
+      "<strong>Algú l’ha marcat com a spam.</strong>",
+      "<strong>El remitent no és en aquest equip ni a la llista permesa.</strong>",
+      "<strong>No s’ha pogut verificar l’adreça del remitent.</strong>",
+      "<strong>El remitent està bloquejat.</strong>",
+      "<strong>Han arribat massa missatges en l’última hora.</strong>",
+      "<strong>Jev ha trobat text que intenta donar instruccions a l’agent o prendre’n el control.</strong>",
+      "<strong>Massa llarg perquè Jev el pugui revisar. Allibera’l només si hi confies.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Treballa amb les tasques pendents d’un agent",
+    "text": [
+      "Una tasca pendent és una llista de comprovació que un agent va completant, pas a pas. Una plantilla és una llista de comprovació que guardes i inicies una vegada i una altra.",
+      "Obre la pestanya <strong>Tasques pendents</strong> de l’agent. Si les tasques pendents estan desactivades, la pestanya mostra l’interruptor <strong>Activa les tasques pendents d’aquest agent</strong>. També és a la pestanya <strong>Avançat</strong>. Només un propietari o administrador de l’organització les pot activar o desactivar."
+    ],
+    "steps": [
+      "Prem <strong>Nova tasca</strong>. Activa <strong>Desa com a plantilla</strong> per crear una plantilla.",
+      "Quan s’ofereixi <strong>Visibilitat</strong>, tria <strong>Només tu</strong> o <strong>Compartit amb l’equip</strong>.",
+      "Posa-li un títol o, per a una plantilla, un nom i una descripció.",
+      "Sota <strong>Passos ordenats</strong>, dona a cada pas un <strong>Títol</strong> i unes <strong>Instruccions</strong>. Fes servir <strong>Afegeix un pas</strong> per afegir-ne més, i les fletxes per canviar l’ordre.",
+      "Prem <strong>Crea la tasca</strong> o <strong>Crea la plantilla</strong>. Apareix a la llista amb el seu estat i progrés."
+    ],
+    "after": [
+      "Tothom que pot veure l’agent pot llegir els passos d’una tasca compartida, així que no hi posis contrasenyes ni claus."
+    ]
+  },
+  "todoRun": {
+    "title": "Executa una tasca pendent i segueix-la",
+    "steps": [
+      "Prem una tasca de la llista per obrir-la.",
+      "Tria el <strong>Canal on executar-la</strong> i prem <strong>Executa ara</strong>. L’agent ha d’estar en aquest canal; una tasca privada només s’executa a la teva pròpia conversa amb ell.",
+      "Segueix els passos. Cadascun és <strong>Pendent</strong>, <strong>En curs</strong>, <strong>Completat</strong>, <strong>Fallit</strong> o <strong>Omès</strong>. Pots definir tu l’estat d’un pas si has creat la tasca, si ets propietari de l’agent o si ets propietari o administrador de l’organització.",
+      "Prem <strong>Obre el fil</strong> per llegir la conversa, o <strong>Cancel·la la tasca</strong> per aturar-la."
+    ],
+    "after": [
+      "Una tasca és <strong>Oberta</strong>, <strong>En curs</strong>, <strong>Completada</strong> o <strong>Cancel·lada</strong>. <strong>Fes una plantilla</strong> en una tasca oberta desa els seus passos per a la propera vegada."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Fes servir i repeteix una plantilla",
+    "items": [
+      "<strong>Crea una tasca des de la plantilla</strong> inicia una tasca nova a partir d’una plantilla <strong>Activa</strong>. Una plantilla també pot ser <strong>Esborrany</strong> o <strong>Arxivada</strong>.",
+      "<strong>Edita</strong> canvia la plantilla. Es desa mentre escrius. <strong>Arxiva</strong> la retira.",
+      "<strong>Repeteix amb una programació</strong> l’executa cada tantes hores. Tria el <strong>Canal</strong> i <strong>Cada (hores)</strong>, i després prem <strong>Crea la programació</strong>. Ho poden fer els propietaris i administradors de l’organització.",
+      "Només els propietaris i administradors de l’organització poden gestionar les plantilles compartides. Les teves plantilles privades les pots canviar tu.",
+      "Un agent pot proposar una plantilla compartida. Mostra <strong>proposada per l’agent</strong> i <strong>pendent d’aprovació</strong> fins que un administrador respon a la targeta de la conversa. Una plantilla que proposa per a la teva feina privada es pot fer servir de seguida."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agents a les aplicacions del telèfon",
+    "text": [
+      "Les aplicacions per a iPhone, iPad i Android tenen les seves pròpies pantalles per als agents. Obre <strong>Admin</strong>, a la barra inferior o sota <strong>Més</strong>, i després <strong>Agents</strong>."
+    ],
+    "items": [
+      "Fes servir els xips <strong>Les meves</strong>, <strong>Compartits</strong> i <strong>Integrats</strong>, i <strong>Agent nou</strong> per afegir-ne un. <strong>Agent Store</strong> és una pestanya al costat d’<strong>Agents</strong>.",
+      "La pàgina d’un agent té les mateixes pestanyes que a la web. <strong>Documents</strong>, <strong>Memòries</strong>, <strong>Accés</strong> i <strong>Activitat</strong> són files sota <strong>Avançat</strong>.",
+      "L’ajuda per canviar un agent és una fila <strong>Assistent de disseny</strong> sota el seu nom, no un botó a la barra del títol.",
+      "També hi són <strong>Publica a l’Agent Store</strong>, la safata de correu de l’agent i <strong>Obre la conversa</strong>."
     ]
   }
 }

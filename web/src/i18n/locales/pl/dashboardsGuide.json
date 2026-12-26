@@ -173,5 +173,30 @@
     "after": [
       "Tylko osoby z uprawnieniem do usuwania pulpitu widzą tę akcję. Usunięcie go na stałe usuwa pulpit, jego wspólną rozmowę i jego zaplanowane aktualizacje."
     ]
+  },
+  "dataSources": {
+    "title": "Skąd pochodzą dane pulpitu",
+    "text": [
+      "Widżet czyta dane ze źródła. Pulpit może korzystać z trzech rodzajów danych."
+    ],
+    "items": [
+      "Własne zgłoszenia projektu. Poproś Dashboard Designer; nie jest potrzebne żadne połączenie ani token.",
+      "Połączona usługa, odczytywana przez HTTPS. Można ją odświeżać według harmonogramu.",
+      "Plik dołączony w rozmowie. To statyczny import: pokazuje plik takim, jaki był, i nie odświeża się."
+    ],
+    "after": [
+      "Jeśli sam dodajesz widżet i nie ma z czego wybierać, panel pisze <strong>No data sources connected yet</strong>. Poproś Dashboard Designer o utworzenie źródła albo wybierz <strong>Otwórz Apps i połączenia</strong>, aby najpierw <connections>połączyć aplikację</connections>.",
+      "Gdy pulpit jest otwarty obok rozmowy, <strong>Notatki o źródłach</strong> pod nim wymienia każde źródło, które możesz zobaczyć, i oznacza je jako <strong>źródło HTTPS</strong> albo <strong>import statyczny</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Zmień nazwę pulpitu",
+    "steps": [
+      "Otwórz pulpit i wybierz jego nazwę u góry.",
+      "Wpisz nową nazwę i naciśnij Enter. Escape zachowuje starą nazwę. W aplikacjach na telefon i tablet wybierz <strong>Zmień nazwę pulpitu</strong> w menu w prawym górnym rogu."
+    ],
+    "after": [
+      "Zmieniać nazwę może osoba, która utworzyła pulpit, oraz właściciele i administratorzy organizacji. Pulpitów zarchiwizowanego projektu nie można przemianować."
+    ]
   }
 }

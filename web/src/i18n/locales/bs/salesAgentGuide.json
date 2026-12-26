@@ -48,7 +48,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Zajednički</strong>, zatim kartice <strong>Pristup</strong> i <strong>Postavke</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Dijeljeno</strong>, zatim njegova kartica <strong>O agentu</strong>, i <strong>Napredno</strong> → <strong>Pristup</strong>.",
       "Izvor: <strong>Dokumenti</strong>, fascikla sa vašim spiskom, zatim <strong>Dijeljenje &amp; postavke</strong>.",
       "Kanal: <strong>Admin</strong> › <strong>Klijenti</strong>, zatim stranica kanala.",
       "Rezultat: <strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> › <strong>Za pregled</strong>, i zapisi u <strong>Klijenti</strong> › <strong>Kontakti</strong> i <strong>Firme</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Otvorite <strong>Dokumenti</strong> i fasciklu koja sadrži spisak i vaš dokument ponude.",
       "Otvorite <strong>Dijeljenje &amp; postavke</strong>. Pod <strong>Agenti s pristupom</strong>, izaberite agenta i sačekajte da nestane <strong>Čuvanje…</strong>.",
-      "Na kartici <strong>Pristup</strong> agenta, provjerite da su alati <strong>Baza znanja</strong> i <strong>Spreadsheets</strong> uključeni. Bez njih agent ne može otvoriti fasciklu koju je dobio."
+      "Pod <strong>Napredno</strong> → <strong>Pristup</strong> agenta, provjerite da su alati <strong>Baza znanja</strong> i <strong>Spreadsheets</strong> uključeni. Bez njih agent ne može otvoriti fasciklu koja mu je data."
     ],
     "after": [
       "Podijelite samo jednu fasciklu koju posao treba, a ne cijeli prostor. Agent vidi samo ono što mu podijelite."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Neka istražuje",
     "text": [
-      "Na kartici <strong>Pristup</strong> agenta, pretražite alate za <strong>web</strong> i uključite <strong>Web Search</strong> i <strong>Web Fetch</strong>. To je dovoljno za čitanje web stranica kompanija, imenika i javnih poslovnih registara."
+      "Pod <strong>Napredno</strong> → <strong>Pristup</strong> agenta, potražite alate za <strong>web</strong> i uključite <strong>Web Search</strong> i <strong>Web Fetch</strong>. To je dovoljno da čita web stranice kompanija, imenike i javne poslovne registre."
     ],
     "after": [
       "Web stranica koja traži prijavu ili ne prikazuje svoj sadržaj jednostavnim dohvatanjem treba pregledač. To je zasebna dodjela od vlasnika ili administratora: pogledajte <browsers>Agenti s pregledačima</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Neka čuva ono što pronađe",
     "steps": [
-      "Na kartici <strong>Pristup</strong> agenta, pronađite odjeljak <strong>DeepCRM</strong>.",
+      "Pod <strong>Napredno</strong> → <strong>Pristup</strong> agenta, pronađite odjeljak <strong>DeepCRM</strong>.",
       "Uključite grupe za čitanje zapisa i za kreiranje i ažuriranje zapisa i bilješki. Brisanje ostavite isključeno.",
       "Alat označen s <strong>Isključeno dok vlasnik ili administrator ne dodijeli</strong> treba jednog od njih da ga uključi."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Priprema ništa ne šalje. Izlazno sanduče može čitati svako u timu, ali njegove poruke može slati samo osoba koja može odgovarati na tom kanalu.",
+      "Priprema ništa ne šalje. Izlazno sanduče može čitati svako u timu, ali njegove poruke može slati samo osoba koja može odgovarati na tom kanalu. Čak i kad je zadatak privatan, kartica za odobrenje pokazuje da cijeli tim može čitati nacrte.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvršava na vašem računaru: pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
       "Poruke Izlaznog sandučeta su za po jednu osobu. Da pošaljete istu poruku cijelom spisku, koristite seriju kontaktiranja: pogledajte <outreach>Kontaktiranje i Izlazno sanduče</outreach>.",
       "Agent čita Izlazno sanduče svojih kanala u svim spiskovima, uključujući šta je poslano, je li stiglo i je li kupac odgovorio. Za sedmični pregled evidencije klijenata koristite privatni raspored. Njegov vlasnik mora imati pristup evidenciji i odobriti zadatak i mjesto gdje će agent objaviti rezultat.",

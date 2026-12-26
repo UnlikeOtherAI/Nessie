@@ -9,9 +9,9 @@
     "title": "Wo Sie sie finden",
     "items": [
       "<strong>Projekte</strong> in der Hauptnavigation listet die Projekte Ihres Teams auf. Klappen Sie eines auf, um zu seiner <strong>Übersicht</strong>, zu <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> und <strong>Einstellungen</strong> zu gelangen.",
-      "Unter der Liste zeigt <strong>Alle Projekte durchsuchen</strong> Projekte Ihres aktuellen Teams, darunter öffentliche Projekte, denen Sie noch nicht beigetreten sind.",
+      "<strong>Alle Projekte durchsuchen</strong> unter der Liste öffnet die Seite <strong>Alle Projekte</strong>. Sie zeigt die öffentlichen Projekte Ihres aktuellen Teams, auch solche, denen Sie nicht beigetreten sind, und die Projekte, in denen Sie sind. Geschützte Projekte, in denen Sie nicht sind, werden nicht aufgelistet, außer Sie sind Organisations-Eigentümer oder Admin.",
       "<strong>Neues Projekt</strong> unter der Liste und <strong>Neu erstellen</strong> → <strong>Projekt</strong> starten jeweils ein neues.",
-      "Öffnen Sie auf einem Smartphone das aufgeklappte Projekt unter <strong>Projekte</strong>, um einen Bereich auszuwählen."
+      "Auf einem Telefon wählen Sie im erweiterten Projekt unter <strong>Projekte</strong> den gewünschten Bereich. Siehe <phone>Boards und Projekte auf einem Telefon</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Wartet auf die Antwort einer Person</strong>: Ein Agent hat eine Frage gestellt oder braucht eine Freigabe.",
       "<strong>Wartet auf ein anderes Ticket</strong>: Ein Ticket, von dem es abhängt, ist noch nicht fertig.",
       "<strong>Zusammengeführt, aber noch In Arbeit</strong>: Der Code ist zusammengeführt, das Ticket wurde aber nicht geschlossen.",
+      "<strong>Das KI-Modell des Agenten ist nicht verfügbar</strong> oder <strong>Der letzte Lauf des Agenten ist fehlgeschlagen</strong>: Der Agent wollte am Ticket arbeiten, konnte es aber nicht. Er versucht es innerhalb einer Stunde erneut.",
       "<strong>Der Agent hat noch nicht begonnen</strong> oder <strong>Der Agent hat die Arbeit daran beendet</strong>: Das Ticket gehört einem Agenten, aber es läuft keine Arbeit.",
       "<strong>Nichts treibt es voran</strong>: Ein Agent arbeitet am Ticket, aber seit mindestens einer Stunde ist nichts passiert und nichts ist geplant.",
       "<strong>Keine Aktivität</strong>: Seit drei Tagen hat niemand das Ticket angefasst."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Mit einem anderen Team geteilte Projekte",
     "text": [
-      "Wenn ein Board eines Projekts mit einem anderen Team geteilt ist, erscheint das kleine Bild dieses Teams neben dem Projektnamen in Listen und oben im Projekt. Ein erhaltenes Board zeigt das Bild des Teams, von dem es stammt."
+      "Wenn ein Board eines Projekts mit einem anderen Team geteilt wird, erscheint das kleine Bild dieses Teams neben dem Namen des Projekts in Listen und oben im Projekt. Ein Board, das Sie erhalten haben, zeigt das Bild des Teams, von dem es kommt. Teilen tut eine Person bewusst. Siehe <share>Ein Board mit einem anderen Team teilen</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Name, Beschreibung und Bild",
     "text": [
-      "Ändern Sie unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong>. Wählen Sie ein Emoji oder laden Sie ein Bild hoch. Änderungen werden sofort gespeichert."
+      "Ändern Sie den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong> des Projekts unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Das Menü in der Zeile des Projekts unter <strong>Projekte</strong> öffnet dieselbe Seite mit <strong>Projekteinstellungen</strong>. Änderungen werden sofort gespeichert."
+    ],
+    "steps": [
+      "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong>.",
+      "Um es umzubenennen, tippen Sie den neuen <strong>Namen</strong>.",
+      "Für ein Emoji als Bild wählen Sie <strong>Emoji wählen</strong> oder, wenn schon eines gesetzt ist, <strong>Emoji ändern</strong>, und suchen eines aus.",
+      "Für ein Foto wählen Sie <strong>Foto hochladen</strong> oder <strong>Foto ersetzen</strong>. Ziehen Sie das Bild, um es zu positionieren, zoomen Sie mit dem Regler und wählen Sie <strong>Foto verwenden</strong>."
+    ],
+    "after": [
+      "Ein Projekt hat entweder ein Emoji oder ein Foto, nicht beides. Wenn Sie eines wählen, wird das andere ersetzt. Fotos können PNG- oder JPG-Dateien sein, quadratische Bilder wirken am besten."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Live-Prüfung",
-    "text": "Wähle in den Projekteinstellungen die bereitgestellte HTTPS-Website und bei Bedarf ein Testboard im Team. Das Ticket bleibt offen, bis die Prüfungen bestanden sind."
+    "text": [
+      "Die Live-Prüfung hält ein Ticket aus Fertig heraus, bis eine Prüfung gegen die bereitgestellte Website bestanden ist. Eine zusammengeführte Änderung gilt also erst als fertig, wenn sie dort funktioniert, wo die Leute sie nutzen."
+    ],
+    "steps": [
+      "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Live-Prüfung</strong>.",
+      "Geben Sie unter <strong>Bereitgestellte Website</strong> die HTTPS-Adresse der bereitgestellten API ein. Sie muss melden, welche Version sie ausführt.",
+      "Wenn Prüfungen Tickets anlegen sollen, wählen Sie ein <strong>Testprojekt (optional)</strong> und ein <strong>Testboard</strong>.",
+      "Füllen Sie das <strong>Forgejo-Repository</strong> nur aus, wenn Sie Forgejo-Zusammenführungen von Hand erfassen wollen.",
+      "Wählen Sie <strong>Speichern</strong>."
+    ],
+    "after": [
+      "Um diese Einstellungen zu speichern, müssen Sie Team-Eigentümer oder Admin sein und das Projekt auch ändern dürfen. Sobald die erste Website gespeichert ist, verlangt das Projekt eine Live-Prüfung. <strong>Ziel entfernen</strong> löscht die Website. Tickets, die eine Prüfung verlangen, warten dann, bis Sie wieder eine setzen."
+    ]
   },
   "qualityReadiness": {
     "title": "Fehlende Software-Nachverfolgbarkeit und Engineering-Signale",
     "text": [
       "Bei Softwareprojekten zeigt die <strong>Übersicht</strong> vier ruhige Betriebskarten, sobald etwas Aufmerksamkeit erfordert — <strong>Erfordert Ihr Handeln</strong>, <strong>Live-Engineering-Puls</strong>, <strong>Kunden- und Produktionsdruck</strong> und <strong>Wiederholte Agentenfehler</strong> (mit Ein-Klick-Aktionen <strong>Als eingehalten markieren</strong> und <strong>Ausmustern</strong>) — plus fehlende Nachverfolgbarkeitsprüfungen für Fehlerverfolgung, Absturzberichte (z. B. Sentry), Server-Monitoring, Produktanalytik oder Kundenfeedback, ein Live-Prüfziel und <code>development.md</code>. Jede Zeile führt direkt zur Einrichtung.",
       "Wählen Sie <strong>Nicht nötig</strong> für unzutreffende Punkte oder blenden Sie die Prüfungen für Nicht-Softwareprojekte aus. Ausgeblendete Punkte wiederherstellen oder Prüfungen für ein neues Projekt aktivieren Sie unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Den vollständigen Leitfaden zu Playbooks, Retros und MCP finden Sie unter <cto>CTO & Engineering</cto>."
+    ]
+  },
+  "star": {
+    "title": "Ein Projekt mit Stern markieren",
+    "text": [
+      "Ein Stern hält die Projekte, die Sie am meisten nutzen, oben unter <strong>Projekte</strong>. Sterne sind Ihre eigenen. Sie ändern nicht, was andere sehen."
+    ],
+    "steps": [
+      "Wählen Sie unter <strong>Projekte</strong> den Stern in der Zeile des Projekts. In den Apps für Telefon und Tablet öffnen Sie dort das Menü der Zeile und fügen es unter <strong>Mit Stern markiert</strong> hinzu.",
+      "Das Projekt rückt nach <strong>Mit Stern markiert</strong>, über die anderen Projekte.",
+      "Um den Stern zu entfernen, öffnen Sie das Menü in der Zeile des Projekts unter <strong>Mit Stern markiert</strong> und wählen Sie, es aus <strong>Mit Stern markiert</strong> zu entfernen."
+    ],
+    "after": [
+      "Ein archiviertes Projekt hat keinen Stern."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Einen Gast in ein Projekt einladen",
+    "text": [
+      "Ein Gast ist jemand von außerhalb des Teams, der nur in den Projekten arbeitet, die Sie wählen. Team-Eigentümer und Admins können aus dem Projekt heraus einladen. <guests>Einen Gast in ausgewählte Projekte einladen</guests> erklärt, was ein Gast sehen kann."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Einstellungen</strong> → <strong>Personen</strong> des Projekts und wählen Sie <strong>Gast einladen</strong>.",
+      "Geben Sie die E-Mail-Adresse ein, prüfen Sie, dass die richtigen Projekte angekreuzt sind, und wählen Sie <strong>Einladung senden</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Einen Computer mit einem Projekt teilen",
+    "text": [
+      "Ein mit Nessie Computer verbundener Computer lässt sich mit einem Projekt teilen, damit dessen Mitglieder ihn für die Arbeit an diesem Projekt nutzen können. <computers>Nessie Computer</computers> erklärt, wie man einen verbindet."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Einstellungen</strong> → <strong>Computer</strong> des Projekts und wählen Sie <strong>Computer freigeben</strong>.",
+      "Wählen Sie einen der Computer, die Sie verbunden haben. Er öffnet sich auf dem Reiter <strong>Personen</strong>. Bei einem Computer, den Ihnen jemand als Administrator geteilt hat, wählen Sie <strong>Alle Computer</strong> und öffnen ihn von dort.",
+      "Wählen Sie unter <strong>Projekte</strong> das Projekt unter <strong>Projekt auswählen</strong> und dann <strong>Projekt hinzufügen</strong>."
+    ],
+    "after": [
+      "Ein mit einem Projekt geteilter Computer lässt auch die Administratoren des Teams ihn verwalten. Zum Beenden wählen Sie auf demselben Reiter neben dem Projekt <strong>Entfernen</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Einem Ticket eine Live-Prüfung hinzufügen",
+    "steps": [
+      "Öffnen Sie das Ticket und suchen Sie <strong>Prüfungen</strong>.",
+      "Schreiben Sie die Prüfung unter <strong>Neue Prüfung</strong>.",
+      "Wählen Sie eine <strong>Prüfmethode</strong>.",
+      "Wählen Sie <strong>Prüfung hinzufügen</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Checkliste",
+        "meaning": "Eine gewöhnliche Prüfung, die eine Person oder ein Agent abhakt. Sie ist keine Live-Prüfung."
+      },
+      {
+        "term": "HTTPS-Antwort",
+        "meaning": "Nessie ruft den <strong>Anfragepfad</strong> auf der bereitgestellten Website auf und sucht in einer erfolgreichen Antwort nach dem <strong>Erwarteten Antworttext</strong>."
+      },
+      {
+        "term": "Ein Sandbox-Ticket anlegen und archivieren",
+        "meaning": "Nessie legt über die bereitgestellte Website ein Notizticket auf dem Testboard an, liest es und archiviert es. Das funktioniert nur, wenn die bereitgestellte Website dieselbe Nessie-Instanz ist, in der Sie arbeiten."
+      },
+      {
+        "term": "Beobachteter Ablauf",
+        "meaning": "Jemand anders als die Person, die die Änderung geschrieben hat, probiert es aus und hält fest, was passiert ist. Unter <strong>Mögliches Hindernis</strong> können Sie angeben, dass ein Schritt <strong>Erfordert einen Klick</strong>, <strong>Erfordert ein Gerät</strong> oder <strong>Erfordert ein externes Konto oder einen Schlüssel</strong> braucht."
+      }
+    ],
+    "after": [
+      "Wer das Projekt ändern darf, kann eine Live-Prüfung hinzufügen. Eine ändern oder entfernen dürfen nur Team-Eigentümer und Admins. Ein Ticket, das schon auf Fertig steht, muss zuerst wieder geöffnet werden. Eine Live-Prüfung verlangt die Verifizierung des Tickets auch dann, wenn das Projekt noch keine bereitgestellte Website hat."
+    ]
+  },
+  "liveResults": {
+    "title": "Die Prüfung ausführen und das Ergebnis lesen",
+    "text": [
+      "Das Feld <strong>Live-Prüfung</strong> am Ticket zeigt den Status, die bereitgestellte Website, die zusammengeführten und bereitgestellten Commits und das Ergebnis jeder Prüfung."
+    ],
+    "steps": [
+      "Warten Sie, bis die bereitgestellte Website die zusammengeführte Änderung ausliefert, und wählen Sie dann <strong>Erneut prüfen</strong>. Jeder, der das Ticket bearbeiten darf, kann das tun.",
+      "Bei einem beobachteten Ablauf wählen Sie das Ergebnis, schreiben das <strong>Beobachtete Ergebnis</strong> und wählen <strong>Ergebnis erfassen</strong>. Team-Eigentümer und Admins sowie der zugewiesene Testagent können es erfassen.",
+      "Ist ein Schritt blockiert, führen Sie ihn selbst aus, wählen Sie <strong>Erneut prüfen</strong> und erfassen Sie das neue Ergebnis."
+    ],
+    "terms": [
+      {
+        "term": "Prüfung einrichten",
+        "meaning": "Das Projekt hat noch keine bereitgestellte Website. Das Ticket bleibt außerhalb von Fertig."
+      },
+      {
+        "term": "Warten auf Bereitstellung",
+        "meaning": "Die Website liefert die zusammengeführte Änderung noch nicht aus."
+      },
+      {
+        "term": "Warten auf Live-Prüfung",
+        "meaning": "Die bereitgestellte Version ist bestätigt. Die Live-Prüfungen müssen noch bestehen."
+      },
+      {
+        "term": "Live-Prüfung fehlgeschlagen",
+        "meaning": "Das Ticket steht wieder auf In Arbeit. Lesen Sie den Fehler, bevor Sie eine Korrektur vorbereiten."
+      },
+      {
+        "term": "Live blockiert",
+        "meaning": "Jemand muss einen Schritt ausführen. Das Ticket bleibt außerhalb von Fertig."
+      },
+      {
+        "term": "Live verifiziert",
+        "meaning": "Die Prüfungen sind bestanden, und das Ticket kann nach Fertig verschoben werden."
+      }
+    ],
+    "after": [
+      "Team-Eigentümer und Admins sehen am Ticket außerdem <strong>Merge-Nachweis und Tester</strong>. Dort wählen sie den <strong>Umsetzenden Agenten</strong> und einen <strong>Unabhängigen Testagenten</strong> und dann <strong>Tester zuweisen</strong>. Ein Agent, der die Änderung geschrieben hat, kann sie nicht testen.",
+      "Bei einem Ticket, dessen Arbeit nicht über ein verbundenes Repository geliefert wurde, und in einem Projekt mit gesetztem Forgejo-Repository können sie außerdem den <strong>Zusammengeführten Forgejo-Pull-Request</strong> und den vollständigen <strong>Zusammengeführten Commit</strong> eingeben und dann <strong>Merge erfassen</strong> wählen. Das Ticket zeigt, wer es erfasst hat, und sagt <strong>Zusammenführung vom Host nicht bestätigt</strong>."
     ]
   }
 }

@@ -60,6 +60,7 @@ nessie-computer --help`}</Command>
 nessie-computer access show
 nessie-computer help access`}</Command>
       <p><Rich tags={tags} text={copy.pair.next} /></p>
+      <GuideSection copy={copy.share} id="share-when-you-connect" tags={tags} />
       <GuideSection copy={copy.reconnect} id="connection-recovery" tags={tags} />
 
       <h2 id="startup-status-updates">{copy.startupHeading}</h2>

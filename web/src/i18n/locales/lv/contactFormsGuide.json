@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Kontaktveidlapa ļauj cilvēkiem rakstīt jūsu komandai no jūsu vietnes, lietotnes vai saites. Katrs ziņojums tiek glabāts Nessie, sūtītājs tiek pievienots jūsu CRM un veidlapas pašas sarakstam, un par to var paziņot komandas pastkastei."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Kontakti</strong> › <strong>Kontaktveidlapas</strong> uzskaita komandas veidlapas, augšā ar <strong>Jauna kontaktveidlapa</strong>.",
+      "Katrai veidlapai ir trīs cilnes: <strong>Veidlapa</strong>, <strong>Pievienot savai vietnei</strong> un <strong>Ziņojumi</strong>.",
+      "Veidlapa, kas ir tiešsaistē tīmekļa vietnē, ir uzskaitīta arī sadaļā <strong>Kanāli</strong>, kamēr ir ieslēgts <strong>Rādīt sadaļā Kanāli</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Ikviens komandā var izveidot un mainīt komandas veidlapas.",
+      "Lai par ziņojumiem tiktu paziņots pa e-pastu un lai nosūtītu mārketinga apstiprinājumu, savienojiet komandas pastkasti. Skatiet <email>Uzņēmuma e-pasta adreses</email>.",
+      "Lai sūtītāji tiktu pievienoti jūsu CRM, jūsu komandai vajag savu CRM. Bez tā ziņojums tiek glabāts. Skatiet <crm>Kontakti un CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Izveidot veidlapu",
+    "steps": [
+      "Nospiediet <strong>Jauna kontaktveidlapa</strong>.",
+      "Dodiet tai <strong>Nosaukumu</strong> savai komandai, izvēlieties <strong>Cilvēki pievienojas</strong> (savs jauns saraksts vai cita kontaktveidlapas saraksts) un <strong>Valoda</strong>, pēc tam nospiediet <strong>Izveidot veidlapu</strong>.",
+      "Cilnē <strong>Veidlapa</strong> uzrakstiet, ko veidlapa saka: virsrakstu, rindu zem virsraksta, pogu un vārdus, kas parādās pēc nosūtīšanas. Tukšs iestatījums izmanto vārdus, kas rādīti pelēkā krāsā.",
+      "Iestatiet <strong>Lauki</strong>. Izvēlieties <strong>Pievienot lauku…</strong>, katram laukam dodiet <strong>Etiķeti</strong> un <strong>Veidu</strong>, atzīmējiet <strong>Obligāts</strong>, ja uz to jāatbild, un pārvietojiet laukus augšup vai lejup.",
+      "Sadaļā <strong>Paziņot šai pastkastei</strong> izvēlieties, kas par katru ziņojumu saņem e-pastu, vai atstājiet <strong>Neviens nesaņem e-pastu</strong>.",
+      "Sadaļā <strong>Pēc nosūtīšanas nonāk</strong> izvēlieties Nessie paldies lapu vai lapu savā vietnē. Tas attiecas uz gadījumu, kad jūsu vietne veidlapu nosūta tieši.",
+      "Pārbaudiet <strong>Priekšskatījums</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Izvēlieties laukus",
+    "text": [
+      "Šie ir lauku veidi:"
+    ],
+    "items": [
+      "<strong>E-pasts</strong>, sūtītāja e-pasta adrese.",
+      "<strong>Teksts</strong> un <strong>Ziņojums</strong>, viena rinda vai garāka piezīme.",
+      "<strong>Tālrunis</strong>.",
+      "<strong>Nolaižamais saraksts</strong> un <strong>Pogas (viena izvēle)</strong>, viena izvēle no jūsu variantiem. Katrā rindā viens variants.",
+      "<strong>Atzīmes lodziņš</strong> un <strong>Vairāki atzīmes lodziņi</strong>.",
+      "<strong>Mārketinga atzīmes lodziņš</strong>, kas prasa piekrišanu sūtīt mārketingu."
+    ],
+    "after": [
+      "<strong>Saglabāt uz</strong> nosauc CRM lauku, kurā tiek ierakstīta atbilde. Lauku var arī <strong>Glabāt tikai kopā ar ziņojumu</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Pieprasīt piekrišanu mārketingam",
+    "text": [
+      "Mārketinga atzīmes lodziņš nekad nav obligāts. Rakstīt jums nenozīmē piekrišanu mārketingam, tāpēc veidlapa aizpilda tikai sarakstus, kam vajag piekrišanu.",
+      "Tas, kas atzīmē lodziņu, saņem apstiprinājuma e-pastu. Kampaņas uz sarakstu sasniedz viņus tikai pēc tam, kad viņi nospiež tā saiti. Ja viņi to nenospiež 30 dienu laikā, ziņojumā parādās <strong>Never confirmed</strong>."
+    ]
+  },
+  "install": {
+    "title": "Pievienot veidlapu savai vietnei",
+    "steps": [
+      "Atveriet veidlapu un izvēlieties <strong>Pievienot savai vietnei</strong>.",
+      "Sadaļā <strong>Iegulšanas kods</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet to savā vietnē vietā, kur jāparādās veidlapai.",
+      "Vai kopīgojiet <strong>Saite uz veidlapu</strong>, kas atver veidlapu atsevišķā lapā. Tā der lietotnei, ziņojumam vai QR kodam.",
+      "Ja darbu veic izstrādātājs vai kodēšanas palīgs, nospiediet <strong>Kopēt uzdevuma aprakstu</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Ko redz apmeklētājs",
+    "text": [
+      "Apmeklētājs aizpilda jūsu laukus un nospiež jūsu pogu. Pēc tam veidlapa lauku vietā rāda jūsu vārdus pēc nosūtīšanas. Vienkārša veidlapa, kas nosūtīta no jūsu pašu vietnes, tos nosūta uz Nessie paldies lapu vai jūsu izvēlēto lapu.",
+      "Ja obligātais lauks ir tukšs vai e-pasta adrese nav derīga, veidlapa to norāda. Ja no vienas adreses nāk pārāk daudz ziņojumu, tā lūdz mēģināt vēlāk.",
+      "Lai apturētu robotus, katrai veidlapai ir paslēpts slazda lauks, pārlūkprogrammas pati veiktā pārbaude un ierobežojumi, cik bieži viena vieta var sūtīt."
+    ]
+  },
+  "messages": {
+    "title": "Lasīt ziņojumus",
+    "steps": [
+      "Atveriet veidlapu un izvēlieties <strong>Ziņojumi</strong>.",
+      "Meklējiet vai izmantojiet <strong>Rādīt</strong>, lai uzskaitītu <strong>Visi</strong>, <strong>Nelasītie</strong> vai <strong>Pieprasīja mārketingu</strong>.",
+      "Nospiediet ziņojumu. No tā varat <strong>Atbildēt pa e-pastu</strong>, <strong>Atvērt ierakstu</strong> CRM vai <strong>Dzēst ziņojumu</strong>."
+    ],
+    "after": [
+      "Ziņojuma dzēšana to noņem visiem. CRM ieraksts un tā vieta sarakstā paliek.",
+      "E-pasts komandas pastkastei uzskaita katru atbildi, un atbildēšana uz to raksta personai."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Pieņem ziņojumus",
+        "meaning": "Veidlapa darbojas."
+      },
+      {
+        "term": "Nepieņem ziņojumus",
+        "meaning": "Veidlapas saraksts tika dzēsts. Izvēlieties citu sarakstu cilnē <strong>Veidlapa</strong>."
+      },
+      {
+        "term": "Apstiprinājums nosūtīts",
+        "meaning": "Persona atzīmēja mārketinga lodziņu un vēl nav apstiprinājusi."
+      },
+      {
+        "term": "Mārketings apstiprināts",
+        "meaning": "Persona apstiprināja pa e-pastu."
+      },
+      {
+        "term": "Nekad nav apstiprināts",
+        "meaning": "Apstiprinājums netika nospiests laikā."
+      },
+      {
+        "term": "Vienreizējā adrese",
+        "meaning": "Adrese nāk no pagaidu e-pasta pakalpojuma."
+      },
+      {
+        "term": "Nosūtīts neparasti ātri",
+        "meaning": "Veidlapa tika aizpildīta ātrāk, nekā parasti dara cilvēks."
+      },
+      {
+        "term": "Nosūtīts daudzas reizes",
+        "meaning": "Tā pati adrese pēdējā dienā jau ir rakstījusi komandas kontaktveidlapām."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Komandai var būt līdz 50 kontaktveidlapām.",
+      "Viena rindas atbilde var būt līdz 500 rakstzīmēm, bet ziņojums līdz 5,000.",
+      "Ziņojumi tiek dzēsti pēc gada. CRM ieraksti paliek.",
+      "Veidlapas dzēšana aptur tās darbību jūsu vietnē un tās saiti, un dzēš tās ziņojumus. Cilvēki, kas jau ir tās sarakstā, tur paliek.",
+      "Lai tā vietā savāktu jaunumu reģistrācijas, izmantojiet reģistrācijas veidlapu. Skatiet <newsletters>Jaunumi</newsletters>."
+    ]
+  }
+}

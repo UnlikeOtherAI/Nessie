@@ -1,0 +1,202 @@
+{
+  "intro": "Använd den här sidan för att se hur personer och program kommer in i din Nessie, förvara hemliga nycklar, avsluta en session du inte känner igen och kontrollera vad som gjorts i ett team.",
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "Öppna <strong>Admin</strong> → <strong>Säkerhet</strong>.",
+      "För dina egna nycklar, program och sessioner öppnar du kontomenyn → <strong>Dina inställningar</strong> → <strong>Säkerhet</strong>."
+    ],
+    "after": [
+      "Alla ser <strong>Åtkomstnycklar</strong>, <strong>Nessie MCP</strong> och <strong>Aktiva sessioner</strong>. <strong>Enkel inloggning</strong>, <strong>Granskningslogg</strong> och <strong>Dokumentdelning</strong> är för personer som sköter organisationen."
+    ]
+  },
+  "signIn": {
+    "title": "Så fungerar inloggningen",
+    "text": [
+      "När din Nessie loggar in personer via UnlikeOtherAI sköter den tjänsten ditt lösenord och tvåstegsverifiering, och du ändrar dem där. En installation utan den har egna konton, med lösenord som Nessie själv håller.",
+      "Nessie kan be om en kod från din autentiserare när du visar en sparad nyckel. Se <showKey>Visa eller kopiera en nyckel</showKey>. Om du inte kan logga in, se <problems>Problem med inloggning</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Kontrollera enkel inloggning",
+    "text": [
+      "Ägare och administratörer kan se om din organisation loggar in personer via sin egen identitetsleverantör. Anslutningen ställs in och ändras i UnlikeOtherAI, inte i Nessie."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Säkerhet</strong> → <strong>Enkel inloggning</strong>.",
+      "Läs statusen för varje anslutning under <strong>Identitetsleverantörer</strong>, och regeln under <strong>Obligatorisk inloggning</strong>.",
+      "För att ändra något av dem trycker organisationens ägare i UnlikeOtherAI på <strong>Hantera i UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Obligatorisk inloggning är en av tre regler: personer kan fortfarande använda andra tillåtna metoder, personer med en verifierad organisations e-postdomän måste använda enkel inloggning, eller så måste alla i organisationen göra det. En installation som inte använder UnlikeOtherAI har ingen enkel inloggning för organisationen."
+    ]
+  },
+  "sessions": {
+    "title": "Logga ut en enhet",
+    "steps": [
+      "Öppna <strong>Säkerhet</strong> och välj <strong>Aktiva sessioner</strong>. Listan visar enheterna som är inloggade på ditt konto och när var och en senast var aktiv.",
+      "Hitta en enhet som du inte använder eller känner igen och tryck på <strong>Logga ut</strong>.",
+      "Bekräfta <strong>Logga ut den här enheten?</strong> Den enheten loggas ut direkt."
+    ],
+    "after": [
+      "Enheten du använder är märkt <strong>Den här enheten</strong>. För att logga ut från just den använder du <strong>Logga ut</strong> i kontomenyn."
+    ]
+  },
+  "password": {
+    "title": "Ändra ditt lösenord",
+    "text": [
+      "Det här gäller installationer som har egna konton. Om ditt konto loggar in dig via en identitetsleverantör ändrar du lösenordet hos den leverantören."
+    ],
+    "steps": [
+      "Öppna <strong>Säkerhet</strong> → <strong>Aktiva sessioner</strong> och hitta <strong>Lösenord</strong>.",
+      "Ange ditt <strong>Nuvarande lösenord</strong>, sedan ett <strong>Nytt lösenord</strong> på minst 8 tecken, och igen under <strong>Bekräfta nytt lösenord</strong>.",
+      "Tryck på <strong>Ändra lösenord</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Lägg till en nyckel",
+    "text": [
+      "En åtkomstnyckel är en sparad hemlighet, som en token för en tjänst, som agenter kan använda utan att du klistrar in den i en konversation."
+    ],
+    "steps": [
+      "Öppna <strong>Säkerhet</strong> → <strong>Åtkomstnycklar</strong> och tryck på <strong>Lägg till en nyckel</strong>.",
+      "Ange en <strong>Hemlig nyckel</strong>, hemlighetens namn: versaler, siffror och understreck, och börjar med en bokstav. Ange sedan dess <strong>Värde</strong>.",
+      "Om det hjälper lägger du till ett <strong>Användarnamn</strong>, en <strong>Webbadress</strong> och en <strong>Anteckning</strong>.",
+      "Under <strong>Tillgänglig för</strong> väljer du <strong>Bara jag</strong>, <strong>Ett projekt</strong>, <strong>Det här teamet</strong> eller <strong>Hela organisationen</strong>.",
+      "Tryck på <strong>Spara hemlighet</strong>."
+    ],
+    "after": [
+      "Bara en organisationsägare eller administratör kan spara en nyckel för ett projekt, ett team eller organisationen. Andras nycklar sparas som deras egna.",
+      "För att visa, kopiera eller redigera en nyckel, se <showKey>Visa eller kopiera en nyckel</showKey> och <editKey>Redigera en nyckel</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Så ser du vilken nyckel som används",
+    "text": [
+      "Samma hemliga nyckel kan sparas på mer än en nivå. Ordningen är organisation, team, projekt och sedan din egen. Den mest specifika vinner.",
+      "För att stoppa det slår en ägare eller administratör på <strong>Förhindra åsidosättning</strong> när de sparar en delad nyckel. Den bredare nyckeln vinner då, och en ny nyckel med samma namn kan inte läggas till under den."
+    ],
+    "items": [
+      "<strong>Varifrån den kommer</strong> visar <strong>Gäller</strong> för nyckeln som används och <strong>Låst</strong> för en som förhindrar åsidosättning.",
+      "En nedtonad nyckel är inte den som används. Kolumnen säger vad som åsidosätter eller låser den."
+    ]
+  },
+  "revoke": {
+    "title": "Återkalla en nyckel",
+    "steps": [
+      "Hitta nyckeln under <strong>Åtkomstnycklar</strong> och tryck på <strong>Återkalla</strong>.",
+      "Bekräfta <strong>Återkalla den här nyckeln?</strong> med <strong>Återkalla hemlighet</strong>. Nyckeln slutar fungera överallt där den användes."
+    ],
+    "after": [
+      "Du kan återkalla dina egna nycklar. Organisationens ägare och administratörer kan återkalla delade. Slå på <strong>Visa återkallade</strong> för att se återkallade och utgångna nycklar."
+    ]
+  },
+  "programs": {
+    "title": "Hantera program som loggar in som du",
+    "text": [
+      "Ett program som ChatGPT, Claude eller en kodningsagent kan logga in som du via Nessie MCP. Det arbetar med din åtkomst. Se <connect>Anslut din agent till Nessie</connect>."
+    ],
+    "steps": [
+      "Öppna <strong>Säkerhet</strong> → <strong>Nessie MCP</strong>.",
+      "Läs <strong>Program inloggade som dig</strong>: varje program, om det är <strong>Aktiv</strong>, <strong>Utgången</strong> eller <strong>Återkallad</strong>, och när det går ut.",
+      "Tryck på ett program för att se vad det kan göra, vilka team och brevlådor det når och när det senast användes.",
+      "För att avsluta dess åtkomst, tryck på <strong>Återkalla</strong>."
+    ],
+    "after": [
+      "Åtkomsten gäller till det datum som visas, eller tills den återkallas eller har varit oanvänd i 90 dagar.",
+      "För att koppla ihop en agent för kommandoraden, tryck på <strong>Koppla en agent</strong>, ange <strong>Kopplingskoden</strong> som verktyget visar, läs vad den kommer att kunna göra och tryck på <strong>Tillåt</strong>. Tillåt den bara om du just har kört det verktyget själv."
+    ]
+  },
+  "codingSessions": {
+    "title": "Låt ett program starta kodningssessioner",
+    "text": [
+      "Detta erbjuds för ditt eget aktiva program som har behörigheten <strong>Styr kodningsarbete</strong>."
+    ],
+    "steps": [
+      "Öppna programmet under <strong>Program inloggade som dig</strong>.",
+      "Under <strong>Starta kodningssessioner</strong> väljer du en <strong>T3-miljö</strong> och en <strong>Nessie-agent</strong>.",
+      "Tryck på <strong>Tillåt starter</strong>. För att dra tillbaka det senare, tryck på <strong>Återkalla</strong> i det avsnittet."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Styr kopplade program för organisationen",
+    "text": [
+      "Organisationens administratörer ser <strong>Kopplade agenter för organisationen</strong> på fliken <strong>Nessie MCP</strong> i Admin. Varje post visar vem den <strong>Arbetar som</strong> och kan återkallas.",
+      "Om du stänger av <strong>Tillåt kopplingar av agenter</strong> godkänns inga nya program. Program som redan är kopplade kan inte heller agera i organisationens team medan det är avstängt."
+    ]
+  },
+  "audit": {
+    "title": "Sök i granskningsloggen",
+    "text": [
+      "Ägare och administratörer kan se vem som gjorde vad. Loggen visar teamet du arbetar i, tillsammans med poster om organisationen som helhet. För att se ett annat team, byt till det."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Säkerhet</strong> → <strong>Granskningslogg</strong>.",
+      "Avgränsa med <strong>Vem</strong>, <strong>Vad</strong>, <strong>Var</strong>, <strong>Från</strong> och <strong>Till</strong>, och välj <strong>Alla</strong>, <strong>Lyckades</strong>, <strong>Nekad</strong> eller <strong>Misslyckades</strong>.",
+      "Tryck på en post för att öppna den. <strong>Rensa filter</strong> visar allt igen."
+    ],
+    "after": [
+      "<strong>Vem</strong> visar upp till de 100 mest aktiva personerna och programmen."
+    ]
+  },
+  "entry": {
+    "title": "Läs en granskningspost",
+    "items": [
+      "<strong>Vad som har hänt</strong>: när, vem, vad, resultatet och varför, samt posten, teamet, projektet eller konversationen som berörs.",
+      "<strong>Detaljer</strong>: allt annat som registrerats med åtgärden.",
+      "<strong>Posten</strong>: åtgärdskoden, aktören, begäran, IP-adressen, webbläsaren eller appen och postnumret.",
+      "<strong>Relaterat</strong>: andra poster från samma person, eller för samma åtgärd."
+    ]
+  },
+  "verify": {
+    "title": "Kontrollera och exportera granskningsloggen",
+    "steps": [
+      "Tryck på <strong>Verifiera integritet</strong>. Varje post i organisationen jämförs med den föregående.",
+      "Läs resultatet. Det anger att alla poster är verifierade, hur många äldre poster som kommer från före verifieringen och därför inte kan kontrolleras, eller var spåret inte stämmer. Tryck på <strong>Öppna den posten</strong> för att se den.",
+      "För att ta en kopia, ställ in dina filter och tryck på <strong>Exportera</strong>. Du får en CSV-fil med alla matchande poster, eller alla poster om inget filter är valt."
+    ],
+    "after": [
+      "Ett spår som inte stämmer betyder att en post har ändrats, tagits bort, lagts till eller flyttats. Varje export registreras i sig själv i loggen."
+    ]
+  },
+  "sharing": {
+    "title": "Styr delning av dokument med länk",
+    "text": [
+      "En länk låter någon öppna ett dokument utan att logga in. Det är tillåtet om du inte stänger av det. För att dela ett dokument, se <shareDocument>Dela ett dokument med länk</shareDocument>."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Säkerhet</strong> → <strong>Dokumentdelning</strong>.",
+      "Ställ in <strong>Tillåt delning med länk</strong> för organisationen. Team följer det om de inte väljer något annat. Slå på <strong>Samma för alla team</strong> för att hindra dem från att välja.",
+      "För teamet du är i, ställ in <strong>Tillåt delning med länk i</strong> det teamet.",
+      "Kontrollera listan över det som delas med länk. Tryck på <strong>Sluta dela</strong> för att avsluta en länk för alla."
+    ],
+    "after": [
+      "Medan delning är avstängd öppnas inte befintliga länkar."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Session",
+        "meaning": "En inloggad enhet eller webbläsare."
+      },
+      {
+        "term": "Åtkomstnyckel",
+        "meaning": "En sparad hemlighet som Nessie och dess agenter kan använda."
+      },
+      {
+        "term": "Hemlig nyckel",
+        "meaning": "Namnet på en åtkomstnyckel, som används för att avgöra vilken som gäller."
+      },
+      {
+        "term": "Kopplat program",
+        "meaning": "Ett program du tillät att arbeta i Nessie som dig."
+      },
+      {
+        "term": "Nekad",
+        "meaning": "I granskningsloggen: något försöktes och tilläts inte."
+      }
+    ]
+  }
+}

@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Employers and departments",
+  "finance": {
+    "title": "Finance has its own guides",
     "text": [
-      "In Admin › Finance, open <strong>Employers and departments</strong>. Choose the country before entering the employer’s legal details and pay day. Add departments with their cost codes. In <strong>Payroll</strong>, set when changes apply and whether a second person must approve. Each pay run keeps its approval rule.",
-      "In Admin › Finance › Access, choose a team member and tick their payroll roles. A team administrator with payroll delegation or a platform administrator can save the assignment. Select departments for approvers, or choose all departments. Clear a role and save to remove it.",
-      "A <strong>Payroll manager</strong> prepares payroll. A <strong>Payroll approver</strong> reviews the departments they are assigned. Assign both roles when needed and give separate permissions for tasks such as exporting payroll. If you are the only team administrator, select <strong>Yourself</strong> in Admin › Finance › Access › Payroll roles. Choose <strong>Payroll manager</strong> to prepare a pay run and <strong>Payroll setup</strong> to configure employers and approval preferences. To approve the run yourself, also select <strong>Payroll approver</strong> and choose <strong>Save role</strong>. Before starting the run, open Finance settings › Payroll › Approval and turn off <strong>A second person must approve</strong>. Showing Finance in the menu does not grant access to salaries."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Record hours and absences",
-    "text": [
-      "In <strong>Finance › Payroll › Time and absences</strong>, select a pay period and a person. Record their hours or leave for each day. Review and approve the entries before using them in payroll.",
-      "To record your own time, open <strong>Finance › My pay and expenses › Time and absences</strong>.",
-      "Choose <strong>Bring in hours</strong> to paste rows or upload a file. Match pay number, date and hours. Name extra-hours columns after the agreed rates. Review each row and import. Find the original file and undo an untouched import in pay run history. To set a rate, open the person’s contract and choose <strong>Hourly rates and time</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Import people or pay amounts",
-    "text": [
-      "In <strong>People on payroll</strong>, choose <strong>Import people</strong>. For amounts from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>. Match the columns, review the rows and apply the import.",
-      "Open <strong>People on payroll › Import people › Past imports</strong> to find the original file or undo a people import whose records are still unused. After import, open the imported person to link them to a member of the selected team. To change the link later, open their <strong>Pay and contract</strong> and choose <strong>Change team member</strong>.",
-      "When reviewing an import row that creates a new person, you can select a member of the current team to link their sign-in."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Find your payslips",
-    "text": [
-      "In <strong>Finance › My pay and expenses › Payslips</strong>, confirm your identity to view and download your issued payslips.",
-      "Authorized payroll staff can open issued payslips from the finished pay run and confirm their identity when prompted."
-    ]
-  },
-  "financePayroll": {
-    "title": "Run payroll",
-    "steps": [
-      "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect. When adding someone to payroll, enter their name as it should appear on payslips. Linking their sign-in is optional. You can correct the name later with a reason. Issued payslips keep the name they were issued with.",
-      "In Payroll, choose <strong>Start a pay run</strong> and select the employer. Review the suggested weekly or monthly dates and adjust the period and actual <strong>Pay day</strong> if needed. For UK payroll, check the separate <strong>Pay date for UK tax</strong> used for PAYE. Adjust the PAYE date if needed.",
-      "Open each person to review earnings, deductions and employer contributions. When entering figures by hand, record the source. To use a configured regular item, choose <strong>Add a regular pay item</strong>, select the item and enter its amount.",
-      "Open <strong>What changed</strong> to compare take-home pay with the previous finished run for the same employer and currency. Open <strong>Totals</strong> for department subtotals. The review includes only the people and totals you can access.",
-      "Before approval, include everyone eligible for the run or record a reason for each exclusion. When you leave someone out of a run, say whether they are owed no pay for the period or will be paid later, and add a note.",
-      "Follow the pay run’s approval rule. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
-    ],
-    "after": [
-      "Open <strong>Needs attention</strong> on the Payroll page to find the pay runs you can approve or finish. When a run requires a second approver, ask another person with the payroll approval role to review it.",
-      "For deferred pay, open the follow-up for the original period from <strong>Needs attention</strong>. If a payslip has already been issued for overlapping dates, review it and its corrections. Choose <strong>Enter remaining pay</strong> or <strong>Confirm payslips cover all pay</strong> and record the reason. Finish the follow-up to clear the reminder.",
-      "To correct earlier terms, open the person’s <strong>Pay and contract</strong> and choose <strong>Fix a mistake</strong>. Select the version, enter the correct details and give a reason. Review the locked pay runs listed there. For a finished run, choose <strong>Prepare correction</strong> to open a draft for the difference.",
-      "After paying outside Nessie, open <strong>Payments</strong> in the finished run and choose <strong>Mark as paid</strong>. Uncheck anyone you have yet to pay. Enter the date and a label for the account you used. Add the payment reference if you have one, then save. To undo a payment record, give a reason. The original stays in Payment history. Use the Finance book’s reporting time zone for the payment date. It defaults to UTC until configured.",
-      "For the 27 EU countries and the UK, export the working papers for your accountant. If the export includes your own pay, confirm your identity to include your amounts. Use your usual payroll provider or filing process to submit returns."
-    ]
-  },
-  "teamFinance": {
-    "title": "Work with team finances",
-    "text": [
-      "Select your team and open <strong>Finance</strong> in the main navigation. Each team has its own records. Your access in that team determines what you can see and change. On your phone, open Finance from the tab bar or from Clients. Choose Overview to switch businesses.",
-      "Open Finance settings › Access to check who can assign a cash book role. An authorized team administrator can give a team member reader or bookkeeper access.",
-      "Open Filters beside the list title to search or narrow the results. The number on the icon shows how many filters are active.",
-      "Tap or click a date field to open the calendar. Choose a day for a date field or a month for a month field.",
-      "During setup, choose <strong>See an example</strong> to explore fictional records. In the team cash book, you record money that has already moved. Even a transfer entry only records the movement in your books.",
-      "If a connected program requests a change to Xero books ownership, open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong>. Select the team connection and check the Xero organization, then confirm or decline the request. Native Nessie Finance works without Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Set up employers and departments</financePayrollSetup>",
-      "<financePayroll>Run payroll</financePayroll>",
-      "<financePayrollTime>Record hours and absences</financePayrollTime>",
-      "<financePayrollImport>Import people or pay amounts</financePayrollImport>",
-      "<financePayrollPayslips>Find your payslips</financePayrollPayslips>",
-      "<financePayrollDetails>Check your payroll details</financePayrollDetails>",
-      "<financeClientBalance>Check a client’s balance</financeClientBalance>",
-      "<financeAccounts>Review accounts and correct transactions</financeAccounts>",
-      "<financeCategories>Categorize and tag transactions</financeCategories>",
-      "<financeReceipts>File and post an expense receipt</financeReceipts>",
-      "<financeReceiptMatching>Link a receipt to a recorded expense</financeReceiptMatching>",
-      "<financeSupplierBills>Track supplier bills and payments</financeSupplierBills>",
-      "<financeBank>Reconcile a bank statement</financeBank>",
-      "<financeTemplates>Reuse transaction and transfer templates</financeTemplates>",
-      "<financeSchedules>Schedule a recurring entry</financeSchedules>",
-      "<financeCashReports>Review cash reports and freeze an accountant export</financeCashReports>",
-      "<financeReporting>Set reporting preferences and exchange rates</financeReporting>",
-      "<financeInvoices>Prepare and issue an invoice or credit note</financeInvoices>",
-      "<financePayments>Apply payments and track disputed invoices</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Review accounts and correct transactions",
-    "steps": [
-      "Open <strong>Finance</strong> › <strong>Accounts</strong> and choose <strong>Add account</strong>. Enter its name, currency, opening date and opening balance. Use an active account for new entries.",
-      "On your phone, open Filters to change the date range or clear a search. To switch businesses, open Business entities on the Finance overview.",
-      "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
-      "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it.",
-      "Review requests from connected programs in <strong>Cash book approvals</strong>.",
-      "To check a saved operation, open <strong>Finance</strong> › <strong>Month end</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
-    ]
-  },
-  "financeCategories": {
-    "title": "Categorize and tag transactions",
-    "steps": [
-      "Open <strong>Admin › Finance settings</strong> › <strong>Categories and tags</strong> to add, rename, archive, or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
-      "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes.",
-      "The history shows who changed a category or tag when their name is available."
-    ]
-  },
-  "financeReceipts": {
-    "title": "File and post an expense receipt",
-    "steps": [
-      "Filter receipts by status. Apply a date range in Transactions to update the list.",
-      "In Finance › My pay and expenses, add a receipt, say who paid and send it to bookkeeping. Check its status here. A bookkeeper opens Receipts › Receipts to check to accept it or return it with a reason. To download an issued payslip, open Payslips and confirm your identity. Receipts shows how many employee receipts await review. After accepting one, choose Open receipt to see the entry in the cash book. After you resend a returned receipt, you and the bookkeeper can open <strong>Previous submissions</strong> on the receipt to see the earlier details and the reason for its return. The original file stays attached. On iOS and Android, if you’re unsure whether a receipt was sent, check its status before sending it again.",
-      "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original XML, PDF, JPEG or PNG, up to 10 MiB. Enter the amount and currency shown on the receipt. You can also request a suggestion when you add the receipt. On a phone, you can also take a receipt photo. Check that the date and total are legible in the preview before saving. Use Read receipt details to fill in the merchant, date, currency, total and any printed VAT. Check or correct each value before saving. If the receipt cannot be read, enter the details yourself.",
-      "Open the saved receipt and choose <strong>Record expense</strong>. Select an active account in the receipt’s currency and enter the actual payment date. You can download the original from the receipt.",
-      "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>.",
-      "Review requests from connected programs in <strong>Cash book approvals</strong>."
-    ],
-    "after": [
-      "An administrator can give people separate access to add and edit receipts, record expenses, or void receipts. When Finance offers to reopen a duplicate, it opens the receipt you uploaded.",
-      "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details.",
-      "Select the original file to preview or download it. If the printed unit price includes VAT, choose Including VAT and enter the printed price.",
-      "Choose <strong>Suggest category</strong> to ask your team’s model for an expense category. Check the suggestion against the original, then accept it or choose another category. The category is applied to the expense when you record or link it. Add expense categories first in <strong>Finance</strong> › <strong>Preferences</strong>. If the file cannot be read or no AI model is available, choose the category yourself."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Link a receipt to a recorded expense",
-    "steps": [
-      "In <strong>Finance</strong> › <strong>Receipts</strong>, open a saved unposted receipt and choose <strong>Find an existing expense</strong>. You can also start from an outgoing expense in <strong>Transactions</strong> and choose <strong>Find a receipt</strong>.",
-      "Select the matching record and choose <strong>Link receipt</strong>. The amount and currency must agree. If both records name a supplier, it must be the same supplier. The original file stays on the receipt, and the expense keeps its balance and bank match.",
-      "To correct a link, open the receipt, choose <strong>Unlink receipt</strong>, and give a reason. Then choose another expense if needed. For a closed period, reopen it in <strong>Bank reconciliation</strong> first."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Track supplier bills and payments",
-    "steps": [
-      "In Suppliers, open Bills to see unpaid bills in due-date order. Filter by due date to see the total owed in each currency for that period. Select a bill to open its details.",
-      "Use a distinct reference for each supplier with the same name.",
-      "Open <strong>Finance</strong> › <strong>Suppliers</strong>, choose the supplier, and use <strong>Save bill</strong>. Enter the bill details, then save. To keep the original with the bill, choose an unposted <strong>Source receipt</strong> with the same amount and currency. It must name the same supplier or have the supplier left blank. Open the source receipt to download the original.",
-      "Open the saved bill in <strong>Supplier bills</strong>. To reduce what you owe, choose <strong>Record supplier credit</strong> and enter a credit up to the amount outstanding. For money you have already paid, choose <strong>Record payment already made</strong> and select an active account in the bill’s currency. You can record a partial payment. Saving adds an outgoing cash entry.",
-      "To correct a payment record, first remove any bank match from its cash entry. In the supplier bill, choose <strong>Reverse payment record</strong>, enter a reason, and use a date in an open period. The payment and the correction remain in the bill history.",
-      "In Bill activity, choose <strong>Reverse supplier credit</strong> to correct a credit. To cancel a bill, reverse its payments and credits first, then choose <strong>Void bill</strong>. The bill, source receipt, and history stay on record.",
-      "When a connected program proposes a change, open the supplier or bill. Check the amounts and any cash movement, then approve or decline the proposal.",
-      "Link a recorded debit to the bill. Detaching the link restores the bill balance and keeps the original cash entry."
-    ]
-  },
-  "financeBank": {
-    "title": "Reconcile a bank statement",
-    "steps": [
-      "In <strong>Admin › Finance settings › Bank connections</strong>, select Add your first bank connection. Search for your bank across supported countries or pick a country to browse its banks. Select your bank and approve read-only access in finAPI. When you return, the table shows the bank and its accounts.",
-      "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV. You can also open the account in <strong>Accounts</strong> and choose <strong>Bank reconciliation</strong>. The same account stays selected during import and when you go back.",
-      "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
-      "For a period with no bank activity, upload a CSV with only the column headings above. Enter an end date in the open period with no statement already saved for that account and date. Enter the previous statement’s closing balance, or the account’s opening balance for its first statement. Choose <strong>Review import</strong>, then <strong>Import statement</strong>.",
-      "Choose <strong>Review import</strong> and check any invalid, duplicate or conflicting rows. Correct errors in the CSV and retry the import. Open an unmatched line and choose <strong>Match transaction</strong> for an entry in the same account with the same signed amount.",
-      "If one bank line covers several entries, such as a transfer and its fee, choose <strong>Combine transactions</strong> on that line. Select two or more eligible entries in the same account and currency whose signed amounts add up exactly to the bank line total. Choose <strong>Match selected transactions</strong> and confirm.",
-      "Open the program’s request from the link to that statement line. Compare <strong>Before</strong> and <strong>After</strong> to check the dates and amounts of the entries affected. Choose <strong>Match selected transactions</strong> on the request to confirm it.",
-      "Choose <strong>Close statement</strong> once all lines and transactions through the end date are matched and the balances agree. To make a correction, use <strong>Reopen statement</strong> on the latest closed statement and enter a reason. You can review its history and download the retained original.",
-      "Open a statement line and use Match history to review the transactions before and after each change, the user ID, and the time of the change.",
-      "Open the proposal link from the connected program. Check the bank lines or balances, then approve or decline the change."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Reuse transaction and transfer templates",
-    "steps": [
-      "In <strong>Finance</strong> › <strong>Transactions</strong>, open <strong>Transaction templates</strong> and choose <strong>New template</strong>. Choose income, expense, or transfer. Save the account and description, along with any defaults you want to reuse. For a transfer, choose the destination account.",
-      "Choose <strong>Use template</strong> to open a new entry with those defaults. Check the date and actual amounts before you record it. For a transfer across currencies, enter <strong>Amount received</strong> in the destination currency. An optional <strong>Transfer fee</strong> is recorded separately as an expense.",
-      "To repeat a transfer on a schedule, open <strong>Scheduled entries</strong> › <strong>New schedule</strong> and choose <strong>Transfer</strong> under <strong>Scheduled transaction type</strong>. Set the recurrence. When the date is due, choose <strong>Record entry</strong> and check the details before you record it."
-    ],
-    "after": [
-      "You can also open <strong>Transaction templates</strong> from the Finance menu. Open a saved template and choose <strong>Edit template</strong> to change its defaults or <strong>Archive template</strong> to remove it from the list of available templates."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Schedule a recurring entry",
-    "steps": [
-      "Open <strong>Finance</strong> › <strong>Scheduled entries</strong> › <strong>New schedule</strong>. Choose an active account and enter a positive amount for money in or a negative amount for money out.",
-      "Set the frequency and first date. You can end the schedule on a date or after a number of occurrences. Check <strong>Next occurrences</strong> before saving.",
-      "When an entry is due, choose <strong>Record entry</strong> and confirm the actual amount and description to post it, or choose <strong>Skip entry</strong>. Use the schedule controls to edit future entries, pause, resume or cancel the schedule. When you resume, choose whether to review or skip missed dates.",
-      "A connected app can ask you to record a due entry. Open the schedule from the request and check the date, accounts, and amounts before you decide. The completed request links to the recorded transaction."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "New exports include opening and closing cash balances for the period. Reversals use the exchange rate dated to the original entry. The receivables cutoff follows the reporting time zone."
-    ],
-    "title": "Review cash reports and freeze an accountant export",
-    "steps": [
-      "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
-      "Check account balances through the end date, including archived accounts. <strong>Cash flow</strong> shows receipts, payments, and net movement in each original currency. Transfers appear in the source entries and stay outside cash flow totals. Corrections count on the correction date.",
-      "Choose a currency total to filter <strong>Source entries</strong>, then open an entry to see its details. Converted totals use saved rates for the exact entry date and show how many entries were excluded.",
-      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>. Download CSV or JSON beside the saved timestamp. To download the same data later, reopen the same period and use the saved export. The export is a frozen copy and covers cash records for the selected period.",
-      "<strong>Month end</strong> → ZIP. Open manifest.json to check the model version, included originals and missing evidence before sharing it. To include a filing acknowledgment, upload it to a team ticket and link it from Month end."
-    ],
-    "after": [
-      "The export includes details of bank statements that end in the selected period, along with links to their originals. It includes receivables and supplier bills through the end date, when available. The export lists any sections it could not include. To download a saved export that includes receivables, you need access to those records.",
-      "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables.",
-      "In <strong>Month end</strong>, authorized exporters can download a separate payroll ZIP. The payroll files include pay-item totals, the payment list and payslips. If you also have cash export access, you can choose to include payroll in the cash ZIP. In a finished pay run, Download for accountant saves a CSV with pay items and any people left out, with their notes."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Accounting statements",
-    "text": [
-      "Open Finance → Reports → Accounting statements and choose a period. Open an account to see the journal entries behind its balance. The trial balance, profit and loss, balance sheet, and downloads include posted journals through the displayed sequence."
-    ]
-  },
-  "financeReporting": {
-    "title": "Set reporting preferences and exchange rates",
-    "steps": [
-      "In <strong>Admin › Finance settings</strong> › <strong>Reporting</strong>, set a reporting currency, time zone, and fiscal year start.",
-      "To save a conversion rate, choose <strong>Add exchange rate</strong> in <strong>Reporting</strong>. Enter the source and target currencies, rate date, rate, and source. Use <strong>Correct rate</strong> to replace a saved value. Its earlier versions remain in history.",
-      "Use <strong>Preview conversion</strong> to check a currency pair, date, and amount. Nessie converts only when a saved rate matches that direction and date. The original amount and currency remain as recorded."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Prepare and issue an invoice or credit note",
-    "steps": [
-      "Set up <strong>Issuer and numbering</strong> in <strong>Admin › Finance settings</strong>. Open <strong>Invoices › New invoice</strong>, choose a saved team client to bill, fill in the document and save it. To prepare a credit note, open the issued invoice and choose <strong>Review credit note</strong>.",
-      "Open the saved draft and choose <strong>Review saved invoice</strong>. Check the facts and choose <strong>Prepare numbered document</strong>. Use <strong>Open numbered preparation</strong> or find it under <strong>Prepared documents</strong>, then choose <strong>Download fixed PDF</strong>.",
-      "In the preparation, choose <strong>Link original evidence</strong> and select the original JSON from a team ticket you can read. Check that it records when the recipient was sent the exact PDF or could access it. Review the facts and choose <strong>Record this evidence</strong>.",
-      "For Czech documents that require declarations, each responsible person can use <strong>Download my declaration</strong>, then attach their original JSON to a team ticket and record their own acceptance. The two roles cover responsibility for the transaction and for the accounting entry.",
-      "When the required evidence is recorded, choose <strong>Finalize issuance</strong> and <strong>Confirm issuance</strong>. Use <strong>Open issued document</strong> to check the result. The numbered preparation counts as issued after you confirm and Nessie records issuance.",
-      "In Finance, open the issued credit note. Allocate the available credit to an invoice or record a refund that has already been paid."
-    ],
-    "after": [
-      "In <strong>Admin › Finance settings › Business entities</strong>, choose <strong>Invoice settings</strong> on any company (or switch companies inside <strong>Issuer and numbering</strong>). Each business entity in the team keeps its own addresses, statutory disclosures, 2026 rules across all 27 EU countries and the UK, PNG or JPEG logo, template, accent color, bank details, numbering series, drafts, and issued invoices. Choose <strong>Download sample PDF</strong> in <strong>Appearance &amp; logo</strong> to check the layout before saving. A connected program can also read, save, and delete drafts in any of these companies when it names the company.",
-      "To email the fixed PDF from the numbered preparation, choose <strong>Email the PDF</strong> on the document’s issue date (UTC). Select a Mail mailbox shared with the team and check the saved recipient, PDF, and message. Choose <strong>Review email</strong>, then <strong>Send email</strong>. If the outcome is unclear, choose <strong>Check send status</strong>. Acceptance by the mail server records transmission evidence. Return to the preparation to confirm issuance."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Check a client’s balance",
-    "text": [
-      "Open <strong>Clients</strong>, select the client, then open <strong>Finance</strong>.",
-      "<strong>Invoice balance</strong> shows the amount still outstanding on issued invoices. <strong>Net position</strong> subtracts the unapplied amounts still available on recorded receipts and credits for the same debtor. Each currency appears separately. A negative net position means the client has a credit balance. If the required records are unavailable, Nessie shows that the net position is unavailable.",
-      "An open £120 invoice and a recorded £50 unapplied receipt for the same debtor give an invoice balance of £120 and a net position of £70, both in GBP.",
-      "Check <strong>Contractual schedule</strong> for overdue amounts. When the recorded amounts allow only one split between disputed and undisputed amounts, the undisputed amount past its due date appears as overdue. If several splits are possible, the split of the remaining balance stays unresolved."
-    ]
-  },
-  "financePayments": {
-    "title": "Apply payments and track disputed invoices",
-    "steps": [
-      "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, choose <strong>Record received money</strong> for money already received. Enter the original debtor, amount, currency, and date, and identify the original statement or receipt. Review and confirm the record.",
-      "Open the receipt and choose <strong>Allocate to an invoice</strong>. Select the issued invoice and amount. To correct an allocation, choose <strong>Reverse full allocation</strong>, then make a new allocation if needed. Use <strong>Record an observed refund</strong> for previously returned money from the unapplied amount.",
-      "Open an issued invoice in <strong>Invoices</strong>. Choose <strong>Record dispute</strong> and give the amount, date, reason, and source. When the dispute is settled, choose <strong>Resolve dispute</strong> and record the resolution date, reason, and source.",
-      "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, review pending requests to record received money, apply a payment or credit to an invoice, reverse a full allocation or record a refund that has already happened. Check the debtor, amount and date, then confirm or decline. If the ledger has changed, request a fresh review.",
-      "The <strong>Contractual schedule</strong> in <strong>Finance</strong> uses recorded due dates, allocations, and disputes to show what is due. It shows agreed dates and amounts."
+      "Invoices, the cash book, bank reconciliation, supplier bills, payroll and reports are covered in <finance>the Finance guides</finance>."
     ]
   },
   "purpose": {
     "title": "What it is for",
     "text": [
-      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, WhatsApp, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
+      "Clients is where conversations with customers live, whichever channel they came in on: email, text message, WhatsApp, Facebook, Instagram, Apple Messages for Business, or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
     ]
   },
   "where": {
     "title": "Where to find it",
     "items": [
       "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. In the phone apps, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu.",
-      "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again.",
-      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
-      "In the phone apps, tap the three dots beside a mailbox in the Clients menu to open its settings. Below the calendar, a list explains what each color means.",
-      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
-      "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
-      "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
+      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong>, and <strong>Unassigned</strong>, then your channels under <strong>Accounts</strong> and one row per stage under <strong>Lifecycle</strong>. If you belong to more than one team, a <strong>Teams</strong> group appears too. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
+      "<strong>Tasks</strong>, near the top of the menu, lists the follow-ups your team has to do. <strong>Calendars</strong>, <strong>Outbox</strong>, <strong>Newsletter</strong>, <strong>Outreach</strong>, <strong>Contacts</strong>, and <strong>Businesses</strong> have their own groups, and <strong>Mailboxes</strong> appears once a mailbox is connected.",
+      "Settings are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong>, <strong>Email tracking</strong>, <strong>Customer records</strong> (which includes <strong>Sales lifecycle</strong>), and <strong>Languages & translation</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Before you start",
     "items": [
-      "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>."
+      "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>.",
+      "Messages from website forms are covered in <contactForms>contact forms</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Start the day on the Dashboard",
     "text": [
-      "The <strong>Dashboard</strong> shows how many customers are at each lifecycle stage, contacts that may be the same person, the open conversations, who in the team is online, and how many conversations opened and closed lately. Each number opens the list behind it. A new team sees a short setup guide here instead: <strong>Connect a channel</strong>, then <strong>Decide who answers</strong>."
+      "Open <strong>Clients</strong> › <strong>Dashboard</strong> to see where your customers stand and what is waiting. A team with no channel yet sees a short setup guide here: <strong>Connect a channel</strong>, then <strong>Decide who answers</strong>."
+    ],
+    "items": [
+      "<strong>Lifecycle</strong>: how many customers are at each stage. Press a stage to see those people.",
+      "Contacts that may be the same person, so you can merge them.",
+      "<strong>Inbox</strong>: open conversations, with tabs for <strong>Open</strong>, <strong>Assigned</strong>, and <strong>Unassigned</strong>. Press a row to read it, or <strong>View all</strong>.",
+      "<strong>Team members</strong>: who is online, away, or offline, and how many open conversations each person has.",
+      "<strong>Conversations</strong>: how many opened and closed in the last 7, 14, or 30 days (14 unless you change it), compared with the period before. Closed means resolved or closed after inactivity."
+    ],
+    "after": [
+      "The line at the top says when the figures were last updated; press <strong>Refresh</strong> to read them again. With more than one team, choose a team or <strong>All teams</strong>. Team admins with a CRM also get <strong>Edit lifecycle stages</strong>."
     ]
   },
   "reply": {
     "title": "Answer a conversation",
     "steps": [
-      "Open <strong>Inbox</strong> › <strong>Unassigned</strong> to see what nobody has taken, or <strong>Mine</strong> for your own. Use <strong>Show</strong> to sort by <strong>Waiting longest</strong>.",
+      "Open <strong>Inbox</strong> › <strong>Unassigned</strong> to see what nobody has taken, or <strong>Mine</strong> for your own. The longest waiting come first.",
       "Open a conversation. The customer's details are beside it: their record, their other channels and their emails and numbers.",
       "If you are taking an unassigned team conversation, open the assignee menu and choose <strong>Assign to me</strong>.",
       "Write in the box under <strong>Reply</strong> and press <strong>Send</strong>. Type / to insert a saved reply. On email, <strong>Draft with AI</strong> writes a first version for you to edit.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
-      "An organization owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Email signatures</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent color, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
-      "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
-      "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>.",
-      "Organization admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email.",
+      "An organization owner or admin writes the company signature, and you fill in your own details: see <emailAddresses>Set up company email addresses and signatures</emailAddresses>.",
       "If delivery is unconfirmed, check Sent with your email provider before writing another message.",
       "If Nessie can’t safely edit a draft or confirm an update, check the draft in Gmail before starting a new email.",
       "Choose Edit on an email the agent proposes. Check the recipients and signature before sending.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Read and reply in any language",
     "text": [
-      "Set the languages you speak under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, and whether new conversations are translated automatically or when you ask. In a conversation, <strong>Translate message</strong> shows a message in your language and <strong>Show original</strong> goes back. Write your reply in your own language: the reply box says which language the customer gets it in, and Nessie translates it before it is sent."
+      "Translation is switched on for each team, and translating uses the team’s credits. Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, each person sets <strong>Your languages</strong>: <strong>Languages you speak</strong>, <strong>Translate customer messages into</strong>, and <strong>Default for new conversations</strong>, which can keep the original messages, translate when you ask, or translate automatically. Changes are saved as you make them."
+    ],
+    "steps": [
+      "A team admin or organization admin chooses a <strong>Translation level</strong> under <strong>This team</strong>, then turns on <strong>AI translation</strong>.",
+      "To record what a customer speaks, open the person, or a contact that is not in the CRM yet, and go to <strong>Languages</strong>. Fill in <strong>Speaks</strong>. With two or more languages, choose <strong>Reply in</strong>. This needs permission to manage the contact’s channels.",
+      "Turn on <strong>Only people who speak one of these languages may handle this client</strong> to limit who can take the conversation. Others are told that the client requires an operator who speaks one of their languages.",
+      "In a conversation, open the languages button in the header and choose <strong>Translate this conversation</strong> or <strong>Show this conversation in its original languages</strong>. <strong>Translate message</strong> translates one message and <strong>Show original</strong> goes back.",
+      "Write your reply in your own language. The reply box says which language the customer gets, and Nessie translates it as you send, without a review step. The message then shows what the customer received and your original."
+    ],
+    "after": [
+      "If the reply cannot be translated, nothing is sent. Notes and AI email drafts are not translated."
     ]
   },
   "savedReplies": {
     "title": "Reuse answers with saved replies",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> holds short answers your team gives often. In any reply, type / or press the saved replies button to insert one. Anything you have written can be kept with <strong>Save what you wrote as a reply…</strong>; it is saved as a draft and appears in the list once it is published."
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> holds short answers your team gives often. In any reply, type / or press the saved replies button to insert one. Only published replies appear there. Anything you have written can be kept with <strong>Save what you wrote as a reply…</strong>; it is saved as a draft and appears in the list once it is published."
+    ],
+    "steps": [
+      "Replies live in a Docs space of the team. If there is none yet, press <strong>Create the replies space</strong> and give it a name. With more than one, choose it under <strong>Replies space</strong>.",
+      "Press <strong>New reply</strong>, give it a title and the reply text, and press <strong>Save reply</strong>. A reply written here is published straight away.",
+      "To bring replies from elsewhere, press <strong>Import</strong> and choose a JSON file of up to 1,000 replies and 2 MB. Imported replies stay drafts until someone publishes them.",
+      "Use <strong>Search replies</strong> to find one. Press a row to edit it, or <strong>Open in Docs</strong> for the whole space."
+    ],
+    "after": [
+      "Remove customer details before you save a reply. You need write access to the space to add or import replies."
     ]
   },
   "tasks": {
     "title": "Keep track of follow-ups in Tasks",
     "text": [
-      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder. On iPhone and Android, pull down on the task list to refresh it."
+      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote."
+    ],
+    "steps": [
+      "Add one from a person’s or business’s record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Say what the <strong>Next step</strong> is, who it is <strong>Assigned to</strong>, and the <strong>New date</strong>. <strong>Set a reminder</strong> is on to begin with; choose the <strong>Reminder time</strong>. Times use your browser’s time zone.",
+      "In <strong>Tasks</strong>, filter by <strong>Assigned to</strong> (<strong>Mine</strong>, <strong>Everyone</strong>, or one person) and <strong>Show</strong> (<strong>Open</strong>, <strong>Overdue</strong>, or <strong>History</strong>). Late dates are marked.",
+      "Open a task to see who it is assigned to, when it is due, its reminder, and a link to the record. Press <strong>Mark done</strong>, or <strong>Choose a new date</strong> and optionally say why, then <strong>Save date</strong>.",
+      "To drop a task, press <strong>Cancel task</strong>, give a reason and press <strong>Confirm cancellation</strong>. <strong>History</strong> shows when it was created and what changed."
+    ],
+    "after": [
+      "A reminder is an alert inside Nessie for the person the task is assigned to. Nothing is sent to the customer. Changing the date replaces an earlier reminder that has not been read.",
+      "On iPhone and Android, pull down on the task list to refresh it."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "You answered and are waiting for them."
       },
       {
+        "term": "Snoozed",
+        "meaning": "Set aside for later. A new message from the customer brings it back to Needs reply."
+      },
+      {
+        "term": "Needs routing",
+        "meaning": "Held until it is routed. An agent does not answer it automatically."
+      },
+      {
         "term": "Resolved",
         "meaning": "Someone on the team marked it done."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Anyone in the team can connect a channel, for themselves or for the team; Facebook and Instagram need an organization owner or admin. On a channel connected as <strong>Team</strong>, everyone in the team can reply, whoever the conversation is assigned to.",
       "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
-      "Facebook, Instagram and WhatsApp allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
+      "Facebook, Instagram, and WhatsApp limit when you can reply. Agents, and everyone on WhatsApp, have 24 hours from the customer’s last message. On Facebook and Instagram, a person can reply for up to seven days where your Nessie server has Meta’s human agent feature. The reply box shows when the window closes; after that you can only add a note.",
       "Under <strong>Inbox</strong> › <strong>Accounts</strong>, your personal channels appear beside team channels, marked <strong>Only you</strong>. Open a personal mailbox's menu and choose <strong>Open mailbox settings</strong> to manage it.",
-      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in."
+      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in.",
+      "A connected AI app can work with Clients too; see <connect>connect an AI app</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "People with access to read activity can open it without the controls for managing agents. The activity history has no message composer."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "General ledger",
-    "text": [
-      "Open <strong>Admin › Finance settings › Ledger setup</strong> and choose the book currency and first accounting date. Add the accounts here. In <strong>Finance › General ledger</strong>, post the opening balances for that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
-      "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
+  "calendars": {
+    "title": "Calendars beside your conversations",
+    "items": [
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong> for <strong>Your days</strong>, <strong>Team</strong> and <strong>Shifts</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
+      "Below the calendar, a list explains what each color means.",
+      "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Check your payroll details",
+  "findConversation": {
+    "title": "Find the conversation you need",
+    "steps": [
+      "Open <strong>Inbox</strong> and choose <strong>Mine</strong>, <strong>Unassigned</strong>, or <strong>All</strong>.",
+      "The button at the top of the list shows the state and order, at first <strong>Open</strong> and <strong>Waiting longest</strong>. Choose a state: <strong>Open</strong>, <strong>Needs reply</strong>, <strong>Waiting on customer</strong>, <strong>Snoozed</strong>, <strong>Needs routing</strong>, <strong>Resolved</strong>, <strong>Closed after inactivity</strong>, or <strong>All states</strong>.",
+      "Choose <strong>Waiting longest</strong>, <strong>Newest</strong>, or <strong>Oldest</strong> to set the order, or turn on <strong>Unreplied</strong>.",
+      "Press the search icon, type in <strong>Search conversations</strong> and press Enter. Close the search with the X."
+    ],
+    "after": [
+      "Each filter you have applied appears as a chip above the list, such as a team, an assignee, an account, a contact, a stage, or your search. Remove a chip to widen the list. When nothing matches you see <strong>No conversations match this view.</strong>",
+      "If you select a single account under <strong>Accounts</strong>, its address appears above the list with <strong>Channel settings</strong>. Your order is remembered in this browser."
+    ]
+  },
+  "newMessage": {
+    "title": "Message a customer who has not written first",
     "text": [
-      "In <strong>Finance › My pay and expenses › My details</strong>, confirm your identity to view your current payroll details. Choose <strong>Tell payroll something changed</strong>, select a category and send the request. Check the outcome under <strong>Change requests</strong>. Payroll staff can review these requests from <strong>People on payroll</strong>.",
-      "Describe what should change and add an effective date if you know it. You can withdraw a request while it is pending."
+      "The button at the top of the Inbox list reads <strong>New email</strong> or <strong>New text message</strong>, or <strong>New message</strong> when your team can send both. It appears when an email account or a text number in your team can send. To use one in particular, select it under <strong>Accounts</strong> first."
+    ],
+    "steps": [
+      "For an email, choose <strong>From</strong>, type the <strong>Email address</strong>, <strong>Subject</strong>, and <strong>Message</strong>, add files if you need them, and press <strong>Send</strong>.",
+      "For a text message, choose <strong>From</strong>, type the <strong>Mobile number</strong> with its country code, for example +44 7700 900123, write the <strong>Message</strong> (up to 1,600 characters) and press <strong>Send</strong>. The team pays for it from its prepaid credits."
+    ],
+    "after": [
+      "The conversation is yours once it is sent. What you typed is kept as a draft until then.",
+      "If there is not enough prepaid credit, add credit and try again. If the customer already has a conversation, nothing is sent and you can open that conversation instead.",
+      "To set up the sender, see <emailAddresses>email addresses</emailAddresses> and <phoneNumbers>phone numbers</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Choose the channel, add files and check delivery",
+    "items": [
+      "The line above the reply box reads <strong>From</strong> and the account your reply goes from. When a customer has written on more than one channel, open that line to choose; it starts on the channel they used most recently.",
+      "<strong>Attach files</strong> is available on email and Facebook. Instagram and text messages do not take attached files here.",
+      "Some channels limit how long a message can be. A counter appears as you near the limit.",
+      "Under each message you sent, you see <strong>Waiting to send</strong>, <strong>Sending</strong>, <strong>Sent</strong>, <strong>Delivered</strong>, <strong>Seen</strong>, <strong>Delivery unconfirmed</strong>, or <strong>Send failed</strong>, as far as the channel reports it. Email gives no delivery receipt, so it shows as sent.",
+      "If delivery is unconfirmed, press <strong>Check delivery</strong> under the reply box. It looks again without sending a second copy. If sending failed, the reason is shown and <strong>Edit and try again</strong> puts the message back.",
+      "Press Ctrl and Enter, or Command and Enter on a Mac, to send."
+    ]
+  },
+  "salesStages": {
+    "title": "Name your sales stages",
+    "text": [
+      "Team admins set the stages under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Customer records</strong> › <strong>Sales lifecycle</strong>. Everyone else can read them. The stages kept on records in your CRM are a separate list; see <crm>the CRM guide</crm>."
+    ],
+    "steps": [
+      "For each stage, set the <strong>Stage name</strong>, <strong>Color</strong>, <strong>Face</strong>, and <strong>When to use this stage</strong>. The last one is what the agent reads when it decides which stage a relationship is at.",
+      "Use <strong>Move up</strong> and <strong>Move down</strong> to order the stages, and <strong>Add stage</strong> for a new one.",
+      "To retire a stage, press <strong>Archive stage</strong> and choose <strong>Move current assignments to</strong>, or <strong>Archive only if unused</strong>. <strong>Uncontacted</strong> and <strong>Contacted · Cold</strong> cannot be archived.",
+      "Press <strong>Save changes</strong>. If another admin changed the stages meanwhile, you can reapply your text or keep the current settings."
+    ]
+  },
+  "phones": {
+    "title": "Use Clients in the phone apps",
+    "items": [
+      "On iPhone, iPad, and Android, Clients opens as native screens, including the Dashboard, Inbox, Outbox, contacts, businesses, newsletters, contact forms, outreach, mail, and calendar.",
+      "Tap the three dots beside a mailbox in the Clients menu to open its settings."
     ]
   }
 }

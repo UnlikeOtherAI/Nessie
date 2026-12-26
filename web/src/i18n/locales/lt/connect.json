@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Prisijunkite prie įprastos „Nessie“ paskyros, pasirinkite komandą ir peržiūrėkite „ChatGPT“ suteikiamus leidimus. Pasirinktoje komandoje galite paprašyti rasti projektą, atnaujinti užduoties kortelę, parodyti dokumentų sąrašą ir juos perskaityti, sukurti arba redaguoti dokumento juodraštį, redaguoti skaičiuoklę, rasti kliento įrašą, perskaityti klientų gautuosius laiškus ar parengti naujienlaiškio juodraštį. Taip pat galite parengti tolesnę žinutę siunčiamųjų laiškų aplanke arba rasti kanalą ar komandos jau naudojamą telefono numerį.",
     "dev": "Jei suteiksite „ChatGPT“ teisę skaityti „Dev“ duomenis, galėsite patikrinti programavimo seanso būseną arba paklausti: „Kuris kompiuteris dirba su kuria užduoties kortele?“ Norėdami pradėti ar pakeisti seansą, atidarykite „Nessie“.",
-    "limits": "„ChatGPT“ programėlė negali siųsti žinučių potencialiems klientams, pirkti telefono numerių, atlikti mokėjimų ar paleisti programavimo seansų arba agentų. Norėdami ją prijungti patys, į „ChatGPT“ įtraukite naują pasirinktinį serverį.",
+    "limits": "Toliau nurodyti žingsniai naudoja Nessie programėlės ChatGPT adresą, kuris baigiasi <code>/mcp/chatgpt</code> ir siūlo trumpesnį įrankių rinkinį: juo negalima siųsti kontaktų, pirkti telefono numerių, atlikti mokėjimų ar vykdyti kodavimo sesijų ir agentų. Bendrasis adresas, nurodytas skiltyje <address>Adresas</address>, yra kitas — skirtas pasirinktiniams jungtims, su visais įrankių skyriais. Norėdami prijungti ChatGPT programėlę patys, ChatGPT pridėkite naują pasirinktinį serverį.",
     "steps": [
       "Atidarykite <plugins>ChatGPT įskiepius</plugins>, pasirinkite pliuso mygtuką, tada <strong>Pridėti tinkintą MCP serverį</strong>.",
       "Pavadinkite jį <strong>Nessie</strong>, o skiltyje <strong>Ryšys</strong> įveskite <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Ką nusprendžiate prisijungdami",
     "intro": "Naršyklėje pasirinkite komandą pagal organizacijos pavadinimą ir komandos paveikslėlį arba inicialus. Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
     "items": [
-      "<strong>Ką ji gali daryti.</strong> Iš pradžių pažymėti visi prašomi leidimai. Atžymėkite šią parinktį, jei norite juos rinktis po vieną, arba pažymėkite visus ir atžymėkite tuos, kurių nenorite suteikti. Dokumento paskelbimas niekada nėra leidimas: programa gali tik paprašyti, o kiekvieną patvirtinate jūs.",
+      "<strong>Ką ji gali daryti.</strong> Jei programėlė neprašo patvirtinimo leidimų, pažymėtas <strong>Visi prašomi leidimai</strong>. Jį išjunkite, kad leidimus pasirinktumėte patys, pradedant nuo tuščio sąrašo. Jei programėlė prašo ir patvirtinimo leidimų, tas langelis nerodomas: kiekvienas leidimas išvardytas, patvirtinimo leidimai išjungti, o kiti įjungti. <strong>Pažymėti visus</strong> ir <strong>Išvalyti visus</strong> keičia visus leidimus, išskyrus patvirtinimo leidimus. Dokumento paskelbimas niekada nėra leidimas: programėlė gali tik paprašyti, o kiekvieną kartą patvirtinate jūs.",
       "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės."
     ],
     "lifetime": "Jungtis galioja, kol ją panaikinsite arba kol programa 90 dienų jos nenaudos. Kiekvieną kartą programai ją panaudojus, 90 dienų skaičiavimas prasideda iš naujo."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Ką ji gali daryti",
     "items": [
-      "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, susieti dokumentus, kuriuos galite skaityti, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
+      "<strong>Projektai ir užduotys:</strong> ieškoti projektų ir lentų, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, susieti dokumentus, kuriuos galite skaityti, ir valdyti žymas, užduočių tipus bei kontrolinius sąrašus.",
       "<strong>Dokumentai:</strong> skaityti jūsų žinių erdves, rengti ir redaguoti dokumentus bei spreadsheets, prašyti jūsų paskelbti vieną iš jų.",
-      "<strong>Klientai:</strong> skaitykite leidžiamus klientų pokalbius ir kontaktus, tvarkykite pokalbius bei sąrašus ir ruoškite naujienlaiškius ar išsiuntimus. Klientų atsakymams ir išsiuntimams reikia <strong>Rašyti klientams</strong>. Naujienlaiškius visada siunčia žmogus.",
-      "<strong>Agentai:</strong> skaitykite jums matomus agentus ir kaip kiekvienas nustatytas. Su <strong>Kurti ir keisti agentus</strong> galite taip pat kurti agentus ir keisti tuos, kuriuos galite redaguoti."
+      "<strong>Lentelės:</strong> skaityti ir keisti komandos lenteles bei importuoti ar eksportuoti CSV ar Excel failus, kai komandų duomenų bazės įjungtos.",
+      "<strong>Paštas:</strong> ieškoti ir skaityti pažymėtas pašto dėžutes, tvarkyti, rengti ar siųsti laiškus tik tada, kai tai taip pat leidžiate.",
+      "<strong>Kanalai:</strong> skaityti ir ieškoti neperskaitytų, gijų ir tiesioginių žinučių, žymėti jas kaip perskaitytas ir rašyti žinutes jūsų vardu.",
+      "<strong>Kalendorius:</strong> matyti, kada žmonės laisvi, kiek jie tai bendrina, keisti savo darbo valandas ir atostogas bei planuoti susitikimus ir Nessie kalendoriaus įvykius.",
+      "<strong>Klientai:</strong> skaityti ir tvarkyti leidžiamus pokalbius, kontaktus, sąrašus ir kanalus, o su <strong>Siųsti žinutes klientams</strong> siųsti atsakymus, siuntas ir naujienlaiškius, įskaitant paruoštus Siuntimo juodraščius; tačiau laišką iš asmeninės pašto dėžutės ar su dokumentu, kurio dar nebendrinote, siunčiate patys.",
+      "<strong>Finansai:</strong> skaityti įrašus ir ataskaitas, kurioms jūsų Finansų leidimai suteikia prieigą, ir ruošti įrašus bei sąskaitų faktūrų juodraščius, o išrašus vis dar importuoja žmogus ir finansinius veiksmus patvirtina žmogus.",
+      "<strong>Patvirtinimai:</strong> matyti jūsų laukiančius prašymus ir, jei leidžiate, patvirtinti arba atmesti juos jūsų vardu.",
+      "<strong>Agentai:</strong> skaityti agentus, kuriuos matote, ir kaip kiekvienas nustatytas, o su <strong>Kurti ir keisti agentus</strong> taip pat kurti agentus ir keisti tuos, kuriuos galite redaguoti.",
+      "<strong>Kodavimo sesijos:</strong> skaityti kodavimo pokalbius prijungtuose kompiuteriuose ir, jei leidžiate, pradėti bei valdyti kodavimo darbą.",
+      "<strong>Svetainė:</strong> naudoti jūsų komandos registruotos svetainės puslapius debesies naršyklėje."
     ],
     "phoneVerification": "Norėdami patvirtinti telefono numerį, atidarykite programos pateiktą nuorodą ir įveskite SMS kodą „Nessie“.",
-    "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
+    "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“.",
+    "sections": "Tai, ką programėlė gali pasiekti, priklauso ir nuo jūsų pačių prieigos bei Nessie dalių, kurias turite komandoje. <sections>Įrankių sritys ir skyriai</sections> išvardija kiekvieną skyrių ir leidimą, kurio jam reikia."
   },
   "tools": {
     "heading": "Kaip programa randa įrankius",

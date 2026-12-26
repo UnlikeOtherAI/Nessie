@@ -6,12 +6,11 @@
       "<strong>Pajautājiet sarunā.</strong> Pastāstiet aģentam, ko darīt un kad, — “katru pirmdienu plkst. 8 apkopo pagājušās nedēļas uzdevumus” — un tas pats saglabā grafiku.",
       "Aģenta lapa → <strong>Trigeri</strong>: kas pamodina šo aģentu. Organizācijas īpašnieks vai administrators redz tā komandas trigerus un savus privātos; ikviens cits redz trigerus, ko pats iestatījis savās sarunās ar aģentu. Vienreizējie grafiki, kas jau ir izpildīti, uzskaitīti zem <strong>Pabeigts</strong>. <strong>Pajautāt … jauns grafiks</strong> atver jūsu sarunu ar aģentu, kurš pats var iestatīt grafiku. Organizācijas īpašniekam vai administratoram ir arī <strong>Pievienot trigeri pašam</strong>, kas atver veidlapu jebkura veida trigerim.",
       "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Grafiki un trigeri</strong> — trigeri, kuriem varat piekļūt, ar filtriem pēc aģenta, projekta, veida un statusa.",
-      "Tālrunī vai planšetdatorā atveriet darbplūsmas un pieskarieties pie „Importēt“. Izvēlieties failu ar paplašinājumu .workflow.json, pārbaudiet tā nosaukumu un vēlreiz pieskarieties pie „Importēt“. Darbplūsma tiek atvērta kā melnraksts.",
-      "Tālrunī vai planšetdatorā atveriet darbplūsmu redaktorā. Lai pārvietotu soli, velciet to. Lai savienotu divus soļus, pieskarieties pirmā soļa izejai un sarakstā izvēlieties nākamo soli.",
+      "<workflows>Darbplūsmas</workflows> un <batchJobs>paketes darbi</batchJobs> ir savas cilnes blakus trigeriem sadaļā <strong>Automatizācija</strong>.",
       "Saruna ar jūsu <strong>Personīgo asistentu</strong>, kas nav tā galvenā saruna → <strong>Trigeri</strong>: jūsu iestatītie trigeri, kas tur raksta. Tos redz tikai jūs.",
       "Kad esat tikai jūs un aģents, atveriet jebkuru sarunu, izņemot aģenta galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu tur rakstošos trigerus. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>.",
       "Kanālā atveriet <strong>Details</strong> → <strong>Automations</strong>, lai redzētu, kas šim kanālam ir iestatīts.",
-      "Projektu dēļa kolonnu iestatījumos, dokumentu mapē un pastkastes e-pasta iestatījumos tiek piedāvāti trigeri, kas tur pieder: uzdevuma izmaiņas, dokumenta izmaiņas un saņemts e-pasts."
+      "Dokumentu mape un pastkastes e-pasta iestatījumi piedāvā trigerus, kas tur pieder: dokumenta izmaiņa un e-pasta saņemšana. Projekta dēlis piedāvā <strong>Iestatīt ar Projektu vadītāju</strong> <tickets>uzdevumu darbam</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Grafiks</strong> — vienreiz noteiktā laikā vai atkārtotā grafikā, piemēram, <strong>Darbdienās 9:00</strong>, jūsu izvēlētajā laika joslā.",
       "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>.",
       "<strong>Notikums</strong> — kad Nessie notiek kaut kas, piemēram, uzdevums maina statusu, darbplūsma beidzas, jaunas komentārs komandas Facebook lapā vai Instagram kontā vai saņēmēji atver jaunumu vēstuli.",
-      "<strong>Webhook</strong> — kad cits pakalpojums izsauc Nessie, izmantojot šī trigera paša atslēgu. Izvēlieties neuzticamu ievadi, lai kārtotu datus, nepalaižot aģentu. Aizdomīga ievade gaida pārbaudi. Saglabājot kategoriju un atsauci DeepCRM, var tikt palaista jūsu iestatītā automatizācija.",
+      "<strong>Webhook</strong>: kad cits pakalpojums izsauc Nessie ar šī trigera paša atslēgu. Datiem no cilvēkiem vai pakalpojumiem, kuriem neuzticaties, skatiet <untrusted>Kārtojiet neuzticamu ievadi</untrusted>.",
       "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir savs darba pavediens. Tā kartīte <strong>Darbs sākts</strong> un jaunumi nonāk projekta sarunā: īpašnieka, ja aģents ir privāts, vai personas, kas darbu sāka, ja aģents ir koplietots.",
       "<strong>Dokumenta izmaiņa</strong> — pēc tam, kad persona saglabā projekta dokumentu, ko aģents vēro. Aģents pārskata izmaiņu pavedienā.",
       "<strong>Saņemts e-pasts</strong> — kad pastkastē ienāk pasts: <strong>Pārskatīt e-pastu</strong>, <strong>Sagatavot atbildi</strong> vai <strong>Atbildēt automātiski</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Saņemiet aģenta jaunumus e-pastā",
     "steps": [
-      "Koplietota aģenta lapā atveriet <strong>Access</strong> un ieslēdziet <strong>Email me what it sends</strong>. Slēdzis ir pieejams aģentiem, kuriem atļauts sūtīt e-pastu abonentiem.",
+      "Kopīgota aģenta lapā atveriet <strong>Papildu</strong> → <strong>Piekļuve</strong> un ieslēdziet <strong>Sūtīt man to, ko tas nosūta</strong>. Slēdzis ir pieejams aģentiem, kam atļauts sūtīt e-pastus abonentiem.",
       "Kad aģents nosūta abonentiem jaunumu, tas tiek nosūtīts no paša aģenta e-pasta adreses. Ja jaunums izmanto materiālu, ko nevar izlasīt visi abonenti, aģents pirms nosūtīšanas sarunā lūdz pārskatīšanu.",
-      "Atgriezieties sadaļā <strong>Access</strong> un izslēdziet slēdzi, lai pārtrauktu jaunumus. Katrs komandas biedrs pārvalda savu abonementu."
+      "Atgriezieties pie <strong>Papildu</strong> → <strong>Piekļuve</strong> un izslēdziet slēdzi, lai apturētu savus atjauninājumus. Katrs komandas dalībnieks pārvalda savu abonementu."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Trigeri jūsu Personīgajā asistentā pieder tikai jums. Tie ieraksta jūsu sarunā ar to, ja vien nelūdzat ieplānot darbu vai ziņu kanālam, kurā esat dalībnieks.",
       "Trigera lapā laukā <strong>Mērķis</strong> ir saite uz sarunu, kurā tas raksta, ja vien tā nav aģenta galvenā saruna vai saruna, ko nevarat atvērt. Ja šī saruna ir sadaļā <strong>Notiekošie</strong>, tās izvēlnē izmantojiet <strong>Pārvietot jaunumus uz jaunu sarunu</strong>; lai pārvietotu vienu rutīnu vai vienreizēju atgādinājumu, pasakiet to aģentam. Skatiet <conversations>darbs ar aģentu</conversations>.",
       "Bez jūsu Personīgā asistenta iebūvētie aģenti nepieņem trigerus no veidlapas. Sarunā tomēr varat palūgt iebūvētam aģentam ieplānot darbu: piemēram, palūdziet Informācijas paneļu dizaineram pēc grafika atjaunināt informācijas paneli. Webhook, notikumam vai cita veida trigerim izmantojiet savu Personīgo asistentu vai kādu no saviem aģentiem.",
-      "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus. Atveriet pakešuzdevumu komandā, kurā to izveidojāt. Darbplūsmu katalogā tiek saskaitītas instalācijas, kuras varat redzēt atlasītajā komandā.",
+      "Atveriet paketes darbu komandā, kurā to izveidojāt. Darbplūsmu saraksts skaita tikai tās instalācijas, ko varat redzēt atlasītajā komandā.",
       "Kad darbplūsma sasniedz bloķētu darbību, tā gaida. Administrators var atvērt izpildes informāciju un darbību atbloķēt vai izlaist. Atceļot izpildi, gaidošās darbības netiek sāktas.",
       "Ja notikums palaiž darbplūsmu ar aģenta soli, kas jāsāk cilvēkam, izpilde neizdodas. Atveriet izpildes informāciju, lai redzētu iemeslu. Sāciet jaunu izpildi manuāli ar savām atļaujām.",
       "Sarunām, apstiprinājumiem un izpildes apturēšanai skatiet <conversations>darbs ar aģentu</conversations>."
     ]
   },
-  "repository": "Vispirms izvēlieties projekta kanālu. Ja iestatīšanas laiks beidzas, pagaidiet 90 sekundes un pirms labošanas vai slepenās atslēgas maiņas lūdziet tehnoloģiju vadītājam izveidot savienojumu no jauna. Aktivizētāju sadaļā izvēlieties GitHub vai Forgejo un palaidiet vietējās lietotnes savā Nessie Computer. Kad CTO atbild, paši atbildiet uz sākuma ziņojumu, norādot repozitoriju, apvienošanas pieprasījumu un pieteikumu. Forgejo lietotnes pilnvaru lokāli saglabājiet ar komandu fj auth add-token. Izmantojiet Nessie Computer ar repozitoriju lietotni un tīmekļa aizķeru pārvaldības tiesībām. Pēc parakstītā testa atveriet aktivizētāju un atsāciet tā darbību. Tests nesāk darbu. Lūdziet CTO salabot savienojumu vai nomainīt slepeno atslēgu. Pēc aktivizēšanas Nessie pārbauda repozitoriju un nosūta pārskatīšanas un pārbaužu jaunumus uz sākotnējo T3 Code sesiju. Regulāras pārbaudes atrod izlaistos atjauninājumus. Rezultātus skatiet trigera vēsturē. Trigeris saņem visu repozitorija izmaiņu pieprasījumu notikumus. Izvēlētais pieprasījums paredzēts tikai pārbaudei. Pēc trigera dzēšanas atsevišķi noņemiet norādīto tīmekļa aizķeri repozitorijā.",
   "sentry": {
     "title": "Pārvērtiet Sentry problēmas kļūdu uzdevumos",
     "steps": [
@@ -164,7 +162,7 @@
       "Izvēlieties <strong>Nessie projektu</strong>, <strong>Dēli</strong> un kļūdas <strong>Uzdevuma veidu</strong>. Sadaļā <strong>Maršrutēt Sentry projektus uz epikiem</strong> ievadiet katra Sentry projekta slug un izvēlieties tā epiku.",
       "Lai ierobežotu noslogojumu, atstājiet <strong>Jaunas un atkārtoti parādījušās problēmas</strong>. <strong>Katrs kļūdas notikums</strong> prasa Sentry Business vai Enterprise un kļūdu webhook abonementu.",
       "Sentry izveidojiet iekšēju integrāciju. Ielīmējiet tās klienta noslēpumu laukā <strong>Sentry klienta noslēpums</strong> un nospiediet <strong>Izveidot trigeri</strong>. Nokopējiet iegūto <strong>Webhook URL</strong> Sentry un abonējiet problēmu webhook.",
-      "Nessie <strong>Lietotnēs</strong> pievienojiet projektam kopīgu tikai lasīšanas Sentry integrācijas pilnvaru un piešķiriet aģentam tā pārskatītos lasīšanas rīkus. Aģenta cilnē <strong>Piekļuve</strong> ieslēdziet <strong>Lasīt uzdevumu</strong> un <strong>Atjaunināt uzdevumu</strong>. Izmantojiet galamērķa projekta kanālu un pasakiet aģentam saglabāt esošo aprakstu, pievienojot atradumus."
+      "Nessie sadaļā <strong>Apps</strong> savienojiet projektam kopīgotu tikai lasīšanas Sentry integrācijas žetonu un piešķiriet aģentam tā pārskatītos lasīšanas rīkus. Aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong> sadaļā ieslēdziet <strong>Lasīt uzdevumu</strong> un <strong>Atjaunināt uzdevumu</strong>. Izmantojiet galamērķa projekta kanālu un pastāstiet aģentam, lai, pievienojot atradumus, saglabā esošo aprakstu."
     ],
     "limits": "Katrai Sentry problēmai ir viens uzdevums un sākotnējā analīze. Atkārtoti notikumi atjaunina tās saņemšanas ierakstu bez jaunas modeļa izpildes; atkārtoti parādījušām problēmām ir atļauta viena turpmākā analīze katrai problēmai UTC dienā. Cilvēku izmaiņas uzdevumā paliek spēkā. Daudzas dažādas problēmas tomēr joprojām var izraisīt daudzas analīzes, tāpēc vajadzības gadījumā izmantojiet sava aģenta un komandas tēriņu ierobežojumus.",
     "recovery": "Ja uzdevums neparādās, pārbaudiet trigera piegādes vēsturi. Atjaunojiet piekļuvi vai salabojiet galamērķi, un saglabātā piegāde var mēģināt vēlreiz. Testējiet no Sentry; Palaist tagad nav pieejams. Lai nomainītu noslēpumu, ievadiet jauno un nospiediet Saglabāt klienta noslēpumu. Saglabātais noslēpums vairs netiek rādīts."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Apturēšana pēc kļūdām",
     "text": "Ieplānots trigeris tiek apturēts pēc trim secīgām kļūmēm. Apskatiet kļūdu sadaļā Trigeri un pēc labojuma atsāciet darbību."
+  },
+  "events": {
+    "title": "Izvēlieties notikumu",
+    "text": [
+      "Notikumu trigeris pamodina aģentu, kad kaut kas notiek. Savā vai kopīgotā aģenta veidlapā izvēlieties to sadaļā <strong>Kas notiek</strong>. Jūsu Personīgajam asistentam un <workflows>darbplūsmām</workflows> veidlapas ir īsākas."
+    ],
+    "terms": [
+      {
+        "term": "E-pasts saņemts",
+        "meaning": "Pasts ierodas pastkastē. Tas ir uzskaitīts, ja ir pastkaste, ko varat izmantot."
+      },
+      {
+        "term": "Kāds komentē ierakstu",
+        "meaning": "Katrs jauns publiskais komentārs vienā Facebook lapā vai Instagram kontā, tā ieraksta paša pavedienā. Savienojiet kontu sadaļā <strong>Klienti</strong> → <strong>Kanāli</strong>, zem <strong>Kanālu</strong> izvēlieties to un tad izvēlieties <strong>Ieteikt atbildes apstiprināšanai</strong> vai <strong>Atbildēt automātiski</strong>."
+      },
+      {
+        "term": "Saņēmēji atver, noklikšķina vai atsakās no jaunumu vēstules",
+        "meaning": "Ko saņēmēji darīja kopš brīža, kad aģents par to tika informēts, ar pavedienu katrai kampaņai. Jaunumu vēstules, kurām tas seko, tiek izvēlētas sadaļā <strong>Klienti</strong> → <strong>Jaunumu vēstule</strong>."
+      },
+      {
+        "term": "Jauna GitHub problēma",
+        "meaning": "Izvēlieties <strong>Projekts</strong> un <strong>GitHub avots</strong> un ierakstiet <strong>Norādījumus</strong>. Repozitorijam dēļa iestatījumos sadaļā <strong>Savienotie avoti</strong> jābūt savienotam ar <strong>Lasīt un rakstīt</strong>, un aģentam jau jābūt šī projekta publiskajā kanālā. Esošās problēmas tiek izlaistas. Etiķetes, komentāri un slēgšana tiek ierakstīti atpakaļ GitHub; prioritāte paliek Nessie."
+      },
+      {
+        "term": "Tehniskā sākotnējā izvērtēšana Atbalstam",
+        "meaning": "Aģents novērtē problēmas, ko Atbalsts saista ar uzdevumu, kamēr Atbalsts atbild klientam. Izvēlieties <strong>Kanālu</strong>, <strong>Projekts</strong> un <strong>Dēlis</strong>."
+      },
+      {
+        "term": "Cits notikums (papildu)",
+        "meaning": "Ierakstiet <strong>Norādījumus</strong>, tad atveriet <strong>Papildu</strong> un uzskaitiet <strong>Notikumu nosaukumus</strong>, katru jaunā rindā. <strong>Notikumu filtra JSON</strong> ir neobligāts."
+      }
+    ],
+    "after": [
+      "Šie notikumi vienmēr attiecas uz visu komandu, un tiem nav <strong>Palaist tagad</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Pamodiniet aģentu, kad dokuments mainās",
+    "steps": [
+      "Sadaļā <documents>Dokumenti</documents> atveriet mapes, dokumenta vai faila izvēlni un izvēlieties <strong>Pastāstīt aģentam, kad šis mainās…</strong>. Varat arī atvērt aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong> → <strong>Dokumenta izmaiņa</strong>.",
+      "Izvēlieties publisko projekta kanālu un <strong>Atstarpi</strong>. Sašaurināt var ar <strong>Mape</strong>, <strong>Lapas</strong> (līdz 50) vai <strong>Etiķetes</strong>.",
+      "Zem <strong>Pamodināt aģentu pēc</strong> izvēlieties <strong>Dokumenti</strong>, <strong>Faili</strong> vai abus.",
+      "Zem <strong>Pamodināt to</strong> izvēlieties <strong>Katru saglabāšanu</strong> vai <strong>Publicēšanu</strong>. Ieslēdziet <strong>Pamodināt arī pēc cita aģenta saglabājumiem</strong>, ja vēlaties arī tos.",
+      "Iestatiet <strong>Klusuma logu (sekundēs)</strong>. Ja to nemaināt, tas ir 180, un to var iestatīt no 10 līdz 3600. Visas saglabāšanas šajā logā pamodina aģentu vienreiz.",
+      "Ierakstiet <strong>Norādījumus</strong> un izveidojiet trigeri."
+    ],
+    "items": [
+      "Izvēlnes ieraksts parādās atstarpē, ko var lasīt visi kanālā, cilvēkiem, kuri var veidot trigerus.",
+      "Spreadsheet dokumenti nekad nepamodina aģentu, un to nedara arī paša aģenta saglabājumi.",
+      "Aģents pārskata katru dokumentu savā pavedienā. Dokuments rāda, ka tas tika nosūtīts pārskatīšanai, un vēlāk, ka tas tika pārskatīts.",
+      "Ja aģents zaudē piekļuvi vai atstarpe kļūst šaurāka par kanālu, trigeris apstājas. Labojiet piekļuvi un izvēlieties <strong>Resume</strong>. Tam nav <strong>Palaist tagad</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Sāciet darbu no uzdevuma",
+    "steps": [
+      "Dēlī izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong> → <strong>Vispārīgi</strong> → <strong>Iestatīt ar Projektu vadītāju</strong>. Lai aizpildītu veidlapu pats, atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong> → <strong>Uzdevuma izmaiņa</strong>.",
+      "Izvēlieties <strong>Dēlis</strong> un, ja vēlaties, <strong>Uzdevumu veidus</strong>.",
+      "Ieslēdziet <strong>Sākt, kad uzdevums tiek piešķirts šim aģentam</strong>, atzīmējiet kolonnas zem <strong>Sākt darbu, kad uzdevums nonāk</strong>, vai abus.",
+      "Zem <strong>Darbs beidzas, kad uzdevums nonāk</strong> izvēlieties kolonnas, kas pabeidz darbu.",
+      "Ierakstiet <strong>Darbplūsmas norādījumus</strong> un izveidojiet trigeri."
+    ],
+    "items": [
+      "Darbu sāk tikai persona, kas var rediģēt dēli, pārvietojot uzdevumu. Aģenta, API žetona vai savienota dēļa pārvietojums to nedara.",
+      "<strong>Piešķirt uzdevumu aģentam, kad darbs sākas</strong> pieprasa uzdevumu, ko neviens vēl nav uzņēmies.",
+      "Lai sāktu tikai pats ar roku, izvēlieties <strong>Tikai tad, kad apstiprinu Palaist tagad</strong>. Pēc tam atveriet uzdevumu, nospiediet <strong>Palaist tagad</strong> blakus noteikumam un apstiprinājiet ar <strong>Sākt šo uzdevumu</strong>.",
+      "Privātam aģentam izvēlaties <strong>Darba projekts</strong>, un darbs sākas tikai tad, kad persona piešķir aģentam uzdevumu.",
+      "Kolonnai, ko izmanto noteikums, parādās zīme <strong>Aģenta darbplūsma</strong>. Skatiet <boards>darbplūsmas iestatīšanu ar Projektu vadītāju</boards>.",
+      "Aģentam uzdevuma darbam nepieciešami uzdevumu rīki, un tie ir izslēgti, kamēr nav piešķirti. Atveriet tā <strong>Papildu</strong> → <strong>Piekļuve</strong> un pārbaudiet, vai ieslēgti <strong>Lasīt uzdevumu</strong>, <strong>Komentēt uzdevumu</strong> un <strong>Pārvietot uzdevumu</strong>.",
+      "Aģents var arī saglabāt dokumentus projektā un atzīmēt uzdevuma pārbaudes un kontrolsaraksta soļus. Viņa saglabātu dokumentu uzreiz varat atrast pēc tajā esošajiem vārdiem. Meklēšana pēc nozīmes to atrod pēc tam, kad to nākamreiz saglabā cilvēks."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dodiet uzdevuma darbam datoru",
+    "text": [
+      "Uzdevuma darbs, kam vajadzīgs kods vai terminālis, darbojas uz <computers>Nessie Computer</computers>. Aģents jāpievieno privātam datoram."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Computers</strong> un atveriet datoru.",
+      "Cilnē <strong>Aģenti</strong> pievienojiet aģentu."
+    ],
+    "after": [
+      "Aģenta noņemšana aptur turpmākās komandas un aizver tā uzdevumu sesijas šajā datorā. Ja dators ir bezsaistē, sesijas aizveras, kad tas atkal pieslēdzas. Neviens stundu vai izdevumu ierobežojums darbu neaptur."
+    ]
+  },
+  "workflowStart": {
+    "title": "Sāciet darbplūsmu no trigera",
+    "steps": [
+      "Atveriet <workflows>darbplūsmu</workflows>, tad tās instalāciju.",
+      "Zem <strong>Trigeri</strong> izvēlieties <strong>Pievienot trigeri</strong>. Varat arī izveidot jaunu trigeri citur un iestatīt <strong>Mērķa veids</strong> uz <strong>Darbplūsma</strong>.",
+      "Izvēlieties <strong>Grafiks</strong>, <strong>Intervāls</strong>, <strong>Webhook</strong>, <strong>Notikums</strong> vai <strong>Manuāli</strong> un aizpildiet to."
+    ],
+    "after": [
+      "Darbplūsmas trigeris attiecas uz visu komandu. Automātiski palaista darbība nevar izpildīt aģenta soli, kam vajadzīga persona: šo darbplūsmu sāciet pats."
+    ]
+  },
+  "untrusted": {
+    "title": "Kārtojiet neuzticamu ievadi",
+    "text": [
+      "Izmantojiet to webhook, kas saņem tekstu no svešiniekiem, piemēram, publiskā veidlapā. Jev pārbauda un sakārto katru piegādi, neiedarbinot aģentu, neatverot saites un nelasot jūsu failus."
+    ],
+    "steps": [
+      "Atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong> un izvēlieties <strong>Webhook</strong>.",
+      "Zem <strong>Webhook avots</strong> izvēlieties <strong>Neuzticama ievade</strong>.",
+      "Ievadiet no 2 līdz 8 kategorijām, atdalītas ar komatiem.",
+      "Lai saglabātu skaidras ievades ierakstu, atzīmējiet <strong>Izveidot DeepCRM ierakstu skaidrai ievadei</strong> un aizpildiet <strong>Objekta slug</strong>, <strong>Virsraksta lauka slug</strong> un <strong>Kategorijas lauka slug</strong>. Tad var darboties jūsu CRM automatizācijas.",
+      "Izveidojiet trigeri un nododiet tā adresi sūtītājam. Lasiet, kas ierodas trigera piegāžu vēsturē."
+    ],
+    "terms": [
+      {
+        "term": "Sakārtots",
+        "meaning": "Ievade bija skaidra un tai ir kategorija."
+      },
+      {
+        "term": "Iespējama manipulācija un Nepieciešama pārskatīšana",
+        "meaning": "Tas paliek piegāžu vēsturē, lai jūs to aplūkotu."
+      },
+      {
+        "term": "Skatīt sākotnējo ievadi · glabāta 7 dienas",
+        "meaning": "Atver nosūtīto. Pēc tam oriģināls vairs nav pieejams."
+      }
+    ],
+    "after": [
+      "Trigeris vienmēr ir privāts un nekad neiedarbina darbu. Kategorijas un CRM lauki pēc izveides ir fiksēti.",
+      "Tas pieņem JSON līdz 16 KiB un 30 jaunām piegādēm minūtē. Identiskas piegādes tiek skaitītas vienreiz."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Nosūtiet GitHub vai Forgejo pārskatus atpakaļ kodēšanas sesijai",
+    "text": [
+      "Šis trigeris nosūta pull pieprasījuma pārskatīšanas un CI atjauninājumus atpakaļ T3 Code sesijai, kas pie tā strādā."
+    ],
+    "steps": [
+      "Pārbaudiet, ka Nessie Computer ir jūsu, jums ir piekļuve projektam un esat organizācijas īpašnieks vai administrators. Aģentam vajadzīga Projekta operatora piešķirtā tiesība un piekļuve datoram, un tam jābūt kanālā.",
+      "Tajā datorā komandrindā pieteikieties GitHub vai Forgejo ar kontu, kas drīkst pārvaldīt repozitorija webhook. Forgejo gadījumā saglabājiet lietojumprogrammas žetonu.",
+      "Atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong>, izvēlieties <strong>Webhook</strong> un zem <strong>Webhook avots</strong> izvēlieties <strong>GitHub / Forgejo</strong>.",
+      "Izvēlieties projekta kanālu un palaidiet <strong>Local apps</strong> savā Nessie Computer.",
+      "Kad CTO atbild, atbildiet uz palaišanas ziņojumu pats, norādot repozitoriju, pull pieprasījumu un uzdevumu.",
+      "Pagaidiet, līdz parakstītais tests ir pārbaudīts, tad atveriet trigeri un izvēlieties <strong>Resume</strong>. Tests nesāk nekādu darbu."
+    ],
+    "items": [
+      "Ja iestatīšana iziet no laika, pagaidiet 90 sekundes un lūdziet CTO pieslēgties vēlreiz, pirms labojat sūtītāju vai nomaināt tā noslēpumu.",
+      "Trigeris saņem notikumus par katru pull pieprasījumu repozitorijā. Tas, ko nosaucāt, tiek izmantots savienojuma pārbaudei.",
+      "Nessie arī regulāri pārbauda repozitoriju, lai atgūtu atjauninājumus, kas palika neuztverti.",
+      "Trigera piegāžu vēsture rāda, kas ierodas un vai dators to varēja pārbaudīt.",
+      "Pēc trigera dzēšanas repozitorijā pats noņemiet webhook, ko tas nosauca."
+    ]
+  },
+  "takeOver": {
+    "title": "Atkārtoti autorizējiet vai pārņemiet trigeri",
+    "steps": [
+      "Atveriet trigeri, kas atzīmēts ar <strong>Nepieciešama atkārtota autorizācija</strong>, un izlasiet, kāpēc tas apstājās.",
+      "Novērsiet cēloni un izvēlieties <strong>Atkārtoti autorizēt</strong>.",
+      "Ja trigeri visai komandai autorizējis kāds cits, Nessie to pateiks. Izvēlieties <strong>Pārņemt un atkārtoti autorizēt</strong>, lai to restartētu ar aģenta piekļuvi. Sentry webhook gadījumā pārņemšana izmanto jūsu piekļuvi galamērķa projektam."
+    ],
+    "after": [
+      "To var darīt tikai organizācijas īpašnieks vai administrators komandā, kurā trigeris tika iestatīts."
+    ]
   }
 }

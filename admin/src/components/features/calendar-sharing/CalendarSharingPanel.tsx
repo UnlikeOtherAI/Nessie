@@ -42,7 +42,7 @@ export const CalendarSharingPanel = () => {
         <button
           className="justify-self-start text-sm font-medium text-[color:var(--accent)] underline-offset-2 hover:underline"
           data-calendar-doorway=""
-          onClick={() => void openRoute('/calendar')}
+          onClick={() => void openRoute('/calendar?tab=team')}
           type="button"
         >
           {t('calendarSharing.openTeamCalendar')}

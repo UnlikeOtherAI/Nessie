@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Un canal est un espace partagé pour un sujet, un travail ou un groupe de personnes. Un message direct est une conversation privée avec une personne ou quelques-unes. Les agents peuvent participer aux deux, ainsi la réponse à une question reste là où votre équipe peut la voir.",
+      "Cette page traite de la messagerie d’équipe. Travailler avec un agent a <agentChat>son propre guide</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "text": [
+      "Ouvrez <strong>Canaux</strong>. Le menu à côté affiche vos espaces sous <strong>Projets</strong>, <strong>Canaux partagés</strong> et <strong>Messages directs</strong>. Les espaces que vous avez mis en favori sont sous <strong>Favoris</strong>, et <strong>Boîte de réception</strong> contient <strong>Fils</strong> et <strong>Messages non lus</strong>."
+    ],
+    "items": [
+      "Pour créer un canal, appuyez sur <strong>Créer</strong> et choisissez <strong>Canal</strong>, ou appuyez sur <strong>Créer le canal</strong> à côté de <strong>Canaux partagés</strong>.",
+      "Pour créer un canal dans un projet, choisissez <strong>Ajouter un canal au projet</strong> sous ce projet.",
+      "Pour écrire à quelqu’un, appuyez sur <strong>Créer</strong> et choisissez <strong>Message</strong>, ou appuyez sur <strong>Démarrer une nouvelle discussion</strong> à côté de <strong>Messages directs</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Vous devez être connecté à l’équipe dans laquelle vous voulez discuter. Les canaux appartiennent à une seule équipe : changer d’équipe change donc la liste.",
+      "<guests>Les invités</guests> ne voient que les canaux des projets auxquels ils ont été invités, ainsi que leurs propres messages directs. Un invité ne peut créer un canal que dans l’un de ses projets."
+    ]
+  },
+  "createChannel": {
+    "title": "Créer un canal",
+    "steps": [
+      "Appuyez sur <strong>Créer</strong> et choisissez <strong>Canal</strong>. La fenêtre <strong>Créer un canal</strong> s’ouvre.",
+      "Saisissez un <strong>Nom</strong>. Utilisez des lettres minuscules, des chiffres et des tirets. Les espaces deviennent des tirets.",
+      "Sous <strong>Visibilité</strong>, choisissez <strong>Public</strong> ou <strong>Protégé</strong>.",
+      "Appuyez sur <strong>Créer le canal</strong>. Le canal s’ouvre et vous en êtes le premier membre."
+    ],
+    "items": [
+      "<strong>Public.</strong> Toute personne de votre équipe peut trouver le canal, le lire et le rejoindre.",
+      "<strong>Protégé.</strong> Les personnes extérieures au canal peuvent voir son nom et demander à le rejoindre. Elles ne peuvent pas lire ses messages, voir sa description ni savoir qui en fait partie."
+    ],
+    "after": [
+      "Un nom de canal ne peut être utilisé qu’une fois parmi les canaux partagés, et une fois dans chaque projet. Chaque équipe commence avec #general et #random."
+    ]
+  },
+  "join": {
+    "title": "Rejoindre un canal ou demander l’accès",
+    "text": [
+      "Chaque canal public de votre équipe apparaît sous <strong>Canaux partagés</strong> ou sous son projet, que vous en soyez membre ou non. Vous pouvez d’abord le lire."
+    ],
+    "steps": [
+      "Ouvrez le canal public.",
+      "Appuyez sur <strong>Rejoindre</strong> dans l’en-tête. Vous pouvez maintenant écrire dans le canal."
+    ],
+    "after": [
+      "Un canal protégé dont vous ne faites pas partie affiche un cadenas. Ouvrez-le et appuyez sur <strong>Demander l’accès</strong>. Tout membre de ce canal peut appuyer sur <strong>Accorder l’accès</strong>, et la demande ainsi que la réponse sont consignées dans la conversation. Un membre peut aussi vous ajouter directement."
+    ]
+  },
+  "write": {
+    "title": "Écrire des messages et y réagir",
+    "steps": [
+      "Ouvrez le canal et saisissez dans la zone de message.",
+      "Appuyez sur Entrée pour envoyer, ou appuyez sur <strong>Envoyer le message</strong>. Maj et Entrée ensemble commencent une nouvelle ligne."
+    ],
+    "items": [
+      "<strong>Mentionner quelqu’un.</strong> Tapez @ et choisissez une personne ou un agent. Utilisez les flèches haut et bas pour parcourir la liste, Entrée ou Tab pour choisir, et Échap pour la fermer. Voir <mention>ce qui se passe lorsqu’ils ne sont pas dans le canal</mention>.",
+      "<strong>Mentionner un canal.</strong> Tapez # et choisissez un canal.",
+      "<strong>Ajouter des fichiers.</strong> Appuyez sur <strong>Joindre des fichiers</strong>, faites glisser des fichiers dans la conversation ou collez une capture d’écran.",
+      "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer."
+    ],
+    "after": [
+      "Si un agent que vous mentionnez n’est pas dans le canal, il ne répond pas tant qu’il n’y est pas ajouté. Nessie propose de l’ajouter et de répondre."
+    ]
+  },
+  "change": {
+    "title": "Modifier ou supprimer un message",
+    "text": [
+      "Placez le pointeur sur un message pour voir ses actions, ou ouvrez son menu sur un écran tactile. Vous pouvez aussi <strong>Copier le message</strong>, <strong>Copier le lien vers le message</strong> et, si vous êtes membre, <strong>Marquer comme non lu</strong>."
+    ],
+    "steps": [
+      "Sur votre propre message, appuyez sur <strong>Modifier le message</strong>.",
+      "Changez le texte et appuyez sur <strong>Enregistrer</strong>. Le message est marqué comme modifié."
+    ],
+    "after": [
+      "Pour supprimer votre propre message, appuyez sur <strong>Supprimer le message</strong> et confirmez avec <strong>Supprimer</strong>. Cette action est irréversible, et la conversation indique que le message a été supprimé.",
+      "Les annonces qui demandent une confirmation, les réponses sur les cartes d’agent et les cartes de recherche ne peuvent pas être modifiées. Dans un canal en lecture seule, seules les personnes autorisées à publier des annonces peuvent les modifier ou les supprimer."
+    ]
+  },
+  "threads": {
+    "title": "Répondre dans un fil",
+    "steps": [
+      "Appuyez sur <strong>Répondre dans le fil</strong> sur un message. Le panneau <strong>Fil</strong> s’ouvre.",
+      "Rédigez votre réponse. Pour l’afficher aussi dans le canal, cochez <strong>Envoyer aussi à</strong> suivi du nom du canal.",
+      "Envoyez la réponse. Une barre sous le premier message indique le nombre de réponses et l’heure de la dernière."
+    ],
+    "items": [
+      "Vous suivez un fil dès que vous y avez écrit le premier message, répondu ou été mentionné.",
+      "Pour voir vos fils ensemble, ouvrez <strong>Boîte de réception</strong> puis <strong>Fils</strong>. Vous pouvez afficher <strong>Non lus uniquement</strong>, appuyer sur <strong>Tout marquer comme lu</strong> ou <strong>Marquer comme lu</strong>, et appuyer sur <strong>Ouvrir le fil</strong>.",
+      "Les fils ne comportent qu’un niveau de réponses. Si le premier message est supprimé, les réponses restent, mais personne ne peut en ajouter."
+    ]
+  },
+  "direct": {
+    "title": "Envoyer un message direct",
+    "steps": [
+      "Appuyez sur <strong>Créer</strong> et choisissez <strong>Message</strong>. La page <strong>Nouveau message</strong> s’ouvre.",
+      "Dans <strong>À</strong>, recherchez des personnes ou des agents et choisissez-les.",
+      "Rédigez votre message et envoyez-le. La conversation apparaît sous <strong>Messages directs</strong>."
+    ],
+    "items": [
+      "Choisissez une personne pour une conversation en tête-à-tête, plusieurs personnes pour un groupe, ou personne pour une note à vous-même.",
+      "Les personnes d’un message direct restent les mêmes. Pour en ajouter, créez un canal.",
+      "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant.",
+      "Les <strong>Détails</strong> d’un message direct comportent <strong>Général</strong>, <strong>Personnes</strong> et <strong>Notifications</strong>. Pour lui donner un autre nom, voir <agentChat>travailler avec les agents</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Modifier les réglages d’un canal",
+    "text": [
+      "Appuyez sur <strong>Détails</strong> dans l’en-tête du canal. Tout membre du canal peut modifier ses réglages, comme un propriétaire ou administrateur de l’organisation. Les autres peuvent les consulter. Les modifications s’enregistrent au fur et à mesure."
+    ],
+    "steps": [
+      "Ouvrez <strong>Détails</strong> et restez sur <strong>Général</strong>.",
+      "Modifiez le <strong>Nom</strong>, le <strong>Sujet</strong> ou la <strong>Description</strong>, ou choisissez qui peut voir le canal sous <strong>Qui peut le voir</strong>."
+    ],
+    "items": [
+      "<strong>Personnes.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste.",
+      "<strong>Agents.</strong> Un propriétaire ou administrateur de l’organisation ajoute et retire des agents. Les membres peuvent utiliser <strong>Ajouter mon assistant</strong>. Un agent privé ne peut pas rejoindre un canal partagé, et un canal en lecture seule n’accepte aucun agent.",
+      "<strong>Notifications.</strong> Les membres peuvent appuyer sur <strong>Mettre cette conversation en sourdine</strong>. Vos appareils restent alors silencieux pour les nouveaux messages, et les mentions de vous atteignent toujours vos alertes. Voir <mute>mettre une conversation en sourdine</mute>.",
+      "<strong>Webhooks.</strong> Permettez à un autre système d’écrire dans le canal. Voir <webhooks>webhooks de canal</webhooks>."
+    ],
+    "after": [
+      "Sous <strong>Archiver ou supprimer</strong>, <strong>Archiver</strong> masque le canal de la liste et <strong>Désarchiver</strong> le rétablit. Un autre canal peut reprendre le nom pendant l’archivage, et il ne pourra alors pas être restauré sous ce nom. <strong>Supprimer</strong> retire le canal pour tous ses membres, et cette action est irréversible."
+    ]
+  },
+  "announcements": {
+    "title": "Publier une annonce que les personnes doivent confirmer",
+    "text": [
+      "Un propriétaire ou administrateur de l’organisation, ou un propriétaire ou administrateur de l’équipe du canal, configure cela sous <strong>Détails</strong>, <strong>Général</strong>, <strong>Annonces</strong>."
+    ],
+    "steps": [
+      "Rendez le canal <strong>Public</strong> et retirez les agents, déclencheurs et flux de travail qui l’utilisent.",
+      "Activez <strong>Lecture seule pour les membres</strong>. Seuls les administrateurs de l’organisation et de l’équipe peuvent désormais publier, après avoir rejoint le canal.",
+      "Rédigez l’annonce, cochez <strong>Confirmation requise</strong> et envoyez-la."
+    ],
+    "items": [
+      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque publication d’administrateur à chaque personne active de l’équipe ou de l’organisation du canal. Mettre le canal en sourdine ne désactive pas ces alertes, et le canal doit rester public.",
+      "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation.",
+      "L’auteur et les autres administrateurs des annonces appuient sur <strong>Voir les confirmations</strong> pour voir qui a confirmé, qui l’a vue sans confirmer et qui ne l’a pas vue.",
+      "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>."
+    ],
+    "after": [
+      "La liste des personnes invitées à confirmer est figée au moment de la publication, et vous en êtes exclu. Pour un canal partagé, il s’agit de l’organisation ; pour un canal de projet, de l’équipe. Elles n’ont pas besoin de rejoindre le canal."
+    ]
+  },
+  "respond": {
+    "title": "Comment les agents répondent",
+    "text": [
+      "Sans réglages propres, un canal fonctionne ainsi. Un agent que vous mentionnez par son nom répond toujours. Un message qui ne mentionne que des personnes ne reçoit aucune réponse d’agent. Pour les autres messages, Nessie juge si un agent doit répondre, réagir ou rester à l’écart. Les messages écrits par des agents ne déclenchent jamais de réponse. Dans un canal à plusieurs personnes, l’agent répond dans un fil sous votre message.",
+      "Vous pouvez modifier cela pour un seul canal. Les membres du canal, ainsi que les propriétaires et administrateurs de l’organisation, peuvent modifier ces réglages."
+    ],
+    "steps": [
+      "Ouvrez le canal et appuyez sur <strong>Détails</strong>.",
+      "Choisissez <strong>Réponses des agents</strong>.",
+      "Activez <strong>Utiliser Jev dans ce canal</strong>. Jev aide les agents à choisir quand répondre, accuser réception d’un message ou effectuer un suivi.",
+      "Écrivez l’essentiel dans <strong>Consignes du canal</strong>.",
+      "Réglez la <strong>Confiance minimale (%)</strong>. En dessous, Nessie ne prend aucune mesure automatique, bien qu’un agent que vous interpellez puisse toujours répondre."
+    ],
+    "items": [
+      "<strong>Accusés de réception.</strong> Choisissez une <strong>Réaction</strong> et décrivez <strong>Quand l’utiliser</strong>. <strong>Ajouter une réaction</strong> en ajoute une autre, jusqu’à 16.",
+      "<strong>Décisions et travail de suivi.</strong> Appuyez sur <strong>Ajouter une décision</strong>, jusqu’à 8. Donnez-lui un <strong>Nom de la décision</strong>, indiquez <strong>Que faut-il décider ?</strong> et listez de 2 à 16 résultats, chacun avec une règle <strong>Quand choisir ce résultat</strong>.",
+      "Pour chaque résultat, réglez <strong>Action suivante</strong> sur <strong>Aucun suivi nécessaire</strong> ou sur un agent à solliciter, et décrivez le <strong>Travail demandé à l’agent</strong>. Au moins un résultat de chaque décision ne doit rien faire. Le canal doit avoir un agent avant que vous puissiez en solliciter un."
+    ],
+    "after": [
+      "Les réglages s’enregistrent à chaque modification. Désactiver Jev conserve vos choix pour plus tard. Le travail de suivi s’exécute avec les droits de la personne qui a enregistré les réglages en dernier, les approbations s’appliquent toujours, et il s’arrête si cette personne perd l’accès. Votre assistant personnel peut aussi lire et modifier ces réglages pour vous."
+    ]
+  },
+  "automations": {
+    "title": "Voir les automatisations d’un canal",
+    "steps": [
+      "Ouvrez le canal et appuyez sur <strong>Détails</strong>.",
+      "Choisissez <strong>Automatisations</strong>. Chaque flux de travail installé sur le canal apparaît avec son état et sa dernière exécution."
+    ],
+    "items": [
+      "<strong>Exécuter maintenant</strong> lance un flux de travail <strong>Active</strong>.",
+      "Les propriétaires et administrateurs de l’organisation peuvent appuyer sur <strong>Pause</strong> ou <strong>Reprendre</strong>.",
+      "<strong>Ouvert</strong> affiche le flux de travail. Voir <workflows>flux de travail</workflows> pour en créer un."
+    ]
+  },
+  "search": {
+    "title": "Rechercher dans un canal",
+    "steps": [
+      "Appuyez sur <strong>Rechercher des messages</strong> dans l’en-tête du canal.",
+      "Saisissez dans <strong>Rechercher des messages dans ce canal</strong>. Chaque résultat indique l’auteur, l’heure et un extrait du message.",
+      "Appuyez sur un résultat pour y accéder. Appuyez sur Échap pour fermer la recherche."
+    ]
+  },
+  "star": {
+    "title": "Garder un canal à portée de main",
+    "steps": [
+      "Ouvrez le canal et appuyez sur <strong>Ajouter aux favoris</strong> dans l’en-tête. Il passe dans <strong>Favoris</strong> dans le menu.",
+      "Pour le retirer, appuyez sur <strong>Retirer des favoris</strong>."
+    ],
+    "after": [
+      "Les favoris vous appartiennent, ainsi qu’à l’équipe dans laquelle vous vous trouvez."
+    ]
+  },
+  "reminders": {
+    "title": "Consulter les rappels de suivi d’un agent",
+    "text": [
+      "Un agent peut prévoir de revenir sur une conversation. Lorsqu’un message direct ou un canal que vous avez rejoint comporte un rappel en attente, l’en-tête affiche <strong>Rappels de suivi</strong>."
+    ],
+    "steps": [
+      "Appuyez sur <strong>Rappels de suivi</strong>. <strong>Détails</strong> s’ouvre avec la liste.",
+      "Lisez la note et l’heure d’échéance.",
+      "Appuyez sur <strong>Annuler</strong> pour un rappel dont vous ne voulez plus. Un rappel déjà commencé peut ne pas s’arrêter."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Canal",
+        "meaning": "Un espace nommé que les personnes et les agents partagent."
+      },
+      {
+        "term": "Canal de projet",
+        "meaning": "Un canal qui appartient à un seul projet."
+      },
+      {
+        "term": "Public",
+        "meaning": "Toute personne de votre équipe peut le trouver, le lire et le rejoindre."
+      },
+      {
+        "term": "Protégé",
+        "meaning": "Seuls les membres peuvent le lire. Les autres personnes de l’équipe peuvent voir son nom et demander à le rejoindre."
+      },
+      {
+        "term": "Fil",
+        "meaning": "Les réponses à un message, conservées à côté de lui."
+      },
+      {
+        "term": "Message direct",
+        "meaning": "Une conversation privée entre un groupe fixe de personnes et d’agents."
+      },
+      {
+        "term": "Mention",
+        "meaning": "Un nom précédé de @ dans un message qui attire l’attention de cette personne ou de cet agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "L’application web ne propose pas de bouton pour quitter un canal soi-même. Demandez à un membre, ou à un propriétaire ou administrateur de l’organisation, de vous retirer. Les applications iPhone et Android proposent <strong>Quitter le canal</strong>.",
+      "Les canaux en lecture seule le signalent au-dessus de la zone de message. Rejoindre un tel canal ne permet pas à un membre d’y publier.",
+      "Pour faire sonner les personnes d’une conversation, voir <calls>appels</calls>.",
+      "Pour choisir comment être averti des messages, voir <notifications>préférences de notification</notifications>."
+    ]
+  }
+}

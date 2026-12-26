@@ -6,12 +6,11 @@
       "<strong>Kysy keskustelussa.</strong> Kerro agentille, mitä sen pitää tehdä ja milloin — ”joka maanantai kello 8.00, tiivistä viime viikon tiketit” — ja se tallentaa aikataulun itse.",
       "Agentin sivu → <strong>Triggerit</strong>: mikä herättää tämän agentin. Organisaation omistaja tai ylläpitäjä näkee sen tiimin triggerit ja omat yksityiset triggerinsä; muut näkevät triggerit, jotka he ovat asettaneet omissa keskusteluissaan agentin kanssa. Kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse. Organisaation omistaja tai ylläpitäjä saa lisäksi kohdan <strong>Lisää trigger itse</strong>, joka avaa lomakkeen mille tahansa triggerityypille.",
       "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong> — triggerit, joihin sinulla on pääsy, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
-      "Avaa puhelimella tai tabletilla Työnkulut ja napauta Tuo. Valitse .workflow.json-tiedosto, tarkista sen nimi ja napauta uudelleen Tuo. Työnkulku avautuu luonnoksena.",
-      "Avaa työnkulku puhelimen tai tabletin muokkausnäkymässä. Siirrä vaihetta vetämällä. Yhdistä vaiheet napauttamalla ensimmäisen vaiheen lähtöä ja valitsemalla luettelosta seuraava vaihe.",
+      "<workflows>Työnkulut</workflows> ja <batchJobs>eräajot</batchJobs> ovat omilla välilehdillään triggerien vieressä kohdassa <strong>Automaatiot</strong>.",
       "Muu keskustelu <strong>Personal Assistant</strong> -avustajasi kanssa kuin sen pääkeskustelu → <strong>Triggerit</strong>: asettamasi triggerit, jotka kirjoittavat sinne. Vain sinä näet ne.",
       "Kun mukana olette vain sinä ja agentti, avaa mikä tahansa keskustelu paitsi pääkeskustelu ja valitse <strong>Triggerit</strong> nähdäksesi sinne kirjoittavat triggerit. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Kirjoittaa tänne myös</strong>.",
       "Avaa kanavassa <strong>Tiedot</strong> → <strong>Automatisoinnit</strong> nähdäksesi, mitä kanavalle on määritetty.",
-      "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat niihin kuuluvat triggerit: tiketin muutos, dokumentin muutos ja saapunut sähköposti."
+      "Dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat triggerit, jotka kuuluvat niihin: dokumentin muutos ja sähköposti vastaanotettu. Projektitaulu tarjoaa <strong>Aseta Project Managerilla</strong> -valinnan <tickets>tiketityötä</tickets> varten."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Aikataulu</strong> — kerran asetettuna aikana tai toistuvasti, esimerkiksi <strong>Arkipäivät 9:00</strong>, valitsemassasi aikavyöhykkeessä.",
       "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee.",
       "<strong>Tapahtuma</strong> — kun Nessiessä tapahtuu jotakin, kuten tehtävän tilan muutos, työnkulun päättyminen, uusi kommentti tiimin Facebook-sivulla tai Instagram-tilillä tai uutiskirjeen avaaminen vastaanottajien toimesta.",
-      "<strong>Webhook</strong> — kun toinen palvelu kutsuu Nessietä tämän triggerin omalla avaimella. Valitse epäluotettava syöte, niin tiedot luokitellaan käynnistämättä agenttia. Epäilyttävät syötteet jäävät tarkistettaviksi. Voit tallentaa luokan ja viitteen DeepCRM:ään, mikä voi käynnistää automaatiosi.",
+      "<strong>Webhook</strong>: kun toinen palvelu kutsuu Nessieä tämän triggerin omalla avaimella. Ulkopuolisille tai epäluotettaville tiedoille katso <untrusted>Lajittele epäluotettava syöte</untrusted>.",
       "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa. Sen <strong>Työ aloitettu</strong> -kortti ja uutiset menevät yhteen keskusteluun projektia kohden: yksityisellä agentilla omistajan keskusteluun, jaetulla agentilla työn aloittaneen keskusteluun.",
       "<strong>Dokumentin muutos</strong> — kun henkilö tallentaa projektidokumentin, jota agentti seuraa. Agentti tarkastelee muutosta ketjussa.",
       "<strong>Saapunut sähköposti</strong> — kun postilaatikkoon saapuu viesti: <strong>Tarkista sähköposti</strong>, <strong>Valmistele vastaus</strong> tai <strong>Vastaa automaattisesti</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Vastaanota agentin päivitykset sähköpostitse",
     "steps": [
-      "Avaa jaetun agentin sivulla <strong>Käyttöoikeudet</strong> ja ota käyttöön <strong>Lähetä minulle sen lähettämät viestit sähköpostitse</strong>. Asetus on käytettävissä agenteille, jotka saavat lähettää sähköpostia tilaajille.",
+      "Jaetun agentin sivulla avaa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> ja kytke päälle <strong>Lähetä minulle, mitä se lähettää</strong>. Kytkin on käytettävissä agenteille, joilla on lupa lähettää sähköpostia tilaajille.",
       "Kun agentti lähettää päivityksen tilaajille, se tulee agentin omasta sähköpostiosoitteesta. Jos päivityksessä käytetään aineistoa, jota kaikki tilaajat eivät voi lukea, agentti pyytää keskustelussa tarkistusta ennen lähettämistä.",
-      "Palaa kohtaan <strong>Käyttöoikeudet</strong> ja poista asetus käytöstä lopettaaksesi päivitysten vastaanottamisen. Jokainen tiimikaveri hallinnoi omaa tilaustaan."
+      "Palaa kohtaan <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> ja kytke kytkin pois, jos haluat lopettaa päivitykset. Jokainen tiimin jäsen hallitsee omaa tilaustaan."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Personal Assistant -avustajasi triggerit ovat vain sinun. Ne kirjoittavat omaan keskusteluusi avustajan kanssa, paitsi jos pyydät sitä ajastamaan työn tai viestin kanavalle, jonka jäsen olet.",
       "Triggerin sivu linkittää kohdassa <strong>Kohde</strong> keskusteluun, johon se kirjoittaa, paitsi jos se on agentin pääkeskustelu tai keskustelu, jota et voi avata. Jos se keskustelu näkyy <strong>Käynnissä</strong>-osiossa, käytä sen valikosta toimintoa <strong>Siirrä päivitykset uuteen keskusteluun</strong>; jos haluat siirtää yhden rutiinin tai kertamuistutuksen, sano se agentille. Katso <conversations>agentin kanssa työskentely</conversations>.",
       "Personal Assistant -avustajaasi lukuun ottamatta sisäänrakennetuille agenteille ei voi lisätä triggereitä lomakkeella. Voit silti pyytää sisäänrakennettua agenttia keskustelussa aikatauluttamaan työtä: pyydä esimerkiksi Dashboard Designeria päivittämään kojelautaa aikataulun mukaan. Webhookia, tapahtumaa tai muuta triggerityyppiä varten käytä Personal Assistant -avustajaasi tai jotakin omista agenteistasi.",
-      "Työnkulut ja eräajot ovat triggerien rinnalla kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Suorita työnkulku editorissa, niin valitun tiimin vaiheiden esimerkkitulokset päivittyvät. Avaa eräajo siinä tiimissä, jossa loit sen. Työnkulkuluettelo laskee asennukset, jotka näet valitussa tiimissä.",
+      "Avaa eräajo tiimissä, jossa loit sen. Työnkulkulista laskee vain ne asennukset, jotka näet valitussa tiimissä.",
       "Kun työnkulku saapuu estettyyn vaiheeseen, se jää odottamaan. Järjestelmänvalvoja voi avata suorituksen ja joko poistaa vaiheen eston tai ohittaa vaiheen. Jos suoritus perutaan, odottavat vaiheet eivät käynnisty.",
       "Jos tapahtuma käynnistää työnkulun, jossa agentin vaihe edellyttää ihmisen käynnistämää suoritusta, suoritus epäonnistuu. Avaa suoritus nähdäksesi syyn. Käynnistä uusi suoritus käsin omilla käyttöoikeuksillasi.",
       "Keskusteluista, hyväksynnöistä ja ajon pysäyttämisestä lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
     ]
   },
-  "repository": "Valitse ensin projektikanava. Jos määritys aikakatkaistaan, odota 90 sekuntia ja pyydä teknologiajohtajaa muodostamaan yhteys uudelleen ennen korjausta tai salaisen avaimen vaihtoa. Valitse käynnistimistä GitHub tai Forgejo ja käynnistä paikalliset sovellukset omalla Nessie Computerillasi. Kun teknologiajohtaja vastaa, vastaa itse aloitusviestiin ja ilmoita tietovarasto, yhdistämispyyntö ja tiketti. Tallenna Forgejon sovellustunnus paikallisesti komennolla fj auth add-token. Käytä Nessie Computeria, jossa on tietovarastosovellus ja webhookien hallintaoikeudet. Avaa käynnistin ja jatka allekirjoitetun testin jälkeen. Testi ei käynnistä työtä. Pyydä teknologiajohtajaa korjaamaan yhteys tai vaihtamaan salainen avain. Kun laukaisin on käytössä, Nessie tarkistaa tietovaraston ja lähettää katselmusten ja tarkistusten päivitykset alkuperäiseen T3 Code -istuntoon. Säännölliset tarkistukset löytävät väliin jääneet päivitykset. Tulokset näkyvät laukaisimen historiassa. Laukaisin vastaanottaa tapahtumat kaikista tietovaraston pull requesteista. Valittua pyyntöä käytetään vain vahvistamiseen. Kun poistat laukaisimen, poista myös ilmoitettu webhook erikseen tietovarastosta.",
   "sentry": {
     "title": "Muuta Sentry-ongelmat virheilmoituksiksi",
     "steps": [
@@ -164,7 +162,7 @@
       "Valitse <strong>Nessie-projekti</strong>, <strong>Taulu</strong> ja virheen <strong>Tiketin tyyppi</strong>. Kohdassa <strong>Ohjaa Sentry-projektit epiceihin</strong> syötä jokaisen Sentry-projektin tunniste ja valitse sille epic.",
       "Pidä <strong>Uudet ja uudelleen ilmenevät ongelmat</strong> valittuna liikenteen rajoittamiseksi. <strong>Jokainen virhetapahtuma</strong> vaatii Sentry Business- tai Enterprise-tilauksen ja virhe-webhook-tilauksen.",
       "Luo Sentryssä sisäinen integraatio. Liitä sen asiakassalaisuus kenttään <strong>Sentryn asiakassalaisuus</strong> ja paina <strong>Luo triggeri</strong>. Kopioi syntynyt <strong>Webhook-URL</strong> Sentryyn ja tilaa ongelmien webhookit.",
-      "Yhdistä Nessien <strong>Sovelluksissa</strong> projektin jakama vain luku -Sentry-integraation tunnus ja myönnä agentille sen tarkistetut lukutyökalut. Agentin <strong>Käyttöoikeudet</strong>-välilehdessä ota käyttöön <strong>Lue tiketti</strong> ja <strong>Päivitä tiketti</strong>. Käytä kohdeprojektin kanavaa ja kehota agenttia säilyttämään olemassa oleva kuvaus, kun se lisää löydöksiä."
+      "Yhdistä Nessien <strong>Apps</strong>-osiossa projektin jakama vain lukuoikeuden omaava Sentry-integraatiotunnus ja anna agentille tarkistetut lukutyökalut. Ota agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> -kohdassa käyttöön <strong>Read Ticket</strong> ja <strong>Update Ticket</strong>. Käytä kohdeprojektin kanavaa ja kerro agentille, että sen on säilytettävä nykyinen kuvaus, kun se lisää löydökset."
     ],
     "limits": "Jokainen Sentry-ongelma saa yhden tiketin ja alkuanalyysin. Toistuvat tapahtumat päivittävät sen kuittia ilman uutta mallin ajoa; uudelleen ilmenevistä ongelmista sallitaan yksi jatkoanalyysi ongelmaa kohden UTC-päivässä. Tiketille tehdyt ihmisen muutokset säilyvät. Monet erilliset ongelmat voivat silti aiheuttaa monta analyysiä, joten käytä tarvittaessa agenttisi ja tiimisi kulutusrajoja.",
     "recovery": "Jos tiketti ei ilmesty, tarkista triggerin toimitushistoria. Kun palautat käyttöoikeuden tai korjaat kohteen, tallennettu toimitus voi yrittää uudelleen. Testaa Sentrystä; Suorita nyt ei ole käytettävissä. Vaihtaaksesi salaisuuden liitä uusi ja paina Tallenna asiakassalaisuus. Tallennettua salaisuutta ei näytetä enää koskaan."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Keskeytys virheiden jälkeen",
     "text": "Ajastettu käynnistin keskeytyy kolmen peräkkäisen virheen jälkeen. Katso virhe käynnistimistä ja jatka korjauksen jälkeen."
+  },
+  "events": {
+    "title": "Valitse tapahtuma",
+    "text": [
+      "Tapahtumatrigger herättää agentin, kun jotain tapahtuu. Valitse se oman tai jaetun agentin lomakkeessa kohdasta <strong>Mitä tapahtuu</strong>. Henkilökohtaisella avustajallasi ja <workflows>työnkuluilla</workflows> on lyhyemmät lomakkeet."
+    ],
+    "terms": [
+      {
+        "term": "Sähköposti vastaanotettu",
+        "meaning": "Postilaatikkoon saapuu sähköposti. Tapahtuma näkyy, kun sinulla on käytössä postilaatikko."
+      },
+      {
+        "term": "Joku kommentoi julkaisua",
+        "meaning": "Jokainen uusi julkinen kommentti yhdelle Facebook-sivulle tai Instagram-tilille, siinä julkaisun omassa ketjussa. Yhdistä tili kohdassa <strong>Clients</strong> → <strong>Kanavat</strong>, valitse se kohdasta <strong>Kanava</strong> ja valitse sitten <strong>Ehdota vastauksia hyväksyttäviksi</strong> tai <strong>Vastaa automaattisesti</strong>."
+      },
+      {
+        "term": "Vastaanottajat avasivat, klikkasivat tai peruivat uutiskirjeen tilauksen",
+        "meaning": "Mitä vastaanottajat ovat tehneet, kun agenttille kerrottiin viimeksi. Jokaisella kampanjalla on oma ketju. Seurattavat uutiskirjeet valitaan kohdassa <strong>Clients</strong> → <strong>Uutiskirje</strong>."
+      },
+      {
+        "term": "Uusi GitHub-issue",
+        "meaning": "Valitse <strong>Projekti</strong> ja <strong>GitHub-lähde</strong> ja kirjoita <strong>Ohjeet</strong>. Repositorion on oltava yhdistetty taulun asetuksissa kohdassa <strong>Yhdistetyt lähteet</strong> oikeudella <strong>Read & write</strong>, ja agentin on jo oltava tämän projektin julkisessa kanavassa. Olemassa olevat issuet ohitetaan. Nimikkeet, kommentit ja sulkemiset kirjoitetaan takaisin GitHubiin; prioriteetti säilyy Nessiessä."
+      },
+      {
+        "term": "Tekninen arvio Supportille",
+        "meaning": "Agentti arvioi issueit, jotka Support linkittää tikettiin, kun Support vastaa asiakkaalle. Valitse <strong>Kanava</strong>, <strong>Projekti</strong> ja <strong>Taulu</strong>."
+      },
+      {
+        "term": "Muu tapahtuma (edistynyt)",
+        "meaning": "Kirjoita <strong>Ohjeet</strong>, avaa sitten <strong>Tarkemmat</strong> ja luettele <strong>Tapahtumien nimet</strong>, yksi riville. <strong>Tapahtumasuodatin JSON</strong> on valinnainen."
+      }
+    ],
+    "after": [
+      "Nämä tapahtumat koskevat aina koko tiimiä, eikä niillä ole <strong>Suorita nyt</strong> -painiketta."
+    ]
+  },
+  "documentChange": {
+    "title": "Herätä agentti, kun dokumentti muuttuu",
+    "steps": [
+      "Avaa <documents>Dokumentit</documents>-osiossa kansion, dokumentin tai tiedoston valikko ja valitse <strong>Kerro agentille, kun tämä muuttuu…</strong>. Voit myös avata agentin sivun → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong> → <strong>Dokumentin muutos</strong>.",
+      "Valitse julkinen projektikanava ja <strong>Välilyönti</strong>. Rajaa valintaa kohdilla <strong>Kansio</strong>, <strong>Sivut</strong> (enintään 50) tai <strong>Tunnisteet</strong>.",
+      "Valitse kohdassa <strong>Herätä agentti, kun</strong> <strong>Dokumentit</strong>, <strong>Tiedostot</strong> tai molemmat.",
+      "Valitse kohdassa <strong>Herätä se</strong> <strong>Jokainen tallennus</strong> tai <strong>Julkaisu</strong>. Kytke päälle <strong>Herätä myös toisen agentin tallennuksista</strong>, jos haluat nämäkin.",
+      "Aseta <strong>Viiveikkuna (sekuntia)</strong>. Se on 180, ellet muuta sitä. Sallittu arvo on 10–3600. Kaikki tallennukset ikkunan sisällä herättävät agentin kerran.",
+      "Kirjoita <strong>Ohjeet</strong> ja luo trigger."
+    ],
+    "items": [
+      "Valikon kohta näkyy tilassa, jonka kaikki kanavan jäsenet voivat lukea, ja sitä näkevät ne, jotka voivat luoda triggereitä.",
+      "Taulukot eivät koskaan herätä agenttia, eikä agentin omat tallennukset herätä sitä.",
+      "Agentti tarkistaa jokaisen dokumentin omassa ketjussaan. Dokumentti näyttää, että se lähetettiin tarkistettavaksi ja myöhemmin, että se tarkistettiin.",
+      "Jos agentilla ei ole enää käyttöoikeutta tai tila kapenee kanavaa suppeammaksi, trigger pysähtyy. Korjaa käyttöoikeus ja valitse <strong>Jatka</strong>. Sillä ei ole <strong>Suorita nyt</strong> -painiketta."
+    ]
+  },
+  "ticketWork": {
+    "title": "Aloita työ tiketistä",
+    "steps": [
+      "Valitse taulussa <strong>Määritä</strong> → <strong>Taulun asetukset…</strong> → <strong>Yleiset</strong> → <strong>Aseta Project Managerilla</strong>. Jos haluat täyttää lomakkeen itse, avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong> → <strong>Tiketin muutos</strong>.",
+      "Valitse <strong>Taulu</strong> ja halutessasi <strong>Tiketityypit</strong>.",
+      "Kytke päälle <strong>Aloita, kun tiketti osoitetaan tälle agentille</strong>, ruksaa sarakkeet kohdasta <strong>Aloita työ, kun tiketti siirtyy</strong> tai tee molemmat.",
+      "Valitse kohdassa <strong>Työ päättyy, kun tiketti siirtyy</strong> sarakkeet, jotka päättävät työn.",
+      "Kirjoita <strong>Työnkulun ohjeet</strong> ja luo trigger."
+    ],
+    "items": [
+      "Työn aloittaa tiketin siirrolla vain henkilö, joka voi muokata taulua. Agentin, API-tunnuksen tai yhdistetyn taulun siirto ei aloita työtä.",
+      "<strong>Osoita tiketti agentille, kun työ alkaa</strong> ottaa tiketin haltuun, jos kukaan ei ole ottanut sitä.",
+      "Käynnistä vain käsin valitsemalla <strong>Vain kun vahvistan Suorita nyt</strong>. Avaa sitten tiketti, valitse säännön vierestä <strong>Suorita nyt</strong> ja vahvista valinta painikkeella <strong>Aloita tämä tiketti</strong>.",
+      "Yksityiselle agentille valitset <strong>Työprojektin</strong>, ja työ alkaa vasta, kun henkilö osoittaa agentin tikettiin.",
+      "Sääntöä käyttävä sarake näyttää merkin <strong>Agentin työnkulku</strong>. Katso <boards>työnkulun määrittäminen Project Managerilla</boards>.",
+      "Agentti tarvitsee tiketti-työkaluja tikettityön tekemiseen, ja ne ovat pois päältä, kunnes ne myönnetään. Avaa agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> ja tarkista, että <strong>Read Ticket</strong>, <strong>Kommentoi tikettiä</strong> ja <strong>Siirrä tiketti</strong> ovat päällä.",
+      "Agentti voi myös tallentaa asiakirjoja projektiin ja rastittaa tiketin tarkistuskohdat ja tarkistuslistan vaiheet. Sen tallentama asiakirja löytyy heti siinä olevilla sanoilla. Merkitykseen perustuva haku löytää sen, kun ihminen on seuraavan kerran tallentanut sen."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Anna tikettityölle tietokone",
+    "text": [
+      "Tikettityö, joka vaatii koodia tai komentorivin, toimii <computers>Nessie Computerilla</computers>. Agentti on lisättävä yksityiseen tietokoneeseen."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Tietokoneet</strong> ja avaa tietokone.",
+      "Lisää agentti tietokoneen <strong>Agentit</strong>-välilehdellä."
+    ],
+    "after": [
+      "Agentin poistaminen lopettaa sen jatkokomennot ja sulkee sen tikettisessiot tällä tietokoneella. Jos tietokone on offline-tilassa, ne sulkeutuvat, kun tietokone yhdistyy uudelleen. Mikään tuntirajoitus tai kulurajoitus ei pysäytä työtä."
+    ]
+  },
+  "workflowStart": {
+    "title": "Aloita työnkulku triggeristä",
+    "steps": [
+      "Avaa <workflows>työnkulku</workflows> ja sen asennus.",
+      "Valitse kohdasta <strong>Triggerit</strong> <strong>Lisää triggeri</strong>. Voit myös luoda uuden triggerin muualla ja asettaa <strong>Kohteen tyyppi</strong> arvoon <strong>Työnkulku</strong>.",
+      "Valitse <strong>Aikataulu</strong>, <strong>Väli</strong>, <strong>Webhook</strong>, <strong>Tapahtuma</strong> tai <strong>Manuaalinen</strong> ja täytä kentät."
+    ],
+    "after": [
+      "Työnkulun trigger koskee koko tiimiä. Automaattisesti käynnistynyt ajo ei voi suorittaa vaihetta, joka vaatii henkilön toimintaa: käynnistä silloin tämä työnkulku itse."
+    ]
+  },
+  "untrusted": {
+    "title": "Lajittele epäluotettava syöte",
+    "text": [
+      "Käytä tätä webhookille, joka vastaanottaa tekstiä tuntemattomilta, esimerkiksi julkiselta lomakkeelta. Jev tarkistaa ja lajittelee jokaisen toimituksen käynnistämättä agenttia, avaamatta linkkejä tai lukematta tiedostojasi."
+    ],
+    "steps": [
+      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong> ja valitse <strong>Webhook</strong>.",
+      "Valitse kohdasta <strong>Webhook-lähde</strong> <strong>Epäluotettava syöte</strong>.",
+      "Kirjoita 2–8 luokkaa pilkulla erotettuina.",
+      "Jos haluat tallentaa selkeät syötteet, ruksaa <strong>Luo DeepCRM-tietue selkeälle syötteelle</strong> ja täytä kentät <strong>Objektin slug</strong>, <strong>Otsikkokentän slug</strong> ja <strong>Luokkakentän slug</strong>. Sen jälkeen CRM-automaatiosi voivat käynnistyä.",
+      "Luo trigger ja anna sen osoite lähettäjälle. Lue saapuneet viestit triggerin toimitushistoriasta."
+    ],
+    "terms": [
+      {
+        "term": "Lajiteltu",
+        "meaning": "Syöte oli selkeä ja siinä on luokka."
+      },
+      {
+        "term": "Mahdollinen manipulointi ja Tarvitsee tarkistuksen",
+        "meaning": "Se jää toimitushistoriaan, jotta voit tarkastella sitä."
+      },
+      {
+        "term": "Näytä alkuperäinen syöte · säilytetään 7 päivää",
+        "meaning": "Avaa lähetetyn sisällön. Sen jälkeen alkuperäistä ei ole enää saatavilla."
+      }
+    ],
+    "after": [
+      "Trigger on aina yksityinen eikä koskaan käynnistä ajoa. Luokat ja CRM-kentät ovat lukittuja, kun trigger on luotu.",
+      "Se hyväksyy JSON-dataa enintään 16 KiB ja 30 uutta toimitusta minuutissa. Identtiset toimitukset lasketaan kerran."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Lähetä GitHub- tai Forgejo-arvostelut takaisin koodaussessioon",
+    "text": [
+      "Tämä trigger lähettää pull requestin arvostelu- ja CI-päivitykset takaisin T3 Code -sessioon, joka työstää sitä."
+    ],
+    "steps": [
+      "Varmista, että omistat Nessie Computerin, sinulla on pääsy projektiin ja olet organisaation omistaja tai ylläpitäjä. Agentilla on oltava Projektin operaattorin oikeus ja pääsy tietokoneeseen, ja sen on oltava kanavassa.",
+      "Kirjaudu sillä tietokoneella komentoriviltä GitHubiin tai Forgejoon käyttäen tiliä, joka saa hallita repositorion webhookeja. Forgejoa varten tallenna sovellustunnus.",
+      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>, valitse <strong>Webhook</strong> ja valitse kohdasta <strong>Webhook-lähde</strong> <strong>GitHub / Forgejo</strong>.",
+      "Valitse projektikanava ja käynnistä <strong>Paikalliset sovellukset</strong> Nessie Computerilla.",
+      "Kun CTO vastaa, vastaa käynnistysviestiin itse ja anna repositorio, pull request ja tiketti.",
+      "Odota, että allekirjoitettu testi vahvistetaan, avaa sitten trigger ja valitse <strong>Jatka</strong>. Testi ei käynnistä mitään työtä."
+    ],
+    "items": [
+      "Jos asennus aikakatkaistaan, odota 90 sekuntia ja pyydä CTO:ta yhdistämään uudelleen ennen kuin korjaat lähettäjän tai vaihdat sen salaisuuden.",
+      "Trigger vastaanottaa tapahtumat kaikista repositorion pull requesteista. Nimeämääsi käytetään yhteyden vahvistamiseen.",
+      "Nessie tarkistaa repositorion myös säännöllisesti, jotta se saa kiinni päivitykset, jotka se on missannut.",
+      "Triggerin toimitushistoria näyttää, mitä on saapunut ja voiko tietokone vahvistaa sen.",
+      "Kun poistat triggerin, poista siihen liittyvä webhook repositoriosta itse."
+    ]
+  },
+  "takeOver": {
+    "title": "Valtuuta uudelleen tai ota trigger haltuun",
+    "steps": [
+      "Avaa trigger, jossa lukee <strong>Tarvitsee valtuutuksen uudelleen</strong>, ja lue, miksi se pysähtyi.",
+      "Korjaa syy ja valitse sitten <strong>Valtuuta uudelleen</strong>.",
+      "Jos joku muu valtuutti koko tiimin triggerin, Nessie kertoo siitä. Valitse <strong>Ota haltuun ja valtuuta uudelleen</strong>, jotta trigger käynnistyy uudelleen agentin käyttöoikeuksilla. Sentry-webhookin kohdalla haltuunotto käyttää sinun pääsyäsi kohdeprojektiin."
+    ],
+    "after": [
+      "Vain organisaation omistaja tai ylläpitäjä voi tehdä tämän, siinä tiimissä, johon trigger luotiin."
+    ]
   }
 }

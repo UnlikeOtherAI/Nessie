@@ -3,7 +3,7 @@ import test from 'node:test'
 import { ANDROID_PHONE, IPAD, IPHONE, room } from './core-fixtures'
 import type { CoreLayout } from './navigation/address'
 import {
-  emptyNavigation, MAX_ENTRIES, parseSnapshot, reduceNavigation, snapshotOf, stackOf, tabOwning, topOf,
+  emptyNavigation, MAX_ENTRIES, parseSnapshot, placeOf, reduceNavigation, snapshotOf, stackOf, tabOwning, topOf,
   type NavAction, type NavState, type TabRoot,
 } from './navigation/reducer'
 
@@ -202,6 +202,16 @@ test('beside its list, a screen of the same depth takes the place of the open on
   assert.deepEqual(addresses(inbox), ['/comms/inbox?view=all'])
   const form = after(inbox, push('/comms/contact-forms/f1'))
   assert.deepEqual(addresses(form), ['/comms/inbox?view=all', '/comms/contact-forms/f1'])
+})
+
+test('beside its list, a detail opened from another goes back to it, and the list keeps marking where it began', () => {
+  const [shifts, shift, crew] = ['/calendar?tab=shifts', '/calendar/events/e1', '/calendar/crews/c1']
+  const open = after(start(IPAD), select('comms'), push(shifts), push(shift), push(crew))
+  assert.deepEqual(addresses(open), [shifts, shift, crew])
+  assert.equal(placeOf(open)?.address, shifts)
+  assert.deepEqual(addresses(after(open, BACK)), [shifts, shift])
+  assert.deepEqual(addresses(after(open, push('/comms/outbox'))), ['/comms/outbox'])
+  assert.equal(placeOf(after(start(IPAD), select('comms'), push('/comms/outbox/m1')))?.address, '/comms/outbox/m1')
 })
 
 test('a change of layout keeps the open screen, and a first page nobody chose steps aside', () => {

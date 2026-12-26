@@ -9,9 +9,9 @@
     "title": "Cá bhfaighear iad",
     "items": [
       "Liostálann <strong>Tionscadail</strong> sa phríomhnascleanúint na tionscadail i d’fhoireann. Leathnaigh ceann chun a <strong>Forbhreathnú</strong>, <strong>Cláir</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> agus <strong>Socruithe</strong> a bhaint amach.",
-      "Taispeánann <strong>Browse all projects</strong>, faoin liosta, tionscadail i d’fhoireann reatha, tionscadail phoiblí nach ndeachaigh tú isteach iontu san áireamh.",
+      "Osclaíonn <strong>Browse all projects</strong>, faoin liosta, an leathanach <strong>Gach tionscadal</strong>. Taispeánann sé tionscadail phoiblí do fhoirne reatha, lena n-áirítear iad siúd nach ndearna tú iontráil iontu, agus na tionscadail a bhfuil tú iontu. Ní liostaítear tionscadail chosanta nach bhfuil tú iontu, mura úinéir nó riarthóir eagraíochta thú.",
       "Tosaíonn <strong>Tionscadal nua</strong>, faoin liosta, agus <strong>Cruthaigh nua</strong> → <strong>Tionscadal</strong> ceann nua araon.",
-      "Ar ghuthán, úsáid an tionscadal leathnaithe in <strong>Projects</strong> chun a rannán a roghnú."
+      "Ar fhón, úsáid an tionscadal leathnaithe faoi <strong>Tionscadail</strong> chun a rannóg a roghnú; féach <phone>Boird agus tionscadail ar fhón</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Ag fanacht le duine freagra a thabhairt</strong>: d’fhiafraigh gníomhaire ceist nó teastaíonn cead uaidh.",
       "<strong>Ag fanacht le ticéad eile</strong>: braitheann sé ar ticéad nach bhfuil críochnaithe.",
       "<strong>Cumasctha, ach fós Ar siúl</strong>: tá an cód cumasctha, ach níor dúnadh an ticéad.",
+      "<strong>Níl samhail IS an ghníomhaire ar fáil</strong> nó <strong>Theip ar an rith deireanach ag an ngníomhaire</strong>: rinne an gníomhaire iarracht oibriú ar an ticéad, ach níor éirigh leis. Bainfidh sé triail eile as laistigh d’uair an chloig.",
       "<strong>Níor thosaigh an gníomhaire</strong> nó <strong>Scoir an gníomhaire ag obair air</strong>: baineann an ticéad le gníomhaire, ach níl aon obair ar siúl.",
       "<strong>Níl aon rud ag bogadh é</strong>: tá gníomhaire ag obair ar an ticéad, ach ní tharla aon rud le uair an chloig ar a laghad, agus níl aon rud beartaithe.",
       "<strong>Gan gníomhaíocht</strong>: níor bhain duine ar bith leis an ticéad le trí lá."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Tionscadail atá comhroinnte le foireann eile",
     "text": [
-      "Nuair a chomhroinntear clár de chuid tionscadail le foireann eile, bíonn pictiúr beag na foirne sin le hais ainm an tionscadail i liostaí agus ag barr an tionscadail. Taispeánann clár a fuair tú pictiúr na foirne ar tháinig sé uaithi."
+      "Nuair a roinntear bord i dtionscadal le foireann eile, tá pictiúr beag na foirne sin le feiceáil in aice le hainm an tionscadail sna liostaí agus ag barr an tionscadail. Taispeánann bord a fuair tú pictiúr na foirne as ar tháinig sé. Is rud é a roinnt a dhéanann duine d’aon ghnó; féach <share>Roinn bord le foireann eile</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Ainm, cur síos agus pictiúr",
     "text": [
-      "Faoi <strong>Settings</strong> → <strong>General</strong>, athraigh <strong>Name</strong>, <strong>Description</strong> nó <strong>Project picture</strong> an tionscadail. Roghnaigh emoji nó uaslódáil pictiúr. Sábháiltear athruithe agus tú á ndéanamh."
+      "Athraigh <strong>Ainm</strong>, <strong>Cur síos</strong> nó <strong>Pictiúr an tionscadail</strong> faoi <strong>Socruithe</strong> → <strong>Ginearálta</strong>. Osclaíonn an roghchlár ar líne an tionscadail i <strong>Tionscadail</strong> an leathanach céanna le <strong>Socruithe an tionscadail</strong>. Sábhálann athruithe iad féin de réir a dhéantar iad."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe</strong> → <strong>Ginearálta</strong> an tionscadail.",
+      "Chun é a athainmniú, clóscríobh an <strong>Ainm</strong> nua.",
+      "Le haghaidh pictiúr emoji, roghnaigh <strong>Roghnaigh emoji</strong>, nó <strong>Athraigh emoji</strong> más ann dó cheana, agus roghnaigh ceann.",
+      "Le haghaidh grianghraif, roghnaigh <strong>Uaslódáil grianghraf</strong>, nó <strong>Ionadaigh grianghraf</strong>. Tarraing an pictiúr chun é a shuíomh, méadaigh le scrollaire agus roghnaigh <strong>Úsáid grianghraf</strong>."
+    ],
+    "after": [
+      "Tá emoji nó grianghraf ag tionscadal, ní an dá cheann: nuair a roghnaíonn tú ceann, cuireann sé an ceann eile ar lár. Is comhaid PNG nó JPG iad grianghraif, agus is fearr íomhánna cearnacha."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Fíorú ar an suíomh imscartha",
-    "text": "Roghnaigh an suíomh HTTPS imscartha agus, más gá, clár tástála na foirne i Socruithe an Tionscadail. Fanann an ticéad ar oscailt go dtí go n-éiríonn leis na seiceálacha."
+    "text": [
+      "Coinníonn fíorú beo ticéad as Done go dtí go n-éiríonn le seiceáil i gcoinne an tsuímh imscaoilte, agus mar sin ní chomhaireofar athrú cumasctha mar chríochnaithe ach nuair a oibríonn sé san áit a úsáideann daoine é."
+    ],
+    "steps": [
+      "Oscail <strong>Settings</strong> → <strong>Live verification</strong> an tionscadail.",
+      "Faoi <strong>Deployed site</strong>, cuir isteach seoladh HTTPS an API imscaoilte. Caithfidh sé a lua cén athbhreithniú atá á rith aige.",
+      "Má chruthóidh seiceálacha ticéid, roghnaigh <strong>Tionscadal tástála (roghnach)</strong> agus <strong>Bord tástála</strong>.",
+      "Líon isteach <strong>Stór Forgejo</strong> ach amháin má theastaíonn uait cumasca Forgejo a thaifeadadh de láimh.",
+      "Roghnaigh <strong>Save</strong>."
+    ],
+    "after": [
+      "Chun na socruithe seo a shábháil caithfidh tú a bheith ina úinéir nó riarthóir foirne a fhéadfaidh an tionscadal a athrú freisin. Nuair a shábháiltear an chéad suíomh, éilíonn an tionscadal fíorú beo. Scriosann <strong>Clear target</strong> an suíomh, agus fanann ticéid a éilíonn seiceáil go dtí go socraíonn tú ceann arís."
+    ]
   },
   "qualityReadiness": {
     "title": "Bearnaí inrianaitheachta bogearraí agus comharthaí innealtóireachta",
     "text": [
       "Ar thionscadail bhogearraí, taispeánann <strong>Forbhreathnú</strong> ceithre chárta oibriúcháin chiúine nuair a éilíonn rud éigin aird — <strong>Éilíonn gníomh uait</strong>, <strong>Cuisle bheo innealtóireachta</strong>, <strong>Brú custaiméirí agus táirgeachta</strong>, agus <strong>Botúin athfhillteacha gníomhairí</strong> (le gníomhartha aon-chliceáil <strong>Marcáil coinnithe</strong> agus <strong>Scoir</strong>) — chomh maith le seiceálacha inrianaitheachta atá ar iarraidh le haghaidh rianú fabhtanna, tuairiscí tuairteála (cosúil le Sentry), monatóireacht freastalaí, anailísíocht táirge nó aiseolas custaiméirí, sprioc fíoraithe beo, agus <code>development.md</code>. Osclaíonn gach sraith an scáileán socraithe go díreach.",
       "Roghnaigh <strong>Níl gá leis</strong> ar aon mhír nach mbaineann leis, nó ceil seiceálacha do thionscadail nach bogearraí iad. Cuir míreanna ceiltithe ar ais nó cuir seiceálacha ar siúl do thionscadal nua i <strong>Socruithe</strong> → <strong>Ginearálta</strong>. Féach <cto>CTO agus innealtóireacht</cto> don treoir iomlán ar lámhleabhair, athbhreithnithe siarghabhálacha agus MCP."
+    ]
+  },
+  "star": {
+    "title": "Réalta a chur ar thionscadal",
+    "text": [
+      "Coinníonn réalta na tionscadail a úsáideann tú is mó ag barr <strong>Tionscadail</strong>. Is leatsa na réalta; ní athraíonn siad an méid a fheiceann daoine eile."
+    ],
+    "steps": [
+      "I <strong>Tionscadail</strong>, roghnaigh an réalta ar líne an tionscadail. Sna haipeanna fóin agus taibléid, oscail an roghchlár ar an líne agus cuir ar <strong>Réaltaithe</strong> é ansin.",
+      "Bogann an tionscadal isteach i <strong>Réaltaithe</strong>, os cionn na dtionscadal eile.",
+      "Chun an réalta a bhaint, oscail an roghchlár ar líne an tionscadail i <strong>Réaltaithe</strong> agus roghnaigh é a bhaint de <strong>Réaltaithe</strong>."
+    ],
+    "after": [
+      "Níl réalta ag tionscadal cartlainne."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Tabhair cuireadh d’aoi chuig tionscadal",
+    "text": [
+      "Is duine ó lasmuigh den fhoireann é aoi a oibríonn sna tionscadail a roghnaíonn tú amháin. Is féidir le húinéirí agus riarthóirí foirne cuireadh a thabhairt ón tionscadal; insíonn <guests>Tabhair cuireadh d’aoi chuig tionscadail roghnaithe</guests> cad is féidir le haoi a fheiceáil."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe</strong> → <strong>Daoine</strong> an tionscadail agus roghnaigh <strong>Tabhair cuireadh d’aoi</strong>.",
+      "Cuir isteach a seoladh ríomhphoist, seiceáil go bhfuil na tionscadail cheart marcáilte agus roghnaigh <strong>Seol cuireadh</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Roinn ríomhaire le tionscadal",
+    "text": [
+      "Is féidir ríomhaire atá nasctha le Nessie Computer a roinnt le tionscadal, ionas gur féidir lena bhaill é a úsáid le haghaidh obair an tionscadail sin. Míníonn <computers>Nessie Computer</computers> conas ceann a nascadh."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe</strong> → <strong>Computers</strong> an tionscadail agus roghnaigh <strong>Roinn ríomhaire</strong>.",
+      "Roghnaigh ceann de na ríomhairí a nasc tú. Osclaítear é ar a chluaisín <strong>Daoine</strong>. Le haghaidh ríomhaire a roinn duine eile leat mar riarthóir, roghnaigh <strong>All computers</strong> agus oscail as sin é.",
+      "Faoi <strong>Tionscadail</strong>, roghnaigh an tionscadal i <strong>Roghnaigh tionscadal</strong> agus ansin <strong>Cuir tionscadal leis</strong>."
+    ],
+    "after": [
+      "Ligeann ríomhaire a roinnt le tionscadal do riarthóirí na foirne é a bhainistiú freisin. Chun stop a chur leis, roghnaigh <strong>Bain</strong> in aice leis an tionscadal ar an gcluaisín céanna."
+    ]
+  },
+  "liveEvals": {
+    "title": "Cuir seiceáil bheo le ticéad",
+    "steps": [
+      "Oscail an ticéad agus aimsigh <strong>Seiceálacha</strong>.",
+      "Scríobh an tseiceáil i <strong>Measúnú nua</strong>.",
+      "Roghnaigh <strong>Modh measúnaithe</strong>.",
+      "Roghnaigh <strong>Cuir measúnú leis</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Liosta seiceála",
+        "meaning": "Measúnú gnáth a sheiceálann duine nó gníomhaire. Ní seiceáil bheo é."
+      },
+      {
+        "term": "Freagra HTTPS",
+        "meaning": "Iarrann Nessie an <strong>Conair iarratais</strong> ar an suíomh imscaoilte agus lorgaíonn sí an <strong>Téacs freagartha ionchasach</strong> i bhfreagra rathúil."
+      },
+      {
+        "term": "Cruthaigh agus cartlann ticéad gainimh",
+        "meaning": "Cruthaíonn Nessie ticéad scríbhneoireachta ar an mbord tástála tríd an suíomh imscaoilte, léann sí é agus cartlann sí é. Oibríonn sé seo ach amháin nuair is é an suíomh imscaoilte an Nessie céanna ina bhfuil tú ag obair."
+      },
+      {
+        "term": "Sreabhadh breathnaithe",
+        "meaning": "Triailleann duine seachas scríbhneoir an athraithe é agus taifeadann sé cad a tharla. Faoi <strong>Céim a d’fhéadfadh a bheith blocáilte</strong> is féidir leat a rá go <strong>Teastaíonn duine chun cliceáil</strong>, <strong>Teastaíonn gléas</strong> nó <strong>Teastaíonn cuntas nó eochair sheachtrach</strong>."
+      }
+    ],
+    "after": [
+      "Is féidir le duine ar bith a fhéadfaidh an tionscadal a athrú seiceáil bheo a chur leis. Is le húinéirí agus riarthóirí foirne athrú nó bhaint ceann. Caithfear ticéad atá i Done cheana a athoscailt ar dtús. Déanann seiceáil bheo go n-éilíonn an ticéad fíorú fiú sula bhfuil suíomh imscaoilte ag an tionscadal."
+    ]
+  },
+  "liveResults": {
+    "title": "Rith an tseiceáil agus léigh an toradh",
+    "text": [
+      "Taispeánann an bosca <strong>Live verification</strong> ar an ticéad an stád, an suíomh imscaoilte, na tiomantais chumasctha agus imscaoilte agus toradh gach seiceála."
+    ],
+    "steps": [
+      "Fan go bhfreastalaíonn an suíomh imscaoilte ar an athrú cumasctha, ansin roghnaigh <strong>Check again</strong>. Is féidir le duine ar bith ar féidir leis an ticéad a chur in eagar é seo a dhéanamh.",
+      "Le haghaidh sreabhadh breathnaithe, roghnaigh an toradh, scríobh an <strong>Toradh breathnaithe</strong> agus roghnaigh <strong>Taifead toradh</strong>. Is féidir le húinéirí agus riarthóirí foirne, agus an gníomhaire tástálaí sannta, é a thaifeadadh.",
+      "Má tá céim blocáilte, déan an chéim sin féin, roghnaigh <strong>Check again</strong> agus taifead an toradh nua."
+    ],
+    "terms": [
+      {
+        "term": "Socraigh fíorú",
+        "meaning": "Níl suíomh imscaoilte ag an tionscadal fós. Fanann an ticéad as Done."
+      },
+      {
+        "term": "Ag fanacht le imscaoileadh",
+        "meaning": "Níl an suíomh ag freastal ar an athrú cumasctha fós."
+      },
+      {
+        "term": "Ag fanacht le fíorú beo",
+        "meaning": "Deimhnítear an athbhreithniú imscaoilte. Ní mór na Measúnuithe beo a ritheadh fós."
+      },
+      {
+        "term": "Theip ar sheiceáil bheo",
+        "meaning": "Tá an ticéad ar ais In progress. Léigh an teip sula ndéanann tú ullmhú le haghaidh deisiúcháin."
+      },
+      {
+        "term": "Blocáilte beo",
+        "meaning": "Caithfidh duine éigin céim a chríochnú. Fanann an ticéad as Done."
+      },
+      {
+        "term": "Fíoraithe beo",
+        "meaning": "Rith na seiceálacha go rathúil agus is féidir an ticéad a bhogadh go Done."
+      }
+    ],
+    "after": [
+      "Feiceann úinéirí agus riarthóirí foirne <strong>Taifead cumasctha agus tástálaí</strong> ar an ticéad freisin. Ansin roghnaíonn siad an <strong>Gníomhaire scríobhaí</strong> agus <strong>Gníomhaire tástálaí neamhspleách</strong>, agus ansin <strong>Sann tástálaí</strong>. Ní féidir le gníomhaire a scríobh an t-athrú é a thástáil.",
+      "Le haghaidh ticéid a seachadadh gan stór nasctha, agus i dtionscadal a bhfuil stór Forgejo socraithe aige, is féidir leo <strong>Iarratas tarraingte Forgejo cumasctha</strong> agus an <strong>Tiomantas cumasctha</strong> iomlán a chur isteach freisin, agus ansin <strong>Taifead cumasc</strong> a roghnú. Taispeánann an ticéad cé a thaifead é agus deir <strong>Níl an cumasc deimhnithe ag an óstach</strong>."
     ]
   }
 }

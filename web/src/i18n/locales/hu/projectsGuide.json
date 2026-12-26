@@ -9,9 +9,9 @@
     "title": "Hol találja őket",
     "items": [
       "A fő navigáció <strong>Projektek</strong> része felsorolja a csapatában lévő projekteket. Bontson ki egyet, és eljut az <strong>Áttekintés</strong>, a <strong>Táblák</strong>, a <strong>Dokumentumok</strong>, az <strong>Irányítópultok</strong> és a <strong>Beállítások</strong> részhez.",
-      "A lista alatt található <strong>Összes projekt böngészése</strong> megmutatja az aktuális csapatod projektjeit, köztük azokat a nyilvános projekteket is, amelyekhez még nem csatlakoztál.",
+      "Az <strong>Összes projekt böngészése</strong> a lista alatt megnyitja az <strong>Összes projekt</strong> oldalt. Ez a jelenlegi csapata nyilvános projektjeit mutatja, köztük azokat is, amelyekhez még nem csatlakozott, valamint azokat a projekteket, amelyekben benne van. A védett projektek, amelyekben nincs benne, nem jelennek meg, hacsak nem szervezettulajdonos vagy rendszergazda.",
       "A lista alatti <strong>Új projekt</strong> és az <strong>Új létrehozása</strong> → <strong>Projekt</strong> egyaránt újat indít.",
-      "Telefonon a <strong>Projektek</strong> alatt kibontott projekttel válaszd ki annak szakaszát."
+      "Telefonon a <strong>Projektek</strong> részben kibontott projektet használja a szakasz kiválasztásához. Lásd: <phone>Táblák és projektek telefonon</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Válaszra vár egy személytől</strong>: az ügynök kérdést tett fel, vagy jóváhagyásra van szüksége.",
       "<strong>Másik jegyre vár</strong>: a jegy, amelytől függ, nincs kész.",
       "<strong>Egyesítve, de még Folyamatban</strong>: a kód egyesítve van, de a jegyet nem zárták le.",
+      "<strong>Az ügynök MI-modellje nem érhető el</strong> vagy <strong>Az ügynök utolsó futása sikertelen volt</strong>: az ügynök megpróbált dolgozni a jegyen, de nem tudott. Egy órán belül újra próbálja.",
       "<strong>Az ügynök nem kezdte el</strong> vagy <strong>Az ügynök abbahagyta a munkát rajta</strong>: a jegy egy ügynökhöz tartozik, de nem fut rajta munka.",
       "<strong>Semmi nem viszi előre</strong>: egy ügynök dolgozik a jegyen, de legalább egy órája nem történt semmi, és nincs is tervezve.",
       "<strong>Nincs tevékenység</strong>: senki nem nyúlt a jegyhez három napja."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Másik csapattal megosztott projektek",
     "text": [
-      "Ha egy projekt tábláját megosztják egy másik csapattal, annak a csapatnak a kis képe megjelenik a projekt neve mellett a listákban és a projekt tetején. A kapott tábla annak a csapatnak a képét mutatja, amelytől származik."
+      "Ha egy projektben lévő táblát másik csapattal osztanak meg, annak a csapatnak a kis képe megjelenik a projekt neve mellett a listákban, és a projekt tetején. Az Ön által kapott tábla annak a csapatnak a képét mutatja, ahonnan érkezett. A megosztás szándékos személyi döntés; lásd: <share>Tábla megosztása másik csapattal</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Név, leírás és kép",
     "text": [
-      "A <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatod a projekt <strong>Név</strong>, <strong>Leírás</strong> vagy <strong>Projektképe</strong> értékét. Válassz emojit vagy tölts fel képet. A módosítások azonnal mentésre kerülnek."
+      "A projekt <strong>Nevét</strong>, <strong>Leírását</strong> vagy <strong>Projektképét</strong> a <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatja. A <strong>Projektek</strong> listában a projekt sorának menüje ugyanezt az oldalt nyitja meg, <strong>Projektbeállítások</strong> néven. A változások a módosítás közben mentődnek."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> részét.",
+      "Az átnevezéshez írja be az új <strong>Nevet</strong>.",
+      "Emoji-képhez válassza az <strong>Emoji választása</strong> lehetőséget, vagy ha már van, az <strong>Emoji módosítása</strong> lehetőséget, és válasszon egyet.",
+      "Fényképhez válassza a <strong>Fénykép feltöltése</strong> lehetőséget, vagy a <strong>Fénykép cseréje</strong> lehetőséget. Húzza a képet a helyzetének beállításához, nagyítson a csúszkával, majd válassza a <strong>Fénykép használata</strong> lehetőséget."
+    ],
+    "after": [
+      "A projektnek vagy emoji, vagy fénykép van, nem mindkettő: az egyik kiválasztása lecseréli a másikat. A fényképek PNG vagy JPG fájlok lehetnek, és a négyzetes képek működnek a legjobban."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Éles ellenőrzés",
-    "text": "A projektbeállításokban válaszd ki a telepített HTTPS-webhelyet és szükség esetén a csapat teszttábláját. A jegy az ellenőrzések sikeréig nyitva marad."
+    "text": [
+      "Az élő ellenőrzés a jegyet nem engedi Kész állapotba, amíg a kiadott oldallal szemben végzett ellenőrzés át nem megy. Így az egyesített módosítás csak akkor számít késznek, ha ott működik, ahol az emberek használják."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Élő ellenőrzés</strong> menüpontját.",
+      "A <strong>Kiadott oldal</strong> alatt írja be a kiadott API HTTPS-címét. Jelentenie kell, hogy melyik revíziót futtatja.",
+      "Ha az ellenőrzések jegyeket hoznak létre, válasszon <strong>Tesztprojektet (nem kötelező)</strong> és egy <strong>Teszttáblát</strong>.",
+      "A <strong>Forgejo-tároló</strong> mezőt csak akkor töltse ki, ha az egyesítéseket Forgejóban kézzel szeretné rögzíteni.",
+      "Válassza a <strong>Mentés</strong> lehetőséget."
+    ],
+    "after": [
+      "Ezek a beállítások mentéséhez csapattulajdonosnak vagy rendszergazdának kell lennie, aki a projektet is módosíthatja. Amint az első oldal mentésre kerül, a projekt élő ellenőrzést igényel. A <strong>Cél törlése</strong> eltávolítja az oldalt, az ellenőrzést igénylő jegyek pedig addig várnak, amíg újat nem állít be."
+    ]
   },
   "qualityReadiness": {
     "title": "Hiányzó szoftverminőségi nyomkövetés és mérnöki jelek",
     "text": [
       "Szoftverprojekteknél az <strong>Áttekintés</strong> négy nyugodt üzemeltetési kártyát jelenít meg, ha valami figyelmet igényel — <strong>Beavatkozást igényel</strong>, <strong>Élő mérnöki pulzus</strong>, <strong>Ügyfél- és éles nyomás</strong> és <strong>Ismétlődő ügynökhibák</strong> (egykattintásos <strong>Betartva jelölés</strong> és <strong>Nyugdíjazás</strong> műveletekkel) — valamint a hiányzó nyomkövetési ellenőrzéseket: hibakövetés, összeomlás-jelentés (pl. Sentry), szerverfigyelés, termékanalitikát vagy ügyfél-visszajelzés, élő ellenőrzési cél és <code>development.md</code>. Minden sor közvetlenül a beállításhoz vezet.",
       "Válassza a <strong>Nem szükséges</strong> gombot a nem releváns tételeknél, vagy rejtse el az ellenőrzéseket a nem szoftverprojekteknél. A <strong>Beállítások</strong> → <strong>Általános</strong> menüben bármikor visszaállítható vagy bekapcsolható egy új projektnél. A teljes útmutatóhoz, retrospektívekhez és MCP-leíráshoz lásd: <cto>CTO és mérnöki munka</cto>."
+    ]
+  },
+  "star": {
+    "title": "Projekt megjelölése csillaggal",
+    "text": [
+      "A csillagozás a leggyakrabban használt projekteket a <strong>Projektek</strong> tetején tartja. A csillagok az Ön saját jelölései; nem változtatják meg, hogy mások mit látnak."
+    ],
+    "steps": [
+      "A <strong>Projektek</strong> részben válassza a projekt során lévő csillagot. Telefonos és tablet-alkalmazásban nyissa meg a sor menüjét, és ott adja hozzá a <strong>Csillagozott</strong> listához.",
+      "A projekt átkerül a <strong>Csillagozott</strong> részbe, a többi projekt fölé.",
+      "A csillag eltávolításához nyissa meg a projekt sorának menüjét a <strong>Csillagozott</strong> részben, és válassza az eltávolítást a <strong>Csillagozott</strong> listából."
+    ],
+    "after": [
+      "Egy archivált projektnek nincs csillaga."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Vendég meghívása egy projektbe",
+    "text": [
+      "A vendég olyan személy, aki a csapaton kívülről érkezik, és csak az Ön által választott projektekben dolgozik. A csapattulajdonosok és rendszergazdák a projektből hívhatnak meg egyet; a <guests>Vendég meghívása kiválasztott projektekbe</guests> leírja, mit láthat egy vendég."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Személyek</strong> részét, és válassza a <strong>Vendég meghívása</strong> lehetőséget.",
+      "Írja be az e-mail-címét, ellenőrizze, hogy a megfelelő projektek be vannak-e jelölve, és válassza a <strong>Meghívó küldése</strong> lehetőséget."
+    ]
+  },
+  "computers": {
+    "title": "Számítógép megosztása egy projekttel",
+    "text": [
+      "A Nessie Computerrel csatlakoztatott számítógép megosztható egy projekttel, hogy a tagjai ezt a projekt munkájához használhassák. A <computers>Nessie Computer</computers> leírja, hogyan kell egyet csatlakoztatni."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Számítógépek</strong> részét, és válassza a <strong>Számítógép megosztása</strong> lehetőséget.",
+      "Válasszon egyet a csatlakoztatott számítógépei közül. Az a <strong>Személyek</strong> fülön nyílik meg. Olyan számítógéphez, amelyet valaki más rendszergazdaként osztott meg Önnel, válassza az <strong>Összes számítógép</strong> lehetőséget, és onnan nyissa meg.",
+      "A <strong>Projektek</strong> alatt válassza ki a projektet a <strong>Válasszon projektet</strong> mezőben, majd nyomja meg a <strong>Projekt hozzáadása</strong> gombot."
+    ],
+    "after": [
+      "A számítógép projekttel való megosztása azt is lehetővé teszi a csapat rendszergazdáinak, hogy kezeljék. A leállításhoz ugyanezen a lapon, a projekt mellett válassza az <strong>Eltávolítás</strong> lehetőséget."
+    ]
+  },
+  "liveEvals": {
+    "title": "Élő ellenőrzés hozzáadása egy jegyhez",
+    "steps": [
+      "Nyissa meg a jegyet, és keresse meg az <strong>Ellenőrzések</strong> részt.",
+      "Írja le az ellenőrzést az <strong>Új ellenőrzés</strong> mezőbe.",
+      "Válasszon <strong>Ellenőrzési módszert</strong>.",
+      "Válassza az <strong>Ellenőrzés hozzáadása</strong> lehetőséget."
+    ],
+    "terms": [
+      {
+        "term": "Ellenőrzőlista",
+        "meaning": "Egy szokásos ellenőrzés, amelyet egy személy vagy ügynök pipál ki. Nem élő ellenőrzés."
+      },
+      {
+        "term": "HTTPS-válasz",
+        "meaning": "A Nessie lekéri a <strong>Kérési útvonalat</strong> a kiadott oldalon, és a sikeres válaszban keresi a <strong>Várt válaszszöveget</strong>."
+      },
+      {
+        "term": "Homokozójegy létrehozása és archiválása",
+        "meaning": "A Nessie egy vázlatjegyet hoz létre a teszttáblán a kiadott oldalon keresztül, beolvassa, majd archiválja. Ez csak akkor működik, ha a kiadott oldal ugyanaz a Nessie, amelyben Ön dolgozik."
+      },
+      {
+        "term": "Megfigyelt folyamat",
+        "meaning": "A módosítás írójától eltérő személy kipróbálja, és rögzíti, mi történt. A <strong>Lehetséges blokkoló lépés</strong> alatt megjelölheti, hogy <strong>Személyi kattintást igényel</strong>, <strong>Eszközt igényel</strong> vagy <strong>Külső fiókot vagy kulcsot igényel</strong>."
+      }
+    ],
+    "after": [
+      "Bárki, aki módosíthatja a projektet, hozzáadhat élő ellenőrzést. Ennek módosítása vagy eltávolítása csapattulajdonosok és rendszergazdák feladata. A már Kész állapotban lévő jegyet előbb újra kell nyitni. Az élő ellenőrzés akkor is ellenőrzést igényel a jegyen, ha a projektnek még nincs kiadott oldala."
+    ]
+  },
+  "liveResults": {
+    "title": "Futtassa az ellenőrzést, és olvassa el az eredményt",
+    "text": [
+      "A jegyen lévő <strong>Élő ellenőrzés</strong> doboz mutatja az állapotot, a kiadott oldalt, az egyesített és kiadott commitokat, valamint minden ellenőrzés eredményét."
+    ],
+    "steps": [
+      "Várja meg, amíg a kiadott oldal kiszolgálja az egyesített módosítást, majd válassza az <strong>Újraellenőrzés</strong> lehetőséget. Ezt bárki megteheti, aki szerkesztheti a jegyet.",
+      "Megfigyelt folyamatnál válassza ki a kimenetelt, írja be a <strong>Megfigyelt eredményt</strong>, és válassza az <strong>Eredmény rögzítése</strong> lehetőséget. Ezt a csapattulajdonosok és rendszergazdák, valamint a kijelölt tesztelő ügynök rögzíthetik.",
+      "Ha egy lépés blokkolva van, végezze el azt a lépést, majd válassza az <strong>Újraellenőrzés</strong> lehetőséget, és rögzítse az új kimenetelt."
+    ],
+    "terms": [
+      {
+        "term": "Ellenőrzés beállítása",
+        "meaning": "A projektnek még nincs kiadott oldala. A jegy nem kerül Kész állapotba."
+      },
+      {
+        "term": "Várakozás a kiadásra",
+        "meaning": "Az oldal még nem szolgálja ki az egyesített módosítást."
+      },
+      {
+        "term": "Élő ellenőrzésre vár",
+        "meaning": "A kiadott revízió megerősítve. Az élő ellenőrzéseknek még át kell menniük."
+      },
+      {
+        "term": "Élő ellenőrzés sikertelen",
+        "meaning": "A jegy visszakerül a Folyamatban állapotba. Olvassa el a hibát, mielőtt javítást készít."
+      },
+      {
+        "term": "Élőben blokkolva",
+        "meaning": "Valakinek el kell végeznie egy lépést. A jegy nem kerül Kész állapotba."
+      },
+      {
+        "term": "Élőben ellenőrizve",
+        "meaning": "Az ellenőrzések átmentek, és a jegy átkerülhet a Kész állapotba."
+      }
+    ],
+    "after": [
+      "A csapattulajdonosok és rendszergazdák a jegyen látják az <strong>Egyesítési rekord és tesztelő</strong> részt is. Itt kiválasztják az <strong>Író ügynököt</strong> és a <strong>Független tesztelő ügynököt</strong>, majd a <strong>Tesztelő kijelölése</strong> gombot. A módosítást író ügynök nem tesztelheti.",
+      "Olyan jegynél, amelynek munkáját nem csatlakoztatott tárolón keresztül szállították, és olyan projektben, ahol be van állítva Forgejo-tároló, megadhatják az <strong>Egyesített Forgejo pull requestet</strong> és a teljes <strong>Egyesített commitot</strong>, majd az <strong>Egyesítés rögzítése</strong> gombot választják. A jegy megmutatja, ki rögzítette, és ezt írja ki: <strong>Az egyesítést a tárhely nem erősítette meg</strong>."
     ]
   }
 }

@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentation",
     "categories": {
+      "tutorials": {
+        "label": "Anleitungen",
+        "summary": "Schritt-für-Schritt-Anleitungen für die ersten Aufgaben, die ein neues Team in Nessie erledigt."
+      },
+      "chat": {
+        "label": "Team-Chat",
+        "summary": "In Kanälen und Direktnachrichten sprechen, einander anrufen und mit Post und ungelesenen Unterhaltungen auf dem Laufenden bleiben."
+      },
       "agents": {
         "label": "Agenten",
         "summary": "Erstellen Sie Agenten, sprechen Sie mit ihnen und lassen Sie sie nach Zeitplänen und Ereignissen arbeiten."
@@ -18,13 +26,21 @@
         "label": "Kunden und Vertrieb",
         "summary": "Beantworten Sie Kunden über jeden Kanal, pflegen Sie das CRM und wenden Sie sich an Listen."
       },
+      "finance": {
+        "label": "Finanzen",
+        "summary": "Kassenbuch führen, Rechnungen senden, Lieferanten bezahlen, Gehälter abrechnen und den Monat abschließen."
+      },
       "computers": {
         "label": "Computer",
         "summary": "Geben Sie Agenten einen echten Computer und lassen Sie sie mit KI-Modellen laufen, die Sie bereits haben."
       },
+      "admin": {
+        "label": "Verwaltung",
+        "summary": "Personen, Teams, Sicherheit, KI-Modelle und Abrechnung für Ihre Organisation verwalten."
+      },
       "connect": {
         "label": "Installieren und verbinden",
-        "summary": "Installieren Sie Nessie, nutzen Sie seine API und verbinden Sie ChatGPT, Claude und MCP-Werkzeuge."
+        "summary": "Nessie installieren, sich zurechtfinden, seine API nutzen und ChatGPT, Claude und MCP-Tools verbinden."
       }
     },
     "menu": {
@@ -296,6 +312,226 @@
       "navLabel": "Posteingang",
       "title": "E-Mail und Ungelesenes im Posteingang",
       "summary": "Postfächer verbinden, E-Mails ordnen und beantworten, Antworten nachholen und Nachrichten zu Arbeit machen."
+    },
+    "financeGuide": {
+      "navLabel": "Finanzen",
+      "title": "Die Geldunterlagen Ihres Teams führen",
+      "summary": "Finanzen öffnen, die Bedingungen annehmen, festlegen, wer die Bücher nutzen darf, und Ihre Betriebe einrichten."
+    },
+    "financeCash": {
+      "navLabel": "Kassenbuch",
+      "title": "Geld erfassen und Belege aufbewahren",
+      "summary": "Konten anlegen, Buchungen erfassen, Belege ablegen, Vorlagen und Pläne nutzen und Fehler korrigieren."
+    },
+    "financeBank": {
+      "navLabel": "Bank und Abgleich",
+      "title": "Ihre Bücher mit der Bank abgleichen",
+      "summary": "Eine Bank verbinden, um Salden zu sehen, Kontoauszüge zu importieren, Posten zuzuordnen und den Zeitraum abzuschließen."
+    },
+    "financeSuppliers": {
+      "navLabel": "Lieferanten und Rechnungen",
+      "title": "Lieferantenrechnungen und Ihre Schulden verfolgen",
+      "summary": "Lieferanten anlegen, Rechnungen, Zahlungen und Gutschriften erfassen und sehen, was fällig ist."
+    },
+    "financeInvoicing": {
+      "navLabel": "Rechnungen und Zahlungen",
+      "title": "Kunden in Rechnung stellen und Zahlungseingänge erfassen",
+      "summary": "Ihre Angaben als Aussteller einrichten, nummerierte Rechnungen und Gutschriften erstellen, Zahlungen erfassen und sehen, was jeder Kunde schuldet."
+    },
+    "financeLedger": {
+      "navLabel": "Hauptbuch und Berichte",
+      "title": "Bücher führen, Berichte erstellen und den Monat abschließen",
+      "summary": "Das Hauptbuch einrichten, Belege buchen, Kassen- und Buchhaltungsberichte lesen und Ihrer Steuerberaterin oder Ihrem Steuerberater die Unterlagen des Monats senden."
+    },
+    "financePayroll": {
+      "navLabel": "Gehaltsabrechnung",
+      "title": "Löhne abrechnen",
+      "summary": "Arbeitgeber und Lohnrollen einrichten, Löhne ausführen und freigeben, Gehaltsabrechnungen ausstellen und erfassen, wer bezahlt wurde."
+    },
+    "financeCompliance": {
+      "navLabel": "Compliance und Register",
+      "title": "Abgabefristen und Registeränderungen verfolgen",
+      "summary": "Die Abgabefristen jedes Betriebs mit Erinnerungen im Blick behalten, nationale Register beobachten und nachsehen, was jedes Land verlangt."
+    },
+    "financeAgents": {
+      "navLabel": "Agenten und Freigaben",
+      "title": "Agenten und verbundene Programme mit Finanzen nutzen",
+      "summary": "Freigeben, was ein Programm vorschlägt, Xero verbinden, den CFO-Agenten arbeiten lassen und Finanzen aus Claude oder ChatGPT nutzen."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanäle und Nachrichten",
+      "title": "Mit Ihrem Team in Kanälen und Direktnachrichten sprechen",
+      "summary": "Kanäle anlegen und ihnen beitreten, Direktnachrichten senden, in Threads antworten und festlegen, wie Agenten reagieren."
+    },
+    "callsGuide": {
+      "navLabel": "Anrufe",
+      "title": "Anrufe starten und annehmen",
+      "summary": "Die Personen in einer Unterhaltung anrufen, Anrufe annehmen oder ablehnen und Google Meet, Jitsi oder Microsoft Teams wählen."
+    },
+    "workflowsGuide": {
+      "navLabel": "Workflows",
+      "title": "Eine feste Abfolge von Schritten mit einem Workflow ausführen",
+      "summary": "Workflows in Nessie zeichnen, testen, installieren und ausführen, sie automatisch starten und einen fehlgeschlagenen Lauf beheben."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Stapelaufträge",
+      "title": "Eine Liste mit einem Stapelauftrag abarbeiten",
+      "summary": "Einem Modell eine Datei oder eine Liste von Einträgen geben, es nacheinander abarbeiten lassen und jedes Ergebnis behalten."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-Mail und Signaturen",
+      "title": "Firmen-E-Mail-Adressen und Signaturen einrichten",
+      "summary": "Team-E-Mail-Adressen anlegen, festlegen, wer sie nutzt, und ausgehenden E-Mails eine Firmensignatur geben."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefonnummern",
+      "title": "Telefonnummern, SMS und Anrufe verwalten",
+      "summary": "Eine geschäftliche Telefonnummer anlegen, festlegen, wer deren SMS und Anrufe annimmt, und prüfen, was Anrufe kosten."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kontaktformulare",
+      "title": "Nachrichten über ein Kontaktformular annehmen",
+      "summary": "Ein Kontaktformular für Ihre Website erstellen und die Nachrichten lesen, die Menschen darüber senden."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Recherche mit DeepWater",
+      "title": "Eine Frage mit DeepWater recherchieren",
+      "summary": "Mit DeepWater festlegen, was recherchiert wird, den Fortschritt verfolgen und dann den Bericht lesen und die Quellen in Dokumente prüfen."
+    },
+    "aiModelsGuide": {
+      "navLabel": "KI-Modelle und Kosten",
+      "title": "KI-Modelle wählen und ihre Kosten sehen",
+      "summary": "Worauf jede Modellstufe läuft und was sie kostet, wo Modelle laufen, wer eine Stufe wählen darf, und die Nutzung Ihres eigenen KI-Tarifs oder Computers."
+    },
+    "connectionsGuide": {
+      "navLabel": "Verbindungen und Tools",
+      "title": "Firmenverbindungen, Apps und Tools verwalten",
+      "summary": "Für Admins: sehen, was die Firma verbunden hat, Apps sperren oder vorschreiben und wählen, welche Tools Agenten nutzen dürfen."
+    },
+    "personalAssistant": {
+      "navLabel": "Persönlicher Assistent",
+      "title": "Mit Ihrem persönlichen Assistenten arbeiten",
+      "summary": "Bitten Sie Ihren eigenen Assistenten, Dinge zu finden, zu schreiben, zu planen und nachzuverfolgen, mit Ihren Berechtigungen."
+    },
+    "teamsGuide": {
+      "navLabel": "Teams und Organisation",
+      "title": "Ihre Organisation und ihre Teams verwalten",
+      "summary": "Teams anlegen und umbenennen, das Logo, die Zeitzone und das Design Ihrer Organisation festlegen, Ihre eigene Team-Adresse nutzen und ein Team löschen."
+    },
+    "securityGuide": {
+      "navLabel": "Sicherheit",
+      "title": "Ihr Konto und Ihr Team sicher halten",
+      "summary": "Sitzungen, Zugriffsschlüssel und gekoppelte Programme verwalten, das Protokoll prüfen und die Freigabe von Dokumenten per Link steuern."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest-Sicherheitsprüfungen",
+      "title": "Eine Sicherheitsprüfung eines Repositorys durchführen",
+      "summary": "Ihre Identität bestätigen, die Vereinbarung unterschreiben, DeepTest ein Repository prüfen lassen und lesen, was es findet."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Desktop-App",
+      "title": "Nessie Desktop auf einem Mac oder Windows-PC nutzen",
+      "summary": "Die Nessie-Desktop-App installieren, sehen, was sie gegenüber dem Browser zusätzlich bietet, und sie aktualisieren, bereitstellen oder entfernen."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Google Workspace verbinden",
+      "summary": "Ihr Google-Konto verbinden und festlegen, was Agenten in Gmail, Kalender, Meet, Kontakte, Drive, Docs, Sheets und Slides tun dürfen."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Kunden antworten",
+      "title": "Kunden aus einem Posteingang beantworten",
+      "summary": "Eine Chat-Blase auf Ihre Website setzen, einen Agenten aus Ihren eigenen Notizen antworten lassen, dann die Unterhaltung übernehmen und im Posteingang der Kunden antworten."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Eine Kontaktliste anschreiben",
+      "title": "Eine Nachricht an eine Liste von Kontakten senden",
+      "summary": "Kontakte einer Liste hinzufügen, eine E-Mail schreiben, prüfen, wer sie erhält, sie senden und prüfen, was gesendet wurde."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Einen Newsletter senden",
+      "title": "Ihren ersten Newsletter senden",
+      "summary": "Einen Absender und ein Anmeldeformular einrichten, eine E-Mail gestalten, sie testen, senden und die Ergebnisse lesen."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Ersten Agenten anlegen",
+      "title": "Ersten Agenten anlegen und ihm eine Aufgabe geben",
+      "summary": "Einen Agenten anlegen, in einen Kanal aufnehmen, ihn um eine Sache bitten und seine Antwort lesen."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Einen Agenten planen",
+      "title": "Einen Agenten etwas nach Zeitplan tun lassen",
+      "summary": "Einen Agenten jeden Werktagmorgen eine Zusammenfassung posten lassen, ihn einmal testen und seine Läufe finden."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Die Arbeit eines Agenten freigeben",
+      "title": "Einen Agenten nachfragen lassen, bevor er handelt",
+      "summary": "Einen Agenten E-Mails schreiben lassen, die erst nach Ihrer Freigabe gehen, und Ihre früheren Entscheidungen finden."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Website-Agenten",
+      "title": "Einen Website-Agenten zu Ihrer Website hinzufügen",
+      "summary": "Einen Chat-Assistenten für Ihre Website einrichten, sein Skript installieren, festlegen, wer ihn nutzen darf, und ihm Abläufe beibringen."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Eine Rechnung senden",
+      "title": "Ihre erste Rechnung senden und ihre Zahlung erfassen",
+      "summary": "Ihren Betrieb einrichten, eine Rechnung ausstellen und per E-Mail senden und das Geld erfassen, sobald es eingeht."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Ein Kassenbuch führen",
+      "title": "Ein Kassenbuch führen und mit der Bank abgleichen",
+      "summary": "Ein Konto anlegen, zwei Buchungen mit Beleg erfassen, dann einen Kontoauszug importieren, zuordnen und abschließen."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Nessie aus Claude nutzen",
+      "title": "Nessie aus Claude nutzen",
+      "summary": "Claude mit Nessie verbinden, festlegen, was es tun darf, es nach der Arbeit Ihres Teams fragen und es ein Ticket anlegen lassen."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Arbeit auf einem Board planen",
+      "title": "Arbeit auf einem Board planen und ein Ticket an einen Agenten übergeben",
+      "summary": "Ein Projekt und ein Board anlegen, drei Tickets hinzufügen, eines verschieben und einen Agenten ein anderes bearbeiten lassen."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Ihre Dokumente teilen",
+      "title": "Ihre Dokumente dorthin legen, wo das Team und die Agenten sie nutzen können",
+      "summary": "Einen gemeinsamen Bereich anlegen, eine Seite und eine Datei hinzufügen, einen Kollegen und einen Agenten hineinlassen und eine Frage stellen."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Mit einem Workflow automatisieren",
+      "title": "Eine Routinearbeit mit einem Workflow automatisieren",
+      "summary": "Einen Workflow mit zwei Schritten zeichnen, der eine Webseite liest und einen Agenten zusammenfassen lässt, dann testen und ausführen."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Ihr Team einrichten",
+      "title": "Ihr Team einrichten und Personen einladen",
+      "summary": "Ihrem Team einen Namen geben, ein Bild setzen, zwei Kollegen einladen und Ihr eigenes Profil festlegen."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Einen Kanal starten",
+      "title": "Einen Kanal starten, sprechen und anrufen",
+      "summary": "Einen Kanal anlegen, Personen hinzufügen, in einem Thread antworten, eine Direktnachricht senden und einen Anruf starten."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modelle und Kosten",
+      "title": "KI-Modellstufen wählen und die Kosten steuern",
+      "summary": "Modellstufen vergleichen, die teuren begrenzen, die Stufe eines Agenten festlegen und sehen, was verbraucht wurde."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Einen Computer verbinden",
+      "title": "Einen Nessie Computer verbinden und einen Agenten damit arbeiten lassen",
+      "summary": "Nessie Computer auf einem Mac oder Windows-PC installieren, einen Agenten damit arbeiten lassen und dort die Datei sehen, die der Agent entwirft."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Ein Ticket mit einem Agenten programmieren",
+      "title": "Einen Agenten Code für ein Ticket schreiben lassen",
+      "summary": "Ein Ticket schreiben, einen Agenten auf Ihrem Computer eine Programmier-Sitzung starten lassen, ihr folgen und den Pull Request prüfen."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Ihr eigenes KI-Modell betreiben",
+      "title": "Einen Agenten auf einem Modell auf Ihrem eigenen Computer laufen lassen",
+      "summary": "Ein kleines Modell mit Ollama auf Ihrem eigenen Computer laufen lassen, es für einen Agenten wählen und prüfen, dass Ihr Computer die Antwort geschrieben hat."
     }
   }
 }

@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Një kanal është një dhomë e përbashkët për një temë, një punë ose një grup njerëzish. Një mesazh direkt është një bisedë private me një person ose me disa. Agjentët mund të marrin pjesë në të dyja, kështu që përgjigja e një pyetjeje mbetet atje ku mund ta shohë ekipi yt.",
+      "Kjo faqe mbulon bisedën e ekipit. Puna me një agjent ka <agentChat>udhëzuesin e vet</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "text": [
+      "Hap <strong>Kanalet</strong>. Menyja pranë tij liston dhomat e tua nën <strong>Projektet</strong>, <strong>Kanalet e përbashkëta</strong> dhe <strong>Mesazhet e drejtpërdrejta</strong>. Dhomat me yll janë nën <strong>Me yll</strong>, dhe <strong>Kutia hyrëse</strong> mban <strong>Fijet</strong> dhe <strong>Mesazhet e palexuara</strong>."
+    ],
+    "items": [
+      "Për të filluar një kanal, shtyp <strong>Krijo</strong> dhe zgjidh <strong>Kanalin</strong>, ose shtyp <strong>Krijo kanal</strong> pranë <strong>Kanalet e përbashkëta</strong>.",
+      "Për të filluar një kanal brenda një projekti, zgjidh <strong>Shto kanal në projekt</strong> nën atë projekt.",
+      "Për t'i shkruar dikujt, shtyp <strong>Krijo</strong> dhe zgjidh <strong>Mesazhi</strong>, ose shtyp <strong>Fillo bisedë të re</strong> pranë <strong>Mesazhet e drejtpërdrejta</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Duhet të jesh i identifikuar në ekipin ku dëshiron të bisedosh. Kanalet i përkasin një ekipi, kështu që ndërrimi i ekipit ndryshon listën.",
+      "<guests>Mysafirët</guests> shohin vetëm kanalet e projekteve ku janë ftuar, dhe mesazhet e tyre direkte. Një mysafir mund të krijojë kanal vetëm brenda një prej projekteve të tij."
+    ]
+  },
+  "createChannel": {
+    "title": "Krijo një kanal",
+    "steps": [
+      "Shtyp <strong>Krijo</strong> dhe zgjidh <strong>Kanalin</strong>. Hapet dritarja <strong>Krijo një kanal</strong>.",
+      "Shkruaj një <strong>Emër</strong>. Përdor shkronja të vogla, numra dhe vizë. Hapësirat bëhen vizë.",
+      "Te <strong>Dukshmërinë</strong>, zgjidh <strong>Publik</strong> ose <strong>I mbrojtur</strong>.",
+      "Shtyp <strong>Krijo kanal</strong>. Kanali hapet dhe ti je anëtari i parë i tij."
+    ],
+    "items": [
+      "<strong>Publik.</strong> Çdokush në ekipin tënd mund ta gjejë kanalin, ta lexojë dhe t'i bashkohet.",
+      "<strong>I mbrojtur.</strong> Njerëzit jashtë kanalit mund ta shohin emrin e tij dhe të kërkojnë t'i bashkohen. Ata nuk mund të lexojnë mesazhet e tij, të shohin përshkrimin ose të shohin kush është brenda."
+    ],
+    "after": [
+      "Një emër kanali mund të përdoret një herë mes kanaleve të përbashkëta, dhe një herë brenda çdo projekti. Çdo ekip fillon me #general dhe #random."
+    ]
+  },
+  "join": {
+    "title": "Bashkohu me një kanal ose kërko qasje",
+    "text": [
+      "Çdo kanal publik i ekipit tënd listohet nën <strong>Kanalet e përbashkëta</strong> ose nën projektin e vet, pavarësisht nëse je bashkuar apo jo. Mund ta lexosh së pari."
+    ],
+    "steps": [
+      "Hap kanalin publik.",
+      "Shtyp <strong>Bashkohu</strong> në krye. Tani mund të shkruash në kanal."
+    ],
+    "after": [
+      "Një kanal i mbrojtur ku nuk je anëtar shfaq një bravë. Hape dhe shtyp <strong>Kërko qasje</strong>. Çdo anëtar i atij kanali mund të shtypë <strong>Jep qasje</strong>, dhe kërkesa dhe përgjigja regjistrohen në bisedë. Një anëtar mund të të shtojë edhe drejtpërdrejt."
+    ]
+  },
+  "write": {
+    "title": "Shkruaj dhe reago ndaj mesazheve",
+    "steps": [
+      "Hap kanalin dhe shkruaj në kutinë e mesazhit.",
+      "Shtyp Enter për të dërguar, ose shtyp <strong>Dërgo mesazhin</strong>. Shift dhe Enter së bashku fillojnë një rresht të ri."
+    ],
+    "items": [
+      "<strong>Përmend dikë.</strong> Shkruaj @ dhe zgjidh një person ose një agjent. Përdor shigjetat lart dhe poshtë për të lëvizur në listë, Enter ose Tab për të zgjedhur, dhe Escape për ta mbyllur. Shih <mention>çfarë ndodh kur ata nuk janë në kanal</mention>.",
+      "<strong>Përmend një kanal.</strong> Shkruaj # dhe zgjidh një kanal.",
+      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani.",
+      "<strong>Reago.</strong> Shtyp <strong>Shto reagim emoji</strong> mbi një mesazh. Shtyp një reagim nën mesazh për ta shtuar tënden ose për ta hequr."
+    ],
+    "after": [
+      "Nëse një agjent që përmend nuk është në kanal, ai nuk përgjigjet derisa të shtohet. Nessie ofron ta shtojë dhe t'i përgjigjet."
+    ]
+  },
+  "change": {
+    "title": "Ndrysho ose fshi një mesazh",
+    "text": [
+      "Kalo mbi një mesazh për të parë veprimet e tij, ose hap menynë e tij në ekran me prekje. Mund të <strong>Kopjo mesazhin</strong>, <strong>Kopjo lidhjen e mesazhit</strong> dhe, nëse je anëtar, <strong>Shëno si të palexuar</strong>."
+    ],
+    "steps": [
+      "Te mesazhi yt, shtyp <strong>Ndrysho mesazhin</strong>.",
+      "Ndrysho tekstin dhe shtyp <strong>Ruaj</strong>. Mesazhi shënohet si i ndryshuar."
+    ],
+    "after": [
+      "Për të hequr mesazhin tënd, shtyp <strong>Fshi mesazhin</strong> dhe konfirmo me <strong>Fshi</strong>. Kjo nuk mund të zhbëhet, dhe bisedë tregon se mesazhi u fshi.",
+      "Njoftimet që kërkojnë konfirmim, përgjigjet te kartelat e agjentëve dhe kartelat e kërkimit nuk mund të ndryshohen. Në një kanal vetëm për lexim, vetëm personat që lejohen të postojnë njoftime mund t'i ndryshojnë ose t'i fshijnë ato."
+    ]
+  },
+  "threads": {
+    "title": "Përgjigju në një fije",
+    "steps": [
+      "Shtyp <strong>Përgjigju në fije</strong> te një mesazh. Hapet paneli <strong>Fija</strong>.",
+      "Shkruaj përgjigjen tënde. Për ta shfaqur edhe në kanal, shëno <strong>Dërgoje edhe te</strong> dhe pastaj emrin e kanalit.",
+      "Dërgo përgjigjen. Një shirit nën mesazhin e parë tregon sa përgjigje ka dhe kur arriti e fundit."
+    ],
+    "items": [
+      "Ndjek një fije sapo shkruan mesazhin e parë të saj, përgjigjesh në të ose përmendesh në të.",
+      "Për të parë fijet e tua së bashku, hap <strong>Kutia hyrëse</strong> dhe pastaj <strong>Fijet</strong>. Mund të shfaqësh vetëm <strong>Të palexuarat</strong>, të shtypësh <strong>Shënoji të gjitha si të lexuara</strong> ose <strong>Shëno si të lexuar</strong>, dhe të shtypësh <strong>Hap fijen</strong>.",
+      "Fijet shkojnë vetëm një nivel thellë. Nëse mesazhi i parë fshihet, përgjigjet mbeten, por askush nuk mund të shtojë të tjera."
+    ]
+  },
+  "direct": {
+    "title": "Dërgo një mesazh direkt",
+    "steps": [
+      "Shtyp <strong>Krijo</strong> dhe zgjidh <strong>Mesazhi</strong>. Hapet faqja <strong>Mesazh i ri</strong>.",
+      "Te <strong>Për</strong>, kërko persona ose agjentë dhe zgjidhi ata.",
+      "Shkruaj mesazhin dhe dërgoje. Biseda shfaqet nën <strong>Mesazhet e drejtpërdrejta</strong>."
+    ],
+    "items": [
+      "Zgjidh një person për një bisedë një-për-një, disa persona për një grup, ose askënd për një shënim për vetveten.",
+      "Personat në një mesazh direkt mbeten të njëjtë. Për të sjellë më shumë njerëz, nis një kanal.",
+      "Një pronar ose administrator i organizatës mund të nisë një bisedë që bashkon agjentë me persona të tjerë. Çdokush mund t'i shkruajë një-për-një një agjenti të përbashkët që mund ta përdorë, ose asistentit të vet.",
+      "<strong>Detajet</strong> e një mesazhi direkt kanë <strong>Të përgjithshme</strong>, <strong>Personat</strong> dhe <strong>Njoftimet</strong>. Për t'i dhënë një emër tjetër, shih <agentChat>punën me agjentët</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Ndrysho cilësimet e një kanali",
+    "text": [
+      "Shtyp <strong>Detajet</strong> në krye të kanalit. Çdo anëtar i kanalit mund të ndryshojë cilësimet e tij, dhe po ashtu një pronar ose administrator i organizatës. Të tjerët mund t'i lexojnë. Ndryshimet ruhen ndërsa i bën."
+    ],
+    "steps": [
+      "Hap <strong>Detajet</strong> dhe qëndro te <strong>Të përgjithshme</strong>.",
+      "Ndrysho <strong>Emrin</strong>, <strong>Temën</strong> ose <strong>Përshkrimin</strong>, ose zgjidh kush mund ta shohë kanalin te <strong>Kush e sheh</strong>."
+    ],
+    "items": [
+      "<strong>Persona.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë.",
+      "<strong>Agjentët.</strong> Një pronar ose administrator i organizatës shton dhe heq agjentë. Anëtarët mund të përdorin <strong>Shto asistentin tim</strong>. Një agjent privat nuk mund t'i bashkohet një kanali të përbashkët, dhe një kanal vetëm për lexim nuk pranon agjentë.",
+      "<strong>Njoftimet.</strong> Anëtarët mund të shtypin <strong>Hesht këtë bisedë</strong>. Pajisjet e tua qëndrojnë atëherë në heshtje për mesazhe të reja, dhe përmendjet e tua arrijnë prapë te njoftimet e tua. Shih <mute>heshtja e një bisede</mute>.",
+      "<strong>Webhook-et.</strong> Lejo një sistem tjetër të postojë në kanal. Shih <webhooks>webhook-et e kanalit</webhooks>."
+    ],
+    "after": [
+      "Te <strong>Arkivo ose fshi</strong>, <strong>Arkivo</strong> e fsheh kanalin nga lista, dhe <strong>Hiqe nga arkivi</strong> e kthen. Një kanal tjetër mund ta marrë emrin ndërsa është në arkiv, dhe atëherë nuk mund të rikthehet me atë emër. <strong>Fshi</strong> e heq kanalin për të gjithë anëtarët e tij, dhe kjo nuk mund të zhbëhet."
+    ]
+  },
+  "announcements": {
+    "title": "Posto një njoftim që njerëzit duhet ta konfirmojnë",
+    "text": [
+      "Një pronar ose administrator i organizatës, ose një pronar ose administrator i ekipit të kanalit, e konfiguron këtë te <strong>Detajet</strong>, <strong>Të përgjithshme</strong>, <strong>Njoftimet</strong>."
+    ],
+    "steps": [
+      "Bëje kanalin <strong>Publik</strong> dhe hiq çdo agjent, shkaktar dhe rrjedhë pune që e përdor.",
+      "Ndiz <strong>Vetëm për lexim për anëtarët</strong>. Tani vetëm administratorët e organizatës dhe të ekipit mund të postojnë, pasi t'i jenë bashkuar kanalit.",
+      "Shkruaj njoftimin, shëno <strong>Kërkon konfirmim</strong> dhe dërgoje."
+    ],
+    "items": [
+      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin ose organizatën e kanalit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik.",
+      "Lexuesit shtypin <strong>Konfirmo leximin</strong>. Përgjigjet janë të fikura te një njoftim që kërkon konfirmim.",
+      "Autori dhe administratorët e tjerë të njoftimeve shtypin <strong>Shiko konfirmimet</strong> për të parë kush e ka konfirmuar, kush e ka parë pa e konfirmuar dhe kush nuk e ka parë.",
+      "Administratori që e ka postuar mund të shtypë <strong>Kujto të pakonfirmuarit</strong>."
+    ],
+    "after": [
+      "Lista e personave që kërkohen të konfirmojnë fiksohet kur postohet njoftimi, dhe nuk të përfshin ty. Për një kanal të përbashkët, ajo është organizata; për një kanal projekti, është ekipi. Ata nuk duhet të bashkohen me kanalin."
+    ]
+  },
+  "respond": {
+    "title": "Si u përgjigjen agjentët",
+    "text": [
+      "Pa asnjë cilësim të vetin, një kanal funksionon kështu. Një agjent që përmend me emër përgjigjet gjithmonë. Një mesazh që përmend vetëm persona nuk merr përgjigje nga agjenti. Për mesazhet e tjera, Nessie vlerëson nëse një agjent duhet të përgjigjet, të reagojë ose të qëndrojë jashtë. Mesazhet e shkruara nga agjentët nuk nisin kurrë një përgjigje. Në një kanal me disa persona, agjenti përgjigjet në një fije nën mesazhin tënd.",
+      "Këtë mund ta ndryshosh për një kanal. Anëtarët e kanalit dhe pronarët dhe administratorët e organizatës mund t'i ndryshojnë këto cilësime."
+    ],
+    "steps": [
+      "Hap kanalin dhe shtyp <strong>Detajet</strong>.",
+      "Zgjidh <strong>Si u përgjigjen agjentët</strong>.",
+      "Ndiz <strong>Përdor Jev për këtë kanal</strong>. Jev i ndihmon agjentët të zgjedhin kur t'i përgjigjen, të konfirmojnë një mesazh ose të bëjnë punë ndjekëse.",
+      "Shkruaj atë që ka rëndësi te <strong>Udhëzimet e kanalit</strong>.",
+      "Vendos <strong>Besueshmërinë minimale (%)</strong>. Nën të, Nessie nuk bën asnjë veprim automatik, megjithëse një agjent që e adreson mund të përgjigjet prapë."
+    ],
+    "items": [
+      "<strong>Konfirmimet.</strong> Zgjidh një <strong>Reagim</strong> dhe përshkruaj <strong>Kur ta përdorësh</strong>. <strong>Shto reagim</strong> shton një tjetër, deri në 16.",
+      "<strong>Vendimet dhe puna ndjekëse.</strong> Shtyp <strong>Shto vendim</strong>, deri në 8. Jepi një <strong>Emër vendimi</strong>, shkruaj <strong>Çfarë duhet të vendoset?</strong> dhe listo 2 deri në 16 rezultate, secili me një rregull <strong>Kur ta zgjedhësh këtë rezultat</strong>.",
+      "Për çdo rezultat, vendos <strong>Veprimi tjetër</strong> në <strong>Pa punë të mëtejshme</strong> ose kërko një agjent, dhe përshkruaj <strong>Puna për agjentin</strong>. Të paktën një rezultat i çdo vendimi duhet të mos bëjë asgjë. Kanali duhet të ketë një agjent përpara se ta kërkosh një."
+    ],
+    "after": [
+      "Cilësimet ruhen ndërsa i ndryshon. Fikja e Jev-it i ruan zgjedhjet e tua për më vonë. Puna ndjekëse kryhet me qasjen e personit që ruajti cilësimet e fundit, miratimet zbatohen prapë, dhe ndalon nëse ai person humb qasjen. Asistenti yt Personal mund t'i lexojë dhe t'i ndryshojë këto cilësime për ty."
+    ]
+  },
+  "automations": {
+    "title": "Shiko automatizimet në një kanal",
+    "steps": [
+      "Hap kanalin dhe shtyp <strong>Detajet</strong>.",
+      "Zgjidh <strong>Automatizimet</strong>. Çdo rrjedhë pune e instaluar në kanal listohet me statusin dhe ekzekutimin e fundit."
+    ],
+    "items": [
+      "<strong>Ekzekuto tani</strong> nis një rrjedhë pune që është <strong>Aktiv</strong>.",
+      "Pronarët dhe administratorët e organizatës mund të shtypin <strong>Pauzë</strong> ose <strong>Vazhdo</strong>.",
+      "<strong>E hapur</strong> shfaq rrjedhën e punës. Shih <workflows>rrjedhat e punës</workflows> për ta ndërtuar një."
+    ]
+  },
+  "search": {
+    "title": "Kërko në një kanal",
+    "steps": [
+      "Shtyp <strong>Kërko mesazhet</strong> në krye të kanalit.",
+      "Shkruaj te <strong>Kërko mesazhet në këtë kanal</strong>. Çdo rezultat tregon autorin, orën dhe një pjesë të mesazhit.",
+      "Shtyp një rezultat për të shkuar tek ai. Shtyp Escape për ta mbyllur kërkimin."
+    ]
+  },
+  "star": {
+    "title": "Mbaje një kanal afër",
+    "steps": [
+      "Hap kanalin dhe shtyp <strong>Shto të preferuarin</strong> në krye. Ai kalon te <strong>Me yll</strong> në menu.",
+      "Për ta hequr përsëri, shtyp <strong>Hiq nga të preferuarit</strong>."
+    ],
+    "after": [
+      "Yjet i takojnë ty dhe ekipit ku je."
+    ]
+  },
+  "reminders": {
+    "title": "Kontrollo kujtesat e ndjekjes të një agjenti",
+    "text": [
+      "Një agjent mund të planifikojë të kthehet te një bisedë. Kur një mesazh direkt ose një kanal ku je bashkuar ka një kujtesë që pret, kreu shfaq <strong>Kujtesat për ndjekjen</strong>."
+    ],
+    "steps": [
+      "Shtyp <strong>Kujtesat për ndjekjen</strong>. <strong>Detajet</strong> hapet me listën.",
+      "Lexo shënimin dhe orën kur afatohet.",
+      "Shtyp <strong>Anulo</strong> te një kujtesë që nuk e dëshiron më. Një kujtesë që ka filluar tashmë mund të mos ndalet."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "Një dhomë me emër që ndajnë personat dhe agjentët."
+      },
+      {
+        "term": "Kanal projekti",
+        "meaning": "Një kanal që i përket vetëm një projekti."
+      },
+      {
+        "term": "Publik",
+        "meaning": "Çdokush në ekipin tënd mund ta gjejë, ta lexojë dhe t'i bashkohet."
+      },
+      {
+        "term": "I mbrojtur",
+        "meaning": "Vetëm anëtarët mund ta lexojnë. Të tjerët në ekip mund ta gjejnë emrin e tij dhe të kërkojnë t'i bashkohen."
+      },
+      {
+        "term": "Fija",
+        "meaning": "Përgjigjet për një mesazh, të mbajtura pranë tij."
+      },
+      {
+        "term": "Mesazh i drejtpërdrejtë",
+        "meaning": "Një bisedë private mes një grupi të caktuar personash dhe agjentësh."
+      },
+      {
+        "term": "Përmendje",
+        "meaning": "Një emër me @ në një mesazh që tërheq vëmendjen e atij personi ose agjenti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Aplikacioni në web nuk ka buton për të lënë vetë një kanal. Kërko një anëtar ose një pronar ose administrator të organizatës të të heqë. Aplikacionet për iPhone dhe Android ofrojnë <strong>Lëri kanalin</strong>.",
+      "Kanalet vetëm për lexim e thonë këtë mbi kutinë e mesazhit. Bashkimi me një kanal të tillë nuk i lejon anëtarit të postojë në të.",
+      "Për të thirrur personat në një bisedë, shih <calls>thirrjet</calls>.",
+      "Për të zgjedhur si të njoftohesh për mesazhet, shih <notifications>preferencat e njoftimeve</notifications>."
+    ]
+  }
+}

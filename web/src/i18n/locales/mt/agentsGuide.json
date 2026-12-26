@@ -3,7 +3,6 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "Il-link tat-trasferiment tiftaħ il-konverżazzjoni li rċeviet it-talba.",
       "Agħżel it-tim tiegħek, imbagħad iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong>. Uża <strong>Tiegħi</strong> għall-aġenti privati tiegħek, <strong>Kondiviżi</strong> għall-aġenti tat-tim li tista’ tara, u <strong>Mibnija</strong> għall-aġenti inklużi ma’ Nessie.",
       "<strong>Aġent ġdid</strong> fuq nett ta’ din il-lista, jew il-menu <strong>Oħloq</strong> → <strong>Aġent</strong>, jibda wieħed ġdid.",
       "Agħżel aġent fil-lista biex tiftaħ il-paġna tiegħu. Jekk joffri <strong>Iftaħ konverżazzjoni</strong>, użaha biex titkellem miegħu. Aqleb għal <strong>Agent Store</strong> mill-istess skrin biex issib aġenti li tista’ żżid mat-tim tiegħek.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "It-tliet tipi ta’ aġent",
     "items": [
-      "<strong>L-Assistent Personali tiegħek.</strong> Kulħadd għandu wieħed. Il-konversazzjoni tiegħu hija privata għalik, u hemm jaħdem bil-permessi tiegħek: id-dokumenti tiegħek, il-kontijiet tiegħek, il-proġetti tiegħek.",
+      "<strong>L-Assistent Personali tiegħek.</strong> Kulħadd għandu wieħed. Il-konversazzjoni tiegħu hija privata għalik, u hemm jaħdem bil-permessi tiegħek: id-dokumenti tiegħek, il-kontijiet tiegħek, il-proġetti tiegħek. Ara <assistant>l-Assistent Personali tiegħek</assistant>.",
       "<strong>Aġenti integrati.</strong> Immarkati <strong>Ipprovdut minn Nessie</strong> u l-istess fi kwalunkwe tim. Kull wieħed għandu konversazzjoni privata miegħek, jaħdem hemm bil-permessi tiegħek, u jinbidel biss meta Nessie jiġi aġġornat.",
       "<strong>L-aġenti tiegħek stess.</strong> Dawk li joħloq it-tim tiegħek. Aġent privat jidher taħt <strong>Tiegħi</strong>; wieħed kondiviż taħt <strong>Kondiviżi</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "L-għodod integrati jibdew mixgħula sakemm titfihom; l-apps konnessi u l-għodod protetti jibdew mitfija."
   },
   "hire": {
-    "advertising": "Ħaddem l-aġent tar-reklamar mill-ħanut tal-aġenti u iftaħ il-konverżazzjoni. Staqsi għal liema klijenti għandu aċċess it-tim tiegħek meta tidħol b’UnlikeOtherAI. Agħżel klijent qabel tistaqsi dwar kampanja. Iċċekkja l-kont, l-ammont u d-dati qabel tapprova bidla. Jekk ir-riżultat mhuwiex ċar, itlob lill-aġent jiċċekkja l-kampanja qabel terġa’ tipprova. Qabel il-pubblikazzjoni, iċċekkja l-kontenut tar-reklam u l-udjenza effettiva. Fuq Amazon iċċekkja wkoll il-prodott u l-offerta. Fuq Amazon u Microsoft l-ammont għall-perjodu jiġi riżervat lokalment. L-infiq ta’ kuljum jista’ jaqbeż il-medja u l-fornitur ma kkonfermax limitu totali. Biex ittella’ immaġni jew vidjo, iftaħ il-materjal tal-klijent mit-talba approvata. Itlob it-twissijiet tat-tim tiegħek u d-deċiżjonijiet fir-reġistru tal-awditjar tiegħu. It-talba għall-approvazzjoni tinkludi link għall-politika uffiċjali tal-fornitur dwar il-baġit. Jekk il-kampanja tinbidel waqt li tkun qed tirrevediha, itlob lill-aġent jurik il-verżjoni attwali u jagħmel proposta ġdida. Itlob lill-aġent isib pajjiż jew lingwa għall-abbozz, jibdel id-dettalji jew l-immaġni tal-qoxra tal-kampanja, jew jaġġorna t-test għal lingwa u pjattaforma partikolari.",
+    "advertising": "L-<strong>Advertising Agent</strong> jimmaniġġja l-kampanji tal-klijenti li għandek f’AdGoes.live. Jaqra d-dejta tiegħek bil-kont tiegħek ta’ UnlikeOtherAI, għalhekk ma tagħtix token jew password tal-fornitur, u jitlob l-approvazzjoni tiegħek qabel kull bidla.",
     "title": "Ħaddem aġent li jipprovdi Nessie",
     "intro": "Nessie jipprovdi aġenti magħmulin għal xogħol wieħed. L-ewwel wieħed huwa d-<strong>Direttur tal-Bejgħ</strong>: isib xogħol għan-negozju u jgħin jirbħu, skont il-metodu tal-bejgħ ta’ Nessie. Meta tħaddmu, jiżdied mat-tim tiegħek bħala aġent maqsum li inti responsabbli minnu. Tibdel l-istruzzjonijiet, il-mudell u l-għodod tiegħu bħal ta’ kull aġent li int ħloqt.",
     "steps": [
@@ -93,7 +92,31 @@
         "Kull wieħed għandu s-swiċċ tiegħu f’<strong>L-ewwel passi</strong> għal min jista’ jagħtih jew ineħħih."
       ],
       "note": "Id-Direttur tal-Bejgħ ma jitlob xejn minn dawn."
-    }
+    },
+    "advertisingSteps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Agent Store</strong>. Fuq il-karta <strong>Advertising Agent</strong>, agħfas <strong>Ħaddem</strong>, imbagħad iftaħ il-konversazzjoni tiegħu.",
+      "Staqsi liema klijenti jistgħu jaraw it-tim tiegħek. Agħżel wieħed qabel ma tistaqsi dwar kampanja.",
+      "Ibda b’mistoqsija jew abozz, per eżempju l-kampanji ta’ dak il-klijent u kif qed jaħdmu.",
+      "Meta jipproponi bidla, aqra l-karta. Iċċekkja l-klijent u l-bidla eżatta. Jekk il-bidla tista’ tonfoq flus, iċċekkja l-kont tal-ads, il-budget ta’ kuljum, il-munita u ż-żona tal-ħin.",
+      "Agħfas <strong>Approva</strong> biex tippermetti dik il-bidla waħda, jew <strong>Ikkanċella</strong> biex tirrifjutaha. Kull bidla teħtieġ l-approvazzjoni tagħha stess.",
+      "Jekk ir-riżultat ma jkunx ċar jew jiskadi, itlob lill-aġent jiċċekkja l-kampanja qabel ma terġa’ tipprova."
+    ],
+    "advertisingTermsIntro": "X’juri l-karta tal-approvazzjoni:",
+    "advertisingTerms": [
+      "<strong>Klijent</strong> u <strong>Kont tal-ads</strong>: ta’ min hija l-kampanja u liema kont iħallas.",
+      "<strong>Budget ta’ kuljum</strong> u <strong>Massimu għal kollox</strong>: il-figura ta’ kuljum u, fejn il-fornitur għandu wieħed, l-akbar ammont li jista’ jonfoq.",
+      "<strong>Żona tal-ħin</strong>, <strong>Bidu</strong>, <strong>Tmiem</strong> jew <strong>Dati tal-kunsinna (inklużi)</strong>: meta jaħdem, skont iż-żona tal-ħin tal-iskeda tal-kont tal-ads. <strong>Tmiem (esklużiv)</strong> ifisser li l-kunsinna tieqaf f’dak il-ħin.",
+      "<strong>Riżerva lokali</strong>: dak li Nessie iżomm għall-iskeda kollha fejn il-fornitur jistabbilixxi budget medju ta’ kuljum, kif jagħmlu Amazon u Microsoft. Mhijiex limitu għal kollox, u l-infiq ta’ kuljum jista’ jaqbeż il-medja.",
+      "<strong>Kreattiva għar-reviżjoni</strong> u <strong>Mira effettiva</strong>: l-ad u l-udjenza salvati li għandek tiċċekkja qabel ma jitqiegħed ad mitfi. Għal Amazon, iċċekkja wkoll il-lista u l-offerta.",
+      "<strong>Termini tal-budget tal-fornitur</strong>: ir-regoli tal-fornitur stess, b’link għall-politika uffiċjali tiegħu dwar il-budget."
+    ],
+    "advertisingNotes": [
+      "Biex tgħabbi immaġni jew video, uża <strong>Iftaħ l-assets tal-klijent</strong> fuq it-talba approvata. Biex tqabbad kont tal-ads, uża <strong>Kompli għand il-fornitur</strong> fuq il-karta tiegħu.",
+      "Tista’ titlob l-allarmi tat-tim tiegħek u d-deċiżjonijiet tal-awditu mingħajr ma tagħżel klijent. Biex tirrikonoxxi allarm, tapprovah fuq karta.",
+      "Jekk il-kampanja tinbidel waqt li qed tirrevedi, itlob lill-aġent juri l-verżjoni attwali u jipproponi l-bidla mill-ġdid.",
+      "Jista’ jsib pajjiżi u lingwi tal-abbozz, jaġġusta d-dettalji tal-kampanja jew l-immaġni tal-kopertina, u jaġġorna kopja salvata għal lingwa u pjattaforma waħda.",
+      "Biex titfi jew tixgħel operazzjonijiet individwali, iftaħ l-<strong>Avvanzat</strong> → <strong>Aċċess</strong> → <strong>Għodod u apps</strong> tal-aġent li ħaddimt u uża t-taqsima <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Sib u kkondividi kopji fl-Agent Store",
@@ -131,7 +154,7 @@
       "<strong>Kompiti</strong> — checklists li jerġa’ juża u li jaħdem fuqhom, meta l-kompiti jkunu mixgħula.",
       "<strong>Sub-aġenti</strong> — l-aġenti li lilhom jista’ jgħaddi xogħol.",
       "<strong>Triggers</strong> — kull ħaġa li tqajjmu: skedi, avvenimenti, webhooks u tnedjiet manwali. Ara <automations>triggers u awtomazzjonijiet</automations>.",
-      "<strong>Avvanzat</strong> — dak li tiftaħ bi ftit frekwenza: <strong>Dokumenti</strong> tiegħu, <strong>Memorji</strong> tiegħu, <strong>Aċċess</strong> tiegħu (x’jista’ juża u min jista’ juża) u <strong>Attività</strong> tiegħu (konversazzjonijiet u tmexxijiet li falliet), imbagħad l-iswitch tal-kompiti u t-tħassir tiegħu."
+      "<strong>Avvanzat</strong>: dak li tiftaħ ftit drabi, its-<strong>Dokumenti</strong> tiegħu, il-<strong>Memorji</strong> tiegħu, l-<strong>Aċċess</strong> tiegħu (x’jista’ juża u min jista’ juża) u l-<strong>Attività</strong> tiegħu (<strong>Konversazzjonijiet</strong>, <strong>Kompiti li fallew</strong> u <strong>Għajnuniet li beda</strong>), imbagħad il-kmand tat-to-dos u t-tneħħija tiegħu."
     ],
     "header": "Fin-naħa ta’ fuq tal-paġna, <strong>Iftaħ konverżazzjoni</strong> tkun disponibbli għal aġenti li tista’ titkellem magħhom direttament. Jekk tista’ tara aġent kondiviż iżda ma tistax teditjah, uża <strong>Oħloq kopja li tippossjedi</strong> biex tagħmel kopja tiegħek. Taħt l-isem, f’kull tab, tista’ tara x’qed jagħmel l-aġent u min jimmaniġġjah. <strong>Waqqaf</strong> tidher waqt li jkun qed jaħdem.",
     "figureAlt": "Il-paġna ta’ aġent fit-tab Dwar, bir-ringiela tat-tabs minn Dwar sa Avvanzat",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>L-istruzzjonijiet</strong>, fit-tab <strong>Dwar</strong>, huma fejn tibda kull tmexxija. Għid x’inhu l-aġent għalih, kif għandu jaħdem u meta għandu jistaqsi. Jiġu ssejvjati bħala d-dokument <code>AGENTS.md</code> tal-aġent. Il-preferenzi li l-aġent jitgħallem mill-konversazzjonijiet jibqgħu fil-memorja tiegħu. Biex tibdel l-istruzzjonijiet permanenti tiegħu, editjahom hawn.",
       "L-istruzzjonijiet jistgħu jkunu twal kemm jeħtieġ ix-xogħol: l-aġent dejjem jaqrahom kollha. Meta jkunu twal, <strong>Dwar</strong> jgħid hekk, għax istruzzjonijiet iqsar iħallu aktar spazju għax-xogħol innifsu.",
-      "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Leħen u mod</strong>: kif l-aġent jitkellem man-nies (agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem) u l-leħen li jitkellem bih f’sejħa. L-istil tax-xogħol tiegħu jinżamm f’<code>personality.md</code>.",
+      "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Vuċi u mod</strong>: taħt <strong>Kif jitkellem magħek l-aġent</strong>, agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem. L-istil tax-xogħol tiegħu jinżamm f’<code>personality.md</code>. Il-vuċi li juża fis-sejħiet tiġi stabbilita taħt <strong>Mudell</strong>.",
       "<strong>Avvanzat</strong> → <strong>Dokumenti</strong> huwa l-ispazju tad-dokumenti tal-aġent stess. Poġġi hemm materjal ta’ referenza, u jaqrah meta jaħdem. Dokument jista’ jiġi kondiviż b’mod iktar ristrett mill-aġent.",
       "Jekk <strong>Dwar</strong> turi <strong>Irrestawra l-istruzzjonijiet meħtieġa</strong>, xi ħadd arkivja fajl li jeħtieġ l-aġent. Il-persuna li timmaniġġja l-aġent tista’ tagħżel <strong>Irrestawra l-fajl meħtieġ</strong> biex tirrestawrah bl-istorja ssejvjata tiegħu.",
       "Jekk fit-tab <strong>Dwar</strong> jidher abbozz aktar ġdid, agħżel <strong>Iftaħ l-abbozz</strong> biex teżaminah. Agħżel <strong>Uża l-abbozz v…</strong> jew <strong>Żomm il-verżjoni attwali</strong> u kkonferma l-għażla tiegħek. Iż-żewġ verżjonijiet jibqgħu fil-kronoloġija. Biex tagħżel verżjoni, jeħtieġ li tkun tista’ teditja l-aġent u taqra l-verżjonijiet kollha tal-fajl.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Leħnu fuq it-telefon",
-    "text": "<strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Leħen tat-telefon</strong> jagħżel il-mudell u l-leħen li bihom jitkellem l-aġent f’sejħa tat-telefon. In-numri tat-telefon tat-tim infushom jitwaqqfu f’Clients; ara <crm>numri tat-telefon u kanali tal-klijenti</crm>. Waqt sejħa ma’ mistieden, l-aġent isellem lil min iċempel mingħajr ma juża l-istruzzjonijiet privati tiegħu."
+    "text": "<strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Vuċi tat-telefon</strong> jagħżel il-mudell u l-vuċi li bihom jitkellem l-aġent f’sejħa telefonika. Hija separata mill-<strong>Vuċi</strong>, ukoll taħt <strong>Aktar għażliet</strong>, li hija l-vuċi għas-sejħiet li tagħmel mill-app. In-numri tat-telefon tat-tim innifsu jitwaqqfu f’Clients; ara <crm>numri tat-telefon u kanali tal-klijenti</crm>. Fis-sejħiet ta’ mhux membri, l-aġent jilqa’ min jitlob mingħajr ma juża l-istruzzjonijiet privati tiegħu."
   },
   "model": {
     "title": "Agħżel il-mudell tiegħu",
@@ -223,14 +246,15 @@
       "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
       "Taħt <strong>Kemm għandu jkun kapaċi?</strong>, agħżel livell, minn <strong>Baxx</strong> sa <strong>Ultra</strong>. Kull wieħed juri l-mudell li fuqu jaħdem u madwar kemm tweġibiet jew kompiti itwal tixtri b’ammont ta’ kredits; livell ogħla jiswa aktar għall-istess xogħol. Livell li ma tistax tagħżel ikun griż u jgħid għaliex; ara <levelAccess>Min jista’ jagħżel livell</levelAccess>.",
       "Taħt <strong>Ħsieb</strong>, żomm <strong>Standard</strong>, jew agħżel <strong>Mgħaġġel</strong> għal tweġibiet aktar malajr jew <strong>Profond</strong> għal dawk aktar bir-reqqa; ara <thinking>Ħsieb</thinking>.",
-      "Iftaħ <strong>Aktar għażliet</strong> biex taħdem l-aġent fuq wieħed mill-mudelli tiegħek minflok, biex tissettja l-<strong>Sforz</strong> (kemm jaħseb il-mudell) fuq il-mudell tiegħek, u għall-<strong>Kuntest tax-xogħol</strong>, li jista’ jħalli l-aġent jiddeċiedi x’jibqa’ f’moħħu f’kompiti twal."
+      "Iftaħ <strong>Aktar għażliet</strong> biex tissettja <strong>Kuntest tax-xogħol</strong> u l-<strong>Vuċi</strong> tas-sejħa. Fuq wieħed mill-mudelli tiegħek stess jidher ukoll <strong>Ħsieb</strong>, li jiddetermina kemm dak il-mudell jaħseb bil-qawwi."
     ],
     "notes": [
       "Tagħżel livell, qatt mudell b’isem. In-nies li jmexxu Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jbiddluh, l-aġent tiegħek juża l-mudell il-ġdid mill-eżekuzzjoni li jmiss.",
-      "Claude jista’ jaħseb anki bl-inqas livell ta’ sforz fir-raġunament.",
+      "Fuq il-mudell tiegħek stess, <strong>Mitfi</strong> jitfi l-ħsieb biss fejn il-mudell jippermetti. Xi mudelli jaħsbu xi ftit ukoll, fl-inqas livell tagħhom.",
       "Il-mudelli wara l-livelli jiddependu wkoll minn fejn l-organizzazzjoni tiegħek tħalli l-mudelli tagħha jaħdmu; ara <residency>Fejn jaħdmu l-mudelli</residency>. Meta t-tim tiegħek jaħdem f’reġjun wieħed, il-linja taħt il-livell tgħid dan, pereżempju “Ippruċessata fl-Unjoni Ewropea.”",
       "Biex taħdem aġent fuq pjan tal-IA li diġà tħallas għalih, ikkonnettjah f’<strong>Kontijiet konnessi</strong>. Aġent jista’ wkoll jaħdem fuq mudell fuq il-kompjuter tiegħek stess; ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Jekk ma jkun hemm l-ebda mudell imwaqqaf għall-post fejn jaħdmu l-mudelli tat-tim tiegħek, il-kamp tal-mudell jgħid dan u jsemmi l-post. Agħżel wieħed mill-mudelli tiegħek, jew itlob lil sid jew amministratur biex jagħżel post ieħor.",
+      "Jekk il-mudell jieqaf jirrispondi, is-sid tal-aġent jirċievi notifika waħda u t-tab <strong>Dwar</strong> tal-aġent tgħid dan. L-aġent ikompli waħdu meta l-mudell jerġa’ jaħdem; agħżel mudell ieħor jekk ma tridx tistenna.",
       "Biex taħdmu fuq mudell li tospita int, b’Ollama jew server ieħor tal-mudelli fuq il-kompjuter tiegħek jew fuq in-netwerk lokali, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>. Mudelli lokali qatt ma jaqbżu għal fornitur tal-cloud."
     ],
     "thinking": {
@@ -246,7 +270,7 @@
         "In-nies li jmexxu Nessie jiddeċiedu x’tfisser Standard u Profond fuq kull livell. L-għażla tiegħek iżżomm it-tifsira tagħha meta tgħaddi l-aġent għal livell ieħor.",
         "Jekk livell jieqaf joffri l-għażla tal-aġent, l-aġent juża Standard, u l-kamp tal-mudell tiegħu jgħid dan.",
         "Mgħaġġel jew Profond jidher ħdejn il-livell fit-tab <strong>Dwar</strong> tal-aġent u fil-pannell tal-aġent ta’ kanal, pereżempju <strong>Għoli · ħsieb profond</strong>. Standard ma żżid xejn.",
-        "Fuq mudell tiegħek stess ma hemm l-ebda kontroll tal-Ħsieb: <strong>Aktar għażliet</strong> iżżomm <strong>Sforz</strong>, fuq l-iskala tal-fornitur stess."
+        "Fuq wieħed mill-mudelli tiegħek stess, l-għażliet tal-<strong>Ħsieb</strong> tal-livell jiġu sostitwiti: <strong>Aktar għażliet</strong> juri <strong>Ħsieb</strong> fuq l-iskala tal-fornitur stess, minn <strong>Mitfi</strong> sa <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +345,22 @@
         "Sid il-kompjuter biss jista’ jagħżlu, għall-aġenti tiegħu stess.",
         "Il-programm qatt ma jmexxi l-għodod innifsu. Jipproponihom, u Nessie jmexxihom bil-permessi tal-aġent stess, bħal kull mudell ieħor.",
         "M’intix mistoqsi għal context window: il-programm jimmaniġġah waħdu."
+      ]
+    },
+    "workingContext": {
+      "title": "Kuntest tax-xogħol",
+      "text": [
+        "Taħt <strong>Mudell</strong> → <strong>Aktar għażliet</strong>, <strong>Kuntest tax-xogħol</strong> jiddeċiedi kif l-aġent jittratta dak li jrid iżomm f’moħħu waqt kompitu. Ma jillimitax kemm kompitu jista’ jonfoq."
+      ],
+      "terms": [
+        {
+          "term": "Standard",
+          "meaning": "Il-mod tas-soltu. Kull aġent jibda hawn."
+        },
+        {
+          "term": "Immaniġġjat mill-aġent",
+          "meaning": "L-aġent jiddeċiedi x’iżomm, x’iqassar u x’erġa’ jiġbed waqt li jaħdem. Dan jista’ jgħin f’kompiti twal. L-ispiża u l-kwalità jiddependu mill-mudell."
+        }
       ]
     }
   },
@@ -397,7 +437,7 @@
       "<strong>Privat</strong> / <strong>Kondiviż</strong> — min jista’ jara u juża l-aġent.",
       "<strong>Int proprjetarju</strong> / <strong>Tim proprjetarju</strong> — min jista’ jbiddlu.",
       "<strong>Għajnuna temporanja</strong> — aġent temporanju li aġent ieħor beda għal parti mix-xogħol tiegħu.",
-      "<strong>Jeħtieġ attenzjoni</strong> — fit-tab Dwar: xi ħaġa tfixkel lill-aġent milli jaħdem kif suppost, bħal mudell li m’għadux joffru jew trigger li waqaf. Jgħaqqad għas-soluzzjoni."
+      "<strong>Jeħtieġ attenzjoni</strong>: fit-tab Dwar, xi ħaġa tfixkel lill-aġent milli jaħdem kif suppost, bħal mudell li m’għadux offrut jew trigger li waqaf. Jorbot għall-issewwija; ara <attention>Issewwi dak li juri Jeħtieġ attenzjoni</attention>."
     ]
   },
   "good": {
@@ -408,6 +448,177 @@
       "Kull email li jikteb aġent jistenna li persuna tagħfas <strong>Ibgħat</strong>.",
       "Biex titkellem mal-aġenti, tmexxi x-xogħol tagħhom u twieġeb dak li jistaqsu, ara <conversations>taħdem ma’ aġent</conversations>.",
       "Applikazzjoni konnessa bħal ChatGPT jew Claude tista’ tbiddel aġent għalik ladarba tagħti permess għal <strong>Oħloq u tibdel aġenti</strong>; ara <connectAgents>Ibdel aġent minn applikazzjoni konnessa</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Oqgħod attent għall-kanali tal-Clients tiegħu",
+    "text": [
+      "Fuq il-paġna tal-<strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, <strong>Kanali tal-Clients</strong> telenka kull kanal tal-klijenti li jaħdem fuqu. Agħfas kanal biex tiftaħ il-paġna tiegħu, fejn ir-rwol u l-istruzzjonijiet tiegħu jinbidlu."
+    ],
+    "items": [
+      "<strong>Dan il-kanal huwa mqatgħa.</strong> Agħfas <strong>Iftaħ il-kanal</strong> u erġa’ ikkonnettjaha.",
+      "<strong>Dan il-kanal jista’ biss jaqra messaġġi għall-mument.</strong> L-aġent ma jistax jibgħat tweġibiet hemm sakemm dan ma jiġix issewwa fuq il-paġna tal-kanal.",
+      "<strong>L-aċċess ta’ dan l-aġent fuq dan il-kanal jeħtieġ jiġġedded.</strong> Agħfas <strong>Iftaħ il-kanal</strong> u iġġedded ir-rwol tiegħu.",
+      "Ir-ringiela tal-chat tal-websajt turi wkoll il-folders li minnhom jwieġeb, ir-tweġibiet awtomatiċi ta’ llum u jekk humiex sospiżi.",
+      "Biex tpoġġi l-aġent f’kanal ieħor, agħfas <strong>Żid f’kanal ieħor</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Ħalli t-tim kollu jitkellem ma’ aġent kondiviż wieħed għal wieħed",
+    "text": [
+      "Membru normalment jiltaqa’ ma’ aġent kondiviż f’kanal. Sid jew amministratur tal-organizzazzjoni jista’ wkoll jagħti lil kull persuna fit-tim chat privat magħhom."
+    ],
+    "steps": [
+      "Iftaħ it-tab <strong>Avvanzat</strong> tal-aġent, agħżel <strong>Aċċess</strong> u sib <strong>Min jista’ juża</strong>.",
+      "Ixgħel <strong>In-nies fit-tim jistgħu jitkellmu miegħu wieħed għal wieħed</strong>."
+    ],
+    "after": [
+      "Kull persuna tikseb chat tagħha stess, u l-aġent jaħdem hemm b’dak li dik il-persuna tista’ tara. Ħadd ieħor fit-tim ma jara dak il-chat.",
+      "Il-kmand huwa għal aġent kondiviż li t-tim tiegħek għamel. M’huwiex offrut għal aġenti integrati jew sub-aġenti. Li tpoġġi l-aġent f’chat ma’ diversi nies għadu jeħtieġ sid jew amministratur tal-organizzazzjoni.",
+      "Sakemm dan huwa mitfi, is-sid tal-aġent u s-sidien u l-amministraturi tal-organizzazzjoni biss jistgħu jibdew chat bħal din. Membru fuq superviżjoni jista’ juża biss l-aġenti li l-amministraturi tiegħu jippermettu."
+    ]
+  },
+  "needsAttention": {
+    "title": "Issewwi dak li juri Jeħtieġ attenzjoni",
+    "text": [
+      "It-tab <strong>Dwar</strong> juri lista <strong>Jeħtieġ attenzjoni</strong> meta xi ħaġa tfixkel lill-aġent milli jaħdem kif suppost. Kull linja għandha link għall-post fejn tissewwiha."
+    ],
+    "terms": [
+      {
+        "term": "Il-mudell tiegħu m’għadux disponibbli, għalhekk ma jistax jibda xogħol ġdid.",
+        "meaning": "Agħfas <strong>Agħżel mudell ieħor</strong> u agħżel livell jew mudell taħt <strong>Mudell</strong>."
+      },
+      {
+        "term": "L-indirizz email tiegħu hu sospiż",
+        "meaning": "Ir-raġuni ssegwi, jekk hemm waħda. Agħfas <strong>Iftaħ l-issettjar tal-email tiegħu</strong>."
+      },
+      {
+        "term": "Trigger waqaf mill-ħidma.",
+        "meaning": "Sidien u amministraturi tal-organizzazzjoni jaraw dan, bi għadd meta hemm diversi. Agħfas <strong>Iftaħ Triggers</strong>, issewwa l-kawża, imbagħad ara <automations>triggers u awtomazzjonijiet</automations>."
+      },
+      {
+        "term": "Kompitu li bdiet hija waħedha falla.",
+        "meaning": "Agħfas <strong>Ara x’ġara ħażin</strong>. Jiftaħ l-<strong>Attività</strong>, li tgħid għaliex."
+      }
+    ],
+    "after": [
+      "Jekk l-aġent ma jkunx f’ebda kanal li tista’ tara, dan jidher taħt <strong>Fejn jaħdem</strong>. Żidu mill-kanal."
+    ]
+  },
+  "memoryService": {
+    "title": "Ikkonnetti s-servizz tal-memorja u iċċekkjah",
+    "text": [
+      "Il-memorji mitgħallma jinżammu minn servizz separat tal-memorja, li min iħaddem in-Nessie tiegħek jikkonnettja. M’hemm xejn x’tissettja fl-app, u l-paġna tal-<strong>Memorji</strong> ma tgħidx jekk is-servizz huwiex konness."
+    ],
+    "steps": [
+      "Iftaħ <strong>Apps</strong>, agħżel <strong>Verified by Nessie</strong> u agħżel <strong>Memorja</strong>.",
+      "Taħt <strong>Konnessjoni</strong>, agħfas <strong>Iċċekkja l-konnessjoni</strong>. Nessie tipprova qari wieħed u salvataġġ wieħed bħalek u ma tikteb l-ebda memorja.",
+      "Aqra r-riżultat għal <strong>Qari tal-memorji</strong> u <strong>Salvataġġ tal-memorji</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Jaħdem",
+        "meaning": "Dik il-parti hija konnessa."
+      },
+      {
+        "term": "Mhux issettjat f’dan in-Nessie",
+        "meaning": "In-nies li jiddirigħuh ma wasslux servizz tal-memorja."
+      },
+      {
+        "term": "Jeħtieġ il-kont tiegħek ta’ UnlikeOtherAI f’dan it-tim",
+        "meaning": "Idħol bil-kont tiegħek ta’ UnlikeOtherAI f’dan it-tim, imbagħad iċċekkja mill-ġdid."
+      },
+      {
+        "term": "Mhux imqabbad ma’ dan in-Nessie: is-servizz tal-memorja huwa mitfi jew għandu sigriet differenti",
+        "meaning": "Staqsi lill-persuni li jiddirigħu n-Nessie tiegħek."
+      },
+      {
+        "term": "Is-servizz tal-memorja irrifjutaha",
+        "meaning": "Staqsi lill-persuni li jiddirigħu n-Nessie tiegħek."
+      },
+      {
+        "term": "Is-servizz tal-memorja ma wieġibx; erġa’ pprova ftit wara",
+        "meaning": "Stenna ftit u iċċekkja mill-ġdid."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Aqra l-posta ta’ aġent",
+    "text": [
+      "Iftaħ l-<strong>Avvanzat</strong> → <strong>Aċċess</strong> → <strong>Email</strong> tal-aġent u agħfas <strong>Iftaħ il-kaxxa tad-dħul</strong>. Tista’ taqra l-posta hawn imma ma tistax tikitibha. L-indirizz tiegħu jinsab fuq nett."
+    ],
+    "items": [
+      "<strong>Kaxxa tad-dħul</strong>, <strong>Mibgħut</strong>, <strong>Kwarantina</strong> u <strong>Spam</strong> juru posta differenti.",
+      "Fil-<strong>Kaxxa tad-dħul</strong> u <strong>Mibgħut</strong>, uża <strong>Fittex posta</strong>, imbagħad agħfas <strong>Fittex</strong>. Agħfas riżultat biex tiftaħ il-konversazzjoni tiegħu f’dak il-messaġġ.",
+      "Jekk timmaniġġja l-aġent, kull messaġġ riċevut għandu buttuni: <strong>Immarkaha bħala spam</strong> jew <strong>Iblokka l-bagħat</strong> fil-kaxxa tad-dħul, <strong>Ħalli jidħol fil-kaxxa tad-dħul</strong>, <strong>Immarkaha bħala spam</strong> jew <strong>Iblokka l-bagħat</strong> fil-kwarantina, u <strong>Erġa’ poġġih fil-kaxxa tad-dħul</strong> jew <strong>Iblokka l-bagħat</strong> fl-ispam. Li terġa’ tpoġġi messaġġ jippermetti wkoll lill-bagħat tiegħu.",
+      "Posta fl-<strong>Spam</strong> jew fil-<strong>Kwarantina</strong> titħassar seba’ ijiem wara li tasal hemm. Messaġġ miżmum juri d-data.",
+      "Jekk il-paġna tgħid li ma tistax taqra l-email tal-aġent, agħfas <strong>Iftaħ l-Aċċess</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Għaliex ġie miżmum messaġġ",
+    "items": [
+      "<strong>Is-servizz tal-posta sab malware f’dan il-messaġġ.</strong>",
+      "<strong>Id-dominju tal-bagħat ma kkonfermax li bagħat dan.</strong>",
+      "<strong>Is-servizz tal-posta immarka dan bħala spam.</strong>",
+      "<strong>Xi ħadd immarka dan bħala spam.</strong>",
+      "<strong>Il-bagħat mhux f’dan it-tim jew fuq il-lista tal-permessi.</strong>",
+      "<strong>L-indirizz tal-bagħat ma setax jiġi vverifikat.</strong>",
+      "<strong>Il-bagħat huwa mblukkat.</strong>",
+      "<strong>Wasslu bosta messaġġi fl-aħħar siegħa.</strong>",
+      "<strong>Jev sab test li jipprova jagħti struzzjonijiet lill-aġent jew jieħu kontroll tiegħu.</strong>",
+      "<strong>Twil wisq għal Jev biex jiċċekkjah. Ħalliħ jgħaddi biss jekk tafdah.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Ħadem fuq il-kompiti ta’ aġent",
+    "text": [
+      "Kompitu huwa lista ta’ kontroll li aġent jaħdem fuqha, pass pass. Tempjat huwa lista li żżomm u tibda mill-ġdid darba wara l-oħra.",
+      "Iftaħ it-tab <strong>Kompiti</strong> tal-aġent. Jekk il-kompiti huma mitfija, it-tab juri l-kmand <strong>Ixgħel il-kompiti għal dan l-aġent</strong>. Dak il-kmand jinsab ukoll fit-tab <strong>Avvanzat</strong>. Sid jew amministratur tal-organizzazzjoni biss jista’ jixgħelu jew jitfih."
+    ],
+    "steps": [
+      "Agħfas <strong>Kompitu ġdid</strong>. Ixgħel <strong>Salva bħala tempjat</strong> biex tagħmel tempjat minflok.",
+      "Fejn tiġi offerta <strong>Viżibilità</strong>, agħżel <strong>Tiegħi biss</strong> jew <strong>Kondiviż mat-tim</strong>.",
+      "Agħtiha titlu, jew isem u deskrizzjoni għal tempjat.",
+      "Taħt <strong>Passi f’ordni</strong>, agħti lil kull pass <strong>Titlu</strong> u <strong>Istruzzjonijiet</strong>. Uża <strong>Żid pass</strong> għal aktar, u l-vireg biex tibdel l-ordni.",
+      "Agħfas <strong>Oħloq kompitu</strong> jew <strong>Oħloq tempjat</strong>. Jidher fil-lista bl-istatus u l-progress tiegħu."
+    ],
+    "after": [
+      "Kulħadd li jista’ jara l-aġent jista’ jaqra l-passi ta’ kompitu kondiviż, għalhekk żomm il-passwords u ċ-ċwievet barra."
+    ]
+  },
+  "todoRun": {
+    "title": "Immexxi kompitu u segwih",
+    "steps": [
+      "Agħfas kompitu fil-lista biex tiftaħ.",
+      "Agħżel <strong>Kanal fejn titmexxa</strong> u agħfas <strong>Mexxi issa</strong>. L-aġent irid ikun f’dak il-kanal; kompitu privat jitmexxa biss fil-konversazzjoni tiegħek magħh.",
+      "Ara l-passi. Kull wieħed huwa <strong>Pendenti</strong>, <strong>Għaddej</strong>, <strong>Lest</strong>, <strong>Falla</strong> jew <strong>Imqabbeż</strong>. Tista’ tissettja l-istatus ta’ pass int stess jekk ħloqt il-kompitu, għandek l-aġent jew int sid jew amministratur tal-organizzazzjoni.",
+      "Agħfas <strong>Iftaħ il-ħajt</strong> biex taqra l-konversazzjoni, jew <strong>Ikkanċella l-kompitu</strong> biex twaqqafu."
+    ],
+    "after": [
+      "Kompitu jkun <strong>Miftuħa</strong>, <strong>Għaddej</strong>, <strong>Lest</strong> jew <strong>Ikkanċellat</strong>. <strong>Agħmel tempjat</strong> fuq kompitu miftuħ isalva l-passi tiegħu għall-darba ta’ wara."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Uża u erġa’ uża tempjat",
+    "items": [
+      "<strong>Oħloq kompitu mit-tempjat</strong> jibda kompitu ġdid minn tempjat <strong>Attiva</strong>. Tempjat jista’ jkun ukoll <strong>Abbozz</strong> jew <strong>Arkivjat</strong>.",
+      "<strong>Editja</strong> tbiddel it-tempjat. Jiġi salvat waqt li tikteb. <strong>Arkivja</strong> jneħħih mill-użu.",
+      "<strong>Erġa’ tmexxih skont skeda</strong> jimxi kull numru ta’ sigħat. Agħżel <strong>Kanal</strong> u <strong>Kull (sigħat)</strong>, imbagħad agħfas <strong>Oħloq skeda</strong>. Sidien u amministraturi tal-organizzazzjoni biss jistgħu jagħmlu dan.",
+      "Sidien u amministraturi tal-organizzazzjoni biss jistgħu jimmaniġġjaw tempjati kondiviżi. It-tempjati privati tiegħek huma tiegħek biex tbiddilhom.",
+      "Aġent jista’ jipproponi tempjat kondiviż. Juri <strong>proposta mill-aġent</strong> u <strong>qed jistenna l-approvazzjoni</strong> sakemm amministratur iwieġeb il-karta fil-konversazzjoni. Tempjat li jipproponi għax-xogħol privat tiegħek jista’ jintuża minnufih."
+    ]
+  },
+  "phoneApps": {
+    "title": "L-aġenti fl-apps tat-telefon",
+    "text": [
+      "L-apps tal-iPhone, tal-iPad u tal-Android għandhom skrins tagħhom għall-aġenti. Iftaħ <strong>Amministrazzjoni</strong>, fil-bar ta’ isfel jew taħt <strong>Aktar</strong>, imbagħad <strong>Aġenti</strong>."
+    ],
+    "items": [
+      "Uża l-kaxxi <strong>Tiegħi</strong>, <strong>Kondiviż</strong> u <strong>Integrat</strong>, u <strong>Aġent ġdid</strong> biex iżżid wieħed. <strong>Agent Store</strong> huwa tab ħdejn l-<strong>Aġenti</strong>.",
+      "Il-paġna ta’ aġent għandha l-istess tabs bħal fuq il-web. <strong>Dokumenti</strong>, <strong>Memorji</strong>, <strong>Aċċess</strong> u <strong>Attività</strong> huma ringieli taħt <strong>Avvanzat</strong>.",
+      "L-għajnuna biex tibdel aġent hija ringiela <strong>Design Assistant</strong> taħt ismu, mhux buttuna fil-bar tat-titlu.",
+      "<strong>Ippubblika fl-Agent Store</strong>, il-kaxxa tad-dħul tal-email u <strong>Iftaħ konversazzjoni</strong> jinsabu wkoll hemm."
     ]
   }
 }

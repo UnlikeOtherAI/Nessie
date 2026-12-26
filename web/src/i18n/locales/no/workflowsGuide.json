@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Hva arbeidsflyter er til for",
+    "text": [
+      "En arbeidsflyt er en fast rekke steg som Nessie kjører i den rekkefølgen du tegner dem: hent en side, sjekk om den er endret, be en agent se på den, legg ut en melding. Bruk en når det samme arbeidet må skje på samme måte hver gang.",
+      "For at en agent skal gjøre en jobb etter en timer eller etter en hendelse, er en <automations>utløser</automations> nok."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du dem",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Arbeidsflyter</strong> lister arbeidsflytene. <strong>Ny arbeidsflyt</strong> åpner designeren.",
+      "Åpne en arbeidsflyt i listen for å se stegene og installasjonene, og åpne deretter en installasjon for å se utløserne og kjøringene.",
+      "<strong>Hva mislyktes?</strong> øverst i listen viser mislykkede kjøringer fra alle installasjoner du kan se.",
+      "For programvarelevering finnes en annen designer under <strong>Dev</strong> → <strong>Arbeid</strong> → <strong>Arbeidsflyter</strong>, med <strong>Publiser</strong> og sakavhengigheter. Se <factory>Programvarefabrikk</factory>. Denne siden dekker arbeidsflytene i Automatisering.",
+      "Telefon- og nettbrettappene har den samme fanen Arbeidsflyter, med <strong>Ny arbeidsflyt</strong>, <strong>Importer</strong> og designeren."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "En eier eller administrator i organisasjonen oppretter, endrer, installerer og sletter arbeidsflyter og legger til utløsere for dem. Andre medlemmer kan åpne mislykkede kjøringer de har tilgang til.",
+      "Et agentsteg trenger en agent og en kanal for at den skal arbeide i. Se <agents>Agenter</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Tegn en arbeidsflyt",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Arbeidsflyter</strong> og velg <strong>Ny arbeidsflyt</strong>.",
+      "Gi den et navn i feltet øverst.",
+      "Legg til det første steget fra flisene til venstre på lerretet, eller høyreklikk på lerretet. På en berøringsskjerm trykker du og holder inne. En arbeidsflyt starter vanligvis med et utløsersteg.",
+      "Legg til neste steg med <strong>+</strong> på utgangen til forrige steg. Det nye steget plasseres etter det og kobles til.",
+      "Velg et steg for å åpne <strong>Trinninnstillinger</strong>. Gi det et <strong>Navn</strong> og fyll inn feltene for typen.",
+      "Velg <strong>Opprett arbeidsflyt</strong>. Fra da av lagres arbeidsflyten av seg selv etter hvert som du endrer den."
+    ],
+    "items": [
+      "<strong>Forbindelser:</strong> dra fra et steg sin utgang til neste steg. Hvert steg må være en del av én kjede. Et steg har én forbindelse ut, bortsett fra en klassifiserer, som har én for hvert utfall. Grener kan ikke forenes igjen, og kjeden kan ikke gå i løkke.",
+      "<strong>Bevege seg rundt:</strong> <strong>Velg (V)</strong> drar steg, og <strong>Flytt rundt (H)</strong> drar lerretet. <strong>Vis alle trinn</strong> tilpasser hele arbeidsflyten til skjermen.",
+      "<strong>Fjerne et steg:</strong> velg det og velg <strong>Fjern trinn</strong>, eller trykk Delete. Nessie spør først, fordi det ikke finnes angre.",
+      "<strong>I telefonappene:</strong> dra et steg for å flytte det. For å koble to steg, trykk på utgangen til det første og velg det neste fra listen."
+    ],
+    "after": [
+      "Hvis noen andre lagrer den samme arbeidsflyten mens du redigerer, sier overskriften <strong>Noen andre lagret denne arbeidsflyten — lerretet ditt beholdes</strong>. Velg <strong>Behold mitt</strong> for å lagre ditt, eller <strong>Ta deres</strong> for å laste inn deres.",
+      "Du kan også be din personlige assistent utkaste en arbeidsflyt og deretter åpne den her."
+    ]
+  },
+  "kinds": {
+    "title": "Typene steg",
+    "terms": [
+      {
+        "term": "Utløser",
+        "meaning": "Markerer hvor arbeidsflyten starter: hendelse, intervall, manuell, planlagt eller webhook. Den starter ikke noe av seg selv. Legg til den faktiske planen, webhooken eller hendelsen under <triggers>installasjonen</triggers>."
+      },
+      {
+        "term": "Agentsteg",
+        "meaning": "En agent gjør et stykke arbeid. Velg agenten og <strong>Kanal</strong>, skriv <strong>Instruks</strong> og, hvis du vil, et <strong>Emne (valgfritt)</strong>, et kort navn på jobben. Emnet starter ikke en ny tråd: agenten svarer i kanalen."
+      },
+      {
+        "term": "Web Search og Web Fetch",
+        "meaning": "Søk på nettet med en <strong>Søkespørring</strong>, eller les én side på en <strong>URL</strong>. Ingen agent er involvert."
+      },
+      {
+        "term": "State Get, State Put og Change Detect",
+        "meaning": "Behold en verdi mellom kjøringer under en <strong>State-nøkkel</strong>. State Get leser den, State Put lagrer den, og Change Detect sammenligner en <strong>Verdi å sammenligne</strong> med det som ble lagret sist gang."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Legger ut en fast melding uten å kjøre en agent. Den har ingen egne felt ennå: legg til <code>body</code> og <code>channelId</code> under <strong>Avansert JSON</strong>. Kanalens ID er den siste delen av adressen."
+      },
+      {
+        "term": "Transform",
+        "meaning": "Former om utdataen fra et tidligere steg med et JMESPath-uttrykk. Kjør en test først, så viser panelet hver tidligere utdata, slik at du kan velge felt fra den."
+      },
+      {
+        "term": "Klassifiserer",
+        "meaning": "Stiller en modell ett spørsmål og sender kjøringen nedover en sti etter svaret. Se <classify>Still et spørsmål og forgren</classify>."
+      }
+    ],
+    "after": [
+      "For å sende et resultat fra ett steg til neste, bruk <strong>Bruk utdata fra tidligere steg</strong>, eller lim inn et symbol som <code>steps.STEP.output.result</code> med doble klammeparenteser i et felt. Nessie fyller det inn når kjøringen utføres.",
+      "Importerte arbeidsflyter kan også inneholde et steg <strong>Start miljø</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Still et spørsmål og forgren",
+    "steps": [
+      "Legg til et steg <strong>Klassifiserer</strong> og velg svartypen: <strong>Velg ett alternativ</strong>, <strong>Ja eller nei</strong> eller <strong>Poengsum</strong>.",
+      "Skriv <strong>Spørsmål</strong>. La <strong>Hva det leser (valgfritt)</strong> stå tomt for å gi det kjøringens inndata og utdataen fra alle tidligere steg.",
+      "For <strong>Velg ett alternativ</strong> gir du to til 16 utfall og sier når hvert skal velges. Sett <strong>Minimum sikkerhet (%)</strong> for å sende tvilsomme svar til <strong>Usikker</strong>. Ved 0 velges alltid det beste gjettet.",
+      "For <strong>Ja eller nei</strong> setter du <strong>Ja fra (%)</strong> og, hvis det hjelper, beskriver du hva som regnes som ja og som nei.",
+      "For <strong>Poengsum</strong> beskriver du <strong>Skala</strong> med to til ti nivåer, lavest først, og deler deretter 0 til 100 i opptil åtte <strong>Områder</strong>.",
+      "For hvert utfall velger du <strong>Fortsett på egen sti</strong> eller <strong>Stopp her</strong>. Minst ett må fortsette.",
+      "Legg til steg etter hvert utfall med sin egen <strong>+</strong>."
+    ],
+    "after": [
+      "Bare stegene på den valgte stien kjøres. De andre merkes <strong>Hoppet over</strong>, og kjøringen fortsetter."
+    ]
+  },
+  "test": {
+    "title": "Test en arbeidsflyt",
+    "steps": [
+      "I designeren velger du <strong>Testkjøring</strong>. Nessie lagrer arbeidsflyten, installerer den hvis den ikke er installert ennå, og starter en kjøring.",
+      "Følg stegene på lerretet. Velg et steg for å se <strong>Siste testkjøring</strong>, med resultatet, feilen og utdataen."
+    ],
+    "after": [
+      "En testkjøring er en ekte kjøring. Meldinger sendes, agenter arbeider og lagrede verdier endres. Pek den mot en testkanal hvis det betyr noe."
+    ]
+  },
+  "install": {
+    "title": "Installer og kjør den",
+    "text": [
+      "En lagret arbeidsflyt gjør ingenting av seg selv. En installasjon er kopien som kan kjøres, og som utløsere er koblet til."
+    ],
+    "steps": [
+      "Åpne arbeidsflyten i listen. Den viser <strong>Utkast</strong> til den har en installasjon.",
+      "Velg <strong>Installer</strong>.",
+      "På installasjonen velger du <strong>Start kjøring</strong>.",
+      "Åpne en kjøring under <strong>Kjøringer</strong> for å se <strong>Kjøringsinndata</strong>, <strong>Kjøringsresultat</strong> og hva hvert steg gjorde."
+    ],
+    "after": [
+      "En installasjon kan være <strong>Aktiv</strong>, <strong>Pauset</strong> eller <strong>Deaktivert</strong>. Med mindre den er aktiv, starter ikke kjøringene og utløserne den."
+    ]
+  },
+  "triggers": {
+    "title": "Start den automatisk",
+    "steps": [
+      "Åpne installasjonen og under <strong>Utløsere</strong> velger du <strong>Legg til utløser</strong>.",
+      "Velg en tidsplan, et intervall, en webhook, en hendelse eller en manuell utløser, og fyll den inn.",
+      "Velg <strong>Opprett utløser</strong>. Den vises nå på installasjonen; åpne den for å se historikken."
+    ],
+    "after": [
+      "Innstillingene for hver type finnes under <automations>Utløsere og automatiseringer</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Rett en mislykket eller blokkert kjøring",
+    "steps": [
+      "Velg <strong>Hva mislyktes?</strong> i arbeidsflytlisten, eller åpne kjøringen fra installasjonen.",
+      "Les feilen på kjøringen og på steget som mislyktes. <strong>Inndata</strong> og <strong>Utdata</strong> viser hva steget mottok og returnerte.",
+      "Rett årsaken, og velg deretter <strong>Prøv igjen</strong>. Nessie starter en ny kjøring og viser hvilken kjøring den er et nytt forsøk på."
+    ],
+    "items": [
+      "<strong>Avbryt</strong> stopper en ventende eller kjørende kjøring. Steg som ikke har startet, starter ikke.",
+      "<strong>Blokker</strong> holder et steg som fortsatt venter. Kjøringen venter når den kommer til det.",
+      "<strong>Fjern blokkering</strong> lar et blokkert steg kjøre.",
+      "<strong>Hopp over</strong> hopper over et ventende eller blokkert steg."
+    ],
+    "after": [
+      "Disse kontrollene er for eiere og administratorer i organisasjonen. En kjøring som mislykkes med <strong>Denne arbeidsflyten kjører som en tjeneste. En person må starte arbeidsflyten for å kjøre dette agentsteget.</strong> ble startet automatisk: velg <strong>Start kjøring</strong> for å kjøre den med dine egne tillatelser."
+    ]
+  },
+  "transfer": {
+    "title": "Eksporter, importer og slett",
+    "steps": [
+      "For å ta en kopi eller flytte en arbeidsflyt, åpne den og velg <strong>Eksporter</strong>. Du får en <code>.workflow.json</code>-fil.",
+      "For å hente inn en, velg <strong>Importer</strong> ved siden av søkefeltet i arbeidsflytlisten og velg filen. Den kommer som et utkast.",
+      "For å fjerne et utkast, åpne det og velg <strong>Slett</strong>. En arbeidsflyt som er installert, kan ikke slettes."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "Lagret, uten installasjon ennå."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Installert og klar til å kjøre. Listen kan også vise hvor mange av installasjonene som er aktive."
+      },
+      {
+        "term": "Kjørestatus",
+        "meaning": "<strong>Venter</strong>, <strong>Kjører</strong>, <strong>Fullført</strong>, <strong>Mislyktes</strong> eller <strong>Avbrutt</strong>."
+      },
+      {
+        "term": "Stegstatus",
+        "meaning": "Det samme, uten Avbrutt, pluss <strong>Blokkert</strong>, som venter på noen, og <strong>Hoppet over</strong>, som ikke kjørte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Arbeidsflyter hører til teamet du har valgt.",
+      "Agentsteg i en kjøring som en person startet, bruker den personens tillatelser.",
+      "For arbeid på en liste med mange poster, én om gangen, bruk <taskSets>batchjobber</taskSets>."
+    ]
+  }
+}

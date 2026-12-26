@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "X’inhi l-pagi għal",
+    "text": [
+      "Il-pagi tinżamm lil min thallas u b’liema kundizzjonijiet, tfassal kull run tal-paga, tgħaddiha biex tiġi kkontrollata u approvata, u toħroġ il-karti tal-paga. Inti thallas mill-bank tiegħek u tippreżenta d-dikjarazzjonijiet tiegħek int jew permezz tal-fornitur tal-pagi tiegħek; Nessie ma tagħmel xejn minn dan."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "Fit-tim tiegħek, iftaħ <strong>Finanzi</strong>. Agħżel <strong>Pagi</strong> għall-runs tal-paga, <strong>Impjegati fuq il-lista tal-pagi</strong> għall-persuni u l-kuntratti, u <strong>Ħin u assenzi</strong> għas-sigħat u l-leave.",
+      "Il-karti tal-paga, id-dettalji u s-sigħat tiegħek stess jinsabu f’<strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong>.",
+      "L-impjegaturi, id-dipartimenti, ir-regoli tal-approvazzjoni u r-rwoli tal-pagi jinsabu f’<strong>Impostazzjonijiet tal-finanzi</strong>, li tiftaħ mill-menu tal-Finanzi jew taħt <strong>Amministrazzjoni</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Aċċetta t-termini tal-Finanzi u iċċekkja li l-Finanzi huma miftuħa għalik: ara <finance>Finanzi: ibda hawn</finance>. Persuna li tara l-Finanzi fil-menu xorta ma għandhiex aċċess għas-salarji sakemm ma jkollhiex rwol tal-pagi."
+    ]
+  },
+  "setup": {
+    "title": "Waqqaf l-impjegaturi u d-dipartimenti",
+    "text": [
+      "Teħtieġ ir-rwol <strong>Konfigurazzjoni tal-pagi</strong>. Kull impjegatur hu negozju wieħed li iħallas lin-nies."
+    ],
+    "steps": [
+      "Iftaħ <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Waqqaf l-impjegaturi u d-dipartimenti</strong> u agħżel <strong>Żid impjegatur</strong>.",
+      "Agħżel il-<strong>Pajjiż</strong> (wieħed mis-27 pajjiż tal-UE jew ir-Renju Unit), imbagħad <strong>Kompli</strong>. Il-pajjiż ta’ impjegatur ma jistax jinbidel aktar tard; żid impjegatur ieħor minflok.",
+      "Daħħal l-<strong>Isem legali</strong>, ir-<strong>Reġistrazzjoni tal-pagi</strong> u l-<strong>Fornitur tal-pagi</strong>, imbagħad agħżel <strong>Kompli</strong>.",
+      "Issettja l-<strong>Ċiklu tal-pagi</strong> (kull xahar jew kull ġimgħa), il-jum tal-paga, x’jiġri <strong>Meta l-jum tal-paga jaqa’ fi tmiem il-ġimgħa</strong> u d-data fl-<strong>Applika minn</strong>, imbagħad agħżel <strong>Save</strong>.",
+      "Erġa’ iftaħ l-impjegatur biex iż-żid dipartimenti: daħħal <strong>Isem</strong> u <strong>Kodiċi tal-ispiża</strong> u agħżel <strong>Żid dipartiment</strong>. Meta titneħħa dipartiment li fih nies, jistaqsik fejn għandhom jgħaddu."
+    ],
+    "after": [
+      "Taħt <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Pagi</strong>, ixgħel jew itfi <strong>It-tieni persuna trid tapprova</strong>, issettja <strong>Differenti minn dan l-aħħar (%)</strong>, u u ħażen <strong>Oġġetti regolari</strong> (dħul, tnaqqis jew spejjeż tal-impjegatur li żżid fil-runs tal-paga b’isimhom). Kull run tal-paga iżomm ir-regola tal-approvazzjoni li bdiet biha."
+    ]
+  },
+  "roles": {
+    "title": "Rwoli",
+    "text": [
+      "Ir-rwoli tal-pagi huma separati mir-rwoli tal-kassa. Biex tagħti wieħed, iftaħ <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Aċċess</strong>, sib <strong>Rwoli tal-pagi</strong>, agħżel <strong>Membru tat-tim</strong>, agħmel tick fir-rwoli u agħżel <strong>Ħażen ir-rwol</strong>. Għal approvatur, agħżel ukoll id-dipartimenti li jkopri, jew <strong>Id-dipartimenti kollha, inklużi n-nies mingħajr dipartiment</strong>. Biex tneħħi rwol, neħħi t-tick u ħażen.",
+      "Amministratur tat-tim li ngħata delegazzjoni tal-pagi, jew amministratur tal-pjattaforma, jista’ jassenja r-rwoli. Li tagħti rwol tal-pagi jista’ jħalli lil dik il-persuna tara kemm jithallas kull ħadd."
+    ],
+    "terms": [
+      {
+        "term": "Maniġer tal-pagi",
+        "meaning": "Iħejji l-pagi: in-nies, il-kuntratti u r-runs tal-paga."
+      },
+      {
+        "term": "Approvatur tal-pagi",
+        "meaning": "Jirrevedi u japprova r-runs tal-paga għad-dipartimenti assenjati lilu."
+      },
+      {
+        "term": "Konfigurazzjoni tal-pagi",
+        "meaning": "Iwaqqaf l-impjegaturi, id-dipartimenti, ir-regoli tal-approvazzjoni u l-oġġetti regolari."
+      },
+      {
+        "term": "Kontabilist (qari biss)",
+        "meaning": "Jaqra r-rekords tal-pagi mingħajr ma jbiddilhom."
+      }
+    ],
+    "after": [
+      "Persuna waħda tista’ jkollha diversi rwoli. Biex tniżżel dokumenti tax-xogħol teħtieġ il-permess tal-esportazzjoni tagħha stess."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Jekk int l-unika amministratur",
+    "text": [
+      "Jekk int l-unika sid jew amministratur tat-tim, tista’ tagħti lilek innifsek rwoli tal-pagi."
+    ],
+    "steps": [
+      "Iftaħ <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Aċċess</strong> u, taħt <strong>Rwoli tal-pagi</strong>, agħżel <strong>Int</strong> bħala membru tat-tim.",
+      "Agħmel tick fuq <strong>Maniġer tal-pagi</strong> biex tħejji runs tal-paga u fuq <strong>Konfigurazzjoni tal-pagi</strong> biex tikkonfigura l-impjegaturi. Biex tapprova r-runs tiegħek stess, agħmel tick ukoll fuq <strong>Approvatur tal-pagi</strong>.",
+      "Agħżel <strong>Ħażen ir-rwol</strong>.",
+      "Qabel ma tibda l-ewwel run tal-paga, iftaħ <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Pagi</strong> u ittfi <strong>It-tieni persuna trid tapprova</strong>."
+    ],
+    "after": [
+      "Meta din is-settings tkun mixgħula, il-persuna li ħejjiet run ma tistax tapprovaha. Il-bidla tas-settings ma tbiddilx runs li diġà jeżistu."
+    ]
+  },
+  "people": {
+    "title": "Żid lin-nies li thallas",
+    "steps": [
+      "F’<strong>Finanzi</strong>, iftaħ <strong>Impjegati fuq il-lista tal-pagi</strong> u agħżel <strong>Żid persuna</strong>.",
+      "Agħżel l-impjegatur, daħħal in-<strong>Numru tal-paga</strong> u l-<strong>Isem fuq il-karti tal-paga</strong>, u jekk tixtieq uża <strong>Orbot membru tat-tim (fakultattiv)</strong> sabiex ikun jista’ jidħol u jara r-rekords tiegħu stess. Agħżel <strong>Żid persuna</strong>.",
+      "Fuq il-paġna tal-persuna, agħżel <strong>Ibdel il-paga jew il-kuntratt</strong>. Daħħal id-data li fiha t-termini jibdew jaħdmu, it-titlu tax-xogħol, il-pajjiż, il-munita, <strong>Frekwenza tal-paga</strong>, <strong>Paga bażi għal kull perjodu tal-paga</strong> u raġuni, imbagħad agħżel <strong>Ħażen it-termini tal-kuntratt</strong>."
+    ],
+    "after": [
+      "Biex tikkoreġi l-isem fuq il-karta tal-paga aktar tard, agħżel <strong>Editja l-isem fuq il-karta tal-paga</strong> u agħti raġuni. Il-karti tal-paga li diġà ħarġu jżommu l-isem li bih ħarġu.",
+      "Membru orbot jista’ jara l-karti tal-paga li ġew iffinalizzati waqt li jkun orbot. <strong>Ibdel il-membru tat-tim</strong> tbiddel il-link, u t-tneħħija tiegħu ttemm l-aċċess tiegħu."
+    ]
+  },
+  "payRuns": {
+    "title": "Ipproċessa l-pagi",
+    "steps": [
+      "F’<strong>Pagi</strong>, agħżel <strong>Ibda run tal-paga</strong> u agħżel l-impjegatur. Iċċekkja d-dati ta’ kull ġimgħa jew kull xahar li jiġu proposti, aġġusta l-perjodu u l-<strong>Jum tal-paga</strong> jekk hemm bżonn, u agħżel il-munita. Għall-pagi tar-Renju Unit, iċċekkja wkoll <strong>Data tal-paga għat-taxxa tal-UK</strong>, li tintuża għall-PAYE.",
+      "Iftaħ kull persuna u irreġistra l-paga tagħha. Agħżel <strong>Daħħal l-ammonti manwalment</strong> u għid minn fejn ġew il-figuri, uża <strong>Ikkalkula l-paga</strong> fejn Nessie tista’ tikkalkula, jew ġib ammonti minn fajl. Biex tuża oġġett regolari, agħżel <strong>Żid entrata regolari tal-paga</strong> u daħħal l-ammont tagħha.",
+      "Iftaħ <strong>X’inbidel</strong> biex tqabbel il-paga mħallsa mal-aħħar run iffinalizzat għall-istess impjegatur u munita, u <strong>Totali</strong> għas-subtotali tad-dipartimenti. Tara biss in-nies u t-totali li għandek aċċess għalihom.",
+      "Qabel l-approvazzjoni, iddaħħal lil kulħadd li jistħoqqlu jew iħallu barra bir-raġuni: <strong>Mhux dovut paga għal dan il-perjodu</strong> jew <strong>Se tithallas aktar tard</strong>, flimkien ma’ nota.",
+      "Agħżel <strong>Approva r-run tal-paga</strong> u ikkonferma li ċċekkjajt l-ammonti.",
+      "Agħżel <strong>Temm u ħareġ il-karti tal-paga</strong>. Dan jiffissa l-figuri u joħroġ il-karti tal-paga."
+    ],
+    "after": [
+      "It-tab <strong>Jeħtieġ attenzjoni</strong> fuq il-paġna tal-Pagi jelenka r-runs li jistennew l-approvazzjoni tiegħek, ir-runs approvati lesti biex jiġu ffinalizzati, u n-nies li jeħtieġu dettalji.",
+      "Għall-paga mdewma, iftaħ is-segwitu għall-perjodu oriġinali minn <strong>Jeħtieġ attenzjoni</strong>. Jekk karta tal-paga diġà tkopri dati li jaqbdu flimkien, irrevedi dik il-karta, imbagħad agħżel <strong>Daħħal il-paga li fadal</strong> jew <strong>Ikkonferma li l-karti tal-paga jkopru l-paga kollha</strong> u irreġistra r-raġuni."
+    ]
+  },
+  "time": {
+    "title": "Irreġistra s-sigħat tax-xogħol u l-assenzi",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Ħin u assenzi</strong> u agħżel il-<strong>Perjodu tal-paga</strong> u persuna.",
+      "Daħħal is-sigħat normali, kwalunkwe sigħat addizzjonali jew assenza għal kull jum u agħżel <strong>Ħażen il-jum</strong>. Issettja r-rati tas-siegħa b’<strong>Rati tas-siegħa u l-ħin</strong> fuq il-kuntratt tal-persuna.",
+      "Iċċekkja d-dħul u agħżel <strong>Approva s-sigħat għall-paga</strong>."
+    ],
+    "after": [
+      "Biex tirreġistra l-ħin tiegħek stess, iftaħ <strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong> › <strong>Ħin u assenzi</strong> u agħżel <strong>Ikkonferma s-sigħat tiegħi</strong> meta jkunu kompluti. It-tab jidher meta jkun hemm perjodu tal-paga għalik.",
+      "Perjodu tal-paga li run tal-paga użat huwa mmillat.",
+      "Biex tgħabbi sigħat minn fajl, agħżel <strong>Ġib sigħat</strong>, imbagħad segwi <import>il-passi tal-importazzjoni hawn taħt</import>. Aqbel in-numru tal-paga, id-data u s-sigħat, u semmi kull kolonna ta’ sigħat addizzjonali skont ir-rata miftehma."
+    ]
+  },
+  "import": {
+    "title": "Importa nies, sigħat jew ammonti tal-paga",
+    "text": [
+      "Ippejst ċelloli jew agħżel fajl CSV, TSV jew XLSX b’fajl wieħed bi UTF-8 b’intestaturi tal-kolonni. Fajl jista’ jkollu sa 200 ringiela, 32 kolonna u 256 KiB. Qabel xejn ħalli l-formuli bħala valuri."
+    ],
+    "steps": [
+      "Għan-nies u l-kuntratti, iftaħ <strong>Impjegati fuq il-lista tal-pagi</strong> u agħżel <strong>Importa nies</strong>. Għall-figuri mill-fornitur tal-pagi tiegħek, iftaħ run tal-paga fl-abbozz u agħżel <strong>Ġib ammonti</strong>.",
+      "Agħżel il-fajl jew ippejst iċ-ċelloli, imbagħad agħżel <strong>Qabbel il-kolonni</strong> u issettja x’jiżen kull kolonna.",
+      "Agħżel <strong>Iċċekkja</strong>, ikkoreġi jew aqbeż ir-ringieli li Nessie timmarka, u agħżel <strong>Importa</strong>. Għal ringiela li toħloq persuna ġdida, tista’ torbot membru tat-tim attwali."
+    ],
+    "after": [
+      "<strong>Importazzjonijiet preċedenti</strong> iżomm il-fajls oriġinali. Tista’ tannulla importazzjoni ta’ nies sakemm ma jkun qed jintuża xejn mir-rekords tagħha. L-istorja ta’ run telenka l-importazzjonijiet tal-ammonti u tas-sigħat tiegħu; agħżel <strong>Annulla din l-importazzjoni</strong> sakemm id-dħul importat ma jkunx inbidel u r-run għadu abbozz."
+    ]
+  },
+  "corrections": {
+    "title": "Ikkoreġi żball",
+    "text": [
+      "Agħżel skont x’kien ħażin: it-termini tal-kuntratt, jew il-figuri f’run iffinalizzat."
+    ],
+    "steps": [
+      "Għal termini ħżiena, iftaħ il-persuna taħt <strong>Impjegati fuq il-lista tal-pagi</strong> u agħżel <strong>Ikkoreġi żball</strong>. Agħżel il-verżjoni, daħħal id-dettalji korretti u agħti raġuni. Nessie telenka r-runs tal-paga iffissati li użaw it-termini l-qodma; għal run iffinalizzat, agħżel <strong>Ipprepara korrezzjoni</strong>.",
+      "Għal figuri ħżiena, iftaħ ir-run iffinalizzat, agħżel <strong>Ikkoreġi dan ir-run</strong>, agħti raġuni u agħżel <strong>Oħloq il-korrezzjoni</strong>.",
+      "Fl-abbozz tal-korrezzjoni, daħħal id-differenza biss, b’ammont negattiv biex tnaqqas linja, imbagħad approvaha u iffinalizzaha bħal kull run ieħor."
+    ],
+    "after": [
+      "Il-karti tal-paga oriġinali jibqgħu kif ħarġu. Agħżel <strong>Inbidel minn data</strong> minflok <strong>Ikkoreġi żball</strong> meta t-termini nbidlu u ma kinux ħżiena."
+    ]
+  },
+  "payments": {
+    "title": "Irreġistra lil min thallas",
+    "text": [
+      "Ħallas l-ewwel mill-bank tiegħek. Nessie ma tibgħat l-ebda flus."
+    ],
+    "steps": [
+      "Iftaħ ir-run iffinalizzat u t-tab <strong>Ħlasijiet</strong>. <strong>Niżżel il-lista tal-ħlasijiet</strong> jekk tixtieqha għall-bank tiegħek.",
+      "Agħżel <strong>Immarka bħala mħallas</strong> u neħħi t-tick minn kull min għadek ma ħallast.",
+      "Daħħal id-data, tikketta għall-kont li użajt u referenza tal-ħlas jekk għandek waħda, imbagħad agħżel <strong>Ħażen ir-rekord tal-ħlas</strong>. Tqiegħdx numri sħaħ tal-kont f’dawn il-kaxxi."
+    ],
+    "after": [
+      "Biex tneħħi rekord, agħżel <strong>Neħħi “immarkat bħala mħallas”</strong> u agħti raġuni. L-oriġinali jibqa’ f’<strong>Storja tal-ħlasijiet</strong>. Id-data tal-ħlas tuża ż-żona taż-żmien tar-rapportar tal-kotba tal-Finanzi, li hi UTC sakemm tiġi issettjata. It-taxxa u l-assikurazzjoni dovuti lill-awtoritajiet ma jiġux irreġistrati hawn."
+    ]
+  },
+  "payslips": {
+    "title": "Ara r-rendikonti tal-paga tiegħek",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong> › <strong>Karti tal-paga</strong>.",
+      "Taħt <strong>Ikkonferma li int int</strong>, agħżel <strong>Ibgħat kodiċi</strong> u daħħal il-kodiċi ta’ sitt numri mis-servizz tal-idħul tiegħek, flimkien mal-kodiċi tal-awtentikatur tiegħek jekk jintalab.",
+      "Iftaħ perjodu tal-paga biex tara l-karta tal-paga, jew agħżel <strong>Niżżel il-karta tal-paga</strong>."
+    ],
+    "after": [
+      "It-tab jidher meta jkollok karti tal-paga maħruġa marbuta mal-idħul tiegħek. Il-persunal tal-pagi jista’ jiftaħ il-karti tal-paga ta’ nies oħra minn run iffinalizzat; tiegħu stess jiftħuhom hawn."
+    ]
+  },
+  "myDetails": {
+    "title": "Iċċekkja d-dettalji tal-paga tiegħek",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong> › <strong>Id-dettalji tiegħi</strong> u ikkonferma l-identità tiegħek.",
+      "Biex tirrapporta bidla, agħżel <strong>Għid lill-pagi li xi ħaġa nbidlet</strong>, agħżel <strong>Isem fuq il-karti tal-paga</strong>, <strong>Taxxa jew assikurazzjoni</strong> jew <strong>Xi ħaġa oħra</strong>, għid x’għandha tkun u żid data jekk taf biha, imbagħad agħżel <strong>Ibgħat lill-pagi</strong>.",
+      "Segwi r-riżultat taħt <strong>Talbiet għall-bidla</strong>. Tista’ <strong>Tirtira</strong> talba waqt li tkun qed tistenna."
+    ],
+    "after": [
+      "It-tim tal-pagi tiegħek biss jista’ jaqra t-talba. Għal bidliet tal-bank jew tal-indirizz, ikkuntattja l-pagi permezz tal-kanal sigur tas-soltu tiegħek. Il-persunal tal-pagi jirrevedi t-talbiet taħt <strong>Impjegati fuq il-lista tal-pagi</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "X’jikkalkula Nessie għal kull pajjiż",
+    "text": [
+      "Dejjem tista’ tidħol il-figuri tal-fornitur tal-pagi tiegħek. Nessie għandha wkoll regoli tal-kalkolu għall-27 pajjiż tal-UE kollha u r-Renju Unit, iżda kull wieħed jkopri każ dejjaq u komuni wieħed għall-2026 (is-sena tat-taxxa 2026–27 fir-Renju Unit). Li pajjiż ikun elenkat ma jfissirx li l-impjegat tiegħek jaqbel mar-regola.",
+      "Kalkolu jeħtieġ xahar kalendarju sħiħ, jew ġimgħa sħiħa għall-Irlanda u r-Renju Unit, u paga bażi li hi l-paga kollha bil-flus gross għal dik il-ħlas. Diversi pajjiżi jeħtieġu wkoll li l-jum tal-paga jaqa’ fix-xahar maħdum. Ir-regoli tar-Renju Unit jieħdu l-paga ordinarja mingħajr ma tinbidel (ġimgħatija jew xahrija) għal nies li mhumiex diretturi, u joqogħdu barra l-pensjonijiet, is-self u l-ħlasijiet irregolari. Dawk tal-Ġermanja jkopru Bavarja, il-klassi tat-taxxa I u assiguratur tas-saħħa wieħed."
+    ],
+    "steps": [
+      "Fuq il-paġna tal-persuna, iftaħ <strong>Dettalji tat-taxxa u l-assikurazzjoni</strong>, wieġeb il-mistoqsijiet għall-pajjiż tagħhom, għid minn fejn ġej l-informazzjoni u agħżel <strong>Issejvja d-dettalji</strong>.",
+      "F’run fl-abbozz, iftaħ il-persuna u agħżel <strong>Ara minn qabel il-kalkolu</strong> taħt <strong>Ikkalkula l-paga</strong>.",
+      "Iċċekkja l-figuri u agħżel <strong>Uża dawn l-ammonti</strong>. Jekk Nessie ma tistax tikkalkula, tgħid għaliex jew telenka dak li hu nieqes; daħħal il-figuri tal-fornitur manwalment."
+    ],
+    "after": [
+      "Iċċekkja l-figuri kkalkulati qabel ma tapprovahom. Xi regoli japplikaw biss għal parti mill-2026. Il-kalkolu ma jingħatax f’run ta’ korrezzjoni. Nessie ma tibgħat l-ebda dikjarazzjoni u ma tħallas l-ebda awtorità tat-taxxa."
+    ]
+  },
+  "papers": {
+    "title": "Agħti lill-kontabilist tiegħek id-dokumenti tax-xogħol",
+    "text": [
+      "Maniġer tal-pagi jew kontabilist b’aċċess sħiħ għall-esportazzjoni tal-pagi jista’ juża <strong>Niżżel għall-kontabilist</strong> jew <strong>Niżżel iz-ZIP tar-run</strong> fuq run iffinalizzat. Jekk in-nizzil jinkludi l-pagi tiegħek stess, tikkonferma l-identità tiegħek qabel. Għal xahar sħiħ, uża <strong>Niżżel id-dokumenti tax-xogħol tal-pagi</strong> fuq il-paġna tal-fi tmiem ix-xahar: ara <ledger>Ktieb ġenerali, rapporti u fi tmiem ix-xahar</ledger>."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Abbozz",
+        "meaning": "Ir-run qed jiġi ppreparat u l-figuri tiegħu jistgħu jinbidlu."
+      },
+      {
+        "term": "Approvat",
+        "meaning": "Approvatur iffirma r-run; qed jistenna li jiġi ffinalizzat."
+      },
+      {
+        "term": "Lest",
+        "meaning": "Il-karti tal-paga ħarġu u l-figuri huma iffissati."
+      },
+      {
+        "term": "Jeħtieġ dettalji",
+        "meaning": "Il-persuna għandha termini jew ammonti nieqsa."
+      },
+      {
+        "term": "Daħħalhom manwalment",
+        "meaning": "Persuna kitbet il-figuri."
+      },
+      {
+        "term": "Ikkalkulat minn Nessie",
+        "meaning": "Nessie kalkolat il-figuri mir-regoli tal-pajjiż."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Il-pagi jappartjenu lit-tim magħżul. Kull tim għandu l-impjegaturi, in-nies u r-runs tiegħu stess.",
+      "Nessie ma tmexxix flus, ma tibgħatx dikjarazzjonijiet u ma tressaq l-ebda dokument ma’ awtorità.",
+      "Iż-żamma tar-rekords tal-pagi għal dak iż-żmien kollu li trid il-liġi hi r-responsabbiltà tiegħek; staqsi lill-kontabilist tiegħek kemm hu dan iż-żmien."
+    ]
+  }
+}

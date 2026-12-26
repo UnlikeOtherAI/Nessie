@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Der Abgleich zeigt, dass Ihr Kassenbuch und die Bank übereinstimmen. Sie importieren einen Kontoauszug, ordnen jede Zeile einer erfassten Buchung zu und schließen den Zeitraum ab. Sie können auch eine Bank verbinden, um deren Salden und letzte Umsätze anzusehen."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Finanzen</strong> › <strong>Bankabgleich</strong>, mit den Tabs <strong>Nicht zugeordnete Zeilen</strong>, <strong>Zugeordnete Zeilen</strong> und <strong>Kontoauszüge</strong>.",
+      "Wählen Sie bei einem Konto unter <strong>Finanzen</strong> › <strong>Konten</strong> den <strong>Bankabgleich</strong>.",
+      "<strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Bankverbindungen</strong> oder die Schaltfläche <strong>Bankverbindungen</strong> auf <strong>Konten</strong> und <strong>Bankabgleich</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Legen Sie das Konto im <financeCash>Kassenbuch</financeCash> an. Zuordnen, Importieren und das Verbinden einer Bank brauchen die Rolle <strong>Buchhaltung</strong>; ein Leser kann nur ansehen. Hat Ihr Team mehr als einen Betrieb, zeigen diese Seiten den Standardbetrieb."
+    ]
+  },
+  "connect": {
+    "title": "Eine Bank verbinden, um ihre Salden anzusehen",
+    "text": [
+      "Eine Verbindung ist nur lesbar. Sie fügt weder Buchungen in Ihr Kassenbuch noch Zeilen in einen Kontoauszug ein. Sie gleichen also weiterhin mit einer importierten Datei ab."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Bankverbindungen</strong>.",
+      "Wählen Sie <strong>Erste Bankverbindung hinzufügen</strong> oder <strong>Bankverbindung hinzufügen</strong>.",
+      "Nutzen Sie <strong>Länder oder Banken suchen</strong> oder wählen Sie ein Land oder <strong>Alle Banken</strong> und wählen Sie Ihre Bank aus.",
+      "Bestätigen Sie den reinen Lesezugriff in finAPI. Wenn Sie zurückkehren, zeigt die Tabelle <strong>Bank</strong>, <strong>Verbundene Konten</strong> und <strong>Status</strong>.",
+      "Öffnen Sie die Verbindung, um die letzten Umsätze zu sehen, bis zu 100 aus den letzten 30 Tagen. Wählen Sie <strong>Bankdaten aktualisieren</strong>, um sie zu aktualisieren."
+    ],
+    "after": [
+      "Die Status lauten <strong>Wartet auf Zustimmung bei der Bank</strong>, <strong>Einwilligungslink abgelaufen</strong>, <strong>Zustimmung wird geprüft</strong>, <strong>Verbunden</strong> und <strong>Verbindung wird getrennt</strong>. Die Person, die eine Verbindung begonnen hat, kann mit <strong>Bei der Bank fortfahren</strong> oder <strong>Verbindung prüfen</strong> den Vorgang abschließen.",
+      "<strong>Trennen</strong> beendet den Zugriff und entfernt die gespeicherten Salden und Umsätze aus Ihrem Team. Dafür braucht es eine eigene Berechtigung, die die Rolle Buchhaltung nicht enthält.",
+      "Wenn Bankverbindungen auf Ihrer Installation nicht eingerichtet sind, teilt Ihnen Finanzen mit, dass der Anbieter nicht verfügbar ist."
+    ]
+  },
+  "import": {
+    "title": "Einen Kontoauszug importieren",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> und wählen Sie <strong>Kontoauszug importieren</strong>.",
+      "Wählen Sie das <strong>Konto</strong> und geben Sie den <strong>Stichtag des Auszugs</strong> und den <strong>Endsaldo laut Bank</strong> ein.",
+      "Fügen Sie die <strong>CSV-Datei des Auszugs</strong> hinzu oder wählen Sie <strong>Stattdessen CSV-Text einfügen</strong>. Die Datei darf bis zu 512 KB groß sein und bis zu 1.000 Zeilen haben und muss als UTF-8 gespeichert sein.",
+      "Wählen Sie <strong>Import prüfen</strong>. Jede Zeile ist als <strong>Neue Zeile</strong> oder <strong>Bereits gespeichert</strong> markiert, Fehler sind aufgelistet. Korrigieren Sie bei Bedarf die Datei und prüfen Sie sie erneut.",
+      "Wählen Sie <strong>Kontoauszug importieren</strong>. Die neuen Zeilen erscheinen unter <strong>Nicht zugeordnete Zeilen</strong>."
+    ],
+    "after": [
+      "Die Spalten sind <code>reference,date,description,amount</code>, Daten als <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Geld, das eingeht, ist positiv, Geld, das abgeht, ist negativ.",
+      "Für einen Zeitraum ohne Umsätze laden Sie eine Datei nur mit den Spaltenüberschriften hoch. Nutzen Sie ein Enddatum im offenen Zeitraum, für den es für dieses Konto noch keinen Auszug gibt, und den Endsaldo des vorherigen Auszugs oder für den ersten Auszug den Eröffnungssaldo des Kontos.",
+      "Ist dieselbe Datei schon gespeichert, wählen Sie <strong>Kontoauszug anzeigen</strong>."
+    ]
+  },
+  "match": {
+    "title": "Zeilen des Auszugs zuordnen",
+    "steps": [
+      "Öffnen Sie unter <strong>Nicht zugeordnete Zeilen</strong> eine Zeile. <strong>Passende Buchungen</strong> sind Buchungen auf demselben Konto mit demselben Vorzeichen und Betrag.",
+      "Wählen Sie die Buchung und dann im sich öffnenden Fenster <strong>Buchung zuordnen</strong>.",
+      "Deckt eine Zeile mehrere Buchungen ab, etwa eine Überweisung und ihre Gebühr, wählen Sie <strong>Buchungen kombinieren</strong>. Wählen Sie zwei oder mehr nicht zugeordnete Buchungen, deren Summe genau der Zeile entspricht.",
+      "Wählen Sie <strong>Ausgewählte Buchungen zuordnen</strong> und bestätigen Sie. Die Zeile wandert zu <strong>Zugeordnete Zeilen</strong>."
+    ],
+    "after": [
+      "Passt nichts, wählen Sie <strong>Buchungen öffnen</strong> und erfassen Sie zuerst die Buchung. Um eine Zuordnung rückgängig zu machen, öffnen Sie die Zeile und wählen Sie <strong>Zuordnung aufheben</strong>. Bei einem geschlossenen Auszug müssen Sie ihn zuerst wieder öffnen."
+    ]
+  },
+  "close": {
+    "title": "Einen Kontoauszug abschließen",
+    "steps": [
+      "Öffnen Sie den Tab <strong>Kontoauszüge</strong> und wählen Sie den Auszug. Er zeigt den <strong>Buchsaldo</strong>, die <strong>Differenz</strong> und was noch nicht zugeordnet ist.",
+      "Nutzen Sie <strong>Nicht zugeordnete Zeilen prüfen</strong>, um alles Übriggebliebene zu klären.",
+      "Wenn jede Zeile und jede Buchung bis zum Enddatum zugeordnet ist und die Differenz null ist, wählen Sie <strong>Kontoauszug abschließen</strong>. Er wechselt von <strong>Offen</strong> zu <strong>Geschlossen</strong>."
+    ],
+    "after": [
+      "Ist das Enddatum oder der Endsaldo falsch, wählen Sie <strong>Auszugsangaben korrigieren</strong> und geben einen <strong>Grund</strong> an. <strong>Original-CSV herunterladen</strong> liefert Ihnen die importierte Datei."
+    ]
+  },
+  "reopen": {
+    "title": "Einen geschlossenen Kontoauszug erneut öffnen",
+    "steps": [
+      "Öffnen Sie den letzten geschlossenen Kontoauszug für das Konto. Öffnen Sie zuerst alle späteren wieder.",
+      "Wählen Sie <strong>Kontoauszug erneut öffnen</strong>, geben Sie einen <strong>Grund</strong> ein und bestätigen Sie. Sie können nun Zuordnungen und Buchungen in diesem Zeitraum ändern.",
+      "Schließen Sie den Kontoauszug erneut, sobald er stimmt."
+    ],
+    "after": [
+      "Der <strong>Auszugsverlauf</strong> hält fest, was sich geändert hat."
+    ]
+  },
+  "history": {
+    "title": "Sehen, wer eine Zuordnung geändert hat",
+    "steps": [
+      "Öffnen Sie die Zeile des Kontoauszugs.",
+      "Öffnen Sie den <strong>Zuordnungsverlauf</strong>. Er zeigt für jede Änderung <strong>Vorher</strong> und <strong>Nachher</strong>, die Benutzer-ID und die Uhrzeit.",
+      "Wählen Sie <strong>Buchung anzeigen</strong>, um einen Eintrag zu öffnen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Kontoauszugszeile",
+        "meaning": "Eine Zeile aus der Datei der Bank."
+      },
+      {
+        "term": "Zugeordnet",
+        "meaning": "Die Zeile ist mit einer oder mehreren Buchungen im Kassenbuch verknüpft."
+      },
+      {
+        "term": "Buchsaldo",
+        "meaning": "Der Saldo, den Ihr Kassenbuch am Enddatum des Kontoauszugs zeigt."
+      },
+      {
+        "term": "Differenz",
+        "meaning": "Die Lücke zwischen dem Endsaldo der Bank und dem Buchsaldo."
+      },
+      {
+        "term": "Geschlossen",
+        "meaning": "Der Zeitraum ist abgeschlossen. Seine Zuordnungen sind gesperrt, bis der Kontoauszug wieder geöffnet wird."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Wenn ein Programm oder Agent eine Zuordnung oder einen Kontoauszug ändern will, gibt eine Person sie frei. Siehe <financeAgents>Xero, Agenten und Freigaben</financeAgents>."
+    ]
+  }
+}

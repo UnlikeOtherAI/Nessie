@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Waarvoor naleving en registers dienen",
+    "text": [
+      "<strong>Naleving & registers</strong> houdt de indieningsdeadlines van je bedrijven in één lijst bij, herinnert het team eraan voordat ze verstrijken, en legt wijzigingen vast in officiële bedrijfsregisters. Het stelt geen aangiften op en verstuurt ook geen aangiften."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Kies in <strong>Financiën</strong> in het Finance-menu <strong>Naleving & registers</strong>.",
+      "Vanuit de lijst met bedrijven onder <strong>Financiën-instellingen</strong> › <strong>Bedrijfsentiteiten</strong>, en vanuit de bedrijfskiezer op het Finance-overzicht, open je het voor één bedrijf."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Voeg eerst je bedrijven toe, met hun land, registratienummer en btw-registratie: zie <finance>Finance: begin hier</finance>. Iedereen met toegang tot het kasboek kan deze pagina lezen. Toevoegen, genereren of iets wijzigen vraagt de rol <strong>Boekhouder</strong> of een gelijkwaardige bevoegdheid."
+    ]
+  },
+  "deadlines": {
+    "title": "De deadlines van een bedrijf genereren",
+    "steps": [
+      "Kies op het tabblad <strong>Deadlines</strong> één bedrijf bij <strong>Filteren op entiteit</strong>.",
+      "Kies het <strong>Belastingjaar</strong> (2025, 2026 of 2027).",
+      "Kies <strong>Kalender 2026 genereren</strong>, met jouw jaar in plaats van 2026."
+    ],
+    "after": [
+      "Nessie maakt de deadlines aan op basis van het land, type, de btw-registratie en het boekjaar van het bedrijf, en begint het belangrijkste nationale register ervan te volgen. Controleer de data met je accountant: ze komen uit de regellijst van Nessie en jouw eigen geval kan afwijken, bijvoorbeeld met uitstel.",
+      "Als je hetzelfde jaar opnieuw genereert, blijven de data die je hebt aangepast behouden."
+    ]
+  },
+  "add": {
+    "title": "Voeg je eigen deadline toe",
+    "steps": [
+      "Kies <strong>Herinnering / deadline toevoegen</strong>.",
+      "Vul de <strong>Bedrijfsentiteit</strong>, <strong>Titel</strong>, <strong>Instantie</strong> en <strong>Vervaldatum</strong> in. Kies de <strong>Categorie</strong>, het <strong>Exportformaat</strong> en de <strong>Frequentie</strong>, en voeg notities toe als je wilt.",
+      "Bij <strong>Herinneringsdagen vooraf (komma-gescheiden)</strong> laat je 30, 14, 7, 3, 1 staan, of vul je maximaal 12 getallen van 0 tot 365 in.",
+      "Kies <strong>Deadline opslaan</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Een datum wijzigen of een indiening als gedaan markeren",
+    "steps": [
+      "Om een datum te verplaatsen of de herinneringen te wijzigen, kies je <strong>Datum en herinneringen aanpassen</strong>, vul de nieuwe <strong>Vervaldatum</strong> en een <strong>Reden voor aanpassing</strong> in, en kies daarna <strong>Wijzigingen opslaan</strong>.",
+      "Wanneer de aangifte is gedaan, kies je <strong>Markeren als ingediend</strong>."
+    ],
+    "after": [
+      "Een aangepaste deadline toont zowel de nieuwe datum als de wettelijke datum. <strong>Markeren als ingediend</strong> legt het alleen vast in Nessie, stopt de herinneringen en kan op deze pagina niet ongedaan worden gemaakt. Om de aangifte zelf als bewijs te bewaren, koppel je die vanuit een ticket op de maandafsluitingspagina: zie <ledger>Grootboek, rapporten en maandafsluiting</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Herinneringen",
+    "text": [
+      "Op de herinneringsdagen stuurt Nessie een melding naar de teamleden die Finance kunnen gebruiken. Kies de melding om de deadlines van dat bedrijf te openen."
+    ]
+  },
+  "registers": {
+    "title": "Een nationaal register volgen",
+    "steps": [
+      "Open <strong>Nationale registers</strong> en kies <strong>Register volgen</strong>.",
+      "Kies de <strong>Bedrijfsentiteit</strong> en vul de <strong>Externe bedrijfs-ID</strong> in, het nummer ervan in dat register.",
+      "Kies een <strong>Volgmodus</strong> en daarna <strong>Volgen opslaan</strong>."
+    ],
+    "after": [
+      "Nessie kan zelf het Tsjechische ARES-register, het Britse Companies House, het Franse Annuaire des Entreprises en het Finse PRH controleren (<strong>Automatische API</strong>), ongeveer elke zes uur; <strong>Nu controleren</strong> controleert direct. Voor andere landen gebruik je <strong>Portaal openen</strong>, zoek je het bedrijf op en kies je <strong>Registercontrole vastleggen</strong> om de wettelijke naam, status, btw-status en volgende vervaldata in te vullen. Als een automatische controle mislukt, leg je er op dezelfde manier met de hand een vast."
+    ]
+  },
+  "changes": {
+    "title": "Wijzigingen in het register bekijken",
+    "text": [
+      "Wanneer een controle afwijkt van de vorige, verschijnt die onder <strong>Recente wijzigingen in het register</strong>, gemarkeerd als <strong>Wacht op beoordeling</strong>, met de oude en nieuwe waarden. De eerste controle van een bedrijf toont elke gevonden waarde.",
+      "Nessie past de wijziging meteen toe: het werkt de wettelijke naam en btw-gegevens van het bedrijf bij, en de vervaldata van de jaarrekening of de bevestigingsverklaring. <strong>Bevestigen</strong> legt alleen vast dat je het hebt gezien, dus controleer het bedrijf en zijn deadlines, en corrigeer wat niet klopt."
+    ]
+  },
+  "catalogue": {
+    "title": "Zoek op wat elk land vraagt",
+    "text": [
+      "Het tabblad <strong>Exports van 28 landen</strong> toont voor de 27 EU-landen en het Verenigd Koninkrijk de belastingdienst, de aangiften met hun formaat, frequentie en vervaldatumregel, en de officiële registers met een link naar elk portaal. Kies een land bij <strong>Land</strong> om er maar één te zien. De namen en regels staan in het Engels.",
+      "De lijst is een naslagwerk. Hij maakt of downloadt de aangiftebestanden niet. Je accountant of je aangiftesoftware doet dat."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Verlopen deadlines",
+        "meaning": "Open deadlines waarvan de datum is verstreken."
+      },
+      {
+        "term": "Binnen 30 dagen",
+        "meaning": "Open deadlines die in de komende maand vallen."
+      },
+      {
+        "term": "Niet beoordeelde wijzigingen",
+        "meaning": "Wijzigingen in het register die niemand heeft bevestigd."
+      },
+      {
+        "term": "Actieve monitoren",
+        "meaning": "Registers die worden gevolgd."
+      },
+      {
+        "term": "Ingediend",
+        "meaning": "Iemand heeft de aangifte als gedaan gemarkeerd."
+      },
+      {
+        "term": "Gesynchroniseerd uit het register",
+        "meaning": "De datum komt uit een controle van het register."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Deadlines en registers horen bij het geselecteerde team en bij één bedrijf per keer.",
+      "Nessie doet geen aangiften, en een herinnering is geen garantie dat een lijst met deadlines compleet is."
+    ]
+  }
+}

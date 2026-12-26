@@ -21,7 +21,7 @@
       "En teampostboks å sende fra, koblet til under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar sendes tilbake dit.",
       "En kontaktliste i det valgte teamet ditt. Se <lists>Kontakter og CRM</lists>. Kontroller at du kan lese mottakerne og sende fra postkassen før du planlegger en kampanje.",
       "Din postadresse under <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong> › <strong>Sending</strong>. Den skrives ut i bunnteksten på hver e-post.",
-      "Du kan også administrere avsenderadresser direkte fra innstillingene for nyhetsbrevet.",
+      "Du kan også administrere avsenderadresser i <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong>, under <strong>Sendes</strong>.",
       "Hvis ingen avsendere er tilgjengelige, kan du koble til en postboks fra utkastet eller påmeldingsskjemaet."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Gå til <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong> og trykk på <strong>Ny kampanje</strong>.",
       "Gi den et <strong>Navn</strong> for teamet ditt, velg hvem du vil <strong>Sende til</strong>, og velg et design, et oppsett, en av malene dine eller en tidligere kampanje under <strong>Start fra</strong>. Trykk på <strong>Opprett kampanje</strong>.",
-      "Kampanjesiden lister det som fortsatt mangler under <strong>Sjekk før sending</strong>. Velg <strong>Fra</strong>-adressen og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>.",
+      "Kampanjesiden viser under <strong>Kontroller før sending</strong> det som fortsatt mangler. Velg <strong>Fra</strong>-adressen, fyll inn avsenderens <strong>Navn</strong> ved siden av den, og skriv <strong>Emne</strong> og <strong>Forhåndsvisning av tekst</strong>. <strong>Send…</strong> er utilgjengelig til navnet er fylt inn.",
       "Trykk på <strong>Skriv e-posten</strong>. Redigeringsverktøyet åpnes.",
       "Legg til blokker fra listen til venstre, og still inn skrifter og farger under <strong>E-poststil</strong>. Den lagres underveis. Trykk på <strong>Ferdig</strong> for å gå tilbake.",
       "Trykk på <strong>Send en test til innboksen min</strong> og les den slik en mottaker vil lese den.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Ta imot meldinger med et kontaktskjema",
-    "steps": [
-      "Gå til <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong> og trykk på <strong>Nytt kontaktskjema</strong>.",
-      "Velg listen folk blir med på, og <strong>Språk</strong>, og trykk deretter på <strong>Opprett skjema</strong>.",
-      "På fanen <strong>Skjema</strong> setter du <strong>Feltene</strong> – e-post, navn, telefon, melding, valg, avkrysningsbokser – og under <strong>Gi beskjed til denne postboksen</strong> velger du hvem som får en e-post for hver melding.",
-      "Kopier koden fra <strong>Legg til på nettstedet ditt</strong>, eller del lenken."
-    ],
-    "after": [
-      "Hver melding lagres på fanen <strong>Meldinger</strong>, og personen knyttes til en post i CRM-et ditt, eller legges til som ny. Avkrysningsboksen for markedsføring er aldri påkrevd. Den som krysser den av, får en bekreftelses-e-post, og kampanjer når dem først etter at de har bekreftet."
+    "text": [
+      "Et kontaktskjema legges på nettstedet ditt eller fungerer som en lenke. Hver melding lagres, avsenderen legges til i CRM-et ditt og skjemaets liste, og en teampostboks kan varsles. Finn skjemaene under <strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong>. <contactForms>Kontaktskjemaer</contactForms> forklarer hvordan du lager et, legger det til på nettstedet ditt og leser meldingene."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Alle i teamet kan skrive og sende til teamets lister, fra en postboks de har lov til å sende fra.",
       "Dine egne bilder kommer fra én mappe i Dokumenter, som du velger under <strong>Innstillinger</strong> › <strong>Bilder</strong>. Nessies lagerbilder trenger ingen mappe.",
       "Knapper, lenker, bunntekst og tekst på et fargebånd eller kort får en farge som kan leses mot det som er bak, med mindre du velger en farge selv.",
-      "For å stoppe roboter på skjemaene dine, legg til Cloudflare Turnstile eller hCaptcha under <strong>Innstillinger</strong> › <strong>Spambeskyttelse</strong>."
+      "For å legge en robotsjekk fra din egen leverandør til skjemaene dine, se <strong>Spambeskyttelse</strong> under <strong>Innstillinger</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Sett opp innstillinger for nyhetsbrev",
+    "text": [
+      "Åpne <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong>. Innstillingene gjelder for det valgte teamet. Varsler om nye abonnenter velger du selv."
+    ],
+    "items": [
+      "<strong>Sendes</strong>: under <strong>Adresser å sende fra</strong> ser du teampostboksene du kan sende fra, eller kobler til en. Skriv inn din <strong>Postadresse</strong>. Den skrives ut i bunnteksten på hver e-post, slik loven krever.",
+      "<strong>Bilder</strong>: trykk <strong>Velg en mappe</strong>, velg en mappe i Dokumenter og trykk <strong>Bruk denne mappen</strong>. Opplastinger fra byggeverktøyet havner der også.",
+      "<strong>Spambeskyttelse</strong>: skjemaer har innebygd beskyttelse fra før. For å legge til Cloudflare Turnstile eller hCaptcha velger du en <strong>Utfordringsleverandør</strong>, skriver inn <strong>Nettstednøkkel</strong> og <strong>Hemmelig nøkkel</strong> fra din egen konto og trykker <strong>Lagre beskyttelse</strong>. Den hemmelige nøkkelen vises aldri igjen. For Turnstile legger du til alle nettstedene skjemaet ligger på under widgetens vertsnavn. Slå deretter på <strong>Administrert utfordring</strong> under <strong>Beskyttelse</strong> på hvert påmeldingsskjema som skal stille den."
+    ],
+    "after": [
+      "Lenken for å avslutte abonnementet i en e-post åpner en side der mottakeren velger <strong>Denne utsendelsen</strong> eller alle nyhetsbrev fra teamet ditt, kan skrive hvorfor, og trykker <strong>Avslutt abonnement</strong>. Det virker med en gang. Siden tilbyr deretter <strong>Abonner igjen</strong> i tilfelle det var en feil."
     ]
   }
 }

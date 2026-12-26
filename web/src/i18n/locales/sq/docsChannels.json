@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [
-      "Kanali është një adresë ku ju shkruajnë klientët: një flluskë bisede në faqen tuaj të internetit, Faqja juaj në Facebook ose llogaria juaj në Instagram, një adresë emaili, një numër celular ose një numër WhatsApp Business. E lidhni një herë, për veten ose për ekipin tuaj, dhe mesazhet e tij arrijnë në kutinë hyrëse të Klientëve, ku u përgjigjen ju, ekipi juaj dhe agjentët që vendosni në kanal."
+      "Një kanal është një adresë ku shkruajnë klientët tuaj: një flluskë bisede në faqen tuaj, faqja juaj në Facebook ose llogaria juaj në Instagram, një adresë emaili, një numër celular, një numër WhatsApp Business ose, në një server të konfiguruar për këtë, Apple Messages for Business. E lidhni një herë, dhe mesazhet e tij arrijnë në kutinë hyrëse të Clients, ku ju, ekipi juaj dhe agjentët që vendosni në kanal u përgjigjeni."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong> liston çdo kanal, me <strong>Shto kanal</strong> në krye.",
       "Te menuja Klientët, çdo kanal ka rreshtin e vet nën <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>, dhe kanalet tuaja personale janë shënuar me <strong>Vetëm ju</strong>. Shenja + pranë <strong>Kutisë hyrëse</strong> hap gjithashtu <strong>Shto kanal</strong>.",
-      "Numrat celularë gjenden te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>, dhe adresat e përbashkëta emaili te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Hapni adresën tuaj në listën e adresave të emailit për të menaxhuar cilësimet e saj. Vetëm pronarët dhe administratorët e organizatës mund të menaxhojnë adresat e emailit të ekipit dhe numrat e telefonit."
+      "Numrat celularë janë te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>, dhe adresat e përbashkëta emaili te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Hapni adresën tuaj te Adresat e emailit për të menaxhuar cilësimet e saj. Vetëm pronarët dhe administratorët e organizatës mund të menaxhojnë adresat e emailit dhe numrat e telefonit të ekipit. Shihni <phoneNumbers>Numrat e telefonit</phoneNumbers> dhe <emailAddresses>Adresat e emailit dhe nënshkrimet</emailAddresses>."
     ]
   },
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Çdokush në ekip mund të shtojë një bisedë në faqen e internetit, një adresë emaili, një numër celular ose një numër WhatsApp. Facebook dhe Instagram kërkojnë një pronar ose administrator të organizatës.",
+      "Çdokush në ekip mund të shtojë një bisedë në faqe, një adresë emaili ose një numër WhatsApp. Facebook, Instagram dhe Apple Messages for Business kërkojnë një pronar ose administrator të organizatës.",
       "Për Facebook dhe Instagram: një Faqe në Facebook që menaxhoni me detyrën e Mesazheve, dhe, për Instagram, një llogari profesionale të lidhur me atë Faqe.",
       "Për email: një adresë në të cilën mund të hyni. Pronarët dhe administratorët e organizatës mund të shtojnë gjithashtu një kutì postare të ekipit të lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>.",
-      "Për një numër celular: një numër që një pronar ose administrator i organizatës e ka shtuar te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>, për ju ose për ekipin tuaj.",
-      "Për WhatsApp: një numër WhatsApp Business që mund ta verifikoni kur hyni me Meta."
+      "Për një numër celular: një pronar ose administrator i organizatës e shton më parë te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>. Ju mund të shtoni numrin tuaj personal. Një numër i ekipit mund ta shtojë dikush që menaxhon ekipin ose kanalin e atij numri.",
+      "Për WhatsApp: një numër WhatsApp Business që mund ta verifikoni kur hyni me Meta.",
+      "Për Apple Messages for Business: një markë e miratuar nga Apple, që ai që drejton serverin tuaj Nessie e ka konfiguruar për ekipin tuaj."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Shtimi i një numri telefoni",
     "text": [
-      "Një pronar ose administrator i organizatës shton një numër te <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Shto numër</strong>. Zgjidhni shtetin ku dëshironi numrin dhe shoqërinë që paraqet kërkesën.",
-      "Kërkojeni shtetin sipas emrit. Çdo rezultat tregon flamurin, llojet e numrave që ofrohen dhe ikonat me etiketa për thirrje ose SMS. Fillimisht shfaqen shtetet që pranojnë adresën aktuale të shoqërisë për të paktën një lloj numri. Aktivizoni <strong>Shfaq të gjitha shtetet</strong> mbi listë që të përfshini edhe shtetet që kërkojnë adresë vendore ose rregullat e të cilave ende nuk janë konfirmuar.",
-      "Nëse ka numra për thirrje dhe SMS, ky opsion zgjidhet paraprakisht. Sipas ofertës, mund të zgjidhni edhe vetëm thirrje ose vetëm SMS. Pastaj zgjidhni një nga llojet e ofruara — numër celular, lokal, kombëtar ose pa pagesë për telefonuesin.",
-      "Kontrolloni çfarë adrese të biznesit dhe çfarë dokumentesh kërkon shteti për atë lloj numri. Jepni adresën fizike të shoqërisë. Nëse kërkohet dëshmi e adresës, bashkëngjiteni si skedar më vete. Mund të ripërdorni një dokument regjistrimi të së njëjtës shoqëri nëse shteti i zgjedhur e pranon.",
-      "Para miratimit, <strong>Parapamja e numrave</strong> shfaq deri në tre shembuj. Parapamja nuk rezervon asnjë numër. Pas miratimit, nëse kërkohet, zgjidhni mes të gjithë numrave që përputhen me kriteret tuaja dhe janë të disponueshëm në çastin e blerjes. Kontrolloni çmimin mujor para se të konfirmoni.",
-      "Thirrjet janë të çaktivizuara në fillim. Për t’i përdorur, zgjidhni veçmas kush përgjigjet dhe autorizoni tarifat e thirrjeve. Nëse numri merr SMS, zgjidhni ekipin dhe te <strong>Ku duhet të shkojnë mesazhet hyrëse?</strong> zgjidhni <strong>Kutia hyrëse e Klientëve</strong> ose një agjent."
+      "Një pronar ose administrator i organizatës shton numra te <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Shto numër</strong>. <phoneNumbers>Numrat e telefonit</phoneNumbers> shpjegon aplikimin, kontrollin e identitetit, kush përgjigjet në telefonata dhe sa kushtojnë telefonatat. Për të lexuar dhe për t’iu përgjigjur SMS-eve të një numri në Clients, shtojeni si kanal:"
     ],
     "steps": [
       "Te <strong>Shto kanal</strong>, shtypni <strong>Lidh</strong> te <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agjenti i merr sa herë që mbërrin një mesazh klienti në këtë kanal, të ndara nga ajo që shkroi klienti. Nuk i arrijnë askund tjetër.",
       "Mund të jenë deri në 4 000 karaktere. Zbrazni kutinë për t’i hequr.",
-      "<strong>Qasja</strong> e agjentit, te <strong>Kanalet Clients</strong>, liston çdo kanal ku është dhe nëse ka udhëzime aty."
+      "Te <strong>Të avancuara</strong> → <strong>Qasja</strong> e agjentit, nën <strong>Kanalet Clients</strong>, listohen të gjitha kanalet ku është dhe nëse ka udhëzime atje."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "Një numër WhatsApp që lidhni këtu është për biseda. Nuk ofrohet për shabllonet e Outreach nën <strong>Dërgo për miratim</strong>.",
+      "Një numër WhatsApp që lidhni këtu është për biseda. Nuk mund të dërgojë tekste për Përhapjen për miratim ose të dërgojë grupe mesazhesh WhatsApp.",
       "Përgjigjet në WhatsApp janë të disponueshme për 24 orë pas mesazhit të fundit të klientit. Në Facebook dhe Instagram, kontrolloni <strong>Përgjigjet</strong> në faqen e kanalit. Ajo tregon kur personat e ekipit tuaj mund të përgjigjen deri në shtatë ditë.",
       "Një agjent i bisedës në faqe lexon vetëm dosjet që keni zgjedhur, pavarësisht nga çfarë mund të shohë gjetkë.",
       "Një agjent dërgon më së shumti 8 përgjigje automatike në orë dhe 30 në ditë për një bisedë.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Nëse konfigurimi u ndërpre, hapni numrin dhe zgjidhni <strong>Përfundo konfigurimin</strong>. Nëse një kanal ekzistues thotë <strong>Kërkon rilidhje</strong>, zgjidhni <strong>Rilidhu</strong> dhe zgjidhni të njëjtin numër në Meta për të ruajtur historikun e kanalit.",
       "<strong>SMS.</strong> Te <strong>Administrimi</strong> › <strong>Numrat e telefonit</strong>, hapni numrin dhe kontrolloni <strong>Detajet</strong> e tij. Nëse konfigurimi i mesazheve u ndërpre, përdorni <strong>Vazhdo konfigurimin</strong> kur ofrohet. Nëse ofruesi nuk e ka konfirmuar rezultatin, përdorni <strong>Kontrollo statusin</strong> para se të provoni përsëri. Nëse një mesazh i ekipit dështon për mungesë krediti të parapaguar, shtoni kredi te ekipi i caktuar para se të provoni përsëri.",
       "<strong>Biseda e sajtit.</strong> Hapni faqen e dizajnit të bisedës dhe kontrolloni <strong>Shfaq në sajtin tënd</strong> te <strong>Vendose në sajtin tënd</strong>. Nëse është aktive dhe vizitorët ende nuk mund ta shohin bisedën, përdorni <strong>Kopjo kodin</strong> për të kontrolluar që sajtit i është vendosur embed-i për këtë bisedë. Hapni faqen e publikuar dhe dërgoni një mesazh testimi. Kontrolloni që ai të shfaqet te <strong>Klientët</strong> › <strong>Posta hyrëse</strong> nën llogarinë e asaj bisede."
+    ]
+  },
+  "apple": {
+    "title": "Lidhni Apple Messages for Business",
+    "text": [
+      "Përgjigjuni klientëve që i shkruajnë markës suaj në aplikacionin Mesazhe të Apple. Një kartelë për të shfaqet te <strong>Shto kanal</strong> për pronarët dhe administratorët e organizatës, dhe vetëm kur serveri juaj Nessie është konfiguruar për markën tuaj."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong> dhe shtypni <strong>Shto kanal</strong>.",
+      "Te <strong>Apple Messages for Business</strong>, shtypni <strong>Lidh</strong>."
+    ],
+    "after": [
+      "Klienti duhet të shkruajë i pari, nga faqja juaj, aplikacioni juaj ose lista juaj në Apple Maps. Përgjigjet janë tekst. Nëse klienti mbyll bisedën, nuk mund t’i përgjigjeni derisa të shkruajë sërish. Dërgoni një provë nga një pajisje e vërtetë Apple para se t’u tregoni klientëve për këtë."
+    ]
+  },
+  "manage": {
+    "title": "Rirendit, riemëro dhe shkëput kanalet",
+    "items": [
+      "<strong>Rirendit.</strong> Te <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong> në menynë e Clients, tërhiqni një kuti postare të lidhur në një vend të ri. Me tastierën, shtypni Space për ta marrë, lëvizeni me shigjetat dhe shtypni Space për ta lënë, ose shtypni Escape për ta anuluar. Kjo shfaqet kur keni më shumë se një.",
+      "<strong>Riemëro.</strong> Hapni një kanal emaili dhe shtypni <strong>Redakto</strong>. Emri është ajo që shikon ekipi juaj në Clients. Adresa nuk ndryshon.",
+      "<strong>Shkëput.</strong> Hapni kanalin, shtypni <strong>Shkëput kanalin</strong> dhe konfirmoni. Nessie ndalon marrjen dhe dërgimin e mesazheve për të. Bisedat që janë tashmë në Kutinë hyrëse qëndrojnë. Butoni u ofrohet personave që mund ta shkëputin kanalin.",
+      "Për të ndaluar shfaqjen e një bisede në faqe, fikni <strong>Shfaq në faqen tuaj</strong> te faqja e saj e dizajnit."
     ]
   }
 }

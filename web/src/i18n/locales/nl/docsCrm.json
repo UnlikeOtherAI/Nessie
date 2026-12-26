@@ -150,5 +150,89 @@
     "text": [
       "Zegt een aanmaakvenster dat de aanvraag op een resultaat wacht, gebruik dan <strong>Opnieuw proberen</strong> in dat venster. Nessie controleert dezelfde aanvraag en houdt de details vergrendeld totdat het resultaat bekend is. Wacht op het oorspronkelijke resultaat voordat je een nieuw record start."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Contacten importeren uit een spreadsheet",
+    "text": [
+      "Gebruik dit voor een lijst die je al in een spreadsheet bijhoudt. Er moeten klantgegevens zijn ingesteld voor het geselecteerde team."
+    ],
+    "steps": [
+      "Open <strong>Contacten toevoegen</strong>, kies <strong>Importeren</strong> en daarna <strong>Bestand</strong>. Upload een CSV-, XLSX-, XLS- of ODS-bestand met een kopregel, of kies <strong>Een spreadsheet gebruiken die in Documenten is opgeslagen</strong>, zoek die op en kies hem. Een opgeslagen spreadsheet wordt gelezen zoals hij was toen hij werd opgeslagen; latere wijzigingen zijn niet meegenomen.",
+      "Kan Nessie niet zien wat de kolommen bevatten, dan vraagt het je: <strong>Zeg wat elke kolom bevat.</strong> Kies voor elke kolom een veld, <strong>Weglaten</strong> of <strong>Een nieuw gegeven…</strong>. Eén kolom moet de naam bevatten. Gebruik <strong>Werkblad of kopregel wijzigen</strong> als er het verkeerde werd gelezen.",
+      "Controleer de gevonden mensen. Vink iedereen uit die je niet wilt, zoek met <strong>Zoeken in deze mensen</strong>, en open <strong>Ze tonen</strong> om rijen te zien die niet kunnen worden toegevoegd, zoals een ongeldig e-mailadres of een telefoonnummer zonder landcode. <strong>Wijzigen</strong> naast de kolommen gaat terug naar de koppeling.",
+      "Kies eventueel een lijst onder <strong>Aan lijst toevoegen</strong> en druk daarna op <strong>… contacten toevoegen</strong>. Mensen die al in je contacten staan, worden niet nog eens toegevoegd, maar voegen zich wel aan de lijst toe.",
+      "Wanneer het klaar is, toont <strong>Bekijk welke</strong> wat er met elke rij is gebeurd. <strong>Persoon openen</strong> toont het record, <strong>Deze rij opnieuw proberen</strong> probeert een onzekere rij nog eens, en <strong>Problemen als CSV downloaden</strong> slaat de rijen met problemen op."
+    ],
+    "after": [
+      "Eén import kan een bestand aan van maximaal 8 MB, 10.000 rijen, 100 kolommen en 20 werkbladen.",
+      "Het dialoogvenster sluiten terwijl het toevoegt, pauzeert de import. Open <strong>Contacten toevoegen</strong> opnieuw om <strong>Import hervatten</strong> of <strong>De rest weglaten</strong>. Rijen die je hebt klaargezet, worden gewist wanneer de import eindigt of wordt geannuleerd, of na 24 uur.",
+      "Een onzekere rij heeft misschien al een record. Controleer je CRM voordat je hem opnieuw importeert.",
+      "Moet de CRM eerst een nieuw gegeven goedkeuren, dan wordt er niets geschreven totdat je het daar goedkeurt en het opnieuw probeert.",
+      "Imports kunnen ook via de <api>API</api> worden verstuurd. Die werkt als jij, met je eigen rechten en dezelfde stappen en limieten. Een <connect>gekoppelde AI-app</connect> kan er ook een uitvoeren."
+    ]
+  },
+  "peopleList": {
+    "title": "Mensen in de lijst vinden",
+    "text": [
+      "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Mensen</strong> toont de <strong>Naam</strong>, <strong>Kanalen</strong>, <strong>Levensfase</strong>, <strong>E-mail</strong>, <strong>Telefoon</strong> van elke persoon en hoeveel gesprekken er <strong>Open</strong> staan."
+    ],
+    "items": [
+      "<strong>Mensen zoeken</strong> kijkt naar namen, e-mailadressen en telefoonnummers. Het is verborgen zolang je op fase filtert.",
+      "Heb je meer dan één team, kies dan een team of <strong>Alle teams</strong>. Binnen één team beperkt <strong>Alle levensfasen</strong> de lijst tot één fase.",
+      "Contacten die nog niet in je CRM staan, staan eerst in de lijst, daarna die <strong>In je CRM</strong>. <strong>Alles tonen</strong> opent de rest.",
+      "Toont de lijst maar één account, dan noemt een chip <strong>Bereikt via</strong> dat account.",
+      "Elke rij heeft <strong>Aan lijst toevoegen</strong>. De pagina heeft <strong>Contacten toevoegen</strong> en <strong>Verwijderd</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Aangepaste velden toevoegen",
+    "text": [
+      "Aangepaste velden bevatten wat het standaardrecord niet heeft, zoals een lidmaatschapsnummer of een contractdatum. Open <strong>Velden</strong> bovenaan <strong>Mensen</strong>, <strong>Bedrijven</strong> of <strong>Locaties</strong>. Alleen eigenaren en beheerders van het team kunnen ze toevoegen of wijzigen."
+    ],
+    "steps": [
+      "Druk op <strong>Veld toevoegen</strong>, geef het een <strong>Naam</strong> en kies een <strong>Type</strong>, bijvoorbeeld <strong>Tekst</strong>, <strong>Getal</strong>, <strong>Datum</strong>, <strong>Ja / nee</strong>, <strong>Keuze uit een lijst</strong> of <strong>Koppelen aan een record</strong>.",
+      "Voor een lijst met keuzes voeg je ze toe met <strong>Keuze toevoegen</strong>. Zet <strong>Kan meer dan één waarde bevatten</strong> aan als één record er meerdere nodig kan hebben.",
+      "Voeg <strong>Hulptekst</strong> toe om het veld uit te leggen aan wie het invult, en druk daarna op <strong>Opslaan</strong>."
+    ],
+    "after": [
+      "Het type van een veld kan niet meer veranderen nadat het is gemaakt, en bestaande keuzes kunnen niet worden verwijderd. <strong>Archiveren</strong> verbergt een veld; de waarden blijven in de geschiedenis van de CRM. Sommige velden worden door de CRM beheerd en zijn alleen-lezen."
+    ]
+  },
+  "crmStages": {
+    "title": "De levensfasen op records wijzigen",
+    "text": [
+      "De fasen op het record van een persoon zijn van je eigen CRM. Ze staan los van de verkoopfasen die het Postvak IN en de Outbox gebruiken, beschreven in <clients>de Clients-handleiding</clients>."
+    ],
+    "steps": [
+      "Open de keuze <strong>Levensfase</strong> op een record en kies <strong>Die levensfasen bewerken</strong>, als dat wordt aangeboden.",
+      "Hernoem een fase, kies het icoon en de kleur, verwijder hem, of druk op <strong>Fase toevoegen</strong>. Er kunnen er maximaal 30 zijn.",
+      "Je wijzigingen worden opgeslagen zodra je ze maakt. Verwijderde fasen blijven op historische records staan."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Een contact dat nog niet in de CRM staat samenvoegen",
+    "text": [
+      "Heeft iemand geschreven vanaf een nieuw adres of nummer, dan kun je dat contact koppelen aan het contact dat je al hebt, voordat of zonder dat je een record maakt."
+    ],
+    "steps": [
+      "Open <strong>Nog niet in je CRM</strong> en druk op <strong>Koppelen</strong> om het contact te openen. Je kunt daar ook <strong>Koppelen aan een persoon</strong> of <strong>Een persoon aanmaken</strong> kiezen.",
+      "Druk onder <strong>E-mails en nummers</strong> op <strong>Samenvoegen met…</strong> en zoek op naam, adres of nummer naar het contact dat dezelfde persoon is.",
+      "Kies <strong>Dit contact behouden</strong> of <strong>Dit record behouden</strong>. Vink <strong>Ook de records in DeepCRM samenvoegen</strong> aan als beide een record hebben dat je wilt samenvoegen, en druk daarna op <strong>Samenvoegen</strong>."
+    ],
+    "after": [
+      "<strong>Samenvoeging ongedaan maken</strong> draait een samenvoeging terug. De geschiedenis van het contact toont wat er is samengevoegd. Alleen een beheerder van elk kanaal waarlangs de contacten binnenkwamen, kan ze samenvoegen.",
+      "Wil je één adres of nummer afsplitsen, open dan het menu ervan en kies <strong>Verplaatsen naar een nieuw contact</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Andere recordtypen bekijken",
+    "text": [
+      "Je CRM kan naast mensen, bedrijven en locaties ook andere soorten records bijhouden. Welke typen er zijn, hangt af van de CRM van je team."
+    ],
+    "steps": [
+      "Open een record, ga naar <strong>Details</strong> en druk op <strong>Recordoverzicht openen</strong>. Beheerders kunnen ook <strong>Velden</strong> openen, daarna <strong>Aangepaste gegevens</strong> en <strong>Recordtypen</strong>, en een type kiezen.",
+      "Gebruik <strong>Records zoeken</strong> om er een te vinden, of <strong>Record aanmaken</strong> om er een toe te voegen.",
+      "Schakel onder <strong>Records tonen</strong> tussen <strong>Actief</strong> en <strong>Verwijderd</strong>."
+    ]
   }
 }

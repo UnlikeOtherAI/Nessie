@@ -75,7 +75,7 @@
       "在<strong>Codex 应当做什么？</strong>下描述任务，然后按下<strong>开始</strong>。",
       "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"
     ],
-    "assistant": "在 Personal Assistant 的 <strong>Settings → Model</strong> 下选择模型。如果模型在本地主机运行，请确认主机在线。启动对话框会在选定计算机上使用 Codex。如果启动需要批准，或 Nessie 无法确认 Codex 是否启动，请选择 <strong>Open the conversation</strong>，查看助手回复后再启动。",
+    "assistant": "在<strong>About → Model</strong>下选择个人助理的模型。如果该模型运行在本地主机上，请检查主机是否在线。如果编码会话需要批准，或 Nessie 无法判断它是否已开始，请选择<strong>打开对话</strong>，先查看助理的回复，再重新开始。",
     "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。 如果电脑无法打开该文件夹，请修正子文件夹或选择其他文件夹，然后重新启动会话。"
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Nessie 中电脑的“人员”选项卡：团队中所有人的开关、所有者和一位拥有“可使用”权限的人员，以及一个项目。",
       "caption": "“人员”决定谁可以使用这台电脑；“智能体”决定可以使用哪些智能体。"
     }
+  },
+  "unattended": {
+    "title": "让智能体在你离开时处理工单",
+    "text": [
+      "为某台电脑开启智能体，即授权其在该处处理工单。无需单独授予其他权限，也无需续期。"
+    ],
+    "steps": [
+      "在<strong>管理后台</strong> › <strong>Computers</strong>中打开该电脑，然后选择<strong>智能体</strong>。",
+      "开启负责处理你工单的智能体。",
+      "使用<strong>借助项目经理设置</strong>，在项目看板上设置工单工作流。",
+      "要让智能体停止在该电脑上工作，请再次将其关闭。它不会再向该处发送命令，并会关闭其在该电脑上的工单会话。"
+    ],
+    "after": [
+      "工单工作在该电脑的账户下运行，使用该账户的 Git 与编码登录信息。工程相关的问题和批准仍会发给你，除非电脑所有者允许工单智能体自行回答其问题。关闭智能体即可停止它：不会因经过若干小时或花费达到某个金额而自动结束工单工作。",
+      "电脑<strong>活动</strong>标签页上的<strong>Standing access</strong>列表仅保存早前的记录。你无需在那里做任何设置。"
+    ]
   }
 }

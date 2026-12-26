@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Pénzügyek az a hely, ahol a csapat vezeti a könyveit: számlák, bizonylatok, banki kivonatok, szállítói számlák, számlák és bérszámfejtés. Minden csapatnak saját nyilvántartásai vannak, és semmi nincs megosztva csapatok között.",
+      "A Pénzügyek pénzmozgásokat rögzít. Egy tranzakció vagy kifizetés rögzítése nem mozgat pénzt a banknál."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "text": [
+      "Válassza ki a csapatát, majd a fő navigációban nyissa meg a <strong>Pénzügyek</strong> részt. Csak azokat a menüpontokat látja, amelyekhez hozzáférése van."
+    ],
+    "items": [
+      "<strong>Pénzügyek</strong> (az áttekintés) és a <strong>Saját bér és költségek</strong>.",
+      "<strong>Pénz be és ki</strong>: <strong>Bizonylatok</strong>, <strong>Tranzakciók</strong>, <strong>Számlák</strong>, <strong>Szállítók és számlák</strong> és <strong>Banki egyeztetés</strong>.",
+      "<strong>Értékesítés</strong>: <strong>Számlák</strong>, <strong>Helyesbítő számlák</strong>, <strong>Beérkezett fizetések</strong> és <strong>Clients</strong>.",
+      "<strong>Személyek és bér</strong> és <strong>Könyvek</strong>: bérszámfejtés, hónapzárás, megfelelőség, jelentések és a főkönyv.",
+      "<strong>Pénzügyi beállítások</strong>: az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> alatt is megtalálható."
+    ]
+  },
+  "terms": {
+    "title": "Fogadja el a Pénzügyek feltételeit",
+    "text": [
+      "Mindenki egyszer fogadja el a feltételeket, mielőtt a Pénzügyeket használja, beleértve a <strong>Saját bér és költségek</strong> részt, a <strong>Pénzügyi beállítások</strong>t és azokat a Pénzügyi eszközöket, amelyeket egy ügynök Ön helyett használ."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> részt. Megnyílik a <strong>Pénzügyi és CFO-ügynöki feltételek és jogi nyilatkozat</strong> ablak.",
+      "Olvassa el a feltételeket, és görgessen az aljára. Az alatta lévő négy nyilatkozat ekkor válik elérhetővé.",
+      "Jelölje be mind a négy nyilatkozatot. Az <strong>Elfogadás és folytatás</strong> gomb ekkor válik elérhetővé.",
+      "Válassza az <strong>Elfogadás és folytatás</strong> lehetőséget. A Pénzügyek megnyílik. Ha a <strong>Elutasítás és kilépés</strong> lehetőséget választja, visszatér a Csatornákhoz."
+    ],
+    "after": [
+      "A négy nyilatkozat szerint a Nessie egy szoftver és MI-eszköz, nem engedélyezett cég, adótanácsadó, könyvvizsgáló vagy könyvelő iroda; Ön és vállalkozása ellenőrzi a számokat, és felelős a bejelentésért és a befizetésért; a MI, a számítások és a harmadik féltől származó adatok tévedhetnek, ezért egy hozzáértő személynek át kell nézni őket; és Ön elfogadja az 1. pontban szereplő felelősségkorlátozást.",
+      "Az angol és a cseh szöveg az irányadó. Ha a feltételek új változata jelenik meg, újra el kell fogadnia."
+    ]
+  },
+  "access": {
+    "title": "Döntse el, kik használhatják a könyveket",
+    "text": [
+      "A csapattulajdonos vagy adminisztrátor szerep önmagában nem nyitja meg a Pénzügyi nyilvántartásokat. A pénztárkönyvhöz és a bérszámfejtéshez való hozzáférést külön adják meg."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Hozzáférés</strong> részt.",
+      "A <strong>Csapattag</strong> alatt válasszon egy személyt.",
+      "A <strong>Pénztárkönyvi szerepkör</strong> alatt válassza a <strong>Pénztárkönyv-olvasó</strong> vagy a <strong>Könyvelő</strong> lehetőséget. A szerepkör eltávolításához válassza a <strong>Nincs kiosztott szerepkör</strong> lehetőséget.",
+      "Válassza a <strong>Szerepkör mentése</strong> lehetőséget."
+    ],
+    "after": [
+      "A <strong>Pénztárkönyv-olvasó</strong> megtekintheti a pénztárkönyvet. A <strong>Könyvelő</strong> emellett tranzakciókat rögzíthet, bizonylatokat szerkeszthet és banki tételeket egyeztethet. A bizonylat érvénytelenítéséhez és a bank leválasztásához külön jogosultság kell, amelyet a Könyvelő szerepkör nem tartalmaz; ezt egy platformadminisztrátor adja hozzá a Hozzáférési szabályokban.",
+      "A szerepkör-űrlapot csak az a csapattulajdonos vagy adminisztrátor látja, akinek a platformadminisztrátor engedélyezte ezeknek a jogosultságoknak a továbbadását. Pénztárkönyvi szerepkört nem rendelhet saját magának, a vendégek pedig nem jelennek meg a listában.",
+      "A <strong>Bérszámfejtési szerepkörök</strong> ugyanazon a képernyőn vannak: <strong>Bérszámfejtő</strong>, <strong>Bérszámfejtési jóváhagyó</strong>, <strong>Bérszámfejtés beállítása</strong> és <strong>Könyvelő (csak olvasás)</strong>. A csapat egyetlen aktív tulajdonosa vagy adminisztrátora a bérszámfejtő, a jóváhagyó és a beállító szerepkörnél választhatja a <strong>Ön</strong> lehetőséget. Lásd <financePayroll>Bérszámfejtés</financePayroll>.",
+      "A platformadminisztrátor a Hozzáférési szabályokban kezeli a számlák, helyesbítő számlák, piszkozatok, kibocsátók és elszámolások jogosultságait. Kifizetés rögzítéséhez és egy számlához való hozzárendeléséhez az elszámolásokra vonatkozó jogosultság kell."
+    ]
+  },
+  "overview": {
+    "title": "A Pénzügyek áttekintésének olvasása",
+    "text": [
+      "A <strong>Pénzügyek</strong> › <strong>Pénzügyek</strong> megmutatja, mi vár feldolgozásra, és mi van Önnél. Van gombja a <strong>Bizonylat hozzáadása</strong> és, ha számlát állíthat ki, az <strong>Új számla</strong> lehetőségnek."
+    ],
+    "items": [
+      "A <strong>Teendő</strong> listázza a <strong>Rögzítésre váró bizonylatokat</strong> és a <strong>Párosítatlan banki tételeket</strong>, mindegyiket darabszámmal. Ha nincs várakozó tétel, azt írja, hogy a bizonylatai és banki tételei naprakészek.",
+      "A <strong>Pénzeszközök egyenlege</strong> a fölötte feltüntetett dátumig mutatja az egyenlegeket, a <strong>Jelentések</strong> gombbal.",
+      "Ha látja a számlákat, az áttekintés összegzi a számlák egyenlegeit és a <strong>Szerződés szerinti esedékességek</strong>et is. Lásd <financeInvoicing>Számlázás</financeInvoicing>."
+    ],
+    "after": [
+      "Egy új csapat helyette az első lépéseket látja: <strong>Adja hozzá azt a számlát, ahonnan fizet</strong>, <strong>Rögzítse az első bizonylatot vagy importáljon egy banki kivonatot</strong>, és <strong>Állítsa be a számlázást, amikor készen áll ügyfélnek számlázni</strong>.",
+      "A könyvekhez való hozzáférés nélkül is beadhat bizonylatokat, és a <strong>Saját bér és költségek</strong> alatt láthatja a saját bérét. A Pénzügyeket egy korlátozott számú csapatnál is kipróbálják, és ahol az Önöké nincs megnyitva, az áttekintés ezt jelzi."
+    ]
+  },
+  "entities": {
+    "title": "Vállalkozásai beállítása",
+    "text": [
+      "A vállalkozás egy cég, egyéni vállalkozó, társaság vagy személyes könyvelés. Minden vállalkozáshoz vegyen fel egyet, amelynek nyilvántartásait a csapata vezeti."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Vállalkozások</strong> részt.",
+      "Válassza a <strong>Vállalkozás hozzáadása</strong> lehetőséget. Megnyílik az űrlap.",
+      "Adja meg a <strong>Vállalkozás neve</strong> mezőt, az <strong>Ország</strong>at (egy uniós ország vagy az Egyesült Királyság), a <strong>Vállalkozás típusa</strong> mezőt és a <strong>Pénznem</strong>et. A pénznemet az ország alapján tölti ki.",
+      "Adja meg a vonatkozó nyilvántartási és adóadatokat. Jelölje be a <strong>Alapértelmezett vállalkozásként állítás</strong> jelölőnégyzetet, ha ez a fő vállalkozás.",
+      "Válassza a <strong>Vállalkozás mentése</strong> lehetőséget. A vállalkozás megjelenik a listában."
+    ],
+    "after": [
+      "A listában megnyithatja a <strong>Számla beállításait</strong>, megnyithatja a vállalkozás megfelelőségi naptárát, vagy kiválaszthatja az <strong>Alapértelmezetté tétel</strong> vagy az <strong>Archiválás</strong> lehetőséget. Ezen a képernyőn nem lehet mentett vállalkozást szerkeszteni. Az első hozzáadott vállalkozás átveszi az előtte vezetett nyilvántartásokat.",
+      "A <strong>Számlák</strong>, a <strong>Tranzakciók</strong>, a <strong>Bizonylatok</strong>, a szállítók és a banki egyeztetés az alapértelmezett vállalkozás könyveit mutatják. Ha az áttekintésen másik vállalkozást választ, a számlabeállítások és a számlázási és megfelelőségi nézetek változnak, a pénztárkönyv nem. Az <strong>Alapértelmezetté tétel</strong> azt változtatja meg, hogy a csapat egésze melyik pénztárkönyvet látja."
+    ]
+  },
+  "phone": {
+    "title": "Pénzügyek használata telefonon",
+    "text": [
+      "Telefonján a Pénzügyeket a lapsávról vagy a Clients-ből nyissa meg."
+    ],
+    "items": [
+      "A lista címe mellett nyissa meg a <strong>Szűrők</strong> részt az eredmények kereséséhez vagy szűkítéséhez. Az ikonon lévő szám azt mutatja, hány szűrő aktív.",
+      "Ha bizonylatot ad hozzá iPhone-on vagy Android-telefonon, a <strong>Bizonylat fotózása</strong> a kamerát használja.",
+      "A vállalkozásai az áttekintésen, a <strong>Vállalkozások</strong> alatt találhatók."
+    ]
+  },
+  "assistant": {
+    "title": "Segítség egy Pénzügyek-oldalon",
+    "text": [
+      "Minden Pénzügyek-oldalon van egy <strong>Súgó</strong> panel, amely elmagyarázza az oldalt. Megjelenítheti vagy elrejtheti. Ahol az asszisztens-csevegés be van kapcsolva, az elmagyarázza a lépéseket, és segít megtalálni egy oldalt. A képernyőn látható neveket, összegeket és fájlokat nem tudja olvasni."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Pénztárkönyv",
+        "meaning": "A csapat számlái és az azokba be- és kimenő pénz."
+      },
+      {
+        "term": "Vállalkozás",
+        "meaning": "Egy üzleti egység, amelynek könyveit a csapata vezeti."
+      },
+      {
+        "term": "Alapértelmezett vállalkozás",
+        "meaning": "Az a vállalkozás, amelynek pénztárkönyvét a csapat látja."
+      },
+      {
+        "term": "Egyeztetés",
+        "meaning": "Annak ellenőrzése, hogy a bank kivonata és az Ön nyilvántartásai egyeznek-e."
+      },
+      {
+        "term": "Könyvelve",
+        "meaning": "A könyvekbe rögzítve. A könyvelt tételt ellentétes tétellel javítják, nem törlik."
+      }
+    ]
+  },
+  "guides": {
+    "title": "A Pénzügyek útmutatói",
+    "items": [
+      "<financeCash>Pénztárkönyv</financeCash>: számlák, tranzakciók és bizonylatok.",
+      "<financeBank>Bank és egyeztetés</financeBank>: banki kapcsolatok és kivonatok.",
+      "<financeSuppliers>Szállítók és számlák</financeSuppliers>: amivel tartozik.",
+      "<financeInvoicing>Számlázás</financeInvoicing>: számlák, helyesbítő számlák és beérkezett fizetések.",
+      "<financeLedger>Főkönyv és jelentések</financeLedger>: naplók, kimutatások és hónapzárás.",
+      "<financePayroll>Bérszámfejtés</financePayroll>: személyek, bérfutások és fizetési jegyzékek.",
+      "<financeCompliance>Megfelelőség</financeCompliance>: határidők és nyilvántartások.",
+      "<financeAgents>Xero, ügynökök és jóváhagyások</financeAgents>: annak áttekintése, amit az ügynökök és a csatlakoztatott programok tenni szeretnének."
+    ]
+  }
+}

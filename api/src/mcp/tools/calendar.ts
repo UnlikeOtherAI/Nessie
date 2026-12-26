@@ -7,6 +7,7 @@ import {
 import { z } from 'zod'
 
 import type { McpCalendarRuntime } from '../calendar-runtime.js'
+import { calendarScheduleTools } from './calendar-schedule.js'
 import { nessieCalendarTools } from './nessie-calendars.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -29,7 +30,8 @@ const refused = (outcome: { message: string }, extra: Record<string, unknown> = 
 
 const TimeOffActionSchema = z.enum(['add', 'remove'])
 
-export const calendarTools = (): McpToolDefinition[] => [...teamCalendarTools(), ...nessieCalendarTools()]
+export const calendarTools = (): McpToolDefinition[] =>
+  [...teamCalendarTools(), ...nessieCalendarTools(), ...calendarScheduleTools()]
 
 const teamCalendarTools = (): McpToolDefinition[] => [
   {
@@ -162,7 +164,7 @@ const teamCalendarTools = (): McpToolDefinition[] => [
     run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
       const meeting = MeetingCreateSchema.safeParse(input)
       if (!meeting.success) return { error: 'Give a title, a start, a later end and the guests’ email addresses.' }
-      const outcome = await calendar.schedule(context.actorContext, meeting.data)
+      const outcome = await calendar.scheduleMeeting(context.actorContext, meeting.data)
       if (outcome.ok) return outcome.created
       return refused(outcome, outcome.reason === 'not_writable' ? { reason: outcome.refusal }
         : outcome.reason === 'unconfirmed' ? { outcome: 'unknown' } : {})

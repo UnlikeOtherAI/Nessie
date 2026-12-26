@@ -8,6 +8,7 @@ import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schem
 
 import { getLocalUsage } from '../src/services/local-usage.js'
 import { getTokenUsageSummary } from '../src/services/token-ledger.js'
+import { ensurePublishedModelPriceForOrg } from '@nessie/team-admin'
 import {
   modelServicePricingNeeded,
   writeModelServicePrices,
@@ -306,6 +307,62 @@ runDatabaseTest('Telemetry counts unpriced tokens per group, never a personal pl
     const researcher = summary.breakdowns.find((group) => group.key === fixture.agentIds.researcher)
     assert.equal(researcher?.unpricedTokens, 0)
     assert.equal(researcher?.totalTokens, 10_050)
+  } finally {
+    await cleanup(prisma, fixture)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('ensurePublishedModelPriceForOrg auto-seeds missing org prices and prices reused input once', async () => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  try {
+    // Log a Responses-style event with both cacheReadTokens and cachedInputTokens set.
+    const event = await prisma.tokenLedgerEvent.create({
+      data: {
+        actorId: 'system',
+        billingSource: 'ledger',
+        cacheReadTokens: 1_000_000,
+        cachedInputTokens: 1_000_000,
+        estimatedCostAmount: null,
+        inputTokens: 500_000,
+        model: 'gpt-6.1-sol',
+        occurredAt: new Date(),
+        operationType: 'chat',
+        organizationId: fixture.organizationId,
+        outputTokens: 100_000,
+        provider: 'openai',
+        requestId: randomUUID(),
+        totalTokens: 1_600_000,
+      },
+      select: { id: true },
+    })
+
+    const seeded = await ensurePublishedModelPriceForOrg(prisma, fixture.organizationId, {
+      cachedInputPerMillion: 0.1,
+      inputPerMillion: 2,
+      model: 'gpt-6.1-sol',
+      outputPerMillion: 10,
+      provider: 'openai',
+    })
+    assert.equal(seeded, true)
+
+    // Calling again is a fast no-op once a profile exists.
+    const again = await ensurePublishedModelPriceForOrg(prisma, fixture.organizationId, {
+      cachedInputPerMillion: 0.1,
+      inputPerMillion: 2,
+      model: 'gpt-6.1-sol',
+      outputPerMillion: 10,
+      provider: 'openai',
+    })
+    assert.equal(again, false)
+
+    const updated = await prisma.tokenLedgerEvent.findUniqueOrThrow({
+      where: { id: event.id },
+      select: { estimatedCostAmount: true },
+    })
+    // 0.5M * $2 + 1.0M * $0.10 (counted ONCE) + 0.1M * $10 = $2.10 (not $2.20!)
+    assert.equal(updated.estimatedCostAmount?.toNumber(), 2.1)
   } finally {
     await cleanup(prisma, fixture)
     await prisma.$disconnect()

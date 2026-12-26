@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import {
   attributionFromActorContext,
   judgeOneOnOneTurn,
@@ -22,6 +22,7 @@ import type { LearnedMemoryService } from './learned-memory.js'
 import { recordNextTurnOutcome } from './memory-outcomes.js'
 import { claimCardWithTypedAnswer, loadAnswerableCard } from './orchestrate-card-answer.js'
 import { loadAttachmentAnnotator, resolveDecisionViewer } from './orchestrate-context.js'
+import type { WorkerHumanAuthorityDeps } from './human-authority.js'
 
 /**
  * One-on-one rooms (docs/standards/reply-threads.md → "One-on-one rooms").
@@ -82,7 +83,7 @@ const uniqueByValue = <T>(values: readonly T[]): T[] =>
  * judgement keeps their provenance.
  */
 const loadOneOnOneWindow = async (
-  prisma: PrismaClient,
+  deps: WorkerHumanAuthorityDeps,
   input: {
     channel: { organizationId: string; visibility: string }
     payload: OrchestrateDecideJobPayload
@@ -90,6 +91,7 @@ const loadOneOnOneWindow = async (
   },
 ) => {
   const { channel, payload, trigger } = input
+  const { prisma } = deps
   const rows = await prisma.message.findMany({
     where: {
       threadId: payload.threadId,
@@ -109,7 +111,7 @@ const loadOneOnOneWindow = async (
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
     },
   })
-  const viewer = await resolveDecisionViewer(prisma, payload.actorContext, {
+  const viewer = await resolveDecisionViewer(deps, payload.actorContext, {
     id: payload.channelId, organizationId: channel.organizationId,
   }, rows.flatMap(message => message.basisScopes ?? []))
   const visible = partitionByDisclosure(rows, viewer).visible.reverse()
@@ -192,11 +194,10 @@ const addressedTo = (agent: ChannelAgent, snapshot: unknown): OrchestratorDecisi
  * message of a private chat would be worse than the plain answer it replaces.
  */
 export const decideOneOnOneTurn = async (
-  deps: {
+  deps: WorkerHumanAuthorityDeps & {
     decisionClient?: DecisionModelClient
     /** The memory service, to hear how the previous reply's learned memories turned out. */
     learnedMemory?: LearnedMemoryService | null
-    prisma: PrismaClient
     realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
   },
   input: {
@@ -223,7 +224,7 @@ export const decideOneOnOneTurn = async (
       ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null),
   })) return null
 
-  const window = await loadOneOnOneWindow(deps.prisma, input)
+  const window = await loadOneOnOneWindow(deps, input)
   const card = await loadAnswerableCard(deps.prisma, {
     agentId: agent.id, threadId: payload.threadId, trigger,
   })

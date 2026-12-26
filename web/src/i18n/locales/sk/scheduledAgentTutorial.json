@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Necháte agenta každé pracovné ráno zverejniť krátky súhrn v kanáli #kuchyna kaviarne. Na konci budete mať plán, ktorý ste raz otestovali, a budete vedieť, kde sú vypísané jeho behy."
+    ],
+    "items": [
+      "Agent, ktorý je už v kanáli. Tento návod používa Pisateľ jedálnička v #kuchyna z <firstAgent>Vytvorte prvého agenta</firstAgent>.",
+      "Byť vlastníkom alebo správcom organizácie. Potrebujete to, aby ste plán spustili ručne zo stránky agenta. Pozrite si <roles>úrovne prístupu</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Požiadajte o plán",
+    "steps": [
+      "Otvorte kanál #kuchyna a pošlite bežnú správu, napríklad: „Bazalka nám dochádza. Kto môže objednať viac?“ Súhrn teraz má o čom informovať.",
+      "Napíšte @, z ponuky vyberte Pisateľ jedálnička a pridajte: „Každý pracovný deň o 8:00 sem zverejni krátky súhrn toho, čo sa od posledného pracovného dňa napísalo v tomto kanáli, a uveď každú otázku, na ktorú nikto neodpovedal. Plán pomenuj Súhrn kuchyne.“ Stlačte <strong>Odoslať správu</strong>.",
+      "Prečítajte si odpoveď. Pisateľ jedálnička napíše, že plán je uložený a kedy sa spustí ďalej. Ak sa niečo opýta, napríklad na vaše časové pásmo, odpovedzte."
+    ],
+    "after": [
+      "Keďže ste o ňu požiadali, plán je súkromný pre vás: beží s vaším prístupom a iba vy ho vidíte a môžete ho zmeniť."
+    ]
+  },
+  "review": {
+    "title": "2. Skontrolujte, čo sa uložilo",
+    "steps": [
+      "Otvorte <strong>Admin</strong>, potom <strong>Agenti</strong>, vyberte <strong>Zdieľané</strong> a označte Pisateľ jedálnička. Otvorí sa jeho stránka.",
+      "Vyberte <strong>Spúšťače</strong>. Zobrazí sa spúšťač s názvom Súhrn kuchyne.",
+      "Stlačte jeho názov. Stránka spúšťača ukazuje, kedy beží, a jeho <strong>Ďalší beh</strong>, ktorý by mal byť 8:00 najbližší pracovný deň."
+    ]
+  },
+  "test": {
+    "title": "3. Spustite ho raz",
+    "steps": [
+      "Na stránke spúšťača stlačte <strong>Spustiť teraz</strong>. Riadok pod <strong>Posledné doručenia</strong> ukazuje pokus a <strong>Doručené</strong> znamená, že Pisateľ jedálnička začal pracovať.",
+      "Vráťte sa do #kuchyna a počkajte na príspevok. Malo by spomenúť otázku o bazalke ako nezodpovedanú."
+    ],
+    "after": [
+      "Každý ďalší beh sa pridá do <strong>Posledné doručenia</strong> na tej istej stránke."
+    ]
+  },
+  "check": {
+    "title": "Overte, že to funguje",
+    "text": [
+      "Plán funguje, keď <strong>Posledné doručenia</strong> ukazuje váš testovací beh a súhrn je v #kuchyna. Ak nie je, skontrolujte toto."
+    ],
+    "items": [
+      "Doručenie hovorí <strong>Zlyhalo</strong> alebo <strong>Preskočené</strong>. Prečítajte si dôvod vedľa neho. Pozrite si <history>prečo spúšťač bežal alebo nebežal</history>.",
+      "Spúšťač Súhrn kuchyne neexistuje. Pisateľ jedálnička plán neuložil. Pošlite žiadosť znova s dňom, časom a tým, čo má zverejniť. Pozrite si <conversation>plán z konverzácie</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<manage>Pozastavte, zmeňte alebo odstráňte spúšťač</manage>. Ak ste ho vytvorili iba na vyskúšanie, pozastavte ho hneď teraz.",
+      "<types>Pozrite si, čo ešte môže agenta prebudiť</types>.",
+      "<approvals>Nechajte agenta pýtať sa, skôr než koná</approvals>."
+    ]
+  }
+}

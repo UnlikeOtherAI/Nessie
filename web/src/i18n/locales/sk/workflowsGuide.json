@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia pracovné postupy",
+    "text": [
+      "Pracovný postup je pevná séria krokov, ktoré Nessie vykoná v poradí, aké nakreslíte: stiahnuť stránku, skontrolovať, či sa zmenila, požiadať agenta, aby ju pozrel, zverejniť správu. Použite ho vtedy, keď sa tá istá práca musí vždy vykonať rovnako.",
+      "Ak má mať jeden agent prácu podľa časovača alebo po udalosti, stačí <automations>spúšťač</automations>."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Pracovné postupy</strong> zobrazuje pracovné postupy. <strong>Nový pracovný postup</strong> otvorí editor.",
+      "Pracovný postup v zozname otvorte, ak chcete vidieť jeho kroky a inštalácie; potom otvorte inštaláciu, ak chcete vidieť jej spúšťače a behy.",
+      "<strong>Čo zlyhalo?</strong> v hornej časti zoznamu zobrazuje zlyhané behy zo všetkých inštalácií, ktoré vidíte.",
+      "Pre doručovanie softvéru je druhý editor pod <strong>Dev</strong> → <strong>Práca</strong> → <strong>Pracovné postupy</strong>, s <strong>Zverejniť</strong> a závislosťami lístkov. Pozrite si <factory>Software Factory</factory>. Táto stránka pokrýva pracovné postupy v Automatizáciách.",
+      "Aplikácie pre telefón a tablet majú rovnakú kartu Pracovné postupy s <strong>Nový pracovný postup</strong>, <strong>Importovať</strong> a editorom."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Vlastník alebo správca organizácie vytvára, mení, inštaluje a odstraňuje pracovné postupy a pridáva k nim spúšťače. Ostatní členovia môžu otvárať zlyhané behy, ku ktorým majú prístup.",
+      "Krok agenta potrebuje agenta a kanál, v ktorom môže pracovať. Pozrite si <agents>Agenti</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Nakreslite pracovný postup",
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Pracovné postupy</strong> a vyberte <strong>Nový pracovný postup</strong>.",
+      "Dajte mu názov do poľa hore.",
+      "Prvý krok pridajte z dlaždíc vľavo na plátne alebo kliknite pravým tlačidlom na plátno. Na dotykovej obrazovke podržte prst. Pracovný postup zvyčajne začína krokom spúšťača.",
+      "Ďalší krok pridajte tlačidlom <strong>+</strong> na výstupe predchádzajúceho kroku. Nový krok sa umiestni za ním a pripojí sa.",
+      "Vyberte krok, aby sa otvorili <strong>Nastavenia kroku</strong>. Dajte mu <strong>Názov</strong> a vyplňte polia pre jeho druh.",
+      "Vyberte <strong>Vytvoriť pracovný postup</strong>. Odvtedy sa pracovný postup ukladá sám, ako ho meníte."
+    ],
+    "items": [
+      "<strong>Prepojenia:</strong> presuňte myšou z výstupu kroku na ďalší krok. Každý krok musí byť súčasťou jedného reťazca. Z kroku vedie jedno prepojenie von, okrem klasifikátora, ktorý má jedno pre každý výsledok. Vetvy sa nemôžu znova spojiť a reťazec sa nemôže zacykliť.",
+      "<strong>Pohyb:</strong> <strong>Vybrať (V)</strong> presúva kroky a <strong>Posúvať (H)</strong> posúva plátno. <strong>Zobraziť všetky kroky</strong> zmestí celý pracovný postup na obrazovku.",
+      "<strong>Odstránenie kroku:</strong> vyberte ho a zvoľte <strong>Odstrániť krok</strong> alebo stlačte Delete. Nessie sa najprv opýta, lebo späť sa to nedá vrátiť.",
+      "<strong>V aplikáciách pre telefón:</strong> presuňte krok prstom, aby ste ho premiestnili. Ak chcete prepojiť dva kroky, ťuknite na výstup prvého a vyberte ďalší zo zoznamu."
+    ],
+    "after": [
+      "Ak niekto iný uloží ten istý pracovný postup, kým ho upravujete, hlavička zobrazí <strong>Niekto iný tento pracovný postup uložil — vaše plátno sa zachová</strong>. Vyberte <strong>Ponechať moje</strong>, aby sa uložilo vaše, alebo <strong>Vziať ich</strong>, aby sa načítalo ich.",
+      "Môžete tiež požiadať svojho osobného asistenta, aby pripravil pracovný postup, a potom ho tu otvorte."
+    ]
+  },
+  "kinds": {
+    "title": "Druhy krokov",
+    "terms": [
+      {
+        "term": "Spúšťač",
+        "meaning": "Označuje, kde pracovný postup začína: udalosť, interval, ručne, naplánovaný alebo webhook. Sám nič nespustí. Pridajte skutočný plán, webhook alebo udalosť do <triggers>inštalácie</triggers>."
+      },
+      {
+        "term": "Krok agenta",
+        "meaning": "Agent vykonáva prácu. Vyberte agenta a <strong>Kanál</strong>, napíšte <strong>Pokyn</strong> a, ak chcete, aj <strong>Predmet (nepovinné)</strong>, krátky názov práce. Predmet nezakladá novú vlákno: agent odpovedá v kanáli."
+      },
+      {
+        "term": "Web Search a Web Fetch",
+        "meaning": "Hľadá na webe podľa <strong>Hľadaný výraz</strong>, alebo prečíta jednu stránku na <strong>URL</strong>. Agent sa nezapája."
+      },
+      {
+        "term": "State Get, State Put a Change Detect",
+        "meaning": "Uchováva hodnotu medzi behmi pod <strong>Kľúč stavu</strong>. State Get ju prečíta, State Put ju uloží a Change Detect porovná <strong>Hodnotu na porovnanie</strong> s tým, čo sa uložilo naposledy."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Odošle pevnú správu bez spustenia agenta. Zatiaľ nemá vlastné polia: pridajte <code>body</code> a <code>channelId</code> v časti <strong>Rozšírený JSON</strong>. Identifikátor kanála je posledná časť jeho adresy."
+      },
+      {
+        "term": "Transformácia",
+        "meaning": "Pretvorí výstup predchádzajúceho kroku výrazom JMESPath. Najprv spustite test a panel ukáže výstup každého predchádzajúceho kroku, takže z neho môžete vybrať polia."
+      },
+      {
+        "term": "Klasifikátor",
+        "meaning": "Položí modelu jednu otázku a podľa odpovede pošle beh po ceste. Pozrite si <classify>Položte otázku a vetvite</classify>."
+      }
+    ],
+    "after": [
+      "Ak chcete výsledok preniesť z jedného kroku do ďalšieho, použite <strong>Použiť výstup predchádzajúceho kroku</strong> alebo do poľa vložte znak, napríklad <code>steps.STEP.output.result</code>, v dvojitých zložených zátvorkách. Nessie ho doplní, keď beh prebehne.",
+      "Importované pracovné postupy môžu obsahovať aj krok <strong>Spustiť prostredie</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Položte otázku a vetvite",
+    "steps": [
+      "Pridajte krok <strong>Klasifikátor</strong> a vyberte typ odpovede: <strong>Vybrať jednu možnosť</strong>, <strong>Áno alebo nie</strong> alebo <strong>Skóre</strong>.",
+      "Napíšte <strong>Otázku</strong>. Ak pole <strong>Čo číta (nepovinné)</strong> necháte prázdne, dostane vstup behu a výstup každého predchádzajúceho kroku.",
+      "Pri <strong>Vybrať jednu možnosť</strong> pomenujte dva až 16 výsledkov a napíšte, kedy vybrať každý z nich. Nastavte <strong>Minimálnu istotu (%)</strong>, aby sa pochybné odpovede poslali do <strong>Nie som si istý</strong>. Pri hodnote 0 sa vždy vezme najlepší odhad.",
+      "Pri <strong>Áno alebo nie</strong> nastavte <strong>Áno od (%)</strong> a ak to pomôže, opíšte, čo sa počíta ako áno a ako nie.",
+      "Pri <strong>Skóre</strong> opíšte <strong>Stupnicu</strong> v dvoch až desiatich úrovniach, najnižšiu prvú, a potom rozdeľte hodnoty 0 až 100 do najviac ôsmich <strong>Rozsahov</strong>.",
+      "Pri každom výsledku vyberte <strong>Pokračovať na vlastnej ceste</strong> alebo <strong>Zastaviť tu</strong>. Aspoň jeden musí pokračovať.",
+      "Pridajte kroky za každý výsledok jeho vlastným <strong>+</strong>."
+    ],
+    "after": [
+      "Spustia sa iba kroky na zvolenej ceste. Ostatné sa označia ako <strong>Preskočené</strong> a beh pokračuje."
+    ]
+  },
+  "test": {
+    "title": "Otestujte pracovný postup",
+    "steps": [
+      "V editore vyberte <strong>Testovací beh</strong>. Nessie pracovný postup uloží, nainštaluje ho, ak ešte nie je nainštalovaný, a spustí beh.",
+      "Sledujte kroky na plátne. Vyberte krok, aby ste videli jeho <strong>Posledný testovací beh</strong> s výsledkom, chybou a výstupom."
+    ],
+    "after": [
+      "Testovací beh je skutočný beh. Správy sa odošlú, agenti pracujú a uložené hodnoty sa menia. Ak na tom záleží, nasmerujte ho na testovací kanál."
+    ]
+  },
+  "install": {
+    "title": "Nainštalujte a spustite ho",
+    "text": [
+      "Uložený pracovný postup sám o sebe nič nerobí. Inštalácia je kópia, ktorá môže bežať a ku ktorej sa pripájajú spúšťače."
+    ],
+    "steps": [
+      "Otvorte pracovný postup v zozname. Zobrazuje <strong>Koncept</strong>, kým nemá inštaláciu.",
+      "Zvoľte <strong>Nainštalovať</strong>.",
+      "Pri inštalácii vyberte <strong>Spustiť beh</strong>.",
+      "Otvorte beh v časti <strong>Behy</strong> a pozrite si <strong>Vstup behu</strong>, <strong>Výstup behu</strong> a to, čo každý krok robil."
+    ],
+    "after": [
+      "Inštalácia môže byť <strong>Aktívne</strong>, <strong>Pozastavené</strong> alebo <strong>Vypnuté</strong>. Pokiaľ nie je aktívna, jej behy a spúšťače sa nespustia."
+    ]
+  },
+  "triggers": {
+    "title": "Spúšťajte ho automaticky",
+    "steps": [
+      "Otvorte inštaláciu a v časti <strong>Spúšťače</strong> vyberte <strong>Pridať spúšťač</strong>.",
+      "Vyberte plán, interval, webhook, udalosť alebo ručný spúšťač a vyplňte ho.",
+      "Vyberte <strong>Vytvoriť spúšťač</strong>. Teraz sa zobrazí na inštalácii; otvorte ho, ak chcete vidieť jeho históriu."
+    ],
+    "after": [
+      "Nastavenia pre každý druh sú v <automations>Spúšťačoch a automatizáciách</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Opravte zlyhaný alebo zablokovaný beh",
+    "steps": [
+      "V zozname pracovných postupov vyberte <strong>Čo zlyhalo?</strong>, alebo otvorte beh z jeho inštalácie.",
+      "Prečítajte si chybu v behu a v kroku, ktorý zlyhal. <strong>Vstup</strong> a <strong>Výstup</strong> ukazujú, čo krok dostal a vrátil.",
+      "Opravte príčinu a potom vyberte <strong>Skúsiť znova</strong>. Nessie spustí nový beh a ukáže, ktorého behu je opakovaním."
+    ],
+    "items": [
+      "<strong>Zrušiť</strong> zastaví čakajúci alebo bežiaci beh. Kroky, ktoré nezačali, sa nespustia.",
+      "<strong>Blokovať</strong> podrží krok, ktorý ešte čaká. Beh na ňom počká.",
+      "<strong>Odblokovať</strong> nechá zablokovaný krok bežať.",
+      "<strong>Preskočiť</strong> obíde čakajúci alebo zablokovaný krok."
+    ],
+    "after": [
+      "Tieto ovládacie prvky sú pre vlastníkov a správcov organizácie. Beh, ktorý zlyhá s hláškou <strong>Tento pracovný postup beží ako služba. Na spustenie tohto kroku agenta ho musí spustiť človek.</strong>, sa spustil automaticky: ak ho chcete spustiť s vlastnými oprávneniami, vyberte <strong>Spustiť beh</strong>."
+    ]
+  },
+  "transfer": {
+    "title": "Export, import a odstránenie",
+    "steps": [
+      "Ak chcete uchovať kópiu alebo pracovný postup presunúť, otvorte ho a vyberte <strong>Export</strong>. Dostanete súbor <code>.workflow.json</code>.",
+      "Ak chcete jeden priniesť, vyberte <strong>Importovať</strong> vedľa poľa hľadania v zozname pracovných postupov a vyberte súbor. Príde ako koncept.",
+      "Ak chcete odstrániť koncept, otvorte ho a vyberte <strong>Odstrániť</strong>. Nainštalovaný pracovný postup sa odstrániť nedá."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Koncept",
+        "meaning": "Uložený, zatiaľ bez inštalácie."
+      },
+      {
+        "term": "Aktívne",
+        "meaning": "Nainštalovaný a pripravený na beh. Zoznam môže tiež ukázať, koľko inštalácií je aktívnych."
+      },
+      {
+        "term": "Stav behu",
+        "meaning": "<strong>Čakajúce</strong>, <strong>Beží</strong>, <strong>Dokončené</strong>, <strong>Zlyhané</strong> alebo <strong>Zrušený</strong>."
+      },
+      {
+        "term": "Stav kroku",
+        "meaning": "Rovnaké bez Zrušený, plus <strong>Blokované</strong>, ktoré čaká na niekoho, a <strong>Preskočené</strong>, ktoré sa nespustilo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Pracovné postupy patria tímu, ktorý ste zvolili.",
+      "Kroky agenta v behu, ktorý spustil človek, používajú oprávnenia tej osoby.",
+      "Pre prácu na zozname mnohých záznamov, jeden po druhom, použite <taskSets>dávkové úlohy</taskSets>."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Tothom té un Assistent personal. És un agent que treballa només per a tu, amb els teus permisos, així que pots demanar-li que trobi, escrigui, programi o faci seguiment de coses sense haver de configurar abans un agent.",
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Assistent personal</strong> al menú de l’esquerra obre la teva conversa amb ell.",
+      "El botó de trucada d’aquesta conversa inicia una trucada de veu amb ell.",
+      "<strong>Admin</strong> → <strong>Agents</strong> → <strong>Les meves</strong> obre la seva pàgina. Nessie el manté, així que la seva configuració no es pot canviar allà. Pots triar el model que usa a les teves converses."
+    ]
+  },
+  "holds": {
+    "title": "Què pot fer",
+    "items": [
+      "Sempre té totes les eines integrades, incloses les que s’afegeixin més endavant, així que no hi ha res a activar. Llegeix i escriu documents, treballa amb tiquets i projectes, cerca persones i crea canals.",
+      "Pot programar feina per més tard, crear un enllaç de reunió i iniciar una trucada.",
+      "Treballa amb els teus permisos. Pot llegir el que tu pots llegir, i res més.",
+      "No dissenya ni elimina agents. Si li’n demanes un, et passa al Dissenyador d’agents, amb un enllaç <strong>Continua allà</strong>.",
+      "Per usar un dels teus ordinadors, afegeix-lo a la pestanya <strong>Agents</strong> d’aquest ordinador."
+    ],
+    "after": [
+      "Les accions que necessiten una persona, com enviar un correu, encara esperen que les aprovis en una targeta. Vegeu <conversations>treballar amb un agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "La teva conversa privada",
+    "items": [
+      "Només tu la pots llegir. Allà l’assistent pot usar tot el que tu pots llegir, i el que escriu és teu fins que ho comparteixes.",
+      "Les coses que es repeteixen, com una programació periòdica, tenen la seva pròpia conversa sota <strong>En curs</strong>.",
+      "Si ets la persona que ha d’aprovar alguna cosa però no pot veure aquesta conversa, la targeta també arriba aquí.",
+      "Per canviar el seu retrat, demana-l’ho. Només tu veus el seu retrat."
+    ]
+  },
+  "later": {
+    "title": "Programacions, disparadors i vigilàncies",
+    "items": [
+      "Demana-li que faci alguna cosa més tard o de manera repetida. Pregunta què tens programat, o demana-li que canviï o aturi una programació. Vegeu <schedules>programa des d’una conversa</schedules>.",
+      "Els seus disparadors són sempre privats. Obre una conversa amb ell que no sigui la principal i tria <strong>Disparadors</strong> per veure què hi publica.",
+      "Demana-li que t’avisi quan arribi alguna cosa, com un correu o una resposta de Slack que esperes. Vigila i només parla quan arriba un missatge que encaixa. Vegeu <watches>que t’avisin quan arriba alguna cosa</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Afegeix el teu assistent a un canal",
+    "steps": [
+      "Obre un canal del qual formes part i tria <strong>Detalls</strong> → <strong>Agents</strong>.",
+      "Prem <strong>Afegeix el meu assistent</strong>. Les persones del canal ja li poden encarregar una tasca.",
+      "Per treure’l, prem <strong>Elimina del canal</strong> al costat seu."
+    ],
+    "after": [
+      "Els altres poden demanar-li coses sobre la conversa compartida. Els teus documents privats segueixen privats, i allà pot fer menys que a la teva conversa pròpia amb ell. Si necessita una autorització nova, elimina’l i torna a afegir-lo."
+    ]
+  },
+  "accounts": {
+    "title": "Comptes connectats i inicis de sessió",
+    "text": [
+      "Obre el teu menú de compte → <strong>La teva configuració</strong> → <strong>Comptes connectats</strong> per connectar el teu correu, calendari, Slack i plans d’IA. Un correu que connectes està disponible per al teu assistent tret que ho desactivis a <strong>Agents amb accés</strong>."
+    ],
+    "items": [
+      "<strong>Inicis de sessió del navegador desats.</strong> Els llocs on inicies sessió al teu navegador <strong>Personal</strong> continuen amb la sessió iniciada per al teu assistent i els teus propis agents a les teves converses privades. Vegeu <signIns>inicis de sessió i contrasenyes</signIns>.",
+      "<strong>Entrada segura.</strong> Quan una pàgina necessita una contrasenya o un codi, publica una targeta. El que escrius va a la pàgina; l’assistent mai no ho veu i no es guarda a la conversa.",
+      "Demana-li quins comptes del navegador i plans d’IA tens connectats. Pot dir quins existeixen, mai les seves claus."
+    ]
+  },
+  "people": {
+    "title": "Troba algú",
+    "text": [
+      "Demana al teu assistent que trobi algú a la llista actual de membres de l’equip, per exemple de qui és un nom abans d’escriure-li. Només mira l’equip en què treballes."
+    ]
+  },
+  "supervised": {
+    "title": "Si ets un membre supervisat",
+    "items": [
+      "El teu assistent propi sempre està disponible per a tu, i els administradors del teu equip no poden llegir les teves converses amb ell.",
+      "Segueix les pautes i els horaris que estableixen els teus administradors.",
+      "No pot usar el correu, les trucades, les xarxes socials, Clients, els butlletins, un navegador ni les apps connectades, i no pot dissenyar agents. Encara pot llegir el teu propi calendari i la setmana de l’equip."
+    ],
+    "after": [
+      "Vegeu <supervision>membres supervisats</supervision>. Un administrador de l’equip també pot demanar al seu propi assistent que afegeixi una línia de pauta per a un membre."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un assistent és teu dins de l’equip en què treballes. Un altre equip té la seva pròpia conversa amb ell.",
+      "Per crear un agent que usin altres persones, vegeu <agents>agents</agents>."
+    ]
+  }
+}

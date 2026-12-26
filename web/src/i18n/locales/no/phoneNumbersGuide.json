@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Firmaet ditt kan ha egne telefonnumre i Nessie for tekstmeldinger, samtaler eller begge deler. Tekstmeldinger fra kunder kan komme i Kundeinnboksen eller gå til en agent, og en agent kan svare på samtaler."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefonnumre</strong> har tre faner: <strong>Numre</strong>, <strong>Applikasjoner</strong> og <strong>Samtaler</strong>, med <strong>Legg til nummer</strong> øverst. Det er for eiere og administratorer i organisasjonen.",
+      "<strong>Admin</strong> › <strong>Team</strong> › ditt team › <strong>Telefonnumre</strong> lister numrene til det valgte teamet og hvem som svarer på hvert av dem.",
+      "Samtaler du deltok i, ligger under <strong>Mine samtaler</strong> i <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
+      "For å lese og svare på tekstmeldingene i Kunder, legg til nummeret som en kanal. Se <channels>Kundekanaler</channels>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Personen som legger til et nummer, må være eier eller administrator i organisasjonen.",
+      "Nessie-serveren din trenger en tilkobling til SMS-leverandøren. Hvis den ikke har en, sier skjermen det, og den som driver serveren, kan sette den opp.",
+      "Ha det juridiske navnet, organisasjonsnummeret og adressen til virksomheten som skal eie nummeret, og dokumentene landet krever.",
+      "Tekstmeldinger og samtaler på et teamnummer betales fra teamets forhåndsbetalte kreditter. Se <billing>Kreditter og betaling</billing>."
+    ]
+  },
+  "add": {
+    "title": "Legg til et nummer",
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Telefonnumre</strong> og trykk på <strong>Legg til nummer</strong>.",
+      "Velg landet under <strong>Hvor skal nummeret være fra?</strong> Land som krever en lokal adresse, eller der reglene ikke er bekreftet, vises når du slår på <strong>Vis alle land</strong>. Hvis en virksomhet har søkt før, kan du velge den under <strong>Juridisk virksomhet</strong>.",
+      "Hvis landet tilbyr et valg, velg samtaler, tekstmeldinger eller begge, og deretter <strong>Nummertype</strong>: <strong>Mobil</strong>, <strong>Lokal</strong>, <strong>Nasjonal</strong> eller <strong>Gratisnummer</strong>. <strong>Forhåndsvisning av numre</strong> viser opptil tre eksempler. De er ikke reservert. Trykk på <strong>Neste</strong>.",
+      "Fyll inn opplysningene om virksomheten og last opp dokumentene landet krever. Hver fil må være en PDF, JPEG eller PNG under 5 MB. Svarene dine lagres underveis.",
+      "Hvis det kreves en identitetskontroll, fullfør den. Se avsnittet om identitet nedenfor.",
+      "Oppgi en <strong>Kontakt-e-post for søknaden</strong> og trykk på <strong>Send inn søknad</strong>. Leverandøren sender statusoppdateringer til den adressen.",
+      "Når søknaden er godkjent, velg nummeret eller numrene dine. Gi hvert av dem et navn hvis du vil, velg en forretningsadresse hvis nummeret trenger en, og sjekk månedsprisen.",
+      "Trykk på knappen som viser hvor mange numre du legger til og månedsprisen, og betal. Hvert nummer er en egen månedlig betaling."
+    ],
+    "after": [
+      "Hvis prisene ikke vises, velg faktureringsregionen for organisasjonen når Nessie spør."
+    ]
+  },
+  "status": {
+    "title": "Følg søknaden din",
+    "text": [
+      "Åpne <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Applikasjoner</strong> og trykk på en søknad. Du kan gå fra siden mens leverandøren vurderer den. Trykk på <strong>Sjekk status</strong> for å spørre på nytt. For å stoppe en søknad, velg <strong>Avbryt søknad</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "Ikke sendt inn ennå. Du kan fortsette der du slapp."
+      },
+      {
+        "term": "Sendt inn eller Under vurdering",
+        "meaning": "Leverandøren vurderer den."
+      },
+      {
+        "term": "Foreløpig godkjent",
+        "meaning": "Vurderingen er ikke ferdig. Vent til den står som Godkjent før du velger et nummer."
+      },
+      {
+        "term": "Handling kreves",
+        "meaning": "Noe må rettes. Åpne søknaden, endre det som spørres etter, og send den inn på nytt."
+      },
+      {
+        "term": "Godkjent",
+        "meaning": "Du kan velge et nummer."
+      },
+      {
+        "term": "Utløpt",
+        "meaning": "Godkjenningen er utløpt. Spør den som driver Nessie-serveren din."
+      },
+      {
+        "term": "Avbrutt",
+        "meaning": "Avsluttet. Du kan starte en ny søknad for samme virksomhet og land."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Bekreft representantens identitet",
+    "text": [
+      "Noen søknader ber personen som representerer virksomheten, om å bevise hvem hun er, under <strong>Bekreft representantens identitet</strong>. Denne kontrollen er separat fra godkjenningen av søknaden."
+    ],
+    "steps": [
+      "Ha den forespurte originale ID-en klar, og bruk en enhet med kamera.",
+      "Trykk på <strong>Start identitetsbekreftelse</strong>.",
+      "Trykk på <strong>Åpne på denne enheten</strong>, eller skann koden med en annen enhet.",
+      "Følg leverandørens instruksjoner, og les samtykkemeldingen før du deler noe.",
+      "Gå tilbake til Nessie og trykk på <strong>Sjekk status</strong>. Å lukke leverandørens side betyr ikke at du er bekreftet."
+    ],
+    "after": [
+      "Lenken utløper. Hvis den gjør det, trykk på <strong>Få en ny bekreftelseslenke</strong>. Ikke del lenken med noen."
+    ]
+  },
+  "team": {
+    "title": "Gi nummeret til et team og sett opp meldinger",
+    "text": [
+      "Et nummer hører til ett team. Når du åpner et nummer som ikke har et team, mens du har et team valgt, tildeler Nessie det til det teamet og setter deretter opp meldinger av seg selv. Siden viser <strong>Gjør nummeret klart</strong> mens dette kjører, og det fortsetter hvis du forlater siden.",
+      "Hvis oppsettet stopper med en melding, trykk på <strong>Fortsett oppsettet</strong>. Inntil oppsettet er ferdig, viser nummeret <strong>Oppsett kreves</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Velg hvem nummeret tilhører",
+    "text": [
+      "Med nummerets team valgt, åpne nummeret og velg under <strong>Hvem eier dette nummeret?</strong>: <strong>Teamnummer</strong>, <strong>Mitt personlige nummer</strong> eller <strong>Et annet teammedlems nummer</strong>. For å flytte et personlig nummer til noen andre, gjør det først til et teamnummer igjen."
+    ]
+  },
+  "answering": {
+    "title": "Velg hvem som svarer på tekstmeldinger og samtaler",
+    "steps": [
+      "Med nummerets team valgt, åpne nummeret.",
+      "Under <strong>Hvor skal innkommende tekstmeldinger gå?</strong>, velg <strong>Kundeinnboks</strong> eller en agent. Et personlig nummer tilbyr den personens Personlige assistent i stedet for Kundeinnboksen.",
+      "Under <strong>Hvilken agent skal svare på samtaler?</strong>, velg en agent, eller <strong>Bare tekstmeldinger</strong> (<strong>Samtaler av</strong> på et nummer som bare er for samtaler) for å ikke ta imot samtaler."
+    ],
+    "after": [
+      "Bare teammedlemmer som har bekreftet sitt eget telefonnummer, kan sende tekstmeldinger til nummeret.",
+      "Å velge en agent for tekstmeldinger lar den svare av seg selv, og gir den lov til å bruke teamets forhåndsbetalte kreditter på disse svarene.",
+      "Samtaler starter avslått. Å slå dem på koster ingenting i seg selv. Samtaler og direkte lyd faktureres per minutt, og modellens bruk faktureres etter tokens."
+    ]
+  },
+  "countries": {
+    "title": "Hvilke land et nummer kan sende tekstmeldinger til",
+    "text": [
+      "Et nummer sender tekstmeldinger innenfor sitt eget land. For å sende tekstmeldinger til andre land, send e-post til <email/>. Meldinger fra utenlandske numre kan fortsatt komme inn, avhengig av operatørene, men å motta én gir ikke rett til å svare."
+    ]
+  },
+  "calls": {
+    "title": "Se og foreta samtaler",
+    "text": [
+      "Åpne nummeret fra <strong>Admin</strong> › <strong>Team</strong> › ditt team › <strong>Telefonnumre</strong>. Folk som administrerer nummeret, ser listen over <strong>Samtaler</strong>: det andre nummeret, <strong>Status</strong>, <strong>Tid</strong>, <strong>Anroper</strong>, <strong>Varighet</strong> og <strong>Telefonkreditter</strong>."
+    ],
+    "items": [
+      "Når samtaler er slått på, skriv inn et <strong>Nummer å ringe</strong> og trykk på <strong>Ring</strong>. Nummeret du ringer, må være i samme land som ditt.",
+      "Mens en samtale ringer eller er koblet, kan du trykke på <strong>Avslutt samtale</strong>. En koblet samtale kan videresendes med <strong>Overfør</strong>.",
+      "<strong>Samtalehistorikk</strong> viser hva agenten sa, for personene som deltok i samtalen. Den som ringer, blir ikke tatt opp, og det finnes ingen avspilling.",
+      "<strong>Mine samtaler</strong> i <strong>Dine innstillinger</strong> › <strong>Profil</strong> lister samtalene du deltok i."
+    ]
+  },
+  "usage": {
+    "title": "Sjekk bruk av samtaler og kreditt",
+    "text": [
+      "Under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Samtaler</strong> velger du en <strong>Måned</strong> for å se antall samtaler, tilkoblet tid, fakturerte minutter og telefonkreditter for hver person. Modelltokens faktureres separat."
+    ],
+    "items": [
+      "Det finnes ingen samtalegrense å sette. En samtale varer så lenge teamets forhåndsbetalte kreditter dekker den, opptil fire timer.",
+      "Hvis kreditene går tomme, hører den som ringer tre korte pipelyder omtrent ett minutt før slutten, agenten sier farvel, og listen viser <strong>Avsluttet: kreditter brukt opp</strong>. En samtale som når fire timer, viser <strong>Avsluttet: maksimal samtalelengde nådd</strong>.",
+      "Under <strong>Forhåndsbetalte tekstmeldinger</strong> på et teamnummer kan du sette til side eksisterende teamkreditter for innkommende tekstmeldinger: skriv inn et beløp under <strong>Ekstra kreditter for innkommende tekstmeldinger</strong> og trykk på <strong>Sett til side kreditter</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Sett på pause eller frigi et nummer",
+    "steps": [
+      "Åpne nummeret fra <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
+      "Under <strong>Sett på pause eller frigi</strong>, trykk på <strong>Sett sending på pause</strong> eller, på et nummer som bare er for samtaler, <strong>Sett samtaler på pause</strong>. Den månedlige leien fortsetter.",
+      "For å gi fra deg nummeret, trykk på <strong>Frigi nummer</strong>. Fremtidige samtaler og meldinger stopper, og du kan kanskje ikke få det samme nummeret tilbake."
+    ],
+    "after": [
+      "<strong>Rediger nummer</strong> under <strong>Nummerdetaljer</strong> endrer navnet og beskrivelsen. Endringer lagres av seg selv."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Et nummer belastes hver måned. Tekstmeldinger og samtaler belastes i tillegg.",
+      "En lang tekstmelding kan deles i flere belastede deler.",
+      "Et frigitt nummer kan ikke ta imot samtaler, eller sende eller motta tekstmeldinger.",
+      "Nødsamtaler og anroper-ID er innstillinger hos leverandøren. De administreres ikke i Nessie."
+    ]
+  }
+}

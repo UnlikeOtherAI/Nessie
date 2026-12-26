@@ -8,7 +8,7 @@
     "items": [
       "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
-      "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų – jūsų T3 Code seansai skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atvertumėte arba uždarytumėte sąrašą.",
+      "Dev meniu yra šeši puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada <strong>Reikia jūsų</strong> ir <strong>Užduotys vykdomos</strong>, kiekviena užduotis – atskiroje eilutėje. Jūsų T3 Code seansai yra po jų, skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atidarytumėte ar uždarytumėte sąrašą.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
       "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę."
     ]
@@ -89,7 +89,7 @@
       "<strong>Jūsų kompiuteriai:</strong> pirmiausia jūsų pačių darbas. Komandos užduotis jie priima tik kai juos paskolinate.",
       "<strong>Bendrinami su jumis:</strong> kitų žmonių kompiuteriai, kuriais galite naudotis."
     ],
-    "columns": "Žalia piktograma rodo, kad kompiuteris prijungtas prie tinklo. Kiekviena eilutė rodo, kiek <strong>Kodavimo seansų</strong> vykdoma iš mašinai leidžiamų (<strong>naudojama 4 iš 6</strong>), o po tuo – <strong>Priima darbą</strong> arba kodėl ne; ar leidžiami <strong>Komponavimai</strong>; ir jos <strong>Apkrovą</strong>, procesorių bei atmintį. Apkrova nuskaitoma, kol puslapis atidarytas; <strong>Nėra rodmenų</strong> reiškia, kad mašina nepranešė per pastarąsias 30 sekundžių, dažnai todėl, kad neprisijungusi. Pasirinkite <strong>Tiesioginė apkrova</strong>, kad matytumėte visų mašinų rodmenis gyvai.",
+    "columns": "Žalia piktograma reiškia, kad kompiuteris prisijungęs. Kiekvienoje eilutėje rodoma, kiek <strong>Kodavimo seansų</strong> veikia iš leidžiamų (<strong>4 iš 6 naudojami</strong>) ir po tuo – <strong>Priima darbą</strong> arba kodėl ne; ar gali veikti <strong>Komponavimai</strong>; ir jo <strong>Apkrova</strong>, procesorius bei atmintis. Apkrova nuskaitoma, kol puslapis atviras; <strong>Nėra duomenų</strong> reiškia, kad mašina per paskutines 30 sekundžių nepranešė, dažniausiai todėl, kad ji išjungta. Pasirinkite <strong>Tiesioginė apkrova</strong>, kad matytumėte kiekvienos mašinos gyvus rodmenis, arba <strong>Komponavimai</strong> – komandos komponavimams.",
     "t3": "Apačioje skiltis <strong>T3 Code</strong> išvardija Dev naudojamus T3 Code ryšius, ar kiekvienas <strong>Prijungta</strong>, ir kompiuterį, kuriame jis <strong>Veikia</strong>.",
     "figure": {
       "alt": "Dev puslapis Mašinos: komandos mašinos, jūsų kompiuteriai ir su jumis bendrinami kompiuteriai, kiekvienas su naudojamais kodavimo seansais, komponavimais ir apkrova, toliau T3 Code ryšiai.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev telefono programėlėse",
-    "intro": "Telefono programėlėse atverkite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Jis atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau užduotys, kurioms reikia jūsų, ir vykdomos užduotys), o bet kuriame ekrane galite patraukti žemyn, kad jį perskaitytumėte iš naujo.",
+    "intro": "Telefono programose atidarykite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Ji atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada užduotys, kurioms reikia jūsų, ir užduotys vykdomos), o bet kuriame ekrane galite patraukti žemyn, kad vėl ją perskaitytumėte.",
     "items": [
       "<strong>Darbas</strong>: perjunkite <strong>Vykdoma</strong> ir <strong>Baigta</strong> ir atidarykite užduotį.",
       "Užduotis: perskaitykite jos etapą, jos kodavimo seansus ir <strong>Kas įvyko</strong>, o skiltyje <strong>Kur ji vykdoma</strong> pasirinkite platformą arba mašiną. Kai seansas jūsų laukia, spauskite <strong>Atsakyti T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Atverkite <strong>Dev → DeepTest</strong>, kad perskaitytumėte ataskaitos pavyzdį ir išbandytumėte tapatybės patikrą bei susitarimą su pavyzdiniais duomenimis.",
-    "access": "Tada atverkite <strong>Prieiga</strong> ir peržiūrėkite susitarimo pavyzdį bei imituojamą tapatybės patikros būseną. Žmonių sąrašas rodomas, kai šiame skirtuke yra saugumo projektas."
+    "preview": "Atidarykite <strong>Dev → DeepTest</strong>, kad saugumo spragoms būtų patikrintas saugykloje esantis kodas. Prieš pirmąją peržiūrą patvirtinate savo tapatybę, o jūsų organizacija pasirašo DeepTest sutartį.",
+    "access": "<deepTest>Saugumo peržiūros atlikimas saugykloje</deepTest> paaiškina kiekvieną žingsnį, kaip skaityti rezultatus ir kas juos gali matyti."
+  },
+  "dashboard": {
+    "title": "Stebėkite kompiuterio apkrovą ir paskyrų limitus",
+    "steps": [
+      "Atidarykite <strong>Dev → Mašinos</strong> ir pasirinkite <strong>Tiesioginė apkrova</strong>, kad matytumėte visas mašinas, arba atidarykite vieną mašiną ir pasirinkite <strong>Stebėjimas</strong>.",
+      "Pasirinkite išdėstymą: <strong>Matuokliai</strong>, <strong>Juostos</strong> arba <strong>Istorija</strong>. Jūsų pasirinkimas įrenginyje išsaugomas.",
+      "Skaitykite <strong>CPU</strong>, <strong>GPU</strong>, <strong>Atmintis</strong>, <strong>Diskas</strong> ir <strong>VRAM</strong> su paskutinių 60 sekundžių istorija. <strong>Daugiausiai procesų</strong> rodo, kas naudoja mašiną, o pilna lentelė – mašinos puslapyje.",
+      "Skaitykite <strong>Paskyrų limitai</strong> – jūsų kompiuteriuose prisijungtų kodavimo programų prenumeratos limitus, įskaitant Claude Code, Codex, Kimi, Grok svetainę, Grok Build, Cursor, Antigravity ir OpenCode Go. Pirmiausia rodomas savaitės limitas ir laikas, kada jis atsinaujina."
+    ],
+    "terms": [
+      {
+        "term": "Gyvai",
+        "meaning": "Rodmenys ateina."
+      },
+      {
+        "term": "Jungiamasi…",
+        "meaning": "Nessie atidaro rodmenis."
+      },
+      {
+        "term": "Neatsako",
+        "meaning": "Kompiuteris neatsako."
+      },
+      {
+        "term": "Laukiama sistemos rodmenų",
+        "meaning": "Kompiuteris prijungtas, bet dar nėra atsiuntęs rodmenų."
+      },
+      {
+        "term": "Paskutinis rodmuo",
+        "meaning": "Skaičiai seni. Jie gauti iš paskutinio gauto pranešimo."
+      },
+      {
+        "term": "Rodmenų įkelti nepavyko",
+        "meaning": "Nessie negalėjo gauti rodmenų."
+      }
+    ],
+    "after": [
+      "Paskyros limitus gali matyti tik asmuo, prijungęs kompiuterį. Paskyra, prisijungta keliuose kompiuteriuose, rodoma vieną kartą ir nesudedama. Rodmenys renkami tik tada, kai kas nors juos žiūri. Grok svetainės limitams žiūrėti atidarykite tame kompiuteryje SysMon programą ir prisijunkite prie Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Sužinokite, ką daro komponavimas",
+    "text": [
+      "Kiekvienas komponavimas rodo <strong>Praėjęs laikas</strong>, <strong>Rezervuota</strong>, <strong>Žingsniai</strong> ir <strong>Paskutinis aktyvumas</strong>, su vienu iš šių žodžių. <strong>Klauskite savo asistento</strong> atidaro pokalbį su jūsų asmeniniu asistentu apie komponavimą ir palieka jį veikiantį."
+    ],
+    "terms": [
+      {
+        "term": "Laukiama",
+        "meaning": "Komponavimas dar nepradėtas."
+      },
+      {
+        "term": "Negali pradėti",
+        "meaning": "Visos apie jį praneštos kliūtys yra nuolatinės, todėl laukimas nepadės."
+      },
+      {
+        "term": "Vykdoma",
+        "meaning": "Komponavimas dirba."
+      },
+      {
+        "term": "Tylu",
+        "meaning": "Komponavimas veikia ir jau kurį laiką nieko neišspausdino."
+      },
+      {
+        "term": "Atrodo sustojęs",
+        "meaning": "Builderella neduoda jokio išvesties, o bent minutę procesorius ir atmintis beveik nesikeičia."
+      },
+      {
+        "term": "Naudojimas nežinomas",
+        "meaning": "Nėra rodmens, kiek komponavimas naudoja."
+      },
+      {
+        "term": "Viršija savo dalį",
+        "meaning": "Komponavimas naudoja daugiau, nei buvo rezervuota. Limitai yra rekomendaciniai, todėl komponavimai taip gali elgtis."
+      },
+      {
+        "term": "Nėra pranešimo",
+        "meaning": "Mašina, kurioje jis vyksta, nustojo pranešti. Komponavimas gali dar veikti."
+      },
+      {
+        "term": "Stabdoma",
+        "meaning": "Nessie laukia, kol Builderella patvirtins išvalymą ir atlaisvins tai, ką komponavimas laikė."
+      },
+      {
+        "term": "Sustabdyta",
+        "meaning": "Komponavimas buvo sustabdytas."
+      },
+      {
+        "term": "Baigta",
+        "meaning": "Komponavimas baigėsi."
+      },
+      {
+        "term": "Tikrinamas išvalymas",
+        "meaning": "Komponavimas baigėsi, o jo išvalymas tikrinamas."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Sustabdykite komponavimą arba palikite bendrą",
+    "text": [
+      "Mygtukai rodomi tik tada, kai komponavimą valdote jūs."
+    ],
+    "steps": [
+      "Atidarykite komponavimą.",
+      "Veikiančiam komponavimui pasirinkite <strong>Stabdyti komponavimą</strong>, laukiančiam – <strong>Pašalinti iš eilės</strong>, o tam, kurio laukia ir kiti, – <strong>Palikti bendrą komponavimą</strong>.",
+      "Perskaitykite patvirtinimą. Komponavimui, kuris jau prasidėjo, pažymėkite <strong>Suprantu, kad darbas gali dar tęstis.</strong>",
+      "Patvirtinkite arba pasirinkite <strong>Palikti veikti</strong>, jei persigalvojote."
+    ],
+    "after": [
+      "Ištekliai lieka rezervuoti, kol išvalymas nepatvirtintas. Palikus bendrą komponavimą, jis gali tęsti veikti: kiti žmonės jį vis dar gali naudoti, o Builderella sustabdo jį tik tada, jei buvote paskutinis. Jei Nessie sako, kad sustabdymas nepatvirtintas, prieš bandydami dar kartą patikrinkite Builderella."
+    ]
+  },
+  "failingCi": {
+    "title": "Stebėkite nesėkmingus patikrinimus savo saugyklose",
+    "text": [
+      "<strong>Nesėkmingas CI</strong> išvardija pull request'us su nesėkmingais patikrinimais jūsų pasirinktose saugyklose. Jie skaitomi per komandos GitHub ryšį, o ne per jūsų kompiuterius."
+    ],
+    "steps": [
+      "Atidarykite <strong>Dev → Nesėkmingas CI</strong>. Jei GitHub neprijungtas, pasirinkite <strong>Tvarkyti GitHub ryšį</strong>.",
+      "Pasirinkite <strong>Rinktis saugyklas</strong>, kiekvieną surastą su <strong>Ieškoti GitHub saugyklų</strong>, pažymėkite ją ir pasirinkite <strong>Atlikta</strong>. Tikrinamos tik pasirinktos saugyklos.",
+      "Nustatykite <strong>Pull request'ai vienai saugyklai</strong> (pradžiai 3, nuo 1 iki 20).",
+      "Pasirinkite <strong>Rikiuoti pagal</strong>: <strong>Pirmiausia naujausiai atnaujintus</strong>, <strong>Pirmiausia seniausiai atnaujintus</strong> arba <strong>Saugyklos pavadinimą</strong>.",
+      "Pasirinkite <strong>Atnaujinti</strong>, kad patikrinimai būtų perskaityti iš naujo."
+    ],
+    "after": [
+      "Saugyklų pasirinkimas, riba ir rikiavimas išsaugomi įrenginyje, kurį naudojate. Jei kai kurių rezultatų nepavyko perskaityti, puslapis sako, kad sąrašas gali būti neišsamus, ir jų nerodo kaip sėkmingų."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Leiskite T3 veikti kompiuteryje ir perkelkite T3 istoriją",
+    "text": [
+      "Šie žingsniai skirti Windows kompiuteriams, iš kompiuterio skirtuko <strong>Sessions</strong>. Užklausos ateina iš Nessie Computer tame kompiuteryje, todėl nieko nesimato, kol ji nepasiūlo užklausos."
+    ],
+    "steps": [
+      "Atidarykite kompiuterį, pasirinkite <strong>Sessions</strong> ir pasirinkite <strong>T3 vykdymo leidimas</strong>.",
+      "Skiltyje <strong>Leisti T3 veikti šiame kompiuteryje</strong> prie pasiekiamos užklausos pasirinkite <strong>Peržiūrėti užklausą</strong>.",
+      "Kompiuteryje patvirtinkite užklausą apsaugotame Nessie Computer dialoge, tada atnaujinkite puslapį.",
+      "Įveskite prisijungimo kodą ir pasirinkite <strong>Patvirtinti šiai komandai</strong>. Leidimas galioja iki 24 valandų. <strong>Panaikinti leidimą</strong> jį nutraukia, bet neatšaukia jau atliktų darbų.",
+      "Norėdami perkelti ankstesnius T3 seansus, kompiuterio savininkas pasirenka <strong>Importuoti T3 istoriją</strong>, tada <strong>Prašyti leidimo</strong> šaltiniui, kurį kompiuteris siūlo, tada <strong>Peržiūrėti leidimą</strong> ir patvirtina prisijungimo kodu. Po to išsiųskite užklausą <strong>Importuoti išsaugotą T3 istoriją</strong> ir patvirtinkite ją Nessie Computer."
+    ],
+    "after": [
+      "Jei puslapis sako, kad šiuo metu užklausos nėra, atidarykite Nessie Computer kompiuteryje ir patikrinkite, ar jos apsaugota paslauga prijungta. Jei sako, kad kompiuteris nepasiūlė išsaugoto T3 šaltinio, istorijos importuoti nėra. Importavimo leidimo panaikinimas neištrina jau nukopijuotos istorijos."
+    ]
   }
 }

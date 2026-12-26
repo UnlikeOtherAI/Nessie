@@ -1,0 +1,87 @@
+{
+  "intro": "Todos têm um Assistente Pessoal. É um agente que trabalha só para si, com as suas permissões, para que lhe possa pedir que encontre, escreva, agende ou acompanhe coisas sem configurar primeiro um agente.",
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Assistente Pessoal</strong> no menu da esquerda abre a sua conversa com ele.",
+      "O botão de chamada nessa conversa inicia uma chamada de voz com ele.",
+      "<strong>Admin</strong> → <strong>Agentes</strong> → <strong>Minhas</strong> abre a respetiva página. A Nessie mantém-no, por isso a sua configuração não pode ser alterada aí. Pode escolher o modelo que ele usa nas suas próprias conversas."
+    ]
+  },
+  "holds": {
+    "title": "O que pode fazer",
+    "items": [
+      "Tem sempre todas as ferramentas incorporadas, incluindo as acrescentadas mais tarde, por isso não há nada para ativar. Lê e escreve documentos, trabalha com tarefas e projetos, procura pessoas e cria canais.",
+      "Pode agendar trabalho para mais tarde, criar uma ligação para uma reunião e iniciar uma chamada.",
+      "Trabalha com as suas permissões. Pode ler o que você pode ler, e nada mais.",
+      "Não concebe nem elimina agentes. Se lhe pedir um, encaminha-o para o Designer de Agentes, com uma ligação <strong>Continuar lá</strong>.",
+      "Para usar um dos seus computadores, adicione-o no separador <strong>Agentes</strong> desse computador."
+    ],
+    "after": [
+      "As ações que exigem uma pessoa, como enviar um correio, continuam à espera de que aprove num cartão. Veja <conversations>trabalhar com um agente</conversations>."
+    ]
+  },
+  "private": {
+    "title": "A sua conversa privada",
+    "items": [
+      "Só você a pode ler. Ali o assistente pode usar tudo o que você pode ler, e o que escreve fica seu até o partilhar.",
+      "As coisas que se repetem, como um agendamento recorrente, têm a sua própria conversa em <strong>Em curso</strong>.",
+      "Se for você a pessoa que tem de aprovar algo mas não consegue ver essa conversa, o cartão também chega aqui.",
+      "Para mudar o seu retrato, peça-lho. Só você vê o retrato."
+    ]
+  },
+  "later": {
+    "title": "Agendamentos, gatilhos e vigilâncias",
+    "items": [
+      "Peça-lhe que faça algo mais tarde ou em repetição. Pergunte o que tem agendado, ou peça-lhe que altere ou pare um agendamento. Veja <schedules>agendar a partir de uma conversa</schedules>.",
+      "Os seus gatilhos são sempre privados. Abra uma conversa com ele que não seja a principal e escolha <strong>Gatilhos</strong> para ver o que lá é publicado.",
+      "Peça-lhe que lhe diga quando algo chegar, como um correio ou uma resposta no Slack que está a aguardar. Ele vigia, e só intervém quando chega uma mensagem correspondente. Veja <watches>ser avisado quando algo chega</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Adicione o seu assistente a um canal",
+    "steps": [
+      "Abra um canal de que faz parte e escolha <strong>Detalhes</strong> → <strong>Agentes</strong>.",
+      "Carregue em <strong>Adicionar o meu assistente</strong>. As pessoas do canal já lhe podem entregar uma tarefa.",
+      "Para o retirar, carregue em <strong>Remover do canal</strong> ao lado dele."
+    ],
+    "after": [
+      "Os outros podem perguntar-lhe sobre a conversa partilhada. Os seus documentos privados continuam privados, e ali ele pode fazer menos do que na sua conversa pessoal com ele. Se precisar de uma nova autorização, remova-o e adicione-o novamente."
+    ]
+  },
+  "accounts": {
+    "title": "Contas ligadas e inícios de sessão",
+    "text": [
+      "Abra o menu da sua conta → <strong>As suas definições</strong> → <strong>Contas ligadas</strong> para ligar o seu correio, calendário, Slack e planos de IA. Uma caixa de correio que ligar fica disponível para o seu assistente, a não ser que desative isso em <strong>Agentes com acesso</strong>."
+    ],
+    "items": [
+      "<strong>Inícios de sessão guardados no browser.</strong> Os sites em que inicia sessão no seu browser <strong>Pessoal</strong> continuam com sessão iniciada para o seu assistente e para os seus próprios agentes nas suas conversas privadas. Veja <signIns>inícios de sessão e palavras-passe</signIns>.",
+      "<strong>Entrada segura.</strong> Quando uma página precisa de uma palavra-passe ou de um código, publica um cartão. O que escreve vai para a página; o assistente nunca o vê e não fica guardado na conversa.",
+      "Pergunte-lhe que contas de browser e planos de IA ligou. Ele consegue dizer quais existem, nunca as respetivas chaves."
+    ]
+  },
+  "people": {
+    "title": "Encontrar alguém",
+    "text": [
+      "Peça ao seu assistente que encontre alguém na lista atual de membros da sua equipa, por exemplo, a quem pertence um nome antes de lhe enviar uma mensagem. Ele só consulta a equipa em que está a trabalhar."
+    ]
+  },
+  "supervised": {
+    "title": "Se for um membro supervisionado",
+    "items": [
+      "O seu próprio assistente está sempre disponível para si, e os administradores da sua equipa não podem ler as suas conversas com ele.",
+      "Segue as orientações e os horários que os seus administradores definirem.",
+      "Não pode usar correio, chamadas, redes sociais, Clientes, boletins, um browser ou aplicações ligadas, e não pode conceber agentes. Ainda pode ler o seu próprio calendário e a semana da equipa."
+    ],
+    "after": [
+      "Veja <supervision>membros supervisionados</supervision>. Um administrador da equipa também pode pedir ao respetivo assistente que acrescente uma orientação para um membro."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um assistente pertence-lhe na equipa em que está a trabalhar. Outra equipa tem a sua própria conversa com ele.",
+      "Para criar um agente que outras pessoas usam, veja <agents>agentes</agents>."
+    ]
+  }
+}

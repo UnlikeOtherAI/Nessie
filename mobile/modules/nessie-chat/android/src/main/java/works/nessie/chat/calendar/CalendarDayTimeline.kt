@@ -22,10 +22,20 @@ internal data class CalendarSelection(val collection: String, val owner: String,
 
 private fun eventKey(event: JSONObject) = event.id.ifEmpty { event.text("start") + "/" + event.text("end") }
 
-private fun JSONObject.includesPerson(person: JSONObject): Boolean {
+/** Whether a person is shown beside the one calendar on screen: its events name them. */
+internal fun JSONObject.includesPerson(person: JSONObject): Boolean {
     if (text("kind") == "person") return person.optBoolean("self")
     val userId = person.text("userId")
     return rows("events").any { it.optBoolean("everyone") || userId in it.cardStrings("attendees") }
+}
+
+/** Why a person's own calendar says nothing here. */
+internal fun PageSession.calendarHiddenReason(person: JSONObject): String? = when (person.text("calendar")) {
+    "hidden" -> cal("row.hidden")
+    "not_connected" -> cal("row.notConnected")
+    "unavailable" -> cal("row.unavailable")
+    "needs_permission" -> cal("row.needsPermission")
+    else -> null
 }
 
 private data class TimelineEntry(
@@ -36,7 +46,10 @@ private data class TimelineEntry(
     val calendar: JSONObject? = null,
     val detail: String = "",
     val selection: CalendarSelection? = null,
-)
+) {
+    /** Which event of a calendar kept in Nessie it is, whoever's line it stands on. */
+    val kept get() = event?.text("eventId")?.ifEmpty { null } ?: event?.id?.takeIf { calendar != null }
+}
 
 @Composable
 internal fun CalendarDayTimeline(
@@ -64,7 +77,9 @@ internal fun CalendarDayTimeline(
         onLabel: (() -> Unit)? = null) {
         lanes.add(NessieCalendarLane(label, detail, working.map(::span), entries.drop(start).map { entry ->
             NessieCalendarBlock(span(entry.interval), listOf(label, entry.label, time(entry))
-                .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone) { select(entry) }
+                .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone, entry.label, time(entry)) {
+                select(entry)
+            }
         }, onLabelClick = onLabel))
     }
     if (focus == null) {
@@ -92,13 +107,7 @@ internal fun CalendarDayTimeline(
         val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }
         val details = buildList {
             if (now >= day.start && now < day.end) session.calendarAvailabilityLabel(person, now)?.let(::add)
-            when (person.text("calendar")) {
-                "hidden" -> add(session.cal("row.hidden"))
-                "not_connected" -> add(session.cal("row.notConnected"))
-                "unavailable" -> add(session.cal("row.unavailable"))
-                "needs_permission" -> add(session.cal("row.needsPermission"))
-                else -> Unit
-            }
+            session.calendarHiddenReason(person)?.let(::add)
             person.optJSONObject("workingHours")?.let { hours ->
                 if (working.isNullOrEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
                 for (interval in working.orEmpty())
@@ -158,12 +167,14 @@ internal fun CalendarDayTimeline(
         }
         NessieCalendarGrid(ticks, lanes, Modifier.padding(horizontal = NessieSpace.s16), now = position(now))
     }
-    entries.sortWith(compareBy({ it.interval.start }, { it.interval.end }))
-    for ((index, entry) in entries.withIndex()) {
+    // A shift has a block on the line of everybody on it and of its calendar. Under the lines it is told once.
+    val told = entries.sortedWith(compareBy({ it.interval.start }, { it.interval.end })).groupBy { it.kept ?: it }.values
+    for ((index, same) in told.withIndex()) {
+        val entry = same.firstOrNull { it.calendar != null } ?: same.first()
         val event = entry.event
         NessieTimelineItem(time(entry), Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
-            tone = entry.tone, isLast = index == entries.lastIndex) {
-            NessieListRow(entry.label, subtitle = listOf(entry.detail, if (event == null || event.isNull("title")) "" else event.text("location"))
+            tone = entry.tone, isLast = index == told.size - 1) {
+            NessieListRow(entry.label, subtitle = listOf(same.map { it.detail }.distinct().joinToString(", "), if (event == null || event.isNull("title")) "" else event.text("location"))
                 .filter(String::isNotBlank).joinToString(" · ").ifBlank { null },
                 accessory = NessieRowAccessory.Chevron, onClick = { select(entry) })
         }

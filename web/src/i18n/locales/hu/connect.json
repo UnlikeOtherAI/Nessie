@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Jelentkezzen be a szokásos Nessie-fiókjával, válasszon csapatot, és ellenőrizze a ChatGPT-nek adott engedélyeket. A csapaton belül megkérheti, hogy keressen meg egy projektet, frissítsen egy hibajegyet, listázza és olvassa el a dokumentumokat, hozzon létre vagy szerkesszen dokumentumvázlatot, szerkesszen táblázatot, keressen ki egy ügyféladatlapot, olvassa el a beérkezett ügyfélüzeneteket vagy írjon hírlevéltervezetet. A kimenő üzenetek között válaszüzenetet is előkészíthet, illetve megkereshet egy csatornát vagy a csapat egyik meglévő telefonszámát.",
     "dev": "Ha olvasási jogosultságot ad a ChatGPT-nek a Dev részhez, lekérdezheti egy programozási munkamenet állapotát, vagy megkérdezheti: „Melyik gép melyik hibajegyen dolgozik?” Munkamenet indításához vagy módosításához nyissa meg a Nessie-t.",
-    "limits": "A ChatGPT-alkalmazás nem tud megkereséseket küldeni, telefonszámot vásárolni, fizetést indítani, illetve programozási munkamenetet vagy ügynököt futtatni. A csatlakoztatásához adjon hozzá új egyéni kiszolgálót a ChatGPT-ben.",
+    "limits": "Az alábbi lépések a Nessie ChatGPT-alkalmazásának címét használják, amely <code>/mcp/chatgpt</code> végződésű, és eszközkészlete rövidebb: nem tud kimenő megkeresést küldeni, telefonszámot vásárolni, fizetéseket végrehajtani, vagy kódolási munkameneteket és ügynököket futtatni. Az <address>A cím</address> alatt található általános cím egy másik, egyéni összekötőkhöz való, és minden eszközszakaszt tartalmaz. A ChatGPT-alkalmazást magának kell csatlakoztatnia: adjon hozzá egy új egyéni szervert a ChatGPT-ben.",
     "steps": [
       "Nyissa meg a <plugins>ChatGPT-bővítményeket</plugins>, válassza a plusz gombot, majd az <strong>Egyéni MCP-kiszolgáló hozzáadása</strong> lehetőséget.",
       "Nevezze el <strong>Nessie</strong>-nek, a <strong>Kapcsolat</strong> alatt pedig adja meg a <code>{{endpoint}}</code> címet.",
@@ -44,7 +44,7 @@
     "heading": "Amit Ön dönt el a csatlakozáskor",
     "intro": "A böngészőben válassza ki csapatát a szervezet neve és a csapat képe vagy kezdőbetűi alapján. A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
     "items": [
-      "<strong>Mit tehet.</strong> Kezdetben minden kért engedély ki van jelölve. Törölje a jelölést az egyenkénti kiválasztáshoz, vagy jelölje ki az összeset, majd törölje a nem kívánt engedélyek jelölését. Dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és minden egyes közzétételt Ön hagy jóvá.",
+      "<strong>Mit tehet.</strong> Ha az alkalmazás nem kér jóváhagyási engedélyeket, az <strong>Az összes kért engedély</strong> be van jelölve. Vegye ki a jelölést, hogy engedélyenként válasszon egy üres listából kiindulva. Ha az alkalmazás jóváhagyási engedélyeket is kér, ez a jelölőnégyzet nem látszik: minden engedély listázva van, a jóváhagyási engedélyek jelöletlenül, a többi bejelölve. A <strong>Mind bejelölése</strong> és a <strong>Mind törlése</strong> a jóváhagyási engedélyek kivételével minden engedélyt módosít. Egy dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és Ön hagyja jóvá mindegyiket.",
       "<strong>Mely csapatok.</strong> Ha a kapcsolat választást kínál, kezdd az aktuális csapatoddal, vagy válaszd az <strong>Összes csapatom</strong> lehetőséget. Ez a később csatlakozó csapatokat is tartalmazza. Az alkalmazás egyszerre egy csapatban működik, és minden csapat szabályai érvényesek."
     ],
     "lifetime": "A kapcsolat addig érvényes, amíg Ön vissza nem vonja, vagy amíg az alkalmazás 90 napig nem használja. Az alkalmazás minden használatakor a 90 nap újrakezdődik."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Mit tud csinálni",
     "items": [
-      "<strong>Jegyek:</strong> projektek és táblák keresése, jegyek létrehozása, szerkesztése és áthelyezése, hozzászólás, fájlok csatolása, az Ön számára olvasható dokumentumok hozzákapcsolása, valamint címkék, jegytípusok és ellenőrzőlisták kezelése.",
+      "<strong>Projektek és jegyek:</strong> projektek és táblák keresése, jegyek létrehozása, szerkesztése és áthelyezése, megjegyzések írása, fájlok csatolása, olvasható dokumentumok összekapcsolása, valamint címkék, jegytípusok és ellenőrzőlisták kezelése.",
       "<strong>Dokumentumok:</strong> tudástereinek olvasása, dokumentumok és spreadsheetek piszkozatainak írása és szerkesztése, valamint kérés egy dokumentum közzétételére.",
-      "<strong>Ügyfelek:</strong> olvasd a megengedett ügyfélbeszélgetéseket és névjegyeket, kezeld a beszélgetéseket és listákat, valamint készíts hírleveleket vagy megkereséseket. Az ügyfélválaszokhoz és megkeresések küldéséhez a <strong>Ügyfelek üzenete</strong> engedély kell. A hírlevelek küldése továbbra is személyhez kötött.",
-      "<strong>Ügynökök:</strong> olvashatod a látható ügynökeket és azok beállításait. Az <strong>Ügynökök létrehozása és módosítása</strong> jogosultsággal új ügynököket is létrehozhatsz, és módosíthatod azokat, amelyeket szerkeszthetsz."
+      "<strong>Adattáblák:</strong> a csapata adattábláinak olvasása és módosítása, valamint CSV- vagy Excel-fájlok importálása és exportálása, ahol a csapatadatbázisok be vannak kapcsolva.",
+      "<strong>Levelezés:</strong> a bejelölt postafiókok keresése és olvasása, valamint rendezés, piszkozat vagy küldés csak akkor, ha ezt is engedélyezi.",
+      "<strong>Csatornák:</strong> az olvasatlan üzenetei, szálai és közvetlen üzenetei olvasása és keresése, megjelölésük olvasottként, és üzenetek küldése az Ön nevében.",
+      "<strong>Naptár:</strong> annak megtekintése, mikor érnek rá az emberek, amennyiben megosztják ezt, a saját munkaidejének és szabadságának módosítása, valamint értekezletek és Nessie-naptáresemények ütemezése.",
+      "<strong>Ügyfelek:</strong> a megengedett beszélgetések, kapcsolatok, listák és csatornák olvasása és kezelése. A <strong>Ügyfelek üzenetei</strong> lehetőséggel válaszokat, megkereséseket és hírleveleket küldhet, beleértve az előkészített Kimenő piszkozatokat is, bár a privát postafiókból vagy még meg nem osztott dokumentummal küldött e-mailt Ön küldi el.",
+      "<strong>Pénzügy:</strong> a Pénzügyi engedélyei által megengedett nyilvántartások és jelentések olvasása, valamint nyilvántartások és számlatervezetek előkészítése; a kivonatokat továbbra is egy személy importálja, a pénzügyi műveleteket pedig egy személy hagyja jóvá.",
+      "<strong>Jóváhagyások:</strong> az Önre váró kérések megtekintése, és ha engedélyezi, azok jóváhagyása vagy elutasítása az Ön nevében.",
+      "<strong>Ügynökök:</strong> a látható ügynökök és azok beállításainak olvasása, a <strong>Ügynökök létrehozása és módosítása</strong> engedéllyel pedig ügynökök létrehozása és a szerkeszthető ügynökök módosítása.",
+      "<strong>Kódolási munkamenetek:</strong> a csatlakoztatott számítógépeken folyó kódolási beszélgetések olvasása, és ha engedélyezi, kódolási munka indítása és vezérlése.",
+      "<strong>Weboldal:</strong> a csapata regisztrált weboldalának oldalai használata egy üzemeltetett böngészőben."
     ],
     "phoneVerification": "A telefonszámod ellenőrzéséhez nyisd meg az alkalmazástól kapott hivatkozást, és írd be az SMS-kódot a Nessie-ben.",
-    "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”."
+    "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”.",
+    "sections": "Az, hogy egy alkalmazás mihez fér hozzá, függ az Ön saját hozzáférésétől és attól is, hogy milyen részei vannak a Nessie-nek a csapatban. A <sections>Eszközdomainek és szakaszok</sections> minden szakaszt és az ahhoz szükséges engedélyt felsorolja."
   },
   "tools": {
     "heading": "Hogyan találja meg az alkalmazás az eszközöket",

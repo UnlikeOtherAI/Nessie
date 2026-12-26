@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is seomra roinnte é cainéal do ábhar, do phíosa oibre nó do ghrúpa daoine. Is comhrá príobháideach le duine amháin nó le cúpla duine é teachtaireacht dhíreach. Is féidir le gníomhairí a bheith páirteach sa dá cheann, mar sin fanann an freagra ar cheist áit a bhfeiceann foireann do chuid é.",
+      "Clúdaíonn an leathanach seo comhrá na foirne. Tá <agentChat>treoir ar leith</agentChat> ann maidir le hoibriú le gníomhaire."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "text": [
+      "Oscail <strong>Cainéil</strong>. Liostaíonn an roghchlár in aice leis do sheomraí faoi <strong>Tionscadail</strong>, <strong>Cainéil roinnte</strong> agus <strong>Teachtaireachtaí díreacha</strong>. Tá seomraí a réalta tú faoi <strong>Réaltaithe</strong>, agus tá <strong>Snáitheanna</strong> agus <strong>Teachtaireachtaí neamhléite</strong> sa <strong>Bosca isteach</strong>."
+    ],
+    "items": [
+      "Chun cainéal a thosú, brúigh <strong>Cruthaigh</strong> agus roghnaigh <strong>Cainéal</strong>, nó brúigh <strong>Cruthaigh cainéal</strong> in aice le <strong>Cainéil roinnte</strong>.",
+      "Chun cainéal a thosú laistigh de thionscadal, roghnaigh <strong>Cuir cainéal leis an tionscadal</strong> faoin tionscadal sin.",
+      "Chun teachtaireacht a scríobh do dhuine, brúigh <strong>Cruthaigh</strong> agus roghnaigh <strong>Teachtaireacht</strong>, nó brúigh <strong>Tosaigh comhrá nua</strong> in aice le <strong>Teachtaireachtaí díreacha</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Ní mór duit a bheith sínithe isteach sa fhoireann ar mian leat labhairt inti. Baineann cainéil le foireann amháin, mar sin athraíonn an liosta nuair a athraíonn tú foireann.",
+      "Feiceann <guests>aíonna</guests> cainéil na dtionscadal ar a ndearnadh cuireadh chucu amháin, agus a dteachtaireachtaí díreacha féin. Ní féidir le haíonna cainéal a chruthú ach laistigh de cheann dá dtionscadal."
+    ]
+  },
+  "createChannel": {
+    "title": "Cruthaigh cainéal",
+    "steps": [
+      "Brúigh <strong>Cruthaigh</strong> agus roghnaigh <strong>Cainéal</strong>. Osclaítear an fhuinneog <strong>Cruthaigh cainéal</strong>.",
+      "Clóscríobh <strong>Ainm</strong>. Úsáid litreacha beaga, uimhreacha agus fleasc. Athraítear spásanna go fleasc.",
+      "Faoi <strong>Infheictheacht</strong>, roghnaigh <strong>Poiblí</strong> nó <strong>Cosanta</strong>.",
+      "Brúigh <strong>Cruthaigh cainéal</strong>. Osclaítear an cainéal agus is tusa a chéad bhall de."
+    ],
+    "items": [
+      "<strong>Poiblí.</strong> Is féidir le gach duine ina bhfoireann an cainéal a aimsiú, é a léamh agus dul isteach ann.",
+      "<strong>Cosanta.</strong> Is féidir le daoine lasmuigh den chainéal a ainm a aimsiú agus iarraidh dul isteach. Ní féidir leo a theachtaireachtaí a léamh, a thuairisc a fheiceáil ná a fheiceáil cé atá ann."
+    ],
+    "after": [
+      "Ní féidir ainm cainéil a úsáid ach uair amháin i measc na gcainéal roinnte, agus uair amháin laistigh de gach tionscadal. Tosaíonn gach foireann le #general agus #random."
+    ]
+  },
+  "join": {
+    "title": "Tar isteach i gcainéal nó iarr rochtain",
+    "text": [
+      "Liostaítear gach cainéal poiblí i d’fhoireann faoi <strong>Cainéil roinnte</strong> nó faoina thionscadal, cibé an bhfuil tú tar éis dul isteach ann nó nach bhfuil. Is féidir leat é a léamh ar dtús."
+    ],
+    "steps": [
+      "Oscail an cainéal poiblí.",
+      "Brúigh <strong>Tar isteach</strong> sa cheanntásc. Is féidir leat scríobh sa chainéal anois."
+    ],
+    "after": [
+      "Taispeánann cainéal cosanta nach bhfuil tú ann glas. Oscail é agus brúigh <strong>Iarr rochtain</strong>. Is féidir le haon bhall den chainéal sin <strong>Deonaigh rochtain</strong> a bhrú, agus taifeadtar an iarraidh agus an freagra sa chomhrá. Is féidir le ball cuireadh a thabhairt duit go díreach freisin."
+    ]
+  },
+  "write": {
+    "title": "Scríobh teachtaireachtaí agus freagair iad",
+    "steps": [
+      "Oscail an cainéal agus clóscríobh sa bhosca teachtaireachta.",
+      "Brúigh Enter chun seoladh, nó brúigh <strong>Seol an teachtaireacht</strong>. Tosaíonn Shift agus Enter le chéile líne nua."
+    ],
+    "items": [
+      "<strong>Luaigh duine.</strong> Clóscríobh @ agus roghnaigh duine nó gníomhaire. Úsáid na saigheada suas agus síos chun bogadh tríd an liosta, Enter nó Tab chun roghnú, agus Escape chun é a dhúnadh. Féach <mention>cad a tharlaíonn nuair nach bhfuil siad sa chainéal</mention>.",
+      "<strong>Luaigh cainéal.</strong> Clóscríobh # agus roghnaigh cainéal.",
+      "<strong>Cuir comhaid leis.</strong> Brúigh <strong>Ceangail comhaid</strong>, tarraing comhaid ar an gcomhrá nó greamaigh scáileán-íomhá.",
+      "<strong>Freagair le emoji.</strong> Brúigh <strong>Cuir emoji freagra leis</strong> ar theachtaireacht. Brúigh freagra faoin teachtaireacht chun do cheann a chur leis nó a bhaint siar."
+    ],
+    "after": [
+      "Mura bhfuil gníomhaire a luaigh tú sa chainéal, ní fhreagraíonn sé go dtí go gcuirtear leis é. Tairgeann Nessie é a chur leis agus freagra a thabhairt."
+    ]
+  },
+  "change": {
+    "title": "Cuir teachtaireacht in eagar nó scrios í",
+    "text": [
+      "Bog do luch os cionn teachtaireachta chun a gníomhartha a fheiceáil, nó oscail a roghchlár ar scáileán tadhaill. Is féidir leat <strong>Cóipeáil teachtaireacht</strong>, <strong>Cóipeáil nasc chuig an teachtaireacht</strong> agus, más ball tú, <strong>Marcáil mar neamhléite</strong> freisin."
+    ],
+    "steps": [
+      "Ar do theachtaireacht féin, brúigh <strong>Cuir teachtaireacht in eagar</strong>.",
+      "Athraigh an téacs agus brúigh <strong>Sábháil</strong>. Marcáiltear an teachtaireacht mar chuir in eagar í."
+    ],
+    "after": [
+      "Chun do theachtaireacht féin a bhaint, brúigh <strong>Scrios teachtaireacht</strong> agus deimhnigh le <strong>Scrios</strong>. Ní féidir é seo a chur ar ceal, agus taispeánann an comhrá gur scriosadh an teachtaireacht.",
+      "Ní féidir fógraí a éilíonn deimhniú, freagraí ar chártaí gníomhaire agus cártaí taighde a chur in eagar. I gcainéal léite amháin, ní féidir ach leo siúd a bhfuil cead acu fógraí a phostáil iad a chur in eagar nó a scriosadh."
+    ]
+  },
+  "threads": {
+    "title": "Freagair i snáithe",
+    "steps": [
+      "Brúigh <strong>Freagair sa snáithe</strong> ar theachtaireacht. Osclaítear an painéal <strong>Snáithe</strong>.",
+      "Scríobh do fhreagra. Chun é a thaispeáint sa chainéal freisin, marcáil <strong>Seol chuig freisin</strong> agus ansin ainm an chainéil.",
+      "Seol an freagra. Taispeánann barra faoin gcéad teachtaireacht cé mhéad freagra atá ann agus cathain a tháinig an ceann is déanaí."
+    ],
+    "items": [
+      "Leanann tú snáithe nuair a scríobhann tú a chéad teachtaireacht, nuair a fhreagraíonn tú ann nó nuair a luaitear tú ann.",
+      "Chun do shnáitheanna a fheiceáil le chéile, oscail <strong>Bosca isteach</strong> agus ansin <strong>Snáitheanna</strong>. Is féidir leat <strong>Neamhléite amháin</strong> a thaispeáint, brúigh <strong>Marcáil gach rud mar léite</strong> nó <strong>Marcáil léite</strong>, agus brúigh <strong>Oscail snáithe</strong>.",
+      "Níl snáitheanna ach aon leibhéal amháin domhain. Má scriostar an chéad teachtaireacht, fanann na freagraí ach ní féidir le duine ar bith tuilleadh a chur leo."
+    ]
+  },
+  "direct": {
+    "title": "Seol teachtaireacht dhíreach",
+    "steps": [
+      "Brúigh <strong>Cruthaigh</strong> agus roghnaigh <strong>Teachtaireacht</strong>. Osclaítear an leathanach <strong>Teachtaireacht nua</strong>.",
+      "Faoi <strong>Chuig</strong>, cuardaigh daoine nó gníomhairí agus roghnaigh iad.",
+      "Scríobh do theachtaireacht agus seol í. Nochtann an comhrá faoi <strong>Teachtaireachtaí díreacha</strong>."
+    ],
+    "items": [
+      "Roghnaigh duine amháin le haghaidh comhrá idir beirt, roinnt daoine le haghaidh grúpa, nó gan duine ar bith le haghaidh nóta duit féin.",
+      "Fanann na daoine i dteachtaireacht dhíreach mar a bhí. Chun níos mó daoine a thabhairt isteach, tosaigh cainéal.",
+      "Is féidir le húinéir nó riarthóir na heagraíochta comhrá a thosú a chuireann gníomhaithe le daoine eile le chéile. Is féidir le duine ar bith teachtaireacht aonair a scríobh do ghníomhaire roinnte is féidir leis an duine úsáid, nó dá chúntóir féin.",
+      "Tá <strong>Sonraí</strong> ag teachtaireacht dhíreach le <strong>Ginearálta</strong>, <strong>Daoine</strong> agus <strong>Fógraí</strong>. Chun ainm eile a thabhairt dó, féach <agentChat>oibriú le gníomhaithe</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Athraigh socruithe cainéil",
+    "text": [
+      "Brúigh <strong>Sonraí</strong> i gceanntásc an chainéil. Is féidir le ball ar bith den chainéal a socruithe a athrú, agus mar sin is féidir le húinéir nó riarthóir na heagraíochta. Is féidir leo siúd eile iad a léamh. Sábhálann athruithe de réir a rinneann tú iad."
+    ],
+    "steps": [
+      "Oscail <strong>Sonraí</strong> agus fan ar <strong>Ginearálta</strong>.",
+      "Athraigh an <strong>Ainm</strong>, an <strong>Ábhar</strong> nó an <strong>Cur síos</strong>, nó roghnaigh cé is féidir leis an gcainéal a fheiceáil faoi <strong>Cé is féidir leis é a fheiceáil</strong>."
+    ],
+    "items": [
+      "<strong>Daoine.</strong> Cuardaigh na baill, brúigh <strong>Cuir daoine leis</strong> nó <strong>Bain as an gcainéal</strong>. Osclaíonn líon na mball sa cheanntásc an liosta céanna.",
+      "<strong>Gníomhairí.</strong> Cuireann agus baineann úinéir nó riarthóir na heagraíochta gníomhairí leis. Is féidir le baill <strong>Cuir mo chúntóir leis</strong> a úsáid. Ní féidir le gníomhaire príobháideach dul isteach i gcainéal roinnte, agus ní ghlacann cainéal léite amháin aon ghníomhaire.",
+      "<strong>Fógraí.</strong> Is féidir le baill brú ar <strong>Balbhaigh an comhrá seo</strong>. Fanann do ghléasanna ciúin ansin do theachtaireachtaí nua, agus sroicheann luaíochtaí duit d’fholáireamh fós. Féach <mute>balbhaigh comhrá</mute>.",
+      "<strong>Crúcaí gréasáin.</strong> Lig do chóras eile postáil isteach sa chainéal. Féach <webhooks>crúcaí gréasáin cainéil</webhooks>."
+    ],
+    "after": [
+      "Faoi <strong>Cartlann nó scrios</strong>, folaíonn <strong>Cartlannaigh</strong> an cainéal ón liosta, agus tugann <strong>Neamhchartlannaigh</strong> ar ais é. Is féidir le cainéal eile an t-ainm a ghlacadh le linn an chainéil a bheith sa chartlann, agus ansin ní féidir é a athbhunú faoin ainm sin. Baineann <strong>Scrios</strong> an cainéal do gach duine ann agus ní féidir é a chur ar ceal."
+    ]
+  },
+  "announcements": {
+    "title": "Postáil fógra ar a gcaithfidh daoine deimhniú",
+    "text": [
+      "Socraíonn úinéir nó riarthóir na heagraíochta, nó úinéir nó riarthóir fhoireann an chainéil, é seo faoi <strong>Sonraí</strong>, <strong>Ginearálta</strong>, <strong>Fógraí</strong>."
+    ],
+    "steps": [
+      "Déan an cainéal <strong>Poiblí</strong> agus bain aon ghníomhaire, triagéir agus sreafaí oibre a úsáideann é.",
+      "Cas air <strong>Léite amháin do bhaill</strong>. Ní féidir ach le riarthóirí na heagraíochta agus na foirne postáil anois, tar éis dóibh tar isteach sa chainéal.",
+      "Scríobh an fógra, marcáil <strong>Teastaíonn deimhniú</strong> agus seol é."
+    ],
+    "items": [
+      "Seolann <strong>Fógraí riaracháin éigeantacha</strong> foláireamh do gach postáil riarthóra chuig gach duine gníomhach i bhfoireann nó eagraíocht an chainéil. Ní mhúchann balbhú an chainéil iad seo, agus caithfidh an cainéal fanacht poiblí.",
+      "Brúigh <strong>Admhaigh</strong> mar léitheoir. Tá freagraí múchta ar fhógra a éilíonn deimhniú.",
+      "Brúigh <strong>Féach ar na deimhnithe</strong> mar údar agus mar riarthóirí fógraí eile chun a fheiceáil cé a admhaigh, cé a chonaic gan deimhniú agus cé nár chonaic.",
+      "Is féidir leis an riarthóir a phostáil é brú ar <strong>Cuir meabhrú chuig nach ndearna deimhniú</strong>."
+    ],
+    "after": [
+      "Tá liosta na ndaoine a iarrtar deimhniú orthu socraithe nuair a phostáileann tú, agus fágtar thú féin as. I gcás cainéal roinnte is í an eagraíocht í; i gcás cainéal tionscadail is í an fhoireann í. Ní gá dóibh dul isteach sa chainéal."
+    ]
+  },
+  "respond": {
+    "title": "Conas a fhreagraíonn gníomhairí",
+    "text": [
+      "Gan aon socruithe dá chuid féin, oibríonn cainéal mar seo. Freagraíonn gníomhaire a luaitear de ainm i gcónaí. Ní fhaigheann teachtaireacht nach luann ach daoine freagra ó ghníomhaire. Maidir le teachtaireachtaí eile, meastar le Nessie an gcaithfidh gníomhaire freagra a thabhairt, freagra le emoji a thabhairt nó fanacht amach as. Ní thosaíonn teachtaireachtaí a scríobh gníomhaithe freagra riamh. I gcainéal le roinnt daoine freagraíonn an gníomhaire i snáithe faoi do theachtaireacht.",
+      "Is féidir leat é seo a athrú do chainéal amháin. Is féidir le baill an chainéil agus úinéirí agus riarthóirí na heagraíochta na socruithe seo a chur in eagar."
+    ],
+    "steps": [
+      "Oscail an cainéal agus brúigh <strong>Sonraí</strong>.",
+      "Roghnaigh <strong>Conas a fhreagraíonn gníomhairí</strong>.",
+      "Cas air <strong>Úsáid Jev don chainéal seo</strong>. Cabhraíonn Jev le gníomhairí roghnú cathain a fhreagraíonn siad, cathain a admhaíonn siad teachtaireacht nó cathain a dhéanann siad obair leantach.",
+      "Scríobh an rud is tábhachtaí faoi <strong>Treoir an chainéil</strong>.",
+      "Socraigh <strong>Muinín íosta (%)</strong>. Faoi bhun na huimhreach sin, ní dhéanann Nessie aon ghníomh uathoibríoch, cé gur féidir leis an ngníomhaire a thagraíonn tú fós freagra a thabhairt."
+    ],
+    "items": [
+      "<strong>Admhálacha.</strong> Roghnaigh <strong>Freagra</strong> agus déan cur síos ar <strong>Cathain is cuí é a úsáid</strong>. <strong>Cuir freagra leis</strong> cuireann sé ceann eile leis, suas go 16.",
+      "<strong>Cinntí agus obair leantach.</strong> Brúigh <strong>Cuir cinneadh leis</strong>, suas go 8. Tabhair <strong>Ainm an chinnidh</strong> dó, scríobh <strong>Cad ba cheart a chinneadh?</strong> agus liostaigh 2 go 16 toradh, gach ceann acu le riail <strong>Cathain is cóir an toradh seo a roghnú</strong>.",
+      "Do gach toradh, socraigh <strong>An chéad chéim eile</strong> go <strong>Gan obair breise</strong> nó iarr ar ghníomhaire, agus déan cur síos ar an <strong>Obair don ghníomhaire</strong>. Ní mór do thoradh amháin ar a laghad de gach cinneadh gan aon rud a dhéanamh. Teastaíonn gníomhaire ón gcainéal sula is féidir leat ceann a iarraidh."
+    ],
+    "after": [
+      "Sábhálann socruithe de réir a athraíonn tú iad. Má mhúchann tú Jev, coinnítear do roghanna do am eile. Ritheann obair leantach le rochtain an duine a shábháil na socruithe ar deireadh, fanann formheasanna i bhfeidhm, agus stopann sí má chailleann an duine sin rochtain. Is féidir le do Chúntóir Pearsanta na socruithe seo a léamh agus a athrú duit freisin."
+    ]
+  },
+  "automations": {
+    "title": "Féach ar na huathoibriúcháin i gcainéal",
+    "steps": [
+      "Oscail an cainéal agus brúigh <strong>Sonraí</strong>.",
+      "Roghnaigh <strong>Uathoibriúcháin</strong>. Liostaítear gach sreabhadh oibre a suiteáiltear ar an gcainéal lena stádas agus an rith is déanaí."
+    ],
+    "items": [
+      "<strong>Rith anois</strong> tosaíonn sreabhadh oibre atá <strong>Gníomhach</strong>.",
+      "Is féidir le húinéirí agus riarthóirí na heagraíochta brú ar <strong>Cuir ar sos</strong> nó <strong>Atosaigh</strong>.",
+      "<strong>Oscail</strong> taispeánann sé an sreabhadh oibre. Féach <workflows>sreafaí oibre</workflows> chun ceann a thógáil."
+    ]
+  },
+  "search": {
+    "title": "Cuardaigh cainéal",
+    "steps": [
+      "Brúigh <strong>Cuardaigh teachtaireachtaí</strong> sa cheanntásc cainéil.",
+      "Clóscríobh in <strong>Cuardaigh teachtaireachtaí sa chainéal seo</strong>. Taispeánann gach toradh an t-údar, an t-am agus píosa den teachtaireacht.",
+      "Brúigh toradh chun dul chuige. Brúigh Escape chun an cuardach a dhúnadh."
+    ]
+  },
+  "star": {
+    "title": "Coinnigh cainéal ar fáil",
+    "steps": [
+      "Oscail an cainéal agus brúigh <strong>Cuir réalta leis</strong> sa cheanntásc. Bogann sé go <strong>Réaltaithe</strong> sa roghchlár.",
+      "Chun é a bhaint arís, brúigh <strong>Bain an réalta</strong>."
+    ],
+    "after": [
+      "Is leatsa agus don fhoireann ina bhfuil tú na réaltaí."
+    ]
+  },
+  "reminders": {
+    "title": "Seiceáil meabhrúcháin leantacháin gníomhaire",
+    "text": [
+      "Is féidir le gníomhaire pleanáil chun filleadh ar chomhrá. Nuair a bhíonn meabhrúchán ag fanacht i teachtaireacht dhíreach nó i gcainéal a bhfuil tú páirteach ann, taispeánann an ceanntásc <strong>Meabhrúcháin leantacháin</strong>."
+    ],
+    "steps": [
+      "Brúigh <strong>Meabhrúcháin leantacháin</strong>. Osclaíonn <strong>Sonraí</strong> leis an liosta.",
+      "Léigh an nóta agus an t-am a bhfuil sé le déanamh.",
+      "Brúigh <strong>Cealaigh</strong> ar mheabhrúchán nach dteastaíonn uait a thuilleadh. B’fhéidir nach stopfaidh meabhrúchán a thosaigh cheana féin."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Cainéal",
+        "meaning": "Seomra ainmnithe a roinneann daoine agus gníomhairí."
+      },
+      {
+        "term": "Cainéal tionscadail",
+        "meaning": "Cainéal a bhaineann le tionscadal amháin."
+      },
+      {
+        "term": "Poiblí",
+        "meaning": "Is féidir le duine ar bith ina bhfoireann é a aimsiú, a léamh agus dul isteach ann."
+      },
+      {
+        "term": "Cosanta",
+        "meaning": "Ní féidir ach leis na baill é a léamh. Is féidir le daoine eile san fhoireann a ainm a aimsiú agus iarraidh dul isteach."
+      },
+      {
+        "term": "Snáithe",
+        "meaning": "Na freagraí ar theachtaireacht amháin, coinnithe in aice léi."
+      },
+      {
+        "term": "Teachtaireacht dhíreach",
+        "meaning": "Comhrá príobháideach idir roinnt daoine agus gníomhairí socraithe."
+      },
+      {
+        "term": "Luaigh",
+        "meaning": "Ainm @ i dteachtaireacht a tharraingíonn aird an duine nó an ghníomhaire sin."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Níl cnaipe sa aip ghréasáin chun an cainéal a fhágáil tú féin. Iarr ar bhall nó ar úinéir nó riarthóir na heagraíochta tú a bhaint. Tairgeann aipeanna iPhone agus Android <strong>Fág an cainéal</strong>.",
+      "Deir cainéil léite amháin sin os cionn bhosca na teachtaireachta. Ní thugann dul isteach i gcainéal ceadú do bhall postáil ann.",
+      "Chun daoine i gcomhrá a ghlaoch, féach <calls>glaonna</calls>.",
+      "Chun a roghnú conas a chuirtear ar an eolas thú faoi theachtaireachtaí, féach <notifications>roghanna fógraí</notifications>."
+    ]
+  }
+}

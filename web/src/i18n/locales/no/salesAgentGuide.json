@@ -48,7 +48,7 @@
   "where": {
     "title": "Slik finner du det",
     "items": [
-      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, deretter fanene <strong>Tilgang</strong> og <strong>Innstillinger</strong>.",
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delte</strong>, deretter fanen <strong>Om</strong>, og <strong>Avansert</strong> → <strong>Tilgang</strong>.",
       "Kilden: <strong>Dokumenter</strong>, mappen med listen din, deretter <strong>Deling &amp; innstillinger</strong>.",
       "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, deretter kanalens side.",
       "Resultatet: <strong>Clients</strong> › <strong>Utboks</strong> › <strong>Til gjennomgang</strong>, og postene under <strong>Clients</strong> › <strong>Kontakter</strong> og <strong>Virksomheter</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Åpne <strong>Dokumenter</strong> og mappen som inneholder listen og tilbuddokumentet ditt.",
       "Åpne <strong>Deling &amp; innstillinger</strong>. Under <strong>Agenter med tilgang</strong> velger du agenten og venter til <strong>Lagrer …</strong> forsvinner.",
-      "På agentens fane <strong>Tilgang</strong> kontrollerer du at verktøyene <strong>Kunnskapsbase</strong> og <strong>Spreadsheets</strong> er på. Uten dem kan ikke agenten åpne mappen den fikk."
+      "Under agentens <strong>Avansert</strong> → <strong>Tilgang</strong> kontrollerer du at verktøyene <strong>Kunnskapsbase</strong> og <strong>Spreadsheets</strong> er slått på. Uten dem kan agenten ikke åpne mappen den fikk."
     ],
     "after": [
       "Del den ene mappen jobben trenger, ikke et helt område. Agenten ser bare det du deler med den."
@@ -104,7 +104,7 @@
   "research": {
     "title": "La den researche",
     "text": [
-      "På agentens fane <strong>Tilgang</strong> søker du etter verktøyene for <strong>web</strong> og slår på <strong>Web Search</strong> og <strong>Web Fetch</strong>. Det er nok til å lese selskapers nettsider, kataloger og offentlige forretningsregistre."
+      "Under agentens <strong>Avansert</strong> → <strong>Tilgang</strong> søker du etter <strong>web</strong> i verktøyene og slår på <strong>Web Search</strong> og <strong>Web Fetch</strong>. Det er nok til å lese firmaers nettsteder, kataloger og offentlige foretaksregistre."
     ],
     "after": [
       "En nettside som krever innlogging, eller som ikke viser innholdet sitt til en enkel henting, trenger en nettleser. Det er en egen tildeling fra en eier eller administrator: se <browsers>Agenter med nettleser</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "La den beholde det den finner",
     "steps": [
-      "På agentens fane <strong>Tilgang</strong> finner du seksjonen <strong>DeepCRM</strong>.",
+      "Under agentens <strong>Avansert</strong> → <strong>Tilgang</strong> finner du delen <strong>DeepCRM</strong>.",
       "Slå på gruppene for å lese poster, og for å opprette og oppdatere poster og notater. La sletting være av.",
       "Et verktøy merket <strong>Av til en eier eller administrator gir tilgang</strong> krever at en av dem slår det på."
     ],
@@ -249,7 +249,7 @@
   "good": {
     "title": "Greit å vite",
     "items": [
-      "Forberedelse sender ingenting. Alle på teamet kan lese Utboksen, men bare en person som kan svare på den kanalen, kan sende meldingene.",
+      "Forberedelse sender ingenting. Alle på teamet kan lese Utboksen, men bare en person som kan svare på den kanalen, kan sende meldingene. Selv om oppgaven er privat, står det på godkjenningskortet at hele teamet kan lese utkastene.",
       "Agentens research kjører på modellen sin og bruker teamets kreditter, med mindre modellen kjører på en av dine maskiner: se <localModels>KI-modeller på dine egne maskiner</localModels>.",
       "Utboksmeldinger er for én person hver. For å sende samme melding til en hel liste, bruk en utsendelsesbatch: se <outreach>Utsendelser og utboksen</outreach>.",
       "Agenten leser Utboksen til kanalene sine i hver liste, også det som ble sendt, om det kom frem og om kunden skrev tilbake. Bruk en privat tidsplan til en ukentlig gjennomgang av kundeposter. Eieren må ha tilgang til postene og godkjenne oppgaven og hvor agenten legger ut resultatene.",

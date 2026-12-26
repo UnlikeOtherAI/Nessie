@@ -25,7 +25,13 @@ const docsRoot = resolve(repoRoot, 'docs')
 const docsRootPrefix = `${docsRoot}${sep}`
 
 const collectMarkdownFiles = async (directory: string): Promise<string[]> => {
-  const entries = await readdir(directory, { withFileTypes: true })
+  let entries
+  try {
+    entries = await readdir(directory, { withFileTypes: true })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return []
+    throw error
+  }
   const files = await Promise.all(
     entries.map(async (entry) => {
       const fullPath = resolve(directory, entry.name)

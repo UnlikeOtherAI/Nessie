@@ -75,7 +75,7 @@
       "Beskriv oppgaven under <strong>Hva skal Codex gjøre?</strong> og trykk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åpner deretter økten. Send oppfølgingsspørsmål, trykk på <strong>Avbryt</strong> for å stoppe en runde, og <strong>Lukk</strong> for å avslutte økten, som for enhver annen økt."
     ],
-    "assistant": "Velg modellen til den personlige assistenten under <strong>Innstillinger → Modell</strong>. Hvis modellen kjører på en lokal vert, kontrollerer du at verten er på nett. Startdialogen bruker Codex på den valgte datamaskinen. Hvis starten trenger godkjenning, eller Nessie ikke kan vite om Codex startet, velger du <strong>Åpne samtalen</strong> og kontrollerer assistentens svar før du starter på nytt.",
+    "assistant": "Velg Personal Assistant-ens modell under <strong>Om → Modell</strong>. Hvis modellen kjører på en lokal vert, kontroller at verten er på nett. Hvis kodeøkten krever godkjenning, eller Nessie ikke kan se om den startet, velg <strong>Åpne samtalen</strong> og sjekk assistentens svar før du starter på nytt.",
     "before": "Tillat den personlige assistenten din på datamaskinen under <strong>Agenter</strong>. Hvis <strong>Ny økt</strong> ikke er tilgjengelig, følger du meldingen på datamaskinens side. Koble en frakoblet datamaskin til igjen, fortsett en satt på pause i Nessie Computer, eller legg til en tillatt mappe hvis den mangler. Hvis startforespørselen ikke nådde Nessie og dialogen tilbyr <strong>Prøv igjen</strong>, bruker du den for å prøve den samme forespørselen på nytt. Hvis datamaskinen ikke kan åpne mappen, kan du rette undermappen eller velge en annen mappe og starte økten på nytt."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "En maskins fane Personer i Nessie: en bryter for alle i teamet, eieren og en person med Kan bruke, og et prosjekt.",
       "caption": "Personer avgjør hvem som kan bruke maskinen; Agenter avgjør hvilke agenter."
     }
+  },
+  "unattended": {
+    "title": "La agenter jobbe med oppgaver mens du er borte",
+    "text": [
+      "Å slå på en agent for en datamaskin er tillatelsen til å jobbe med oppgaver der. Det finnes ingen egen tillatelse å gi, og ingenting annet å fornye."
+    ],
+    "steps": [
+      "Åpne datamaskinen under <strong>Admin</strong> › <strong>Maskiner</strong> og velg <strong>Agenter</strong>.",
+      "Slå på agenten som jobber med oppgavene dine.",
+      "Sett opp arbeidsflyten for oppgaver på prosjektets tavle med <strong>Sett opp med Project Manager</strong>.",
+      "For å stoppe agenten fra å jobbe på den datamaskinen, slå den av igjen. Den sender ingen flere kommandoer dit og avslutter oppgaveøktene sine på datamaskinen."
+    ],
+    "after": [
+      "Oppgavearbeid kjører under datamaskinens konto, med kontoens Git- og kodeinnlogginger. Ingeniørspørsmål og godkjenninger kommer fortsatt til deg, med mindre eieren av datamaskinen har latt oppgaveagenten svare på sine egne spørsmål. Å slå av agenten er slik du stopper den: ingenting avslutter oppgavearbeid etter et antall timer eller et beløp brukt.",
+      "Listen <strong>Fast tilgang</strong> under fanen <strong>Aktivitet</strong> på en datamaskin inneholder bare tidligere poster. Du trenger ikke å sette noe der."
+    ]
   }
 }

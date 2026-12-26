@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Finance hrani vaše račune in dobropise ter beleži, koliko so stranke plačale. Napišete osnutek, z njim s fiksnim PDF-jem rezervirate številko, ga pošljete, potrdite izdajo in nato vsako plačilo uporabite za račune, ki jih pokriva. Koliko še dolguje vsaka stranka, sledi iz teh zapisov.",
+      "Finance beleži denar, ki se je že premaknil. Ne zaračuna stranke in ne vzame denarja z bančnega računa."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Finance</strong> › <strong>Računi</strong>, s pogledi <strong>Vse izdane</strong>, <strong>Osnutki</strong> in <strong>Pripravljeno za izdajo</strong>.",
+      "<strong>Finance</strong> › <strong>Dobropisi</strong> in <strong>Finance</strong> › <strong>Prejeta plačila</strong>.",
+      "<strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Izdajatelj in številčenje</strong>, za podatke o vašem podjetju in serije številk.",
+      "Zapis stranke v <strong>Clients</strong> › <strong>Finance</strong>, za to, koliko ta stranka dolguje."
+    ],
+    "after": [
+      "Nessie aplikacije za iPhone, iPad in Android imajo lastne zaslone za račune, dobropise in prejeta plačila."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Sprejmite pogoje za Finance in preverite svoj dostop. <finance>Finance: začnite tukaj</finance> pojasnjuje oboje.",
+      "Vsako podjetje, samostojnega podjetnika ali drug posel, za katerega izdajate račune, dodajte kot <finance>poslovni subjekt</finance>.",
+      "Nastavite <crm>zapise strank</crm> ekipe. Račun se stranki zaračuna iz teh zapisov."
+    ]
+  },
+  "issuer": {
+    "title": "Nastavite izdajatelja, logotip in serije številk",
+    "text": [
+      "Vsak poslovni subjekt hrani svoje podatke o podjetju, logotip, postavitev, bančne podatke, serije številk, osnutke in izdane račune. Za odprtje nastavitev enega subjekta izberite <strong>Nastavitve računov</strong> na pregledu Financ ali pod <strong>Finančne nastavitve</strong> › <strong>Poslovni subjekti</strong>."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Izdajatelj in številčenje</strong>. Če ima ekipa več podjetij, pod <strong>Poslovni subjekt</strong> izberite tisto, ki ga nastavljate.",
+      "Če še nič ni shranjeno, lahko izberete <strong>Predizpolni iz poslovnega subjekta</strong> in začnete z zapisom subjekta.",
+      "Pod <strong>Podatki o podjetju</strong> vnesite uradni naziv, pravno obliko, naslov, registracije ter kontaktne in registrske podatke, ki morajo biti na vaših dokumentih.",
+      "Pod <strong>Davki in pravila</strong> preverite državo, izberite valuto in vnesite registracijo za DDV z datumi, v katerih velja. Vnesite samo datume, ki jih lahko dokažete. Neznan končni datum in brez končnega datuma sta različna odgovora.",
+      "Pod <strong>Videz in logotip</strong> naložite logotip v PNG ali JPEG, velik do 2 MiB, s stranico med 16 in 4.096 slikovnimi pikami. Izberite njegov položaj in velikost, <strong>Predlogo računa</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ali <strong>Poslovni</strong>), format papirja, barvo poudarka, jezik računa in stolpce, ki se prikažejo.",
+      "Pod <strong>Bančni in plačilni podatki</strong> vnesite račun, navodila za plačilo, privzeto število dni do zapadlosti in privzete plačilne pogoje.",
+      "Izberite <strong>Prenesi vzorčni PDF</strong>, da preverite postavitev, nato <strong>Shrani podatke izdajatelja</strong>.",
+      "Pod <strong>Številčenje</strong> izberite vrsto dokumenta, predpono iz črk od A do Z, številk od 0 do 9, / ali -, ter prvo neuporabljeno številko. Izberite <strong>Ustvari serijo številčenja</strong>. Računi in dobropisi potrebujejo ločene serije."
+    ],
+    "after": [
+      "Nepopolne podatke lahko shranite, vendar jih shranjevanje ne omogoča za izdajo dokumenta. Spremembe logotipa in postavitve veljajo za račune, izdane pozneje. Že izdani dokumenti ostanejo, kakršni so bili. Številke se nikoli ne uporabijo dvakrat.",
+      "Urejanje teh podatkov in ustvarjanje serije zahtevata dovoljenje. Vprašajte skrbnika ekipe glede <strong>Finančne nastavitve</strong> › <strong>Dostop</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Kaj zajemajo pravila države",
+    "text": [
+      "Država izdajatelja sledi poslovnemu subjektu. Nessie ima pravila za fakturiranje za 27 držav EU in Združeno kraljestvo. Datum izdaje in datum dobave dokumenta morata biti v letih 2026 ali 2027, ali v letu 2026, če uporabljate enega od obeh starejših nizov pravil za Združeno kraljestvo ali Češko, označenih z 2026. Ko izberete državo, kartica pod <strong>Davki in pravila</strong> prikaže njeno valuto, standardno in znižano stopnjo DDV, obliko številke DDV, register podjetij, koliko časa je treba hraniti zapise in njen položaj za elektronsko fakturiranje v letu 2026."
+    ],
+    "items": [
+      "Pravila zajemajo račune s standardno, znižano, ničelno in oproščeno stopnjo, račune podjetja, ki ni registrirano za DDV, obrnjeno obdavčitev med podjetji EU, izvoze, ki so zunaj področja DDV, in lokalno pretvorbo DDV na račun v tuji valuti.",
+      "Možnosti, označene z <strong>(ni podprto)</strong>, kot so obračun po denarnem toku, pavšalna stopnja, marža, skupine DDV, samofakturiranje in Severna Irska, ni mogoče uporabiti za izdajo dokumenta.",
+      "Združeno kraljestvo: račun s standardno stopnjo DDV zahteva tudi datirano politiko davčne točke z dokazili. Ta stran pokaže, ali je zabeležena, in je ne more dodati. Brez nje ni mogoče izdati računa za Združeno kraljestvo s standardno stopnjo.",
+      "Češka republika: osebe, odgovorne za transakcijo in za knjižbo, vsaka zabeleži izjavo, preden je dokument mogoče izdati.",
+      "Kjer država zahteva strukturirane elektronske račune, kartica to pove. To preverite, preden se tam zanesete na PDF."
+    ]
+  },
+  "drafts": {
+    "title": "Napišite osnutek računa",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Računi</strong> in izberite <strong>Nov račun</strong>. Isti gumb je na pregledu Financ. Privzete vrednosti izdajatelja lahko izpolnijo valuto, datum izdaje, datum zapadlosti in plačilne pogoje.",
+      "Pod <strong>Stranke</strong> izberite <strong>Izberi, komu zaračunati</strong>. Dodajte plačnika, če nekdo drug plačuje, in kontakt za dostavo, če boste PDF pošiljali po e-pošti. Kontakt za dostavo potrebuje e-poštni naslov.",
+      "Za ime na dokumentu ga vnesite ali izberite <strong>Kopiraj trenutno ime v ta osnutek</strong>.",
+      "Pod <strong>Dokument</strong> preverite valuto, predvideni datum izdaje in zapadlosti, plačilne pogoje ter podatke o izdajatelju.",
+      "Pod <strong>Lines</strong> izberite <strong>Dodaj postavko</strong>. Vsaki postavki dajte opis, količino, ceno na enoto, popust (0, če ga ni) in način obračuna davka: <strong>Brez obračuna davka</strong>, <strong>Davek dodan k neto</strong> ali <strong>Davek vključen v ceno</strong>.",
+      "Če želite k osnutku shraniti podporno datoteko, odprite <strong>Priložena dokazila</strong>, izberite obstoječo datoteko, ki jo lahko preberete, si jo oglejte in izberite <strong>Priloži to datoteko</strong>."
+    ],
+    "after": [
+      "Gumba Shrani ni. Spremembe se shranijo, ko so vsa zahtevana polja veljavna, sporočilo nad osnutkom pa pove, ali so shranjene. Če ima prejšnje shranjevanje neznan rezultat, izberite <strong>Preveri stanje shranjevanja</strong>. Če je nekdo drug shranil drugo različico, izberite <strong>Nadaljuj iz shranjene različice</strong> in od spodaj shranjenih različic prepišite spremembe, ki jih še želite.",
+      "Osnutek ne ustvari računa in ne ustvari zneska, ki je dolgovan. Za odstranitev izberite <strong>Izbriši osnutek</strong> pod <strong>Dejanja</strong>. Izbrisanega osnutka ni mogoče obnoviti.",
+      "Agenti in povezani programi lahko pripravijo delo Financ, ki ga boste pregledali. Glejte <financeAgents>Xero, agent CFO in odobritve za Finance</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Pripravite oštevilčen račun in potrdite izdajo",
+    "steps": [
+      "Odprite shranjeni osnutek in izberite <strong>Preglej shranjeni račun</strong>. Odgovorite na vprašanja o prejemniku, dobavi, davkih in datumih ter izberite serijo številk. Izberite <strong>Preveri ta dejstva</strong>.",
+      "Izberite <strong>Pripravi oštevilčen dokument</strong>. To rezervira številko in zaklene podatke, ki ste jih pregledali. Račun še ni izdan.",
+      "Izberite <strong>Odpri oštevilčeno pripravo</strong> ali jo poiščite pozneje pod <strong>Pripravljeno za izdajo</strong>. Izberite <strong>Prenesi fiksni PDF</strong>.",
+      "Pošljite PDF ali stranki omogočite dostop do njega na datum izdaje, natisnjen nanj (UTC). Pošljete ga lahko iz Nessie po e-pošti, kot je opisano spodaj.",
+      "Če ste ga poslali drugače, izberite <strong>Poveži izvirno dokazilo</strong> in izberite izjavo v formatu JSON, priloženo kartici v tej ekipi. Zabeleži, kdaj in kako je prejemnik prejel natančen PDF ali do njega dobil dostop. <strong>Prenesi prazno predlogo dokazila</strong> vam da obliko za izpolnitev. Nato izberite <strong>Zabeleži to dokazilo</strong>.",
+      "Za češki dokument, ki zahteva izjave, vsaka odgovorna oseba uporabi <strong>Prenesi mojo izjavo</strong>, svojo datoteko JSON priloži kartici ekipe in zabeleži svoj lastni sprejem.",
+      "Izberite <strong>Zaključi izdajo</strong>, nato <strong>Potrdi izdajo</strong>. Za preverjanje rezultata uporabite <strong>Odpri izdani dokument</strong>."
+    ],
+    "after": [
+      "Finance šteje račun za izdan šele, ko potrdite. Potrditev ničesar ne pošlje. Izdaja zahteva zabeleženo pošiljanje ali dostop prejemnika na datum izdaje, zato pošljite PDF tisti dan.",
+      "Izdani račun se prikaže pod <strong>Vse izdane</strong>. Odprite ga, da vidite zneske, spore in <strong>Prenesi PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Pošljite PDF po e-pošti",
+    "text": [
+      "Potrebujete nabiralnik v <strong>Mail</strong>, ki ga deli ekipa, stik za dostavo z e-poštnim naslovom na osnutku, danes pa mora biti datum izdaje na PDF-ju (UTC)."
+    ],
+    "steps": [
+      "V oštevilčeni pripravi prenesite fiksni PDF, nato izberite <strong>Pošljite PDF po e-pošti</strong>.",
+      "Izberite nabiralnik ekipe in preverite prejemnika, zadevo, priponko in sporočilo.",
+      "Izberite <strong>Preglej e-pošto</strong>, nato <strong>Pošlji e-pošto</strong>.",
+      "Če je poštni strežnik e-pošto sprejel, Finance pa je še ni shranil, izberite <strong>Zabeleži pošiljanje</strong>. Nato se vrnite v pripravo in potrdite izdajo."
+    ],
+    "after": [
+      "Če izid ni jasen, izberite <strong>Preveri stanje pošiljanja</strong>, preden pošljete še eno kopijo. Poštni strežnik je e-pošto morda že sprejel."
+    ]
+  },
+  "credits": {
+    "title": "Dobropis ali preklic računa",
+    "text": [
+      "Izdani račun popravite z dobropisom. Če ga želite preklicati, odobrite ves preostali znesek. Prvotni račun in vsa plačila ostanejo v zgodovini."
+    ],
+    "steps": [
+      "Odprite izdani račun in izberite <strong>Preglej dobropis</strong>.",
+      "Navedite razlog, izberite vrstice, ki jih zmanjšujete, in vnesite vsak znesek zmanjšanja. Izberite <strong>Preveri ta dejstva</strong>.",
+      "Izberite <strong>Pripravi oštevilčen dokument</strong>, nato ga prenesite, pošljite in zaključite enako kot račun.",
+      "Odprite izdani dobropis pod <strong>Finance</strong> › <strong>Dobropisi</strong>. Izberite <strong>Dodeli računu</strong>, če želite dobropis uporabiti, ali <strong>Zabeleži opaženo vračilo</strong> za denar, ki ste ga že vrnili."
+    ],
+    "after": [
+      "Izdaja dobropisa, njegova uporaba in vračilo denarja so ločeni koraki. Neporabljen dobropis ne plača računa, zapis o vračilu pa ne pošlje denarja."
+    ]
+  },
+  "payments": {
+    "title": "Zabeležite plačilo in ga dodelite računom",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Prejeta plačila</strong> in izberite <strong>Zabeleži prejeti denar</strong>.",
+      "Izberite prvotnega dolžnika, to je stranko, ki dolguje denar. Če je plačal nekdo drug, vnesite, kdo je dejansko plačal.",
+      "Vnesite znesek, valuto in datum transakcije. Izberite <strong>Izberi dokazilo</strong>, vnesite sklic z bančnega izpiska ali potrdila o gotovinskem plačilu in izberite <strong>Uporabi to sklic</strong>.",
+      "Izberite <strong>Preglej zapis</strong>, nato <strong>Potrdi zapis</strong>.",
+      "Odprite plačilo in izberite <strong>Dodeli računu</strong>. Izberite račun, vnesite ves denar ali del denarja in datum, nato preglejte in potrdite. Če veste, koliko te dodelitve je sporno, ga vnesite. Če tega ne veste, polje pustite prazno."
+    ],
+    "after": [
+      "Nič se ne dodeli samodejno. Denar, ki ga niste dodelili, ostane na voljo, uporabite pa ga lahko samo za račune istega dolžnika, izdajatelja in valute.",
+      "Za popravek dodelitve izberite <strong>Razveljavi celotno dodelitev</strong>, navedite razlog in dodelite znova. Če ste iz neporabljenega zneska že vrnili denar, ga zabeležite z <strong>Zabeleži opaženo vračilo</strong>.",
+      "Če Nessie ne more potrditi izida zapisa, pred ponovnim poskusom izberite <strong>Preveri prvotni izid</strong>, da se nič ne zabeleži dvakrat."
+    ]
+  },
+  "disputes": {
+    "title": "Zabeležite in rešite spor",
+    "steps": [
+      "Odprite izdani račun pod <strong>Finance</strong> › <strong>Računi</strong> in izberite <strong>Zabeleži spor</strong>.",
+      "Vnesite sporne zneske po postavkah, datum začetka veljavnosti, razlog in kje je bil spor prijavljen, na primer v e-pošti ali klicu.",
+      "Ko je spor rešen, izberite <strong>Reši spor</strong> in zabeležite datum, razlog in vir."
+    ]
+  },
+  "balance": {
+    "title": "Preverite stanje stranke",
+    "text": [
+      "V <strong>Clients</strong> odprite stranko in izberite <strong>Finance</strong>.",
+      "<strong>Saldo računov</strong> je znesek, ki še ostane za izdane račune. <strong>Neto položaj</strong> odšteje plačila in dobropise, zabeležene za istega dolžnika, ki še niso dodeljeni. Negativen neto položaj pomeni, da ima stranka dobroimetje. Vsaka valuta je prikazana v svoji vrstici. Če potrebnih zapisov ni vseh na voljo, Nessie pove, da neto položaj ni na voljo.",
+      "Na primer: odprt račun za £120 in plačilo za £50, ki še ni dodeljeno, dajeta saldo računov £120 in neto položaj £70."
+    ]
+  },
+  "schedule": {
+    "title": "Oglejte si, kaj zapade in kaj je zapadlo",
+    "text": [
+      "<strong>Pogodbeni roki plačila</strong> na pregledu Finance in v pogledu Finance stranke razvrščata, kar se dolguje, po rokih, dogovorjenih na vaših računih. Uporabljata zabeležene roke zapadlosti, dodelitve in spore. Zneski so označeni z <strong>Zapadlo</strong>, <strong>Sporno</strong> ali <strong>Brez roka zapadlosti</strong>.",
+      "Nesporen znesek po roku zapadlosti šteje kot zapadel, če zapisi dopuščajo samo en način razdelitve saldo na sporni in nesporni del. Če je možnih več razdelitev, ostane razdelitev nerešena."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Osnutek",
+        "meaning": "Račun, ki ga pišete. Nima številke in nič se ne dolguje."
+      },
+      {
+        "term": "Čaka na izdajo",
+        "meaning": "Številka je rezervirana in PDF je fiksiran, vendar izdaja še ni zabeležena."
+      },
+      {
+        "term": "Izdan",
+        "meaning": "Finance je dokument zabeležil kot izdan."
+      },
+      {
+        "term": "Neporavnano",
+        "meaning": "Kar ostane od računa po plačilih in dobropisih, dodeljenih njemu."
+      },
+      {
+        "term": "Na voljo za dodelitev ali vračilo",
+        "meaning": "Del plačila ali dobropisa, ki ga še niste dodelili ali vrnili."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Finance samodejno ne ustvarja povezav za plačilo in ne pošilja opominov o plačilu.",
+      "Saldi zajemajo samo to, kar je zabeleženo v Nessie. Knjige, vodene drugje, in plačila, ki jih nihče ni zabeležil, niso vključeni.",
+      "Seznamska stran je ena stran zapisov, zato je ne berite kot skupni seštevek.",
+      "Finance prikazuje samo zapise izbrane ekipe, do katerih imate dostop. Zapisi vsake poslovne enote so ločeni."
+    ]
+  }
+}

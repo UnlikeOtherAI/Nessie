@@ -16,7 +16,10 @@ import { DocFigure } from './doc-media'
 // (docs/standards/nessie-support.md).
 
 const tags = linkTags({
+  agentPhone: '/docs/agents#phone',
   agents: '/docs/agents',
+  channels: '/docs/channels',
+  connect: '/docs/connect#approval-permissions',
   automations: '/docs/agent-automations',
   localModels: '/docs/local-models',
 })
@@ -37,6 +40,9 @@ export const AgentConversationsPage = () => {
       <h2 id="channels">{copy.channels.title}</h2>
       <p>{copy.channels.access}</p>
       <RichItems items={copy.channels.items} />
+
+      <h3 id="how-agents-respond">{copy.respond.title}</h3>
+      {copy.respond.text.map((text) => <p key={text}><Rich tags={tags} text={text} /></p>)}
 
       <h3 id="mark-all-as-read">{copy.unread.title}</h3>
       <p>{copy.unread.text}</p>
@@ -84,6 +90,9 @@ export const AgentConversationsPage = () => {
 
       <h3 id="goals-and-to-dos">{copy.progress.title}</h3>
       <RichItems items={copy.progress.items} />
+      <RichSteps items={copy.progress.steps} />
+      <p><Rich text={copy.progress.ticket} /></p>
+      <RichItems items={copy.progress.states} />
 
       <h2 id="steer">{copy.steer.title}</h2>
       <RichSteps items={copy.steer.steps} />
@@ -101,7 +110,7 @@ export const AgentConversationsPage = () => {
       <Narrow width={agentMedia.card.width}>
         <DocFigure alt={copy.approvals.figureAlt} caption={copy.approvals.figureCaption} {...agentMedia.card} />
       </Narrow>
-      <RichItems items={copy.approvals.notes} />
+      <RichItems items={copy.approvals.notes} tags={tags} />
 
       <h3 id="cards">{copy.cards.title}</h3>
       <RichItems items={copy.cards.items} />
@@ -123,6 +132,7 @@ export const AgentConversationsPage = () => {
       <h2 id="voice-calls">{copy.voiceCalls.title}</h2>
       <p>{copy.voiceCalls.intro}</p>
       <RichSteps items={copy.voiceCalls.steps} />
+      <p><Rich tags={tags} text={copy.voiceCalls.voice} /></p>
       <RichItems items={copy.voiceCalls.notes} />
 
       <h2 id="failures">{copy.failures.title}</h2>

@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Sette opp arbeidsgivere og avdelinger",
+  "finance": {
+    "title": "Finance har egne veiledninger",
     "text": [
-      "I <strong>Admin › Økonomi › Arbeidsgivere og avdelinger</strong> legger du til en arbeidsgiver og velger landet før du fyller inn de juridiske opplysningene. I <strong>Lønn</strong> angir du virkningsdato og om en annen person må godkjenne. Legg til avdelingene og kostnadskodene deres.",
-      "Under Administrasjon › Økonomi › Tilgang kan en teamadministrator med delegeringsrett eller en plattformadministrator velge et teammedlem og krysse av lønnsrollene. Velg bestemte eller alle avdelinger for godkjenning. Fjern avmerkingen og lagre for å ta bort en rolle.",
-      "En <strong>Lønnsadministrator</strong> forbereder lønnskjøringen. En <strong>Lønns godkjenner</strong> gjennomgår avdelingene vedkommende er tilordnet. Tilordne begge rollene ved behov, og gi separate rettigheter til oppgaver som eksport av lønn. Er du teamets eneste administrator, velger du <strong>deg selv</strong> under Administrasjon › Økonomi › Tilgang › Lønnsroller. Velg <strong>Lønnsadministrator</strong> for å forberede en lønnskjøring og <strong>Lønnsoppsett</strong> for å konfigurere arbeidsgivere og godkjenningsregler. Velg også <strong>Lønns godkjenner</strong> for å godkjenne kjøringen selv, og velg deretter <strong>Lagre rolle</strong>. Før du starter kjøringen, slår du av <strong>En annen person må godkjenne</strong> under Økonomiinnstillinger › Lønn › Godkjenning. En synlig økonomimeny gir ikke tilgang til lønnsopplysninger."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Registrere timer og fravær",
-    "text": [
-      "I <strong>Økonomi › Lønn › Tid og fravær</strong> velger du en lønnsperiode og en person. Registrer timene eller permisjonen vedkommende har for hver dag. Se gjennom og godkjenn føringene før du bruker dem i lønnskjøringen.",
-      "For å registrere din egen arbeidstid åpner du <strong>Økonomi › Min lønn og utgifter › Tid og fravær</strong>.",
-      "Velg <strong>Hent inn timer</strong> for å lime inn rader eller laste opp en fil. Match ansattnummer, dato og timer. Navngi kolonnene for overtid etter de avtalte satsene. Se gjennom hver rad og importer. Finn originalfilen og angre en ubrukt import i historikken over lønnskjøringer. For å angi en sats åpner du personens avtalevilkår og velger <strong>Timepriser og tid</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importere personer eller lønnsbeløp",
-    "text": [
-      "I <strong>Personer i lønn</strong> velger du <strong>Importér personer</strong>. For beløp fra lønnsleverandøren din åpner du et utkast til lønnskjøring og velger <strong>Hent inn beløp</strong>. Match kolonnene, se gjennom radene og gjennomfør importen.",
-      "Åpne <strong>Personer i lønn › Importér › Tidligere importer</strong> for å finne originalfilen eller angre en personimport der postene fortsatt er ubrukte. Etter importen åpner du den importerte personen og knytter den til et medlem av det valgte teamet. For å endre koblingen senere åpner du <strong>Avtalevilkår</strong> og velger <strong>Endre teammedlem</strong>.",
-      "Når du gjennomgår en importrad som oppretter en ny person, kan du velge et medlem av det nåværende teamet for å koble vedkommendes pålogging."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Finne lønnsslippene dine",
-    "text": [
-      "I <strong>Økonomi › Min lønn og utgifter › Lønnsslipper</strong> bekrefter du identiteten din for å se og laste ned lønnsslippene som er utstedt til deg.",
-      "Autorisert lønnspersonale kan åpne utstedte lønnsslipper fra den fullførte lønnskjøringen og bekrefte identiteten sin når systemet ber om det."
-    ]
-  },
-  "financePayroll": {
-    "title": "Kjør lønn",
-    "steps": [
-      "Åpne ansattlisten under Økonomi. Legg inn ansattnummer og avtalevilkår med virkningsdato. Når du legger til noen i lønnsadministrasjonen, skriver du navnet vedkommende slik det skal vises på lønnsslippene. Å koble vedkommendes pålogging er valgfritt. Du kan rette navnet senere med en årsak. Utstedte lønnsslipper beholder navnet de ble utstedt med.",
-      "I lønn, velg <strong>Start en lønnskjøring</strong> og velg arbeidsgiver. Se gjennom de foreslåtte ukentlige eller månedlige datoene og juster perioden og faktisk <strong>Lønnsdato</strong> ved behov. For britisk lønn, kontroller den separate <strong>Lønnsdato for britisk skatt</strong> som brukes for PAYE. Endre PAYE-datoen ved behov.",
-      "Åpne oppføringen for hver person for å gjennomgå inntekt, trekk og arbeidsgiverbidrag. Når du legger inn tall manuelt, fører du kilden til beløpet. For å bruke en konfigurert fast post, velg <strong>Legg til en fast lønnspost</strong>, velg posten og angi beløpet.",
-      "Åpne <strong>Hva endret seg</strong> for å sammenligne utbetalt lønn med den forrige avsluttede kjøringen for samme arbeidsgiver og valuta. Åpne <strong>Summer</strong> for delsummer per avdeling. Gjennomgangen omfatter bare de personene og summene du har tilgang til.",
-      "Før godkjenning fører du opp alle som er berettiget for kjøringen, eller registrerer en grunn til hver utelatelse. Når du utelater noen fra en kjøring, angi om vedkommende ikke har krav på lønn for perioden eller blir betalt senere, og legg til en merknad.",
-      "Følg godkjenningsregelen for lønnskjøringen. Fullfør kjøringen for å utstede lønnsslipper. For å rette en fullført kjøring åpner du den og oppretter en korrigering for differansen."
-    ],
-    "after": [
-      "Åpne <strong>Krever oppmerksomhet</strong> på siden Lønn for å finne lønnskjøringer du kan godkjenne eller fullføre. Når en kjøring krever en annen godkjenner, ber du en person med rollen for lønnsgodkjenning om å gjennomgå den.",
-      "Ved utsatt lønn åpner du oppfølgingen for den opprinnelige perioden under <strong>Krever oppmerksomhet</strong>. Gå gjennom allerede utstedte lønnsslipper for overlappende datoer og eventuelle rettelser. Velg <strong>Registrer resterende lønn</strong> eller <strong>Bekreft at lønnsslippene dekker hele lønnen</strong>, og oppgi årsaken. Fullfør oppfølgingen for å fjerne påminnelsen.",
-      "For å rette tidligere avtalevilkår åpner du personens <strong>Avtalevilkår</strong> og velger <strong>Rette en feil</strong>. Velg versjonen, angi korrekte opplysninger og oppgi en grunn. Se gjennom de låste lønnskjøringene som er listet der. For en fullført kjøring velger du <strong>Forbered korrigering</strong> for å åpne et utkast til differansen.",
-      "Etter at du har betalt utenfor Nessie, åpner du <strong>Betninger</strong> i den fullførte kjøringen og velger <strong>Merk som betalt</strong>. Fjern personene du ennå ikke har betalt. Angi datoen og hvor du betalte fra, legg deretter til en betalingsreferanse hvis du har en, og lagre. For å angre registreringen, oppgi en årsak. Originalen blir værende i Historikk. Betalingsdatoen følger regnskapsbokens tidssone for rapportering. Inntil den er angitt, brukes UTC.",
-      "For de 27 EU-landene og Storbritannia kan du eksportere arbeidsdokumentene til regnskapsføreren. Bekreft identiteten din hvis eksporten omfatter din egen lønn. Bruk din vanlige lønnsleverandør eller innleveringsprosess til å sende inn rapportering."
-    ]
-  },
-  "teamFinance": {
-    "title": "Arbeid med teamets økonomi",
-    "text": [
-      "Velg teamet ditt og åpne <strong>Økonomi</strong> i hovednavigasjonen. Hvert team har egne poster. Tilgangen din i teamet avgjør hva du kan se og endre. Åpne Økonomi på telefonen fra fanelinjen eller under Kunder. Velg Oversikt for å bytte virksomhet.",
-      "Åpne Tilgang i økonomiinnstillingene. En autorisert teamadministrator kan gi et medlem lesetilgang til kassaboken eller rollen som bokfører.",
-      "Åpne filtrene ved siden av listetittelen for å søke eller avgrense resultatene. Tallet på ikonet viser hvor mange filtre som er aktive.",
-      "Trykk eller klikk på datofeltet for å åpne kalenderen. Velg en dag for en bestemt dato, eller en måned hvis feltet ber om det.",
-      "Velg <strong>Se et eksempel</strong> under oppsettet for å se fiktive poster. I teamets kassabok registrerer du penger som allerede er flyttet. Også en overføringspost registrerer bare bevegelsen i dine egne regnskaper.",
-      "Hvis et tilkoblet program ber om å endre eierskapet til regnskapet i Xero, åpner du <strong>Apper</strong> › <strong>Xero</strong> › <strong>Oversikt</strong>. Velg teamets tilkobling, kontroller Xero-organisasjonen og bekreft eller avslå forespørselen. Økonomi i Nessie fungerer også uten Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Sette opp arbeidsgivere og avdelinger</financePayrollSetup>",
-      "<financePayroll>Kjør lønn</financePayroll>",
-      "<financePayrollTime>Registrere timer og fravær</financePayrollTime>",
-      "<financePayrollImport>Importere personer eller lønnsbeløp</financePayrollImport>",
-      "<financePayrollPayslips>Finne lønnsslippene dine</financePayrollPayslips>",
-      "<financePayrollDetails>Sjekk lønnsopplysningene dine</financePayrollDetails>",
-      "<financeClientBalance>Sjekk saldoen til en kunde</financeClientBalance>",
-      "<financeAccounts>Gjennomgå kontoer og korriger transaksjoner</financeAccounts>",
-      "<financeCategories>Kategoriser og merk transaksjoner</financeCategories>",
-      "<financeReceipts>Arkiver og bokfør en utgiftskvittering</financeReceipts>",
-      "<financeReceiptMatching>Koble en kvittering til en registrert utgift</financeReceiptMatching>",
-      "<financeSupplierBills>Følg leverandørfakturaer og betalinger</financeSupplierBills>",
-      "<financeBank>Avstem en kontoutskrift</financeBank>",
-      "<financeTemplates>Gjenbruk transaksjons- og overføringsmaler</financeTemplates>",
-      "<financeSchedules>Planlegg en gjentakende post</financeSchedules>",
-      "<financeCashReports>Gjennomgå kontantrapporter og lås en eksport til revisor</financeCashReports>",
-      "<financeReporting>Angi rapporteringsinnstillinger og valutakurser</financeReporting>",
-      "<financeInvoices>Klargjør og utsted en faktura eller kreditnota</financeInvoices>",
-      "<financePayments>Fordel betalinger og følg omtvistede fakturaer</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Gjennomgå kontoer og korriger transaksjoner",
-    "steps": [
-      "Åpne <strong>Økonomi</strong> › <strong>Kontoer</strong> og velg <strong>Legg til konto</strong>. Skriv inn navn, valuta, åpningsdato og inngående saldo. Bruk en aktiv konto for nye poster.",
-      "Åpne filtrene på telefonen for å endre perioden eller tømme søket. Du kan bytte bedrift i listen over bedrifter i økonomioversikten.",
-      "Åpne en konto for å gjennomgå transaksjonene. Sett <strong>Til og med</strong> for å se saldoen per bokføringsdato. Velg <strong>Administrer konto</strong> for å gi nytt navn til, arkivere eller aktivere kontoen på nytt. Avslutt gjenværende planer før du arkiverer. Kontoen beholder historikken og saldoen.",
-      "Fra kontoen eller <strong>Transaksjoner</strong> åpner du posten du vil korrigere. Fjern først eventuell kobling til kontoutskriften, og kontroller begge kontoene hvis det gjelder en overføring. Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>, og skriv inn dato og årsak. En reversering av overføring motposterer begge postene. Hvis transaksjonen kom fra en kvittering, åpner du kvitteringen for å korrigere den.",
-      "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>.",
-      "Åpne <strong>Økonomi</strong> › <strong>Månedsavslutning</strong> › <strong>Slå opp en økonomihandling</strong>, og angi den opprinnelige handlingsnøkkelen. Du trenger tillatelse til oppslag i valgt team og tilgang til å se den tilknyttede posten."
-    ]
-  },
-  "financeCategories": {
-    "title": "Kategoriser og merk transaksjoner",
-    "steps": [
-      "Åpne <strong>Administrasjon › Økonomiinnstillinger</strong> › <strong>Kategorier og etiketter</strong> for å legge til, gi nytt navn til, arkivere eller gjenopprette en kategori eller merkelapp. Arkiverte elementer forblir på eksisterende transaksjoner og kan ikke tilordnes på nytt. Åpne en kategori eller merkelapp for å se de tilhørende transaksjonene.",
-      "Under <strong>Transaksjoner</strong> åpner du en post for å tilordne kategorier og merkelapper. For å fordele den på flere kategorier angir du beløp som summerer til det opprinnelige beløpet med fortegn i transaksjonens valuta. Posten beholder en historikk over disse endringene.",
-      "Historikken viser hvem som endret en kategori eller etikett, hvis navnet er tilgjengelig."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Arkiver og bokfør en utgiftskvittering",
-    "steps": [
-      "Filtrer kvitteringer etter status. Bruk et datointervall under transaksjoner for å oppdatere listen.",
-      "Åpne Min lønn og mine utgifter under Økonomi. Legg til en kvittering, oppgi hvem som betalte og send den til regnskap. Du kan følge statusen her. Regnskapsføreren kan godta en kvittering til kontroll eller sende den tilbake med en begrunnelse. Åpne Lønnsslipper og bekreft identiteten din for å laste ned en utstedt lønnsslipp. Under Kvitteringer ser du hvor mange kvitteringer fra ansatte som venter på gjennomgang. Når du har godkjent en kvittering, kan du åpne den i kassaboken. Når du har sendt inn en returnert kvittering på nytt, kan du og bokføreren åpne <strong>Tidligere innsendinger</strong> på kvitteringen for å se de tidligere opplysningene og årsaken til returen. Originalfilen er fortsatt vedlagt. Hvis du er usikker på om en kvittering ble sendt på iOS eller Android, sjekker du statusen før du sender den på nytt.",
-      "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som XML, PDF, JPEG eller PNG, opptil 10 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen. Du kan også be om et forslag når du legger til kvitteringen. Du kan også fotografere kvitteringen med telefonen. Sjekk i forhåndsvisningen at datoen og totalbeløpet er leselige før du lagrer. Be om å få lest av forhandler, dato, valuta, totalbeløp og oppgitt merverdiavgift. Kontroller verdiene og fyll ut det som mangler før du lagrer.",
-      "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en aktiv konto i kvitteringens valuta, og skriv inn den faktiske betalingsdatoen. Du kan laste ned originalen fra kvitteringen.",
-      "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>.",
-      "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>."
-    ],
-    "after": [
-      "En administrator kan gi separate tilganger til å legge til og redigere kvitteringer, føre utgifter og annullere kvitteringer. Hvis Økonomi tilbyr å åpne et duplikat på nytt, åpnes kvitteringen du selv lastet opp.",
-      "For å spesifisere en ikke-bokført kvittering, åpne <strong>Linjer</strong> og velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontroller at linjene summerer seg til det lagrede kvitteringsbeløpet før du bokfører eller kobler kvitteringen. Hvis samme fil allerede er arkivert, velg <strong>Åpne arkivert kvittering</strong> for å åpne originalen og kontrollere opplysningene.",
-      "Velg originalfilen for å forhåndsvise eller laste den ned. Hvis den trykte enhetsprisen inkluderer merverdiavgift, velger du pris med mva. og skriver inn den trykte prisen.",
-      "Velg <strong>Foreslå kategori</strong> for å be teamets modell om en utgiftskategori. Sammenlign forslaget med originalen, og godta det eller velg en annen kategori. Kategorien legges på utgiften når du registrerer eller kobler den. Legg først til utgiftskategorier under <strong>Økonomi</strong> › <strong>Innstillinger</strong>. Hvis filen ikke kan leses, eller ingen AI-modell er tilgjengelig, velger du kategorien selv."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Koble en kvittering til en registrert utgift",
-    "steps": [
-      "I <strong>Økonomi</strong> › <strong>Kvitteringer</strong> åpner du en lagret, ikke bokført kvittering og velger <strong>Finn en eksisterende utgift</strong>. Du kan også starte fra en utgående utgift i <strong>Transaksjoner</strong> og velge <strong>Finn en kvittering</strong>.",
-      "Velg den matchende posten og velg <strong>Koble kvittering</strong>. Beløp og valuta må stemme overens. Hvis begge postene oppgir en leverandør, må det være samme leverandør. Originalfilen blir værende på kvitteringen, og utgiften beholder sin saldo og sitt banktreff.",
-      "For å korrigere en kobling åpner du kvitteringen, velger <strong>Fjern kobling til kvittering</strong> og oppgir en begrunnelse. Velg deretter en annen utgift om nødvendig. For en avsluttet periode må du først gjenåpne den under <strong>Bankavstemming</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Følg leverandørfakturaer og betalinger",
-    "steps": [
-      "Åpne Fakturaer under Leverandører for å se ubetalte fakturaer sortert etter forfallsdato. Filtrer på forfallsdato for å se samlet utestående beløp per valuta for perioden. Velg en faktura for å se detaljene.",
-      "Bruk en egen referanse for hver leverandør med samme navn.",
-      "Åpne <strong>Økonomi</strong> › <strong>Leverandører</strong>, velg leverandøren og bruk <strong>Lagre faktura</strong>. Fyll inn fakturaopplysningene og lagre. For å beholde originalen sammen med fakturaen velger du en ikke bokført <strong>Kildekvittering</strong> med samme beløp og valuta. Den må oppgi samme leverandør eller ha leverandørfeltet tomt. Åpne kildekvitteringen for å laste ned originalen.",
-      "Åpne den lagrede fakturaen under <strong>Leverandørfakturaer</strong>. For å redusere det du skylder, velger du <strong>Registrer leverandørkreditering</strong> og oppgir en kreditering opp til det utestående beløpet. For penger du allerede har betalt, velger du <strong>Registrer betaling som allerede er gjort</strong> og velger en aktiv konto i fakturaens valuta. Du kan registrere en delbetaling. Ved lagring legges det til en utgående kontantpost.",
-      "For å korrigere en betalingsregistrering må du først fjerne eventuelt banktreff fra kontantposten. På leverandørfakturaen velger du <strong>Reverser betalingsregistrering</strong>, oppgir en begrunnelse og bruker en dato i en åpen periode. Betalingen og korrigeringen beholdes i fakturaens historikk.",
-      "Korriger en kreditnota fra leverandøren ved å <strong>reversere den i fakturaens historikk</strong>. Reverser fakturaens betalinger og kreditnotaer før du <strong>annullerer fakturaen</strong>. Fakturaen, originalbilaget og historikken beholdes.",
-      "Når et tilkoblet program foreslår en endring, åpner du leverandøren eller fakturaen. Kontroller beløp og eventuelle pengebevegelser, og godkjenn eller avslå forslaget.",
-      "Knytt den registrerte belastningen til fakturaen. Den opprinnelige posteringen beholdes når du fjerner koblingen."
-    ]
-  },
-  "financeBank": {
-    "title": "Avstem en kontoutskrift",
-    "steps": [
-      "Under <strong>Administrasjon › Økonomiinnstillinger › Bankforbindelser</strong> kan du legge til din første bankforbindelse. Søk etter banken i alle støttede land, eller velg et land for å se bankene der. Velg banken og godkjenn lesetilgang i finAPI. Når du kommer tilbake, vises banken og kontoene i tabellen.",
-      "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> › <strong>Importer kontoutskrift</strong>. Velg kontoen, skriv inn sluttdatoen for kontoutskriften og bankens utgående saldo, og legg ved originalfilen i UTF-8 CSV-format. Du kan også åpne kontoen under <strong>Kontoer</strong> og velge <strong>Bankavstemming</strong>. Den samme kontoen forblir valgt under importen og når du går tilbake.",
-      "Bruk kolonnene <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløp med desimalpunktum. Bruk positive beløp for innbetalinger og negative beløp for utbetalinger.",
-      "For en periode uten bevegelser på kontoen laster du opp en CSV-fil med bare kolonneoverskriftene ovenfor. Legg inn en sluttdato i den åpne perioden som kontoen ikke allerede har en lagret utskrift for. Angi sluttsaldoen fra forrige kontoutskrift eller kontoens åpningssaldo hvis dette er den første utskriften. Velg <strong>Gjennomgå import</strong> og deretter <strong>Importer kontoutskrift</strong>.",
-      "Velg <strong>Gjennomgå import</strong> og kontroller ugyldige, dupliserte eller motstridende rader. Rett feilene i CSV-filen og prøv importen på nytt. Åpne en ukoblet linje og velg <strong>Koble transaksjon</strong> for en post på samme konto med samme beløp og fortegn.",
-      "Hvis én linje på kontoutskriften omfatter flere posteringer, for eksempel en overføring og gebyret for den, velger du <strong>Kombiner transaksjoner</strong> på linjen. Velg to eller flere aktuelle posteringer på samme konto og i samme valuta som med fortegn summerer seg til nøyaktig linjebeløpet. Velg <strong>Koble valgte transaksjoner</strong> og bekreft.",
-      "Åpne forespørselen fra programmet via lenken til den aktuelle linjen på kontoutskriften. Sammenlign <strong>Før</strong> og <strong>Etter</strong> for å sjekke datoene og beløpene for de berørte posteringene. Velg <strong>Koble valgte transaksjoner</strong> i forespørselen for å bekrefte den.",
-      "Velg <strong>Lukk kontoutskrift</strong> når alle linjer og transaksjoner til og med sluttdatoen er koblet, og saldoene stemmer. For å gjøre en korreksjon bruker du <strong>Gjenåpne kontoutskrift</strong> på den siste lukkede kontoutskriften og skriver inn en årsak. Du kan se historikken og laste ned den lagrede originalen.",
-      "Åpne en kontoutskriftslinje og se i koblingshistorikken hvilke transaksjoner som var koblet før og etter endringen, bruker-ID-en og tidspunktet.",
-      "Åpne lenken til forslaget fra det tilkoblede programmet. Kontroller linjene på kontoutskriften eller saldoene, og godkjenn eller avslå endringen."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Gjenbruk transaksjons- og overføringsmaler",
-    "steps": [
-      "Under <strong>Økonomi</strong> › <strong>Transaksjoner</strong> åpner du <strong>Transaksjonsmaler</strong> og velger <strong>Ny mal</strong>. Velg inntekt, utgift eller overføring. Lagre kontoen og beskrivelsen, sammen med eventuelle standardverdier du vil gjenbruke. For en overføring velger du målkontoen.",
-      "Velg <strong>Bruk mal</strong> for å åpne en ny post med disse standardverdiene. Kontroller dato og faktiske beløp før du registrerer den. For en overføring mellom valutaer skriver du inn <strong>Mottatt beløp</strong> i målvalutaen. Et valgfritt <strong>Overføringsgebyr</strong> registreres separat som en utgift.",
-      "For å gjenta en overføring etter en plan åpner du <strong>Planlagte poster</strong> › <strong>Ny plan</strong> og velger <strong>Overføring</strong> under <strong>Planlagt transaksjonstype</strong>. Angi gjentakelsen. Når datoen forfaller, velger du <strong>Registrer post</strong> og kontrollerer opplysningene før du registrerer den."
-    ],
-    "after": [
-      "Du kan også åpne <strong>Transaksjonsmaler</strong> fra Økonomi-menyen. Åpne en lagret mal og velg <strong>Rediger mal</strong> for å endre standardverdiene, eller <strong>Arkiver mal</strong> for å fjerne den fra listen over tilgjengelige maler."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Planlegg en gjentakende post",
-    "steps": [
-      "Åpne <strong>Økonomi</strong> › <strong>Planlagte poster</strong> › <strong>Ny plan</strong>. Velg en aktiv konto og skriv inn et positivt beløp for innbetaling eller et negativt beløp for utbetaling.",
-      "Angi frekvens og første dato. Du kan avslutte planen på en dato eller etter et antall forekomster. Kontroller <strong>Neste forekomster</strong> før du lagrer.",
-      "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer.",
-      "En tilkoblet app kan be deg bokføre en oppføring som har forfalt. Åpne planen fra forespørselen og sjekk datoen, kontoene og beløpene før du tar stilling. Den fullførte forespørselen lenker til den bokførte transaksjonen."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Nye eksporter inneholder inngående og utgående kontantsaldo for perioden. Reverseringer bruker valutakursen på datoen for den opprinnelige posteringen. Skjæringstidspunktet for fordringer følger rapportens tidssone."
-    ],
-    "title": "Gjennomgå kontantrapporter og lås en eksport til revisor",
-    "steps": [
-      "I <strong>Økonomi</strong> finner du <strong>Kontantsaldoer</strong> og velger <strong>Rapporter</strong>. Angi <strong>Fra</strong> og <strong>Til</strong>, velg eventuelt en rapporteringsvaluta, og velg <strong>Bruk periode</strong>.",
-      "Kontroller kontosaldoene til og med sluttdatoen, inkludert arkiverte kontoer. <strong>Kontantstrøm</strong> viser innbetalinger, utbetalinger og netto bevegelse i hver opprinnelige valuta. Overføringer vises i kildepostene og holdes utenfor summene for kontantstrøm. Korrigeringer telles på korrigeringsdatoen.",
-      "Velg et valutatotal for å filtrere <strong>Kildeposter</strong>, og åpne en post for å se detaljene. Omregnede totaler bruker lagrede kurser for nøyaktig postdato og viser hvor mange poster som er utelatt.",
-      "Under <strong>Revisoreksport</strong> velger du <strong>Lås eksport</strong>. Eksporten er da en låst kopi. Last ned CSV eller JSON ved siden av det lagrede tidsstempelet. For å laste ned de samme dataene senere, åpner du samme periode på nytt og bruker den lagrede eksporten. Eksporten dekker kontantpostene for den valgte perioden.",
-      "<strong>Månedsavslutning</strong> → ZIP. Kontroller modellversjonen, de vedlagte originalene og hvilke bilag som mangler i manifest.json før du deler pakken. For å ta med en innsendingskvittering laster du den opp til en teamsak og kobler den til ved månedsavslutningen."
-    ],
-    "after": [
-      "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene.",
-      "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer.",
-      "I <strong>Månedsavslutning</strong> kan brukere med eksportrettigheter laste ned en egen lønns-ZIP-fil. Lønnsfilene inneholder summerte lønnsposter, betalingslisten og lønnsslipper. Har du også tilgang til kontanteksport, kan du velge å inkludere lønn i kontant-ZIP-filen. I en fullført lønnskjøring lagrer Download for accountant en CSV med lønnsposter og eventuelle utelatte personer, med notatene deres."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Regnskapsrapporter",
-    "text": [
-      "Åpne Finans → Rapporter → Regnskapsrapporter og velg en periode. Åpne en konto for å se posteringene bak saldoen. Rapportene og nedlastingene omfatter bokførte posteringer til og med sekvensnummeret som vises."
-    ]
-  },
-  "financeReporting": {
-    "title": "Angi rapporteringsinnstillinger og valutakurser",
-    "steps": [
-      "I <strong>Administrasjon › Økonomiinnstillinger</strong> › <strong>Rapportering</strong> angir du en rapporteringsvaluta, tidssone og starten på regnskapsåret.",
-      "For å lagre en valutakurs velger du <strong>Legg til valutakurs</strong> under <strong>Rapportering</strong>. Angi kilde- og målvaluta, kursdato, kurs og kilde. Bruk <strong>Korriger kurs</strong> for å erstatte en lagret verdi. Tidligere versjoner beholdes i historikken.",
-      "Bruk <strong>Forhåndsvis konvertering</strong> for å kontrollere et valutapar, en dato og et beløp. Nessie konverterer bare når en lagret kurs samsvarer med retningen og datoen. Opprinnelig beløp og valuta beholdes slik de ble registrert."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Klargjør og utsted en faktura eller kreditnota",
-    "steps": [
-      "Sett opp <strong>Utsteder og nummerering</strong> i <strong>Administrasjon › Økonomiinnstillinger</strong>. Åpne <strong>Fakturaer › Ny faktura</strong>, velg en lagret teamkunde å fakturere, fyll ut dokumentet og lagre det. For å klargjøre en kreditnota åpner du den utstedte fakturaen og velger <strong>Gjennomgå kreditnota</strong>.",
-      "Åpne det lagrede utkastet og velg <strong>Gjennomgå lagret faktura</strong>. Kontroller opplysningene og velg <strong>Klargjør nummerert dokument</strong>. Bruk <strong>Åpne nummerert klargjøring</strong> eller finn den under <strong>Klargjorte dokumenter</strong>, og velg deretter <strong>Last ned fast PDF</strong>.",
-      "I klargjøringen velger du <strong>Koble til originalbevis</strong> og velger den originale JSON-filen fra en teamsak du kan lese. Kontroller at den registrerer når mottakeren fikk tilsendt den nøyaktige PDF-filen, eller når mottakeren fikk tilgang til den. Gå gjennom opplysningene og velg <strong>Registrer dette beviset</strong>.",
-      "For tsjekkiske dokumenter som krever erklæringer, kan hver ansvarlige person bruke <strong>Last ned min erklæring</strong>. Deretter legger personen ved sin originale JSON-fil i en teamsak og registrerer sin egen aksept. De to rollene dekker to ulike ansvar: for transaksjonen og for regnskapsføringen.",
-      "Når nødvendig bevis er registrert, velger du <strong>Fullfør utstedelse</strong> og <strong>Bekreft utstedelse</strong>. Bruk <strong>Åpne utstedt dokument</strong> for å kontrollere resultatet. Den nummererte klargjøringen regnes som utstedt når du har bekreftet, og Nessie registrerer utstedelsen.",
-      "Åpne den utstedte kreditnotaen i Økonomi. Fordel det tilgjengelige beløpet på en faktura, eller registrer en refusjon som allerede er utbetalt."
-    ],
-    "after": [
-      "Under <strong>Admin › Finance settings › Business entities</strong> velger du <strong>Invoice settings</strong> på et selskap (eller bytter selskap i <strong>Issuer and numbering</strong>). Hver forretningsenhet i teamet beholder egne adresser, lovpålagte opplysninger, 2026-regler for alle 27 EU-land og Storbritannia, PNG- eller JPEG-logo, mal, aksentfarge, bankdetaljer, nummerserier, utkast og utstedte fakturaer. Velg <strong>Download sample PDF</strong> under <strong>Appearance &amp; logo</strong> for å sjekke oppsettet før du lagrer. Et tilkoblet program kan også lese, lagre og slette utkast i alle disse selskapene når det oppgir selskapet.",
-      "For å sende den fastsatte PDF-en fra den nummererte klargjøringen per e-post, velg <strong>Send PDF på e-post</strong> på dokumentets utstedelsesdato (UTC). Velg en Mail-postkasse som er delt med teamet, og kontroller den lagrede mottakeren, PDF-en og meldingen. Velg <strong>Gjennomgå e-post</strong>, og deretter <strong>Send e-post</strong>. Hvis resultatet er uklart, velg <strong>Sjekk sendingsstatus</strong>. Mail-serverens godkjenning dokumenterer overføringen. Gå tilbake til klargjøringen for å bekrefte utstedelsen."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Sjekk saldoen til en kunde",
-    "text": [
-      "Åpne <strong>Kunder</strong>, velg kunden og åpne <strong>Økonomi</strong>.",
-      "<strong>Fakturasaldo</strong> viser beløpet som gjenstår på utstedte fakturaer. <strong>Nettosaldo</strong> trekker fra tilgjengelige, ubrukte beløp på registrerte innbetalinger og kreditnotaer for samme debitor. Hver valuta vises for seg. En negativ nettosaldo er et tilgodebeløp for kunden. Hvis de nødvendige opplysningene mangler, kan nettosaldoen ikke vises.",
-      "En åpen faktura på 120 GBP og en registrert, ikke avregnet innbetaling på 50 GBP for samme debitor gir en fakturasaldo på 120 GBP og en nettosaldo på 70 GBP.",
-      "Se forfalte beløp under <strong>Avtalte forfallsdatoer</strong>. Hvis de registrerte beløpene bare gir én mulig fordeling mellom omtvistet og ubestridt beløp, vises det ubestridte beløpet som forfalt når forfallsdatoen er passert. Hvis flere fordelinger er mulige, er fordelingen av restbeløpet fortsatt uavklart."
-    ]
-  },
-  "financePayments": {
-    "title": "Fordel betalinger og følg omtvistede fakturaer",
-    "steps": [
-      "I <strong>Økonomi</strong> › <strong>Registrerte innbetalinger og refusjoner</strong> velger du <strong>Registrer mottatte penger</strong> for penger som allerede er mottatt. Angi opprinnelig debitor, beløp, valuta og dato, og identifiser den opprinnelige kontoutskriften eller kvitteringen. Kontroller og bekreft posteringen.",
-      "Åpne kvitteringen og velg <strong>Fordel til en faktura</strong>. Velg den utstedte fakturaen og beløpet. For å korrigere en fordeling velger du <strong>Reverser hele fordelingen</strong> og lager deretter en ny fordeling ved behov. Bruk <strong>Registrer observert refusjon</strong> for penger som tidligere er returnert fra det ikke-fordelte beløpet.",
-      "Åpne en utstedt faktura under <strong>Fakturaer</strong>. Velg <strong>Registrer tvist</strong> og angi beløp, dato, årsak og kilde. Når tvisten er avgjort, velger du <strong>Løs tvist</strong> og registrerer datoen, årsaken og kilden for løsningen.",
-      "Under <strong>Økonomi</strong> › <strong>Registrerte innbetalinger og refusjoner</strong> kan du gå gjennom ventende forespørsler om å registrere mottatte penger, knytte en betaling eller kreditnota til en faktura, tilbakeføre en hel tildeling eller registrere en refusjon som allerede er gjort. Kontroller debitor, beløp og dato, og bekreft eller avslå forespørselen. Be om en ny gjennomgang hvis bokføringen er endret.",
-      "<strong>Kontraktsplan</strong> under <strong>Økonomi</strong> bruker registrerte forfallsdatoer, fordelinger og tvister for å vise hva som forfaller. Den viser avtalte datoer og beløp."
+      "Fakturaer, kontantboken, bankavstemming, leverandørregninger, lønn og rapporter er dekket i <finance>veiledningene for Finance</finance>."
     ]
   },
   "purpose": {
     "title": "Hva det er til for",
     "text": [
-      "Clients er der hver samtale med en kunde lever, uansett hvilken kanal den kom inn på: e-post, tekstmelding, WhatsApp, Facebook, Instagram eller chatten på nettsiden din. Teamet ditt og agentene dine jobber i samme innboks, slik at en person kan se hva en agent sa, ta over en samtale og gi den tilbake."
+      "Clients er stedet for samtaler med kunder, uansett hvilken kanal de kom inn på: e-post, tekstmelding, WhatsApp, Facebook, Instagram, Apple Messages for Business eller chatten på nettstedet ditt. Teamet og agentene dine jobber i samme innboks, så en person kan se hva en agent sa, ta over en samtale og gi den tilbake."
     ]
   },
   "where": {
     "title": "Slik finner du den",
     "items": [
       "Åpne <strong>Clients</strong> på datamaskinen for å se <strong>Dashboard</strong>. I mobilappene trykker du på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong>, og velger deretter en side i menyen.",
-      "Hvis du ikke får bekreftet at møtet er opprettet, bør du sjekke kalenderen før du sender invitasjonene på nytt.",
-      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten. Den delte kalenderen viser deltakerne.",
-      "I telefonappene trykker du på de tre prikkene ved siden av en postboks i kundemenyen for å åpne innstillingene. Under kalenderen forklarer en liste hva hver farge betyr.",
-      "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>. De personlige kanalene dine er merket med <strong>Bare deg</strong>, og plusstegnet ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
-      "<strong>Oppgaver</strong>, øverst i menyen, lister oppfølgingene teamet ditt må gjøre.",
-      "Innstillinger for hele teamet ligger under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Lagrede svar</strong> og <strong>Språk og oversettelse</strong>."
+      "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter kanalene dine under <strong>Kontoer</strong> og én rad per trinn under <strong>Livssyklus</strong>. Hvis du er med i mer enn ett team, vises også en gruppe <strong>Team</strong>. Dine personlige kanaler er merket <strong>Bare deg</strong>, og + ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
+      "<strong>Oppgaver</strong>, nær toppen av menyen, viser oppfølgingene teamet ditt må gjøre. <strong>Kalendere</strong>, <strong>Utboks</strong>, <strong>Nyhetsbrev</strong>, <strong>Utsendelser</strong>, <strong>Kontakter</strong> og <strong>Virksomheter</strong> har egne grupper, og <strong>Postbokser</strong> vises når en postboks er koblet til.",
+      "Innstillingene finner du under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Lagrede svar</strong>, <strong>E-postsporing</strong>, <strong>Kunderegistre</strong> (som inkluderer <strong>Salgslivssyklus</strong>) og <strong>Språk og oversettelse</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Før du begynner",
     "items": [
-      "Samtaler kommer inn når en kanal er koblet til. Alle i teamet kan koble til en kanal, for seg selv eller for teamet; se <channels>Kundekanaler</channels>."
+      "Samtaler kommer inn når en kanal er koblet til. Alle i teamet kan koble til en kanal, for seg selv eller for teamet; se <channels>Kundekanaler</channels>.",
+      "Meldinger fra skjemaer på nettstedet dekkes under <contactForms>kontaktskjemaer</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Start dagen på Dashbord",
     "text": [
-      "<strong>Dashbord</strong> viser hvor mange kunder som er på hvert livssyklustrinn, kontakter som kan være den samme personen, de åpne samtalene, hvem i teamet som er pålogget, og hvor mange samtaler som nylig er åpnet og lukket. Hvert tall åpner listen bak det. Et nytt team ser i stedet en kort oppsettsveiledning her: <strong>Koble til en kanal</strong>, deretter <strong>Bestem hvem som svarer</strong>."
+      "Åpne <strong>Clients</strong> › <strong>Dashbord</strong> for å se hvor kundene dine står og hva som venter. Et team uten kanal ennå ser en kort oppsettveiledning her: <strong>Koble til en kanal</strong>, deretter <strong>Bestem hvem som svarer</strong>."
+    ],
+    "items": [
+      "<strong>Livssyklus</strong>: hvor mange kunder som er på hvert trinn. Trykk på et trinn for å se disse personene.",
+      "Kontakter som kan være samme person, slik at du kan slå dem sammen.",
+      "<strong>Innboks</strong>: åpne samtaler, med faner for <strong>Åpen</strong>, <strong>Tildelt</strong> og <strong>Ikke tildelt</strong>. Trykk på en rad for å lese den, eller <strong>Vis alle</strong>.",
+      "<strong>Teammedlemmer</strong>: hvem som er pålogget, borte eller frakoblet, og hvor mange åpne samtaler hver person har.",
+      "<strong>Samtaler</strong>: hvor mange som ble åpnet og lukket de siste 7, 14 eller 30 dagene (14 hvis du ikke endrer det), sammenlignet med perioden før. Lukket betyr løst eller lukket etter inaktivitet."
+    ],
+    "after": [
+      "Linjen øverst sier når tallene sist ble oppdatert; trykk <strong>Oppdater</strong> for å lese dem på nytt. Med mer enn ett team velger du et team eller <strong>Alle team</strong>. Teamadministratorer med et CRM får også <strong>Rediger livssyklustrinn</strong>."
     ]
   },
   "reply": {
     "title": "Svar på en samtale",
     "steps": [
-      "Åpne <strong>Innboks</strong> › <strong>Ikke tildelt</strong> for å se det ingen har tatt, eller <strong>Mine</strong> for dine egne. Bruk <strong>Vis</strong> for å sortere etter <strong>Venter lengst</strong>.",
+      "Åpne <strong>Innboks</strong> › <strong>Ikke tildelt</strong> for å se det ingen har tatt, eller <strong>Mine</strong> for dine egne. De som har ventet lengst, kommer først.",
       "Åpne en samtale. Kundens detaljer står ved siden av: deres post, deres andre kanaler og deres e-postadresser og numre.",
       "Hvis du tar en ikke-tildelt teamsamtale, åpner du menyen for ansvarlig og velger <strong>Tilordne til meg</strong>.",
       "Skriv i boksen under <strong>Svar</strong> og trykk på <strong>Send</strong>. Skriv / for å sette inn et lagret svar. På e-post skriver <strong>Lag utkast med KI</strong> en første versjon for deg å redigere.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
-      "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
-      "Bruk signaturbilder under 100 KB hvis mulig. Opplastingsgrensen er 500 KB per bilde.",
-      "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
-      "Organisasjonsadministratorer kan legge til signaturer for alle, og teamadministratorer kan legge til signaturer for sitt eget team. Velg signaturen din for teamet i profilen din eller når du skriver en e-post.",
+      "En eier eller administrator av organisasjonen skriver firmasignaturen, og du fyller inn dine egne opplysninger: se <emailAddresses>Sett opp firmaets e-postadresser og signaturer</emailAddresses>.",
       "Hvis leveringen ikke er bekreftet, sjekk sendt e-post hos e-postleverandøren før du skriver en ny melding.",
       "Hvis utkastet ikke kan redigeres trygt eller endringen ikke er bekreftet, bør du sjekke utkastet i Gmail før du begynner på en ny e-post.",
       "Velg Rediger i e-postforslaget fra agenten. Sjekk mottakerne og signaturen før du sender.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Les og svar på alle språk",
     "text": [
-      "Angi språkene du snakker under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Språk og oversettelse</strong>, og om nye samtaler oversettes automatisk eller når du ber om det. I en samtale viser <strong>Oversett melding</strong> en melding på ditt språk, og <strong>Vis original</strong> går tilbake. Skriv svaret ditt på ditt eget språk: svarboksen sier hvilket språk kunden får det på, og Nessie oversetter det før det sendes."
+      "Oversettelse er slått på for hvert team, og oversettelse bruker teamets kreditter. Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Språk og oversettelse</strong> setter hver person <strong>Dine språk</strong>: <strong>Språk du snakker</strong>, <strong>Oversett kundemeldinger til</strong> og <strong>Standard for nye samtaler</strong>. Her kan du beholde de opprinnelige meldingene, oversette når du ber om det, eller oversette automatisk. Endringer lagres etter hvert som du gjør dem."
+    ],
+    "steps": [
+      "En teamadministrator eller administrator av organisasjonen velger et <strong>Oversettelsesnivå</strong> under <strong>Dette teamet</strong>, og slår deretter på <strong>AI-oversettelse</strong>.",
+      "For å registrere hvilke språk en kunde snakker, åpne personen, eller en kontakt som ikke er i CRM ennå, og gå til <strong>Språk</strong>. Fyll inn <strong>Snakker</strong>. Med to eller flere språk velger du <strong>Svar på</strong>. Dette krever tillatelse til å administrere kontaktens kanaler.",
+      "Slå på <strong>Bare personer som snakker ett av disse språkene kan håndtere denne kunden</strong> for å begrense hvem som kan ta samtalen. Andre får beskjed om at kunden krever en operatør som snakker ett av deres språk.",
+      "I en samtale åpner du språkknappen i toppen og velger <strong>Oversett denne samtalen</strong> eller <strong>Vis denne samtalen på de opprinnelige språkene</strong>. <strong>Oversett melding</strong> oversetter én melding, og <strong>Vis original</strong> går tilbake.",
+      "Skriv svaret ditt på ditt eget språk. Svarfeltet viser hvilket språk kunden får, og Nessie oversetter det mens du sender, uten et gjennomgangstrinn. Meldingen viser deretter hva kunden fikk og originalen din."
+    ],
+    "after": [
+      "Hvis svaret ikke kan oversettes, sendes ingenting. Notater og e-postutkast fra AI oversettes ikke."
     ]
   },
   "savedReplies": {
     "title": "Gjenbruk svar med lagrede svar",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Lagrede svar</strong> inneholder korte svar teamet ditt gir ofte. I ethvert svar skriver du / eller trykker på knappen for lagrede svar for å sette inn ett. Alt du har skrevet, kan lagres med <strong>Lagre det du skrev som et svar…</strong>; det lagres som et utkast og vises i listen når det er publisert."
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Lagrede svar</strong> inneholder korte svar teamet ditt gir ofte. I ethvert svar skriver du / eller trykker på knappen for lagrede svar for å sette inn et. Bare publiserte svar vises der. Det du har skrevet, kan lagres med <strong>Lagre det du skrev som et svar…</strong>; det lagres som utkast og vises i listen når det er publisert."
+    ],
+    "steps": [
+      "Svarene ligger i et Docs-område for teamet. Hvis det ikke finnes ett ennå, trykk <strong>Opprett svarområdet</strong> og gi det et navn. Med flere velger du det under <strong>Svarområde</strong>.",
+      "Trykk <strong>Nytt svar</strong>, gi det en tittel og svarteksten, og trykk <strong>Lagre svar</strong>. Et svar skrevet her publiseres med en gang.",
+      "For å hente svar fra andre steder trykker du <strong>Importer</strong> og velger en JSON-fil med opptil 1 000 svar og 2 MB. Importerte svar forblir utkast til noen publiserer dem.",
+      "Bruk <strong>Søk i svar</strong> for å finne et. Trykk på en rad for å redigere den, eller <strong>Åpne i Docs</strong> for hele området."
+    ],
+    "after": [
+      "Fjern kundeopplysninger før du lagrer et svar. Du trenger skrivetilgang til området for å legge til eller importere svar."
     ]
   },
   "tasks": {
     "title": "Hold oversikt over oppfølginger i Oppgaver",
     "text": [
-      "<strong>Oppgaver</strong> lister det teamet lovet en kunde: ring tilbake på fredag, send tilbudet. Legg til en fra en persons eller virksomhets post med <strong>Neste steg</strong> eller <strong>Legg til oppfølging</strong>. Filtrer etter <strong>Tildelt</strong> og <strong>Vis</strong> – <strong>Åpen</strong>, <strong>Forfalt</strong> eller <strong>Historikk</strong> – og åpne en oppgave for å <strong>Merk som ferdig</strong>, velge en ny dato eller sette en påminnelse. Trekk oppgavelisten ned på iPhone og Android for å oppdatere den."
+      "<strong>Oppgaver</strong> viser handlingene teamet ditt har lovt en kunde: ring tilbake på fredag, send tilbudet."
+    ],
+    "steps": [
+      "Legg til en oppgave fra en persons eller virksomhets post med <strong>Neste steg</strong> eller <strong>Legg til oppfølging</strong>. Skriv hva <strong>Neste steg</strong> er, hvem den er <strong>Tildelt til</strong>, og <strong>Ny dato</strong>. <strong>Sett en påminnelse</strong> er på fra start; velg <strong>Tidspunkt for påminnelse</strong>. Tidspunkter bruker nettleserens tidssone.",
+      "I <strong>Oppgaver</strong> filtrerer du etter <strong>Tildelt til</strong> (<strong>Mine</strong>, <strong>Alle</strong> eller én person) og <strong>Vis</strong> (<strong>Åpen</strong>, <strong>Forfalt</strong> eller <strong>Historikk</strong>). Forsinkede datoer er merket.",
+      "Åpne en oppgave for å se hvem den er tildelt, når den forfaller, påminnelsen og en lenke til posten. Trykk <strong>Merk som ferdig</strong>, eller <strong>Velg ny dato</strong> og eventuelt skriv hvorfor, og deretter <strong>Lagre dato</strong>.",
+      "For å fjerne en oppgave trykker du <strong>Avbryt oppgave</strong>, oppgir en grunn og trykker <strong>Bekreft avbestilling</strong>. <strong>Historikk</strong> viser når den ble opprettet og hva som er endret."
+    ],
+    "after": [
+      "En påminnelse er et varsel inne i Nessie til personen oppgaven er tildelt. Ingenting sendes til kunden. Hvis du endrer datoen, erstattes en tidligere påminnelse som ikke er lest.",
+      "På iPhone og Android drar du ned på oppgavelisten for å oppdatere den."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Du svarte og venter på dem."
       },
       {
+        "term": "Utsatt",
+        "meaning": "Lagt til side til senere. En ny melding fra kunden fører den tilbake til Trenger svar."
+      },
+      {
+        "term": "Trenger ruting",
+        "meaning": "Holdes til den er rutet. En agent svarer ikke på den automatisk."
+      },
+      {
         "term": "Løst",
         "meaning": "Noen på teamet merket den som ferdig."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Alle i teamet kan koble til en kanal, for seg selv eller for teamet; Facebook og Instagram krever en eier eller administrator i organisasjonen. På en kanal koblet til som <strong>Team</strong> kan alle i teamet svare, uansett hvem samtalen er tildelt.",
       "En agent sender bare et begrenset antall automatiske svar i timen og per dag til én samtale, deretter pauser den og sier fra om det.",
-      "Facebook, Instagram og WhatsApp tillater et svar bare innen 24 timer etter kundens siste melding. Svarboksen forteller deg når det vinduet er lukket.",
+      "Facebook, Instagram og WhatsApp begrenser når du kan svare. Agenter, og alle på WhatsApp, har 24 timer fra kundens siste melding. På Facebook og Instagram kan en person svare i opptil sju dager der Nessie-serveren din har Metas funksjon for menneskelige agenter. Svarfeltet viser når vinduet lukkes; etter det kan du bare legge til et notat.",
       "Under <strong>Innboks</strong> › <strong>Kontoer</strong> vises de personlige kanalene dine ved siden av teamkanalene, merket med <strong>Bare deg</strong>. Åpne menyen til en personlig postboks og velg <strong>Åpne postboksinnstillinger</strong> for å administrere den.",
-      "I postboksinnstillingene kan du gi en bestemt agent tilgang, overføre eierskapet til en annen person eller dele postboksen med teamet ditt; se <share>Del en kanal med teamet ditt</share>. En ny Gmail-eier må logge inn."
+      "I postboksinnstillingene kan du gi en bestemt agent tilgang, overføre eierskapet til en annen person eller dele postboksen med teamet ditt; se <share>Del en kanal med teamet ditt</share>. En ny Gmail-eier må logge inn.",
+      "En tilkoblet AI-app kan også arbeide med Clients; se <connect>koble til en AI-app</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Personer med tilgang til å lese aktivitet kan åpne den uten kontrollene for å administrere agenter. Aktivitetshistorikken har ingen meldingsboks."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Hovedbok",
-    "text": [
-      "Åpne <strong>Administrasjon › Økonomiinnstillinger › Hovedbokoppsett</strong>, og velg valuta og startdato. Legg til kontoene her. Bokfør inngående saldoer på denne datoen under <strong>Finance › General ledger</strong>. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden.",
-      "Gå gjennom forslag fra programmer i hovedboken. Kontroller ubokførte bilag før stenging, og bokfør senere korrigeringer i en åpen periode."
+  "calendars": {
+    "title": "Kalendere ved siden av samtalene dine",
+    "items": [
+      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong> for <strong>Dagene dine</strong>, <strong>Team</strong> og <strong>Vakter</strong>. Delen starter sammenfoldet og husker valget ditt på denne enheten. Den delte kalenderen viser deltakerne.",
+      "Under kalenderen forklarer en liste hva hver farge betyr.",
+      "Hvis du ikke får bekreftet at møtet er opprettet, bør du sjekke kalenderen før du sender invitasjonene på nytt."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Sjekk lønnsopplysningene dine",
+  "findConversation": {
+    "title": "Finn samtalen du trenger",
+    "steps": [
+      "Åpne <strong>Innboks</strong> og velg <strong>Mine</strong>, <strong>Ikke tildelt</strong> eller <strong>Alle</strong>.",
+      "Knappen øverst i listen viser tilstand og rekkefølge, først <strong>Åpen</strong> og <strong>Venter lengst</strong>. Velg en tilstand: <strong>Åpen</strong>, <strong>Trenger svar</strong>, <strong>Venter på kunden</strong>, <strong>Utsatt</strong>, <strong>Trenger ruting</strong>, <strong>Løst</strong>, <strong>Lukket etter inaktivitet</strong> eller <strong>Alle tilstander</strong>.",
+      "Velg <strong>Venter lengst</strong>, <strong>Nyeste</strong> eller <strong>Eldste</strong> for å sette rekkefølgen, eller slå på <strong>Ubesvart</strong>.",
+      "Trykk på søkeikonet, skriv i <strong>Søk i samtaler</strong> og trykk Enter. Lukk søket med X-en."
+    ],
+    "after": [
+      "Hvert filter du har brukt, vises som en brikke over listen, for eksempel et team, en tildelt person, en konto, en kontakt, et trinn eller søket ditt. Fjern en brikke for å utvide listen. Når ingenting passer, ser du <strong>Ingen samtaler samsvarer med denne visningen.</strong>",
+      "Hvis du velger én enkelt konto under <strong>Kontoer</strong>, vises adressen over listen med <strong>Kanalinnstillinger</strong>. Rekkefølgen din huskes i denne nettleseren."
+    ]
+  },
+  "newMessage": {
+    "title": "Send melding til en kunde som ikke har skrevet først",
     "text": [
-      "I <strong>Økonomi › Min lønn og utgifter › Mine opplysninger</strong> bekrefter du identiteten din for å se dine gjeldende lønnsopplysninger. Velg <strong>Meld fra om at noe har endret seg i lønnen</strong>, velg en kategori og send forespørselen. Følg med på resultatet under <strong>Endringsforespørsler</strong>. Lønnspersonalet kan gjennomgå disse forespørslene fra <strong>Personer i lønn</strong>.",
-      "Beskriv hva som må endres, og legg til virkningsdato hvis du kjenner den. Du kan trekke en forespørsel så lenge den venter på behandling."
+      "Knappen øverst i Innboks-listen heter <strong>Ny e-post</strong> eller <strong>Ny tekstmelding</strong>, eller <strong>Ny melding</strong> når teamet ditt kan sende begge deler. Den vises når en e-postkonto eller et tekstmeldingsnummer i teamet ditt kan sende. For å bruke en bestemt en velger du den under <strong>Kontoer</strong> først."
+    ],
+    "steps": [
+      "For en e-post velger du <strong>Fra</strong>, skriver inn <strong>E-postadresse</strong>, <strong>Emne</strong> og <strong>Melding</strong>, legger til filer hvis du trenger dem, og trykker <strong>Send</strong>.",
+      "For en tekstmelding velger du <strong>Fra</strong>, skriver inn <strong>Mobilnummer</strong> med landkode, for eksempel +44 7700 900123, skriver <strong>Melding</strong> (opptil 1 600 tegn) og trykker <strong>Send</strong>. Teamet betaler for den fra sine forhåndsbetalte kreditter."
+    ],
+    "after": [
+      "Samtalen er din når den er sendt. Det du skrev, lagres som utkast til da.",
+      "Hvis det ikke er nok forhåndsbetalt kreditt, legg til kreditt og prøv igjen. Hvis kunden allerede har en samtale, sendes ingenting, og du kan åpne den samtalen i stedet.",
+      "For å sette opp avsenderen, se <emailAddresses>e-postadresser</emailAddresses> og <phoneNumbers>telefonnumre</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Velg kanal, legg til filer og sjekk levering",
+    "items": [
+      "Linjen over svarfeltet viser <strong>Fra</strong> og kontoen svaret ditt sendes fra. Når en kunde har skrevet på mer enn én kanal, åpner du linjen for å velge; den starter med kanalen de brukte sist.",
+      "<strong>Legg ved filer</strong> er tilgjengelig for e-post og Facebook. Instagram og tekstmeldinger tar ikke vedlegg her.",
+      "Noen kanaler begrenser hvor lang en melding kan være. En teller vises når du nærmer deg grensen.",
+      "Under hver melding du sendte ser du <strong>Venter på sending</strong>, <strong>Sendes</strong>, <strong>Sendt</strong>, <strong>Levert</strong>, <strong>Sett</strong>, <strong>Levering ikke bekreftet</strong> eller <strong>Sending mislyktes</strong>, så langt kanalen melder det. E-post gir ingen leveringskvittering, så den vises som sendt.",
+      "Hvis levering ikke er bekreftet, trykk <strong>Sjekk levering</strong> under svarfeltet. Den sjekker på nytt uten å sende en ny kopi. Hvis sendingen mislyktes, vises årsaken, og <strong>Rediger og prøv igjen</strong> legger meldingen tilbake.",
+      "Trykk Ctrl og Enter, eller Command og Enter på en Mac, for å sende."
+    ]
+  },
+  "salesStages": {
+    "title": "Gi salgstrinnene dine navn",
+    "text": [
+      "Teamadministratorer setter trinnene under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kunderegistre</strong> › <strong>Salgslivssyklus</strong>. Alle andre kan lese dem. Trinnene som lagres på poster i CRM-et ditt, er en egen liste; se <crm>CRM-veiledningen</crm>."
+    ],
+    "steps": [
+      "For hvert trinn setter du <strong>Navn på trinnet</strong>, <strong>Farge</strong>, <strong>Ikon</strong> og <strong>Når trinnet skal brukes</strong>. Det siste er det agenten leser når den avgjør hvilket trinn et forhold er på.",
+      "Bruk <strong>Flytt opp</strong> og <strong>Flytt ned</strong> for å sortere trinnene, og <strong>Legg til trinn</strong> for et nytt.",
+      "For å pensjonere et trinn trykker du <strong>Arkiver trinn</strong> og velger <strong>Flytt nåværende tildelinger til</strong>, eller <strong>Arkiver bare hvis ubrukt</strong>. <strong>Ikke kontaktet</strong> og <strong>Kontaktet · Kald</strong> kan ikke arkiveres.",
+      "Trykk <strong>Lagre endringer</strong>. Hvis en annen administrator endret trinnene i mellomtiden, kan du bruke teksten din på nytt eller beholde gjeldende innstillinger."
+    ]
+  },
+  "phones": {
+    "title": "Bruk Clients i telefonappene",
+    "items": [
+      "På iPhone, iPad og Android åpnes Clients som native skjermer, inkludert Dashbord, Innboks, Utboks, kontakter, virksomheter, nyhetsbrev, kontaktskjemaer, utsendelser, mail og kalender.",
+      "Trykk på de tre prikkene ved siden av en postboks i Clients-menyen for å åpne innstillingene."
     ]
   }
 }

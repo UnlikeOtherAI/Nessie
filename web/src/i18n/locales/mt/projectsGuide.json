@@ -9,9 +9,9 @@
     "title": "Fejn issibhom",
     "items": [
       "<strong>Proġetti</strong> fin-navigazzjoni ewlenija jelenka l-proġetti tat-tim tiegħek. Espandi wieħed biex tasal għall-<strong>Ħarsa ġenerali</strong>, <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
-      "<strong>Ibbrawżja l-proġetti kollha</strong>, taħt il-lista, turi proġetti fit-tim kurrenti tiegħek, inklużi proġetti pubbliċi li ma ngħaqadtx magħhom.",
+      "<strong>Ibbrawżja l-proġetti kollha</strong>, taħt il-lista, tiftaħ il-paġna <strong>Il-proġetti kollha</strong>. Turi l-proġetti pubbliċi tat-tim tiegħek attwali, inklużi dawk li ma ngħaqadtx magħhom, u l-proġetti li inti fihom. Proġetti protetti li m’intix fihom ma jidhrux, sakemm ma tkunx sid jew amministratur tal-organizzazzjoni.",
       "<strong>Proġett ġdid</strong>, taħt il-lista, u <strong>Oħloq ġdid</strong> → <strong>Proġett</strong> it-tnejn jibdew wieħed ġdid.",
-      "Fuq telefon, uża l-proġett estiż f’<strong>Proġetti</strong> biex tagħżel is-sezzjoni tiegħu."
+      "Fuq it-telefon, uża l-proġett espanż f’<strong>Proġetti</strong> biex tagħżel is-sezzjoni tiegħu; ara <phone>Bordijiet u proġetti fuq it-telefon</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Qed jistenna li persuna twieġeb</strong>: aġent staqsa mistoqsija jew jeħtieġ approvazzjoni.",
       "<strong>Qed jistenna biljett ieħor</strong>: jiddependi fuq biljett li ma spiċċax.",
       "<strong>Imqabbad, imma għadu Qed isir</strong>: il-kodiċi huwa mqabbad, imma l-biljett ma ngħalaqx.",
+      "<strong>Il-mudell tal-IA tal-aġent mhux disponibbli</strong> jew <strong>L-aħħar tħaddim tal-aġent falla</strong>: l-aġent ipprova jaħdem fuq il-biljett, imma ma setax. Jerġa’ jipprova fi żmien siegħa.",
       "<strong>L-aġent għadu ma bdiex</strong> jew <strong>L-aġent waqaf jaħdem fuqu</strong>: il-biljett huwa ta’ aġent, imma ebda xogħol ma qed jaħdem.",
       "<strong>Xejn ma qed iċċaqlaq</strong>: aġent qed jaħdem fuq il-biljett, imma għal mill-inqas siegħa ma ġara xejn u ma hemm xejn ippjanat.",
       "<strong>L-ebda attività</strong>: ħadd ma mess il-biljett għal tliet ijiem."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Proġetti maqsuma ma’ tim ieħor",
     "text": [
-      "Meta bord fi proġett jinqasam ma’ tim ieħor, l-istampa ż-żgħira ta’ dak it-tim tidher ħdejn isem il-proġett fil-listi u fin-naħa ta’ fuq tal-proġett. Bord li rċevejt juri l-istampa tat-tim li ġie minnu."
+      "Meta bord f’proġett jiġi kondiviż ma’ tim ieħor, l-istampa żgħira ta’ dak it-tim tidher ħdejn l-isem tal-proġett fil-listi u fil-quċċata tal-proġett. Bord li rċivejt juri l-istampa tat-tim li ġie minnu. Il-qsim isir intenzjonalment minn persuna; ara <share>Qsim bord ma’ tim ieħor</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Isem, deskrizzjoni u stampa",
     "text": [
-      "Taħt <strong>Settings</strong> → <strong>Ġenerali</strong>, ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> tal-proġett. Agħżel emoji jew għabbi stampa. Il-bidliet jissejvjaw hekk kif tagħmilhom."
+      "Ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> taħt <strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong>. Il-menu fuq ir-ringiela tal-proġett f’<strong>Proġetti</strong> jiftaħ l-istess paġna b’<strong>Impostazzjonijiet tal-proġett</strong>. Il-bidliet jinħażnu hekk kif tagħmilhom."
+    ],
+    "steps": [
+      "Iftaħ l-<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong> tal-proġett.",
+      "Biex tibdel l-isem, ikteb l-<strong>Isem</strong> il-ġdid.",
+      "Għal stampa b’emoji, agħżel <strong>Agħżel emoji</strong>, jew <strong>Ibdel l-emoji</strong> jekk diġà għandu wieħed, u agħżel wieħed.",
+      "Għal ritratt, agħżel <strong>Tella’ ritratt</strong>, jew <strong>Ibdel ir-ritratt</strong>. Iġbed l-istampa biex tpoġġiha, ikkbira bis-slider u agħżel <strong>Uża r-ritratt</strong>."
+    ],
+    "after": [
+      "Proġett għandu emoji jew ritratt, mhux it-tnejn: l-għażla ta’ wieħed tissostitwixxi l-ieħor. Ir-ritratti jistgħu jkunu fajls PNG jew JPG, u l-immaġini kwadrati jaħdmu l-aħjar."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Verifika fis-sit ippubblikat",
-    "text": "Agħżel is-sit HTTPS ippubblikat u, jekk meħtieġ, bord tat-test tat-tim fis-settings tal-proġett. Il-biljett jibqa’ miftuħ sakemm il-verifiki jgħaddu."
+    "text": [
+      "Il-live verification iżomm ticket barra minn Lest sakemm ikun għadda check kontra l-websajt imqiegħed, sabiex bidla mmarkata bħala merged titqies lesta biss meta taħdem fejn in-nies jużawha."
+    ],
+    "steps": [
+      "Iftaħ <strong>Settings</strong> → <strong>Live verification</strong> tal-proġett.",
+      "Taħt <strong>Deployed site</strong>, daħħal l-indirizz HTTPS tal-API imqiegħed. Dan irid jgħid liema reviżjoni qed iħaddem.",
+      "Jekk il-checks se joħolqu tickets, agħżel <strong>Proġett tat-test (fakultattiv)</strong> u <strong>Bord tat-test</strong>.",
+      "Mla <strong>Repożitorju Forgejo</strong> biss jekk tixtieq tirrekordja l-merges ta’ Forgejo bl-idejn.",
+      "Agħżel <strong>Save</strong>."
+    ],
+    "after": [
+      "Biex issalva dawn is-settings trid tkun sid tat-tim jew amministratur li jista’ wkoll ibiddel il-proġett. Ladarba l-ewwel websajt jiġi salvat, il-proġett jeħtieġ live verification. <strong>Neħħi l-mira</strong> jneħħi l-websajt, u t-tickets li jeħtieġu check jistennew sakemm tissettja wieħed ieħor."
+    ]
   },
   "qualityReadiness": {
     "title": "Nuqqasijiet fit-traċċabbiltà tas-softwer u sinjali tal-inġinerija",
     "text": [
       "Fi proġetti tas-softwer, <strong>Ħarsa ġenerali</strong> turi erba’ karti operattivi kalmi meta xi ħaġa teħtieġ attenzjoni — <strong>Jeħtieġ l-azzjoni tiegħek</strong>, <strong>Polz tal-inġinerija dirett</strong>, <strong>Pressjoni mill-klijenti u mill-produzzjoni</strong>, u <strong>Żbalji ripetuti tal-aġenti</strong> (b’azzjonijiet bi klikk waħda <strong>Immarka bħala miżmuma</strong> u <strong>Irtira</strong>) — flimkien mal-kontrolli neqsin għal traċċar tal-bugs, rapporti tal-ħsarat (bħal Sentry), monitoraġġ tas-servers, analitika tal-prodott jew feedback tal-klijenti, mira ta’ verifika diretta u <code>development.md</code>. Kull ringiela tiftaħ direttament l-iskrin tas-setup.",
       "Agħżel <strong>Mhux meħtieġ</strong> fuq kwalunkwe oġġett li ma japplikax, jew aħbi l-kontrolli għal proġetti mhux tas-softwer. Erġa’ ġib oġġetti mwarrba jew ixgħel il-kontrolli għal proġett ġdid f’<strong>Settings</strong> → <strong>Ġenerali</strong>. Ara <cto>CTO u inġinerija</cto> għall-gwida sħiħa dwar playbooks, retros u MCP."
+    ]
+  },
+  "star": {
+    "title": "Immarka proġett b’stilla",
+    "text": [
+      "L-immarkar b’stilla iżomm il-proġetti li tuża l-iktar fil-quċċata ta’ <strong>Proġetti</strong>. L-istilel huma tiegħek; ma jibdlux x’jara ħadd ieħor."
+    ],
+    "steps": [
+      "F’<strong>Proġetti</strong>, agħżel l-istilla fuq ir-ringiela tal-proġett. Fl-apps tat-telefon u tat-tablet, iftaħ il-menu fuq ir-ringiela u żidu f’<strong>Immarkat b’stilla</strong> hemm.",
+      "Il-proġett jitqiegħed f’<strong>Immarkat b’stilla</strong>, fuq il-proġetti l-oħra.",
+      "Biex tneħħi l-istilla, iftaħ il-menu fuq ir-ringiela tal-proġett f’<strong>Immarkat b’stilla</strong> u agħżel li tneħħih minn <strong>Immarkat b’stilla</strong>."
+    ],
+    "after": [
+      "Proġett arkivjat ma għandux stilla."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Stieden mistieden f’proġett",
+    "text": [
+      "Mistieden huwa xi ħadd minn barra t-tim li jaħdem biss fil-proġetti li tagħżel int. Is-sidien u l-amministraturi tat-tim jistgħu jistiednu wieħed mill-proġett; <guests>Stieden mistieden għal proġetti magħżula</guests> jgħid x’jista’ jara mistieden."
+    ],
+    "steps": [
+      "Iftaħ <strong>Impostazzjonijiet</strong> → <strong>Persuni</strong> tal-proġett u agħżel <strong>Stieden mistieden</strong>.",
+      "Daħħal l-indirizz tal-email tagħhom, ara li l-proġetti t-tajba huma mmarkati u agħżel <strong>Ibgħat stedina</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Qsim kompjuter ma’ proġett",
+    "text": [
+      "Kompjuter konness b’Nessie Computer jista’ jiġi kondiviż ma’ proġett, sabiex il-membri tiegħu jistgħu jużawh għax-xogħol ta’ dak il-proġett. <computers>Nessie Computer</computers> jispjega kif tgħaqqad wieħed."
+    ],
+    "steps": [
+      "Iftaħ <strong>Impostazzjonijiet</strong> → <strong>Kompjuters</strong> tal-proġett u agħżel <strong>Qsim kompjuter</strong>.",
+      "Agħżel wieħed mill-kompjuters li għaqqadt. Jinfetaħ fuq it-tab <strong>Persuni</strong> tiegħu. Għal kompjuter li xi ħadd ieħor qasmu miegħek bħala amministratur, agħżel <strong>Il-kompjuters kollha</strong> u iftaħu minn hemm.",
+      "Taħt <strong>Proġetti</strong>, agħżel il-proġett f’<strong>Agħżel proġett</strong> imbagħad <strong>Żid proġett</strong>."
+    ],
+    "after": [
+      "Il-qsim ta’ kompjuter ma’ proġett jippermetti wkoll lill-amministraturi tat-tim jimmaniġġjawh. Biex tieqaf, agħżel <strong>Neħħi</strong> ħdejn il-proġett fl-istess tab."
+    ]
+  },
+  "liveEvals": {
+    "title": "Żid check ħaj ma’ ticket",
+    "steps": [
+      "Iftaħ it-ticket u sib <strong>Verifiki</strong>.",
+      "Ikteb il-check f’<strong>Verifika ġdida</strong>.",
+      "Agħżel <strong>Metodu tal-verifika</strong>.",
+      "Agħżel <strong>Żid verifika</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Checklist",
+        "meaning": "Verifika ordinarja li persuna jew aġent jimmarka. Mhijiex check ħaj."
+      },
+      {
+        "term": "Risponta HTTPS",
+        "meaning": "Nessie titlob il-<strong>Path tat-talba</strong> fuq il-websajt imqiegħed u tfittex it-<strong>Test tar-risponta mistennija</strong> f’tweġiba rnexxiet."
+      },
+      {
+        "term": "Oħloq u archivja ticket tas-sandbox",
+        "meaning": "Nessie toħloq ticket ta’ abbozz fuq il-bord tat-test permezz tal-websajt imqiegħed, taqrih u tarkivjah. Dan jaħdem biss meta l-websajt imqiegħed ikun l-istess Nessie li qed taħdem fiha."
+      },
+      {
+        "term": "Fluss osservat",
+        "meaning": "Xi ħadd għajr dak li kiteb il-bidla jipprova u jirrekordja dak li ġara. Taħt <strong>Pass possibbilment imblukkat</strong> tista’ tgħid li jista’ <strong>Jeħtieġ persuna tikklikkja</strong>, <strong>Jeħtieġ apparat</strong> jew <strong>Jeħtieġ kont jew ċavetta esterna</strong>."
+      }
+    ],
+    "after": [
+      "Kull min jista’ jibdel il-proġett jista’ jżid check ħaj. Il-bidla jew it-tneħħija tiegħu huma għas-sidien u l-amministraturi tat-tim. Ticket diġà f’Lest jeħtieġ li l-ewwel jinfetaħ mill-ġdid. Check ħaj jagħmel lit-ticket jeħtieġ verifika anke qabel ma l-proġett ikollu websajt imqiegħed."
+    ]
+  },
+  "liveResults": {
+    "title": "Mexxi l-check u aqra r-riżultat",
+    "text": [
+      "Il-kaxxa <strong>Live verification</strong> fuq it-ticket turi l-istatus, il-websajt imqiegħed, il-commits merged u mqiegħda, u r-riżultat ta’ kull check."
+    ],
+    "steps": [
+      "Stenna sakemm il-websajt imqiegħed iservi l-bidla merged, imbagħad agħżel <strong>Iċċekkja mill-ġdid</strong>. Kull min jista’ jimmodifika t-ticket jista’ jagħmel dan.",
+      "Għal flus osservat, agħżel ir-riżultat, ikteb l-<strong>Riżultat osservat</strong> u agħżel <strong>Irrekordja r-riżultat</strong>. Sidien u amministraturi tat-tim, u l-aġent tester assenjat, jistgħu jirrekordjawh.",
+      "Jekk pass ikun imblukkat, agħmel dak il-pass int stess, agħżel <strong>Iċċekkja mill-ġdid</strong> u irrekordja r-riżultat il-ġdid."
+    ],
+    "terms": [
+      {
+        "term": "Issettja l-verifika",
+        "meaning": "Il-proġett għadu m’għandux websajt imqiegħed. It-ticket jibqa’ barra minn Lest."
+      },
+      {
+        "term": "Qed tistenna t-tqegħid",
+        "meaning": "Il-websajt għadu ma jservix il-bidla merged."
+      },
+      {
+        "term": "Qed tistenna live verification",
+        "meaning": "Ir-reviżjoni mqiegħda hija kkonfermata. Il-verifiki ħajjin għadhom jeħtieġ jgħaddu."
+      },
+      {
+        "term": "Check ħaj falla",
+        "meaning": "It-ticket imur lura għal Qed jitħaddem. Aqra l-falliment qabel ma tippreparah għal tiswija."
+      },
+      {
+        "term": "Imblukkat ħaj",
+        "meaning": "Xi ħadd irid jlesti pass. It-ticket jibqa’ barra minn Lest."
+      },
+      {
+        "term": "Verifikat ħaj",
+        "meaning": "Il-checks għaddew u t-ticket jista’ jitqiegħed f’Lest."
+      }
+    ],
+    "after": [
+      "Sidien u amministraturi tat-tim jaraw ukoll <strong>Rekord tal-merge u tester</strong> fuq it-ticket. Hemm jagħżlu l-<strong>Aġent kittieb</strong> u <strong>Aġent tester indipendenti</strong>, imbagħad <strong>Assenja tester</strong>. Aġent li kiteb il-bidla ma jistax jittestjaha.",
+      "Għal ticket li x-xogħol tiegħu ma ġiex ikkonsenjat permezz ta’ repożitorju konness, u f’proġett b’repożitorju Forgejo mqiegħed, jistgħu wkoll jidħlu l-<strong>Pull request ta’ Forgejo merged</strong> u l-<strong>Commit merged</strong> sħiħ, imbagħad jagħżlu <strong>Irrekordja l-merge</strong>. It-ticket juri min irrekordjah u jgħid <strong>Il-merge mhux ikkonfermat mal-host</strong>."
     ]
   }
 }

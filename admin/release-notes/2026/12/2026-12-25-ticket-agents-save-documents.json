@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents can update project documents while working on a ticket",
+  "changes": [
+    "An agent that starts from a ticket can save to the project's documents. Every such save used to fail with \"agent knowledge indexing requires an originating user and team\".",
+    "These saves are found by the words in them. Search by meaning includes them after a person next saves the document."
+  ]
+}

@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Davanje alata agentu",
-      "projection": "Povezivanje servera ne predaje njegove alate nikome. Kad se instanca instalira, Nessie je provjerava i projektuje svaki alat koji oglasi u registar alata, što administrator prikazuje na <code>/admin/advanced/tools</code> — ugrađeni alati, MCP alati, paketni alati i alati računara na jednom spisku, svaki sa svojim izvorom i statusom.",
+      "projection": "Povezivanje servera nikome ne predaje njegove alate. Kada se instanca instalira, Nessie je provjeri i svaki alat koji ona oglasi upisuje u registar alata. Vlasnici i administratori to vide pod <strong>Admin</strong>, <strong>Napredno</strong>, <strong>Registar alata</strong>: ugrađeni alati, MCP alati, alati iz paketa i alati za računar u jednoj listi, svaki sa svojim izvorom i statusom.",
       "status": "Projektovani alat ima jedan od tri statusa: <code>active</code>, <code>pending_review</code> ili <code>disabled</code>. Alati iz zajedničke instalacije stižu kao <code>pending_review</code> i moraju se odobriti na toj stranici prije nego što ih agent vidi; alati iz vaše instalacije s obimom <code>user</code> aktivni su odmah, jer ste jedina izložena osoba. Pregled se ponavlja, nije jednokratna ceremonija: ako kasnija provjera utvrdi da je opis ili šema alata odstupila, alat se vraća na <code>pending_review</code> i prestaje da se nudi dok neko ne pogleda promjenu.",
       "whoMayCall": "Koji agenti onda smiju pozvati aktivan alat odlučuje se na jedan od dva načina:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Inače je alat uključen podrazumijevano za agente u dometu njegovog obima, a pojedinačni agenti se isključuju na panelu s detaljima alata."
       ],
       "grants": "Dodjela imenuje tačno jedan subjekt — ulogu ili agenta, nikad oboje — i zabrana pobjeđuje dozvolu. Za vezu s obimom <code>user</code> pitanje se ne postavlja: svaki agent s kojim ta osoba razgovara može je koristiti, a eksplicitno isključivanje je jedina stvar koja je zadržava.",
-      "wrongPlace": "Jedna stvar koju je lako tražiti na pogrešnom mjestu: <code>/settings/accounts</code> u administraciji su <em>povezani nalozi</em> — Slack, sandučad, pretplate na modele i OAuth veze s Linearom, Jirom, GitHubom i Trellom koje stoje iza eksternih tabli. MCP konektori su na <code>/admin/apps</code>, a alati koje proizvode su na <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Konektore je lako potražiti na pogrešnom mjestu. <strong>Povezani nalozi</strong> u vašim postavkama sadrže Slack, poštanske sandučiće, pretplate na modele i prijave za Linear, Jira, GitHub i Trello koje stoje iza vanjskih tabli. MCP konektori su pod <strong>Apps</strong>, a alati koje oni prave nalaze se u <strong>Registar alata</strong>."
     },
     "approvals": {
       "heading": "Kapije odobrenja na pozivima alata",
@@ -79,9 +79,8 @@
       "intro": "Postoje dvije različite kapije, i konfigurišu se različito.",
       "items": [
         "<strong>Strukturalne kapije</strong> su svojstvo određenih ugrađenih alata i nisu podesive. Slanje pošte iz vlastitog sandučeta agenta ili povezanog sandučeta, slanje Gmail nacrta, odvezivanje poštanskog naloga, kreiranje, promjena ili otkazivanje kalendarskog događaja, i radnja pregledača koja bi pisala na sajt na koji pregledač nije prijavljen, svi su kapijom ovako zaštićeni. Dobijaju prozor od 24 sata za odgovor, umjesto uobičajenih 30 minuta.",
-        "<strong>Kapije politike</strong> dolaze iz pravila politike na paru <code>tool</code>/<code>invoke</code>. Pravilo koje dozvoljava poziv može nositi <code>requiresApproval</code>, a bez provjerenog odobrenja evaluacija vraća <code>APPROVAL_REQUIRED</code> umjesto da pokrene. Pravila se evaluiraju prvo zabranom i sortirana su po obimu."
-      ],
-      "gap": "Koji ekran administracije piše pravilo politike <code>requiresApproval</code> za alat — model podataka i provođenje su oba na mjestu, ali nismo mogli potvrditi koji ekran piše takvo pravilo."
+        "<strong>Kapije politike</strong> dolaze iz pravila politike za par <code>tool</code>/<code>invoke</code>. Pravilo koje dozvoljava poziv može imati <code>requiresApproval</code>, i bez provjerene odobrenja procjena vraća <code>APPROVAL_REQUIRED</code> umjesto da pokrene poziv. Pravila se procjenjuju prvo zabrana, poredana po opsegu. Nijedan ekran u Nessieju ne piše tu postavku: operater platforme dodaje takvo pravilo kroz API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Otvorite <strong>Apps</strong> i odaberite <strong>Verified by Nessie</strong>. U dijelu <strong>Every app Nessie supports</strong> možete pretražiti svaku uslugu s kojom se Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih vlastitih konektora, a <strong>Reviewed by Nessie</strong> vlastiti konektor dobavljača: Nessie je provjerio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa stvarnim računom.",
       "audience": "Pri povezivanju aplikacije odaberite ko može koristiti račun. Prilagođeni odabir omogućuje dodavanje osoba, projekata ili svih projekata. Pristup kasnije možete promijeniti na kartici računa aplikacije.",
       "accounts": "Svaka aplikacija može imati onoliko povezanih računa koliko vam treba, čak i unutar iste publike. Prilikom povezivanja unesite opcionalnu oznaku računa — na primjer Testni ili Produkcijski — ili je kasnije izmijenite putem opcije Uredi publiku. Za Odoo, Google Analytics, Stripe i Fermentea svaki račun također ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> u odjeljku <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju servis dokumentira.",
-      "required": "Svaki član povezuje vlastiti račun sa svakom obaveznom aplikacijom. Administratori tima mogu zahtijevati aplikaciju za tim, a administratori organizacije i za organizaciju ili projekt. Pri prijavi ili nakon osvježavanja odaberite „Poveži“ uz svaku obaveznu aplikaciju. Manji brojevi prioriteta prikazuju se prvi."
+      "required": "Svaki član povezuje lični nalog za svaku obaveznu aplikaciju. Administratori tima mogu zahtijevati aplikaciju za tim. Administratori organizacije je mogu zahtijevati i za organizaciju ili projekat. Pri prijavi ili nakon osvježavanja izaberite Poveži pored svake obavezne aplikacije. Manji brojevi prioriteta pojavljuju se prvi. Pogledajte <connections>Veze</connections> za to šta svaka osoba povezuje i gdje."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
       "purpose": "Povežite svoj Google račun kako bi agenti s kojima razgovarate mogli raditi s vašim Gmailom, Google Calendarom, Meetom, kontaktima, Driveom, Docsom, Sheetsom i Slidesom. Svaku dozvolu birate sami, a agenti vaš račun koriste samo u vašim vlastitim razgovorima.",
       "where": "U postavkama odaberite <strong>Google</strong>. U <strong>Apps</strong> tamo vode i Gmail, Google Drive, Google Docs, Google Sheets i Google Slides: odaberite <strong>Connect</strong>, zatim <strong>Manage Google services</strong>.",
-      "before": "Koristite vlastiti Google račun. U Google Workspace organizaciji administrator odlučuje koje dozvole ljudi smiju dati.",
-      "steps": [
-        "Pod <strong>Permissions</strong> uključite šta agenti smiju raditi, npr. <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ili <strong>Add and change rows in your Google Sheets</strong>.",
-        "Odaberite <strong>Grant selected permissions</strong> ili <strong>Grant all permissions</strong> za cijelu listu.",
-        "Odobrite dozvole na Googleovom ekranu za saglasnost. Vraćate se u Nessie, gdje je vaš račun naveden.",
-        "Da kasnije dodate dozvolu, otvorite račun i odaberite <strong>Grant</strong> pored nje. Da zaustavite jednu bez prekidanja veze, odaberite <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agenti rade u vaše ime i vide samo ono što vaš Google račun može otvoriti. Prije nego što agent napravi Google dokument, doda tekst u njega ili promijeni Google tabelu, Nessie vam pokaže tačan tekst ili svaku ćeliju i čeka vaše odobrenje. Agenti ne mijenjaju, ne premještaju, ne dijele i ne brišu datoteke u Driveu. Ako agentu treba dozvola koju niste dali, stavi dugme prema vašim Google postavkama u vaš razgovor s ličnim asistentom. Dozvola označena s <strong>Not available yet</strong> još nije uključena u vašoj Nessie instalaciji; onaj ko je vodi može je omogućiti."
+      "more": "Svaku dozvolu dajete sami, a Nessie pita prije nego što agent upiše u Google dokument ili tabelu. Agenti ne mijenjaju, ne premještaju, ne dijele i ne brišu datoteke na Disku. Za korake, dozvole i šta uraditi kad neka nedostaje, pročitajte <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Dva načina povezivanja",
-      "browser": "Aplikacija koja može otvoriti pregledač — ChatGPT, Claude, Claude Code, Codex — koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, tokene za obnavljanje i indikatore resursa. Aplikacija šalje osobu na <code>/settings/security</code>, ona izabere šta smije raditi i kojim svojim timovima pristupa, i pregledač se vraća aplikaciji s kodom. Pristupni token traje sat vremena, a svaki token za obnavljanje vrijedi samo jednom; veza traje dok se ne opozove ili dok ne prođe 90 dana bez korištenja.",
+      "browser": "Aplikacija koja može otvoriti pregledač (ChatGPT, Claude, Claude Code, Codex) koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, tokene za osvježavanje i indikatore resursa. Aplikacija šalje osobu na njene postavke <strong>Sigurnost</strong>, ona bira šta aplikacija smije raditi i kojim svojim timovima pristupa, i pregledač se vraća u aplikaciju s kodom. Pristupni token traje sat vremena, a svaki token za osvježavanje radi samo jednom; veza traje dok se ne opozove ili dok ne prođe 90 dana bez korištenja.",
       "device": "Agent komandne linije ne kontroliše pregledač i ne može hostovati URL za povratni poziv, pa se umjesto toga uparuje preko grant-a za uređaj (RFC 8628).",
       "steps": [
         "Agent poziva <code>POST /mcp/auth/device</code> s <code>clientName</code> i <code>scopes</code> koje želi. Dobija nazad <code>device_code</code>, kratak <code>user_code</code>, <code>verification_uri</code> i <code>verification_uri_complete</code> s kodom već u upitu, plus <code>interval</code> za anketiranje i <code>expires_in</code>. Ispisuje URI.",
-        "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent traži, čiji nalog bi koristio, dokle, i tačno šta bi mogao uraditi — i bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
+        "Osoba otvara taj URI dok je prijavljena, u svojim postavkama <strong>Sigurnost</strong>. Vidi koji agent traži pristup, čiji nalog bi koristio, do kada i tačno šta bi mogao raditi, pa bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
         "Agent anketira <code>POST /mcp/auth/token</code> s <code>deviceCode</code>, poštujući <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po uspjehu dobija <code>{ access_token, token_type, scope, expires_at }</code>. Agent koji je počeo s <code>\"refresh\": true</code> dobija i <code>refresh_token</code> i <code>expires_in</code>, obnavlja na istoj ruti i zadržava vezu dok se koristi."
       ],
-      "humanStep": "U početku su označene sve tražene dozvole. Uklonite kvačicu da ih odaberete pojedinačno ili označite sve pa uklonite one koje ne želite dati. Pri pojedinačnom odabiru nijedna dozvola nije označena na početku. Ni u jednom slučaju nema ljudskog koraka, jer vjerodajnica nasljeđuje ovlašćenja osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne proizvodi pristup iz ničega. Povezivanje se takođe može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a taj odgovor se provjerava kad neko odobri vezu, a ne kad agent pokrene jednu."
+      "humanStep": "Ako aplikacija ne traži dozvole za odobrenje, <strong>Sve tražene dozvole</strong> je označeno. Odznačite ga da birate dozvole jednu po jednu, počevši od prazne liste. Ako aplikacija traži i dozvole za odobrenje, to polje se ne prikazuje: svaka dozvola je navedena, dozvole za odobrenje su neoznačene, a ostale označene. <strong>Označi sve</strong> i <strong>Poništi sve</strong> mijenjaju svaku dozvolu osim onih za odobrenje. U oba slučaja potreban je ljudski korak, jer akreditiv nasljeđuje ovlaštenja osobe, pa se osoba mora odlučiti da ih ustupi. Ovdje se ništa ne dobija iz ničega. Povezivanje se može isključiti za cijelu organizaciju pod <strong>Admin › Sigurnost › Nessie MCP</strong>, i taj odgovor se provjerava kada neko dozvoli vezu, a ne kada agent pokrene vezu."
     },
     "discovery": {
       "heading": "Otkrivanje",
@@ -397,7 +389,7 @@
         "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
         "agentsWrite": "Kreirajte i upravljajte agentima, uključujući vještine, pod-agente, kanale, okidače i alate. Uredite <code>AGENTS.md</code> i <code>personality.md</code> agenata koje trenutno smijete uređivati. Objavljivanje zahtijeva odobrenje.",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
-        "calendarWrite": "Mijenjajte dostupnost i vidljivost, zakazujte sastanke koji uključuju goste te kreirajte, uređujte ili brišite kalendare i događaje pohranjene u Nessieju.",
+        "calendarWrite": "Mijenjajte dostupnost i vidljivost, zakazujte sastanke koji uključuju goste, kreirajte, uređujte ili brišite kalendare i događaje pohranjene u Nessieju, te planirajte smjene i putovanja za ljude koji su na njima.",
         "codingSessionsRead": "Čitajte razgovore o kodiranju i dopuštene datoteke na povezanim računarima, pregledajte Dev postavke modela i čitajte sažetke inženjerskih retrospektiva zasnovanih na tragovima.",
         "codingSessionsExecute": "Pokrenite i kontrolišite rad na kodiranju, ažurirajte Dev postavke modela gdje je dopušteno, zatražite sačuvane uvoze i opozovite dopuštenja za uvoz. Rad na kodiranju može mijenjati datoteke ili pokretati naredbe. Za čitanje historije potrebna je posebna dozvola.",
         "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata. Pregledajte bankovne CSV datoteke, pronađite odgovarajuće račune i preuzmite spremljene izvještaje.",
@@ -406,7 +398,9 @@
         "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
         "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Svaka poruka može se poništiti 15 sekundi",
         "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
-        "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime"
+        "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime",
+        "approvalsRead": "Zahtjevi koji čekaju vašu odluku u timu",
+        "approvalsWrite": "Odobravanje ili odbijanje tih zahtjeva u vaše ime"
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."
@@ -436,6 +430,186 @@
         "Izvještaji biltena su samo za čitanje. Riješite novu publiku prije isporuke.",
         "Odobravajte objavljivanje dokumenata u Nessieju. Radnje odjela Finance, kao što su knjiženje novca, potvrđivanje iskaza te izdavanje ili slanje računa, i dalje zahtijevaju osobu."
       ]
+    },
+    "sections": {
+      "heading": "Domene alata i odjeljci",
+      "intro": "Nessie grupiše svoje MCP alate u domene, a svaku domenu u odjeljke, pa aplikacija učitava samo ono što joj treba. Aplikacija navodi odjeljke, čita jedan, pa pokreće alat iz njega. Pokretanje alata traži dozvolu ispod, odgovarajući dio Nessieja u tom timu tamo gdje je naveden, i vaš vlastiti pristup zapisu.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> navodi domene, odjeljke, vodiče za duže poslove i dozvole koje još nisu date. Može i pretraživati.",
+        "<code>nessie_tool_section_get</code> čita vodič jednog odjeljka i nazive alata, ili formate ulaza za navedene alate.",
+        "<code>nessie_skill_get</code> čita vodič odjeljka ili vodič za duži posao, s formatima alata koje navodi.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> i <code>nessie_tool_run_delete</code> pokreću alat, zavisno od toga da li čita, mijenja ili briše.",
+        "<code>nessie_team_list</code> navodi povezane timove, a <code>nessie_team_target</code> daje adresu za jedan od njih."
+      ],
+      "columns": {
+        "section": "Odjeljak",
+        "covers": "Šta obuhvata",
+        "read": "Za čitanje",
+        "change": "Za mijenjanje",
+        "needs": "Potreban dio tima"
+      },
+      "none": "Nema",
+      "areas": {
+        "projects": "Projekti",
+        "clients": "Kupci",
+        "admin": "Admin",
+        "computers": "Računari",
+        "finance": "Finansije"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projekti i zadaci",
+          "covers": "Projekti, table, zadaci, kontrolne liste, evaluacije, oznake, vrste, zavisnosti, spremnost kvaliteta i inženjerske ispravke."
+        },
+        "documents": {
+          "title": "Dokumenti",
+          "covers": "Prostori znanja, dokumenti, datoteke, wireframe-ovi, javno dijeljenje linkova i zahtjevi za objavljivanje."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Tabele, opsezi, formule, pretraga ćelija, redovi, kolone i oblikovanje."
+        },
+        "tables": {
+          "title": "Tabele podataka",
+          "covers": "Tabele podataka tima: redovi, kolone, sačuvani prikazi i uvoz i izvoz u CSV ili Excel. Prikazuje se samo gdje su baze podataka tima uključene."
+        },
+        "mail": {
+          "title": "Pošta",
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organizovanje, pisanje nacrta, slanje s mogućnošću poništavanja i arhiviranje pošte u Nessie."
+        },
+        "channelsInbox": {
+          "title": "Pristigle poruke kanala",
+          "covers": "Nepročitano, sobe, direktne poruke, niti i pretraga; označavanje kao pročitano i odgovaranje."
+        },
+        "calendar": {
+          "title": "Kalendar",
+          "covers": "Ko je zauzet, odsutan ili slobodan, vaše radno vrijeme i odsustva, sastanci, smjene i kalendari Nessieja."
+        },
+        "clientsInbox": {
+          "title": "Klijenti: Pristigle poruke",
+          "covers": "Razgovori s kupcima putem e-pošte, SMS-a, Facebooka, Instagrama i chata: odgovaranje, prevođenje i postavljanje faza prodaje."
+        },
+        "clientsOutbox": {
+          "title": "Klijenti: Odlazne poruke",
+          "covers": "Pregledanje, uređivanje, zakazivanje i slanje pripremljenih e-poruka i SMS-ova. E-poruku s dokumentom koji još nije podijeljen ili koja dolazi s privatnog sandučića šalje osoba."
+        },
+        "clientsSignatures": {
+          "title": "Klijenti: Potpisi e-pošte",
+          "covers": "Potpis kompanije, njegova polja, vrijednosti članova i podrazumijevane vrijednosti sandučića."
+        },
+        "clientsContacts": {
+          "title": "Klijenti: Kontakti",
+          "covers": "Kupci, spiskovi kontakata, veze identiteta i spajanje duplikata."
+        },
+        "clientsCrm": {
+          "title": "Klijenti: CRM",
+          "covers": "CRM zapisi, polja, veze, dnevnici, profili, odluke i prijedlozi."
+        },
+        "clientsImports": {
+          "title": "Klijenti: Uvozi",
+          "covers": "Izvori uvoza, te pripremanje, mapiranje i pokretanje uvoza kontakata."
+        },
+        "clientsFollowups": {
+          "title": "Klijenti: Praćenje",
+          "covers": "Zadaci praćenja za kupce."
+        },
+        "clientsOutreach": {
+          "title": "Klijenti: Slanje poruka",
+          "covers": "Serije poruka za slanje i šabloni poruka za višekratnu upotrebu, uključujući slanje i otkazivanje."
+        },
+        "clientsNewsletters": {
+          "title": "Klijenti: Newsletteri",
+          "covers": "Dizajniranje, slanje i zakazivanje newsletera, te njihova publika, prilozi i postavke."
+        },
+        "clientsForms": {
+          "title": "Klijenti: Obrasci",
+          "covers": "Obrasci za prijavu na newsletter, kontakt obrasci na web stranici, prijave i podneseni obrasci."
+        },
+        "clientsChannels": {
+          "title": "Klijenti: Kanali",
+          "covers": "Računi e-pošte kupaca, Facebook i Instagram, chatovi na web stranici, pristup, agenti i usluge."
+        },
+        "clientsPhone": {
+          "title": "Klijenti: Telefon",
+          "covers": "Prijava i kupovina brojeva, ko na njih odgovara, uspostavljanje i prebacivanje poziva."
+        },
+        "financeCash": {
+          "title": "Finansije: Gotovina i priznanice",
+          "covers": "Gotovinska kretanja, priznanice, izvodi iz banke i kategorije."
+        },
+        "financeBilling": {
+          "title": "Finansije: Naplata i fakturisanje",
+          "covers": "Finansijski klijenti, fakture, kreditne note, PDF-ovi, poravnanja i sporovi. Neki detalji zahtijevaju i dozvolu čitanja table, Klijenata ili pošte."
+        },
+        "financePayables": {
+          "title": "Finansije: Dobavljačke obaveze",
+          "covers": "Računi dobavljača i predložene izmjene na njima."
+        },
+        "financeLedger": {
+          "title": "Finansije: Glavna knjiga i knjige",
+          "covers": "Događaji i izvještaji glavne knjige, te predloženi dnevnici i zatvaranja."
+        },
+        "financeReports": {
+          "title": "Finansije: Izvještaji i devize",
+          "covers": "Izvještaji o gotovini, izvozi, rasporedi potraživanja, postavke izvještavanja i kursevi valuta."
+        },
+        "approvals": {
+          "title": "Odobrenja",
+          "covers": "Zahtjevi koji čekaju odluku, uključujući objavljivanje dokumenata i nacrte uputstava za agente. Nacrti agenata također traže <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agenti",
+          "covers": "Agenti i njihove postavke, pristup, računari, vještine, memorija, sobe, okidači, pomoćni agenti i šabloni."
+        },
+        "builds": {
+          "title": "Dev: Build-ovi",
+          "covers": "Kapacitet radnika za build, kašnjenja u redu i napredak builda."
+        },
+        "codingSessions": {
+          "title": "Sesije kodiranja",
+          "covers": "Sesije kodiranja na povezanim računarima, njihovo pokretanje i organizovanje, postavke modela i tragovi retrospektive."
+        },
+        "website": {
+          "title": "Web stranica",
+          "covers": "Hostovani pregledač na registrovanoj web stranici vašeg tima."
+        },
+        "team": {
+          "title": "Tim",
+          "covers": "Zamjena avatara tima. Ne traži opseg, samo oznaku <strong>Zamijeni avatar tima</strong> na ekranu za odobrenje."
+        }
+      },
+      "filing": "Neke promjene zadiru u drugo područje i traže i tu dozvolu: arhiviranje pošte na tablu, prostor za dokumente ili Finansije, te pravljenje zadatka iz razgovora s kupcem.",
+      "teamAddress": "Program koji treba raditi samo u jednom timu može koristiti adresu tog tima: <code>/mcp/teams/</code> i id tima, na istom hostu. <code>nessie_team_target</code> je vraća, a id drugog tima se tu odbija. Tim mora biti jedan od onih kojima je veza data.",
+      "chatgpt": "<code>/mcp/chatgpt</code> služi kraći katalog za ChatGPT aplikaciju Nessie. Sve ove adrese prihvataju samo <code>POST</code>."
     }
+  },
+  "agentRequest": {
+    "title": "Povežite aplikaciju koju agent traži",
+    "text": [
+      "Kada agent s kojim razgovarate treba aplikaciju, može staviti karticu <strong>Poveži aplikaciju</strong> u razgovor."
+    ],
+    "steps": [
+      "Provjerite koji agent traži pristup i šta kartica kaže da će koristiti. Zatim izaberite dugme <strong>Poveži</strong> i ime aplikacije.",
+      "Završite prijavu kod provajdera. Ako je pregledač blokirao prozor, izaberite <strong>Otvori prijavu ↗</strong>. Ako aplikacija traži ključ, unesite ga i izaberite <strong>Sačuvaj i provjeri ključ</strong>.",
+      "Ako kartica kaže <strong>Izaberite šta da povežete</strong>, izaberite za koju organizaciju agent treba raditi."
+    ],
+    "after": [
+      "Veza je za vašu sopstvenu upotrebu, a karticu može koristiti samo osoba koja je tražila. Zahtjev ističe za 30 minuta. Zamolite agenta ponovo da dobijete novu karticu. Kartica na kojoj piše <strong>Nije moguće povezati</strong> nudi <strong>Pokušaj ponovo</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Dodajte aplikaciju koje nema u prodavnici",
+    "text": [
+      "Ako vam provajder da adresu udaljenog MCP servera, možete je sami dodati."
+    ],
+    "steps": [
+      "Otvorite <strong>Apps</strong> i izaberite <strong>Dodaj prilagođenu aplikaciju</strong>.",
+      "Nalijepite sigurnu adresu u <strong>Adresa aplikacije</strong>, po želji upišite <strong>Naziv</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
+      "Nessie provjerava kako se aplikacija povezuje i prikazuje vam podatke za prijavu prije nego što napravi nalog.",
+      "Izaberite <strong>Connect for you</strong>, ili <strong>Poveži za projekat ili kanal</strong> da je podesite za zajedničku publiku, i završite prijavu."
+    ],
+    "after": [
+      "Dodajte samo adrese provajdera kojem vjerujete: agenti kojima dajete aplikaciju joj mogu slati podatke. Kod zajedničke veze nove mogućnosti se ne mogu koristiti dok ih vlasnik ili administrator organizacije ne pregleda pomoću <strong>Review new capabilities</strong> na kartici <strong>Manage</strong> te aplikacije."
+    ]
   }
 }

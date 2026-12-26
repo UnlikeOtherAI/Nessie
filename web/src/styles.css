@@ -1860,18 +1860,27 @@ button {
   color: rgba(255, 255, 255, 0.4);
 }
 
-/* A category row leads with a close-up of its docs-home scene. */
+/* A category row leads with a close-up of its docs-home scene. Ten categories
+   have to fit under the header of a laptop window, so a row is one line of
+   name and one of summary beside a small picture. */
 .n-nav .n-docs-menu-category-link {
-  grid-template-columns: 56px minmax(0, 1fr);
-  column-gap: 14px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-block: 6px;
+}
+
+.n-nav .n-docs-menu-category-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .n-docs-menu-art {
   grid-row: span 2;
   align-self: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
 }
 
 .n-nav .n-docs-menu-category-shown .n-docs-menu-category-link {
@@ -1981,6 +1990,7 @@ button {
   .n-nav .n-docs-menu-category-link {
     grid-template-columns: 44px minmax(0, 1fr);
     align-items: center;
+    padding-block: 10px;
   }
 
   .n-docs-menu-art {
@@ -2043,6 +2053,11 @@ button {
   position: sticky;
   top: 104px;
   align-self: start;
+  display: grid;
+  gap: 10px;
+}
+
+.n-doc-side-top {
   display: grid;
   gap: 10px;
 }
@@ -2134,8 +2149,16 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* One column: the way home and the search stay above the guide, and the tree
+     follows it, so the guide's title is the first thing on a phone. */
   .n-doc-side {
-    position: static;
+    display: contents;
+  }
+
+  .n-doc-side-tree {
+    order: 1;
+    padding-top: 28px;
+    border-top: 1px solid var(--n-line);
   }
 }
 

@@ -150,5 +150,89 @@
     "text": [
       "Om en dialog för att skapa en post säger att begäran väntar på ett resultat använder du <strong>Försök igen</strong> i dialogen. Nessie kontrollerar samma begäran och håller uppgifterna låsta tills resultatet är känt. Vänta på det ursprungliga resultatet innan du startar en ny post."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importera kontakter från ett kalkylblad",
+    "text": [
+      "Använd detta för en lista du redan har i ett kalkylblad. Det kräver att kundposter är inställda för det valda teamet."
+    ],
+    "steps": [
+      "Öppna <strong>Lägg till kontakter</strong>, välj <strong>Importera</strong> och sedan <strong>Fil</strong>. Ladda upp en CSV-, XLSX-, XLS- eller ODS-fil med en rubrikrad, eller välj <strong>Använd ett kalkylblad sparat i Dokument</strong>, hitta det och välj det. Ett sparat kalkylblad läses som det var när det sparades. Senare ändringar ingår inte.",
+      "Om Nessie inte kan avgöra vad kolumnerna innehåller ber den dig <strong>Ange vad varje kolumn innehåller.</strong> Välj ett fält, <strong>Utelämna</strong> eller <strong>En ny uppgift…</strong> för varje kolumn. En kolumn måste innehålla namnet. Använd <strong>Byt kalkylblad eller rubrikrad</strong> om den läste fel.",
+      "Granska de personer som hittats. Avmarkera dem du inte vill ha, sök med <strong>Sök bland dessa personer</strong>, och öppna <strong>Visa dem</strong> för att se rader som inte kan läggas till, till exempel en felaktig e-postadress eller ett telefonnummer utan landskod. <strong>Ändra</strong> bredvid kolumnerna går tillbaka till kopplingen.",
+      "Välj en lista under <strong>Lägg till i lista</strong> om du vill, och tryck sedan på <strong>Lägg till … kontakter</strong>. Personer som redan finns i dina kontakter läggs inte till en gång till, men de går med i listan.",
+      "När det är klart visar <strong>Se vilka</strong> vad som hände med varje rad. <strong>Öppna person</strong> visar posten, <strong>Kör raden igen</strong> försöker en osäker rad på nytt, och <strong>Ladda ner problem som CSV</strong> sparar raderna som hade fel."
+    ],
+    "after": [
+      "En import tar en fil på upp till 8 MB, 10 000 rader, 100 kolumner och 20 kalkylblad.",
+      "Om du stänger dialogrutan medan den lägger till pausas importen. Öppna <strong>Lägg till kontakter</strong> igen för att <strong>Fortsätt importen</strong> eller <strong>Utelämna resten</strong>. Rader du har förberett raderas när importen slutar eller avbryts, eller efter 24 timmar.",
+      "En osäker rad kan redan ha en post. Kontrollera ditt CRM innan du importerar den igen.",
+      "Om CRM:et först måste godkänna en ny uppgift skrivs inget förrän du godkänner den där och försöker igen.",
+      "Importer kan också skickas via <api>API:et</api>, som fungerar som du, med dina behörigheter och samma steg och gränser. En <connect>ansluten AI-app</connect> kan också köra en."
+    ]
+  },
+  "peopleList": {
+    "title": "Hitta personer i listan",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> visar varje persons <strong>Namn</strong>, <strong>Kanaler</strong>, <strong>Livscykelsteg</strong>, <strong>E-post</strong>, <strong>Telefon</strong> och hur många konversationer som är <strong>Öppna</strong>."
+    ],
+    "items": [
+      "<strong>Sök personer</strong> söker i namn, e-postadresser och telefonnummer. Det är dolt medan du filtrerar på steg.",
+      "Med fler än ett team väljer du ett team eller <strong>Alla team</strong>. I ett team begränsar <strong>Alla livscykelsteg</strong> listan till ett steg.",
+      "Kontakter som ännu inte finns i ditt CRM listas först, sedan de som finns <strong>I ditt CRM</strong>. <strong>Visa alla</strong> öppnar resten.",
+      "När listan bara visar ett konto, anger en bricka <strong>Nås via</strong> vilket det är.",
+      "Varje rad har <strong>Lägg till i lista</strong>. Sidan har <strong>Lägg till kontakter</strong> och <strong>Borttagna</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Lägg till egna fält",
+    "text": [
+      "Egna fält innehåller det den vanliga posten inte har, till exempel ett medlemsnummer eller ett avtalsdatum. Öppna <strong>Fält</strong> överst i <strong>Personer</strong>, <strong>Företag</strong> eller <strong>Platser</strong>. Bara teamägare och administratörer kan lägga till eller ändra dem."
+    ],
+    "steps": [
+      "Tryck på <strong>Lägg till fält</strong>, ge det ett <strong>Namn</strong> och välj en <strong>Typ</strong>, till exempel <strong>Text</strong>, <strong>Tal</strong>, <strong>Datum</strong>, <strong>Ja / nej</strong>, <strong>Val från en lista</strong> eller <strong>Koppla till en post</strong>.",
+      "För en lista med val, lägg till dem med <strong>Lägg till val</strong>. Slå på <strong>Kan innehålla fler än ett värde</strong> om en post kan behöva flera.",
+      "Lägg till <strong>Hjälptext</strong> för att förklara fältet för den som fyller i det, och tryck sedan på <strong>Spara</strong>."
+    ],
+    "after": [
+      "Ett fälts typ kan inte ändras efter att det har skapats, och befintliga val kan inte tas bort. <strong>Arkivera</strong> döljer ett fält. Dess värden finns kvar i CRM:ets historik. Vissa fält hanteras av CRM:et och kan bara läsas."
+    ]
+  },
+  "crmStages": {
+    "title": "Ändra livscykelstegen på poster",
+    "text": [
+      "Stegen på en persons post är ditt CRM:s egna. De är skilda från försäljningsstegen som används av Inkorgen och Utkorgen, som beskrivs i <clients>Clients-guiden</clients>."
+    ],
+    "steps": [
+      "Öppna valet <strong>Livscykelsteg</strong> på en post och välj <strong>Redigera de här livscykelstegen</strong>, om det erbjuds.",
+      "Byt namn på ett steg, välj dess ikon och färg, ta bort det, eller tryck på <strong>Lägg till steg</strong>. Det kan finnas upp till 30.",
+      "Dina ändringar sparas när du gör dem. Borttagna steg finns kvar på historiska poster."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Slå ihop en kontakt som ännu inte finns i CRM:et",
+    "text": [
+      "När någon skrev från en ny adress eller ett nytt nummer kan du koppla den kontakten till den du redan har, före eller utan att skapa en post."
+    ],
+    "steps": [
+      "Öppna <strong>Ännu inte i ditt CRM</strong> och tryck på <strong>Koppla</strong> för att öppna kontakten. Du kan också <strong>Koppla till en person</strong> eller <strong>Skapa en person</strong> där.",
+      "Under <strong>E-post och nummer</strong>, tryck på <strong>Slå ihop med…</strong> och sök efter namn, adress eller nummer för kontakten som är samma person.",
+      "Välj <strong>Behåll den här kontakten</strong> eller <strong>Behåll den här posten</strong>. Bocka i <strong>Slå ihop posterna i DeepCRM också</strong> om båda har en post du vill slå ihop, och tryck sedan på <strong>Slå ihop</strong>."
+    ],
+    "after": [
+      "<strong>Ångra sammanslagning</strong> ångrar en sammanslagning. Kontaktens historik visar vad som slogs ihop. Bara en chef för varje kanal som kontakterna kom in via kan slå ihop dem.",
+      "För att separera en adress eller ett nummer, öppna dess meny och välj <strong>Flytta till en ny kontakt</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Bläddra bland andra posttyper",
+    "text": [
+      "Ditt CRM kan ha andra slags poster än personer, företag och platser. Vilka typer som finns beror på ditt teams CRM."
+    ],
+    "steps": [
+      "Öppna en post, gå till <strong>Detaljer</strong> och tryck på <strong>Öppna postregistret</strong>. Administratörer kan också öppna <strong>Fält</strong>, sedan <strong>Egna data</strong> och <strong>Posttyper</strong>, och välja en typ.",
+      "Använd <strong>Sök poster</strong> för att hitta en, eller <strong>Skapa post</strong> för att lägga till en.",
+      "Under <strong>Visa poster</strong> växlar du mellan <strong>Aktiva</strong> och <strong>Borttagna</strong> poster."
+    ]
   }
 }

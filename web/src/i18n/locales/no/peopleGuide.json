@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Kalender-siden med en teamkalender som en rad over personene, med én hendelse, og den samme hendelsen på raden til en person den nevner.",
       "caption": "En teamkalender er en rad over personene. Hendelsene tar tid fra personene de nevner."
+    },
+    "calendarMine": {
+      "alt": "En persons uke på Kalender-siden: møter, en vakt med kjøringen og avsatt tid i timene på hver dag, hvor mye av hver dag som er ledig, og en liste over tickets som skal planlegges ved siden av.",
+      "caption": "Alt som tar tiden din, med tickets som fortsatt trenger litt tid."
+    },
+    "calendarShifts": {
+      "alt": "Vakt-delen av Kalender-siden: en rad for hver person og en kolonne for hver ukedag, med vakter som viser tid, sted og mannskap, to av dem er utkast.",
+      "caption": "En uke med vakter. De stiplede er utkast som ingen har fått beskjed om."
     }
   },
   "sections": {
@@ -48,7 +56,7 @@
       "title": "Slik finner du det",
       "items": [
         "<strong>Admin</strong> i den venstre menyen → <strong>Personer</strong>.",
-        "<strong>Admin</strong> → <strong>Oversikt</strong>: Når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
+        "<strong>Admin</strong> → <strong>Personer</strong> → <strong>Oversikt</strong> under <strong>Personer og organisasjon</strong>: når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
       ],
       "after": [
         "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen."
@@ -134,6 +142,8 @@
       "items": [
         "<strong>Eier</strong> og <strong>Admin</strong> er administrasjonsroller. Organisasjonseiere og administratorer kan administrere organisasjonen og, for driftet fakturering, administrere betalingene. En teamadministrasjonsrolle gjelder for det teamet.",
         "<strong>Medlem</strong> er den vanlige rollen for noen som arbeider i teamet. <strong>Leser</strong>, når det tilbys, gir mer begrenset tilgang.",
+        "Eiere og administratorer i organisasjonen har de samme administrasjonsrettighetene. Bare eieren kan <handOver>overføre eierskapet</handOver>. Eieren kan ikke fjernes, deaktiveres eller få en annen rolle på vanlig måte.",
+        "En <strong>Gjest</strong> er noen utenfor teamet som bare jobber i valgte prosjekter. Se <guests>Inviter en gjest</guests>.",
         "<strong>Hele organisasjonen</strong>-team inkluderer alle i organisasjonen, også fremtidige medlemmer. Eierne og administratorene deres kommer fra organisasjonen, så Personer har ingen separat medlemsliste for det teamet."
       ],
       "after": [
@@ -147,16 +157,51 @@
         "For å gi noen tilgangen tilbake slår en eier eller administrator på bryteren, åpner personen under <strong>Alle i organisasjonen</strong> og trykker på <strong>Reaktiver i organisasjonen</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planlegg dagen, uken og måneden",
+      "text": [
+        "<strong>Mine</strong> på <strong>Kalender</strong> samler alt som tar av tiden din, på ett sted: møter fra Google eller Outlook, vakter, kjøring, tid du har avsatt, fridager og tickets på dagen de skal være ferdige. Hver dag viser hvor mye av arbeidstiden din som fortsatt er ledig.",
+        "Det du legger til her, står i din egen kalender. Teamet ditt ser deg som opptatt da, og ser bare hva det gjelder i den grad du har valgt under <strong>Oppsett</strong>."
+      ],
+      "steps": [
+        "Åpne <strong>Clients</strong> og trykk på <strong>Dagene dine</strong> under <strong>Kalendere</strong>. Velg <strong>Dag</strong>, <strong>Uke</strong>, <strong>Måned</strong> eller <strong>Liste</strong>.",
+        "<strong>Skal planlegges</strong> viser tickets dine uten avsatt tid, de forsinkede først. Dra en over på en time, eller trykk på <strong>Planlegg tid</strong>, så foreslår Nessie den neste ledige.",
+        "Trykk på en tom time for å legge til noe: <strong>Avsatt tid</strong> for arbeid du vil få gjort, eller <strong>Hendelse</strong> for en avtale. Dra den for å flytte den, eller dra i nedre kant for å gjøre den lengre.",
+        "Trykk på noe for å åpne det. Du ser hvor det er, hvem som er med, kjøringen og notatene, med lenker til prosjektet, ticketen og kunden."
+      ],
+      "after": [
+        "En vakt som noen har satt deg på, venter under <strong>Vakter å svare på</strong>. Trykk på <strong>Jeg kan</strong> eller <strong>Jeg kan ikke</strong>. Den dagen åpner du den og trykker på <strong>Start</strong> og <strong>Slutt</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planlegg vakter, mannskap og kjøring",
+      "text": [
+        "<strong>Vakter</strong> er for arbeid som må være et sted til et fast tidspunkt: montører, sjåfører, omsorgspersonell, en butikkvakt. En vakt sier hvem som drar, hvor og når, for hvilket prosjekt, ticket eller kunde, hvilket kjøretøy de tar og hvordan de kommer seg dit.",
+        "En vakt du lagrer som utkast, tar ingens tid, og ingen får beskjed. <strong>Publiser</strong> sier fra til folkene på den, og den vises da på deres egne dager."
+      ],
+      "steps": [
+        "På <strong>Kalender</strong> trykker du på <strong>Oppsett</strong> og legger til <strong>Mannskap</strong>, <strong>Steder</strong> og <strong>Kjøretøy og rom</strong>. Det er verdt å gjøre for det du bruker hver uke. For resten skriver du stedet og velger folkene etter hvert.",
+        "Trykk på <strong>Vakter</strong> og deretter <strong>Ny vakt</strong>. Gi den en tittel og et tidspunkt, velg mannskapet eller folkene, og skriv hvor den er.",
+        "Legg til det mer den trenger. <strong>Kjøring</strong> planlegger turen dit og tilbake. <strong>Kjøretøy, rom og utstyr</strong> holder en varebil klar til den. <strong>Prosjekt, ticket eller kunde</strong> kobler den til arbeidet. <strong>Gjenta</strong> gjør at den kommer tilbake hver uke, eller på arbeidsdager og fridager.",
+        "Trykk på <strong>Lagre som utkast</strong> mens du fortsatt planlegger. Når uken er klar, trykker du på <strong>Publiser</strong> over den, og alle får beskjed én gang.",
+        "Se samme uke etter <strong>Person</strong>, <strong>Mannskap</strong>, <strong>Prosjekt</strong>, <strong>Sted</strong> eller <strong>Kjøretøy eller rom</strong>. Dra en vakt til en annen dag eller en annen rad for å flytte den. <strong>Kopier denne uken</strong> planlegger de neste ukene på samme måte."
+      ],
+      "after": [
+        "Nessie merker det som er verdt å se på: noen på to vakter samtidig, borte eller utenfor arbeidstiden, en kjøring som er for kort, for lite hvile, en bil tatt to ganger, eller for få folk. Den varsler deg og stopper deg aldri.",
+        "Den som planla en vakt, får beskjed når noen på den ikke kan ta den. Hvis en vakt fortsatt mangler folk, kan alle i teamet trykke på <strong>Ta denne vakten</strong>.",
+        "Det som er planlagt for et prosjekt, en ticket eller en kunde, står også på egen side, under <strong>Planlagt</strong>."
+      ]
+    },
     "calendar": {
       "title": "Se hvem som er ledig, og planlegg et møte",
       "text": [
-        "<strong>Kalender</strong> viser teamets tid på én side: en rad for hver person, med timene i døgnet utover. En fargeblokk er tid den personen er opptatt. Skravert tid er tid de er borte eller ikke jobber. En grønn blokk på den første raden, <strong>Ledig for alle</strong>, er tid da alle på skjermen jobber og er ledige.",
+        "<strong>Team</strong> på <strong>Kalender</strong> viser teamets tid på én side: en rad for hver person, med timene i døgnet utover. En fargeblokk er tid den personen er opptatt. Skravert tid er tid de er borte eller ikke jobber. En grønn blokk på første rad, <strong>Ledig for alle</strong>, er tid da alle på skjermen jobber og er ledige.",
         "Hver person velger hva teamet får se av kalenderen sin: <strong>Titler, steder og gjester</strong>, <strong>Titler og steder</strong>, <strong>Bare opptatt</strong> eller <strong>Ingenting</strong>. Ingen kan endre det valget for noen andre, heller ikke en eier eller administrator. Arbeidstid og fravær vises alltid."
       ],
       "steps": [
-        "Åpne <strong>Clients</strong> og trykk på <strong>Oversikt</strong> under <strong>Kalendere</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Koble til Google Calendar</strong> eller <strong>Koble til Outlook</strong>, så vises også din egen tid. Kontoen din står deretter under <strong>Kalendere</strong>: trykk på den for å åpne din egen uke.",
-        "Velg <strong>Dag</strong> eller <strong>Uke</strong>. Trykk på <strong>Alle</strong> for å velge hvem som skal vises, eller trykk på et navn for å se den personens uke.",
-        "Sjekk <strong>Din arbeidstid</strong>. Den starter som mandag til fredag, 09:00 til 17:00: endre tidene, eller fjern haken for en dag du ikke jobber. Legg til ferie under <strong>Fravær</strong>. Arbeidstidene gjelder i tidssonen din.",
+        "Åpne <strong>Clients</strong> og trykk på <strong>Team</strong> under <strong>Kalendere</strong>. For å vise din egen tid også, trykk på <strong>Oppsett</strong> og så på <strong>Koble til Google Calendar</strong> eller <strong>Koble til Outlook</strong>. Kontoen din står deretter under <strong>Kalendere</strong>: trykk på den for å åpne din egen uke.",
+        "Velg <strong>Dag</strong>, <strong>Uke</strong> eller <strong>Måned</strong>. Månedsvisningen viser hvor full hver dag er og hvem som er borte. Trykk på en dag for å se timene. Trykk på <strong>Alle</strong> for å velge hvem som skal vises, eller trykk på et navn for å se den personens uke.",
+        "Under <strong>Oppsett</strong> sjekker du <strong>Din arbeidstid</strong>. Den starter som mandag til fredag, 09:00 til 17:00: endre tidene, eller fjern haken for en dag du ikke jobber. Legg til ferie under <strong>Fravær</strong>. Arbeidstidene gjelder i tidssonen din.",
         "Velg hvor lenge møtet er, <strong>30 min</strong>, <strong>1 t</strong> eller <strong>2 t</strong>, og trykk deretter på en grønn blokk i <strong>Ledig for alle</strong>, eller trykk på <strong>Planlegg et møte</strong>.",
         "Gi møtet en tittel, sjekk gjestene og trykk på <strong>Opprett og inviter</strong>. Møtet legges i din egen kalender, og kalenderen din sender invitasjonene."
       ],
@@ -169,13 +214,13 @@
       "title": "Hold en kalender i Nessie",
       "text": [
         "Noen ting står i ingens Google- eller Outlook-kalender: dager hele firmaet har fri, en vaktplan, et møterom, en lansering. Hold dem i en kalender i Nessie. En <strong>Teamkalender</strong> er for alle i teamet, og en <strong>Prosjektkalender</strong> er for personene i ett prosjekt.",
-        "En hendelse tar bare tid fra personene den nevner. Kryss av for <strong>Alle i teamet</strong> for en dag hele firmaet har fri, eller kryss av for ingen for en dato som bare er en påminnelse. Ingenting sendes til noen."
+        "En hendelse tar bare tid fra personene den nevner. Kryss av for <strong>Alle i teamet</strong> for en dag hele firmaet har fri, eller nevn ingen for en dato som bare er en påminnelse. Ingenting sendes til noen."
       ],
       "steps": [
-        "Under <strong>Kalender</strong> blar du til <strong>Kalendere i Nessie</strong>. Skriv et navn under <strong>Ny kalender</strong>, velg <strong>Hele teamet</strong> eller et prosjekt, og trykk på <strong>Opprett kalender</strong>.",
-        "Kalenderen vises som en rad over personene. Trykk på plusstegnet ved siden av navnet for å legge til en hendelse. Den står også under <strong>Kalendere</strong> i menyen: trykk på den der for å se bare den kalenderen.",
-        "Gi hendelsen en tittel og et tidspunkt, kryss av for personene den tar tid fra, og trykk på <strong>Lagre hendelse</strong>. Kryss av for <strong>De er borte i den, for eksempel ferie</strong> for å vise disse personene som borte.",
-        "Trykk på en hendelse for å endre eller fjerne den. Ved siden av navnet på en kalender gir <strong>Gi nytt navn</strong> den et nytt navn, og <strong>Fjern</strong> fjerner den sammen med hendelsene sine."
+        "På <strong>Kalender</strong> trykker du på <strong>Oppsett</strong> og deretter på <strong>Kalendere</strong>. Skriv et navn under <strong>Ny kalender</strong>, velg <strong>Hele teamet</strong> eller et prosjekt, og trykk på <strong>Opprett kalender</strong>.",
+        "På <strong>Team</strong> vises kalenderen som en rad over personene. Trykk på plusset ved navnet for å legge til en hendelse. Den står også under <strong>Kalendere</strong> i menyen: trykk der for å se bare den kalenderen.",
+        "Gi hendelsen en tittel og et tidspunkt, legg til personene den tar tid fra, og trykk på <strong>Publiser</strong>. Kryss av for <strong>De er borte</strong> for en ferie, så vises de som borte. Trykk på <strong>Gjenta</strong> for noe som kommer tilbake hver uke eller måned.",
+        "Trykk på en hendelse for å åpne den, og trykk deretter på <strong>Endre</strong> eller <strong>Fjern</strong>. Under <strong>Oppsett</strong> gir <strong>Gi nytt navn</strong> en kalender et nytt navn, <strong>Fjern</strong> fjerner den med hendelsene sine, og <strong>Hvem kan endre dem</strong> holder en teamkalender til noen få personer."
       ],
       "after": [
         "Ingen Google- eller Outlook-kalender? Trykk på <strong>Behold kalenderen din i Nessie</strong>. Teamet ditt ser da når du er opptatt, så langt du selv velger, og du telles med i <strong>Ledig for alle</strong>."
@@ -334,8 +379,95 @@
     },
     "enterprise": {
       "title": "Bruk teamets eget domene",
+      "text": [
+        "Eiere og administratorer i organisasjonen kan peke et domene de eier, mot ett team, på en Nessie som logger folk inn med UnlikeOtherAI. Se <ownAddress>Bruk din egen teamadresse</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemer med innlogging",
+      "text": [
+        "Når Nessie logger deg ut eller ikke slipper deg inn, forklarer meldingen hvorfor."
+      ],
+      "terms": [
+        {
+          "term": "Denne enheten ble logget ut",
+          "meaning": "Noen avsluttet denne økten, kanskje du fra en annen enhet. Logg inn på nytt. Se <sessions>Logg ut en enhet</sessions>."
+        },
+        {
+          "term": "Kunne ikke bekrefte tilgangen din til dette teamet",
+          "meaning": "Innloggingstjenesten kunne ikke bekrefte tilgangen din. Logg inn på nytt."
+        },
+        {
+          "term": "Tilgangen din til denne organisasjonen er slått av",
+          "meaning": "Be en av eierne eller administratorene om å slå den på igjen, eller logg inn med en annen konto."
+        },
+        {
+          "term": "Du er ikke lenger medlem av denne organisasjonen",
+          "meaning": "Innloggingstjenesten din lister deg ikke lenger som medlem. Spør en eier eller administrator i organisasjonen."
+        },
+        {
+          "term": "Innloggingen ble avbrutt, eller Innloggingen utløp",
+          "meaning": "Start innloggingen på nytt."
+        },
+        {
+          "term": "Tilgang til dette teamet ble ikke gitt",
+          "meaning": "Spør teamadministratoren."
+        },
+        {
+          "term": "Vi kan ikke sjekke teamtilgang akkurat nå, eller innloggingstjenesten svarte ikke",
+          "meaning": "Vent litt og prøv igjen."
+        },
+        {
+          "term": "Dette teamet krever ny innloggingsbekreftelse",
+          "meaning": "Logg inn på nytt for det teamet."
+        },
+        {
+          "term": "Ikke lenger innlogget på denne enheten",
+          "meaning": "Legg til kontoen på nytt med <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Hvis meldingen sier at appen ikke kan fullføre organisasjonens innlogging, åpner du organisasjonens innloggingslenke i en nettleser."
+      ]
+    },
+    "approval": {
+      "title": "Invitasjoner som venter på godkjenning",
+      "text": [
+        "Noen organisasjoner krever at en administrator godkjenner en invitasjon. Den viser da <strong>Venter på at en organisasjonsadministrator godkjenner den.</strong> og kan ikke sendes på nytt eller avbrytes fra Nessie.",
+        "Godkjenning gis hos innloggingsleverandøren din, ikke i Nessie. Siden <strong>Oversikt</strong> viser hvor mange invitasjoner som venter på det."
+      ]
+    },
+    "handOver": {
+      "title": "Overfør eierskap",
+      "text": [
+        "Bare eieren kan gjøre dette, og bare til en aktiv person."
+      ],
       "steps": [
-        "Lagre domenet under Admin → Enterprise, legg til DNS-postene som vises, og test DNS. Den opprinnelige teamadressen fungerer fortsatt."
+        "Åpne <strong>Admin</strong> → <strong>Personer</strong> → <strong>Alle i organisasjonen</strong>.",
+        "Åpne personen som skal bli eier, og trykk på <strong>Overfør eierskap</strong>.",
+        "Les spørsmålet, og trykk på <strong>Overfør eierskap</strong> igjen."
+      ],
+      "after": [
+        "Personen blir eier av organisasjonen. Du blir <strong>Admin</strong> og beholder de samme administrasjonsrettighetene."
+      ]
+    },
+    "notConnected": {
+      "title": "Et team som ikke er koblet til",
+      "text": [
+        "Hvis et team ikke lenger er koblet til innloggingsleverandøren din, kan medlemmene ikke listes, og teamet kan ikke åpnes. Å logge inn på nytt hjelper ikke.",
+        "Det finnes ingen knapp i Nessie for å koble det til igjen. En administrator må opprette teamet på nytt hos innloggingsleverandøren din."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Administrer automatisk tilgang",
+      "items": [
+        "Slå av <strong>Legg til folk automatisk</strong> for å sette alle domener på pause samtidig. Bekreft med <strong>Pause tillegging av folk</strong>.",
+        "Et domene viser <strong>Venter på DNS</strong>, <strong>Bekreftet — ikke på ennå</strong>, <strong>Aktiv</strong>, <strong>Pauset</strong> eller <strong>Frigitt</strong>. Private e-postleverandører kan ikke brukes, og hvert underdomene bekreftes for seg.",
+        "Hvis en DNS-post ikke fungerer lenger, trykk på <strong>Utsted en ny post</strong>.",
+        "Trykk på <strong>Legg til folk som allerede er her</strong> for å legge til personer som passer og som ble med tidligere. Kjøringen viser hvor mange som ble sjekket, passet, lagt til, allerede hadde tilgang eller mislyktes. <strong>Stopp tillegging</strong> avslutter den, og <strong>Kjør på nytt</strong> gjentar den.",
+        "Hvis innloggingsleverandøren din ikke lenger godtar administratoren som satte opp et domene, trykk på <strong>Autoriser på nytt</strong>, etterfulgt av teamnavnet.",
+        "<strong>Fjern domene</strong> stopper regelen. Folk beholder tilgangen sin, og du kan legge til domenet igjen.",
+        "En administrator for ett team kan slå på <strong>Legg til folk fra dette domenet i dette teamet</strong>."
       ]
     }
   }

@@ -9,9 +9,9 @@
     "title": "Kust neid leida",
     "items": [
       "<strong>Projektid</strong> põhinavigatsioonis loetleb sinu meeskonna projektid. Laienda üks, et jõuda selle <strong>Ülevaate</strong>, <strong>Tahvlite</strong>, <strong>Dokumentide</strong>, <strong>Armatuurlaudade</strong> ja <strong>Seadeteni</strong>.",
-      "Loendi all olev <strong>Browse all projects</strong> näitab sinu praeguse meeskonna projekte, sealhulgas avalikke projekte, millega sa pole liitunud.",
+      "Loendi all olev <strong>Browse all projects</strong> avab lehe <strong>Kõik projektid</strong>. See näitab praeguse meeskonna avalikke projekte, sealhulgas neid, millega pole liitunud, ja projekte, kus oled. Kaitstud projekte, kus sa ei ole, ei näidata, kui sa ei ole organisatsiooni omanik või administraator.",
       "<strong>Uus projekt</strong>, loendi all, ja <strong>Loo uus</strong> → <strong>Projekt</strong> alustavad mõlemad uut.",
-      "Telefonis kasuta jaotises <strong>Projects</strong> laiendatud projekti, et valida selle jaotis."
+      "Telefonis kasuta projekti laiendatud vaadet jaotises <strong>Projektid</strong>, et valida selle jaotis; vaata <phone>Tahvlid ja projektid telefonis</phone>."
     ]
   },
   "before": {
@@ -65,6 +65,7 @@
       "<strong>Ootab inimese vastust</strong>: agent on esitanud küsimuse või vajab kinnitust.",
       "<strong>Ootab teist piletit</strong>: pilet, millest see sõltub, pole valmis.",
       "<strong>Ühendatud, kuid veel Töös</strong>: kood on ühendatud, aga piletit ei suletud.",
+      "<strong>Agendi tehisintellekti mudel pole saadaval</strong> või <strong>Agendi viimane käitus ebaõnnestus</strong>: agent püüdis piletiga töötada, kuid ei saanud. Ta proovib tunni aja jooksul uuesti.",
       "<strong>Agent pole alustanud</strong> või <strong>Agent lõpetas selle töötamise</strong>: pilet kuulub agendile, kuid ükski töö ei käi.",
       "<strong>Miski ei liiguta seda</strong>: agent töötab piletiga, kuid vähemalt tund aega pole midagi juhtunud ja midagi pole planeeritud.",
       "<strong>Tegevust pole</strong>: keegi pole piletit kolme päeva jooksul puudutanud."
@@ -104,7 +105,7 @@
   "sharedTeams": {
     "title": "Teise meeskonnaga jagatud projektid",
     "text": [
-      "Kui projekti tahvel on jagatud teise meeskonnaga, ilmub selle meeskonna väike pilt projekti nime kõrvale loendites ja projekti ülaossa. Saadud tahvel näitab selle meeskonna pilti, kellelt see pärineb."
+      "Kui projekti tahvel on jagatud teise meeskonnaga, ilmub selle meeskonna väike pilt projekti nime kõrvale loendites ja projekti ülaossa. Sulle saadetud tahvel näitab selle meeskonna pilti, kust see tuli. Jagamine on inimese tahtlik toiming; vaata <share>Jaga tahvlit teise meeskonnaga</share>."
     ]
   },
   "agents": {
@@ -125,7 +126,16 @@
   "general": {
     "title": "Nimi, kirjeldus ja pilt",
     "text": [
-      "Valikus <strong>Settings</strong> → <strong>General</strong> muuda projekti <strong>Name</strong>-i, <strong>Description</strong>-i või <strong>Project picture</strong>-it. Vali emoji või laadi pilt üles. Muudatused salvestuvad tegemise ajal."
+      "Muuda projekti <strong>Nimi</strong>, <strong>Kirjeldus</strong> või <strong>Projekti pilt</strong> jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Menüü projekti real jaotises <strong>Projektid</strong> avab sama lehe nimega <strong>Projekti seaded</strong>. Muudatused salvestuvad, kui neid teed."
+    ],
+    "steps": [
+      "Ava projekti <strong>Seaded</strong> → <strong>Üldine</strong>.",
+      "Ümbernimetamiseks kirjuta uus <strong>Nimi</strong>.",
+      "Emoji-pildi jaoks vali <strong>Vali emoji</strong> või <strong>Muuda emojit</strong>, kui sellel on juba üks, ja vali üks.",
+      "Foto jaoks vali <strong>Laadi foto üles</strong> või <strong>Asenda foto</strong>. Lohista pilt paika, suumi liugurist ja vali <strong>Kasuta fotot</strong>."
+    ],
+    "after": [
+      "Projektil on kas emoji või foto, mitte mõlemad: ühe valimine asendab teise. Fotod võivad olla PNG- või JPG-failid ning ruudukujulised pildid sobivad kõige paremini."
     ]
   },
   "shortcut": {
@@ -207,13 +217,134 @@
   },
   "liveVerification": {
     "title": "Kontroll juurutatud saidil",
-    "text": "Vali projekti seadetes juurutatud HTTPS-sait ja soovi korral meeskonna testitahvel. Pilet jääb avatuks, kuni kontrollid õnnestuvad."
+    "text": [
+      "Live-kontroll hoiab pileti väljaspool valmis staatust, kuni kontroll avaldatud saidi vastu on läbitud, nii et ühendatud muudatus loetakse lõpetatuks alles siis, kui see töötab seal, kus inimesed seda kasutavad."
+    ],
+    "steps": [
+      "Ava projekti <strong>Seaded</strong> → <strong>Live-kontroll</strong>.",
+      "Jaotises <strong>Avaldatud sait</strong> sisesta avaldatud API HTTPS-aadress. See peab ütlema, millist versiooni ta jooksutab.",
+      "Kui kontrollid loovad pileteid, vali <strong>Testprojekt (valikuline)</strong> ja <strong>Testtahvel</strong>.",
+      "Täida <strong>Forgejo hoidla</strong> ainult siis, kui soovid Forgejo ühendused käsitsi salvestada.",
+      "Vali <strong>Salvesta</strong>."
+    ],
+    "after": [
+      "Nende seadete salvestamiseks pead olema meeskonna omanik või administraator, kes saab projekti ka muuta. Kui esimene sait on salvestatud, nõuab projekt live-kontrolli. <strong>Clear target</strong> eemaldab saidi ja kontrolli nõudvad piletid ootavad, kuni määrad uue."
+    ]
   },
   "qualityReadiness": {
     "title": "Tarkvara jälgitavuse puudujäägid ja arendussignaalid",
     "text": [
       "Tarkvaraprojektide <strong>Ülevaade</strong> näitab rahulikke töökaarte siis, kui miski vajab tähelepanu — <strong>Vajab sinu tegevust</strong>, <strong>Reaalajas arenduspulss</strong>, <strong>Klientide ja tootmise surve</strong> ning <strong>Korduvad agendi vead</strong> (ühe klõpsuga toimingutega <strong>Märgi täidetuks</strong> ja <strong>Saada pensionile</strong>) — lisaks puuduvatele jälgitavuskontrollidele vigade jälgimise, krahhiaruannete (nt Sentry), serverite seire, tooteanalüütika või klienditagasiside, reaalajas kontrolli sihtmärgi ja <code>development.md</code> jaoks. Iga rida viib otse seadistusse.",
       "Vali <strong>Pole vajalik</strong> mittevajaliku punkti juures või peida kontrollid mittetarkvaraprojektide jaoks. Peidetud punkte saab taastada või uue projekti jaoks kontrolle sisse lülitada jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Juhendite, retrospektiivide ja MCP täieliku õpetuse leiad jaotisest <cto>CTO ja arendus</cto>."
+    ]
+  },
+  "star": {
+    "title": "Tähista projekt",
+    "text": [
+      "Tähistamine hoiab kõige rohkem kasutatavad projektid jaotise <strong>Projektid</strong> ülaosas. Tähised on sinu enda; need ei muuda seda, mida keegi teine näeb."
+    ],
+    "steps": [
+      "Jaotises <strong>Projektid</strong> vali projekti rea täht. Telefoni ja tahvelarvuti rakendustes ava rea menüü ja lisa projekt seal jaotisesse <strong>Tähistatud</strong>.",
+      "Projekt liigub jaotisesse <strong>Tähistatud</strong>, teiste projektide ette.",
+      "Tähise eemaldamiseks ava projekti rea menüü jaotises <strong>Tähistatud</strong> ja vali selle eemaldamine jaotisest <strong>Tähistatud</strong>."
+    ],
+    "after": [
+      "Arhiveeritud projektil ei ole tähist."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Kutsu külaline projekti",
+    "text": [
+      "Külaline on keegi väljastpoolt meeskonda, kes töötab ainult sinu valitud projektides. Meeskonna omanikud ja administraatorid saavad kutsuda külalise projektist; <guests>Kutsu külaline valitud projektidesse</guests> ütleb, mida külaline näha saab."
+    ],
+    "steps": [
+      "Ava projekti <strong>Seaded</strong> → <strong>Inimesed</strong> ja vali <strong>Kutsu külaline</strong>.",
+      "Sisesta nende e-posti aadress, kontrolli, et õiged projektid on märgitud, ja vali <strong>Saada kutse</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Jaga arvutit projektiga",
+    "text": [
+      "Nessie Computeriga ühendatud arvutit saab jagada projektiga, nii et selle liikmed saavad seda kasutada selle projekti töö jaoks. <computers>Nessie Computer</computers> selgitab, kuidas ühte ühendada."
+    ],
+    "steps": [
+      "Ava projekti <strong>Seaded</strong> → <strong>Arvutid</strong> ja vali <strong>Jaga arvutit</strong>.",
+      "Vali üks arvutitest, mille ühendasid. See avaneb vahekaardil <strong>Inimesed</strong>. Arvuti puhul, mille keegi teine on sulle administraatorina jaganud, vali <strong>Kõik arvutid</strong> ja ava see sealt.",
+      "Jaotises <strong>Projektid</strong> vali projekt valikust <strong>Vali projekt</strong> ja seejärel <strong>Lisa projekt</strong>."
+    ],
+    "after": [
+      "Arvuti jagamine projektiga lubab ka meeskonna administraatoritel seda hallata. Lõpetamiseks vali samal vahekaardil projekti kõrvalt <strong>Eemalda</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Lisa pileti juurde live-kontroll",
+    "steps": [
+      "Ava pilet ja leia <strong>Kontrollid</strong>.",
+      "Kirjuta kontroll jaotisse <strong>Uus kontroll</strong>.",
+      "Vali <strong>Kontrollimeetod</strong>.",
+      "Vali <strong>Lisa kontroll</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kontrollnimekiri",
+        "meaning": "Tavaline kontroll, mille inimene või agent märgib ära. See ei ole live-kontroll."
+      },
+      {
+        "term": "HTTPS-vastus",
+        "meaning": "Nessie pärisb avaldatud saidilt <strong>Request path</strong> ja otsib õnnestunud vastusest <strong>Expected response text</strong>."
+      },
+      {
+        "term": "Loo ja arhiveeri liivakastipilet",
+        "meaning": "Nessie loob avaldatud saidi kaudu testtahvlile mustandpileti, loeb selle ja arhiveerib selle. See töötab ainult siis, kui avaldatud sait on sama Nessie, millega sa töötad."
+      },
+      {
+        "term": "Jälgitud voog",
+        "meaning": "Keegi muu kui muudatuse autor proovib seda ja salvestab, mis juhtus. Jaotises <strong>Võimalik blokeeritud samm</strong> võid märkida, et see võib vajada <strong>Inimest klõpsamas</strong>, <strong>Seadet</strong> või <strong>Välist kontot või võtit</strong>."
+      }
+    ],
+    "after": [
+      "Iga, kes saab projekti muuta, võib lisada live-kontrolli. Selle muutmine või eemaldamine on meeskonna omanikele ja administraatoritele. Pilet, mis on juba valmis, tuleb esmalt uuesti avada. Live-kontroll muudab pileti kinnitust nõudvaks ka enne, kui projektil on avaldatud sait."
+    ]
+  },
+  "liveResults": {
+    "title": "Käivita kontroll ja loe tulemust",
+    "text": [
+      "Piletil olev kast <strong>Live-kontroll</strong> näitab olekut, avaldatud saiti, ühendatud ja avaldatud commit’e ning iga kontrolli tulemust."
+    ],
+    "steps": [
+      "Oota, kuni avaldatud sait pakub ühendatud muudatust, ja vali <strong>Kontrolli uuesti</strong>. Seda saab teha igaüks, kes pileti muuta saab.",
+      "Jälgitud voo puhul vali tulemus, kirjuta <strong>Jälgitud tulemus</strong> ja vali <strong>Salvesta tulemus</strong>. Seda saavad salvestada meeskonna omanikud ja administraatorid ning määratud testimisagent.",
+      "Kui samm on blokeeritud, tee see samm ise, vali <strong>Kontrolli uuesti</strong> ja salvesta uus tulemus."
+    ],
+    "terms": [
+      {
+        "term": "Seadista kinnitamine",
+        "meaning": "Projektil ei ole veel avaldatud saiti. Pilet jääb valmis staatusest välja."
+      },
+      {
+        "term": "Ootab avaldamist",
+        "meaning": "Sait ei paku veel ühendatud muudatust."
+      },
+      {
+        "term": "Ootab live-kinnitust",
+        "meaning": "Avaldatud versioon on kinnitatud. Live-kontrollid peavad alles läbima."
+      },
+      {
+        "term": "Live-kontroll ebaõnnestus",
+        "meaning": "Pilet on tagasi staatuses Töös. Loe viga enne parandamise ettevalmistamist."
+      },
+      {
+        "term": "Live-blokeeritud",
+        "meaning": "Keegi peab sammu lõpetama. Pilet jääb valmis staatusest välja."
+      },
+      {
+        "term": "Kinnitatud live-s",
+        "meaning": "Kontrollid läbiti ja pilet võib liikuda staatusse Valmis."
+      }
+    ],
+    "after": [
+      "Meeskonna omanikud ja administraatorid näevad piletil ka <strong>Ühenda kirje ja testija</strong>. Seal valivad nad <strong>Kirjutaja agent</strong> ja <strong>Sõltumatu testimisagent</strong> ning seejärel <strong>Määra testija</strong>. Agent, kes muudatuse kirjutas, ei saa seda testida.",
+      "Pileti puhul, mille tööd ei ole edastatud ühendatud hoidla kaudu, ja projektis, kus on määratud Forgejo hoidla, saavad nad sisestada ka <strong>Ühendatud Forgejo pull request</strong> ja täieliku <strong>Ühendatud commit</strong>, ning vajutada <strong>Salvesta ühendamine</strong>. Pilet näitab, kes selle salvestas, ja ütleb <strong>Ühendamist ei ole hostiga kinnitatud</strong>."
     ]
   }
 }

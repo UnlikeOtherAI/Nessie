@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "La página Calendario con un calendario del equipo como una fila encima de las personas, con un evento, y el mismo evento en la fila de una persona a la que nombra.",
       "caption": "Un calendario del equipo es una fila encima de las personas. Sus eventos ocupan el tiempo de las personas que nombran."
+    },
+    "calendarMine": {
+      "alt": "La semana de una persona en la página de Calendario: reuniones, un turno con su desplazamiento y tiempo reservado en las horas de cada día, cuánto de cada día está libre y una lista de tickets para planificar al lado.",
+      "caption": "Todo lo que ocupa tu tiempo, con los tickets que todavía necesitan algo de tiempo."
+    },
+    "calendarShifts": {
+      "alt": "La parte de Turnos de la página de Calendario: una fila por persona y una columna por día de la semana, con turnos que muestran su hora, su lugar y su cuadrilla, dos de ellos borradores.",
+      "caption": "Una semana de turnos. Los de línea discontinua son borradores de los que nadie ha sido avisado."
     }
   },
   "sections": {
@@ -48,7 +56,7 @@
       "title": "Dónde encontrarlo",
       "items": [
         "<strong>Admin</strong> en la barra izquierda → <strong>Personas</strong>.",
-        "<strong>Admin</strong> → <strong>Resumen</strong>: cuando hay invitaciones pendientes, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
+        "<strong>Admin</strong> → <strong>Personas</strong> → <strong>Resumen</strong>, en <strong>Personas y organización</strong>: cuando hay invitaciones esperando, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
       ],
       "after": [
         "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas."
@@ -134,6 +142,8 @@
       "items": [
         "<strong>Propietario</strong> y <strong>Administrador</strong> son roles de gestión. Los propietarios y administradores de la organización pueden administrar la organización y, en la facturación alojada, gestionar sus pagos. Un rol de gestión de equipo se aplica a ese equipo.",
         "<strong>Miembro</strong> es el rol habitual de una persona que trabaja en el equipo. <strong>Lector</strong>, cuando se ofrece, concede un acceso más limitado.",
+        "Los propietarios y administradores de la organización tienen los mismos permisos de gestión. Solo el propietario puede <handOver>transferir la propiedad</handOver>. El propietario no se puede eliminar, desactivar ni cambiar a otra función de la forma habitual.",
+        "Un <strong>Invitado</strong> es alguien de fuera del equipo que trabaja solo en los proyectos elegidos. Consulta <guests>Invitar a un invitado</guests>.",
         "Los equipos <strong>De toda la organización</strong> incluyen a todas las personas de la organización, incluidos los miembros futuros. Sus propietarios y administradores proceden de la organización, por lo que Personas no tiene una lista de miembros independiente para ese equipo."
       ],
       "after": [
@@ -147,16 +157,51 @@
         "Para devolver el acceso a alguien, un propietario o administrador activa el interruptor, abre la persona en <strong>Todos en la organización</strong> y pulsa <strong>Reactivar en la organización</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planifica tu día, tu semana y tu mes",
+      "text": [
+        "<strong>Personal</strong>, dentro de <strong>Calendario</strong>, reúne en un solo sitio todo lo que ocupa tu tiempo: reuniones de Google u Outlook, turnos, desplazamientos, tiempo reservado, días libres y tickets el día en que vencen. Cada día indica cuánto de tu horario de trabajo sigue libre.",
+        "Lo que añades aquí va a tu propio calendario. Tu equipo te ve ocupado en ese tiempo, y ve de qué se trata solo hasta donde hayas elegido en <strong>Configurar</strong>."
+      ],
+      "steps": [
+        "Abre <strong>Clientes</strong> y pulsa <strong>Tus días</strong>, en <strong>Calendarios</strong>. Elige <strong>Día</strong>, <strong>Semana</strong>, <strong>Mes</strong> o <strong>Lista</strong>.",
+        "<strong>Por planificar</strong> reúne tus tickets sin tiempo reservado, primero los atrasados. Arrastra uno a una hora, o pulsa <strong>Planificar tiempo</strong> y Nessie te ofrece el siguiente hueco libre.",
+        "Pulsa una hora vacía para añadir algo: <strong>Tiempo reservado</strong> para el trabajo que quieres sacar adelante, <strong>Evento</strong> para una cita. Arrástralo para moverlo, o arrastra su borde inferior para alargarlo.",
+        "Pulsa cualquier cosa para abrirla. Ves su lugar, sus personas, el desplazamiento y las notas, con enlaces a su proyecto, a su ticket y a su cliente."
+      ],
+      "after": [
+        "Un turno que alguien te ha asignado espera en <strong>Turnos por responder</strong>. Pulsa <strong>Puedo</strong> o <strong>No puedo</strong>. El día del turno, ábrelo y pulsa <strong>Empezar</strong> y <strong>Terminar</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planifica turnos, cuadrillas y desplazamientos",
+      "text": [
+        "<strong>Turnos</strong> sirve para el trabajo que tiene que estar en algún sitio a una hora fijada: instaladores, conductores, cuidadores o un cuadrante de tienda. Un turno indica quién va, dónde y cuándo, para qué proyecto, ticket o cliente, qué vehículo usa y cómo llega.",
+        "Un turno que guardas como borrador no ocupa el tiempo de nadie y no se avisa a nadie. <strong>Publicar</strong> avisa a las personas del turno, y entonces aparece en sus propios días."
+      ],
+      "steps": [
+        "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y añade tus <strong>Cuadrillas</strong>, <strong>Lugares</strong> y <strong>Vehículos y salas</strong>. Merece la pena hacerlo con lo que usas cada semana. Para lo demás, escribe el lugar y elige a las personas según vayas.",
+        "Pulsa <strong>Turnos</strong> y después <strong>Turno nuevo</strong>. Ponle un título y una hora, elige la cuadrilla o las personas, y di dónde es.",
+        "Añade lo que más necesite. <strong>Desplazamiento</strong> planifica la ida y la vuelta. <strong>Vehículos, salas y equipos</strong> reserva una furgoneta para él. <strong>Proyecto, ticket o cliente</strong> lo vincula al trabajo. <strong>Repetir</strong> hace que vuelva cada semana, o con días de trabajo y días libres.",
+        "Pulsa <strong>Guardar como borrador</strong> mientras sigas planificando. Cuando la semana esté bien, pulsa <strong>Publicar</strong> encima de ella, y se avisa a todos una sola vez.",
+        "Mira la misma semana por <strong>Persona</strong>, <strong>Cuadrilla</strong>, <strong>Proyecto</strong>, <strong>Lugar</strong> o <strong>Vehículo o sala</strong>. Arrastra un turno a otro día o a otra fila para moverlo. <strong>Copiar esta semana</strong> planifica las semanas siguientes de la misma manera."
+      ],
+      "after": [
+        "Nessie marca lo que conviene revisar: alguien en dos turnos a la vez, ausente o fuera de su horario de trabajo, un desplazamiento demasiado corto, poco descanso, una furgoneta reservada dos veces o muy pocas personas. Te avisa, y nunca te impide nada.",
+        "Quien planificó un turno recibe aviso cuando alguien del turno no puede hacerlo. Si un turno todavía necesita gente, cualquiera del equipo puede pulsar <strong>Cubrir este turno</strong>.",
+        "Lo planificado para un proyecto, un ticket o un cliente aparece también en su propia página, en <strong>Planificado</strong>."
+      ]
+    },
     "calendar": {
       "title": "Ver quién está libre y programar una reunión",
       "text": [
-        "<strong>Calendario</strong> muestra el tiempo de tu equipo en una sola página: una fila por persona, con las horas del día a lo ancho. Un bloque de color es tiempo en que esa persona está ocupada. El rayado es tiempo en que está ausente o no trabaja. Un bloque verde en la primera fila, <strong>Libre para todos</strong>, es tiempo en que todas las personas en pantalla trabajan y están libres.",
+        "<strong>Equipo</strong>, dentro de <strong>Calendario</strong>, muestra el tiempo de tu equipo en una sola página: una fila por persona, con las horas del día de izquierda a derecha. Un bloque de color es tiempo en el que esa persona está ocupada. Las franjas rayadas son tiempo en el que está ausente o no trabaja. Un bloque verde en la primera fila, <strong>Libre para todos</strong>, es tiempo en el que todas las personas de la pantalla trabajan y están libres.",
         "Cada persona elige qué ve el equipo de su calendario: <strong>Títulos, lugares e invitados</strong>, <strong>Títulos y lugares</strong>, <strong>Solo ocupado</strong> o <strong>Nada</strong>. Nadie puede cambiar esa elección por otra persona, ni siquiera un propietario o un administrador. El horario de trabajo y las ausencias se muestran siempre."
       ],
       "steps": [
-        "Abre <strong>Clientes</strong> y pulsa <strong>Resumen</strong>, en <strong>Calendarios</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo. Tu cuenta aparece después en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
-        "Elige <strong>Día</strong> o <strong>Semana</strong>. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
-        "Revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas, o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
+        "Abre <strong>Clientes</strong> y pulsa <strong>Equipo</strong>, en <strong>Calendarios</strong>. Para ver también tu propio tiempo, pulsa <strong>Configurar</strong> y después <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong>. Tu cuenta aparece entonces en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
+        "Elige <strong>Día</strong>, <strong>Semana</strong> o <strong>Mes</strong>. El mes muestra lo ocupado que está cada día y quién está ausente: pulsa un día para ver sus horas. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
+        "En <strong>Configurar</strong>, revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
         "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
         "Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
       ],
@@ -169,13 +214,13 @@
       "title": "Llevar un calendario en Nessie",
       "text": [
         "Algunas cosas no están en el calendario de Google u Outlook de nadie: cierres de la empresa, turnos de guardia, una sala de reuniones, un lanzamiento. Llévalas en un calendario en Nessie. Un <strong>Calendario del equipo</strong> es para todo el equipo y un <strong>Calendario de proyecto</strong> para las personas de un proyecto.",
-        "Un evento solo ocupa el tiempo de las personas que nombra. Marca <strong>Todo el equipo</strong> para un cierre de la empresa, o no marques a nadie si la fecha es solo un recordatorio. No se envía nada a nadie."
+        "Un evento solo ocupa el tiempo de las personas que nombra. Marca <strong>Todo el equipo</strong> para un festivo de la empresa, o no nombres a nadie si la fecha es solo un recordatorio. No se envía nada a nadie."
       ],
       "steps": [
-        "En <strong>Calendario</strong>, baja hasta <strong>Calendarios en Nessie</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto y pulsa <strong>Crear calendario</strong>.",
-        "El calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en el menú, en <strong>Calendarios</strong>: púlsalo ahí para ver solo ese calendario.",
-        "Pon al evento un título y una hora, marca a las personas a las que ocupa el tiempo y pulsa <strong>Guardar evento</strong>. Marca <strong>Están ausentes durante ese tiempo, por ejemplo un festivo</strong> para mostrar a esas personas como ausentes.",
-        "Pulsa un evento para cambiarlo o quitarlo. Junto al nombre de un calendario, <strong>Cambiar nombre</strong> le da un nombre nuevo y <strong>Quitar</strong> lo quita con sus eventos."
+        "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y después <strong>Calendarios</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto, y pulsa <strong>Crear calendario</strong>.",
+        "En <strong>Equipo</strong>, el calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en <strong>Calendarios</strong>, en el menú: púlsalo ahí para ver solo ese calendario.",
+        "Pon al evento un título y una hora, añade a las personas a las que ocupa el tiempo y pulsa <strong>Publicar</strong>. Marca <strong>Estas personas están ausentes</strong> para un festivo, para que aparezcan como ausentes. Pulsa <strong>Repetir</strong> para algo que vuelve cada semana o cada mes.",
+        "Pulsa un evento para abrirlo y después <strong>Cambiar</strong> o <strong>Quitar</strong>. En <strong>Configurar</strong>, <strong>Cambiar nombre</strong> da un nombre nuevo a un calendario, <strong>Quitar</strong> lo borra con sus eventos y <strong>Quién puede cambiarlos</strong> limita un calendario de equipo a unas pocas personas."
       ],
       "after": [
         "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>."
@@ -334,8 +379,95 @@
     },
     "enterprise": {
       "title": "Usar tu propia dirección de equipo",
+      "text": [
+        "Los propietarios y administradores de la organización pueden apuntar un dominio que posean a un solo equipo, en un Nessie que inicia sesión a las personas con UnlikeOtherAI. Consulta <ownAddress>Usa tu propia dirección de equipo</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemas al iniciar sesión",
+      "text": [
+        "Cuando Nessie te cierra la sesión o no te deja entrar, el mensaje indica el motivo."
+      ],
+      "terms": [
+        {
+          "term": "Este dispositivo ha cerrado la sesión",
+          "meaning": "Alguien ha terminado esta sesión, quizá tú desde otro dispositivo. Inicia sesión de nuevo. Consulta <sessions>Cerrar la sesión de un dispositivo</sessions>."
+        },
+        {
+          "term": "No se pudo confirmar tu acceso a este equipo",
+          "meaning": "El servicio de inicio de sesión no pudo confirmar tu acceso. Inicia sesión de nuevo."
+        },
+        {
+          "term": "Tu acceso a esta organización se ha desactivado",
+          "meaning": "Pide a uno de sus propietarios o administradores que lo vuelva a activar, o inicia sesión con otra cuenta."
+        },
+        {
+          "term": "Ya no eres miembro de esta organización",
+          "meaning": "Tu servicio de inicio de sesión ya no te incluye como miembro. Pregunta a un propietario o administrador de la organización."
+        },
+        {
+          "term": "Se canceló el inicio de sesión, o el inicio de sesión caducó",
+          "meaning": "Empieza el inicio de sesión de nuevo."
+        },
+        {
+          "term": "No se ha concedido acceso a este equipo",
+          "meaning": "Pregunta al administrador del equipo."
+        },
+        {
+          "term": "No podemos comprobar ahora el acceso al equipo, o el servicio de inicio de sesión no respondió",
+          "meaning": "Espera un momento y vuelve a intentarlo."
+        },
+        {
+          "term": "Este equipo requiere otra verificación de inicio de sesión",
+          "meaning": "Inicia sesión de nuevo para ese equipo."
+        },
+        {
+          "term": "Ya no has iniciado sesión en este dispositivo",
+          "meaning": "Vuelve a añadir la cuenta con <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Si el mensaje dice que la aplicación no puede completar el inicio de sesión de tu organización, abre el enlace de inicio de sesión de tu organización en un navegador web."
+      ]
+    },
+    "approval": {
+      "title": "Invitaciones esperando aprobación",
+      "text": [
+        "Algunas organizaciones exigen que un administrador apruebe una invitación. Entonces aparece <strong>Esperando la aprobación de un administrador de la organización.</strong> y no se puede reenviar ni cancelar desde Nessie.",
+        "La aprobación se da en tu proveedor de inicio de sesión, no en Nessie. La página <strong>Resumen</strong> muestra cuántas invitaciones esperan esa aprobación."
+      ]
+    },
+    "handOver": {
+      "title": "Transferir la propiedad",
+      "text": [
+        "Solo el propietario puede hacerlo, y solo a una persona activa."
+      ],
       "steps": [
-        "En Administración → Empresa, guarda tu dominio, añade los registros DNS indicados y pulsa Probar DNS. La dirección original del equipo sigue funcionando."
+        "Abre <strong>Admin</strong> → <strong>Personas</strong> → <strong>Todos en la organización</strong>.",
+        "Abre la persona que será la nueva propietaria y pulsa <strong>Transferir la propiedad</strong>.",
+        "Lee la pregunta y pulsa <strong>Transferir la propiedad</strong> otra vez."
+      ],
+      "after": [
+        "La persona pasa a ser la propietaria de la organización. Tú te conviertes en <strong>Admin</strong> y conservas el mismo acceso de gestión."
+      ]
+    },
+    "notConnected": {
+      "title": "Un equipo que no está conectado",
+      "text": [
+        "Si un equipo ya no está vinculado a tu proveedor de inicio de sesión, sus miembros no se pueden listar y no se puede abrir. Volver a iniciar sesión no ayuda.",
+        "Nessie no tiene ningún botón para volver a conectarlo. Un administrador tiene que volver a crear el equipo en tu proveedor de inicio de sesión."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Gestionar el acceso automático",
+      "items": [
+        "Desactiva <strong>Añadir personas automáticamente</strong> para pausar todos los dominios a la vez. Confírmalo con <strong>Pausar incorporaciones</strong>.",
+        "Un dominio muestra <strong>Esperando DNS</strong>, <strong>Verificado — aún no activo</strong>, <strong>Activados</strong>, <strong>En pausa</strong> o <strong>Liberado</strong>. No se pueden usar proveedores de correo personal, y cada subdominio se verifica por separado.",
+        "Si un registro DNS deja de funcionar, pulsa <strong>Emitir un registro nuevo</strong>.",
+        "Pulsa <strong>Añadir personas que ya pertenecen</strong> para añadir a las personas coincidentes que se unieron antes. La ejecución muestra cuántas se revisaron, coincidieron, se añadieron, ya tenían acceso o fallaron. <strong>Detener las adiciones</strong> la termina y <strong>Volver a ejecutar</strong> la repite.",
+        "Si tu proveedor de inicio de sesión ya no acepta al administrador que configuró un dominio, pulsa <strong>Volver a autorizar</strong> seguido del nombre del equipo.",
+        "<strong>Eliminar dominio</strong> detiene la regla. Las personas conservan su acceso, y puedes volver a añadir el dominio.",
+        "Un administrador de un equipo puede activar <strong>Añadir personas de este dominio al equipo</strong>."
       ]
     }
   }

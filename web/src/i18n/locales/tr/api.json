@@ -2,7 +2,7 @@
   "what": {
     "heading": "API nedir",
     "oneApi": "The Nessie HTTP API returns JSON. Kullanın routes ve istek formats described here for integrations that sign içinde as bir person.",
-    "versioning": "The HTTP routes described here use <code>/api</code> ile no sürüm segment. Remote MCP clients use <code>POST /mcp</code> ve its discovery belgeler."
+    "versioning": "Çoğu yol <code>/api/v1/</code> altında, ardından <code>tasks</code> ya da <code>knowledge</code> gibi bir bölüm adıyla yer alır. Oturum açma, sağlık denetimleri ve dış hizmetler için alıcılar, sürüm bölümü olmadan <code>/api</code> altında bulunur. Uzak MCP istemcileri <code>POST /mcp</code> ve keşif belgelerini kullanır."
   },
   "baseUrl": {
     "heading": "Temel URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Kimlik doğrulama",
     "intro": "Özellikle herkese açık tanımlanmış küçük bir rota kümesi dışındaki her istek, standart başlıkta bir erişim belirteci taşır:",
-    "token": "The API issues bir short-lived session token after sign-içinde. Kullanın that token as sizin bearer credential ve renew sizin session as needed. <strong>erişim keys</strong> içinde Nessie stores secrets for tools ve integrations. İçiçinde HTTP API erişim, use sign-içinde flow below.",
+    "token": "API, oturum açtıktan sonra kısa ömürlü bir oturum belirteci verir. Bu belirteci taşıyıcı kimlik bilginiz olarak kullanın ve gerektiğinde oturumunuzu yenileyin. Kişisel bir API anahtarı yoktur: sizin adınıza hareket eden bir program, sizin olarak oturum açar. Nessie’deki <strong>erişim keys</strong> ekranı, ajanların ve araçların diğer hizmetlere ulaşmak için kullandığı kimlik bilgilerini tutar. Bu API için anahtar oluşturmaz. Bir webhook üzerinden olay göndermek kendi anahtarlarını kullanır; bkz. <hooks>Nessie’ye olay gönderme</hooks>.",
     "getting": {
       "heading": "Belirteç almak",
       "session": "<code>POST /api/auth/session</code> bir oturum üretir. Erişim belirtecini ve çağıranın kimliğini yanıtlar; yenileme belirtecini ise ayrı bir HTTP-only çerez olarak ayarlar.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Oturum belirteci olmayan kimlik bilgileri",
-      "body": "Başka iki taşıyıcı kimlik bilgisi vardır ve ikisi de genel amaçlı bir anahtar değildir. Bir ses cihazı kimlik bilgisi yalnızca sesli arama rotalarında kabul edilir; bir ajan erişim kimlik bilgisi yalnızca MCP uç noktasında kabul edilir. Bunlardan birini başka bir yerde sunmak, kimlik bilgisinin adını belirten bir <code>403</code> ile reddedilir; daha zayıf bir oturum olarak yeniden denenmez. Ajan kimlik bilgisinin nasıl verildiği için bkz. <mcp>MCP ve bağlı araçlar</mcp>."
+      "body": "Ses cihazı kimlik bilgileri ve ajan erişim kimlik bilgileri de taşıyıcı kimlik bilgileridir; hiçbiri genel amaçlı bir anahtar değildir. Ses cihazı kimlik bilgisi yalnızca ses görüşmesi yollarında kabul edilir; ajan erişim kimlik bilgisi yalnızca MCP uç noktasında kabul edilir. Bunları başka bir yerde sunmak, kimlik bilgisini adıyla anan bir <code>403</code> ile reddedilir ve daha zayıf bir oturum olarak yeniden denenmez. Ajan kimlik bilgisinin nasıl verildiği için bkz. <mcp>MCP ve bağlı araçlar</mcp>. Webhook’ların kendi anahtarları vardır; bunlar yalnızca <hooks>kendi alıcı adreslerinde</hooks> çalışır."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Aile",
       "prefix": "Önek",
-      "covers": "Neleri kapsar"
+      "covers": "Neleri kapsar",
+      "who": "Kimler çağırabilir"
     },
     "rows": {
       "agents": {
         "covers": "Ajan tanımları, kanal bağlamaları, sohbetler, yapılacaklar ve durum.",
-        "family": "Ajanlar"
+        "family": "Ajanlar",
+        "who": "Görebildikleri ajanlar için üyeler. Değişiklikler ajan üzerindeki haklarınıza bağlıdır."
       },
       "approvals": {
         "covers": "Bir ajanın tek başına alamayacağı eylemlerin kuyruğu ve bunları çözen tek çağrı.",
-        "family": "Onaylar"
+        "family": "Onaylar",
+        "who": "Talebe karar vermeye yetkili üyeler."
       },
       "audit": {
-        "covers": "Kuruluşun karma zincirli denetim izi ve bir doğrulama uç noktası. Sahipler ve yöneticiler.",
-        "family": "Denetim"
+        "covers": "Kuruluşun karma zincirli denetim izi ve bir doğrulama uç noktası.",
+        "family": "Denetim",
+        "who": "Kuruluş sahipleri ve yöneticileri."
       },
       "auth": {
         "covers": "Oturum açma, yenileme, oturum kapatma, geçerli kimlik ve bir kişinin kendi oturumları.",
-        "family": "Kimlik doğrulama"
+        "family": "Kimlik doğrulama",
+        "who": "Oturum açma yolları açıktır. Geri kalanı kendi oturum açmanıza göre işler."
       },
       "calls": {
         "covers": "Kanal içi aramalar ve sesli asistanın oturumu, dökümü ve cihaz belirteçleri.",
-        "family": "Aramalar ve ses"
+        "family": "Aramalar ve ses",
+        "who": "Üyeler, bulundukları kanallar için."
       },
       "channels": {
         "covers": "Sohbet modeli: kanallar dizileri, diziler iletileri tutar; yanıtlar bir kökün altında iç içe geçer.",
-        "family": "Kanallar ve diziler"
+        "family": "Kanallar ve diziler",
+        "who": "Üyeler, görebildikleri kanallar için."
       },
       "connectedTools": {
         "covers": "Bu örneğin dışarı çağrı yaptığı MCP sunucuları. Bkz. <mcp>MCP ve bağlı araçlar</mcp>.",
-        "family": "Bağlı araçlar"
+        "family": "Bağlı araçlar",
+        "who": "Üyeler, yönetebildikleri çerçevede."
       },
       "cost": {
-        "covers": "Belirteç ve maliyet muhasebesi, bütçeler ve çalıştırma süreleri; ayrıca kredi ve yüklemeler. Sahipler ve yöneticiler.",
-        "family": "Maliyet ve kullanım"
+        "covers": "Belirteç ve maliyet hesabı, bütçeler ve çalışma süreleri; ayrıca planlar, krediler ve yüklemeler.",
+        "family": "Maliyet ve kullanım",
+        "who": "Defter: yalnızca platform operatörleri. Faturalandırma: oturum açmış kişiler, faturalandırma hizmetinin izin verdiği çerçevede."
       },
       "executors": {
         "covers": "Ajanların üzerinde çalıştığı bilgisayarlar, bunların ortamları ve Nessie Computer’ın bağlandığı kanal.",
-        "family": "Bilgisayarlar"
+        "family": "Bilgisayarlar",
+        "who": "Bir bilgisayarın paylaşıldığı kişiler. Nessie Computer kendi kimlik bilgisiyle bağlanır."
       },
       "health": {
-        "covers": "Canlılık ve hazırlık; ikisi de herkese açık. <code>/api/health/ready</code> ayrıca veritabanını da denetler.",
-        "family": "Sağlık"
+        "covers": "Canlılık ve hazırlık. <code>/api/health/ready</code> veritabanını da denetler.",
+        "family": "Sağlık",
+        "who": "Herkes."
       },
       "knowledge": {
         "covers": "Sürümlendirilmiş sayfalar ve dosyalardan oluşan alanlar; yorumlar, geri bağlantılar ve arama ile.",
-        "family": "Bilgi"
+        "family": "Bilgi",
+        "who": "Üyeler, kendileriyle paylaşılanlar için."
       },
       "mail": {
         "covers": "Bağlı posta kutuları, ajan posta kutuları ve bir ajanın bir kişinin onaylaması için yazdığı taslaklar.",
-        "family": "Posta"
+        "family": "Posta",
+        "who": "Posta kutusunun sahibi ve onunla paylaşılan kişiler."
       },
       "organisation": {
-        "covers": "Kiracı, ekip ve üyelik yönetimi; davetler dahil.",
-        "family": "Kuruluş ve ekipler"
+        "covers": "Kuruluş, takım ve üyelik yönetimi; davetler dahil.",
+        "family": "Kuruluş ve ekipler",
+        "who": "Üyeler bir kısmını okuyabilir. Sahipler ve yöneticiler yönetir."
       },
       "projects": {
-        "covers": "İş takibi: bir projenin altındaki panolar ve sütunlar, üzerlerindeki görevler ve bunların üzerindeki iterasyonlar.",
-        "family": "Projeler ve panolar"
+        "covers": "İş takibi: bir projenin altındaki panolar ve sütunlar ile bunlardaki görevler.",
+        "family": "Projeler ve panolar",
+        "who": "Açabildikleri projeler için üyeler."
       },
       "runs": {
         "covers": "Canlı ajan çalıştırmaları: iptal etme, devam ettirme, yeniden başlatma, bir bilgisayara bağlama.",
-        "family": "Çalıştırmalar"
+        "family": "Çalıştırmalar",
+        "who": "Çalışmayı görebilen üyeler. Durdurmak ya da değiştirmek için üzerindeki haklar gerekir."
       },
       "search": {
         "covers": "Seçili ekipte tek bir arama; yalnızca okuyabildiklerinizi döndürür ve nerede aradığını belirtir.",
-        "family": "Arama"
+        "family": "Arama",
+        "who": "Üyeler."
       },
       "secrets": {
         "covers": "Açık izinlerle yalnızca yazılabilen kimlik bilgisi depolaması ve katmanlı yapılandırma değerleri.",
-        "family": "Gizli bilgiler ve ayarlar"
+        "family": "Gizli bilgiler ve ayarlar",
+        "who": "Kendi kayıtları için üyeler. Paylaşılanlar için o takım ya da ajan üzerinde haklar gerekir."
       },
       "triggers": {
         "covers": "Ajan işini başlatan zamanlamalar ve webhook’lar; tetiklenme geçmişleriyle birlikte.",
-        "family": "Tetikleyiciler"
+        "family": "Tetikleyiciler",
+        "who": "Görebildikleri tetikleyiciler için üyeler. Değişiklikler tetikleyici üzerindeki haklar gerektirir."
       },
       "uploads": {
         "covers": "Önce bir dosya yükleyin, sonra dönen kimliği bir iletiye bağlayın.",
-        "family": "Yüklemeler"
+        "family": "Yüklemeler",
+        "who": "Üyeler."
+      },
+      "agentLibrary": {
+        "covers": "Ajan mağazası, ajan şablonları ve ajanların kullanabileceği beceriler.",
+        "family": "Ajan kütüphanesi",
+        "who": "Üyeler. Bazı değişiklikler yöneticiler ya da platform operatörleri gerektirir."
+      },
+      "workPlanning": {
+        "covers": "Bağlı dış panolar, hedefler, toplu görev kümeleri ve paylaşılan paneller.",
+        "family": "İş planlama",
+        "who": "Açabildikleri projeler için üyeler."
+      },
+      "workflows": {
+        "covers": "İş akışı tanımları, kurulumlar ve çalışmalar.",
+        "family": "İş akışları",
+        "who": "Üyeler. Bazı değişiklikler iş akışı yönetim haklarını gerektirir."
+      },
+      "events": {
+        "covers": "Adlandırılmış bir olayı yayımlamak. Bkz. <hooks>Nessie’ye olay gönderme</hooks>.",
+        "family": "Olaylar",
+        "who": "Kuruluş sahipleri ve yöneticileri."
+      },
+      "policy": {
+        "covers": "İzin verilenlerin politika kuralları ve denetimleri.",
+        "family": "Erişim kuralları",
+        "who": "Kurallar: platform operatörleri. Kendi erişiminizi denetlemek: üyeler."
+      },
+      "receivers": {
+        "covers": "Diğer sistemlerden teslimat alan adresler. Bkz. <hooks>Nessie’ye olay gönderme</hooks>.",
+        "family": "Gelen webhook’lar",
+        "who": "Webhook’un anahtarını, imzasını ya da gizli adresini tutan herkes."
+      },
+      "people": {
+        "covers": "Profiller, durumlar, denetim ve koruma.",
+        "family": "İnsanlar",
+        "who": "Üyeler. Bazı bölümler yalnızca kişinin kendisi, amiri ya da inceleyicisi ile sınırlıdır."
+      },
+      "clientWork": {
+        "covers": "Müşteri konuşmaları, kişiler, müşteriler, içe aktarmalar ve Outbox.",
+        "family": "Müşteriler",
+        "who": "Clients erişimi olan üyeler, erişim kurallarının izin verdiği çerçevede."
+      },
+      "clientChannels": {
+        "covers": "Bağlı müşteri kanalları, web sitesi sohbeti, site ajanları ve sağlayıcı kurulumu.",
+        "family": "Clients kanalları",
+        "who": "Kanal üzerinde hakları olan üyeler. Bazı kurulumlar sahipler ya da yöneticiler gerektirir."
+      },
+      "crm": {
+        "covers": "CRM kayıtları, profiller, öneriler ve HubSpot senkronizasyonu.",
+        "family": "CRM senkronizasyonu",
+        "who": "Kayıtlara erişimi olan üyeler."
+      },
+      "calendars": {
+        "covers": "Nessie takvimleri ve bağlı Google hesapları.",
+        "family": "Takvimler ve Google",
+        "who": "Hesabı bağlayan kişi ve takvimin paylaşıldığı kişiler."
+      },
+      "phone": {
+        "covers": "Numaralar, metin mesajı kurulumu ve ses.",
+        "family": "Telefon ve mesajlar",
+        "who": "Numara üzerinde hakları olan üyeler. Satın alma ve kurulum ayrıca sınırlıdır."
+      },
+      "finance": {
+        "covers": "Kasa, faturalandırma, tedarikçi faturaları, defter, bordro ve vergi.",
+        "family": "Finans",
+        "who": "Finans erişimi verilen kişiler. Her işlem kendi izinlerine göre denetlenir."
+      },
+      "tables": {
+        "covers": "Takım veritabanları için şemalar, satırlar, kayıtlı görünümler ve içe aktarmalar; etkinleştirildiğinde.",
+        "family": "Takım tabloları",
+        "who": "Okuyabildikleri ya da değiştirebildikleri tablolar için üyeler."
+      },
+      "models": {
+        "covers": "Sağlayıcılar, modeller, yönlendirme, düzeyler, kişisel model abonelikleri ve yerel modeller.",
+        "family": "Yapay zekâ modelleri",
+        "who": "Sağlayıcılar, modeller ve yönlendirme: kuruluş sahipleri ve yöneticileri. Abonelikler: her kişi kendi aboneliği için."
+      },
+      "apps": {
+        "covers": "Uygulama mağazası, uygulama bağlantıları, ürünler ve araçlar.",
+        "family": "Uygulamalar ve araçlar",
+        "who": "Üyeler kendi bağlantıları için. Paylaşılan araçlar ve onaylar sahipler ya da yöneticiler gerektirir."
+      },
+      "dashboards": {
+        "covers": "Paneller, bileşenler ve veri kaynakları.",
+        "family": "Panolar",
+        "who": "Kendileriyle paylaşılan paneller için üyeler."
+      },
+      "devSessions": {
+        "covers": "Bir bilgisayarda çalışan kodlama oturumları ve tarayıcı oturumları.",
+        "family": "Kodlama ve tarayıcılar",
+        "who": "Bilgisayarın sahibi ve onunla paylaşılan kişiler."
+      },
+      "platform": {
+        "covers": "Dağıtım genelindeki işlemler, duyurular ve push kurulumu.",
+        "family": "Platform işletimi",
+        "who": "Platform operatörleri."
+      },
+      "publicForms": {
+        "covers": "Site ajanı betiği, bülten kaydı, iletişim formları ve web sitesi sohbeti.",
+        "family": "Genel web sitesi",
+        "who": "Web sitesi ziyaretçileri; her yolun kendi denetimleri çerçevesinde."
       }
     },
-    "rights": "Haklar rota başına uygulanır, aile başına değil. Genel olarak: denetim günlüğü, maliyet defteri, politika kuralları ve çıkarım kontrol düzlemi kuruluş sahipleri ve yöneticileri için yüzeylerdir; sohbetler, projeler, bilgi ve onaylar ise her üyeye açıktır ve o üyenin gerçekte gördüğü ile sınırlandırılır."
+    "rights": "Haklar yol bazında uygulanır, aile bazında değil; bu yüzden son sütun bir özettir. Seçili takım veri sınırıdır: oturum açmış bir istek tek bir takım içinde çalışır ve kuruluş sahibi olmak başka bir takımın içeriğini açmaz. Platform operatörü, dağıtımı işleten kişidir; bu, kuruluş sahibi ile aynı şey değildir."
   },
   "examples": {
     "heading": "Örnek uygulamalar",
@@ -208,6 +328,32 @@
       "created": "Yeni bir ileti <code>201</code> döner:",
       "replay": "Aynı idempotency anahtarıyla yapılan bir yeniden oynatma, orijinal iletiyle ve boş bir <code>pendingAgentInvites</code> ile <code>200</code> yanıtlar; çünkü dizinin tanımladığı uyarı ve gönderimi ilk deneme zaten yapmıştır.",
       "refusals": "Bu rotadaki iki reddi açıkça ele almaya değer. Sohbet uzunluk sınırını aşan içerik <code>413 MESSAGE_TOO_LARGE</code> olur ve doğru yanıt metni bir dosya olarak yüklemektir. Yapısal olarak bir kimlik bilgisine benzeyen içerik <code>422 SECRET_INTERCEPTED</code> olur — sunucu, ileti saklanmadan, gönderilmeden ya da günlüğe yazılmadan önce reddeder ve kimlik bilgisi <code>/api/v1/workflows/secrets</code>’te olmalıdır."
+    }
+  },
+  "webhooks": {
+    "heading": "Nessie’ye olay gönderme",
+    "intro": "Başka bir sistemin Nessie’ye bir şeyin olduğunu bildirmesinin üç yolu vardır. Sonra ne olması gerektiğine göre seçin: bir kanala ileti koyun, bir ajanı başlatın ya da eşleşen herhangi bir tetikleyicinin tepki verebileceği adlandırılmış bir olay oluşturun.",
+    "channel": {
+      "heading": "Bir kanala gönderin",
+      "body": "Kanal webhook’u, gönderdiğiniz şeyi tek bir kanala ileti olarak yazan gizli bir adrestir. Hiçbir ajanı uyandırmaz. Adres kimlik bilgisidir, bu yüzden gizli tutun. Kanal ayrıntılarında oluşturun; adımlar için <channelDocs>Kanal webhook’ları</channelDocs> bölümünü okuyun.",
+      "format": "<code>POST</code> ile en fazla 64 KiB’lık bir JSON ya da düz metin gövdesi gönderin. JSON’da ileti <code>text</code>, <code>content</code>, <code>message</code> ya da <code>markdown</code> alanlarından okunur; isteğe bağlı bir <code>title</code> de olabilir. Bir ileti en fazla 8.000 karakter olabilir.",
+      "responses": "Bir teslimat, <code>duplicate</code>, <code>messageId</code> ve <code>ok</code> ile <code>200</code> yanıtı verir. Bir <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> ya da <code>X-GitHub-Delivery</code> değerini yinelemek <code>duplicate: true</code> yanıtı verir ve yeni bir şey göndermez. Bilinmeyen bir adres <code>404</code>, arşivlenmiş ya da silinmiş bir kanal <code>410</code>, boş bir ileti <code>400</code>, başka bir içerik türü <code>415</code> ve çok fazla istek <code>429</code> döner (her webhook için dakikada 60, her gönderim adresi için dakikada 600)."
+    },
+    "trigger": {
+      "heading": "Bir ajanı tetikleyicisi üzerinden başlatın",
+      "body": "Bir ajandaki webhook tetikleyicisi, bir teslimat geldiğinde o ajanı başlatır. <automations>Ajan otomasyonları</automations> bölümünde anlatıldığı gibi kurun. İki alıcı adres vardır ve bir tetikleyici bunlardan birini kullanır.",
+      "key": "İmzalama sırrı olmayan bir tetikleyici, ortak adresi ve kendi anahtarını kullanır. Tetikleyiciyi açın ve <strong>Webhook uç noktası</strong> altında <strong>Bir sır oluştur</strong>’u seçin. Anahtar yalnızca bir kez gösterilir. Bunu bir taşıyıcı belirteci olarak ya da <code>X-Nessie-Trigger-Key</code> içinde gönderin:",
+      "signed": "İmzalama sırrı olan bir tetikleyicinin kendi adresi vardır ve orada ya da ortak adreste hiçbir anahtar kabul etmez. Gövdenin tam baytlarının, imzalama sırrıyla alınmış onaltılık HMAC-SHA256 değerini <code>X-Nessie-Signature</code> içinde gönderin. <code>sha256=</code> öneki kabul edilir. API üzerinden tetikleyici oluştururken, 16 ile 2.048 karakter arasında bir imzalama sırrını <code>webhookSigningSecret</code> olarak verebilirsiniz. Sentry ve depo tetikleyicileri bunun yerine sağlayıcılarının kendi imzasını doğrular.",
+      "address": "Burada gösterilen adresleri, API sunucunuzda <code>/api/triggers</code> ile başlayan haliyle kullanın. Bunlar <code>/api/v1</code> altında değildir.",
+      "accepted": "Gövde JSON olmalıdır. Bir teslimat kuyruğa alınır ve ajan başlamadan önce <code>202</code> ile yanıtlanır:",
+      "dedupe": "Bir yeniden denemenin iki kez tetiklenmesini önlemek için, <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> ya da <code>X-Request-Id</code> içinde aynı değeri gönderin. Tekrar, <code>existing: true</code> ile yanıtlanır. Bunlardan biri olmadan her istek tetikler.",
+      "refusals": "Reddetmeler: eksik anahtar ya da hatalı imza için <code>401</code>, hiçbir tetikleyiciyle eşleşmeyen bir anahtar için <code>403</code>, böyle bir tetikleyicisi olmayan imzalı bir adres için <code>404</code>, tetikleyici kullanılamadığında ya da ajan hiçbir kanalda değilse <code>409</code>, JSON olmayan bir gövde için <code>415</code>, çok fazla istek olduğunda <code>Retry-After</code> ile <code>429</code>.",
+      "untrusted": "Sizin güvenmediğiniz kişilerden ya da sistemlerden girdi almaya ayarlanmış bir tetikleyici, yalnızca en fazla 16 KiB’lık bir JSON gövdesi kabul eder ve alımı doluyken <code>429</code> ile yanıtlar."
+    },
+    "events": {
+      "heading": "Adlandırılmış bir olay yayımlayın",
+      "body": "<code>POST /api/v1/workflows/events</code>, sistem olay tetikleyicilerinin tepki verdiği bir olay oluşturur. Bir oturum belirteci ister ve yalnızca bir kuruluş sahibi ya da yöneticisi çağırabilir. <code>eventType</code> gönderin; isteğe bağlı olarak <code>payload</code> ve bir <code>dedupeKey</code> de gönderebilirsiniz.",
+      "responses": "Yanıt, <code>accepted</code>, <code>eventType</code>, <code>existing</code> ve <code>source</code> ile <code>202</code>’dir. Aynı olay için bir <code>dedupeKey</code>’i yinelemek <code>existing: true</code> yanıtı verir. Nessie’nin kendisinin oluşturduğu adlar <code>400 EVENT_NAME_RESERVED</code> ile reddedilir."
     }
   }
 }

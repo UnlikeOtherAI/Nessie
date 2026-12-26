@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Zet een chatbubbel op je website, laat een agent een bezoeker antwoorden uit je eigen notities, en neem daarna het gesprek over en antwoord zelf. Je krijgt één werkend kanaal waarvan de berichten in het postvak van Clients aankomen. Het voorbeeld is een café dat Juniper Café heet."
+    ],
+    "items": [
+      "Een website die je kunt bewerken, of iemand die één regel code erin kan plakken.",
+      "Een ruimte in Documenten met de <strong>Zichtbaarheid</strong> ingesteld op <strong>Organisatie</strong>, met een gepubliceerde pagina met je openingstijden. Zie <space>Een ruimte maken</space> en <publish>Schrijven en publiceren</publish>.",
+      "Elk lid van het team kan de overige stappen uitvoeren."
+    ]
+  },
+  "create": {
+    "title": "1. Maak de chat",
+    "steps": [
+      "Open <strong>Clients</strong> en druk op <strong>+</strong> naast <strong>Postvak IN</strong>. Het dialoogvenster <strong>Een kanaal toevoegen</strong> opent.",
+      "Kies bij <strong>Chat op de website</strong> de optie <strong>Chat voor de website toevoegen</strong>. Een kort formulier vervangt de lijst met kanalen.",
+      "Noem hem <strong>Juniper Café website</strong>, vul het adres van je website in onder <strong>Voor welke website is het?</strong> en druk op <strong>Maken</strong>. Typ het adres precies zoals bezoekers het zien, zonder https://, want www.juniper.example en juniper.example tellen als twee sites. De ontwerppagina van de chat opent met een voorbeeld."
+    ]
+  },
+  "agent": {
+    "title": "2. Laat een agent antwoorden",
+    "text": [
+      "Nessie heeft een ingebouwde Support-agent. Hij antwoordt alleen uit de mappen die je hem geeft, en geeft het gesprek aan je team door wanneer het antwoord er niet in staat."
+    ],
+    "steps": [
+      "Druk onder <strong>Wie antwoordt</strong> op <strong>Laat Support automatisch antwoorden</strong>. Support verschijnt onder <strong>Agents</strong> met de rol <strong>Antwoordt automatisch</strong>.",
+      "Kies onder <strong>Antwoorden uit deze mappen</strong> je ruimte onder <strong>Map toevoegen</strong>. De naam ervan verschijnt boven de lijst."
+    ]
+  },
+  "install": {
+    "title": "3. Zet het op je website",
+    "steps": [
+      "Druk onder <strong>Zet het op je website</strong> op <strong>Code kopiëren</strong> en plak de regel in je site, net vóór de sluitende body-tag, en publiceer daarna de site. Wie de site beheert, kan dit voor je doen.",
+      "Open je website, klik op de chatbubbel en stuur <strong>Staan jullie op zondag open?</strong>. Het antwoord van Support verschijnt in de chat, en de status op de ontwerppagina verandert in een melding dat de chat live staat op je site."
+    ]
+  },
+  "answer": {
+    "title": "4. Antwoord zelf",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Postvak IN</strong> › <strong>Niet toegewezen</strong> en open het gesprek. Bovenaan het gesprek staat een regel die zegt dat automatische antwoorden aan staan.",
+      "Druk op <strong>Overnemen</strong>. De agent stopt met antwoorden in dit gesprek.",
+      "Typ onder <strong>Antwoord</strong> <strong>Ja, we zijn op zondag open van negen tot twee.</strong> en druk op <strong>Verzenden</strong>. De bezoeker ziet je bericht in de chat op je website."
+    ],
+    "after": [
+      "Wil je het gesprek weer aan Support overdragen, druk dan op <strong>Automatische antwoorden hervatten</strong>."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De vraag van de bezoeker, het antwoord van de agent en je eigen antwoord staan allemaal in één gesprek onder <strong>Postvak IN</strong>. Mist er iets:"
+    ],
+    "items": [
+      "<strong>Geen bubbel op je website.</strong> Het adres onder <strong>Bewaar dit goed</strong> moet precies overeenkomen met de site. Wordt een pagina geweigerd, dan noemt de ontwerppagina die en biedt een knop om hem toe te voegen. <website>Zet een chat op je website</website> geeft meer uitleg.",
+      "<strong>Geen antwoord van Support.</strong> De status op de ontwerppagina zegt wanneer er geen map is gekozen of geen agent antwoordt. Controleer of de pagina in je ruimte is gepubliceerd, zodat Nessie erin kan zoeken."
+    ]
+  },
+  "next": {
+    "title": "Wat hierna",
+    "items": [
+      "<services>Wie kan antwoorden en wat agents mogen doen</services>",
+      "<inbox>Gesprekken toewijzen, afhandelen en schrijven</inbox>",
+      "<crm>Houd een overzicht bij van de mensen die schrijven</crm>",
+      "<outreach>Stuur één bericht naar een lijst met contacten</outreach>"
+    ]
+  }
+}
