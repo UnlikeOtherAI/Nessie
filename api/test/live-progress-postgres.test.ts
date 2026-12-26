@@ -49,7 +49,9 @@ const setup = async (t: { after(fn: () => Promise<void>): void }) => {
   const registerPhone = (startToken?: string) => registerDeviceToken(prisma, { organizationId, userId, platform: 'ios',
     token: 'the-phone', registrationVersion: 1n, liveProgress: startToken ? { startToken } : {} })
   const follow = async (count: number) => {
-    const { id } = await prisma.task.create({ data: { organizationId, projectId: fixture.projectId, title: `T${count}` } })
+    const { id } = await prisma.task.create({
+      data: { organizationId, projectId: fixture.projectId, title: `T${count}` },
+    })
     return startLiveProgress(prisma, { organizationId, teamId, userId, agentId: fixture.agentId,
       channelId: fixture.channelId, threadId: fixture.threadId, source: { ticketIds: [id] } })
   }
